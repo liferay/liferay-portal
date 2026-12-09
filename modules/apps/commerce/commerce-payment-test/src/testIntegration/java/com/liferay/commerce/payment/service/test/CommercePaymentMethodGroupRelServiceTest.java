@@ -93,15 +93,13 @@ public class CommercePaymentMethodGroupRelServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
-			long countryId = RandomTestUtil.randomLong();
-
 			Assert.assertNotNull(
 				_commercePaymentMethodGroupRelService.
 					addCommerceAddressRestriction(
 						_commerceChannel1.getGroupId(),
 						_commercePaymentMethodGroupRel1.
 							getCommercePaymentMethodGroupRelId(),
-						countryId));
+						RandomTestUtil.randomLong()));
 
 			Assert.assertThrows(
 				NoSuchPaymentMethodGroupRelException.class,
@@ -111,7 +109,7 @@ public class CommercePaymentMethodGroupRelServiceTest {
 							_commerceChannel1.getGroupId(),
 							_commercePaymentMethodGroupRel2.
 								getCommercePaymentMethodGroupRelId(),
-							countryId));
+							RandomTestUtil.randomLong()));
 		}
 
 		Assert.assertEquals(

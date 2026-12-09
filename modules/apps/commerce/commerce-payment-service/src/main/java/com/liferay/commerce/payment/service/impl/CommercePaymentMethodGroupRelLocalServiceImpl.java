@@ -61,9 +61,7 @@ public class CommercePaymentMethodGroupRelLocalServiceImpl
 		if ((commercePaymentMethodGroupRel == null) ||
 			(commercePaymentMethodGroupRel.getGroupId() != groupId)) {
 
-			throw new NoSuchPaymentMethodGroupRelException(
-				"{commercePaymentMethodGroupRelId=" +
-					commercePaymentMethodGroupRelId + "}");
+			throw new NoSuchPaymentMethodGroupRelException();
 		}
 
 		return _commerceAddressRestrictionLocalService.

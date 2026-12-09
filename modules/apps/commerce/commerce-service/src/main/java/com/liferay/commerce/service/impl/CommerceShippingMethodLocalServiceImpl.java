@@ -59,8 +59,7 @@ public class CommerceShippingMethodLocalServiceImpl
 		if ((commerceShippingMethod == null) ||
 			(commerceShippingMethod.getGroupId() != groupId)) {
 
-			throw new NoSuchShippingMethodException(
-				"{commerceShippingMethodId=" + commerceShippingMethodId + "}");
+			throw new NoSuchShippingMethodException();
 		}
 
 		return _commerceAddressRestrictionLocalService.

@@ -91,13 +91,11 @@ public class CommerceShippingMethodServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
-			long countryId = RandomTestUtil.randomLong();
-
 			Assert.assertNotNull(
 				_commerceShippingMethodService.addCommerceAddressRestriction(
 					_commerceChannel1.getGroupId(),
 					_commerceShippingMethod1.getCommerceShippingMethodId(),
-					countryId));
+					RandomTestUtil.randomLong()));
 
 			Assert.assertThrows(
 				NoSuchShippingMethodException.class,
@@ -107,7 +105,7 @@ public class CommerceShippingMethodServiceTest {
 							_commerceChannel1.getGroupId(),
 							_commerceShippingMethod2.
 								getCommerceShippingMethodId(),
-							countryId));
+							RandomTestUtil.randomLong()));
 		}
 
 		Assert.assertEquals(
