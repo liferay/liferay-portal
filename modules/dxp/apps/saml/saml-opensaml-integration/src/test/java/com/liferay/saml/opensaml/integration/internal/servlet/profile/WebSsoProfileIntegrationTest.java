@@ -8,7 +8,9 @@ package com.liferay.saml.opensaml.integration.internal.servlet.profile;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.cookies.CookiesManager;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -17,10 +19,12 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LRUMap;
 import com.liferay.portal.kernel.util.ObjectValuePair;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.saml.constants.SamlWebKeys;
 import com.liferay.saml.opensaml.integration.internal.BaseSamlTestCase;
@@ -30,10 +34,13 @@ import com.liferay.saml.opensaml.integration.internal.provider.CachingChainingMe
 import com.liferay.saml.opensaml.integration.internal.util.ConfigurationServiceBootstrapUtil;
 import com.liferay.saml.opensaml.integration.internal.util.OpenSamlUtil;
 import com.liferay.saml.opensaml.integration.internal.util.SamlUtil;
+import com.liferay.saml.opensaml.integration.resolver.UserResolver;
 import com.liferay.saml.persistence.model.SamlSpAuthRequest;
 import com.liferay.saml.persistence.model.SamlSpIdpConnection;
+import com.liferay.saml.persistence.model.SamlSpSession;
 import com.liferay.saml.persistence.model.impl.SamlSpAuthRequestImpl;
 import com.liferay.saml.persistence.model.impl.SamlSpIdpConnectionImpl;
+import com.liferay.saml.persistence.model.impl.SamlSpSessionImpl;
 import com.liferay.saml.persistence.service.SamlSpAuthRequestLocalService;
 import com.liferay.saml.persistence.service.SamlSpAuthRequestLocalServiceUtil;
 import com.liferay.saml.persistence.service.SamlSpIdpConnectionLocalService;
@@ -105,11 +112,13 @@ import org.opensaml.saml.metadata.resolver.MetadataResolver;
 import org.opensaml.saml.saml2.core.Assertion;
 import org.opensaml.saml.saml2.core.AudienceRestriction;
 import org.opensaml.saml.saml2.core.AuthnRequest;
+import org.opensaml.saml.saml2.core.AuthnStatement;
 import org.opensaml.saml.saml2.core.Conditions;
 import org.opensaml.saml.saml2.core.Issuer;
 import org.opensaml.saml.saml2.core.NameID;
 import org.opensaml.saml.saml2.core.NameIDType;
 import org.opensaml.saml.saml2.core.Response;
+import org.opensaml.saml.saml2.core.StatusCode;
 import org.opensaml.saml.saml2.core.Subject;
 import org.opensaml.saml.saml2.core.SubjectConfirmation;
 import org.opensaml.saml.saml2.core.SubjectConfirmationData;
@@ -931,6 +940,100 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 
 		Assert.assertFalse(content.contains(host));
 		Assert.assertTrue(content.contains("SAMLResponse"));
+	}
+
+	@Test
+	public void testProcessResponse() throws Exception {
+		_setUpWebSsoProfilerImpl(new SamlSpIdpConnectionImpl());
+
+		Response response = OpenSamlUtil.buildResponse();
+
+		List<Assertion> assertions = response.getAssertions();
+
+		Assertion assertion = OpenSamlUtil.buildAssertion();
+
+		List<AuthnStatement> authnStatements = assertion.getAuthnStatements();
+
+		authnStatements.add(OpenSamlUtil.buildAuthnStatement());
+
+		assertion.setConditions(OpenSamlUtil.buildConditions());
+		assertion.setIssuer(OpenSamlUtil.buildIssuer(IDP_ENTITY_ID));
+		assertion.setSubject(
+			getSubject(
+				_webSsoProfileImpl.getMessageContext(
+					getMockHttpServletRequest(ACS_URL),
+					new MockHttpServletResponse()),
+				OpenSamlUtil.buildNameId(
+					NameIDType.UNSPECIFIED, RandomTestUtil.randomString()),
+				new DateTime(DateTimeZone.UTC)));
+
+		assertions.add(assertion);
+
+		response.setDestination(ACS_URL);
+		response.setIssuer(OpenSamlUtil.buildIssuer(IDP_ENTITY_ID));
+		response.setStatus(
+			OpenSamlUtil.buildStatus(
+				OpenSamlUtil.buildStatusCode(StatusCode.SUCCESS)));
+
+		OpenSamlUtil.signObject(response, getCredential(IDP_ENTITY_ID), null);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			getMockHttpServletRequest(ACS_URL);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, Mockito.mock(ThemeDisplay.class));
+		mockHttpServletRequest.setMethod("POST");
+
+		String responseXML = OpenSamlUtil.marshall(response);
+
+		mockHttpServletRequest.setParameter(
+			"SAMLResponse",
+			Base64.encode(responseXML.getBytes(StandardCharsets.UTF_8)));
+
+		UserResolver userResolver = Mockito.mock(UserResolver.class);
+
+		Mockito.when(
+			userResolver.resolveUser(Mockito.any(), Mockito.any())
+		).thenReturn(
+			Mockito.mock(User.class)
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_webSsoProfileImpl, "_userResolver", userResolver);
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+		String samlSpSessionKey = RandomTestUtil.randomString();
+
+		httpSession.setAttribute(
+			SamlWebKeys.SAML_SP_SESSION_KEY, samlSpSessionKey);
+
+		SamlSpSession samlSpSession = new SamlSpSessionImpl();
+
+		samlSpSession.setSamlSpSessionKey(samlSpSessionKey);
+
+		Mockito.when(
+			_samlSpSessionLocalService.fetchSamlSpSessionBySamlSpSessionKey(
+				samlSpSessionKey)
+		).thenReturn(
+			samlSpSession
+		);
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(COMPANY_ID)) {
+
+			_webSsoProfileImpl.processResponse(
+				mockHttpServletRequest, new MockHttpServletResponse());
+		}
+
+		Assert.assertNotEquals(
+			samlSpSessionKey,
+			httpSession.getAttribute(SamlWebKeys.SAML_SP_SESSION_KEY));
+
+		Mockito.verify(
+			_samlSpSessionLocalService
+		).deleteSamlSpSession(
+			samlSpSession
+		);
 	}
 
 	@Test
