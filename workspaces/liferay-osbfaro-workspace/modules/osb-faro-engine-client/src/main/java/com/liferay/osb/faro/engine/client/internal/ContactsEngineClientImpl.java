@@ -251,7 +251,6 @@ public class ContactsEngineClientImpl
 		dataSource.setAuthScheme(authScheme);
 		dataSource.setCredentials(credentials);
 		dataSource.setEntities(entities);
-
 		dataSource.setInputs(inputs);
 		dataSource.setName(name);
 		dataSource.setProvider(provider);
@@ -4045,7 +4044,6 @@ public class ContactsEngineClientImpl
 		dataSource.setAuthScheme(authScheme);
 		dataSource.setCredentials(credentials);
 		dataSource.setEntities(entities);
-
 		dataSource.setInputs(inputs);
 		dataSource.setName(name);
 		dataSource.setProvider(provider);

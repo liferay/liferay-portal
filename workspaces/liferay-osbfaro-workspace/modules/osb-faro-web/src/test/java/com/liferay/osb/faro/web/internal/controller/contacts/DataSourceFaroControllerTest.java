@@ -294,7 +294,8 @@ public class DataSourceFaroControllerTest {
 			_dataSourceFaroController.createConnector(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 				new FaroParam<>(), new FaroParam<>(),
-				RandomTestUtil.randomString(), providerType, "ACTIVE");
+				RandomTestUtil.randomString(), providerType,
+				RandomTestUtil.randomString());
 
 			Assert.fail();
 		}
@@ -314,7 +315,8 @@ public class DataSourceFaroControllerTest {
 			_dataSourceFaroController.createConnector(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 				new FaroParam<>(), new FaroParam<>(),
-				RandomTestUtil.randomString(), null, "ACTIVE");
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString());
 
 			Assert.fail();
 		}
@@ -328,14 +330,6 @@ public class DataSourceFaroControllerTest {
 
 	@Test
 	public void testCreateTypeSalesforce() throws Exception {
-		String authScheme = RandomTestUtil.randomString();
-		List<DataSourceEntity> entities = Collections.singletonList(
-			new DataSourceEntity());
-
-		Map<String, String> inputs = HashMapBuilder.put(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString()
-		).build();
-
 		Mockito.when(
 			_faroProject.getSubscriptionName()
 		).thenReturn(
@@ -349,6 +343,13 @@ public class DataSourceFaroControllerTest {
 		).thenReturn(
 			new SalesforceProvider()
 		);
+
+		String authScheme = RandomTestUtil.randomString();
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
 
 		Mockito.when(
 			_contactsEngineClient.addDataSource(
@@ -383,7 +384,7 @@ public class DataSourceFaroControllerTest {
 			);
 
 			_dataSourceFaroController.createTypeSalesforce(
-				32719L, new FaroParam<>(), authScheme,
+				32719, new FaroParam<>(), authScheme,
 				new FaroParam<>(campaignsConfiguration), new FaroParam<>(),
 				new FaroParam<>(), null, new FaroParam<>(entities),
 				new FaroParam<>(inputs), "Salesforce",
@@ -761,14 +762,6 @@ public class DataSourceFaroControllerTest {
 
 	@Test
 	public void testPatchTypeSalesforce() throws Exception {
-		String authScheme = RandomTestUtil.randomString();
-		List<DataSourceEntity> entities = Collections.singletonList(
-			new DataSourceEntity());
-
-		Map<String, String> inputs = HashMapBuilder.put(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString()
-		).build();
-
 		SalesforceProvider existingSalesforceProvider =
 			new SalesforceProvider();
 
@@ -801,6 +794,13 @@ public class DataSourceFaroControllerTest {
 		).thenReturn(
 			new SalesforceProvider()
 		);
+
+		String authScheme = RandomTestUtil.randomString();
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
 
 		Mockito.when(
 			_contactsEngineClient.patchDataSource(
@@ -835,7 +835,7 @@ public class DataSourceFaroControllerTest {
 			);
 
 			_dataSourceFaroController.patchTypeSalesforce(
-				32719L, "32720", new FaroParam<>(), authScheme,
+				32719, "32720", new FaroParam<>(), authScheme,
 				new FaroParam<>(campaignsConfiguration), new FaroParam<>(),
 				new FaroParam<>(), null, new FaroParam<>(entities),
 				new FaroParam<>(inputs), null,
