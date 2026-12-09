@@ -1391,9 +1391,9 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				testClassesMaps);
 		}
 
+		String playwrightVersion = _getPlaywrightVersion(playwrightBaseDir);
 		boolean runPlaywrightGradleTask = _hasRunPlaywrightGradleTask(
 			playwrightBaseDir);
-		String playwrightVersion = _getPlaywrightVersion(playwrightBaseDir);
 		String testDirPath = _getTestDirPath(playwrightBaseDir);
 
 		for (String projectName : projectNames) {
