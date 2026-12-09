@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.ContactTable;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Field;
@@ -21,17 +20,13 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.UserBag;
 import com.liferay.portal.kernel.service.ContactLocalService;
-import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.TeamLocalService;
 import com.liferay.portal.kernel.service.permission.OrganizationPermissionUtil;
 import com.liferay.portal.kernel.service.permission.TeamPermissionUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.spi.model.permission.contributor.SearchPermissionFilterContributor;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -56,31 +51,29 @@ public class UserSearchPermissionFilterContributor
 			return;
 		}
 
-		_addManagedOrganizationUsersFilter(
-			booleanFilter, companyId, permissionChecker);
+		_addManagedOrganizationUsersFilter(booleanFilter, permissionChecker);
 		_addManagedTeamGroupUsersFilter(booleanFilter, permissionChecker);
 		_addOwnedUsersFilter(booleanFilter, permissionChecker, userId);
 	}
 
 	private void _addManagedOrganizationUsersFilter(
-		BooleanFilter booleanFilter, long companyId,
-		PermissionChecker permissionChecker) {
+		BooleanFilter booleanFilter, PermissionChecker permissionChecker) {
 
 		try {
-			TermsFilter termsFilter = new TermsFilter("organizationIds");
-
-			Set<Long> organizationIds = new HashSet<>();
+			TermsFilter ancestorOrganizationIdsTermsFilter = new TermsFilter(
+				"ancestorOrganizationIds");
+			TermsFilter organizationIdsTermsFilter = new TermsFilter(
+				"organizationIds");
 
 			UserBag userBag = permissionChecker.getUserBag();
 
-			long[] userOrgIds = userBag.getUserOrgIds();
-
-			for (long userOrgId : userOrgIds) {
+			for (long userOrgId : userBag.getUserOrgIds()) {
 				if (OrganizationPermissionUtil.contains(
 						permissionChecker, userOrgId,
 						ActionKeys.MANAGE_USERS)) {
 
-					organizationIds.add(userOrgId);
+					organizationIdsTermsFilter.addValue(
+						String.valueOf(userOrgId));
 				}
 
 				if (!OrganizationPermissionUtil.contains(
@@ -90,23 +83,16 @@ public class UserSearchPermissionFilterContributor
 					continue;
 				}
 
-				Organization organization =
-					_organizationLocalService.getOrganization(userOrgId);
-
-				for (Organization suborganization :
-						_organizationLocalService.getOrganizations(
-							companyId, organization.getTreePath() + "%/")) {
-
-					organizationIds.add(suborganization.getOrganizationId());
-				}
+				ancestorOrganizationIdsTermsFilter.addValue(
+					String.valueOf(userOrgId));
 			}
 
-			if (!organizationIds.isEmpty()) {
-				termsFilter.addValues(ArrayUtil.toStringArray(organizationIds));
+			if (!ancestorOrganizationIdsTermsFilter.isEmpty()) {
+				booleanFilter.add(ancestorOrganizationIdsTermsFilter);
 			}
 
-			if (!termsFilter.isEmpty()) {
-				booleanFilter.add(termsFilter);
+			if (!organizationIdsTermsFilter.isEmpty()) {
+				booleanFilter.add(organizationIdsTermsFilter);
 			}
 		}
 		catch (Exception exception) {
@@ -190,9 +176,6 @@ public class UserSearchPermissionFilterContributor
 
 	@Reference
 	private ContactLocalService _contactLocalService;
-
-	@Reference
-	private OrganizationLocalService _organizationLocalService;
 
 	@Reference
 	private Portal _portal;
