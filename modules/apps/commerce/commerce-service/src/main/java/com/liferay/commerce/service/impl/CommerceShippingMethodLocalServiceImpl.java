@@ -7,12 +7,14 @@ package com.liferay.commerce.service.impl;
 
 import com.liferay.commerce.exception.CommerceShippingMethodEngineKeyException;
 import com.liferay.commerce.exception.CommerceShippingMethodNameException;
+import com.liferay.commerce.exception.DuplicateCommerceShippingMethodException;
 import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
 import com.liferay.commerce.service.base.CommerceShippingMethodLocalServiceBaseImpl;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -69,9 +71,9 @@ public class CommerceShippingMethodLocalServiceImpl
 
 	@Override
 	public CommerceShippingMethod addCommerceShippingMethod(
-			long userId, long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			String engineKey, File imageFile, double priority,
+			String externalReferenceCode, long userId, long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, String engineKey, File imageFile, double priority,
 			String trackingURL)
 		throws PortalException {
 
@@ -83,13 +85,14 @@ public class CommerceShippingMethodLocalServiceImpl
 			imageFile = null;
 		}
 
-		_validate(nameMap, engineKey);
+		_validate(groupId, nameMap, engineKey);
 
 		long commerceShippingMethodId = counterLocalService.increment();
 
 		CommerceShippingMethod commerceShippingMethod =
 			commerceShippingMethodPersistence.create(commerceShippingMethodId);
 
+		commerceShippingMethod.setExternalReferenceCode(externalReferenceCode);
 		commerceShippingMethod.setGroupId(groupId);
 		commerceShippingMethod.setCompanyId(user.getCompanyId());
 		commerceShippingMethod.setUserId(user.getUserId());
@@ -293,7 +296,8 @@ public class CommerceShippingMethodLocalServiceImpl
 		return commerceShippingMethod;
 	}
 
-	private void _validate(Map<Locale, String> nameMap, String engineKey)
+	private void _validate(
+			long groupId, Map<Locale, String> nameMap, String engineKey)
 		throws PortalException {
 
 		Locale locale = LocaleUtil.getSiteDefault();
@@ -306,6 +310,16 @@ public class CommerceShippingMethodLocalServiceImpl
 
 		if (Validator.isNull(engineKey)) {
 			throw new CommerceShippingMethodEngineKeyException();
+		}
+
+		CommerceShippingMethod commerceShippingMethod =
+			commerceShippingMethodPersistence.fetchByG_E(groupId, engineKey);
+
+		if (commerceShippingMethod != null) {
+			throw new DuplicateCommerceShippingMethodException(
+				StringBundler.concat(
+					"A commerce shipping method with engine key ", engineKey,
+					" already exists in group ", groupId));
 		}
 	}
 

@@ -921,7 +921,7 @@ public class MiniumSiteInitializer implements SiteInitializer {
 
 		CommerceShippingMethod commerceShippingMethod =
 			_commerceShippingMethodLocalService.addCommerceShippingMethod(
-				serviceContext.getUserId(), groupId,
+				null, serviceContext.getUserId(), groupId,
 				HashMapBuilder.put(
 					locale, commerceShippingEngine.getName(locale)
 				).build(),

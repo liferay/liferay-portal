@@ -496,7 +496,7 @@ public class CommerceTestUtil {
 		throws Exception {
 
 		return CommerceShippingMethodLocalServiceUtil.addCommerceShippingMethod(
-			userId, groupId, RandomTestUtil.randomLocaleStringMap(),
+			null, userId, groupId, RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), true, "fixed", null, 1,
 			RandomTestUtil.randomString());
 	}
@@ -508,8 +508,9 @@ public class CommerceTestUtil {
 		throws Exception {
 
 		return CommerceShippingMethodLocalServiceUtil.addCommerceShippingMethod(
-			userId, groupId, shippingMethodName, shippingMethodDescription,
-			active, engineKey, null, 1, RandomTestUtil.randomString());
+			null, userId, groupId, shippingMethodName,
+			shippingMethodDescription, active, engineKey, null, 1,
+			RandomTestUtil.randomString());
 	}
 
 	public static CommerceTaxFixedRate addCommerceTaxFixedRate(

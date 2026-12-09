@@ -194,7 +194,7 @@ public class CommerceOrderLocalServiceTest {
 
 		CommerceShippingMethod commerceShippingMethod =
 			_commerceShippingMethodLocalService.addCommerceShippingMethod(
-				_user.getUserId(), _commerceChannel.getGroupId(),
+				null, _user.getUserId(), _commerceChannel.getGroupId(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
 				Collections.singletonMap(

@@ -117,7 +117,7 @@ public class EditCommerceShippingMethodMVCActionCommand
 
 			commerceShippingMethod =
 				_commerceShippingMethodService.addCommerceShippingMethod(
-					commerceChannel.getGroupId(), nameMap, descriptionMap,
+					null, commerceChannel.getGroupId(), nameMap, descriptionMap,
 					active, commerceShippingMethodEngineKey, imageFile,
 					priority, trackingURL);
 		}

@@ -125,7 +125,7 @@ public class TermResourceTest extends BaseTermResourceTestCase {
 
 		_commerceShippingMethod =
 			CommerceShippingMethodLocalServiceUtil.addCommerceShippingMethod(
-				_user.getUserId(), _commerceChannel.getGroupId(),
+				null, _user.getUserId(), _commerceChannel.getGroupId(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
 				Collections.singletonMap(

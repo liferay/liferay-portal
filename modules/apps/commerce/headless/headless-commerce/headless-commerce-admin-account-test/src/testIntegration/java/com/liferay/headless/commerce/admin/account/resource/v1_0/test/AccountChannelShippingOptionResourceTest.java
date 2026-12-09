@@ -67,7 +67,7 @@ public class AccountChannelShippingOptionResourceTest
 			2, "HALF_EVEN", false, 0, true);
 		_commerceShippingMethod =
 			_commerceShippingMethodLocalService.addCommerceShippingMethod(
-				TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
+				null, TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(), true,
 				RandomTestUtil.randomString(), null,
@@ -134,7 +134,8 @@ public class AccountChannelShippingOptionResourceTest
 
 		CommerceShippingMethod commerceShippingMethod =
 			_commerceShippingMethodLocalService.addCommerceShippingMethod(
-				TestPropsValues.getUserId(), _commerceChannel.getGroupId(),
+				null, TestPropsValues.getUserId(),
+				_commerceChannel.getGroupId(),
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(), true,
 				RandomTestUtil.randomString(), null,
@@ -291,7 +292,7 @@ public class AccountChannelShippingOptionResourceTest
 
 		CommerceShippingMethod commerceShippingMethod =
 			_commerceShippingMethodLocalService.addCommerceShippingMethod(
-				TestPropsValues.getUserId(), commerceChannel.getGroupId(),
+				null, TestPropsValues.getUserId(), commerceChannel.getGroupId(),
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(), true,
 				RandomTestUtil.randomString(), null,

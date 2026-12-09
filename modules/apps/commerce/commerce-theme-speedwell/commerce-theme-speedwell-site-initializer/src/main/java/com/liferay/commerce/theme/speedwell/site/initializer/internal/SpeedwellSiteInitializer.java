@@ -879,8 +879,9 @@ public class SpeedwellSiteInitializer implements SiteInitializer {
 
 		CommerceShippingMethod commerceShippingMethod =
 			_commerceShippingMethodLocalService.addCommerceShippingMethod(
-				serviceContext.getUserId(), groupId, nameMap, descriptionMap,
-				true, shippingMethod, null, 0, StringPool.BLANK);
+				null, serviceContext.getUserId(), groupId, nameMap,
+				descriptionMap, true, shippingMethod, null, 0,
+				StringPool.BLANK);
 
 		_setCommerceShippingOption(
 			commerceShippingMethod, "Standard Delivery", StringPool.BLANK,

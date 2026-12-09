@@ -113,7 +113,7 @@ public class ShippingMethodResourceTest
 
 		CommerceShippingMethod commerceShippingMethod =
 			CommerceShippingMethodLocalServiceUtil.addCommerceShippingMethod(
-				_user.getUserId(), _commerceChannel.getGroupId(),
+				null, _user.getUserId(), _commerceChannel.getGroupId(),
 				Collections.singletonMap(
 					LocaleUtil.US, shippingMethod.getName()),
 				Collections.singletonMap(
@@ -150,7 +150,7 @@ public class ShippingMethodResourceTest
 
 		CommerceShippingMethod commerceShippingMethod =
 			CommerceShippingMethodLocalServiceUtil.addCommerceShippingMethod(
-				_user.getUserId(), _commerceChannel.getGroupId(),
+				null, _user.getUserId(), _commerceChannel.getGroupId(),
 				Collections.singletonMap(
 					LocaleUtil.US, shippingMethod.getName()),
 				Collections.singletonMap(

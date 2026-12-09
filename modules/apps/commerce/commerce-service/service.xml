@@ -1007,6 +1007,7 @@
 		<exception>DuplicateCommerceOrderTypeRel</exception>
 		<exception>DuplicateCommerceShipment</exception>
 		<exception>DuplicateCommerceShipmentItem</exception>
+		<exception>DuplicateCommerceShippingMethod</exception>
 		<exception>DuplicateCommerceShippingOptionAccountEntryRel</exception>
 		<exception>GuestCartItemMaxAllowed</exception>
 		<exception>GuestCartMaxAllowed</exception>
