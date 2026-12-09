@@ -6,13 +6,14 @@
 package com.liferay.commerce.order.content.web.internal.info.item.provider;
 
 import com.liferay.commerce.model.CommerceOrder;
-import com.liferay.commerce.service.CommerceOrderLocalService;
+import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -63,17 +64,16 @@ public class CommerceOrderInfoItemObjectProvider
 			ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
 				(ClassPKInfoItemIdentifier)infoItemIdentifier;
 
-			CommerceOrder commerceOrder =
-				_commerceOrderLocalService.fetchCommerceOrder(
+			try {
+				return _commerceOrderService.getCommerceOrder(
 					classPKInfoItemIdentifier.getClassPK());
-
-			if (commerceOrder == null) {
+			}
+			catch (PortalException portalException) {
 				throw new NoSuchInfoItemException(
 					"Unable to get commerce order " +
-						classPKInfoItemIdentifier.getClassPK());
+						classPKInfoItemIdentifier.getClassPK(),
+					portalException);
 			}
-
-			return commerceOrder;
 		}
 
 		ERCInfoItemIdentifier ercInfoItemIdentifier =
@@ -109,11 +109,22 @@ public class CommerceOrderInfoItemObjectProvider
 			}
 		}
 
-		CommerceOrder commerceOrder =
-			_commerceOrderLocalService.
-				fetchCommerceOrderByExternalReferenceCode(
+		CommerceOrder commerceOrder = null;
+
+		try {
+			commerceOrder =
+				_commerceOrderService.fetchCommerceOrderByExternalReferenceCode(
 					ercInfoItemIdentifier.getExternalReferenceCode(),
 					group.getCompanyId());
+		}
+		catch (PortalException portalException) {
+			throw new NoSuchInfoItemException(
+				StringBundler.concat(
+					"No commerce order found with company ID ",
+					group.getCompanyId(), " and external reference code ",
+					ercInfoItemIdentifier.getExternalReferenceCode()),
+				portalException);
+		}
 
 		if (commerceOrder == null) {
 			throw new NoSuchInfoItemException(
@@ -127,7 +138,7 @@ public class CommerceOrderInfoItemObjectProvider
 	}
 
 	@Reference
-	private CommerceOrderLocalService _commerceOrderLocalService;
+	private CommerceOrderService _commerceOrderService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
