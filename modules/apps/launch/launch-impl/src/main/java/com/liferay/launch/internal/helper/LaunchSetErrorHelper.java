@@ -7,8 +7,10 @@ package com.liferay.launch.internal.helper;
 
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
+import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTableUtil;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.string.StringPool;
@@ -169,11 +171,14 @@ public class LaunchSetErrorHelper {
 	}
 
 	private String _shorten(String s) {
-		if ((s == null) || (s.length() <= 65000)) {
+		int maxLength = DynamicObjectDefinitionTableUtil.getMaxLength(
+			ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT);
+
+		if ((s == null) || (s.length() <= maxLength)) {
 			return s;
 		}
 
-		int index = 65000;
+		int index = maxLength;
 
 		if (Character.isHighSurrogate(s.charAt(index - 1))) {
 			index--;
