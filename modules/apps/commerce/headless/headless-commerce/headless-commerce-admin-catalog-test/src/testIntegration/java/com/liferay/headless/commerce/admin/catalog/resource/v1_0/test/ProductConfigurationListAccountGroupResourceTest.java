@@ -15,7 +15,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPConfigurationListLocalService;
-import com.liferay.commerce.product.service.CPConfigurationListRelLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductConfigurationListAccountGroup;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
@@ -351,10 +350,6 @@ public class ProductConfigurationListAccountGroupResourceTest
 
 	@Inject
 	private CPConfigurationListLocalService _cpConfigurationListLocalService;
-
-	@Inject
-	private CPConfigurationListRelLocalService
-		_cpConfigurationListRelLocalService;
 
 	private final List<Long> _productConfigurationListAccountGroupIds =
 		new ArrayList<>();

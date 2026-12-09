@@ -13,7 +13,6 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPConfigurationListLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductConfigurationListChannel;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
@@ -232,9 +231,6 @@ public class ProductConfigurationListChannelResourceTest
 
 	@Inject
 	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Inject
-	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
 
 	@DeleteAfterTestRun
 	private CPConfigurationList _cpConfigurationList;

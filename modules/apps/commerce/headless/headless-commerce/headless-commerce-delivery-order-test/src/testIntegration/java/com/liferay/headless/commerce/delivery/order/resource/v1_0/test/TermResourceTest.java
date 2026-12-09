@@ -17,16 +17,13 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
-import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelQualifierService;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodLocalServiceUtil;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionLocalService;
-import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionQualifierService;
 import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.model.CommerceTermEntry;
 import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
@@ -431,9 +428,6 @@ public class TermResourceTest extends BaseTermResourceTestCase {
 	private CommerceOrder _commerceOrder;
 
 	@Inject
-	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
-
-	@Inject
 	private CommerceOrderLocalService _commerceOrderLocalService;
 
 	@DeleteAfterTestRun
@@ -443,20 +437,12 @@ public class TermResourceTest extends BaseTermResourceTestCase {
 	private CommercePaymentMethodGroupRelLocalService
 		_commercePaymentMethodGroupRelLocalService;
 
-	@Inject
-	private CommercePaymentMethodGroupRelQualifierService
-		_commercePaymentMethodGroupRelQualifierService;
-
 	@DeleteAfterTestRun
 	private CommerceShippingFixedOption _commerceShippingFixedOption;
 
 	@Inject
 	private CommerceShippingFixedOptionLocalService
 		_commerceShippingFixedOptionLocalService;
-
-	@Inject
-	private CommerceShippingFixedOptionQualifierService
-		_commerceShippingFixedOptionQualifierService;
 
 	@DeleteAfterTestRun
 	private CommerceShippingMethod _commerceShippingMethod;

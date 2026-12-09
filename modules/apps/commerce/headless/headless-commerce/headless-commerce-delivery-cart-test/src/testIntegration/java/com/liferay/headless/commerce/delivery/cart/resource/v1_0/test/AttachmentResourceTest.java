@@ -16,7 +16,6 @@ import com.liferay.commerce.model.CommerceOrderAttachment;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderAttachmentLocalService;
-import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.test.util.CommerceOrderAttachmentTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.headless.commerce.delivery.cart.client.dto.v1_0.Attachment;
@@ -282,8 +281,5 @@ public class AttachmentResourceTest extends BaseAttachmentResourceTestCase {
 	@Inject
 	private CommerceOrderAttachmentLocalService
 		_commerceOrderAttachmentLocalService;
-
-	@Inject
-	private CommerceOrderLocalService _commerceOrderLocalService;
 
 }

@@ -6,7 +6,6 @@
 package com.liferay.headless.commerce.admin.channel.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.commerce.currency.model.CommerceCurrency;
@@ -250,9 +249,6 @@ public class DefaultCategoryDisplayPageResourceTest
 			}
 		};
 	}
-
-	@DeleteAfterTestRun
-	private List<AssetCategory> _assetCategories = new ArrayList<>();
 
 	@DeleteAfterTestRun
 	private AssetVocabulary _assetVocabulary;

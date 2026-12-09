@@ -1332,9 +1332,6 @@ public class AccountChannelEntryResourceTest
 	private CommerceDiscount _commerceDiscount;
 
 	@DeleteAfterTestRun
-	private CommercePaymentMethodGroupRel _commercePaymentMethodGroupRel;
-
-	@DeleteAfterTestRun
 	private List<CommercePaymentMethodGroupRel>
 		_commercePaymentMethodGroupRels = new ArrayList<>();
 

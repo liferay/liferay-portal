@@ -252,9 +252,6 @@ public class DefaultProductDisplayPageResourceTest
 	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@DeleteAfterTestRun
-	private List<CommerceChannel> _commerceChannels = new ArrayList<>();
-
-	@DeleteAfterTestRun
 	private CommerceCurrency _commerceCurrency;
 
 	@DeleteAfterTestRun
