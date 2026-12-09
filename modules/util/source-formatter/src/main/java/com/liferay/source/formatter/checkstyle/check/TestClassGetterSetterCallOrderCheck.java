@@ -97,8 +97,8 @@ public class TestClassGetterSetterCallOrderCheck extends BaseCheck {
 		log(
 			detailAST, _MSG_MOVE_GETTER_CALL,
 			variableName + ".get" + getterMethodNameSuffix,
-			String.valueOf(getStartLineNumber(detailAST)),
-			String.valueOf(getStartLineNumber(firstSetterCallDetailAST)));
+			getStartLineNumber(detailAST),
+			getStartLineNumber(firstSetterCallDetailAST));
 	}
 
 	private String _getKey(DetailAST methodCallDetailAST) {
