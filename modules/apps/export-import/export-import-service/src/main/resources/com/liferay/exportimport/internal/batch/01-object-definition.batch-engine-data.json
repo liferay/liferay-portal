@@ -221,7 +221,7 @@
 					"DBType": "String",
 					"businessType": "Text",
 					"externalReferenceCode": "NAME",
-					"indexed": false,
+					"indexed": true,
 					"indexedAsKeyword": false,
 					"label": {
 						"en_US": "Name"
