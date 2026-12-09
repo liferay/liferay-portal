@@ -11,7 +11,7 @@
 ViewTagsDisplayContext viewTagsDisplayContext = (ViewTagsDisplayContext)request.getAttribute(ViewTagsDisplayContext.class.getName());
 %>
 
-<div class="cms-section">
+<div class="cms-fds-full-bleed cms-section">
 	<div id="<%= CMSSiteInitializerFDSNames.CATEGORIZATION_SECTION %>">
 		<react:component
 			module="{ViewTags} from site-cms-site-initializer"
