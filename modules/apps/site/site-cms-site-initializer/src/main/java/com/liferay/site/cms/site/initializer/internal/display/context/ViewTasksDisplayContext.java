@@ -46,7 +46,8 @@ public class ViewTasksDisplayContext {
 			"/o/search/v1.0/search?emptySearch=true&entryClassNames=",
 			KaleoTaskInstanceToken.class.getName(),
 			"&filter=(cmpProjectTask eq true or cmsTask eq true)&nestedFields=",
-			"embedded,embedded.objectReviewed&nestedFieldsDepth=2");
+			"embedded,embedded.objectReviewed&nestedFieldsDepth=2&sort=",
+			"dateModified:desc");
 	}
 
 	public String getAllTasksHTML() {
