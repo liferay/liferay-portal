@@ -151,12 +151,15 @@ public class AuthVerifierFilterTest {
 
 	@Test
 	public void testHttpsRequiredWithHttpRequestAndXForwardedHostAndXForwardedPort() {
+		String[] virtualHostsValidHosts = PropsValues.VIRTUAL_HOSTS_VALID_HOSTS;
 		boolean webServerForwardedHostEnabled =
 			PropsValues.WEB_SERVER_FORWARDED_HOST_ENABLED;
 		boolean webServerForwardedPortEnabled =
 			PropsValues.WEB_SERVER_FORWARDED_PORT_ENABLED;
 
 		try {
+			_setPortalProperty(
+				"VIRTUAL_HOSTS_VALID_HOSTS", new String[] {"test.liferay.com"});
 			_setPortalProperty(
 				"WEB_SERVER_FORWARDED_HOST_ENABLED", Boolean.TRUE);
 			_setPortalProperty(
@@ -171,6 +174,8 @@ public class AuthVerifierFilterTest {
 			_processFilter();
 		}
 		finally {
+			_setPortalProperty(
+				"VIRTUAL_HOSTS_VALID_HOSTS", virtualHostsValidHosts);
 			_setPortalProperty(
 				"WEB_SERVER_FORWARDED_HOST_ENABLED",
 				webServerForwardedHostEnabled);
