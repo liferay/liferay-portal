@@ -22,20 +22,16 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ArrayUtil;
 
-import java.util.Map;
-
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
  */
 @Component(
-	configurationPid = "com.liferay.document.library.web.internal.configuration.CacheControlConfiguration",
 	property = "http.header.name=" + HttpHeaders.CACHE_CONTROL,
 	service = FileEntryHttpHeaderCustomizer.class
 )
@@ -55,21 +51,14 @@ public class CacheControlFileEntryHttpHeaderCustomizer
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
+	protected void activate(BundleContext bundleContext) {
 		_cacheControlConfigurationHelper = new CacheControlConfigurationHelper(
-			bundleContext, properties);
+			bundleContext);
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_cacheControlConfigurationHelper.destroy();
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_cacheControlConfigurationHelper.modified(properties);
 	}
 
 	private String _getHttpHeaderValue(FileEntry fileEntry, String currentValue)
