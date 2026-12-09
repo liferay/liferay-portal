@@ -66,8 +66,9 @@ public class DLFileEntryModelListenerTest {
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), _group.getGroupId(),
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			RandomTestUtil.randomString(), ContentTypes.IMAGE_JPEG,
-			RandomTestUtil.randomBytes(), null, null, null, serviceContext);
+			RandomTestUtil.randomString(),
+			ContentTypes.APPLICATION_OCTET_STREAM, RandomTestUtil.randomBytes(),
+			null, null, null, serviceContext);
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
