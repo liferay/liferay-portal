@@ -8,12 +8,15 @@ package com.liferay.account.internal.search.spi.model.permission;
 import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountEntryOrganizationRel;
+import com.liferay.account.model.AccountEntryOrganizationRelTable;
 import com.liferay.account.model.AccountEntryUserRel;
 import com.liferay.account.service.AccountEntryOrganizationRelLocalService;
 import com.liferay.account.service.AccountEntryUserRelLocalService;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.OrganizationTable;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
@@ -23,11 +26,10 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.permission.OrganizationPermissionUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.search.spi.model.permission.contributor.SearchPermissionFilterContributor;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -109,37 +111,10 @@ public class UserSearchPermissionFilterContributor
 					continue;
 				}
 
-				Set<Organization> organizations = new HashSet<>();
-
-				List<Organization> suborganizations =
-					_organizationLocalService.getSuborganizations(
-						companyId, userOrgId);
-
-				while (!suborganizations.isEmpty()) {
-					organizations.addAll(suborganizations);
-
-					suborganizations =
-						_organizationLocalService.getSuborganizations(
-							suborganizations);
-				}
-
-				for (Organization organization : organizations) {
-					List<AccountEntryOrganizationRel>
-						accountEntryOrganizationRels =
-							_accountEntryOrganizationRelLocalService.
-								getAccountEntryOrganizationRelsByOrganizationId(
-									organization.getOrganizationId());
-
-					for (AccountEntryOrganizationRel
-							accountEntryOrganizationRel :
-								accountEntryOrganizationRels) {
-
-						termsFilter.addValue(
-							String.valueOf(
-								accountEntryOrganizationRel.
-									getAccountEntryId()));
-					}
-				}
+				termsFilter.addValues(
+					ArrayUtil.toStringArray(
+						_getSuborganizationsAccountEntryIds(
+							companyId, userOrgId)));
 			}
 
 			if (!termsFilter.isEmpty()) {
@@ -155,6 +130,32 @@ public class UserSearchPermissionFilterContributor
 
 	@Reference
 	protected RoleLocalService roleLocalService;
+
+	private List<Long> _getSuborganizationsAccountEntryIds(
+			long companyId, long organizationId)
+		throws Exception {
+
+		Organization organization = _organizationLocalService.getOrganization(
+			organizationId);
+
+		return _accountEntryOrganizationRelLocalService.dslQuery(
+			DSLQueryFactoryUtil.selectDistinct(
+				AccountEntryOrganizationRelTable.INSTANCE.accountEntryId
+			).from(
+				AccountEntryOrganizationRelTable.INSTANCE
+			).innerJoinON(
+				OrganizationTable.INSTANCE,
+				OrganizationTable.INSTANCE.organizationId.eq(
+					AccountEntryOrganizationRelTable.INSTANCE.organizationId)
+			).where(
+				OrganizationTable.INSTANCE.companyId.eq(
+					companyId
+				).and(
+					OrganizationTable.INSTANCE.treePath.like(
+						organization.getTreePath() + "%/")
+				)
+			));
+	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		UserSearchPermissionFilterContributor.class);
