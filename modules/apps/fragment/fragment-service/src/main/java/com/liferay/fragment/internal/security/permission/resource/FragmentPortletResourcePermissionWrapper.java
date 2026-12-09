@@ -8,6 +8,7 @@ package com.liferay.fragment.internal.security.permission.resource;
 import com.liferay.exportimport.kernel.staging.permission.StagingPermission;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.constants.FragmentPortletKeys;
+import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -52,6 +53,11 @@ public class FragmentPortletResourcePermissionWrapper
 
 			if (group != null) {
 				groupId = group.getGroupId();
+			}
+			else if (permissionChecker.getCompanyId() !=
+						PortalInstancePool.getDefaultCompanyId()) {
+
+				return false;
 			}
 			else {
 				User user = permissionChecker.getUser();
