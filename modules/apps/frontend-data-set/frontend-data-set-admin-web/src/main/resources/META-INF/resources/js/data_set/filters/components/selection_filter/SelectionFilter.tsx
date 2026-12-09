@@ -15,6 +15,7 @@ import React, {useState} from 'react';
 
 import CheckboxMultiSelect from '../../../../components/CheckboxMultiSelect';
 import RequiredMark from '../../../../components/RequiredMark';
+import hasTokens from '../../../../utils/hasTokens';
 import {
 	ESelectionFilterSourceType,
 	IField,
@@ -84,7 +85,9 @@ function Body({
 	const [picklists, setPicklists] = useState<IPickList[]>();
 	const [preselectedValueInput, setPreselectedValueInput] = useState('');
 	const [preselectedValues, setPreselectedValues] = useState<TItem[]>(
-		JSON.parse(filter?.preselectedValues || '[]')
+		hasTokens(filter?.source)
+			? []
+			: JSON.parse(filter?.preselectedValues || '[]')
 	);
 	const [selectedField, setSelectedField] = useState<IField | undefined>(
 		filter
@@ -125,6 +128,8 @@ function Body({
 
 	const isValidSingleMode =
 		multiple || (!multiple && !(preselectedValues.length > 1));
+
+	const sourceTokensPresent = hasTokens(source);
 
 	const isi18nFilterLabelsValid = (
 		i18nFilterLabels: Partial<Liferay.Language.FullyLocalizedValue<string>>
@@ -500,6 +505,11 @@ function Body({
 										setSource(
 											`/o${selectedRESTApplication.replace('v1.0', '')}${selectedRESTEndpoint}`
 										);
+
+										if (hasTokens(selectedRESTEndpoint)) {
+											setPreselectedValueInput('');
+											setPreselectedValues([]);
+										}
 									}
 
 									setSourceValidationError(false);
@@ -571,9 +581,15 @@ function Body({
 
 										<CheckboxMultiSelect
 											allowsCustomLabel={false}
+											aria-describedby={
+												sourceTokensPresent
+													? `${preselectedValuesFormElementId}Help`
+													: undefined
+											}
 											aria-label={Liferay.Language.get(
 												'preselected-values'
 											)}
+											disabled={sourceTokensPresent}
 											inputName={
 												preselectedValuesFormElementId
 											}
@@ -593,6 +609,16 @@ function Body({
 											sourceItems={filteredSourceItems}
 											value={preselectedValueInput}
 										/>
+
+										{sourceTokensPresent && (
+											<ClayForm.Text
+												id={`${preselectedValuesFormElementId}Help`}
+											>
+												{Liferay.Language.get(
+													'unable-to-preselect-values-for-an-endpoint-with-tokens'
+												)}
+											</ClayForm.Text>
+										)}
 
 										{!isValidSingleMode && (
 											<ClayForm.FeedbackGroup>
