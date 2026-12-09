@@ -21,7 +21,11 @@ import {ApiHelpers} from '../../../helpers/ApiHelpers';
 import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
+import addApprovedStructuredContent from '../../../utils/structured-content/addApprovedStructuredContent';
+import getBasicWebContentStructureId from '../../../utils/structured-content/getBasicWebContentStructureId';
 import {waitForAlert} from '../../../utils/waitForAlert';
+import {waitForPageToBeLoaded} from '../../../utils/waitForPageToBeLoaded';
+import {journalPagesTest} from '../../journal-web/main/fixtures/journalPagesTest';
 import {pagesPagesTest} from '../../layout-admin-web/main/fixtures/pagesPagesTest';
 import {
 	ANIMAL_01_FRIENDLY_URL,
@@ -38,14 +42,16 @@ const test = mergeTests(
 		'LPD-60546': {enabled: true},
 	}),
 	isolatedSiteTest,
+	journalPagesTest,
 	loginTest(),
 	pageEditorPagesTest,
 	pageManagementSiteTest,
 	pagesPagesTest
 );
 
-async function addDefaultAnimalDisplayPageTemplate(
+async function addDefaultJournalArticleDisplayPageTemplate(
 	apiHelpers: ApiHelpers,
+	classTypeKey: string,
 	displayPageTemplateName: string,
 	site: Site
 ) {
@@ -57,7 +63,7 @@ async function addDefaultAnimalDisplayPageTemplate(
 		await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addDisplayPageLayoutPageTemplateEntry(
 			{
 				classNameId: className.classNameId,
-				classTypeKey: ANIMAL_DDM_STRUCTURE_KEY,
+				classTypeKey,
 				groupId: site.id,
 				name: displayPageTemplateName,
 			}
@@ -206,8 +212,9 @@ test.describe('General', () => {
 
 			const displayPageTemplateName = getRandomString();
 
-			await addDefaultAnimalDisplayPageTemplate(
+			await addDefaultJournalArticleDisplayPageTemplate(
 				apiHelpers,
+				ANIMAL_DDM_STRUCTURE_KEY,
 				displayPageTemplateName,
 				pageManagementSite
 			);
@@ -291,8 +298,9 @@ test.describe('General', () => {
 
 			const displayPageTemplateName = getRandomString();
 
-			await addDefaultAnimalDisplayPageTemplate(
+			await addDefaultJournalArticleDisplayPageTemplate(
 				apiHelpers,
+				ANIMAL_DDM_STRUCTURE_KEY,
 				displayPageTemplateName,
 				pageManagementSite
 			);
@@ -425,8 +433,9 @@ test.describe('General', () => {
 
 			const displayPageTemplateName = getRandomString();
 
-			await addDefaultAnimalDisplayPageTemplate(
+			await addDefaultJournalArticleDisplayPageTemplate(
 				apiHelpers,
+				ANIMAL_DDM_STRUCTURE_KEY,
 				displayPageTemplateName,
 				pageManagementSite
 			);
@@ -505,6 +514,64 @@ test.describe('General', () => {
 			await expect(
 				page.getByText(displayPageTemplateName, {exact: true})
 			).not.toBeVisible();
+		}
+	);
+
+	test(
+		'Show one success toast after editing a web content from its display page',
+		{tag: '@LPD-120169'},
+		async ({apiHelpers, journalEditArticlePage, page, site}) => {
+
+			// Create a web content with a default display page template
+
+			await addDefaultJournalArticleDisplayPageTemplate(
+				apiHelpers,
+				'BASIC-WEB-CONTENT',
+				getRandomString(),
+				site
+			);
+
+			const articleTitle = getRandomString();
+
+			await addApprovedStructuredContent({
+				apiHelpers,
+				contentStructureId:
+					await getBasicWebContentStructureId(apiHelpers),
+				siteId: site.id,
+				title: articleTitle,
+			});
+
+			// Edit the web content from its display page
+
+			await page.goto(`/web${site.friendlyUrlPath}/w/${articleTitle}`);
+
+			await clickAndExpectToBeVisible({
+				autoClick: true,
+				target: page.getByRole('menuitem', {
+					name: 'Edit ' + articleTitle,
+				}),
+				trigger: page
+					.locator('.control-menu-nav-item')
+					.getByLabel('Edit', {exact: true}),
+			});
+
+			await journalEditArticlePage.fillTitle(getRandomString());
+
+			await journalEditArticlePage.publishArticle(true);
+
+			// Check that the display page shows one success toast
+
+			await waitForAlert(
+				page,
+				'Success:Your request completed successfully.',
+				{autoClose: false}
+			);
+
+			await waitForPageToBeLoaded(page);
+
+			expect(
+				await page.locator('.alert-success').allInnerTexts()
+			).toEqual(['Success:Your request completed successfully.']);
 		}
 	);
 });

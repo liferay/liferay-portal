@@ -92,6 +92,7 @@ public class UpdateArticleMVCActionCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120169")
 	public void testProcessAction() throws Exception {
 		_processAction(_getMockLiferayPortletActionRequest());
 
@@ -133,6 +134,15 @@ public class UpdateArticleMVCActionCommandTest {
 			"refererPlid", String.valueOf(layout.getPlid()));
 
 		_processAction(mockLiferayPortletActionRequest);
+
+		Assert.assertTrue(
+			SessionMessages.contains(
+				mockLiferayPortletActionRequest.getHttpServletRequest(),
+				portletResource + "requestProcessed"));
+		Assert.assertFalse(
+			SessionMessages.contains(
+				mockLiferayPortletActionRequest,
+				portletResource + "requestProcessed"));
 
 		JournalArticle journalArticle2 =
 			_journalArticleLocalService.fetchArticleByUrlTitle(
