@@ -396,6 +396,7 @@ function CMSFileSelectorModal({
 							id: 0,
 							title: url,
 						},
+						source: 'url',
 						title: url,
 					},
 				]);

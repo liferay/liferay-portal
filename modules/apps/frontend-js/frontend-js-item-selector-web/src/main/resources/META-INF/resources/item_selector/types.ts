@@ -66,6 +66,7 @@ export interface CMSFile {
 		title: string;
 		videoURL?: string;
 	};
+	source?: 'url';
 	title: string;
 }
 

@@ -637,6 +637,7 @@ describe('openCMSFileSelectorModal', () => {
 							id: 0,
 							title: 'https://example.com/photo.jpg',
 						},
+						source: 'url',
 						title: 'https://example.com/photo.jpg',
 					},
 				]);
