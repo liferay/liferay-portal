@@ -229,6 +229,16 @@ function main {
 		echo "Using ${shared_gradle_cache} as the shared Gradle build cache"
 	fi
 
+	mkdir -p build/pr-check
+
+	local run_id
+
+	run_id=$(date +%s)-$$-${RANDOM}
+
+	echo "${run_id}" > build/pr-check/run-id.txt
+
+	echo "pr-check run ${run_id}"
+
 	echo "These are the messages of the commits the branch adds:"
 
 	if ! git log --first-parent --format="commit %h%n%B" --no-merges --no-show-signature --reverse "${merge_base}..HEAD"

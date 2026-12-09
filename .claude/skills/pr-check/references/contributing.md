@@ -6,7 +6,7 @@ Read this before you add or change a validation, a script, or a rule in `SKILL.m
 
 A run takes four steps, which **Steps** in `SKILL.md` lists:
 
-1. [set_up_branch.sh](../set_up_branch.sh) checks that the branch is a clean feature branch, rebases it onto the latest base branch, checks that `ci:forward` can merge it, and prints the commit messages for the wording check. A branch that already holds commits of the forward target that the base branch lacks is rebased onto the forward target instead, and its diff is taken against that, which `${BASE_REF}` records. The script takes the `liferay-portal-ee` settings only when a remote points at that repository and the branch shares history with local `master-private`. When it finds a remote for the base, it refuses a branch that shares no history with the base or adds more than 500 commits over it, since such a branch did not start from the base. It looks for the base branch on `upstream` first, then on any remote that points at the repository. With neither, it rebases nothing and runs neither check, and it stops unless the branch already sits on the local base branch.
+1. [set_up_branch.sh](../set_up_branch.sh) checks that the branch is a clean feature branch, rebases it onto the latest base branch, checks that `ci:forward` can merge it, names the run for `record_run.sh`, and prints the commit messages for the wording check. A branch that already holds commits of the forward target that the base branch lacks is rebased onto the forward target instead, and its diff is taken against that, which `${BASE_REF}` records. The script takes the `liferay-portal-ee` settings only when a remote points at that repository and the branch shares history with local `master-private`. When it finds a remote for the base, it refuses a branch that shares no history with the base or adds more than 500 commits over it, since such a branch did not start from the base. It looks for the base branch on `upstream` first, then on any remote that points at the repository. With neither, it rebases nothing and runs neither check, and it stops unless the branch already sits on the local base branch.
 
 1. [set_up_validations.sh](../set_up_validations.sh) selects the validations the diff needs, writes the sections each one runs, and runs the shared builds they need.
 
@@ -20,9 +20,11 @@ The four scripts the runner calls to set up and run validations, `run_static_val
 
 A run keeps its working files under `${REPO_ROOT}/build/pr-check`, which `.gitignore` covers:
 
-- `pr-reviewer` holds PR Reviewer's verdicts, which `record_run.sh` reads for its token count.
+- `pr-reviewer` holds PR Reviewer's verdicts, which `record_run.sh` reads for its token count. Only the verdicts newer than `run-id.txt` count, so a run that skips PR Reviewer never inherits the previous run's tokens.
 
-- `run.json` holds what `record_run.sh` recorded, which is the tested SHA, the minutes, the model, a hash of the skill, and the tokens of the runner, the subagents, and PR Reviewer.
+- `run-id.txt` holds the run ID that `set_up_branch.sh` printed as `pr-check run <id>`, which `record_run.sh` uses to find the transcript of the run.
+
+- `run.json` holds what `record_run.sh` recorded for the run alone, which is the tested SHA, the minutes, the model, a hash of the skill, and the tokens of the runner, the subagents, and PR Reviewer.
 
 - `sections/<folder>/<validation file name>` holds the **Command** and **Autocommit** sections of each validation, which is all its subagent reads.
 
@@ -248,7 +250,19 @@ For `find_modules.sh`, cover:
 
 - Poshi and `portal-web/test`.
 
-For `record_run.sh`, run it with `CLAUDE_CODE_SESSION_ID` set to a finished session, and confirm that the token counts it writes to `build/pr-check/run.json` match a sum of the same transcripts made another way. Run it again with no session, and confirm that it writes `null` rather than a count.
+For `record_run.sh`, build a fixture `CLAUDE_CONFIG_DIR` with a session file at `projects/<project>/<session>.jsonl` and, for each subagent, `<session>/subagents/agent-<id>.jsonl` beside an `agent-<id>.meta.json` that holds `spawnDepth` and, below depth 1, `parentAgentId`. Give every request a unique `requestId` and print `pr-check run <id>` in a tool result, in the transcript of the runner, right after the assistant entry that holds its `tool_use`. Run it with `CLAUDE_CODE_SESSION_ID` set to the fixture session from a temporary repository whose `build/pr-check/run-id.txt` holds that ID, under `/bin/bash`, and confirm that the figures in `build/pr-check/run.json` match a hand sum for each of these cases:
+
+- A top level session that runs pr-check twice counts only the second run, and only the subagents started after it.
+
+- A subagent runner counts its own requests from the run on and its own subagents started after that, and leaves out its requests before the run and its subagents started before it.
+
+- Two subagent runners at once, run from two checkouts with their own `run-id.txt`, never count each other's requests or subagents.
+
+- A session with no `subagents` directory writes `0` for `tokens.subagents` and prints nothing on stderr.
+
+- With no session, no `run-id.txt`, or a run ID that no transcript holds, it writes `null` for `minutes`, `model`, `tokens.main`, and `tokens.subagents` rather than a count.
+
+- A PR Reviewer verdict older than `run-id.txt` is not counted, and a newer one is.
 
 For `run_static_validations.sh`, run it after `set_up_validations.sh` on a branch that selects every static validation and on one that plants a finding for one of them. Confirm that it prints a line for every selected validation marked static in `SKILL.md`, which is `<name> PASS` for each clean one, and `<name> needs a subagent` for the planted one and for one whose **Command** it cannot run. Confirm too that it stops on a merge base that does not resolve and when no selection exists. When a change touches a static validation's **Command**, run it on the same branches, since a block that stops setting `${FINDINGS}` drops out of the script and goes back to a subagent.
 
@@ -336,7 +350,7 @@ git cherry-pick $(git log --format=%H --grep="^<ticket> " --reverse master)
 
 Report, for every case and both sides, the total tokens, the sum of `tokens.main`, `tokens.reviewer`, and `tokens.subagents` in `build/pr-check/run.json`, the wall time, and the verdict of each validation. Explain in the pull request description any case whose total tokens rise by more than 10% and any verdict that changes. A verdict that changes is a regression unless the base run had it wrong, so name the case and say why.
 
-For each run, record the wall time of the whole run and of each shared precondition, and the tokens the runner, the subagents, and PR Reviewer used. `build/pr-check/run.json` holds those counts for the run that wrote it. Start each measured run in a new session, since `record_run.sh` counts every request of the session that runs it, including any work done before `/pr-check`, and counts its minutes from the session's first message. To count them another way, a headless session writes its transcript to `~/.claude/projects/<project>/<session>.jsonl` and each subagent's to `~/.claude/projects/<project>/<session>/subagents`, and the sum of the input, cache write, and cache read tokens of each distinct request across those files is the total. PR Reviewer's `review.sh` sessions keep no transcript, and its `--json` output carries their tokens instead.
+For each run, record the wall time of the whole run and of each shared precondition, and the tokens the runner, the subagents, and PR Reviewer used. `build/pr-check/run.json` holds those counts for the run that wrote it. `run.json` counts from the request that ran `set_up_branch.sh`, so work done earlier in the session is not part of it. To count them another way, a headless session writes its transcript to `~/.claude/projects/<project>/<session>.jsonl` and each subagent's to `~/.claude/projects/<project>/<session>/subagents`, and the sum of the input, cache write, and cache read tokens of each distinct request across those files is the total. That sums the whole session, so it matches `run.json` only for a session that did nothing else. PR Reviewer's `review.sh` sessions keep no transcript, and its `--json` output carries their tokens instead.
 
 Identical runs differ, mostly in how many requests the subagents make, so a difference of a few hundred thousand tokens in the subagents can be noise. Run each side more than once when the difference you claim is that small.
 
