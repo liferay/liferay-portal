@@ -94,6 +94,9 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				"(emailAddress eq 'user@liferay.com')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(firstName eq 'test\\u0027')", _userAttributes));
+		Assert.assertFalse(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(jobTitle eq 'aaa')", _userAttributes));
 		Assert.assertFalse(
 			UserSegmentsEntryMembershipChecker.isMember(
@@ -408,6 +411,22 @@ public class UserSegmentsEntryMembershipCheckerTest {
 			Exception.class,
 			() -> UserSegmentsEntryMembershipChecker.isMember(
 				"''.getClass()", _userAttributes));
+	}
+
+	@Test
+	public void testIsMemberWithUnsupportedFilter() throws Exception {
+		Assert.assertThrows(
+			IllegalArgumentException.class,
+			() -> UserSegmentsEntryMembershipChecker.isMember(
+				"(firstName eq 'test'')", _userAttributes));
+		Assert.assertThrows(
+			IllegalArgumentException.class,
+			() -> UserSegmentsEntryMembershipChecker.isMember(
+				"(firstName ne 'test')", _userAttributes));
+		Assert.assertThrows(
+			IllegalArgumentException.class,
+			() -> UserSegmentsEntryMembershipChecker.isMember(
+				"startswith(firstName, 'test')", _userAttributes));
 	}
 
 	private static final DateFormat _dateFormat = new SimpleDateFormat(
