@@ -5,10 +5,15 @@
 
 package com.liferay.layout.markdown.internal.servlet.filter;
 
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
+import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
-import com.liferay.layout.markdown.renderer.MarkdownRenderer;
+import com.liferay.layout.markdown.converter.LayoutMarkdownConverter;
+import com.liferay.layout.renderer.LayoutPreviewRenderer;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -26,6 +31,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.servlet.filters.BasePortalFilter;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -157,9 +163,41 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 			return null;
 		}
 
-		return _markdownRenderer.render(
+		return _render(
 			new InfoItemReference(Layout.class.getName(), layout.getPlid()),
 			_getLocale(httpServletRequest, layout));
+	}
+
+	private long _getClassPK(InfoItemReference infoItemReference) {
+		InfoItemIdentifier infoItemIdentifier =
+			infoItemReference.getInfoItemIdentifier();
+
+		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
+			throw new IllegalArgumentException(
+				"Unsupported info item identifier " + infoItemIdentifier);
+		}
+
+		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
+			(ClassPKInfoItemIdentifier)infoItemIdentifier;
+
+		return classPKInfoItemIdentifier.getClassPK();
+	}
+
+	private String _render(
+			InfoItemReference infoItemReference, Locale locale)
+		throws Exception {
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
+
+			long classPK = _getClassPK(infoItemReference);
+
+			return _layoutMarkdownConverter.convert(
+				_layoutPreviewRenderer.renderContent(
+					_layoutLocalService.getLayout(classPK), locale,
+					_segmentsExperienceLocalService.
+						fetchDefaultSegmentsExperienceId(classPK)));
+		}
 	}
 
 	@Reference
@@ -169,13 +207,19 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 	private LayoutLocalService _layoutLocalService;
 
 	@Reference
+	private LayoutMarkdownConverter _layoutMarkdownConverter;
+
+	@Reference
 	private LayoutPermission _layoutPermission;
 
 	@Reference
-	private MarkdownRenderer _markdownRenderer;
+	private LayoutPreviewRenderer _layoutPreviewRenderer;
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

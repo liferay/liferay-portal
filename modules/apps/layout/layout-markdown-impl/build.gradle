@@ -6,7 +6,6 @@ dependencies {
 	compileOnly group: "org.osgi", name: "osgi.core", version: "6.0.0"
 	compileOnly project(":apps:info:info-api")
 	compileOnly project(":apps:layout:layout-api")
-	compileOnly project(":apps:layout:layout-markdown-api")
 	compileOnly project(":apps:layout:layout-markdown-converter-api")
 	compileOnly project(":apps:segments:segments-api")
 	compileOnly project(":core:petra:petra-lang")
