@@ -10,11 +10,13 @@ import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.application.list.display.context.logic.test.application.list.ApplicationsMenuTestPanelApp;
+import com.liferay.application.list.display.context.logic.test.constants.ApplicationsMenuTestPortletKeys;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -56,11 +58,24 @@ public class PanelAppRegistryTest {
 	public void testGetFirstAvailablePanelApp() throws PortalException {
 		User user = TestPropsValues.getUser();
 
+		PermissionChecker permissionChecker =
+			PermissionCheckerFactoryUtil.create(user);
+
 		PanelApp panelApp = _panelAppRegistry.getFirstAvailablePanelApp(
-			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS,
-			PermissionCheckerFactoryUtil.create(user), user.getGroup());
+			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS, permissionChecker,
+			user.getGroup());
 
 		Assert.assertTrue(panelApp instanceof ApplicationsMenuTestPanelApp);
+
+		panelApp = _panelAppRegistry.getFirstAvailablePanelApp(
+			ApplicationsMenuTestPortletKeys.APPLICATIONS_MENU_TEST_PORTLET,
+			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS, permissionChecker,
+			user.getGroup());
+
+		Assert.assertNotNull(panelApp);
+		Assert.assertNotEquals(
+			ApplicationsMenuTestPortletKeys.APPLICATIONS_MENU_TEST_PORTLET,
+			panelApp.getPortletId());
 	}
 
 	@Test
