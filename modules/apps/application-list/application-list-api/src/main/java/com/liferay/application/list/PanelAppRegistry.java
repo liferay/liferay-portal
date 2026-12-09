@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -52,19 +53,29 @@ public class PanelAppRegistry {
 		String parentPanelCategoryKey, PermissionChecker permissionChecker,
 		Group group) {
 
-		PanelApp panelApp = getFirstPanelApp(
-			parentPanelCategoryKey, permissionChecker, group);
+		return getFirstAvailablePanelApp(
+			null, parentPanelCategoryKey, permissionChecker, group);
+	}
 
-		if (panelApp != null) {
-			return panelApp;
+	public PanelApp getFirstAvailablePanelApp(
+		String excludedPortletId, String parentPanelCategoryKey,
+		PermissionChecker permissionChecker, Group group) {
+
+		for (PanelApp panelApp : getPanelApps(parentPanelCategoryKey)) {
+			if (!Objects.equals(panelApp.getPortletId(), excludedPortletId) &&
+				_isShow(panelApp, permissionChecker, group)) {
+
+				return panelApp;
+			}
 		}
 
 		for (PanelCategory panelCategory :
 				PanelCategoryRegistryUtil.getChildPanelCategories(
 					parentPanelCategoryKey)) {
 
-			panelApp = getFirstAvailablePanelApp(
-				panelCategory.getKey(), permissionChecker, group);
+			PanelApp panelApp = getFirstAvailablePanelApp(
+				excludedPortletId, panelCategory.getKey(), permissionChecker,
+				group);
 
 			if (panelApp != null) {
 				return panelApp;
@@ -142,27 +153,7 @@ public class PanelAppRegistry {
 		}
 
 		return ListUtil.filter(
-			panelApps,
-			panelApp -> {
-				try {
-					for (PanelAppShowFilter panelAppShowFilter :
-							_serviceTrackerList) {
-
-						if (!panelAppShowFilter.isShow(
-								panelApp, permissionChecker, group)) {
-
-							return false;
-						}
-					}
-
-					return panelApp.isShow(permissionChecker, group);
-				}
-				catch (PortalException portalException) {
-					_log.error(portalException);
-				}
-
-				return false;
-			});
+			panelApps, panelApp -> _isShow(panelApp, permissionChecker, group));
 	}
 
 	public int getPanelAppsNotificationsCount(
@@ -254,6 +245,27 @@ public class PanelAppRegistry {
 	@Deactivate
 	protected void deactivate() {
 		_activationScope.close();
+	}
+
+	private boolean _isShow(
+		PanelApp panelApp, PermissionChecker permissionChecker, Group group) {
+
+		try {
+			for (PanelAppShowFilter panelAppShowFilter : _serviceTrackerList) {
+				if (!panelAppShowFilter.isShow(
+						panelApp, permissionChecker, group)) {
+
+					return false;
+				}
+			}
+
+			return panelApp.isShow(permissionChecker, group);
+		}
+		catch (PortalException portalException) {
+			_log.error(portalException);
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
