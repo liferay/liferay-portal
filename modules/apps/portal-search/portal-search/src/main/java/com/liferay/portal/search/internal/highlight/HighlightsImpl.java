@@ -28,7 +28,7 @@ public class HighlightsImpl implements Highlights {
 	@Deprecated
 	@Override
 	public HighlightBuilder builder() {
-		return new HighlightImpl.HighlightBuilderImpl();
+		return new Highlight.Builder();
 	}
 
 	/**

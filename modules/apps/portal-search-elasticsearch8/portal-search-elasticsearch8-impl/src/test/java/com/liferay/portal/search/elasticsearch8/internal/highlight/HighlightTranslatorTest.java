@@ -21,7 +21,6 @@ import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.highlight.FieldConfigBuilder;
 import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.portal.search.internal.highlight.FieldConfigImpl;
-import com.liferay.portal.search.internal.highlight.HighlightImpl;
 import com.liferay.portal.search.query.Query;
 import com.liferay.portal.search.query.StringQuery;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -569,10 +568,9 @@ public class HighlightTranslatorTest {
 	}
 
 	private Highlight _buildHighlight(HighlightPrototype highlightPrototype) {
-		HighlightImpl.HighlightBuilderImpl highlightBuilderImpl =
-			new HighlightImpl.HighlightBuilderImpl();
+		Highlight.Builder builder = new Highlight.Builder();
 
-		return highlightBuilderImpl.boundaryChars(
+		return builder.boundaryChars(
 			highlightPrototype._boundaryChars
 		).boundaryMaxScan(
 			highlightPrototype._boundaryMaxScan

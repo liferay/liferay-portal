@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.internal.highlight.FieldConfigImpl;
-import com.liferay.portal.search.internal.highlight.HighlightImpl;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.MatchQuery;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -161,14 +160,14 @@ public class SearchSearchRequestAssemblerTest {
 	public void testHighlightObjectCarriesHighlightQuery() {
 		SearchSearchRequest searchSearchRequest = _createSearchSearchRequest();
 
-		HighlightImpl.HighlightBuilderImpl highlightBuilderImpl =
-			new HighlightImpl.HighlightBuilderImpl();
+		com.liferay.portal.search.highlight.Highlight.Builder builder =
+			new com.liferay.portal.search.highlight.Highlight.Builder();
 
 		FieldConfigImpl.FieldConfigBuilderImpl fieldConfigBuilderImpl =
 			new FieldConfigImpl.FieldConfigBuilderImpl(_FIELD_NAME);
 
 		searchSearchRequest.setHighlight(
-			highlightBuilderImpl.fieldConfigs(
+			builder.fieldConfigs(
 				Collections.singletonList(fieldConfigBuilderImpl.build())
 			).build());
 

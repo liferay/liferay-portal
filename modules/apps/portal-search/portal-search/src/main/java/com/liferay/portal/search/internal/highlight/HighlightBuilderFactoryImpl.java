@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.highlight;
 
+import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.portal.search.highlight.HighlightBuilder;
 import com.liferay.portal.search.highlight.HighlightBuilderFactory;
 
@@ -18,7 +19,7 @@ public class HighlightBuilderFactoryImpl implements HighlightBuilderFactory {
 
 	@Override
 	public HighlightBuilder builder() {
-		return new HighlightImpl.HighlightBuilderImpl();
+		return new Highlight.Builder();
 	}
 
 }
