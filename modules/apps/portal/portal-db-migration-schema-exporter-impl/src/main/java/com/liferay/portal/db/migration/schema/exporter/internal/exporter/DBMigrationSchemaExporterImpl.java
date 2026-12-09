@@ -27,8 +27,10 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.io.File;
+import java.io.IOException;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -52,20 +54,30 @@ public class DBMigrationSchemaExporterImpl
 	implements DBMigrationSchemaExporter {
 
 	@Override
-	public DBMigrationSchemaExportResult export(String exportFilesPath)
+	public DBMigrationSchemaExportResult export(String exportFilesDirName)
 		throws Exception {
+
+		File directory = new File(exportFilesDirName);
+
+		exportFilesDirName = FileUtil.getAbsolutePath(directory);
+
+		if (!exportFilesDirName.startsWith(
+				PropsValues.LIFERAY_HOME + StringPool.SLASH) ||
+			!Validator.isFilePath(exportFilesDirName, false)) {
+
+			throw new IOException(
+				"Invalid directory name " + exportFilesDirName);
+		}
 
 		if (_log.isInfoEnabled()) {
 			_log.info("Start database schema definition export");
 		}
 
-		File directory = new File(exportFilesPath);
-
 		SQLWriter sqlWriter = new SQLWriter();
 
 		List<String> fileNames = sqlWriter.writeFiles(directory);
 
-		String reportFileName = _generateReport(exportFilesPath);
+		String reportFileName = _generateReport(exportFilesDirName);
 
 		if (_log.isInfoEnabled()) {
 			_log.info(

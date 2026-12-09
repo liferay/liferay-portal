@@ -13,7 +13,7 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface DBMigrationSchemaExporter {
 
-	public DBMigrationSchemaExportResult export(String exportFilesPath)
+	public DBMigrationSchemaExportResult export(String exportFilesDirName)
 		throws Exception;
 
 }
