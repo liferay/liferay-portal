@@ -257,4 +257,4 @@ public class AvailabilityEstimate implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1759758269
+// LIFERAY-REST-BUILDER-HASH:-557941117

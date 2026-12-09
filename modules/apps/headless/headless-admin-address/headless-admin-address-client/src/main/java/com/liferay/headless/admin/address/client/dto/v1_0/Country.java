@@ -478,4 +478,4 @@ public class Country implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:784543278
+// LIFERAY-REST-BUILDER-HASH:1847487590

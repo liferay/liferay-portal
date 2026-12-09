@@ -287,4 +287,4 @@ public class Region implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:936993654
+// LIFERAY-REST-BUILDER-HASH:1983664302

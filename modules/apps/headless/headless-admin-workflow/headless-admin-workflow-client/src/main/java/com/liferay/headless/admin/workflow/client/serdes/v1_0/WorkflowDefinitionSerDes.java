@@ -96,7 +96,7 @@ public class WorkflowDefinitionSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(workflowDefinition.getCreator()));
+			sb.append(workflowDefinition.getCreator());
 		}
 
 		if (workflowDefinition.getDateCreated() != null) {
@@ -820,4 +820,4 @@ public class WorkflowDefinitionSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:250236148
+// LIFERAY-REST-BUILDER-HASH:1653401236

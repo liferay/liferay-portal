@@ -225,4 +225,4 @@ public class FormRecord implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-100367671
+// LIFERAY-REST-BUILDER-HASH:870709519

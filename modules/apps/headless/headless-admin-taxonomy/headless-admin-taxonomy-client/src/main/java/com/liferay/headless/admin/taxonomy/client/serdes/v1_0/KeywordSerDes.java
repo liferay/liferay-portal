@@ -104,7 +104,7 @@ public class KeywordSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(keyword.getCreator()));
+			sb.append(keyword.getCreator());
 		}
 
 		if (keyword.getDateCreated() != null) {
@@ -633,4 +633,4 @@ public class KeywordSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1410714440
+// LIFERAY-REST-BUILDER-HASH:800952860

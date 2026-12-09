@@ -353,4 +353,4 @@ public class Keyword implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:530311646
+// LIFERAY-REST-BUILDER-HASH:882142832

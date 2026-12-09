@@ -107,7 +107,7 @@ public class WarehouseSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(warehouse.getCreator()));
+			sb.append(warehouse.getCreator());
 		}
 
 		if (warehouse.getDateCreated() != null) {
@@ -827,4 +827,4 @@ public class WarehouseSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:669307514
+// LIFERAY-REST-BUILDER-HASH:2003520690

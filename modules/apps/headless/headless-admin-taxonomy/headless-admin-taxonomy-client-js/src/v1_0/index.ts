@@ -14,7 +14,6 @@
 
 	export {AssetLibrary} from './models/AssetLibrary';
 	export {AssetType} from './models/AssetType';
-	export {Creator} from './models/Creator';
 	export {Facet} from './models/Facet';
 	export {FacetValue} from './models/FacetValue';
 	export {Keyword} from './models/Keyword';

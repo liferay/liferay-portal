@@ -83,7 +83,7 @@ public class WorkflowTaskSerDes {
 
 			sb.append("\"assigneePerson\": ");
 
-			sb.append(String.valueOf(workflowTask.getAssigneePerson()));
+			sb.append(workflowTask.getAssigneePerson());
 		}
 
 		if (workflowTask.getAssigneeRoles() != null) {
@@ -123,7 +123,7 @@ public class WorkflowTaskSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(workflowTask.getCreator()));
+			sb.append(workflowTask.getCreator());
 		}
 
 		if (workflowTask.getDateCompletion() != null) {
@@ -880,4 +880,4 @@ public class WorkflowTaskSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2108303470
+// LIFERAY-REST-BUILDER-HASH:500943592

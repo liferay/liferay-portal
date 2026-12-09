@@ -79,7 +79,7 @@ public class OptionSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(option.getCreator()));
+			sb.append(option.getCreator());
 		}
 
 		if (option.getCustomFields() != null) {
@@ -745,4 +745,4 @@ public class OptionSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:356410016
+// LIFERAY-REST-BUILDER-HASH:1979709990

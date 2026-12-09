@@ -114,7 +114,7 @@ public class SkuSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(sku.getCreator()));
+			sb.append(sku.getCreator());
 		}
 
 		if (sku.getCustomFields() != null) {
@@ -1487,4 +1487,4 @@ public class SkuSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2128807821
+// LIFERAY-REST-BUILDER-HASH:11792879

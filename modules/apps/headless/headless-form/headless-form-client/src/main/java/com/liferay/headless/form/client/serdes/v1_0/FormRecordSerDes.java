@@ -59,7 +59,7 @@ public class FormRecordSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(formRecord.getCreator()));
+			sb.append(formRecord.getCreator());
 		}
 
 		if (formRecord.getDateCreated() != null) {
@@ -437,4 +437,4 @@ public class FormRecordSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-581229938
+// LIFERAY-REST-BUILDER-HASH:406747336

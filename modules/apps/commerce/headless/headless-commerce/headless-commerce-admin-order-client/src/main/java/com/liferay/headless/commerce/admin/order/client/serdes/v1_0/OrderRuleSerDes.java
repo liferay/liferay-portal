@@ -111,7 +111,7 @@ public class OrderRuleSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(orderRule.getCreator()));
+			sb.append(orderRule.getCreator());
 		}
 
 		if (orderRule.getDateCreated() != null) {
@@ -979,4 +979,4 @@ public class OrderRuleSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1532148556
+// LIFERAY-REST-BUILDER-HASH:-552511894

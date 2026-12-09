@@ -428,4 +428,4 @@ public class OrderType implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:855312633
+// LIFERAY-REST-BUILDER-HASH:-1593559281

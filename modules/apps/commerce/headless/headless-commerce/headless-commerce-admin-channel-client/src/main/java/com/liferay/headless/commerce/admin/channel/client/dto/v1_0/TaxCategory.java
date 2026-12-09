@@ -258,4 +258,4 @@ public class TaxCategory implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1133202813
+// LIFERAY-REST-BUILDER-HASH:-175835855

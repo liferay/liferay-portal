@@ -437,4 +437,4 @@ public class Currency implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:882713457
+// LIFERAY-REST-BUILDER-HASH:-2078013487

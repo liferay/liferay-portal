@@ -503,4 +503,4 @@ public class WorkflowTask implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-892370803
+// LIFERAY-REST-BUILDER-HASH:-258060357

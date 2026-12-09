@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import com.liferay.headless.delivery.dto.v1_0.Creator;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -1173,7 +1174,7 @@ public class AssetLibrary implements Serializable {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(creator));
+			sb.append(creator);
 		}
 
 		Long creatorUserId = getCreatorUserId();
@@ -1622,4 +1623,4 @@ public class AssetLibrary implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1640342727
+// LIFERAY-REST-BUILDER-HASH:196676994

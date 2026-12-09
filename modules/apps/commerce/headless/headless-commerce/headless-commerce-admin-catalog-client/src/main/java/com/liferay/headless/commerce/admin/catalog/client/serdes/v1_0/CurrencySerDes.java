@@ -84,7 +84,7 @@ public class CurrencySerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(currency.getCreator()));
+			sb.append(currency.getCreator());
 		}
 
 		if (currency.getDateCreated() != null) {
@@ -637,4 +637,4 @@ public class CurrencySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-823921653
+// LIFERAY-REST-BUILDER-HASH:-884312499

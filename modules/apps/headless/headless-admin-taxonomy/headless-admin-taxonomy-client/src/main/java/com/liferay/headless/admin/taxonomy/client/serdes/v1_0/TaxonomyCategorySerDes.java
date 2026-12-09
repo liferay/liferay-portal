@@ -107,7 +107,7 @@ public class TaxonomyCategorySerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(taxonomyCategory.getCreator()));
+			sb.append(taxonomyCategory.getCreator());
 		}
 
 		if (taxonomyCategory.getDateCreated() != null) {
@@ -1093,4 +1093,4 @@ public class TaxonomyCategorySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:228215305
+// LIFERAY-REST-BUILDER-HASH:-1495587825

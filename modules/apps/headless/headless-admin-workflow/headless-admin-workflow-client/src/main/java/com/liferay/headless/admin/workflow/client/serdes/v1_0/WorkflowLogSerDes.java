@@ -60,7 +60,7 @@ public class WorkflowLogSerDes {
 
 			sb.append("\"auditPerson\": ");
 
-			sb.append(String.valueOf(workflowLog.getAuditPerson()));
+			sb.append(workflowLog.getAuditPerson());
 		}
 
 		if (workflowLog.getCommentLog() != null) {
@@ -123,7 +123,7 @@ public class WorkflowLogSerDes {
 
 			sb.append("\"person\": ");
 
-			sb.append(String.valueOf(workflowLog.getPerson()));
+			sb.append(workflowLog.getPerson());
 		}
 
 		if (workflowLog.getPreviousPerson() != null) {
@@ -133,7 +133,7 @@ public class WorkflowLogSerDes {
 
 			sb.append("\"previousPerson\": ");
 
-			sb.append(String.valueOf(workflowLog.getPreviousPerson()));
+			sb.append(workflowLog.getPreviousPerson());
 		}
 
 		if (workflowLog.getPreviousRole() != null) {
@@ -622,4 +622,4 @@ public class WorkflowLogSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:818705852
+// LIFERAY-REST-BUILDER-HASH:146011690

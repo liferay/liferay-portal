@@ -78,7 +78,7 @@ public class RoleSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(role.getCreator()));
+			sb.append(role.getCreator());
 		}
 
 		if (role.getDateCreated() != null) {
@@ -476,4 +476,4 @@ public class RoleSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1032092769
+// LIFERAY-REST-BUILDER-HASH:-1676582215

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import com.liferay.headless.delivery.dto.v1_0.Creator;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -161,9 +162,7 @@ public class Option implements Serializable {
 	@JsonIgnore
 	private Supplier<Long> _catalogIdSupplier;
 
-	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "User who created the option. Read-only; embedded through the `creator` nested field."
-	)
+	@io.swagger.v3.oas.annotations.media.Schema
 	@Valid
 	public Creator getCreator() {
 		if (_creatorSupplier != null) {
@@ -198,10 +197,8 @@ public class Option implements Serializable {
 		};
 	}
 
-	@GraphQLField(
-		description = "User who created the option. Read-only; embedded through the `creator` nested field."
-	)
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	@GraphQLField
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Creator creator;
 
 	@JsonIgnore
@@ -988,7 +985,7 @@ public class Option implements Serializable {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(creator));
+			sb.append(creator);
 		}
 
 		com.liferay.portal.vulcan.custom.field.CustomField[] customFields =
@@ -1384,4 +1381,4 @@ public class Option implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1971486775
+// LIFERAY-REST-BUILDER-HASH:916900313

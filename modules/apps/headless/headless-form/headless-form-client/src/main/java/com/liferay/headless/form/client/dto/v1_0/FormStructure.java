@@ -310,4 +310,4 @@ public class FormStructure implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1930870888
+// LIFERAY-REST-BUILDER-HASH:-2098381982

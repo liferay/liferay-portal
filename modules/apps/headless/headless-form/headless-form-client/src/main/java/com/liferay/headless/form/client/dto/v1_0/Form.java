@@ -393,4 +393,4 @@ public class Form implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1754775558
+// LIFERAY-REST-BUILDER-HASH:-124355712

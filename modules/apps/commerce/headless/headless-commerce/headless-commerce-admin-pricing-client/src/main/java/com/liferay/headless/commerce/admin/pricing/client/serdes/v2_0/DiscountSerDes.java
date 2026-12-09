@@ -117,7 +117,7 @@ public class DiscountSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(discount.getCreator()));
+			sb.append(discount.getCreator());
 		}
 
 		if (discount.getCustomFields() != null) {
@@ -1576,4 +1576,4 @@ public class DiscountSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-338022315
+// LIFERAY-REST-BUILDER-HASH:-1643715213

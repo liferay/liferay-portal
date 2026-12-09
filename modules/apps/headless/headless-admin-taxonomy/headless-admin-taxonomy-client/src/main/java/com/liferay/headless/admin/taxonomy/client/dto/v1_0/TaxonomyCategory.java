@@ -694,4 +694,4 @@ public class TaxonomyCategory implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-976253364
+// LIFERAY-REST-BUILDER-HASH:-1820037410

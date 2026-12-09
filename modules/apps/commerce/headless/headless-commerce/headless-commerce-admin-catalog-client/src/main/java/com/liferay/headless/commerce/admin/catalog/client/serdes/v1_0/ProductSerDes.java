@@ -208,7 +208,7 @@ public class ProductSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(product.getCreator()));
+			sb.append(product.getCreator());
 		}
 
 		if (product.getCustomFields() != null) {
@@ -2195,4 +2195,4 @@ public class ProductSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:223042506
+// LIFERAY-REST-BUILDER-HASH:1994810026

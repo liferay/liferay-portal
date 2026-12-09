@@ -1326,4 +1326,4 @@ public class Product implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-636597727
+// LIFERAY-REST-BUILDER-HASH:-1569700335

@@ -93,7 +93,7 @@ public class TermSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(term.getCreator()));
+			sb.append(term.getCreator());
 		}
 
 		if (term.getDateCreated() != null) {
@@ -825,4 +825,4 @@ public class TermSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1365845976
+// LIFERAY-REST-BUILDER-HASH:903753748

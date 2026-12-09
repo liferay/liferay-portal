@@ -79,7 +79,7 @@ public class OrderTypeSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(orderType.getCreator()));
+			sb.append(orderType.getCreator());
 		}
 
 		if (orderType.getCustomFields() != null) {
@@ -718,4 +718,4 @@ public class OrderTypeSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-384672049
+// LIFERAY-REST-BUILDER-HASH:-1481250275

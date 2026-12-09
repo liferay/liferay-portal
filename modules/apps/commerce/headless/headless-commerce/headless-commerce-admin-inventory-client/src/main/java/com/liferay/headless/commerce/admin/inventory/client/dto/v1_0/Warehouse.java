@@ -506,4 +506,4 @@ public class Warehouse implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-177853368
+// LIFERAY-REST-BUILDER-HASH:1144618754

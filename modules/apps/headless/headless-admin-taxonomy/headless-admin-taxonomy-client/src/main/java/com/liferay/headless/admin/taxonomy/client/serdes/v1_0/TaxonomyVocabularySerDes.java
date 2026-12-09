@@ -158,7 +158,7 @@ public class TaxonomyVocabularySerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(taxonomyVocabulary.getCreator()));
+			sb.append(taxonomyVocabulary.getCreator());
 		}
 
 		if (taxonomyVocabulary.getDateCreated() != null) {
@@ -1017,4 +1017,4 @@ public class TaxonomyVocabularySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2027080689
+// LIFERAY-REST-BUILDER-HASH:2081024601

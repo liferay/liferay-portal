@@ -60,7 +60,7 @@ public class AvailabilityEstimateSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(availabilityEstimate.getCreator()));
+			sb.append(availabilityEstimate.getCreator());
 		}
 
 		if (availabilityEstimate.getDateCreated() != null) {
@@ -485,4 +485,4 @@ public class AvailabilityEstimateSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-881096953
+// LIFERAY-REST-BUILDER-HASH:-1047504539

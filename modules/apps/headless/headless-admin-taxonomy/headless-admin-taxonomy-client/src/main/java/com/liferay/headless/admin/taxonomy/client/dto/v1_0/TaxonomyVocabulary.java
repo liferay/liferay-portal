@@ -658,4 +658,4 @@ public class TaxonomyVocabulary implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:266360813
+// LIFERAY-REST-BUILDER-HASH:-1920711209

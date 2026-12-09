@@ -5,7 +5,6 @@
 
 	import {AssetLibrary} from '../models/AssetLibrary';
 	import {AssetType} from '../models/AssetType';
-	import {Creator} from '../models/Creator';
 	import {Facet} from '../models/Facet';
 	import {FacetValue} from '../models/FacetValue';
 	import {Keyword} from '../models/Keyword';
@@ -54,7 +53,6 @@ const primitives = new Set([
 const typeMap: {[index: string]: any} = {
 	AssetLibrary,
 	AssetType,
-	Creator,
 	Facet,
 	FacetValue,
 	Keyword,

@@ -107,7 +107,7 @@ public class AssetLibrarySerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(assetLibrary.getCreator()));
+			sb.append(assetLibrary.getCreator());
 		}
 
 		if (assetLibrary.getCreatorUserId() != null) {
@@ -943,4 +943,4 @@ public class AssetLibrarySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1916701982
+// LIFERAY-REST-BUILDER-HASH:-693543440

@@ -173,7 +173,7 @@ public class InstanceSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(instance.getCreator()));
+			sb.append(instance.getCreator());
 		}
 
 		if (instance.getDateCompletion() != null) {
@@ -841,4 +841,4 @@ public class InstanceSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-569838225
+// LIFERAY-REST-BUILDER-HASH:-1717671755

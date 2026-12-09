@@ -978,4 +978,4 @@ public class Sku implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1908031600
+// LIFERAY-REST-BUILDER-HASH:-1056907248

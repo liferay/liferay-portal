@@ -508,4 +508,4 @@ public class Term implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1918954916
+// LIFERAY-REST-BUILDER-HASH:-740149390

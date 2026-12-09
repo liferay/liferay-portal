@@ -554,4 +554,4 @@ public class OrderRule implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1588310711
+// LIFERAY-REST-BUILDER-HASH:-229889805

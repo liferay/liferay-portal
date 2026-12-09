@@ -453,4 +453,4 @@ public class Catalog implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:275393180
+// LIFERAY-REST-BUILDER-HASH:-1992446974

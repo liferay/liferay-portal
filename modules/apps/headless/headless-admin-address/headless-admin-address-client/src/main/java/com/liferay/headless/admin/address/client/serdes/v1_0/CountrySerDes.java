@@ -107,7 +107,7 @@ public class CountrySerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(country.getCreator()));
+			sb.append(country.getCreator());
 		}
 
 		if (country.getDateCreated() != null) {
@@ -785,4 +785,4 @@ public class CountrySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1570286083
+// LIFERAY-REST-BUILDER-HASH:-569140753

@@ -591,4 +591,4 @@ public class AssetLibrary implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:279296314
+// LIFERAY-REST-BUILDER-HASH:1614461882

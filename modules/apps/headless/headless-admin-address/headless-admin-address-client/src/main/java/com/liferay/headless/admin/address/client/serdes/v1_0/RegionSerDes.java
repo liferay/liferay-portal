@@ -78,7 +78,7 @@ public class RegionSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(region.getCreator()));
+			sb.append(region.getCreator());
 		}
 
 		if (region.getDateCreated() != null) {
@@ -496,4 +496,4 @@ public class RegionSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-468461155
+// LIFERAY-REST-BUILDER-HASH:-1297256895

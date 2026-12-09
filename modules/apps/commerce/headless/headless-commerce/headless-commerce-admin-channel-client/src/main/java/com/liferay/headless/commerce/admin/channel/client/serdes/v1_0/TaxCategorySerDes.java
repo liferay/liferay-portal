@@ -60,7 +60,7 @@ public class TaxCategorySerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(taxCategory.getCreator()));
+			sb.append(taxCategory.getCreator());
 		}
 
 		if (taxCategory.getDateCreated() != null) {
@@ -473,4 +473,4 @@ public class TaxCategorySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-805073875
+// LIFERAY-REST-BUILDER-HASH:1706045185

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import com.liferay.headless.delivery.dto.v1_0.Creator;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -756,7 +757,7 @@ public class WorkflowLog implements Serializable {
 
 			sb.append("\"auditPerson\": ");
 
-			sb.append(String.valueOf(auditPerson));
+			sb.append(auditPerson);
 		}
 
 		String commentLog = getCommentLog();
@@ -828,7 +829,7 @@ public class WorkflowLog implements Serializable {
 
 			sb.append("\"person\": ");
 
-			sb.append(String.valueOf(person));
+			sb.append(person);
 		}
 
 		Creator previousPerson = getPreviousPerson();
@@ -840,7 +841,7 @@ public class WorkflowLog implements Serializable {
 
 			sb.append("\"previousPerson\": ");
 
-			sb.append(String.valueOf(previousPerson));
+			sb.append(previousPerson);
 		}
 
 		Role previousRole = getPreviousRole();
@@ -1120,4 +1121,4 @@ public class WorkflowLog implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-336510154
+// LIFERAY-REST-BUILDER-HASH:-1240293799

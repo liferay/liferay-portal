@@ -388,4 +388,4 @@ public class Channel implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1366996572
+// LIFERAY-REST-BUILDER-HASH:-123057114

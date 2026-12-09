@@ -468,4 +468,4 @@ public class WorkflowDefinition implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1536366703
+// LIFERAY-REST-BUILDER-HASH:967293887

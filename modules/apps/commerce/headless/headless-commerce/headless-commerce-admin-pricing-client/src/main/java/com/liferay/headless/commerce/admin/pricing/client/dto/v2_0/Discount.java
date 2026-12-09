@@ -927,4 +927,4 @@ public class Discount implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1421403943
+// LIFERAY-REST-BUILDER-HASH:1159848981

@@ -60,7 +60,7 @@ public class LanguageOverrideSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(languageOverride.getCreator()));
+			sb.append(languageOverride.getCreator());
 		}
 
 		if (languageOverride.getDateCreated() != null) {
@@ -436,4 +436,4 @@ public class LanguageOverrideSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1518022537
+// LIFERAY-REST-BUILDER-HASH:-70914683

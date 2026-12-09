@@ -104,7 +104,7 @@ public class CatalogSerDes {
 
 			sb.append("\"creator\": ");
 
-			sb.append(String.valueOf(catalog.getCreator()));
+			sb.append(catalog.getCreator());
 		}
 
 		if (catalog.getCurrencyCode() != null) {
@@ -680,4 +680,4 @@ public class CatalogSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-24211672
+// LIFERAY-REST-BUILDER-HASH:-1263636428
