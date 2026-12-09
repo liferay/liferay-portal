@@ -253,7 +253,12 @@ public class EditRolePermissionsNavigationDisplayContext {
 		return ListUtil.filter(
 			_panelAppRegistry.getPanelApps(panelCategory),
 			panelApp -> !ArrayUtil.contains(
-				_HOME_PORTLET_IDS, panelApp.getPortletId()));
+				new String[] {
+					ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
+					ApplicationsMenuPortletKeys.COMMERCE_HOME,
+					ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
+				},
+				panelApp.getPortletId()));
 	}
 
 	private NavigationItem _getPanelAppsNavigationItem(
@@ -680,12 +685,6 @@ public class EditRolePermissionsNavigationDisplayContext {
 
 		return Objects.equals(portletId, DepotPortletKeys.DEPOT_SETTINGS);
 	}
-
-	private static final String[] _HOME_PORTLET_IDS = {
-		ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
-		ApplicationsMenuPortletKeys.COMMERCE_HOME,
-		ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
-	};
 
 	private final Boolean _accountRoleGroupScope;
 	private String _backURL;

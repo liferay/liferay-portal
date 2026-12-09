@@ -17,11 +17,14 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
-import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -53,12 +56,33 @@ public class HomeResourcePermissionUpgradeProcessTest {
 			_addResourcePermission(name, ActionKeys.VIEW);
 		}
 
-		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
-			_upgradeStepRegistrator,
-			"com.liferay.product.navigation.applications.menu.web.internal." +
-				"upgrade.v1_0_0.HomeResourcePermissionUpgradeProcess");
+		List<UpgradeStep> upgradeSteps = new ArrayList<>();
 
-		upgradeProcess.upgrade();
+		_upgradeStepRegistrator.register(
+			new UpgradeStepRegistrator.Registry() {
+
+				@Override
+				public void register(
+					String fromSchemaVersionString,
+					String toSchemaVersionString,
+					UpgradeStep... schemaUpgradeSteps) {
+				}
+
+				@Override
+				public void registerReleaseCreationUpgradeSteps(
+					UpgradeStep... releaseCreationUpgradeSteps) {
+
+					Collections.addAll(
+						upgradeSteps, releaseCreationUpgradeSteps);
+				}
+
+			});
+
+		UpgradeStep upgradeStep = upgradeSteps.get(0);
+
+		upgradeStep.upgrade();
+
+		Assert.assertEquals(upgradeSteps.toString(), 1, upgradeSteps.size());
 
 		_multiVMPool.clear();
 
