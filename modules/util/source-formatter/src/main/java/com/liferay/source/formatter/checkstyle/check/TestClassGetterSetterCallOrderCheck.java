@@ -57,11 +57,21 @@ public class TestClassGetterSetterCallOrderCheck extends BaseCheck {
 		}
 
 		DetailAST firstSetterCallDetailAST = null;
+		DetailAST previousSiblingDetailAST = detailAST;
 
-		DetailAST previousSiblingDetailAST = _getPreviousStatementDetailAST(
-			detailAST);
+		while (true) {
+			previousSiblingDetailAST =
+				previousSiblingDetailAST.getPreviousSibling();
 
-		while (previousSiblingDetailAST != null) {
+			if ((previousSiblingDetailAST == null) ||
+				(previousSiblingDetailAST.getType() != TokenTypes.SEMI)) {
+
+				break;
+			}
+
+			previousSiblingDetailAST =
+				previousSiblingDetailAST.getPreviousSibling();
+
 			String setterMethodNameSuffix = _getSetterMethodNameSuffix(
 				previousSiblingDetailAST, variableName);
 
@@ -78,9 +88,6 @@ public class TestClassGetterSetterCallOrderCheck extends BaseCheck {
 			}
 
 			firstSetterCallDetailAST = previousSiblingDetailAST;
-
-			previousSiblingDetailAST = _getPreviousStatementDetailAST(
-				previousSiblingDetailAST);
 		}
 
 		if (firstSetterCallDetailAST == null) {
@@ -179,18 +186,6 @@ public class TestClassGetterSetterCallOrderCheck extends BaseCheck {
 		}
 
 		return methodName.substring(prefix.length());
-	}
-
-	private DetailAST _getPreviousStatementDetailAST(DetailAST detailAST) {
-		DetailAST previousSiblingDetailAST = detailAST.getPreviousSibling();
-
-		if ((previousSiblingDetailAST == null) ||
-			(previousSiblingDetailAST.getType() != TokenTypes.SEMI)) {
-
-			return null;
-		}
-
-		return previousSiblingDetailAST.getPreviousSibling();
 	}
 
 	private String _getSetterMethodNameSuffix(
