@@ -7,7 +7,7 @@ import ClayIcon from '@clayui/icon';
 import ClayLink from '@clayui/link';
 import classNames from 'classnames';
 import {openConfirmModal} from 'frontend-js-components-web';
-import {navigate} from 'frontend-js-web';
+import {getObjectValueFromPath, navigate} from 'frontend-js-web';
 import React, {useContext} from 'react';
 
 import FrontendDataSetContext from '../FrontendDataSetContext';
@@ -53,6 +53,7 @@ function ActionLinkRenderer({
 		onInfoPanelToggleButtonClick,
 		openModal,
 		openSidePanel,
+		selectItems,
 		selectable,
 		selectedItemsKey,
 		selectedItemsValue,
@@ -102,6 +103,15 @@ function ActionLinkRenderer({
 			}
 			else if (currentAction?.target === 'infoPanel') {
 				event.preventDefault();
+
+				const itemValue = getObjectValueFromPath({
+					object: itemData,
+					path: selectedItemsKey,
+				});
+
+				if (!selectedItemsValue?.includes(itemValue)) {
+					selectItems(itemValue, true, itemData);
+				}
 
 				onInfoPanelToggleButtonClick();
 			}

@@ -194,4 +194,62 @@ describe('ActionLinkRenderer', () => {
 
 		expect(recentlyVisited.get(FDS_NAME)).toEqual([]);
 	});
+
+	describe('with an info panel action', () => {
+		function renderInfoPanelLink({selectedItemsValue = [] as number[]}) {
+			const onInfoPanelToggleButtonClick = jest.fn();
+			const selectItems = jest.fn();
+
+			render(
+				<FrontendDataSetContext.Provider
+					value={
+						{
+							id: FDS_NAME,
+							onInfoPanelToggleButtonClick,
+							selectItems,
+							selectable: true,
+							selectedItemsKey: 'id',
+							selectedItemsValue,
+						} as any
+					}
+				>
+					<ActionLinkRenderer
+						actions={[
+							{
+								data: {id: 'infoPanel'},
+								href: '',
+								label: 'View Details',
+								target: 'infoPanel',
+							},
+						]}
+						itemData={ITEM_DATA}
+						itemId={ITEM_DATA.id}
+						value="Blogs"
+					/>
+				</FrontendDataSetContext.Provider>
+			);
+
+			return {onInfoPanelToggleButtonClick, selectItems};
+		}
+
+		it('selects the item and toggles the info panel', async () => {
+			const {onInfoPanelToggleButtonClick, selectItems} =
+				renderInfoPanelLink({});
+
+			await userEvent.click(screen.getByRole('link'));
+
+			expect(selectItems).toHaveBeenCalledWith(1, true, ITEM_DATA);
+			expect(onInfoPanelToggleButtonClick).toHaveBeenCalledTimes(1);
+		});
+
+		it('does not select an item that is already selected', async () => {
+			const {onInfoPanelToggleButtonClick, selectItems} =
+				renderInfoPanelLink({selectedItemsValue: [1]});
+
+			await userEvent.click(screen.getByRole('link'));
+
+			expect(selectItems).not.toHaveBeenCalled();
+			expect(onInfoPanelToggleButtonClick).toHaveBeenCalledTimes(1);
+		});
+	});
 });
