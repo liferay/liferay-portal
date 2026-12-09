@@ -80,4 +80,4 @@ public interface CommerceTaxCategoryMappingService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1948591063
+// LIFERAY-SERVICE-BUILDER-HASH:-457272686

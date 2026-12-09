@@ -7,8 +7,12 @@ package com.liferay.commerce.tax.service.impl;
 
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
+import com.liferay.commerce.tax.exception.NoSuchTaxMethodException;
 import com.liferay.commerce.tax.model.CommerceTaxCategoryMapping;
+import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.base.CommerceTaxCategoryMappingServiceBaseImpl;
+import com.liferay.commerce.tax.service.persistence.CommerceTaxMethodPersistence;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -41,6 +45,7 @@ public class CommerceTaxCategoryMappingServiceImpl
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
+		_checkCommerceTaxMethod(commerceTaxMethodId, groupId);
 
 		return commerceTaxCategoryMappingLocalService.
 			addCommerceTaxCategoryMapping(
@@ -85,6 +90,7 @@ public class CommerceTaxCategoryMappingServiceImpl
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
+		_checkCommerceTaxMethod(commerceTaxMethodId, groupId);
 
 		return commerceTaxCategoryMappingPersistence.countByCommerceTaxMethodId(
 			commerceTaxMethodId);
@@ -97,6 +103,7 @@ public class CommerceTaxCategoryMappingServiceImpl
 		throws PortalException {
 
 		_checkCommerceChannel(groupId);
+		_checkCommerceTaxMethod(commerceTaxMethodId, groupId);
 
 		return commerceTaxCategoryMappingPersistence.findByCommerceTaxMethodId(
 			commerceTaxMethodId, start, end, orderByComparator);
@@ -126,6 +133,20 @@ public class CommerceTaxCategoryMappingServiceImpl
 			getPermissionChecker(), commerceChannel, ActionKeys.UPDATE);
 	}
 
+	private void _checkCommerceTaxMethod(long commerceTaxMethodId, long groupId)
+		throws PortalException {
+
+		CommerceTaxMethod commerceTaxMethod =
+			_commerceTaxMethodPersistence.findByPrimaryKey(commerceTaxMethodId);
+
+		if (commerceTaxMethod.getGroupId() != groupId) {
+			throw new NoSuchTaxMethodException(
+				StringBundler.concat(
+					"No CommerceTaxMethod exists with the primary key ",
+					commerceTaxMethodId, " in group ", groupId));
+		}
+	}
+
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
 
@@ -134,5 +155,8 @@ public class CommerceTaxCategoryMappingServiceImpl
 	)
 	private ModelResourcePermission<CommerceChannel>
 		_commerceChannelModelResourcePermission;
+
+	@Reference
+	private CommerceTaxMethodPersistence _commerceTaxMethodPersistence;
 
 }
