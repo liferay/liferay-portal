@@ -144,33 +144,34 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 			return null;
 		}
 
-		Layout layout = _fetchLayout(
-			companyId, requestURI.substring(friendlyURLPathPrefix.length()));
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
 
-		if ((layout == null) || layout.isDraftLayout() || layout.isSystem() ||
-			!layout.isPublished() || !layout.isTypeContent() ||
-			!GetterUtil.getBoolean(
-				layout.getTypeSettingsProperty(
-					LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED)) ||
-			!_layoutPermission.contains(
-				PermissionCheckerFactoryUtil.create(
-					_userLocalService.getGuestUser(companyId)),
-				layout, ActionKeys.VIEW)) {
+			Layout layout = _fetchLayout(
+				companyId,
+				requestURI.substring(friendlyURLPathPrefix.length()));
 
-			return null;
+			if ((layout == null) || layout.isDraftLayout() ||
+				layout.isSystem() || !layout.isPublished() ||
+				!layout.isTypeContent() ||
+				!GetterUtil.getBoolean(
+					layout.getTypeSettingsProperty(
+						LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED)) ||
+				!_layoutPermission.contains(
+					PermissionCheckerFactoryUtil.create(
+						_userLocalService.getGuestUser(companyId)),
+					layout, ActionKeys.VIEW)) {
+
+				return null;
+			}
+
+			return _layoutMarkdownConverter.convert(
+				_layoutPreviewRenderer.renderContent(
+					_layoutLocalService.getLayout(layout.getPlid()),
+					_getLocale(httpServletRequest, layout),
+					_segmentsExperienceLocalService.
+						fetchDefaultSegmentsExperienceId(layout.getPlid())));
 		}
-
-		return _render(layout, _getLocale(httpServletRequest, layout));
-	}
-
-	private String _render(Layout layout, Locale locale) throws Exception {
-		long plid = layout.getPlid();
-
-		return _layoutMarkdownConverter.convert(
-			_layoutPreviewRenderer.renderContent(
-				_layoutLocalService.getLayout(plid), locale,
-				_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-					plid)));
 	}
 
 	@Reference
