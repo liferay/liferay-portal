@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 /**
  * @author Alessio Antonio Rendina
@@ -32,6 +33,49 @@ public class BillingAddressUtil {
 			CommerceOrderService commerceOrderService,
 			CountryService countryService, ServiceContext serviceContext)
 		throws Exception {
+
+		if (Validator.isNotNull(billingAddress.getExternalReferenceCode())) {
+			CommerceAddress commerceAddress =
+				commerceAddressService.
+					fetchCommerceAddressByExternalReferenceCode(
+						billingAddress.getExternalReferenceCode(),
+						commerceOrder.getCompanyId());
+
+			if ((commerceAddress != null) &&
+				(commerceAddress.getCommerceAddressId() !=
+					commerceOrder.getBillingAddressId())) {
+
+				if (commerceAddress.getStatus() ==
+						WorkflowConstants.STATUS_EMPTY) {
+
+					Country country = CountryLocalServiceUtil.getCountryByA2(
+						commerceOrder.getCompanyId(),
+						billingAddress.getCountryISOCode());
+
+					commerceAddress =
+						commerceAddressService.updateCommerceAddress(
+							billingAddress.getExternalReferenceCode(),
+							commerceAddress.getCommerceAddressId(),
+							country.getCountryId(),
+							_getRegionId(billingAddress, null, country),
+							billingAddress.getCity(),
+							billingAddress.getDescription(),
+							billingAddress.getName(),
+							billingAddress.getPhoneNumber(),
+							billingAddress.getStreet1(),
+							billingAddress.getStreet2(),
+							billingAddress.getStreet3(),
+							billingAddress.getSubtype(),
+							CommerceAddressConstants.
+								ADDRESS_TYPE_BILLING_AND_SHIPPING,
+							billingAddress.getZip(), serviceContext);
+				}
+
+				return commerceOrderService.updateBillingAddress(
+					commerceOrder.getCommerceOrderId(),
+					commerceAddress.getCommerceAddressId());
+			}
+		}
 
 		if (commerceOrder.getBillingAddressId() > 0) {
 			return _updateCommerceOrderBillingAddress(

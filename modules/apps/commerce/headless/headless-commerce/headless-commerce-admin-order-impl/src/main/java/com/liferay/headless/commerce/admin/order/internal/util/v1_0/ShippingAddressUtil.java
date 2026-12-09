@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 /**
  * @author Alessio Antonio Rendina
@@ -31,6 +32,49 @@ public class ShippingAddressUtil {
 			CountryService countryService, ShippingAddress shippingAddress,
 			ServiceContext serviceContext)
 		throws Exception {
+
+		if (Validator.isNotNull(shippingAddress.getExternalReferenceCode())) {
+			CommerceAddress commerceAddress =
+				commerceAddressService.
+					fetchCommerceAddressByExternalReferenceCode(
+						shippingAddress.getExternalReferenceCode(),
+						commerceOrder.getCompanyId());
+
+			if ((commerceAddress != null) &&
+				(commerceAddress.getCommerceAddressId() !=
+					commerceOrder.getShippingAddressId())) {
+
+				if (commerceAddress.getStatus() ==
+						WorkflowConstants.STATUS_EMPTY) {
+
+					Country country = countryService.getCountryByA2(
+						commerceOrder.getCompanyId(),
+						shippingAddress.getCountryISOCode());
+
+					commerceAddress =
+						commerceAddressService.updateCommerceAddress(
+							shippingAddress.getExternalReferenceCode(),
+							commerceAddress.getCommerceAddressId(),
+							country.getCountryId(),
+							_getRegionId(null, country, shippingAddress),
+							shippingAddress.getCity(),
+							shippingAddress.getDescription(),
+							shippingAddress.getName(),
+							shippingAddress.getPhoneNumber(),
+							shippingAddress.getStreet1(),
+							shippingAddress.getStreet2(),
+							shippingAddress.getStreet3(),
+							shippingAddress.getSubtype(),
+							CommerceAddressConstants.
+								ADDRESS_TYPE_BILLING_AND_SHIPPING,
+							shippingAddress.getZip(), serviceContext);
+				}
+
+				return commerceOrderService.updateShippingAddress(
+					commerceOrder.getCommerceOrderId(),
+					commerceAddress.getCommerceAddressId());
+			}
+		}
 
 		if (commerceOrder.getShippingAddressId() > 0) {
 			return _updateCommerceOrderShippingAddress(
