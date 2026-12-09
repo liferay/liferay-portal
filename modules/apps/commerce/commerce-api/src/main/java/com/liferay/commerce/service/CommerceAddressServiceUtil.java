@@ -191,6 +191,14 @@ public class CommerceAddressServiceUtil {
 			companyId, className, classPK);
 	}
 
+	public static CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, String className, long classPK)
+		throws PortalException {
+
+		return getService().getOrAddEmptyCommerceAddress(
+			externalReferenceCode, className, classPK);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -292,4 +300,4 @@ public class CommerceAddressServiceUtil {
 			CommerceAddressServiceUtil.class, CommerceAddressService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-830951403
+// LIFERAY-SERVICE-BUILDER-HASH:69145981

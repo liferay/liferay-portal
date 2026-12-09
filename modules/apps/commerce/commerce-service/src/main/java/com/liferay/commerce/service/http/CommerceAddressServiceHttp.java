@@ -817,6 +817,49 @@ public class CommerceAddressServiceHttp {
 		}
 	}
 
+	public static com.liferay.commerce.model.CommerceAddress
+			getOrAddEmptyCommerceAddress(
+				HttpPrincipal httpPrincipal, String externalReferenceCode,
+				String className, long classPK)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				CommerceAddressServiceUtil.class,
+				"getOrAddEmptyCommerceAddress",
+				_getOrAddEmptyCommerceAddressParameterTypes18);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, externalReferenceCode, className, classPK);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.commerce.model.CommerceAddress)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static java.util.List<com.liferay.commerce.model.CommerceAddress>
 			getShippingCommerceAddresses(
 				HttpPrincipal httpPrincipal, long companyId, String className,
@@ -827,7 +870,7 @@ public class CommerceAddressServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class,
 				"getShippingCommerceAddresses",
-				_getShippingCommerceAddressesParameterTypes18);
+				_getShippingCommerceAddressesParameterTypes19);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, className, classPK);
@@ -871,7 +914,7 @@ public class CommerceAddressServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class,
 				"getShippingCommerceAddresses",
-				_getShippingCommerceAddressesParameterTypes19);
+				_getShippingCommerceAddressesParameterTypes20);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, channelId, className, classPK, start, end);
@@ -916,7 +959,7 @@ public class CommerceAddressServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class,
 				"getShippingCommerceAddresses",
-				_getShippingCommerceAddressesParameterTypes20);
+				_getShippingCommerceAddressesParameterTypes21);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, className, classPK, commerceChannelId,
@@ -961,7 +1004,7 @@ public class CommerceAddressServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class,
 				"getShippingCommerceAddressesCount",
-				_getShippingCommerceAddressesCountParameterTypes21);
+				_getShippingCommerceAddressesCountParameterTypes22);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, channelId, className, classPK, start, end);
@@ -1004,7 +1047,7 @@ public class CommerceAddressServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class,
 				"getShippingCommerceAddressesCount",
-				_getShippingCommerceAddressesCountParameterTypes22);
+				_getShippingCommerceAddressesCountParameterTypes23);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, className, classPK, commerceChannelId,
@@ -1048,7 +1091,7 @@ public class CommerceAddressServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class, "searchCommerceAddresses",
-				_searchCommerceAddressesParameterTypes23);
+				_searchCommerceAddressesParameterTypes24);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, groupId, className, classPK, keywords,
@@ -1093,7 +1136,7 @@ public class CommerceAddressServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class, "searchCommerceAddresses",
-				_searchCommerceAddressesParameterTypes24);
+				_searchCommerceAddressesParameterTypes25);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, className, classPK, keywords, start, end,
@@ -1141,7 +1184,7 @@ public class CommerceAddressServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class, "updateCommerceAddress",
-				_updateCommerceAddressParameterTypes25);
+				_updateCommerceAddressParameterTypes26);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, commerceAddressId, countryId,
@@ -1246,37 +1289,41 @@ public class CommerceAddressServiceHttp {
 			long.class, String.class, long.class
 		};
 	private static final Class<?>[]
-		_getShippingCommerceAddressesParameterTypes18 = new Class[] {
-			long.class, String.class, long.class
+		_getOrAddEmptyCommerceAddressParameterTypes18 = new Class[] {
+			String.class, String.class, long.class
 		};
 	private static final Class<?>[]
 		_getShippingCommerceAddressesParameterTypes19 = new Class[] {
-			long.class, String.class, long.class, int.class, int.class
+			long.class, String.class, long.class
 		};
 	private static final Class<?>[]
 		_getShippingCommerceAddressesParameterTypes20 = new Class[] {
+			long.class, String.class, long.class, int.class, int.class
+		};
+	private static final Class<?>[]
+		_getShippingCommerceAddressesParameterTypes21 = new Class[] {
 			long.class, String.class, long.class, long.class, String.class,
 			int.class, int.class, com.liferay.portal.kernel.search.Sort.class
 		};
 	private static final Class<?>[]
-		_getShippingCommerceAddressesCountParameterTypes21 = new Class[] {
+		_getShippingCommerceAddressesCountParameterTypes22 = new Class[] {
 			long.class, String.class, long.class, int.class, int.class
 		};
 	private static final Class<?>[]
-		_getShippingCommerceAddressesCountParameterTypes22 = new Class[] {
+		_getShippingCommerceAddressesCountParameterTypes23 = new Class[] {
 			long.class, String.class, long.class, long.class, String.class
 		};
-	private static final Class<?>[] _searchCommerceAddressesParameterTypes23 =
+	private static final Class<?>[] _searchCommerceAddressesParameterTypes24 =
 		new Class[] {
 			long.class, long.class, String.class, long.class, String.class,
 			int.class, int.class, com.liferay.portal.kernel.search.Sort.class
 		};
-	private static final Class<?>[] _searchCommerceAddressesParameterTypes24 =
+	private static final Class<?>[] _searchCommerceAddressesParameterTypes25 =
 		new Class[] {
 			long.class, String.class, long.class, String.class, int.class,
 			int.class, com.liferay.portal.kernel.search.Sort.class
 		};
-	private static final Class<?>[] _updateCommerceAddressParameterTypes25 =
+	private static final Class<?>[] _updateCommerceAddressParameterTypes26 =
 		new Class[] {
 			String.class, long.class, long.class, long.class, String.class,
 			String.class, String.class, String.class, String.class,
@@ -1285,4 +1332,4 @@ public class CommerceAddressServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1158191204
+// LIFERAY-SERVICE-BUILDER-HASH:1532586184

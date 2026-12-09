@@ -229,6 +229,16 @@ public class CommerceAddressServiceWrapper
 			companyId, className, classPK);
 	}
 
+	@Override
+	public com.liferay.commerce.model.CommerceAddress
+			getOrAddEmptyCommerceAddress(
+				String externalReferenceCode, String className, long classPK)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceAddressService.getOrAddEmptyCommerceAddress(
+			externalReferenceCode, className, classPK);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -351,4 +361,4 @@ public class CommerceAddressServiceWrapper
 	private CommerceAddressService _commerceAddressService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1101072961
+// LIFERAY-SERVICE-BUILDER-HASH:789999633

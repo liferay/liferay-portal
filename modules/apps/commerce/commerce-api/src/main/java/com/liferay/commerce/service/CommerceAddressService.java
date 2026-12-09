@@ -152,6 +152,11 @@ public interface CommerceAddressService extends BaseService {
 			long companyId, String className, long classPK)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, String className, long classPK)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -212,4 +217,4 @@ public interface CommerceAddressService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1366753960
+// LIFERAY-SERVICE-BUILDER-HASH:-205918481
