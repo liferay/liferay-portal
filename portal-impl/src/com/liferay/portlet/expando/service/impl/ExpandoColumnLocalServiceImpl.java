@@ -109,17 +109,6 @@ public class ExpandoColumnLocalServiceImpl
 	}
 
 	@Override
-	public void deleteColumn(
-			long companyId, long classNameId, String tableName, String name)
-		throws PortalException {
-
-		ExpandoTable table = _expandoTablePersistence.findByC_C_N(
-			companyId, classNameId, tableName);
-
-		deleteColumn(table.getTableId(), name);
-	}
-
-	@Override
 	public void deleteColumn(long tableId, String name) throws PortalException {
 		ExpandoColumn column = expandoColumnPersistence.fetchByT_N(
 			tableId, name);
@@ -127,16 +116,6 @@ public class ExpandoColumnLocalServiceImpl
 		if (column != null) {
 			deleteColumn(column);
 		}
-	}
-
-	@Override
-	public void deleteColumn(
-			long companyId, String className, String tableName, String name)
-		throws PortalException {
-
-		deleteColumn(
-			companyId, _classNameLocalService.getClassNameId(className),
-			tableName, name);
 	}
 
 	@Override
