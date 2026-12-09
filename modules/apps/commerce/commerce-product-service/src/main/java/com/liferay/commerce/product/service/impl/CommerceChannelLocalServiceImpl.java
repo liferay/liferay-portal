@@ -154,7 +154,7 @@ public class CommerceChannelLocalServiceImpl
 			typeSettings = _getGroupTypeSettings(null, siteGroupId);
 		}
 
-		_groupLocalService.addGroup(
+		Group group = _groupLocalService.addGroup(
 			StringPool.BLANK, user.getUserId(),
 			GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			CommerceChannel.class.getName(), commerceChannelId,
@@ -169,8 +169,8 @@ public class CommerceChannelLocalServiceImpl
 		serviceContext.setAddGuestPermissions(true);
 
 		PortletFileRepositoryUtil.addPortletRepository(
-			commerceChannel.getGroupId(),
-			CommerceConstants.SERVICE_NAME_COMMERCE_ORDER, serviceContext);
+			group.getGroupId(), CommerceConstants.SERVICE_NAME_COMMERCE_ORDER,
+			serviceContext);
 
 		// Resources
 

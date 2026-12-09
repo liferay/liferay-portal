@@ -111,7 +111,7 @@ public class CommerceCatalogLocalServiceImpl
 
 		// Group
 
-		_groupLocalService.addGroup(
+		Group group = _groupLocalService.addGroup(
 			StringPool.BLANK, user.getUserId(),
 			GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			CommerceCatalog.class.getName(), commerceCatalogId,
@@ -140,7 +140,7 @@ public class CommerceCatalogLocalServiceImpl
 		}
 
 		_cpConfigurationListLocalService.addCPConfigurationList(
-			null, user.getUserId(), commerceCatalog.getGroupId(), 0, true,
+			null, user.getUserId(), group.getGroupId(), 0, true,
 			_language.format(
 				LocaleUtil.fromLanguageId(
 					commerceCatalog.getCatalogDefaultLanguageId()),
