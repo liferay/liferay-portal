@@ -64,7 +64,7 @@ SCAN='
 		return text
 	}
 
-	function findClose(open,    i, level, c) {
+	function findClose(open,    c, i, level) {
 		level = 0
 
 		for (i = open; i <= length(all); i++) {
@@ -85,7 +85,7 @@ SCAN='
 		return 0
 	}
 
-	function findOpen(position,    i, level, c) {
+	function findOpen(position,    c, i, level) {
 		level = 0
 
 		for (i = position; i >= 1; i--) {
@@ -406,7 +406,7 @@ Otherwise, read the code each line names. The command only matches text, so find
 - **`(int)Math.ceil((double)a / b)`, the `(long)` form, or `(int)Math.ceil(a / (double)b)`.** `a` and `b` are integral and the result is cast back to `int` or `long`. Replace with `Math.ceilDiv(a, b)`. The two agree for every `int` unless `b` is 0: the double form then yields 0, `Integer.MAX_VALUE`, or `Integer.MIN_VALUE`, while `Math.ceilDiv` throws `ArithmeticException`. Say to use it when the divisor is never 0, and treat a positive integer literal as safe.
 - **`(int)Math.ceil(a / 2.0)`.** `a` is integral and the divisor is a positive double literal with a zero fraction, such as `2.0`. Replace with `Math.ceilDiv(a, 2)`, which has the same zero divisor rule, and which a positive literal always satisfies.
 - **`(a + b - 1) / b`.** The same `b` expression appears as a term of the group and as the divisor, the group holds one `- 1` term, and every operand is integral. Order, grouping, and further terms do not matter. Replace with `Math.ceilDiv(a, b)` only when `a` is never negative and `b` is always positive, because the idiom differs from `Math.ceilDiv` for a negative `a` and for a negative or zero `b`.
-- **`a / b + ((a % b == 0) ? 0 : 1)`.** The same `a` and `b` in the division and the remainder, all integral, with the ternary yielding 1 for a non zero remainder, in any of the forms `== 0 ? 0 : 1`, `!= 0 ? 1 : 0`, and `> 0 ? 1 : 0`, and either order of the two summands. It has the same condition for `Math.ceilDiv`: `a` never negative and `b` always positive.
+- **`a / b + ((a % b == 0) ? 0 : 1)`.** The same `a` and `b` in the division and the remainder, all integral, with the ternary yielding 1 for a nonzero remainder, in any of the forms `== 0 ? 0 : 1`, `!= 0 ? 1 : 0`, and `> 0 ? 1 : 0`, and either order of the two summands. It has the same condition for `Math.ceilDiv`: `a` never negative and `b` always positive.
 
 Skip a candidate, and do not report it, when:
 
