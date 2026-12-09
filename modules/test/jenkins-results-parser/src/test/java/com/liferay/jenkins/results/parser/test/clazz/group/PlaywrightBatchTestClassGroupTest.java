@@ -179,7 +179,6 @@ public class PlaywrightBatchTestClassGroupTest
 	@Test
 	public void testGetPlaywrightVersion() throws Exception {
 		File playwrightBaseDir = temporaryFolder.newFolder();
-
 		String playwrightVersion = RandomTestUtil.randomString();
 
 		_writePackageJSON(playwrightBaseDir, "dependencies", playwrightVersion);
@@ -787,9 +786,8 @@ public class PlaywrightBatchTestClassGroupTest
 			new File(workspaceDir, "playwright-liferay"), "devDependencies",
 			RandomTestUtil.randomString());
 
-		File workspaceTestDir = new File(workspaceDir, "playwright-custom");
-
 		String workspacePlaywrightVersion = RandomTestUtil.randomString();
+		File workspaceTestDir = new File(workspaceDir, "playwright-custom");
 
 		_writePackageJSON(
 			workspaceTestDir, "liferayOverrides", workspacePlaywrightVersion);
