@@ -55,30 +55,10 @@
 	</#if>
 </#macro>
 
-<#macro css
-	file_name
->
-	<#if file_name == css_main_file>
-		<link class="lfr-css-file" href="${htmlUtil.escape(portalUtil.getStaticResourceURL(request, file_name))}" id="mainLiferayThemeCSS" ${nonceAttribute} rel="stylesheet" type="text/css" />
-	<#else>
-		<link class="lfr-css-file" href="${htmlUtil.escape(portalUtil.getStaticResourceURL(request, file_name))}" ${nonceAttribute} rel="stylesheet" type="text/css" />
-	</#if>
-</#macro>
-
 <#macro date
 	format
 >
 ${dateUtil.getCurrentDate(format, locale)}</#macro>
-
-<#macro js
-	file_name
->
-	<#if file_name == js_main_file>
-		<script ${nonceAttribute} id="mainLiferayThemeJavaScript" src="${htmlUtil.escape(portalUtil.getStaticResourceURL(request, file_name))}" type="text/javascript"></script>
-	<#else>
-		<script ${nonceAttribute} src="${htmlUtil.escape(portalUtil.getStaticResourceURL(request, file_name))}" type="text/javascript"></script>
-	</#if>
-</#macro>
 
 <#macro language
 	key
