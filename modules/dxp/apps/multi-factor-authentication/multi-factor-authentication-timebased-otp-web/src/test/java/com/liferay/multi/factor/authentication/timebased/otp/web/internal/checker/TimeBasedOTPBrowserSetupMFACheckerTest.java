@@ -550,20 +550,21 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 	private void _testVerifyBrowserRequestWhenSharedSecretIsShort()
 		throws Exception {
 
-		long companyId = RandomTestUtil.randomLong();
 		User user = Mockito.mock(User.class);
 		long userId = RandomTestUtil.randomLong();
-
-		Mockito.when(
-			user.getCompanyId()
-		).thenReturn(
-			companyId
-		);
 
 		Mockito.when(
 			user.getUserId()
 		).thenReturn(
 			userId
+		);
+
+		long companyId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			user.getCompanyId()
+		).thenReturn(
+			companyId
 		);
 
 		Mockito.when(
@@ -576,13 +577,13 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 			MFATimeBasedOTPEntry.class);
 
 		Mockito.when(
-			mfaTimeBasedOTPEntry.getAlgorithm()
+			mfaTimeBasedOTPEntry.getLastValidTOTP()
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
 
 		Mockito.when(
-			mfaTimeBasedOTPEntry.getLastValidTOTP()
+			mfaTimeBasedOTPEntry.getAlgorithm()
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
@@ -593,9 +594,6 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 		).thenReturn(
 			mfaTimeBasedOTPEntry
 		);
-
-		String sharedSecret = MFATimeBasedOTPUtil.generateSharedSecret(
-			MFATimeBasedOTPUtil.MFA_TIMEBASED_OTP_FIPS_ALGORITHM_KEY_SIZE_MIN);
 
 		String shortSharedSecret = MFATimeBasedOTPUtil.generateSharedSecret(
 			MFATimeBasedOTPUtil.MFA_TIMEBASED_OTP_FIPS_ALGORITHM_KEY_SIZE_MIN -
@@ -613,6 +611,9 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 
 		mockHttpServletRequest.setParameter(
 			"mfaTimeBasedOTP", RandomTestUtil.randomString());
+
+		String sharedSecret = MFATimeBasedOTPUtil.generateSharedSecret(
+			MFATimeBasedOTPUtil.MFA_TIMEBASED_OTP_FIPS_ALGORITHM_KEY_SIZE_MIN);
 
 		try (MockedStatic<FIPSAuditUtil> fipsAuditUtilMockedStatic =
 				Mockito.mockStatic(FIPSAuditUtil.class);
