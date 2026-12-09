@@ -2927,6 +2927,12 @@
 					"title": "Enabled",
 					"type": "boolean"
 				},
+				"failedAttemptsAllowed": {
+					"default": 5,
+					"description": "Set the number of verification attempts allowed before blocking for the retry timeout.",
+					"title": "Set the number of allowed failed attempts.",
+					"type": "number"
+				},
 				"order": {
 					"default": 100,
 					"description": "Set the multi-factor authentication checker order. Checkers with higher order will be shown first.",
@@ -2936,6 +2942,12 @@
 				"pid": {
 					"const": "com.liferay.multi.factor.authentication.timebased.otp.web.internal.configuration.MFATimeBasedOTPConfiguration",
 					"title": "Time-Based One-Time Password Configuration"
+				},
+				"retryTimeout": {
+					"default": 300,
+					"description": "Set the time in seconds to block requests after reaching the limit for failed attempts allowed.",
+					"title": "Retry Timeout",
+					"type": "number"
 				}
 			},
 			"required": [
