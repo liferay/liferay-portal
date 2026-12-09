@@ -5,84 +5,89 @@
 
 package com.liferay.portal.security.iframe.sanitizer.internal.configuration.helper;
 
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.security.iframe.sanitizer.configuration.IFrameConfiguration;
 
 import java.util.Collections;
 import java.util.Dictionary;
-import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Constants;
-import org.osgi.framework.ServiceRegistration;
-import org.osgi.service.cm.ConfigurationException;
-import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
  * @author Alicia García
  */
 public class IFrameConfigurationHelper {
 
-	public IFrameConfigurationHelper(
-		BundleContext bundleContext, Map<String, Object> properties) {
+	public IFrameConfigurationHelper(BundleContext bundleContext) {
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, IFrameConfiguration.class,
+				(dictionary, emitter) -> {
+					long companyId = GetterUtil.getLong(
+						dictionary.get("companyId"));
 
-		modified(properties);
-
-		_serviceRegistration = bundleContext.registerService(
-			ManagedServiceFactory.class,
-			new IFrameConfigurationManagedServiceFactory(),
-			MapUtil.singletonDictionary(
-				Constants.SERVICE_PID,
-				"com.liferay.portal.security.iframe.sanitizer.configuration." +
-					"IFrameConfiguration.scoped"));
+					if (companyId != CompanyConstants.SYSTEM) {
+						emitter.emit(companyId);
+					}
+				},
+				this::_createCompanyIFrameConfiguration);
 	}
 
 	public void destroy() {
-		_serviceRegistration.unregister();
+		_configurationTrackerMap.close();
 	}
 
 	public Set<String> getCompanyBlacklist(long companyId) {
-		return _companyBlacklist.getOrDefault(companyId, _defaultBlacklist);
+		CompanyIFrameConfiguration companyIFrameConfiguration =
+			_configurationTrackerMap.getService(companyId);
+
+		return companyIFrameConfiguration.getBlacklist();
 	}
 
 	public IFrameConfiguration getCompanyIFrameConfiguration(long companyId) {
-		return _companyConfigurationBeans.getOrDefault(
-			companyId, _defaultIFrameConfiguration);
+		CompanyIFrameConfiguration companyIFrameConfiguration =
+			_configurationTrackerMap.getService(companyId);
+
+		return companyIFrameConfiguration.getIFrameConfiguration();
 	}
 
 	public Set<String> getCompanyWhitelist(long companyId) {
-		return _companyWhitelist.getOrDefault(companyId, _defaultWhitelist);
+		CompanyIFrameConfiguration companyIFrameConfiguration =
+			_configurationTrackerMap.getService(companyId);
+
+		return companyIFrameConfiguration.getWhitelist();
 	}
 
-	public void modified(Map<String, Object> properties) {
-		_defaultIFrameConfiguration = ConfigurableUtil.createConfigurable(
-			IFrameConfiguration.class, properties);
+	private CompanyIFrameConfiguration _createCompanyIFrameConfiguration(
+		Dictionary<String, ?> dictionary) {
 
-		_defaultBlacklist = SetUtil.fromArray(
-			_defaultIFrameConfiguration.blacklist());
-		_defaultWhitelist = SetUtil.fromArray(
-			_defaultIFrameConfiguration.whitelist());
-	}
+		IFrameConfiguration iFrameConfiguration =
+			ConfigurableUtil.createConfigurable(
+				IFrameConfiguration.class, dictionary);
 
-	private Set<String> _getBlacklist(long companyId) {
-		IFrameConfiguration iFrameConfiguration = getCompanyIFrameConfiguration(
-			companyId);
+		Set<String> blacklist = SetUtil.fromArray(
+			iFrameConfiguration.blacklist());
+		Set<String> whitelist = SetUtil.fromArray(
+			iFrameConfiguration.whitelist());
 
-		if (iFrameConfiguration == null) {
-			return Collections.emptySet();
+		long companyId = GetterUtil.getLong(dictionary.get("companyId"));
+
+		if (companyId == CompanyConstants.SYSTEM) {
+			return new CompanyIFrameConfiguration(
+				blacklist, iFrameConfiguration, whitelist);
 		}
 
-		return _getClassNames(
-			SetUtil.fromArray(iFrameConfiguration.blacklist()));
+		return new CompanyIFrameConfiguration(
+			_getClassNames(blacklist), iFrameConfiguration,
+			_getClassNames(whitelist));
 	}
 
 	private Set<String> _getClassNames(Set<String> classNames) {
@@ -105,18 +110,6 @@ public class IFrameConfigurationHelper {
 		return classNames;
 	}
 
-	private Set<String> _getWhitelist(long companyId) {
-		IFrameConfiguration iFrameConfiguration = getCompanyIFrameConfiguration(
-			companyId);
-
-		if (iFrameConfiguration == null) {
-			return Collections.emptySet();
-		}
-
-		return _getClassNames(
-			SetUtil.fromArray(iFrameConfiguration.whitelist()));
-	}
-
 	private String _stripTrailingStar(String item) {
 		if (item.equals(StringPool.STAR)) {
 			return item;
@@ -131,62 +124,35 @@ public class IFrameConfigurationHelper {
 		return item;
 	}
 
-	private final Map<Long, Set<String>> _companyBlacklist =
-		new ConcurrentHashMap<>();
-	private final Map<Long, IFrameConfiguration> _companyConfigurationBeans =
-		new ConcurrentHashMap<>();
-	private final Map<String, Long> _companyIds = new ConcurrentHashMap<>();
-	private final Map<Long, Set<String>> _companyWhitelist =
-		new ConcurrentHashMap<>();
-	private volatile Set<String> _defaultBlacklist = new HashSet<>();
-	private volatile IFrameConfiguration _defaultIFrameConfiguration;
-	private volatile Set<String> _defaultWhitelist = new HashSet<>();
-	private final ServiceRegistration<ManagedServiceFactory>
-		_serviceRegistration;
+	private final ConfigurationTrackerMap<Long, CompanyIFrameConfiguration>
+		_configurationTrackerMap;
 
-	private class IFrameConfigurationManagedServiceFactory
-		implements ManagedServiceFactory {
+	private static class CompanyIFrameConfiguration {
 
-		@Override
-		public void deleted(String pid) {
-			_unmapPid(pid);
+		public CompanyIFrameConfiguration(
+			Set<String> blacklist, IFrameConfiguration iFrameConfiguration,
+			Set<String> whitelist) {
+
+			_blacklist = blacklist;
+			_iFrameConfiguration = iFrameConfiguration;
+			_whitelist = whitelist;
 		}
 
-		@Override
-		public String getName() {
-			return "com.liferay.portal.security.iframe.sanitizer." +
-				"configuration.IFrameConfiguration.scoped";
+		public Set<String> getBlacklist() {
+			return _blacklist;
 		}
 
-		@Override
-		public void updated(String pid, Dictionary<String, ?> dictionary)
-			throws ConfigurationException {
-
-			_unmapPid(pid);
-
-			long companyId = GetterUtil.getLong(
-				dictionary.get("companyId"), CompanyConstants.SYSTEM);
-
-			if (companyId != CompanyConstants.SYSTEM) {
-				_companyConfigurationBeans.put(
-					companyId,
-					ConfigurableUtil.createConfigurable(
-						IFrameConfiguration.class, dictionary));
-				_companyIds.put(pid, companyId);
-				_companyBlacklist.put(companyId, _getBlacklist(companyId));
-				_companyWhitelist.put(companyId, _getWhitelist(companyId));
-			}
+		public IFrameConfiguration getIFrameConfiguration() {
+			return _iFrameConfiguration;
 		}
 
-		private void _unmapPid(String pid) {
-			Long companyId = _companyIds.remove(pid);
-
-			if (companyId != null) {
-				_companyConfigurationBeans.remove(companyId);
-				_companyBlacklist.remove(companyId);
-				_companyWhitelist.remove(companyId);
-			}
+		public Set<String> getWhitelist() {
+			return _whitelist;
 		}
+
+		private final Set<String> _blacklist;
+		private final IFrameConfiguration _iFrameConfiguration;
+		private final Set<String> _whitelist;
 
 	}
 

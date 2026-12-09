@@ -26,15 +26,11 @@ import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 
 /**
  * @author Roberto Díaz
  */
-@Component(
-	configurationPid = "com.liferay.portal.security.iframe.sanitizer.configuration.IFrameConfiguration",
-	property = "sanitizer.order:Integer=10", service = Sanitizer.class
-)
+@Component(property = "sanitizer.order:Integer=10", service = Sanitizer.class)
 public class IFrameSanitizerImpl implements Sanitizer {
 
 	@Override
@@ -84,21 +80,14 @@ public class IFrameSanitizerImpl implements Sanitizer {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
+	protected void activate(BundleContext bundleContext) {
 		_iFrameConfigurationHelper = new IFrameConfigurationHelper(
-			bundleContext, properties);
+			bundleContext);
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_iFrameConfigurationHelper.destroy();
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_iFrameConfigurationHelper.modified(properties);
 	}
 
 	private Document _getDocument(String content) {
