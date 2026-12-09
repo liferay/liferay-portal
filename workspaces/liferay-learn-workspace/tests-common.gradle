@@ -4,6 +4,14 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 gradle.allprojects {
 	pluginManager.withPlugin("java") {
 		tasks.withType(Test).configureEach {
+			jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED");
+			jvmArgs("--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED");
+			jvmArgs("--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED");
+			jvmArgs("--add-opens", "java.base/java.net=ALL-UNNAMED");
+			jvmArgs("--add-opens", "java.base/sun.net.www.protocol.http=ALL-UNNAMED");
+			jvmArgs("--add-opens", "java.base/sun.util.calendar=ALL-UNNAMED");
+			jvmArgs("--add-opens", "jdk.zipfs/jdk.nio.zipfs=ALL-UNNAMED");
+
 			testLogging {
 				events = EnumSet.allOf(TestLogEvent)
 				exceptionFormat = TestExceptionFormat.FULL

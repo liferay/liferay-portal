@@ -10,7 +10,6 @@ gradle.allprojects {
 			testImplementation group: "com.liferay", name: "org.jabsorb"
 			testImplementation group: "com.liferay.portal", name: "com.liferay.portal.test"
 			testImplementation group: "commons-lang", name: "commons-lang"
-			testImplementation group: "junit", name: "junit"
 			testImplementation group: "org.apache.logging.log4j", name: "log4j-api"
 			testImplementation group: "org.apache.logging.log4j", name: "log4j-core"
 			testImplementation group: "org.jodd", name: "jodd-json"
@@ -36,14 +35,12 @@ gradle.allprojects {
 			}
 
 			classpath = portalImplArtifactView.files + classpath
+		}
+	}
 
-			jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED");
-			jvmArgs("--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED");
-			jvmArgs("--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED");
-			jvmArgs("--add-opens", "java.base/java.net=ALL-UNNAMED");
-			jvmArgs("--add-opens", "java.base/sun.net.www.protocol.http=ALL-UNNAMED");
-			jvmArgs("--add-opens", "java.base/sun.util.calendar=ALL-UNNAMED");
-			jvmArgs("--add-opens", "jdk.zipfs/jdk.nio.zipfs=ALL-UNNAMED");
+	pluginManager.withPlugin("java") {
+		dependencies {
+			testImplementation group: "junit", name: "junit"
 		}
 	}
 }
