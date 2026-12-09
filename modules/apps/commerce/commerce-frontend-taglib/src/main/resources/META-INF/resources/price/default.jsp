@@ -24,7 +24,7 @@ if (Validator.isNotNull(priceModel.getDiscount()) || Validator.isNotNull(priceMo
 			<liferay-ui:message key="<%= CommercePriceConstants.PRICE_VALUE_PRICE_ON_APPLICATION %>" />
 		</c:when>
 		<c:otherwise>
-			<%= priceModel.getPrice() %>
+			<%= HtmlUtil.escape(priceModel.getPrice()) %>
 		</c:otherwise>
 	</c:choose>
 </span>

@@ -6,6 +6,6 @@
 	/>
 
 	<div class="h4">
-		<strong><@liferay_ui["message"] key="total" /> ${commerceOrderTotal.format(locale)}</strong>
+		<strong><@liferay_ui["message"] key="total" /> ${htmlUtil.escape(commerceOrderTotal.format(locale))}</strong>
 	</div>
 </#if>

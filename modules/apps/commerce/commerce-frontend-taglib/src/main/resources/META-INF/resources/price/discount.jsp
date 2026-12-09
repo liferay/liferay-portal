@@ -40,5 +40,5 @@ String[] discountPercentages = priceModel.getDiscountPercentages();
 	</c:choose>
 </span>
 <span class="price-value price-value-final">
-	<%= priceModel.getFinalPrice() %>
+	<%= HtmlUtil.escape(priceModel.getFinalPrice()) %>
 </span>

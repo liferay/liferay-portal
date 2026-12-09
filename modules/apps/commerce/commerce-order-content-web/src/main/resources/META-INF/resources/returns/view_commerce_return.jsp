@@ -201,7 +201,7 @@ portletDisplay.setURLBack(String.valueOf(renderResponse.createRenderURL()));
 						</div>
 
 						<div class="col-6 col-md-3">
-							<span class="summary-table-item"><%= commerceReturnContentDisplayContext.getRefundSubtotal() %></span>
+							<span class="summary-table-item"><%= HtmlUtil.escape(commerceReturnContentDisplayContext.getRefundSubtotal()) %></span>
 						</div>
 					</div>
 
@@ -217,7 +217,7 @@ portletDisplay.setURLBack(String.valueOf(renderResponse.createRenderURL()));
 						</div>
 
 						<div class="col-6 col-md-3">
-							<div class="h4 my-2 summary-table-item-big"><%= commerceReturnContentDisplayContext.getTotalEstimatedRefund() %></div>
+							<div class="h4 my-2 summary-table-item-big"><%= HtmlUtil.escape(commerceReturnContentDisplayContext.getTotalEstimatedRefund()) %></div>
 						</div>
 					</div>
 				</commerce-ui:panel>

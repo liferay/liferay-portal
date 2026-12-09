@@ -208,7 +208,7 @@ CommerceOrder commerceOrder = commerceReturnEditDisplayContext.getCommerceReturn
 					</div>
 
 					<div class="col-6 col-md-3">
-						<span class="summary-table-item"><%= commerceReturnEditDisplayContext.getCommerceOrderShippingAmountFormatted() %></span>
+						<span class="summary-table-item"><%= HtmlUtil.escape(commerceReturnEditDisplayContext.getCommerceOrderShippingAmountFormatted()) %></span>
 					</div>
 
 					<div class="col-6 col-md-9">
@@ -216,7 +216,7 @@ CommerceOrder commerceOrder = commerceReturnEditDisplayContext.getCommerceReturn
 					</div>
 
 					<div class="col-6 col-md-3">
-						<span class="summary-table-item"><%= commerceReturnEditDisplayContext.getAmountFormatted(commerceReturn.getTotalAmount()) %></span>
+						<span class="summary-table-item"><%= HtmlUtil.escape(commerceReturnEditDisplayContext.getAmountFormatted(commerceReturn.getTotalAmount())) %></span>
 					</div>
 
 					<div class="col-12">
@@ -228,7 +228,7 @@ CommerceOrder commerceOrder = commerceReturnEditDisplayContext.getCommerceReturn
 					</div>
 
 					<div class="col-6 col-md-3">
-						<div class="h4 my-2 summary-table-item-big"><%= commerceReturnEditDisplayContext.getAmountFormatted(commerceReturn.getTotalAmount()) %></div>
+						<div class="h4 my-2 summary-table-item-big"><%= HtmlUtil.escape(commerceReturnEditDisplayContext.getAmountFormatted(commerceReturn.getTotalAmount())) %></div>
 					</div>
 				</div>
 			</commerce-ui:panel>

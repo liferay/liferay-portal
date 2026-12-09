@@ -98,7 +98,7 @@ CPPriceRangeFacetsDisplayContext cpPriceRangeFacetsDisplayContext = (CPPriceRang
 													</liferay-ui:csp>
 
 													<span class="custom-control-label term-name <%= cpPriceRangeFacetsDisplayContext.isCPPriceRangeValueSelected(facet.getFieldName(), termCollector.getTerm()) ? "facet-term-selected" : "facet-term-unselected" %>">
-														<span class="custom-control-label-text"><%= cpPriceRangeFacetsDisplayContext.getPriceRangeLabel(termCollector.getTerm()) %></span>
+														<span class="custom-control-label-text"><%= HtmlUtil.escape(cpPriceRangeFacetsDisplayContext.getPriceRangeLabel(termCollector.getTerm())) %></span>
 													</span>
 
 													<small class="term-count">

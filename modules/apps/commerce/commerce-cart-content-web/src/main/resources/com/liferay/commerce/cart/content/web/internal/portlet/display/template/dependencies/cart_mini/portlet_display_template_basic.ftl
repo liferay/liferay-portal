@@ -9,7 +9,7 @@
 		/>
 
 		<div class="col-md-12">
-			<strong>Total: ${subTotal.format(themeDisplay.getLocale())}</strong>
+			<strong>Total: ${htmlUtil.escape(subTotal.format(themeDisplay.getLocale()))}</strong>
 		</div>
 
 		<#list entries as curCommerceOrderItem>

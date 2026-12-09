@@ -19,5 +19,5 @@ if (Validator.isNotNull(priceModel.getDiscount())) {
 	<liferay-ui:message key="promotion-price" />
 </span>
 <span class="price-value price-value-promo<%= inactivePriceCssClass %>">
-	<%= priceModel.getPromoPrice() %>
+	<%= HtmlUtil.escape(priceModel.getPromoPrice()) %>
 </span>

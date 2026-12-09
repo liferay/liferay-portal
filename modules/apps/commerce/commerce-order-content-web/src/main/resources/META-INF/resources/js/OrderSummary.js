@@ -14,10 +14,10 @@ function updateSummaryValue(order) {
 		const fieldName = fieldElement.getAttribute('data-summary-field-name');
 
 		if (fieldName === 'couponCode') {
-			fieldElement.innerHTML = order[fieldName] || '--';
+			fieldElement.textContent = order[fieldName] || '--';
 		}
 		else {
-			fieldElement.innerHTML = order?.summary[fieldName] || '--';
+			fieldElement.textContent = order?.summary[fieldName] || '--';
 		}
 	});
 }

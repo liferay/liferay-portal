@@ -38,6 +38,7 @@ import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.template.URLTemplateResource;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
 
 import java.io.Writer;
@@ -153,7 +154,7 @@ public class CommerceOrderItemsNotificationTermEvaluator
 				CommerceMoney finalPriceCommerceMoney =
 					commerceOrderItemPrice.getFinalPrice();
 
-				return finalPriceCommerceMoney.format(locale);
+				return HtmlUtil.escape(finalPriceCommerceMoney.format(locale));
 			}
 		).put(
 			"imageURL",
@@ -232,7 +233,8 @@ public class CommerceOrderItemsNotificationTermEvaluator
 								discountAmount.multiply(
 									commerceOrderItem.getQuantity())));
 
-					return originalPriceCommerceMoney.format(locale);
+					return HtmlUtil.escape(
+						originalPriceCommerceMoney.format(locale));
 				}
 				else if (promoPrice.compareTo(new BigDecimal(0)) > 0) {
 					CommerceMoney originalPriceCommerceMoney =
@@ -242,7 +244,8 @@ public class CommerceOrderItemsNotificationTermEvaluator
 								promoPrice.multiply(
 									commerceOrderItem.getQuantity())));
 
-					return originalPriceCommerceMoney.format(locale);
+					return HtmlUtil.escape(
+						originalPriceCommerceMoney.format(locale));
 				}
 
 				return StringPool.BLANK;
