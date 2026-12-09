@@ -8,7 +8,9 @@ package com.liferay.layout.utility.page.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.utility.page.constants.LayoutUtilityPageActionKeys;
+import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryPlidException;
 import com.liferay.layout.utility.page.exception.LayoutUtilityPageEntryPreviewFileEntryIdException;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
@@ -94,6 +96,19 @@ public class LayoutUtilityPageEntryServiceTest {
 	@After
 	public void tearDown() {
 		ServiceContextThreadLocal.popServiceContext();
+	}
+
+	@Test(expected = LayoutUtilityPageEntryPlidException.class)
+	public void testAddLayoutUtilityPageEntryWithLayoutFromDifferentGroup()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(
+			GroupTestUtil.addGroup());
+
+		_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+			RandomTestUtil.randomString(), _group.getGroupId(),
+			layout.getPlid(), 0, false, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), null, _serviceContext);
 	}
 
 	@Test(expected = LayoutUtilityPageEntryPreviewFileEntryIdException.class)
