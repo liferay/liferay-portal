@@ -43,7 +43,6 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -256,7 +255,7 @@ public class ViewRelatedEntriesDisplayContext {
 
 			selectOptions.add(
 				new SelectOption(
-					HtmlUtil.escape(ctCollection.getName()),
+					ctCollection.getName(),
 					String.valueOf(ctCollection.getCtCollectionId())));
 		}
 

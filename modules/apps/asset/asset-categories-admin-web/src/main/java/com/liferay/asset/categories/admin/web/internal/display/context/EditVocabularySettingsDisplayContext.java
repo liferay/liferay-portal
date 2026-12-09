@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portlet.asset.util.AssetVocabularySettingsHelper;
@@ -154,7 +153,7 @@ public class EditVocabularySettingsDisplayContext {
 		for (ClassType classType : classTypes) {
 			selectOptions.add(
 				new SelectOption(
-					HtmlUtil.escape(classType.getName()),
+					classType.getName(),
 					String.valueOf(classType.getClassTypeId()),
 					(selectedClassNameId ==
 						assetRendererFactory.getClassNameId()) &&

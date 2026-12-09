@@ -9,6 +9,7 @@ import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.SelectOption;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.util.TagResourceBundleUtil;
 
@@ -159,7 +160,7 @@ public class SelectTag extends BaseContainerTag {
 			}
 
 			jspWriter.write(">");
-			jspWriter.write(getLabel());
+			jspWriter.write(HtmlUtil.escape(getLabel()));
 			jspWriter.write("</label>");
 		}
 
@@ -191,7 +192,7 @@ public class SelectTag extends BaseContainerTag {
 
 		for (SelectOption option : _options) {
 			jspWriter.write("<option value=\"");
-			jspWriter.write(option.getValue());
+			jspWriter.write(HtmlUtil.escapeAttribute(option.getValue()));
 			jspWriter.write("\"");
 
 			if (option.isSelected()) {
@@ -199,7 +200,7 @@ public class SelectTag extends BaseContainerTag {
 			}
 
 			jspWriter.write(">");
-			jspWriter.write(option.getLabel());
+			jspWriter.write(HtmlUtil.escape(option.getLabel()));
 			jspWriter.write("</option>");
 		}
 
