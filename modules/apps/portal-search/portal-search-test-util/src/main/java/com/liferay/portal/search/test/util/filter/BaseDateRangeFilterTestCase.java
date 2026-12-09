@@ -10,8 +10,8 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
+import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.internal.filter.DateRangeFilterBuilderImpl;
 import com.liferay.portal.search.test.util.DocumentsAssert;
 import com.liferay.portal.search.test.util.indexing.BaseIndexingTestCase;
 import com.liferay.portal.search.test.util.indexing.DocumentCreationHelpers;
@@ -229,7 +229,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 
 	protected DateRangeFilterBuilder createDateRangeFilterBuilder() {
 		DateRangeFilterBuilder dateRangeFilterBuilder =
-			new DateRangeFilterBuilderImpl();
+			new DateRangeFilter.Builder();
 
 		dateRangeFilterBuilder.setFieldName(FIELD);
 

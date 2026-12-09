@@ -5,26 +5,135 @@
 
 package com.liferay.portal.search.filter;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author André de Oliveira
  */
-@ProviderType
-public interface DateRangeFilter extends Filter {
+public class DateRangeFilter implements Filter {
 
-	public String getFieldName();
+	@Override
+	public <T> T accept(FilterVisitor<T> filterVisitor) {
+		return filterVisitor.visit(this);
+	}
 
-	public String getFormat();
+	@Override
+	public String getExecutionOption() {
+		return null;
+	}
 
-	public String getFrom();
+	public String getFieldName() {
+		return _fieldName;
+	}
 
-	public String getTimeZoneId();
+	public String getFormat() {
+		return _format;
+	}
 
-	public String getTo();
+	public String getFrom() {
+		return _from;
+	}
 
-	public boolean isIncludeLower();
+	@Override
+	public int getSortOrder() {
+		return 25;
+	}
 
-	public boolean isIncludeUpper();
+	public String getTimeZoneId() {
+		return _timeZoneId;
+	}
+
+	public String getTo() {
+		return _to;
+	}
+
+	@Override
+	public Boolean isCached() {
+		return true;
+	}
+
+	public boolean isIncludeLower() {
+		return _includeLower;
+	}
+
+	public boolean isIncludeUpper() {
+		return _includeUpper;
+	}
+
+	@Override
+	public void setCached(Boolean cached) {
+	}
+
+	@Override
+	public void setExecutionOption(String executionOption) {
+	}
+
+	public static class Builder implements DateRangeFilterBuilder {
+
+		@Override
+		public DateRangeFilter build() {
+			return new DateRangeFilter(this);
+		}
+
+		@Override
+		public void setFieldName(String fieldName) {
+			_fieldName = fieldName;
+		}
+
+		@Override
+		public void setFormat(String format) {
+			_format = format;
+		}
+
+		@Override
+		public void setFrom(String from) {
+			_from = from;
+		}
+
+		@Override
+		public void setIncludeLower(boolean includeLower) {
+			_includeLower = includeLower;
+		}
+
+		@Override
+		public void setIncludeUpper(boolean includeUpper) {
+			_includeUpper = includeUpper;
+		}
+
+		@Override
+		public void setTimeZoneId(String timeZoneId) {
+			_timeZoneId = timeZoneId;
+		}
+
+		@Override
+		public void setTo(String to) {
+			_to = to;
+		}
+
+		private String _fieldName;
+		private String _format;
+		private String _from;
+		private boolean _includeLower;
+		private boolean _includeUpper;
+		private String _timeZoneId;
+		private String _to;
+
+	}
+
+	private DateRangeFilter(Builder builder) {
+		_fieldName = builder._fieldName;
+		_format = builder._format;
+		_from = builder._from;
+		_includeLower = builder._includeLower;
+		_includeUpper = builder._includeUpper;
+		_timeZoneId = builder._timeZoneId;
+		_to = builder._to;
+	}
+
+	private final String _fieldName;
+	private final String _format;
+	private final String _from;
+	private final boolean _includeLower;
+	private final boolean _includeUpper;
+	private final String _timeZoneId;
+	private final String _to;
 
 }
