@@ -5,8 +5,8 @@
 
 package com.liferay.portal.workflow.metrics.internal.search.index;
 
+import com.liferay.portal.kernel.search.IndexWriterHelperUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.PortalRunMode;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.DocumentBuilder;
@@ -196,9 +196,8 @@ public class SLAInstanceResultWorkflowMetricsIndexer
 					companyId, _indexNameBuilder,
 					WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE));
 
-		if (PortalRunMode.isTestMode()) {
-			updateByQueryDocumentRequest.setRefresh(true);
-		}
+		updateByQueryDocumentRequest.setRefresh(
+			IndexWriterHelperUtil.isIndexCommitImmediately());
 
 		searchEngineAdapter.execute(updateByQueryDocumentRequest);
 	}
