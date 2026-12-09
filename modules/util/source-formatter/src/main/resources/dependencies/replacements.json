@@ -6683,6 +6683,16 @@
 		"issueKey": "LPD-120108"
 	},
 	{
+		"classNames": [
+			"ClassNameLocalService",
+			"ClassNameLocalServiceUtil",
+			"ClassNameLocalServiceWrapper"
+		],
+		"from": "fetchByClassNameId(long paramName)",
+		"issueKey": "LPD-120114",
+		"to": "fetchClassName(param#0#)"
+	},
+	{
 		"from": "regex:MultiVMPoolUtil\\s*.\\s*getPortalCache\\(\\s*(?<prefixMethodName>[\\s\\S]*?)\\)",
 		"issueKey": "LPS-153962",
 		"newImports": [
