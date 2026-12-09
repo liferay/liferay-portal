@@ -332,4 +332,48 @@ describe('NewSiteTemplateSync', () => {
 		).toBeInTheDocument();
 		expect(screen.getByRole('button', {name: /^sync$/i})).toBeDisabled();
 	});
+
+	describe('with comments and ratings enabled', () => {
+		beforeAll(() => {
+			(Liferay.Language.get as jest.Mock).mockImplementation(
+				(key: string) => (key === 'expand-x' ? 'Expand {0}' : key)
+			);
+		});
+
+		afterAll(() => {
+			(Liferay.Language.get as jest.Mock).mockImplementation(
+				(key: string) => key
+			);
+		});
+
+		it('disables the sync button when every content type is unselected one by one', async () => {
+			renderComponent({
+				commentsAndRatingsEnabled: true,
+				syncPreview: mockPreview,
+			});
+
+			await screen.findByText('loaded');
+
+			for (const name of ['Design', 'Site Builder']) {
+				await userEvent.click(screen.getByRole('checkbox', {name}));
+			}
+
+			await userEvent.click(
+				screen.getByRole('button', {name: 'Expand Content & Data'})
+			);
+
+			for (const name of ['Documents and Media', 'Web Content']) {
+				await userEvent.click(screen.getByRole('checkbox', {name}));
+			}
+
+			expect(
+				await screen.findByText(
+					'please-select-at-least-one-entity-type-to-continue'
+				)
+			).toBeInTheDocument();
+			expect(
+				screen.getByRole('button', {name: /^sync$/i})
+			).toBeDisabled();
+		});
+	});
 });
