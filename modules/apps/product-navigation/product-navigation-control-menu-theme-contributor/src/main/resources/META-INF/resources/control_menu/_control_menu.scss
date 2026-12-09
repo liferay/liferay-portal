@@ -23,11 +23,7 @@ html#{$cadmin-selector} {
 
 		.control-menu-level-1 {
 			> .container-fluid {
-				padding: 8px;
-
-				@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
-					padding: 12px;
-				}
+				padding: var(--control-menu-padding);
 			}
 
 			.personal-menu-dropdown .dropdown-toggle {
@@ -81,11 +77,7 @@ html#{$cadmin-selector} {
 			}
 
 			> .container-fluid {
-				padding-bottom: $control-menu-level-1-padding - 1px;
-
-				@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
-					padding-bottom: $control-menu-level-1-padding-desktop - 1px;
-				}
+				padding-bottom: calc(var(--control-menu-padding) - 1px);
 			}
 
 			.control-menu-level-1-heading {
@@ -96,6 +88,7 @@ html#{$cadmin-selector} {
 		.control-menu-level-1-nav {
 			display: flex;
 			flex-wrap: nowrap;
+			margin-inline: calc(var(--control-menu-item-margin) * -1);
 
 			@include media-breakpoint-down(xs, $cadmin-grid-breakpoints) {
 				flex-wrap: wrap;
@@ -281,8 +274,10 @@ html#{$cadmin-selector} {
 .has-control-menu {
 	--control-menu-height: 56px;
 	--control-menu-item-margin: 4px;
+	--control-menu-padding: 12px;
 
 	@include media-breakpoint-down(xs, $cadmin-grid-breakpoints) {
 		--control-menu-height: 48px;
+		--control-menu-padding: 8px;
 	}
 }
