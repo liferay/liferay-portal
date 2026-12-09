@@ -22,11 +22,15 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
+import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -44,8 +48,10 @@ public class CommerceOrderInfoItemObjectProviderTest {
 
 	@ClassRule
 	@Rule
-	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
-		new LiferayIntegrationTestRule();
+	public static final AggregateTestRule aggregateTestRule =
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(),
+			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Before
 	public void setUp() throws Exception {
@@ -106,6 +112,23 @@ public class CommerceOrderInfoItemObjectProviderTest {
 				new ERCInfoItemIdentifier(
 					_commerceOrder.getExternalReferenceCode(),
 					_group.getExternalReferenceCode())));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser())) {
+
+			Assert.assertThrows(
+				NoSuchInfoItemException.class,
+				() -> _commerceOrderInfoItemObjectProvider.getInfoItem(
+					_group.getGroupId(),
+					new ClassPKInfoItemIdentifier(
+						_commerceOrder.getCommerceOrderId())));
+			Assert.assertThrows(
+				NoSuchInfoItemException.class,
+				() -> _commerceOrderInfoItemObjectProvider.getInfoItem(
+					_group.getGroupId(),
+					new ERCInfoItemIdentifier(
+						_commerceOrder.getExternalReferenceCode())));
+		}
 	}
 
 	private CommerceOrder _commerceOrder;
