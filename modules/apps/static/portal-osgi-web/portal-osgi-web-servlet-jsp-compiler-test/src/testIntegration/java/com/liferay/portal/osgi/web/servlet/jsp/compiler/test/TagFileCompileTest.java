@@ -32,6 +32,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.portlet.Portlet;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.File;
@@ -62,6 +63,7 @@ import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
 
 /**
  * @author Dante Wang
@@ -103,6 +105,19 @@ public class TagFileCompileTest {
 			String content = URLUtil.toString(url);
 
 			Assert.assertTrue(content.contains("Tag File Test"));
+
+			ServiceReference<?>[] serviceReferences =
+				bundleContext.getServiceReferences(
+					ServletContext.class.getName(),
+					"(osgi.web.symbolicname=" + _PORTLET_BUNDLE_SYMBOLIC_NAME +
+						")");
+
+			ServletContext servletContext =
+				(ServletContext)bundleContext.getService(serviceReferences[0]);
+
+			Assert.assertNull(
+				servletContext.getAttribute(
+					"org.apache.tomcat.InstanceManager"));
 		}
 		finally {
 			FileUtil.deltree(tempDir);
