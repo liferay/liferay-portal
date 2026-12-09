@@ -19,9 +19,9 @@ function ControlledURLSelector({
 
 	return (
 		<URLSelector
-			onURLChange={(nextURL, isValid) => {
+			onURLChange={(nextURL) => {
 				setURL(nextURL);
-				onURLChange(nextURL, isValid);
+				onURLChange(nextURL);
 			}}
 			url={url}
 		/>
@@ -83,21 +83,7 @@ describe('URLSelector', () => {
 	});
 
 	describe('onURLChange callback', () => {
-		it('calls onURLChange with isValid=false for an invalid url', async () => {
-			const user = userEvent.setup();
-			const onURLChange = jest.fn();
-
-			render(<ControlledURLSelector onURLChange={onURLChange} />);
-
-			await user.type(
-				screen.getByLabelText('external-image-url'),
-				'not-a-url'
-			);
-
-			expect(onURLChange).toHaveBeenLastCalledWith('not-a-url', false);
-		});
-
-		it('calls onURLChange with isValid=true for a valid url', async () => {
+		it('calls onURLChange with the typed url', async () => {
 			const user = userEvent.setup();
 			const onURLChange = jest.fn();
 
@@ -109,8 +95,7 @@ describe('URLSelector', () => {
 			);
 
 			expect(onURLChange).toHaveBeenLastCalledWith(
-				'https://example.com/photo.jpg',
-				true
+				'https://example.com/photo.jpg'
 			);
 		});
 	});

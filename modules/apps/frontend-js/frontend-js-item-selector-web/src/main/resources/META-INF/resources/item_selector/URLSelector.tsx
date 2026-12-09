@@ -8,19 +8,28 @@ import ClayIcon from '@clayui/icon';
 import classNames from 'classnames';
 import React, {useEffect, useState} from 'react';
 
-const URL_VALID_REGEX = /^https?:\/\/.+\..+/i;
+export function isValidURL(value: string): boolean {
+	try {
+		const url = new URL(value.trim());
+
+		return url.protocol === 'http:' || url.protocol === 'https:';
+	}
+	catch (error) {
+		return false;
+	}
+}
 
 export default function URLSelector({
 	onURLChange,
 	url,
 }: {
-	onURLChange: (url: string, isValid: boolean) => void;
+	onURLChange: (url: string) => void;
 	url: string;
 }) {
 	const [previewError, setPreviewError] = useState(false);
 
 	const trimmed = url.trim();
-	const isValid = URL_VALID_REGEX.test(trimmed);
+	const isValid = isValidURL(trimmed);
 	const isInvalid = !!trimmed && !isValid;
 
 	useEffect(() => {
@@ -35,11 +44,7 @@ export default function URLSelector({
 
 			<ClayInput
 				id="cmsItemSelectorURL"
-				onChange={(event) => {
-					const nextURL = event.target.value;
-
-					onURLChange(nextURL, URL_VALID_REGEX.test(nextURL.trim()));
-				}}
+				onChange={(event) => onURLChange(event.target.value)}
 				placeholder="https://example.com/photo.jpg"
 				type="url"
 				value={url}

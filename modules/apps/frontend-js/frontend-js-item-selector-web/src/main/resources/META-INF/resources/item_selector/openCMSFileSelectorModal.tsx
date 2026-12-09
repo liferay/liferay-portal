@@ -20,7 +20,7 @@ import {
 } from '../utils/normalize';
 import {buildDLApiURL, buildSpacesApiURL} from '../utils/searchApiURL';
 import DetachedCMSFilesItemSelectorModal from './DetachedCMSFilesItemSelectorModal';
-import URLSelector from './URLSelector';
+import URLSelector, {isValidURL} from './URLSelector';
 import {
 	getCMSItemSelectorFilters,
 	getCMSItemSelectorGroupedFilters,
@@ -296,7 +296,6 @@ function CMSFileSelectorModal({
 			(folderMemoryKey && lastActiveKeyMap.get(folderMemoryKey)) || 'cms'
 	);
 	const [pendingURL, setPendingURL] = useState('');
-	const [isURLValid, setIsURLValid] = useState(false);
 	const [sites, setSites] = useState<Site[]>([]);
 
 	const fdsBaseId = useId();
@@ -374,15 +373,16 @@ function CMSFileSelectorModal({
 
 	const isURLActive = activeKey === 'url';
 
-	const handleURLChange = useCallback((url: string, valid: boolean) => {
+	const isURLValid = isURLActive && isValidURL(pendingURL);
+
+	const handleURLChange = useCallback((url: string) => {
 		setPendingURL(url);
-		setIsURLValid(valid);
 	}, []);
 
 	const handleItemsChange = useCallback(
 		(items: Array<CMSFile>) => {
 			if (isURLActive) {
-				const url = pendingURL.trim();
+				const url = new URL(pendingURL.trim()).href;
 
 				onSelect([
 					{
