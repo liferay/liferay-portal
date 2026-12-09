@@ -433,10 +433,6 @@ public class DLFileShortcutLocalServiceUtil {
 		return getService().getFileShortcuts(groupId, folderId);
 	}
 
-	public static List<DLFileShortcut> getGroupFileShortcuts(long groupId) {
-		return getService().getGroupFileShortcuts(groupId);
-	}
-
 	public static
 		com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery
 			getIndexableActionableDynamicQuery() {
@@ -536,4 +532,4 @@ public class DLFileShortcutLocalServiceUtil {
 	private static volatile DLFileShortcutLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:996831773
+// LIFERAY-SERVICE-BUILDER-HASH:-1894659384

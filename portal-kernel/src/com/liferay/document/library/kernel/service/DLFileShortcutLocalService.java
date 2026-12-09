@@ -362,9 +362,6 @@ public interface DLFileShortcutLocalService
 	public List<DLFileShortcut> getFileShortcuts(long groupId, long folderId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
 
 	/**
@@ -434,4 +431,4 @@ public interface DLFileShortcutLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-82080127
+// LIFERAY-SERVICE-BUILDER-HASH:-1572392474
