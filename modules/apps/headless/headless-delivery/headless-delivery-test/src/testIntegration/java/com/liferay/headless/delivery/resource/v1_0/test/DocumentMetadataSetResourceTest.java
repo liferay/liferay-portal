@@ -6,8 +6,6 @@
 package com.liferay.headless.delivery.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.data.engine.rest.resource.v2_0.DataDefinitionResource;
-import com.liferay.dynamic.data.mapping.service.DDMStructureLayoutLocalService;
 import com.liferay.headless.delivery.client.dto.v1_0.DocumentMetadataSet;
 import com.liferay.headless.delivery.client.serdes.v1_0.DataDefinitionFieldSerDes;
 import com.liferay.headless.delivery.client.serdes.v1_0.DataLayoutSerDes;
@@ -18,7 +16,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.util.GroupUtil;
@@ -152,11 +149,5 @@ public class DocumentMetadataSetResourceTest
 
 		return StringUtil.read(inputStream);
 	}
-
-	@Inject
-	private DataDefinitionResource.Factory _dataDefinitionResourceFactory;
-
-	@Inject
-	private DDMStructureLayoutLocalService _ddmStructureLayoutLocalService;
 
 }

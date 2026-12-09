@@ -16,7 +16,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -733,9 +732,6 @@ public class CollaboratorResourceTest extends BaseCollaboratorResourceTestCase {
 
 	@Inject
 	private ClassNameLocalService _classNameLocalService;
-
-	@Inject
-	private GroupLocalService _groupLocalService;
 
 	private ObjectEntryFolder _objectEntryFolder;
 

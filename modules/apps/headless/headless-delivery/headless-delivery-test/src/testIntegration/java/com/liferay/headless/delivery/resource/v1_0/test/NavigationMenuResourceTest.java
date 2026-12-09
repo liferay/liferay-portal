@@ -42,7 +42,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
-import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -1106,9 +1105,6 @@ public class NavigationMenuResourceTest
 
 	@Inject
 	private Portal _portal;
-
-	@Inject
-	private ResourceActionLocalService _resourceActionLocalService;
 
 	@Inject
 	private ResourceActions _resourceActions;

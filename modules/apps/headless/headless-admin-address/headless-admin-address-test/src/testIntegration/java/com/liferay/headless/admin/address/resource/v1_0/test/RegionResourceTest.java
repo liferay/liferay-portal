@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CountryLocalService;
-import com.liferay.portal.kernel.service.RegionLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.CountryTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -576,8 +575,5 @@ public class RegionResourceTest extends BaseRegionResourceTestCase {
 
 	@Inject
 	private JSONFactory _jsonFactory;
-
-	@Inject
-	private RegionLocalService _regionLocalService;
 
 }

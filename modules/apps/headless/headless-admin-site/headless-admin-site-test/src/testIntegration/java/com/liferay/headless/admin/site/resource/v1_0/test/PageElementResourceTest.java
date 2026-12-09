@@ -134,13 +134,11 @@ import com.liferay.layout.util.structure.StyledLayoutStructureItem;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
-import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -154,7 +152,6 @@ import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -5448,9 +5445,6 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 	@Inject
 	private FragmentEntryProcessorRegistry _fragmentEntryProcessorRegistry;
 
-	@Inject
-	private JSONFactory _jsonFactory;
-
 	private Layout _layout;
 
 	@Inject
@@ -5461,13 +5455,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 		_layoutPageTemplateStructureLocalService;
 
 	@Inject
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
-
-	@Inject
 	private Portal _portal;
-
-	@Inject
-	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
 	private int _position;
 

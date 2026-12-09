@@ -27,7 +27,6 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -37,7 +36,6 @@ import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.expando.test.util.ExpandoTestUtil;
 import com.liferay.exportimport.test.rule.LazyReferencing;
 import com.liferay.exportimport.test.rule.LazyReferencingTestRule;
@@ -3320,9 +3318,6 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
-	private AssetTagLocalService _assetTagLocalService;
-
-	@Inject
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Inject
@@ -3330,9 +3325,6 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 
 	@Inject
 	private ExpandoColumnLocalService _expandoColumnLocalService;
-
-	@Inject
-	private ExpandoTableLocalService _expandoTableLocalService;
 
 	@Inject
 	private GroupLocalService _groupLocalService;

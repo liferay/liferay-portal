@@ -19,11 +19,9 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -330,13 +328,6 @@ public class ExportTaskResourceTest {
 
 	private ExportTaskResource _contentExportTaskResource;
 	private ExportTaskResource _exportTaskResource;
-
-	@Inject
-	private GroupLocalService _groupLocalService;
-
-	@Inject
-	private Http _http;
-
 	private ImportTaskResource _importTaskResource;
 
 	@Inject

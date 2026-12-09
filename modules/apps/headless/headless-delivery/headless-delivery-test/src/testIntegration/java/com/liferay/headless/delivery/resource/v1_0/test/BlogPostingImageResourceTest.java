@@ -10,7 +10,6 @@ import com.liferay.blogs.service.BlogsEntryLocalServiceUtil;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.headless.delivery.client.dto.v1_0.BlogPostingImage;
 import com.liferay.headless.delivery.client.http.HttpInvoker;
@@ -247,9 +246,6 @@ public class BlogPostingImageResourceTest
 				randomBlogPostingImage2.getTitle(), 1),
 			blogPostingImage.getTitle());
 	}
-
-	@Inject
-	private DLAppLocalService _dlAppLocalService;
 
 	@Inject
 	private DLURLHelper _dlURLHelper;

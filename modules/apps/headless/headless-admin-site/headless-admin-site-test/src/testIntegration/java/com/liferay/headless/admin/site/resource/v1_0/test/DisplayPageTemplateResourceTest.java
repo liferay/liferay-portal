@@ -92,7 +92,6 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
@@ -3719,8 +3718,5 @@ public class DisplayPageTemplateResourceTest
 
 	@Inject
 	private StagingLocalService _stagingLocalService;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }
