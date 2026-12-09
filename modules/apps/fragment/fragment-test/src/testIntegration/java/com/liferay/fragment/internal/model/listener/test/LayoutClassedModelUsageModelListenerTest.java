@@ -98,9 +98,7 @@ public class LayoutClassedModelUsageModelListenerTest {
 			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
 				classNameId, journalArticle.getResourcePrimKey());
 
-		Assert.assertFalse(
-			layoutClassedModelUsages.toString(),
-			layoutClassedModelUsages.isEmpty());
+		Assert.assertFalse(layoutClassedModelUsages.isEmpty());
 
 		_journalArticleLocalService.deleteArticle(journalArticle);
 
@@ -112,9 +110,7 @@ public class LayoutClassedModelUsageModelListenerTest {
 			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
 				classNameId, journalArticle.getResourcePrimKey());
 
-		Assert.assertTrue(
-			layoutClassedModelUsages.toString(),
-			layoutClassedModelUsages.isEmpty());
+		Assert.assertTrue(layoutClassedModelUsages.isEmpty());
 	}
 
 	@Inject
