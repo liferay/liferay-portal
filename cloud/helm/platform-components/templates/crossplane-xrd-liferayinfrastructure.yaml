@@ -89,6 +89,13 @@ spec:
                                 database:
                                     default: {}
                                     properties:
+                                        auditLogging:
+                                            default: {}
+                                            properties:
+                                                enabled:
+                                                    default: false
+                                                    type: boolean
+                                            type: object
                                         deletionProtection:
                                             default: false
                                             type: boolean

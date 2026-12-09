@@ -178,8 +178,18 @@ spec:
                 transactionLogRetentionDays: 7
             {{- end }}
             databaseFlags:
+                {{- if $databaseAuditLoggingEnabled }}
+                -   name: cloudsql.enable_pgaudit
+                    value: "on"
+                {{- end }}
                 -   name: {{ eq $env.databaseEngine "mysql" | ternary "cloudsql_iam_authentication" "cloudsql.iam_authentication" }}
                     value: "on"
+                {{- if $databaseAuditLoggingEnabled }}
+                -   name: cloudsql.pgaudit_mask_literals
+                    value: "on"
+                -   name: pgaudit.log
+                    value: ddl,write
+                {{- end }}
             deletionProtectionEnabled: {{ and $database.deletionProtection (eq $dataPlane $activeDataPlane) }}
             diskSize: {{ $database.storageGB }}
             diskType: PD_SSD

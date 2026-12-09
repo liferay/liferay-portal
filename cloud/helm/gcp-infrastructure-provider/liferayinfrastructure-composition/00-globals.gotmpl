@@ -7,6 +7,10 @@
 {{- fail "GCP has no managed OpenSearch, so \"search.engine\" must be \"elasticsearch\"" -}}
 {{- end -}}
 
+{{- if and $xr.spec.database.auditLogging.enabled (eq $env.databaseEngine "mysql") -}}
+{{- fail "pgAudit only exists for PostgreSQL, so \"database.auditLogging.enabled\" must be false when \"database.engine\" is \"mysql\"" -}}
+{{- end -}}
+
 {{- if $xr.spec.database.restore -}}
 {{- fail "GCP restores through the backup-restore workflow, so \"database.restore\" must be unset" -}}
 {{- end -}}
@@ -28,6 +32,7 @@
 {{- $targetActiveDataPlane := $xr.spec.targetActiveDataPlane -}}
 
 {{- $activeDataPlane := $targetActiveDataPlane -}}
+{{- $databaseAuditLoggingEnabled := $xr.spec.database.auditLogging.enabled -}}
 {{- $databaseBootstrapIamUser := eq $env.databaseEngine "mysql" | ternary (splitList "@" $databaseBootstrapEmail | first) (trimSuffix ".gserviceaccount.com" $databaseBootstrapEmail) -}}
 {{- $databaseEngineSettings := get (dict
     "mysql" (dict "charset" "utf8mb4" "collation" "utf8mb4_unicode_ci" "defaultVersion" "8.4" "versionPrefix" "MYSQL")

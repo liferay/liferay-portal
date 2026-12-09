@@ -150,6 +150,9 @@ tests:
                 owner: platform
     -   asserts:
             -   equal:
+                    path: spec.database.auditLogging.enabled
+                    value: true
+            -   equal:
                     path: spec.database.instanceType
                     value: GP_Standard_B2s
             -   equal:
@@ -161,6 +164,8 @@ tests:
         it: Passes the database settings through to the composite resource
         set:
             database:
+                auditLogging:
+                    enabled: true
                 instanceType: GP_Standard_B2s
                 storageGB: 64
                 version: "17"

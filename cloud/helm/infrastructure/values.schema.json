@@ -143,6 +143,17 @@
 			"additionalProperties": false,
 			"description": "The environment's database.",
 			"properties": {
+				"auditLogging": {
+					"additionalProperties": false,
+					"description": "Audit logging of the environment's database.",
+					"properties": {
+						"enabled": {
+							"description": "Whether the database logs the statements it runs. It requires PostgreSQL, where it loads pgAudit and records data definition and write statements, and a deployment on MySQL refuses to render. Turning it on restarts the database instance, and it ingests log volume, so it is off unless an environment asks for it.",
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
 				"deletionProtection": {
 					"description": "Makes the cloud refuse to delete the database, including when the environment is deleted. Set it to false and sync before deleting the environment.",
 					"type": "boolean"
