@@ -131,6 +131,132 @@ test(
 );
 
 test(
+	'Add and remove the fields of a folder',
+	{tag: '@LPD-118576'},
+	async ({apiHelpers, editFolderDefaultValuesPage, page}) => {
+		const parentFolder = await addFolder({
+			apiHelpers,
+			defaultValues: [
+				{name: 'title', type: 'Text', value: {en_US: 'Parent title'}},
+			],
+		});
+		const folder = await addFolder({
+			apiHelpers,
+			parentObjectEntryFolderExternalReferenceCode:
+				parentFolder.externalReferenceCode,
+		});
+
+		const {
+			addFieldButton,
+			addFieldsModal,
+			removeFieldModal,
+			saveButton,
+			subtitleInput,
+			titleInput,
+			unsavedChanges,
+		} = editFolderDefaultValuesPage;
+
+		const inheritedRow =
+			editFolderDefaultValuesPage.inheritedRow('Parent title');
+
+		await test.step('Add two fields', async () => {
+			await editFolderDefaultValuesPage.goto(folder.title, {
+				parentFolderTitle: parentFolder.title,
+			});
+
+			await editFolderDefaultValuesPage.gotoDefaultValues();
+
+			await expect(titleInput).toBeHidden();
+			await expect(subtitleInput).toBeHidden();
+
+			await editFolderDefaultValuesPage.addFields(['Subtitle', 'Title']);
+
+			await waitForAlert(
+				page,
+				`Success:2 fields were added to ${folder.title}.`
+			);
+
+			await expect(titleInput).toHaveValue('Parent title');
+			await expect(subtitleInput).toHaveValue('');
+			await expect(inheritedRow).toBeHidden();
+		});
+
+		await test.step('Check the added fields in the Add Fields modal', async () => {
+			await addFieldButton.click();
+
+			const titleCheckbox = addFieldsModal.getByRole('checkbox', {
+				exact: true,
+				name: 'Title',
+			});
+
+			await expect(titleCheckbox).toBeChecked();
+			await expect(titleCheckbox).toBeDisabled();
+			await expect(
+				addFieldsModal.getByRole('row', {name: /^Title /})
+			).toContainText('Already Added');
+
+			await addFieldsModal
+				.getByRole('button', {exact: true, name: 'Cancel'})
+				.click();
+
+			await addFieldsModal.waitFor({state: 'hidden'});
+		});
+
+		await test.step('Save the fields', async () => {
+			await subtitleInput.fill('Folder subtitle');
+
+			await saveButton.click();
+
+			await waitForAlert(
+				page,
+				`Success:${folder.title} was updated successfully.`
+			);
+
+			await editFolderDefaultValuesPage.goto(folder.title, {
+				parentFolderTitle: parentFolder.title,
+			});
+
+			await editFolderDefaultValuesPage.gotoDefaultValues();
+
+			await expect(titleInput).toHaveValue('Parent title');
+			await expect(subtitleInput).toHaveValue('Folder subtitle');
+		});
+
+		await test.step('Remove a field that a parent folder sets', async () => {
+			await editFolderDefaultValuesPage.removeButton('Title').click();
+
+			await expect(removeFieldModal).toContainText('Remove Title Field?');
+			await expect(removeFieldModal).toContainText(
+				`New entries will get the default of ${parentFolder.title}.`
+			);
+
+			await removeFieldModal
+				.getByRole('button', {exact: true, name: 'Remove'})
+				.click();
+
+			await expect(titleInput).toBeHidden();
+			await expect(inheritedRow).toBeVisible();
+			await expect(unsavedChanges).toContainText('Title: Removed');
+		});
+
+		await test.step('Remove a field that no parent folder sets', async () => {
+			await editFolderDefaultValuesPage.removeButton('Subtitle').click();
+
+			await expect(removeFieldModal).toContainText(
+				'New entries will not get a default Subtitle.'
+			);
+
+			await removeFieldModal
+				.getByRole('button', {exact: true, name: 'Remove'})
+				.click();
+
+			await expect(subtitleInput).toBeHidden();
+			await expect(unsavedChanges).toContainText('Subtitle: Removed');
+		});
+	}
+);
+
+test(
 	'Apply the default values of the folders to new entries',
 	{tag: '@LPD-117081'},
 	async ({apiHelpers, editFolderDefaultValuesPage, structureBuilderPage}) => {
@@ -291,7 +417,7 @@ test(
 		});
 
 		await test.step('Remove it from the folder', async () => {
-			await editFolderDefaultValuesPage.removeButton('Title').click();
+			await editFolderDefaultValuesPage.removeField('Title');
 
 			await expect(inheritedRow).toBeVisible();
 			await expect(titleInput).toBeHidden();
@@ -317,6 +443,8 @@ test(
 			await nameInput.fill(newFolderTitle);
 
 			await editFolderDefaultValuesPage.gotoDefaultValues();
+
+			await editFolderDefaultValuesPage.addFields(['Title']);
 
 			await titleInput.fill('Default title');
 
@@ -353,7 +481,7 @@ test(
 	async ({apiHelpers, editFolderDefaultValuesPage, page}) => {
 		const folder = await addFolder({apiHelpers});
 
-		const {descriptionInput, titleInput, unsavedChanges} =
+		const {subtitleInput, titleInput, unsavedChanges} =
 			editFolderDefaultValuesPage;
 
 		await test.step('Set the default values in the default language', async () => {
@@ -363,8 +491,10 @@ test(
 
 			await expect(unsavedChanges).toContainText('Nothing changed yet.');
 
+			await editFolderDefaultValuesPage.addFields(['Subtitle', 'Title']);
+
 			await titleInput.fill('Default title');
-			await descriptionInput.fill('Default description');
+			await subtitleInput.fill('Default subtitle');
 		});
 
 		await test.step('Set the title in a second language', async () => {
@@ -379,7 +509,7 @@ test(
 			await titleInput.fill('Título predeterminado');
 
 			await expect(unsavedChanges).toContainText('Title: Added');
-			await expect(unsavedChanges).toContainText('Description: Added');
+			await expect(unsavedChanges).toContainText('Subtitle: Added');
 		});
 
 		await test.step('Save', async () => {
@@ -397,7 +527,7 @@ test(
 			await editFolderDefaultValuesPage.gotoDefaultValues();
 
 			await expect(titleInput).toHaveValue('Default title');
-			await expect(descriptionInput).toHaveValue('Default description');
+			await expect(subtitleInput).toHaveValue('Default subtitle');
 			await expect(unsavedChanges).toContainText('Nothing changed yet.');
 
 			await editFolderDefaultValuesPage.selectLanguage(SPANISH);
