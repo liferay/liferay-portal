@@ -22,7 +22,6 @@ import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalServiceUtil;
-import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
@@ -543,10 +542,6 @@ public class ObjectRelationshipExtensionProviderTest {
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	private ObjectEntry _objectEntry;
-
-	@Inject
-	private ObjectFieldLocalService _objectFieldLocalService;
-
 	private ObjectRelationship _oneToOneObjectRelationship;
 	private NestedFieldsContext _originalNestedFieldsContext;
 

@@ -16,7 +16,6 @@ import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.Inject;
@@ -290,8 +289,5 @@ public class ObjectViewResourceTest extends BaseObjectViewResourceTestCase {
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	private ObjectField _objectField;
-
-	@Inject
-	private ObjectFieldLocalService _objectFieldLocalService;
 
 }

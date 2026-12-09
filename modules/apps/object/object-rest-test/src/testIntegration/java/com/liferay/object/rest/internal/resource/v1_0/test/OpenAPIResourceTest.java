@@ -21,7 +21,6 @@ import com.liferay.object.field.builder.TextObjectFieldBuilder;
 import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
-import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.rest.test.util.ObjectRelationshipTestUtil;
 import com.liferay.object.service.ObjectActionLocalService;
@@ -843,8 +842,5 @@ public class OpenAPIResourceTest {
 
 	private User _user;
 	private ObjectDefinition _userSystemObjectDefinition;
-
-	@DeleteAfterTestRun
-	private ObjectField _userSystemObjectField;
 
 }
