@@ -687,6 +687,8 @@ public class EmailNotificationType extends BaseNotificationType {
 			template.put(
 				"classNameId",
 				portal.getClassNameId(notificationContext.getClassName()));
+			template.put(
+				"pathFriendlyURLPublic", portal.getPathFriendlyURLPublic());
 
 			if (httpServletRequest != null) {
 				template.put("locale", portal.getLocale(httpServletRequest));

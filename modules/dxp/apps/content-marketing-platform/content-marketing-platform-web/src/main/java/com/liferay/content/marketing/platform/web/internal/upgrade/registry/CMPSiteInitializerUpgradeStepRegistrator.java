@@ -10,9 +10,11 @@ import com.liferay.content.marketing.platform.web.internal.upgrade.v2_1_0.CMPDes
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_1_1.CMPFragmentEntryLinkRendererKeyUpgradeProcess;
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_2_0.CMPTaskDisplayPageTemplateUpgradeProcess;
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_3_0.CMPPlanningAndTasksPagesUpgradeProcess;
+import com.liferay.content.marketing.platform.web.internal.upgrade.v2_3_1.CMPNotificationTemplatePathFriendlyURLPublicUpgradeProcess;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
+import com.liferay.notification.service.NotificationTemplateLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -83,6 +85,11 @@ public class CMPSiteInitializerUpgradeStepRegistrator
 				_layoutPageTemplateStructureLocalService,
 				_segmentsExperienceLocalService,
 				_siteNavigationMenuItemLocalService, _userLocalService));
+
+		registry.register(
+			"2.3.0", "2.3.1",
+			new CMPNotificationTemplatePathFriendlyURLPublicUpgradeProcess(
+				_companyLocalService, _notificationTemplateLocalService));
 	}
 
 	@Reference
@@ -107,6 +114,9 @@ public class CMPSiteInitializerUpgradeStepRegistrator
 	@Reference
 	private LayoutPageTemplateStructureLocalService
 		_layoutPageTemplateStructureLocalService;
+
+	@Reference
+	private NotificationTemplateLocalService _notificationTemplateLocalService;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
