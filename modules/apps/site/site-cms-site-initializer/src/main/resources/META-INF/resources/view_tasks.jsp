@@ -28,15 +28,15 @@ ViewTasksDisplayContext viewTasksDisplayContext = (ViewTasksDisplayContext)reque
 					/>
 				</div>
 
-				<div class="tab-panel-item" hidden id="cmsAllTasksPanel" role="tabpanel">
+				<div aria-labelledby="cmsAllTasksPanelTab" class="tab-panel-item" hidden id="cmsAllTasksPanel" role="tabpanel">
 					<%= viewTasksDisplayContext.getAllTasksHTML() %>
 				</div>
 
-				<div class="tab-panel-item" hidden id="cmsProjectTasksPanel" role="tabpanel">
+				<div aria-labelledby="cmsProjectTasksPanelTab" class="tab-panel-item" hidden id="cmsProjectTasksPanel" role="tabpanel">
 					<%= viewTasksDisplayContext.getProjectTasksHTML() %>
 				</div>
 
-				<div class="tab-panel-item" hidden id="cmsWorkflowTasksPanel" role="tabpanel">
+				<div aria-labelledby="cmsWorkflowTasksPanelTab" class="tab-panel-item" hidden id="cmsWorkflowTasksPanel" role="tabpanel">
 					<%= viewTasksDisplayContext.getWorkflowTasksOverviewHTML() %>
 
 					<%= viewTasksDisplayContext.getWorkflowTasksHTML() %>

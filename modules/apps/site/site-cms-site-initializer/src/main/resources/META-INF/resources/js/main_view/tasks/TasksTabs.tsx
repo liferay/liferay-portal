@@ -78,7 +78,15 @@ export default function TasksTabs() {
 			onActiveChange={onActiveChange}
 		>
 			{TABS.map(({label, panelId}) => (
-				<ClayTabs.Item key={panelId}>{label}</ClayTabs.Item>
+				<ClayTabs.Item
+					innerProps={{
+						'aria-controls': panelId,
+						'id': `${panelId}Tab`,
+					}}
+					key={panelId}
+				>
+					{label}
+				</ClayTabs.Item>
 			))}
 		</ClayTabs.List>
 	);
