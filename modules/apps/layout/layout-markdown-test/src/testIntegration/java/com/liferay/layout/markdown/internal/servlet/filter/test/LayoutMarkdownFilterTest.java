@@ -419,7 +419,7 @@ public class LayoutMarkdownFilterTest {
 				"/web" + _group.getFriendlyURL() + layout.getFriendlyURL()));
 	}
 
-	private static final String _CHAIN_CONTENT = "FILTER_CHAIN_WAS_INVOKED";
+	private static final String _CHAIN_CONTENT = RandomTestUtil.randomString();
 
 	@Inject
 	private CTCollectionLocalService _ctCollectionLocalService;
