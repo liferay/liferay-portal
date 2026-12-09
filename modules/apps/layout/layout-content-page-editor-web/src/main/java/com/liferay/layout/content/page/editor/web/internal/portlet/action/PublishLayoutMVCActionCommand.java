@@ -198,6 +198,15 @@ public class PublishLayoutMVCActionCommand
 			UnicodeProperties updatedTypeSettingsUnicodeProperties =
 				layout.getTypeSettingsProperties();
 
+			String markdownEnabled = originalTypeSettingsUnicodeProperties.get(
+				LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED);
+
+			if (markdownEnabled != null) {
+				updatedTypeSettingsUnicodeProperties.put(
+					LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED,
+					markdownEnabled);
+			}
+
 			String sitemapChangefreq =
 				originalTypeSettingsUnicodeProperties.get(
 					LayoutTypePortletConstants.SITEMAP_CHANGEFREQ);
