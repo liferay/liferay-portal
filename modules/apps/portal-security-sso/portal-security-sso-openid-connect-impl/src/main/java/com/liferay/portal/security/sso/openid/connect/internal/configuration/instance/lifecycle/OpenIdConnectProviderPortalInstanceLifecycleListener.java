@@ -357,6 +357,13 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListener
 				"allow_upstream_token_forwarding", true);
 		}
 
+		if (GetterUtil.getBoolean(
+				properties.get("matchUnverifiedEmailAddresses"))) {
+
+			requestParametersJSONObject.put(
+				"match_unverified_email_addresses", true);
+		}
+
 		return requestParametersJSONObject.put(
 			"grant_type", "authorization_code"
 		).toString();

@@ -242,6 +242,11 @@ public class OpenIdConnectProviderConfigurationDisplayContext {
 			_properties.get("allowUpstreamTokenForwarding"));
 	}
 
+	public boolean isMatchUnverifiedEmailAddresses() {
+		return GetterUtil.getBoolean(
+			_properties.get("matchUnverifiedEmailAddresses"));
+	}
+
 	private int[] _createIndexes(int size) {
 		int[] indexes = new int[size];
 

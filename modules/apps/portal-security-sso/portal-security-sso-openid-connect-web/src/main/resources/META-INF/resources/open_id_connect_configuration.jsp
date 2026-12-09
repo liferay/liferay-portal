@@ -197,6 +197,8 @@ String matcherField = openIdConnectProviderConfigurationDisplayContext.getMatche
 	<aui:input helpMessage="allow-upstream-token-forwarding-help" label="allow-upstream-token-forwarding" name="allowUpstreamTokenForwarding" type="checkbox" value="<%= openIdConnectProviderConfigurationDisplayContext.isAllowUpstreamTokenForwarding() %>" />
 </c:if>
 
+<aui:input helpMessage="match-unverified-email-addresses-help" label="match-unverified-email-addresses" name="matchUnverifiedEmailAddresses" type="checkbox" value="<%= openIdConnectProviderConfigurationDisplayContext.isMatchUnverifiedEmailAddresses() %>" />
+
 <aui:script type="module">
 	import {autoFields} from '<%= FrontendESMUtil.buildURL(themeDisplay, "frontend-js-web", "auto_fields") %>';
 

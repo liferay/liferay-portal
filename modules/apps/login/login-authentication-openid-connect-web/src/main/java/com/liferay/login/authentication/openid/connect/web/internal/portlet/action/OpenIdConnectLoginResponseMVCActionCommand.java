@@ -87,7 +87,7 @@ public class OpenIdConnectLoginResponseMVCActionCommand
 
 	private static final String[] _ERRORS = {
 		UserEmailAddressException.MustNotUseCompanyMx.class.getSimpleName(),
-		"StrangersNotAllowedException"
+		"MustVerifyEmailAddressException", "StrangersNotAllowedException"
 	};
 
 	@Reference

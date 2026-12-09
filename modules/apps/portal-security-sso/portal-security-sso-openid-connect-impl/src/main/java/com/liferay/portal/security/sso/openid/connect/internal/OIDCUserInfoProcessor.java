@@ -54,6 +54,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.sso.openid.connect.OpenIdConnectServiceException;
+import com.liferay.portal.security.sso.openid.connect.internal.exception.MustVerifyEmailAddressException;
 import com.liferay.portal.security.sso.openid.connect.internal.exception.StrangersNotAllowedException;
 import com.liferay.portal.security.sso.openid.connect.persistence.model.OpenIdConnectUser;
 import com.liferay.portal.security.sso.openid.connect.persistence.service.OpenIdConnectUserLocalService;
@@ -243,9 +244,18 @@ public class OIDCUserInfoProcessor {
 		String subject = userInfoJSONObject.getString("sub");
 
 		String matcherField = oAuthClientEntry.getMatcherField();
+		JSONObject tokenRequestParametersJSONObject =
+			_jsonFactory.createJSONObject(
+				oAuthClientEntry.getTokenRequestParametersJSON());
 
 		User user = _fetchUser(
-			companyId, emailAddress, issuer, matcherField, screenName, subject);
+			companyId, emailAddress,
+			GetterUtil.getBoolean(
+				userInfoJSONObject.get("email_verified"), true),
+			issuer, matcherField,
+			tokenRequestParametersJSONObject.getBoolean(
+				"match_unverified_email_addresses"),
+			screenName, subject);
 
 		JSONObject contactMapperJSONObject =
 			userInfoMapperJSONObject.getJSONObject("contact");
@@ -440,8 +450,11 @@ public class OIDCUserInfoProcessor {
 	}
 
 	private User _fetchUser(
-		long companyId, String emailAddress, String issuer, String matcherField,
-		String screenName, String subject) {
+			long companyId, String emailAddress, boolean emailVerified,
+			String issuer, String matcherField,
+			boolean matchUnverifiedEmailAddresses, String screenName,
+			String subject)
+		throws Exception {
 
 		OpenIdConnectUser openIdConnectUser =
 			_openIdConnectUserLocalService.fetchOpenIdConnectUser(
@@ -451,8 +464,16 @@ public class OIDCUserInfoProcessor {
 			return _userLocalService.fetchUser(openIdConnectUser.getUserId());
 		}
 		else if (matcherField.equals("email")) {
-			return _userLocalService.fetchUserByEmailAddress(
+			User user = _userLocalService.fetchUserByEmailAddress(
 				companyId, emailAddress);
+
+			if ((user != null) && !emailVerified &&
+				!matchUnverifiedEmailAddresses) {
+
+				throw new MustVerifyEmailAddressException(emailAddress);
+			}
+
+			return user;
 		}
 		else if (matcherField.equals("screenName")) {
 			return _userLocalService.fetchUserByScreenName(

@@ -16,6 +16,7 @@
 	<aui:input name="redirect" type="hidden" value='<%= ParamUtil.getString(renderRequest, "redirect") %>' />
 
 	<liferay-ui:error key="MustNotUseCompanyMx" message="the-email-address-associated-with-your-openid-connect-account-cannot-be-used-to-register-a-new-user-because-its-email-domain-is-reserved" />
+	<liferay-ui:error key="MustVerifyEmailAddressException" message="the-email-address-associated-with-your-openid-connect-account-must-be-verified-before-you-can-sign-in" />
 	<liferay-ui:error key="StrangersNotAllowedException" message="only-known-users-are-allowed-to-sign-in-using-openid-connect" />
 
 	<aui:select label="openid-connect-client-name" name="oAuthClientEntryId">

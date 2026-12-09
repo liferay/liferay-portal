@@ -86,6 +86,12 @@ public interface OpenIdConnectProviderConfiguration {
 	public String jwksURI();
 
 	@Meta.AD(
+		deflt = "false", description = "match-unverified-email-addresses-help",
+		name = "match-unverified-email-addresses", required = false
+	)
+	public boolean matchUnverifiedEmailAddresses();
+
+	@Meta.AD(
 		deflt = "email", description = "matcher-field-help",
 		name = "matcher-field"
 	)

@@ -94,6 +94,10 @@ public class OpenIdConnectProviderConfigurationFormRenderer
 			"matcherField",
 			ParamUtil.getString(httpServletRequest, "matcherField")
 		).put(
+			"matchUnverifiedEmailAddresses",
+			ParamUtil.getBoolean(
+				httpServletRequest, "matchUnverifiedEmailAddresses")
+		).put(
 			"openIdConnectClientId",
 			ParamUtil.getString(httpServletRequest, "openIdConnectClientId")
 		).put(
