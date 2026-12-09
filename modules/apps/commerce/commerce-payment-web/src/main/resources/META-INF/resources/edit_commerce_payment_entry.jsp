@@ -129,7 +129,7 @@ portletDisplay.setURLBack(backURL);
 								elementClasses="py-3"
 								title='<%= LanguageUtil.get(request, "payments-total-amount") %>'
 							>
-								<p class="mb-0"><%= commercePaymentEntryDisplayContext.getTotalAmountFormatted() %></p>
+								<p class="mb-0"><%= HtmlUtil.escape(commercePaymentEntryDisplayContext.getTotalAmountFormatted()) %></p>
 							</commerce-ui:info-box>
 
 							<c:if test="<%= commercePaymentEntryDisplayContext.isRelatedToOrder() %>">
@@ -137,7 +137,7 @@ portletDisplay.setURLBack(backURL);
 									elementClasses="py-3"
 									title='<%= LanguageUtil.get(request, "delivery") %>'
 								>
-									<p class="mb-0"><%= commercePaymentEntryDisplayContext.getDeliveryFormatted() %></p>
+									<p class="mb-0"><%= HtmlUtil.escape(commercePaymentEntryDisplayContext.getDeliveryFormatted()) %></p>
 								</commerce-ui:info-box>
 							</c:if>
 
@@ -145,7 +145,7 @@ portletDisplay.setURLBack(backURL);
 								elementClasses="py-3"
 								title='<%= LanguageUtil.get(request, "refund-already-completed") %>'
 							>
-								<p class="mb-0"><%= commercePaymentEntryDisplayContext.getRefundAlreadyCompleted() %></p>
+								<p class="mb-0"><%= HtmlUtil.escape(commercePaymentEntryDisplayContext.getRefundAlreadyCompleted()) %></p>
 							</commerce-ui:info-box>
 						</div>
 
