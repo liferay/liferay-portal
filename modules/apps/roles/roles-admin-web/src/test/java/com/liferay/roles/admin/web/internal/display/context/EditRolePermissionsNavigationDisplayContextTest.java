@@ -5,6 +5,11 @@
 
 package com.liferay.roles.admin.web.internal.display.context;
 
+import com.liferay.application.list.PanelApp;
+import com.liferay.application.list.PanelAppRegistry;
+import com.liferay.application.list.PanelCategory;
+import com.liferay.application.list.constants.ApplicationListWebKeys;
+import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
 import com.liferay.asset.tags.constants.AssetTagsAdminPortletKeys;
 import com.liferay.depot.constants.DepotPortletKeys;
 import com.liferay.depot.constants.DepotRolesConstants;
@@ -24,6 +29,9 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -49,6 +57,13 @@ public class EditRolePermissionsNavigationDisplayContextTest {
 		HttpServletRequest httpServletRequest = Mockito.mock(
 			HttpServletRequest.class);
 
+		Mockito.when(
+			httpServletRequest.getAttribute(
+				ApplicationListWebKeys.PANEL_APP_REGISTRY)
+		).thenReturn(
+			_panelAppRegistry
+		);
+
 		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
 
 		Mockito.when(
@@ -69,6 +84,31 @@ public class EditRolePermissionsNavigationDisplayContextTest {
 			new EditRolePermissionsNavigationDisplayContext(
 				httpServletRequest, Mockito.mock(RenderResponse.class), _role,
 				false);
+	}
+
+	@Test
+	public void testGetPanelApps() {
+		PanelApp panelApp = _mockPanelApp(RandomTestUtil.randomString());
+
+		List<PanelApp> panelApps = Arrays.asList(
+			_mockPanelApp(ApplicationsMenuPortletKeys.APPLICATIONS_HOME),
+			_mockPanelApp(ApplicationsMenuPortletKeys.COMMERCE_HOME),
+			_mockPanelApp(ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME),
+			panelApp);
+
+		PanelCategory panelCategory = Mockito.mock(PanelCategory.class);
+
+		Mockito.when(
+			_panelAppRegistry.getPanelApps(panelCategory)
+		).thenReturn(
+			panelApps
+		);
+
+		Assert.assertEquals(
+			Arrays.asList(panelApp),
+			ReflectionTestUtil.<List<PanelApp>>invoke(
+				_editRolePermissionsNavigationDisplayContext, "_getPanelApps",
+				new Class<?>[] {PanelCategory.class}, panelCategory));
 	}
 
 	@Test
@@ -265,6 +305,18 @@ public class EditRolePermissionsNavigationDisplayContextTest {
 			new Class<?>[] {String.class}, portletId);
 	}
 
+	private PanelApp _mockPanelApp(String portletId) {
+		PanelApp panelApp = Mockito.mock(PanelApp.class);
+
+		Mockito.when(
+			panelApp.getPortletId()
+		).thenReturn(
+			portletId
+		);
+
+		return panelApp;
+	}
+
 	private void _mockRole(int type, String subtype) {
 		Mockito.when(
 			_role.getSubtype()
@@ -283,6 +335,8 @@ public class EditRolePermissionsNavigationDisplayContextTest {
 
 	private EditRolePermissionsNavigationDisplayContext
 		_editRolePermissionsNavigationDisplayContext;
+	private final PanelAppRegistry _panelAppRegistry = Mockito.mock(
+		PanelAppRegistry.class);
 	private Role _role;
 
 }

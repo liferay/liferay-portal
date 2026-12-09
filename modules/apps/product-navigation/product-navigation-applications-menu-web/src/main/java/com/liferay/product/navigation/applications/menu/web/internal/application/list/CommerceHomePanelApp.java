@@ -7,10 +7,10 @@ package com.liferay.product.navigation.applications.menu.web.internal.applicatio
 
 import com.liferay.application.list.BasePanelApp;
 import com.liferay.application.list.PanelApp;
+import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.product.navigation.applications.menu.web.internal.constants.ProductNavigationApplicationsMenuPortletKeys;
 
 import java.util.Locale;
 
@@ -45,7 +45,7 @@ public class CommerceHomePanelApp extends BasePanelApp {
 	}
 
 	@Reference(
-		target = "(jakarta.portlet.name=" + ProductNavigationApplicationsMenuPortletKeys.COMMERCE_HOME + ")"
+		target = "(jakarta.portlet.name=" + ApplicationsMenuPortletKeys.COMMERCE_HOME + ")"
 	)
 	private Portlet _portlet;
 

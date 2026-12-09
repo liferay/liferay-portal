@@ -8,6 +8,7 @@ package com.liferay.product.navigation.applications.menu.web.internal.portlet;
 import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.application.list.PanelCategory;
+import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.application.list.util.PanelCategoryRegistryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -16,7 +17,6 @@ import com.liferay.portal.kernel.portlet.BaseControlPanelEntry;
 import com.liferay.portal.kernel.portlet.ControlPanelEntry;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.product.navigation.applications.menu.web.internal.constants.ProductNavigationApplicationsMenuPortletKeys;
 
 import java.util.Map;
 import java.util.Objects;
@@ -29,13 +29,20 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {
-		"jakarta.portlet.name=" + ProductNavigationApplicationsMenuPortletKeys.APPLICATIONS_HOME,
-		"jakarta.portlet.name=" + ProductNavigationApplicationsMenuPortletKeys.COMMERCE_HOME,
-		"jakarta.portlet.name=" + ProductNavigationApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
+		"jakarta.portlet.name=" + ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
+		"jakarta.portlet.name=" + ApplicationsMenuPortletKeys.COMMERCE_HOME,
+		"jakarta.portlet.name=" + ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
 	},
 	service = ControlPanelEntry.class
 )
 public class HomeControlPanelEntry extends BaseControlPanelEntry {
+
+	@Override
+	protected boolean hasAccessPermissionExplicitlyGranted(
+		PermissionChecker permissionChecker, Group group, Portlet portlet) {
+
+		return permissionChecker.isCompanyAdmin();
+	}
 
 	@Override
 	protected boolean hasPermissionImplicitlyGranted(
@@ -80,13 +87,13 @@ public class HomeControlPanelEntry extends BaseControlPanelEntry {
 
 	private static final Map<String, String> _panelCategoryKeys =
 		HashMapBuilder.put(
-			ProductNavigationApplicationsMenuPortletKeys.APPLICATIONS_HOME,
+			ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
 			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS
 		).put(
-			ProductNavigationApplicationsMenuPortletKeys.COMMERCE_HOME,
+			ApplicationsMenuPortletKeys.COMMERCE_HOME,
 			PanelCategoryKeys.COMMERCE
 		).put(
-			ProductNavigationApplicationsMenuPortletKeys.CONTROL_PANEL_HOME,
+			ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME,
 			PanelCategoryKeys.CONTROL_PANEL
 		).build();
 

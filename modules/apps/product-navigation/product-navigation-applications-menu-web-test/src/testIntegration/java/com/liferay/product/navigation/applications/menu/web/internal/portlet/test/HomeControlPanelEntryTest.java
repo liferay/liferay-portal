@@ -9,6 +9,7 @@ import com.liferay.announcements.constants.AnnouncementsPortletKeys;
 import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.application.list.PanelAppShowFilter;
+import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.product.constants.CPPortletKeys;
@@ -69,17 +70,15 @@ public class HomeControlPanelEntryTest {
 	@Test
 	public void testHasPermissionImplicitlyGranted() throws Exception {
 		_testHasPermissionImplicitlyGranted(
-			"com_liferay_commerce_home_web_internal_portlet_" +
-				"CommerceHomePortlet",
-			PanelCategoryKeys.COMMERCE, CPPortletKeys.CP_DEFINITIONS);
-		_testHasPermissionImplicitlyGranted(
-			"com_liferay_control_panel_home_web_internal_portlet_" +
-				"ControlPanelHomePortlet",
-			PanelCategoryKeys.CONTROL_PANEL, PortletKeys.USER_GROUPS_ADMIN);
-		_testHasPermissionImplicitlyGranted(
-			_APPLICATIONS_HOME_PORTLET_ID,
+			ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
 			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS,
 			AnnouncementsPortletKeys.ANNOUNCEMENTS_ADMIN);
+		_testHasPermissionImplicitlyGranted(
+			ApplicationsMenuPortletKeys.COMMERCE_HOME,
+			PanelCategoryKeys.COMMERCE, CPPortletKeys.CP_DEFINITIONS);
+		_testHasPermissionImplicitlyGranted(
+			ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME,
+			PanelCategoryKeys.CONTROL_PANEL, PortletKeys.USER_GROUPS_ADMIN);
 	}
 
 	@Test
@@ -95,7 +94,7 @@ public class HomeControlPanelEntryTest {
 		Assert.assertTrue(
 			_isShow(
 				PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS,
-				_APPLICATIONS_HOME_PORTLET_ID));
+				ApplicationsMenuPortletKeys.APPLICATIONS_HOME));
 
 		BundleContext bundleContext = BundleContextTestUtil.getBundleContext(
 			HomeControlPanelEntryTest.class);
@@ -112,7 +111,7 @@ public class HomeControlPanelEntryTest {
 			Assert.assertFalse(
 				_isShow(
 					PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS,
-					_APPLICATIONS_HOME_PORTLET_ID));
+					ApplicationsMenuPortletKeys.APPLICATIONS_HOME));
 		}
 		finally {
 			serviceRegistration.unregister();
@@ -169,6 +168,14 @@ public class HomeControlPanelEntryTest {
 
 		Assert.assertFalse(_isShow(panelCategoryKey, homePortletId));
 
+		_addResourcePermission(
+			homePortletId, ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
+		Assert.assertFalse(_isShow(panelCategoryKey, homePortletId));
+
+		_removeResourcePermission(
+			homePortletId, ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
 		_addResourcePermission(portletId, ActionKeys.ACCESS_IN_CONTROL_PANEL);
 
 		Assert.assertTrue(_isShow(panelCategoryKey, homePortletId));
@@ -178,10 +185,6 @@ public class HomeControlPanelEntryTest {
 		_removeResourcePermission(
 			portletId, ActionKeys.ACCESS_IN_CONTROL_PANEL);
 	}
-
-	private static final String _APPLICATIONS_HOME_PORTLET_ID =
-		"com_liferay_applications_home_web_internal_portlet_" +
-			"ApplicationsHomePortlet";
 
 	private Group _group;
 

@@ -14,6 +14,7 @@ import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.application.list.PanelCategory;
 import com.liferay.application.list.constants.ApplicationListWebKeys;
+import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.application.list.display.context.logic.PersonalMenuEntryHelper;
 import com.liferay.application.list.util.PanelCategoryRegistryUtil;
@@ -246,6 +247,13 @@ public class EditRolePermissionsNavigationDisplayContext {
 					navigationItem.addNavigationItems(navigationItems);
 					navigationItem.setInitialExpanded(true);
 				}));
+	}
+
+	private List<PanelApp> _getPanelApps(PanelCategory panelCategory) {
+		return ListUtil.filter(
+			_panelAppRegistry.getPanelApps(panelCategory),
+			panelApp -> !ArrayUtil.contains(
+				_HOME_PORTLET_IDS, panelApp.getPortletId()));
 	}
 
 	private NavigationItem _getPanelAppsNavigationItem(
@@ -550,8 +558,7 @@ public class EditRolePermissionsNavigationDisplayContext {
 			for (PanelCategory panelCategory : panelCategories) {
 				NavigationItem panelCategoryNavigationItem =
 					_getPanelAppsNavigationItem(
-						_panelAppRegistry.getPanelApps(panelCategory),
-						panelCategory);
+						_getPanelApps(panelCategory), panelCategory);
 
 				if (panelCategoryNavigationItem == null) {
 					continue;
@@ -673,6 +680,12 @@ public class EditRolePermissionsNavigationDisplayContext {
 
 		return Objects.equals(portletId, DepotPortletKeys.DEPOT_SETTINGS);
 	}
+
+	private static final String[] _HOME_PORTLET_IDS = {
+		ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
+		ApplicationsMenuPortletKeys.COMMERCE_HOME,
+		ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
+	};
 
 	private final Boolean _accountRoleGroupScope;
 	private String _backURL;
