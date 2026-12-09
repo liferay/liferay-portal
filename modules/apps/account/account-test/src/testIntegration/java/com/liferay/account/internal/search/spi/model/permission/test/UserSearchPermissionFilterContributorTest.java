@@ -101,14 +101,14 @@ public class UserSearchPermissionFilterContributorTest {
 
 		Organization organization = OrganizationTestUtil.addOrganization();
 
-		Organization suborganization = OrganizationTestUtil.addOrganization(
+		Organization suborganization1 = OrganizationTestUtil.addOrganization(
 			organization.getOrganizationId(), RandomTestUtil.randomString(),
 			false);
 
-		User suborganizationUser = _addOrganizationUser(suborganization);
+		User suborganizationUser = _addOrganizationUser(suborganization1);
 
-		AccountEntry accountEntry = AccountEntryTestUtil.addAccountEntry(
-			AccountEntryArgs.withOrganizations(suborganization),
+		AccountEntry accountEntry1 = AccountEntryTestUtil.addAccountEntry(
+			AccountEntryArgs.withOrganizations(suborganization1),
 			AccountEntryArgs.withUsers(suborganizationUser));
 
 		User organizationUser = _addOrganizationUser(organization);
@@ -116,7 +116,7 @@ public class UserSearchPermissionFilterContributorTest {
 		Assert.assertEquals(
 			0,
 			_performUserSearchCount(
-				accountEntry.getAccountEntryId(), organizationUser));
+				accountEntry1.getAccountEntryId(), organizationUser));
 
 		Role organizationRole = RoleTestUtil.addRole(
 			RoleConstants.TYPE_ORGANIZATION);
@@ -139,7 +139,20 @@ public class UserSearchPermissionFilterContributorTest {
 		Assert.assertEquals(
 			1,
 			_performUserSearchCount(
-				accountEntry.getAccountEntryId(), organizationUser));
+				accountEntry1.getAccountEntryId(), organizationUser));
+
+		Organization suborganization2 = OrganizationTestUtil.addOrganization(
+			suborganization1.getOrganizationId(), RandomTestUtil.randomString(),
+			false);
+
+		AccountEntry accountEntry2 = AccountEntryTestUtil.addAccountEntry(
+			AccountEntryArgs.withOrganizations(suborganization2),
+			AccountEntryArgs.withUsers(UserTestUtil.addUser()));
+
+		Assert.assertEquals(
+			1,
+			_performUserSearchCount(
+				accountEntry2.getAccountEntryId(), organizationUser));
 	}
 
 	private User _addOrganizationUser(Organization organization)
