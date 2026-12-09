@@ -11,6 +11,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.concurrent.DCLSingleton;
 import com.liferay.petra.function.UnsafeBiFunction;
+import com.liferay.petra.function.UnsafeTriFunction;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.image.ImageToolUtil_IW;
@@ -22,6 +23,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletModeFactory_IW;
@@ -909,6 +911,11 @@ public class TemplateContextHelper {
 			_log.error(securityException);
 		}
 
+		variables.put(
+			"getCanonicalURLFunction",
+			(UnsafeTriFunction
+				<String, ThemeDisplay, Layout, String, PortalException>)
+					PortalUtil::getCanonicalURL);
 		variables.put(
 			"getLayoutSetDisplayURLFunction",
 			(UnsafeBiFunction<LayoutSet, Boolean, String, PortalException>)
