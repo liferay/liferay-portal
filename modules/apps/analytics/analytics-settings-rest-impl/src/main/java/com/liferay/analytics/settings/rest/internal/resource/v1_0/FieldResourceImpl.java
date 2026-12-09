@@ -179,12 +179,14 @@ public class FieldResourceImpl extends BaseFieldResourceImpl {
 			return fields;
 		}
 
+		String lowerCaseKeywords = StringUtil.toLowerCase(keywords);
+
 		return ListUtil.filter(
 			fields,
 			field -> {
-				String name = field.getName();
+				String name = StringUtil.toLowerCase(field.getName());
 
-				return name.matches("(?i).*" + keywords + ".*");
+				return name.contains(lowerCaseKeywords);
 			});
 	}
 
