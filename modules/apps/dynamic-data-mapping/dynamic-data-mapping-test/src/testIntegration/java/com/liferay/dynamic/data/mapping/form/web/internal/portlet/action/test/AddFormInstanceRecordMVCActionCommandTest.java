@@ -27,11 +27,13 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -293,6 +295,73 @@ public class AddFormInstanceRecordMVCActionCommandTest {
 			ddmFormInstanceRecords.size());
 	}
 
+	@Test
+	public void testProcessActionWithGuestUser() throws Exception {
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm(
+			DDMFormTestUtil.createAvailableLocales(
+				LocaleUtil.BRAZIL, LocaleUtil.US),
+			LocaleUtil.US);
+
+		DDMFormTestUtil.addTextDDMFormFields(ddmForm, "TextField1");
+
+		DDMFormInstance ddmFormInstance =
+			DDMFormInstanceTestUtil.addDDMFormInstance(
+				ddmForm, _group,
+				DDMFormInstanceTestUtil.createSettingsDDMFormValues(false),
+				TestPropsValues.getUserId());
+
+		User guestUser = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), guestUser.getUserId());
+
+		serviceContext.setAttribute("status", WorkflowConstants.STATUS_DRAFT);
+		serviceContext.setAttribute("validateDDMFormValues", Boolean.FALSE);
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		DDMFormInstanceRecord ddmFormInstanceRecord =
+			_ddmFormInstanceRecordLocalService.addFormInstanceRecord(
+				guestUser.getUserId(), _group.getGroupId(),
+				ddmFormInstance.getFormInstanceId(),
+				DDMFormValuesTestUtil.createDDMFormValues(ddmForm),
+				serviceContext);
+
+		_mockLiferayPortletActionRequest.addParameter(
+			"ddm$$TextField1$1$0$$pt_BR", RandomTestUtil.randomString());
+		_mockLiferayPortletActionRequest.addParameter(
+			"defaultLanguageId", "pt_BR");
+		_mockLiferayPortletActionRequest.addParameter(
+			"formInstanceId",
+			String.valueOf(ddmFormInstance.getFormInstanceId()));
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)_mockLiferayPortletActionRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setUser(guestUser);
+
+		_addFormInstanceRecordMVCActionCommand.processAction(
+			_mockLiferayPortletActionRequest,
+			new MockLiferayPortletActionResponse());
+
+		List<DDMFormInstanceRecord> ddmFormInstanceRecords =
+			_ddmFormInstanceRecordLocalService.getFormInstanceRecords(
+				ddmFormInstance.getFormInstanceId());
+
+		Assert.assertEquals(
+			String.valueOf(ddmFormInstanceRecords), 2,
+			ddmFormInstanceRecords.size());
+
+		ddmFormInstanceRecord =
+			_ddmFormInstanceRecordLocalService.getFormInstanceRecord(
+				ddmFormInstanceRecord.getFormInstanceRecordId());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_DRAFT, ddmFormInstanceRecord.getStatus());
+	}
+
 	private void _assertValue(
 		String ddmFormFieldName,
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap,
@@ -377,5 +446,8 @@ public class AddFormInstanceRecordMVCActionCommandTest {
 	private LayoutSetLocalService _layoutSetLocalService;
 
 	private MockLiferayPortletActionRequest _mockLiferayPortletActionRequest;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }

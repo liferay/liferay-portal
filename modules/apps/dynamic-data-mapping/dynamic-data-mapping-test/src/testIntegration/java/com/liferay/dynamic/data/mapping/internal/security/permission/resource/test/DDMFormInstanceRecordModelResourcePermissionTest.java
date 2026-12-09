@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -99,6 +100,40 @@ public class DDMFormInstanceRecordModelResourcePermissionTest
 		Assert.assertFalse(
 			_ddmFormInstanceRecordModelResourcePermission.contains(
 				PermissionThreadLocal.getPermissionChecker(),
+				formInstanceRecord, ActionKeys.UPDATE));
+	}
+
+	@Test
+	public void testUpdateDraftFormInstanceRecordByGuestShouldBeFalse()
+		throws Exception {
+
+		DDMFormInstance formInstance = _createFormInstance();
+
+		DDMStructure structure = formInstance.getStructure();
+
+		DDMFormValues ddmFormValues = DDMFormValuesTestUtil.createDDMFormValues(
+			structure.getDDMForm());
+
+		User guestUser = UserLocalServiceUtil.getGuestUser(
+			TestPropsValues.getCompanyId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				group, guestUser.getUserId());
+
+		serviceContext.setAttribute("status", WorkflowConstants.STATUS_DRAFT);
+		serviceContext.setAttribute("validateDDMFormValues", Boolean.FALSE);
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		DDMFormInstanceRecord formInstanceRecord =
+			DDMFormInstanceRecordLocalServiceUtil.addFormInstanceRecord(
+				guestUser.getUserId(), group.getGroupId(),
+				formInstance.getFormInstanceId(), ddmFormValues,
+				serviceContext);
+
+		Assert.assertFalse(
+			_ddmFormInstanceRecordModelResourcePermission.contains(
+				PermissionCheckerFactoryUtil.create(guestUser),
 				formInstanceRecord, ActionKeys.UPDATE));
 	}
 

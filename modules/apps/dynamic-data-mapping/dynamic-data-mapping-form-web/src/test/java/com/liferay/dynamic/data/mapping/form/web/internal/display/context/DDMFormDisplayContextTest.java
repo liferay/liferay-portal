@@ -443,6 +443,68 @@ public class DDMFormDisplayContextTest {
 	}
 
 	@Test
+	public void testGetDDMFormContextWithGuestUser() throws Exception {
+		ThemeDisplay themeDisplay = _mockThemeDisplay(true);
+
+		_mockHttpServletRequest2.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		DDMFormDisplayContext ddmFormDisplayContext = Mockito.spy(
+			_createDDMFormDisplayContext());
+
+		Mockito.doReturn(
+			DDMFormTestUtil.createDDMForm()
+		).when(
+			ddmFormDisplayContext
+		).getDDMForm(
+			Mockito.any(DDMFormInstance.class)
+		);
+
+		Mockito.doReturn(
+			Mockito.mock(DDMFormLayout.class)
+		).when(
+			ddmFormDisplayContext
+		).getDDMFormLayout(
+			Mockito.any(DDMFormInstance.class)
+		);
+
+		DDMFormInstance ddmFormInstance = _mockDDMFormInstance(
+			Mockito.mock(DDMFormInstanceSettings.class));
+
+		ReflectionTestUtil.setFieldValue(
+			ddmFormDisplayContext, "_ddmFormInstance", ddmFormInstance);
+
+		Mockito.doReturn(
+			themeDisplay
+		).when(
+			ddmFormDisplayContext
+		).getThemeDisplay();
+
+		Mockito.doReturn(
+			true
+		).when(
+			ddmFormDisplayContext
+		).hasAddFormInstanceRecordPermission();
+
+		Mockito.doReturn(
+			true
+		).when(
+			ddmFormDisplayContext
+		).hasValidStorageType(
+			ddmFormInstance
+		);
+
+		ddmFormDisplayContext.getDDMFormContext();
+
+		Mockito.verify(
+			_ddmFormInstanceRecordVersionLocalService, Mockito.never()
+		).fetchLatestFormInstanceRecordVersion(
+			Mockito.anyLong(), Mockito.anyLong(),
+			Mockito.nullable(String.class), Mockito.anyInt()
+		);
+	}
+
+	@Test
 	public void testGetErrorMessages() throws Exception {
 		RenderRequest renderRequest = _mockRenderRequest();
 
@@ -1028,8 +1090,8 @@ public class DDMFormDisplayContextTest {
 			Mockito.mock(DDMFormFieldTypeServicesRegistry.class),
 			_ddmFormInstanceLocalService,
 			Mockito.mock(DDMFormInstanceRecordService.class),
-			Mockito.mock(DDMFormInstanceRecordVersionLocalService.class),
-			_ddmFormInstanceService, _mockDDMFormInstanceVersionLocalService(),
+			_ddmFormInstanceRecordVersionLocalService, _ddmFormInstanceService,
+			_mockDDMFormInstanceVersionLocalService(),
 			Mockito.mock(DDMFormRenderer.class),
 			Mockito.mock(DDMFormValuesFactory.class), _ddmFormWebConfiguration,
 			Mockito.mock(DDMStorageAdapterRegistry.class),
@@ -1506,6 +1568,9 @@ public class DDMFormDisplayContextTest {
 		Mockito.mock(DDMFormFieldOptionsFactory.class);
 	private final DDMFormInstanceLocalService _ddmFormInstanceLocalService =
 		Mockito.mock(DDMFormInstanceLocalService.class);
+	private final DDMFormInstanceRecordVersionLocalService
+		_ddmFormInstanceRecordVersionLocalService = Mockito.mock(
+			DDMFormInstanceRecordVersionLocalService.class);
 	private final DDMFormInstanceService _ddmFormInstanceService = Mockito.mock(
 		DDMFormInstanceService.class);
 	private final DDMFormInstanceVersion _ddmFormInstanceVersion = Mockito.mock(
