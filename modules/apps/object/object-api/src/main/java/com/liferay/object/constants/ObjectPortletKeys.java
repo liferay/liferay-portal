@@ -14,6 +14,10 @@ public class ObjectPortletKeys {
 		"com_liferay_site_cms_site_initializer_internal_portlet_" +
 			"CMSObjectEntryPortlet";
 
+	public static final String COMMENT_REPLY =
+		"com_liferay_site_cms_site_initializer_internal_portlet_" +
+			"CommentReplyPortlet";
+
 	public static final String LIST_TYPE_DEFINITIONS =
 		"com_liferay_object_web_internal_list_type_portlet_portlet_" +
 			"ListTypeDefinitionsPortlet";

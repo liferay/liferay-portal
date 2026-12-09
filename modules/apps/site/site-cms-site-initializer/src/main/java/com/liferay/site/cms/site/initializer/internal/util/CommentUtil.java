@@ -204,6 +204,46 @@ public class CommentUtil {
 		).build();
 	}
 
+	public static String getContentURL(
+		long objectEntryId, ThemeDisplay themeDisplay) {
+
+		ObjectEntry objectEntry = ObjectEntryLocalServiceUtil.fetchObjectEntry(
+			objectEntryId);
+
+		if (objectEntry != null) {
+			DepotEntry depotEntry =
+				DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
+					objectEntry.getGroupId());
+
+			if ((depotEntry != null) &&
+				(depotEntry.getType() == DepotConstants.TYPE_SPACE)) {
+
+				return StringBundler.concat(
+					themeDisplay.getPortalURL(),
+					themeDisplay.getPathFriendlyURLPublic(),
+					GroupConstants.CMS_FRIENDLY_URL,
+					"/view-asset?objectEntryId=", objectEntryId);
+			}
+
+			Group group = GroupLocalServiceUtil.fetchGroup(
+				objectEntry.getCompanyId(),
+				PortalUtil.getClassNameId(objectEntry.getModelClassName()),
+				objectEntryId);
+
+			if (group != null) {
+				return StringBundler.concat(
+					themeDisplay.getPortalURL(),
+					themeDisplay.getPathFriendlyURLPublic(),
+					group.getFriendlyURL());
+			}
+		}
+
+		return StringBundler.concat(
+			themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+			GroupConstants.CMS_FRIENDLY_URL,
+			"/edit_content_item?objectEntryId=", objectEntryId);
+	}
+
 	public static String getSanitizedBody(
 			String body, String className, long classPK,
 			DiscussionPermission discussionPermission,
@@ -277,7 +317,7 @@ public class CommentUtil {
 		Function<String, ServiceContext> serviceContextFunction =
 			new ServiceContextFunction(httpServletRequest);
 
-		String contentURL = _getContentURL(classPK, themeDisplay);
+		String contentURL = getContentURL(classPK, themeDisplay);
 
 		return serviceContextFunction.andThen(
 			serviceContext -> {
@@ -326,46 +366,6 @@ public class CommentUtil {
 		).put(
 			"userId", commentUser.getUserId()
 		);
-	}
-
-	private static String _getContentURL(
-		long objectEntryId, ThemeDisplay themeDisplay) {
-
-		ObjectEntry objectEntry = ObjectEntryLocalServiceUtil.fetchObjectEntry(
-			objectEntryId);
-
-		if (objectEntry != null) {
-			DepotEntry depotEntry =
-				DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
-					objectEntry.getGroupId());
-
-			if ((depotEntry != null) &&
-				(depotEntry.getType() == DepotConstants.TYPE_SPACE)) {
-
-				return StringBundler.concat(
-					themeDisplay.getPortalURL(),
-					themeDisplay.getPathFriendlyURLPublic(),
-					GroupConstants.CMS_FRIENDLY_URL,
-					"/view-asset?objectEntryId=", objectEntryId);
-			}
-
-			Group group = GroupLocalServiceUtil.fetchGroup(
-				objectEntry.getCompanyId(),
-				PortalUtil.getClassNameId(objectEntry.getModelClassName()),
-				objectEntryId);
-
-			if (group != null) {
-				return StringBundler.concat(
-					themeDisplay.getPortalURL(),
-					themeDisplay.getPathFriendlyURLPublic(),
-					group.getFriendlyURL());
-			}
-		}
-
-		return StringBundler.concat(
-			themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
-			GroupConstants.CMS_FRIENDLY_URL,
-			"/edit_content_item?objectEntryId=", objectEntryId);
 	}
 
 	private static long _getGroupId(
