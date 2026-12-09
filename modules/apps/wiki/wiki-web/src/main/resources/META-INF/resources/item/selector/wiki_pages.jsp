@@ -122,7 +122,7 @@ String searchURL = HttpComponentsUtil.removeParameter(
 			var linkItem = selectedItem.one('.wiki-page');
 
 			Util.getOpener().Liferay.fire(
-				'<%= wikiPageItemSelectorViewDisplayContext.getItemSelectedEventName() %>',
+				'<%= HtmlUtil.escapeJS(wikiPageItemSelectorViewDisplayContext.getItemSelectedEventName()) %>',
 				{
 					data: {
 						title: linkItem.attr('data-title'),
