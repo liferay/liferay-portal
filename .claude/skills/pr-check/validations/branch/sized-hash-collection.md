@@ -1,6 +1,6 @@
 # Sized Hash Collection
 
-Flags a `new HashMap<>(n)`, `new HashSet<>(n)`, `new LinkedHashMap<>(n)` or `new LinkedHashSet<>(n)` that the branch adds in hand written Java whose module compiles at Java 19 or later, when its one argument is an entry count (`x.size()`, `x.length()` or `x.length`) or a capacity computed by hand from one (`x * 4 / 3`, `(int)(x / .75)`). The constructor reads its argument as a table capacity, so filling the collection with that many entries resizes it once whenever the count falls in the upper quarter of a power of two band. `HashMap.newHashMap(n)`, `HashSet.newHashSet(n)`, `LinkedHashMap.newLinkedHashMap(n)` and `LinkedHashSet.newLinkedHashSet(n)` take the entry count and size the table so that the entries fit.
+Flags a `new HashMap<>(n)`, `new HashSet<>(n)`, `new LinkedHashMap<>(n)`, or `new LinkedHashSet<>(n)` that the branch adds in hand written Java whose module compiles at Java 19 or later, when its one argument is an entry count (`x.size()`, `x.length()`, or `x.length`) or a capacity computed by hand from one (`x * 4 / 3`, `(int)(x / .75)`). The constructor reads its argument as a table capacity, so filling the collection with that many entries resizes it once whenever the count falls in the upper quarter of a power of two band. `HashMap.newHashMap(n)`, `HashSet.newHashSet(n)`, `LinkedHashMap.newLinkedHashMap(n)`, and `LinkedHashSet.newLinkedHashSet(n)` take the entry count and size the table so that the entries fit.
 
 ## Source Formatter Candidate
 
@@ -237,18 +237,18 @@ printf '%s' "${FINDINGS}"
 
 **Judge this from `${FINDINGS}` and never from the exit status**, which carries no verdict in either direction. The loop's status is whatever its last iteration happened to leave behind, so a clean branch can exit nonzero and a branch with findings can exit zero.
 
-Run the command from `${REPO_ROOT}`, with the branch checked out and the working tree clean. The scan reads the files of the working tree and compares their paths with the diff, which names every path the branch touches.
+Run the command from `${REPO_ROOT}`, with the branch checked out and the working tree clean. The scan reads the files of the working tree and compares their paths with the diff, which names every path from the repository root, so from any directory below it, no path matches and the check passes without reporting anything.
 
 Use `while read` rather than a `for` over an unquoted substitution, so a path holding whitespace stays one file rather than splitting into several.
 
 When `${FINDINGS}` is empty, the branch adds no sized hash collection, so the validation passes.
 
-Otherwise, read the code around each line. A line is not a finding only when the argument is not the number of entries the collection receives, such as a capacity chosen for another reason or the count of something else. A `HashMap` or `HashSet` that receives exactly the given count ends up with the same table either way. With fewer entries the factory's table can be larger, and the iteration order, which neither class defines, can change.
+Otherwise, read the code around each line. A line is not a finding when the argument is not the number of entries the collection receives, such as a capacity chosen for another reason or the count of something else. A `HashMap` or `HashSet` that receives exactly the given count ends up with the same table either way. With fewer entries the factory's table can be larger, and the iteration order, which neither class defines, can change.
 
 Every other line is a finding, and the validation fails. Report the message below to the developer with one row for each finding and return it as the failure note.
 
 ```markdown
-**A hash collection is sized by capacity instead of by entry count.** Replace each constructor below with the matching factory and pass the plain entry count: `HashMap.newHashMap(n)`, `HashSet.newHashSet(n)`, `LinkedHashMap.newLinkedHashMap(n)` or `LinkedHashSet.newLinkedHashSet(n)`.
+**A hash collection is sized by capacity instead of by entry count.** Replace each constructor below with the matching factory and pass the plain entry count: `HashMap.newHashMap(n)`, `HashSet.newHashSet(n)`, `LinkedHashMap.newLinkedHashMap(n)`, or `LinkedHashSet.newLinkedHashSet(n)`. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Constructor | Fix |
 | --- | --- | --- | --- |
