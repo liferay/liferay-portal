@@ -30,6 +30,7 @@ const VIEWS = [
 		label: 'Table',
 		name: 'table',
 		schema: {
+			accessibleNameField: 'objectReviewed.assetTitle',
 			fields: [
 				{
 					contentRenderer: 'workflowTaskTableCellRenderer',
