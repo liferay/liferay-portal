@@ -27,6 +27,8 @@ import com.liferay.portlet.display.template.constants.PortletDisplayTemplateCons
 import com.liferay.taglib.security.PermissionsURLTag;
 import com.liferay.trash.TrashHelper;
 
+import jakarta.servlet.ServletContext;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -60,6 +62,9 @@ public class BlogsPortletDisplayTemplateHandler
 			"blogsEntryPermission", new BlogsEntryPermission()
 		).put(
 			"blogsEntryUtil", new BlogsEntryUtil()
+		).put(
+			"blogsPathContext",
+			_portal.getPathContext(_servletContext.getContextPath())
 		).put(
 			"commentManager", _commentManager
 		).put(
@@ -157,6 +162,9 @@ public class BlogsPortletDisplayTemplateHandler
 		target = "(&(release.bundle.symbolic.name=com.liferay.blogs.service)(&(release.schema.version>=3.0.0)(!(release.schema.version>=4.0.0))))"
 	)
 	private Release _release;
+
+	@Reference(target = "(osgi.web.symbolicname=com.liferay.blogs.web)")
+	private ServletContext _servletContext;
 
 	@Reference
 	private TrashHelper _trashHelper;
