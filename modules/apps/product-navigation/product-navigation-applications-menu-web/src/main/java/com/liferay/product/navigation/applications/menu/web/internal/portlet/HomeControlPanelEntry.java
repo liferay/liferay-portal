@@ -7,15 +7,9 @@ package com.liferay.product.navigation.applications.menu.web.internal.portlet;
 
 import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.PanelAppRegistry;
-import com.liferay.application.list.PanelAppShowFilter;
 import com.liferay.application.list.PanelCategory;
 import com.liferay.application.list.constants.PanelCategoryKeys;
 import com.liferay.application.list.util.PanelCategoryRegistryUtil;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.BaseControlPanelEntry;
@@ -27,10 +21,7 @@ import com.liferay.product.navigation.applications.menu.web.internal.constants.P
 import java.util.Map;
 import java.util.Objects;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -46,17 +37,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class HomeControlPanelEntry extends BaseControlPanelEntry {
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, PanelAppShowFilter.class);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerList.close();
-	}
-
 	@Override
 	protected boolean hasPermissionImplicitlyGranted(
 			PermissionChecker permissionChecker, Group group, Portlet portlet)
@@ -70,52 +50,15 @@ public class HomeControlPanelEntry extends BaseControlPanelEntry {
 				permissionChecker, group, portlet);
 		}
 
-		for (PanelApp panelApp :
-				_panelAppRegistry.getPanelApps(panelCategoryKey)) {
+		PanelApp panelApp = _panelAppRegistry.getFirstAvailablePanelApp(
+			portlet.getPortletId(), panelCategoryKey, permissionChecker, group);
 
-			if (!Objects.equals(
-					panelApp.getPortletId(), portlet.getPortletId()) &&
-				_isShowPanelApp(panelApp, permissionChecker, group)) {
-
-				return true;
-			}
-		}
-
-		for (PanelCategory childPanelCategory :
-				PanelCategoryRegistryUtil.getChildPanelCategories(
-					panelCategoryKey, permissionChecker, group)) {
-
-			PanelApp panelApp = _panelAppRegistry.getFirstPanelApp(
-				childPanelCategory.getKey(), permissionChecker, group);
-
-			if (panelApp != null) {
-				return true;
-			}
+		if (panelApp != null) {
+			return true;
 		}
 
 		return super.hasPermissionImplicitlyGranted(
 			permissionChecker, group, portlet);
-	}
-
-	private boolean _isShowPanelApp(
-		PanelApp panelApp, PermissionChecker permissionChecker, Group group) {
-
-		try {
-			for (PanelAppShowFilter panelAppShowFilter : _serviceTrackerList) {
-				if (!panelAppShowFilter.isShow(
-						panelApp, permissionChecker, group)) {
-
-					return false;
-				}
-			}
-
-			return panelApp.isShow(permissionChecker, group);
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-		}
-
-		return false;
 	}
 
 	private boolean _isShowPanelCategory(
@@ -135,9 +78,6 @@ public class HomeControlPanelEntry extends BaseControlPanelEntry {
 		return false;
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		HomeControlPanelEntry.class);
-
 	private static final Map<String, String> _panelCategoryKeys =
 		HashMapBuilder.put(
 			ProductNavigationApplicationsMenuPortletKeys.APPLICATIONS_HOME,
@@ -152,7 +92,5 @@ public class HomeControlPanelEntry extends BaseControlPanelEntry {
 
 	@Reference
 	private PanelAppRegistry _panelAppRegistry;
-
-	private ServiceTrackerList<PanelAppShowFilter> _serviceTrackerList;
 
 }
