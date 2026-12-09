@@ -660,7 +660,11 @@ public class MercanetServletTest {
 			"redirect",
 			"http://localhost:" + PortalUtil.getPortalServerPort(false));
 
-		_http.URLtoString(options);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				PortalImpl.class.getName(), LoggerTestUtil.OFF)) {
+
+			_http.URLtoString(options);
+		}
 
 		_assertCommerceOrder(
 			adminCommerceOrder,
