@@ -1055,28 +1055,6 @@ public interface JournalArticleLocalService
 	public List<JournalArticle> getArticles(long groupId);
 
 	/**
-	 * Returns a range of all the web content articles belonging to the group.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end -
-	 * start</code> instances. <code>start</code> and <code>end</code> are not
-	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
-	 * refers to the first result in the set. Setting both <code>start</code>
-	 * and <code>end</code> to {@link QueryUtil#ALL_POS} will return the full
-	 * result set.
-	 * </p>
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param start the lower bound of the range of web content articles to
-	 return
-	 * @param end the upper bound of the range of web content articles to
-	 return (not inclusive)
-	 * @return the range of matching web content articles
-	 */
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<JournalArticle> getArticles(long groupId, int start, int end);
-
-	/**
 	 * Returns all the web content articles matching the group and folder.
 	 *
 	 * @param groupId the primary key of the web content article's group
@@ -1185,15 +1163,6 @@ public interface JournalArticleLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Long> getArticlesClassPKsWithDefaultDisplayPage(
 		long groupId, long classTypeId);
-
-	/**
-	 * Returns the number of web content articles belonging to the group.
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @return the number of web content articles belonging to the group
-	 */
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getArticlesCount(long groupId);
 
 	/**
 	 * Returns the number of web content articles matching the group and folder.
@@ -2232,4 +2201,4 @@ public interface JournalArticleLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1702778103
+// LIFERAY-SERVICE-BUILDER-HASH:-1438295772

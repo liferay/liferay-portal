@@ -1323,32 +1323,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Returns a range of all the web content articles belonging to the group.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end -
-	 * start</code> instances. <code>start</code> and <code>end</code> are not
-	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
-	 * refers to the first result in the set. Setting both <code>start</code>
-	 * and <code>end</code> to {@link QueryUtil#ALL_POS} will return the full
-	 * result set.
-	 * </p>
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param start the lower bound of the range of web content articles to
-	 return
-	 * @param end the upper bound of the range of web content articles to
-	 return (not inclusive)
-	 * @return the range of matching web content articles
-	 */
-	@Override
-	public java.util.List<JournalArticle> getArticles(
-		long groupId, int start, int end) {
-
-		return _journalArticleLocalService.getArticles(groupId, start, end);
-	}
-
-	/**
 	 * Returns all the web content articles matching the group and folder.
 	 *
 	 * @param groupId the primary key of the web content article's group
@@ -1501,17 +1475,6 @@ public class JournalArticleLocalServiceWrapper
 
 		return _journalArticleLocalService.
 			getArticlesClassPKsWithDefaultDisplayPage(groupId, classTypeId);
-	}
-
-	/**
-	 * Returns the number of web content articles belonging to the group.
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @return the number of web content articles belonging to the group
-	 */
-	@Override
-	public int getArticlesCount(long groupId) {
-		return _journalArticleLocalService.getArticlesCount(groupId);
 	}
 
 	/**
@@ -2869,4 +2832,4 @@ public class JournalArticleLocalServiceWrapper
 	private JournalArticleLocalService _journalArticleLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1468829278
+// LIFERAY-SERVICE-BUILDER-HASH:-367101865
