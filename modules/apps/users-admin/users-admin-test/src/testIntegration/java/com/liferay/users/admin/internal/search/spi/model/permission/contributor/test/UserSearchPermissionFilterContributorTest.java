@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
+import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.TeamLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
@@ -223,6 +224,17 @@ public class UserSearchPermissionFilterContributorTest {
 		_addOrganizationUser(organization3);
 
 		Assert.assertEquals(3, _performUserSearchCount(user1));
+
+		_organizationLocalService.updateOrganization(
+			organization3.getExternalReferenceCode(),
+			organization3.getCompanyId(), organization3.getOrganizationId(),
+			OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID,
+			organization3.getName(), organization3.getType(),
+			organization3.getRegionId(), organization3.getCountryId(),
+			organization3.getStatusListTypeId(), organization3.getComments(),
+			false, null, true, null);
+
+		Assert.assertEquals(2, _performUserSearchCount(user1));
 	}
 
 	private void _testSearchUsersWithManageTeamsPermission() throws Exception {
@@ -279,6 +291,9 @@ public class UserSearchPermissionFilterContributorTest {
 
 		Assert.assertEquals(2, _performUserSearchCount(user));
 	}
+
+	@Inject
+	private OrganizationLocalService _organizationLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
