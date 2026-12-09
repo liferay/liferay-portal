@@ -127,4 +127,4 @@ public interface CommerceChannelService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:8603756
+// LIFERAY-SERVICE-BUILDER-HASH:412680286

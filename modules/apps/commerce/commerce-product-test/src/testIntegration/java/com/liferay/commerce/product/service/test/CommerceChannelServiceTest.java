@@ -18,6 +18,7 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -27,6 +28,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -67,6 +69,52 @@ public class CommerceChannelServiceTest {
 		_user = UserTestUtil.addUser();
 
 		_userLocalService.addRoleUser(_role.getRoleId(), _user);
+	}
+
+	@Test
+	public void testAddCommerceChannel() throws Exception {
+		_addResourcePermission(
+			CPConstants.RESOURCE_NAME_CHANNEL,
+			CPActionKeys.ADD_COMMERCE_CHANNEL);
+
+		Group group = GroupTestUtil.addGroup();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_commerceChannelService.addCommerceChannel(
+				null, _commerceChannel.getAccountEntryId(), group.getGroupId(),
+				RandomTestUtil.randomString(), _commerceChannel.getType(), null,
+				_commerceChannel.getCommerceCurrencyCode(),
+				ServiceContextTestUtil.getServiceContext());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertEquals(
+				StringBundler.concat(
+					"User ", _user.getUserId(), " must have ",
+					ActionKeys.UPDATE, " permission for ",
+					Group.class.getName(), " ", group.getGroupId()),
+				principalException.getMessage());
+		}
+
+		_addResourcePermission(Group.class.getName(), ActionKeys.UPDATE);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			CommerceChannel commerceChannel =
+				_commerceChannelService.addCommerceChannel(
+					null, _commerceChannel.getAccountEntryId(),
+					group.getGroupId(), RandomTestUtil.randomString(),
+					_commerceChannel.getType(), null,
+					_commerceChannel.getCommerceCurrencyCode(),
+					ServiceContextTestUtil.getServiceContext());
+
+			Assert.assertEquals(
+				group.getGroupId(), commerceChannel.getSiteGroupId());
+		}
 	}
 
 	@Test
@@ -135,6 +183,63 @@ public class CommerceChannelServiceTest {
 				_commerceChannel.getAccountEntryId(),
 				commerceChannel.getAccountEntryId());
 			Assert.assertEquals(name, commerceChannel.getName());
+		}
+	}
+
+	@Test
+	public void testUpdateCommerceChannel() throws Exception {
+		_addResourcePermission(
+			CommerceChannel.class.getName(), ActionKeys.UPDATE);
+
+		Group group = GroupTestUtil.addGroup();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_commerceChannelService.updateCommerceChannel(
+				_commerceChannel.getCommerceChannelId(),
+				_commerceChannel.getAccountEntryId(), group.getGroupId(),
+				_commerceChannel.getName(), _commerceChannel.getType(),
+				_commerceChannel.getTypeSettingsUnicodeProperties(),
+				_commerceChannel.getCommerceCurrencyCode(),
+				_commerceChannel.getPriceDisplayType(),
+				_commerceChannel.isDiscountsTargetNetPrice());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertEquals(
+				StringBundler.concat(
+					"User ", _user.getUserId(), " must have ",
+					ActionKeys.UPDATE, " permission for ",
+					Group.class.getName(), " ", group.getGroupId()),
+				principalException.getMessage());
+		}
+
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.getCommerceChannel(
+				_commerceChannel.getCommerceChannelId());
+
+		Assert.assertEquals(
+			_commerceChannel.getSiteGroupId(),
+			commerceChannel.getSiteGroupId());
+
+		_addResourcePermission(Group.class.getName(), ActionKeys.UPDATE);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			commerceChannel = _commerceChannelService.updateCommerceChannel(
+				_commerceChannel.getCommerceChannelId(),
+				_commerceChannel.getAccountEntryId(), group.getGroupId(),
+				_commerceChannel.getName(), _commerceChannel.getType(),
+				_commerceChannel.getTypeSettingsUnicodeProperties(),
+				_commerceChannel.getCommerceCurrencyCode(),
+				_commerceChannel.getPriceDisplayType(),
+				_commerceChannel.isDiscountsTargetNetPrice());
+
+			Assert.assertEquals(
+				group.getGroupId(), commerceChannel.getSiteGroupId());
 		}
 	}
 
