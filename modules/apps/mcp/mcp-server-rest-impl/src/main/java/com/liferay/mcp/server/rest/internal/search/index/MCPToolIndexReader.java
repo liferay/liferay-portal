@@ -46,7 +46,7 @@ import com.liferay.portal.search.query.Query;
 import com.liferay.portal.search.query.TermQuery;
 import com.liferay.portal.search.query.TermsQuery;
 import com.liferay.portal.search.query.function.CombineFunction;
-import com.liferay.portal.search.query.function.score.ScoreFunctions;
+import com.liferay.portal.search.query.function.score.ScriptScoreFunction;
 import com.liferay.portal.search.script.Scripts;
 import com.liferay.portal.search.sort.ScoreSort;
 import com.liferay.portal.search.sort.SortOrder;
@@ -118,7 +118,7 @@ public class MCPToolIndexReader {
 
 		functionScoreQuery.addFilterQueryScoreFunctionHolder(
 			filterQuery,
-			_scoreFunctions.script(
+			new ScriptScoreFunction(
 				Scripts.INSTANCE.inline("painless", String.valueOf(weight))));
 	}
 
@@ -847,9 +847,6 @@ public class MCPToolIndexReader {
 
 	@Reference
 	private MCPToolIndexCreator _mcpToolIndexCreator;
-
-	@Reference
-	private ScoreFunctions _scoreFunctions;
 
 	@Reference
 	private SearchEngineAdapter _searchEngineAdapter;

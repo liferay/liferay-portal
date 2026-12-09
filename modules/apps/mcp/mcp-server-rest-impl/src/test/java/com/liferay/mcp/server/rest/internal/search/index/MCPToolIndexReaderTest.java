@@ -22,7 +22,6 @@ import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
 import com.liferay.portal.search.query.TermQuery;
 import com.liferay.portal.search.query.TermsQuery;
-import com.liferay.portal.search.query.function.score.ScoreFunctions;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Collections;
@@ -33,12 +32,9 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
-
-import org.mockito.Mockito;
 
 /**
  * @author Petteri Karttunen
@@ -49,13 +45,6 @@ public class MCPToolIndexReaderTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
-
-	@Before
-	public void setUp() {
-		ReflectionTestUtil.setFieldValue(
-			_mcpToolIndexReader, "_scoreFunctions",
-			Mockito.mock(ScoreFunctions.class));
-	}
 
 	@Test
 	public void testAddAllowedToolKeys() {

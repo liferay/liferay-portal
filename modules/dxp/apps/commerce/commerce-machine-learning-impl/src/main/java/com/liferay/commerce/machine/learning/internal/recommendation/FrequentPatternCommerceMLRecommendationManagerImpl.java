@@ -25,7 +25,7 @@ import com.liferay.portal.search.query.FunctionScoreQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.TermQuery;
 import com.liferay.portal.search.query.function.CombineFunction;
-import com.liferay.portal.search.query.function.score.ScoreFunctions;
+import com.liferay.portal.search.query.function.score.ScriptScoreFunction;
 import com.liferay.portal.search.script.Script;
 import com.liferay.portal.search.script.ScriptBuilder;
 import com.liferay.portal.search.script.ScriptType;
@@ -225,7 +225,7 @@ public class FrequentPatternCommerceMLRecommendationManagerImpl
 
 		functionScoreQuery.addFilterQueryScoreFunctionHolder(
 			_getExcludeRecommendations(cpDefinitionIds),
-			_scoreFunctions.script(_getScript(cpDefinitionIds)));
+			new ScriptScoreFunction(_getScript(cpDefinitionIds)));
 		functionScoreQuery.setCombineFunction(CombineFunction.REPLACE);
 		functionScoreQuery.setScoreMode(FunctionScoreQuery.ScoreMode.SUM);
 		functionScoreQuery.setMinScore(1.1F);
@@ -248,8 +248,5 @@ public class FrequentPatternCommerceMLRecommendationManagerImpl
 
 	@Reference
 	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference
-	private ScoreFunctions _scoreFunctions;
 
 }
