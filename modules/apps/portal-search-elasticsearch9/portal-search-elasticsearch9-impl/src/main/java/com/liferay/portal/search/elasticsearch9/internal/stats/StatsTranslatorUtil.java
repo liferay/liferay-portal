@@ -149,7 +149,8 @@ public class StatsTranslatorUtil {
 
 			MaxAggregate maxAggregate = aggregate.max();
 
-			statsResponseBuilder.max(maxAggregate.value());
+			statsResponseBuilder.max(
+				GetterUtil.getDouble(maxAggregate.value()));
 		}
 
 		if (statsRequest.isMean()) {
@@ -157,7 +158,8 @@ public class StatsTranslatorUtil {
 
 			StatsAggregate statsAggregate = aggregate.stats();
 
-			statsResponseBuilder.mean(statsAggregate.avg());
+			statsResponseBuilder.mean(
+				GetterUtil.getDouble(statsAggregate.avg()));
 		}
 
 		if (statsRequest.isMin()) {
@@ -165,7 +167,8 @@ public class StatsTranslatorUtil {
 
 			MinAggregate minAggregate = aggregate.min();
 
-			statsResponseBuilder.min(minAggregate.value());
+			statsResponseBuilder.min(
+				GetterUtil.getDouble(minAggregate.value()));
 		}
 
 		if (statsRequest.isMissing()) {
@@ -183,7 +186,7 @@ public class StatsTranslatorUtil {
 				aggregate.extendedStats();
 
 			statsResponseBuilder.standardDeviation(
-				extendedStatsAggregate.stdDeviation());
+				GetterUtil.getDouble(extendedStatsAggregate.stdDeviation()));
 		}
 
 		if (statsRequest.isSum()) {
@@ -191,7 +194,8 @@ public class StatsTranslatorUtil {
 
 			SumAggregate sumAggregate = aggregate.sum();
 
-			statsResponseBuilder.sum(sumAggregate.value());
+			statsResponseBuilder.sum(
+				GetterUtil.getDouble(sumAggregate.value()));
 		}
 
 		if (statsRequest.isSumOfSquares()) {
@@ -201,7 +205,7 @@ public class StatsTranslatorUtil {
 				aggregate.extendedStats();
 
 			statsResponseBuilder.sumOfSquares(
-				extendedStatsAggregate.sumOfSquares());
+				GetterUtil.getDouble(extendedStatsAggregate.sumOfSquares()));
 		}
 
 		return statsResponseBuilder.build();

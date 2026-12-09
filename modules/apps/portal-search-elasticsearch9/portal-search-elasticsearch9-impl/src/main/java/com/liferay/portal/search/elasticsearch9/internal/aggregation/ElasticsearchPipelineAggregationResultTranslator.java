@@ -69,7 +69,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.avgBucket(
 			avgBucketPipelineAggregation.getName(),
-			simpleValueAggregate.value());
+			GetterUtil.getDouble(simpleValueAggregate.value()));
 	}
 
 	@Override
@@ -80,7 +80,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.bucketScript(
 			bucketScriptPipelineAggregation.getName(),
-			simpleValueAggregate.value());
+			GetterUtil.getDouble(simpleValueAggregate.value()));
 	}
 
 	@Override
@@ -105,7 +105,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.cumulativeSum(
 			cumulativeSumPipelineAggregation.getName(),
-			simpleValueAggregate.value());
+			GetterUtil.getDouble(simpleValueAggregate.value()));
 	}
 
 	@Override
@@ -122,7 +122,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.derivative(
 			derivativePipelineAggregation.getName(),
-			derivativeAggregate.value());
+			GetterUtil.getDouble(derivativeAggregate.value()));
 	}
 
 	@Override
@@ -135,14 +135,16 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.extendedStatsBucket(
 			extendedStatsBucketPipelineAggregation.getName(),
-			extendedStatsBucketAggregate.avg(),
+			GetterUtil.getDouble(extendedStatsBucketAggregate.avg()),
 			extendedStatsBucketAggregate.count(),
-			extendedStatsBucketAggregate.min(),
-			extendedStatsBucketAggregate.max(),
+			GetterUtil.getDouble(
+				extendedStatsBucketAggregate.min(), Double.POSITIVE_INFINITY),
+			GetterUtil.getDouble(
+				extendedStatsBucketAggregate.max(), Double.NEGATIVE_INFINITY),
 			extendedStatsBucketAggregate.sum(),
-			extendedStatsBucketAggregate.sumOfSquares(),
-			extendedStatsBucketAggregate.variance(),
-			extendedStatsBucketAggregate.stdDeviation());
+			GetterUtil.getDouble(extendedStatsBucketAggregate.sumOfSquares()),
+			GetterUtil.getDouble(extendedStatsBucketAggregate.variance()),
+			GetterUtil.getDouble(extendedStatsBucketAggregate.stdDeviation()));
 	}
 
 	@Override
@@ -155,7 +157,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 		MaxBucketPipelineAggregationResult maxBucketPipelineAggregationResult =
 			AggregationResults.INSTANCE.maxBucket(
 				maxBucketPipelineAggregation.getName(),
-				bucketMetricValueAggregate.value());
+				GetterUtil.getDouble(bucketMetricValueAggregate.value()));
 
 		List<String> keys = bucketMetricValueAggregate.keys();
 
@@ -174,7 +176,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 		MinBucketPipelineAggregationResult minBucketPipelineAggregationResult =
 			AggregationResults.INSTANCE.minBucket(
 				minBucketPipelineAggregation.getName(),
-				bucketMetricValueAggregate.value());
+				GetterUtil.getDouble(bucketMetricValueAggregate.value()));
 
 		List<String> keys = bucketMetricValueAggregate.keys();
 
@@ -191,7 +193,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.movingFunction(
 			movingFunctionPipelineAggregation.getName(),
-			simpleValueAggregate.value());
+			GetterUtil.getDouble(simpleValueAggregate.value()));
 	}
 
 	@Override
@@ -236,7 +238,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.serialDiff(
 			serialDiffPipelineAggregation.getName(),
-			simpleValueAggregate.value());
+			GetterUtil.getDouble(simpleValueAggregate.value()));
 	}
 
 	@Override
@@ -247,8 +249,12 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.statsBucket(
 			statsBucketPipelineAggregation.getName(),
-			statsBucketAggregate.avg(), statsBucketAggregate.count(),
-			statsBucketAggregate.min(), statsBucketAggregate.max(),
+			GetterUtil.getDouble(statsBucketAggregate.avg()),
+			statsBucketAggregate.count(),
+			GetterUtil.getDouble(
+				statsBucketAggregate.min(), Double.POSITIVE_INFINITY),
+			GetterUtil.getDouble(
+				statsBucketAggregate.max(), Double.NEGATIVE_INFINITY),
 			statsBucketAggregate.sum());
 	}
 
@@ -260,7 +266,7 @@ public class ElasticsearchPipelineAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.sumBucket(
 			sumBucketPipelineAggregation.getName(),
-			simpleValueAggregate.value());
+			GetterUtil.getDouble(simpleValueAggregate.value()));
 	}
 
 	private final Aggregate _aggregate;

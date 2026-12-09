@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.elasticsearch9.internal.aggregation.metrics;
 
+import com.liferay.portal.search.aggregation.metrics.PercentilesMethod;
 import com.liferay.portal.search.elasticsearch9.internal.indexing.LiferayElasticsearchIndexingFixtureFactory;
 import com.liferay.portal.search.test.util.aggregation.metrics.BasePercentileRanksAggregationTestCase;
 import com.liferay.portal.search.test.util.indexing.IndexingFixture;
@@ -12,6 +13,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.ClassRule;
 import org.junit.Rule;
+import org.junit.Test;
 
 /**
  * @author Rafael Praxedes
@@ -23,6 +25,13 @@ public class PercentileRanksAggregationTest
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testPercentileRanksAggregationWithoutDocuments() {
+		assertPercentileRanks(
+			PercentilesMethod.TDIGEST, new double[] {1, 5},
+			"{1.0=0.0, 5.0=0.0}");
+	}
 
 	@Override
 	protected IndexingFixture createIndexingFixture() throws Exception {
