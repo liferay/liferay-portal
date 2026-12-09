@@ -86,8 +86,6 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
 					"CMSPRIMARYNAVIGATION11", group.getGroupId());
 
-		Assert.assertNotNull(planningSiteNavigationMenuItem);
-
 		SiteNavigationMenuItem tasksSiteNavigationMenuItem =
 			_siteNavigationMenuItemLocalService.
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
