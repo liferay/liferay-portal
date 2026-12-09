@@ -1140,14 +1140,14 @@ public class NavigationMenuResourceTest
 			navigationMenu.getNavigationMenuItems();
 
 		Assert.assertEquals(
-			Arrays.toString(navigationMenuItems), 2,
-			navigationMenuItems.length);
-		Assert.assertEquals(
 			blogsEntrySiteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			GetterUtil.getLong(navigationMenuItems[0].getId()));
 		Assert.assertEquals(
 			layoutSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			GetterUtil.getLong(navigationMenuItems[1].getId()));
+		Assert.assertEquals(
+			Arrays.toString(navigationMenuItems), 2,
+			navigationMenuItems.length);
 
 		navigationMenu = navigationMenuResource.getNavigationMenu(
 			navigationMenu.getId());
