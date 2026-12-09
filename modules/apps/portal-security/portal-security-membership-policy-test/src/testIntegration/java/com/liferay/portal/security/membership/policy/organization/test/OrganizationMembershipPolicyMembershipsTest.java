@@ -6,7 +6,6 @@
 package com.liferay.portal.security.membership.policy.organization.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.expando.kernel.service.ExpandoTableLocalServiceUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroupRole;
@@ -15,6 +14,7 @@ import com.liferay.portal.kernel.service.OrganizationServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.ExpandoTableTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -54,7 +54,7 @@ public class OrganizationMembershipPolicyMembershipsTest
 	public void tearDown() throws Exception {
 		super.tearDown();
 
-		ExpandoTableLocalServiceUtil.deleteTables(
+		ExpandoTableTestUtil.deleteTables(
 			TestPropsValues.getCompanyId(), Organization.class.getName());
 	}
 

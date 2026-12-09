@@ -124,14 +124,6 @@ public class ExpandoTableLocalServiceImpl
 	}
 
 	@Override
-	public void deleteTable(long companyId, String className, String name)
-		throws PortalException {
-
-		deleteTable(
-			companyId, _classNameLocalService.getClassNameId(className), name);
-	}
-
-	@Override
 	public void deleteTables(long companyId, long classNameId)
 		throws PortalException {
 
@@ -141,14 +133,6 @@ public class ExpandoTableLocalServiceImpl
 		for (ExpandoTable table : tables) {
 			deleteTable(table);
 		}
-	}
-
-	@Override
-	public void deleteTables(long companyId, String className)
-		throws PortalException {
-
-		deleteTables(
-			companyId, _classNameLocalService.getClassNameId(className));
 	}
 
 	@Override

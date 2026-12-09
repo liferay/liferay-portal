@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.ExpandoTableTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -136,7 +137,7 @@ public class NavigationMenuResourceTest
 	@AfterClass
 	public static void tearDownClass() throws Exception {
 		if (_originalExpandoTable == null) {
-			_expandoTableLocalService.deleteTable(
+			ExpandoTableTestUtil.deleteTable(
 				TestPropsValues.getCompanyId(),
 				SiteNavigationMenuItem.class.getName(),
 				ExpandoTableConstants.DEFAULT_TABLE_NAME);

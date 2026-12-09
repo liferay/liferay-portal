@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.ExpandoTableTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -143,7 +144,7 @@ public class MBThreadLocalServiceTest {
 		Assert.assertEquals(
 			expandoCount, ExpandoValueLocalServiceUtil.getExpandoValuesCount());
 
-		ExpandoTableLocalServiceUtil.deleteTables(
+		ExpandoTableTestUtil.deleteTables(
 			PortalUtil.getDefaultCompanyId(), MBMessage.class.getName());
 	}
 
