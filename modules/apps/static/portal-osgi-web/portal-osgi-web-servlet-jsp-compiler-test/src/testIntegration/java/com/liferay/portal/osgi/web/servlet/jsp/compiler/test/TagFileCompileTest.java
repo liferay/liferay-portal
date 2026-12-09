@@ -193,10 +193,9 @@ public class TagFileCompileTest {
 					Constants.BUNDLE_ACTIVATOR,
 					JspPrecompileBundleActivator.class.getName());
 
-				Package pkg = TagFileCompileTest.class.getPackage();
-
 				attributes.putValue(
-					Constants.BUNDLE_SYMBOLICNAME, pkg.getName() + ".portlet");
+					Constants.BUNDLE_SYMBOLICNAME,
+					_PORTLET_BUNDLE_SYMBOLIC_NAME);
 
 				attributes.putValue(
 					Constants.IMPORT_PACKAGE,
@@ -300,6 +299,9 @@ public class TagFileCompileTest {
 
 		return new TestGroupAutoCloseable(group);
 	}
+
+	private static final String _PORTLET_BUNDLE_SYMBOLIC_NAME =
+		TagFileCompileTest.class.getPackageName() + ".portlet";
 
 	private static final String _TAG_TEST_JSP_FILE_NAME = "view.jsp";
 
