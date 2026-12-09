@@ -585,3 +585,63 @@ test('Correct order must be applied when searching', async ({
 	await journalPage.assertJournalArticlePosition(1, title2);
 	await journalPage.assertJournalArticlePosition(2, title1);
 });
+
+test(
+	'Ensure the related asset type is shown as text',
+	{
+		tag: '@LPD-119552',
+	},
+	async ({apiHelpers, journalPage, page, site}) => {
+		const randomString = getRandomString();
+
+		const structureName = `<b>${randomString}</b>`;
+
+		await test.step('Add a web content related to a web content of a structure with markup in its name', async () => {
+			const structure = await apiHelpers.dataEngine.createStructure(
+				site.id,
+				getDataStructureDefinition({
+					defaultLanguageId: 'en_US',
+					fields: [{fieldType: 'text', name: 'Text'}],
+					name: structureName,
+				})
+			);
+
+			const relatedStructuredContent =
+				await apiHelpers.headlessDelivery.postStructuredContent({
+					contentStructureId: Number(structure.id),
+					datePublished: null,
+					siteId: site.id,
+					title: 'Related Web Content',
+				});
+
+			await apiHelpers.headlessDelivery.postStructuredContent({
+				contentStructureId:
+					await getBasicWebContentStructureId(apiHelpers),
+				datePublished: null,
+				relatedContents: [
+					{
+						contentType: 'StructuredContent',
+						id: relatedStructuredContent.id,
+						title: 'Related Web Content',
+					},
+				],
+				siteId: site.id,
+				title: 'Basic Web Content',
+			});
+		});
+
+		await test.step('Ensure the related asset type is shown as text', async () => {
+			await journalPage.goto(site.friendlyUrlPath);
+
+			await page.getByRole('link', {name: 'Basic Web Content'}).click();
+
+			await expect(
+				page.locator('.list-group-subtitle', {hasText: randomString})
+			).toHaveText(structureName);
+
+			await expect(
+				page.locator('b', {hasText: randomString})
+			).toHaveCount(0);
+		});
+	}
+);
