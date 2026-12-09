@@ -291,11 +291,6 @@ public class DLFileShortcutLocalServiceImpl
 	}
 
 	@Override
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId) {
-		return dlFileShortcutPersistence.findByGroupId(groupId);
-	}
-
-	@Override
 	public void setTreePaths(long folderId, String treePath)
 		throws PortalException {
 
