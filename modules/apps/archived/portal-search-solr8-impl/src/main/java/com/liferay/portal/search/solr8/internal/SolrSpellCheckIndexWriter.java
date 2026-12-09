@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.StringQuery;
 import com.liferay.portal.kernel.search.suggest.SpellCheckIndexWriter;
 import com.liferay.portal.kernel.search.suggest.SuggestionConstants;
-import com.liferay.portal.kernel.util.PortalRunMode;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.document.BulkDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.BulkDocumentResponse;
@@ -90,9 +89,7 @@ public class SolrSpellCheckIndexWriter
 			IndexDocumentRequest indexDocumentRequest =
 				new IndexDocumentRequest(_defaultCollection, document);
 
-			if (PortalRunMode.isTestMode() ||
-				searchContext.isCommitImmediately()) {
-
+			if (searchContext.isCommitImmediately()) {
 				indexDocumentRequest.setRefresh(true);
 			}
 
@@ -117,9 +114,7 @@ public class SolrSpellCheckIndexWriter
 		try {
 			BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
 
-			if (PortalRunMode.isTestMode() ||
-				searchContext.isCommitImmediately()) {
-
+			if (searchContext.isCommitImmediately()) {
 				bulkDocumentRequest.setRefresh(true);
 			}
 
@@ -191,9 +186,7 @@ public class SolrSpellCheckIndexWriter
 				new DeleteByQueryDocumentRequest(
 					new StringQuery(deleteQuery), _defaultCollection);
 
-			if (PortalRunMode.isTestMode() ||
-				searchContext.isCommitImmediately()) {
-
+			if (searchContext.isCommitImmediately()) {
 				deleteByQueryDocumentRequest.setRefresh(true);
 			}
 
