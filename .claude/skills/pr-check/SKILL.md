@@ -161,8 +161,6 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Class New Instance](validations/branch/class-new-instance.md) (static)
 
-1. [Panel App Portlet ID](validations/branch/panel-app-portlet-id.md) (static)
-
 1. [Reference Collection](validations/branch/reference-collection.md) (static)
 
 1. [Sized Hash Collection](validations/branch/sized-hash-collection.md) (static)
