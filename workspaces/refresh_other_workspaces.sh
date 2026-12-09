@@ -50,6 +50,12 @@ function refresh_workspaces {
 			--exclude test.properties \
 			--exclude themes \
 			--exclude yarn.lock \
+			--filter "risk /.*/liferay-managed-*" \
+			--filter "risk /.*/*/liferay-managed-*" \
+			--filter "risk /.*/*/liferay-managed-*/**" \
+			\
+			--filter "protect /.agents/**" \
+			--filter "protect /.claude/**" \
 			"${PWD}/liferay-sample-workspace/" "${workspace_dir}"
 	done
 }
