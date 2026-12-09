@@ -66,7 +66,6 @@ public class PunchOutAccessTokenAutoLoginSupport extends BaseAutoLogin {
 		}
 
 		long companyId = _portal.getCompanyId(httpServletRequest);
-
 		Group group = _groupLocalService.fetchGroup(
 			punchOutAccessToken.getGroupId());
 

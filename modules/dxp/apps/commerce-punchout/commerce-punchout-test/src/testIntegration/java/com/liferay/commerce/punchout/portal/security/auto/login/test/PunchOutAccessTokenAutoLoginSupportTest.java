@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auto.login.AutoLogin;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
@@ -33,7 +32,9 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.HashMap;
 
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -53,60 +54,62 @@ public class PunchOutAccessTokenAutoLoginSupportTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
 
+	@Before
+	public void setUp() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+	}
+
+	@After
+	public void tearDown() throws Exception {
+		_companyLocalService.deleteCompany(_company);
+	}
+
 	@Test
 	@TestInfo("LPD-119534")
 	public void testLogin() throws Exception {
-		Company company = CompanyTestUtil.addCompany();
+		Group group1 = _groupLocalService.getGroup(
+			_company.getCompanyId(), GroupConstants.GUEST);
+		User user1 = UserTestUtil.addUser();
+		User user2 = UserTestUtil.getAdminUser(_company.getCompanyId());
 
-		User adminUser = UserTestUtil.getAdminUser(company.getCompanyId());
-
-		Group companyGroup = _groupLocalService.getGroup(
-			company.getCompanyId(), GroupConstants.GUEST);
-
-		User user = UserTestUtil.addUser();
-
-		User companyUser = UserTestUtil.addUser(
-			company.getCompanyId(), adminUser.getUserId(),
-			RandomTestUtil.randomString(), user.getEmailAddress(),
+		User user3 = UserTestUtil.addUser(
+			_company.getCompanyId(), user2.getUserId(),
+			RandomTestUtil.randomString(), user1.getEmailAddress(),
 			RandomTestUtil.randomString(), LocaleUtil.getDefault(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			new long[] {companyGroup.getGroupId()},
+			new long[] {group1.getGroupId()},
 			ServiceContextTestUtil.getServiceContext(
-				company.getCompanyId(), companyGroup.getGroupId(),
-				adminUser.getUserId()));
+				_company.getCompanyId(), group1.getGroupId(),
+				user2.getUserId()));
 
-		Group group = GroupTestUtil.addGroup();
+		Group group2 = GroupTestUtil.addGroup();
 
 		PunchOutAccessToken punchOutAccessToken =
 			_punchOutAccessTokenProvider.generatePunchOutAccessToken(
-				group.getGroupId(), RandomTestUtil.randomLong(), "USD",
-				user.getEmailAddress(), RandomTestUtil.randomString(),
-				new HashMap<>());
+				group2.getGroupId(), RandomTestUtil.randomLong(),
+				RandomTestUtil.randomString(), user1.getEmailAddress(),
+				RandomTestUtil.randomString(), new HashMap<>());
 
 		String token = Base64.encodeToURL(punchOutAccessToken.getToken());
 
 		try (SafeCloseable safeCloseable1 = CompanyThreadLocal.unlock();
 			SafeCloseable safeCloseable2 =
 				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
-					company.getCompanyId())) {
+					_company.getCompanyId())) {
 
 			Assert.assertNull(
 				_autoLogin.login(
-					_getMockHttpServletRequest(company.getCompanyId(), token),
+					_getMockHttpServletRequest(_company.getCompanyId(), token),
 					new MockHttpServletResponse()));
 		}
 
 		String[] credentials = _autoLogin.login(
-			_getMockHttpServletRequest(user.getCompanyId(), token),
+			_getMockHttpServletRequest(user1.getCompanyId(), token),
 			new MockHttpServletResponse());
 
-		Assert.assertEquals(String.valueOf(user.getUserId()), credentials[0]);
+		Assert.assertEquals(String.valueOf(user1.getUserId()), credentials[0]);
 		Assert.assertNotEquals(
-			String.valueOf(companyUser.getUserId()), credentials[0]);
-
-		_companyLocalService.deleteCompany(company);
-		_groupLocalService.deleteGroup(group);
-		_userLocalService.deleteUser(user);
+			String.valueOf(user3.getUserId()), credentials[0]);
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest(
@@ -124,6 +127,8 @@ public class PunchOutAccessTokenAutoLoginSupportTest {
 	@Inject(filter = "type=punchout.access.token")
 	private AutoLogin _autoLogin;
 
+	private Company _company;
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -132,8 +137,5 @@ public class PunchOutAccessTokenAutoLoginSupportTest {
 
 	@Inject
 	private PunchOutAccessTokenProvider _punchOutAccessTokenProvider;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }
