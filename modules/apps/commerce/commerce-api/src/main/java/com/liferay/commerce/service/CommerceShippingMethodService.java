@@ -63,9 +63,9 @@ public interface CommerceShippingMethodService extends BaseService {
 		throws PortalException;
 
 	public CommerceShippingMethod addCommerceShippingMethod(
-			long groupId, Map<Locale, String> nameMap,
-			Map<Locale, String> descriptionMap, boolean active,
-			String engineKey, File imageFile, double priority,
+			String externalReferenceCode, long groupId,
+			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
+			boolean active, String engineKey, File imageFile, double priority,
 			String trackingURL)
 		throws PortalException;
 
@@ -153,4 +153,4 @@ public interface CommerceShippingMethodService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1504481325
+// LIFERAY-SERVICE-BUILDER-HASH:-2034054348

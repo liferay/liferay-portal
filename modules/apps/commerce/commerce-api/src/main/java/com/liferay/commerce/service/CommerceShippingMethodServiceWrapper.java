@@ -56,15 +56,16 @@ public class CommerceShippingMethodServiceWrapper
 	@Override
 	public com.liferay.commerce.model.CommerceShippingMethod
 			addCommerceShippingMethod(
-				long groupId, java.util.Map<java.util.Locale, String> nameMap,
+				String externalReferenceCode, long groupId,
+				java.util.Map<java.util.Locale, String> nameMap,
 				java.util.Map<java.util.Locale, String> descriptionMap,
 				boolean active, String engineKey, java.io.File imageFile,
 				double priority, String trackingURL)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _commerceShippingMethodService.addCommerceShippingMethod(
-			groupId, nameMap, descriptionMap, active, engineKey, imageFile,
-			priority, trackingURL);
+			externalReferenceCode, groupId, nameMap, descriptionMap, active,
+			engineKey, imageFile, priority, trackingURL);
 	}
 
 	@Override
@@ -256,4 +257,4 @@ public class CommerceShippingMethodServiceWrapper
 	private CommerceShippingMethodService _commerceShippingMethodService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1073286511
+// LIFERAY-SERVICE-BUILDER-HASH:642303898

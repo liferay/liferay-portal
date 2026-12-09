@@ -132,8 +132,8 @@ public class CommerceShippingMethodServiceHttp {
 
 	public static com.liferay.commerce.model.CommerceShippingMethod
 			addCommerceShippingMethod(
-				HttpPrincipal httpPrincipal, long groupId,
-				java.util.Map<java.util.Locale, String> nameMap,
+				HttpPrincipal httpPrincipal, String externalReferenceCode,
+				long groupId, java.util.Map<java.util.Locale, String> nameMap,
 				java.util.Map<java.util.Locale, String> descriptionMap,
 				boolean active, String engineKey, java.io.File imageFile,
 				double priority, String trackingURL)
@@ -146,8 +146,9 @@ public class CommerceShippingMethodServiceHttp {
 				_addCommerceShippingMethodParameterTypes2);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, nameMap, descriptionMap, active, engineKey,
-				imageFile, priority, trackingURL);
+				methodKey, externalReferenceCode, groupId, nameMap,
+				descriptionMap, active, engineKey, imageFile, priority,
+				trackingURL);
 
 			Object returnObj = null;
 
@@ -875,8 +876,9 @@ public class CommerceShippingMethodServiceHttp {
 		};
 	private static final Class<?>[] _addCommerceShippingMethodParameterTypes2 =
 		new Class[] {
-			long.class, java.util.Map.class, java.util.Map.class, boolean.class,
-			String.class, java.io.File.class, double.class, String.class
+			String.class, long.class, java.util.Map.class, java.util.Map.class,
+			boolean.class, String.class, java.io.File.class, double.class,
+			String.class
 		};
 	private static final Class<?>[]
 		_createCommerceShippingMethodParameterTypes3 = new Class[] {long.class};
@@ -940,4 +942,4 @@ public class CommerceShippingMethodServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1777623690
+// LIFERAY-SERVICE-BUILDER-HASH:-1883610341
