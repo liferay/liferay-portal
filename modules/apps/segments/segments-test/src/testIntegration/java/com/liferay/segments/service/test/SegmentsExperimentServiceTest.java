@@ -73,6 +73,38 @@ public class SegmentsExperimentServiceTest {
 		_user = UserTestUtil.addGroupUser(_group, _role.getName());
 	}
 
+	@Test(expected = PrincipalException.MustHavePermission.class)
+	public void testAddSegmentsExperimentWithSegmentsExperienceFromDifferentGroup()
+		throws Exception {
+
+		ResourcePermissionLocalServiceUtil.addResourcePermission(
+			_group.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_GROUP, String.valueOf(_group.getGroupId()),
+			_role.getRoleId(), ActionKeys.UPDATE);
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout1 = LayoutTestUtil.addTypeContentLayout(group);
+
+		SegmentsExperience segmentsExperience =
+			SegmentsTestUtil.addSegmentsExperience(
+				group.getGroupId(), layout1.getPlid());
+
+		Layout layout2 = LayoutTestUtil.addTypeContentLayout(_group);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_segmentsExperimentService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(), layout2.getPlid(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					_group, _user.getUserId()));
+		}
+	}
+
 	@Test
 	public void testAddSegmentsExperimentWithUpdateLayoutPermission()
 		throws Exception {
