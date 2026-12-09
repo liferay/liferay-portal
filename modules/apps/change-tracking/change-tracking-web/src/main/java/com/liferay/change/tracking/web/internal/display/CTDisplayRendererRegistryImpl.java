@@ -67,7 +67,7 @@ public class CTDisplayRendererRegistryImpl
 		long ctCollectionId, CTSQLModeThreadLocal.CTSQLMode ctSQLMode,
 		long modelClassNameId, long modelClassPK) {
 
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			modelClassNameId);
 
 		if (className == null) {
@@ -114,7 +114,7 @@ public class CTDisplayRendererRegistryImpl
 		long ctCollectionId, CTSQLModeThreadLocal.CTSQLMode ctSQLMode,
 		long modelClassNameId, Set<Long> primaryKeys) {
 
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			modelClassNameId);
 
 		if (className == null) {
@@ -538,7 +538,7 @@ public class CTDisplayRendererRegistryImpl
 	private <T extends BaseModel<T>> CTDisplayRenderer<T> _getCTDisplayRenderer(
 		long modelClassNameId) {
 
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			modelClassNameId);
 
 		if (className == null) {

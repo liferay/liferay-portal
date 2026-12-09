@@ -172,7 +172,7 @@ public class ViewCountEntryLocalServiceImpl
 			return false;
 		}
 
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			classNameId);
 
 		return !_disabledClassNames.contains(className.getValue());

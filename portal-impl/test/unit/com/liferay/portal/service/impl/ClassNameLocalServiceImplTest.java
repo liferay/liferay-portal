@@ -76,14 +76,14 @@ public class ClassNameLocalServiceImplTest {
 		);
 
 		Assert.assertNotNull(
-			_classNameLocalServiceImpl.fetchByClassNameId(_CLASS_NAME_ID_3));
+			_classNameLocalServiceImpl.fetchClassName(_CLASS_NAME_ID_3));
 
 		Assert.assertThrows(
 			NoSuchClassNameException.class,
 			() -> _classNameLocalServiceImpl.getClassName(_CLASS_NAME_ID_3));
 
 		Assert.assertNull(
-			_classNameLocalServiceImpl.fetchByClassNameId(_CLASS_NAME_ID_3));
+			_classNameLocalServiceImpl.fetchClassName(_CLASS_NAME_ID_3));
 	}
 
 	@Test

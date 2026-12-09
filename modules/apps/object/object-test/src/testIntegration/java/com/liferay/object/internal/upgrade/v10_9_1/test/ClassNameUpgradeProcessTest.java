@@ -46,8 +46,7 @@ public class ClassNameUpgradeProcessTest {
 			objectDefinition1.getClassName());
 
 		Assert.assertNotNull(
-			_classNameLocalService.fetchByClassNameId(
-				className1.getClassNameId()));
+			_classNameLocalService.fetchClassName(className1.getClassNameId()));
 
 		ObjectDefinition objectDefinition2 =
 			ObjectDefinitionTestUtil.addCustomObjectDefinition();
@@ -56,8 +55,7 @@ public class ClassNameUpgradeProcessTest {
 			objectDefinition2.getClassName());
 
 		Assert.assertNotNull(
-			_classNameLocalService.fetchByClassNameId(
-				className2.getClassNameId()));
+			_classNameLocalService.fetchClassName(className2.getClassNameId()));
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition2);
 
@@ -75,11 +73,9 @@ public class ClassNameUpgradeProcessTest {
 		_classNameLocalService.invalidate();
 
 		Assert.assertNotNull(
-			_classNameLocalService.fetchByClassNameId(
-				className1.getClassNameId()));
+			_classNameLocalService.fetchClassName(className1.getClassNameId()));
 		Assert.assertNull(
-			_classNameLocalService.fetchByClassNameId(
-				className2.getClassNameId()));
+			_classNameLocalService.fetchClassName(className2.getClassNameId()));
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition1);
 	}

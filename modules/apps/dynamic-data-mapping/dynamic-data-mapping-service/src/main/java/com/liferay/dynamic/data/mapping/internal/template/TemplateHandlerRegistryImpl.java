@@ -71,7 +71,7 @@ public class TemplateHandlerRegistryImpl implements TemplateHandlerRegistry {
 
 	@Override
 	public TemplateHandler getTemplateHandler(long classNameId) {
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			classNameId);
 
 		if (className == null) {

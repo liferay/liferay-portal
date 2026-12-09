@@ -50,7 +50,7 @@ public class SharingPermissionImpl implements SharingPermission {
 				permissionChecker, classNameId, classPK, groupId,
 				sharingEntryActions)) {
 
-			ClassName className = _classNameLocalService.fetchByClassNameId(
+			ClassName className = _classNameLocalService.fetchClassName(
 				classNameId);
 
 			String resourceName = String.valueOf(classNameId);
@@ -111,7 +111,7 @@ public class SharingPermissionImpl implements SharingPermission {
 		SharingPermissionChecker sharingPermissionChecker = null;
 
 		try {
-			ClassName className = _classNameLocalService.fetchByClassNameId(
+			ClassName className = _classNameLocalService.fetchClassName(
 				classNameId);
 
 			if (className == null) {

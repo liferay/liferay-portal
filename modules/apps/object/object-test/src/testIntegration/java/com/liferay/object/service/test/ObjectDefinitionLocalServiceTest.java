@@ -2982,8 +2982,7 @@ public class ObjectDefinitionLocalServiceTest {
 			objectDefinition.getClassName());
 
 		Assert.assertNotNull(
-			_classNameLocalService.fetchByClassNameId(
-				className.getClassNameId()));
+			_classNameLocalService.fetchClassName(className.getClassNameId()));
 
 		_objectDefinitionSettingLocalService.addObjectDefinitionSetting(
 			objectDefinition.getUserId(),
@@ -3014,8 +3013,7 @@ public class ObjectDefinitionLocalServiceTest {
 			objectDefinition.getObjectDefinitionId());
 
 		Assert.assertNotNull(
-			_classNameLocalService.fetchByClassNameId(
-				className.getClassNameId()));
+			_classNameLocalService.fetchClassName(className.getClassNameId()));
 
 		// Database table
 

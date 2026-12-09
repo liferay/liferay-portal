@@ -198,8 +198,8 @@ public class DBPartitionTest extends BaseDBPartitionTestCase {
 
 			DBPartitionUtil.forEachCompanyId(
 				companyId -> {
-					ClassName className =
-						_classNameLocalService.fetchByClassNameId(classNameId);
+					ClassName className = _classNameLocalService.fetchClassName(
+						classNameId);
 
 					Assert.assertEquals(
 						classNameId, className.getClassNameId());

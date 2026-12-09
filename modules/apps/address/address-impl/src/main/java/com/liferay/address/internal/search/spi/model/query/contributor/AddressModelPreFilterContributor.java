@@ -108,7 +108,7 @@ public class AddressModelPreFilterContributor
 			return new long[0];
 		}
 
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			classNameId);
 
 		if (className == null) {

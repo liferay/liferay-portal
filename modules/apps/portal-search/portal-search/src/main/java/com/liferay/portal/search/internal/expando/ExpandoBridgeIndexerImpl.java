@@ -368,7 +368,7 @@ public class ExpandoBridgeIndexerImpl implements ExpandoBridgeIndexer {
 							(Long)tableInfo[2],
 							classNameId -> {
 								ClassName classNameModel =
-									_classNameLocalService.fetchByClassNameId(
+									_classNameLocalService.fetchClassName(
 										classNameId);
 
 								if (classNameModel == null) {

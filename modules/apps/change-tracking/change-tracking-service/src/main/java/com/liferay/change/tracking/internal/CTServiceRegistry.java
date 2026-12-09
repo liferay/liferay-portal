@@ -43,7 +43,7 @@ import org.osgi.service.component.annotations.Reference;
 public class CTServiceRegistry {
 
 	public CTService<?> getCTService(long classNameId) {
-		ClassName className = _classNameLocalService.fetchByClassNameId(
+		ClassName className = _classNameLocalService.fetchClassName(
 			classNameId);
 
 		if (className == null) {

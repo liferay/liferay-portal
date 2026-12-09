@@ -17,7 +17,7 @@ public class ClassNameServiceImpl extends ClassNameServiceBaseImpl {
 
 	@Override
 	public ClassName fetchByClassNameId(long classNameId) {
-		return classNameLocalService.fetchByClassNameId(classNameId);
+		return classNameLocalService.fetchClassName(classNameId);
 	}
 
 	@Override
