@@ -63,31 +63,26 @@ public class TermsSetFilter implements Filter {
 			_minimumShouldMatchField, ")}");
 	}
 
-	public static class Builder implements TermsSetFilterBuilder {
+	public static class Builder {
 
-		@Override
+		public Builder(String fieldName, List<String> values) {
+			_fieldName = fieldName;
+			_values = values;
+		}
+
 		public TermsSetFilter build() {
 			return new TermsSetFilter(this);
 		}
 
-		@Override
-		public void setFieldName(String fieldName) {
-			_fieldName = fieldName;
-		}
-
-		@Override
-		public void setMinimumShouldMatchField(String minimumShouldMatchField) {
+		public Builder minimumShouldMatchField(String minimumShouldMatchField) {
 			_minimumShouldMatchField = minimumShouldMatchField;
+
+			return this;
 		}
 
-		@Override
-		public void setValues(List<String> values) {
-			_values = values;
-		}
-
-		private String _fieldName;
+		private final String _fieldName;
 		private String _minimumShouldMatchField;
-		private List<String> _values;
+		private final List<String> _values;
 
 	}
 

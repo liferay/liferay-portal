@@ -37,7 +37,6 @@ import com.liferay.portal.search.internal.facet.nested.NestedFacetFactoryImpl;
 import com.liferay.portal.search.internal.facet.nested.NestedFacetSearchContributorImpl;
 import com.liferay.portal.search.internal.facet.range.RangeFacetFactoryImpl;
 import com.liferay.portal.search.internal.facet.range.RangeFacetSearchContributorImpl;
-import com.liferay.portal.search.internal.filter.FilterBuildersImpl;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderImpl;
 import com.liferay.portal.search.internal.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -460,9 +459,6 @@ public class CustomFacetPortletSharedSearchContributorTest {
 		ReflectionTestUtil.setFieldValue(
 			customFacetPortletSharedSearchContributor, "_aggregations",
 			new AggregationsImpl());
-		ReflectionTestUtil.setFieldValue(
-			customFacetPortletSharedSearchContributor, "_filterBuilders",
-			new FilterBuildersImpl());
 		ReflectionTestUtil.setFieldValue(
 			customFacetPortletSharedSearchContributor, "_language",
 			new LanguageImpl());

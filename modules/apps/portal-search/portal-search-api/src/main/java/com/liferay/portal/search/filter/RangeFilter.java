@@ -66,49 +66,53 @@ public class RangeFilter implements Filter {
 	public void setExecutionOption(String executionOption) {
 	}
 
-	public static class Builder implements RangeFilterBuilder {
+	public static class Builder {
 
-		@Override
+		public Builder(String fieldName) {
+			_fieldName = fieldName;
+		}
+
 		public RangeFilter build() {
 			return new RangeFilter(this);
 		}
 
-		@Override
-		public void setFieldName(String fieldName) {
-			_fieldName = fieldName;
-		}
-
-		@Override
-		public void setFormat(String format) {
+		public Builder format(String format) {
 			_format = format;
+
+			return this;
 		}
 
-		@Override
-		public void setFrom(String from) {
+		public Builder from(String from) {
 			_from = from;
+
+			return this;
 		}
 
-		@Override
-		public void setIncludeLower(boolean includeLower) {
+		public Builder includeLower(boolean includeLower) {
 			_includeLower = includeLower;
+
+			return this;
 		}
 
-		@Override
-		public void setIncludeUpper(boolean includeUpper) {
+		public Builder includeUpper(boolean includeUpper) {
 			_includeUpper = includeUpper;
+
+			return this;
 		}
 
-		@Override
-		public void setTimeZoneId(String timeZoneId) {
+		public Builder timeZoneId(String timeZoneId) {
 			_timeZoneId = timeZoneId;
+
+			return this;
 		}
 
-		@Override
-		public void setTo(String to) {
+		public Builder to(String to) {
 			_to = to;
+
+			return this;
 		}
 
-		private String _fieldName;
+		private final String _fieldName;
 		private String _format;
 		private String _from;
 		private boolean _includeLower;

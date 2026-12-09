@@ -28,8 +28,7 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
+import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
 
@@ -214,25 +213,23 @@ public class JournalArticleModelPreFilterContributor
 			return;
 		}
 
-		DateRangeFilterBuilder dateRangeFilterBuilder =
-			_filterBuilders.dateRangeFilterBuilder();
-
-		dateRangeFilterBuilder.setFieldName(Field.EXPIRATION_DATE);
+		DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+			Field.EXPIRATION_DATE);
 
 		String formatPattern = PropsUtil.get(
 			PropsKeys.INDEX_DATE_FORMAT_PATTERN);
 
-		dateRangeFilterBuilder.setFormat(formatPattern);
+		builder.format(formatPattern);
 
 		Format dateFormat = FastDateFormatFactoryUtil.getSimpleDateFormat(
 			formatPattern);
 
-		dateRangeFilterBuilder.setFrom(dateFormat.format(new Date()));
+		builder.from(dateFormat.format(new Date()));
 
-		dateRangeFilterBuilder.setIncludeLower(false);
-		dateRangeFilterBuilder.setIncludeUpper(false);
+		builder.includeLower(false);
+		builder.includeUpper(false);
 
-		booleanFilter.add(dateRangeFilterBuilder.build());
+		booleanFilter.add(builder.build());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -246,9 +243,6 @@ public class JournalArticleModelPreFilterContributor
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;
-
-	@Reference
-	private FilterBuilders _filterBuilders;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

@@ -15,20 +15,15 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.facet.Facet;
-import com.liferay.portal.search.filter.FilterBuilders;
-import com.liferay.portal.search.filter.RangeFilterBuilder;
+import com.liferay.portal.search.filter.RangeFilter;
 
 /**
  * @author Petteri Karttunen
  */
 public class RangeFacetImpl extends RangeFacet implements Facet {
 
-	public RangeFacetImpl(
-		SearchContext searchContext, FilterBuilders filterBuilders) {
-
+	public RangeFacetImpl(SearchContext searchContext) {
 		super(searchContext);
-
-		_filterBuilders = filterBuilders;
 	}
 
 	@Override
@@ -78,25 +73,21 @@ public class RangeFacetImpl extends RangeFacet implements Facet {
 				continue;
 			}
 
-			RangeFilterBuilder rangeFilterBuilder =
-				_filterBuilders.rangeFilterBuilder();
+			RangeFilter.Builder builder = new RangeFilter.Builder(
+				getFieldName());
 
-			rangeFilterBuilder.setFieldName(getFieldName());
+			builder.from(from);
+			builder.includeLower(true);
+			builder.includeUpper(true);
+			builder.to(to);
 
-			rangeFilterBuilder.setFrom(from);
-			rangeFilterBuilder.setIncludeLower(true);
-			rangeFilterBuilder.setIncludeUpper(true);
-			rangeFilterBuilder.setTo(to);
-
-			booleanFilter.add(
-				rangeFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 		}
 
 		return new BooleanClause<>(booleanFilter, BooleanClauseOccur.MUST);
 	}
 
 	private String _aggregationName;
-	private final FilterBuilders _filterBuilders;
 	private String[] _selections = {};
 
 }

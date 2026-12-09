@@ -26,7 +26,6 @@ import com.liferay.portal.search.internal.facet.modified.ModifiedFacetFactoryImp
 import com.liferay.portal.search.internal.facet.site.SiteFacetFactoryImpl;
 import com.liferay.portal.search.internal.facet.tag.AssetTagNamesFacetFactoryImpl;
 import com.liferay.portal.search.internal.facet.user.UserFacetFactoryImpl;
-import com.liferay.portal.search.internal.filter.FilterBuildersImpl;
 import com.liferay.portal.search.test.util.FacetsAssert;
 import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.search.test.util.indexing.BaseIndexingTestCase;
@@ -306,11 +305,7 @@ public abstract class BaseAggregationFilteringTestCase
 	}
 
 	protected ModifiedFacetFactoryImpl createModifiedFacetFactory() {
-		return new ModifiedFacetFactoryImpl() {
-			{
-				filterBuilders = new FilterBuildersImpl();
-			}
-		};
+		return new ModifiedFacetFactoryImpl();
 	}
 
 	protected Hits doSearch(SearchContext searchContext) {

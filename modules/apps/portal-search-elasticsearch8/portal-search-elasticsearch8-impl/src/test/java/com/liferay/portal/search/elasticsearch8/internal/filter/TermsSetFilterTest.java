@@ -7,10 +7,7 @@ package com.liferay.portal.search.elasticsearch8.internal.filter;
 
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.search.elasticsearch8.internal.indexing.LiferayElasticsearchIndexingFixtureFactory;
-import com.liferay.portal.search.filter.FilterBuilders;
 import com.liferay.portal.search.filter.TermsSetFilter;
-import com.liferay.portal.search.filter.TermsSetFilterBuilder;
-import com.liferay.portal.search.internal.filter.FilterBuildersImpl;
 import com.liferay.portal.search.test.util.indexing.BaseIndexingTestCase;
 import com.liferay.portal.search.test.util.indexing.DocumentCreationHelper;
 import com.liferay.portal.search.test.util.indexing.IndexingFixture;
@@ -40,16 +37,12 @@ public class TermsSetFilterTest extends BaseIndexingTestCase {
 		addDocument(function.apply(new String[] {"def", "ghi"}));
 		addDocument(function.apply(new String[] {"ghi", "jkl"}));
 
-		FilterBuilders filterBuilders = new FilterBuildersImpl();
+		TermsSetFilter.Builder builder = new TermsSetFilter.Builder(
+			_KEYWORD_FIELD, Arrays.asList("abc", "def", "ghi"));
 
-		TermsSetFilterBuilder termsSetFilterBuilder =
-			filterBuilders.termsSetFilterBuilder();
+		builder.minimumShouldMatchField(_LONG_FIELD);
 
-		termsSetFilterBuilder.setFieldName(_KEYWORD_FIELD);
-		termsSetFilterBuilder.setMinimumShouldMatchField(_LONG_FIELD);
-		termsSetFilterBuilder.setValues(Arrays.asList("abc", "def", "ghi"));
-
-		TermsSetFilter termsSetFilter = termsSetFilterBuilder.build();
+		TermsSetFilter termsSetFilter = builder.build();
 
 		assertSearch(
 			indexingTestHelper -> {

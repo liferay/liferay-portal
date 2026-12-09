@@ -15,20 +15,15 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.facet.Facet;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
+import com.liferay.portal.search.filter.DateRangeFilter;
 
 /**
  * @author Petteri Karttunen
  */
 public class DateRangeFacetImpl extends DateRangeFacet implements Facet {
 
-	public DateRangeFacetImpl(
-		SearchContext searchContext, FilterBuilders filterBuilders) {
-
+	public DateRangeFacetImpl(SearchContext searchContext) {
 		super(searchContext);
-
-		_filterBuilders = filterBuilders;
 	}
 
 	@Override
@@ -78,25 +73,21 @@ public class DateRangeFacetImpl extends DateRangeFacet implements Facet {
 				continue;
 			}
 
-			DateRangeFilterBuilder dateRangeFilterBuilder =
-				_filterBuilders.dateRangeFilterBuilder();
+			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+				getFieldName());
 
-			dateRangeFilterBuilder.setFieldName(getFieldName());
+			builder.from(from);
+			builder.includeLower(true);
+			builder.includeUpper(true);
+			builder.to(to);
 
-			dateRangeFilterBuilder.setFrom(from);
-			dateRangeFilterBuilder.setIncludeLower(true);
-			dateRangeFilterBuilder.setIncludeUpper(true);
-			dateRangeFilterBuilder.setTo(to);
-
-			booleanFilter.add(
-				dateRangeFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 		}
 
 		return new BooleanClause<>(booleanFilter, BooleanClauseOccur.MUST);
 	}
 
 	private String _aggregationName;
-	private final FilterBuilders _filterBuilders;
 	private String[] _selections = {};
 
 }

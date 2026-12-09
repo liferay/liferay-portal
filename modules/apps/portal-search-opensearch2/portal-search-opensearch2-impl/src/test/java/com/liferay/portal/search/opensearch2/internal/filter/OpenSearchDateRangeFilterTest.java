@@ -34,9 +34,9 @@ public class OpenSearchDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testDateFormat() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFormat("MMddyyyyHHmmss");
-		dateRangeFilterBuilder.setFrom("11212000000000");
-		dateRangeFilterBuilder.setTo("11232000000000");
+		builder.format("MMddyyyyHHmmss");
+		builder.from("11212000000000");
+		builder.to("11232000000000");
 
 		assertHits("20001122000000");
 	}
@@ -45,9 +45,9 @@ public class OpenSearchDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testDateFormatWithMultiplePatterns() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFormat("MMddyyyyHHmmss || yyyy");
-		dateRangeFilterBuilder.setFrom("2000");
-		dateRangeFilterBuilder.setTo("11232000000000");
+		builder.format("MMddyyyyHHmmss || yyyy");
+		builder.from("2000");
+		builder.to("11232000000000");
 
 		assertHits("20001122000000");
 	}
@@ -56,8 +56,8 @@ public class OpenSearchDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testMalformed() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("11212000000000");
-		dateRangeFilterBuilder.setTo("11232000000000");
+		builder.from("11212000000000");
+		builder.to("11232000000000");
 
 		assertOpenSearchException();
 	}
@@ -66,8 +66,8 @@ public class OpenSearchDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testMalformedMultiple() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("2000");
-		dateRangeFilterBuilder.setTo("11232000000000");
+		builder.from("2000");
+		builder.to("11232000000000");
 
 		assertOpenSearchException();
 	}
@@ -76,9 +76,9 @@ public class OpenSearchDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testTimeZone() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122010000");
-		dateRangeFilterBuilder.setTimeZoneId("Etc/GMT-2");
-		dateRangeFilterBuilder.setTo("20001122030000");
+		builder.from("20001122010000");
+		builder.timeZoneId("Etc/GMT-2");
+		builder.to("20001122030000");
 
 		assertHits("20001122000000");
 	}
@@ -86,7 +86,7 @@ public class OpenSearchDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	protected void assertOpenSearchException() {
 		assertSearch(
 			indexingTestHelper -> {
-				indexingTestHelper.setFilter(dateRangeFilterBuilder.build());
+				indexingTestHelper.setFilter(builder.build());
 
 				try {
 					indexingTestHelper.search();

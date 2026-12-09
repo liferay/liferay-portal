@@ -39,8 +39,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.filter.FilterBuilders;
-import com.liferay.portal.search.filter.TermsSetFilterBuilder;
+import com.liferay.portal.search.filter.TermsSetFilter;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
@@ -120,13 +119,6 @@ public class CommercePriceListIndexer extends BaseIndexer<CommercePriceList> {
 			searchContext.getAttribute("commerceAccountGroupIds"), null);
 
 		if (ArrayUtil.isNotEmpty(commerceAccountGroupIds)) {
-			TermsSetFilterBuilder termsSetFilterBuilder =
-				_filterBuilders.termsSetFilterBuilder();
-
-			termsSetFilterBuilder.setFieldName("commerceAccountGroupIds");
-			termsSetFilterBuilder.setMinimumShouldMatchField(
-				"commerceAccountGroupIds_required_matches");
-
 			List<String> values = new ArrayList<>(
 				commerceAccountGroupIds.length);
 
@@ -134,15 +126,18 @@ public class CommercePriceListIndexer extends BaseIndexer<CommercePriceList> {
 				values.add(String.valueOf(commerceAccountGroupId));
 			}
 
-			termsSetFilterBuilder.setValues(values);
+			TermsSetFilter.Builder builder = new TermsSetFilter.Builder(
+				"commerceAccountGroupIds", values);
+
+			builder.minimumShouldMatchField(
+				"commerceAccountGroupIds_required_matches");
 
 			BooleanFilter fieldBooleanFilter = new BooleanFilter();
 
 			fieldBooleanFilter.add(
 				new TermFilter("commerceAccountGroupIds_required_matches", "0"),
 				BooleanClauseOccur.SHOULD);
-			fieldBooleanFilter.add(
-				termsSetFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			fieldBooleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 
 			contextBooleanFilter.add(
 				fieldBooleanFilter, BooleanClauseOccur.MUST);
@@ -362,9 +357,6 @@ public class CommercePriceListIndexer extends BaseIndexer<CommercePriceList> {
 	@Reference
 	private CommercePriceListOrderTypeRelLocalService
 		_commercePriceListOrderTypeRelLocalService;
-
-	@Reference
-	private FilterBuilders _filterBuilders;
 
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;

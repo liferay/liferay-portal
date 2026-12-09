@@ -6,9 +6,7 @@
 package com.liferay.portal.search.opensearch2.internal.filter;
 
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.search.filter.FilterBuilders;
-import com.liferay.portal.search.filter.TermsSetFilterBuilder;
-import com.liferay.portal.search.internal.filter.FilterBuildersImpl;
+import com.liferay.portal.search.filter.TermsSetFilter;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
 import com.liferay.portal.search.opensearch2.internal.indexing.LiferayOpenSearchIndexingFixtureFactory;
 import com.liferay.portal.search.test.util.indexing.BaseIndexingTestCase;
@@ -42,18 +40,14 @@ public class TermsSetFilterTest extends BaseIndexingTestCase {
 		addDocument(function.apply(new String[] {"def", "ghi"}));
 		addDocument(function.apply(new String[] {"ghi", "jkl"}));
 
-		FilterBuilders filterBuilders = new FilterBuildersImpl();
+		TermsSetFilter.Builder builder = new TermsSetFilter.Builder(
+			_KEYWORD_FIELD, Arrays.asList("abc", "def", "ghi"));
 
-		TermsSetFilterBuilder termsSetFilterBuilder =
-			filterBuilders.termsSetFilterBuilder();
-
-		termsSetFilterBuilder.setFieldName(_KEYWORD_FIELD);
-		termsSetFilterBuilder.setMinimumShouldMatchField(_LONG_FIELD);
-		termsSetFilterBuilder.setValues(Arrays.asList("abc", "def", "ghi"));
+		builder.minimumShouldMatchField(_LONG_FIELD);
 
 		assertSearch(
 			indexingTestHelper -> {
-				indexingTestHelper.setFilter(termsSetFilterBuilder.build());
+				indexingTestHelper.setFilter(builder.build());
 
 				indexingTestHelper.search();
 

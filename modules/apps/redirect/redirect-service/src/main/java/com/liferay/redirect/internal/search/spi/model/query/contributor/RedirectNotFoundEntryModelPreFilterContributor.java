@@ -12,8 +12,7 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
+import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
 
@@ -22,7 +21,6 @@ import java.text.Format;
 import java.util.Date;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -49,22 +47,16 @@ public class RedirectNotFoundEntryModelPreFilterContributor
 			"minModifiedDate");
 
 		if (minModifiedDate != null) {
-			DateRangeFilterBuilder dateRangeFilterBuilder =
-				_filterBuilders.dateRangeFilterBuilder();
-
-			dateRangeFilterBuilder.setFieldName(Field.MODIFIED_DATE);
+			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+				Field.MODIFIED_DATE);
 
 			Format dateFormat = FastDateFormatFactoryUtil.getSimpleDateFormat(
 				PropsUtil.get(PropsKeys.INDEX_DATE_FORMAT_PATTERN));
 
-			dateRangeFilterBuilder.setFrom(dateFormat.format(minModifiedDate));
+			builder.from(dateFormat.format(minModifiedDate));
 
-			booleanFilter.add(
-				dateRangeFilterBuilder.build(), BooleanClauseOccur.MUST);
+			booleanFilter.add(builder.build(), BooleanClauseOccur.MUST);
 		}
 	}
-
-	@Reference
-	private FilterBuilders _filterBuilders;
 
 }

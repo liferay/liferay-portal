@@ -29,9 +29,8 @@ import com.liferay.portal.search.facet.custom.CustomFacetSearchContributor;
 import com.liferay.portal.search.facet.date.range.DateRangeFacetSearchContributor;
 import com.liferay.portal.search.facet.nested.NestedFacetSearchContributor;
 import com.liferay.portal.search.facet.range.RangeFacetSearchContributor;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
-import com.liferay.portal.search.filter.RangeFilterBuilder;
+import com.liferay.portal.search.filter.DateRangeFilter;
+import com.liferay.portal.search.filter.RangeFilter;
 import com.liferay.portal.search.web.internal.custom.facet.constants.CustomFacetPortletKeys;
 import com.liferay.portal.search.web.internal.custom.facet.portlet.CustomFacetPortletPreferences;
 import com.liferay.portal.search.web.internal.custom.facet.portlet.CustomFacetPortletPreferencesImpl;
@@ -486,17 +485,15 @@ public class CustomFacetPortletSharedSearchContributor
 				continue;
 			}
 
-			DateRangeFilterBuilder dateRangeFilterBuilder =
-				_filterBuilders.dateRangeFilterBuilder();
+			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+				aggregationField);
 
-			dateRangeFilterBuilder.setFieldName(aggregationField);
-			dateRangeFilterBuilder.setFrom(from);
-			dateRangeFilterBuilder.setIncludeLower(true);
-			dateRangeFilterBuilder.setIncludeUpper(true);
-			dateRangeFilterBuilder.setTo(to);
+			builder.from(from);
+			builder.includeLower(true);
+			builder.includeUpper(true);
+			builder.to(to);
 
-			booleanFilter.add(
-				dateRangeFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanFilter;
@@ -530,17 +527,14 @@ public class CustomFacetPortletSharedSearchContributor
 				continue;
 			}
 
-			RangeFilterBuilder rangeFilterBuilder =
-				_filterBuilders.rangeFilterBuilder();
+			RangeFilter.Builder builder = new RangeFilter.Builder(fieldName);
 
-			rangeFilterBuilder.setFieldName(fieldName);
-			rangeFilterBuilder.setFrom(from);
-			rangeFilterBuilder.setIncludeLower(true);
-			rangeFilterBuilder.setIncludeUpper(true);
-			rangeFilterBuilder.setTo(to);
+			builder.from(from);
+			builder.includeLower(true);
+			builder.includeUpper(true);
+			builder.to(to);
 
-			booleanFilter.add(
-				rangeFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanFilter;
@@ -617,9 +611,6 @@ public class CustomFacetPortletSharedSearchContributor
 
 	@Reference
 	private DDMIndexer _ddmIndexer;
-
-	@Reference
-	private FilterBuilders _filterBuilders;
 
 	@Reference
 	private Language _language;

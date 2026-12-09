@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.search.facet.Facet;
 import com.liferay.portal.search.facet.modified.ModifiedFacetFactory;
 import com.liferay.portal.search.internal.facet.modified.ModifiedFacetFactoryImpl;
-import com.liferay.portal.search.internal.filter.FilterBuildersImpl;
 
 import java.util.Arrays;
 import java.util.List;
@@ -80,11 +79,7 @@ public abstract class BaseModifiedFacetTestCase extends BaseFacetTestCase {
 
 	protected Facet createFacet(SearchContext searchContext) {
 		ModifiedFacetFactory modifiedFacetFactory =
-			new ModifiedFacetFactoryImpl() {
-				{
-					filterBuilders = new FilterBuildersImpl();
-				}
-			};
+			new ModifiedFacetFactoryImpl();
 
 		Facet facet = modifiedFacetFactory.newInstance(searchContext);
 

@@ -22,8 +22,7 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
+import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
 import com.liferay.portal.workflow.kaleo.service.persistence.KaleoInstanceQuery;
@@ -182,23 +181,18 @@ public class KaleoInstanceModelPreFilterContributor
 		Format dateFormat = FastDateFormatFactoryUtil.getSimpleDateFormat(
 			formatPattern);
 
-		DateRangeFilterBuilder dueDateRangeFilterBuilder =
-			filterBuilders.dateRangeFilterBuilder();
-
-		dueDateRangeFilterBuilder.setFieldName("completionDate");
+		DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+			"completionDate");
 
 		if (completionDateGT != null) {
-			dueDateRangeFilterBuilder.setFrom(
-				dateFormat.format(completionDateGT));
+			builder.from(dateFormat.format(completionDateGT));
 		}
 
 		if (completionDateLT != null) {
-			dueDateRangeFilterBuilder.setTo(
-				dateFormat.format(completionDateLT));
+			builder.to(dateFormat.format(completionDateLT));
 		}
 
-		booleanFilter.add(
-			dueDateRangeFilterBuilder.build(), BooleanClauseOccur.MUST);
+		booleanFilter.add(builder.build(), BooleanClauseOccur.MUST);
 	}
 
 	protected void appendCurrentKaleoNodeNameTerm(
@@ -268,9 +262,6 @@ public class KaleoInstanceModelPreFilterContributor
 
 		booleanFilter.addRequiredTerm(Field.USER_ID, userId);
 	}
-
-	@Reference
-	protected FilterBuilders filterBuilders;
 
 	@Reference
 	protected Portal portal;

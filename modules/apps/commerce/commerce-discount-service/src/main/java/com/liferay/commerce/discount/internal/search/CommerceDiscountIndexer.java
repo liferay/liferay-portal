@@ -47,8 +47,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.filter.FilterBuilders;
-import com.liferay.portal.search.filter.TermsSetFilterBuilder;
+import com.liferay.portal.search.filter.TermsSetFilter;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
@@ -140,25 +139,22 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 				commerceAccountGroupIds = new long[0];
 			}
 
-			TermsSetFilterBuilder termsSetFilterBuilder =
-				_filterBuilders.termsSetFilterBuilder();
-
-			termsSetFilterBuilder.setFieldName("commerceAccountGroupIds");
-			termsSetFilterBuilder.setMinimumShouldMatchField(
-				"commerceAccountGroupIds_required_matches");
-			termsSetFilterBuilder.setValues(
+			TermsSetFilter.Builder builder = new TermsSetFilter.Builder(
+				"commerceAccountGroupIds",
 				TransformUtil.transformToList(
 					commerceAccountGroupIds,
 					commerceAccountGroupId -> String.valueOf(
 						commerceAccountGroupId)));
+
+			builder.minimumShouldMatchField(
+				"commerceAccountGroupIds_required_matches");
 
 			BooleanFilter fieldBooleanFilter = new BooleanFilter();
 
 			fieldBooleanFilter.add(
 				new TermFilter("commerceAccountGroupIds_required_matches", "0"),
 				BooleanClauseOccur.SHOULD);
-			fieldBooleanFilter.add(
-				termsSetFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			fieldBooleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 
 			contextBooleanFilter.add(
 				fieldBooleanFilter, BooleanClauseOccur.MUST);
@@ -446,9 +442,6 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 
 	@Reference
 	private CPDefinitionLocalService _cpDefinitionLocalService;
-
-	@Reference
-	private FilterBuilders _filterBuilders;
 
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;

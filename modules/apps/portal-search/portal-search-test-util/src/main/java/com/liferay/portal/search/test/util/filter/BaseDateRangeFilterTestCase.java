@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.search.filter.DateRangeFilter;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
 import com.liferay.portal.search.test.util.DocumentsAssert;
 import com.liferay.portal.search.test.util.indexing.BaseIndexingTestCase;
 import com.liferay.portal.search.test.util.indexing.DocumentCreationHelpers;
@@ -35,7 +34,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testBeforeLowerBound() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001123000000");
+		builder.from("20001123000000");
 
 		assertNoHits();
 	}
@@ -44,8 +43,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testBeforeRange() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001123000000");
-		dateRangeFilterBuilder.setTo("20001124000000");
+		builder.from("20001123000000");
+		builder.to("20001124000000");
 
 		assertNoHits();
 	}
@@ -54,7 +53,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testBeforeUpperBound() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setTo("20001123000000");
+		builder.to("20001123000000");
 
 		assertHits("20001122000000");
 	}
@@ -63,8 +62,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testLowerBoundExclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122000000");
-		dateRangeFilterBuilder.setIncludeLower(false);
+		builder.from("20001122000000");
+		builder.includeLower(false);
 
 		assertNoHits();
 	}
@@ -73,8 +72,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testLowerBoundInclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122000000");
-		dateRangeFilterBuilder.setIncludeLower(true);
+		builder.from("20001122000000");
+		builder.includeLower(true);
 
 		assertHits("20001122000000");
 	}
@@ -83,7 +82,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testPastLowerBound() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001121000000");
+		builder.from("20001121000000");
 
 		assertHits("20001122000000");
 	}
@@ -92,8 +91,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testPastRange() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001120000000");
-		dateRangeFilterBuilder.setTo("20001121000000");
+		builder.from("20001120000000");
+		builder.to("20001121000000");
 
 		assertNoHits();
 	}
@@ -102,7 +101,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testPastUpperBound() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setTo("20001121000000");
+		builder.to("20001121000000");
 
 		assertNoHits();
 	}
@@ -111,8 +110,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRange() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001121000000");
-		dateRangeFilterBuilder.setTo("20001123000000");
+		builder.from("20001121000000");
+		builder.to("20001123000000");
 
 		assertHits("20001122000000");
 	}
@@ -121,8 +120,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRangeExclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122000000");
-		dateRangeFilterBuilder.setTo("20001122000000");
+		builder.from("20001122000000");
+		builder.to("20001122000000");
 
 		assertNoHits();
 	}
@@ -131,10 +130,10 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRangeInclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122000000");
-		dateRangeFilterBuilder.setIncludeLower(true);
-		dateRangeFilterBuilder.setIncludeUpper(true);
-		dateRangeFilterBuilder.setTo("20001122000000");
+		builder.from("20001122000000");
+		builder.includeLower(true);
+		builder.includeUpper(true);
+		builder.to("20001122000000");
 
 		assertHits("20001122000000");
 	}
@@ -143,8 +142,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRangeLowerBoundExclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122000000");
-		dateRangeFilterBuilder.setTo("20001123000000");
+		builder.from("20001122000000");
+		builder.to("20001123000000");
 
 		assertNoHits();
 	}
@@ -153,9 +152,9 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRangeLowerBoundInclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001122000000");
-		dateRangeFilterBuilder.setIncludeLower(true);
-		dateRangeFilterBuilder.setTo("20001123000000");
+		builder.from("20001122000000");
+		builder.includeLower(true);
+		builder.to("20001123000000");
 
 		assertHits("20001122000000");
 	}
@@ -164,8 +163,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRangeUpperBoundExclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001121000000");
-		dateRangeFilterBuilder.setTo("20001122000000");
+		builder.from("20001121000000");
+		builder.to("20001122000000");
 
 		assertNoHits();
 	}
@@ -174,9 +173,9 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testRangeUpperBoundInclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("20001121000000");
-		dateRangeFilterBuilder.setIncludeUpper(true);
-		dateRangeFilterBuilder.setTo("20001122000000");
+		builder.from("20001121000000");
+		builder.includeUpper(true);
+		builder.to("20001122000000");
 
 		assertHits("20001122000000");
 	}
@@ -185,8 +184,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testUpperBoundExclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setIncludeUpper(false);
-		dateRangeFilterBuilder.setTo("20001122000000");
+		builder.includeUpper(false);
+		builder.to("20001122000000");
 
 		assertNoHits();
 	}
@@ -195,8 +194,8 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	public void testUpperBoundInclusive() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setIncludeUpper(true);
-		dateRangeFilterBuilder.setTo("20001122000000");
+		builder.includeUpper(true);
+		builder.to("20001122000000");
 
 		assertHits("20001122000000");
 	}
@@ -216,7 +215,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 	protected void assertSearch(List<String> expectedValues) throws Exception {
 		assertSearch(
 			indexingTestHelper -> {
-				indexingTestHelper.setFilter(dateRangeFilterBuilder.build());
+				indexingTestHelper.setFilter(builder.build());
 
 				indexingTestHelper.search();
 
@@ -225,15 +224,6 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 						indexingTestHelper.getRequestString(), hits.getDocs(),
 						FIELD, expectedValues));
 			});
-	}
-
-	protected DateRangeFilterBuilder createDateRangeFilterBuilder() {
-		DateRangeFilterBuilder dateRangeFilterBuilder =
-			new DateRangeFilter.Builder();
-
-		dateRangeFilterBuilder.setFieldName(FIELD);
-
-		return dateRangeFilterBuilder;
 	}
 
 	protected Date getDate(int year, int month, int date) {
@@ -257,7 +247,7 @@ public abstract class BaseDateRangeFilterTestCase extends BaseIndexingTestCase {
 
 	protected static final String FIELD = Field.EXPIRATION_DATE;
 
-	protected DateRangeFilterBuilder dateRangeFilterBuilder =
-		createDateRangeFilterBuilder();
+	protected DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+		FIELD);
 
 }

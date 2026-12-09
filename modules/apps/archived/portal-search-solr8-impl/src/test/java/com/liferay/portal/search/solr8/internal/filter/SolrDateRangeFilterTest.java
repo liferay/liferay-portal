@@ -28,8 +28,8 @@ public class SolrDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testMalformed() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("11212000000000");
-		dateRangeFilterBuilder.setTo("11232000000000");
+		builder.from("11212000000000");
+		builder.to("11232000000000");
 
 		assertNoHits();
 	}
@@ -38,8 +38,8 @@ public class SolrDateRangeFilterTest extends BaseDateRangeFilterTestCase {
 	public void testMalformedMultiple() throws Exception {
 		addDocument(getDate(2000, 11, 22));
 
-		dateRangeFilterBuilder.setFrom("2000");
-		dateRangeFilterBuilder.setTo("11232000000000");
+		builder.from("2000");
+		builder.to("11232000000000");
 
 		assertNoHits();
 	}

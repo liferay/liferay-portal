@@ -40,8 +40,7 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
+import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.spi.model.query.contributor.ModelPreFilterContributor;
 import com.liferay.portal.search.spi.model.registrar.ModelSearchSettings;
 import com.liferay.portal.workflow.kaleo.internal.search.KaleoTaskInstanceTokenField;
@@ -178,9 +177,6 @@ public class KaleoTaskInstanceTokenModelPreFilterContributor
 	}
 
 	@Reference
-	protected FilterBuilders filterBuilders;
-
-	@Reference
 	protected GroupLocalService groupLocalService;
 
 	@Reference
@@ -303,22 +299,18 @@ public class KaleoTaskInstanceTokenModelPreFilterContributor
 		Format dateFormat = FastDateFormatFactoryUtil.getSimpleDateFormat(
 			formatPattern);
 
-		DateRangeFilterBuilder dueDateRangeFilterBuilder =
-			filterBuilders.dateRangeFilterBuilder();
-
-		dueDateRangeFilterBuilder.setFieldName(
+		DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
 			KaleoTaskInstanceTokenField.DUE_DATE);
 
 		if (dueDateGT != null) {
-			dueDateRangeFilterBuilder.setFrom(dateFormat.format(dueDateGT));
+			builder.from(dateFormat.format(dueDateGT));
 		}
 
 		if (dueDateLT != null) {
-			dueDateRangeFilterBuilder.setTo(dateFormat.format(dueDateLT));
+			builder.to(dateFormat.format(dueDateLT));
 		}
 
-		booleanFilter.add(
-			dueDateRangeFilterBuilder.build(), BooleanClauseOccur.MUST);
+		booleanFilter.add(builder.build(), BooleanClauseOccur.MUST);
 	}
 
 	private void _appendKaleoDefinitionIdTerm(

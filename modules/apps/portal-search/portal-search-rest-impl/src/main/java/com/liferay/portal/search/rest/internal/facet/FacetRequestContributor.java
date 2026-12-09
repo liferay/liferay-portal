@@ -36,8 +36,7 @@ import com.liferay.portal.search.facet.site.SiteFacetSearchContributor;
 import com.liferay.portal.search.facet.tag.TagFacetSearchContributor;
 import com.liferay.portal.search.facet.type.TypeFacetSearchContributor;
 import com.liferay.portal.search.facet.user.UserFacetSearchContributor;
-import com.liferay.portal.search.filter.DateRangeFilterBuilder;
-import com.liferay.portal.search.filter.FilterBuilders;
+import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.rest.dto.v1_0.FacetConfiguration;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 
@@ -477,20 +476,18 @@ public class FacetRequestContributor {
 				continue;
 			}
 
-			DateRangeFilterBuilder dateRangeFilterBuilder =
-				_filterBuilders.dateRangeFilterBuilder();
+			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
+				fieldName);
 
-			dateRangeFilterBuilder.setFieldName(fieldName);
-			dateRangeFilterBuilder.setFormat(
+			builder.format(
 				GetterUtil.getString(
 					_getAttribute(facetConfiguration, "format"), null));
-			dateRangeFilterBuilder.setFrom(from);
-			dateRangeFilterBuilder.setIncludeLower(true);
-			dateRangeFilterBuilder.setIncludeUpper(true);
-			dateRangeFilterBuilder.setTo(to);
+			builder.from(from);
+			builder.includeLower(true);
+			builder.includeUpper(true);
+			builder.to(to);
 
-			booleanFilter.add(
-				dateRangeFilterBuilder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanFilter;
@@ -595,9 +592,6 @@ public class FacetRequestContributor {
 
 	@Reference
 	private DDMIndexer _ddmIndexer;
-
-	@Reference
-	private FilterBuilders _filterBuilders;
 
 	@Reference
 	private FolderFacetSearchContributor _folderFacetSearchContributor;
