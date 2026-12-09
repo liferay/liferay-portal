@@ -9,6 +9,7 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
 import com.liferay.commerce.currency.model.CommerceCurrency;
+import com.liferay.commerce.currency.service.CommerceCurrencyLocalServiceUtil;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.model.CPInstance;
@@ -31,6 +32,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -101,6 +103,15 @@ public class CommerceOrderItemsNotificationTermEvaluatorTest {
 			"A list of commerce order items is returned"
 		);
 
+		String symbol = "<b>" + RandomTestUtil.randomString() + "</b>";
+
+		_commerceCurrency.setFormatPattern(
+			"'" + symbol + "' ###,##0.00", _user.getLocale());
+
+		_commerceCurrency =
+			CommerceCurrencyLocalServiceUtil.updateCommerceCurrency(
+				_commerceCurrency);
+
 		CommerceOrder commerceOrder = CommerceTestUtil.addB2BCommerceOrder(
 			_commerceChannel.getSiteGroupId(), _user.getUserId(),
 			_accountEntry.getAccountEntryId(),
@@ -145,6 +156,8 @@ public class CommerceOrderItemsNotificationTermEvaluatorTest {
 		Assert.assertTrue(
 			"Commerce order items table is missing.",
 			content.contains("<table>"));
+		Assert.assertFalse(content.contains(symbol));
+		Assert.assertTrue(content.contains(HtmlUtil.escape(symbol)));
 	}
 
 	@Rule
