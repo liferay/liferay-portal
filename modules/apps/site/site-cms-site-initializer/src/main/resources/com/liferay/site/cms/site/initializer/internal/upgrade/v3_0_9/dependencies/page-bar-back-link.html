@@ -1,4 +1,4 @@
-			[#assign backURL = (portalUtil.escapeRedirect(paramUtil.getString(request, "p_l_back_url")))!""]
+			[#assign backURL = (escapeRedirectFunction.apply(paramUtil.getString(request, "p_l_back_url")))!""]
 
 			[#if backURL?has_content]
 				[#assign backURLTitle = paramUtil.getString(request, "p_l_back_url_title")]
