@@ -338,17 +338,12 @@ public class Test {
 		}
 	}
 
-	protected void setURLReaderOutput(
-			long delayMillis, String standardOut, String url)
+	protected void setURLReaderOutput(String standardOut, String url)
 		throws Exception {
 
 		for (BaseURLReader<?> baseURLReader : _baseURLReaders) {
 			Mockito.doAnswer(
-				invocation -> {
-					JenkinsResultsParserUtil.sleep(delayMillis);
-
-					return mockURLConnection(standardOut, 200);
-				}
+				invocation -> mockURLConnection(standardOut, 200)
 			).when(
 				baseURLReader
 			).openURLConnection(
@@ -358,12 +353,6 @@ public class Test {
 					readURL -> (readURL != null) && readURL.contains(url))
 			);
 		}
-	}
-
-	protected void setURLReaderOutput(String standardOut, String url)
-		throws Exception {
-
-		setURLReaderOutput(0, standardOut, url);
 	}
 
 	protected void setURLReaderOutputAfterException(

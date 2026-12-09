@@ -39,39 +39,6 @@ public class HTTPEndpointMonitorTest
 	}
 
 	@Test
-	public void testExecuteLatencyMaximum() throws Exception {
-		mockURLReaders();
-
-		setURLReaderOutput(
-			_MILLIS_LATENCY, RandomTestUtil.randomString(), _URL);
-
-		Properties monitorProperties = _newMonitorProperties();
-
-		monitorProperties.setProperty(
-			"monitor[a].threshold[latency.maximum.millis]", "1");
-
-		MonitorResult monitorResult = _execute(monitorProperties);
-
-		testEquals(MonitorResult.Status.CRITICAL, monitorResult.getStatus());
-
-		Map<String, String> metrics = monitorResult.getMetrics();
-
-		testEquals(
-			JenkinsResultsParserUtil.combine(
-				"Endpoint ", _REMOTE_URL, " responded in ",
-				metrics.get("latency.millis"),
-				" ms, exceeding its maximum latency of 1 ms"),
-			monitorResult.getMessage());
-	}
-
-	@Test
-	public void testExecuteLatencyMaximumWithinBound() throws Exception {
-		_testExecuteLatencyMaximumWithinBound("0");
-		_testExecuteLatencyMaximumWithinBound("60000");
-		_testExecuteLatencyMaximumWithinBound(null);
-	}
-
-	@Test
 	public void testExecuteMasterName() throws Exception {
 		mockURLReaders();
 
@@ -160,7 +127,7 @@ public class HTTPEndpointMonitorTest
 
 		Map<String, String> metrics = monitorResult.getMetrics();
 
-		Assert.assertNotNull(metrics.get("latency.millis"));
+		Assert.assertTrue(metrics.isEmpty());
 
 		verifyURLReaderRead(false, 0, 27000);
 	}
@@ -224,10 +191,6 @@ public class HTTPEndpointMonitorTest
 			"file:///" + RandomTestUtil.randomString());
 		_testHTTPEndpointMonitorInvalidProperty(
 			"monitor[a].parameter[url]", RandomTestUtil.randomString());
-		_testHTTPEndpointMonitorInvalidProperty(
-			"monitor[a].threshold[latency.maximum.millis]", "-1");
-		_testHTTPEndpointMonitorInvalidProperty(
-			"monitor[a].threshold[latency.maximum.millis]", "not-a-number");
 
 		_testHTTPEndpointMonitorMissingProperty("monitor[a].parameter[url]");
 	}
@@ -270,28 +233,6 @@ public class HTTPEndpointMonitorTest
 		monitorProperties.setProperty("monitor[a].type", "http-endpoint");
 
 		return monitorProperties;
-	}
-
-	private void _testExecuteLatencyMaximumWithinBound(
-			String latencyMaximumMillis)
-		throws Exception {
-
-		mockURLReaders();
-
-		setURLReaderOutput(
-			_MILLIS_LATENCY, RandomTestUtil.randomString(), _URL);
-
-		Properties monitorProperties = _newMonitorProperties();
-
-		if (latencyMaximumMillis != null) {
-			monitorProperties.setProperty(
-				"monitor[a].threshold[latency.maximum.millis]",
-				latencyMaximumMillis);
-		}
-
-		MonitorResult monitorResult = _execute(monitorProperties);
-
-		testEquals(MonitorResult.Status.OK, monitorResult.getStatus());
 	}
 
 	private void _testExecuteMasterName(
@@ -382,8 +323,6 @@ public class HTTPEndpointMonitorTest
 		Assert.assertFalse(message.contains(password));
 		Assert.assertTrue(message.contains("[REDACTED]"));
 	}
-
-	private static final long _MILLIS_LATENCY = 50;
 
 	private static final String _REMOTE_URL =
 		"https://test-9-1.liferay.com/api/json";
