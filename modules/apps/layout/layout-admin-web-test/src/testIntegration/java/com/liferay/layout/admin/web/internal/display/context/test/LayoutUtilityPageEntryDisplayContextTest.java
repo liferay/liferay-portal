@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
-import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -71,14 +70,14 @@ public class LayoutUtilityPageEntryDisplayContextTest {
 	@Test
 	public void testGetSearchContainerWithKeywords() throws Exception {
 		_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
-			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			RandomTestUtil.randomLong(), 0, false, "custom 404",
-			LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+			null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0, false,
+			"custom 404", LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND,
+			null,
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
 		_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
-			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			RandomTestUtil.randomLong(), 0, false, "custom 500",
+			null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0, false,
+			"custom 500",
 			LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR, null,
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
@@ -104,8 +103,8 @@ public class LayoutUtilityPageEntryDisplayContextTest {
 	public void testGetSearchContainerWithoutPermissions() throws Exception {
 		LayoutUtilityPageEntry layoutUtilityPageEntry1 =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				RandomTestUtil.randomLong(), 0, false, "custom 404",
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
+				false, "custom 404",
 				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
 				ServiceContextTestUtil.getServiceContext(
 					_group.getGroupId(), TestPropsValues.getUserId()));
@@ -123,8 +122,8 @@ public class LayoutUtilityPageEntryDisplayContextTest {
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry2 =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				RandomTestUtil.randomLong(), 0, false, "custom 500",
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
+				false, "custom 500",
 				LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR,
 				null,
 				ServiceContextTestUtil.getServiceContext(
