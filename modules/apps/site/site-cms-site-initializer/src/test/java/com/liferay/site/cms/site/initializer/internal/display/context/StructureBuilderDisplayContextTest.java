@@ -5,12 +5,20 @@
 
 package com.liferay.site.cms.site.initializer.internal.display.context;
 
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataType;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataTypeRegistry;
 import com.liferay.object.admin.rest.dto.v1_0.ObjectDefinition;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.exception.NoSuchObjectDefinitionException;
+import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -86,8 +94,8 @@ public class StructureBuilderDisplayContextTest {
 			new StructureBuilderDisplayContext(
 				ServiceTrackerListTestUtil.create(
 					List.of(_cmsStructureObjectFolderContributor)),
-				mockHttpServletRequest, null, _objectDefinitionResourceFactory,
-				null);
+				mockHttpServletRequest, null, null,
+				_objectDefinitionResourceFactory, null);
 
 		Assert.assertNull(
 			ReflectionTestUtil.invoke(
@@ -147,11 +155,74 @@ public class StructureBuilderDisplayContextTest {
 				new Class<?>[0]));
 	}
 
+	@Test
+	public void testGetLayoutSEOStructuredDataTypesJSONArray()
+		throws Exception {
+
+		Mockito.when(
+			_layoutSEOStructuredDataTypeRegistry.
+				getLayoutSEOStructuredDataTypes()
+		).thenReturn(
+			List.of(_layoutSEOStructuredDataType)
+		);
+
+		JSONObject jsonObject = JSONUtil.put("name", StringUtil.randomString());
+
+		Mockito.when(
+			_layoutSEOStructuredDataType.getJSONObject()
+		).thenReturn(
+			jsonObject
+		);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY,
+			new ThemeDisplay() {
+				{
+					setCompany(Mockito.mock(Company.class));
+				}
+			});
+
+		StructureBuilderDisplayContext structureBuilderDisplayContext =
+			new StructureBuilderDisplayContext(
+				null, mockHttpServletRequest, null,
+				_layoutSEOStructuredDataTypeRegistry, null, null);
+
+		Assert.assertNull(
+			ReflectionTestUtil.invoke(
+				structureBuilderDisplayContext,
+				"_getLayoutSEOStructuredDataTypesJSONArray", new Class<?>[0]));
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-114736")) {
+
+			JSONArray layoutSEOStructuredDataTypesJSONArray =
+				ReflectionTestUtil.invoke(
+					structureBuilderDisplayContext,
+					"_getLayoutSEOStructuredDataTypesJSONArray",
+					new Class<?>[0]);
+
+			Assert.assertEquals(
+				JSONUtil.put(
+					jsonObject
+				).toString(),
+				layoutSEOStructuredDataTypesJSONArray.toString());
+		}
+	}
+
 	private final ObjectDefinitionResource.Builder _builder = Mockito.mock(
 		ObjectDefinitionResource.Builder.class);
 	private final CMSStructureObjectFolderContributor
 		_cmsStructureObjectFolderContributor = Mockito.mock(
 			CMSStructureObjectFolderContributor.class);
+	private final LayoutSEOStructuredDataType _layoutSEOStructuredDataType =
+		Mockito.mock(LayoutSEOStructuredDataType.class);
+	private final LayoutSEOStructuredDataTypeRegistry
+		_layoutSEOStructuredDataTypeRegistry = Mockito.mock(
+			LayoutSEOStructuredDataTypeRegistry.class);
 	private final ObjectDefinitionResource _objectDefinitionResource =
 		Mockito.mock(ObjectDefinitionResource.class);
 	private final ObjectDefinitionResource.Factory
