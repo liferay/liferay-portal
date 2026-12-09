@@ -746,11 +746,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the catalog. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 currencyCode:
                     description:
                         ISO 4217 code of the catalog's default currency; on write the catalog's default currency can be identified by `currencyCode`, `currencyExternalReferenceCode`, or `currencyId`.
@@ -906,68 +902,6 @@ components:
                     example: site
                     type: string
             type: object
-        Creator:
-            description:
-                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
-            properties:
-                additionalName:
-                    description:
-                        The user's additional name, which can be used as a middle name. Read-only; taken from the user's middle name.
-                    example: Paul
-                    readOnly: true
-                    type: string
-                contentType:
-                    description:
-                        The type of the referenced content. Read-only; always UserAccount, because the creator is always a user.
-                    example: UserAccount
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    description:
-                        The user's external reference code. Read-only; the batch engine matches the creator by this code on import.
-                    example: AB-34098-789-N
-                    readOnly: true
-                    type: string
-                familyName:
-                    description:
-                        The user's surname (last name).
-                    example: Smith
-                    readOnly: true
-                    type: string
-                givenName:
-                    description:
-                        The user's first name.
-                    example: John
-                    readOnly: true
-                    type: string
-                id:
-                    description:
-                        The user's ID. Read-only; the batch engine falls back to this identifier when the external reference code does not match a user on import.
-                    example: 20132
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    description:
-                        A relative URL to the user's profile image. Read-only; omitted when the user has no portrait.
-                    example: /image/user_portrait?screenName=john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    description:
-                        The user's full name.
-                    example: John Smith
-                    readOnly: true
-                    type: string
-                profileURL:
-                    description:
-                        A relative URL to the user's profile. Read-only; resolved from the user's personal site.
-                    example: /web/john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
-            type: object
         Currency:
             description:
                 Currency definition specifying the formatting, fraction digits, rounding mode, and exchange rate used by catalogs and channels; supports create, read, update, and delete operations from the catalog admin perspective; every write triggers a reindex.
@@ -983,11 +917,7 @@ components:
                     example: USD
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the currency. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     description:
                         Creation timestamp in ISO 8601 (UTC). Read-only; set when the currency is first persisted. Filterable and sortable via the OData query parameter.
@@ -1481,11 +1411,7 @@ components:
                     format: int64
                     type: integer
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the option. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 customFields:
                     description:
                         Custom field values stored against the option through the expando bridge; localized when the request accepts all languages.
@@ -1821,11 +1747,7 @@ components:
                     format: date-time
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the product. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 customFields:
                     description:
                         Custom field values stored against the product; written as expando attribute values during save.
@@ -3507,11 +3429,7 @@ components:
                     minimum: 0
                     type: number
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the SKU. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 customFields:
                     description:
                         Custom expando fields defined for SKUs; read using the request locale and written back as expando attributes alongside the SKU.

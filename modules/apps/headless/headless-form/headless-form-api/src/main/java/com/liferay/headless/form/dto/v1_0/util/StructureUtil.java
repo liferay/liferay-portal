@@ -18,6 +18,7 @@ import com.liferay.dynamic.data.mapping.model.DDMFormRule;
 import com.liferay.dynamic.data.mapping.model.DDMFormSuccessPageSettings;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.form.dto.v1_0.FormField;
 import com.liferay.headless.form.dto.v1_0.FormFieldOption;
 import com.liferay.headless.form.dto.v1_0.FormPage;

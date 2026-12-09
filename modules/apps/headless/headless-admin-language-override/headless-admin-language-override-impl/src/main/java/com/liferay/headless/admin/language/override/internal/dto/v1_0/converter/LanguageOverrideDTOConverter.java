@@ -6,7 +6,7 @@
 package com.liferay.headless.admin.language.override.internal.dto.v1_0.converter;
 
 import com.liferay.headless.admin.language.override.dto.v1_0.LanguageOverride;
-import com.liferay.headless.admin.language.override.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Portal;

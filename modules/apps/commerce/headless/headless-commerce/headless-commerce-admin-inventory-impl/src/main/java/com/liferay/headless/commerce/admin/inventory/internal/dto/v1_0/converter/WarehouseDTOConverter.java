@@ -8,8 +8,8 @@ package com.liferay.headless.commerce.admin.inventory.internal.dto.v1_0.converte
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.Warehouse;
-import com.liferay.headless.commerce.admin.inventory.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;

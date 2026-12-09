@@ -6,8 +6,8 @@
 package com.liferay.headless.admin.taxonomy.internal.batch.engine.action;
 
 import com.liferay.batch.engine.action.ImportTaskPreAction;
-import com.liferay.headless.admin.taxonomy.dto.v1_0.Creator;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.TaxonomyCategory;
+import com.liferay.headless.delivery.dto.v1_0.Creator;
 
 import org.osgi.service.component.annotations.Component;
 

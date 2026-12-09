@@ -28,55 +28,6 @@ components:
                     type: integer
                     writeOnly: true
             type: object
-        Creator:
-            description:
-                Represents the user who created/authored the content. Properties follow the [creator](https://schema.org/creator) specification.
-            properties:
-                additionalName:
-                    description:
-                        The user's additional name, which can be used as a middle name.
-                    readOnly: true
-                    type: string
-                contentType:
-                    # @review
-                    description:
-                        The type of the content.
-                    readOnly: true
-                    type: string
-                familyName:
-                    description:
-                        The user's surname (last name).
-                    readOnly: true
-                    type: string
-                givenName:
-                    description:
-                        The user's first name.
-                    readOnly: true
-                    type: string
-                id:
-                    description:
-                        The user's ID.
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    description:
-                        A relative URL to the user's profile image.
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    description:
-                        The user's full name.
-                    readOnly: true
-                    type: string
-                profileURL:
-                    description:
-                        A relative URL to the user's profile.
-                    format: uri
-                    readOnly: true
-                    type: string
-            type: object
         Node:
             # @review
             description:
@@ -144,7 +95,7 @@ components:
                     readOnly: true
                     type: array
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The role's creator.
                     readOnly: true
@@ -246,7 +197,7 @@ components:
                     type: string
                     x-json-string: true
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The workflow's creator.
                     readOnly: true
@@ -405,7 +356,7 @@ components:
                 Represents the log containing the workflow's activity history (e.g., transitions, assignees, etc.).
             properties:
                 auditPerson:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The user account of the person auditing the workflow.
                     readOnly: true
@@ -433,12 +384,12 @@ components:
                     readOnly: true
                     type: integer
                 person:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The person assigned to the workflow.
                     readOnly: true
                 previousPerson:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The previous person assigned to the workflow.
                     readOnly: true
@@ -505,7 +456,7 @@ components:
                     readOnly: true
                     type: boolean
                 assigneePerson:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 assigneeRoles:
                     items:
                         $ref: "#/components/schemas/Role"
@@ -516,7 +467,7 @@ components:
                     readOnly: true
                     type: boolean
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The task's creator.
                     readOnly: true

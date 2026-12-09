@@ -1,47 +1,9 @@
 components:
     schemas:
-        Creator:
-            description:
-                Represents the user account of the content's creator/author. Properties follow the [creator](https://schema.org/creator) specification.
-            properties:
-                additionalName:
-                    readOnly: true
-                    type: string
-                contentType:
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    readOnly: true
-                    type: string
-                familyName:
-                    readOnly: true
-                    type: string
-                givenName:
-                    readOnly: true
-                    type: string
-                id:
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    readOnly: true
-                    type: string
-                profileURL:
-                    readOnly: true
-                    type: string
-            type: object
         LanguageOverride:
             properties:
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        The user who created the language override.
-                    readOnly: true
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     description:
                         The language override's creation date.

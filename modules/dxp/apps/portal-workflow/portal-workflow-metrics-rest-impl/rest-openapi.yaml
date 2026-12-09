@@ -94,20 +94,6 @@ components:
                 title:
                     type: string
             type: object
-        Creator:
-            description:
-                https://schema.org/Creator
-            properties:
-                id:
-                    description:
-                        The user's ID.
-                    format: int64
-                    type: integer
-                name:
-                    description:
-                        The user's full name.
-                    type: string
-            type: object
         GenericError:
             description:
                 https://www.schema.org/GenericError
@@ -195,7 +181,7 @@ components:
                 completed:
                     type: boolean
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../../../apps/headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCompletion:
                     format: date-time
                     type: string

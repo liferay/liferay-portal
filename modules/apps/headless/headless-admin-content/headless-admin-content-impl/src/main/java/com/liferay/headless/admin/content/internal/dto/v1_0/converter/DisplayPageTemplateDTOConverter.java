@@ -6,9 +6,9 @@
 package com.liferay.headless.admin.content.internal.dto.v1_0.converter;
 
 import com.liferay.headless.admin.content.dto.v1_0.DisplayPageTemplate;
-import com.liferay.headless.admin.content.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.content.internal.dto.v1_0.util.DisplayPageTemplateSettingsUtil;
 import com.liferay.headless.delivery.dto.v1_0.PageDefinition;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
@@ -56,9 +56,12 @@ public class DisplayPageTemplateDTOConverter
 						layout.getAvailableLanguageIds()));
 				setCreator(
 					() -> CreatorUtil.toCreator(
-						dtoConverterContext, _portal,
+						_portal,
+						() -> dtoConverterContext.containsNestedFieldsValue(
+							"profileURL"),
 						_userLocalService.fetchUser(
-							layoutPageTemplateEntry.getUserId())));
+							layoutPageTemplateEntry.getUserId()),
+						() -> false));
 				setCustomFields(
 					() -> CustomFieldsUtil.toCustomFields(
 						dtoConverterContext.isAcceptAllLanguages(),

@@ -7,8 +7,8 @@ package com.liferay.headless.admin.list.type.internal.dto.v1_0.util;
 
 import com.liferay.headless.admin.list.type.dto.v1_0.ListTypeEntry;
 import com.liferay.headless.admin.list.type.dto.v1_0.Status;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
-import com.liferay.object.rest.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.User;

@@ -1,33 +1,5 @@
 components:
     schemas:
-        Creator:
-            description:
-                https://www.schema.org/Creator
-            properties:
-                additionalName:
-                    type: string
-                contentType:
-                    # @review
-                    description:
-                        The type of the content.
-                    readOnly: true
-                    type: string
-                familyName:
-                    type: string
-                givenName:
-                    type: string
-                id:
-                    format: int64
-                    type: integer
-                image:
-                    format: uri
-                    type: string
-                name:
-                    type: string
-                profileURL:
-                    format: uri
-                    type: string
-            type: object
         Form:
             description:
                 https://www.schema.org/Form
@@ -37,7 +9,7 @@ components:
                         type: string
                     type: array
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     format: date-time
                     type: string
@@ -318,7 +290,7 @@ components:
                 https://www.schema.org/FormRecord
             properties:
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     format: date-time
                     readOnly: true
@@ -355,7 +327,7 @@ components:
                         type: string
                     type: array
                 creator:
-                    $ref: "#/components/schemas/Creator"
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     format: date-time
                     type: string

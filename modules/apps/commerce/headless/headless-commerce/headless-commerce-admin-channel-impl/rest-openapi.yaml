@@ -465,11 +465,7 @@ components:
                     minimum: 0
                     type: integer
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the channel. Read only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 currencyCode:
                     description:
                         ISO 4217 currency code applied to every monetary amount handled by this channel; required on create and must match a currency configured for the company. On PATCH an unrecognized code is ignored and the channel's current currency is preserved; on PUT the code must resolve to an existing currency or the request fails with 404.
@@ -626,68 +622,6 @@ components:
                     description:
                         Name of the site in the request locale; matched by the search query parameter; read only.
                     example: Guest
-                    readOnly: true
-                    type: string
-            type: object
-        Creator:
-            description:
-                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
-            properties:
-                additionalName:
-                    description:
-                        The user's additional name, which can be used as a middle name. Read only; taken from the user's middle name.
-                    example: Paul
-                    readOnly: true
-                    type: string
-                contentType:
-                    description:
-                        The type of the referenced content. Read only; always UserAccount, because the creator is always a user.
-                    example: UserAccount
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    description:
-                        The user's external reference code. Read only; the batch engine matches the creator by this code on import.
-                    example: AB-34098-789-N
-                    readOnly: true
-                    type: string
-                familyName:
-                    description:
-                        The user's surname (last name).
-                    example: Smith
-                    readOnly: true
-                    type: string
-                givenName:
-                    description:
-                        The user's first name.
-                    example: John
-                    readOnly: true
-                    type: string
-                id:
-                    description:
-                        The user's ID. Read only; the batch engine falls back to this identifier when the external reference code does not match a user on import.
-                    example: 20132
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    description:
-                        A relative URL to the user's profile image. Read only; omitted when the user has no portrait.
-                    example: /image/user_portrait?screenName=john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    description:
-                        The user's full name.
-                    example: John Smith
-                    readOnly: true
-                    type: string
-                profileURL:
-                    description:
-                        A relative URL to the user's profile. Read only; resolved from the user's personal site.
-                    example: /web/john.smith
-                    format: uri
                     readOnly: true
                     type: string
             type: object
@@ -1173,11 +1107,7 @@ components:
                 Tax classification assigned to products to drive tax calculation at checkout. Readable and writable by external reference code so a vocabulary export can be imported into another environment; the Site Setting admin API remains the full featured management surface.
             properties:
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the tax category. Read only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the tax category. It is read only and set when the tax category is first persisted. Filterable and sortable via the OData query parameter.

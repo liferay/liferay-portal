@@ -152,11 +152,7 @@ components:
                 Named restock-time window shown on out-of-stock storefront items to communicate when the merchant expects the product to become available again. Records are company-scoped; the localized `title` is the user-facing label and the `priority` orders estimates when more than one matches an item.
             properties:
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the availability estimate. Read only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the availability estimate. It is read only and set when the availability estimate is first persisted. Filterable and sortable via the OData query parameter.
@@ -215,68 +211,6 @@ components:
                     type: object
             required:
                 -   title
-            type: object
-        Creator:
-            description:
-                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
-            properties:
-                additionalName:
-                    description:
-                        The user's additional name, which can be used as a middle name. Read only; taken from the user's middle name.
-                    example: Paul
-                    readOnly: true
-                    type: string
-                contentType:
-                    description:
-                        The type of the referenced content. Read only; always UserAccount, because the creator is always a user.
-                    example: UserAccount
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    description:
-                        The user's external reference code. Read only; the batch engine matches the creator by this code on import.
-                    example: AB-34098-789-N
-                    readOnly: true
-                    type: string
-                familyName:
-                    description:
-                        The user's surname (last name).
-                    example: Smith
-                    readOnly: true
-                    type: string
-                givenName:
-                    description:
-                        The user's first name.
-                    example: John
-                    readOnly: true
-                    type: string
-                id:
-                    description:
-                        The user's ID. Read only; the batch engine falls back to this identifier when the external reference code does not match a user on import.
-                    example: 20132
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    description:
-                        A relative URL to the user's profile image. Read only; omitted when the user has no portrait.
-                    example: /image/user_portrait?screenName=john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    description:
-                        The user's full name.
-                    example: John Smith
-                    readOnly: true
-                    type: string
-                profileURL:
-                    description:
-                        A relative URL to the user's profile. Read only; resolved from the user's personal site.
-                    example: /web/john.smith
-                    format: uri
-                    readOnly: true
-                    type: string
             type: object
         Error:
             description:

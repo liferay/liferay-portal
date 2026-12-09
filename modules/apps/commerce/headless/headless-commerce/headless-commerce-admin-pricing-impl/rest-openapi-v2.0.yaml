@@ -458,40 +458,6 @@ components:
                     example: site
                     type: string
             type: object
-        Creator:
-            description:
-                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
-            properties:
-                additionalName:
-                    readOnly: true
-                    type: string
-                contentType:
-                    readOnly: true
-                    type: string
-                externalReferenceCode:
-                    readOnly: true
-                    type: string
-                familyName:
-                    readOnly: true
-                    type: string
-                givenName:
-                    readOnly: true
-                    type: string
-                id:
-                    format: int64
-                    readOnly: true
-                    type: integer
-                image:
-                    format: uri
-                    readOnly: true
-                    type: string
-                name:
-                    readOnly: true
-                    type: string
-                profileURL:
-                    readOnly: true
-                    type: string
-            type: object
         Discount:
             description:
                 Promotional discount program scoped to a single company. Backed by discount; carries the target slice (subtotal, total, products, categories, skus, product-groups, order-types, or shipping), the limitation policy that caps reuse, an optional couponCode gate, the percentage tiers (or fixed-amount cap), and the cascading rel collections (account-group, account, category, channel, order-type, product, product-group, sku, rule). Workflow-aware -- the runtime only honours discounts whose status is approved (Approved).
@@ -521,11 +487,7 @@ components:
                     example: SAVE20
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the discount. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 customFields:
                     additionalProperties: true
                     description:
@@ -1590,11 +1552,7 @@ components:
                     format: date
                     type: string
                 creator:
-                    allOf:
-                        -   $ref: "#/components/schemas/Creator"
-                    description:
-                        User who created the price list. Read-only; embedded through the `creator` nested field.
-                    readOnly: true
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                 currencyCode:
                     description:
                         ISO 4217 currency code in which monetary values on this record are expressed.
