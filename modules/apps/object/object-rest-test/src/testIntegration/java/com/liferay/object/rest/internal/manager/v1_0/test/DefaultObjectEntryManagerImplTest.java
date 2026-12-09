@@ -9748,6 +9748,218 @@ public class DefaultObjectEntryManagerImplTest
 			_objectEntryLocalService, _objectRelationshipLocalService);
 	}
 
+	@FeatureFlag("LPD-116183")
+	@Test
+	public void testRestoreObjectEntryByVersionWithHierarchyAndAttachmentObjectFields()
+		throws Exception {
+
+		ObjectDefinition objectDefinitionA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, true,
+				Collections.singletonList(
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"textObjectFieldName"
+					).build()),
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+		ObjectDefinition objectDefinitionAA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, true,
+				Arrays.asList(
+					new AttachmentObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"attachmentObjectFieldName"
+					).objectFieldSettings(
+						Arrays.asList(
+							_createObjectFieldSetting(
+								ObjectFieldSettingConstants.
+									NAME_ACCEPTED_FILE_EXTENSIONS,
+								"txt"),
+							_createObjectFieldSetting(
+								ObjectFieldSettingConstants.NAME_FILE_SOURCE,
+								ObjectFieldSettingConstants.
+									VALUE_USER_COMPUTER_TO_DOCS_AND_MEDIA),
+							_createObjectFieldSetting(
+								ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE,
+								"100"))
+					).build(),
+					new AttachmentObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).localized(
+						true
+					).name(
+						"localizedAttachmentObjectFieldName"
+					).objectFieldSettings(
+						Arrays.asList(
+							_createObjectFieldSetting(
+								ObjectFieldSettingConstants.
+									NAME_ACCEPTED_FILE_EXTENSIONS,
+								"txt"),
+							_createObjectFieldSetting(
+								ObjectFieldSettingConstants.NAME_FILE_SOURCE,
+								ObjectFieldSettingConstants.
+									VALUE_USER_COMPUTER_TO_DOCS_AND_MEDIA),
+							_createObjectFieldSetting(
+								ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE,
+								"100"))
+					).build()),
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		ObjectRelationship objectRelationshipA_AA = TreeTestUtil.bind(
+			objectDefinitionA.getObjectDefinitionId(),
+			objectDefinitionAA.getObjectDefinitionId(),
+			_objectRelationshipLocalService);
+
+		objectDefinitionA = objectDefinitionLocalService.getObjectDefinition(
+			objectDefinitionA.getObjectDefinitionId());
+
+		ObjectEntry objectEntry = _defaultObjectEntryManager.addObjectEntry(
+			_simpleDTOConverterContext, objectDefinitionA,
+			new ObjectEntry() {
+				{
+					externalReferenceCode = "A1";
+					properties = HashMapBuilder.<String, Object>put(
+						"textObjectFieldName", "textObjectFieldValue"
+					).build();
+				}
+			},
+			ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		_defaultObjectEntryManager.updateObjectEntry(
+			_simpleDTOConverterContext, objectDefinitionA, objectEntry.getId(),
+			new ObjectEntry() {
+				{
+					externalReferenceCode = "A1";
+					properties = HashMapBuilder.<String, Object>put(
+						"textObjectFieldName", "textObjectFieldValue"
+					).put(
+						objectRelationshipA_AA.getName(),
+						Arrays.asList(
+							HashMapBuilder.<String, Object>put(
+								"attachmentObjectFieldName",
+								_addTempFileEntry(
+									objectDefinitionAA.getPortletId(),
+									RandomTestUtil.randomString())
+							).put(
+								"externalReferenceCode", "AA1"
+							).put(
+								"localizedAttachmentObjectFieldName_i18n",
+								HashMapBuilder.<String, Object>put(
+									"en_US",
+									_addTempFileEntry(
+										objectDefinitionAA.getPortletId(),
+										RandomTestUtil.randomString())
+								).build()
+							).build(),
+							HashMapBuilder.<String, Object>put(
+								"attachmentObjectFieldName",
+								_addTempFileEntry(
+									objectDefinitionAA.getPortletId(),
+									RandomTestUtil.randomString())
+							).put(
+								"externalReferenceCode", "AA2"
+							).put(
+								"localizedAttachmentObjectFieldName_i18n",
+								HashMapBuilder.<String, Object>put(
+									"en_US",
+									_addTempFileEntry(
+										objectDefinitionAA.getPortletId(),
+										RandomTestUtil.randomString())
+								).build()
+							).build())
+					).build();
+				}
+			});
+
+		Map<String, Serializable> values = _getValues(
+			"AA2", objectDefinitionAA);
+
+		_defaultObjectEntryManager.updateObjectEntry(
+			_simpleDTOConverterContext, objectDefinitionA, objectEntry.getId(),
+			new ObjectEntry() {
+				{
+					externalReferenceCode = "A1";
+					properties = HashMapBuilder.<String, Object>put(
+						"textObjectFieldName", "textObjectFieldValue"
+					).put(
+						objectRelationshipA_AA.getName(),
+						Collections.singletonList(
+							HashMapBuilder.<String, Object>put(
+								"attachmentObjectFieldName",
+								_addTempFileEntry(
+									objectDefinitionAA.getPortletId(),
+									RandomTestUtil.randomString())
+							).put(
+								"externalReferenceCode", "AA2"
+							).put(
+								"localizedAttachmentObjectFieldName_i18n",
+								HashMapBuilder.<String, Object>put(
+									"en_US",
+									_addTempFileEntry(
+										objectDefinitionAA.getPortletId(),
+										RandomTestUtil.randomString())
+								).build()
+							).build())
+					).build();
+				}
+			});
+
+		_defaultObjectEntryManager.restoreObjectEntryByVersion(
+			_simpleDTOConverterContext, "A1", objectDefinitionA, null, 2);
+
+		TreeTestUtil.assertRootObjectEntryVersion(
+			JSONUtil.put(
+				"externalReferenceCode", "A1"
+			).put(
+				"properties",
+				JSONUtil.put(
+					"textObjectFieldName", "textObjectFieldValue"
+				).put(
+					objectRelationshipA_AA.getName(),
+					JSONUtil.putAll(
+						JSONUtil.put("externalReferenceCode", "AA1"),
+						JSONUtil.put("externalReferenceCode", "AA2"))
+				)
+			),
+			4, 4, objectEntry.getId(), _objectEntryVersionLocalService);
+
+		Map<String, Serializable> restoredValues = _getValues(
+			"AA1", objectDefinitionAA);
+
+		Assert.assertEquals(
+			0L, restoredValues.get("attachmentObjectFieldName"));
+
+		Map<String, Serializable> localizedValues =
+			(Map<String, Serializable>)restoredValues.get(
+				"localizedAttachmentObjectFieldName_i18n");
+
+		Assert.assertNull(localizedValues.get("en_US"));
+
+		restoredValues = _getValues("AA2", objectDefinitionAA);
+
+		Assert.assertEquals(
+			values.get("attachmentObjectFieldName"),
+			restoredValues.get("attachmentObjectFieldName"));
+		Assert.assertEquals(
+			values.get("localizedAttachmentObjectFieldName_i18n"),
+			restoredValues.get("localizedAttachmentObjectFieldName_i18n"));
+
+		TreeTestUtil.deleteObjectDefinitionHierarchy(
+			objectDefinitionLocalService,
+			new String[] {
+				objectDefinitionA.getName(), objectDefinitionAA.getName()
+			},
+			_objectEntryLocalService, _objectRelationshipLocalService);
+	}
+
 	@Test
 	public void testRestoreObjectEntryFromTrash() throws Exception {
 		_enableObjectEntryVersioning();
@@ -13172,6 +13384,18 @@ public class DefaultObjectEntryManagerImplTest
 			}
 
 		};
+	}
+
+	private Map<String, Serializable> _getValues(
+			String externalReferenceCode, ObjectDefinition objectDefinition)
+		throws Exception {
+
+		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
+			_objectEntryLocalService.getObjectEntry(
+				externalReferenceCode, 0,
+				objectDefinition.getObjectDefinitionId());
+
+		return serviceBuilderObjectEntry.getValues();
 	}
 
 	private void _removeResourcePermission(
