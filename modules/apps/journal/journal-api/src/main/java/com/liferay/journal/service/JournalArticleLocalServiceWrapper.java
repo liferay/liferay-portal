@@ -283,25 +283,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Adds the resources to the most recently created web content article.
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param articleId the primary key of the web content article
-	 * @param addGroupPermissions whether to add group permissions
-	 * @param addGuestPermissions whether to add guest permissions
-	 * @throws PortalException if a portal exception occurred
-	 */
-	@Override
-	public void addArticleResources(
-			long groupId, String articleId, boolean addGroupPermissions,
-			boolean addGuestPermissions)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_journalArticleLocalService.addArticleResources(
-			groupId, articleId, addGroupPermissions, addGuestPermissions);
-	}
-
-	/**
 	 * Adds the journal article to the database. Also notifies the appropriate model listeners.
 	 *
 	 * <p>
@@ -314,26 +295,6 @@ public class JournalArticleLocalServiceWrapper
 	@Override
 	public JournalArticle addJournalArticle(JournalArticle journalArticle) {
 		return _journalArticleLocalService.addJournalArticle(journalArticle);
-	}
-
-	/**
-	 * Returns the web content article with the group, article ID, and version.
-	 * This method checks for the article's resource primary key and, if not
-	 * found, creates a new one.
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param articleId the primary key of the web content article
-	 * @param version the web content article's version
-	 * @return the matching web content article
-	 * @throws PortalException if a portal exception occurred
-	 */
-	@Override
-	public JournalArticle checkArticleResourcePrimKey(
-			long groupId, String articleId, double version)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _journalArticleLocalService.checkArticleResourcePrimKey(
-			groupId, articleId, version);
 	}
 
 	/**
@@ -433,31 +394,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Deletes the web content article and its resources matching the group,
-	 * article ID, and version, optionally sending email notifying denial of the
-	 * web content article if it had not yet been approved.
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param articleId the primary key of the web content article
-	 * @param version the web content article's version
-	 * @param articleURL the web content article's accessible URL
-	 * @param serviceContext the service context to be applied. Can set the
-	 portlet preferences that include email information to notify
-	 recipients of the unapproved web content article's denial.
-	 * @return the deleted web content article
-	 * @throws PortalException if a portal exception occurred
-	 */
-	@Override
-	public JournalArticle deleteArticle(
-			long groupId, String articleId, double version, String articleURL,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _journalArticleLocalService.deleteArticle(
-			groupId, articleId, version, articleURL, serviceContext);
-	}
-
-	/**
 	 * Deletes all web content articles and their resources matching the group
 	 * and article ID, optionally sending email notifying denial of article if
 	 * it had not yet been approved.
@@ -499,21 +435,6 @@ public class JournalArticleLocalServiceWrapper
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		_journalArticleLocalService.deleteArticles(groupId);
-	}
-
-	/**
-	 * Deletes all the group's web content articles and resources in the folder,
-	 * including recycled articles.
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param folderId the primary key of the web content article folder
-	 * @throws PortalException if a portal exception occurred
-	 */
-	@Override
-	public void deleteArticles(long groupId, long folderId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_journalArticleLocalService.deleteArticles(groupId, folderId);
 	}
 
 	/**
@@ -1077,35 +998,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Returns the web content from the web content article associated with the
-	 * portlet request model and the DDM template.
-	 *
-	 * @param article the web content article
-	 * @param ddmTemplateKey the primary key of the web content article's DDM
-	 template
-	 * @param viewMode the mode in which the web content is being viewed
-	 * @param languageId the primary key of the language translation to get
-	 * @param portletRequestModel the portlet request model
-	 * @param themeDisplay the theme display
-	 * @return the web content from the web content article associated with the
-	 portlet request model and the DDM template
-	 * @throws PortalException if a portal exception occurred
-	 */
-	@Override
-	public String getArticleContent(
-			JournalArticle article, String ddmTemplateKey, String viewMode,
-			String languageId,
-			com.liferay.portal.kernel.portlet.PortletRequestModel
-				portletRequestModel,
-			com.liferay.portal.kernel.theme.ThemeDisplay themeDisplay)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _journalArticleLocalService.getArticleContent(
-			article, ddmTemplateKey, viewMode, languageId, portletRequestModel,
-			themeDisplay);
-	}
-
-	/**
 	 * Returns the web content from the web content article matching the group,
 	 * article ID, and version, and associated with the portlet request model
 	 * and the DDM template.
@@ -1420,16 +1312,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Returns all the web content articles present in the system.
-	 *
-	 * @return the web content articles present in the system
-	 */
-	@Override
-	public java.util.List<JournalArticle> getArticles() {
-		return _journalArticleLocalService.getArticles();
-	}
-
-	/**
 	 * Returns all the web content articles belonging to the group.
 	 *
 	 * @param groupId the primary key of the web content article's group
@@ -1467,39 +1349,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Returns an ordered range of all the web content articles belonging to the
-	 * group.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end -
-	 * start</code> instances. <code>start</code> and <code>end</code> are not
-	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
-	 * refers to the first result in the set. Setting both <code>start</code>
-	 * and <code>end</code> to {@link QueryUtil#ALL_POS} will return the full
-	 * result set.
-	 * </p>
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param start the lower bound of the range of web content articles to
-	 return
-	 * @param end the upper bound of the range of web content articles to
-	 return (not inclusive)
-	 * @param orderByComparator the comparator to order the web content
-	 articles
-	 * @return the range of matching web content articles ordered by the
-	 comparator
-	 */
-	@Override
-	public java.util.List<JournalArticle> getArticles(
-		long groupId, int start, int end,
-		com.liferay.portal.kernel.util.OrderByComparator<JournalArticle>
-			orderByComparator) {
-
-		return _journalArticleLocalService.getArticles(
-			groupId, start, end, orderByComparator);
-	}
-
-	/**
 	 * Returns all the web content articles matching the group and folder.
 	 *
 	 * @param groupId the primary key of the web content article's group
@@ -1511,35 +1360,6 @@ public class JournalArticleLocalServiceWrapper
 		long groupId, long folderId) {
 
 		return _journalArticleLocalService.getArticles(groupId, folderId);
-	}
-
-	/**
-	 * Returns a range of all the web content articles matching the group and
-	 * folder.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end -
-	 * start</code> instances. <code>start</code> and <code>end</code> are not
-	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
-	 * refers to the first result in the set. Setting both <code>start</code>
-	 * and <code>end</code> to {@link QueryUtil#ALL_POS} will return the full
-	 * result set.
-	 * </p>
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param folderId the primary key of the web content article's folder
-	 * @param start the lower bound of the range of web content articles to
-	 return
-	 * @param end the upper bound of the range of web content articles to
-	 return (not inclusive)
-	 * @return the range of matching web content articles
-	 */
-	@Override
-	public java.util.List<JournalArticle> getArticles(
-		long groupId, long folderId, int start, int end) {
-
-		return _journalArticleLocalService.getArticles(
-			groupId, folderId, start, end);
 	}
 
 	/**
@@ -2252,41 +2072,6 @@ public class JournalArticleLocalServiceWrapper
 	}
 
 	/**
-	 * Returns an ordered range of all the web content articles matching the
-	 * group and DDM structure key.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end -
-	 * start</code> instances. <code>start</code> and <code>end</code> are not
-	 * primary keys, they are indexes in the result set. Thus, <code>0</code>
-	 * refers to the first result in the set. Setting both <code>start</code>
-	 * and <code>end</code> to {@link QueryUtil#ALL_POS} will return the full
-	 * result set.
-	 * </p>
-	 *
-	 * @param groupId the primary key of the web content article's group
-	 * @param ddmStructureId the primary key of the web content article's DDM
-	 structure
-	 * @param start the lower bound of the range of web content articles to
-	 return
-	 * @param end the upper bound of the range of web content articles to
-	 return (not inclusive)
-	 * @param orderByComparator the comparator to order the web content
-	 articles
-	 * @return the range of matching web content articles ordered by the
-	 comparator
-	 */
-	@Override
-	public java.util.List<JournalArticle> getStructureArticles(
-		long groupId, long ddmStructureId, int start, int end,
-		com.liferay.portal.kernel.util.OrderByComparator<JournalArticle>
-			orderByComparator) {
-
-		return _journalArticleLocalService.getStructureArticles(
-			groupId, ddmStructureId, start, end, orderByComparator);
-	}
-
-	/**
 	 * Returns the number of web content articles matching the group and DDM
 	 * structure key.
 	 *
@@ -2317,19 +2102,6 @@ public class JournalArticleLocalServiceWrapper
 
 		return _journalArticleLocalService.getUniqueUrlTitle(
 			groupId, articleId, urlTitle);
-	}
-
-	/**
-	 * Returns <code>true</code> if the specified web content article exists.
-	 *
-	 * @param groupId the primary key of the group
-	 * @param articleId the primary key of the web content article
-	 * @return <code>true</code> if the specified web content article exists;
-	 <code>false</code> otherwise
-	 */
-	@Override
-	public boolean hasArticle(long groupId, String articleId) {
-		return _journalArticleLocalService.hasArticle(groupId, articleId);
 	}
 
 	/**
@@ -3097,4 +2869,4 @@ public class JournalArticleLocalServiceWrapper
 	private JournalArticleLocalService _journalArticleLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1108184168
+// LIFERAY-SERVICE-BUILDER-HASH:-1468829278
