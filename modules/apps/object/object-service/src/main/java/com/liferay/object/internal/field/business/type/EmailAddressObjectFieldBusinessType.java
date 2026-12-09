@@ -181,24 +181,10 @@ public class EmailAddressObjectFieldBusinessType
 	}
 
 	@Override
-	public void validateObjectFieldSettingsDefaultValue(
-			ObjectField objectField,
+	protected void validateDefaultValue(
+			ObjectField objectField, String defaultValue,
 			Map<String, String> objectFieldSettingsValuesMap)
 		throws PortalException {
-
-		if (objectFieldSettingsValuesMap.isEmpty()) {
-			return;
-		}
-
-		super.validateObjectFieldSettingsDefaultValue(
-			objectField, objectFieldSettingsValuesMap);
-
-		String defaultValue = objectFieldSettingsValuesMap.get(
-			ObjectFieldSettingConstants.NAME_DEFAULT_VALUE);
-
-		if (Validator.isNull(defaultValue)) {
-			return;
-		}
 
 		try {
 			_validateEmailAddress(

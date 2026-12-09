@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.extension.PropertyDefinition;
 
 import java.util.Locale;
@@ -91,24 +90,10 @@ public class DecimalObjectFieldBusinessType
 	}
 
 	@Override
-	public void validateObjectFieldSettingsDefaultValue(
-			ObjectField objectField,
+	protected void validateDefaultValue(
+			ObjectField objectField, String defaultValue,
 			Map<String, String> objectFieldSettingsValuesMap)
 		throws PortalException {
-
-		if (objectFieldSettingsValuesMap.isEmpty()) {
-			return;
-		}
-
-		super.validateObjectFieldSettingsDefaultValue(
-			objectField, objectFieldSettingsValuesMap);
-
-		String defaultValue = objectFieldSettingsValuesMap.get(
-			ObjectFieldSettingConstants.NAME_DEFAULT_VALUE);
-
-		if (Validator.isNull(defaultValue)) {
-			return;
-		}
 
 		if (defaultValue.startsWith(StringPool.MINUS)) {
 			defaultValue = defaultValue.substring(1);
