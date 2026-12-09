@@ -9,10 +9,13 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.constants.FragmentActionKeys;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentCollection;
+import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
 import com.liferay.fragment.test.util.FragmentTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -23,10 +26,12 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -81,16 +86,14 @@ public class FragmentCollectionServicePermissionTest {
 					ServiceContextTestUtil.getServiceContext(
 						_group, _user.getUserId()));
 			});
+
+		_testAddFragmentCollectionWithSystemGroupId();
 	}
 
 	@Test
 	public void testDeleteFragmentCollection() throws Exception {
-		FragmentCollection fragmentCollection =
-			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
-
-		_assertRoleGrantsPermission(
-			() -> _fragmentCollectionService.deleteFragmentCollection(
-				fragmentCollection.getFragmentCollectionId()));
+		_testDeleteFragmentCollection();
+		_testDeleteFragmentCollectionWithSystemGroupId();
 	}
 
 	@Test
@@ -180,6 +183,77 @@ public class FragmentCollectionServicePermissionTest {
 
 		unsafeRunnable.run();
 	}
+
+	private void _testAddFragmentCollectionWithSystemGroupId()
+		throws Exception {
+
+		Company company = CompanyTestUtil.addCompany();
+
+		User companyAdminUser = UserTestUtil.getAdminUser(
+			company.getCompanyId());
+
+		UserTestUtil.setUser(companyAdminUser);
+
+		Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _fragmentCollectionService.addFragmentCollection(
+				null, CompanyConstants.SYSTEM, RandomTestUtil.randomString(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					company.getCompanyId(), CompanyConstants.SYSTEM,
+					companyAdminUser.getUserId())));
+
+		User user = TestPropsValues.getUser();
+
+		UserTestUtil.setUser(user);
+
+		_fragmentCollectionService.addFragmentCollection(
+			null, CompanyConstants.SYSTEM, RandomTestUtil.randomString(),
+			StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(
+				user.getCompanyId(), CompanyConstants.SYSTEM,
+				user.getUserId()));
+	}
+
+	private void _testDeleteFragmentCollection() throws Exception {
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		_assertRoleGrantsPermission(
+			() -> _fragmentCollectionService.deleteFragmentCollection(
+				fragmentCollection.getFragmentCollectionId()));
+	}
+
+	private void _testDeleteFragmentCollectionWithSystemGroupId()
+		throws Exception {
+
+		User user = TestPropsValues.getUser();
+
+		FragmentCollection fragmentCollection =
+			_fragmentCollectionLocalService.addFragmentCollection(
+				null, user.getUserId(), CompanyConstants.SYSTEM,
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					user.getCompanyId(), CompanyConstants.SYSTEM,
+					user.getUserId()));
+
+		Company company = CompanyTestUtil.addCompany();
+
+		UserTestUtil.setUser(UserTestUtil.getAdminUser(company.getCompanyId()));
+
+		Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _fragmentCollectionService.deleteFragmentCollection(
+				fragmentCollection.getFragmentCollectionId()));
+
+		UserTestUtil.setUser(user);
+
+		_fragmentCollectionService.deleteFragmentCollection(
+			fragmentCollection.getFragmentCollectionId());
+	}
+
+	@Inject
+	private FragmentCollectionLocalService _fragmentCollectionLocalService;
 
 	@Inject
 	private FragmentCollectionService _fragmentCollectionService;
