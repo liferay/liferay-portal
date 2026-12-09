@@ -376,7 +376,7 @@ public class PortalRequestProcessor {
 	private boolean _isPublicPath(String path) {
 		if ((path != null) &&
 			(_publicPaths.contains(path) || path.startsWith(_PATH_COMMON) ||
-			 AuthPublicPathRegistry.contains(path))) {
+			 AuthPublicPathRegistry.hasPath(path))) {
 
 			return true;
 		}

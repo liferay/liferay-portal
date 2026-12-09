@@ -40,10 +40,10 @@ public class AuthPublicPathRegistryTest {
 		try {
 			Assert.assertTrue(
 				_TEST_AUTH_PUBLIC_PATH + " not found",
-				AuthPublicPathRegistry.contains(_TEST_AUTH_PUBLIC_PATH));
+				AuthPublicPathRegistry.hasPath(_TEST_AUTH_PUBLIC_PATH));
 			Assert.assertFalse(
 				_UNKNOW_AUTH_PUBLIC_PATH + " should not be found",
-				AuthPublicPathRegistry.contains(_UNKNOW_AUTH_PUBLIC_PATH));
+				AuthPublicPathRegistry.hasPath(_UNKNOW_AUTH_PUBLIC_PATH));
 		}
 		finally {
 			serviceRegistration.unregister();
