@@ -193,6 +193,7 @@ public class LayoutLookAndFeelDisplayContextTest {
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(layout.getCompanyId()));
 		themeDisplay.setScopeGroupId(layout.getGroupId());
+		themeDisplay.setSiteGroupId(layout.getGroupId());
 
 		mockLiferayPortletRenderRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
