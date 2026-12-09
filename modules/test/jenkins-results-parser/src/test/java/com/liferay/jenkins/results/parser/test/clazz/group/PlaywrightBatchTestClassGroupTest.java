@@ -177,6 +177,48 @@ public class PlaywrightBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testGetPlaywrightVersion() throws Exception {
+		File playwrightBaseDir = temporaryFolder.newFolder();
+
+		String playwrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(playwrightBaseDir, "dependencies", playwrightVersion);
+
+		Assert.assertEquals(
+			playwrightVersion,
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_getPlaywrightVersion", new Class<?>[] {File.class},
+				playwrightBaseDir));
+	}
+
+	@Test
+	public void testGetPlaywrightVersionWorkspace() throws Exception {
+		File playwrightBaseDir = new File(
+			temporaryFolder.newFolder(),
+			"workspaces/" + RandomTestUtil.randomString() +
+				"/playwright-liferay");
+
+		Assert.assertNull(
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_getPlaywrightVersion", new Class<?>[] {File.class},
+				playwrightBaseDir));
+
+		String playwrightVersion = RandomTestUtil.randomString();
+
+		_writePackageJSON(
+			playwrightBaseDir, "devDependencies", playwrightVersion);
+
+		Assert.assertEquals(
+			playwrightVersion,
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_getPlaywrightVersion", new Class<?>[] {File.class},
+				playwrightBaseDir));
+	}
+
+	@Test
 	public void testHasRunPlaywrightGradleTask() throws Exception {
 		_testHasRunPlaywrightGradleTask("", false);
 		_testHasRunPlaywrightGradleTask("apply plugin: \"base\"", false);
