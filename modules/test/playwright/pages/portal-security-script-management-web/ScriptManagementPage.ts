@@ -9,6 +9,7 @@ import {PORTLET_URLS} from '../../utils/portletUrls';
 
 export class ScriptManagementPage {
 	readonly allowScriptCheckbox: Locator;
+	readonly cancelLink: Locator;
 	readonly doneButton: Locator;
 	readonly saveButton: Locator;
 	readonly successMessage: Locator;
@@ -17,6 +18,7 @@ export class ScriptManagementPage {
 
 	constructor(page: Page) {
 		this.allowScriptCheckbox = page.getByRole('checkbox');
+		this.cancelLink = page.getByRole('link', {name: 'Cancel'});
 		this.doneButton = page.getByRole('button').filter({
 			hasText: 'Done',
 		});

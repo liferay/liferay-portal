@@ -15,6 +15,7 @@ import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {scriptManagementPagesTest} from '../../../fixtures/scriptManagementPagesTest';
 import {getRandomInt} from '../../../utils/getRandomInt';
+import {PORTLET_URLS} from '../../../utils/portletUrls';
 
 export const test = mergeTests(
 	apiHelpersTest,
@@ -43,6 +44,20 @@ test.describe('Script management container', () => {
 		scriptManagementPage,
 	}) => {
 		await scriptManagementPage.disableScriptManagementConfiguration();
+	});
+
+	test('cancel link falls back to the portlet URL for an invalid redirect', async ({
+		page,
+		scriptManagementPage,
+	}) => {
+		await page.goto(
+			`/group/guest${PORTLET_URLS.scriptManagement}&_com_liferay_configuration_admin_web_portlet_SystemSettingsPortlet_redirect=${encodeURIComponent('javascript:void(0)')}`
+		);
+
+		await expect(scriptManagementPage.cancelLink).toHaveAttribute(
+			'href',
+			/p_p_id=com_liferay_configuration_admin_web_portlet_SystemSettingsPortlet/
+		);
 	});
 
 	test('cannot save the configuration with a active Object Action with Groovy Script', async ({
