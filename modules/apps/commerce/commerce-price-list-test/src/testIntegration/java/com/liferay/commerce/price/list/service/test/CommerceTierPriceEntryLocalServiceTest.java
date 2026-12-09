@@ -468,6 +468,59 @@ public class CommerceTierPriceEntryLocalServiceTest {
 	}
 
 	@Test
+	public void testAddOrUpdateCommerceTierPriceEntry7() throws Exception {
+		frutillaRule.scenario(
+			"Updating a Tier Price Entry through another Price Entry"
+		).given(
+			"Two Price Entries"
+		).and(
+			"A Tier Price Entry on the first Price Entry"
+		).when(
+			"The Tier Price Entry ID is used with the second Price Entry"
+		).then(
+			"The Tier Price Entry of the first Price Entry should not change"
+		).and(
+			"A new Tier Price Entry should be added to the second Price Entry"
+		);
+
+		CommercePriceEntry commercePriceEntry1 =
+			CommercePriceEntryTestUtil.addCommercePriceEntry(
+				_group.getGroupId());
+
+		double minQuantity = RandomTestUtil.randomInt(2, 100);
+		double price = RandomTestUtil.randomDouble();
+		double promoPrice = RandomTestUtil.randomDouble();
+
+		CommerceTierPriceEntry commerceTierPriceEntry1 =
+			CommerceTierPriceEntryTestUtil.addOrUpdateCommerceTierPriceEntry(
+				_company.getCompanyId(), 0,
+				commercePriceEntry1.getCommercePriceEntryId(), minQuantity,
+				price, promoPrice, null, null);
+
+		CommercePriceEntry commercePriceEntry2 =
+			CommercePriceEntryTestUtil.addCommercePriceEntry(
+				_group.getGroupId());
+
+		double newPrice = RandomTestUtil.randomDouble();
+		double newPromoPrice = RandomTestUtil.randomDouble();
+
+		CommerceTierPriceEntry commerceTierPriceEntry2 =
+			CommerceTierPriceEntryTestUtil.addOrUpdateCommerceTierPriceEntry(
+				_company.getCompanyId(),
+				commerceTierPriceEntry1.getCommerceTierPriceEntryId(),
+				commercePriceEntry2.getCommercePriceEntryId(), minQuantity,
+				newPrice, newPromoPrice, null, null);
+
+		_assertTierPriceEntryAttributes(
+			commercePriceEntry1, minQuantity, price, promoPrice,
+			_commerceTierPriceEntryLocalService.getCommerceTierPriceEntry(
+				commerceTierPriceEntry1.getCommerceTierPriceEntryId()));
+		_assertTierPriceEntryAttributes(
+			commercePriceEntry2, minQuantity, newPrice, newPromoPrice,
+			commerceTierPriceEntry2);
+	}
+
+	@Test
 	public void testAddOrUpdateCommerceTierPriceEntryWithPastExpirationDate()
 		throws Exception {
 
