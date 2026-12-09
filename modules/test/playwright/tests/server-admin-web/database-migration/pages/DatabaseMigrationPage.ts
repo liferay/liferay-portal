@@ -36,10 +36,32 @@ export class DatabaseMigrationPage {
 		});
 	}
 
+	async deleteExportedFiles(exportFilesPath: string) {
+		await this.serverAdministrationPage.goto();
+
+		await this.serverAdministrationPage.executeScript(`
+			import com.liferay.portal.kernel.util.FileUtil;
+
+			FileUtil.deltree("${exportFilesPath}");
+		`);
+	}
+
 	async exportSchema(exportFilesPath: string) {
 		await this.exportFilesPathInput.fill(exportFilesPath);
 
 		await this.exportButton.click();
+	}
+
+	async getLiferayHome() {
+		await this.serverAdministrationPage.goto();
+
+		await this.serverAdministrationPage.executeScript(`
+			import com.liferay.portal.kernel.util.PropsValues;
+
+			out.println(new File(PropsValues.LIFERAY_HOME).getCanonicalPath());
+		`);
+
+		return (await this.serverAdministrationPage.getScriptOutput()).trim();
 	}
 
 	async goto() {

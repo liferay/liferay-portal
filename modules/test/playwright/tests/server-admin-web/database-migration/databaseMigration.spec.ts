@@ -27,17 +27,22 @@ test(
 	'LPD-92611 - Exporting the database schema to a writable path shows a success message.',
 	{tag: '@LPD-92611'},
 	async ({databaseMigrationPage}) => {
+		const exportFilesPath = `${await databaseMigrationPage.getLiferayHome()}/db-migration-schema-export-${getRandomInt()}`;
+
 		await databaseMigrationPage.goto();
 
 		await expect(databaseMigrationPage.tabLink).toBeVisible();
 
-		const exportFilesPath = `/tmp/db-migration-schema-export-${getRandomInt()}`;
+		try {
+			await databaseMigrationPage.exportSchema(exportFilesPath);
 
-		await databaseMigrationPage.exportSchema(exportFilesPath);
-
-		await expect(databaseMigrationPage.successToast).toContainText(
-			`The database schema was exported successfully to ${exportFilesPath}`
-		);
+			await expect(databaseMigrationPage.successToast).toContainText(
+				`The database schema was exported successfully to ${exportFilesPath}`
+			);
+		}
+		finally {
+			await databaseMigrationPage.deleteExportedFiles(exportFilesPath);
+		}
 	}
 );
 
@@ -45,12 +50,16 @@ test(
 	'LPD-92611 - Exporting the database schema to an unwritable path shows an error message.',
 	{tag: '@LPD-92611'},
 	async ({databaseMigrationPage}) => {
+		const liferayHome = await databaseMigrationPage.getLiferayHome();
+
 		await databaseMigrationPage.goto();
 
 		// A path segment longer than the file system limit cannot be created,
 		// so the export fails regardless of the process privileges.
 
-		await databaseMigrationPage.exportSchema(`/tmp/${'a'.repeat(300)}`);
+		await databaseMigrationPage.exportSchema(
+			`${liferayHome}/${'a'.repeat(300)}`
+		);
 
 		await expect(databaseMigrationPage.errorAlert).toContainText(
 			'Unable to export the database schema'
