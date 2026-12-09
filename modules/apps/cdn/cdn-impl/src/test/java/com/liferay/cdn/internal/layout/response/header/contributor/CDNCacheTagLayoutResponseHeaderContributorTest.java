@@ -53,20 +53,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_setCDNConfiguration();
 		_setUpLayout();
 
-		Mockito.when(
-			_layoutClassedModelUsageLocalService.
-				getLayoutClassedModelUsagesByPlid(_PLID)
-		).thenReturn(
-			Collections.emptyList()
-		);
-
-		Mockito.when(
-			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
-				_GROUP_ID, _PLID)
-		).thenReturn(
-			1
-		);
-
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor, "_cdnProviderRegistry",
 			_cdnProviderRegistry);
@@ -87,6 +73,20 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_segmentsExperienceLocalService", _segmentsExperienceLocalService);
+
+		Mockito.when(
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(_PLID)
+		).thenReturn(
+			Collections.emptyList()
+		);
+
+		Mockito.when(
+			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
+				_GROUP_ID, _PLID)
+		).thenReturn(
+			1
+		);
 	}
 
 	@Test
