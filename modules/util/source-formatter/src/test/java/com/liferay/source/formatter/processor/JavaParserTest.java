@@ -67,6 +67,13 @@ public class JavaParserTest {
 	}
 
 	@Test
+	public void testJavaPatternMatchingForInstanceofLongLine()
+		throws Exception {
+
+		_test("JavaPatternMatchingForInstanceofLongLine");
+	}
+
+	@Test
 	public void testJavaPatternMatchingForSwitch() throws Exception {
 		_test("JavaPatternMatchingForSwitch");
 	}

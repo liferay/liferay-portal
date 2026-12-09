@@ -46,8 +46,8 @@ public class JavaInstanceofStatement extends BaseJavaExpression {
 		sb.append(prefix);
 
 		indent = append(
-			sb, _valueJavaExpression, indent, "", " instanceof ",
-			maxLineLength);
+			sb, _valueJavaExpression, indent, "", " instanceof ", maxLineLength,
+			false);
 
 		if (_classJavaType != null) {
 			append(sb, _classJavaType, indent, "", suffix, maxLineLength);
