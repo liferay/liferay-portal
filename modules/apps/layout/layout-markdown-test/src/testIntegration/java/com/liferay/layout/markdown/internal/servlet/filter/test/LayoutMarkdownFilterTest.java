@@ -157,8 +157,7 @@ public class LayoutMarkdownFilterTest {
 			layout, unicodeProperties.toString());
 	}
 
-	private String _getContent(
-			MockHttpServletRequest mockHttpServletRequest)
+	private String _getContent(MockHttpServletRequest mockHttpServletRequest)
 		throws Exception {
 
 		MockHttpServletResponse mockHttpServletResponse =
@@ -176,8 +175,7 @@ public class LayoutMarkdownFilterTest {
 	}
 
 	private String _getContent(String requestURI) throws Exception {
-		return _getContent(
-			new MockHttpServletRequest("GET", requestURI));
+		return _getContent(new MockHttpServletRequest("GET", requestURI));
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest(
@@ -343,8 +341,7 @@ public class LayoutMarkdownFilterTest {
 		Assert.assertFalse(markdown.contains(spanishHeading));
 
 		markdown = _getContent(
-			_getMockHttpServletRequest(
-				LocaleUtil.SPAIN, spanishRequestURI));
+			_getMockHttpServletRequest(LocaleUtil.SPAIN, spanishRequestURI));
 
 		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 		Assert.assertFalse(markdown.contains(englishHeading));
