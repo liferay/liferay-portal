@@ -57,7 +57,7 @@ spec:
                                             project-id: {{ "{{" }}inputs.parameters.project-id}}
                                             should-back-up: "true"
                                 type: gcs
-        -   name: get-project-id-and-environment-id
+        -   name: get-liferay-infrastructure
             outputs:
                 parameters:
                     -   name: environment-id
@@ -73,17 +73,17 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/get_project_id_and_environment_id.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/get_liferay_infrastructure.sh") . | nindent 20 }}
         -   name: main
             steps:
-                -   -   name: get-project-id-and-environment-id
-                        template: get-project-id-and-environment-id
+                -   -   name: get-liferay-infrastructure
+                        template: get-liferay-infrastructure
                 -   -   arguments:
                             parameters:
                                 -   name: environment-id
-                                    value: "{{ "{{" }}steps.get-project-id-and-environment-id.outputs.parameters.environment-id}}"
+                                    value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.environment-id}}"
                                 -   name: project-id
-                                    value: "{{ "{{" }}steps.get-project-id-and-environment-id.outputs.parameters.project-id}}"
+                                    value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.project-id}}"
                         name: create-backup
                         template: create-backup
                 -   -   arguments:
