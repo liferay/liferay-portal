@@ -14,6 +14,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -327,7 +328,7 @@ public class TestExecutorRunnable implements Runnable {
 
 		Class<?> clazz = testClass.getJavaClass();
 
-		Object target = clazz.newInstance();
+		Object target = _newInstance(clazz);
 
 		Statement statement = new InvokeMethod(null, target) {
 
@@ -387,6 +388,17 @@ public class TestExecutorRunnable implements Runnable {
 				clazz, method.getName(), method.getAnnotations()));
 
 		return statement;
+	}
+
+	private Object _newInstance(Class<?> clazz) throws Throwable {
+		try {
+			Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+			return constructor.newInstance();
+		}
+		catch (InvocationTargetException invocationTargetException) {
+			throw invocationTargetException.getCause();
+		}
 	}
 
 	private void _processExpectedException(Throwable throwable, Method method)

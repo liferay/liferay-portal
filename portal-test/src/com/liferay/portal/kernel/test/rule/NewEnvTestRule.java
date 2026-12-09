@@ -30,6 +30,7 @@ import java.io.Serializable;
 import java.lang.annotation.Annotation;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -392,7 +393,9 @@ public class NewEnvTestRule implements TestRule {
 			try {
 				Class<?> clazz = contextClassLoader.loadClass(_testClassName);
 
-				Object object = clazz.newInstance();
+				Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+				Object object = constructor.newInstance();
 
 				for (MethodKey beforeMethodKey : _beforeMethodKeys) {
 					invoke(contextClassLoader, beforeMethodKey, object);
@@ -460,7 +463,9 @@ public class NewEnvTestRule implements TestRule {
 
 				Class<?> clazz = _newClassLoader.loadClass(_testClassName);
 
-				Object object = clazz.newInstance();
+				Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+				Object object = constructor.newInstance();
 
 				for (MethodKey beforeMethodKey : _beforeMethodKeys) {
 					invoke(_newClassLoader, beforeMethodKey, object);

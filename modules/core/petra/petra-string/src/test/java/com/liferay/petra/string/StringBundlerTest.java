@@ -20,6 +20,7 @@ import java.io.ObjectOutputStream;
 import java.io.StringWriter;
 
 import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Constructor;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -762,7 +763,9 @@ public class StringBundlerTest {
 				MethodHandles.Lookup.class, "IMPL_LOOKUP", implLookup);
 		}
 
-		Object sbObject = clazz.newInstance();
+		Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+		Object sbObject = constructor.newInstance();
 
 		ReflectionTestUtil.invoke(
 			sbObject, "append", new Class<?>[] {String.class}, "test1");
