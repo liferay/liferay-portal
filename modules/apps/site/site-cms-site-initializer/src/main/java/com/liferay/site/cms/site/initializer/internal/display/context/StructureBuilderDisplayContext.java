@@ -10,6 +10,8 @@ import com.liferay.depot.service.DepotEntryServiceUtil;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataType;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataTypeRegistry;
 import com.liferay.object.admin.rest.dto.v1_0.ObjectDefinition;
 import com.liferay.object.admin.rest.dto.v1_0.util.ObjectDefinitionUtil;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
@@ -22,6 +24,7 @@ import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -65,6 +68,7 @@ public class StructureBuilderDisplayContext {
 		ServiceTrackerList<CMSStructureObjectFolderContributor>
 			cmsStructureObjectFolderContributors,
 		HttpServletRequest httpServletRequest, JSONFactory jsonFactory,
+		LayoutSEOStructuredDataTypeRegistry layoutSEOStructuredDataTypeRegistry,
 		ObjectDefinitionResource.Factory objectDefinitionResourceFactory,
 		ObjectFieldBusinessTypeRegistry objectFieldBusinessTypeRegistry) {
 
@@ -72,6 +76,8 @@ public class StructureBuilderDisplayContext {
 			cmsStructureObjectFolderContributors;
 		_httpServletRequest = httpServletRequest;
 		_jsonFactory = jsonFactory;
+		_layoutSEOStructuredDataTypeRegistry =
+			layoutSEOStructuredDataTypeRegistry;
 		_objectDefinitionResourceFactory = objectDefinitionResourceFactory;
 		_objectFieldBusinessTypeRegistry = objectFieldBusinessTypeRegistry;
 
@@ -196,6 +202,9 @@ public class StructureBuilderDisplayContext {
 				"repeatable-group", "rich-text", "select-from-list",
 				"select-related-content", "text", "title", "upload")
 		).put(
+			"layoutSEOStructuredDataTypes",
+			_getLayoutSEOStructuredDataTypesJSONArray()
+		).put(
 			"state",
 			JSONUtil.put(
 				"baseObjectDefinition",
@@ -278,6 +287,21 @@ public class StructureBuilderDisplayContext {
 			phoneNumberObjectFieldBusinessType.getRenderingProperties();
 
 		return (List<Map<String, String>>)renderingProperties.get("countries");
+	}
+
+	private JSONArray _getLayoutSEOStructuredDataTypesJSONArray()
+		throws Exception {
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				_themeDisplay.getCompanyId(), "LPD-114736")) {
+
+			return null;
+		}
+
+		return JSONUtil.toJSONArray(
+			_layoutSEOStructuredDataTypeRegistry.
+				getLayoutSEOStructuredDataTypes(),
+			LayoutSEOStructuredDataType::getJSONObject);
 	}
 
 	private ObjectDefinition _getObjectDefinition() throws Exception {
@@ -488,6 +512,8 @@ public class StructureBuilderDisplayContext {
 		_cmsStructureObjectFolderContributors;
 	private final HttpServletRequest _httpServletRequest;
 	private final JSONFactory _jsonFactory;
+	private final LayoutSEOStructuredDataTypeRegistry
+		_layoutSEOStructuredDataTypeRegistry;
 	private ObjectDefinition _objectDefinition;
 	private final ObjectDefinitionResource.Factory
 		_objectDefinitionResourceFactory;

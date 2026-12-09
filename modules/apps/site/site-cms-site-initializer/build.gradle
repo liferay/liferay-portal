@@ -33,6 +33,7 @@ dependencies {
 	compileOnly project(":apps:layout:layout-api")
 	compileOnly project(":apps:layout:layout-display-page-api")
 	compileOnly project(":apps:layout:layout-page-template-api")
+	compileOnly project(":apps:layout:layout-seo-api")
 	compileOnly project(":apps:learn:learn-api")
 	compileOnly project(":apps:list-type:list-type-api")
 	compileOnly project(":apps:map:map-api")

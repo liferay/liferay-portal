@@ -7,6 +7,7 @@ package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataTypeRegistry;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
@@ -95,7 +96,8 @@ public class StructureBuilderComponentSectionFragmentRenderer
 		StructureBuilderDisplayContext structureBuilderDisplayContext =
 			new StructureBuilderDisplayContext(
 				_cmsStructureObjectFolderContributors, httpServletRequest,
-				_jsonFactory, _objectDefinitionResourceFactory,
+				_jsonFactory, _layoutSEOStructuredDataTypeRegistry,
+				_objectDefinitionResourceFactory,
 				_objectFieldBusinessTypeRegistry);
 
 		return structureBuilderDisplayContext.getProps();
@@ -106,6 +108,10 @@ public class StructureBuilderComponentSectionFragmentRenderer
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private LayoutSEOStructuredDataTypeRegistry
+		_layoutSEOStructuredDataTypeRegistry;
 
 	@Reference
 	private ObjectDefinitionResource.Factory _objectDefinitionResourceFactory;
