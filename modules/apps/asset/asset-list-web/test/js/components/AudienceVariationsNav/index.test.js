@@ -85,7 +85,9 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+		expect(
+			screen.queryByText('hidden-personalized-variations')
+		).not.toBeInTheDocument();
 
 		await user.click(screen.getByText('add-personalized-variation'));
 
@@ -93,7 +95,7 @@ describe('AudienceVariationsNav', () => {
 
 		expect(screen.getByText('new-x')).toBeInTheDocument();
 		expect(
-			screen.queryByText('manage-deprecated-personalized-variations')
+			screen.queryByText('manage-hidden-variations')
 		).not.toBeInTheDocument();
 	});
 
@@ -105,7 +107,9 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+		expect(
+			screen.queryByText('hidden-personalized-variations')
+		).not.toBeInTheDocument();
 	});
 
 	it('does not open the hidden variations modal once viewed', async () => {
@@ -121,7 +125,9 @@ describe('AudienceVariationsNav', () => {
 			'_portletNamespace_hasHiddenVariationsModalBeenShown_1'
 		);
 		expect(Liferay.Util.Session.set).not.toHaveBeenCalled();
-		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+		expect(
+			screen.queryByText('hidden-personalized-variations')
+		).not.toBeInTheDocument();
 	});
 
 	it('marks the hidden variations modal as shown when it opens', async () => {
@@ -135,7 +141,9 @@ describe('AudienceVariationsNav', () => {
 			'_portletNamespace_hasHiddenVariationsModalBeenShown_1',
 			'true'
 		);
-		expect(screen.getByText('hidden-variations')).toBeInTheDocument();
+		expect(
+			screen.getByText('hidden-personalized-variations')
+		).toBeInTheDocument();
 	});
 
 	it('closes the hidden variations modal with not now and shows the add variation dropdown', async () => {
@@ -155,16 +163,22 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		expect(screen.getByText('assign-audiences')).toBeInTheDocument();
-		expect(screen.getByText('hidden-variations')).toBeInTheDocument();
+		expect(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		).toBeInTheDocument();
+		expect(
+			screen.getByText('hidden-personalized-variations')
+		).toBeInTheDocument();
 
 		await user.click(screen.getByText('not-now'));
 
 		advanceTimers();
 
-		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
 		expect(
-			screen.queryByText('manage-deprecated-personalized-variation')
+			screen.queryByText('hidden-personalized-variations')
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('dialog', {name: 'manage-hidden-variations'})
 		).not.toBeInTheDocument();
 
 		await user.click(screen.getByTitle('create-variation'));
@@ -172,17 +186,17 @@ describe('AudienceVariationsNav', () => {
 		expect(screen.getByText('new-x')).toBeInTheDocument();
 
 		await user.click(
-			screen.getByText('manage-deprecated-personalized-variations')
+			screen.getByRole('menuitem', {name: 'manage-hidden-variations'})
 		);
 
 		advanceTimers();
 
 		expect(
-			screen.getByText('manage-deprecated-personalized-variation')
+			screen.getByRole('dialog', {name: 'manage-hidden-variations'})
 		).toBeInTheDocument();
 	});
 
-	it('opens the manage deprecated variations modal with assign audiences', async () => {
+	it('opens the manage hidden variations modal from the hidden variations modal', async () => {
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
 		await renderAudienceVariationsNav({
@@ -191,22 +205,28 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		await user.click(screen.getByText('assign-audiences'));
+		await user.click(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		);
 
 		advanceTimers();
 
 		expect(
 			screen.getByText('deprecated-personalized-variation')
 		).toBeInTheDocument();
-		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
 		expect(
-			screen.getByText('manage-deprecated-personalized-variation')
+			screen.queryByText('hidden-personalized-variations')
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('dialog', {name: 'manage-hidden-variations'})
 		).toBeInTheDocument();
 		expect(screen.getByText('new-audience').closest('a')).toHaveAttribute(
 			'href',
 			'createAudienceURL'
 		);
-		expect(screen.getByText('replace-segment')).toBeDisabled();
+		expect(
+			screen.getByText('create-personalized-variation')
+		).toBeDisabled();
 	});
 
 	it('submits the selected deprecated variation and audience', async () => {
@@ -218,7 +238,9 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		await user.click(screen.getByText('assign-audiences'));
+		await user.click(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		);
 
 		advanceTimers();
 
@@ -230,11 +252,13 @@ describe('AudienceVariationsNav', () => {
 		await user.click(screen.getByLabelText('audience'));
 		await user.click(screen.getByRole('option', {name: 'Audience 1'}));
 
-		const replaceSegmentButton = screen.getByText('replace-segment');
+		const createPersonalizedVariationButton = screen.getByText(
+			'create-personalized-variation'
+		);
 
-		expect(replaceSegmentButton).toBeEnabled();
+		expect(createPersonalizedVariationButton).toBeEnabled();
 
-		const form = replaceSegmentButton.closest('form');
+		const form = createPersonalizedVariationButton.closest('form');
 
 		expect(form).toHaveAttribute(
 			'action',
@@ -264,7 +288,9 @@ describe('AudienceVariationsNav', () => {
 
 		expect(fetch).not.toHaveBeenCalled();
 
-		await user.click(screen.getByText('assign-audiences'));
+		await user.click(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		);
 
 		advanceTimers();
 
@@ -288,7 +314,9 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		await user.click(screen.getByText('assign-audiences'));
+		await user.click(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		);
 
 		advanceTimers();
 
@@ -325,7 +353,9 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		await user.click(screen.getByText('assign-audiences'));
+		await user.click(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		);
 
 		advanceTimers();
 
@@ -362,7 +392,9 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
-		await user.click(screen.getByText('assign-audiences'));
+		await user.click(
+			screen.getByRole('button', {name: 'manage-hidden-variations'})
+		);
 
 		advanceTimers();
 
