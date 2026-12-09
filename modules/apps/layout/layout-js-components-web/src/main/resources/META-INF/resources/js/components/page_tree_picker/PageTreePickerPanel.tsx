@@ -43,8 +43,9 @@ function ShiftHint() {
 function openErrorToast(error: unknown) {
 	openToast({
 		message:
-			escapeHTML((error as Error)?.message ?? '') ||
-			Liferay.Language.get('an-unexpected-error-occurred'),
+			error instanceof Error && error.message
+				? escapeHTML(error.message)
+				: Liferay.Language.get('an-unexpected-error-occurred'),
 		title: Liferay.Language.get('error'),
 		type: 'danger',
 	});
