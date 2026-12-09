@@ -160,14 +160,10 @@ public class PublishProcessResourceTest
 	@After
 	@Override
 	public void tearDown() throws Exception {
-		_stagingLocalService.disableStaging(
-			irrelevantDepotEntryGroup,
-			ServiceContextTestUtil.getServiceContext(
-				irrelevantDepotEntryGroup.getGroupId()));
-		_stagingLocalService.disableStaging(
-			testDepotEntryGroup,
-			ServiceContextTestUtil.getServiceContext(
-				testDepotEntryGroup.getGroupId()));
+		_disableStaging(irrelevantDepotEntryGroup);
+		_disableStaging(irrelevantGroup);
+		_disableStaging(testDepotEntryGroup);
+		_disableStaging(testGroup);
 
 		super.tearDown();
 
@@ -548,6 +544,12 @@ public class PublishProcessResourceTest
 			_backgroundTaskLocalService.deleteGroupBackgroundTasks(
 				stagingGroup.getGroupId());
 		}
+	}
+
+	private void _disableStaging(Group group) throws Exception {
+		_stagingLocalService.disableStaging(
+			group,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
 	}
 
 	private Group _getStagingGroup(String siteExternalReferenceCode) {
