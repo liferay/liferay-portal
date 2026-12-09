@@ -6,7 +6,12 @@
 package com.liferay.object.web.internal.display.context.helper;
 
 import com.liferay.portal.kernel.display.context.helper.BaseRequestHelper;
+import com.liferay.portal.kernel.portlet.LiferayWindowState;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.PortalUtil;
+
+import jakarta.portlet.ActionRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -31,6 +36,28 @@ public class ObjectRequestHelper extends BaseRequestHelper {
 		}
 
 		return locale;
+	}
+
+	public String getPermissionsURL(String modelResource) {
+		return PortletURLBuilder.create(
+			PortalUtil.getControlPanelPortletURL(
+				getRequest(),
+				"com_liferay_portlet_configuration_web_portlet_" +
+					"PortletConfigurationPortlet",
+				ActionRequest.RENDER_PHASE)
+		).setMVCPath(
+			"/edit_permissions.jsp"
+		).setRedirect(
+			getCurrentURL()
+		).setParameter(
+			"modelResource", modelResource
+		).setParameter(
+			"modelResourceDescription", "{name}"
+		).setParameter(
+			"resourcePrimKey", "{id}"
+		).setWindowState(
+			LiferayWindowState.POP_UP
+		).buildString();
 	}
 
 }
