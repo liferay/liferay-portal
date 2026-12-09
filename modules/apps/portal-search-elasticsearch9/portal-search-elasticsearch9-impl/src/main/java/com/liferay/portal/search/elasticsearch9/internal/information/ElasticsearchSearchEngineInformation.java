@@ -363,7 +363,7 @@ public class ElasticsearchSearchEngineInformation
 				Version version = Version.parseVersion(
 					nodeJsonObject.getString("version", StringPool.BLANK));
 
-				if (version.getMajor() == 7) {
+				if (version.getMajor() == 8) {
 					labels.add("deprecated");
 				}
 
