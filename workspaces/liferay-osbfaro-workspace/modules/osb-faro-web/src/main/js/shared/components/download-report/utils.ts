@@ -67,7 +67,7 @@ export function useDownloadCSV({
 
 		const optionalParams = {
 			assetId: assetId && encodeURIComponent(assetId),
-			assetTitle: title,
+			assetTitle: title && encodeURIComponent(title),
 			assetType,
 			filter: resolvedFilter && encodeURIComponent(resolvedFilter),
 			individualId,
@@ -83,7 +83,7 @@ export function useDownloadCSV({
 							)
 						)
 					: null,
-			query,
+			query: query && encodeURIComponent(query),
 			segmentId,
 		};
 
