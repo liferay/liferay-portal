@@ -59,6 +59,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.RepositoryLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
@@ -174,8 +175,11 @@ public class CommerceChannelLocalServiceImpl
 
 		// Resources
 
-		_resourceLocalService.addModelResources(
-			commerceChannel, serviceContext);
+		_resourcePermissionLocalService.addModelResourcePermissions(
+			commerceChannel.getCompanyId(), group.getGroupId(),
+			commerceChannel.getUserId(), CommerceChannel.class.getName(),
+			String.valueOf(commerceChannel.getCommerceChannelId()),
+			serviceContext);
 
 		return commerceChannel;
 	}
@@ -792,6 +796,9 @@ public class CommerceChannelLocalServiceImpl
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;
+
+	@Reference
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;
