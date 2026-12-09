@@ -17,6 +17,10 @@ import com.liferay.headless.commerce.admin.account.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.account.client.problem.Problem;
 import com.liferay.headless.commerce.admin.account.client.resource.v1_0.AccountResource;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.json.JSONDeserializer;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -29,6 +33,7 @@ import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -303,6 +308,43 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 	@Override
 	protected Account testGraphQLAccount_addAccount() throws Exception {
 		return _postAccount(randomAccount());
+	}
+
+	@Override
+	protected Account testGraphQLAccount_addAccount(Account account)
+		throws Exception {
+
+		JSONDeserializer<Account> jsonDeserializer =
+			JSONFactoryUtil.createJSONDeserializer();
+
+		List<String> values = TransformUtil.transformToList(
+			getDeclaredFields(Account.class),
+			field -> {
+				String value = getGraphQLValue(field.get(account));
+
+				if (value == null) {
+					return null;
+				}
+
+				return field.getName() + ": " + value;
+			});
+
+		return jsonDeserializer.deserialize(
+			JSONUtil.getValueAsString(
+				invokeGraphQLMutation(
+					new GraphQLField(
+						"headlessCommerceAdminAccount_v1_0",
+						new GraphQLField(
+							"createAccount",
+							HashMapBuilder.<String, Object>put(
+								"account",
+								"{" + StringUtil.merge(values, ", ") + "}"
+							).build(),
+							getGraphQLFields()))),
+				"JSONObject/data",
+				"JSONObject/headlessCommerceAdminAccount_v1_0",
+				"JSONObject/createAccount"),
+			Account.class);
 	}
 
 	@Override
