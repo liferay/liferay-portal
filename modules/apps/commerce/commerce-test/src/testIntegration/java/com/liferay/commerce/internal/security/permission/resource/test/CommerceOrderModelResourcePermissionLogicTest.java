@@ -38,7 +38,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
@@ -88,6 +87,104 @@ public class CommerceOrderModelResourcePermissionLogicTest {
 	@Test
 	@TestInfo("LPD-119529")
 	public void testContains() throws Exception {
+		_testContains();
+		_testContainsWithGuestUser();
+	}
+
+	private AccountEntry _addAccountEntry(String type) throws Exception {
+		return _accountEntryLocalService.addAccountEntry(
+			null, TestPropsValues.getUserId(),
+			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
+			RandomTestUtil.randomString(), null, null,
+			RandomTestUtil.randomString() + "@liferay.com", null, null, type,
+			WorkflowConstants.STATUS_APPROVED, _serviceContext);
+	}
+
+	private boolean _contains(
+			CommerceOrder commerceOrder, HttpServletRequest httpServletRequest,
+			User user, String actionId)
+		throws Exception {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setRequest(httpServletRequest);
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			PermissionChecker permissionChecker =
+				PermissionCheckerFactoryUtil.create(user);
+
+			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+					user, permissionChecker)) {
+
+				return _commerceOrderModelResourcePermission.contains(
+					permissionChecker, commerceOrder, actionId);
+			}
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+	}
+
+	private MockHttpServletRequest _createMockHttpServletRequest(
+		CommerceOrder commerceOrder, String cookieCommerceOrderUUID,
+		String headerCommerceOrderUUID) {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		if (Validator.isNotNull(cookieCommerceOrderUUID)) {
+			mockHttpServletRequest.setCookies(
+				new Cookie(
+					_commerceOrderHttpHelper.getCookieName(
+						commerceOrder.getGroupId()),
+					cookieCommerceOrderUUID + StringPool.PIPE +
+						RandomTestUtil.randomString()));
+		}
+
+		if (Validator.isNotNull(headerCommerceOrderUUID)) {
+			mockHttpServletRequest.addHeader(
+				"Commerce-Cart-UUID", headerCommerceOrderUUID);
+		}
+
+		return mockHttpServletRequest;
+	}
+
+	private List<String> _filterActionIds(
+			CommerceOrder commerceOrder, String cookieCommerceOrderUUID,
+			String headerCommerceOrderUUID, User user)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_createMockHttpServletRequest(
+				commerceOrder, cookieCommerceOrderUUID,
+				headerCommerceOrderUUID);
+
+		return TransformUtil.transformToList(
+			new String[] {
+				ActionKeys.DELETE, ActionKeys.UPDATE, ActionKeys.VIEW,
+				CommerceOrderActionKeys.CHECKOUT_COMMERCE_ORDER,
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_DELIVERY_TERMS,
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_NOTES,
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PAYMENT_METHODS,
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PAYMENT_TERMS,
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_SHIPPING_OPTIONS,
+				CommerceOrderActionKeys.VIEW_BILLING_ADDRESS
+			},
+			actionId -> {
+				if (_contains(
+						commerceOrder, mockHttpServletRequest, user,
+						actionId)) {
+
+					return actionId;
+				}
+
+				return null;
+			});
+	}
+
+	private void _testContains() throws Exception {
 		AccountEntry accountEntry1 = _addAccountEntry(
 			AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST);
 		User guestUser = _userLocalService.getGuestUser(
@@ -245,105 +342,19 @@ public class CommerceOrderModelResourcePermissionLogicTest {
 				commerceOrder4,
 				_createMockHttpServletRequest(commerceOrder4, null, null), user,
 				ActionKeys.VIEW));
-
-		_testContainsWithPlacedGuestOrder(commerceOrder1, guestUser);
 	}
 
-	private AccountEntry _addAccountEntry(String type) throws Exception {
-		return _accountEntryLocalService.addAccountEntry(
-			null, TestPropsValues.getUserId(),
-			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
-			RandomTestUtil.randomString(), null, null,
-			RandomTestUtil.randomString() + "@liferay.com", null, null, type,
-			WorkflowConstants.STATUS_APPROVED, _serviceContext);
-	}
+	private void _testContainsWithGuestUser() throws Exception {
+		AccountEntry accountEntry = _addAccountEntry(
+			AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST);
+		User guestUser = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
 
-	private boolean _contains(
-			CommerceOrder commerceOrder, HttpServletRequest httpServletRequest,
-			User user, String actionId)
-		throws Exception {
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setRequest(httpServletRequest);
-
-		ServiceContextThreadLocal.pushServiceContext(serviceContext);
-
-		try {
-			PermissionChecker permissionChecker =
-				PermissionCheckerFactoryUtil.create(user);
-
-			try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-					user, permissionChecker)) {
-
-				return _commerceOrderModelResourcePermission.contains(
-					permissionChecker, commerceOrder, actionId);
-			}
-		}
-		finally {
-			ServiceContextThreadLocal.popServiceContext();
-		}
-	}
-
-	private MockHttpServletRequest _createMockHttpServletRequest(
-		CommerceOrder commerceOrder, String cookieCommerceOrderUUID,
-		String headerCommerceOrderUUID) {
-
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
-		if (Validator.isNotNull(cookieCommerceOrderUUID)) {
-			mockHttpServletRequest.setCookies(
-				new Cookie(
-					_commerceOrderHttpHelper.getCookieName(
-						commerceOrder.getGroupId()),
-					cookieCommerceOrderUUID + StringPool.PIPE +
-						RandomTestUtil.randomString()));
-		}
-
-		if (Validator.isNotNull(headerCommerceOrderUUID)) {
-			mockHttpServletRequest.addHeader(
-				"Commerce-Cart-UUID", headerCommerceOrderUUID);
-		}
-
-		return mockHttpServletRequest;
-	}
-
-	private List<String> _filterActionIds(
-			CommerceOrder commerceOrder, String cookieCommerceOrderUUID,
-			String headerCommerceOrderUUID, User user)
-		throws Exception {
-
-		MockHttpServletRequest mockHttpServletRequest =
-			_createMockHttpServletRequest(
-				commerceOrder, cookieCommerceOrderUUID,
-				headerCommerceOrderUUID);
-
-		return TransformUtil.transform(
-			ListUtil.fromArray(
-				ActionKeys.DELETE, ActionKeys.UPDATE, ActionKeys.VIEW,
-				CommerceOrderActionKeys.CHECKOUT_COMMERCE_ORDER,
-				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_DELIVERY_TERMS,
-				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_NOTES,
-				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PAYMENT_METHODS,
-				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PAYMENT_TERMS,
-				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_SHIPPING_OPTIONS,
-				CommerceOrderActionKeys.VIEW_BILLING_ADDRESS),
-			actionId -> {
-				if (_contains(
-						commerceOrder, mockHttpServletRequest, user,
-						actionId)) {
-
-					return actionId;
-				}
-
-				return null;
-			});
-	}
-
-	private void _testContainsWithPlacedGuestOrder(
-			CommerceOrder commerceOrder, User guestUser)
-		throws Exception {
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.addCommerceOrder(
+				guestUser.getUserId(), _commerceChannel.getGroupId(),
+				accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0);
 
 		MockHttpServletRequest mockHttpServletRequest =
 			_createMockHttpServletRequest(
