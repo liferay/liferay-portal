@@ -219,9 +219,9 @@ public class LayoutMarkdownFilterTest {
 
 		String markdown = _getContent(_getRequestURI(layout));
 
+		Assert.assertTrue(markdown.contains("# " + heading));
 		Assert.assertFalse(markdown.contains("<h1>"));
 		Assert.assertFalse(markdown.contains("<html"));
-		Assert.assertTrue(markdown.contains("# " + heading));
 		Assert.assertTrue(markdown.contains(paragraph));
 	}
 
@@ -307,8 +307,8 @@ public class LayoutMarkdownFilterTest {
 			_group.getGroupId(), Arrays.asList(LocaleUtil.SPAIN, LocaleUtil.US),
 			LocaleUtil.US);
 
-		String usHeading = RandomTestUtil.randomString();
 		String esHeading = RandomTestUtil.randomString();
+		String usHeading = RandomTestUtil.randomString();
 
 		Layout layout = _addLayout(
 			JSONUtil.put(
@@ -350,15 +350,15 @@ public class LayoutMarkdownFilterTest {
 		markdown = _getContent(
 			_getMockHttpServletRequest(LocaleUtil.SPAIN, requestURI));
 
-		Assert.assertFalse(markdown.contains(usHeading));
 		Assert.assertTrue(markdown.contains("# " + esHeading));
+		Assert.assertFalse(markdown.contains(usHeading));
 
 		markdown = _getContent(
 			_getMockHttpServletRequest(
 				LocaleUtil.SPAIN, _getRequestURI(layout)));
 
-		Assert.assertFalse(markdown.contains(usHeading));
 		Assert.assertTrue(markdown.contains("# " + esHeading));
+		Assert.assertFalse(markdown.contains(usHeading));
 	}
 
 	private void _testDoFilterWithRepublishedLayout() throws Exception {
