@@ -22,6 +22,8 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
@@ -32,6 +34,7 @@ import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
 
 import java.io.Serializable;
 
+import java.util.Arrays;
 import java.util.Map;
 
 import org.junit.After;
@@ -118,7 +121,21 @@ public class MCPServerProfileStatusUpgradeProcessTest {
 			"com.liferay.mcp.server.rest.internal.upgrade." +
 				"MCPServerProfileStatusUpgradeProcess");
 
-		upgradeProcess.upgrade();
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.mcp.server.rest.internal.upgrade.util." +
+					"MCPServerProfileUpgradeProcessUtil",
+				LoggerTestUtil.WARN)) {
+
+			upgradeProcess.upgrade();
+
+			Assert.assertEquals(
+				Arrays.asList(
+					"Profile path \"my-profile\" was generated for MCP " +
+						"server profile \"My Profile\"",
+					"Profile path \"my-profile-2\" was generated for MCP " +
+						"server profile \"My-Profile\""),
+				logCapture.getMessages());
+		}
 
 		_assertUpgrade();
 
