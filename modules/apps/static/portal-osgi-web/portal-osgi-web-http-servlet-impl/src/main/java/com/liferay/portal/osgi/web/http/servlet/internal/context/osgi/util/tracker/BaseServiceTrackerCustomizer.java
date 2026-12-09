@@ -48,7 +48,13 @@ public abstract class BaseServiceTrackerCustomizer
 
 		T newRegistrationAtomicReference = addingService(serviceReference);
 
-		registrationAtomicReference.set(newRegistrationAtomicReference.get());
+		if (newRegistrationAtomicReference == null) {
+			registrationAtomicReference.set(null);
+		}
+		else {
+			registrationAtomicReference.set(
+				newRegistrationAtomicReference.get());
+		}
 	}
 
 	@Override
