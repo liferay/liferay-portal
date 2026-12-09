@@ -11,8 +11,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import org.junit.After;
 import org.junit.Test;
 
 import org.mockito.MockedStatic;
@@ -22,6 +24,18 @@ import org.mockito.Mockito;
  * @author Calum Ragan
  */
 public class JobFactoryTest extends com.liferay.jenkins.results.parser.Test {
+
+	@After
+	@Override
+	public void tearDown() {
+		super.tearDown();
+
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitDirectoriesJSONArray", null);
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitWorkingDirectoriesJSONArray",
+			null);
+	}
 
 	@Test
 	public void testGetKey() throws Exception {
@@ -91,6 +105,13 @@ public class JobFactoryTest extends com.liferay.jenkins.results.parser.Test {
 
 	@Test
 	public void testNewJobJSONObject() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitDirectoriesJSONArray",
+			new JSONArray());
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitWorkingDirectoriesJSONArray",
+			new JSONArray());
+
 		for (String jobName : _JOB_NAMES) {
 			Job job = _newJob(jobName);
 
