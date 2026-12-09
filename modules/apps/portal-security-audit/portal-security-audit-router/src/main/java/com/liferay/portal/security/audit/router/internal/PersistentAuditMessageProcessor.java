@@ -5,6 +5,7 @@
 
 package com.liferay.portal.security.audit.router.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.change.tracking.CTTransactionException;
@@ -27,7 +28,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.ManagedServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -72,11 +72,13 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 			return;
 		}
 
-		_batchProcessor = new BatchProcessor<>(
-			persistentAuditMessageProcessorConfiguration.flushInterval(),
-			persistentAuditMessageProcessorConfiguration.bufferSize(),
-			_auditEventManager::addAuditEvents,
-			PersistentAuditMessageProcessor.class.getName());
+		_batchProcessor = _activationScope.add(
+			new BatchProcessor<>(
+				persistentAuditMessageProcessorConfiguration.flushInterval(),
+				persistentAuditMessageProcessorConfiguration.bufferSize(),
+				_auditEventManager::addAuditEvents,
+				PersistentAuditMessageProcessor.class.getName()),
+			BatchProcessor::close);
 
 		PersistentAuditMessageProcessorCompanyConfiguration
 			persistentAuditMessageProcessorCompanyConfiguration =
@@ -87,24 +89,18 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 		_defaultCompanyEnabled =
 			persistentAuditMessageProcessorCompanyConfiguration.enabled();
 
-		_managedServiceFactoryServiceRegistration =
+		_activationScope.add(
 			bundleContext.registerService(
 				ManagedServiceFactory.class,
 				new PersistentAuditMessageProcessorCompanyManagedServiceFactory(),
 				MapUtil.singletonDictionary(
 					Constants.SERVICE_PID,
-					_COMPANY_CONFIGURATION_PID + ".scoped"));
+					_COMPANY_CONFIGURATION_PID + ".scoped")));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		if (_managedServiceFactoryServiceRegistration != null) {
-			_managedServiceFactoryServiceRegistration.unregister();
-		}
-
-		if (_batchProcessor != null) {
-			_batchProcessor.close();
-		}
+		_activationScope.close();
 	}
 
 	protected void doProcess(AuditMessage auditMessage) throws Exception {
@@ -133,6 +129,8 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 	private static final Log _log = LogFactoryUtil.getLog(
 		PersistentAuditMessageProcessor.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private AuditEventManager _auditEventManager;
 
@@ -140,8 +138,6 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 	private final Map<String, Long> _companyIds = new ConcurrentHashMap<>();
 	private boolean _defaultCompanyEnabled;
 	private final Map<Long, Boolean> _enabledMap = new ConcurrentHashMap<>();
-	private ServiceRegistration<ManagedServiceFactory>
-		_managedServiceFactoryServiceRegistration;
 
 	private class PersistentAuditMessageProcessorCompanyManagedServiceFactory
 		implements ManagedServiceFactory {
