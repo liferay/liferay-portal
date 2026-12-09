@@ -264,6 +264,9 @@ public interface MFATimeBasedOTPEntryLocalService
 			MFATimeBasedOTPEntry mfaTimeBasedOTPEntry)
 		throws PortalException;
 
+	public MFATimeBasedOTPEntry resetFailedAttempts(long userId)
+		throws PortalException;
+
 	public MFATimeBasedOTPEntry updateAlgorithm(long userId, String algorithm)
 		throws PortalException;
 
@@ -290,4 +293,4 @@ public interface MFATimeBasedOTPEntryLocalService
 		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:89834677
+// LIFERAY-SERVICE-BUILDER-HASH:1747629011

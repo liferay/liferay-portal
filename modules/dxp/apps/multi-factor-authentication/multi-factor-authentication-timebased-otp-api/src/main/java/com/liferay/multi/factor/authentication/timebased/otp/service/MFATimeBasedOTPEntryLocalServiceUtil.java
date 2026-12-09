@@ -302,6 +302,12 @@ public class MFATimeBasedOTPEntryLocalServiceUtil {
 		return getService().getPlaintextSharedSecret(mfaTimeBasedOTPEntry);
 	}
 
+	public static MFATimeBasedOTPEntry resetFailedAttempts(long userId)
+		throws PortalException {
+
+		return getService().resetFailedAttempts(userId);
+	}
+
 	public static MFATimeBasedOTPEntry updateAlgorithm(
 			long userId, String algorithm)
 		throws PortalException {
@@ -349,4 +355,4 @@ public class MFATimeBasedOTPEntryLocalServiceUtil {
 			MFATimeBasedOTPEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1584693470
+// LIFERAY-SERVICE-BUILDER-HASH:1865722318
