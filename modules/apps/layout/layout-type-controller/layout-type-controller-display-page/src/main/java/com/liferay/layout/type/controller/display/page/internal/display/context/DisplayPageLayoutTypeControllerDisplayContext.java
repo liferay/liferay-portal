@@ -101,15 +101,6 @@ public class DisplayPageLayoutTypeControllerDisplayContext {
 		_infoItemDetails = infoItemDetails;
 	}
 
-	public AssetRendererFactory<?> getAssetRendererFactory() {
-		if (_infoItemDetails == null) {
-			return null;
-		}
-
-		return AssetRendererFactoryRegistryUtil.
-			getAssetRendererFactoryByClassName(_infoItemDetails.getClassName());
-	}
-
 	public boolean hasInfoItem() {
 		if ((_infoItem != null) && (_infoItemDetails != null)) {
 			return true;
@@ -143,7 +134,8 @@ public class DisplayPageLayoutTypeControllerDisplayContext {
 		}
 
 		AssetRendererFactory<?> assetRendererFactory =
-			getAssetRendererFactory();
+			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
+				_infoItemDetails.getClassName());
 
 		if (assetRendererFactory != null) {
 			InfoItemReference infoItemReference =
