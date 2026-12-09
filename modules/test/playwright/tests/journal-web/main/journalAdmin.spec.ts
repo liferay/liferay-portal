@@ -726,6 +726,50 @@ test(
 	}
 );
 
+test(
+	'Comments of web content are shown as text in the comment search',
+	{tag: '@LPD-119814'},
+	async ({apiHelpers, journalPage, page, site}) => {
+		const keyword = getRandomString();
+
+		const structuredContent =
+			await apiHelpers.headlessDelivery.postStructuredContent({
+				contentStructureId:
+					await getBasicWebContentStructureId(apiHelpers),
+				datePublished: new Date().toISOString(),
+				siteId: site.id,
+				title: keyword,
+			});
+
+		await apiHelpers.headlessDelivery.postStructuredContentComment(
+			structuredContent.id,
+			`<p>${keyword} &lt;b&gt;${keyword}&lt;/b&gt;</p>`
+		);
+
+		await journalPage.goto(site.friendlyUrlPath);
+
+		await journalPage.search(keyword);
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: page.getByText('Comments', {exact: true}),
+			trigger: page.locator('button[id$="_searchIn"]'),
+		});
+
+		await page.waitForURL(/_searchIn=comments/);
+
+		const comment = page.getByText(`${keyword} <b>${keyword}</b>`);
+
+		await changeManagementToolbarView(page, 'List');
+
+		await expect(comment).toBeVisible();
+
+		await changeManagementToolbarView(page, 'Table');
+
+		await expect(comment).toBeVisible();
+	}
+);
+
 async function selectHighlightedStructures(page: Page, names: string[]) {
 	await clickAndExpectToBeVisible({
 		autoClick: true,
