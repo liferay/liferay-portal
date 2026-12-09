@@ -8,6 +8,12 @@
 <%@ include file="/init.jsp" %>
 
 <%
+String redirect = PortalUtil.escapeRedirect(ParamUtil.getString(request, "redirect"));
+
+if (Validator.isNull(redirect)) {
+	redirect = String.valueOf(liferayPortletResponse.createRenderURL());
+}
+
 ScriptManagementConfigurationDisplayContext scriptManagementConfigurationDisplayContext = (ScriptManagementConfigurationDisplayContext)request.getAttribute(ScriptManagementConfigurationDisplayContext.class.getName());
 %>
 
@@ -26,7 +32,7 @@ ScriptManagementConfigurationDisplayContext scriptManagementConfigurationDisplay
 			).put(
 				"namespace", liferayPortletResponse.getNamespace()
 			).put(
-				"redirectURL", ParamUtil.getString(request, "redirect", String.valueOf(liferayPortletResponse.createRenderURL()))
+				"redirectURL", redirect
 			).build()
 		%>'
 	/>
