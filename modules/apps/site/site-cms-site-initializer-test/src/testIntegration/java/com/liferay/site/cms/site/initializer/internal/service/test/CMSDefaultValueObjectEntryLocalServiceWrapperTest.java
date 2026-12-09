@@ -18,8 +18,12 @@ import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectDefinitionSettingConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
+import com.liferay.object.constants.ObjectFieldSettingConstants;
+import com.liferay.object.constants.ObjectFieldValidationConstants;
 import com.liferay.object.exception.ObjectEntryValuesException;
 import com.liferay.object.exception.ObjectValidationRuleEngineException;
+import com.liferay.object.field.builder.TextObjectFieldBuilder;
+import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
@@ -53,6 +57,7 @@ import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.site.cms.site.initializer.test.util.CMSDefaultValueTestUtil;
 import com.liferay.site.cms.site.initializer.util.CMSDefaultValueUtil;
 
@@ -64,6 +69,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -113,9 +119,30 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST, null,
 					ObjectFieldConstants.DB_TYPE_STRING, false, false, null,
 					"category", "category", false, false),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"code"
+				).objectFieldSettings(
+					Arrays.asList(
+						new ObjectFieldSettingBuilder(
+						).name(
+							ObjectFieldSettingConstants.NAME_MAX_LENGTH
+						).value(
+							"5"
+						).build(),
+						new ObjectFieldSettingBuilder(
+						).name(
+							ObjectFieldSettingConstants.NAME_SHOW_COUNTER
+						).value(
+							StringPool.TRUE
+						).build())
+				).build(),
 				ObjectFieldUtil.createObjectField(
-					ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-					ObjectFieldConstants.DB_TYPE_STRING, "code"),
+					ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT,
+					ObjectFieldConstants.DB_TYPE_CLOB, "content"),
 				ObjectFieldUtil.createObjectField(
 					ObjectFieldConstants.BUSINESS_TYPE_INTEGER,
 					ObjectFieldConstants.DB_TYPE_INTEGER, "count"),
@@ -132,8 +159,35 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 					ObjectFieldConstants.BUSINESS_TYPE_DATE,
 					ObjectFieldConstants.DB_TYPE_DATE, "publishDate"),
 				ObjectFieldUtil.createObjectField(
+					ObjectFieldConstants.BUSINESS_TYPE_LONG_INTEGER,
+					ObjectFieldConstants.DB_TYPE_LONG, "quantity"),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"readOnlyText"
+				).readOnly(
+					ObjectFieldConstants.READ_ONLY_TRUE
+				).build(),
+				ObjectFieldUtil.createObjectField(
 					ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-					ObjectFieldConstants.DB_TYPE_STRING, "text")),
+					ObjectFieldConstants.DB_TYPE_STRING, "text"),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"uniqueText"
+				).objectFieldSettings(
+					Collections.singletonList(
+						new ObjectFieldSettingBuilder(
+						).name(
+							ObjectFieldSettingConstants.NAME_UNIQUE_VALUES
+						).value(
+							StringPool.TRUE
+						).build())
+				).build()),
 			ObjectDefinitionConstants.SCOPE_DEPOT, TestPropsValues.getUserId());
 
 		_objectDefinitionSettingLocalService.addObjectDefinitionSetting(
@@ -179,8 +233,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 						"listTypeDefinitionERC",
 						_listTypeDefinition.getExternalReferenceCode()
 					),
-					_createJSONObject(
-						"code", "Text", RandomTestUtil.randomString(300)),
+					_createJSONObject("code", "Text", "Space code"),
 					_createJSONObject(
 						"content", "RichText",
 						JSONUtil.put(
@@ -193,10 +246,17 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 						"endDate", "Date", RandomTestUtil.randomString()),
 					_createJSONObject("flag", "Boolean", true),
 					_createJSONObject(
-						"price", "PrecisionDecimal",
-						RandomTestUtil.randomString()),
+						"price", "PrecisionDecimal", "100000000000000"),
 					_createJSONObject("publishDate", "Date", "2026-12-01"),
-					_createJSONObject("text", "Text", "Space text")),
+					_createJSONObject(
+						"quantity", "LongInteger",
+						ObjectFieldValidationConstants.
+							BUSINESS_TYPE_LONG_VALUE_MAX + 1),
+					_createJSONObject(
+						"readOnlyText", "Text", "Space read only text"),
+					_createJSONObject("text", "Text", "Space text"),
+					_createJSONObject(
+						"uniqueText", "Text", "Space unique text")),
 				_depotEntry, _filterFactory, TestPropsValues.getUserId());
 		}
 
@@ -210,11 +270,17 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 
 	@Test
 	public void testAddObjectEntry() throws Exception {
+		Map<String, Serializable> values = _addObjectEntryValues(
+			new HashMap<>());
+
+		Assert.assertEquals(
+			"Space content", MapUtil.getString(values, "content"));
+
 		_assertValues(
-			"a", StringPool.BLANK, 2, true, "2026-12-01", "Space text",
-			_addObjectEntryValues(new HashMap<>()));
+			"a", "Space", 2, true, "2026-12-01", "Space text", values);
+
 		_assertValues(
-			"a", StringPool.BLANK, 5, true, "2026-12-01", StringPool.BLANK,
+			"a", "Space", 5, true, "2026-12-01", StringPool.BLANK,
 			_addObjectEntryValues(
 				HashMapBuilder.<String, Serializable>put(
 					"count", 5
@@ -222,12 +288,12 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 					"text", StringPool.BLANK
 				).build()));
 
-		Map<String, Serializable> values = new HashMap<>();
+		values = new HashMap<>();
 
 		values.put("count", null);
 
 		_assertValues(
-			"a", StringPool.BLANK, 2, true, "2026-12-01", "Space text",
+			"a", "Space", 2, true, "2026-12-01", "Space text",
 			_addObjectEntryValues(values));
 
 		try (SafeCloseable safeCloseable =
@@ -490,12 +556,18 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 			Long.MAX_VALUE);
 		_assertInvalidDefaultValue(
 			objectEntryFolder2.getExternalReferenceCode(), name, "LongInteger",
+			ObjectFieldValidationConstants.BUSINESS_TYPE_LONG_VALUE_MAX + 1);
+		_assertInvalidDefaultValue(
+			objectEntryFolder2.getExternalReferenceCode(), name, "LongInteger",
 			RandomTestUtil.randomString());
 		_assertInvalidDefaultValue(
 			objectEntryFolder2.getExternalReferenceCode(), name, "LongText", 1);
 		_assertInvalidDefaultValue(
 			objectEntryFolder2.getExternalReferenceCode(), name, "Picklist",
 			true);
+		_assertInvalidDefaultValue(
+			objectEntryFolder2.getExternalReferenceCode(), name,
+			"PrecisionDecimal", "99999999999999.99999999999999999");
 		_assertInvalidDefaultValue(
 			objectEntryFolder2.getExternalReferenceCode(), name,
 			"PrecisionDecimal", RandomTestUtil.randomString());
@@ -778,7 +850,13 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 			Assert.assertEquals(publishDate, dateFormat.format(date));
 		}
 
+		Assert.assertEquals(0, MapUtil.getLong(values, "quantity"));
+
+		Assert.assertEquals(
+			StringPool.BLANK, MapUtil.getString(values, "readOnlyText"));
 		Assert.assertEquals(text, MapUtil.getString(values, "text"));
+		Assert.assertEquals(
+			StringPool.BLANK, MapUtil.getString(values, "uniqueText"));
 	}
 
 	private JSONObject _createJSONObject(

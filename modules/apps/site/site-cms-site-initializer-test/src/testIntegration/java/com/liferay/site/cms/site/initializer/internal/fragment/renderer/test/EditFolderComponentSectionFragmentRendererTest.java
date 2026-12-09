@@ -12,15 +12,32 @@ import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.info.constants.InfoDisplayWebKeys;
+import com.liferay.list.type.entry.util.ListTypeEntryUtil;
+import com.liferay.list.type.model.ListTypeDefinition;
+import com.liferay.list.type.service.ListTypeDefinitionLocalService;
 import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.object.constants.ObjectDefinitionSettingConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.constants.ObjectFieldConstants;
+import com.liferay.object.constants.ObjectFieldSettingConstants;
+import com.liferay.object.constants.ObjectFolderConstants;
+import com.liferay.object.definition.setting.builder.ObjectDefinitionSettingBuilder;
+import com.liferay.object.field.builder.BooleanObjectFieldBuilder;
+import com.liferay.object.field.builder.PicklistObjectFieldBuilder;
+import com.liferay.object.field.builder.TextObjectFieldBuilder;
+import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectDefinitionSetting;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
+import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectFolder;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectFolderLocalService;
+import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
@@ -33,8 +50,10 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -50,6 +69,7 @@ import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.site.cms.site.initializer.test.util.CMSDefaultValueTestUtil;
 import com.liferay.site.cms.site.initializer.util.CMSDefaultValueUtil;
 
@@ -57,6 +77,11 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.Assert;
@@ -133,6 +158,148 @@ public class EditFolderComponentSectionFragmentRendererTest {
 
 	@Test
 	public void testGetProps() throws Exception {
+		_listTypeDefinition =
+			_listTypeDefinitionLocalService.addListTypeDefinition(
+				null, TestPropsValues.getUserId(),
+				LocalizedMapUtil.getLocalizedMap("Kinds"), false,
+				Arrays.asList(
+					ListTypeEntryUtil.createListTypeEntry(
+						"a", LocalizedMapUtil.getLocalizedMap("Option A")),
+					ListTypeEntryUtil.createListTypeEntry(
+						"b", LocalizedMapUtil.getLocalizedMap("Option B"))),
+				ServiceContextTestUtil.getServiceContext());
+
+		_objectDefinition1 = _addObjectDefinition(
+			Collections.emptyList(),
+			Arrays.asList(
+				new BooleanObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Featured")
+				).name(
+					"featured"
+				).build(),
+				new PicklistObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Kind")
+				).listTypeDefinitionId(
+					_listTypeDefinition.getListTypeDefinitionId()
+				).name(
+					"kind"
+				).build(),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"code"
+				).objectFieldSettings(
+					Collections.singletonList(
+						new ObjectFieldSettingBuilder(
+						).name(
+							ObjectFieldSettingConstants.NAME_UNIQUE_VALUES
+						).value(
+							StringPool.TRUE
+						).build())
+				).build(),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"notes"
+				).readOnly(
+					ObjectFieldConstants.READ_ONLY_TRUE
+				).build(),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Title")
+				).localized(
+					true
+				).name(
+					"title"
+				).build()));
+		_objectDefinition2 = _addObjectDefinition(
+			Collections.emptyList(),
+			Arrays.asList(
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"code"
+				).build(),
+				new BooleanObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Featured")
+				).name(
+					"featured"
+				).build(),
+				new PicklistObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Kind")
+				).listTypeDefinitionId(
+					_listTypeDefinition.getListTypeDefinitionId()
+				).name(
+					"kind"
+				).build(),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"notes"
+				).build(),
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Title")
+				).localized(
+					true
+				).name(
+					"title"
+				).objectFieldSettings(
+					Arrays.asList(
+						new ObjectFieldSettingBuilder(
+						).name(
+							ObjectFieldSettingConstants.NAME_MAX_LENGTH
+						).value(
+							"10"
+						).build(),
+						new ObjectFieldSettingBuilder(
+						).name(
+							ObjectFieldSettingConstants.NAME_SHOW_COUNTER
+						).value(
+							StringPool.TRUE
+						).build())
+				).build()));
+
+		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			DepotConstants.TYPE_SPACE,
+			ServiceContextTestUtil.getServiceContext());
+
+		_objectDefinition3 = _addObjectDefinition(
+			Collections.singletonList(
+				new ObjectDefinitionSettingBuilder(
+				).name(
+					ObjectDefinitionSettingConstants.NAME_ACCEPTED_GROUP_IDS
+				).value(
+					String.valueOf(depotEntry.getGroupId())
+				).build()),
+			Collections.singletonList(
+				new TextObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).name(
+					"notAccepted"
+				).build()));
+
 		Map<String, Object> props = _getProps(
 			"default-values", null, TestPropsValues.getUser());
 
@@ -214,6 +381,61 @@ public class EditFolderComponentSectionFragmentRendererTest {
 			"items");
 
 		Assert.assertEquals(0, itemsJSONArray.length());
+
+		JSONArray availableFieldsJSONArray =
+			defaultValuesJSONObject.getJSONArray("availableFields");
+
+		Map<String, JSONObject> availableFields = new LinkedHashMap<>();
+
+		for (int i = 0; i < availableFieldsJSONArray.length(); i++) {
+			JSONObject jsonObject = availableFieldsJSONArray.getJSONObject(i);
+
+			Assert.assertNull(
+				availableFields.put(jsonObject.getString("name"), jsonObject));
+		}
+
+		Assert.assertEquals(
+			Arrays.asList("content", "featured", "kind", "subtitle", "title"),
+			new ArrayList<>(availableFields.keySet()));
+
+		JSONObject jsonObject = availableFields.get("featured");
+
+		Assert.assertEquals("Featured", jsonObject.getString("label"));
+		Assert.assertFalse(jsonObject.getBoolean("localized"));
+		Assert.assertFalse(jsonObject.has("maxLength"));
+		Assert.assertEquals("Boolean", jsonObject.getString("type"));
+		Assert.assertEquals("Boolean", jsonObject.getString("typeLabel"));
+
+		jsonObject = availableFields.get("kind");
+
+		Assert.assertEquals(
+			_listTypeDefinition.getExternalReferenceCode(),
+			jsonObject.getString("listTypeDefinitionERC"));
+		Assert.assertEquals(
+			"Kinds", jsonObject.getString("listTypeDefinitionName"));
+		Assert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put(
+					"key", "a"
+				).put(
+					"label", "Option A"
+				),
+				JSONUtil.put(
+					"key", "b"
+				).put(
+					"label", "Option B"
+				)
+			).toString(),
+			String.valueOf(jsonObject.getJSONArray("options")));
+		Assert.assertEquals("Picklist", jsonObject.getString("type"));
+
+		jsonObject = availableFields.get("title");
+
+		Assert.assertTrue(jsonObject.getBoolean("localized"));
+		Assert.assertEquals(10, jsonObject.getInt("maxLength"));
+		Assert.assertEquals("Text", jsonObject.getString("type"));
+
+		Assert.assertNotNull(defaultValuesJSONObject.get("editorConfig"));
 
 		CMSDefaultValueUtil.addOrUpdateObjectEntry(
 			JSONUtil.putAll(
@@ -367,6 +589,35 @@ public class EditFolderComponentSectionFragmentRendererTest {
 			0, defaultValuesJSONObject.getInt("subfoldersCount"));
 	}
 
+	private ObjectDefinition _addObjectDefinition(
+			List<ObjectDefinitionSetting> objectDefinitionSettings,
+			List<ObjectField> objectFields)
+		throws Exception {
+
+		ObjectFolder objectFolder =
+			_objectFolderLocalService.getObjectFolderByExternalReferenceCode(
+				ObjectFolderConstants.
+					EXTERNAL_REFERENCE_CODE_CONTENT_STRUCTURES,
+				TestPropsValues.getCompanyId());
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.addCustomObjectDefinition(
+				null, TestPropsValues.getUserId(),
+				objectFolder.getObjectFolderId(), null, null, true, false, true,
+				false, true, true, false, false, false, null,
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+				ObjectDefinitionTestUtil.getRandomName(), null, null,
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+				true, ObjectDefinitionConstants.SCOPE_DEPOT,
+				ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT,
+				objectDefinitionSettings, objectFields, Collections.emptyList(),
+				new ServiceContext());
+
+		return _objectDefinitionLocalService.publishCustomObjectDefinition(
+			TestPropsValues.getUserId(),
+			objectDefinition.getObjectDefinitionId());
+	}
+
 	private ObjectEntry _addObjectEntry(ObjectEntryFolder objectEntryFolder)
 		throws Exception {
 
@@ -425,6 +676,8 @@ public class EditFolderComponentSectionFragmentRendererTest {
 			_portal.getPathFriendlyURLPublic());
 		themeDisplay.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(user));
+		themeDisplay.setScopeGroupId(_group.getGroupId());
+		themeDisplay.setSiteGroupId(_group.getGroupId());
 		themeDisplay.setURLCurrent(_URL_CURRENT);
 		themeDisplay.setUser(user);
 
@@ -464,6 +717,21 @@ public class EditFolderComponentSectionFragmentRendererTest {
 
 	private Group _group;
 
+	@DeleteAfterTestRun
+	private ListTypeDefinition _listTypeDefinition;
+
+	@Inject
+	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
+
+	@DeleteAfterTestRun
+	private ObjectDefinition _objectDefinition1;
+
+	@DeleteAfterTestRun
+	private ObjectDefinition _objectDefinition2;
+
+	@DeleteAfterTestRun
+	private ObjectDefinition _objectDefinition3;
+
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
@@ -474,6 +742,9 @@ public class EditFolderComponentSectionFragmentRendererTest {
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
+	private ObjectFolderLocalService _objectFolderLocalService;
 
 	private ObjectEntryFolder _parentObjectEntryFolder;
 
