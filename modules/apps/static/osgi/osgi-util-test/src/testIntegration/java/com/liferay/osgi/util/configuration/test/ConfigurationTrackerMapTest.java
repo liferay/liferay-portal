@@ -6,6 +6,7 @@
 package com.liferay.osgi.util.configuration.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.osgi.util.configuration.ConfigurationMapper;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
@@ -18,6 +19,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Dictionary;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -30,6 +32,7 @@ import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.ServiceReference;
+import org.osgi.service.cm.ManagedService;
 import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
@@ -214,6 +217,101 @@ public class ConfigurationTrackerMapTest {
 	}
 
 	@Test
+	public void testGetServiceWithFallbackKey() throws Exception {
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap =
+			_openConfigurationTrackerMap();
+
+		String pid1 = null;
+		String pid2 = null;
+
+		try {
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L, 2L));
+
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "alpha"
+				).build());
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(1L, 2L));
+
+			pid2 = _createFactoryConfiguration(2, "beta");
+
+			Assert.assertEquals(
+				"beta", configurationTrackerMap.getService(1L, 2L));
+
+			pid1 = _createFactoryConfiguration(1, "gamma");
+
+			Assert.assertEquals(
+				"gamma", configurationTrackerMap.getService(1L, 2L));
+			Assert.assertEquals(
+				"beta", configurationTrackerMap.getService(3L, 2L));
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(3L, 4L));
+
+			_deleteFactoryConfiguration(pid1);
+
+			Assert.assertEquals(
+				"beta", configurationTrackerMap.getService(1L, 2L));
+
+			_deleteFactoryConfiguration(pid2);
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(1L, 2L));
+		}
+		finally {
+			_deleteFactoryConfiguration(pid1);
+			_deleteFactoryConfiguration(pid2);
+
+			ConfigurationTestUtil.deleteConfiguration(_PID);
+
+			configurationTrackerMap.close();
+		}
+	}
+
+	@Test
+	public void testGetServiceWithSystemConfiguration() throws Exception {
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap =
+			_openConfigurationTrackerMap();
+
+		String pid = null;
+
+		try {
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L));
+
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "alpha"
+				).build());
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(1L));
+
+			pid = _createFactoryConfiguration(1, "beta");
+
+			Assert.assertEquals("beta", configurationTrackerMap.getService(1L));
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(2L));
+
+			_deleteFactoryConfiguration(pid);
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(1L));
+		}
+		finally {
+			_deleteFactoryConfiguration(pid);
+
+			ConfigurationTestUtil.deleteConfiguration(_PID);
+
+			configurationTrackerMap.close();
+		}
+	}
+
+	@Test
 	public void testGetServiceWithTwoPIDs() throws Exception {
 		ConfigurationTrackerMap<Long, String> configurationTrackerMap =
 			_openConfigurationTrackerMap();
@@ -247,6 +345,115 @@ public class ConfigurationTrackerMapTest {
 		finally {
 			_deleteFactoryConfiguration(pid1);
 			_deleteFactoryConfiguration(pid2);
+
+			configurationTrackerMap.close();
+		}
+	}
+
+	@Test
+	public void testGetSystemService() throws Exception {
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap =
+			_openConfigurationTrackerMap();
+
+		try {
+			Assert.assertEquals(
+				0, _getServiceReferencesCount(ManagedService.class, _PID));
+
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getSystemService());
+
+			Assert.assertEquals(
+				1, _getServiceReferencesCount(ManagedService.class, _PID));
+
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "alpha"
+				).build());
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getSystemService());
+
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "beta"
+				).build());
+
+			Assert.assertEquals(
+				"beta", configurationTrackerMap.getSystemService());
+
+			ConfigurationTestUtil.deleteConfiguration(_PID);
+
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getSystemService());
+
+			configurationTrackerMap.close();
+
+			Assert.assertNull(configurationTrackerMap.getSystemService());
+			Assert.assertEquals(
+				0, _getServiceReferencesCount(ManagedService.class, _PID));
+		}
+		finally {
+			ConfigurationTestUtil.deleteConfiguration(_PID);
+
+			configurationTrackerMap.close();
+		}
+	}
+
+	@Test
+	public void testGetSystemServiceWithExistingConfiguration()
+		throws Exception {
+
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap = null;
+
+		try {
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "alpha"
+				).build());
+
+			configurationTrackerMap = _openConfigurationTrackerMap();
+
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getSystemService());
+			Assert.assertEquals(
+				"alpha", configurationTrackerMap.getService(1L));
+		}
+		finally {
+			ConfigurationTestUtil.deleteConfiguration(_PID);
+
+			if (configurationTrackerMap != null) {
+				configurationTrackerMap.close();
+			}
+		}
+	}
+
+	@Test
+	public void testGetSystemServiceWithNullPID() throws Exception {
+		ConfigurationTrackerMap<Long, String> configurationTrackerMap =
+			ConfigurationTrackerMapFactory.openSingleValueMap(
+				_bundleContext, this::_map, _FACTORY_PID, null,
+				this::_getValue);
+
+		try {
+			ConfigurationTestUtil.saveConfiguration(
+				_PID,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"value", "alpha"
+				).build());
+
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getSystemService());
+
+			Assert.assertEquals(
+				0, _getServiceReferencesCount(ManagedService.class, _PID));
+		}
+		finally {
+			ConfigurationTestUtil.deleteConfiguration(_PID);
 
 			configurationTrackerMap.close();
 		}
@@ -304,32 +511,47 @@ public class ConfigurationTrackerMapTest {
 	private int _getManagedServiceFactoryServiceReferencesCount()
 		throws Exception {
 
-		Collection<ServiceReference<ManagedServiceFactory>> serviceReferences =
+		return _getServiceReferencesCount(
+			ManagedServiceFactory.class, _FACTORY_PID);
+	}
+
+	private <S> int _getServiceReferencesCount(Class<S> clazz, String pid)
+		throws Exception {
+
+		Collection<ServiceReference<S>> serviceReferences =
 			_bundleContext.getServiceReferences(
-				ManagedServiceFactory.class,
-				"(service.pid=" + _FACTORY_PID + ")");
+				clazz, "(service.pid=" + pid + ")");
 
 		return serviceReferences.size();
+	}
+
+	private String _getValue(Dictionary<String, ?> dictionary) {
+		return GetterUtil.getString(dictionary.get("value"));
+	}
+
+	private void _map(
+		Dictionary<String, ?> dictionary,
+		ConfigurationMapper.Emitter<Long> emitter) {
+
+		long key = GetterUtil.getLong(dictionary.get("key"));
+
+		if (key > 0) {
+			emitter.emit(key);
+		}
 	}
 
 	private ConfigurationTrackerMap<Long, String>
 		_openConfigurationTrackerMap() {
 
 		return ConfigurationTrackerMapFactory.openSingleValueMap(
-			_bundleContext,
-			(dictionary, emitter) -> {
-				long key = GetterUtil.getLong(dictionary.get("key"));
-
-				if (key > 0) {
-					emitter.emit(key);
-				}
-			},
-			_FACTORY_PID, null,
-			dictionary -> GetterUtil.getString(dictionary.get("value")));
+			_bundleContext, this::_map, _FACTORY_PID, _PID, this::_getValue);
 	}
 
 	private static final String _FACTORY_PID =
 		ConfigurationTrackerMapTest.class.getName() + ".factory";
+
+	private static final String _PID =
+		ConfigurationTrackerMapTest.class.getName();
 
 	private BundleContext _bundleContext;
 
