@@ -26,4 +26,32 @@ public class ResourceDefinitionContextConstants {
 			"v1alpha1"
 		).build();
 
+	public static final ResourceDefinitionContext WORKFLOW =
+		new ResourceDefinitionContext.Builder(
+		).withGroup(
+			"argoproj.io"
+		).withKind(
+			"Workflow"
+		).withNamespaced(
+			true
+		).withPlural(
+			"workflows"
+		).withVersion(
+			"v1alpha1"
+		).build();
+
+	public static final ResourceDefinitionContext WORKFLOW_TEMPLATE =
+		new ResourceDefinitionContext.Builder(
+		).withGroup(
+			"argoproj.io"
+		).withKind(
+			"WorkflowTemplate"
+		).withNamespaced(
+			true
+		).withPlural(
+			"workflowtemplates"
+		).withVersion(
+			"v1alpha1"
+		).build();
+
 }
