@@ -18,7 +18,7 @@ JavaDiamondOperatorCheck | .java | Finds cases where Diamond Operator is not use
 JavaDuplicateVariableCheck | .java | Finds variables where a variable with the same name already exists in an extended class. |
 [JavaElseStatementCheck](check/java_else_statement_check.md#javaelsestatementcheck) | .java | Finds unnecessary `else` statements (when the `if` statement ends with a `return` statement). |
 JavaEmptyLineAfterSuperCallCheck | .java | Finds missing empty line after a `super` call. |
-[JavaPanelAppPortletIdCheck](check/java_panel_app_portlet_id_check.md#javapanelappportletidcheck) | .java | Removes `getPortletId` overrides of panel apps that return the name of the portlet that `getPortlet` returns. |
+[JavaPanelAppPortletIdCheck](check/java_panel_app_portlet_id_check.md#javapanelappportletidcheck) | .java | Finds unnecessary `getPortletId` overrides in panel apps. |
 [JavaUnusedSourceFormatterChecksCheck](check/java_unused_source_formatter_checks_check.md#javaunusedsourceformattercheckscheck) | .java | Finds `*Check` classes that are not configured. |
 [MapBuilderCheck](check/builder_check.md#buildercheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `ConcurrentHashMapBuilder`, `HashMapBuilder`, `LinkedHashMapBuilder` or `TreeMapBuilder` is used when possible. |
 [PortletURLBuilderCheck](check/builder_check.md#buildercheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `PortletURLBuilder` is used when possible. |
