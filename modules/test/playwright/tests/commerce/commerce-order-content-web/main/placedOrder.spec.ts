@@ -2585,6 +2585,50 @@ test(
 );
 
 test(
+	'Terms of use view renders the terms of use content of the virtual order item',
+	{tag: '@LPD-119555'},
+	async ({
+		apiHelpers,
+		commerceAdminChannelsPage,
+		page,
+		site,
+		virtualOrderItemContentPage,
+	}) => {
+		const termsOfUseId = `termsOfUse${getRandomString()}`;
+
+		const {buyerUser, layoutURL} =
+			await setUpVirtualOrderItemWithTermsOfUse({
+				apiHelpers,
+				commerceAdminChannelsPage,
+				productVirtualSettings: {
+					termsOfUseContent: {
+						en_US: `<p><strong id="${termsOfUseId}">Terms of Use</strong><img onerror="document.body.setAttribute('data-onerror', 'true')" src="x"></p>`,
+					},
+				},
+				site,
+			});
+
+		await performUserSwitchViaApi(page, buyerUser.alternateName);
+
+		await page.goto(layoutURL);
+
+		await virtualOrderItemContentPage.downloadButton.click();
+
+		await expect(
+			virtualOrderItemContentPage.termsOfUseModalFrame.locator(
+				`[id="${termsOfUseId}"]`
+			)
+		).toHaveText('Terms of Use');
+		await expect(
+			virtualOrderItemContentPage.termsOfUseModalEventHandlerElements
+		).toHaveCount(0);
+		await expect(
+			virtualOrderItemContentPage.termsOfUseModalBody
+		).not.toHaveAttribute('data-onerror');
+	}
+);
+
+test(
 	'Terms of use view renders only the terms of use article of the virtual order item',
 	{tag: '@LPD-106886'},
 	async ({

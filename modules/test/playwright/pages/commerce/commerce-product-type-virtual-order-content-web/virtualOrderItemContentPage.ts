@@ -13,6 +13,8 @@ export class VirtualOrderItemContentPage {
 	readonly page: Page;
 	readonly portlet: Locator;
 	readonly termsOfUseContent: Locator;
+	readonly termsOfUseModalBody: Locator;
+	readonly termsOfUseModalEventHandlerElements: Locator;
 	readonly termsOfUseModalFrame: FrameLocator;
 
 	constructor(page: Page) {
@@ -25,6 +27,12 @@ export class VirtualOrderItemContentPage {
 		});
 		this.termsOfUseContent = page.locator('.journal-article-preview');
 		this.termsOfUseModalFrame = page.frameLocator('.commerce-modal iframe');
+
+		this.termsOfUseModalBody = this.termsOfUseModalFrame.locator('body');
+		this.termsOfUseModalEventHandlerElements =
+			this.termsOfUseModalFrame.locator(
+				'.journal-article-preview [onerror]'
+			);
 	}
 
 	async gotoTermsOfUse(
