@@ -1324,13 +1324,12 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 					if (axisCount > 1) {
 						StringBuilder sb = new StringBuilder();
 
-						sb.append("test --project=");
+						sb.append("test  --list --project=");
 						sb.append(projectName);
 						sb.append(" --shard=");
 						sb.append(axisIndex + 1);
 						sb.append("/");
 						sb.append(axisCount);
-						sb.append(" --list");
 
 						String result;
 
