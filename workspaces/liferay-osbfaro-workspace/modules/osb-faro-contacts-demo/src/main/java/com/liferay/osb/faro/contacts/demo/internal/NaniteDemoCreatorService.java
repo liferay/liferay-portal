@@ -155,8 +155,8 @@ public class NaniteDemoCreatorService extends DemoCreatorService {
 		}
 
 		return contactsEngineClient.addDataSource(
-			faroProject, credentials, new Author(), name, url, provider, null,
-			DataSource.Status.ACTIVE.name());
+			faroProject, null, credentials, new Author(), name, url, provider,
+			null, null, null, DataSource.Status.ACTIVE.name());
 	}
 
 	protected void createIdentities(

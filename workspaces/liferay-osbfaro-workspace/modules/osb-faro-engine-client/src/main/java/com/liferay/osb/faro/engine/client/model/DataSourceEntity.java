@@ -1,0 +1,55 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.osb.faro.engine.client.model;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.util.List;
+
+/**
+ * @author Rachael Koestartyo
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class DataSourceEntity {
+
+	public String getEntityType() {
+		return _entityType;
+	}
+
+	public String getParentEntityType() {
+		return _parentEntityType;
+	}
+
+	public List<String> getRequiredEntityTypes() {
+		return _requiredEntityTypes;
+	}
+
+	public boolean isEnabled() {
+		return _enabled;
+	}
+
+	public void setEnabled(boolean enabled) {
+		_enabled = enabled;
+	}
+
+	public void setEntityType(String entityType) {
+		_entityType = entityType;
+	}
+
+	public void setParentEntityType(String parentEntityType) {
+		_parentEntityType = parentEntityType;
+	}
+
+	public void setRequiredEntityTypes(List<String> requiredEntityTypes) {
+		_requiredEntityTypes = requiredEntityTypes;
+	}
+
+	private boolean _enabled;
+	private String _entityType;
+	private String _parentEntityType;
+	private List<String> _requiredEntityTypes;
+
+}

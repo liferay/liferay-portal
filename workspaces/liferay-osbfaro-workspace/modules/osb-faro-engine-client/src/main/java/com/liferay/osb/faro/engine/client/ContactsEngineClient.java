@@ -40,6 +40,7 @@ import com.liferay.osb.faro.engine.client.model.Channel;
 import com.liferay.osb.faro.engine.client.model.ChannelDataSource;
 import com.liferay.osb.faro.engine.client.model.Credentials;
 import com.liferay.osb.faro.engine.client.model.DataSource;
+import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
 import com.liferay.osb.faro.engine.client.model.DataSourceFieldCatalogEntry;
 import com.liferay.osb.faro.engine.client.model.DataSourceProgress;
 import com.liferay.osb.faro.engine.client.model.DataSourceUsageMetric;
@@ -99,12 +100,16 @@ public interface ContactsEngineClient {
 		String collectionName, List<Map<String, Object>> objects);
 
 	public DataSource addDataSource(
-		FaroProject faroProject, Credentials credentials, Author author,
-		String name, String url, Provider provider, Event event, String status);
+		FaroProject faroProject, String authScheme, Credentials credentials,
+		Author author, String name, String url, Provider provider,
+		List<DataSourceEntity> entities, Event event,
+		Map<String, String> inputs, String status);
 
 	public DataSource addDataSource(
-		FaroProject faroProject, Credentials credentials, long userId,
-		String name, String url, Provider provider, Event event, String status);
+		FaroProject faroProject, String authScheme, Credentials credentials,
+		long userId, String name, String url, Provider provider,
+		List<DataSourceEntity> entities, Event event,
+		Map<String, String> inputs, String status);
 
 	public FieldMapping addFieldMapping(
 		FaroProject faroProject, String context,
@@ -409,10 +414,18 @@ public interface ContactsEngineClient {
 		FaroProject faroProject, int cur, int delta, List<String> ids,
 		List<OrderByField> orderByFields);
 
+	public Map<String, Object> getConnector(
+		FaroProject faroProject, String providerType);
+
+	public List<Map<String, Object>> getConnectors(FaroProject faroProject);
+
 	public long getDXPUsersCount(FaroProject faroProject, String id);
 
 	public DataSource getDataSource(FaroProject faroProject, String id)
 		throws FaroEngineClientException;
+
+	public List<DataSourceEntity> getDataSourceEntities(
+		FaroProject faroProject, String id);
 
 	public Map<String, List<DataSourceFieldCatalogEntry>>
 		getDataSourceFieldCatalogEntries(
@@ -423,6 +436,9 @@ public interface ContactsEngineClient {
 				FaroProject faroProject, String entityType, String filterString,
 				String id, String search, int cur, int delta, String sortString)
 		throws FaroEngineClientException;
+
+	public Map<String, Object> getDataSourceInputs(
+		FaroProject faroProject, String id);
 
 	public long getDataSourceMetricsAccountsCount(
 		FaroProject faroProject, String dataSourceId);
@@ -679,9 +695,10 @@ public interface ContactsEngineClient {
 		List<Map<String, String>> groups);
 
 	public DataSource patchDataSource(
-		FaroProject faroProject, String id, Credentials credentials,
-		Event event, String name, Provider provider, String status, String url,
-		long userId);
+		FaroProject faroProject, String id, String authScheme,
+		Credentials credentials, List<DataSourceEntity> entities, Event event,
+		Map<String, String> inputs, String name, Provider provider,
+		String status, String url, long userId);
 
 	public FieldMapping patchFieldMapping(
 		FaroProject faroProject, String id, String dataSourceId,
@@ -698,9 +715,9 @@ public interface ContactsEngineClient {
 		throws Exception;
 
 	public DataSource reconnectDataSource(
-		FaroProject faroProject, String id, Credentials credentials,
-		Event event, String name, Provider provider, String status, String url,
-		long userId);
+		FaroProject faroProject, String id, String authScheme,
+		Credentials credentials, Event event, Map<String, String> inputs,
+		String name, Provider provider, String status, String url, long userId);
 
 	public void setEngineURL(String engineURL);
 
@@ -716,9 +733,13 @@ public interface ContactsEngineClient {
 		throws Exception;
 
 	public DataSource updateDataSource(
-		FaroProject faroProject, String id, Credentials credentials,
-		Event event, String name, Provider provider, String status, String url,
-		long userId);
+		FaroProject faroProject, String id, String authScheme,
+		Credentials credentials, List<DataSourceEntity> entities, Event event,
+		Map<String, String> inputs, String name, Provider provider,
+		String status, String url, long userId);
+
+	public void updateDataSourceEntities(
+		FaroProject faroProject, String id, List<DataSourceEntity> entities);
 
 	public void updateDataSourceFieldSelection(
 		FaroProject faroProject, String id,

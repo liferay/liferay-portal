@@ -121,6 +121,10 @@ public interface Rels {
 
 	public static final String CHANNELS = "channels";
 
+	public static final String CONNECTOR = "connector";
+
+	public static final String CONNECTORS = "connectors";
+
 	public static final String CSV_INDIVIDUALS = "csv-individuals";
 
 	public static final String DATA_SOURCE = "data-source";
@@ -134,7 +138,11 @@ public interface Rels {
 	public static final String DATA_SOURCE_DISCONNECT_ALL =
 		"data-source-disconnect-all";
 
+	public static final String DATA_SOURCE_ENTITIES = "data-source-entities";
+
 	public static final String DATA_SOURCE_FIELDS = "data-source-fields";
+
+	public static final String DATA_SOURCE_INPUTS = "data-source-inputs";
 
 	public static final String DATA_SOURCE_METRICS_ACCOUNTS_COUNT =
 		"data-source-metrics-accounts-count";
