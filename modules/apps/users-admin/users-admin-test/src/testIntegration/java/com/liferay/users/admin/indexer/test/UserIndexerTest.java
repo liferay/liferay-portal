@@ -380,6 +380,30 @@ public class UserIndexerTest {
 	}
 
 	@Test
+	public void testReindexOrganizationUsers() throws Exception {
+		Organization organization1 = addOrganization();
+		User user = addUser();
+
+		organizationLocalService.addUserOrganization(
+			user.getUserId(), organization1);
+
+		Organization organization2 = addOrganization();
+
+		organizationLocalService.updateOrganization(
+			organization1.getExternalReferenceCode(),
+			organization1.getCompanyId(), organization1.getOrganizationId(),
+			organization2.getOrganizationId(), organization1.getName(),
+			organization1.getType(), organization1.getRegionId(),
+			organization1.getCountryId(), organization1.getStatusListTypeId(),
+			organization1.getComments(), false, null, false, null);
+
+		assertFieldValue(
+			"ancestorOrganizationIds",
+			String.valueOf(organization2.getOrganizationId()),
+			byQueryString(user.getScreenName()));
+	}
+
+	@Test
 	public void testScreenName() throws Exception {
 		String screenName = RandomTestUtil.randomString();
 
