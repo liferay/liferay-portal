@@ -81,16 +81,14 @@ const ManageDeprecatedVariationsModal = ({
 	return (
 		<ClayModal center observer={observer} size="md">
 			<ClayModal.Header>
-				{Liferay.Language.get(
-					'manage-deprecated-personalized-variation'
-				)}
+				{Liferay.Language.get('manage-hidden-variations')}
 			</ClayModal.Header>
 
 			<form action={copyAssetListEntrySegmentsEntryRelURL} method="post">
 				<ClayModal.Body>
 					<p>
 						{Liferay.Language.get(
-							'select-the-personalized-variation-using-a-segment-to-convert-it-into-a-personalized-variation-using-an-audience'
+							'create-a-copy-of-a-personalized-variation-that-uses-a-segment,-with-an-audience-instead.-the-original-personalized-variation-and-its-segment-stay-as-they-are'
 						)}
 					</p>
 
@@ -123,7 +121,7 @@ const ManageDeprecatedVariationsModal = ({
 
 					<p>
 						{Liferay.Language.get(
-							'select-the-audience-to-replace-the-segment-used-in-the-deprecated-personalized-variation'
+							'select-the-audience-the-new-variation-will-use'
 						)}
 					</p>
 
@@ -198,7 +196,9 @@ const ManageDeprecatedVariationsModal = ({
 								disabled={!audienceEntryERC || !segmentsEntryId}
 								type="submit"
 							>
-								{Liferay.Language.get('replace-segment')}
+								{Liferay.Language.get(
+									'create-personalized-variation'
+								)}
 							</ClayButton>
 						</ClayButton.Group>
 					}

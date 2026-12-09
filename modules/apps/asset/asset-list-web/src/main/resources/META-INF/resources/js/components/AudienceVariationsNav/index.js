@@ -98,9 +98,7 @@ const AudienceVariationsNav = ({
 						onClick: handleAddVariation,
 					},
 					{
-						label: Liferay.Language.get(
-							'manage-deprecated-personalized-variations'
-						),
+						label: Liferay.Language.get('manage-hidden-variations'),
 						onClick: handleManageDeprecatedVariations,
 					},
 				]}

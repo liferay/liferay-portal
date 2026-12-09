@@ -12,32 +12,27 @@ import React from 'react';
 const HiddenVariationsModal = ({observer, onAssignAudiences, onClose}) => (
 	<ClayModal center observer={observer} size="md" status="info">
 		<ClayModal.Header>
-			{Liferay.Language.get('hidden-variations')}
+			{Liferay.Language.get('hidden-personalized-variations')}
 		</ClayModal.Header>
 
 		<ClayModal.Body>
 			<p>
 				{Liferay.Language.get(
-					'this-collection-has-personalized-variations-that-worked-with-segments.-segments-are-deprecated,-so-these-variations-are-hidden-and-do-not-work'
+					'this-collection-has-personalized-variations-that-use-segments.-segments-are-deprecated-and-audiences-are-now-the-way-to-personalize-collections'
 				)}
 			</p>
 
 			<p className="mb-0">
 				{sub(
 					Liferay.Language.get(
-						'assign-them-one-of-the-available-audiences-or-create-a-new-one-so-they-work-again.-you-can-do-it-now,-or-later-from-x'
+						'you-can-create-a-copy-of-each-deprecated-personalized-variation-that-uses-an-audience.-the-original-personalized-variations-are-not-changed.-you-can-do-it-now,-or-later-from-x'
 					),
 					<strong key="path">
-						{sub(
-							Liferay.Language.get('new-x'),
-							Liferay.Language.get('personalized-variation')
-						)}
+						{Liferay.Language.get('new')}
 
 						{' > '}
 
-						{Liferay.Language.get(
-							'manage-deprecated-personalized-variations'
-						)}
+						{Liferay.Language.get('manage-hidden-variations')}
 					</strong>
 				)}
 			</p>
@@ -51,7 +46,7 @@ const HiddenVariationsModal = ({observer, onAssignAudiences, onClose}) => (
 					</ClayButton>
 
 					<ClayButton onClick={onAssignAudiences}>
-						{Liferay.Language.get('assign-audiences')}
+						{Liferay.Language.get('manage-hidden-variations')}
 					</ClayButton>
 				</ClayButton.Group>
 			}
