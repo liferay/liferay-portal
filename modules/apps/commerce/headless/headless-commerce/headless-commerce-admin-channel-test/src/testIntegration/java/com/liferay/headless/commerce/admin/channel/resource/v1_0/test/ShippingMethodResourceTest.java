@@ -13,12 +13,14 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.service.CommerceShippingMethodLocalServiceUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.headless.commerce.admin.channel.client.dto.v1_0.ShippingMethod;
+import com.liferay.headless.commerce.admin.channel.client.problem.Problem;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,7 +29,9 @@ import java.util.List;
 import java.util.Random;
 
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
@@ -99,15 +103,67 @@ public class ShippingMethodResourceTest
 	}
 
 	@Override
+	@Test
+	public void testPostChannelShippingMethod() throws Exception {
+		super.testPostChannelShippingMethod();
+
+		_testPostChannelShippingMethodWithDuplicateEngineKey();
+		_testPostChannelShippingMethodWithExistingExternalReferenceCode();
+	}
+
+	@Override
 	protected String[] getAdditionalAssertFieldNames() {
-		return new String[] {"active", "engineKey", "name", "description"};
+		return new String[] {
+			"active", "description", "engineKey", "externalReferenceCode",
+			"name", "trackingURL"
+		};
+	}
+
+	@Override
+	protected ShippingMethod randomPatchShippingMethod() throws Exception {
+		return new ShippingMethod() {
+			{
+				active = RandomTestUtil.randomBoolean();
+				name = LanguageUtils.getLanguageIdMap(
+					Collections.singletonMap(
+						LocaleUtil.US, RandomTestUtil.randomString()));
+				priority = RandomTestUtil.randomDouble();
+				trackingURL = RandomTestUtil.randomString();
+			}
+		};
 	}
 
 	@Override
 	protected ShippingMethod randomShippingMethod() throws Exception {
 		Random random = new Random();
 
-		return _shippingMethods.remove(random.nextInt(_shippingMethods.size()));
+		ShippingMethod shippingMethod = _shippingMethods.remove(
+			random.nextInt(_shippingMethods.size()));
+
+		shippingMethod.setExternalReferenceCode(
+			() -> StringUtil.toLowerCase(RandomTestUtil.randomString()));
+		shippingMethod.setTrackingURL(RandomTestUtil::randomString);
+
+		return shippingMethod;
+	}
+
+	@Override
+	protected ShippingMethod
+			testGetChannelByExternalReferenceCodeShippingMethodsPage_addShippingMethod(
+				String externalReferenceCode, ShippingMethod shippingMethod)
+		throws Exception {
+
+		return shippingMethodResource.
+			postChannelByExternalReferenceCodeShippingMethod(
+				externalReferenceCode, shippingMethod);
+	}
+
+	@Override
+	protected String
+			testGetChannelByExternalReferenceCodeShippingMethodsPage_getExternalReferenceCode()
+		throws Exception {
+
+		return _commerceChannel.getExternalReferenceCode();
 	}
 
 	@Override
@@ -118,7 +174,7 @@ public class ShippingMethodResourceTest
 
 		CommerceShippingMethod commerceShippingMethod =
 			CommerceShippingMethodLocalServiceUtil.addCommerceShippingMethod(
-				_user.getUserId(), _commerceChannel.getGroupId(),
+				null, _user.getUserId(), _commerceChannel.getGroupId(),
 				LanguageUtils.getLocalizedMap(shippingMethod.getName()),
 				LanguageUtils.getLocalizedMap(shippingMethod.getDescription()),
 				shippingMethod.getActive(), shippingMethod.getEngineKey(), null,
@@ -132,8 +188,11 @@ public class ShippingMethodResourceTest
 				description = LanguageUtils.getLanguageIdMap(
 					commerceShippingMethod.getDescriptionMap());
 				engineKey = commerceShippingMethod.getEngineKey();
+				externalReferenceCode =
+					commerceShippingMethod.getExternalReferenceCode();
 				name = LanguageUtils.getLanguageIdMap(
 					commerceShippingMethod.getNameMap());
+				trackingURL = commerceShippingMethod.getTrackingURL();
 			}
 		};
 	}
@@ -143,6 +202,128 @@ public class ShippingMethodResourceTest
 		throws Exception {
 
 		return _commerceChannel.getCommerceChannelId();
+	}
+
+	@Override
+	protected ShippingMethod
+			testGetShippingMethodByExternalReferenceCode_addShippingMethod()
+		throws Exception {
+
+		return _postChannelShippingMethod(randomShippingMethod());
+	}
+
+	@Override
+	protected Long testGraphQLChannelShippingMethod_getChannelId()
+		throws Exception {
+
+		return _commerceChannel.getCommerceChannelId();
+	}
+
+	@Override
+	protected ShippingMethod
+			testGraphQLGetChannelByExternalReferenceCodeShippingMethodsPageChannelShippingMethod_addShippingMethod(
+				String externalReferenceCode, ShippingMethod shippingMethod)
+		throws Exception {
+
+		return testGetChannelByExternalReferenceCodeShippingMethodsPage_addShippingMethod(
+			externalReferenceCode, shippingMethod);
+	}
+
+	@Override
+	protected Long
+			testGraphQLPostChannelByExternalReferenceCodeShippingMethod_getChannelId()
+		throws Exception {
+
+		return _commerceChannel.getCommerceChannelId();
+	}
+
+	@Override
+	protected Long testGraphQLPostChannelShippingMethod_getChannelId()
+		throws Exception {
+
+		return _commerceChannel.getCommerceChannelId();
+	}
+
+	@Override
+	protected ShippingMethod testGraphQLShippingMethod_addShippingMethod()
+		throws Exception {
+
+		return _postChannelShippingMethod(randomShippingMethod());
+	}
+
+	@Override
+	protected ShippingMethod
+			testPatchShippingMethodByExternalReferenceCode_addShippingMethod()
+		throws Exception {
+
+		return _postChannelShippingMethod(randomShippingMethod());
+	}
+
+	@Override
+	protected ShippingMethod
+			testPostChannelByExternalReferenceCodeShippingMethod_addShippingMethod(
+				ShippingMethod shippingMethod)
+		throws Exception {
+
+		return shippingMethodResource.
+			postChannelByExternalReferenceCodeShippingMethod(
+				_commerceChannel.getExternalReferenceCode(), shippingMethod);
+	}
+
+	private ShippingMethod _postChannelShippingMethod(
+			ShippingMethod shippingMethod)
+		throws Exception {
+
+		return shippingMethodResource.postChannelShippingMethod(
+			_commerceChannel.getCommerceChannelId(), shippingMethod);
+	}
+
+	private void _testPostChannelShippingMethodWithDuplicateEngineKey()
+		throws Exception {
+
+		ShippingMethod shippingMethod1 = _postChannelShippingMethod(
+			randomShippingMethod());
+
+		ShippingMethod shippingMethod2 = randomPatchShippingMethod();
+
+		shippingMethod2.setEngineKey(shippingMethod1::getEngineKey);
+
+		try {
+			_postChannelShippingMethod(shippingMethod2);
+
+			Assert.fail();
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			Assert.assertEquals("CONFLICT", problem.getStatus());
+		}
+	}
+
+	private void _testPostChannelShippingMethodWithExistingExternalReferenceCode()
+		throws Exception {
+
+		ShippingMethod shippingMethod1 = _postChannelShippingMethod(
+			randomShippingMethod());
+
+		ShippingMethod shippingMethod2 = randomPatchShippingMethod();
+
+		shippingMethod2.setEngineKey(RandomTestUtil::randomString);
+		shippingMethod2.setExternalReferenceCode(
+			shippingMethod1::getExternalReferenceCode);
+
+		ShippingMethod postShippingMethod = _postChannelShippingMethod(
+			shippingMethod2);
+
+		Assert.assertEquals(
+			shippingMethod1.getEngineKey(), postShippingMethod.getEngineKey());
+		Assert.assertEquals(
+			shippingMethod1.getId(), postShippingMethod.getId());
+		Assert.assertEquals(
+			shippingMethod2.getName(), postShippingMethod.getName());
+		Assert.assertEquals(
+			shippingMethod2.getTrackingURL(),
+			postShippingMethod.getTrackingURL());
 	}
 
 	@DeleteAfterTestRun
