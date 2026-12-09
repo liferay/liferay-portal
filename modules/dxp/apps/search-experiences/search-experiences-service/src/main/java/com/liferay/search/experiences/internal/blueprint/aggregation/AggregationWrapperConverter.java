@@ -77,8 +77,13 @@ import com.liferay.portal.search.script.Script;
 import com.liferay.portal.search.script.ScriptField;
 import com.liferay.portal.search.script.ScriptFieldBuilder;
 import com.liferay.portal.search.script.Scripts;
+import com.liferay.portal.search.significance.ChiSquareSignificanceHeuristic;
+import com.liferay.portal.search.significance.GNDSignificanceHeuristic;
+import com.liferay.portal.search.significance.JLHScoreSignificanceHeuristic;
+import com.liferay.portal.search.significance.MutualInformationSignificanceHeuristic;
+import com.liferay.portal.search.significance.PercentageScoreSignificanceHeuristic;
+import com.liferay.portal.search.significance.ScriptSignificanceHeuristic;
 import com.liferay.portal.search.significance.SignificanceHeuristic;
-import com.liferay.portal.search.significance.SignificanceHeuristics;
 import com.liferay.portal.search.sort.FieldSort;
 import com.liferay.portal.search.sort.SortOrder;
 import com.liferay.portal.search.sort.Sorts;
@@ -102,13 +107,12 @@ public class AggregationWrapperConverter {
 	public AggregationWrapperConverter(
 		Aggregations aggregations, HighlightConverter highlightConverter,
 		QueryConverter queryConverter, ScriptConverter scriptConverter,
-		SignificanceHeuristics significanceHeuristics, Sorts sorts) {
+		Sorts sorts) {
 
 		_aggregations = aggregations;
 		_highlightConverter = highlightConverter;
 		_queryConverter = queryConverter;
 		_scriptConverter = scriptConverter;
-		_significanceHeuristics = significanceHeuristics;
 		_sorts = sorts;
 
 		// Bucket
@@ -344,7 +348,7 @@ public class AggregationWrapperConverter {
 		JSONObject chiSquareJSONObject = jsonObject.getJSONObject("chi_square");
 
 		if (chiSquareJSONObject != null) {
-			return _significanceHeuristics.chiSquare(
+			return new ChiSquareSignificanceHeuristic(
 				chiSquareJSONObject.getBoolean("background_is_superset", true),
 				chiSquareJSONObject.getBoolean("include_negatives", true));
 		}
@@ -352,19 +356,19 @@ public class AggregationWrapperConverter {
 		JSONObject gndJSONObject = jsonObject.getJSONObject("gnd");
 
 		if (gndJSONObject != null) {
-			return _significanceHeuristics.gnd(
+			return new GNDSignificanceHeuristic(
 				gndJSONObject.getBoolean("background_is_superset", true));
 		}
 
 		if (jsonObject.has("jlh")) {
-			return _significanceHeuristics.jlhScore();
+			return new JLHScoreSignificanceHeuristic();
 		}
 
 		JSONObject mutualInformationJSONObject = jsonObject.getJSONObject(
 			"mutual_information");
 
 		if (mutualInformationJSONObject != null) {
-			return _significanceHeuristics.mutualInformation(
+			return new MutualInformationSignificanceHeuristic(
 				mutualInformationJSONObject.getBoolean(
 					"background_is_superset", true),
 				mutualInformationJSONObject.getBoolean(
@@ -372,7 +376,7 @@ public class AggregationWrapperConverter {
 		}
 
 		if (jsonObject.has("percentage")) {
-			return _significanceHeuristics.percentageScore();
+			return new PercentageScoreSignificanceHeuristic();
 		}
 
 		JSONObject scriptHeuristicJSONObject = jsonObject.getJSONObject(
@@ -382,7 +386,7 @@ public class AggregationWrapperConverter {
 			Script script = _scriptConverter.toScript(
 				scriptHeuristicJSONObject);
 
-			return _significanceHeuristics.script(script);
+			return new ScriptSignificanceHeuristic(script);
 		}
 
 		return null;
@@ -1534,7 +1538,6 @@ public class AggregationWrapperConverter {
 	private final HighlightConverter _highlightConverter;
 	private final QueryConverter _queryConverter;
 	private final ScriptConverter _scriptConverter;
-	private final SignificanceHeuristics _significanceHeuristics;
 	private final Sorts _sorts;
 
 }

@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.search.aggregation.Aggregation;
 import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
-import com.liferay.portal.search.significance.SignificanceHeuristics;
 import com.liferay.portal.search.sort.Sorts;
 import com.liferay.search.experiences.internal.blueprint.aggregation.AggregationWrapper;
 import com.liferay.search.experiences.internal.blueprint.aggregation.AggregationWrapperConverter;
@@ -31,11 +30,11 @@ public class AggsSXPSearchRequestBodyContributor
 	public AggsSXPSearchRequestBodyContributor(
 		Aggregations aggregations, HighlightConverter highlightConverter,
 		QueryConverter queryConverter, ScriptConverter scriptConverter,
-		SignificanceHeuristics significanceHeuristics, Sorts sorts) {
+		Sorts sorts) {
 
 		_aggregationWrapperConverter = new AggregationWrapperConverter(
 			aggregations, highlightConverter, queryConverter, scriptConverter,
-			significanceHeuristics, sorts);
+			sorts);
 	}
 
 	@Override

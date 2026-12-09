@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.aggregation.bucket.ReverseNestedAggregation;
 import com.liferay.portal.search.internal.aggregation.AggregationsImpl;
-import com.liferay.portal.search.significance.SignificanceHeuristics;
 import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.search.experiences.internal.blueprint.highlight.HighlightConverter;
@@ -64,8 +63,6 @@ public class AggregationWrapperConverterTest {
 		new AggregationWrapperConverter(
 			new AggregationsImpl(), Mockito.mock(HighlightConverter.class),
 			Mockito.mock(QueryConverter.class),
-			Mockito.mock(ScriptConverter.class),
-			Mockito.mock(SignificanceHeuristics.class),
-			Mockito.mock(Sorts.class));
+			Mockito.mock(ScriptConverter.class), Mockito.mock(Sorts.class));
 
 }

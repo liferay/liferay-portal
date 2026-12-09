@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
-import com.liferay.portal.search.significance.SignificanceHeuristics;
 import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -114,7 +113,7 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 			new AdvancedSXPSearchRequestBodyContributor(sortConverter),
 			new AggsSXPSearchRequestBodyContributor(
 				_aggregations, highlightConverter, queryConverter,
-				scriptConverter, _significanceHeuristics, _sorts),
+				scriptConverter, _sorts),
 			new GeneralSXPSearchRequestBodyContributor(),
 			new HighlightSXPSearchRequestBodyContributor(highlightConverter),
 			new QuerySXPSearchRequestBodyContributor(queryConverter),
@@ -518,9 +517,6 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private SignificanceHeuristics _significanceHeuristics;
 
 	@Reference
 	private Sorts _sorts;
