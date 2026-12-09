@@ -6,14 +6,19 @@
 package com.liferay.object.web.internal.object.entries.display.context;
 
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
+import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectWebKeys;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectView;
+import com.liferay.object.model.ObjectViewColumn;
 import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectViewLocalService;
 import com.liferay.object.web.internal.display.context.helper.ObjectRequestHelper;
 import com.liferay.object.web.internal.object.entries.frontend.data.set.filter.factory.ObjectFieldFDSFilterFactoryRegistry;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -36,6 +41,7 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -80,6 +86,65 @@ public class ViewObjectEntriesDisplayContextTest {
 		_setUpObjectDefinition();
 		_setUpObjectRequestHelper();
 		_setUpPortalUtil();
+	}
+
+	@Test
+	public void testGetAPIURL() {
+		String textObjectFieldName = RandomTestUtil.randomString();
+
+		List<ObjectField> objectFields = Arrays.asList(
+			_mockObjectField(
+				ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP,
+				"r_accountEntryRelationship_accountEntryId"),
+			_mockObjectField(
+				ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP,
+				"r_organizationRelationship_organizationId"),
+			_mockObjectField(
+				ObjectFieldConstants.BUSINESS_TYPE_TEXT, textObjectFieldName));
+
+		Mockito.when(
+			_objectFieldLocalService.getObjectFields(Mockito.anyLong())
+		).thenReturn(
+			objectFields
+		);
+
+		String restContextPath = "/c/" + RandomTestUtil.randomString();
+
+		ViewObjectEntriesDisplayContext viewObjectEntriesDisplayContext =
+			new ViewObjectEntriesDisplayContext(
+				_mockHttpServletRequest, _objectActionLocalService,
+				Mockito.mock(ObjectFieldFDSFilterFactoryRegistry.class),
+				_objectFieldLocalService,
+				Mockito.mock(ObjectScopeProvider.class),
+				_objectViewLocalService,
+				Mockito.mock(PortletResourcePermission.class), restContextPath);
+
+		ReflectionTestUtil.setFieldValue(
+			viewObjectEntriesDisplayContext, "_objectRequestHelper",
+			_objectRequestHelper);
+
+		viewObjectEntriesDisplayContext.getObjectDefinition();
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				"/o", restContextPath,
+				"?nestedFields=accountEntry,organization"),
+			viewObjectEntriesDisplayContext.getAPIURL());
+
+		_setUpObjectViewLocalService(
+			"r_organizationRelationship_organizationId", textObjectFieldName);
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				"/o", restContextPath,
+				"?nestedFields=organization&searchByObjectView"),
+			viewObjectEntriesDisplayContext.getAPIURL());
+
+		_setUpObjectViewLocalService(textObjectFieldName);
+
+		Assert.assertEquals(
+			StringBundler.concat("/o", restContextPath, "?searchByObjectView"),
+			viewObjectEntriesDisplayContext.getAPIURL());
 	}
 
 	@Test
@@ -176,6 +241,24 @@ public class ViewObjectEntriesDisplayContextTest {
 		Assert.assertEquals(type, fdsActionDropdownItem.get("type"));
 	}
 
+	private ObjectField _mockObjectField(String businessType, String name) {
+		ObjectField objectField = Mockito.mock(ObjectField.class);
+
+		Mockito.when(
+			objectField.getBusinessType()
+		).thenReturn(
+			businessType
+		);
+
+		Mockito.when(
+			objectField.getName()
+		).thenReturn(
+			name
+		);
+
+		return objectField;
+	}
+
 	private void _setUpLanguageUtil() {
 		LanguageUtil languageUtil = new LanguageUtil();
 
@@ -228,6 +311,38 @@ public class ViewObjectEntriesDisplayContextTest {
 		);
 	}
 
+	private void _setUpObjectViewLocalService(String... objectFieldNames) {
+		ObjectView objectView = Mockito.mock(ObjectView.class);
+
+		List<ObjectViewColumn> objectViewColumns =
+			TransformUtil.transformToList(
+				objectFieldNames,
+				objectFieldName -> {
+					ObjectViewColumn objectViewColumn = Mockito.mock(
+						ObjectViewColumn.class);
+
+					Mockito.when(
+						objectViewColumn.getObjectFieldName()
+					).thenReturn(
+						objectFieldName
+					);
+
+					return objectViewColumn;
+				});
+
+		Mockito.when(
+			objectView.getObjectViewColumns()
+		).thenReturn(
+			objectViewColumns
+		);
+
+		Mockito.when(
+			_objectViewLocalService.fetchDefaultObjectView(Mockito.anyLong())
+		).thenReturn(
+			objectView
+		);
+	}
+
 	private void _setUpPortalUtil() {
 		Portal portal = Mockito.mock(Portal.class);
 
@@ -260,7 +375,11 @@ public class ViewObjectEntriesDisplayContextTest {
 		Mockito.mock(ObjectActionLocalService.class);
 	private final ObjectDefinition _objectDefinition = Mockito.mock(
 		ObjectDefinition.class);
+	private final ObjectFieldLocalService _objectFieldLocalService =
+		Mockito.mock(ObjectFieldLocalService.class);
 	private final ObjectRequestHelper _objectRequestHelper = Mockito.mock(
 		ObjectRequestHelper.class);
+	private final ObjectViewLocalService _objectViewLocalService = Mockito.mock(
+		ObjectViewLocalService.class);
 
 }
