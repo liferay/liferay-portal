@@ -338,11 +338,8 @@ public class DDMFormAdminDisplayContext {
 			_filterDDMFormFieldTypes(
 				_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypes());
 
-		String serializedFormFieldTypes = _serialize(
-			availableDDMFormFieldTypes);
-
 		JSONArray jsonArray = filterJSONArray(
-			jsonFactory.createJSONArray(serializedFormFieldTypes));
+			_toJSONArray(availableDDMFormFieldTypes));
 
 		HttpServletRequest httpServletRequest =
 			ddmFormAdminRequestHelper.getRequest();
@@ -1751,7 +1748,7 @@ public class DDMFormAdminDisplayContext {
 			LanguageUtil.get(moduleResourceBundle, "data-providers"));
 	}
 
-	private String _serialize(List<DDMFormFieldType> ddmFormFieldTypes) {
+	private JSONArray _toJSONArray(List<DDMFormFieldType> ddmFormFieldTypes) {
 		JSONArray jsonArray = jsonFactory.createJSONArray();
 
 		try {
@@ -1765,7 +1762,7 @@ public class DDMFormAdminDisplayContext {
 			}
 		}
 
-		return jsonArray.toString();
+		return jsonArray;
 	}
 
 	private JSONObject _toJSONObject(DDMFormFieldType ddmFormFieldType)
