@@ -12,8 +12,15 @@ dependencies {
 	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-misc", version: "0.62.2"
 	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-sequence", version: "0.62.2"
 	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-visitor", version: "0.62.2"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.impl", version: "default"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly group: "jakarta.servlet", name: "jakarta.servlet-api", version: "6.0.0"
 	compileOnly group: "org.jsoup", name: "jsoup", version: "1.23.2"
 	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.4.0"
+	compileOnly group: "org.osgi", name: "osgi.core", version: "6.0.0"
+	compileOnly project(":apps:layout:layout-api")
 	compileOnly project(":apps:layout:layout-markdown-converter-api")
+	compileOnly project(":apps:segments:segments-api")
+	compileOnly project(":core:petra:petra-lang")
 	compileOnly project(":core:petra:petra-string")
 }

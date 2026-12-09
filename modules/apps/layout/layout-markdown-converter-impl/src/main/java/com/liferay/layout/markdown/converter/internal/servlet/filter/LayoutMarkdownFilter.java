@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.layout.markdown.internal.servlet.filter;
+package com.liferay.layout.markdown.converter.internal.servlet.filter;
 
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.markdown.converter.LayoutMarkdownConverter;
