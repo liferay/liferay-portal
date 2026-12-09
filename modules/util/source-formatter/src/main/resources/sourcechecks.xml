@@ -927,7 +927,7 @@
 		</check>
 		<check name="JavaPanelAppPortletIdCheck">
 			<category name="Miscellaneous" />
-			<description name="Removes `getPortletId` overrides of panel apps that return the name of the portlet that `getPortlet` returns." />
+			<description name="Finds unnecessary `getPortletId` overrides in panel apps." />
 		</check>
 		<check name="JavaProviderTypeAnnotationCheck">
 			<category name="Bug Prevention" />
