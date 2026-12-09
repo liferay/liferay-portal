@@ -9,7 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.constants.DepotRolesConstants;
 import com.liferay.depot.model.DepotEntry;
-import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.petra.string.StringPool;
@@ -455,9 +454,6 @@ public class SearchPermissionCheckerTest {
 
 	@DeleteAfterTestRun
 	private DepotEntry _depotEntry;
-
-	@DeleteAfterTestRun
-	private DepotEntryGroupRel _depotEntryGroupRel;
 
 	@DeleteAfterTestRun
 	private Group _group;

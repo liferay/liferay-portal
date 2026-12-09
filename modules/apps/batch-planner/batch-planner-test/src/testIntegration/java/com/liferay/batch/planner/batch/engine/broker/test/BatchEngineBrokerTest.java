@@ -25,7 +25,6 @@ import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.service.BatchPlannerMappingLocalService;
 import com.liferay.batch.planner.service.BatchPlannerPlanLocalService;
 import com.liferay.batch.planner.service.BatchPlannerPolicyLocalService;
-import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
@@ -108,7 +107,6 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -1819,9 +1817,6 @@ public class BatchEngineBrokerTest {
 	private CompanyLocalService _companyLocalService;
 
 	@Inject
-	private CounterLocalService _counterLocalService;
-
-	@Inject
 	private DLAppService _dlAppService;
 
 	@Inject
@@ -1903,8 +1898,5 @@ public class BatchEngineBrokerTest {
 
 	@Inject
 	private Portal _portal;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

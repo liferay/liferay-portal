@@ -6,7 +6,6 @@
 package com.liferay.portal.search.internal.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
@@ -236,9 +235,6 @@ public class IndexWriterHelperImplTest {
 	private static final String _CLASS_NAME_CONFIGURATION_MODEL_INDEXER =
 		"com.liferay.configuration.admin.web.internal.search." +
 			"ConfigurationModelIndexer";
-
-	@Inject
-	private BlogsEntryLocalService _blogsEntryLocalService;
 
 	@Inject
 	private IndexWriterHelper _indexWriterHelper;

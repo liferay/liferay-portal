@@ -16,10 +16,8 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.vulcan.extension.ExtensionProvider;
-import com.liferay.portal.vulcan.extension.ExtensionProviderRegistry;
 import com.liferay.portal.vulcan.extension.PropertyDefinition;
 import com.liferay.portal.vulcan.internal.test.util.URLConnectionUtil;
 
@@ -201,10 +199,6 @@ public class EntityExtensionTest {
 	}
 
 	private BundleContext _bundleContext;
-
-	@Inject
-	private ExtensionProviderRegistry _extensionProviderRegistry;
-
 	private Group _group;
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();

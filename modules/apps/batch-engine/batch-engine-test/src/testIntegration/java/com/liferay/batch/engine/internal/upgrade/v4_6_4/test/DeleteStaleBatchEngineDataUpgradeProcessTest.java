@@ -17,7 +17,6 @@ import com.liferay.batch.engine.model.BatchEngineImportTaskTable;
 import com.liferay.batch.engine.service.BatchEngineExportTaskLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskErrorLocalService;
 import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
-import com.liferay.batch.engine.service.persistence.BatchEngineImportTaskPersistence;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.dao.orm.EntityCache;
@@ -150,9 +149,6 @@ public class DeleteStaleBatchEngineDataUpgradeProcessTest {
 	@Inject
 	private BatchEngineImportTaskLocalService
 		_batchEngineImportTaskLocalService;
-
-	@Inject
-	private BatchEngineImportTaskPersistence _batchEngineImportTaskPersistence;
 
 	@Inject
 	private EntityCache _entityCache;
