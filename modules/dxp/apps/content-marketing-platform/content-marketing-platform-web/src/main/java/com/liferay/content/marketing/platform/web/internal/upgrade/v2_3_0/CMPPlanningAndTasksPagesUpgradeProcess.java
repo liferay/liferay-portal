@@ -155,10 +155,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 		}
 
 		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
-			"CMPPRIMARYNAVIGATION3", group.getGroupId());
-
-		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
-			"CMPPRIMARYNAVIGATION1", group.getGroupId());
+			oldPlanningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			true);
 	}
 
 	private void _replaceTasksFragmentEntryLink(Layout layout)
