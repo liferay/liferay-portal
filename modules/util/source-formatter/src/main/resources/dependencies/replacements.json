@@ -6670,6 +6670,19 @@
 		"issueKey": "LPD-118572"
 	},
 	{
+		"classNames": [
+			"ClassNameLocalService",
+			"ClassNameLocalServiceUtil",
+			"ClassNameLocalServiceWrapper",
+			"ClassNameService",
+			"ClassNameServiceUtil",
+			"ClassNameServiceWrapper"
+		],
+		"from": "fetchClassName(String paramName)",
+		"hasMessage": true,
+		"issueKey": "LPD-120108"
+	},
+	{
 		"from": "regex:MultiVMPoolUtil\\s*.\\s*getPortalCache\\(\\s*(?<prefixMethodName>[\\s\\S]*?)\\)",
 		"issueKey": "LPS-153962",
 		"newImports": [

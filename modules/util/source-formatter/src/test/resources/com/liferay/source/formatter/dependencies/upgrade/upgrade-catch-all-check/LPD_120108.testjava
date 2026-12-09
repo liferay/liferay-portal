@@ -1,0 +1,35 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class LPD_120108 {
+
+	public void method(long classNameId, String value) {
+		ClassNameLocalServiceUtil.fetchClassName(classNameId);
+		ClassNameLocalServiceUtil.fetchClassName(value);
+		ClassNameServiceUtil.fetchClassName(value);
+		_classNameLocalService.fetchClassName(classNameId);
+		_classNameLocalService.fetchClassName(null);
+		_classNameLocalService.fetchClassName(value);
+		_classNameLocalServiceWrapper.fetchClassName(value);
+		_classNameService.fetchClassName(value);
+		_classNameServiceWrapper.fetchClassName(value);
+	}
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
+	private ClassNameLocalServiceWrapper _classNameLocalServiceWrapper;
+
+	@Reference
+	private ClassNameService _classNameService;
+
+	private ClassNameServiceWrapper _classNameServiceWrapper;
+
+}
