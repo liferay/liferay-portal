@@ -1440,11 +1440,9 @@ public class FragmentLayoutStructureItemImporter
 								(Map<String, Object>)urlMap);
 					}
 
-					if (
-							fragmentImageMap.get(
-								"fragmentImageClassPKReference") instanceof
-									Map<?, ?>
-										fragmentImageClassPKReferenceMap) {
+					if (fragmentImageMap.get(
+							"fragmentImageClassPKReference") instanceof
+								Map<?, ?> fragmentImageClassPKReferenceMap) {
 
 						Map<String, Object> fragmentImageClassPKReferences =
 							(Map<String, Object>)
@@ -1484,10 +1482,9 @@ public class FragmentLayoutStructureItemImporter
 						}
 					}
 
-					if (
-							fragmentImageMap.get(
-								"fragmentImageConfiguration") instanceof
-									Map<?, ?> fragmentImageConfigurationMap) {
+					if (fragmentImageMap.get(
+							"fragmentImageConfiguration") instanceof
+								Map<?, ?> fragmentImageConfigurationMap) {
 
 						JSONObject imageConfigurationJSONObject =
 							JSONFactoryUtil.createJSONObject();

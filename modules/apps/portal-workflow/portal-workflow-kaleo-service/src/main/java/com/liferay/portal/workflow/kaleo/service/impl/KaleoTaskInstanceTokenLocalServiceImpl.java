@@ -128,10 +128,9 @@ public class KaleoTaskInstanceTokenLocalServiceImpl
 				(String)workflowContext.get(
 					WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME));
 
-			if (
-					workflowContext.get(
-						WorkflowConstants.CONTEXT_ENTRY_CLASS_PK) instanceof
-							String classPK) {
+			if (workflowContext.get(
+					WorkflowConstants.CONTEXT_ENTRY_CLASS_PK) instanceof
+						String classPK) {
 
 				kaleoTaskInstanceToken.setClassPK(GetterUtil.getLong(classPK));
 			}

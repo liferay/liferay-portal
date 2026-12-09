@@ -121,10 +121,9 @@ public class KaleoInstanceLocalServiceImpl
 			(String)workflowContext.get(
 				WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME));
 
-		if (
-				workflowContext.get(
-					WorkflowConstants.CONTEXT_ENTRY_CLASS_PK) instanceof
-						String classPK) {
+		if (workflowContext.get(
+				WorkflowConstants.CONTEXT_ENTRY_CLASS_PK) instanceof
+					String classPK) {
 
 			kaleoInstance.setClassPK(GetterUtil.getLong(classPK));
 		}
