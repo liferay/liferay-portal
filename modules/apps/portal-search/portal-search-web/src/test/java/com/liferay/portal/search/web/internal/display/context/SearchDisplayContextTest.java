@@ -248,8 +248,7 @@ public class SearchDisplayContextTest {
 
 		return new SearchDisplayContext(
 			renderRequest, portletPreferences, _createPortal(renderRequest),
-			Mockito.mock(Language.class), searcher,
-			Mockito.mock(IndexSearchPropsValues.class), portletURLFactory,
+			Mockito.mock(Language.class), searcher, portletURLFactory,
 			Mockito.mock(SummaryBuilderFactory.class),
 			searchRequestBuilderFactory, _createJSONFactory());
 	}

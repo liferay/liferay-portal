@@ -35,7 +35,6 @@ public class SearchDisplayContextFactoryImpl
 
 		return new SearchDisplayContext(
 			renderRequest, portletPreferences, portal, language, searcher,
-			new IndexSearchPropsValuesImpl(),
 			new ClassicPortletURLFactoryImpl(renderRequest, renderResponse),
 			summaryBuilderFactory, searchRequestBuilderFactory, _jsonFactory);
 	}

@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -68,7 +69,6 @@ public class SearchDisplayContext {
 	public SearchDisplayContext(
 			RenderRequest renderRequest, PortletPreferences portletPreferences,
 			Portal portal, Language language, Searcher searcher,
-			IndexSearchPropsValues indexSearchPropsValues,
 			PortletURLFactory portletURLFactory,
 			SummaryBuilderFactory summaryBuilderFactory,
 			SearchRequestBuilderFactory searchRequestBuilderFactory,
@@ -77,7 +77,6 @@ public class SearchDisplayContext {
 
 		_renderRequest = renderRequest;
 		_portletPreferences = portletPreferences;
-		_indexSearchPropsValues = indexSearchPropsValues;
 		_portletURLFactory = portletURLFactory;
 		_summaryBuilderFactory = summaryBuilderFactory;
 
@@ -175,8 +174,8 @@ public class SearchDisplayContext {
 		}
 
 		int collatedSpellCheckResultScoresThreshold =
-			_indexSearchPropsValues.
-				getCollatedSpellCheckResultScoresThreshold();
+			PropsValues.
+				INDEX_SEARCH_COLLATED_SPELL_CHECK_RESULT_SCORES_THRESHOLD;
 
 		_collatedSpellCheckResultDisplayThreshold = GetterUtil.getInteger(
 			_portletPreferences.getValue(
@@ -250,11 +249,11 @@ public class SearchDisplayContext {
 
 		_queryIndexingThreshold = GetterUtil.getInteger(
 			_portletPreferences.getValue("queryIndexingThreshold", null),
-			_indexSearchPropsValues.getQueryIndexingThreshold());
+			PropsValues.INDEX_SEARCH_QUERY_INDEXING_THRESHOLD);
 
 		if (_queryIndexingThreshold < 0) {
 			_queryIndexingThreshold =
-				_indexSearchPropsValues.getQueryIndexingThreshold();
+				PropsValues.INDEX_SEARCH_QUERY_INDEXING_THRESHOLD;
 		}
 
 		return _queryIndexingThreshold;
@@ -272,11 +271,11 @@ public class SearchDisplayContext {
 		_querySuggestionDisplayThreshold = GetterUtil.getInteger(
 			_portletPreferences.getValue(
 				"querySuggestionDisplayThreshold", null),
-			_indexSearchPropsValues.getQuerySuggestionScoresThreshold());
+			PropsValues.INDEX_SEARCH_QUERY_SUGGESTION_SCORES_THRESHOLD);
 
 		if (_querySuggestionDisplayThreshold < 0) {
 			_querySuggestionDisplayThreshold =
-				_indexSearchPropsValues.getQuerySuggestionScoresThreshold();
+				PropsValues.INDEX_SEARCH_QUERY_SUGGESTION_SCORES_THRESHOLD;
 		}
 
 		return _querySuggestionDisplayThreshold;
@@ -289,11 +288,10 @@ public class SearchDisplayContext {
 
 		_querySuggestionMax = GetterUtil.getInteger(
 			_portletPreferences.getValue("querySuggestionMax", null),
-			_indexSearchPropsValues.getQuerySuggestionMax());
+			PropsValues.INDEX_SEARCH_QUERY_SUGGESTION_MAX);
 
 		if (_querySuggestionMax <= 0) {
-			_querySuggestionMax =
-				_indexSearchPropsValues.getQuerySuggestionMax();
+			_querySuggestionMax = PropsValues.INDEX_SEARCH_QUERY_SUGGESTION_MAX;
 		}
 
 		return _querySuggestionMax;
@@ -445,7 +443,7 @@ public class SearchDisplayContext {
 
 		_queryIndexingEnabled = GetterUtil.getBoolean(
 			_portletPreferences.getValue("queryIndexingEnabled", null),
-			_indexSearchPropsValues.isQueryIndexingEnabled());
+			PropsValues.INDEX_SEARCH_QUERY_INDEXING_ENABLED);
 
 		return _queryIndexingEnabled;
 	}
@@ -457,7 +455,7 @@ public class SearchDisplayContext {
 
 		_querySuggestionEnabled = GetterUtil.getBoolean(
 			_portletPreferences.getValue("querySuggestionEnabled", null),
-			_indexSearchPropsValues.isQuerySuggestionEnabled());
+			PropsValues.INDEX_SEARCH_QUERY_SUGGESTION_ENABLED);
 
 		return _querySuggestionEnabled;
 	}
@@ -678,7 +676,6 @@ public class SearchDisplayContext {
 	private List<SearchFacet> _enabledSearchFacets;
 	private final Hits _hits;
 	private Boolean _includeSystemPortlets;
-	private final IndexSearchPropsValues _indexSearchPropsValues;
 	private final Keywords _keywords;
 	private final PortletPreferences _portletPreferences;
 	private final PortletURLFactory _portletURLFactory;
