@@ -57,6 +57,7 @@ public abstract class BaseSectionDisplayContextTestCase {
 						TestPropsValues.getCompanyId()));
 				setLocale(LocaleUtil.getDefault());
 				setScopeGroupId(group.getGroupId());
+				setSiteGroupId(group.getGroupId());
 				setURLCurrent(
 					"http://localhost:" +
 						PortalUtil.getPortalServerPort(false) + "/currentURL");
