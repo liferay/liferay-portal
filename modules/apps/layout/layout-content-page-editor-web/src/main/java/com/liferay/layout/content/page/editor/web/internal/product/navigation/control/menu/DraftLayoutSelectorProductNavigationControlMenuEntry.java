@@ -8,6 +8,7 @@ package com.liferay.layout.content.page.editor.web.internal.product.navigation.c
 import com.liferay.launch.set.details.LaunchSetDetails;
 import com.liferay.launch.set.details.provider.LaunchSetDetailsProvider;
 import com.liferay.launch.set.permission.LaunchSetPermission;
+import com.liferay.launch.url.provider.LaunchSetEditURLProvider;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -223,16 +224,10 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 				editURL, "redirect", redirect);
 		}
 
-		long launchSetId = draftLayout.getLaunchSetId();
-
-		if (launchSetId > 0) {
-			return HttpComponentsUtil.addParameters(
-				editURL, "editLaunchSetId", launchSetId, "p_l_mode",
-				Constants.EDIT);
-		}
-
 		return HttpComponentsUtil.addParameters(
-			editURL, "p_l_mode", Constants.EDIT);
+			_launchSetEditURLProvider.getEditURL(
+				draftLayout.getLaunchSetId(), editURL),
+			"p_l_mode", Constants.EDIT);
 	}
 
 	private JSONArray _getLaunchSetDraftLayoutsJSONArray(
@@ -303,6 +298,9 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 
 	@Reference
 	private LaunchSetDetailsProvider _launchSetDetailsProvider;
+
+	@Reference
+	private LaunchSetEditURLProvider _launchSetEditURLProvider;
 
 	@Reference
 	private LaunchSetPermission _launchSetPermission;
