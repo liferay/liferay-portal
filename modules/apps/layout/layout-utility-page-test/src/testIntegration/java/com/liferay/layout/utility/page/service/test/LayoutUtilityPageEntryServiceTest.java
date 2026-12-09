@@ -46,7 +46,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
@@ -582,9 +581,6 @@ public class LayoutUtilityPageEntryServiceTest {
 
 	@Inject
 	private LayoutUtilityPageEntryService _layoutUtilityPageEntryService;
-
-	@Inject
-	private Portal _portal;
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;

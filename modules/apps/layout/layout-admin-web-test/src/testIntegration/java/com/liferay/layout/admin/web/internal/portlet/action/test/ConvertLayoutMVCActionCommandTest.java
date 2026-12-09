@@ -20,7 +20,6 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.structure.RootLayoutStructureItem;
 import com.liferay.layout.util.structure.RowStyledLayoutStructureItem;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -54,7 +53,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
@@ -578,9 +576,6 @@ public class ConvertLayoutMVCActionCommandTest {
 	private Group _group;
 
 	@Inject
-	private JSONFactory _jsonFactory;
-
-	@Inject
 	private LayoutLocalService _layoutLocalService;
 
 	@Inject
@@ -589,9 +584,6 @@ public class ConvertLayoutMVCActionCommandTest {
 
 	@Inject(filter = "mvc.command.name=/layout_admin/convert_layout")
 	private MVCActionCommand _mvcActionCommand;
-
-	@Inject
-	private Portal _portal;
 
 	@Inject
 	private PortletPreferenceValueLocalService

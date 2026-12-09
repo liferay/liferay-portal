@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -732,9 +731,6 @@ public class LayoutStructureRulesHelperTest {
 
 	@Inject
 	private LayoutStructureRulesHelper _layoutStructureRulesHelper;
-
-	@Inject
-	private RoleLocalService _roleLocalService;
 
 	@DeleteAfterTestRun
 	private User _user;

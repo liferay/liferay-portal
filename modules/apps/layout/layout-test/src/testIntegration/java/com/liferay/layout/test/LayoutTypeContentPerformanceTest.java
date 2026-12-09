@@ -6,7 +6,6 @@
 package com.liferay.layout.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.journal.constants.JournalContentPortletKeys;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
@@ -229,9 +228,6 @@ public class LayoutTypeContentPerformanceTest {
 
 		_assertPortletPreferences(journalArticle, layout, portletId);
 	}
-
-	@Inject
-	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
 	private EntityCache _entityCache;

@@ -7,7 +7,6 @@ package com.liferay.layout.internal.search.spi.model.index.contributor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.data.engine.rest.resource.v2_0.DataDefinitionResource;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
@@ -988,9 +987,6 @@ public class LayoutModelDocumentContributorTest {
 
 	private static final String _CLASS_NAME_THEME_LOCAL_SERVICE_IMPL =
 		"com.liferay.portal.service.impl.ThemeLocalServiceImpl";
-
-	@Inject
-	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
 	private DataDefinitionResource.Factory _dataDefinitionResourceFactory;

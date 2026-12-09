@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
-import com.liferay.portal.kernel.dao.orm.EntityCache;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -138,9 +137,6 @@ public class LayoutUpgradeProcessTest {
 
 	private static Connection _connection;
 	private static DB _db;
-
-	@Inject
-	private EntityCache _entityCache;
 
 	@DeleteAfterTestRun
 	private Group _group;

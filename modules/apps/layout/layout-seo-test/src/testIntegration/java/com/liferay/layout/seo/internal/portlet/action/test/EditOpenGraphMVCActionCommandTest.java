@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -206,9 +205,6 @@ public class EditOpenGraphMVCActionCommandTest {
 
 		return mockLiferayPortletActionRequest;
 	}
-
-	@Inject
-	private ClassNameLocalService _classNameLocalService;
 
 	private Company _company;
 

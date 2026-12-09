@@ -7,10 +7,8 @@ package com.liferay.layout.internal.struts.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
-import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -25,9 +23,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.PortletLocalService;
-import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
-import com.liferay.portal.kernel.service.ResourcePermissionService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -276,22 +271,7 @@ public class UpdateLayoutStrutsActionTest {
 	@DeleteAfterTestRun
 	private Group _group;
 
-	@Inject
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Inject
-	private JSONFactory _jsonFactory;
-
 	private Layout _layout;
-
-	@Inject
-	private PortletLocalService _portletLocalService;
-
-	@Inject
-	private PortletPreferencesLocalService _portletPreferencesLocalService;
-
-	@Inject
-	private ResourcePermissionService _resourcePermissionService;
 
 	@Inject
 	private RoleLocalService _roleLocalService;
