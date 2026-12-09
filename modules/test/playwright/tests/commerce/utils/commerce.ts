@@ -81,7 +81,8 @@ const CHANNEL_PAYMENT_METHOD_NAMES: {[paymentIntegrationKey: string]: string} =
 export async function activateChannelPaymentMethod(
 	apiHelpers: DataApiHelpers,
 	channelId: number,
-	paymentIntegrationKey: string
+	paymentIntegrationKey: string,
+	name = CHANNEL_PAYMENT_METHOD_NAMES[paymentIntegrationKey]
 ) {
 	const company =
 		await apiHelpers.jsonWebServicesCompany.getCompanyByWebId(
@@ -95,7 +96,7 @@ export async function activateChannelPaymentMethod(
 
 	return apiHelpers.jsonWebServicesCommercePaymentMethodGroupRel.addCommercePaymentMethodGroupRel(
 		Number(channelGroup.groupId),
-		CHANNEL_PAYMENT_METHOD_NAMES[paymentIntegrationKey],
+		name,
 		paymentIntegrationKey
 	);
 }

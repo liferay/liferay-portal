@@ -3255,6 +3255,73 @@ test(
 );
 
 test(
+	'Buyers see payment method names as text at checkout',
+	{tag: '@LPD-119704'},
+	async ({
+		apiHelpers,
+		checkoutPage,
+		commerceAdminChannelsPage,
+		page,
+		site,
+	}) => {
+		const {account, buyerUser, channel, checkoutLayout, sku} =
+			await checkoutStorefrontSetUp(
+				apiHelpers,
+				commerceAdminChannelsPage,
+				page,
+				site
+			);
+
+		await apiHelpers.headlessCommerceAdminAccount.postAddress(account.id, {
+			countryISOCode: 'US',
+			defaultBilling: true,
+			defaultShipping: true,
+		});
+
+		await commerceAdminChannelsPage.setupCommerceChannelShippingMethod(
+			channel.name,
+			'Flat Rate',
+			['Standard Delivery'],
+			true
+		);
+
+		const paymentMethodName = '<img src="x">';
+
+		await activateChannelPaymentMethod(
+			apiHelpers,
+			channel.id,
+			'authorize-net'
+		);
+		await activateChannelPaymentMethod(
+			apiHelpers,
+			channel.id,
+			'money-order',
+			paymentMethodName
+		);
+
+		await apiHelpers.headlessCommerceDeliveryCart.postCart(
+			{
+				accountId: account.id,
+				cartItems: [{quantity: 1, skuId: sku.id}],
+			},
+			channel.id
+		);
+
+		await performUserSwitch(page, buyerUser.alternateName);
+
+		await page.goto(
+			`/web${site.friendlyUrlPath}${checkoutLayout.friendlyUrlPath}`
+		);
+
+		await checkoutPage.performCheckoutUntilStep('Payment Method');
+
+		await expect(
+			checkoutPage.paymentMethodRadio(paymentMethodName, true)
+		).toBeVisible();
+	}
+);
+
+test(
 	'Buyers without the manage term permissions skip the term steps at checkout',
 	{tag: ['@LPD-108800', '@LPD-110849', '@LPD-113924']},
 	async ({

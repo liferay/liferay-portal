@@ -23,6 +23,7 @@ import {
 import {waitForAlert} from '../../../../utils/waitForAlert';
 import getPageDefinition from '../../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
+import {activateChannelPaymentMethod} from '../../utils/commerce';
 
 export const test = mergeTests(
 	accountsPagesTest,
@@ -823,6 +824,56 @@ test(
 				channelPaymentMethodRow.getByText('Use Priority Settings')
 			).toBeVisible();
 		});
+	}
+);
+
+test(
+	'Shows payment method names as text in the default payment method dialog',
+	{tag: '@LPD-119704'},
+	async ({
+		accountsPage,
+		apiHelpers,
+		commerceAdminChannelsPage,
+		commerceChannelDefaultsPage,
+		site,
+	}) => {
+		const [channel, account] = await Promise.all([
+			apiHelpers.headlessCommerceAdminChannel.postChannel({
+				siteGroupId: site.id,
+			}),
+			apiHelpers.headlessAdminUser.postAccount({
+				name: getRandomString(),
+				type: 'business',
+			}),
+		]);
+
+		const paymentMethodName = '<img src="x">';
+
+		await activateChannelPaymentMethod(
+			apiHelpers,
+			channel.id,
+			'money-order',
+			paymentMethodName
+		);
+
+		await commerceAdminChannelsPage.changeCommerceChannelSiteType(
+			channel.name,
+			'B2B'
+		);
+
+		await accountsPage.gotoAccountChannelDefaults(account.name);
+
+		await commerceChannelDefaultsPage
+			.paymentMethodRow(channel.name)
+			.getByLabel('Edit')
+			.click();
+
+		await expect(
+			commerceChannelDefaultsPage.editFrame.getByRole('radio', {
+				exact: true,
+				name: paymentMethodName,
+			})
+		).toBeVisible();
 	}
 );
 
