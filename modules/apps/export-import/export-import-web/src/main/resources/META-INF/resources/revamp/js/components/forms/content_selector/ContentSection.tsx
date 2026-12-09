@@ -109,10 +109,12 @@ export default function ContentSection({
 			)
 	);
 
-	const anySelected = portletDataHandlerBooleans.some(
-		(portletDataHandlerBoolean) =>
-			sectionSelection[portletDataHandlerBoolean.name] !== undefined
-	);
+	const isAnySelected = (sectionSelection: SectionSelection | undefined) =>
+		portletDataHandlerBooleans.some(
+			({name}) => sectionSelection?.[name] !== undefined
+		);
+
+	const anySelected = isAnySelected(sectionSelection);
 
 	const sectionFooters = [
 		{
@@ -192,15 +194,19 @@ export default function ContentSection({
 					<PortletDataControl
 						compact={compact}
 						key={portletDataHandlerBoolean.name}
-						onChange={(portletDataHandlerSelection) =>
+						onChange={(portletDataHandlerSelection) => {
+							const nextSectionSelection = updateSelection(
+								sectionSelection,
+								portletDataHandlerBoolean.name,
+								portletDataHandlerSelection
+							);
+
 							onChange(
-								updateSelection(
-									sectionSelection,
-									portletDataHandlerBoolean.name,
-									portletDataHandlerSelection
-								)
-							)
-						}
+								isAnySelected(nextSectionSelection)
+									? nextSectionSelection
+									: undefined
+							);
+						}}
 						pageTreeModalConfiguration={pageTreeModalConfiguration}
 						portletDataHandlerControl={portletDataHandlerBoolean}
 						portletDataHandlerSelection={
