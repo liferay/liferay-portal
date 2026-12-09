@@ -9,6 +9,7 @@ import com.liferay.multi.factor.authentication.timebased.otp.model.MFATimeBasedO
 import com.liferay.multi.factor.authentication.timebased.otp.service.MFATimeBasedOTPEntryLocalService;
 import com.liferay.multi.factor.authentication.timebased.otp.web.internal.configuration.MFATimeBasedOTPConfiguration;
 import com.liferay.multi.factor.authentication.timebased.otp.web.internal.constants.MFATimeBasedOTPEventTypes;
+import com.liferay.multi.factor.authentication.timebased.otp.web.internal.constants.MFATimeBasedOTPWebKeys;
 import com.liferay.multi.factor.authentication.timebased.otp.web.internal.util.MFATimeBasedOTPUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
@@ -34,7 +35,13 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletContext;
+
+import java.util.Date;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -97,8 +104,7 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 
 		ReflectionTestUtil.setFieldValue(
 			_timeBasedOTPBrowserSetupMFAChecker,
-			"_mfaTimeBasedOTPConfiguration",
-			Mockito.mock(MFATimeBasedOTPConfiguration.class));
+			"_mfaTimeBasedOTPConfiguration", _mfaTimeBasedOTPConfiguration);
 		ReflectionTestUtil.setFieldValue(
 			_timeBasedOTPBrowserSetupMFAChecker,
 			"_mfaTimeBasedOTPEntryLocalService",
@@ -171,6 +177,87 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 			"verify", "verified");
 		_assertAuditMessage(
 			auditMessage, "verify_failure", "verification_failure");
+	}
+
+	@Test
+	public void testIncludeBrowserVerification() throws Exception {
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry = Mockito.mock(
+			MFATimeBasedOTPEntry.class);
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getLastFailDate()
+		).thenReturn(
+			new Date()
+		);
+
+		int failedAttemptsAllowed = RandomTestUtil.randomInt();
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getFailedAttempts()
+		).thenReturn(
+			failedAttemptsAllowed - 1
+		);
+
+		long userId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				userId)
+		).thenReturn(
+			mfaTimeBasedOTPEntry
+		);
+
+		Mockito.when(
+			_mfaTimeBasedOTPConfiguration.failedAttemptsAllowed()
+		).thenReturn(
+			failedAttemptsAllowed
+		);
+
+		long retryTimeout = RandomTestUtil.randomInt();
+
+		Mockito.when(
+			_mfaTimeBasedOTPConfiguration.retryTimeout()
+		).thenReturn(
+			retryTimeout
+		);
+
+		ServletContext servletContext = Mockito.mock(ServletContext.class);
+
+		Mockito.when(
+			servletContext.getRequestDispatcher(Mockito.anyString())
+		).thenReturn(
+			Mockito.mock(RequestDispatcher.class)
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_timeBasedOTPBrowserSetupMFAChecker, "_servletContext",
+			servletContext);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		_timeBasedOTPBrowserSetupMFAChecker.includeBrowserVerification(
+			mockHttpServletRequest, new MockHttpServletResponse(), userId);
+
+		Assert.assertNull(
+			mockHttpServletRequest.getAttribute(
+				MFATimeBasedOTPWebKeys.
+					MFA_TIME_BASED_OTP_FAILED_ATTEMPTS_RETRY_TIMEOUT));
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getFailedAttempts()
+		).thenReturn(
+			failedAttemptsAllowed
+		);
+
+		_timeBasedOTPBrowserSetupMFAChecker.includeBrowserVerification(
+			mockHttpServletRequest, new MockHttpServletResponse(), userId);
+
+		Assert.assertEquals(
+			retryTimeout,
+			mockHttpServletRequest.getAttribute(
+				MFATimeBasedOTPWebKeys.
+					MFA_TIME_BASED_OTP_FAILED_ATTEMPTS_RETRY_TIMEOUT));
 	}
 
 	@Test
@@ -269,6 +356,7 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 
 		_testVerifyBrowserRequest();
 		_testVerifyBrowserRequestWhenAlgorithmIsNull();
+		_testVerifyBrowserRequestWhenFailedAttemptsAllowedIsReached();
 		_testVerifyBrowserRequestWhenSharedSecretIsShort();
 		_testVerifyBrowserRequestWhenSharedSecretIsUnreadable();
 	}
@@ -514,6 +602,165 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 		}
 	}
 
+	private void _testVerifyBrowserRequestWhenFailedAttemptsAllowedIsReached()
+		throws Exception {
+
+		User user = Mockito.mock(User.class);
+		long userId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			user.getUserId()
+		).thenReturn(
+			userId
+		);
+
+		Mockito.when(
+			_userLocalService.fetchUser(userId)
+		).thenReturn(
+			user
+		);
+
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry = Mockito.mock(
+			MFATimeBasedOTPEntry.class);
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getLastFailDate()
+		).thenReturn(
+			new Date()
+		);
+
+		int failedAttemptsAllowed = RandomTestUtil.randomInt();
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getFailedAttempts()
+		).thenReturn(
+			failedAttemptsAllowed - 1
+		);
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getLastValidTOTP()
+		).thenReturn(
+			RandomTestUtil.randomString()
+		);
+
+		String algorithm = RandomTestUtil.randomString();
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getAlgorithm()
+		).thenReturn(
+			algorithm
+		);
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getUserId()
+		).thenReturn(
+			userId
+		);
+
+		Mockito.when(
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				userId)
+		).thenReturn(
+			mfaTimeBasedOTPEntry
+		);
+
+		Mockito.when(
+			_mfaTimeBasedOTPConfiguration.failedAttemptsAllowed()
+		).thenReturn(
+			failedAttemptsAllowed
+		);
+
+		long retryTimeout = RandomTestUtil.randomInt();
+
+		Mockito.when(
+			_mfaTimeBasedOTPConfiguration.retryTimeout()
+		).thenReturn(
+			retryTimeout
+		);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			"mfaTimeBasedOTP", RandomTestUtil.randomString());
+
+		try (MockedStatic<MFATimeBasedOTPUtil> mfaTimeBasedOTPUtilMockedStatic =
+				Mockito.mockStatic(MFATimeBasedOTPUtil.class)) {
+
+			mfaTimeBasedOTPUtilMockedStatic.when(
+				() -> MFATimeBasedOTPUtil.verifyTimeBasedOTP(
+					Mockito.eq(algorithm), Mockito.anyLong(), Mockito.any(),
+					Mockito.any())
+			).thenReturn(
+				true
+			);
+
+			Assert.assertTrue(
+				_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					userId));
+
+			Mockito.when(
+				mfaTimeBasedOTPEntry.getFailedAttempts()
+			).thenReturn(
+				failedAttemptsAllowed
+			);
+
+			Assert.assertFalse(
+				_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					userId));
+
+			Mockito.verify(
+				_mfaTimeBasedOTPEntryLocalService, Mockito.never()
+			).resetFailedAttempts(
+				Mockito.anyLong()
+			);
+
+			Mockito.when(
+				mfaTimeBasedOTPEntry.getLastFailDate()
+			).thenReturn(
+				new Date(
+					System.currentTimeMillis() -
+						((retryTimeout + 1) * Time.SECOND))
+			);
+
+			Assert.assertTrue(
+				_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					userId));
+
+			Mockito.verify(
+				_mfaTimeBasedOTPEntryLocalService
+			).resetFailedAttempts(
+				userId
+			);
+
+			Mockito.when(
+				_mfaTimeBasedOTPConfiguration.failedAttemptsAllowed()
+			).thenReturn(
+				-1
+			);
+
+			Mockito.when(
+				mfaTimeBasedOTPEntry.getLastFailDate()
+			).thenReturn(
+				new Date()
+			);
+
+			Assert.assertTrue(
+				_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					userId));
+
+			mfaTimeBasedOTPUtilMockedStatic.verify(
+				() -> MFATimeBasedOTPUtil.verifyTimeBasedOTP(
+					Mockito.eq(algorithm), Mockito.anyLong(), Mockito.any(),
+					Mockito.any()),
+				Mockito.times(3));
+		}
+	}
+
 	private void _testVerifyBrowserRequestWhenSharedSecretIsShort()
 		throws Exception {
 
@@ -747,6 +994,8 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 	private static final String _REAL_USER_NAME = RandomTestUtil.randomString();
 
 	private final AuditRouter _auditRouter = Mockito.mock(AuditRouter.class);
+	private final MFATimeBasedOTPConfiguration _mfaTimeBasedOTPConfiguration =
+		Mockito.mock(MFATimeBasedOTPConfiguration.class);
 	private final MFATimeBasedOTPEntryLocalService
 		_mfaTimeBasedOTPEntryLocalService = Mockito.mock(
 			MFATimeBasedOTPEntryLocalService.class);
