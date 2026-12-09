@@ -17,7 +17,6 @@ import com.liferay.dynamic.data.mapping.form.values.factory.DDMFormValuesFactory
 import com.liferay.dynamic.data.mapping.form.web.internal.configuration.DDMFormWebConfiguration;
 import com.liferay.dynamic.data.mapping.form.web.internal.display.context.DDMFormAdminDisplayContext;
 import com.liferay.dynamic.data.mapping.form.web.internal.display.context.DDMFormAdminFieldSetDisplayContext;
-import com.liferay.dynamic.data.mapping.io.DDMFormFieldTypesSerializer;
 import com.liferay.dynamic.data.mapping.io.exporter.DDMFormInstanceRecordWriterRegistry;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -152,7 +151,7 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 					_ddmFormBuilderSettingsRetriever,
 					_ddmFormContextToDDMFormValues,
 					_ddmFormFieldTypeServicesRegistry,
-					_ddmFormFieldTypesSerializer, _ddmFormInstanceLocalService,
+					_ddmFormInstanceLocalService,
 					_ddmFormInstanceRecordLocalService,
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceRecordWriterRegistry,
@@ -175,7 +174,7 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 					_ddmFormBuilderSettingsRetriever,
 					_ddmFormContextToDDMFormValues,
 					_ddmFormFieldTypeServicesRegistry,
-					_ddmFormFieldTypesSerializer, _ddmFormInstanceLocalService,
+					_ddmFormInstanceLocalService,
 					_ddmFormInstanceRecordLocalService,
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceRecordWriterRegistry,
@@ -208,9 +207,6 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 
 	@Reference
 	private DDMFormFieldTypeServicesRegistry _ddmFormFieldTypeServicesRegistry;
-
-	@Reference(target = "(ddm.form.field.types.serializer.type=json)")
-	private DDMFormFieldTypesSerializer _ddmFormFieldTypesSerializer;
 
 	@Reference
 	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
