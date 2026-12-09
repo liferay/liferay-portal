@@ -7,6 +7,7 @@ package com.liferay.commerce.product.service.test;
 
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.product.exception.CPConfigurationListGroupIdException;
 import com.liferay.commerce.product.exception.CPConfigurationListParentCPConfigurationListGroupIdException;
 import com.liferay.commerce.product.exception.NoSuchCPConfigurationListException;
 import com.liferay.commerce.product.exception.RequiredCPConfigurationListException;
@@ -246,6 +247,53 @@ public class CPConfigurationListLocalServiceTest {
 
 		Assert.assertEquals(
 			WorkflowConstants.STATUS_APPROVED, cpConfigurationList.getStatus());
+	}
+
+	@Test
+	public void testUpdateCPConfigurationList() throws Exception {
+		frutillaRule.scenario(
+			"Update a Product Configuration List with a different catalog"
+		).given(
+			"A Product Configuration List"
+		).when(
+			"It is updated with the group of a different catalog"
+		).then(
+			"An exception is thrown"
+		).and(
+			"The Product Configuration List stays in its catalog"
+		);
+
+		CPConfigurationList cpConfigurationList = _addCPConfigurationList(
+			RandomTestUtil.randomString(), _commerceCatalog.getGroupId(), 0,
+			false, RandomTestUtil.randomString());
+
+		CommerceCatalog commerceCatalog =
+			_commerceCatalogService.addCommerceCatalog(
+				RandomTestUtil.randomString(),
+				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT,
+				RandomTestUtil.randomString(), "USD", "en_US", _serviceContext);
+
+		Calendar calendar = CalendarFactoryUtil.getCalendar();
+
+		Assert.assertThrows(
+			CPConfigurationListGroupIdException.class,
+			() -> _cpConfigurationListLocalService.updateCPConfigurationList(
+				cpConfigurationList.getExternalReferenceCode(),
+				cpConfigurationList.getCPConfigurationListId(),
+				_user.getUserId(), commerceCatalog.getGroupId(), 0, false,
+				RandomTestUtil.randomString(), 0D, calendar.get(Calendar.MONTH),
+				calendar.get(Calendar.DAY_OF_MONTH),
+				calendar.get(Calendar.YEAR), calendar.get(Calendar.HOUR_OF_DAY),
+				calendar.get(Calendar.MINUTE), 0, 0, 0, 0, 0, true,
+				new ServiceContext()));
+
+		CPConfigurationList actualCPConfigurationList =
+			_cpConfigurationListLocalService.getCPConfigurationList(
+				cpConfigurationList.getCPConfigurationListId());
+
+		Assert.assertEquals(
+			_commerceCatalog.getGroupId(),
+			actualCPConfigurationList.getGroupId());
 	}
 
 	@Test
