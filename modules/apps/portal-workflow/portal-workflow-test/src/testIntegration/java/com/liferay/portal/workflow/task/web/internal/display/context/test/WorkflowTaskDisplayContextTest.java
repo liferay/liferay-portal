@@ -94,16 +94,20 @@ public class WorkflowTaskDisplayContextTest {
 
 	@Test
 	public void testGetTaglibEditURL() throws Exception {
-		Group cmsGroup = _groupLocalService.getGroup(
-			TestPropsValues.getCompanyId(), GroupConstants.CMS);
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
 
-		String taglibEditURL = _getTaglibEditURL(cmsGroup);
+			Group cmsGroup = _groupLocalService.getGroup(
+				TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
-		Assert.assertTrue(taglibEditURL.contains("cms/edit_content_item"));
+			String taglibEditURL = _getTaglibEditURL(cmsGroup);
 
-		taglibEditURL = _getTaglibEditURL(_group);
+			Assert.assertTrue(taglibEditURL.contains("cms/edit_content_item"));
 
-		Assert.assertTrue(taglibEditURL.contains("control_panel/manage"));
+			taglibEditURL = _getTaglibEditURL(_group);
+
+			Assert.assertTrue(taglibEditURL.contains("control_panel/manage"));
+		}
 	}
 
 	@Test
