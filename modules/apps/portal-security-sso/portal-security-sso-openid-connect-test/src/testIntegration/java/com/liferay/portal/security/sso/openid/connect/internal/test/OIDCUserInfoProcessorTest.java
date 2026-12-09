@@ -355,6 +355,8 @@ public class OIDCUserInfoProcessorTest {
 						"Screen name is null", exception.getMessage());
 				}
 			}
+
+			_testProcessUserInfoWithUnverifiedEmailAddress();
 		}
 	}
 
@@ -420,6 +422,19 @@ public class OIDCUserInfoProcessorTest {
 		Assert.assertEquals(expectedOAUthClientEntryId, expandoValue.getLong());
 	}
 
+	private void _assertMustVerifyEmailAddressException(
+		JSONObject userInfoJSONObject) {
+
+		PortalException portalException = Assert.assertThrows(
+			PortalException.class, () -> _processUserInfo(userInfoJSONObject));
+
+		Class<?> portalExceptionClass = portalException.getClass();
+
+		Assert.assertEquals(
+			"MustVerifyEmailAddressException",
+			portalExceptionClass.getSimpleName());
+	}
+
 	private User _fetchUser(String matcherField) throws Exception {
 		if (matcherField.equals("email")) {
 			return _userLocalService.fetchUserByEmailAddress(
@@ -451,6 +466,19 @@ public class OIDCUserInfoProcessorTest {
 		return expandoColumn;
 	}
 
+	private long _processUserInfo(JSONObject userInfoJSONObject)
+		throws Exception {
+
+		return ReflectionTestUtil.invoke(
+			_oidcUserInfoProcessor, "processUserInfo",
+			new Class<?>[] {
+				long.class, String.class, OAuthClientEntry.class,
+				ServiceContext.class, String.class
+			},
+			TestPropsValues.getCompanyId(), _ISSUER, _getOAuthClientEntry(),
+			_serviceContext, userInfoJSONObject.toString());
+	}
+
 	private void _testProcessUserInfo(
 			String[] expectedUserGroupNames, String matcherField,
 			String[] userGroupNames, String userInfoMapperJSON)
@@ -465,15 +493,15 @@ public class OIDCUserInfoProcessorTest {
 		).put(
 			"email_verified", true
 		).put(
-			"family_name", StringUtil.randomString()
+			"family_name", RandomTestUtil.randomString()
 		).put(
-			"given_name", StringUtil.randomString()
+			"given_name", RandomTestUtil.randomString()
 		).put(
 			"groups", userGroupNames
 		).put(
-			"middle_name", StringUtil.randomString()
+			"middle_name", RandomTestUtil.randomString()
 		).put(
-			"name", StringUtil.randomString()
+			"name", RandomTestUtil.randomString()
 		).put(
 			"phone_number_verified", "true"
 		).put(
@@ -489,14 +517,7 @@ public class OIDCUserInfoProcessorTest {
 		try (SafeCloseable safeCloseable =
 				_updateOAuthClientEntryWithSafeCloseable(userInfoMapperJSON)) {
 
-			userId = ReflectionTestUtil.invoke(
-				_oidcUserInfoProcessor, "processUserInfo",
-				new Class<?>[] {
-					long.class, String.class, OAuthClientEntry.class,
-					ServiceContext.class, String.class
-				},
-				TestPropsValues.getCompanyId(), _ISSUER, _getOAuthClientEntry(),
-				_serviceContext, userInfoJSONObject.toString());
+			userId = _processUserInfo(userInfoJSONObject);
 		}
 
 		User user = _fetchUser(matcherField);
@@ -557,6 +578,113 @@ public class OIDCUserInfoProcessorTest {
 
 			Assert.assertEquals(
 				userInfoJSONObject.get(value), expandoValue.getData());
+		}
+	}
+
+	private void _testProcessUserInfoWithUnverifiedEmailAddress()
+		throws Exception {
+
+		String subject = PortalUUIDUtil.generate();
+		User user1 = UserTestUtil.addUser();
+		String userGroupName = RandomTestUtil.randomString();
+
+		JSONObject userInfoJSONObject = JSONUtil.put(
+			"email", user1.getEmailAddress()
+		).put(
+			"email_verified", false
+		).put(
+			"family_name", RandomTestUtil.randomString()
+		).put(
+			"given_name", RandomTestUtil.randomString()
+		).put(
+			"groups", new String[] {userGroupName}
+		).put(
+			"sub", subject
+		);
+
+		int usersCount = _userLocalService.getUsersCount();
+
+		_assertMustVerifyEmailAddressException(userInfoJSONObject);
+
+		try (SafeCloseable safeCloseable = _updateSecurityWithSafeCloseable(
+				false)) {
+
+			_assertMustVerifyEmailAddressException(userInfoJSONObject);
+		}
+
+		Assert.assertNull(
+			_openIdConnectUserLocalService.fetchOpenIdConnectUser(
+				TestPropsValues.getCompanyId(), _ISSUER, subject));
+		Assert.assertNull(
+			_userGroupLocalService.fetchUserGroup(
+				TestPropsValues.getCompanyId(), userGroupName));
+		Assert.assertEquals(usersCount, _userLocalService.getUsersCount());
+
+		User user2 = _userLocalService.getUser(user1.getUserId());
+
+		Assert.assertEquals(user1.getMvccVersion(), user2.getMvccVersion());
+
+		userInfoJSONObject.remove("email_verified");
+
+		Assert.assertEquals(
+			user1.getUserId(), _processUserInfo(userInfoJSONObject));
+
+		userInfoJSONObject.put("email_verified", false);
+
+		Assert.assertEquals(
+			user1.getUserId(), _processUserInfo(userInfoJSONObject));
+
+		String emailAddress = StringUtil.toLowerCase(
+			RandomTestUtil.randomString() + "@liferay.com");
+
+		long userId = _processUserInfo(
+			JSONUtil.put(
+				"email", emailAddress
+			).put(
+				"email_verified", false
+			).put(
+				"family_name", RandomTestUtil.randomString()
+			).put(
+				"given_name", RandomTestUtil.randomString()
+			).put(
+				"sub", PortalUUIDUtil.generate()
+			));
+
+		user2 = _userLocalService.getUser(userId);
+
+		Assert.assertEquals(emailAddress, user2.getEmailAddress());
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					_pid,
+					HashMapDictionaryBuilder.<String, Object>put(
+						"companyId", TestPropsValues.getCompanyId()
+					).put(
+						"discoveryEndpoint", _discoveryEndpoint
+					).put(
+						"matcherField", "email"
+					).put(
+						"matchUnverifiedEmailAddresses", true
+					).put(
+						"openIdConnectClientId", _CLIENT_ID
+					).build())) {
+
+			user1 = UserTestUtil.addUser();
+
+			Assert.assertEquals(
+				user1.getUserId(),
+				_processUserInfo(
+					JSONUtil.put(
+						"email", user1.getEmailAddress()
+					).put(
+						"email_verified", false
+					).put(
+						"family_name", RandomTestUtil.randomString()
+					).put(
+						"given_name", RandomTestUtil.randomString()
+					).put(
+						"sub", PortalUUIDUtil.generate()
+					)));
 		}
 	}
 
