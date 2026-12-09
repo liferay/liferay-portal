@@ -117,10 +117,10 @@ public class GeneratePIMProductVariantsBulkSelectionAction
 
 		ObjectEntry objectEntry = pimProductVariant._objectEntry;
 
-		Map<String, String> pimProductVariantValues = pimProductVariant._values;
-
 		Map<String, Serializable> values = new HashMap<>(
 			objectEntry.getValues());
+
+		Map<String, String> pimProductVariantValues = pimProductVariant._values;
 
 		for (Map.Entry<String, String> entry :
 				pimProductVariantValues.entrySet()) {
