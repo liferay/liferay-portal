@@ -2228,3 +2228,90 @@ testAdmin(
 		await expect(blogsPage.blogName(blog.headline)).toHaveCount(0);
 	}
 );
+
+testAdmin(
+	'Review data selects only listed applications',
+	{tag: '@LPD-119640'},
+	async ({apiHelpers, page, personalDataErasurePage}) => {
+		const dialogMessages: string[] = [];
+
+		page.on('dialog', (dialog) => {
+			dialogMessages.push(dialog.message());
+
+			dialog.dismiss().catch(() => {});
+		});
+
+		const userAccount = await testAdmin.step(
+			'Add a blogs entry as the reviewed user',
+			async () => {
+				const userAccount =
+					await apiHelpers.headlessAdminUser.postUserAccount();
+
+				userData[userAccount.alternateName] = {
+					name: userAccount.givenName,
+					password: 'test',
+					surname: userAccount.familyName,
+				};
+
+				const role =
+					await apiHelpers.headlessAdminUser.getRoleByName(
+						'Administrator'
+					);
+
+				await apiHelpers.headlessAdminUser.postRoleByExternalReferenceCodeUserAccountAssociation(
+					role.externalReferenceCode,
+					userAccount.id
+				);
+
+				await performUserSwitch(page, userAccount.alternateName);
+
+				const site = await apiHelpers.headlessAdminSite.postSite({
+					name: getRandomString(),
+				});
+
+				await apiHelpers.headlessDelivery.postBlog(site.id);
+
+				await performUserSwitch(page, 'test');
+
+				return userAccount;
+			}
+		);
+
+		await testAdmin.step('Review a listed application', async () => {
+			await personalDataErasurePage.goToReviewData({
+				applicationKey: 'com.liferay.blogs.uad',
+				scope: 'regular-sites',
+				uadRegistryKey: 'com.liferay.blogs.model.BlogsEntry',
+				userId: userAccount.id,
+			});
+
+			await expect(
+				personalDataErasurePage.blogsRadioButton
+			).toBeChecked();
+		});
+
+		await testAdmin.step(
+			'Review an application that is not listed',
+			async () => {
+				await personalDataErasurePage.goToReviewData({
+					applicationKey: `"><img src="lpd-119640">'-alert(1)-'`,
+					scope: 'regular-sites',
+					uadRegistryKey: 'com.liferay.blogs.model.BlogsEntry',
+					userId: userAccount.id,
+				});
+
+				await expect(
+					personalDataErasurePage.allApplicationsRadioButton
+				).toBeChecked();
+				await expect(
+					personalDataErasurePage.allApplicationsDataTable
+				).toBeVisible();
+				await expect(
+					personalDataErasurePage.image('lpd-119640')
+				).toHaveCount(0);
+
+				expect(dialogMessages).toEqual([]);
+			}
+		);
+	}
+);

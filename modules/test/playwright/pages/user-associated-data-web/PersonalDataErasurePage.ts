@@ -35,6 +35,7 @@ export class PersonalDataErasurePage {
 	readonly editMenuItem: Locator;
 	readonly emptyMessage: Locator;
 	readonly formsRadioButton: Locator;
+	readonly image: (source: string) => Locator;
 	readonly infoPanelButton: Locator;
 	readonly infoPanelEllipsisButton: (name: string) => Locator;
 	readonly infoPanelSidebar: Locator;
@@ -147,6 +148,7 @@ export class PersonalDataErasurePage {
 		this.formsRadioButton = page.locator(
 			'input[type="radio"][value="com.liferay.dynamic.data.mapping.uad"]'
 		);
+		this.image = (source: string) => page.locator(`img[src="${source}"]`);
 		this.infoPanelButton = page.getByRole('button', {
 			name: 'Toggle Info Panel',
 		});
@@ -267,6 +269,37 @@ export class PersonalDataErasurePage {
 			page.getByRole('link', {name: objectName});
 		this.webContentRadioButton = page.locator(
 			'input[type="radio"][value="com.liferay.journal.uad"]'
+		);
+	}
+
+	async goToReviewData({
+		applicationKey,
+		scope,
+		uadRegistryKey,
+		userId,
+	}: {
+		applicationKey: string;
+		scope: string;
+		uadRegistryKey: string;
+		userId: string;
+	}) {
+		const namespace =
+			'_com_liferay_user_associated_data_web_portlet_UserAssociatedData_';
+
+		const searchParams = new URLSearchParams({
+			[`${namespace}applicationKey`]: applicationKey,
+			[`${namespace}mvcRenderCommandName`]:
+				'/user_associated_data/review_uad_data',
+			[`${namespace}p_u_i_d`]: userId,
+			[`${namespace}scope`]: scope,
+			[`${namespace}uadRegistryKey`]: uadRegistryKey,
+			p_p_id: 'com_liferay_user_associated_data_web_portlet_UserAssociatedData',
+			p_p_lifecycle: '0',
+			p_p_state: 'maximized',
+		});
+
+		await this.page.goto(
+			`/group/control_panel/manage?${searchParams.toString()}`
 		);
 	}
 }
