@@ -18,24 +18,7 @@
 
 					String chatProviderSecretKey = GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_SECRET_KEY));
 
-					String jwtToken = Jwts.builder(
-					).setHeaderParam(
-						"alg", SignatureAlgorithm.HS256.getValue()
-					).setHeaderParam(
-						"kid", clickToChatConfiguration.chatProviderKeyId()
-					).setHeaderParam(
-						"typ", "JWT"
-					).claim(
-						"email", user.getEmailAddress()
-					).claim(
-						"external_id", String.valueOf(user.getUserId())
-					).claim(
-						"name", user.getFullName()
-					).claim(
-						"scope", "user"
-					).signWith(
-						Keys.hmacShaKeyFor(chatProviderSecretKey.getBytes(StandardCharsets.UTF_8)), SignatureAlgorithm.HS256
-					).compact();
+					String jwtToken = ZendeskWebWidgetUtil.getJWT(clickToChatConfiguration.chatProviderKeyId(), chatProviderSecretKey, user);
 					%>
 
 					zE('messenger', 'loginUser', (callback) => {
