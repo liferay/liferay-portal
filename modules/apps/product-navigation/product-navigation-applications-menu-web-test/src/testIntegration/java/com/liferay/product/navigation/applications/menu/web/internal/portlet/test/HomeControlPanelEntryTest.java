@@ -67,23 +67,23 @@ public class HomeControlPanelEntryTest {
 	}
 
 	@Test
-	public void testHasAccessPermission() throws Exception {
-		_testHasAccessPermission(
-			_APPLICATIONS_HOME_PORTLET_ID,
-			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS,
-			AnnouncementsPortletKeys.ANNOUNCEMENTS_ADMIN);
-		_testHasAccessPermission(
+	public void testHasPermissionImplicitlyGranted() throws Exception {
+		_testHasPermissionImplicitlyGranted(
 			"com_liferay_commerce_home_web_internal_portlet_" +
 				"CommerceHomePortlet",
 			PanelCategoryKeys.COMMERCE, CPPortletKeys.CP_DEFINITIONS);
-		_testHasAccessPermission(
+		_testHasPermissionImplicitlyGranted(
 			"com_liferay_control_panel_home_web_internal_portlet_" +
 				"ControlPanelHomePortlet",
 			PanelCategoryKeys.CONTROL_PANEL, PortletKeys.USER_GROUPS_ADMIN);
+		_testHasPermissionImplicitlyGranted(
+			_APPLICATIONS_HOME_PORTLET_ID,
+			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS,
+			AnnouncementsPortletKeys.ANNOUNCEMENTS_ADMIN);
 	}
 
 	@Test
-	public void testHasAccessPermissionWithPanelAppShowFilter()
+	public void testHasPermissionImplicitlyGrantedWithPanelAppShowFilter()
 		throws Exception {
 
 		_addResourcePermission(
@@ -139,7 +139,8 @@ public class HomeControlPanelEntryTest {
 			}
 		}
 
-		throw new AssertionError("No panel app for portlet " + portletId);
+		throw new AssertionError(
+			"No panel app was found for portlet " + portletId);
 	}
 
 	private void _removeResourcePermission(String resourceName, String actionId)
@@ -150,7 +151,7 @@ public class HomeControlPanelEntryTest {
 			String.valueOf(TestPropsValues.getCompanyId()), actionId);
 	}
 
-	private void _testHasAccessPermission(
+	private void _testHasPermissionImplicitlyGranted(
 			String homePortletId, String panelCategoryKey, String portletId)
 		throws Exception {
 

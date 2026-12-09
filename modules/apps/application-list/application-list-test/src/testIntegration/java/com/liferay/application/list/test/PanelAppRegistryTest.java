@@ -72,7 +72,6 @@ public class PanelAppRegistryTest {
 			PanelCategoryKeys.APPLICATIONS_MENU_APPLICATIONS, permissionChecker,
 			user.getGroup());
 
-		Assert.assertNotNull(panelApp);
 		Assert.assertNotEquals(
 			ApplicationsMenuTestPortletKeys.APPLICATIONS_MENU_TEST_PORTLET,
 			panelApp.getPortletId());
