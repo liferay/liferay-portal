@@ -5,16 +5,28 @@
 
 package com.liferay.portal.search.significance;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
+ * @author Michael C. Han
  * @author André de Oliveira
  */
-@ProviderType
-public interface ChiSquareSignificanceHeuristic extends SignificanceHeuristic {
+public class ChiSquareSignificanceHeuristic implements SignificanceHeuristic {
 
-	public boolean isBackgroundIsSuperset();
+	public ChiSquareSignificanceHeuristic(
+		boolean backgroundIsSuperset, boolean includeNegatives) {
 
-	public boolean isIncludeNegatives();
+		_backgroundIsSuperset = backgroundIsSuperset;
+		_includeNegatives = includeNegatives;
+	}
+
+	public boolean isBackgroundIsSuperset() {
+		return _backgroundIsSuperset;
+	}
+
+	public boolean isIncludeNegatives() {
+		return _includeNegatives;
+	}
+
+	private final boolean _backgroundIsSuperset;
+	private final boolean _includeNegatives;
 
 }

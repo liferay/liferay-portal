@@ -5,15 +5,20 @@
 
 package com.liferay.portal.search.significance;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Michael C. Han
  * @author André de Oliveira
  */
-@ProviderType
-public interface GNDSignificanceHeuristic extends SignificanceHeuristic {
+public class GNDSignificanceHeuristic implements SignificanceHeuristic {
 
-	public boolean isBackgroundIsSuperset();
+	public GNDSignificanceHeuristic(boolean backgroundIsSuperset) {
+		_backgroundIsSuperset = backgroundIsSuperset;
+	}
+
+	public boolean isBackgroundIsSuperset() {
+		return _backgroundIsSuperset;
+	}
+
+	private final boolean _backgroundIsSuperset;
 
 }

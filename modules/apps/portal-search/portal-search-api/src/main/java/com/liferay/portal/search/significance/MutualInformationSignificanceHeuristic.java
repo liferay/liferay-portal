@@ -5,18 +5,29 @@
 
 package com.liferay.portal.search.significance;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Michael C. Han
  * @author André de Oliveira
  */
-@ProviderType
-public interface MutualInformationSignificanceHeuristic
-	extends SignificanceHeuristic {
+public class MutualInformationSignificanceHeuristic
+	implements SignificanceHeuristic {
 
-	public boolean isBackgroundIsSuperset();
+	public MutualInformationSignificanceHeuristic(
+		boolean backgroundIsSuperset, boolean includeNegatives) {
 
-	public boolean isIncludeNegatives();
+		_backgroundIsSuperset = backgroundIsSuperset;
+		_includeNegatives = includeNegatives;
+	}
+
+	public boolean isBackgroundIsSuperset() {
+		return _backgroundIsSuperset;
+	}
+
+	public boolean isIncludeNegatives() {
+		return _includeNegatives;
+	}
+
+	private final boolean _backgroundIsSuperset;
+	private final boolean _includeNegatives;
 
 }

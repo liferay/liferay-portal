@@ -5,13 +5,10 @@
 
 package com.liferay.portal.search.significance;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Michael C. Han
  * @author André de Oliveira
  */
-@ProviderType
-public interface PercentageScoreSignificanceHeuristic
-	extends SignificanceHeuristic {
+public class PercentageScoreSignificanceHeuristic
+	implements SignificanceHeuristic {
 }

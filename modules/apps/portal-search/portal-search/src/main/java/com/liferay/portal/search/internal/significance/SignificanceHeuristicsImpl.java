@@ -26,36 +26,36 @@ public class SignificanceHeuristicsImpl implements SignificanceHeuristics {
 	public ChiSquareSignificanceHeuristic chiSquare(
 		boolean backgroundIsSuperset, boolean includeNegatives) {
 
-		return new ChiSquareSignificanceHeuristicImpl(
+		return new ChiSquareSignificanceHeuristic(
 			backgroundIsSuperset, includeNegatives);
 	}
 
 	@Override
 	public GNDSignificanceHeuristic gnd(boolean backgroundIsSuperset) {
-		return new GNDSignificanceHeuristicImpl(backgroundIsSuperset);
+		return new GNDSignificanceHeuristic(backgroundIsSuperset);
 	}
 
 	@Override
 	public JLHScoreSignificanceHeuristic jlhScore() {
-		return new JLHScoreSignificanceHeuristicImpl();
+		return new JLHScoreSignificanceHeuristic();
 	}
 
 	@Override
 	public MutualInformationSignificanceHeuristic mutualInformation(
 		boolean backgroundIsSuperset, boolean includeNegatives) {
 
-		return new MutualInformationSignificanceHeuristicImpl(
+		return new MutualInformationSignificanceHeuristic(
 			backgroundIsSuperset, includeNegatives);
 	}
 
 	@Override
 	public PercentageScoreSignificanceHeuristic percentageScore() {
-		return new PercentageScoreSignificanceHeuristicImpl();
+		return new PercentageScoreSignificanceHeuristic();
 	}
 
 	@Override
 	public ScriptSignificanceHeuristic script(Script script) {
-		return new ScriptSignificanceHeuristicImpl(script);
+		return new ScriptSignificanceHeuristic(script);
 	}
 
 }
