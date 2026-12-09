@@ -2141,6 +2141,42 @@ test(
 );
 
 test(
+	'Account names are shown as text when selecting accounts to filter account users',
+	{tag: ['@LPD-119839']},
+	async ({accountUsersAccountSelectorPage, accountUsersPage, apiHelpers}) => {
+		const imageId = 'image' + getRandomString();
+
+		const account = await apiHelpers.headlessAdminUser.postAccount({
+			name: `<img id="${imageId}" src="x">`,
+			type: 'business',
+		});
+
+		await accountUsersPage.goto();
+
+		await expect(async () => {
+			await accountUsersPage.usersTable.filterButton.click({
+				timeout: 1000,
+			});
+
+			await expect(
+				accountUsersPage.usersTable.filterMenuItem('Selected Accounts')
+			).toBeVisible({timeout: 1000});
+		}).toPass();
+
+		await accountUsersPage.usersTable
+			.filterMenuItem('Selected Accounts')
+			.click({force: true});
+
+		await expect(
+			accountUsersAccountSelectorPage.accountsTable.cell(account.name)
+		).toBeVisible();
+		await expect(
+			accountUsersAccountSelectorPage.frame.locator(`#${imageId}`)
+		).toHaveCount(0);
+	}
+);
+
+test(
 	'Can filter account users by status',
 	{tag: ['@LPD-48750']},
 	async ({accountUsersPage, apiHelpers, page}) => {
