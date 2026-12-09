@@ -114,21 +114,6 @@ public class DLAppHelperLocalServiceWrapper
 			userId, fileEntry, incrementCounter);
 	}
 
-	@Override
-	public java.util.List
-		<com.liferay.document.library.kernel.model.DLFileShortcut>
-			getGroupFileShortcuts(long groupId) {
-
-		return _dlAppHelperLocalService.getGroupFileShortcuts(groupId);
-	}
-
-	@Override
-	public java.util.List<com.liferay.portal.kernel.repository.model.FileEntry>
-		getNoAssetFileEntries() {
-
-		return _dlAppHelperLocalService.getNoAssetFileEntries();
-	}
-
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -402,4 +387,4 @@ public class DLAppHelperLocalServiceWrapper
 	private DLAppHelperLocalService _dlAppHelperLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1679531892
+// LIFERAY-SERVICE-BUILDER-HASH:1078718295

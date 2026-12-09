@@ -104,18 +104,6 @@ public class DLAppHelperLocalServiceUtil {
 		getService().getFileAsStream(userId, fileEntry, incrementCounter);
 	}
 
-	public static List<com.liferay.document.library.kernel.model.DLFileShortcut>
-		getGroupFileShortcuts(long groupId) {
-
-		return getService().getGroupFileShortcuts(groupId);
-	}
-
-	public static List<com.liferay.portal.kernel.repository.model.FileEntry>
-		getNoAssetFileEntries() {
-
-		return getService().getNoAssetFileEntries();
-	}
-
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -362,4 +350,4 @@ public class DLAppHelperLocalServiceUtil {
 	private static volatile DLAppHelperLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-964732356
+// LIFERAY-SERVICE-BUILDER-HASH:-877025335

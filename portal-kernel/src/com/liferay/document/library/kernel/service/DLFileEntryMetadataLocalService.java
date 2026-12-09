@@ -241,9 +241,6 @@ public interface DLFileEntryMetadataLocalService
 		String uuid, long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DLFileEntryMetadata fetchFileEntryMetadata(long fileEntryMetadataId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DLFileEntryMetadata fetchFileEntryMetadata(
 		long ddmStructureId, long fileVersionId);
 
@@ -301,10 +298,6 @@ public interface DLFileEntryMetadataLocalService
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getDLFileEntryMetadatasCount();
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public DLFileEntryMetadata getFileEntryMetadata(long fileEntryMetadataId)
-		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public DLFileEntryMetadata getFileEntryMetadata(
@@ -386,4 +379,4 @@ public interface DLFileEntryMetadataLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:913475399
+// LIFERAY-SERVICE-BUILDER-HASH:176318421

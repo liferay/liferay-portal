@@ -171,25 +171,10 @@ public class DLFileShortcutLocalServiceWrapper
 	}
 
 	@Override
-	public void deleteFileShortcut(String externalReferenceCode, long groupId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_dlFileShortcutLocalService.deleteFileShortcut(
-			externalReferenceCode, groupId);
-	}
-
-	@Override
 	public void deleteFileShortcuts(long toFileEntryId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		_dlFileShortcutLocalService.deleteFileShortcuts(toFileEntryId);
-	}
-
-	@Override
-	public void deleteFileShortcuts(long groupId, long folderId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_dlFileShortcutLocalService.deleteFileShortcuts(groupId, folderId);
 	}
 
 	@Override
@@ -642,4 +627,4 @@ public class DLFileShortcutLocalServiceWrapper
 	private DLFileShortcutLocalService _dlFileShortcutLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2114302384
+// LIFERAY-SERVICE-BUILDER-HASH:1623170313

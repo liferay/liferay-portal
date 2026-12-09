@@ -261,12 +261,6 @@ public class DLFileEntryMetadataLocalServiceUtil {
 	}
 
 	public static DLFileEntryMetadata fetchFileEntryMetadata(
-		long fileEntryMetadataId) {
-
-		return getService().fetchFileEntryMetadata(fileEntryMetadataId);
-	}
-
-	public static DLFileEntryMetadata fetchFileEntryMetadata(
 		long ddmStructureId, long fileVersionId) {
 
 		return getService().fetchFileEntryMetadata(
@@ -342,13 +336,6 @@ public class DLFileEntryMetadataLocalServiceUtil {
 	 */
 	public static int getDLFileEntryMetadatasCount() {
 		return getService().getDLFileEntryMetadatasCount();
-	}
-
-	public static DLFileEntryMetadata getFileEntryMetadata(
-			long fileEntryMetadataId)
-		throws PortalException {
-
-		return getService().getFileEntryMetadata(fileEntryMetadataId);
 	}
 
 	public static DLFileEntryMetadata getFileEntryMetadata(
@@ -463,4 +450,4 @@ public class DLFileEntryMetadataLocalServiceUtil {
 	private static volatile DLFileEntryMetadataLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2049131744
+// LIFERAY-SERVICE-BUILDER-HASH:-1855331082

@@ -296,14 +296,6 @@ public class DLFileEntryMetadataLocalServiceWrapper
 
 	@Override
 	public DLFileEntryMetadata fetchFileEntryMetadata(
-		long fileEntryMetadataId) {
-
-		return _dlFileEntryMetadataLocalService.fetchFileEntryMetadata(
-			fileEntryMetadataId);
-	}
-
-	@Override
-	public DLFileEntryMetadata fetchFileEntryMetadata(
 		long ddmStructureId, long fileVersionId) {
 
 		return _dlFileEntryMetadataLocalService.fetchFileEntryMetadata(
@@ -386,14 +378,6 @@ public class DLFileEntryMetadataLocalServiceWrapper
 	@Override
 	public int getDLFileEntryMetadatasCount() {
 		return _dlFileEntryMetadataLocalService.getDLFileEntryMetadatasCount();
-	}
-
-	@Override
-	public DLFileEntryMetadata getFileEntryMetadata(long fileEntryMetadataId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _dlFileEntryMetadataLocalService.getFileEntryMetadata(
-			fileEntryMetadataId);
 	}
 
 	@Override
@@ -555,4 +539,4 @@ public class DLFileEntryMetadataLocalServiceWrapper
 	private DLFileEntryMetadataLocalService _dlFileEntryMetadataLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-757170373
+// LIFERAY-SERVICE-BUILDER-HASH:-1169032011

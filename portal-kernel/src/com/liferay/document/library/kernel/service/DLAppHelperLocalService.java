@@ -6,7 +6,6 @@
 package com.liferay.document.library.kernel.service;
 
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.dao.orm.Property;
@@ -94,12 +93,6 @@ public interface DLAppHelperLocalService extends BaseLocalService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public void getFileAsStream(
 		long userId, FileEntry fileEntry, boolean incrementCounter);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<FileEntry> getNoAssetFileEntries();
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -214,4 +207,4 @@ public interface DLAppHelperLocalService extends BaseLocalService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1944220548
+// LIFERAY-SERVICE-BUILDER-HASH:-846460321

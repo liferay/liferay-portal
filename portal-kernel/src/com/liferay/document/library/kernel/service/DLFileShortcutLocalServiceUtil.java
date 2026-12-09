@@ -164,23 +164,10 @@ public class DLFileShortcutLocalServiceUtil {
 		getService().deleteFileShortcut(fileShortcutId);
 	}
 
-	public static void deleteFileShortcut(
-			String externalReferenceCode, long groupId)
-		throws PortalException {
-
-		getService().deleteFileShortcut(externalReferenceCode, groupId);
-	}
-
 	public static void deleteFileShortcuts(long toFileEntryId)
 		throws PortalException {
 
 		getService().deleteFileShortcuts(toFileEntryId);
-	}
-
-	public static void deleteFileShortcuts(long groupId, long folderId)
-		throws PortalException {
-
-		getService().deleteFileShortcuts(groupId, folderId);
 	}
 
 	public static void deleteFileShortcuts(
@@ -549,4 +536,4 @@ public class DLFileShortcutLocalServiceUtil {
 	private static volatile DLFileShortcutLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-112082884
+// LIFERAY-SERVICE-BUILDER-HASH:996831773

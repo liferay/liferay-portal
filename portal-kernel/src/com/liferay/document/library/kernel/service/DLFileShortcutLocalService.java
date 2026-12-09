@@ -157,13 +157,7 @@ public interface DLFileShortcutLocalService
 
 	public void deleteFileShortcut(long fileShortcutId) throws PortalException;
 
-	public void deleteFileShortcut(String externalReferenceCode, long groupId)
-		throws PortalException;
-
 	public void deleteFileShortcuts(long toFileEntryId) throws PortalException;
-
-	public void deleteFileShortcuts(long groupId, long folderId)
-		throws PortalException;
 
 	public void deleteFileShortcuts(
 			long groupId, long folderId, boolean includeTrashedEntries)
@@ -440,4 +434,4 @@ public interface DLFileShortcutLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1025755485
+// LIFERAY-SERVICE-BUILDER-HASH:-82080127
