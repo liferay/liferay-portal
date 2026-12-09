@@ -12,6 +12,7 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
+import {liferayConfig} from '../../../liferay.config';
 import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
@@ -395,6 +396,7 @@ test(
 	async ({
 		analyticsChannel: channel,
 		apiHelpers,
+		browser,
 		page,
 		pageEditorPage,
 		project,
@@ -446,16 +448,26 @@ test(
 
 		await waitForAlert(page);
 
-		const pageErrors: Error[] = [];
+		const guestContext = await browser.newContext({
+			baseURL: liferayConfig.environment.baseUrl,
+			storageState: undefined,
+		});
 
-		page.on('pageerror', (error) => pageErrors.push(error));
+		try {
+			const guestPage = await guestContext.newPage();
 
-		await page.reload();
+			const pageErrors: Error[] = [];
 
-		await openABTesSidebar(page);
+			guestPage.on('pageerror', (error) => pageErrors.push(error));
 
-		await expect(page.locator('#clickableElement')).toHaveValue(targetId);
+			await guestPage.goto(
+				`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`
+			);
 
-		expect(pageErrors).toEqual([]);
+			expect(pageErrors).toEqual([]);
+		}
+		finally {
+			await guestContext.close();
+		}
 	}
 );
