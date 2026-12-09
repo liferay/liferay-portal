@@ -28,7 +28,6 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
-import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -369,9 +368,6 @@ public class FragmentEntryLinkManagerTest {
 
 	@Inject
 	private LayoutStructureProvider _layoutStructureProvider;
-
-	@Inject
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	@Inject
 	private Portal _portal;

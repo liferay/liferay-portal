@@ -21,7 +21,6 @@ import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -523,9 +522,6 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
-
-	@Inject
-	private JSONFactory _jsonFactory;
 
 	private Layout _layout;
 

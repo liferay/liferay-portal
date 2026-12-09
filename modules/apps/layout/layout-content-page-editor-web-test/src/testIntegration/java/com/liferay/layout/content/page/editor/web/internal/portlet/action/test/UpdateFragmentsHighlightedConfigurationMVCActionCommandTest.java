@@ -52,7 +52,6 @@ import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
-import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.portlet.ActionRequest;
 
@@ -332,8 +331,5 @@ public class UpdateFragmentsHighlightedConfigurationMVCActionCommandTest {
 		filter = "mvc.command.name=/layout_content_page_editor/update_fragments_highlighted_configuration"
 	)
 	private MVCActionCommand _mvcActionCommand;
-
-	@Inject
-	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }
