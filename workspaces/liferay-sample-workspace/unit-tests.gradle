@@ -10,7 +10,6 @@ gradle.allprojects {
 			testImplementation group: "com.liferay", name: "org.jabsorb"
 			testImplementation group: "com.liferay.portal", name: "com.liferay.portal.test"
 			testImplementation group: "commons-lang", name: "commons-lang"
-			testImplementation group: "junit", name: "junit"
 			testImplementation group: "org.apache.logging.log4j", name: "log4j-api"
 			testImplementation group: "org.apache.logging.log4j", name: "log4j-core"
 			testImplementation group: "org.jodd", name: "jodd-json"
@@ -36,6 +35,12 @@ gradle.allprojects {
 			}
 
 			classpath = portalImplArtifactView.files + classpath
+		}
+	}
+
+	pluginManager.withPlugin("java") {
+		dependencies {
+			testImplementation group: "junit", name: "junit"
 		}
 	}
 }
