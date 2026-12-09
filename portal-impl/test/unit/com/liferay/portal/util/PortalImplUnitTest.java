@@ -800,102 +800,10 @@ public class PortalImplUnitTest {
 
 	@Test
 	public void testIsValidResourceId() {
-		Assert.assertTrue(_portalImpl.isValidResourceId("%252fview.jsp"));
-		Assert.assertTrue(_portalImpl.isValidResourceId("%2fview.jsp"));
-		Assert.assertTrue(_portalImpl.isValidResourceId("/view.jsp"));
-
-		Assert.assertTrue(
-			_portalImpl.isValidResourceId("/html/icons;x/default.png"));
-		Assert.assertTrue(_portalImpl.isValidResourceId("/view.jsp;x"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%252fMETA-INF%252fMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%2fMETA-INF%2fMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/META-INF/MANIFEST.MF"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%252fMETA-INF%255cMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%2fMETA-INF%5cMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/META-INF\\MANIFEST.MF"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%255cMETA-INF%252fMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%5cMETA-INF%2fMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("\\META-INF/MANIFEST.MF"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%255cMETA-INF%255cMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%5cMETA-INF%5cMANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("\\META-INF\\MANIFEST.MF"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/META-INF;/MANIFEST.MF"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/META-INF;x\\MANIFEST.MF"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%252fWEB-INF%252fweb.xml"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%2fWEB-INF%2fweb.xml"));
-		Assert.assertFalse(_portalImpl.isValidResourceId("/WEB-INF/web.xml"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%252fWEB-INF%255cweb.xml"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%2fWEB-INF%5cweb.xml"));
-		Assert.assertFalse(_portalImpl.isValidResourceId("/WEB-INF\\web.xml"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%255cWEB-INF%252fweb.xml"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%5cWEB-INF%2fweb.xml"));
-		Assert.assertFalse(_portalImpl.isValidResourceId("\\WEB-INF/web.xml"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%255cWEB-INF%255cweb.xml"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("%5cWEB-INF%5cweb.xml"));
-		Assert.assertFalse(_portalImpl.isValidResourceId("\\WEB-INF\\web.xml"));
-
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId(
-				"/%3bx%5c..%5cWEB-INF;y/web.xml;.jsp"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/WEB-INF%253b/web.xml%253b.jsp"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/WEB-INF%3b/web.xml%3b.jsp"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("/WEB-INF;/web.xml;.jsp"));
-		Assert.assertFalse(
-			_portalImpl.isValidResourceId("\\WEB-INF;x\\web.xml"));
-
-		Assert.assertTrue(_portalImpl.isValidResourceId("%25252525252525252f"));
-
-		StringBundler sb = new StringBundler();
-
-		sb.append("%");
-
-		for (int i = 0; i < 100000; i++) {
-			sb.append("25");
-		}
-
-		sb.append("2f");
-
-		Assert.assertFalse(_portalImpl.isValidResourceId(sb.toString()));
-
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				HttpComponentsUtil.class.getName(), LoggerTestUtil.OFF)) {
-
-			Assert.assertFalse(_portalImpl.isValidResourceId("%view.jsp"));
-		}
+		_testIsValidResourceIdWithMETAINF();
+		_testIsValidResourceIdWithNestedEncoding();
+		_testIsValidResourceIdWithValidPath();
+		_testIsValidResourceIdWithWEBINF();
 	}
 
 	@Test
@@ -1215,6 +1123,102 @@ public class PortalImplUnitTest {
 		setPropsValuesValue("WEB_SERVER_FORWARDED_HOST_ENABLED", true);
 		setPropsValuesValue(
 			"WEB_SERVER_FORWARDED_HOST_HEADER", forwaredHostHeader);
+	}
+
+	private void _testIsValidResourceIdWithMETAINF() {
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%252fMETA-INF%252fMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%252fMETA-INF%255cMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%255cMETA-INF%252fMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%255cMETA-INF%255cMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%2fMETA-INF%2fMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%2fMETA-INF%5cMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%5cMETA-INF%2fMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%5cMETA-INF%5cMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/META-INF/MANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/META-INF;/MANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/META-INF;x\\MANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/META-INF\\MANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("\\META-INF/MANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("\\META-INF\\MANIFEST.MF"));
+	}
+
+	private void _testIsValidResourceIdWithNestedEncoding() {
+		Assert.assertTrue(_portalImpl.isValidResourceId("%25252525252525252f"));
+
+		StringBundler sb = new StringBundler();
+
+		sb.append("%");
+
+		for (int i = 0; i < 100000; i++) {
+			sb.append("25");
+		}
+
+		sb.append("2f");
+
+		Assert.assertFalse(_portalImpl.isValidResourceId(sb.toString()));
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				HttpComponentsUtil.class.getName(), LoggerTestUtil.OFF)) {
+
+			Assert.assertFalse(_portalImpl.isValidResourceId("%view.jsp"));
+		}
+	}
+
+	private void _testIsValidResourceIdWithValidPath() {
+		Assert.assertTrue(_portalImpl.isValidResourceId("%252fview.jsp"));
+		Assert.assertTrue(_portalImpl.isValidResourceId("%2fview.jsp"));
+		Assert.assertTrue(
+			_portalImpl.isValidResourceId("/html/icons;x/default.png"));
+		Assert.assertTrue(_portalImpl.isValidResourceId("/view.jsp"));
+		Assert.assertTrue(_portalImpl.isValidResourceId("/view.jsp;x"));
+	}
+
+	private void _testIsValidResourceIdWithWEBINF() {
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%252fWEB-INF%252fweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%252fWEB-INF%255cweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%255cWEB-INF%252fweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%255cWEB-INF%255cweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%2fWEB-INF%2fweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%2fWEB-INF%5cweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%5cWEB-INF%2fweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%5cWEB-INF%5cweb.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId(
+				"/%3bx%5c..%5cWEB-INF;y/web.xml;.jsp"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/WEB-INF%253b/web.xml%253b.jsp"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/WEB-INF%3b/web.xml%3b.jsp"));
+		Assert.assertFalse(_portalImpl.isValidResourceId("/WEB-INF/web.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/WEB-INF;/web.xml;.jsp"));
+		Assert.assertFalse(_portalImpl.isValidResourceId("/WEB-INF\\web.xml"));
+		Assert.assertFalse(_portalImpl.isValidResourceId("\\WEB-INF/web.xml"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("\\WEB-INF;x\\web.xml"));
+		Assert.assertFalse(_portalImpl.isValidResourceId("\\WEB-INF\\web.xml"));
 	}
 
 	private final MockedStatic<GroupLocalServiceUtil>
