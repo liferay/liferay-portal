@@ -5,6 +5,7 @@
 
 package com.liferay.portal.spring.aop;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.aop.AopMethodInvocation;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
@@ -52,7 +53,7 @@ public class RetryAdvice extends ChainableMethodAdvice {
 		Class<? extends RetryAcceptor> clazz = retry.acceptor();
 
 		try {
-			RetryAcceptor retryAcceptor = clazz.newInstance();
+			RetryAcceptor retryAcceptor = ReflectionUtil.newInstance(clazz);
 
 			return new RetryContext(retryAcceptor, properties, retries);
 		}

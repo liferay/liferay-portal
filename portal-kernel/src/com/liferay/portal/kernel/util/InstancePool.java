@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.util;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -39,7 +40,7 @@ public class InstancePool {
 		try {
 			Class<?> clazz = portalClassLoader.loadClass(className);
 
-			instance = clazz.newInstance();
+			instance = ReflectionUtil.newInstance(clazz);
 
 			_instances.put(className, instance);
 		}
@@ -59,7 +60,7 @@ public class InstancePool {
 			try {
 				Class<?> clazz = contextClassLoader.loadClass(className);
 
-				instance = clazz.newInstance();
+				instance = ReflectionUtil.newInstance(clazz);
 
 				_instances.put(className, instance);
 			}

@@ -5,6 +5,8 @@
 
 package com.liferay.portal.kernel.util;
 
+import com.liferay.petra.reflect.ReflectionUtil;
+
 import java.lang.reflect.Constructor;
 
 /**
@@ -55,7 +57,7 @@ public class InstanceFactory {
 			return constructor.newInstance(arguments);
 		}
 
-		return clazz.newInstance();
+		return ReflectionUtil.newInstance(clazz);
 	}
 
 	public static Object newInstance(String className) throws Exception {

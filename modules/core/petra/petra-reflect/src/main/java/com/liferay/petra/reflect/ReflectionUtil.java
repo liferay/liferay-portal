@@ -8,7 +8,9 @@ package com.liferay.petra.reflect;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import java.util.LinkedHashSet;
@@ -253,6 +255,19 @@ public class ReflectionUtil {
 		}
 
 		return interfaceClasses.toArray(new Class<?>[0]);
+	}
+
+	public static <T> T newInstance(Class<T> clazz)
+		throws ReflectiveOperationException {
+
+		try {
+			Constructor<T> constructor = clazz.getDeclaredConstructor();
+
+			return constructor.newInstance();
+		}
+		catch (InvocationTargetException invocationTargetException) {
+			return throwException(invocationTargetException.getCause());
+		}
 	}
 
 	public static <T> T throwException(Throwable throwable) {
