@@ -773,13 +773,13 @@ public class PlaywrightBatchTestClassGroupTest
 
 		jobProperties.setProperty("test.relevant.changes", "false");
 
+		Set<File> testClassFiles = new HashSet<>();
+
 		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
 			new PlaywrightBatchTestClassGroup(
 				"playwright-js-tomcat101-postgresql163",
 				BatchTestClassGroupTestUtil.getPortalTestClassJob(
 					jobProperties, Collections.emptyList(), workingDirectory));
-
-		Set<File> testClassFiles = new HashSet<>();
 
 		for (TestClass testClass :
 				playwrightBatchTestClassGroup.getTestClasses()) {

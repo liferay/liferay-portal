@@ -710,11 +710,11 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		File packageJSONFile = new File(playwrightBaseDir, "package.json");
 
 		String playwrightVersion = _getPlaywrightVersion(
-			packageJSONFile, "devDependencies");
+			"devDependencies", packageJSONFile);
 
 		if (playwrightVersion == null) {
 			playwrightVersion = _getPlaywrightVersion(
-				packageJSONFile, "dependencies");
+				"dependencies", packageJSONFile);
 		}
 
 		File workspaceDir = _getWorkspaceDir(playwrightBaseDir);
@@ -724,8 +724,8 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		}
 
 		String liferayOverridesPlaywrightVersion = _getPlaywrightVersion(
-			new File(workspaceDir, "playwright-custom/package.json"),
-			"liferayOverrides");
+			"liferayOverrides",
+			new File(workspaceDir, "playwright-custom/package.json"));
 
 		if (liferayOverridesPlaywrightVersion != null) {
 			return liferayOverridesPlaywrightVersion;
@@ -734,7 +734,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		return playwrightVersion;
 	}
 
-	private String _getPlaywrightVersion(File packageJSONFile, String key) {
+	private String _getPlaywrightVersion(String key, File packageJSONFile) {
 		if (!packageJSONFile.exists()) {
 			return null;
 		}
