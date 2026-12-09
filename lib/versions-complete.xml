@@ -146,42 +146,6 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.click.to.chat.web.jar!jjwt-api.jar</file-name>
-				<version>0.11.2</version>
-				<project-name>JJWT :: API</project-name>
-				<project-url>https://github.com/jwtk/jjwt</project-url>
-				<licenses>
-					<license>
-						<license-name>Apache License, Version 2.0</license-name>
-						<license-url>http://www.apache.org/licenses/LICENSE-2.0</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.click.to.chat.web.jar!jjwt-impl.jar</file-name>
-				<version>0.11.2</version>
-				<project-name>JJWT :: Impl</project-name>
-				<project-url>https://github.com/jwtk/jjwt</project-url>
-				<licenses>
-					<license>
-						<license-name>Apache License, Version 2.0</license-name>
-						<license-url>http://www.apache.org/licenses/LICENSE-2.0</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
-				<file-name>com.liferay.click.to.chat.web.jar!jjwt-jackson.jar</file-name>
-				<version>0.11.2</version>
-				<project-name>JJWT :: Extensions :: Jackson</project-name>
-				<project-url>https://github.com/jwtk/jjwt</project-url>
-				<licenses>
-					<license>
-						<license-name>Apache License, Version 2.0</license-name>
-						<license-url>http://www.apache.org/licenses/LICENSE-2.0</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
 				<file-name>com.liferay.comment.sanitizer.jar!owasp-java-html-sanitizer.jar</file-name>
 				<version>20261110.1</version>
 				<project-name>OWASP Java HTML Sanitizer</project-name>
