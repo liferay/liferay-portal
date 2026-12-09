@@ -1,6 +1,6 @@
 [#assign
 	layoutSet = themeDisplay.getLayoutSet()
-	layoutSetDisplayURL = portal.getLayoutSetDisplayURL(layoutSet, true)
+	layoutSetDisplayURL = getLayoutSetDisplayURLFunction.apply(layoutSet, true)
 	layoutSetCanonicalURL = portal.getCanonicalURL(layoutSetDisplayURL, themeDisplay, layout)
 	navClass = "light-nav"
 /]
