@@ -203,6 +203,7 @@ public class LiferayEnvironmentProviderImpl
 			_getInteger("effectiveReplicas", status),
 			_getString("environmentId", status),
 			_getString("environmentName", spec),
+			_getString("lastActivationWorkflowName", status),
 			_toDate(license.get("lastVerified")),
 			_toLiferayEnvironmentConditions(status.get("conditions")),
 			_getInteger("maxClusterNodes", license), objectMeta.getName(),

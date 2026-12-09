@@ -129,6 +129,7 @@ public class LiferayEnvironmentProviderImplTest {
 		int effectiveReplicas = RandomTestUtil.randomInt();
 		String environmentId = RandomTestUtil.randomString();
 		String environmentName = RandomTestUtil.randomString();
+		String lastActivationWorkflowName = RandomTestUtil.randomString();
 		Instant lastTransitionInstant1 = _INSTANT.minus(Duration.ofHours(1));
 		Instant lastTransitionInstant2 = _INSTANT.minus(Duration.ofHours(2));
 		Instant lastVerifiedInstant = _INSTANT.minus(Duration.ofMinutes(5));
@@ -155,6 +156,7 @@ public class LiferayEnvironmentProviderImplTest {
 							lastTransitionInstant2, null, reason2, "True",
 							type2)),
 					effectiveReplicas, environmentId,
+					lastActivationWorkflowName,
 					_toLicenseMap(
 						lastVerifiedInstant, maxClusterNodes,
 						validUntilInstant))));
@@ -175,6 +177,9 @@ public class LiferayEnvironmentProviderImplTest {
 			environmentId, liferayEnvironment.getEnvironmentId());
 		Assert.assertEquals(
 			environmentName, liferayEnvironment.getEnvironmentName());
+		Assert.assertEquals(
+			lastActivationWorkflowName,
+			liferayEnvironment.getLastActivationWorkflowName());
 		Assert.assertEquals(
 			Date.from(lastVerifiedInstant),
 			liferayEnvironment.getLastVerifiedDate());
@@ -397,6 +402,7 @@ public class LiferayEnvironmentProviderImplTest {
 		Assert.assertNull(liferayEnvironment.getEffectiveReplicas());
 		Assert.assertNull(liferayEnvironment.getEnvironmentId());
 		Assert.assertNull(liferayEnvironment.getEnvironmentName());
+		Assert.assertNull(liferayEnvironment.getLastActivationWorkflowName());
 		Assert.assertNull(liferayEnvironment.getLastVerifiedDate());
 
 		List<LiferayEnvironmentCondition> liferayEnvironmentConditions =
@@ -570,7 +576,7 @@ public class LiferayEnvironmentProviderImplTest {
 	private Map<String, Object> _toStatusMap(
 		Instant activatedInstant, List<Map<String, Object>> conditions,
 		int effectiveReplicas, String environmentId,
-		Map<String, Object> license) {
+		String lastActivationWorkflowName, Map<String, Object> license) {
 
 		return HashMapBuilder.<String, Object>put(
 			"activatedAt", String.valueOf(activatedInstant)
@@ -580,6 +586,8 @@ public class LiferayEnvironmentProviderImplTest {
 			"effectiveReplicas", effectiveReplicas
 		).put(
 			"environmentId", environmentId
+		).put(
+			"lastActivationWorkflowName", lastActivationWorkflowName
 		).put(
 			"license", license
 		).put(

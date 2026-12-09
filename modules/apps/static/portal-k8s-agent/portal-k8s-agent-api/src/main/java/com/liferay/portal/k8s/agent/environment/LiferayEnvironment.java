@@ -17,7 +17,8 @@ public class LiferayEnvironment {
 
 	public LiferayEnvironment(
 		Date activatedDate, Integer effectiveReplicas, String environmentId,
-		String environmentName, Date lastVerifiedDate,
+		String environmentName, String lastActivationWorkflowName,
+		Date lastVerifiedDate,
 		List<LiferayEnvironmentCondition> liferayEnvironmentConditions,
 		Integer maxClusterNodes, String name, String namespace, boolean offline,
 		String phase, Date validUntilDate) {
@@ -26,6 +27,7 @@ public class LiferayEnvironment {
 		_effectiveReplicas = effectiveReplicas;
 		_environmentId = environmentId;
 		_environmentName = environmentName;
+		_lastActivationWorkflowName = lastActivationWorkflowName;
 		_lastVerifiedDate = lastVerifiedDate;
 		_liferayEnvironmentConditions = Collections.unmodifiableList(
 			liferayEnvironmentConditions);
@@ -51,6 +53,10 @@ public class LiferayEnvironment {
 
 	public String getEnvironmentName() {
 		return _environmentName;
+	}
+
+	public String getLastActivationWorkflowName() {
+		return _lastActivationWorkflowName;
 	}
 
 	public Date getLastVerifiedDate() {
@@ -103,6 +109,7 @@ public class LiferayEnvironment {
 	private final Integer _effectiveReplicas;
 	private final String _environmentId;
 	private final String _environmentName;
+	private final String _lastActivationWorkflowName;
 	private final Date _lastVerifiedDate;
 	private final List<LiferayEnvironmentCondition>
 		_liferayEnvironmentConditions;
