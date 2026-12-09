@@ -54,7 +54,7 @@ public class SearchRequestBuilderImpl implements SearchRequestBuilder {
 		_searchRequestBuilderFactory = searchRequestBuilderFactory;
 		_searchContext = searchContext;
 
-		_facetContext = new FacetContextImpl(searchContext);
+		_facetContext = new FacetContext(searchContext);
 	}
 
 	public SearchRequestBuilderImpl(

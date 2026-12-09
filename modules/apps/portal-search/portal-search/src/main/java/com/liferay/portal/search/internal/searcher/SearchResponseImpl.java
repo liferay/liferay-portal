@@ -18,7 +18,6 @@ import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.hits.SearchHitsBuilder;
 import com.liferay.portal.search.hits.TotalHitsRelation;
-import com.liferay.portal.search.internal.legacy.searcher.FacetContextImpl;
 import com.liferay.portal.search.searcher.FacetContext;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -45,7 +44,7 @@ public class SearchResponseImpl implements SearchResponse, Serializable {
 	public SearchResponseImpl(SearchContext searchContext) {
 		_searchContext = searchContext;
 
-		_facetContextImpl = new FacetContextImpl(searchContext);
+		_facetContext = new FacetContext(searchContext);
 	}
 
 	public void addFederatedSearchResponse(SearchResponse searchResponse) {
@@ -219,14 +218,14 @@ public class SearchResponseImpl implements SearchResponse, Serializable {
 
 	@Override
 	public void withFacetContext(Consumer<FacetContext> facetContextConsumer) {
-		facetContextConsumer.accept(_facetContextImpl);
+		facetContextConsumer.accept(_facetContext);
 	}
 
 	@Override
 	public <T> T withFacetContextGet(
 		Function<FacetContext, T> facetContextFunction) {
 
-		return facetContextFunction.apply(_facetContextImpl);
+		return facetContextFunction.apply(_facetContext);
 	}
 
 	@Override
@@ -254,7 +253,7 @@ public class SearchResponseImpl implements SearchResponse, Serializable {
 	private final Map<String, AggregationResult> _aggregationResultsMap =
 		new LinkedHashMap<>();
 	private long _count;
-	private final FacetContextImpl _facetContextImpl;
+	private final FacetContext _facetContext;
 	private String _federatedSearchKey = StringPool.BLANK;
 	private final Map<String, SearchResponse> _federatedSearchResponsesMap =
 		new LinkedHashMap<>();
