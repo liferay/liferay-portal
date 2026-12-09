@@ -102,156 +102,124 @@ public class FieldConfig {
 		return _requireFieldMatch;
 	}
 
-	public static class Builder implements FieldConfigBuilder {
+	public static class Builder {
 
 		public Builder(String fieldName) {
 			_fieldName = fieldName;
 		}
 
-		@Override
 		public Builder boundaryChars(char... boundaryChars) {
 			_boundaryChars = boundaryChars;
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryMaxScan(Integer boundaryMaxScan) {
 			_boundaryMaxScan = boundaryMaxScan;
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryScannerLocale(String boundaryScannerLocale) {
 			_boundaryScannerLocale = boundaryScannerLocale;
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryScannerType(String boundaryScannerType) {
 			_boundaryScannerType = boundaryScannerType;
 
 			return this;
 		}
 
-		@Override
 		public FieldConfig build() {
 			return new FieldConfig(this);
 		}
 
-		/**
-		 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-		 *             #Builder(String)}
-		 */
-		@Deprecated
-		@Override
-		public Builder field(String field) {
-			_fieldName = field;
-
-			return this;
-		}
-
-		@Override
 		public Builder forceSource(Boolean forceSource) {
 			_forceSource = forceSource;
 
 			return this;
 		}
 
-		@Override
 		public Builder fragmentOffset(Integer fragmentOffset) {
 			_fragmentOffset = fragmentOffset;
 
 			return this;
 		}
 
-		@Override
 		public Builder fragmentSize(Integer fragmentSize) {
 			_fragmentSize = fragmentSize;
 
 			return this;
 		}
 
-		@Override
 		public Builder fragmenter(String fragmenter) {
 			_fragmenter = fragmenter;
 
 			return this;
 		}
 
-		@Override
 		public Builder highlightFilter(Boolean highlightFilter) {
 			_highlightFilter = highlightFilter;
 
 			return this;
 		}
 
-		@Override
 		public Builder highlightQuery(Query highlightQuery) {
 			_highlightQuery = highlightQuery;
 
 			return this;
 		}
 
-		@Override
 		public Builder highlighterType(String highlighterType) {
 			_highlighterType = highlighterType;
 
 			return this;
 		}
 
-		@Override
 		public Builder matchedFields(String... matchedFields) {
 			_matchedFields = matchedFields;
 
 			return this;
 		}
 
-		@Override
 		public Builder noMatchSize(Integer noMatchSize) {
 			_noMatchSize = noMatchSize;
 
 			return this;
 		}
 
-		@Override
 		public Builder numFragments(Integer numFragments) {
 			_numFragments = numFragments;
 
 			return this;
 		}
 
-		@Override
 		public Builder order(String order) {
 			_order = order;
 
 			return this;
 		}
 
-		@Override
 		public Builder phraseLimit(Integer phraseLimit) {
 			_phraseLimit = phraseLimit;
 
 			return this;
 		}
 
-		@Override
 		public Builder postTags(String... postTags) {
 			_postTags = postTags;
 
 			return this;
 		}
 
-		@Override
 		public Builder preTags(String... preTags) {
 			_preTags = preTags;
 
 			return this;
 		}
 
-		@Override
 		public Builder requireFieldMatch(Boolean requireFieldMatch) {
 			_requireFieldMatch = requireFieldMatch;
 
@@ -262,7 +230,7 @@ public class FieldConfig {
 		private Integer _boundaryMaxScan;
 		private String _boundaryScannerLocale;
 		private String _boundaryScannerType;
-		private String _fieldName;
+		private final String _fieldName;
 		private Boolean _forceSource;
 		private Integer _fragmentOffset;
 		private Integer _fragmentSize;

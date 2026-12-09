@@ -7,7 +7,7 @@ package com.liferay.search.experiences.internal.blueprint.highlight;
 
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
+import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.search.experiences.rest.dto.v1_0.HighlightConfiguration;
 import com.liferay.search.experiences.rest.dto.v1_0.HighlightField;
@@ -18,12 +18,6 @@ import java.util.Map;
  * @author Petteri Karttunen
  */
 public class HighlightConverter {
-
-	public HighlightConverter(
-		FieldConfigBuilderFactory fieldConfigBuilderFactory) {
-
-		_fieldConfigBuilderFactory = fieldConfigBuilderFactory;
-	}
 
 	public Highlight toHighlight(
 		HighlightConfiguration highlightConfiguration) {
@@ -36,7 +30,7 @@ public class HighlightConverter {
 		MapUtil.isNotEmptyForEach(
 			highlightFields,
 			(name, highlightField) -> builder.addFieldConfig(
-				_fieldConfigBuilderFactory.builder(
+				new FieldConfig.Builder(
 					name
 				).fragmentOffset(
 					highlightField.getFragment_offset()
@@ -73,7 +67,5 @@ public class HighlightConverter {
 
 		return toHighlight(highlightConfiguration);
 	}
-
-	private final FieldConfigBuilderFactory _fieldConfigBuilderFactory;
 
 }

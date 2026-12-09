@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
+import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.portal.search.highlight.HighlightField;
 import com.liferay.portal.search.hits.SearchHit;
@@ -47,7 +48,7 @@ public abstract class BaseHighlighterTestCase extends BaseIndexingTestCase {
 		Highlight.Builder builder = new Highlight.Builder();
 
 		Highlight highlight = builder.addFieldConfig(
-			fieldConfigBuilderFactory.builder(
+			new FieldConfig.Builder(
 				fieldName
 			).build()
 		).fragmentSize(

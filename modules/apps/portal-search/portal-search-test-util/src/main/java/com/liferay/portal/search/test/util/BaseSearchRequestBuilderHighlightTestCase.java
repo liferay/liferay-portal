@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
+import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
@@ -70,7 +70,7 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 
 		fieldNames.forEach(
 			fieldName -> builder.addFieldConfig(
-				_fieldConfigBuilderFactory.builder(
+				new FieldConfig.Builder(
 					fieldName
 				).fragmentSize(
 					20
@@ -195,9 +195,6 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 	private boolean _isElasticsearch() {
 		return Objects.equals(_searchEngine.getVendor(), "Elasticsearch");
 	}
-
-	@Inject
-	private FieldConfigBuilderFactory _fieldConfigBuilderFactory;
 
 	@Inject
 	private SearchEngine _searchEngine;
