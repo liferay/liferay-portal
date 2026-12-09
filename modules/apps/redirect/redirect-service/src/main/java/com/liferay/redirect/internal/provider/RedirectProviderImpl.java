@@ -8,10 +8,11 @@ package com.liferay.redirect.internal.provider;
 import com.google.re2j.Matcher;
 import com.google.re2j.Pattern;
 
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.redirect.constants.RedirectConstants;
 import com.liferay.redirect.internal.configuration.RedirectPatternConfiguration;
@@ -22,19 +23,11 @@ import com.liferay.redirect.model.RedirectPatternEntry;
 import com.liferay.redirect.provider.RedirectProvider;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Dictionary;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Constants;
-import org.osgi.framework.ServiceRegistration;
-import org.osgi.service.cm.ConfigurationException;
-import org.osgi.service.cm.ManagedServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -69,8 +62,11 @@ public class RedirectProviderImpl implements RedirectProvider {
 		}
 
 		List<RedirectPatternEntry> redirectPatternEntries =
-			_redirectPatternEntries.getOrDefault(
-				groupId, Collections.emptyList());
+			_configurationTrackerMap.getService(groupId);
+
+		if (redirectPatternEntries == null) {
+			return null;
+		}
 
 		for (RedirectPatternEntry redirectPatternEntry :
 				redirectPatternEntries) {
@@ -96,31 +92,29 @@ public class RedirectProviderImpl implements RedirectProvider {
 
 	@Override
 	public List<RedirectPatternEntry> getRedirectPatternEntries(long groupId) {
-		List<RedirectPatternEntry> redirectPatternEntries =
-			_redirectPatternEntries.get(groupId);
-
-		if (redirectPatternEntries != null) {
-			return redirectPatternEntries;
-		}
-
-		return new ArrayList<>();
+		return _configurationTrackerMap.getService(groupId);
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceRegistration = bundleContext.registerService(
-			ManagedServiceFactory.class,
-			new RedirectProviderManagedServiceFactory(),
-			HashMapDictionaryBuilder.put(
-				Constants.SERVICE_PID,
-				"com.liferay.redirect.internal.configuration." +
-					"RedirectPatternConfiguration.scoped"
-			).build());
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, RedirectPatternConfiguration.class,
+				(dictionary, emitter) -> {
+					long groupId = GetterUtil.getLong(
+						dictionary.get("groupId"),
+						GroupConstants.DEFAULT_PARENT_GROUP_ID);
+
+					if (groupId != GroupConstants.DEFAULT_PARENT_GROUP_ID) {
+						emitter.emit(groupId);
+					}
+				},
+				this::_getRedirectPatternEntries);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceRegistration.unregister();
+		_configurationTrackerMap.close();
 	}
 
 	protected void setCrawlerUserAgentsMatcher(
@@ -135,10 +129,14 @@ public class RedirectProviderImpl implements RedirectProvider {
 		_redirectEntryLocalService = redirectEntryLocalService;
 	}
 
-	protected void setRedirectPatternEntries(
-		Map<Long, List<RedirectPatternEntry>> redirectPatternEntries) {
+	private List<RedirectPatternEntry> _getRedirectPatternEntries(
+		Dictionary<String, ?> dictionary) {
 
-		_redirectPatternEntries = redirectPatternEntries;
+		RedirectPatternConfiguration redirectPatternConfiguration =
+			ConfigurableUtil.createConfigurable(
+				RedirectPatternConfiguration.class, dictionary);
+
+		return PatternUtil.parse(redirectPatternConfiguration.patternStrings());
 	}
 
 	private boolean _isUserAgentMatch(
@@ -175,22 +173,11 @@ public class RedirectProviderImpl implements RedirectProvider {
 		return false;
 	}
 
-	private void _unmapPid(String pid) {
-		Long groupId = _groupIds.remove(pid);
-
-		if (groupId != null) {
-			_redirectPatternEntries.remove(groupId);
-		}
-	}
-
-	private final Map<String, Long> _groupIds = new ConcurrentHashMap<>();
+	private ConfigurationTrackerMap<Long, List<RedirectPatternEntry>>
+		_configurationTrackerMap;
 
 	@Reference
 	private RedirectEntryLocalService _redirectEntryLocalService;
-
-	private Map<Long, List<RedirectPatternEntry>> _redirectPatternEntries =
-		new ConcurrentHashMap<>();
-	private ServiceRegistration<ManagedServiceFactory> _serviceRegistration;
 
 	@Reference
 	private UserAgentMatcher _userAgentMatcher;
@@ -214,48 +201,6 @@ public class RedirectProviderImpl implements RedirectProvider {
 
 		private final String _destinationURL;
 		private final boolean _permanent;
-
-	}
-
-	private class RedirectProviderManagedServiceFactory
-		implements ManagedServiceFactory {
-
-		@Override
-		public void deleted(String pid) {
-			_unmapPid(pid);
-		}
-
-		@Override
-		public String getName() {
-			return "com.liferay.redirect.internal.configuration." +
-				"RedirectPatternConfiguration.scoped";
-		}
-
-		@Override
-		public void updated(String pid, Dictionary<String, ?> dictionary)
-			throws ConfigurationException {
-
-			_unmapPid(pid);
-
-			long groupId = GetterUtil.getLong(
-				dictionary.get("groupId"),
-				GroupConstants.DEFAULT_PARENT_GROUP_ID);
-
-			if (groupId == GroupConstants.DEFAULT_PARENT_GROUP_ID) {
-				return;
-			}
-
-			_groupIds.put(pid, groupId);
-
-			RedirectPatternConfiguration redirectPatternConfiguration =
-				ConfigurableUtil.createConfigurable(
-					RedirectPatternConfiguration.class, dictionary);
-
-			_redirectPatternEntries.put(
-				groupId,
-				PatternUtil.parse(
-					redirectPatternConfiguration.patternStrings()));
-		}
 
 	}
 

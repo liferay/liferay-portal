@@ -7,9 +7,11 @@ package com.liferay.redirect.internal.provider;
 
 import com.google.re2j.Pattern;
 
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.redirect.constants.RedirectConstants;
@@ -20,7 +22,9 @@ import com.liferay.redirect.service.RedirectEntryLocalService;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Dictionary;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -124,6 +128,15 @@ public class RedirectProviderImplTest {
 		Assert.assertEquals("xyz", redirect.getDestinationURL());
 
 		_verifyMockInvocations();
+	}
+
+	@Test
+	public void testGetRedirectPatternEntries() {
+		Assert.assertEquals(
+			Collections.emptyList(),
+			ReflectionTestUtil.invoke(
+				_redirectProviderImpl, "_getRedirectPatternEntries",
+				new Class<?>[] {Dictionary.class}, new HashMapDictionary<>()));
 	}
 
 	@Test
@@ -381,10 +394,41 @@ public class RedirectProviderImplTest {
 	private void _setupRedirectPatternEntries(
 		List<RedirectPatternEntry> redirectPatternEntries) {
 
-		_redirectProviderImpl.setRedirectPatternEntries(
-			HashMapBuilder.put(
-				_GROUP_ID, redirectPatternEntries
-			).build());
+		ReflectionTestUtil.setFieldValue(
+			_redirectProviderImpl, "_configurationTrackerMap",
+			new ConfigurationTrackerMap<Long, List<RedirectPatternEntry>>() {
+
+				@Override
+				public void close() {
+				}
+
+				@Override
+				public List<RedirectPatternEntry> getService(Long groupId) {
+					if (groupId == _GROUP_ID) {
+						return redirectPatternEntries;
+					}
+
+					return null;
+				}
+
+				@Override
+				public List<RedirectPatternEntry> getService(
+					Long groupId, Long fallbackGroupId) {
+
+					throw new UnsupportedOperationException();
+				}
+
+				@Override
+				public List<RedirectPatternEntry> getSystemService() {
+					throw new UnsupportedOperationException();
+				}
+
+				@Override
+				public Set<Long> keySet() {
+					return Collections.singleton(_GROUP_ID);
+				}
+
+			});
 	}
 
 	private void _verifyMockInvocations() {
