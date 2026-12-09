@@ -51,6 +51,7 @@ public class ViewTasksDisplayContextTest extends BaseDisplayContextTestCase {
 			apiURL,
 			apiURL.contains(
 				"&filter=(cmpProjectTask eq true or cmsTask eq true)&"));
+		Assert.assertTrue(apiURL, apiURL.endsWith("&sort=dateModified:desc"));
 	}
 
 	@Test
