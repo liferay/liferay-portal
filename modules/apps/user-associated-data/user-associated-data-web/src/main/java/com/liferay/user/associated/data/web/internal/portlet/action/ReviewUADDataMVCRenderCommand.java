@@ -126,22 +126,18 @@ public class ReviewUADDataMVCRenderCommand implements MVCRenderCommand {
 		String applicationKey = ParamUtil.getString(
 			renderRequest, "applicationKey");
 
-		if (Validator.isNull(applicationKey)) {
-			return scopeDisplay.getApplicationKey();
-		}
-
 		for (UADApplicationSummaryDisplay uadApplicationSummaryDisplay :
 				scopeDisplay.getUADApplicationSummaryDisplays()) {
 
 			if (applicationKey.equals(
 					uadApplicationSummaryDisplay.getApplicationKey()) &&
-				!uadApplicationSummaryDisplay.hasItems()) {
+				uadApplicationSummaryDisplay.hasItems()) {
 
-				return scopeDisplay.getApplicationKey();
+				return applicationKey;
 			}
 		}
 
-		return applicationKey;
+		return scopeDisplay.getApplicationKey();
 	}
 
 	private ScopeDisplay _getScopeDisplay(
