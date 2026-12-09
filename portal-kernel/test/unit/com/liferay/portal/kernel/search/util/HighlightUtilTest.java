@@ -35,6 +35,10 @@ public class HighlightUtilTest {
 
 	@Test
 	public void testHighlight() {
+		assertHighlight(
+			"open c:\\users now", "open [[c:\\users]] now", "c:\\users");
+		assertHighlight("price $5 total", "price [[$5]] total", "$5");
+
 		String s = "Hello World Liferay";
 
 		assertHighlight(s, "[[Hello]] World Liferay", "hello");
@@ -44,10 +48,6 @@ public class HighlightUtilTest {
 		assertHighlight(s, "Hello [[World]] [[Liferay]]", "Liferay", "World");
 		assertHighlight(
 			s, "[[Hello]] [[World]] [[Liferay]]", "Hello", "Liferay", "World");
-
-		assertHighlight(
-			"open c:\\users now", "open [[c:\\users]] now", "c:\\users");
-		assertHighlight("price $5 total", "price [[$5]] total", "$5");
 	}
 
 	@Test
