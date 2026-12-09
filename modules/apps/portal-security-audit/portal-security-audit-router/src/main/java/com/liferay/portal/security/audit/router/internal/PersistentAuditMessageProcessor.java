@@ -22,7 +22,6 @@ import com.liferay.portal.security.audit.AuditMessageProcessor;
 import com.liferay.portal.security.audit.router.configuration.PersistentAuditMessageProcessorCompanyConfiguration;
 import com.liferay.portal.security.audit.router.configuration.PersistentAuditMessageProcessorConfiguration;
 
-import java.util.Collections;
 import java.util.Dictionary;
 import java.util.Map;
 
@@ -78,15 +77,6 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 				PersistentAuditMessageProcessor.class.getName()),
 			BatchProcessor::close);
 
-		PersistentAuditMessageProcessorCompanyConfiguration
-			persistentAuditMessageProcessorCompanyConfiguration =
-				ConfigurableUtil.createConfigurable(
-					PersistentAuditMessageProcessorCompanyConfiguration.class,
-					Collections.emptyMap());
-
-		_defaultCompanyEnabled =
-			persistentAuditMessageProcessorCompanyConfiguration.enabled();
-
 		_configurationTrackerMap = _activationScope.add(
 			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
 				bundleContext,
@@ -119,9 +109,7 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 
 	private boolean _isCompanyEnabled(long companyId) {
 		if ((companyId == CompanyConstants.SYSTEM) ||
-			GetterUtil.getBoolean(
-				_configurationTrackerMap.getService(companyId),
-				_defaultCompanyEnabled)) {
+			_configurationTrackerMap.getService(companyId)) {
 
 			return true;
 		}
@@ -149,6 +137,5 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 
 	private BatchProcessor<AuditMessage> _batchProcessor;
 	private ConfigurationTrackerMap<Long, Boolean> _configurationTrackerMap;
-	private boolean _defaultCompanyEnabled;
 
 }
