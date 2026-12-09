@@ -305,51 +305,6 @@ export default function createSitePageDataSource({
 		);
 	}
 
-	async function fetchVisibleChildren(
-		parentItem: PageTreePickerItem<SitePage | null>,
-		page: number
-	): Promise<Omit<ChildrenScan, 'nextPage'>> {
-		const {items: sitePages, totalCount} = await fetchPage(
-			getChildrenURL(parentItem, page)
-		);
-
-		sitePages.forEach((sitePage) => registerSitePage(sitePage));
-
-		const childItems = await toItems(sitePages);
-
-		return {
-			complete: page * pageSize >= totalCount,
-			items: childItems.filter(
-				(childItem) => !childItem.disabled || childItem.hasChildren
-			),
-		};
-	}
-
-	async function fillChildrenScan(
-		parentItem: PageTreePickerItem<SitePage | null>,
-		childrenScan: ChildrenScan,
-		itemsCount: number
-	): Promise<ChildrenScan> {
-		if (childrenScan.complete || childrenScan.items.length >= itemsCount) {
-			return childrenScan;
-		}
-
-		const {complete, items} = await fetchVisibleChildren(
-			parentItem,
-			childrenScan.nextPage
-		);
-
-		return fillChildrenScan(
-			parentItem,
-			{
-				complete,
-				items: [...childrenScan.items, ...items],
-				nextPage: childrenScan.nextPage + 1,
-			},
-			itemsCount
-		);
-	}
-
 	async function getAncestorSitePages(
 		sitePage: SitePage
 	): Promise<SitePage[]> {
@@ -466,18 +421,54 @@ export default function createSitePageDataSource({
 		parentItem: PageTreePickerItem<SitePage | null>,
 		itemsCount: number
 	): Promise<ChildrenScan> {
-		const childrenScanPromise = (
-			childrenScanPromises.get(parentItem.id) ??
-			Promise.resolve({complete: false, items: [], nextPage: 1})
-		).then((childrenScan) =>
-			fillChildrenScan(parentItem, childrenScan, itemsCount)
+		const previousChildrenScanPromise = childrenScanPromises.get(
+			parentItem.id
 		);
+
+		const childrenScanPromise = (async () => {
+			const previousChildrenScan = await previousChildrenScanPromise;
+
+			const childrenScan: ChildrenScan = {
+				complete: previousChildrenScan?.complete ?? false,
+				items: [...(previousChildrenScan?.items ?? [])],
+				nextPage: previousChildrenScan?.nextPage ?? 1,
+			};
+
+			while (
+				!childrenScan.complete &&
+				childrenScan.items.length < itemsCount
+			) {
+				const {items: sitePages, totalCount} = await fetchPage(
+					getChildrenURL(parentItem, childrenScan.nextPage)
+				);
+
+				sitePages.forEach((sitePage) => registerSitePage(sitePage));
+
+				const childItems = await toItems(sitePages);
+
+				childrenScan.items.push(
+					...childItems.filter(
+						(childItem) =>
+							!childItem.disabled || childItem.hasChildren
+					)
+				);
+				childrenScan.complete =
+					childrenScan.nextPage * pageSize >= totalCount;
+				childrenScan.nextPage += 1;
+			}
+
+			return childrenScan;
+		})();
 
 		childrenScanPromises.set(parentItem.id, childrenScanPromise);
 
-		childrenScanPromise.catch(() =>
-			childrenScanPromises.delete(parentItem.id)
-		);
+		childrenScanPromise.catch(() => {
+			if (
+				childrenScanPromises.get(parentItem.id) === childrenScanPromise
+			) {
+				childrenScanPromises.delete(parentItem.id);
+			}
+		});
 
 		return childrenScanPromise;
 	}
