@@ -160,54 +160,13 @@ public class AccountRoleServiceHttp {
 	}
 
 	public static com.liferay.account.model.AccountRole deleteAccountRole(
-			HttpPrincipal httpPrincipal,
-			com.liferay.account.model.AccountRole accountRole)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		try {
-			MethodKey methodKey = new MethodKey(
-				AccountRoleServiceUtil.class, "deleteAccountRole",
-				_deleteAccountRoleParameterTypes3);
-
-			MethodHandler methodHandler = new MethodHandler(
-				methodKey, accountRole);
-
-			Object returnObj = null;
-
-			try {
-				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
-			}
-			catch (Exception exception) {
-				if (exception instanceof
-						com.liferay.portal.kernel.exception.PortalException) {
-
-					throw (com.liferay.portal.kernel.exception.PortalException)
-						exception;
-				}
-
-				throw new com.liferay.portal.kernel.exception.SystemException(
-					exception);
-			}
-
-			return (com.liferay.account.model.AccountRole)returnObj;
-		}
-		catch (com.liferay.portal.kernel.exception.SystemException
-					systemException) {
-
-			_log.error(systemException, systemException);
-
-			throw systemException;
-		}
-	}
-
-	public static com.liferay.account.model.AccountRole deleteAccountRole(
 			HttpPrincipal httpPrincipal, long accountRoleId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
 				AccountRoleServiceUtil.class, "deleteAccountRole",
-				_deleteAccountRoleParameterTypes4);
+				_deleteAccountRoleParameterTypes3);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, accountRoleId);
@@ -247,7 +206,7 @@ public class AccountRoleServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				AccountRoleServiceUtil.class, "getAccountRoleByRoleId",
-				_getAccountRoleByRoleIdParameterTypes5);
+				_getAccountRoleByRoleIdParameterTypes4);
 
 			MethodHandler methodHandler = new MethodHandler(methodKey, roleId);
 
@@ -292,7 +251,7 @@ public class AccountRoleServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				AccountRoleServiceUtil.class, "searchAccountRoles",
-				_searchAccountRolesParameterTypes6);
+				_searchAccountRolesParameterTypes5);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, accountEntryIds, keywords, params, start,
@@ -335,7 +294,7 @@ public class AccountRoleServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				AccountRoleServiceUtil.class, "setUserAccountRoles",
-				_setUserAccountRolesParameterTypes7);
+				_setUserAccountRolesParameterTypes6);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, accountEntryId, accountRoleIds, userId);
@@ -372,7 +331,7 @@ public class AccountRoleServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				AccountRoleServiceUtil.class, "unassociateUser",
-				_unassociateUserParameterTypes8);
+				_unassociateUserParameterTypes7);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, accountEntryId, accountRoleId, userId);
@@ -410,7 +369,7 @@ public class AccountRoleServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				AccountRoleServiceUtil.class, "updateAccountRole",
-				_updateAccountRoleParameterTypes9);
+				_updateAccountRoleParameterTypes8);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, accountRoleId, name, titleMap, descriptionMap);
@@ -456,25 +415,23 @@ public class AccountRoleServiceHttp {
 	private static final Class<?>[] _associateUserParameterTypes2 =
 		new Class[] {long.class, long[].class, long.class};
 	private static final Class<?>[] _deleteAccountRoleParameterTypes3 =
-		new Class[] {com.liferay.account.model.AccountRole.class};
-	private static final Class<?>[] _deleteAccountRoleParameterTypes4 =
 		new Class[] {long.class};
-	private static final Class<?>[] _getAccountRoleByRoleIdParameterTypes5 =
+	private static final Class<?>[] _getAccountRoleByRoleIdParameterTypes4 =
 		new Class[] {long.class};
-	private static final Class<?>[] _searchAccountRolesParameterTypes6 =
+	private static final Class<?>[] _searchAccountRolesParameterTypes5 =
 		new Class[] {
 			long.class, long[].class, String.class,
 			java.util.LinkedHashMap.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
-	private static final Class<?>[] _setUserAccountRolesParameterTypes7 =
+	private static final Class<?>[] _setUserAccountRolesParameterTypes6 =
 		new Class[] {long.class, long[].class, long.class};
-	private static final Class<?>[] _unassociateUserParameterTypes8 =
+	private static final Class<?>[] _unassociateUserParameterTypes7 =
 		new Class[] {long.class, long.class, long.class};
-	private static final Class<?>[] _updateAccountRoleParameterTypes9 =
+	private static final Class<?>[] _updateAccountRoleParameterTypes8 =
 		new Class[] {
 			long.class, String.class, java.util.Map.class, java.util.Map.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:548931147
+// LIFERAY-SERVICE-BUILDER-HASH:794839623

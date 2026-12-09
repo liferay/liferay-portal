@@ -57,14 +57,6 @@ public class AccountRoleServiceWrapper
 
 	@Override
 	public com.liferay.account.model.AccountRole deleteAccountRole(
-			com.liferay.account.model.AccountRole accountRole)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _accountRoleService.deleteAccountRole(accountRole);
-	}
-
-	@Override
-	public com.liferay.account.model.AccountRole deleteAccountRole(
 			long accountRoleId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -146,4 +138,4 @@ public class AccountRoleServiceWrapper
 	private AccountRoleService _accountRoleService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1608862234
+// LIFERAY-SERVICE-BUILDER-HASH:1629493348
