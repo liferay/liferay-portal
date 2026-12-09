@@ -103,15 +103,7 @@ public interface ExpandoColumnLocalService
 
 	public void deleteColumn(long columnId) throws PortalException;
 
-	public void deleteColumn(
-			long companyId, long classNameId, String tableName, String name)
-		throws PortalException;
-
 	public void deleteColumn(long tableId, String name) throws PortalException;
-
-	public void deleteColumn(
-			long companyId, String className, String tableName, String name)
-		throws PortalException;
 
 	public void deleteColumns(long tableId) throws PortalException;
 
@@ -370,4 +362,4 @@ public interface ExpandoColumnLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:668027393
+// LIFERAY-SERVICE-BUILDER-HASH:2013754073

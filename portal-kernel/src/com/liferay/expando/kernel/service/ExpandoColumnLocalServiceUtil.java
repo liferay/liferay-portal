@@ -92,24 +92,10 @@ public class ExpandoColumnLocalServiceUtil {
 		getService().deleteColumn(columnId);
 	}
 
-	public static void deleteColumn(
-			long companyId, long classNameId, String tableName, String name)
-		throws PortalException {
-
-		getService().deleteColumn(companyId, classNameId, tableName, name);
-	}
-
 	public static void deleteColumn(long tableId, String name)
 		throws PortalException {
 
 		getService().deleteColumn(tableId, name);
-	}
-
-	public static void deleteColumn(
-			long companyId, String className, String tableName, String name)
-		throws PortalException {
-
-		getService().deleteColumn(companyId, className, tableName, name);
 	}
 
 	public static void deleteColumns(long tableId) throws PortalException {
@@ -444,4 +430,4 @@ public class ExpandoColumnLocalServiceUtil {
 	private static volatile ExpandoColumnLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:478554864
+// LIFERAY-SERVICE-BUILDER-HASH:1817811091

@@ -100,28 +100,10 @@ public class ExpandoColumnLocalServiceWrapper
 	}
 
 	@Override
-	public void deleteColumn(
-			long companyId, long classNameId, String tableName, String name)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_expandoColumnLocalService.deleteColumn(
-			companyId, classNameId, tableName, name);
-	}
-
-	@Override
 	public void deleteColumn(long tableId, String name)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		_expandoColumnLocalService.deleteColumn(tableId, name);
-	}
-
-	@Override
-	public void deleteColumn(
-			long companyId, String className, String tableName, String name)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_expandoColumnLocalService.deleteColumn(
-			companyId, className, tableName, name);
 	}
 
 	@Override
@@ -539,4 +521,4 @@ public class ExpandoColumnLocalServiceWrapper
 	private ExpandoColumnLocalService _expandoColumnLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1107485510
+// LIFERAY-SERVICE-BUILDER-HASH:-1494296925
