@@ -17,6 +17,7 @@ export class CommercePaymentsPage {
 	readonly commentInput: Locator;
 	readonly commentSubmitButton: Locator;
 	readonly deliveryTitle: Locator;
+	readonly elementById: (id: string) => Locator;
 	readonly ercInput: Locator;
 	readonly ercModalOpenerButton: Locator;
 	readonly ercSubmitButton: Locator;
@@ -29,6 +30,7 @@ export class CommercePaymentsPage {
 	readonly saveButton: Locator;
 	readonly searchInput: Locator;
 	readonly submitButton: Locator;
+	readonly text: (text: string, exact?: boolean) => Locator;
 	readonly viewMenuItem: Locator;
 
 	constructor(page: Page) {
@@ -56,6 +58,7 @@ export class CommercePaymentsPage {
 			.locator('.modal-item-last')
 			.getByRole('button', {exact: true, name: 'Submit'});
 		this.deliveryTitle = page.getByText('Delivery', {exact: true});
+		this.elementById = (id: string) => page.locator(`[id="${id}"]`);
 		this.ercInput = page
 			.frameLocator('iframe[title="Edit External Reference Code"]')
 			.getByLabel('External Reference Code');
@@ -77,6 +80,8 @@ export class CommercePaymentsPage {
 		this.searchInput = page
 			.getByTestId('managementToolbar')
 			.getByRole('searchbox', {name: 'Search'});
+		this.text = (text: string, exact: boolean = true) =>
+			page.getByText(text, {exact});
 		this.viewMenuItem = page.getByRole('menuitem', {
 			exact: true,
 			name: 'View',

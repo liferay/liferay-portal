@@ -8,7 +8,9 @@ import {expect, mergeTests} from '@playwright/test';
 import {apiHelpersTest} from '../../../../fixtures/apiHelpersTest';
 import {commercePagesTest} from '../../../../fixtures/commercePagesTest';
 import {dataApiHelpersTest} from '../../../../fixtures/dataApiHelpersTest';
+import {isolatedSiteTest} from '../../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../../fixtures/loginTest';
+import {getRandomInt} from '../../../../utils/getRandomInt';
 import {normalizeRestPath} from '../../../../utils/normalizeRestPath';
 import {waitForAlert} from '../../../../utils/waitForAlert';
 
@@ -16,6 +18,7 @@ export const test = mergeTests(
 	apiHelpersTest,
 	commercePagesTest,
 	dataApiHelpersTest,
+	isolatedSiteTest,
 	loginTest()
 );
 
@@ -240,5 +243,115 @@ test(
 			commercePaymentsPage.relatedItemIdText(objectEntry.id)
 		).toBeVisible();
 		await expect(commercePaymentsPage.deliveryTitle).toBeHidden();
+	}
+);
+
+test(
+	'Shows the currency code and format as text on the refund page',
+	{tag: '@LPD-119705'},
+	async ({apiHelpers, commercePaymentsPage, site}) => {
+		const randomInt = getRandomInt();
+
+		const codeElementId = 'code' + randomInt;
+		const formatElementId = 'format' + randomInt;
+		const currencyCode = `<b id="${codeElementId}">C</b>`;
+		const formatPrefix = `<b id="${formatElementId}">F</b>`;
+
+		const cart = await test.step('Add an order', async () => {
+			const account = await apiHelpers.headlessAdminUser.postAccount({
+				name: 'Payment account',
+				type: 'person',
+			});
+
+			await apiHelpers.headlessAdminUser.assignUserToAccountByEmailAddress(
+				account.id,
+				['test@liferay.com']
+			);
+
+			const channel =
+				await apiHelpers.headlessCommerceAdminChannel.postChannel({
+					siteGroupId: site.id,
+				});
+
+			const catalog =
+				await apiHelpers.headlessCommerceAdminCatalog.postCatalog({
+					name: 'Payment Catalog',
+				});
+
+			const product =
+				await apiHelpers.headlessCommerceAdminCatalog.postProduct({
+					catalogId: catalog.id,
+					name: {en_US: 'Product'},
+				});
+
+			return apiHelpers.headlessCommerceDeliveryCart.postCart(
+				{
+					accountId: account.id,
+					cartItems: [
+						{
+							options: '[]',
+							quantity: 1,
+							replacedSkuId: 0,
+							skuId: product.skus[0].id,
+						},
+					],
+				},
+				channel.id
+			);
+		});
+
+		const payment =
+			await test.step('Add a payment in a currency whose code and format hold markup', async () => {
+				await apiHelpers.headlessCommerceAdminCatalog.postCurrency({
+					code: currencyCode,
+					externalReferenceCode: 'currency' + randomInt,
+					formatPattern: {en_US: `'${formatPrefix}' ###,##0.00`},
+				});
+
+				const payment =
+					await apiHelpers.headlessCommerceAdminPaymentApiHelper.postPayment(
+						{
+							amount: 10,
+							currencyCode,
+							relatedItemId: cart.id,
+						}
+					);
+
+				await apiHelpers.headlessCommerceAdminPaymentApiHelper.patchPayment(
+					{
+						paymentStatus: 0,
+						relatedItemId: payment.relatedItemId,
+					},
+					payment.id
+				);
+
+				return payment;
+			});
+
+		await test.step('Open the refund page', async () => {
+			await commercePaymentsPage.goto();
+
+			await commercePaymentsPage.searchInput.fill(String(payment.id));
+			await commercePaymentsPage.searchInput.press('Enter');
+
+			await commercePaymentsPage.makeRefund(payment.id);
+
+			await expect(commercePaymentsPage.deliveryTitle).toBeVisible();
+		});
+
+		await test.step('Check the markup is shown as text', async () => {
+			await expect(commercePaymentsPage.text(currencyCode)).toBeVisible();
+			await expect(
+				commercePaymentsPage
+					.text(`${formatPrefix} 10.00`, false)
+					.first()
+			).toBeVisible();
+			await expect(
+				commercePaymentsPage.elementById(codeElementId)
+			).toHaveCount(0);
+			await expect(
+				commercePaymentsPage.elementById(formatElementId)
+			).toHaveCount(0);
+		});
 	}
 );
