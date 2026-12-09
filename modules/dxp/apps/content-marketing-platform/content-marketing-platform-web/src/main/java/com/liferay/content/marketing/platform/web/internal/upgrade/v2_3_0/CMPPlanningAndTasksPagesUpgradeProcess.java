@@ -121,10 +121,10 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 					_getNodeTypeSettings(serviceContext.getCompanyId()),
 					serviceContext);
 
-		Layout tasksLayout = _layoutLocalService.fetchLayoutByFriendlyURL(
+		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
 			group.getGroupId(), false, "/tasks");
 
-		if (tasksLayout != null) {
+		if (layout != null) {
 			_siteNavigationMenuItemLocalService.
 				addOrUpdateSiteNavigationMenuItem(
 					"CMSPRIMARYNAVIGATION12", serviceContext.getUserId(),
@@ -133,7 +133,7 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 					planningSiteNavigationMenuItem.
 						getSiteNavigationMenuItemId(),
 					SiteNavigationMenuItemTypeConstants.LAYOUT,
-					_getLayoutTypeSettings(tasksLayout), serviceContext);
+					_getLayoutTypeSettings(layout), serviceContext);
 		}
 
 		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
