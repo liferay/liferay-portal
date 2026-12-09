@@ -89,7 +89,7 @@ public class ViewRelatedEntriesDisplayContextTest {
 		Assert.assertTrue(_isDiscardable(layout, parentLayout));
 		Assert.assertFalse(_isDiscardable(layout, unrelatedLayout));
 		Assert.assertTrue(_isDiscardable(parentLayout));
-		Assert.assertFalse(_isDiscardableByRow(layout));
+		Assert.assertFalse(_isDiscardableByRow(Layout.class, layout.getPlid()));
 	}
 
 	@Test
@@ -113,7 +113,7 @@ public class ViewRelatedEntriesDisplayContextTest {
 		_updateName(layout);
 
 		Assert.assertFalse(_isDiscardable(layout));
-		Assert.assertFalse(_isDiscardableByRow(layout));
+		Assert.assertFalse(_isDiscardableByRow(Layout.class, layout.getPlid()));
 	}
 
 	private boolean _isDiscardable(Layout... layouts) throws Exception {
@@ -155,15 +155,16 @@ public class ViewRelatedEntriesDisplayContextTest {
 			"isDiscardable", new Class<?>[0]);
 	}
 
-	private boolean _isDiscardableByRow(Layout layout) throws Exception {
+	private boolean _isDiscardableByRow(Class<?> clazz, long classPK)
+		throws Exception {
+
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 			new MockLiferayPortletRenderRequest();
 
 		mockLiferayPortletRenderRequest.addParameter(
-			"modelClassNameId",
-			String.valueOf(_portal.getClassNameId(Layout.class)));
+			"modelClassNameId", String.valueOf(_portal.getClassNameId(clazz)));
 		mockLiferayPortletRenderRequest.addParameter(
-			"modelClassPK", String.valueOf(layout.getPlid()));
+			"modelClassPK", String.valueOf(classPK));
 
 		return _isDiscardableByRequest(mockLiferayPortletRenderRequest);
 	}
