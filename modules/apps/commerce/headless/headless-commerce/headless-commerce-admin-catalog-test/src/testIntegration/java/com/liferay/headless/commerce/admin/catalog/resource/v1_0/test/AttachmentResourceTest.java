@@ -864,7 +864,6 @@ public class AttachmentResourceTest extends BaseAttachmentResourceTestCase {
 
 		_cpDefinitionOptionRelLocalService.deleteCPDefinitionOptionRel(
 			cpDefinitionOptionRel);
-
 		_cpOptionLocalService.deleteCPOption(
 			cpDefinitionOptionRel.getCPOptionId());
 	}
