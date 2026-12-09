@@ -23,6 +23,10 @@ definition {
 	test SearchWikiPage {
 		property custom.properties = "feature.flag.LPD-35013=true";
 
+		task ("Enable widget pages") {
+			PagesAdmin.enableWidgetPages();
+		}
+
 		ProductMenu.gotoPortlet(
 			category = "Site Builder",
 			portlet = "Pages");
