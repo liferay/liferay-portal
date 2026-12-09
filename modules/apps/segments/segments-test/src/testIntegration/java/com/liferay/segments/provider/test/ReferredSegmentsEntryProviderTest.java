@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.segments.context.Context;
@@ -28,7 +27,6 @@ import com.liferay.segments.criteria.contributor.SegmentsCriteriaContributor;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
 import com.liferay.segments.service.SegmentsEntryLocalService;
-import com.liferay.segments.service.SegmentsEntryRelLocalService;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
 import java.util.ArrayList;
@@ -693,16 +691,10 @@ public class ReferredSegmentsEntryProviderTest {
 	private final List<Organization> _organizations = new ArrayList<>();
 
 	@Inject
-	private Portal _portal;
-
-	@Inject
 	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Inject
 	private SegmentsEntryProviderRegistry _segmentsEntryProviderRegistry;
-
-	@Inject
-	private SegmentsEntryRelLocalService _segmentsEntryRelLocalService;
 
 	@Inject(
 		filter = "segments.criteria.contributor.key=segments",

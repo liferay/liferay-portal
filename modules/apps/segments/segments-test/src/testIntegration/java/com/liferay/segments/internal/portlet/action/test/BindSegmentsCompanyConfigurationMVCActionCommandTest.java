@@ -8,7 +8,6 @@ package com.liferay.segments.internal.portlet.action.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -196,9 +195,6 @@ public class BindSegmentsCompanyConfigurationMVCActionCommandTest {
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;
-
-	@Inject
-	private ConfigurationProvider _configurationProvider;
 
 	@Inject(
 		filter = "mvc.command.name=/instance_settings/bind_segments_company_configuration",

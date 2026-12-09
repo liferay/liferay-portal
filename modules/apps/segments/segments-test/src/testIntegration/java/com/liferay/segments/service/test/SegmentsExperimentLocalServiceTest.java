@@ -16,7 +16,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -1445,9 +1444,6 @@ public class SegmentsExperimentLocalServiceTest {
 		Assert.assertEquals(
 			description, updatedSegmentsExperiment.getDescription());
 	}
-
-	@Inject
-	private ClassNameLocalService _classNameLocalService;
 
 	private Layout _draftLayout;
 

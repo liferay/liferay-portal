@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -1187,9 +1186,6 @@ public class SegmentsExperienceServiceTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
-
-	@Inject
-	private LayoutLocalService _layoutLocalService;
 
 	@DeleteAfterTestRun
 	private Group _otherGroup;

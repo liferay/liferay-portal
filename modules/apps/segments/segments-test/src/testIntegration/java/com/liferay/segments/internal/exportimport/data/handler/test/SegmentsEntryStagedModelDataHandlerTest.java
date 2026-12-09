@@ -39,7 +39,6 @@ import com.liferay.segments.criteria.Criteria;
 import com.liferay.segments.criteria.CriteriaSerializer;
 import com.liferay.segments.criteria.contributor.SegmentsCriteriaContributor;
 import com.liferay.segments.model.SegmentsEntry;
-import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsEntryLocalServiceUtil;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
@@ -326,9 +325,6 @@ public class SegmentsEntryStagedModelDataHandlerTest
 
 	private SegmentsEntry _importedSegmentsEntry;
 	private SegmentsEntry _segmentsEntry;
-
-	@Inject
-	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Inject(
 		filter = "segments.criteria.contributor.key=user",
