@@ -37,7 +37,8 @@ public class RolePermissionUtil {
 			Role role = RoleLocalServiceUtil.fetchRole(roleId);
 
 			if ((role != null) &&
-				Objects.equals(RoleConstants.ADMINISTRATOR, role.getName()) &&
+				(Objects.equals(RoleConstants.ADMINISTRATOR, role.getName()) ||
+				 Objects.equals(RoleConstants.OWNER, role.getName())) &&
 				!permissionChecker.isCompanyAdmin()) {
 
 				return false;
