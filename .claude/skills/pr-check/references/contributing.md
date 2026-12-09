@@ -24,7 +24,7 @@ A run keeps its working files under `${REPO_ROOT}/build/pr-check`, which `.gitig
 
 - `run-id.txt` holds the run ID that `set_up_branch.sh` printed as `pr-check run <id>`, which `record_run.sh` uses to find the transcript of the run.
 
-- `run.json` holds what `record_run.sh` recorded for the run alone, which is the tested SHA, the minutes, the model, a hash of the skill, and the tokens of the runner, the subagents, and PR Reviewer.
+- `run.json` holds what `record_run.sh` recorded for the run alone, which is the tested SHA, the minutes, the model, a hash of the skill, and the tokens of the runner, the subagents, and PR Reviewer. The runner is the transcript whose tool result first held the `pr-check run` line, which is a subagent when pr-check runs inside one. The run starts at the request that made that tool call, and `minutes` counts from there. `tokens.main` counts the runner's requests from there on, `tokens.subagents` counts the subagents the runner started from there on, including any it started for something other than pr-check, and `model` is the runner's model on its last request. A figure is `null` when `record_run.sh` cannot find the run in the transcripts.
 
 - `sections/<folder>/<validation file name>` holds the **Command** and **Autocommit** sections of each validation, which is all its subagent reads.
 
@@ -250,11 +250,15 @@ For `find_modules.sh`, cover:
 
 - Poshi and `portal-web/test`.
 
-For `record_run.sh`, build a fixture `CLAUDE_CONFIG_DIR` with a session file at `projects/<project>/<session>.jsonl` and, for each subagent, `<session>/subagents/agent-<id>.jsonl` beside an `agent-<id>.meta.json` that holds `spawnDepth` and, below depth 1, `parentAgentId`. Give every request a unique `requestId` and print `pr-check run <id>` in a tool result, in the transcript of the runner, right after the assistant entry that holds its `tool_use`. Run it with `CLAUDE_CODE_SESSION_ID` set to the fixture session from a temporary repository whose `build/pr-check/run-id.txt` holds that ID, under `/bin/bash`, and confirm that the figures in `build/pr-check/run.json` match a hand sum for each of these cases:
+For `record_run.sh`, build a fixture `CLAUDE_CONFIG_DIR` with a session file at `projects/<project>/<session>.jsonl` and, for each subagent, `<session>/subagents/agent-<id>.jsonl` beside an `agent-<id>.meta.json` that holds, below depth 1, `parentAgentId`. Give every request a unique `requestId` and print `pr-check run <id>` in a tool result, in the transcript of the runner, right after the assistant entry that holds its `tool_use`. Run it with `CLAUDE_CODE_SESSION_ID` set to the fixture session from a temporary repository whose `build/pr-check/run-id.txt` holds that ID, under `/bin/bash`, and confirm that the figures in `build/pr-check/run.json` match a hand sum for each of these cases:
 
 - A top level session that runs pr-check twice counts only the second run, and only the subagents started after it.
 
 - A subagent runner counts its own requests from the run on and its own subagents started after that, and leaves out its requests before the run and its subagents started before it.
+
+- A subagent runner stays the runner when the parent's transcript also holds the `pr-check run` line, in the result of an Agent call the parent made before the run started, since the runner's own tool result holds the line first.
+
+- A runner that ran `set_up_branch.sh` in the background starts at the request whose Read or TaskOutput result first held the `pr-check run` line.
 
 - Two subagent runners at once, run from two checkouts with their own `run-id.txt`, never count each other's requests or subagents.
 
@@ -350,7 +354,7 @@ git cherry-pick $(git log --format=%H --grep="^<ticket> " --reverse master)
 
 Report, for every case and both sides, the total tokens, the sum of `tokens.main`, `tokens.reviewer`, and `tokens.subagents` in `build/pr-check/run.json`, the wall time, and the verdict of each validation. Explain in the pull request description any case whose total tokens rise by more than 10% and any verdict that changes. A verdict that changes is a regression unless the base run had it wrong, so name the case and say why.
 
-For each run, record the wall time of the whole run and of each shared precondition, and the tokens the runner, the subagents, and PR Reviewer used. `build/pr-check/run.json` holds those counts for the run that wrote it. `run.json` counts from the request that ran `set_up_branch.sh`, so work done earlier in the session is not part of it. To count them another way, a headless session writes its transcript to `~/.claude/projects/<project>/<session>.jsonl` and each subagent's to `~/.claude/projects/<project>/<session>/subagents`, and the sum of the input, cache write, and cache read tokens of each distinct request across those files is the total. That sums the whole session, so it matches `run.json` only for a session that did nothing else. PR Reviewer's `review.sh` sessions keep no transcript, and its `--json` output carries their tokens instead.
+For each run, record the wall time of the whole run and of each shared precondition, and the tokens the runner, the subagents, and PR Reviewer used. `build/pr-check/run.json` holds those counts for the run that wrote it. `run.json` counts from the request that ran `set_up_branch.sh`, so work done earlier in the session is not part of it. To count them another way, a headless session writes its transcript to `~/.claude/projects/<project>/<session>.jsonl` and each subagent's to `~/.claude/projects/<project>/<session>/subagents`, and the sum of the input, cache write, and cache read tokens of each distinct request across those files is the total. That sums the whole session, so it exceeds `run.json` by the requests before `set_up_branch.sh` and after `record_run.sh`, even in a session that did nothing else. PR Reviewer's `review.sh` sessions keep no transcript, and its `--json` output carries their tokens instead.
 
 Identical runs differ, mostly in how many requests the subagents make, so a difference of a few hundred thousand tokens in the subagents can be noise. Run each side more than once when the difference you claim is that small.
 

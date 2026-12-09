@@ -18,20 +18,10 @@ function main {
 
 	if [[ ! -z ${session_file} ]] && [ -f build/pr-check/run-id.txt ]
 	then
-		local run_line
-
-		run_line="pr-check run $(cat build/pr-check/run-id.txt)"
-
 		local runner_file
-
-		runner_file=$(_get_runner_file "${session_file}" "${run_line}")
-
 		local start
 
-		if [[ ! -z ${runner_file} ]]
-		then
-			start=$(_get_start "${runner_file}" "${run_line}")
-		fi
+		_init_run "${session_file}" "pr-check run $(cat build/pr-check/run-id.txt)"
 
 		if [[ ! -z ${start} ]]
 		then
@@ -42,145 +32,58 @@ function main {
 		fi
 	fi
 
-	local reviewer_tokens=null
-
-	if [ -f build/pr-check/run-id.txt ] && [ -d build/pr-check/pr-reviewer ]
-	then
-		local reviewer_files
-
-		reviewer_files=$(find build/pr-check/pr-reviewer -name "*.json" -newer build/pr-check/run-id.txt)
-
-		if [[ ! -z ${reviewer_files} ]]
-		then
-			reviewer_tokens=$(echo "${reviewer_files}" | xargs cat | jq --slurp 'map(.tokens.input + .tokens.cache_write + .tokens.cache_read) | add')
-		fi
-	fi
-
 	jq \
 		--arg sha "$(git rev-parse HEAD)" \
 		--arg skill "$(find "${skill_dir}" -type f -print0 | sort --zero-terminated | xargs --null cat | git hash-object --stdin)" \
 		--argjson main "${main_tokens}" \
 		--argjson minutes "${minutes}" \
 		--argjson model "${model}" \
-		--argjson reviewer "${reviewer_tokens}" \
+		--argjson reviewer "$(find build/pr-check/pr-reviewer -name "*.json" -newer build/pr-check/run-id.txt -exec cat {} + 2> /dev/null | jq --slurp 'map(.tokens.input + .tokens.cache_write + .tokens.cache_read) | add')" \
 		--argjson subagents "${subagent_tokens}" \
 		--compact-output \
 		--null-input \
 		'{minutes: $minutes, model: $model, sha: $sha, skill: $skill, tokens: {main: $main, reviewer: $reviewer, subagents: $subagents}}' > build/pr-check/run.json || exit 1
 }
 
-function _get_agent_id {
-	local file=${1}
-
-	basename "${file}" .jsonl | sed "s/^agent-//"
-}
-
-function _get_runner_file {
-	local session_file=${1}
-	local run_line=${2}
-
-	local candidate_files
-
-	candidate_files=$(
-		echo "${session_file}"
-
-		find "${session_file%.jsonl}/subagents" -maxdepth 1 -name "agent-*.jsonl" 2> /dev/null
-	)
-
-	local best_file
-	local best_timestamp
+function _init_run {
 	local candidate_file
-	local timestamp
 
-	while read -r candidate_file
-	do
-		if ! grep --files-with-matches --fixed-strings -- "${run_line}" "${candidate_file}" > /dev/null
-		then
-			continue
-		fi
+	read -r start runner_file < <(
+		for candidate_file in "${1}" "${1%.jsonl}/subagents"/agent-*.jsonl
+		do
+			grep --fixed-strings --no-messages --quiet -- "${2}" "${candidate_file}" || continue
 
-		timestamp=$(jq --arg line "${run_line}" --raw-output --slurp 'map(select(.type == "user" and any(.message.content | arrays | .[]; .type == "tool_result" and (tostring | contains($line))))) | first | .timestamp // empty' "${candidate_file}")
-
-		if [[ -z ${timestamp} ]]
-		then
-			continue
-		fi
-
-		if [[ -z ${best_timestamp} ]] || [[ ${timestamp} < ${best_timestamp} ]]
-		then
-			best_file=${candidate_file}
-			best_timestamp=${timestamp}
-		fi
-	done <<< "${candidate_files}"
-
-	echo "${best_file}"
-}
-
-function _get_start {
-	local runner_file=${1}
-	local run_line=${2}
-
-	jq --arg line "${run_line}" --raw-output --slurp '(map(select(.type == "user") | .message.content | arrays | .[] | select(.type == "tool_result" and (tostring | contains($line))) | .tool_use_id) | first) as $id | map(select(.type == "assistant" and any(.message.content[]?; .id? == $id))) | first | .timestamp // empty' "${runner_file}"
+			jq \
+				--arg file "${candidate_file}" \
+				--arg line "${2}" \
+				--raw-output \
+				--slurp \
+				'. as $rows | (map(select(.type == "user") | {id: (.message.content | arrays | .[] | select(.type == "tool_result" and (tostring | contains($line))) | .tool_use_id), timestamp}) | first // empty) as $result | $rows | map(select(.type == "assistant" and any(.message.content[]?; .id? == $result.id))) | first // empty | "\($result.timestamp) \(.timestamp) \($file)"' \
+				"${candidate_file}"
+		done | LC_ALL=C sort | head --lines=1 | cut -d " " -f 2-
+	)
 }
 
 function _sum_subagent_tokens {
-	local session_file=${1}
-	local runner_file=${2}
-	local start=${3}
+	local runner_id
 
-	local runner_id=null
-
-	if [[ ${runner_file} != ${session_file} ]]
+	if [[ ${2} != ${1} ]]
 	then
-		runner_id=$(_get_agent_id "${runner_file}")
-	fi
-
-	local agent_files
-
-	agent_files=$(find "${session_file%.jsonl}/subagents" -maxdepth 1 -name "agent-*.jsonl" 2> /dev/null)
-
-	if [[ -z ${agent_files} ]]
-	then
-		echo 0
-
-		return
+		runner_id=$(basename "${2}" .jsonl | sed "s/^agent-//")
 	fi
 
 	local agent_file
-	local first_timestamp
-	local meta_file
-	local parent_id
 
-	while read -r agent_file
+	for agent_file in "${1%.jsonl}/subagents"/agent-*.jsonl
 	do
-		meta_file=${agent_file%.jsonl}.meta.json
+		[ -f ${agent_file%.jsonl}.meta.json ] || continue
 
-		if [[ ! -f ${meta_file} ]]
-		then
-			continue
-		fi
+		[[ $(jq --raw-output '.parentAgentId // empty' "${agent_file%.jsonl}.meta.json") == ${runner_id} ]] || continue
 
-		parent_id=$(jq --raw-output '.parentAgentId // "null"' "${meta_file}")
-
-		if [[ ${parent_id} != ${runner_id} ]]
-		then
-			continue
-		fi
-
-		if [[ ${runner_id} == null ]] && [[ $(jq '.spawnDepth' "${meta_file}") != 1 ]]
-		then
-			continue
-		fi
-
-		first_timestamp=$(jq --raw-output --slurp 'map(.timestamp // empty) | min // empty' "${agent_file}")
-
-		if [[ -z ${first_timestamp} ]] || [[ ${first_timestamp} < ${start} ]]
-		then
-			continue
-		fi
+		[[ ! $(jq --raw-output --slurp 'map(.timestamp // empty) | min // empty' "${agent_file}") < ${3} ]] || continue
 
 		cat "${agent_file}"
-	done <<< "${agent_files}" | _sum_tokens
+	done | _sum_tokens
 }
 
 function _sum_tokens {

@@ -233,7 +233,7 @@ function main {
 
 	local run_id
 
-	run_id=$(date +%s)-$$-${RANDOM}
+	run_id=$(date +%s)-${$}-${RANDOM}
 
 	echo "${run_id}" > build/pr-check/run-id.txt
 
