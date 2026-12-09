@@ -8,6 +8,9 @@ package com.liferay.analytics.settings.rest.internal.jaxrs.container.request.fil
 import com.liferay.analytics.settings.rest.client.http.HttpInvoker;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
@@ -73,84 +76,136 @@ public class AnalyticsSettingsContainerRequestFilterTest {
 	}
 
 	@Test
+	public void testAnalyticsSettingsGraphQLRequiresAdministratorRole()
+		throws Exception {
+
+		_assertGraphQLForbidden("mutation { deleteDataSource }");
+		_assertGraphQLForbidden("{ contactConfiguration { syncAllContacts } }");
+		_assertGraphQLForbidden(
+			"{ fieldsPeople(page: 1, pageSize: 1) { totalCount } }");
+		_assertGraphQLReadsAreAllowed(
+			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
+			"{ contactConfiguration { syncAllContacts } }");
+		_assertGraphQLReadsAreAllowed(
+			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
+			"{ fieldsPeople(page: 1, pageSize: 1) { totalCount } }");
+		_assertGraphQLReadsAreAllowed(
+			_companyAdminUser.getEmailAddress(),
+			PropsValues.DEFAULT_ADMIN_PASSWORD,
+			"{ contactConfiguration { syncAllContacts } }");
+		_assertGraphQLReadsAreAllowed(
+			_companyAdminUser.getEmailAddress(),
+			PropsValues.DEFAULT_ADMIN_PASSWORD,
+			"{ fieldsPeople(page: 1, pageSize: 1) { totalCount } }");
+	}
+
+	@Test
 	public void testAnalyticsSettingsRESTRequiresAdministratorRole()
 		throws Exception {
 
-		_assertForbidden(HttpInvoker.HttpMethod.DELETE, "/data-sources", null);
-		_assertForbidden(HttpInvoker.HttpMethod.GET, "/channels", null);
-		_assertForbidden(
+		_assertRESTForbidden(
+			HttpInvoker.HttpMethod.DELETE, "/data-sources", null);
+		_assertRESTForbidden(HttpInvoker.HttpMethod.GET, "/channels", null);
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.GET, "/contacts/account-groups", null);
-		_assertForbidden(
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.GET, "/contacts/configuration", null);
-		_assertForbidden(
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.GET, "/contacts/organizations", null);
-		_assertForbidden(
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.GET, "/contacts/user-groups", null);
-		_assertForbidden(HttpInvoker.HttpMethod.GET, "/fields", null);
-		_assertForbidden(HttpInvoker.HttpMethod.GET, "/fields/accounts", null);
-		_assertForbidden(HttpInvoker.HttpMethod.GET, "/fields/people", null);
-		_assertForbidden(
+		_assertRESTForbidden(HttpInvoker.HttpMethod.GET, "/fields", null);
+		_assertRESTForbidden(
+			HttpInvoker.HttpMethod.GET, "/fields/accounts", null);
+		_assertRESTForbidden(
+			HttpInvoker.HttpMethod.GET, "/fields/people", null);
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.GET, "/recommendation/configuration", null);
-		_assertForbidden(HttpInvoker.HttpMethod.GET, "/sites", null);
-		_assertForbidden(HttpInvoker.HttpMethod.PATCH, "/channels", "{}");
-		_assertForbidden(
+		_assertRESTForbidden(HttpInvoker.HttpMethod.GET, "/sites", null);
+		_assertRESTForbidden(HttpInvoker.HttpMethod.PATCH, "/channels", "{}");
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.PATCH, "/fields/accounts", "[]");
-		_assertForbidden(HttpInvoker.HttpMethod.PATCH, "/fields/people", "[]");
-		_assertForbidden(HttpInvoker.HttpMethod.POST, "/channels", "{}");
-		_assertForbidden(
+		_assertRESTForbidden(
+			HttpInvoker.HttpMethod.PATCH, "/fields/people", "[]");
+		_assertRESTForbidden(HttpInvoker.HttpMethod.POST, "/channels", "{}");
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.POST, "/configuration/wizard-mode", null);
-		_assertForbidden(HttpInvoker.HttpMethod.POST, "/data-sources", "{}");
-		_assertForbidden(
+		_assertRESTForbidden(
+			HttpInvoker.HttpMethod.POST, "/data-sources", "{}");
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.PUT, "/contacts/configuration", "{}");
-		_assertForbidden(
+		_assertRESTForbidden(
 			HttpInvoker.HttpMethod.PUT, "/recommendation/configuration", "{}");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
 			"/contacts/account-groups");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
 			"/contacts/configuration");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
 			"/contacts/organizations");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
 			"/contacts/user-groups");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD, "/fields");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
 			"/fields/accounts");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD, "/fields/people");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/contacts/account-groups");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/contacts/configuration");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/contacts/organizations");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/contacts/user-groups");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/fields");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/fields/accounts");
-		_assertReadsAreAllowed(
+		_assertRESTReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD, "/fields/people");
 	}
 
-	private void _assertForbidden(
+	private void _assertGraphQLForbidden(String query) throws Exception {
+		JSONObject jsonObject = _invokeGraphQL(
+			_user.getEmailAddress(), _PASSWORD, query);
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				query, " must be denied for a user who is neither a company ",
+				"administrator nor an analytics administrator"),
+			"Forbidden",
+			JSONUtil.getValueAsString(
+				jsonObject, "JSONArray/errors", "Object/0",
+				"JSONObject/extensions", "Object/code"));
+	}
+
+	private void _assertGraphQLReadsAreAllowed(
+			String emailAddress, String password, String query)
+		throws Exception {
+
+		JSONObject jsonObject = _invokeGraphQL(emailAddress, password, query);
+
+		Assert.assertFalse(jsonObject.has("errors"));
+	}
+
+	private void _assertRESTForbidden(
 			HttpInvoker.HttpMethod httpMethod, String path, String body)
 		throws Exception {
 
-		HttpInvoker.HttpResponse httpResponse = _invoke(
+		HttpInvoker.HttpResponse httpResponse = _invokeREST(
 			body, _user.getEmailAddress(), httpMethod, path, _PASSWORD);
 
 		Assert.assertEquals(
@@ -161,11 +216,11 @@ public class AnalyticsSettingsContainerRequestFilterTest {
 			403, httpResponse.getStatusCode());
 	}
 
-	private void _assertReadsAreAllowed(
+	private void _assertRESTReadsAreAllowed(
 			String emailAddress, String password, String path)
 		throws Exception {
 
-		HttpInvoker.HttpResponse httpResponse = _invoke(
+		HttpInvoker.HttpResponse httpResponse = _invokeREST(
 			null, emailAddress, HttpInvoker.HttpMethod.GET, path, password);
 
 		Assert.assertEquals(
@@ -174,7 +229,29 @@ public class AnalyticsSettingsContainerRequestFilterTest {
 			200, httpResponse.getStatusCode());
 	}
 
-	private HttpInvoker.HttpResponse _invoke(
+	private JSONObject _invokeGraphQL(
+			String login, String password, String query)
+		throws Exception {
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		JSONObject jsonObject = JSONUtil.put("query", query);
+
+		httpInvoker.body(jsonObject.toString(), "application/json");
+
+		httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+		httpInvoker.path(
+			StringBundler.concat(
+				"http://", _company.getVirtualHostname(), ":",
+				PortalUtil.getPortalServerPort(false), "/o/graphql"));
+		httpInvoker.userNameAndPassword(login + ":" + password);
+
+		HttpInvoker.HttpResponse httpResponse = httpInvoker.invoke();
+
+		return JSONFactoryUtil.createJSONObject(httpResponse.getContent());
+	}
+
+	private HttpInvoker.HttpResponse _invokeREST(
 			String body, String login, HttpInvoker.HttpMethod httpMethod,
 			String path, String password)
 		throws Exception {
