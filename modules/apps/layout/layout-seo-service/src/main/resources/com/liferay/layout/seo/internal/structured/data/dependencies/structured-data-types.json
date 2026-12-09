@@ -1,0 +1,616 @@
+[
+	{
+		"name": "Article",
+		"properties": [
+			{
+				"name": "author",
+				"system": true,
+				"type": "Person"
+			},
+			{
+				"name": "dateModified",
+				"system": true
+			},
+			{
+				"name": "datePublished",
+				"system": true
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "headline"
+			},
+			{
+				"fieldTypes": [
+					"file",
+					"image"
+				],
+				"name": "image"
+			},
+			{
+				"name": "inLanguage",
+				"system": true
+			},
+			{
+				"name": "url",
+				"system": true
+			}
+		]
+	},
+	{
+		"name": "BlogPosting",
+		"properties": [
+			{
+				"name": "author",
+				"system": true,
+				"type": "Person"
+			},
+			{
+				"name": "dateModified",
+				"system": true
+			},
+			{
+				"name": "datePublished",
+				"system": true
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "headline"
+			},
+			{
+				"fieldTypes": [
+					"file",
+					"image"
+				],
+				"name": "image"
+			},
+			{
+				"name": "inLanguage",
+				"system": true
+			},
+			{
+				"name": "url",
+				"system": true
+			}
+		]
+	},
+	{
+		"name": "Event",
+		"properties": [
+			{
+				"fieldTypes": [
+					"html",
+					"long-text",
+					"text"
+				],
+				"name": "description"
+			},
+			{
+				"fieldTypes": [
+					"date",
+					"date-time"
+				],
+				"name": "endDate"
+			},
+			{
+				"fieldTypes": [
+					"select"
+				],
+				"name": "eventStatus"
+			},
+			{
+				"fieldTypes": [
+					"file",
+					"image"
+				],
+				"name": "image"
+			},
+			{
+				"name": "inLanguage",
+				"system": true
+			},
+			{
+				"name": "location",
+				"properties": [
+					{
+						"name": "address",
+						"properties": [
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "addressCountry",
+								"required": true
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "addressLocality",
+								"required": true
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "addressRegion",
+								"required": true
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "postalCode",
+								"required": true
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "streetAddress",
+								"required": true
+							}
+						],
+						"required": true,
+						"type": "PostalAddress"
+					},
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "name",
+						"required": true
+					}
+				],
+				"required": true,
+				"type": "Place"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "name",
+				"required": true
+			},
+			{
+				"name": "offers",
+				"properties": [
+					{
+						"fieldTypes": [
+							"select"
+						],
+						"name": "availability"
+					},
+					{
+						"fieldTypes": [
+							"number"
+						],
+						"name": "price"
+					},
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "priceCurrency"
+					},
+					{
+						"fieldTypes": [
+							"text",
+							"url"
+						],
+						"name": "url"
+					},
+					{
+						"fieldTypes": [
+							"date",
+							"date-time"
+						],
+						"name": "validFrom"
+					}
+				],
+				"type": "Offer"
+			},
+			{
+				"name": "organizer",
+				"properties": [
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "name"
+					},
+					{
+						"fieldTypes": [
+							"text",
+							"url"
+						],
+						"name": "url"
+					}
+				],
+				"type": "Organization"
+			},
+			{
+				"name": "performer",
+				"properties": [
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "name"
+					}
+				],
+				"type": "Person"
+			},
+			{
+				"fieldTypes": [
+					"date",
+					"date-time"
+				],
+				"name": "startDate",
+				"required": true
+			},
+			{
+				"name": "url",
+				"system": true
+			}
+		]
+	},
+	{
+		"name": "JobPosting",
+		"properties": [
+			{
+				"name": "baseSalary",
+				"properties": [
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "currency"
+					},
+					{
+						"name": "value",
+						"properties": [
+							{
+								"fieldTypes": [
+									"number"
+								],
+								"name": "maxValue"
+							},
+							{
+								"fieldTypes": [
+									"number"
+								],
+								"name": "minValue"
+							},
+							{
+								"fieldTypes": [
+									"select"
+								],
+								"name": "unitText"
+							}
+						],
+						"type": "QuantitativeValue"
+					}
+				],
+				"type": "MonetaryAmount"
+			},
+			{
+				"fieldTypes": [
+					"date",
+					"date-time"
+				],
+				"name": "datePosted",
+				"required": true
+			},
+			{
+				"fieldTypes": [
+					"html",
+					"long-text",
+					"text"
+				],
+				"name": "description",
+				"required": true
+			},
+			{
+				"fieldTypes": [
+					"boolean"
+				],
+				"name": "directApply"
+			},
+			{
+				"fieldTypes": [
+					"select"
+				],
+				"name": "employmentType"
+			},
+			{
+				"name": "hiringOrganization",
+				"properties": [
+					{
+						"fieldTypes": [
+							"file",
+							"image"
+						],
+						"name": "logo"
+					},
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "name",
+						"required": true
+					},
+					{
+						"fieldTypes": [
+							"text",
+							"url"
+						],
+						"name": "sameAs"
+					}
+				],
+				"required": true,
+				"type": "Organization"
+			},
+			{
+				"name": "jobLocation",
+				"properties": [
+					{
+						"name": "address",
+						"properties": [
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "addressCountry",
+								"required": true
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "addressLocality"
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "addressRegion"
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "postalCode"
+							},
+							{
+								"fieldTypes": [
+									"long-text",
+									"text"
+								],
+								"name": "streetAddress"
+							}
+						],
+						"required": true,
+						"type": "PostalAddress"
+					}
+				],
+				"required": true,
+				"type": "Place"
+			},
+			{
+				"fieldTypes": [
+					"select"
+				],
+				"name": "jobLocationType"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "title",
+				"required": true
+			},
+			{
+				"name": "url",
+				"system": true
+			},
+			{
+				"fieldTypes": [
+					"date",
+					"date-time"
+				],
+				"name": "validThrough"
+			}
+		]
+	},
+	{
+		"name": "NewsArticle",
+		"properties": [
+			{
+				"name": "author",
+				"system": true,
+				"type": "Person"
+			},
+			{
+				"name": "dateModified",
+				"system": true
+			},
+			{
+				"name": "datePublished",
+				"system": true
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "headline"
+			},
+			{
+				"fieldTypes": [
+					"file",
+					"image"
+				],
+				"name": "image"
+			},
+			{
+				"name": "inLanguage",
+				"system": true
+			},
+			{
+				"name": "url",
+				"system": true
+			}
+		]
+	},
+	{
+		"name": "Product",
+		"properties": [
+			{
+				"name": "brand",
+				"properties": [
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "name"
+					}
+				],
+				"type": "Brand"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "color"
+			},
+			{
+				"fieldTypes": [
+					"html",
+					"long-text",
+					"text"
+				],
+				"name": "description"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "gtin"
+			},
+			{
+				"fieldTypes": [
+					"file",
+					"image"
+				],
+				"name": "image",
+				"required": true
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "material"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "mpn"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "name",
+				"required": true
+			},
+			{
+				"name": "offers",
+				"properties": [
+					{
+						"fieldTypes": [
+							"select"
+						],
+						"name": "availability"
+					},
+					{
+						"fieldTypes": [
+							"select"
+						],
+						"name": "itemCondition"
+					},
+					{
+						"fieldTypes": [
+							"number"
+						],
+						"name": "price",
+						"required": true
+					},
+					{
+						"fieldTypes": [
+							"long-text",
+							"text"
+						],
+						"name": "priceCurrency",
+						"required": true
+					},
+					{
+						"fieldTypes": [
+							"date"
+						],
+						"name": "priceValidUntil"
+					},
+					{
+						"fieldTypes": [
+							"text",
+							"url"
+						],
+						"name": "url"
+					}
+				],
+				"required": true,
+				"type": "Offer"
+			},
+			{
+				"fieldTypes": [
+					"long-text",
+					"text"
+				],
+				"name": "sku"
+			},
+			{
+				"name": "url",
+				"system": true
+			}
+		]
+	}
+]
