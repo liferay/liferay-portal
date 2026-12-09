@@ -163,6 +163,43 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 		_companyLocalService.deleteCompany(company);
 	}
 
+	@Test
+	@TestInfo("LPD-112720")
+	public void testUpgradeWithoutOldTasksNavigation() throws Exception {
+		Company company = CompanyTestUtil.addCompany();
+
+		Group group = _groupLocalService.fetchGroup(
+			company.getCompanyId(), GroupConstants.CMS);
+
+		_revertToOldPlanningNavigation(group);
+
+		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
+			"CMPPRIMARYNAVIGATION3", group.getGroupId());
+
+		_upgrade();
+
+		Assert.assertNull(
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION1", group.getGroupId()));
+
+		SiteNavigationMenuItem planningSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMSPRIMARYNAVIGATION11", group.getGroupId());
+
+		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION2", group.getGroupId());
+
+		Assert.assertEquals(
+			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
+
+		_companyLocalService.deleteCompany(company);
+	}
+
 	private FragmentEntryLink _addOldTasksFragment(Layout layout)
 		throws Exception {
 
