@@ -28,8 +28,7 @@ public class ScoreFunctionsImpl implements ScoreFunctions {
 	public ExponentialDecayScoreFunction exponentialDecay(
 		String field, Object origin, Object scale, Object offset) {
 
-		return new ExponentialDecayScoreFunctionImpl(
-			field, origin, scale, offset);
+		return new ExponentialDecayScoreFunction(field, origin, scale, offset);
 	}
 
 	@Override
@@ -37,20 +36,20 @@ public class ScoreFunctionsImpl implements ScoreFunctions {
 		String field, Object origin, Object scale, Object offset,
 		Double decay) {
 
-		return new ExponentialDecayScoreFunctionImpl(
+		return new ExponentialDecayScoreFunction(
 			field, origin, scale, offset, decay);
 	}
 
 	@Override
 	public FieldValueFactorScoreFunction fieldValueFactor(String field) {
-		return new FieldValueFactorScoreFunctionImpl(field);
+		return new FieldValueFactorScoreFunction(field);
 	}
 
 	@Override
 	public GaussianDecayScoreFunction gaussianDecay(
 		String field, Object origin, Object scale, Object offset) {
 
-		return new GaussianDecayScoreFunctionImpl(field, origin, scale, offset);
+		return new GaussianDecayScoreFunction(field, origin, scale, offset);
 	}
 
 	@Override
@@ -58,7 +57,7 @@ public class ScoreFunctionsImpl implements ScoreFunctions {
 		String field, Object origin, Object scale, Object offset,
 		Double decay) {
 
-		return new GaussianDecayScoreFunctionImpl(
+		return new GaussianDecayScoreFunction(
 			field, origin, scale, offset, decay);
 	}
 
@@ -66,7 +65,7 @@ public class ScoreFunctionsImpl implements ScoreFunctions {
 	public LinearDecayScoreFunction linearDecay(
 		String field, Object origin, Object scale, Object offset) {
 
-		return new LinearDecayScoreFunctionImpl(field, origin, scale, offset);
+		return new LinearDecayScoreFunction(field, origin, scale, offset);
 	}
 
 	@Override
@@ -74,23 +73,23 @@ public class ScoreFunctionsImpl implements ScoreFunctions {
 		String field, Object origin, Object scale, Object offset,
 		Double decay) {
 
-		return new LinearDecayScoreFunctionImpl(
+		return new LinearDecayScoreFunction(
 			field, origin, scale, offset, decay);
 	}
 
 	@Override
 	public RandomScoreFunction random() {
-		return new RandomScoreFunctionImpl();
+		return new RandomScoreFunction();
 	}
 
 	@Override
 	public ScriptScoreFunction script(Script script) {
-		return new ScriptScoreFunctionImpl(script);
+		return new ScriptScoreFunction(script);
 	}
 
 	@Override
 	public WeightScoreFunction weight(float weight) {
-		return new WeightScoreFunctionImpl(weight);
+		return new WeightScoreFunction(weight);
 	}
 
 }

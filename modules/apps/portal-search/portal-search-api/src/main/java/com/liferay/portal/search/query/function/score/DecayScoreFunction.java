@@ -7,28 +7,63 @@ package com.liferay.portal.search.query.function.score;
 
 import com.liferay.portal.search.query.MultiValueMode;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Michael C. Han
  * @author Wade Cao
  * @author André de Oliveira
  */
-@ProviderType
-public interface DecayScoreFunction extends ScoreFunction {
+public abstract class DecayScoreFunction extends ScoreFunction {
 
-	public Double getDecay();
+	public DecayScoreFunction(
+		String field, Object origin, Object scale, Object offset) {
 
-	public String getField();
+		this(field, origin, scale, offset, null);
+	}
 
-	public MultiValueMode getMultiValueMode();
+	public DecayScoreFunction(
+		String field, Object origin, Object scale, Object offset,
+		Double decay) {
 
-	public Object getOffset();
+		_field = field;
+		_origin = origin;
+		_scale = scale;
+		_offset = offset;
+		_decay = decay;
+	}
 
-	public Object getOrigin();
+	public Double getDecay() {
+		return _decay;
+	}
 
-	public Object getScale();
+	public String getField() {
+		return _field;
+	}
 
-	public void setMultiValueMode(MultiValueMode multiValueMode);
+	public MultiValueMode getMultiValueMode() {
+		return _multiValueMode;
+	}
+
+	public Object getOffset() {
+		return _offset;
+	}
+
+	public Object getOrigin() {
+		return _origin;
+	}
+
+	public Object getScale() {
+		return _scale;
+	}
+
+	public void setMultiValueMode(MultiValueMode multiValueMode) {
+		_multiValueMode = multiValueMode;
+	}
+
+	private final Double _decay;
+	private final String _field;
+	private MultiValueMode _multiValueMode;
+	private final Object _offset;
+	private final Object _origin;
+	private final Object _scale;
 
 }

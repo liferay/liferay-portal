@@ -13,12 +13,19 @@ import org.osgi.annotation.versioning.ProviderType;
  * @author André de Oliveira
  */
 @ProviderType
-public interface ScoreFunction {
+public abstract class ScoreFunction {
 
-	public <T> T accept(ScoreFunctionTranslator<T> scoreFunctionTranslator);
+	public abstract <T> T accept(
+		ScoreFunctionTranslator<T> scoreFunctionTranslator);
 
-	public Float getWeight();
+	public Float getWeight() {
+		return _weight;
+	}
 
-	public void setWeight(Float weight);
+	public void setWeight(Float weight) {
+		_weight = weight;
+	}
+
+	private Float _weight;
 
 }

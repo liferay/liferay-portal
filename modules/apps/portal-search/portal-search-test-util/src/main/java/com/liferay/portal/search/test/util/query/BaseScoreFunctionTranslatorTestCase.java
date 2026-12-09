@@ -6,11 +6,10 @@
 package com.liferay.portal.search.test.util.query;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.search.internal.query.function.score.ExponentialDecayScoreFunctionImpl;
-import com.liferay.portal.search.internal.query.function.score.FieldValueFactorScoreFunctionImpl;
-import com.liferay.portal.search.internal.query.function.score.GaussianDecayScoreFunctionImpl;
-import com.liferay.portal.search.internal.query.function.score.LinearDecayScoreFunctionImpl;
+import com.liferay.portal.search.query.function.score.ExponentialDecayScoreFunction;
 import com.liferay.portal.search.query.function.score.FieldValueFactorScoreFunction;
+import com.liferay.portal.search.query.function.score.GaussianDecayScoreFunction;
+import com.liferay.portal.search.query.function.score.LinearDecayScoreFunction;
 import com.liferay.portal.search.query.function.score.ScoreFunction;
 
 import org.junit.Assert;
@@ -24,7 +23,7 @@ public abstract class BaseScoreFunctionTranslatorTestCase {
 	@Test
 	public void testTranslate() {
 		FieldValueFactorScoreFunction fieldValueFactorScoreFunction =
-			new FieldValueFactorScoreFunctionImpl("priority");
+			new FieldValueFactorScoreFunction("priority");
 
 		fieldValueFactorScoreFunction.setFactor(100.0F);
 		fieldValueFactorScoreFunction.setMissing(0.0);
@@ -43,15 +42,15 @@ public abstract class BaseScoreFunctionTranslatorTestCase {
 	public void testTranslateDecayWithoutMultiValueMode() {
 		_testTranslateDecayWithoutMultiValueMode(
 			"\"exp\"",
-			new ExponentialDecayScoreFunctionImpl(
+			new ExponentialDecayScoreFunction(
 				"publishDate", "now", "1825d", "180d"));
 		_testTranslateDecayWithoutMultiValueMode(
 			"\"gauss\"",
-			new GaussianDecayScoreFunctionImpl(
+			new GaussianDecayScoreFunction(
 				"publishDate", "now", "1825d", "180d"));
 		_testTranslateDecayWithoutMultiValueMode(
 			"\"linear\"",
-			new LinearDecayScoreFunctionImpl(
+			new LinearDecayScoreFunction(
 				"publishDate", "now", "1825d", "180d"));
 	}
 
@@ -59,16 +58,15 @@ public abstract class BaseScoreFunctionTranslatorTestCase {
 	public void testTranslateDecayWithoutOrigin() {
 		_testTranslateDecayWithoutOrigin(
 			"\"exp\"",
-			new ExponentialDecayScoreFunctionImpl(
+			new ExponentialDecayScoreFunction(
 				"publishDate", null, "1825d", "180d"));
 		_testTranslateDecayWithoutOrigin(
 			"\"gauss\"",
-			new GaussianDecayScoreFunctionImpl(
+			new GaussianDecayScoreFunction(
 				"publishDate", null, "1825d", "180d"));
 		_testTranslateDecayWithoutOrigin(
 			"\"linear\"",
-			new LinearDecayScoreFunctionImpl(
-				"publishDate", null, "1825d", "180d"));
+			new LinearDecayScoreFunction("publishDate", null, "1825d", "180d"));
 	}
 
 	protected abstract String translate(ScoreFunction scoreFunction);

@@ -5,17 +5,20 @@
 
 package com.liferay.portal.search.query.function.score;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Michael C. Han
  * @author Wade Cao
  * @author André de Oliveira
  */
-@ProviderType
-public interface WeightScoreFunction extends ScoreFunction {
+public class WeightScoreFunction extends ScoreFunction {
+
+	public WeightScoreFunction(float weight) {
+		setWeight(weight);
+	}
 
 	@Override
-	public <T> T accept(ScoreFunctionTranslator<T> scoreFunctionTranslator);
+	public <T> T accept(ScoreFunctionTranslator<T> scoreFunctionTranslator) {
+		return scoreFunctionTranslator.translate(this);
+	}
 
 }
