@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -49,6 +50,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.segments.constants.SegmentsEntryConstants;
+import com.liferay.segments.model.SegmentsEntry;
+import com.liferay.segments.test.util.SegmentsTestUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -121,6 +124,7 @@ public class CopyAssetListEntrySegmentsEntryRelMVCActionCommandTest {
 		themeDisplay.setLayoutTypePortlet(
 			(LayoutTypePortlet)layout.getLayoutType());
 
+		themeDisplay.setLocale(LocaleUtil.getDefault());
 		themeDisplay.setScopeGroupId(_group.getGroupId());
 		themeDisplay.setSiteGroupId(_group.getGroupId());
 		themeDisplay.setUser(TestPropsValues.getUser());
@@ -171,7 +175,11 @@ public class CopyAssetListEntrySegmentsEntryRelMVCActionCommandTest {
 				_group.getGroupId(), RandomTestUtil.randomString(),
 				_getTypeSettings(), _serviceContext);
 
-		long segmentsEntryId = RandomTestUtil.randomLong();
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			_group.getGroupId());
+
+		long segmentsEntryId = segmentsEntry.getSegmentsEntryId();
+
 		String typeSettings = _getTypeSettings();
 
 		_assetListEntryLocalService.updateAssetListEntry(
@@ -254,7 +262,10 @@ public class CopyAssetListEntrySegmentsEntryRelMVCActionCommandTest {
 		AssetEntry assetEntry1 = _addAssetEntry();
 		AssetEntry assetEntry2 = _addAssetEntry();
 
-		long segmentsEntryId = RandomTestUtil.randomLong();
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			_group.getGroupId());
+
+		long segmentsEntryId = segmentsEntry.getSegmentsEntryId();
 
 		_assetListEntryLocalService.addAssetEntrySelections(
 			assetListEntry.getAssetListEntryId(),
