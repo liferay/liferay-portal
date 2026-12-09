@@ -39,9 +39,8 @@ public class JavaPanelAppPortletIdCheck extends BaseJavaTermCheck {
 
 		JavaClass javaClass = javaTerm.getParentJavaClass();
 
-		if (javaClass.isAnonymous() ||
-			(javaClass.getParentJavaClass() != null) ||
-			!_isPanelApp(javaClass)) {
+		if ((javaClass.getParentJavaClass() != null) ||
+			javaClass.isAnonymous() || !_isPanelApp(javaClass)) {
 
 			return javaTermContent;
 		}
@@ -84,15 +83,15 @@ public class JavaPanelAppPortletIdCheck extends BaseJavaTermCheck {
 	}
 
 	private String _getPortletVariableName(JavaClass javaClass) {
-		for (JavaTerm javaTerm : javaClass.getChildJavaTerms()) {
-			if (!javaTerm.isJavaMethod() ||
-				!Objects.equals(javaTerm.getName(), "getPortlet")) {
+		for (JavaTerm childJavaTerm : javaClass.getChildJavaTerms()) {
+			if (!childJavaTerm.isJavaMethod() ||
+				!Objects.equals(childJavaTerm.getName(), "getPortlet")) {
 
 				continue;
 			}
 
 			Matcher matcher = _getPortletMethodPattern.matcher(
-				javaTerm.getContent());
+				childJavaTerm.getContent());
 
 			if (matcher.matches()) {
 				return matcher.group(1);
