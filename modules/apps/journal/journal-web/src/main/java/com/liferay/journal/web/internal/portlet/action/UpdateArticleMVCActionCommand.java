@@ -185,18 +185,21 @@ public class UpdateArticleMVCActionCommand extends BaseMVCActionCommand {
 		int workflowAction = ParamUtil.getInteger(
 			actionRequest, "workflowAction", WorkflowConstants.ACTION_PUBLISH);
 
+		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
+			actionRequest);
+
 		if (workflowAction != WorkflowConstants.ACTION_SAVE_DRAFT) {
 			String referringPortletResource = ParamUtil.getString(
 				actionRequest, "referringPortletResource");
 
 			if (Validator.isNotNull(referringPortletResource)) {
-				MultiSessionMessages.add(
-					actionRequest,
+				SessionMessages.add(
+					httpServletRequest,
 					referringPortletResource + "requestProcessed");
 			}
 			else if (Validator.isNotNull(portletResource)) {
-				MultiSessionMessages.add(
-					actionRequest, portletResource + "requestProcessed");
+				SessionMessages.add(
+					httpServletRequest, portletResource + "requestProcessed");
 			}
 
 			if (article.isPending()) {
@@ -248,9 +251,6 @@ public class UpdateArticleMVCActionCommand extends BaseMVCActionCommand {
 			MultiSessionMessages.add(
 				actionRequest, "articleSavedAsDraft", article.getId());
 		}
-
-		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
-			actionRequest);
 
 		Map<Locale, String> friendlyURLMap = _localization.getLocalizationMap(
 			actionRequest, "friendlyURL");
