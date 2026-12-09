@@ -5,9 +5,9 @@
 
 package com.liferay.segments.internal.checker;
 
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -57,7 +57,9 @@ public class UserSegmentsEntryMembershipChecker {
 	public static boolean isMember(
 		String filterString, Map<String, Object> userAttributes) {
 
-		String template = _buildGroovyTemplate(filterString);
+		List<Object> values = new ArrayList<>();
+
+		String template = _buildGroovyTemplate(filterString, values);
 
 		Class<?> clazz = _cachedScriptClasses.get(template);
 
@@ -87,22 +89,58 @@ public class UserSegmentsEntryMembershipChecker {
 		binding.setVariable(
 			"CLASS_PK", String.valueOf(userAttributes.get("classPK")));
 		binding.setVariable("user", _getFilteredUserAttributes(userAttributes));
+		binding.setVariable("values", values);
 
 		script.setBinding(binding);
 
 		return (boolean)script.invokeMethod("evaluate", null);
 	}
 
-	private static String _buildGroovyTemplate(String filterString) {
+	private static String _addExpression(
+		String expression, List<String> expressions) {
+
+		expressions.add(expression);
+
+		return "#" + (expressions.size() - 1) + "#";
+	}
+
+	private static String _addValue(Object value, List<Object> values) {
+		values.add(value);
+
+		return "values[" + (values.size() - 1) + "]";
+	}
+
+	private static String _buildGroovyTemplate(
+		String filterString, List<Object> values) {
+
+		List<String> expressions = new ArrayList<>();
+
 		String parsedFilterString = filterString;
 
-		parsedFilterString = _processContainsOperations(parsedFilterString);
+		parsedFilterString = _processContainsOperations(
+			expressions, parsedFilterString, values);
 		parsedFilterString = _processInOperations(parsedFilterString);
+		parsedFilterString = _processOperations(
+			expressions, parsedFilterString, values);
 		parsedFilterString = _processLogicalOperations(parsedFilterString);
 		parsedFilterString = _processNotOperations(parsedFilterString);
-		parsedFilterString = _processOperations(parsedFilterString);
 
-		return "def evaluate() {return " + parsedFilterString + " }";
+		Matcher logicalExpressionMatcher = _logicalExpressionPattern.matcher(
+			parsedFilterString);
+
+		if (!logicalExpressionMatcher.matches()) {
+			throw new IllegalArgumentException(
+				"Unsupported filter: " + filterString);
+		}
+
+		Matcher expressionPlaceholderMatcher =
+			_expressionPlaceholderPattern.matcher(parsedFilterString);
+
+		String expression = expressionPlaceholderMatcher.replaceAll(
+			matchResult -> Matcher.quoteReplacement(
+				expressions.get(GetterUtil.getInteger(matchResult.group(1)))));
+
+		return "def evaluate() {return " + expression + " }";
 	}
 
 	private static String _getDateValueString(String input) throws Exception {
@@ -183,22 +221,24 @@ public class UserSegmentsEntryMembershipChecker {
 		return null;
 	}
 
-	private static String _processContainsOperations(String filterString) {
+	private static String _processContainsOperations(
+		List<String> expressions, String filterString, List<Object> values) {
+
 		Matcher matcher = _containsOperationPattern.matcher(filterString);
 
 		return matcher.replaceAll(
 			matchResult -> {
 				String fieldName = matchResult.group(1);
-				String value = StringUtil.replace(
-					StringUtil.lowerCase(matchResult.group(2)),
-					CharPool.BACK_SLASH, StringPool.DOUBLE_BACK_SLASH);
+				String value = _addValue(
+					StringUtil.lowerCase(matchResult.group(2)), values);
 
-				return Matcher.quoteReplacement(
+				return _addExpression(
 					StringBundler.concat(
 						"((user['", _getFieldName(fieldName),
-						"']?.toLowerCase()?.indexOf('", value,
-						"') != null ? user['", _getFieldName(fieldName),
-						"'].toLowerCase().indexOf('", value, "') : -1) >= 0)"));
+						"']?.toLowerCase()?.indexOf(", value,
+						") != null ? user['", _getFieldName(fieldName),
+						"'].toLowerCase().indexOf(", value, ") : -1) >= 0)"),
+					expressions);
 			});
 	}
 
@@ -252,7 +292,9 @@ public class UserSegmentsEntryMembershipChecker {
 		return matcher.replaceAll("!");
 	}
 
-	private static String _processOperations(String filterString) {
+	private static String _processOperations(
+		List<String> expressions, String filterString, List<Object> values) {
+
 		Matcher matcher = _operationPattern.matcher(filterString);
 
 		return matcher.replaceAll(
@@ -270,28 +312,30 @@ public class UserSegmentsEntryMembershipChecker {
 
 				try {
 					if (_getDateValueString(value) != null) {
-						value = StringBundler.concat(
-							"Date.parse(\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"",
-							value, "\")");
+						DateFormat dateFormat = new SimpleDateFormat(
+							"yyyy-MM-dd'T'HH:mm:ss.SSSX");
+
+						value = _addValue(dateFormat.parse(value), values);
 					}
-					else if (!StringUtil.equals(value, "CLASS_PK")) {
-						value = StringUtil.replace(
-							StringUtil.lowerCase(value), CharPool.BACK_SLASH,
-							StringPool.DOUBLE_BACK_SLASH);
+					else if (value.startsWith(StringPool.APOSTROPHE)) {
+						value = _addValue(
+							StringUtil.lowerCase(StringUtil.unquote(value)),
+							values);
 					}
 				}
 				catch (Exception exception) {
 					throw new RuntimeException(exception);
 				}
 
-				return Matcher.quoteReplacement(
+				return _addExpression(
 					StringBundler.concat(
 						"(user['", _getFieldName(fieldName),
 						"'] instanceof Object[] ? ", value, " in user['",
 						_getFieldName(fieldName), "'] : user['",
 						_getFieldName(fieldName), "'] ",
 						_operators.getOrDefault(operator, operator), " ", value,
-						")"));
+						")"),
+					expressions);
 			});
 	}
 
@@ -301,7 +345,7 @@ public class UserSegmentsEntryMembershipChecker {
 	};
 
 	private static final Set<String> _allowedMethodNames = Set.of(
-		"indexOf", "parse", "toLowerCase");
+		"indexOf", "toLowerCase");
 	private static final Map<String, Class<?>> _cachedScriptClasses =
 		new ConcurrentHashMap<>();
 	private static final Pattern _containsOperationPattern = Pattern.compile(
@@ -311,6 +355,8 @@ public class UserSegmentsEntryMembershipChecker {
 	private static final Pattern _dateTimePattern = Pattern.compile(
 		"\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.\\d{3}){0,1}((Z)|" +
 			"((\\+|-)(\\d*))){0,1}");
+	private static final Pattern _expressionPlaceholderPattern =
+		Pattern.compile("#(\\d+)#");
 	private static final Map<String, String> _fieldNames = HashMapBuilder.put(
 		"dateModified", "modifiedDate"
 	).build();
@@ -354,6 +400,8 @@ public class UserSegmentsEntryMembershipChecker {
 		"((?:customField/)?\\w+)\\s+in\\s+\\(\\s*" +
 			"('[^']*'(?:\\s*,\\s*'[^']*')*)\\s*\\)");
 	private static final Map<String, Object> _locks = new ConcurrentHashMap<>();
+	private static final Pattern _logicalExpressionPattern = Pattern.compile(
+		"(?:[\\s()!]|&&|\\|\\||#\\d+#)*");
 	private static final Pattern _logicalOperationPattern = Pattern.compile(
 		"\\s+(and|or)\\s+");
 	private static final Pattern _notOperationPattern = Pattern.compile(
