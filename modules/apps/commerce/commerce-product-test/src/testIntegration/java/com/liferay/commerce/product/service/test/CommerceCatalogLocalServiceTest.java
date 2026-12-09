@@ -16,6 +16,15 @@ import com.liferay.commerce.product.service.CPConfigurationListLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.RoleConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.permission.ModelPermissions;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -45,6 +54,37 @@ public class CommerceCatalogLocalServiceTest {
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
+
+	@Test
+	public void testAddCommerceCatalog() throws Exception {
+		ModelPermissions modelPermissions = ModelPermissionsFactory.create(
+			CommerceCatalog.class.getName());
+
+		modelPermissions.addRolePermissions(
+			RoleConstants.PLACEHOLDER_DEFAULT_GROUP_ROLE, ActionKeys.VIEW);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		serviceContext.setModelPermissions(modelPermissions);
+
+		CommerceCatalog commerceCatalog =
+			_commerceCatalogLocalService.addCommerceCatalog(
+				RandomTestUtil.randomString(),
+				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT,
+				RandomTestUtil.randomString(), "USD", "en_US", false,
+				serviceContext);
+
+		Role role = _roleLocalService.getDefaultGroupRole(
+			commerceCatalog.getGroupId());
+
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				commerceCatalog.getCompanyId(), CommerceCatalog.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(commerceCatalog.getCommerceCatalogId()),
+				role.getRoleId(), ActionKeys.VIEW));
+	}
 
 	@Test
 	public void testAddCommerceCatalogWithEmptyAccountEntry() throws Exception {
@@ -162,5 +202,11 @@ public class CommerceCatalogLocalServiceTest {
 
 	@Inject
 	private CPConfigurationListLocalService _cpConfigurationListLocalService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 }
