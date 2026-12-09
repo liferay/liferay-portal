@@ -42,7 +42,7 @@ export default function TasksTabs() {
 		TABS[0].panelId
 	);
 
-	const [urlPanelId, setUrlPanelId] = useState(getPanelIdFromURL);
+	const [urlPanelId, setURLPanelId] = useState(getPanelIdFromURL);
 
 	const selectedPanelId = urlPanelId ?? sessionPanelId;
 
@@ -64,7 +64,7 @@ export default function TasksTabs() {
 	const onActiveChange = (index: number) => {
 		const tab = TABS[index];
 
-		setUrlPanelId(null);
+		setURLPanelId(null);
 		setSessionPanelId(tab.panelId);
 
 		Liferay.fire(FDS_EVENT.UPDATE_DISPLAY, {id: tab.fdsId});
