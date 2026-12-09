@@ -1387,7 +1387,7 @@ public class OpenSearchAggregationVisitor
 			}
 
 			if (topHitsAggregation.getFetchSourceExclude() != null) {
-				sourceFilterbuilder.includes(
+				sourceFilterbuilder.excludes(
 					Arrays.asList(topHitsAggregation.getFetchSourceExclude()));
 			}
 
