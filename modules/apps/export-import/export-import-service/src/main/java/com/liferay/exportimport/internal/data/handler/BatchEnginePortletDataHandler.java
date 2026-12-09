@@ -161,6 +161,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			}
 		}
 
+		Set<String> exportedExternalReferenceCodes = new HashSet<>();
 		ManifestSummary manifestSummary =
 			portletDataContext.getManifestSummary();
 
@@ -187,6 +188,8 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			if (externalReferenceCodes.isEmpty()) {
 				continue;
 			}
+
+			exportedExternalReferenceCodes.addAll(externalReferenceCodes);
 
 			portletDataContext.addZipEntry(
 				_normalize(
@@ -223,7 +226,8 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 				exportImportDescriptor.getKey(), externalReferenceCodes.size());
 		}
 
-		manifestSummary.addModelDeletionCount(className, systemEvents.size());
+		manifestSummary.addModelDeletionCount(
+			className, exportedExternalReferenceCodes.size());
 	}
 
 	@Override
