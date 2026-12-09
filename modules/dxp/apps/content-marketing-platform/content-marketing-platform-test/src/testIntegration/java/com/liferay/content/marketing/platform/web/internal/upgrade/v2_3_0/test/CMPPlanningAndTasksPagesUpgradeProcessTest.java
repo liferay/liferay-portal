@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -215,11 +216,6 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
 					"CMSPRIMARYNAVIGATION11", group.getGroupId());
 
-		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMPPRIMARYNAVIGATION2", group.getGroupId());
-
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(group.getGroupId());
 
@@ -230,6 +226,11 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				planningSiteNavigationMenuItem.getSiteNavigationMenuId(), 0,
 				SiteNavigationMenuItemTypeConstants.NODE, StringPool.BLANK,
 				serviceContext);
+
+		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION2", group.getGroupId());
 
 		_siteNavigationMenuItemLocalService.updateSiteNavigationMenuItem(
 			serviceContext.getUserId(),
@@ -278,11 +279,12 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 	}
 
 	private void _upgrade() throws Exception {
-		UpgradeTestUtil.getUpgradeStep(
+		UpgradeStep upgradeStep = UpgradeTestUtil.getUpgradeStep(
 			_upgradeStepRegistrator,
 			"com.liferay.content.marketing.platform.web.internal.upgrade." +
-				"v2_3_0.CMPPlanningAndTasksPagesUpgradeProcess"
-		).upgrade();
+				"v2_3_0.CMPPlanningAndTasksPagesUpgradeProcess");
+
+		upgradeStep.upgrade();
 	}
 
 	@Inject
