@@ -5,12 +5,10 @@
 
 package com.liferay.layout.type.controller.display.page.internal.layout.type.controller;
 
-import com.liferay.info.constants.InfoDisplayWebKeys;
 import com.liferay.info.display.request.attributes.contributor.InfoDisplayRequestAttributesContributor;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorWebKeys;
-import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.layout.manager.LayoutLockManager;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -226,27 +224,21 @@ public class DisplayPageLayoutTypeController
 			if (!hasViewPermission && themeDisplay.isSignedIn()) {
 				httpServletResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
 			}
-			else if (!hasViewPermission) {
-				if (!loginRequest &&
-					AuthLoginGroupSettingsUtil.isPromptEnabled(
+			else if (!hasViewPermission &&
+					 (!loginRequest ||
+					  displayPageLayoutTypeControllerDisplayContext.
+						  hasInfoItem())) {
+
+				if (AuthLoginGroupSettingsUtil.isPromptEnabled(
 						layout.getGroupId())) {
 
 					redirect = HttpComponentsUtil.setParameter(
 						themeDisplay.getURLSignIn(), "redirect",
 						themeDisplay.getURLCurrent());
 				}
-				else if (!loginRequest) {
+				else {
 					throw new NoSuchLayoutException();
 				}
-
-				httpServletRequest.removeAttribute(
-					InfoDisplayWebKeys.INFO_ITEM);
-				httpServletRequest.removeAttribute(
-					InfoDisplayWebKeys.INFO_ITEM_DETAILS);
-				httpServletRequest.removeAttribute(
-					LayoutDisplayPageWebKeys.
-						LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER);
-				httpServletRequest.removeAttribute(WebKeys.LAYOUT_ASSET_ENTRY);
 			}
 
 			if (Validator.isNotNull(redirect)) {
