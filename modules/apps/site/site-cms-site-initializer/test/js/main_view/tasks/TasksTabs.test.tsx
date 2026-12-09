@@ -20,9 +20,9 @@ function getTab(label: string) {
 
 function renderTasksTabs() {
 	document.body.innerHTML = `
-		<div hidden id="cmsAllTasksPanel">All tasks content</div>
-		<div hidden id="cmsProjectTasksPanel">Project tasks content</div>
-		<div hidden id="cmsWorkflowTasksPanel">Workflow tasks content</div>
+		<div aria-labelledby="cmsAllTasksPanelTab" hidden id="cmsAllTasksPanel" role="tabpanel">All tasks content</div>
+		<div aria-labelledby="cmsProjectTasksPanelTab" hidden id="cmsProjectTasksPanel" role="tabpanel">Project tasks content</div>
+		<div aria-labelledby="cmsWorkflowTasksPanelTab" hidden id="cmsWorkflowTasksPanel" role="tabpanel">Workflow tasks content</div>
 	`;
 
 	return render(<TasksTabs />);
@@ -43,6 +43,23 @@ describe('TasksTabs', () => {
 		expect(screen.getByText('All tasks content')).toBeVisible();
 		expect(screen.getByText('Project tasks content')).not.toBeVisible();
 		expect(screen.getByText('Workflow tasks content')).not.toBeVisible();
+	});
+
+	it('links each tab to its panel', () => {
+		renderTasksTabs();
+
+		expect(getTab('all-tasks')).toHaveAttribute(
+			'aria-controls',
+			'cmsAllTasksPanel'
+		);
+		expect(getTab('project-tasks')).toHaveAttribute(
+			'aria-controls',
+			'cmsProjectTasksPanel'
+		);
+		expect(getTab('workflow-tasks')).toHaveAttribute(
+			'aria-controls',
+			'cmsWorkflowTasksPanel'
+		);
 	});
 
 	it('restores the tab whose FDS config is in the URL', () => {
