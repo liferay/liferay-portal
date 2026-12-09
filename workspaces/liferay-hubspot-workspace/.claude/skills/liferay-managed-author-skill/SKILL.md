@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-author-skill/SKILL.md

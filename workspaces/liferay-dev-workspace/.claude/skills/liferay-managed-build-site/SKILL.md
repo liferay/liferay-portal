@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-build-site/SKILL.md

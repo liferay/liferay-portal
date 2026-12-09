@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-feature-flags/SKILL.md

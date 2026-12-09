@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-setup-oauth/SKILL.md

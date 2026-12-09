@@ -1,0 +1,1 @@
+../../.agents/rules/liferay-managed-client-extension-types.md

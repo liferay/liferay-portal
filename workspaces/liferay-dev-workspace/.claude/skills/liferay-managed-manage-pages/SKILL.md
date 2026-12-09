@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-manage-pages/SKILL.md

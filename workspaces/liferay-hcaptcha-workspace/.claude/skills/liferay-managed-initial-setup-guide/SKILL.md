@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-initial-setup-guide/SKILL.md

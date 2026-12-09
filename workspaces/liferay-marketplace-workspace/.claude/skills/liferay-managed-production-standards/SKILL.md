@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-production-standards/SKILL.md

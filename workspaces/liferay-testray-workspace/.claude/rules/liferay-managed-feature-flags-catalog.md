@@ -1,0 +1,1 @@
+../../.agents/rules/liferay-managed-feature-flags-catalog.md

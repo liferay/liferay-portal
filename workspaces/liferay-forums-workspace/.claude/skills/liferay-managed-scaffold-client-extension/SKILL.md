@@ -1,0 +1,1 @@
+../../../.agents/skills/liferay-managed-scaffold-client-extension/SKILL.md

@@ -1,0 +1,1 @@
+../../.agents/rules/liferay-managed-headless-apis.md

@@ -1,0 +1,1 @@
+../../.agents/rules/liferay-managed-site-initializer-format.md
