@@ -5,6 +5,7 @@
 
 package com.liferay.layout.util.structure;
 
+import com.liferay.layout.converter.HtmlTagConverter;
 import com.liferay.layout.util.constants.LayoutDataItemTypeConstants;
 import com.liferay.layout.util.constants.StyledLayoutStructureConstants;
 import com.liferay.petra.lang.HashUtil;
@@ -264,7 +265,7 @@ public class ContainerStyledLayoutStructureItem
 		if (itemConfigJSONObject.has("htmlTag")) {
 			String htmlTag = itemConfigJSONObject.getString("htmlTag");
 
-			if (!Objects.equals(htmlTag, "main")) {
+			if (Validator.isBlank(htmlTag) || _isAllowedHTMLTag(htmlTag)) {
 				setHtmlTag(htmlTag);
 			}
 		}
@@ -329,6 +330,17 @@ public class ContainerStyledLayoutStructureItem
 			itemConfigJSONObject.put(
 				"shadow", _shadows.getOrDefault(shadow, shadow));
 		}
+	}
+
+	private boolean _isAllowedHTMLTag(String htmlTag) {
+		if (Objects.equals(htmlTag, "main")) {
+			return false;
+		}
+
+		Map<String, String> externalToInternalValuesMap =
+			HtmlTagConverter.externalToInternalValuesMap;
+
+		return externalToInternalValuesMap.containsValue(htmlTag);
 	}
 
 	private static final Map<String, String> _borderRadius = HashMapBuilder.put(
