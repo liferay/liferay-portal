@@ -21,19 +21,25 @@ import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.test.util.CommerceOrderAttachmentTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Attachment;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONDeserializer;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 
 import java.math.BigDecimal;
 
 import java.util.HashMap;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -333,6 +339,45 @@ public class AttachmentResourceTest extends BaseAttachmentResourceTestCase {
 
 		return attachmentResource.postOrderByExternalReferenceCodeAttachment(
 			externalReferenceCode, attachment);
+	}
+
+	@Override
+	protected Attachment testGraphQLOrderAttachment_addAttachment(
+			Long orderId, Attachment attachment)
+		throws Exception {
+
+		JSONDeserializer<Attachment> jsonDeserializer =
+			JSONFactoryUtil.createJSONDeserializer();
+
+		List<String> values = TransformUtil.transformToList(
+			getDeclaredFields(Attachment.class),
+			field -> {
+				String value = getGraphQLValue(field.get(attachment));
+
+				if (value == null) {
+					return null;
+				}
+
+				return field.getName() + ": " + value;
+			});
+
+		return jsonDeserializer.deserialize(
+			JSONUtil.getValueAsString(
+				invokeGraphQLMutation(
+					new GraphQLField(
+						"headlessCommerceAdminOrder_v1_0",
+						new GraphQLField(
+							"createOrderAttachment",
+							HashMapBuilder.<String, Object>put(
+								"attachment",
+								"{" + StringUtil.merge(values, ", ") + "}"
+							).put(
+								"orderId", orderId
+							).build(),
+							getGraphQLFields()))),
+				"JSONObject/data", "JSONObject/headlessCommerceAdminOrder_v1_0",
+				"JSONObject/createOrderAttachment"),
+			Attachment.class);
 	}
 
 	@Override
