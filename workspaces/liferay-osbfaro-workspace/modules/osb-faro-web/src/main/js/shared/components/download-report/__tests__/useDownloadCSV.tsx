@@ -31,7 +31,7 @@ describe('useDownloadCSV', () => {
 		});
 
 		expect(url).toBe(
-			'/o/faro/main/456/reports/export/csv/individual?channelId=123&rangeKey=30&assetTitle=my asset title'
+			'/o/faro/main/456/reports/export/csv/individual?channelId=123&rangeKey=30&assetTitle=my%20asset%20title'
 		);
 	});
 
@@ -64,7 +64,7 @@ describe('useDownloadCSV', () => {
 		});
 
 		expect(url).toBe(
-			'/o/faro/main/456/reports/export/csv/individual?channelId=123&rangeKey=30&assetId=12345&assetTitle=my asset title&assetType=blog&individualId=67890&segmentId=segment123'
+			'/o/faro/main/456/reports/export/csv/individual?channelId=123&rangeKey=30&assetId=12345&assetTitle=my%20asset%20title&assetType=blog&individualId=67890&segmentId=segment123'
 		);
 	});
 
@@ -125,6 +125,27 @@ describe('useDownloadCSV', () => {
 		);
 	});
 
+	it('should encode the asset title and the query', () => {
+		const {result} = renderDownloadCSV(
+			{type: CSVType.Individual},
+			{query: 'a&b', title: 'TOP | DSトーク！ | A&B #1'}
+		);
+
+		const url = result.current({
+			rangeEnd: '',
+			rangeKey: RangeKeyTimeRanges.Last30Days,
+			rangeStart: '',
+		});
+
+		const searchParams = new URL(url, 'http://localhost').searchParams;
+
+		expect(searchParams.get('assetTitle')).toBe(
+			'TOP | DSトーク！ | A&B #1'
+		);
+		expect(searchParams.get('query')).toBe('a&b');
+		expect(url).not.toContain('|');
+	});
+
 	it('should include order by fields if field and sortOrder are present', () => {
 		const {result} = renderDownloadCSV(
 			{type: CSVType.Individual},
@@ -138,7 +159,7 @@ describe('useDownloadCSV', () => {
 		});
 
 		expect(url).toBe(
-			'/o/faro/main/456/reports/export/csv/individual?channelId=123&rangeKey=30&assetTitle=my asset title&orderByFields=%5B%7B%22fieldName%22%3A%22givenName%22%2C%22orderBy%22%3A%22desc%22%2C%22system%22%3Afalse%7D%2C%7B%22fieldName%22%3A%22familyName%22%2C%22orderBy%22%3A%22desc%22%2C%22system%22%3Afalse%7D%5D'
+			'/o/faro/main/456/reports/export/csv/individual?channelId=123&rangeKey=30&assetTitle=my%20asset%20title&orderByFields=%5B%7B%22fieldName%22%3A%22givenName%22%2C%22orderBy%22%3A%22desc%22%2C%22system%22%3Afalse%7D%2C%7B%22fieldName%22%3A%22familyName%22%2C%22orderBy%22%3A%22desc%22%2C%22system%22%3Afalse%7D%5D'
 		);
 	});
 });
