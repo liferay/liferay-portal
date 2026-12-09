@@ -270,7 +270,7 @@ public class LayoutActionsDisplayContext {
 									PortalUtil.getLayoutFullURL(
 										launchSetDraftLayout, _themeDisplay),
 									"p_l_mode", Constants.PREVIEW,
-									"previewLaunchSetId",
+									"p_launch_set_id",
 									launchSetDraftLayout.getLaunchSetId());
 
 							dropdownItem.setData(
