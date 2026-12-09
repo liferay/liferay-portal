@@ -76,6 +76,9 @@ public class SegmentsExperimentServiceImpl
 			SegmentsExperiment segmentsExperiment, boolean force)
 		throws PortalException {
 
+		segmentsExperiment = segmentsExperimentPersistence.findByPrimaryKey(
+			segmentsExperiment.getSegmentsExperimentId());
+
 		_segmentsExperimentResourcePermission.check(
 			getPermissionChecker(), segmentsExperiment, ActionKeys.DELETE);
 
