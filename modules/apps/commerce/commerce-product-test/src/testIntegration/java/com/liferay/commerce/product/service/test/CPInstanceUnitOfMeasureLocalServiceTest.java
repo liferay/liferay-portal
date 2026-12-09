@@ -33,6 +33,9 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -119,6 +122,19 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 
 	@Rule
 	public final FrutillaRule frutillaRule = new FrutillaRule();
+
+	private void _assertLogEntry(LogCapture logCapture) {
+		List<LogEntry> logEntries = logCapture.getLogEntries();
+
+		LogEntry logEntry = logEntries.get(0);
+
+		Assert.assertEquals(
+			"The test tag has been filtered for security reasons. The " +
+				"contents of the tag will remain in place.",
+			logEntry.getMessage());
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+	}
 
 	private CPInstanceUnitOfMeasure _getCpInstanceUnitOfMeasure(
 			CPInstance cpInstance)
@@ -295,19 +311,25 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 
 		CPInstance cpInstance = cpInstances.get(0);
 
-		CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
-			_cpInstanceUnitOfMeasureLocalService.addCPInstanceUnitOfMeasure(
-				_user.getUserId(), cpInstance.getCPInstanceId(), true,
-				BigDecimal.TEN, "KEY",
-				HashMapBuilder.put(
-					LocaleUtil.getDefault(), "<Test>Unit of Measure"
-				).build(),
-				2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
-				cpInstance.getSku());
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_CLASS_NAME_ANTI_SAMY_SANITIZER_IMPL, LoggerTestUtil.WARN)) {
 
-		Assert.assertEquals(
-			"Unit of Measure",
-			cpInstanceUnitOfMeasure.getName(LocaleUtil.getDefault()));
+			CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure =
+				_cpInstanceUnitOfMeasureLocalService.addCPInstanceUnitOfMeasure(
+					_user.getUserId(), cpInstance.getCPInstanceId(), true,
+					BigDecimal.TEN, "KEY",
+					HashMapBuilder.put(
+						LocaleUtil.getDefault(), "<Test>Unit of Measure"
+					).build(),
+					2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
+					cpInstance.getSku());
+
+			_assertLogEntry(logCapture);
+
+			Assert.assertEquals(
+				"Unit of Measure",
+				cpInstanceUnitOfMeasure.getName(LocaleUtil.getDefault()));
+		}
 	}
 
 	private void _testAddCPInstanceUnitOfMeasureWithoutIncrementalOrderQuantity()
@@ -618,20 +640,27 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 
 		Assert.assertNotNull(cpInstanceUnitOfMeasure);
 
-		cpInstanceUnitOfMeasure =
-			_cpInstanceUnitOfMeasureLocalService.updateCPInstanceUnitOfMeasure(
-				cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId(),
-				cpInstanceUnitOfMeasure.getCPInstanceId(), true, BigDecimal.TEN,
-				"KEY",
-				HashMapBuilder.put(
-					LocaleUtil.getDefault(), "<Test>Unit of Measure"
-				).build(),
-				2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
-				cpInstance.getSku());
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_CLASS_NAME_ANTI_SAMY_SANITIZER_IMPL, LoggerTestUtil.WARN)) {
 
-		Assert.assertEquals(
-			"Unit of Measure",
-			cpInstanceUnitOfMeasure.getName(LocaleUtil.getDefault()));
+			cpInstanceUnitOfMeasure =
+				_cpInstanceUnitOfMeasureLocalService.
+					updateCPInstanceUnitOfMeasure(
+						cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId(),
+						cpInstanceUnitOfMeasure.getCPInstanceId(), true,
+						BigDecimal.TEN, "KEY",
+						HashMapBuilder.put(
+							LocaleUtil.getDefault(), "<Test>Unit of Measure"
+						).build(),
+						2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
+						cpInstance.getSku());
+
+			_assertLogEntry(logCapture);
+
+			Assert.assertEquals(
+				"Unit of Measure",
+				cpInstanceUnitOfMeasure.getName(LocaleUtil.getDefault()));
+		}
 	}
 
 	private void _testUpdateCPInstanceUnitOfMeasureWithoutIncrementalOrderQuantity()
@@ -781,6 +810,9 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 			"Rate", cpInstanceUnitOfMeasure1.getRate(),
 			cpInstanceUnitOfMeasure2.getRate());
 	}
+
+	private static final String _CLASS_NAME_ANTI_SAMY_SANITIZER_IMPL =
+		"com.liferay.portal.security.antisamy.internal.AntiSamySanitizerImpl";
 
 	private static Company _company;
 	private static User _user;
