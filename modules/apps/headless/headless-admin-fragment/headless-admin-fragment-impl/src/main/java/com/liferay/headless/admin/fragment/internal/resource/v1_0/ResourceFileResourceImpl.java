@@ -12,12 +12,14 @@ import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.fragment.constants.FragmentActionKeys;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
 import com.liferay.fragment.util.FragmentCollectionUtil;
+import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.headless.admin.fragment.dto.v1_0.FileURLReference;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFile;
@@ -61,6 +63,7 @@ import jakarta.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 
 import java.util.Collections;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -268,14 +271,49 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 
 		_checkBytes(bytes);
 
-		return _toResourceFile(
-			_dlAppLocalService.updateFileEntry(
-				contextUser.getUserId(), dlFileEntry.getFileEntryId(),
-				resourceFile.getName(),
-				_mimeTypes.getContentType(resourceFile.getName()),
-				resourceFile.getName(), resourceFile.getFriendlyUrlPath(), null,
-				null, DLVersionNumberIncrease.NONE, bytes, null, null, null,
-				_getServiceContext(groupId, resourceFile)));
+		ServiceContext serviceContext = _getServiceContext(
+			groupId, resourceFile);
+
+		FileEntry fileEntry = _dlAppLocalService.updateFileEntry(
+			contextUser.getUserId(), dlFileEntry.getFileEntryId(),
+			resourceFile.getName(),
+			_mimeTypes.getContentType(resourceFile.getName()),
+			resourceFile.getName(), resourceFile.getFriendlyUrlPath(), null,
+			null, DLVersionNumberIncrease.NONE, bytes, null, null, null,
+			serviceContext);
+
+		_addMainFriendlyURLEntry(
+			fileEntry, resourceFile.getFriendlyUrlPath(), serviceContext);
+
+		return _toResourceFile(fileEntry);
+	}
+
+	private void _addMainFriendlyURLEntry(
+			FileEntry fileEntry, String friendlyUrlPath,
+			ServiceContext serviceContext)
+		throws Exception {
+
+		if (!ExportImportThreadLocal.isImportInProcess() ||
+			Validator.isNull(friendlyUrlPath)) {
+
+			return;
+		}
+
+		FriendlyURLEntry friendlyURLEntry =
+			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
+				_portal.getClassNameId(FileEntry.class),
+				fileEntry.getFileEntryId());
+
+		if ((friendlyURLEntry != null) &&
+			Objects.equals(friendlyURLEntry.getUrlTitle(), friendlyUrlPath)) {
+
+			return;
+		}
+
+		_friendlyURLEntryLocalService.setMainFriendlyURLEntry(
+			_friendlyURLEntryLocalService.addFriendlyURLEntry(
+				fileEntry.getGroupId(), _portal.getClassNameId(FileEntry.class),
+				fileEntry.getFileEntryId(), friendlyUrlPath, serviceContext));
 	}
 
 	private ResourceFile _addResourceFile(
@@ -299,15 +337,21 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 			resourceFile.getResourceFolderExternalReferenceCode(),
 			contextUser.getUserId());
 
-		return _toResourceFile(
-			_dlAppLocalService.addFileEntry(
-				resourceFile.getExternalReferenceCode(),
-				contextUser.getUserId(), dlFolder.getRepositoryId(),
-				dlFolder.getFolderId(), resourceFile.getName(),
-				_mimeTypes.getContentType(resourceFile.getName()),
-				resourceFile.getName(), resourceFile.getFriendlyUrlPath(), null,
-				null, bytes, null, null, null,
-				_getServiceContext(groupId, resourceFile)));
+		ServiceContext serviceContext = _getServiceContext(
+			groupId, resourceFile);
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			resourceFile.getExternalReferenceCode(), contextUser.getUserId(),
+			dlFolder.getRepositoryId(), dlFolder.getFolderId(),
+			resourceFile.getName(),
+			_mimeTypes.getContentType(resourceFile.getName()),
+			resourceFile.getName(), resourceFile.getFriendlyUrlPath(), null,
+			null, bytes, null, null, null, serviceContext);
+
+		_addMainFriendlyURLEntry(
+			fileEntry, resourceFile.getFriendlyUrlPath(), serviceContext);
+
+		return _toResourceFile(fileEntry);
 	}
 
 	private void _checkBytes(byte[] bytes) {
