@@ -195,6 +195,31 @@ describe('CMSSidebar', () => {
 		);
 	});
 
+	it('renders pinned in the page editor and leaves the page bar trigger alone', async () => {
+		renderComponent({preview: true, visible: false});
+
+		expect(
+			screen.getByRole('navigation', {name: 'Liferay CMS'})
+		).toBeVisible();
+
+		const trigger = getTrigger();
+
+		expect(trigger).toBeDisabled();
+		expect(trigger).toBeVisible();
+		expect(trigger).not.toHaveAttribute('aria-controls');
+
+		await userEvent.click(screen.getByLabelText('unpin-product-menu'));
+
+		await userEvent.keyboard('{Control>}{Alt>}m{/Alt}{/Control}');
+
+		expect(
+			screen.getByRole('navigation', {name: 'Liferay CMS'})
+		).toBeVisible();
+		expect(document.body).toHaveClass('cms-sidebar-open');
+		expect(document.body).not.toHaveClass('c-slideout-transition');
+		expect(Liferay.Util.Session.set).not.toHaveBeenCalled();
+	});
+
 	it('renders the spaces with links and the button to add one', () => {
 		renderComponent();
 

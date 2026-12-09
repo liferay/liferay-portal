@@ -58,15 +58,28 @@ type Section =
 			type: 'spaces';
 	  };
 
-type Props = {
+type PanelProps = {
+	backdrop?: boolean;
 	expandedKeys: Array<string> | null;
 	expandedKeysSessionKey: string;
 	navigationId: string;
-	preview: boolean;
+	onAddSpace?: (newSpaceURL: string) => void;
+	onOpenChange?: (open: boolean) => void;
+	open: boolean;
 	sections: Array<Section>;
 	showBanner: boolean;
+};
+
+type InteractiveProps = Omit<
+	PanelProps,
+	'backdrop' | 'onAddSpace' | 'onOpenChange' | 'open'
+> & {
 	sidebarStateSessionKey: string;
 	visible: boolean;
+};
+
+type Props = InteractiveProps & {
+	preview: boolean;
 };
 
 const SPACES_ITEM_ID = 'spaces';
@@ -151,7 +164,7 @@ function getSpacesItem(
 		newSpaceURL,
 		showAddButton,
 	}: SpacesNavigationProps,
-	preview: boolean
+	onAddSpace?: (newSpaceURL: string) => void
 ): CMSSidebarItem {
 	return {
 		id: SPACES_ITEM_ID,
@@ -180,9 +193,7 @@ function getSpacesItem(
 						event.preventDefault();
 						event.stopPropagation();
 
-						if (!preview) {
-							navigate(newSpaceURL);
-						}
+						onAddSpace?.(newSpaceURL);
 					},
 					'role': 'menuitem',
 					'symbol': 'plus',
@@ -192,7 +203,10 @@ function getSpacesItem(
 	};
 }
 
-function getNavigation(sections: Array<Section>, preview: boolean) {
+function getNavigation(
+	sections: Array<Section>,
+	onAddSpace?: (newSpaceURL: string) => void
+) {
 	let active = '';
 	const expandedKeys: Array<string> = [];
 	const items: Array<CMSSidebarItem> = [];
@@ -214,7 +228,7 @@ function getNavigation(sections: Array<Section>, preview: boolean) {
 
 			expandedKeys.push(SPACES_ITEM_ID);
 
-			items.push(getSpacesItem(section.props, preview));
+			items.push(getSpacesItem(section.props, onAddSpace));
 
 			return;
 		}
@@ -241,16 +255,108 @@ function getNavigation(sections: Array<Section>, preview: boolean) {
 	return {active, expandedKeys, items};
 }
 
-export default function CMSSidebar({
+function CMSSidebarPanel({
+	backdrop,
 	expandedKeys: externalExpandedKeys,
 	expandedKeysSessionKey,
 	navigationId,
-	preview,
+	onAddSpace,
+	onOpenChange,
+	open,
 	sections,
 	showBanner,
+}: PanelProps) {
+	const pageBar = usePageBar();
+
+	const navigation = useMemo(
+		() => getNavigation(sections, onAddSpace),
+		[onAddSpace, sections]
+	);
+
+	const {
+		expandedKeys: filterExpandedKeys,
+		isFilterActive,
+		items,
+		numberOfMatches,
+		setQuery,
+	} = useUnifiedSidebarFilter(navigation.items);
+
+	const {expandedKeys, initialExpandedKeys, updateExpandedKeys} =
+		useUnifiedSidebarExpandedKeys({
+			expandedKeys: externalExpandedKeys ?? navigation.expandedKeys,
+			expandedKeysSessionKey,
+			filterExpandedKeys,
+			isFilterActive,
+		});
+
+	const numberOfResults = isFilterActive
+		? numberOfMatches
+		: countUnifiedSidebarItems(items);
+
+	return (
+		<UnifiedSidebar
+			backdrop={backdrop}
+			backdropContainerProps={{className: 'cadmin'}}
+			categoryImageUrl={`${Liferay.ThemeDisplay.getPathThemeImages()}/product_icons/cms_sm.svg`}
+			label={pageBar.label}
+			navigationId={navigationId}
+			onOpenChange={onOpenChange}
+			open={open}
+			testId="cmsSidebar"
+		>
+			<UnifiedSidebar.Top>
+				<UnifiedSidebarSearchInput onChange={setQuery} />
+
+				<SearchResultsMessage
+					numberOfResults={numberOfResults}
+					resultType={Liferay.Language.get('navigation-items')}
+				/>
+			</UnifiedSidebar.Top>
+
+			<UnifiedSidebarNavigation
+				active={navigation.active}
+				empty={!numberOfResults}
+				expandedKeys={expandedKeys}
+				footer={
+					showBanner &&
+					!isFilterActive && <EnterpriseProductMenuBanner />
+				}
+				initialExpandedKeys={initialExpandedKeys}
+				items={items}
+				label={pageBar.label}
+				onExpandedChange={updateExpandedKeys}
+			>
+				{(item) => (
+					<UnifiedSidebarNavigation.Item
+						href={item.href}
+						items={item.items}
+						key={item.id}
+						menubarAction={item.menubarAction}
+						textValue={item.label}
+					>
+						{item.logoColor ? (
+							<SpaceSticker
+								aria-hidden="true"
+								displayType={item.logoColor}
+								name={item.label}
+								size="sm"
+							/>
+						) : (
+							<UnifiedSidebarItemContent item={item} />
+						)}
+					</UnifiedSidebarNavigation.Item>
+				)}
+			</UnifiedSidebarNavigation>
+		</UnifiedSidebar>
+	);
+}
+
+function InteractiveCMSSidebar({
+	navigationId,
 	sidebarStateSessionKey,
 	visible: initialVisible,
-}: Props) {
+	...panelProps
+}: InteractiveProps) {
 	const {overlay, updateVisible, visible} = useUnifiedSidebarPageVisibility({
 		bodyClassName: 'cms-sidebar-open',
 		initialVisible,
@@ -260,13 +366,8 @@ export default function CMSSidebar({
 		stateRequestedEventName: 'cmsSidebarStateRequested',
 	});
 
-	const pageBar = usePageBar();
-
 	useEffect(
 		function keepColumnInteractive() {
-			if (preview) {
-				return;
-			}
 
 			// The sidebar fragment makes its column inert when the menu it
 			// replaces was left closed, and this sidebar renders inside it.
@@ -294,17 +395,11 @@ export default function CMSSidebar({
 
 			return () => mutationObserver.disconnect();
 		},
-		[navigationId, preview]
+		[navigationId]
 	);
 
 	useEffect(
 		function listenToTrigger() {
-
-			// In the page editor the trigger is a fragment being edited.
-
-			if (preview) {
-				return;
-			}
 
 			// The click is handled before it reaches the trigger, so the
 			// sidebar fragment's own handler does not toggle the menu it
@@ -330,14 +425,14 @@ export default function CMSSidebar({
 					capture: true,
 				});
 		},
-		[preview, updateVisible, visible]
+		[updateVisible, visible]
 	);
 
 	useEffect(
 		function syncTrigger() {
 			const trigger = getTrigger();
 
-			if (!trigger || preview) {
+			if (!trigger) {
 				return;
 			}
 
@@ -363,7 +458,7 @@ export default function CMSSidebar({
 					: trigger.dataset.titleopen) ?? ''
 			);
 		},
-		[navigationId, preview, visible]
+		[navigationId, visible]
 	);
 
 	const trackFocus = useUnifiedSidebarFocusReturn({
@@ -373,10 +468,6 @@ export default function CMSSidebar({
 	});
 
 	const changeVisible = (visible: boolean) => {
-		if (preview) {
-			return;
-		}
-
 		trackFocus(visible);
 
 		updateVisible(visible);
@@ -391,91 +482,43 @@ export default function CMSSidebar({
 		changeVisible(!visible);
 	});
 
-	const navigation = useMemo(
-		() => getNavigation(sections, preview),
-		[preview, sections]
-	);
-
-	const {
-		expandedKeys: filterExpandedKeys,
-		isFilterActive,
-		items,
-		numberOfMatches,
-		setQuery,
-	} = useUnifiedSidebarFilter(navigation.items);
-
-	const {expandedKeys, initialExpandedKeys, updateExpandedKeys} =
-		useUnifiedSidebarExpandedKeys({
-			expandedKeys: externalExpandedKeys ?? navigation.expandedKeys,
-			expandedKeysSessionKey,
-			filterExpandedKeys,
-			isFilterActive,
-		});
-
-	const numberOfResults = isFilterActive
-		? numberOfMatches
-		: countUnifiedSidebarItems(items);
-
 	return (
 		<>
-			<UnifiedSidebar
-				backdrop={!preview && overlay}
-				backdropContainerProps={{className: 'cadmin'}}
-				categoryImageUrl={`${Liferay.ThemeDisplay.getPathThemeImages()}/product_icons/cms_sm.svg`}
-				label={pageBar.label}
+			<CMSSidebarPanel
+				{...panelProps}
+				backdrop={overlay}
 				navigationId={navigationId}
+				onAddSpace={navigate}
 				onOpenChange={changeVisible}
-				open={preview || visible}
-				testId="cmsSidebar"
-			>
-				<UnifiedSidebar.Top>
-					<UnifiedSidebarSearchInput onChange={setQuery} />
-
-					<SearchResultsMessage
-						numberOfResults={numberOfResults}
-						resultType={Liferay.Language.get('navigation-items')}
-					/>
-				</UnifiedSidebar.Top>
-
-				<UnifiedSidebarNavigation
-					active={navigation.active}
-					empty={!numberOfResults}
-					expandedKeys={expandedKeys}
-					footer={
-						showBanner &&
-						!isFilterActive && <EnterpriseProductMenuBanner />
-					}
-					initialExpandedKeys={initialExpandedKeys}
-					items={items}
-					label={pageBar.label}
-					onExpandedChange={updateExpandedKeys}
-				>
-					{(item) => (
-						<UnifiedSidebarNavigation.Item
-							href={item.href}
-							items={item.items}
-							key={item.id}
-							menubarAction={item.menubarAction}
-							textValue={item.label}
-						>
-							{item.logoColor ? (
-								<SpaceSticker
-									aria-hidden="true"
-									displayType={item.logoColor}
-									name={item.label}
-									size="sm"
-								/>
-							) : (
-								<UnifiedSidebarItemContent item={item} />
-							)}
-						</UnifiedSidebarNavigation.Item>
-					)}
-				</UnifiedSidebarNavigation>
-			</UnifiedSidebar>
+				open={visible}
+			/>
 
 			<span aria-live="polite" className="sr-only">
 				{announcement}
 			</span>
 		</>
+	);
+}
+
+export default function CMSSidebar({
+	preview,
+	sidebarStateSessionKey,
+	visible,
+	...panelProps
+}: Props) {
+
+	// The page editor shows the sidebar pinned, and the trigger there is a
+	// fragment being edited.
+
+	if (preview) {
+		return <CMSSidebarPanel {...panelProps} onOpenChange={() => {}} open />;
+	}
+
+	return (
+		<InteractiveCMSSidebar
+			{...panelProps}
+			sidebarStateSessionKey={sidebarStateSessionKey}
+			visible={visible}
+		/>
 	);
 }
