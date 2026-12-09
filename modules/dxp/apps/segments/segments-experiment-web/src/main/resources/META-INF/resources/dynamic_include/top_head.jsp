@@ -20,18 +20,21 @@ SegmentsExperiment segmentsExperiment = (SegmentsExperiment)request.getAttribute
 		);
 
 		var externalReferenceCode =
-			'<%= (String)request.getAttribute(SegmentsExperimentWebKeys.SEGMENTS_ANALYTICS_EXTERNAL_REFERENCE_CODE) %>';
+			'<%= HtmlUtil.escapeJS((String)request.getAttribute(SegmentsExperimentWebKeys.SEGMENTS_ANALYTICS_EXTERNAL_REFERENCE_CODE)) %>';
 
 		if (targetableCollectionElements.length) {
 			targetableCollectionElements.forEach((element, index) => {
-				if ('#' + element.id === '<%= segmentsExperiment.getGoalTarget() %>') {
+				if (
+					'#' + element.id ===
+					'<%= HtmlUtil.escapeJS(segmentsExperiment.getGoalTarget()) %>'
+				) {
 					elements.push(element);
 				}
 			});
 		}
 		else {
 			var goalTargetElement = document.querySelector(
-				'<%= segmentsExperiment.getGoalTarget() %>'
+				'<%= HtmlUtil.escapeJS(segmentsExperiment.getGoalTarget()) %>'
 			);
 
 			if (goalTargetElement) {

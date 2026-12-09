@@ -388,3 +388,74 @@ test(
 		);
 	}
 );
+
+test(
+	'AB Test by Click goal loads the page without errors when the target ID contains a quote',
+	{tag: '@LPD-119570'},
+	async ({
+		analyticsChannel: channel,
+		apiHelpers,
+		page,
+		pageEditorPage,
+		project,
+		site,
+	}) => {
+		const targetId = "target,[title='target']";
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getFragmentDefinition({
+					id: getRandomString(),
+					key: 'BASIC_COMPONENT-html',
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+		await pageEditorPage.editHTMLEditable({
+			editableId: 'element-html',
+			fragmentId: await pageEditorPage.getFragmentId('HTML'),
+			value: `<button id="${targetId}">Target</button>`,
+		});
+
+		await pageEditorPage.publishPage();
+
+		await syncAnalyticsCloudViaAPI({
+			apiHelpers,
+			channel,
+			project,
+			siteId: Number(site.id),
+		});
+
+		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`);
+
+		await openABTesSidebar(page);
+
+		await createABTest({
+			goal: 'Click',
+			name: 'AB Test ' + getRandomString(),
+			page,
+		});
+
+		await page.locator('#clickableElement').fill(targetId);
+
+		await page.locator('#clickableElement').press('Enter');
+
+		await waitForAlert(page);
+
+		const pageErrors: Error[] = [];
+
+		page.on('pageerror', (error) => pageErrors.push(error));
+
+		await page.reload();
+
+		await openABTesSidebar(page);
+
+		await expect(page.locator('#clickableElement')).toHaveValue(targetId);
+
+		expect(pageErrors).toEqual([]);
+	}
+);
