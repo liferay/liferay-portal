@@ -1,4 +1,6 @@
 import {getPluralMessage} from 'shared/util/lang';
+import type {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
+import {OverviewMetricKey} from 'lifecycle/utils/types';
 
 export const getStageCountLabel = (count: number) =>
 	getPluralMessage(
@@ -20,3 +22,41 @@ export const getMaxTimeInStageLabel = (maxDuration: number | null) => {
 		true
 	) as string;
 };
+
+const OVERVIEW_METRIC_TEXT: Record<
+	OverviewMetricKey,
+	() => {description: string; name: string}
+> = {
+	'new-accounts': () => ({
+		description: Liferay.Language.get(
+			'accounts-that-entered-this-lifecycle-in-the-last-90-days'
+		),
+		name: Liferay.Language.get('new-accounts'),
+	}),
+	'stalled-accounts': () => ({
+		description: Liferay.Language.get(
+			'accounts-that-exceeded-the-max-time-in-stage-set-for-their-current-stage'
+		),
+		name: Liferay.Language.get('stalled-accounts'),
+	}),
+	'total-accounts': () => ({
+		description: Liferay.Language.get(
+			'displays-all-accounts-in-this-lifecycle-in-the-last-90-days'
+		),
+		name: Liferay.Language.get('total-accounts'),
+	}),
+};
+
+type OverviewMetricText = Pick<
+	IOverviewMetricDefinition,
+	'description' | 'key' | 'name'
+>;
+
+export const getOverviewMetricName = ({key, name}: OverviewMetricText) =>
+	(key && OVERVIEW_METRIC_TEXT[key]?.().name) || name;
+
+export const getOverviewMetricDescription = ({
+	description,
+	key,
+}: OverviewMetricText) =>
+	(key && OVERVIEW_METRIC_TEXT[key]?.().description) || description;

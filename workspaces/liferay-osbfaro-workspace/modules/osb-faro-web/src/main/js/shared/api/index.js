@@ -19,6 +19,7 @@ import * as interests from './interests';
 import * as issue from './issue';
 import * as lifecycle from './lifecycle';
 import * as notifications from './notifications';
+import * as overviewMetrics from './overview-metrics';
 import * as pagesVisited from './pages-visited';
 import * as preferences from './preferences';
 import * as projects from './projects';
@@ -49,6 +50,7 @@ export {
 	issue,
 	lifecycle,
 	notifications,
+	overviewMetrics,
 	pagesVisited,
 	preferences,
 	projects,
