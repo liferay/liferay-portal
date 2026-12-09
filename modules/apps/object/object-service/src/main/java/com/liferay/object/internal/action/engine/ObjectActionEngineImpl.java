@@ -11,12 +11,14 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.object.action.engine.ObjectActionEngine;
 import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutorRegistry;
+import com.liferay.object.action.trigger.ObjectActionTrigger;
 import com.liferay.object.action.util.ObjectActionThreadLocal;
 import com.liferay.object.constants.ObjectActionConstants;
 import com.liferay.object.constants.ObjectActionTriggerConstants;
 import com.liferay.object.dynamic.data.mapping.expression.ObjectEntryDDMExpressionFieldAccessor;
 import com.liferay.object.entry.util.ObjectEntryThreadLocal;
 import com.liferay.object.exception.ObjectActionExecutorKeyException;
+import com.liferay.object.internal.action.trigger.messaging.ObjectActionTriggerMessageListener;
 import com.liferay.object.internal.action.util.ObjectActionStatusUtil;
 import com.liferay.object.internal.action.util.ObjectEntryVariablesUtil;
 import com.liferay.object.internal.dynamic.data.mapping.expression.ObjectEntryDDMExpressionParameterAccessor;
@@ -32,6 +34,8 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.messaging.Destination;
+import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -39,17 +43,27 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.InvalidSyntaxException;
+import org.osgi.framework.ServiceReference;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.util.tracker.ServiceTracker;
+import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Marco Leo
@@ -176,6 +190,79 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 
 			PermissionThreadLocal.setPermissionChecker(permissionChecker);
 		}
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext)
+		throws InvalidSyntaxException {
+
+		_serviceTracker = new ServiceTracker<>(
+			bundleContext,
+			bundleContext.createFilter(
+				"(&(object.action.trigger.class.name=*)(objectClass=" +
+					Destination.class.getName() + "))"),
+			new ServiceTrackerCustomizer
+				<Destination, List<ServiceRegistration<?>>>() {
+
+				@Override
+				public List<ServiceRegistration<?>> addingService(
+					ServiceReference<Destination> serviceReference) {
+
+					String className = String.valueOf(
+						serviceReference.getProperty(
+							"object.action.trigger.class.name"));
+					Destination destination = bundleContext.getService(
+						serviceReference);
+
+					return Arrays.asList(
+						bundleContext.registerService(
+							MessageListener.class,
+							new ObjectActionTriggerMessageListener(
+								className, ObjectActionEngineImpl.this,
+								destination.getName()),
+							HashMapDictionaryBuilder.<String, Object>put(
+								"destination.name", destination.getName()
+							).put(
+								"object.action.trigger.key",
+								destination.getName()
+							).build()),
+						bundleContext.registerService(
+							ObjectActionTrigger.class,
+							new ObjectActionTrigger(destination.getName()),
+							HashMapDictionaryBuilder.<String, Object>put(
+								"object.action.trigger.class.name", className
+							).put(
+								"object.action.trigger.key",
+								destination.getName()
+							).build()));
+				}
+
+				@Override
+				public void modifiedService(
+					ServiceReference<Destination> serviceReference,
+					List<ServiceRegistration<?>> serviceRegistrations) {
+				}
+
+				@Override
+				public void removedService(
+					ServiceReference<Destination> serviceReference,
+					List<ServiceRegistration<?>> serviceRegistrations) {
+
+					for (ServiceRegistration<?> serviceRegistration :
+							serviceRegistrations) {
+
+						serviceRegistration.unregister();
+					}
+				}
+
+			});
+
+		_serviceTracker.open();
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTracker.close();
 	}
 
 	private boolean _evaluateConditionExpression(
@@ -376,6 +463,9 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 
 	@Reference
 	private PermissionCheckerFactory _permissionCheckerFactory;
+
+	private ServiceTracker<Destination, List<ServiceRegistration<?>>>
+		_serviceTracker;
 
 	@Reference
 	private SystemObjectDefinitionManagerRegistry
