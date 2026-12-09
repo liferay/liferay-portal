@@ -9523,8 +9523,7 @@ public class ObjectEntryLocalServiceImpl
 		if (objectEntryPersistence.dslQueryCount(dslQuery, false) > 0) {
 			_handle(
 				new ObjectEntryValuesException.OneToOneConstraintViolation(
-					objectField.getDBColumnName(), relatedPrimaryKey,
-					dynamicObjectDefinitionTable.getTableName()),
+					objectField.getName()),
 				validationErrors);
 		}
 	}

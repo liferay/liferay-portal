@@ -434,13 +434,15 @@ public class ObjectEntryValuesException extends PortalException {
 	public static class OneToOneConstraintViolation
 		extends ObjectEntryValuesException {
 
-		public OneToOneConstraintViolation(
-			String columnName, long columnValue, String tableName) {
-
+		public OneToOneConstraintViolation(String objectFieldName) {
 			super(
-				String.format(
-					"One to one constraint violation for %s.%s with value %s",
-					tableName, columnName, columnValue));
+				Collections.singletonList(objectFieldName),
+				StringBundler.concat(
+					"The value for ", objectFieldName,
+					" is invalid. A one to one relationship field only allows ",
+					"a single link."),
+				"the-value-for-x-is-invalid.-a-one-to-one-relationship-field-" +
+					"only-allows-a-single-link");
 		}
 
 	}
