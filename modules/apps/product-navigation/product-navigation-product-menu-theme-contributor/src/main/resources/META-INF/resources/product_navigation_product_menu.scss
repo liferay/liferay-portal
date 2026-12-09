@@ -40,7 +40,7 @@ html#{$cadmin-selector} {
 		// Below lg the sidebar opens over the page, so nothing makes room for it.
 
 		@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
-			--product-menu-width: #{$product-menu-unified-sidebar-width};
+			--product-menu-width: 280px;
 		}
 
 		// Keep the scrollbar so the page does not shift while it animates.
@@ -55,7 +55,7 @@ html#{$cadmin-selector} {
 			.cadmin.control-menu-container {
 				@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
 					@media (prefers-reduced-motion: no-preference) {
-						transition: $product-menu-unified-sidebar-transition;
+						transition: padding-left 0.14s ease-out;
 					}
 				}
 			}
@@ -65,7 +65,7 @@ html#{$cadmin-selector} {
 			#wrapper,
 			.cadmin.control-menu-container {
 				@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
-					padding-left: $product-menu-unified-sidebar-width;
+					padding-left: 280px;
 				}
 			}
 		}

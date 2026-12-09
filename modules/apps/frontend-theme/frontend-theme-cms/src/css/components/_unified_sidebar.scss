@@ -1,6 +1,4 @@
 body.cms-unified-sidebar:has(.cms-sidebar-container) {
-	--product-menu-width: 0px;
-
 	&.c-slideout-transition-in,
 	&.c-slideout-transition-out {
 		overflow: visible;
@@ -35,12 +33,8 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 	}
 
 	@include media-breakpoint-up(lg) {
-		&.cms-sidebar-open {
-			--product-menu-width: 280px;
-
-			#wrapper {
-				padding-left: var(--product-menu-width);
-			}
+		&.cms-sidebar-open #wrapper {
+			padding-left: 280px;
 		}
 	}
 }

@@ -262,10 +262,6 @@ export default function CMSSidebar({
 
 	const pageBar = usePageBar();
 
-	useEffect(function removeSkeleton() {
-		document.querySelector('.cms-sidebar-skeleton')?.remove();
-	}, []);
-
 	useEffect(
 		function keepColumnInteractive() {
 			if (preview) {
