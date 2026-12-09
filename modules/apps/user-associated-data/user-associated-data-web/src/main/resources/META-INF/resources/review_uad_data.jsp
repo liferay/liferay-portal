@@ -108,7 +108,7 @@ renderResponse.setTitle(StringBundler.concat(selectedUser.getFullName(), " - ", 
 			<c:if test="<%= !Objects.equals(viewUADEntitiesDisplay.getApplicationKey(), UADConstants.ALL_APPLICATIONS) %>">
 				<clay:panel-group>
 					<clay:panel
-						displayTitle="<%= HtmlUtil.escape(UADLanguageUtil.getApplicationName(viewUADEntitiesDisplay.getApplicationKey(), locale)) %>"
+						displayTitle="<%= UADLanguageUtil.getApplicationName(viewUADEntitiesDisplay.getApplicationKey(), locale) %>"
 						displayType="secondary"
 						expanded="<%= true %>"
 					>
