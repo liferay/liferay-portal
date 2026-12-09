@@ -83,8 +83,11 @@ public class QuartzGroupUpgradeProcessTest {
 		Message message = new Message();
 
 		message.put("companyId", companyId);
+
 		message.setPayload(
-			JSONUtil.put("dispatchTriggerId", dispatchTriggerId));
+			JSONUtil.put(
+				"dispatchTriggerId", dispatchTriggerId
+			).toString());
 
 		_schedule(jobName, _oldGroupName, _DISPATCH_DESTINATION_NAME, message);
 		_schedule(jobName, _newGroupName, _DISPATCH_DESTINATION_NAME, message);
@@ -124,8 +127,11 @@ public class QuartzGroupUpgradeProcessTest {
 		Message message = new Message();
 
 		message.put("companyId", companyId);
+
 		message.setPayload(
-			JSONUtil.put("dispatchTriggerId", dispatchTriggerId));
+			JSONUtil.put(
+				"dispatchTriggerId", dispatchTriggerId
+			).toString());
 
 		_schedule(jobName, _oldGroupName, _DISPATCH_DESTINATION_NAME, message);
 
