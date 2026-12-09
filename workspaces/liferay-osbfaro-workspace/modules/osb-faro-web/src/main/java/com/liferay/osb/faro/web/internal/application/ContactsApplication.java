@@ -17,6 +17,7 @@ import com.liferay.osb.faro.web.internal.controller.contacts.AssetSummaryTagFaro
 import com.liferay.osb.faro.web.internal.controller.contacts.AssetSummaryTypeFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.AssetSummaryVocabularyFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.CampaignFaroController;
+import com.liferay.osb.faro.web.internal.controller.contacts.ConnectorFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.DataSourceFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.DataSourceMetricsFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.FieldFaroController;
@@ -58,6 +59,7 @@ public class ContactsApplication extends BaseApplication {
 		controllers.add(_assetSummaryTypeFaroController);
 		controllers.add(_assetSummaryVocabularyFaroController);
 		controllers.add(_campaignFaroController);
+		controllers.add(_connectorFaroController);
 		controllers.add(_dataSourceFaroController);
 		controllers.add(_dataSourceMetricsFaroController);
 		controllers.add(_fieldFaroController);
@@ -107,6 +109,9 @@ public class ContactsApplication extends BaseApplication {
 
 	@Reference
 	private CampaignFaroController _campaignFaroController;
+
+	@Reference
+	private ConnectorFaroController _connectorFaroController;
 
 	@Reference
 	private DataSourceFaroController _dataSourceFaroController;

@@ -33,6 +33,8 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 	}
 
 	public DataSourceDisplay(long groupId, DataSource dataSource) {
+		_authScheme = dataSource.getAuthScheme();
+
 		_credentials = dataSource.getCredentials();
 
 		if (_credentials != null) {
@@ -108,6 +110,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 			containers, container -> GetterUtil.getLong(container.getId()));
 	}
 
+	private String _authScheme;
 	private Boolean _contactsSelected;
 	private Date _createDate;
 	private Credentials _credentials;
