@@ -8,7 +8,9 @@ package com.liferay.dynamic.data.mapping.form.web.internal.display.context;
 import com.liferay.dynamic.data.mapping.form.builder.context.DDMFormBuilderContextFactory;
 import com.liferay.dynamic.data.mapping.form.builder.internal.context.DDMFormContextToDDMFormValues;
 import com.liferay.dynamic.data.mapping.form.builder.settings.DDMFormBuilderSettingsRetriever;
+import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
+import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeSettings;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderer;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormTemplateContextFactory;
 import com.liferay.dynamic.data.mapping.form.values.factory.DDMFormValuesFactory;
@@ -33,7 +35,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -42,6 +43,7 @@ import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -57,6 +59,8 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 import org.junit.Assert;
@@ -189,6 +193,71 @@ public class DDMFormAdminDisplayContextTest {
 		Assert.assertTrue(
 			_ddmFormAdminDisplayContext.isShowPartialResultsToRespondents(
 				ddmFormInstance));
+	}
+
+	@Test
+	public void testToJSONArray() throws Exception {
+		JSONArray jsonArray = ReflectionTestUtil.invoke(
+			_ddmFormAdminDisplayContext, "_toJSONArray",
+			new Class<?>[] {List.class}, Collections.emptyList());
+
+		Assert.assertEquals("[]", jsonArray.toString());
+	}
+
+	@Test
+	public void testToJSONArrayWithDDMFormFieldType() throws Exception {
+		LocaleThreadLocal.setThemeDisplayLocale(LocaleUtil.US);
+
+		Mockito.when(
+			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypeProperties(
+				"Text")
+		).thenReturn(
+			HashMapBuilder.<String, Object>put(
+				"ddm.form.field.type.icon", "my-icon"
+			).put(
+				"ddm.form.field.type.js.class.name", "myJavaScriptClass"
+			).put(
+				"ddm.form.field.type.js.module", "myJavaScriptModule"
+			).put(
+				"ddm.form.field.type.scope", "forms,journal"
+			).build()
+		);
+
+		JSONArray jsonArray = ReflectionTestUtil.invoke(
+			_ddmFormAdminDisplayContext, "_toJSONArray",
+			new Class<?>[] {List.class},
+			Collections.singletonList(
+				new DDMFormFieldType() {
+
+					@Override
+					public Class<? extends DDMFormFieldTypeSettings>
+						getDDMFormFieldTypeSettings() {
+
+						return null;
+					}
+
+					@Override
+					public String getName() {
+						return "Text";
+					}
+
+				}));
+
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				JSONUtil.put(
+					"icon", "my-icon"
+				).put(
+					"javaScriptClass", "myJavaScriptClass"
+				).put(
+					"javaScriptModule", "myJavaScriptModule"
+				).put(
+					"name", "Text"
+				).put(
+					"scope", "forms,journal"
+				)
+			).toString(),
+			jsonArray.toString(), false);
 	}
 
 	protected String getSharedFormURL() {
@@ -357,7 +426,7 @@ public class DDMFormAdminDisplayContextTest {
 			Mockito.mock(DDMFormBuilderContextFactory.class),
 			Mockito.mock(DDMFormBuilderSettingsRetriever.class),
 			_getDDMFormContextToDDMFormValues(),
-			Mockito.mock(DDMFormFieldTypeServicesRegistry.class),
+			_ddmFormFieldTypeServicesRegistry,
 			Mockito.mock(DDMFormInstanceLocalService.class),
 			Mockito.mock(DDMFormInstanceRecordLocalService.class),
 			Mockito.mock(DDMFormInstanceRecordService.class),
@@ -370,9 +439,8 @@ public class DDMFormAdminDisplayContextTest {
 			Mockito.mock(DDMFormWebConfiguration.class),
 			Mockito.mock(DDMStorageAdapterRegistry.class),
 			Mockito.mock(DDMStructureLocalService.class),
-			Mockito.mock(DDMStructureService.class),
-			Mockito.mock(JSONFactory.class), Mockito.mock(NPMResolver.class),
-			null, Mockito.mock(Portal.class));
+			Mockito.mock(DDMStructureService.class), new JSONFactoryImpl(),
+			Mockito.mock(NPMResolver.class), null, Mockito.mock(Portal.class));
 	}
 
 	private void _setUpLanguageUtil() {
@@ -426,6 +494,9 @@ public class DDMFormAdminDisplayContextTest {
 		RandomTestUtil.randomLong();
 
 	private DDMFormAdminDisplayContext _ddmFormAdminDisplayContext;
+	private final DDMFormFieldTypeServicesRegistry
+		_ddmFormFieldTypeServicesRegistry = Mockito.mock(
+			DDMFormFieldTypeServicesRegistry.class);
 	private RenderRequest _renderRequest;
 
 }
