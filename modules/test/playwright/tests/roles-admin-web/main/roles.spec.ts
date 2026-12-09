@@ -22,6 +22,8 @@ import {
 	userData,
 } from '../../../utils/performLogin';
 import {waitForAlert} from '../../../utils/waitForAlert';
+import {waitForPageToBeLoaded} from '../../../utils/waitForPageToBeLoaded';
+import {watchForDialog} from '../../../utils/watchForDialog';
 import {setupBookmark} from './utils/bookmarks';
 
 export const test = mergeTests(
@@ -2354,6 +2356,39 @@ test(
 		await editUserPage.selectRegularRolesButton.click();
 
 		await expect(editUserPage.selectRegularRolesSearchInput).toBeEnabled();
+	}
+);
+
+test(
+	'Duplicate role form only redirects to portal URLs',
+	{tag: ['@LPD-119835']},
+	async ({page, rolesPage}) => {
+		await test.step('Open the form with a javascript: redirect', async () => {
+			const watcher = watchForDialog(page);
+
+			try {
+				await rolesPage.gotoCopyRole(
+					'javascript:alert(document.domain)'
+				);
+
+				await waitForPageToBeLoaded(page);
+
+				await expect(rolesPage.newRoleNameInput).toBeVisible();
+
+				watcher.assertNoDialog();
+			}
+			finally {
+				watcher.dispose();
+			}
+		});
+
+		await test.step('Open the form with a portal redirect', async () => {
+			const portalURL = new URL('/web/guest', page.url()).href;
+
+			await rolesPage.gotoCopyRole(portalURL);
+
+			await expect(page).toHaveURL(portalURL);
+		});
 	}
 );
 

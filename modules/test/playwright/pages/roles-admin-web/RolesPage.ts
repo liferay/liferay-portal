@@ -22,6 +22,7 @@ export class RolesPage {
 	readonly deleteButton: Locator;
 	readonly duplicateMenuItem: Locator;
 	readonly globalMenuPage: GlobalMenuPage;
+	readonly newRoleNameInput: Locator;
 	readonly noPermissionMessage: Locator;
 	readonly numberAssigneesCell: (
 		roleName: string,
@@ -67,6 +68,7 @@ export class RolesPage {
 			name: 'Duplicate',
 		});
 		this.globalMenuPage = new GlobalMenuPage(page);
+		this.newRoleNameInput = page.getByLabel('New Role Name');
 		this.noPermissionMessage = page
 			.getByText(
 				'You do not have the roles required to access this portlet.'
@@ -114,6 +116,21 @@ export class RolesPage {
 
 	async goto() {
 		await this.globalMenuPage.goToControlPanel('Roles');
+	}
+
+	async gotoCopyRole(redirectURL: string) {
+		const namespace =
+			'_com_liferay_roles_admin_web_portlet_RolesAdminPortlet_';
+
+		const searchParams = new URLSearchParams({
+			[`${namespace}mvcPath`]: '/copy_role.jsp',
+			[`${namespace}redirectURL`]: redirectURL,
+			p_p_id: 'com_liferay_roles_admin_web_portlet_RolesAdminPortlet',
+			p_p_lifecycle: '0',
+			p_p_state: 'maximized',
+		});
+
+		await this.page.goto(`/group/control_panel/manage?${searchParams}`);
 	}
 
 	async selectRole(roleName: string) {
