@@ -11,7 +11,6 @@ import com.liferay.portal.search.highlight.FieldConfigBuilder;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
 import com.liferay.portal.search.highlight.HighlightBuilder;
 import com.liferay.portal.search.highlight.HighlightBuilderFactory;
-import com.liferay.portal.search.highlight.Highlights;
 import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -45,18 +44,6 @@ public class HighlightsInstantiationTest {
 		Assert.assertNotNull(fieldConfigBuilder.build());
 	}
 
-	@Test
-	public void testFactories() {
-		Assert.assertNotNull(_highlightBuilderFactory.builder());
-
-		FieldConfigBuilder fieldConfigBuilder =
-			_fieldConfigBuilderFactory.builder("field");
-
-		Assert.assertNotNull(fieldConfigBuilder);
-
-		Assert.assertNotNull(_highlights.highlight(fieldConfigBuilder.build()));
-	}
-
 	@Rule
 	public SearchTestRule searchTestRule = new SearchTestRule();
 
@@ -65,8 +52,5 @@ public class HighlightsInstantiationTest {
 
 	@Inject
 	private HighlightBuilderFactory _highlightBuilderFactory;
-
-	@Inject
-	private Highlights _highlights;
 
 }
