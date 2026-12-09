@@ -47,8 +47,6 @@ public class DDMFormInstanceRecordModelResourcePermissionWrapper
 			_portletResourcePermission,
 			(modelResourcePermission, consumer) -> {
 				consumer.accept(
-					new DDMFormInstanceRecordAutosavedModelResourcePermissionLogic());
-				consumer.accept(
 					new DDMFormInstanceRecordOwnerModelResourcePermissionLogic());
 				consumer.accept(
 					new DDMFormInstanceRecordWorkflowedModelResourcePermissionLogic());
@@ -69,32 +67,6 @@ public class DDMFormInstanceRecordModelResourcePermissionWrapper
 
 	@Reference(target = "(resource.name=" + DDMConstants.RESOURCE_NAME + ")")
 	private PortletResourcePermission _portletResourcePermission;
-
-	private class DDMFormInstanceRecordAutosavedModelResourcePermissionLogic
-		implements ModelResourcePermissionLogic<DDMFormInstanceRecord> {
-
-		@Override
-		public Boolean contains(
-				PermissionChecker permissionChecker, String name,
-				DDMFormInstanceRecord formInstanceRecord, String actionId)
-			throws PortalException {
-
-			if (!actionId.equals(ActionKeys.UPDATE)) {
-				return null;
-			}
-
-			if ((formInstanceRecord.getStatus() ==
-					WorkflowConstants.STATUS_DRAFT) &&
-				(formInstanceRecord.getUserId() ==
-					permissionChecker.getUserId())) {
-
-				return true;
-			}
-
-			return null;
-		}
-
-	}
 
 	private class DDMFormInstanceRecordInheritanceModelResourcePermissionLogic
 		implements ModelResourcePermissionLogic<DDMFormInstanceRecord> {
@@ -129,7 +101,9 @@ public class DDMFormInstanceRecordModelResourcePermissionWrapper
 				return null;
 			}
 
-			if (_ddmFormInstanceModelResourcePermission.contains(
+			if ((formInstanceRecord.getStatus() ==
+					WorkflowConstants.STATUS_DRAFT) ||
+				_ddmFormInstanceModelResourcePermission.contains(
 					permissionChecker, formInstanceRecord.getFormInstance(),
 					DDMActionKeys.ADD_FORM_INSTANCE_RECORD)) {
 

@@ -193,7 +193,7 @@ public class AddFormInstanceRecordMVCActionCommand
 		_updateFormInstanceRecord(
 			actionRequest, ddmFormInstance, ddmFormValues, groupId,
 			latestDDMFormInstanceVersion, serviceContext,
-			themeDisplay.getUserId());
+			themeDisplay.getUser());
 
 		if (!SessionErrors.isEmpty(actionRequest)) {
 			return;
@@ -272,7 +272,7 @@ public class AddFormInstanceRecordMVCActionCommand
 			ActionRequest actionRequest, DDMFormInstance ddmFormInstance,
 			DDMFormValues ddmFormValues, long groupId,
 			DDMFormInstanceVersion latestDDMFormInstanceVersion,
-			ServiceContext serviceContext, long userId)
+			ServiceContext serviceContext, User user)
 		throws Exception {
 
 		long ddmFormInstanceRecordId = ParamUtil.getLong(
@@ -283,12 +283,17 @@ public class AddFormInstanceRecordMVCActionCommand
 				ddmFormInstanceRecordId, false, ddmFormValues, serviceContext);
 		}
 		else {
-			DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion =
-				_ddmFormInstanceRecordVersionLocalService.
-					fetchLatestFormInstanceRecordVersion(
-						userId, ddmFormInstance.getFormInstanceId(),
-						latestDDMFormInstanceVersion.getVersion(),
-						WorkflowConstants.STATUS_DRAFT);
+			DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion = null;
+
+			if (!user.isGuestUser()) {
+				ddmFormInstanceRecordVersion =
+					_ddmFormInstanceRecordVersionLocalService.
+						fetchLatestFormInstanceRecordVersion(
+							user.getUserId(),
+							ddmFormInstance.getFormInstanceId(),
+							latestDDMFormInstanceVersion.getVersion(),
+							WorkflowConstants.STATUS_DRAFT);
+			}
 
 			if (ddmFormInstanceRecordVersion == null) {
 				_ddmFormInstanceRecordService.addFormInstanceRecord(

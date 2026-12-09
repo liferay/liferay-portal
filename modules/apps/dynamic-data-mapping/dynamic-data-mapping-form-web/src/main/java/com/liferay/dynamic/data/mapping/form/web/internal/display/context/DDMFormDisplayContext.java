@@ -307,15 +307,21 @@ public class DDMFormDisplayContext {
 						getLatestFormInstanceRecordVersion()));
 		}
 
-		return _ddmFormRenderer.getDDMFormTemplateContext(
-			ddmForm, getDDMFormLayout(ddmFormInstance),
-			createDDMFormRenderingContext(
-				ddmForm, ddmFormInstance,
+		DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion = null;
+
+		if (!isGuestUser()) {
+			ddmFormInstanceRecordVersion =
 				_ddmFormInstanceRecordVersionLocalService.
 					fetchLatestFormInstanceRecordVersion(
 						_getUserId(), getFormInstanceId(),
 						getFormInstanceVersion(),
-						WorkflowConstants.STATUS_DRAFT)));
+						WorkflowConstants.STATUS_DRAFT);
+		}
+
+		return _ddmFormRenderer.getDDMFormTemplateContext(
+			ddmForm, getDDMFormLayout(ddmFormInstance),
+			createDDMFormRenderingContext(
+				ddmForm, ddmFormInstance, ddmFormInstanceRecordVersion));
 	}
 
 	public DDMFormSuccessPageSettings getDDMFormSuccessPageSettings()
