@@ -150,3 +150,130 @@ test(
 		).toEqual(0);
 	}
 );
+
+test(
+	'View organization addresses in role assignees and organization role selector',
+	{tag: ['@LPD-119563', '@LPD-119564']},
+	async ({
+		apiHelpers,
+		editUserPage,
+		page,
+		roleAssigneesPage,
+		rolePage,
+		rolesPage,
+		usersAndOrganizationsPage,
+	}) => {
+		const twoLetterIsocode = String(getRandomInt()).substring(0, 2);
+		const addressName = `AnyName${getRandomInt()}<img src=x onerror="alert('xss')">`;
+
+		const country = await apiHelpers.headlessAdminAddress.postCountry({
+			a2: twoLetterIsocode,
+			a3: String(getRandomInt()).substring(0, 3),
+			active: true,
+			name: addressName,
+			number: 900 + Math.floor(Math.random() * 100),
+		});
+
+		try {
+			await apiHelpers.headlessAdminAddress.postCountryRegion(
+				country.id,
+				{active: true, name: addressName, regionCode: getRandomString()}
+			);
+
+			const organization =
+				await apiHelpers.headlessAdminUser.postOrganization({
+					organizationContactInformation: {
+						postalAddresses: [
+							{
+								addressCountry: twoLetterIsocode,
+								addressLocality: addressName,
+								addressRegion: addressName,
+								addressType: 'billing',
+								postalCode: String(getRandomInt()),
+								streetAddressLine1: getRandomString(),
+							},
+						],
+					},
+				});
+
+			const role = await apiHelpers.headlessAdminUser.postRole({
+				name: getRandomString(),
+				roleType: 'regular',
+			});
+
+			const organization2 =
+				await apiHelpers.headlessAdminUser.postOrganization();
+
+			const user = await apiHelpers.headlessAdminUser.postUserAccount();
+
+			for (const {id} of [organization, organization2]) {
+				await apiHelpers.headlessAdminUser.assignUserToOrganizationByEmailAddress(
+					id,
+					user.emailAddress
+				);
+			}
+
+			page.on('dialog', async (dialog) => {
+				if (dialog.type() === 'alert') {
+					throw new Error('Unexpected alert');
+				}
+			});
+
+			const companyId = await page.evaluate(() => {
+				return Liferay.ThemeDisplay.getCompanyId();
+			});
+
+			const organizationGroup =
+				await apiHelpers.jsonWebServicesGroup.getGroupByKey(
+					companyId,
+					`${organization.name} LFR_ORGANIZATION`
+				);
+
+			await apiHelpers.jsonWebServicesGroup.assignRoleToGroup(
+				String(role.id),
+				[organizationGroup.groupId]
+			);
+
+			await rolesPage.goto();
+
+			await rolesPage.rolesTable.search(role.name);
+			await rolesPage.selectRole(role.name);
+			await rolePage.assigneesLink.click();
+			await roleAssigneesPage.organizationsLink.click();
+
+			try {
+				await roleAssigneesPage.assigneesTable.changeView('Table');
+
+				await expect(
+					page.getByText(addressName, {exact: true})
+				).toHaveCount(3);
+
+				await roleAssigneesPage.assigneesTable.changeView('List');
+
+				await expect(
+					page.getByText(addressName, {exact: true})
+				).toHaveCount(3);
+			}
+			finally {
+				await roleAssigneesPage.assigneesTable.changeView('Table');
+			}
+
+			await usersAndOrganizationsPage.goToUsers();
+			await (
+				await usersAndOrganizationsPage.usersTableRowLink(
+					user.alternateName
+				)
+			).click();
+
+			await editUserPage.rolesLink.click();
+			await editUserPage.selectOrganizationRolesButton.click();
+
+			await expect(
+				editUserPage.selectOrganizationRolesFrameCell(addressName)
+			).toHaveCount(3);
+		}
+		finally {
+			await apiHelpers.headlessAdminAddress.deleteCountry(country.id);
+		}
+	}
+);
