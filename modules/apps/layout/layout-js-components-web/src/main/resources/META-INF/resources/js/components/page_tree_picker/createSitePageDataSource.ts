@@ -53,9 +53,7 @@ async function fetchPage(
 	});
 
 	if (!response.ok) {
-		const {message, title} = await response.json().catch(() => ({}));
-
-		throw new Error(title ?? message);
+		throw await getError(response);
 	}
 
 	const {items = [], totalCount = 0} = (await response.json()) as {
@@ -108,6 +106,17 @@ function getDateModifiedFilter(
 	}
 
 	return filters.join(' and ');
+}
+
+async function getError(response: Response): Promise<Error> {
+	try {
+		const {message, title} = await response.json();
+
+		return new Error(title ?? message);
+	}
+	catch {
+		return new Error();
+	}
 }
 
 function getIcon(sitePage: SitePage): string {
@@ -300,11 +309,7 @@ export default function createSitePageDataSource({
 				}
 
 				if (!response.ok) {
-					const {message, title} = await response
-						.json()
-						.catch(() => ({}));
-
-					throw new Error(title ?? message);
+					throw await getError(response);
 				}
 
 				return (await response.json()) as SitePage;
