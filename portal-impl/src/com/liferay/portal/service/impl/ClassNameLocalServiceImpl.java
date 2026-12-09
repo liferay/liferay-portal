@@ -84,6 +84,11 @@ public class ClassNameLocalServiceImpl
 
 	@Override
 	public ClassName fetchByClassNameId(long classNameId) {
+		return fetchClassName(classNameId);
+	}
+
+	@Override
+	public ClassName fetchClassName(long classNameId) {
 		ClassName className = ClassNamePool.fetchByClassNameId(classNameId);
 
 		if (className != null) {
