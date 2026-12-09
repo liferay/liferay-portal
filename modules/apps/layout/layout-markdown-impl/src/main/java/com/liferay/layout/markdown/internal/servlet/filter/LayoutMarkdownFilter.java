@@ -5,9 +5,6 @@
 
 package com.liferay.layout.markdown.internal.servlet.filter;
 
-import com.liferay.info.item.ClassPKInfoItemIdentifier;
-import com.liferay.info.item.InfoItemIdentifier;
-import com.liferay.info.item.InfoItemReference;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.markdown.converter.LayoutMarkdownConverter;
 import com.liferay.layout.renderer.LayoutPreviewRenderer;
@@ -163,41 +160,17 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 			return null;
 		}
 
-		return _render(
-			new InfoItemReference(Layout.class.getName(), layout.getPlid()),
-			_getLocale(httpServletRequest, layout));
+		return _render(layout, _getLocale(httpServletRequest, layout));
 	}
 
-	private long _getClassPK(InfoItemReference infoItemReference) {
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemReference.getInfoItemIdentifier();
+	private String _render(Layout layout, Locale locale) throws Exception {
+		long plid = layout.getPlid();
 
-		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
-			throw new IllegalArgumentException(
-				"Unsupported info item identifier " + infoItemIdentifier);
-		}
-
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-			(ClassPKInfoItemIdentifier)infoItemIdentifier;
-
-		return classPKInfoItemIdentifier.getClassPK();
-	}
-
-	private String _render(
-			InfoItemReference infoItemReference, Locale locale)
-		throws Exception {
-
-		try (SafeCloseable safeCloseable =
-				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
-
-			long classPK = _getClassPK(infoItemReference);
-
-			return _layoutMarkdownConverter.convert(
-				_layoutPreviewRenderer.renderContent(
-					_layoutLocalService.getLayout(classPK), locale,
-					_segmentsExperienceLocalService.
-						fetchDefaultSegmentsExperienceId(classPK)));
-		}
+		return _layoutMarkdownConverter.convert(
+			_layoutPreviewRenderer.renderContent(
+				_layoutLocalService.getLayout(plid), locale,
+				_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+					plid)));
 	}
 
 	@Reference
