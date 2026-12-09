@@ -7,7 +7,6 @@ package com.liferay.account.service.test;
 
 import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.account.constants.AccountConstants;
-import com.liferay.account.exception.NoSuchRoleException;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.role.AccountRolePermissionThreadLocal;
@@ -28,7 +27,6 @@ import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -138,16 +136,14 @@ public class AccountRoleServiceTest {
 		UserRoleTestUtil.addResourcePermission(
 			ActionKeys.DELETE, AccountRole.class.getName(), _user.getUserId());
 
-		_accountRoleService.deleteAccountRole(accountRole);
-
-		_testDeleteAccountRoleWithModifiedRoleId();
+		_accountRoleService.deleteAccountRole(accountRole.getAccountRoleId());
 	}
 
 	@Test(expected = PrincipalException.class)
 	public void testDeleteAccountRoleWithoutPermission() throws Exception {
 		AccountRole accountRole = _addAccountRole();
 
-		_accountRoleService.deleteAccountRole(accountRole);
+		_accountRoleService.deleteAccountRole(accountRole.getAccountRoleId());
 	}
 
 	@Test
@@ -349,22 +345,6 @@ public class AccountRoleServiceTest {
 			_accountEntry.getAccountEntryId(), accountRoleId, userId);
 	}
 
-	private void _testDeleteAccountRoleWithModifiedRoleId() throws Exception {
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-
-		AccountRole accountRole = _accountRoleLocalService.createAccountRole(
-			RandomTestUtil.nextLong());
-
-		accountRole.setCompanyId(role.getCompanyId());
-		accountRole.setRoleId(role.getRoleId());
-
-		Assert.assertThrows(
-			NoSuchRoleException.class,
-			() -> _accountRoleService.deleteAccountRole(accountRole));
-
-		Assert.assertNotNull(_roleLocalService.fetchRole(role.getRoleId()));
-	}
-
 	private AccountEntry _accountEntry;
 
 	@Inject
@@ -375,9 +355,6 @@ public class AccountRoleServiceTest {
 
 	@Inject
 	private AccountRoleService _accountRoleService;
-
-	@Inject
-	private RoleLocalService _roleLocalService;
 
 	private User _user;
 
