@@ -20,6 +20,7 @@ import com.liferay.frontend.data.set.model.FDSSortItem;
 import com.liferay.frontend.data.set.model.FDSSortItemBuilder;
 import com.liferay.frontend.data.set.serializer.FDSSerializer;
 import com.liferay.frontend.data.set.url.FDSAPIURLResolverRegistry;
+import com.liferay.frontend.data.set.url.FDSAPIURLUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.list.type.model.ListTypeDefinition;
@@ -75,6 +76,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -330,8 +332,18 @@ public class CustomFDSSerializer implements FDSSerializer {
 	public JSONArray serializeFilters(
 		String fdsName, HttpServletRequest httpServletRequest) {
 
+		return serializeFilters(fdsName, httpServletRequest, null);
+	}
+
+	@Override
+	public JSONArray serializeFilters(
+		String fdsName, HttpServletRequest httpServletRequest,
+		JSONObject selectionFilterTokenResolutionsJSONObject) {
+
 		try {
-			return _serializeFilters(fdsName, httpServletRequest);
+			return _serializeFilters(
+				fdsName, httpServletRequest,
+				selectionFilterTokenResolutionsJSONObject);
 		}
 		catch (Exception exception) {
 			_log.error("Unable to serialize filters", exception);
@@ -524,6 +536,62 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		return GetterUtil.getBoolean(
 			properties.get("searchSuggestionsEnabled"));
+	}
+
+	@Override
+	public Map<String, String> serializeSelectionFilterAPIURLs(
+		String fdsName, HttpServletRequest httpServletRequest,
+		boolean interpolate,
+		JSONObject selectionFilterTokenResolutionsJSONObject) {
+
+		Map<String, String> selectionFilterAPIURLs = new LinkedHashMap<>();
+
+		for (ObjectEntry objectEntry :
+				getRelatedObjectEntries(
+					fdsName, httpServletRequest,
+					(ObjectEntry relatedObjectEntry) -> _isActive(
+						relatedObjectEntry),
+					"dataSetToDataSetSelectionFilters")) {
+
+			String selectionFilterAPIURL = null;
+
+			Map<String, Object> properties = objectEntry.getProperties();
+
+			String sourceType = MapUtil.getString(properties, "sourceType");
+
+			if (Objects.equals(sourceType, "API_REST_APPLICATION")) {
+				selectionFilterAPIURL = _getSelectionFilterAPIURL(
+					httpServletRequest, interpolate,
+					MapUtil.getString(properties, "restApplication"),
+					MapUtil.getString(properties, "restEndpoint"),
+					MapUtil.getString(properties, "restSchema"),
+					_getTokenResolutionsJSONObject(
+						objectEntry,
+						selectionFilterTokenResolutionsJSONObject));
+			}
+			else if (Objects.equals(
+						sourceType,
+						FDSEntryItemImportPolicy.ITEM_PROXY.toString())) {
+
+				selectionFilterAPIURL = _getSelectionFilterAPIURL(
+					MapUtil.getString(
+						properties,
+						"r_dataSetToDataSetSelectionFilters_l_dataSetERC"),
+					_getFieldName(objectEntry), httpServletRequest, interpolate,
+					_getTokenResolutionsJSONObject(
+						objectEntry,
+						selectionFilterTokenResolutionsJSONObject));
+			}
+
+			if (Validator.isNull(selectionFilterAPIURL)) {
+				continue;
+			}
+
+			selectionFilterAPIURLs.put(
+				objectEntry.getExternalReferenceCode(), selectionFilterAPIURL);
+		}
+
+		return selectionFilterAPIURLs;
 	}
 
 	@Override
@@ -1077,6 +1145,13 @@ public class CustomFDSSerializer implements FDSSerializer {
 		return enabledVisualizationModeJSONObjects;
 	}
 
+	private String _getFieldName(ObjectEntry objectEntry) {
+		String fieldName = MapUtil.getString(
+			objectEntry.getProperties(), "fieldName");
+
+		return fieldName.replaceAll("(\\[\\]|\\.)", StringPool.FORWARD_SLASH);
+	}
+
 	private Object _getListTypeEntryKey(
 		String entityFieldType, ListTypeEntry listTypeEntry) {
 
@@ -1271,6 +1346,51 @@ public class CustomFDSSerializer implements FDSSerializer {
 		return schemaJSONObject;
 	}
 
+	private String _getSelectionFilterAPIURL(
+		HttpServletRequest httpServletRequest, boolean interpolate,
+		String restApplication, String restEndpoint, String restSchema,
+		JSONObject tokenResolutionsJSONObject) {
+
+		if (Validator.isNull(restApplication) ||
+			Validator.isNull(restEndpoint)) {
+
+			return null;
+		}
+
+		return new FDSAPIURLBuilder(
+			_fdsAPIURLResolverRegistry, httpServletRequest, restApplication,
+			restEndpoint, restSchema
+		).setTokenResolutions(
+			tokenResolutionsJSONObject
+		).build(
+			interpolate
+		);
+	}
+
+	private String _getSelectionFilterAPIURL(
+		String fdsName, String fieldName, HttpServletRequest httpServletRequest,
+		boolean interpolate, JSONObject tokenResolutionsJSONObject) {
+
+		Map<String, String> selectionFilterAPIURLs =
+			_systemFDSSerializer.serializeSelectionFilterAPIURLs(
+				fdsName, httpServletRequest, interpolate,
+				JSONUtil.put(fieldName, tokenResolutionsJSONObject));
+
+		return selectionFilterAPIURLs.get(fieldName);
+	}
+
+	private JSONObject _getTokenResolutionsJSONObject(
+		ObjectEntry objectEntry,
+		JSONObject selectionFilterTokenResolutionsJSONObject) {
+
+		if (selectionFilterTokenResolutionsJSONObject == null) {
+			return null;
+		}
+
+		return selectionFilterTokenResolutionsJSONObject.getJSONObject(
+			objectEntry.getExternalReferenceCode());
+	}
+
 	private String _getType(ObjectEntry objectEntry) {
 		Map<String, Object> properties = objectEntry.getProperties();
 
@@ -1358,15 +1478,13 @@ public class CustomFDSSerializer implements FDSSerializer {
 	}
 
 	private JSONObject _serializeFilter(
-			HttpServletRequest httpServletRequest, ObjectEntry objectEntry)
+			HttpServletRequest httpServletRequest, ObjectEntry objectEntry,
+			JSONObject selectionFilterTokenResolutionsJSONObject)
 		throws Exception {
 
 		Map<String, Object> properties = objectEntry.getProperties();
 
-		String fieldName = String.valueOf(properties.get("fieldName"));
-
-		fieldName = fieldName.replaceAll(
-			"(\\[\\]|\\.)", StringPool.FORWARD_SLASH);
+		String fieldName = _getFieldName(objectEntry);
 
 		String clientExtensionEntryERC = MapUtil.getString(
 			properties, "clientExtensionEntryERC");
@@ -1389,7 +1507,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		if (Validator.isNotNull(sourceType)) {
 			return _serializeFilterSelection(
-				fieldName, httpServletRequest, properties, sourceType);
+				fieldName, httpServletRequest, objectEntry,
+				selectionFilterTokenResolutionsJSONObject, sourceType);
 		}
 
 		return null;
@@ -1481,8 +1600,12 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 	private JSONObject _serializeFilterSelection(
 			String fieldName, HttpServletRequest httpServletRequest,
-			Map<String, Object> properties, String sourceType)
+			ObjectEntry objectEntry,
+			JSONObject selectionFilterTokenResolutionsJSONObject,
+			String sourceType)
 		throws Exception {
+
+		Map<String, Object> properties = objectEntry.getProperties();
 
 		if (Objects.equals(
 				sourceType, FDSEntryItemImportPolicy.ITEM_PROXY.toString())) {
@@ -1491,7 +1614,12 @@ public class CustomFDSSerializer implements FDSSerializer {
 				MapUtil.getString(
 					properties,
 					"r_dataSetToDataSetSelectionFilters_l_dataSetERC"),
-				httpServletRequest);
+				httpServletRequest,
+				JSONUtil.put(
+					fieldName,
+					_getTokenResolutionsJSONObject(
+						objectEntry,
+						selectionFilterTokenResolutionsJSONObject)));
 
 			for (int i = 0; i < jsonArray.length(); i++) {
 				JSONObject jsonObject = jsonArray.getJSONObject(i);
@@ -1552,8 +1680,33 @@ public class CustomFDSSerializer implements FDSSerializer {
 		String source = MapUtil.getString(properties, "source");
 
 		if (Objects.equals(sourceType, "API_REST_APPLICATION")) {
+			String apiURL = _getSelectionFilterAPIURL(
+				httpServletRequest, true,
+				MapUtil.getString(properties, "restApplication"),
+				MapUtil.getString(properties, "restEndpoint"),
+				MapUtil.getString(properties, "restSchema"),
+				_getTokenResolutionsJSONObject(
+					objectEntry, selectionFilterTokenResolutionsJSONObject));
+
+			if (Validator.isNull(apiURL)) {
+				apiURL = source;
+			}
+
+			if (FDSAPIURLUtil.hasTokens(apiURL)) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Skipping selection filter ",
+							objectEntry.getExternalReferenceCode(),
+							" because \"apiURL\" has unresolved tokens: ",
+							apiURL));
+				}
+
+				return null;
+			}
+
 			return jsonObject.put(
-				"apiURL", source
+				"apiURL", apiURL
 			).put(
 				"itemKey", properties.get("itemKey")
 			).put(
@@ -1659,7 +1812,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 	}
 
 	private JSONArray _serializeFilters(
-			String fdsName, HttpServletRequest httpServletRequest)
+			String fdsName, HttpServletRequest httpServletRequest,
+			JSONObject selectionFilterTokenResolutionsJSONObject)
 		throws Exception {
 
 		return JSONUtil.toJSONArray(
@@ -1670,7 +1824,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 				"dataSetToDataSetDateFilters",
 				"dataSetToDataSetSelectionFilters"),
 			(ObjectEntry objectEntry) -> _serializeFilter(
-				httpServletRequest, objectEntry));
+				httpServletRequest, objectEntry,
+				selectionFilterTokenResolutionsJSONObject));
 	}
 
 	private JSONObject _serializeViewSchema(
