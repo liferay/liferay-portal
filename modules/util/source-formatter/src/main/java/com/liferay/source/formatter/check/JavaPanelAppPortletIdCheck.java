@@ -119,14 +119,13 @@ public class JavaPanelAppPortletIdCheck extends BaseJavaTermCheck {
 	}
 
 	private static final Pattern _getPortletIdMethodPattern = Pattern.compile(
-		"\\s*@Override\\s+public String getPortletId\\(\\) \\{\\s*return " +
-			"([^;]+);\\s*\\}\\s*");
+		"\\s*@Override\\s+public String getPortletId\\(\\) \\{\\s*return ([^;" +
+			"]+);\\s*\\}\\s*");
 	private static final Pattern _getPortletMethodPattern = Pattern.compile(
-		"\\s*@Override\\s+public Portlet getPortlet\\(\\) \\{\\s*return " +
-			"(\\w+);\\s*\\}\\s*");
+		"\\s*@Override\\s+public Portlet getPortlet\\(\\) \\{\\s*return (\\w+" +
+			");\\s*\\}\\s*");
 	private static final Pattern _portletVariablePattern = Pattern.compile(
 		"\\s*@Reference\\(\\s*target = \"\\(jakarta\\.portlet\\.name=\" \\+" +
-			"\\s*([^\"]+?)\\s*\\+ \"\\)\"\\s*\\)\\s+" +
-				"private Portlet \\w+;\\s*");
+			"\\s*([^\"]+?)\\s*\\+ \"\\)\"\\s*\\)\\s+private Portlet \\w+;\\s*");
 
 }
