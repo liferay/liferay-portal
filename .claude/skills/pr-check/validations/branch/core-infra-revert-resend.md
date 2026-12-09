@@ -50,8 +50,8 @@ FINDINGS=$(
 				"${MERGE_BASE}"
 		)
 
-		EMAILS=" $(cut --delimiter=' ' --fields=2 "${SKILL_DIR}/core-infra.txt" | tr '\n' ' ') "
-		LOGINS=" $(cut --delimiter=' ' --fields=1 "${SKILL_DIR}/core-infra.txt" | tr '\n' ' ') "
+		EMAILS=" $(cut -d " " -f 2 "${SKILL_DIR}/core-infra.txt" | tr '\n' ' ') "
+		LOGINS=" $(cut -d " " -f 1 "${SKILL_DIR}/core-infra.txt" | tr '\n' ' ') "
 
 		for KEY in ${KEYS}
 		do
