@@ -1,6 +1,6 @@
 # 610: Initialize a Test Field at Its Declaration
 
-In a test class, give an instance field its value where the field is declared when that value needs nothing from the setup method, such as `Mockito.mock(Foo.class)`, `new Foo()`, `new HashMap<>()`, or `RandomTestUtil.randomString()`. Do not declare the field bare and assign it in the `@Before` method. JUnit creates a new instance of the test class for every test method, so a field initializer is already fresh for each test. The `@Before` method keeps only the work that wires the fields together: stubbing, injecting with `ReflectionTestUtil.setFieldValue`, and values built from other fields.
+In a test class, give an instance field its value where the field is declared, and make it `final`, when that value needs nothing from the setup method, such as `Mockito.mock(Foo.class)`, `new Foo()`, `new HashMap<>()`, or `RandomTestUtil.randomString()`. Do not declare the field bare and assign it in the `@Before` method. JUnit creates a new instance of the test class for every test method, so a field initializer is already fresh for each test. The `@Before` method keeps only the work that wires the fields together: stubbing, injecting with `ReflectionTestUtil.setFieldValue`, and values built from other fields.
 
 **Rationale:** A field declared with its value tells the reader what it holds in one place, and the setup method shrinks to the steps that relate the fixtures to each other. When plain creation is mixed into the setup method, the assignments end up scattered between the stubs in no particular order, and the reader has to scan the whole method to learn which fields exist and what they start as.
 
@@ -26,6 +26,6 @@ A violation is an assignment in a `@Before` method to an instance field of the t
 
 -private Bar _bar;
 -private Foo _foo;
-+private Bar _bar = Mockito.mock(Bar.class);
-+private Foo _foo = new Foo();
++private final Bar _bar = Mockito.mock(Bar.class);
++private final Foo _foo = new Foo();
 ```
