@@ -82,6 +82,20 @@ public class ShippingMethodSerDes {
 			sb.append("\"");
 		}
 
+		if (shippingMethod.getExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"externalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(shippingMethod.getExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (shippingMethod.getId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -135,6 +149,20 @@ public class ShippingMethodSerDes {
 			sb.append("]");
 		}
 
+		if (shippingMethod.getTrackingURL() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"trackingURL\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(shippingMethod.getTrackingURL()));
+
+			sb.append("\"");
+		}
+
 		sb.append("}");
 
 		return sb.toString();
@@ -176,6 +204,15 @@ public class ShippingMethodSerDes {
 			map.put("engineKey", String.valueOf(shippingMethod.getEngineKey()));
 		}
 
+		if (shippingMethod.getExternalReferenceCode() == null) {
+			map.put("externalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"externalReferenceCode",
+				String.valueOf(shippingMethod.getExternalReferenceCode()));
+		}
+
 		if (shippingMethod.getId() == null) {
 			map.put("id", null);
 		}
@@ -206,6 +243,14 @@ public class ShippingMethodSerDes {
 				String.valueOf(shippingMethod.getShippingOptions()));
 		}
 
+		if (shippingMethod.getTrackingURL() == null) {
+			map.put("trackingURL", null);
+		}
+		else {
+			map.put(
+				"trackingURL", String.valueOf(shippingMethod.getTrackingURL()));
+		}
+
 		return map;
 	}
 
@@ -233,6 +278,11 @@ public class ShippingMethodSerDes {
 			else if (Objects.equals(jsonParserFieldName, "engineKey")) {
 				return false;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "externalReferenceCode")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "id")) {
 				return false;
 			}
@@ -243,6 +293,9 @@ public class ShippingMethodSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingOptions")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "trackingURL")) {
 				return false;
 			}
 
@@ -268,6 +321,14 @@ public class ShippingMethodSerDes {
 			else if (Objects.equals(jsonParserFieldName, "engineKey")) {
 				if (jsonParserFieldValue != null) {
 					shippingMethod.setEngineKey((String)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName, "externalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					shippingMethod.setExternalReferenceCode(
+						(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "id")) {
@@ -302,6 +363,11 @@ public class ShippingMethodSerDes {
 					}
 
 					shippingMethod.setShippingOptions(shippingOptionsArray);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "trackingURL")) {
+				if (jsonParserFieldValue != null) {
+					shippingMethod.setTrackingURL((String)jsonParserFieldValue);
 				}
 			}
 		}
@@ -391,4 +457,4 @@ public class ShippingMethodSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-676609527
+// LIFERAY-REST-BUILDER-HASH:-1479591591

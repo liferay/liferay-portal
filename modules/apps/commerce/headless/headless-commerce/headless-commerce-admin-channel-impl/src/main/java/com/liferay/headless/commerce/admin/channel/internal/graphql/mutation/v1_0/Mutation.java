@@ -16,6 +16,7 @@ import com.liferay.headless.commerce.admin.channel.dto.v1_0.PaymentMethodGroupRe
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.ProductDisplayPage;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.ShippingFixedOptionOrderType;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.ShippingFixedOptionTerm;
+import com.liferay.headless.commerce.admin.channel.dto.v1_0.ShippingMethod;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.TaxCategory;
 import com.liferay.headless.commerce.admin.channel.resource.v1_0.AccountAddressChannelResource;
 import com.liferay.headless.commerce.admin.channel.resource.v1_0.CategoryDisplayPageResource;
@@ -1013,6 +1014,71 @@ public class Mutation {
 						id, shippingFixedOptionTerm));
 	}
 
+	@GraphQLField(
+		description = "Updates the shipping method identified by external reference code using JSON Merge Patch, so only the supplied fields are modified. The engine key cannot be changed. The channel of the shipping method needs the UPDATE permission."
+	)
+	public ShippingMethod patchShippingMethodByExternalReferenceCode(
+			@GraphQLName("externalReferenceCode") String externalReferenceCode,
+			@GraphQLName("shippingMethod") ShippingMethod shippingMethod)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_shippingMethodResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			shippingMethodResource ->
+				shippingMethodResource.
+					patchShippingMethodByExternalReferenceCode(
+						externalReferenceCode, shippingMethod));
+	}
+
+	@GraphQLField(
+		description = "Creates or updates a shipping method of the channel identified by external reference code. If a shipping method with the external reference code in the body exists, it is updated, and the engine key is kept. Otherwise a shipping method is created on the channel's site. The channel needs the UPDATE permission. A channel can have one shipping method per engine key."
+	)
+	public ShippingMethod createChannelByExternalReferenceCodeShippingMethod(
+			@GraphQLName("externalReferenceCode") String externalReferenceCode,
+			@GraphQLName("shippingMethod") ShippingMethod shippingMethod)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_shippingMethodResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			shippingMethodResource ->
+				shippingMethodResource.
+					postChannelByExternalReferenceCodeShippingMethod(
+						externalReferenceCode, shippingMethod));
+	}
+
+	@GraphQLField(
+		description = "Creates or updates a shipping method of the channel identified by ID. If a shipping method with the external reference code in the body exists, it is updated, and the engine key is kept. Otherwise a shipping method is created on the channel's site. The channel needs the UPDATE permission. A channel can have one shipping method per engine key."
+	)
+	public ShippingMethod createChannelShippingMethod(
+			@GraphQLName("channelId") Long channelId,
+			@GraphQLName("shippingMethod") ShippingMethod shippingMethod)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_shippingMethodResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			shippingMethodResource ->
+				shippingMethodResource.postChannelShippingMethod(
+					channelId, shippingMethod));
+	}
+
+	@GraphQLField
+	public Response createChannelShippingMethodBatch(
+			@GraphQLName("channelId") Long channelId,
+			@GraphQLName("callbackURL") String callbackURL,
+			@GraphQLName("object") Object object)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_shippingMethodResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			shippingMethodResource ->
+				shippingMethodResource.postChannelShippingMethodBatch(
+					channelId, callbackURL, object));
+	}
+
 	@GraphQLField
 	public Response createChannelShippingMethodsPageExportBatch(
 			@GraphQLName("channelId") Long channelId,
@@ -1512,4 +1578,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1701857272
+// LIFERAY-REST-BUILDER-HASH:-896408592

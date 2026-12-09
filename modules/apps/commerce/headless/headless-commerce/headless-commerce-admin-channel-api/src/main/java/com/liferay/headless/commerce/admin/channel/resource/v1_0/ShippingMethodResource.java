@@ -46,8 +46,33 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface ShippingMethodResource {
 
+	public Page<ShippingMethod>
+			getChannelByExternalReferenceCodeShippingMethodsPage(
+				String externalReferenceCode, Pagination pagination)
+		throws Exception;
+
 	public Page<ShippingMethod> getChannelShippingMethodsPage(
 			Long channelId, Pagination pagination)
+		throws Exception;
+
+	public ShippingMethod getShippingMethodByExternalReferenceCode(
+			String externalReferenceCode)
+		throws Exception;
+
+	public ShippingMethod patchShippingMethodByExternalReferenceCode(
+			String externalReferenceCode, ShippingMethod shippingMethod)
+		throws Exception;
+
+	public ShippingMethod postChannelByExternalReferenceCodeShippingMethod(
+			String externalReferenceCode, ShippingMethod shippingMethod)
+		throws Exception;
+
+	public ShippingMethod postChannelShippingMethod(
+			Long channelId, ShippingMethod shippingMethod)
+		throws Exception;
+
+	public Response postChannelShippingMethodBatch(
+			Long channelId, String callbackURL, Object object)
 		throws Exception;
 
 	public Response postChannelShippingMethodsPageExportBatch(
@@ -151,4 +176,4 @@ public interface ShippingMethodResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1943753369
+// LIFERAY-REST-BUILDER-HASH:-1089555171

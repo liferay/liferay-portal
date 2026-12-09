@@ -408,6 +408,26 @@ public class ServletDataImpl implements ServletData {
 							ShippingFixedOptionTermResourceImpl.class,
 							"postShippingFixedOptionIdShippingFixedOptionTerm"));
 					put(
+						"mutation#patchShippingMethodByExternalReferenceCode",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"patchShippingMethodByExternalReferenceCode"));
+					put(
+						"mutation#createChannelByExternalReferenceCodeShippingMethod",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"postChannelByExternalReferenceCodeShippingMethod"));
+					put(
+						"mutation#createChannelShippingMethod",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"postChannelShippingMethod"));
+					put(
+						"mutation#createChannelShippingMethodBatch",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"postChannelShippingMethodBatch"));
+					put(
 						"mutation#createChannelShippingMethodsPageExportBatch",
 						new ObjectValuePair<>(
 							ShippingMethodResourceImpl.class,
@@ -580,10 +600,20 @@ public class ServletDataImpl implements ServletData {
 							ShippingFixedOptionTermResourceImpl.class,
 							"getShippingFixedOptionIdShippingFixedOptionTermsPage"));
 					put(
+						"query#channelByExternalReferenceCodeShippingMethods",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"getChannelByExternalReferenceCodeShippingMethodsPage"));
+					put(
 						"query#channelShippingMethods",
 						new ObjectValuePair<>(
 							ShippingMethodResourceImpl.class,
 							"getChannelShippingMethodsPage"));
+					put(
+						"query#shippingMethodByExternalReferenceCode",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"getShippingMethodByExternalReferenceCode"));
 					put(
 						"query#taxCategories",
 						new ObjectValuePair<>(
@@ -619,7 +649,7 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							ChannelResourceImpl.class, "getChannel"));
 					put(
-						"query#TaxCategory.channelByExternalReferenceCode",
+						"query#ShippingMethod.channelByExternalReferenceCode",
 						new ObjectValuePair<>(
 							ChannelResourceImpl.class,
 							"getChannelByExternalReferenceCode"));
@@ -633,6 +663,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							ShippingMethodResourceImpl.class,
 							"getChannelShippingMethodsPage"));
+					put(
+						"query#Channel.shippingMethodByExternalReferenceCode",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"getShippingMethodByExternalReferenceCode"));
 					put(
 						"query#Channel.taxCategoryByExternalReferenceCode",
 						new ObjectValuePair<>(
@@ -673,6 +708,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							ProductDisplayPageResourceImpl.class,
 							"getChannelByExternalReferenceCodeProductDisplayPagesPage"));
+					put(
+						"query#Channel.byExternalReferenceCodeShippingMethods",
+						new ObjectValuePair<>(
+							ShippingMethodResourceImpl.class,
+							"getChannelByExternalReferenceCodeShippingMethodsPage"));
 				}
 			};
 
@@ -745,4 +785,4 @@ public class ServletDataImpl implements ServletData {
 		_termResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-85728089
+// LIFERAY-REST-BUILDER-HASH:1118305110

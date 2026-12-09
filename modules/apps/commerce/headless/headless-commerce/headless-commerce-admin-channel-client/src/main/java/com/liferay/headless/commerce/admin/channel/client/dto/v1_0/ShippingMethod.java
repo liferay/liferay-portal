@@ -90,6 +90,27 @@ public class ShippingMethod implements Cloneable, Serializable {
 
 	protected String engineKey;
 
+	public String getExternalReferenceCode() {
+		return externalReferenceCode;
+	}
+
+	public void setExternalReferenceCode(String externalReferenceCode) {
+		this.externalReferenceCode = externalReferenceCode;
+	}
+
+	public void setExternalReferenceCode(
+		UnsafeSupplier<String, Exception> externalReferenceCodeUnsafeSupplier) {
+
+		try {
+			externalReferenceCode = externalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String externalReferenceCode;
+
 	public Long getId() {
 		return id;
 	}
@@ -173,6 +194,27 @@ public class ShippingMethod implements Cloneable, Serializable {
 
 	protected ShippingOption[] shippingOptions;
 
+	public String getTrackingURL() {
+		return trackingURL;
+	}
+
+	public void setTrackingURL(String trackingURL) {
+		this.trackingURL = trackingURL;
+	}
+
+	public void setTrackingURL(
+		UnsafeSupplier<String, Exception> trackingURLUnsafeSupplier) {
+
+		try {
+			trackingURL = trackingURLUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String trackingURL;
+
 	@Override
 	public ShippingMethod clone() throws CloneNotSupportedException {
 		return (ShippingMethod)super.clone();
@@ -205,4 +247,4 @@ public class ShippingMethod implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1514904053
+// LIFERAY-REST-BUILDER-HASH:549190060

@@ -922,6 +922,29 @@ public class Query {
 	/**
 	 * Invoke this method with the command line:
 	 *
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {channelByExternalReferenceCodeShippingMethods(externalReferenceCode: ___, page: ___, pageSize: ___){items {__}, page, pageSize, totalCount}}"}' -u 'test@liferay.com:test'
+	 */
+	@GraphQLField(
+		description = "Lists the shipping methods of the channel identified by external reference code, sorted by priority. The page and pageSize parameters paginate the result."
+	)
+	public ShippingMethodPage channelByExternalReferenceCodeShippingMethods(
+			@GraphQLName("externalReferenceCode") String externalReferenceCode,
+			@GraphQLName("pageSize") int pageSize,
+			@GraphQLName("page") int page)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_shippingMethodResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			shippingMethodResource -> new ShippingMethodPage(
+				shippingMethodResource.
+					getChannelByExternalReferenceCodeShippingMethodsPage(
+						externalReferenceCode, Pagination.of(page, pageSize))));
+	}
+
+	/**
+	 * Invoke this method with the command line:
+	 *
 	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {channelShippingMethods(channelId: ___, page: ___, pageSize: ___){items {__}, page, pageSize, totalCount}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
@@ -939,6 +962,26 @@ public class Query {
 			shippingMethodResource -> new ShippingMethodPage(
 				shippingMethodResource.getChannelShippingMethodsPage(
 					channelId, Pagination.of(page, pageSize))));
+	}
+
+	/**
+	 * Invoke this method with the command line:
+	 *
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {shippingMethodByExternalReferenceCode(externalReferenceCode: ___){active, description, engineKey, externalReferenceCode, id, name, priority, shippingOptions, trackingURL}}"}' -u 'test@liferay.com:test'
+	 */
+	@GraphQLField(
+		description = "Retrieves the shipping method identified by external reference code. The channel of the shipping method needs the VIEW permission."
+	)
+	public ShippingMethod shippingMethodByExternalReferenceCode(
+			@GraphQLName("externalReferenceCode") String externalReferenceCode)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_shippingMethodResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			shippingMethodResource ->
+				shippingMethodResource.getShippingMethodByExternalReferenceCode(
+					externalReferenceCode));
 	}
 
 	/**
@@ -1088,13 +1131,13 @@ public class Query {
 
 	}
 
-	@GraphQLTypeExtension(TaxCategory.class)
+	@GraphQLTypeExtension(ShippingMethod.class)
 	public class GetChannelByExternalReferenceCodeTypeExtension {
 
 		public GetChannelByExternalReferenceCodeTypeExtension(
-			TaxCategory taxCategory) {
+			ShippingMethod shippingMethod) {
 
-			_taxCategory = taxCategory;
+			_shippingMethod = shippingMethod;
 		}
 
 		@GraphQLField(
@@ -1106,10 +1149,10 @@ public class Query {
 				Query.this::_populateResourceContext,
 				channelResource ->
 					channelResource.getChannelByExternalReferenceCode(
-						_taxCategory.getExternalReferenceCode()));
+						_shippingMethod.getExternalReferenceCode()));
 		}
 
-		private TaxCategory _taxCategory;
+		private ShippingMethod _shippingMethod;
 
 	}
 
@@ -1163,6 +1206,34 @@ public class Query {
 				shippingMethodResource -> new ShippingMethodPage(
 					shippingMethodResource.getChannelShippingMethodsPage(
 						_channel.getId(), Pagination.of(page, pageSize))));
+		}
+
+		private Channel _channel;
+
+	}
+
+	@GraphQLTypeExtension(Channel.class)
+	public class GetShippingMethodByExternalReferenceCodeTypeExtension {
+
+		public GetShippingMethodByExternalReferenceCodeTypeExtension(
+			Channel channel) {
+
+			_channel = channel;
+		}
+
+		@GraphQLField(
+			description = "Retrieves the shipping method identified by external reference code. The channel of the shipping method needs the VIEW permission."
+		)
+		public ShippingMethod shippingMethodByExternalReferenceCode()
+			throws Exception {
+
+			return _applyComponentServiceObjects(
+				_shippingMethodResourceComponentServiceObjects,
+				Query.this::_populateResourceContext,
+				shippingMethodResource ->
+					shippingMethodResource.
+						getShippingMethodByExternalReferenceCode(
+							_channel.getExternalReferenceCode()));
 		}
 
 		private Channel _channel;
@@ -1428,6 +1499,38 @@ public class Query {
 							Pagination.of(page, pageSize),
 							_sortsBiFunction.apply(
 								productDisplayPageResource, sortsString))));
+		}
+
+		private Channel _channel;
+
+	}
+
+	@GraphQLTypeExtension(Channel.class)
+	public class
+		GetChannelByExternalReferenceCodeShippingMethodsPageTypeExtension {
+
+		public GetChannelByExternalReferenceCodeShippingMethodsPageTypeExtension(
+			Channel channel) {
+
+			_channel = channel;
+		}
+
+		@GraphQLField(
+			description = "Lists the shipping methods of the channel identified by external reference code, sorted by priority. The page and pageSize parameters paginate the result."
+		)
+		public ShippingMethodPage byExternalReferenceCodeShippingMethods(
+				@GraphQLName("pageSize") int pageSize,
+				@GraphQLName("page") int page)
+			throws Exception {
+
+			return _applyComponentServiceObjects(
+				_shippingMethodResourceComponentServiceObjects,
+				Query.this::_populateResourceContext,
+				shippingMethodResource -> new ShippingMethodPage(
+					shippingMethodResource.
+						getChannelByExternalReferenceCodeShippingMethodsPage(
+							_channel.getExternalReferenceCode(),
+							Pagination.of(page, pageSize))));
 		}
 
 		private Channel _channel;
@@ -2420,4 +2523,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:437811215
+// LIFERAY-REST-BUILDER-HASH:673421806

@@ -40,11 +40,11 @@ import java.util.function.Supplier;
  */
 @Generated("")
 @GraphQLName(
-	description = "Shipping method available on a channel; selectable by customers at checkout. Read-only on this projection; full shipping-method management lives in the Shipment admin API.",
+	description = "This is a shipping method available on a channel, which customers can select at checkout. It can be created and updated by external reference code.",
 	value = "ShippingMethod"
 )
 @io.swagger.v3.oas.annotations.media.Schema(
-	description = "Shipping method available on a channel; selectable by customers at checkout. Read-only on this projection; full shipping-method management lives in the Shipment admin API."
+	description = "This is a shipping method available on a channel, which customers can select at checkout. It can be created and updated by external reference code."
 )
 @JsonFilter("Liferay.Vulcan")
 @XmlRootElement(name = "ShippingMethod")
@@ -197,6 +197,52 @@ public class ShippingMethod implements Serializable {
 
 	@JsonIgnore
 	private Supplier<String> _engineKeySupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "This is the external reference code of the shipping method. It is unique within the company, and an upsert matches the shipping method by it.",
+		example = "AB-34098-789-N"
+	)
+	public String getExternalReferenceCode() {
+		if (_externalReferenceCodeSupplier != null) {
+			externalReferenceCode = _externalReferenceCodeSupplier.get();
+
+			_externalReferenceCodeSupplier = null;
+		}
+
+		return externalReferenceCode;
+	}
+
+	public void setExternalReferenceCode(String externalReferenceCode) {
+		this.externalReferenceCode = externalReferenceCode;
+
+		_externalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setExternalReferenceCode(
+		UnsafeSupplier<String, Exception> externalReferenceCodeUnsafeSupplier) {
+
+		_externalReferenceCodeSupplier = () -> {
+			try {
+				return externalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "This is the external reference code of the shipping method. It is unique within the company, and an upsert matches the shipping method by it."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String externalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _externalReferenceCodeSupplier;
 
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
@@ -383,6 +429,52 @@ public class ShippingMethod implements Serializable {
 	@JsonIgnore
 	private Supplier<ShippingOption[]> _shippingOptionsSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "This is the URL where customers can track a shipment sent with this shipping method.",
+		example = "https://www.example.com/tracking"
+	)
+	public String getTrackingURL() {
+		if (_trackingURLSupplier != null) {
+			trackingURL = _trackingURLSupplier.get();
+
+			_trackingURLSupplier = null;
+		}
+
+		return trackingURL;
+	}
+
+	public void setTrackingURL(String trackingURL) {
+		this.trackingURL = trackingURL;
+
+		_trackingURLSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setTrackingURL(
+		UnsafeSupplier<String, Exception> trackingURLUnsafeSupplier) {
+
+		_trackingURLSupplier = () -> {
+			try {
+				return trackingURLUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "This is the URL where customers can track a shipment sent with this shipping method."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String trackingURL;
+
+	@JsonIgnore
+	private Supplier<String> _trackingURLSupplier;
+
 	@Override
 	public boolean equals(Object object) {
 		if (this == object) {
@@ -450,6 +542,22 @@ public class ShippingMethod implements Serializable {
 			sb.append("\"");
 		}
 
+		String externalReferenceCode = getExternalReferenceCode();
+
+		if (externalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"externalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(externalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long id = getId();
 
 		if (id != null) {
@@ -506,6 +614,22 @@ public class ShippingMethod implements Serializable {
 			}
 
 			sb.append("]");
+		}
+
+		String trackingURL = getTrackingURL();
+
+		if (trackingURL != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"trackingURL\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(trackingURL));
+
+			sb.append("\"");
 		}
 
 		sb.append("}");
@@ -630,4 +754,4 @@ public class ShippingMethod implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:504107210
+// LIFERAY-REST-BUILDER-HASH:-1444227623
