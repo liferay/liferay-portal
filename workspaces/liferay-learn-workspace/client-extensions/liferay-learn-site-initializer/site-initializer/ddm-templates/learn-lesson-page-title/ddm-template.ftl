@@ -7,5 +7,5 @@
 />
 
 <#if pageTitle?has_content>
-	<#assign void = portalUtil.setPageTitle(pageTitle, request) />
+	<#assign void = setPageTitleConsumer.accept(pageTitle, request) />
 </#if>

@@ -115,6 +115,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import org.osgi.framework.BundleContext;
@@ -924,6 +925,9 @@ public class TemplateContextHelper {
 			"getLayoutURLFunction",
 			(UnsafeBiFunction<Layout, ThemeDisplay, String, PortalException>)
 				PortalUtil::getLayoutURL);
+		variables.put(
+			"setPageTitleConsumer",
+			(BiConsumer<String, HttpServletRequest>)PortalUtil::setPageTitle);
 	}
 
 	private static final String _TEMPLATE_CONTEXT_KEYS =
