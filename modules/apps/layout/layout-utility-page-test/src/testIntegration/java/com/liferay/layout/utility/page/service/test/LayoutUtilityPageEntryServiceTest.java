@@ -98,258 +98,23 @@ public class LayoutUtilityPageEntryServiceTest {
 		ServiceContextThreadLocal.popServiceContext();
 	}
 
-	@Test(expected = LayoutUtilityPageEntryPlidException.class)
-	public void testAddLayoutUtilityPageEntryWithLayoutFromDifferentGroup()
-		throws Exception {
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(
-			GroupTestUtil.addGroup());
-
-		_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-			RandomTestUtil.randomString(), _group.getGroupId(),
-			layout.getPlid(), 0, false, RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), null, _serviceContext);
-	}
-
-	@Test(expected = LayoutUtilityPageEntryPreviewFileEntryIdException.class)
-	public void testAddLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup()
-		throws Exception {
-
-		FileEntry fileEntry = _addPreviewFileEntry(GroupTestUtil.addGroup());
-
-		_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-			RandomTestUtil.randomString(), _group.getGroupId(), 0,
-			fileEntry.getFileEntryId(), false, RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), null, _serviceContext);
-	}
-
 	@Test
-	public void testAddLayoutUtilityPageEntryWithoutAddPermission()
-		throws Exception {
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user))) {
-
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
-
-			Assert.fail();
-		}
-		catch (PrincipalException principalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
-			}
-		}
+	public void testAddLayoutUtilityPageEntry() throws Exception {
+		_testAddLayoutUtilityPageEntryWithLayoutFromDifferentGroup();
+		_testAddLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup();
+		_testAddLayoutUtilityPageEntryWithoutAddPermission();
 	}
 
 	@Test
 	public void testCopyLayoutUtilityPageEntry() throws Exception {
-		LayoutUtilityPageEntry layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
-
-		FileEntry fileEntry = _addPreviewFileEntry(_group);
-
-		layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
-				fileEntry.getFileEntryId(), _serviceContext);
-
-		LayoutUtilityPageEntry copiedLayoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.copyLayoutUtilityPageEntry(
-				_group.getGroupId(),
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		Assert.assertNotEquals(
-			layoutUtilityPageEntry.getExternalReferenceCode(),
-			copiedLayoutUtilityPageEntry.getExternalReferenceCode());
-		Assert.assertEquals(
-			layoutUtilityPageEntry.getGroupId(),
-			copiedLayoutUtilityPageEntry.getGroupId());
-		Assert.assertEquals(
-			layoutUtilityPageEntry.getCompanyId(),
-			copiedLayoutUtilityPageEntry.getCompanyId());
-		Assert.assertNotEquals(
-			layoutUtilityPageEntry.getPlid(),
-			copiedLayoutUtilityPageEntry.getPlid());
-
-		Assert.assertNotEquals(
-			layoutUtilityPageEntry.getPreviewFileEntryId(),
-			copiedLayoutUtilityPageEntry.getPreviewFileEntryId());
-
-		FileEntry copiedFileEntry = _portletFileRepository.getPortletFileEntry(
-			copiedLayoutUtilityPageEntry.getPreviewFileEntryId());
-
-		Assert.assertEquals(
-			copiedLayoutUtilityPageEntry.getLayoutUtilityPageEntryId() +
-				"_preview.png",
-			copiedFileEntry.getFileName());
-		Assert.assertEquals(
-			fileEntry.getExtension(), copiedFileEntry.getExtension());
-
-		FileVersion copiedFileVersion = copiedFileEntry.getFileVersion();
-
-		Assert.assertEquals(
-			WorkflowConstants.STATUS_APPROVED, copiedFileVersion.getStatus());
-
-		Assert.assertTrue(
-			StringUtil.startsWith(
-				copiedLayoutUtilityPageEntry.getName(),
-				StringBundler.concat(
-					layoutUtilityPageEntry.getName(), " (",
-					_language.get(LocaleUtil.getSiteDefault(), "copy"), ")")));
-		Assert.assertEquals(
-			layoutUtilityPageEntry.getType(),
-			copiedLayoutUtilityPageEntry.getType());
-	}
-
-	@Test(expected = PrincipalException.class)
-	public void testCopyLayoutUtilityPageEntryWithoutPermissions()
-		throws Exception {
-
-		LayoutUtilityPageEntry layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
-
-		User user = UserTestUtil.addUser();
-
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-
-		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
-
-		RoleTestUtil.addResourcePermission(
-			role, Group.class.getName(), ResourceConstants.SCOPE_GROUP,
-			String.valueOf(_group.getGroupId()),
-			LayoutUtilityPageActionKeys.ADD_LAYOUT_UTILITY_PAGE_ENTRY);
-
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.GUEST, LayoutUtilityPageEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
-			ActionKeys.VIEW);
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user)) {
-
-			_layoutUtilityPageEntryService.copyLayoutUtilityPageEntry(
-				_group.getGroupId(),
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-		}
+		_testCopyLayoutUtilityPageEntry();
+		_testCopyLayoutUtilityPageEntryWithoutPermissions();
 	}
 
 	@Test
 	public void testDeleteLayoutUtilityPageEntry() throws Exception {
-		LayoutUtilityPageEntry layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user))) {
-
-			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
-
-			Assert.fail();
-		}
-		catch (PrincipalException principalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
-			}
-		}
-
-		_resourcePermissionLocalService.addResourcePermission(
-			_group.getCompanyId(), Group.class.getName(),
-			ResourceConstants.SCOPE_GROUP, String.valueOf(_group.getGroupId()),
-			_role.getRoleId(),
-			LayoutUtilityPageActionKeys.
-				ASSIGN_DEFAULT_LAYOUT_UTILITY_PAGE_ENTRY);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			_group.getCompanyId(), LayoutUtilityPageEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
-			_role.getRoleId(), new String[] {ActionKeys.DELETE});
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user))) {
-
-			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
-		}
-
-		Assert.assertNull(
-			_layoutUtilityPageEntryLocalService.fetchLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()));
-
-		layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			_group.getCompanyId(), LayoutUtilityPageEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
-			_role.getRoleId(), new String[] {ActionKeys.DELETE});
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user))) {
-
-			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
-		}
-
-		Assert.assertNull(
-			_layoutUtilityPageEntryLocalService.fetchLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()));
-	}
-
-	@Test
-	public void testDeleteLayoutUtilityPageEntryByExternalReferenceCode()
-		throws Exception {
-
-		LayoutUtilityPageEntry layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user))) {
-
-			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getExternalReferenceCode(),
-				layoutUtilityPageEntry.getGroupId());
-
-			Assert.fail();
-		}
-		catch (PrincipalException principalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(principalException);
-			}
-		}
-
-		_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
-			layoutUtilityPageEntry.getExternalReferenceCode(),
-			layoutUtilityPageEntry.getGroupId());
-
-		Assert.assertNull(
-			_layoutUtilityPageEntryLocalService.fetchLayoutUtilityPageEntry(
-				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()));
+		_testDeleteLayoutUtilityPageEntry();
+		_testDeleteLayoutUtilityPageEntryByExternalReferenceCode();
 	}
 
 	@Test
@@ -524,6 +289,301 @@ public class LayoutUtilityPageEntryServiceTest {
 
 	@Test
 	public void testUpdateLayoutUtilityPageEntry() throws Exception {
+		_testUpdateLayoutUtilityPageEntry();
+		_testUpdateLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup();
+	}
+
+	private FileEntry _addPreviewFileEntry(Group group) throws Exception {
+		Repository repository = _portletFileRepository.addPortletRepository(
+			group.getGroupId(), LayoutAdminPortletKeys.GROUP_PAGES,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		return _portletFileRepository.addPortletFileEntry(
+			group.getGroupId(), TestPropsValues.getUserId(), null, 0,
+			LayoutAdminPortletKeys.GROUP_PAGES, repository.getDlFolderId(),
+			new byte[0], RandomTestUtil.randomString() + ".png",
+			ContentTypes.IMAGE_PNG, false);
+	}
+
+	private void _testAddLayoutUtilityPageEntryWithLayoutFromDifferentGroup()
+		throws Exception {
+
+		try {
+			Layout layout = LayoutTestUtil.addTypeContentLayout(
+				GroupTestUtil.addGroup());
+
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(),
+				layout.getPlid(), 0, false, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), null, _serviceContext);
+
+			Assert.fail();
+		}
+		catch (LayoutUtilityPageEntryPlidException
+					layoutUtilityPageEntryPlidException) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(layoutUtilityPageEntryPlidException);
+			}
+		}
+	}
+
+	private void _testAddLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup()
+		throws Exception {
+
+		try {
+			FileEntry fileEntry = _addPreviewFileEntry(
+				GroupTestUtil.addGroup());
+
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0,
+				fileEntry.getFileEntryId(), false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+			Assert.fail();
+		}
+		catch (LayoutUtilityPageEntryPreviewFileEntryIdException
+					layoutUtilityPageEntryPreviewFileEntryIdException) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(layoutUtilityPageEntryPreviewFileEntryIdException);
+			}
+		}
+	}
+
+	private void _testAddLayoutUtilityPageEntryWithoutAddPermission()
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
+			}
+		}
+	}
+
+	private void _testCopyLayoutUtilityPageEntry() throws Exception {
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+		FileEntry fileEntry = _addPreviewFileEntry(_group);
+
+		layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
+				fileEntry.getFileEntryId(), _serviceContext);
+
+		LayoutUtilityPageEntry copiedLayoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.copyLayoutUtilityPageEntry(
+				_group.getGroupId(),
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		Assert.assertNotEquals(
+			layoutUtilityPageEntry.getExternalReferenceCode(),
+			copiedLayoutUtilityPageEntry.getExternalReferenceCode());
+		Assert.assertEquals(
+			layoutUtilityPageEntry.getGroupId(),
+			copiedLayoutUtilityPageEntry.getGroupId());
+		Assert.assertEquals(
+			layoutUtilityPageEntry.getCompanyId(),
+			copiedLayoutUtilityPageEntry.getCompanyId());
+		Assert.assertNotEquals(
+			layoutUtilityPageEntry.getPlid(),
+			copiedLayoutUtilityPageEntry.getPlid());
+
+		Assert.assertNotEquals(
+			layoutUtilityPageEntry.getPreviewFileEntryId(),
+			copiedLayoutUtilityPageEntry.getPreviewFileEntryId());
+
+		FileEntry copiedFileEntry = _portletFileRepository.getPortletFileEntry(
+			copiedLayoutUtilityPageEntry.getPreviewFileEntryId());
+
+		Assert.assertEquals(
+			copiedLayoutUtilityPageEntry.getLayoutUtilityPageEntryId() +
+				"_preview.png",
+			copiedFileEntry.getFileName());
+		Assert.assertEquals(
+			fileEntry.getExtension(), copiedFileEntry.getExtension());
+
+		FileVersion copiedFileVersion = copiedFileEntry.getFileVersion();
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, copiedFileVersion.getStatus());
+
+		Assert.assertTrue(
+			StringUtil.startsWith(
+				copiedLayoutUtilityPageEntry.getName(),
+				StringBundler.concat(
+					layoutUtilityPageEntry.getName(), " (",
+					_language.get(LocaleUtil.getSiteDefault(), "copy"), ")")));
+		Assert.assertEquals(
+			layoutUtilityPageEntry.getType(),
+			copiedLayoutUtilityPageEntry.getType());
+	}
+
+	private void _testCopyLayoutUtilityPageEntryWithoutPermissions()
+		throws Exception {
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+		User user = UserTestUtil.addUser();
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		RoleTestUtil.addResourcePermission(
+			role, Group.class.getName(), ResourceConstants.SCOPE_GROUP,
+			String.valueOf(_group.getGroupId()),
+			LayoutUtilityPageActionKeys.ADD_LAYOUT_UTILITY_PAGE_ENTRY);
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, LayoutUtilityPageEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
+			ActionKeys.VIEW);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_layoutUtilityPageEntryService.copyLayoutUtilityPageEntry(
+				_group.getGroupId(),
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
+			}
+		}
+	}
+
+	private void _testDeleteLayoutUtilityPageEntry() throws Exception {
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
+			}
+		}
+
+		_resourcePermissionLocalService.addResourcePermission(
+			_group.getCompanyId(), Group.class.getName(),
+			ResourceConstants.SCOPE_GROUP, String.valueOf(_group.getGroupId()),
+			_role.getRoleId(),
+			LayoutUtilityPageActionKeys.
+				ASSIGN_DEFAULT_LAYOUT_UTILITY_PAGE_ENTRY);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_group.getCompanyId(), LayoutUtilityPageEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
+			_role.getRoleId(), new String[] {ActionKeys.DELETE});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
+		}
+
+		Assert.assertNull(
+			_layoutUtilityPageEntryLocalService.fetchLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()));
+
+		layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_group.getCompanyId(), LayoutUtilityPageEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()),
+			_role.getRoleId(), new String[] {ActionKeys.DELETE});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
+		}
+
+		Assert.assertNull(
+			_layoutUtilityPageEntryLocalService.fetchLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()));
+	}
+
+	private void _testDeleteLayoutUtilityPageEntryByExternalReferenceCode()
+		throws Exception {
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, _serviceContext);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getExternalReferenceCode(),
+				layoutUtilityPageEntry.getGroupId());
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
+			}
+		}
+
+		_layoutUtilityPageEntryService.deleteLayoutUtilityPageEntry(
+			layoutUtilityPageEntry.getExternalReferenceCode(),
+			layoutUtilityPageEntry.getGroupId());
+
+		Assert.assertNull(
+			_layoutUtilityPageEntryLocalService.fetchLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId()));
+	}
+
+	private void _testUpdateLayoutUtilityPageEntry() throws Exception {
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
@@ -550,32 +610,31 @@ public class LayoutUtilityPageEntryServiceTest {
 			layout.getName(LocaleUtil.getSiteDefault()));
 	}
 
-	@Test(expected = LayoutUtilityPageEntryPreviewFileEntryIdException.class)
-	public void testUpdateLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup()
+	private void _testUpdateLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup()
 		throws Exception {
 
-		FileEntry fileEntry = _addPreviewFileEntry(GroupTestUtil.addGroup());
-		LayoutUtilityPageEntry layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+		try {
+			FileEntry fileEntry = _addPreviewFileEntry(
+				GroupTestUtil.addGroup());
+			LayoutUtilityPageEntry layoutUtilityPageEntry =
+				_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+					RandomTestUtil.randomString(), _group.getGroupId(), 0, 0,
+					false, RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), null, _serviceContext);
 
-		_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
-			layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
-			fileEntry.getFileEntryId(), _serviceContext);
-	}
+			_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
+				fileEntry.getFileEntryId(), _serviceContext);
 
-	private FileEntry _addPreviewFileEntry(Group group) throws Exception {
-		Repository repository = _portletFileRepository.addPortletRepository(
-			group.getGroupId(), LayoutAdminPortletKeys.GROUP_PAGES,
-			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+			Assert.fail();
+		}
+		catch (LayoutUtilityPageEntryPreviewFileEntryIdException
+					layoutUtilityPageEntryPreviewFileEntryIdException) {
 
-		return _portletFileRepository.addPortletFileEntry(
-			group.getGroupId(), TestPropsValues.getUserId(), null, 0,
-			LayoutAdminPortletKeys.GROUP_PAGES, repository.getDlFolderId(),
-			new byte[0], RandomTestUtil.randomString() + ".png",
-			ContentTypes.IMAGE_PNG, false);
+			if (_log.isDebugEnabled()) {
+				_log.debug(layoutUtilityPageEntryPreviewFileEntryIdException);
+			}
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
