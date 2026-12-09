@@ -1,4 +1,4 @@
-[#if !portalUtil.isSystemGroup(themeDisplay.getScopeGroupName())]
+[#if !isSystemGroupFunction.apply(themeDisplay.getScopeGroupName())]
 	[#if paramUtil.get(themeDisplay.getRequest(), "preview", false)]
 		[@liferay_aui.style]
 			.control-menu, .footer-admin, .product-menu {

@@ -929,6 +929,9 @@ public class TemplateContextHelper {
 			(UnsafeBiFunction<Layout, ThemeDisplay, String, PortalException>)
 				PortalUtil::getLayoutURL);
 		variables.put(
+			"isSystemGroupFunction",
+			(Function<String, Boolean>)PortalUtil::isSystemGroup);
+		variables.put(
 			"setPageTitleConsumer",
 			(BiConsumer<String, HttpServletRequest>)PortalUtil::setPageTitle);
 	}
