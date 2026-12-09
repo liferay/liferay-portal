@@ -6,6 +6,7 @@
 package com.liferay.portal.json;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.json.transformer.CompanyJSONTransformer;
 import com.liferay.portal.json.transformer.FileJSONTransformer;
 import com.liferay.portal.json.transformer.JSONArrayJSONTransformer;
@@ -96,7 +97,7 @@ public class JSONInit {
 			typeJsonSerializerMap.register(
 				classes[0],
 				new JoddJsonTransformer(
-					(JSONTransformer)classes[1].newInstance()));
+					(JSONTransformer)ReflectionUtil.newInstance(classes[1])));
 		}
 	}
 

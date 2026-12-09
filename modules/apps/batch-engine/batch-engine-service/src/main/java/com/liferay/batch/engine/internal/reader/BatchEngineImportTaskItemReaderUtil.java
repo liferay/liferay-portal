@@ -19,6 +19,7 @@ import com.liferay.batch.engine.BatchEngineTaskContentType;
 import com.liferay.batch.engine.action.ItemReaderPostAction;
 import com.liferay.batch.engine.exception.BatchEngineImportTaskExecutorException;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -267,8 +268,7 @@ public class BatchEngineImportTaskItemReaderUtil {
 
 				simpleModule.addDeserializer(
 					field.getType(),
-					jsonDeserialize.using(
-					).newInstance());
+					ReflectionUtil.newInstance(jsonDeserialize.using()));
 
 				registerModule(simpleModule);
 			}
