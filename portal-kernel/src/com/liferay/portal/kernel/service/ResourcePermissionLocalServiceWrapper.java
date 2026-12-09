@@ -53,6 +53,16 @@ public class ResourcePermissionLocalServiceWrapper
 			companyId, groupId, userId, name, primKey, modelPermissions);
 	}
 
+	@Override
+	public void addModelResourcePermissions(
+			long companyId, long groupId, long userId, String name,
+			String primKey, ServiceContext serviceContext)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		_resourcePermissionLocalService.addModelResourcePermissions(
+			companyId, groupId, userId, name, primKey, serviceContext);
+	}
+
 	/**
 	 * Adds resources for the model with the name and primary key string, always
 	 * creating a resource at the individual scope and only creating resources
@@ -1228,4 +1238,4 @@ public class ResourcePermissionLocalServiceWrapper
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:11624452
+// LIFERAY-SERVICE-BUILDER-HASH:-162474421

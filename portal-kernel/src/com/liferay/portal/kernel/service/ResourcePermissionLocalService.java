@@ -82,6 +82,11 @@ public interface ResourcePermissionLocalService
 			String primKey, ModelPermissions modelPermissions)
 		throws PortalException;
 
+	public void addModelResourcePermissions(
+			long companyId, long groupId, long userId, String name,
+			String primKey, ServiceContext serviceContext)
+		throws PortalException;
+
 	/**
 	 * Adds resources for the model with the name and primary key string, always
 	 * creating a resource at the individual scope and only creating resources
@@ -974,4 +979,4 @@ public interface ResourcePermissionLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-489198577
+// LIFERAY-SERVICE-BUILDER-HASH:-2098958545

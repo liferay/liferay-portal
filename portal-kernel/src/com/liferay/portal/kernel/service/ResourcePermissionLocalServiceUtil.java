@@ -56,6 +56,15 @@ public class ResourcePermissionLocalServiceUtil {
 			companyId, groupId, userId, name, primKey, modelPermissions);
 	}
 
+	public static void addModelResourcePermissions(
+			long companyId, long groupId, long userId, String name,
+			String primKey, ServiceContext serviceContext)
+		throws PortalException {
+
+		getService().addModelResourcePermissions(
+			companyId, groupId, userId, name, primKey, serviceContext);
+	}
+
 	/**
 	 * Adds resources for the model with the name and primary key string, always
 	 * creating a resource at the individual scope and only creating resources
@@ -1104,4 +1113,4 @@ public class ResourcePermissionLocalServiceUtil {
 	private static volatile ResourcePermissionLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-418465419
+// LIFERAY-SERVICE-BUILDER-HASH:1632978279
