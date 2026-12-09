@@ -12,7 +12,7 @@ export default function onProductMenuVisibleChange(
 		// not change, so only report real changes, like the legacy menu does.
 
 		let currentVisible =
-			document.body.classList.contains('product-menu-open');
+			document.body.classList.contains('c-slideout-shown');
 
 		const handleStateChanged = ({visible}: {visible: boolean}) => {
 			if (visible === currentVisible) {

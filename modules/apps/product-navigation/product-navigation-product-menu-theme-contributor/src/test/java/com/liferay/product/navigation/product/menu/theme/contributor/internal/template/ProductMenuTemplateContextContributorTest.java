@@ -117,7 +117,7 @@ public class ProductMenuTemplateContextContributorTest {
 		contextObjects = _prepare();
 
 		Assert.assertEquals(
-			" product-menu-unified-sidebar open product-menu-open",
+			" product-menu-unified-sidebar c-slideout-push c-slideout-shown",
 			contextObjects.get("bodyCssClass"));
 		Assert.assertEquals(
 			"open", contextObjects.get("liferay_product_menu_state"));

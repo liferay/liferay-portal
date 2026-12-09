@@ -43,6 +43,10 @@
 }
 
 html#{$cadmin-selector} {
+	body.c-slideout-shown .cadmin.product-menu-sidebar > .c-slideout {
+		overflow: visible;
+	}
+
 	.cadmin.product-menu-sidebar {
 		--cadmin-c-slideout-sidebar-width: 280px;
 		--skeleton-shimmer-color: #{$cadmin-light-l1};

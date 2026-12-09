@@ -52,7 +52,7 @@ function ProductMenuSidebar({
 	visible: initialVisible,
 }: Props) {
 	const {overlay, updateVisible, visible} = useUnifiedSidebarPageVisibility({
-		bodyClassName: 'open product-menu-open',
+		bodyClassName: 'c-slideout-push c-slideout-shown',
 		initialVisible,
 		readyEventName: 'productMenuSidebarReady',
 		sessionKey: sidebarStateSessionKey,

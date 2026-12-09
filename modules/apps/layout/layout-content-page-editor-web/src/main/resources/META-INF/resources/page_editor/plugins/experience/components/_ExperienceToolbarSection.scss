@@ -58,7 +58,8 @@ html#{$cadmin-selector} {
 		}
 	}
 
-	body.product-menu-open {
+	body.product-menu-open,
+	body.product-menu-unified-sidebar.c-slideout-shown {
 		.cadmin {
 			.page-editor__toolbar-experience__dropdown-menu.toggled {
 				width: calc(

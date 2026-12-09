@@ -61,7 +61,7 @@ html#{$cadmin-selector} {
 			}
 		}
 
-		&.product-menu-open {
+		&.c-slideout-shown {
 			#wrapper,
 			.cadmin.control-menu-container {
 				@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {

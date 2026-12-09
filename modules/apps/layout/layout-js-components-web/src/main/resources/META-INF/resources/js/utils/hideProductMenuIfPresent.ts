@@ -4,7 +4,7 @@
  */
 
 function hideProductMenuSidebar(onHide: () => void) {
-	if (!document.body.classList.contains('product-menu-open')) {
+	if (!document.body.classList.contains('c-slideout-shown')) {
 		onHide();
 
 		return;

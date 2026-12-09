@@ -91,7 +91,7 @@ describe('onProductMenuVisibleChange', () => {
 
 	it('ignores the unified sidebar repeating its state', () => {
 		document.body.classList.add(
-			'product-menu-open',
+			'c-slideout-shown',
 			'product-menu-unified-sidebar'
 		);
 

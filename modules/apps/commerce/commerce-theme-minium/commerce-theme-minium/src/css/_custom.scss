@@ -44,7 +44,8 @@ html {
 		}
 	}
 
-	body.product-menu-open & {
+	body.product-menu-open &,
+	body.product-menu-unified-sidebar.c-slideout-shown & {
 		.minium-frame__overlay,
 		.minium-frame__sidebar,
 		.minium-frame__toolbar,

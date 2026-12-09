@@ -50,9 +50,10 @@ public class ProductMenuTemplateContextContributor
 		String cssClass = GetterUtil.getString(
 			contextObjects.get("bodyCssClass"));
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-88120")) {
+		boolean unifiedSidebar = FeatureFlagManagerUtil.isEnabled(
+			themeDisplay.getCompanyId(), "LPD-88120");
 
+		if (unifiedSidebar) {
 			cssClass += " product-menu-unified-sidebar";
 		}
 
@@ -61,7 +62,12 @@ public class ProductMenuTemplateContextContributor
 			"closed");
 
 		if (Objects.equals(productMenuState, "open")) {
-			cssClass += " open product-menu-open";
+			if (unifiedSidebar) {
+				cssClass += " c-slideout-push c-slideout-shown";
+			}
+			else {
+				cssClass += " open product-menu-open";
+			}
 		}
 
 		contextObjects.put("bodyCssClass", cssClass);

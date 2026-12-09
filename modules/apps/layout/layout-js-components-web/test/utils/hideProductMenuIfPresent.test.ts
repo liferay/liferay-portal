@@ -44,7 +44,7 @@ describe('hideProductMenuIfPresent', () => {
 
 	it('closes the open sidebar before hiding', () => {
 		document.body.classList.add(
-			'product-menu-open',
+			'c-slideout-shown',
 			'product-menu-unified-sidebar'
 		);
 
@@ -80,7 +80,7 @@ describe('hideProductMenuIfPresent', () => {
 
 	it('closes the open sidebar without a callback', () => {
 		document.body.classList.add(
-			'product-menu-open',
+			'c-slideout-shown',
 			'product-menu-unified-sidebar'
 		);
 
@@ -98,7 +98,7 @@ describe('hideProductMenuIfPresent', () => {
 
 	it('asks again when the sidebar becomes ready after the request', () => {
 		document.body.classList.add(
-			'product-menu-open',
+			'c-slideout-shown',
 			'product-menu-unified-sidebar'
 		);
 
