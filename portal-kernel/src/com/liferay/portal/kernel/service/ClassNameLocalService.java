@@ -197,9 +197,6 @@ public interface ClassNameLocalService
 		DynamicQuery dynamicQuery, Projection projection);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public ClassName fetchByClassNameId(long classNameId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ClassName fetchClassName(long classNameId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -292,4 +289,4 @@ public interface ClassNameLocalService
 	public ClassName updateClassName(ClassName className);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1292733893
+// LIFERAY-SERVICE-BUILDER-HASH:1660500228

@@ -204,10 +204,6 @@ public class ClassNameLocalServiceUtil {
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static ClassName fetchByClassNameId(long classNameId) {
-		return getService().fetchByClassNameId(classNameId);
-	}
-
 	public static ClassName fetchClassName(long classNameId) {
 		return getService().fetchClassName(classNameId);
 	}
@@ -341,4 +337,4 @@ public class ClassNameLocalServiceUtil {
 	private static volatile ClassNameLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:758886105
+// LIFERAY-SERVICE-BUILDER-HASH:1996819277

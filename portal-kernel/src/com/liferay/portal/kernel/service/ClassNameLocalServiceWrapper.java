@@ -230,13 +230,6 @@ public class ClassNameLocalServiceWrapper
 	}
 
 	@Override
-	public com.liferay.portal.kernel.model.ClassName fetchByClassNameId(
-		long classNameId) {
-
-		return _classNameLocalService.fetchByClassNameId(classNameId);
-	}
-
-	@Override
 	public com.liferay.portal.kernel.model.ClassName fetchClassName(
 		long classNameId) {
 
@@ -404,4 +397,4 @@ public class ClassNameLocalServiceWrapper
 	private ClassNameLocalService _classNameLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1022052558
+// LIFERAY-SERVICE-BUILDER-HASH:-420848885
