@@ -727,7 +727,7 @@ public class DisplayPageTemplateResourceImpl
 		ClassName className = _classNameLocalService.fetchClassName(
 			contentTypeClassName);
 
-		if ((className != null) && (className.getClassNameId() != 0)) {
+		if (className != null) {
 			return className.getClassNameId();
 		}
 

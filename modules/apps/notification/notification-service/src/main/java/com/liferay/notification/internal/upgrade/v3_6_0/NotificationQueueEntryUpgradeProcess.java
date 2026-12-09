@@ -94,9 +94,7 @@ public class NotificationQueueEntryUpgradeProcess extends UpgradeProcess {
 
 					long classNameId = className.getClassNameId();
 
-					if ((classNameId == 0) ||
-						(classNameId == resultSet1.getLong("classNameId"))) {
-
+					if (classNameId == resultSet1.getLong("classNameId")) {
 						continue;
 					}
 
