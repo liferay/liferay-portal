@@ -70,9 +70,21 @@ public interface MFATimeBasedOTPConfiguration {
 	public boolean enabled();
 
 	@Meta.AD(
+		deflt = "5", description = "failed-attempts-allowed-description",
+		name = "failed-attempts-allowed", required = false
+	)
+	public int failedAttemptsAllowed();
+
+	@Meta.AD(
 		deflt = "100", description = "order-description",
 		id = "service.ranking", name = "order", required = false
 	)
 	public int order();
+
+	@Meta.AD(
+		deflt = "300", description = "retry-timeout-description",
+		name = "retry-timeout", required = false
+	)
+	public long retryTimeout();
 
 }

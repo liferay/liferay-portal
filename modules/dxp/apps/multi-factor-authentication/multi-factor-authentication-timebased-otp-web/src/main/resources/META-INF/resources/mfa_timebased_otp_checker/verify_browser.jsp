@@ -7,6 +7,16 @@
 
 <%@ include file="/init.jsp" %>
 
+<%
+long mfaTimeBasedOTPFailedAttemptsRetryTimeout = GetterUtil.getLong(request.getAttribute(MFATimeBasedOTPWebKeys.MFA_TIME_BASED_OTP_FAILED_ATTEMPTS_RETRY_TIMEOUT));
+%>
+
+<c:if test="<%= mfaTimeBasedOTPFailedAttemptsRetryTimeout > 0 %>">
+	<div class="alert alert-danger">
+		<liferay-ui:message arguments="<%= mfaTimeBasedOTPFailedAttemptsRetryTimeout %>" key="maximum-allowed-attempts-error" translateArguments="<%= false %>" />
+	</div>
+</c:if>
+
 <h3>
 	<liferay-ui:message key="please-enter-the-otp-from-the-application" />
 </h3>
