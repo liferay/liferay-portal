@@ -17,6 +17,8 @@ import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPAttachmentFileEntryLocalService;
+import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
+import com.liferay.commerce.product.service.CPOptionLocalService;
 import com.liferay.commerce.product.test.util.CPDefinitionTestUtil;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
@@ -859,6 +861,12 @@ public class AttachmentResourceTest extends BaseAttachmentResourceTestCase {
 				cpDefinitionOptionValueRel.getKey()
 			).toString(),
 			options.get(cpDefinitionOptionRel.getKey()));
+
+		_cpDefinitionOptionRelLocalService.deleteCPDefinitionOptionRel(
+			cpDefinitionOptionRel);
+
+		_cpOptionLocalService.deleteCPOption(
+			cpDefinitionOptionRel.getCPOptionId());
 	}
 
 	private void _testPostProductIdAttachmentByUrlWithLocalNetworkURL()
@@ -1225,8 +1233,15 @@ public class AttachmentResourceTest extends BaseAttachmentResourceTestCase {
 	@DeleteAfterTestRun
 	private CPDefinition _cpDefinition;
 
+	@Inject
+	private CPDefinitionOptionRelLocalService
+		_cpDefinitionOptionRelLocalService;
+
 	@DeleteAfterTestRun
 	private List<CPDefinition> _cpDefinitions = new ArrayList<>();
+
+	@Inject
+	private CPOptionLocalService _cpOptionLocalService;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
