@@ -185,6 +185,28 @@ public class DDMFormInstanceRecordServiceTest extends BaseDDMServiceTestCase {
 	}
 
 	@Test
+	public void testRevertFormInstanceRecord() throws Exception {
+		_setResourcePermissions(_ddmFormInstance);
+
+		User user = UserTestUtil.addUser(group.getGroupId());
+
+		DDMFormInstanceRecord ddmFormInstanceRecord =
+			DDMFormInstanceRecordTestUtil.
+				addDDMFormInstanceRecordWithRandomValues(
+					_ddmFormInstance, group, user.getUserId());
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", user.getUserId(), " must have UPDATE permission for ",
+				DDMFormInstance.class.getName(), " ",
+				_ddmFormInstance.getFormInstanceId()),
+			() -> _revertFormInstanceRecord(ddmFormInstanceRecord, user));
+
+		_revertFormInstanceRecord(ddmFormInstanceRecord, _user);
+	}
+
+	@Test
 	public void testUpdateFormInstanceRecord() throws Exception {
 		_setResourcePermissions(_ddmFormInstance);
 
@@ -316,6 +338,18 @@ public class DDMFormInstanceRecordServiceTest extends BaseDDMServiceTestCase {
 			TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
 			workflowTask.getWorkflowTaskId(), "reject", null,
 			workflowInstance.getWorkflowContext());
+	}
+
+	private void _revertFormInstanceRecord(
+			DDMFormInstanceRecord ddmFormInstanceRecord, User user)
+		throws Exception {
+
+		_setUser(user);
+
+		_ddmFormInstanceRecordService.revertFormInstanceRecord(
+			ddmFormInstanceRecord.getFormInstanceRecordId(),
+			ddmFormInstanceRecord.getVersion(),
+			ServiceContextTestUtil.getServiceContext(group, user.getUserId()));
 	}
 
 	private void _setResourcePermissions(DDMFormInstance ddmFormInstance)
