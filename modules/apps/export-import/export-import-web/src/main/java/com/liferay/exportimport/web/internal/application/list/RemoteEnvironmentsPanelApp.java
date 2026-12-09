@@ -45,11 +45,6 @@ public class RemoteEnvironmentsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ExportImportPortletKeys.REMOTE_ENVIRONMENTS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 
