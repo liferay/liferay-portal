@@ -78,6 +78,26 @@ describe('TasksTabs', () => {
 		expect(screen.getByText('Workflow tasks content')).toBeVisible();
 	});
 
+	it('shows the clicked tab over the one restored from the URL', async () => {
+		window.history.pushState(
+			{},
+			'',
+			'/?com.liferay.content.marketing.platform.web-workflow-tasks_fdsConfig=(q:x)'
+		);
+
+		renderTasksTabs();
+
+		await userEvent.click(getTab('all-tasks'));
+
+		expect(getTab('all-tasks')).toHaveAttribute('aria-selected', 'true');
+		expect(getTab('workflow-tasks')).toHaveAttribute(
+			'aria-selected',
+			'false'
+		);
+		expect(screen.getByText('All tasks content')).toBeVisible();
+		expect(screen.getByText('Workflow tasks content')).not.toBeVisible();
+	});
+
 	it('shows the clicked tab and refreshes its FDS', async () => {
 		const fire = jest.spyOn(Liferay, 'fire');
 
