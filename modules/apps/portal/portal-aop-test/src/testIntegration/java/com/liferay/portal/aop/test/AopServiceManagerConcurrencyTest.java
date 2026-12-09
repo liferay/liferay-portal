@@ -7,6 +7,7 @@ package com.liferay.portal.aop.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.module.util.BundleUtil;
@@ -93,14 +94,15 @@ public class AopServiceManagerConcurrencyTest {
 			Class<?> aopServiceClass = classLoader.loadClass(
 				TestService.class.getName() + nameSuffix);
 
-			AopService aopService = (AopService)aopServiceClass.newInstance();
+			AopService aopService = (AopService)ReflectionUtil.newInstance(
+				aopServiceClass);
 
 			Class<?> testTransactionExecutorClass = classLoader.loadClass(
 				TestTransactionExecutor.class.getName() + nameSuffix);
 
 			TestTransactionExecutor testTransactionExecutor =
-				(TestTransactionExecutor)
-					testTransactionExecutorClass.newInstance();
+				(TestTransactionExecutor)ReflectionUtil.newInstance(
+					testTransactionExecutorClass);
 
 			int index = i;
 

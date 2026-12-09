@@ -7,6 +7,7 @@ package com.liferay.portal.osgi.web.wab.extender.internal;
 
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -812,7 +813,7 @@ public class WabBundleProcessor {
 
 		try {
 			ServletContainerInitializer servletContainerInitializer =
-				initializerClass.newInstance();
+				ReflectionUtil.newInstance(initializerClass);
 
 			servletContainerInitializer.onStartup(
 				localAnnotatedClasses, servletContext);
@@ -875,7 +876,8 @@ public class WabBundleProcessor {
 				Class<? extends EventListener> eventListenerClass =
 					clazz.asSubclass(EventListener.class);
 
-				EventListener eventListener = eventListenerClass.newInstance();
+				EventListener eventListener = ReflectionUtil.newInstance(
+					eventListenerClass);
 
 				ListenerDefinition listenerDefinition =
 					new ListenerDefinition();

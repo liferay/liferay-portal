@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.security.jaas;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 
 import java.util.Map;
@@ -26,7 +27,7 @@ public class PortalLoginModule implements LoginModule {
 			Class<?> clazz = Class.forName(
 				_CLASS_NAME, true, PortalClassLoaderUtil.getClassLoader());
 
-			_loginModule = (LoginModule)clazz.newInstance();
+			_loginModule = (LoginModule)ReflectionUtil.newInstance(clazz);
 		}
 		catch (Exception exception) {
 			throw new AssertionError(exception);

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.osgi.web.servlet.context.helper.internal.definition;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -1038,7 +1039,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			Class<? extends Filter> filterClass = clazz.asSubclass(
 				Filter.class);
 
-			return filterClass.newInstance();
+			return ReflectionUtil.newInstance(filterClass);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -1058,7 +1059,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			Class<? extends EventListener> eventListenerClass =
 				clazz.asSubclass(EventListener.class);
 
-			return eventListenerClass.newInstance();
+			return ReflectionUtil.newInstance(eventListenerClass);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -1078,7 +1079,7 @@ public class WebXMLDefinitionLoader extends DefaultHandler {
 			Class<? extends Servlet> servletClass = clazz.asSubclass(
 				Servlet.class);
 
-			return servletClass.newInstance();
+			return ReflectionUtil.newInstance(servletClass);
 		}
 		catch (Exception exception) {
 			_log.error(

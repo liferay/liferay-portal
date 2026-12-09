@@ -6,6 +6,7 @@
 package com.liferay.portal.internal.servlet;
 
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.db.index.IndexUpdaterUtil;
@@ -908,7 +909,7 @@ public class MainServlet extends HttpServlet {
 						(Class<? extends Action>)classLoader.loadClass(
 							actionElement.attributeValue("type"));
 
-					action = clazz.newInstance();
+					action = ReflectionUtil.newInstance(clazz);
 				}
 
 				ActionMapping actionMapping = new ActionMapping(

@@ -7,6 +7,7 @@ package com.liferay.portal.db.partition.upgrade.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
@@ -191,7 +192,7 @@ public class UpgradePartitionedConfigurationTableTest
 				_UPGRADE_CLASS_NAME);
 
 			UpgradeProcess upgradeProcess =
-				(UpgradeProcess)upgradeProcessClass.newInstance();
+				(UpgradeProcess)ReflectionUtil.newInstance(upgradeProcessClass);
 
 			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 					_UPGRADE_CLASS_NAME, LoggerTestUtil.INFO)) {

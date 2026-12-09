@@ -5,6 +5,7 @@
 
 package com.liferay.portal.osgi.web.servlet.jsp.compiler.internal;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 
 import jakarta.servlet.ServletConfig;
@@ -31,7 +32,7 @@ public class JspTagHandlerPool extends TagHandlerPool {
 
 		if (tag == null) {
 			try {
-				tag = tagClass.newInstance();
+				tag = ReflectionUtil.newInstance(tagClass);
 			}
 			catch (Exception exception) {
 				throw new JspException(exception);

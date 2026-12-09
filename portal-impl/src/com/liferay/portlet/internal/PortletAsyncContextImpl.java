@@ -7,6 +7,7 @@ package com.liferay.portlet.internal;
 
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.portlet.async.PortletAsyncListenerFactory;
@@ -278,7 +279,7 @@ public class PortletAsyncContextImpl implements PortletAsyncContext {
 				throws PortletException {
 
 				try {
-					return clazz.newInstance();
+					return ReflectionUtil.newInstance(clazz);
 				}
 				catch (ReflectiveOperationException
 							reflectiveOperationException) {

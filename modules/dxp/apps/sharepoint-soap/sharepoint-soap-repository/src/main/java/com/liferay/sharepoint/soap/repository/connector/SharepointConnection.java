@@ -5,6 +5,7 @@
 
 package com.liferay.sharepoint.soap.repository.connector;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -278,7 +279,7 @@ public class SharepointConnection {
 
 	private <O extends Operation> O _buildOperation(Class<O> clazz) {
 		try {
-			O operation = clazz.newInstance();
+			O operation = ReflectionUtil.newInstance(clazz);
 
 			operation.setCopySoap12Stub(_copySoap12Stub);
 			operation.setListsSoap12Stub(_listsSoap12Stub);

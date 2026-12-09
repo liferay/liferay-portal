@@ -6,6 +6,7 @@
 package com.liferay.portal.test.rule;
 
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -101,7 +102,7 @@ public class PermissionCheckerMethodTestRule extends MethodTestRule<Void> {
 						"com.liferay.portal.security.permission." +
 							"SimplePermissionChecker");
 
-				return clazz.newInstance();
+				return ReflectionUtil.newInstance(clazz);
 			}
 			catch (Exception exception) {
 				throw new RuntimeException(exception);

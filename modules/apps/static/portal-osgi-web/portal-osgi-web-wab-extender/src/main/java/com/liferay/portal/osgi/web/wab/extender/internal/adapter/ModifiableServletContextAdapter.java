@@ -6,6 +6,7 @@
 package com.liferay.portal.osgi.web.wab.extender.internal.adapter;
 
 import com.liferay.petra.io.BigEndianCodec;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
@@ -262,7 +263,7 @@ public class ModifiableServletContextAdapter
 		throws ServletException {
 
 		try {
-			return clazz.newInstance();
+			return ReflectionUtil.newInstance(clazz);
 		}
 		catch (Throwable throwable) {
 			_log.error(
@@ -276,7 +277,7 @@ public class ModifiableServletContextAdapter
 		throws ServletException {
 
 		try {
-			return clazz.newInstance();
+			return ReflectionUtil.newInstance(clazz);
 		}
 		catch (Throwable throwable) {
 			_log.error(
@@ -290,7 +291,7 @@ public class ModifiableServletContextAdapter
 		throws ServletException {
 
 		try {
-			return clazz.newInstance();
+			return ReflectionUtil.newInstance(clazz);
 		}
 		catch (Throwable throwable) {
 			_log.error(
@@ -406,7 +407,8 @@ public class ModifiableServletContextAdapter
 				EventListener eventListener = entry.getValue();
 
 				if (eventListener == null) {
-					eventListener = eventListenerClass.newInstance();
+					eventListener = ReflectionUtil.newInstance(
+						eventListenerClass);
 				}
 
 				ListenerDefinition listenerDefinition =
@@ -501,7 +503,7 @@ public class ModifiableServletContextAdapter
 					Class<? extends Filter> filterClass = clazz.asSubclass(
 						Filter.class);
 
-					filter = filterClass.newInstance();
+					filter = ReflectionUtil.newInstance(filterClass);
 
 					filterRegistrationImpl.setInstance(filter);
 				}
@@ -579,7 +581,7 @@ public class ModifiableServletContextAdapter
 						Class<? extends Servlet> servletClass =
 							clazz.asSubclass(Servlet.class);
 
-						servlet = servletClass.newInstance();
+						servlet = ReflectionUtil.newInstance(servletClass);
 					}
 
 					servletRegistrationImpl.setInstance(servlet);

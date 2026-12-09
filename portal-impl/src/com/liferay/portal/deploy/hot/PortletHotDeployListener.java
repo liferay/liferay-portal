@@ -6,6 +6,7 @@
 package com.liferay.portal.deploy.hot;
 
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.configuration.ConfigurationFactoryUtil;
@@ -386,7 +387,7 @@ public class PortletHotDeployListener extends BaseHotDeployListener {
 			Class<?> clazz = classLoader.loadClass(attrCustomClass);
 
 			CustomUserAttributes customUserAttributes2 =
-				(CustomUserAttributes)clazz.newInstance();
+				(CustomUserAttributes)ReflectionUtil.newInstance(clazz);
 
 			Map<String, CustomUserAttributes> customUserAttributesMap =
 				portletContextBag.getCustomUserAttributes();

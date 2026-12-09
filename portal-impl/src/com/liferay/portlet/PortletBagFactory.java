@@ -11,6 +11,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.configuration.ConfigurationFactoryUtil;
@@ -277,7 +278,8 @@ public class PortletBagFactory {
 			return null;
 		}
 
-		return (jakarta.portlet.Portlet)portletClass.newInstance();
+		return (jakarta.portlet.Portlet)ReflectionUtil.newInstance(
+			portletClass);
 	}
 
 	private <T> T _newInstance(
@@ -291,7 +293,7 @@ public class PortletBagFactory {
 
 		Class<?> clazz = _classLoader.loadClass(implClassName);
 
-		return (T)clazz.newInstance();
+		return (T)ReflectionUtil.newInstance(clazz);
 	}
 
 	private void _registerAssetRendererFactoryInstances(

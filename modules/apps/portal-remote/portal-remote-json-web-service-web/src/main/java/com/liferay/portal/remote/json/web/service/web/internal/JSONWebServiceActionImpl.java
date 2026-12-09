@@ -5,6 +5,7 @@
 
 package com.liferay.portal.remote.json.web.service.web.internal;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -202,7 +203,7 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 						}
 					}
 
-					outputObject = targetType.newInstance();
+					outputObject = ReflectionUtil.newInstance(targetType);
 
 					BeanCopy beanCopy = new BeanCopy(inputObject, outputObject);
 
@@ -385,7 +386,7 @@ public class JSONWebServiceActionImpl implements JSONWebServiceAction {
 			return serviceContext;
 		}
 
-		return parameterType.newInstance();
+		return ReflectionUtil.newInstance(parameterType);
 	}
 
 	private List<?> _generifyList(List<?> list, Class<?>[] types) {

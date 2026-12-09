@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.util;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 
 import java.io.Serializable;
@@ -48,7 +49,7 @@ public class MethodHandler implements Serializable {
 		if (!Modifier.isStatic(method.getModifiers())) {
 			Class<?> targetClass = _methodKey.getDeclaringClass();
 
-			targetObject = targetClass.newInstance();
+			targetObject = ReflectionUtil.newInstance(targetClass);
 		}
 
 		return method.invoke(targetObject, _arguments);

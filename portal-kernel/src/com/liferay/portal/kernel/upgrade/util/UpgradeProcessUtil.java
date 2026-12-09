@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.upgrade.util;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.log.Log;
@@ -95,7 +96,8 @@ public class UpgradeProcessUtil {
 			try {
 				Class<?> clazz = classLoader.loadClass(upgradeProcessClassName);
 
-				upgradeProcess = (UpgradeProcess)clazz.newInstance();
+				upgradeProcess = (UpgradeProcess)ReflectionUtil.newInstance(
+					clazz);
 			}
 			catch (Exception exception) {
 				_log.error(

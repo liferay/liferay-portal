@@ -30,6 +30,7 @@ import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
@@ -136,7 +137,8 @@ public class JournalTransformerTest {
 		Class<?> journalTransformerClass = classLoader.loadClass(
 			"com.liferay.journal.internal.transformer.JournalTransformer");
 
-		_journalTransformer = journalTransformerClass.newInstance();
+		_journalTransformer = ReflectionUtil.newInstance(
+			journalTransformerClass);
 		_transformMethod = ReflectionTestUtil.getMethod(
 			journalTransformerClass, "transform", JournalArticle.class,
 			DDMTemplate.class, JournalHelper.class, String.class,

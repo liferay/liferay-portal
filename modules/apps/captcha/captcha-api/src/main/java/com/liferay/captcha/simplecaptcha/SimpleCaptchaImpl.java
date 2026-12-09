@@ -7,6 +7,7 @@ package com.liferay.captcha.simplecaptcha;
 
 import com.liferay.captcha.configuration.CaptchaConfiguration;
 import com.liferay.captcha.provider.CaptchaProvider;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.captcha.Captcha;
 import com.liferay.portal.kernel.captcha.CaptchaException;
 import com.liferay.portal.kernel.captcha.CaptchaTextException;
@@ -409,7 +410,7 @@ public class SimpleCaptchaImpl implements Captcha {
 		try {
 			Class<?> clazz = _loadClass(className);
 
-			instance = clazz.newInstance();
+			instance = ReflectionUtil.newInstance(clazz);
 
 			_instances.put(className, instance);
 		}

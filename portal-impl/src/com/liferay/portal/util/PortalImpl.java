@@ -19,6 +19,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.io.BigEndianCodec;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -2289,7 +2290,7 @@ public class PortalImpl implements Portal {
 		if (!Validator.isGregorianDate(month, day, year)) {
 			if (clazz != null) {
 				try {
-					throw clazz.newInstance();
+					throw ReflectionUtil.newInstance(clazz);
 				}
 				catch (PortalException portalException) {
 					throw portalException;

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.util;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
@@ -30,7 +31,8 @@ public class LayoutCloneFactory {
 					Class<?> clazz = classLoader.loadClass(
 						PropsValues.LAYOUT_CLONE_IMPL);
 
-					_layoutClone = (LayoutClone)clazz.newInstance();
+					_layoutClone = (LayoutClone)ReflectionUtil.newInstance(
+						clazz);
 				}
 				catch (Exception exception) {
 					_log.error(exception);

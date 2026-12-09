@@ -6,6 +6,7 @@
 package com.liferay.portal.vulcan.util;
 
 import com.liferay.petra.function.UnsafeConsumer;
+import com.liferay.petra.reflect.ReflectionUtil;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -24,7 +25,7 @@ public class EntityExtensionUtil {
 			UnsafeConsumer<S, ? extends Exception> unsafeConsumer)
 		throws Exception {
 
-		S extendedEntity = extendedEntityClass.newInstance();
+		S extendedEntity = ReflectionUtil.newInstance(extendedEntityClass);
 
 		Map<String, Field> extendedEntityFieldsMap = new HashMap<>();
 

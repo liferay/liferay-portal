@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.oauth2.provider.scope.ScopeChecker;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
@@ -301,7 +302,8 @@ public class LiferayMethodDataFetchingProcessor {
 
 				instance = _fillQueryInstance(
 					arguments, httpServletRequest, httpServletResponse,
-					declaringClass.newInstance(), instanceArguments);
+					ReflectionUtil.newInstance(declaringClass),
+					instanceArguments);
 			}
 			else {
 				Constructor<?>[] constructors =
@@ -309,7 +311,8 @@ public class LiferayMethodDataFetchingProcessor {
 
 				Object queryInstance = _fillQueryInstance(
 					arguments, httpServletRequest, httpServletResponse,
-					enclosingClass.newInstance(), instanceArguments);
+					ReflectionUtil.newInstance(enclosingClass),
+					instanceArguments);
 
 				instance = ReflectionKit.constructNewInstance(
 					constructors[0], queryInstance, source);

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.spring.aop;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.aop.AopMethodInvocation;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
@@ -77,7 +78,7 @@ public class AopCacheManagerTest {
 				TestChainableMethodAdvice.class.getName() + (i % 10));
 
 			TestChainableMethodAdvice testChainableMethodAdvice =
-				(TestChainableMethodAdvice)clazz.newInstance();
+				(TestChainableMethodAdvice)ReflectionUtil.newInstance(clazz);
 
 			callables.add(
 				() -> {
