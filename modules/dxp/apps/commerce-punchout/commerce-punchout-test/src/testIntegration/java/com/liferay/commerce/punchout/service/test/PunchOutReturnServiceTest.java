@@ -26,6 +26,9 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.security.configuration.URLFetchSecurityCompanyConfiguration;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -41,6 +44,7 @@ import java.net.InetSocketAddress;
 
 import java.nio.charset.StandardCharsets;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.After;
@@ -100,31 +104,62 @@ public class PunchOutReturnServiceTest {
 
 	@Test
 	public void testReturnToPunchOutVendor() throws Exception {
-		Assert.assertNull(
-			_punchOutReturnService.returnToPunchOutVendor(
-				_commerceOrder, _getURL("/return")));
-		Assert.assertEquals(0, _requestsCount.get());
-
-		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
-				new ConfigurationTemporarySwapper(
-					URLFetchSecurityCompanyConfiguration.class.getName(),
-					HashMapDictionaryBuilder.<String, Object>put(
-						"urlLocalNetworkAccessEnabled", true
-					).build())) {
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.commerce.punchout.helper." +
+					"PunchOut2GoReturnServiceImpl",
+				LoggerTestUtil.ERROR)) {
 
 			Assert.assertNull(
 				_punchOutReturnService.returnToPunchOutVendor(
-					_commerceOrder, _getURL("/redirect")));
-
-			Assert.assertEquals(1, _requestsCount.get());
-
-			Assert.assertEquals(
-				_REDIRECT_URL,
-				_punchOutReturnService.returnToPunchOutVendor(
 					_commerceOrder, _getURL("/return")));
 
-			Assert.assertEquals(2, _requestsCount.get());
+			_assertLogEntry(
+				logCapture,
+				"Punch out return URL " + _getURL("/return") +
+					" is not allowed");
+
+			Assert.assertEquals(0, _requestsCount.get());
+
+			try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+					new ConfigurationTemporarySwapper(
+						URLFetchSecurityCompanyConfiguration.class.getName(),
+						HashMapDictionaryBuilder.<String, Object>put(
+							"urlLocalNetworkAccessEnabled", true
+						).build())) {
+
+				Assert.assertNull(
+					_punchOutReturnService.returnToPunchOutVendor(
+						_commerceOrder, _getURL("/redirect")));
+
+				_assertLogEntry(
+					logCapture, "PunchOut2Go cart transfer response code: 302");
+
+				Assert.assertEquals(1, _requestsCount.get());
+
+				Assert.assertEquals(
+					_REDIRECT_URL,
+					_punchOutReturnService.returnToPunchOutVendor(
+						_commerceOrder, _getURL("/return")));
+
+				Assert.assertEquals(2, _requestsCount.get());
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				Assert.assertTrue(logEntries.isEmpty());
+			}
 		}
+	}
+
+	private void _assertLogEntry(LogCapture logCapture, String message) {
+		List<LogEntry> logEntries = logCapture.getLogEntries();
+
+		LogEntry logEntry = logEntries.get(0);
+
+		Assert.assertEquals(message, logEntry.getMessage());
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+
+		logCapture.resetPriority(LoggerTestUtil.ERROR);
 	}
 
 	private String _getURL(String path) {

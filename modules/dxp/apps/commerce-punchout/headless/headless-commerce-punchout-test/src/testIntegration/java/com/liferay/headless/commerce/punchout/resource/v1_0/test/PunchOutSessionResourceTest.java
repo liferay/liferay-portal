@@ -38,10 +38,15 @@ import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.ws.rs.BadRequestException;
+
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -114,15 +119,32 @@ public class PunchOutSessionResourceTest {
 
 	@Test
 	public void testPostPunchOutSessionRequest() throws Exception {
+		String punchOutReturnURL =
+			"http://127.0.0.1/" + RandomTestUtil.randomString();
 		PunchOutSessionResource punchOutSessionResource =
 			_getPunchOutSessionResource(_punchOutUser);
 
-		Assert.assertThrows(
-			BadRequestException.class,
-			() -> punchOutSessionResource.postPunchOutSessionRequest(
-				_getPunchOutSession(
-					_user.getEmailAddress(),
-					"http://127.0.0.1/" + RandomTestUtil.randomString())));
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.headless.commerce.punchout.internal.resource." +
+					"v1_0.PunchOutSessionResourceImpl",
+				LoggerTestUtil.ERROR)) {
+
+			Assert.assertThrows(
+				BadRequestException.class,
+				() -> punchOutSessionResource.postPunchOutSessionRequest(
+					_getPunchOutSession(
+						_user.getEmailAddress(), punchOutReturnURL)));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Punch out return URL " + punchOutReturnURL + " is not allowed",
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 
 		PunchOutSession punchOutSession =
 			punchOutSessionResource.postPunchOutSessionRequest(
