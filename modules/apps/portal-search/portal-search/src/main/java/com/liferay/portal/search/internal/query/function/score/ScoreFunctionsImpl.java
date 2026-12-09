@@ -90,11 +90,7 @@ public class ScoreFunctionsImpl implements ScoreFunctions {
 
 	@Override
 	public WeightScoreFunction weight(float weight) {
-		WeightScoreFunction weightScoreFunction = new WeightScoreFunctionImpl();
-
-		weightScoreFunction.setWeight(weight);
-
-		return weightScoreFunction;
+		return new WeightScoreFunctionImpl(weight);
 	}
 
 }

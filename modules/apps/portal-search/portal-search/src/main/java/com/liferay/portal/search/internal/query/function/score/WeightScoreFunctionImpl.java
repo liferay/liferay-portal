@@ -16,6 +16,10 @@ import com.liferay.portal.search.query.function.score.WeightScoreFunction;
 public class WeightScoreFunctionImpl
 	extends BaseScoreFunctionImpl implements WeightScoreFunction {
 
+	public WeightScoreFunctionImpl(float weight) {
+		setWeight(weight);
+	}
+
 	@Override
 	public <T> T accept(ScoreFunctionTranslator<T> scoreFunctionTranslator) {
 		return scoreFunctionTranslator.translate(this);
