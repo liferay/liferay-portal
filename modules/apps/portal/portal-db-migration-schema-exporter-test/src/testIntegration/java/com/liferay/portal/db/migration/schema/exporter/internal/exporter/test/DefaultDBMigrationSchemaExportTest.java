@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.AssumeTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.InfrastructureUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -22,6 +23,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.File;
+import java.io.IOException;
 
 import javax.sql.DataSource;
 
@@ -100,6 +102,8 @@ public class DefaultDBMigrationSchemaExportTest
 					}
 				}
 			});
+
+		_testExportOutsideLiferayHome();
 	}
 
 	@Test
@@ -126,6 +130,30 @@ public class DefaultDBMigrationSchemaExportTest
 		finally {
 			db.runSQL("DROP_TABLE_IF_EXISTS(TestTable)");
 		}
+	}
+
+	private void _assertExportOutsideLiferayHome(File directory)
+		throws Exception {
+
+		try {
+			dbMigrationSchemaExporter.export(directory.getPath());
+
+			Assert.fail();
+		}
+		catch (IOException ioException) {
+			Assert.assertEquals(
+				"Invalid directory name " + directory.getPath(),
+				ioException.getMessage());
+		}
+	}
+
+	private void _testExportOutsideLiferayHome() throws Exception {
+		String randomString = RandomTestUtil.randomString();
+
+		_assertExportOutsideLiferayHome(
+			new File(PropsValues.LIFERAY_HOME + randomString));
+		_assertExportOutsideLiferayHome(
+			new File(PropsValues.LIFERAY_HOME, "../" + randomString));
 	}
 
 	private static Company _company;
