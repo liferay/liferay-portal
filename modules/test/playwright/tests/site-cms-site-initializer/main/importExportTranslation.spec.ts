@@ -49,6 +49,10 @@ async function exportTranslationFile({
 
 	await waitForModal({page});
 
+	await assetsPage.modal.container
+		.getByLabel('Export File Format')
+		.selectOption('application/xliff+xml');
+
 	return assetsPage.exportForTranslation(false, targetLanguages);
 }
 
