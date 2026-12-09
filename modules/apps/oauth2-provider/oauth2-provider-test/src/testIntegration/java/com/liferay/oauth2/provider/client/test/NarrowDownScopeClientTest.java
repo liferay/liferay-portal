@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.client.Invocation;
 import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.Response;
 
 import java.util.Arrays;
@@ -85,6 +87,82 @@ public class NarrowDownScopeClientTest extends BaseClientTestCase {
 
 		Assert.assertEquals(403, postResponse.getStatus());
 
+		WebTarget tokenWebTarget = getTokenWebTarget();
+
+		Invocation.Builder tokenInvocationBuilder = tokenWebTarget.request();
+
+		jsonObject = parseJSONObject(
+			tokenInvocationBuilder.post(
+				Entity.form(
+					new MultivaluedHashMap<>(
+						HashMapBuilder.put(
+							"client_id", _CLIENT_ID
+						).put(
+							"client_secret", CLIENT_SECRET
+						).put(
+							"grant_type", "refresh_token"
+						).put(
+							"refresh_token",
+							jsonObject.getString("refresh_token")
+						).build()))));
+
+		Assert.assertEquals("GET", jsonObject.getString("scope"));
+
+		String accessTokenString = jsonObject.getString("access_token");
+
+		builder = authorize(webTarget.request(), accessTokenString);
+
+		postResponse = builder.post(
+			Entity.entity("", MediaType.TEXT_PLAIN_TYPE));
+
+		Assert.assertEquals(403, postResponse.getStatus());
+
+		WebTarget introspectWebTarget = getIntrospectWebTarget();
+
+		Invocation.Builder introspectInvocationBuilder =
+			introspectWebTarget.request();
+
+		Assert.assertEquals(
+			"GET",
+			parseScopeString(
+				introspectInvocationBuilder.post(
+					Entity.form(
+						new MultivaluedHashMap<>(
+							HashMapBuilder.put(
+								"client_id", _CLIENT_ID
+							).put(
+								"client_secret", CLIENT_SECRET
+							).put(
+								"token", accessTokenString
+							).build())))));
+
+		jsonObject = parseJSONObject(
+			tokenInvocationBuilder.post(
+				Entity.form(
+					new MultivaluedHashMap<>(
+						HashMapBuilder.put(
+							"client_id", _CLIENT_ID
+						).put(
+							"client_secret", CLIENT_SECRET
+						).put(
+							"grant_type", "refresh_token"
+						).put(
+							"refresh_token",
+							jsonObject.getString("refresh_token")
+						).put(
+							"scope", "POST"
+						).build()))));
+
+		Assert.assertEquals("GET", jsonObject.getString("scope"));
+
+		builder = authorize(
+			webTarget.request(), jsonObject.getString("access_token"));
+
+		postResponse = builder.post(
+			Entity.entity("", MediaType.TEXT_PLAIN_TYPE));
+
+		Assert.assertEquals(403, postResponse.getStatus());
+
 		String scopeString = getToken(
 			_CLIENT_ID, null,
 			getResourceOwnerPasswordBiFunction(
@@ -133,7 +211,7 @@ public class NarrowDownScopeClientTest extends BaseClientTestCase {
 				companyId, _user, _CLIENT_ID,
 				Arrays.asList(
 					GrantType.AUTHORIZATION_CODE, GrantType.CLIENT_CREDENTIALS,
-					GrantType.RESOURCE_OWNER_PASSWORD),
+					GrantType.REFRESH_TOKEN, GrantType.RESOURCE_OWNER_PASSWORD),
 				Arrays.asList("GET", "POST"));
 		}
 
