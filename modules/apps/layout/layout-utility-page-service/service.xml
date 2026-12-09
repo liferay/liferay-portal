@@ -67,6 +67,7 @@
 	<exceptions>
 		<exception>DefaultLayoutUtilityPageEntry</exception>
 		<exception>LayoutUtilityPageEntryName</exception>
+		<exception>LayoutUtilityPageEntryPlid</exception>
 		<exception>LayoutUtilityPageEntryPreviewFileEntryId</exception>
 	</exceptions>
 </service-builder>
