@@ -85,12 +85,14 @@ public class LayoutMarkdownFilterTest {
 	@TestInfo("LPD-118941")
 	public void testDoFilter() throws Exception {
 		_testDoFilter();
+		_testDoFilter(
+			StringPool.SLASH + RandomTestUtil.randomString(), StringPool.BLANK);
+		_testDoFilter(
+			StringPool.BLANK, StringPool.SLASH + RandomTestUtil.randomString());
 		_testDoFilterWithCTCollection();
 		_testDoFilterWithDisabledMarkdown();
 		_testDoFilterWithInvalidPathPrefix();
 		_testDoFilterWithLocalizedFriendlyURL();
-		_testDoFilterWithPathContext();
-		_testDoFilterWithPathProxy();
 		_testDoFilterWithRepublishedLayout();
 		_testDoFilterWithSystemLayout();
 		_testDoFilterWithoutGuestViewPermission();
@@ -320,12 +322,12 @@ public class LayoutMarkdownFilterTest {
 		Assert.assertFalse(markdown.contains(englishHeading));
 	}
 
-	private void _testDoFilterWithPathContext() throws Exception {
+	private void _testDoFilter(String pathContext, String pathProxy)
+		throws Exception {
+
 		String heading = RandomTestUtil.randomString();
 
 		Layout layout = _addLayout("<h1>" + heading + "</h1>", true);
-
-		String pathContext = StringPool.SLASH + RandomTestUtil.randomString();
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest(
@@ -338,33 +340,8 @@ public class LayoutMarkdownFilterTest {
 
 						@Override
 						public String getPathFriendlyURLPublic() {
-							return pathContext +
+							return pathProxy + pathContext +
 								super.getPathFriendlyURLPublic();
-						}
-
-					})) {
-
-			String markdown = _getFilteredContent(mockHttpServletRequest);
-
-			Assert.assertTrue(markdown.contains("# " + heading));
-		}
-	}
-
-	private void _testDoFilterWithPathProxy() throws Exception {
-		String heading = RandomTestUtil.randomString();
-
-		Layout layout = _addLayout("<h1>" + heading + "</h1>", true);
-
-		String pathProxy = StringPool.SLASH + RandomTestUtil.randomString();
-
-		try (AutoCloseable autoCloseable =
-				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_filter, "_portal",
-					new PortalImpl() {
-
-						@Override
-						public String getPathFriendlyURLPublic() {
-							return pathProxy + super.getPathFriendlyURLPublic();
 						}
 
 						@Override
@@ -374,7 +351,7 @@ public class LayoutMarkdownFilterTest {
 
 					})) {
 
-			String markdown = _getFilteredContent(_getRequestURI(layout));
+			String markdown = _getFilteredContent(mockHttpServletRequest);
 
 			Assert.assertTrue(markdown.contains("# " + heading));
 		}
