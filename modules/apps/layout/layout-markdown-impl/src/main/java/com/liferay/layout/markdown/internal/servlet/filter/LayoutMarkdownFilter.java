@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -36,6 +37,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -152,7 +154,8 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 
 			if ((layout == null) || layout.isDraftLayout() ||
 				layout.isSystem() || !layout.isPublished() ||
-				!layout.isTypeContent() ||
+				!Objects.equals(
+					layout.getType(), LayoutConstants.TYPE_CONTENT) ||
 				!GetterUtil.getBoolean(
 					layout.getTypeSettingsProperty(
 						LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED)) ||
