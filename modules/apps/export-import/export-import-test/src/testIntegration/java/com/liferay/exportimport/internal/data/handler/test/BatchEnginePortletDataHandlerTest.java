@@ -5133,23 +5133,29 @@ public class BatchEnginePortletDataHandlerTest {
 			RandomTestUtil.randomLong(), RandomTestUtil.randomString(), null,
 			SystemEventConstants.TYPE_DELETE, StringPool.BLANK);
 
+		File file = new ExportImportExecutor(
+		).withDeletions(
+		).withGroupId(
+			group.getGroupId()
+		).withObjectEntries(
+			objectDefinition
+		).executeExport();
+
+		JSONArray externalReferenceCodesJSONArray =
+			_getExternalReferenceCodesJSONArray(
+				objectDefinition.getExternalReferenceCode() +
+					_FILE_NAME_SUFFIX_DELETIONS,
+				file, group.getGroupId());
+
 		JSONAssert.assertEquals(
 			JSONUtil.putAll(
 				objectEntries[0].getExternalReferenceCode()
 			).toString(),
-			_getExternalReferenceCodesJSONArray(
-				objectDefinition.getExternalReferenceCode() +
-					_FILE_NAME_SUFFIX_DELETIONS,
-				new ExportImportExecutor(
-				).withDeletions(
-				).withGroupId(
-					group.getGroupId()
-				).withObjectEntries(
-					objectDefinition
-				).executeExport(),
-				group.getGroupId()
-			).toString(),
-			JSONCompareMode.STRICT);
+			externalReferenceCodesJSONArray.toString(), JSONCompareMode.STRICT);
+
+		Assert.assertEquals(
+			String.valueOf(externalReferenceCodesJSONArray.length()),
+			_getModelDeletionCount(file, objectDefinition.getClassName()));
 	}
 
 	@Test
@@ -7093,6 +7099,33 @@ public class BatchEnginePortletDataHandlerTest {
 		portletDataHandler.prepareManifestSummary(portletDataContext);
 
 		return portletDataContext.getManifestSummary();
+	}
+
+	private String _getModelDeletionCount(File file, String manifestSummaryKey)
+		throws Exception {
+
+		try (ZipFile zipFile = new ZipFile(file)) {
+			Document document = _saxReader.read(
+				zipFile.getInputStream(zipFile.getEntry("manifest.xml")));
+
+			Element rootElement = document.getRootElement();
+
+			Element manifestSummaryElement = rootElement.element(
+				"manifest-summary");
+
+			for (Element element :
+					manifestSummaryElement.elements("staged-model")) {
+
+				if (Objects.equals(
+						manifestSummaryKey,
+						element.attributeValue("manifest-summary-key"))) {
+
+					return element.attributeValue("deletion-count");
+				}
+			}
+		}
+
+		return null;
 	}
 
 	private Map<String, Object> _getNotificationRecipientSettingsMap(
