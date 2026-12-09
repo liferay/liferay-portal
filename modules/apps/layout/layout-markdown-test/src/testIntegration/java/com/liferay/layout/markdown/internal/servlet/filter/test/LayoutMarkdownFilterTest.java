@@ -86,9 +86,9 @@ public class LayoutMarkdownFilterTest {
 	public void testDoFilter() throws Exception {
 		_testDoFilter();
 		_testDoFilter(
-			StringPool.SLASH + RandomTestUtil.randomString(), StringPool.BLANK);
-		_testDoFilter(
 			StringPool.BLANK, StringPool.SLASH + RandomTestUtil.randomString());
+		_testDoFilter(
+			StringPool.SLASH + RandomTestUtil.randomString(), StringPool.BLANK);
 		_testDoFilterWithCTCollection();
 		_testDoFilterWithDisabledMarkdown();
 		_testDoFilterWithInvalidPathPrefix();
@@ -214,6 +214,41 @@ public class LayoutMarkdownFilterTest {
 		Assert.assertTrue(markdown.contains(paragraph));
 	}
 
+	private void _testDoFilter(String pathContext, String pathProxy)
+		throws Exception {
+
+		String heading = RandomTestUtil.randomString();
+
+		Layout layout = _addLayout("<h1>" + heading + "</h1>", true);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest(
+				"GET", pathContext + _getRequestURI(layout));
+
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					_filter, "_portal",
+					new PortalImpl() {
+
+						@Override
+						public String getPathFriendlyURLPublic() {
+							return pathProxy + pathContext +
+								super.getPathFriendlyURLPublic();
+						}
+
+						@Override
+						public String getPathProxy() {
+							return pathProxy;
+						}
+
+					})) {
+
+			String markdown = _getFilteredContent(mockHttpServletRequest);
+
+			Assert.assertTrue(markdown.contains("# " + heading));
+		}
+	}
+
 	private void _testDoFilterWithCTCollection() throws Exception {
 		String text = RandomTestUtil.randomString();
 
@@ -320,41 +355,6 @@ public class LayoutMarkdownFilterTest {
 
 		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 		Assert.assertFalse(markdown.contains(englishHeading));
-	}
-
-	private void _testDoFilter(String pathContext, String pathProxy)
-		throws Exception {
-
-		String heading = RandomTestUtil.randomString();
-
-		Layout layout = _addLayout("<h1>" + heading + "</h1>", true);
-
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest(
-				"GET", pathContext + _getRequestURI(layout));
-
-		try (AutoCloseable autoCloseable =
-				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_filter, "_portal",
-					new PortalImpl() {
-
-						@Override
-						public String getPathFriendlyURLPublic() {
-							return pathProxy + pathContext +
-								super.getPathFriendlyURLPublic();
-						}
-
-						@Override
-						public String getPathProxy() {
-							return pathProxy;
-						}
-
-					})) {
-
-			String markdown = _getFilteredContent(mockHttpServletRequest);
-
-			Assert.assertTrue(markdown.contains("# " + heading));
-		}
 	}
 
 	private void _testDoFilterWithRepublishedLayout() throws Exception {
