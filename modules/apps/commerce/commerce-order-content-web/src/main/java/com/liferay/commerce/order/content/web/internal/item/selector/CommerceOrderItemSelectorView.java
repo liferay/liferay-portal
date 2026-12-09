@@ -6,6 +6,8 @@
 package com.liferay.commerce.order.content.web.internal.item.selector;
 
 import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.info.item.selector.InfoItemSelectorView;
 import com.liferay.item.selector.ItemSelectorReturnType;
@@ -14,9 +16,12 @@ import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.item.selector.ItemSelectorViewDescriptorRenderer;
 import com.liferay.item.selector.criteria.InfoItemItemSelectorReturnType;
 import com.liferay.item.selector.criteria.info.item.criterion.InfoItemItemSelectorCriterion;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -92,6 +97,9 @@ public class CommerceOrderItemSelectorView
 	private static final List<ItemSelectorReturnType>
 		_supportedItemSelectorReturnTypes = Collections.singletonList(
 			new InfoItemItemSelectorReturnType());
+
+	@Reference
+	private CommerceChannelLocalService _commerceChannelLocalService;
 
 	@Reference
 	private CommerceOrderLocalService _commerceOrderLocalService;
@@ -214,18 +222,33 @@ public class CommerceOrderItemSelectorView
 		}
 
 		@Override
-		public SearchContainer<CommerceOrder> getSearchContainer() {
+		public SearchContainer<CommerceOrder> getSearchContainer()
+			throws PortalException {
+
 			SearchContainer<CommerceOrder> entriesSearchContainer =
 				new SearchContainer<>(
 					(PortletRequest)_httpServletRequest.getAttribute(
 						JavaConstants.JAKARTA_PORTLET_REQUEST),
 					_portletURL, null, "no-entries-were-found");
 
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)_httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			SearchContext searchContext = new SearchContext();
+
+			searchContext.setCompanyId(themeDisplay.getCompanyId());
+			searchContext.setEnd(entriesSearchContainer.getEnd());
+			searchContext.setGroupIds(
+				TransformUtil.transformToLongArray(
+					_commerceChannelLocalService.getCommerceChannels(
+						themeDisplay.getCompanyId()),
+					CommerceChannel::getGroupId));
+			searchContext.setStart(entriesSearchContainer.getStart());
+			searchContext.setUserId(themeDisplay.getUserId());
+
 			entriesSearchContainer.setResultsAndTotal(
-				() -> _commerceOrderLocalService.getCommerceOrders(
-					entriesSearchContainer.getStart(),
-					entriesSearchContainer.getEnd()),
-				_commerceOrderLocalService.getCommerceOrdersCount());
+				_commerceOrderLocalService.searchCommerceOrders(searchContext));
 
 			return entriesSearchContainer;
 		}
