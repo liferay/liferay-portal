@@ -8,8 +8,12 @@ import {toDateModifiedRange} from '../../../../src/main/resources/META-INF/resou
 const NOW = Date.parse('2026-11-12T12:00:00.000Z');
 
 describe('toDateModifiedRange', () => {
-	it('does not limit the range without a date filter', () => {
+	it('does not limit the range without dates to filter by', () => {
 		expect(toDateModifiedRange(undefined, NOW)).toBeUndefined();
+		expect(toDateModifiedRange({type: 'DateRange'}, NOW)).toBeUndefined();
+		expect(
+			toDateModifiedRange({type: 'FromLastPublishDate'}, NOW)
+		).toBeUndefined();
 	});
 
 	it('keeps the dates of the date range', () => {
@@ -37,19 +41,9 @@ describe('toDateModifiedRange', () => {
 		).toEqual({endDate: undefined, startDate: '2026-11-01T00:00:00.000Z'});
 	});
 
-	it('does not limit the range for a date range without dates', () => {
-		expect(toDateModifiedRange({type: 'DateRange'}, NOW)).toBeUndefined();
-	});
-
 	it('starts the last hours range the given hours before now', () => {
 		expect(
 			toDateModifiedRange({hours: 24, type: 'LastHours'}, NOW)
 		).toEqual({startDate: '2026-11-11T12:00:00.000Z'});
-	});
-
-	it('does not limit the range from the last publish date', () => {
-		expect(
-			toDateModifiedRange({type: 'FromLastPublishDate'}, NOW)
-		).toBeUndefined();
 	});
 });

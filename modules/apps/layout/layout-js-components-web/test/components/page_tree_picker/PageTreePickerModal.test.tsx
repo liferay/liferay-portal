@@ -284,6 +284,28 @@ function expandTreeItem(nameOrElement: HTMLElement | string) {
 	);
 }
 
+async function expectErrorToast(body: object, message: string) {
+	fetch.mockResponse(async () => ({
+		body: JSON.stringify(body),
+		status: 400,
+	}));
+
+	render(
+		<PageTreePickerModal
+			onClose={jest.fn()}
+			onSubmit={() => {}}
+			privateLayout
+			siteExternalReferenceCode="site-erc"
+		/>
+	);
+
+	await waitFor(() =>
+		expect(openToast).toHaveBeenCalledWith(
+			expect.objectContaining({message, type: 'danger'})
+		)
+	);
+}
+
 describe('PageTreePickerModal', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
@@ -1319,82 +1341,26 @@ describe('PageTreePickerModal', () => {
 	});
 
 	it('shows the error title returned by a failed request', async () => {
-		fetch.mockResponse(async () => ({
-			body: JSON.stringify({
+		await expectErrorToast(
+			{
 				status: 'BAD_REQUEST',
 				title: 'Feature flag LPD-38869 is disabled for company 20097',
-			}),
-			status: 400,
-		}));
-
-		render(
-			<PageTreePickerModal
-				onClose={jest.fn()}
-				onSubmit={() => {}}
-				privateLayout
-				siteExternalReferenceCode="site-erc"
-			/>
-		);
-
-		await waitFor(() =>
-			expect(openToast).toHaveBeenCalledWith(
-				expect.objectContaining({
-					message:
-						'Feature flag LPD-38869 is disabled for company 20097',
-					type: 'danger',
-				})
-			)
+			},
+			'Feature flag LPD-38869 is disabled for company 20097'
 		);
 	});
 
 	it('shows the error message returned by a failed request without a title', async () => {
-		fetch.mockResponse(async () => ({
-			body: JSON.stringify({message: 'The site is not available'}),
-			status: 500,
-		}));
-
-		render(
-			<PageTreePickerModal
-				onClose={jest.fn()}
-				onSubmit={() => {}}
-				privateLayout
-				siteExternalReferenceCode="site-erc"
-			/>
-		);
-
-		await waitFor(() =>
-			expect(openToast).toHaveBeenCalledWith(
-				expect.objectContaining({
-					message: 'The site is not available',
-					type: 'danger',
-				})
-			)
+		await expectErrorToast(
+			{message: 'The site is not available'},
+			'The site is not available'
 		);
 	});
 
 	it('escapes the error returned by a failed request', async () => {
-		fetch.mockResponse(async () => ({
-			body: JSON.stringify({title: '<b>Private pages are disabled</b>'}),
-			status: 400,
-		}));
-
-		render(
-			<PageTreePickerModal
-				onClose={jest.fn()}
-				onSubmit={() => {}}
-				privateLayout
-				siteExternalReferenceCode="site-erc"
-			/>
-		);
-
-		await waitFor(() =>
-			expect(openToast).toHaveBeenCalledWith(
-				expect.objectContaining({
-					message:
-						'&lt;b&gt;Private pages are disabled&lt;&#047;b&gt;',
-					type: 'danger',
-				})
-			)
+		await expectErrorToast(
+			{title: '<b>Private pages are disabled</b>'},
+			'&lt;b&gt;Private pages are disabled&lt;&#047;b&gt;'
 		);
 	});
 
