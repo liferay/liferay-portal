@@ -219,9 +219,9 @@ public class LayoutMarkdownFilterTest {
 
 		String markdown = _getContent(_getRequestURI(layout));
 
-		Assert.assertTrue(markdown.contains("# " + heading));
 		Assert.assertFalse(markdown.contains("<h1>"));
 		Assert.assertFalse(markdown.contains("<html"));
+		Assert.assertTrue(markdown.contains("# " + heading));
 		Assert.assertTrue(markdown.contains(paragraph));
 	}
 
@@ -347,21 +347,21 @@ public class LayoutMarkdownFilterTest {
 
 		String markdown = _getContent(spanishRequestURI);
 
-		Assert.assertTrue(markdown.contains("# " + englishHeading));
 		Assert.assertFalse(markdown.contains(spanishHeading));
+		Assert.assertTrue(markdown.contains("# " + englishHeading));
 
 		markdown = _getContent(
 			_getMockHttpServletRequest(LocaleUtil.SPAIN, spanishRequestURI));
 
-		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 		Assert.assertFalse(markdown.contains(englishHeading));
+		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 
 		markdown = _getContent(
 			_getMockHttpServletRequest(
 				LocaleUtil.SPAIN, _getRequestURI(layout)));
 
-		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 		Assert.assertFalse(markdown.contains(englishHeading));
+		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 	}
 
 	private void _testDoFilterWithRepublishedLayout() throws Exception {
