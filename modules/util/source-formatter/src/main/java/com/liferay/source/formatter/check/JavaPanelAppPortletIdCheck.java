@@ -6,6 +6,7 @@
 package com.liferay.source.formatter.check;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.source.formatter.parser.JavaClass;
 import com.liferay.source.formatter.parser.JavaTerm;
 
@@ -58,7 +59,7 @@ public class JavaPanelAppPortletIdCheck extends BaseJavaTermCheck {
 			return javaTermContent;
 		}
 
-		String portletId = _removeWhitespace(matcher.group(1));
+		String portletId = StringUtil.trim(matcher.group(1));
 
 		for (JavaTerm childJavaTerm : javaClass.getChildJavaTerms()) {
 			if (!childJavaTerm.isJavaVariable() ||
@@ -71,7 +72,7 @@ public class JavaPanelAppPortletIdCheck extends BaseJavaTermCheck {
 				childJavaTerm.getContent());
 
 			if (matcher.matches() &&
-				portletId.equals(_removeWhitespace(matcher.group(1)))) {
+				portletId.equals(StringUtil.trim(matcher.group(1)))) {
 
 				return StringPool.BLANK;
 			}
@@ -119,10 +120,6 @@ public class JavaPanelAppPortletIdCheck extends BaseJavaTermCheck {
 		}
 
 		return false;
-	}
-
-	private String _removeWhitespace(String s) {
-		return s.replaceAll("\\s+", StringPool.BLANK);
 	}
 
 	private static final Pattern _getPortletIdMethodPattern = Pattern.compile(
