@@ -663,6 +663,34 @@ describe('openCMSFileSelectorModal', () => {
 					).toHaveTextContent('external-url');
 				});
 			});
+
+			it('disables Select when switching back to file source after a valid URL was typed', async () => {
+				const user = userEvent.setup();
+
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+				});
+
+				await screen.findByRole('dialog');
+
+				await user.click(await screen.findByText('url'));
+
+				await user.type(
+					await screen.findByLabelText('external-image-url'),
+					'https://example.com/photo.jpg'
+				);
+
+				expect(
+					screen.getByRole('button', {name: 'select'})
+				).not.toBeDisabled();
+
+				await user.click(screen.getByText('spaces'));
+
+				expect(
+					screen.getByRole('button', {name: 'select'})
+				).toBeDisabled();
+			});
 		});
 	});
 });
