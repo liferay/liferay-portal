@@ -1060,14 +1060,14 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 		ClassName classNameModel = _classNameLocalService.fetchClassName(
 			className);
 
-		long classNameId = classNameModel.getClassNameId();
-
-		if (classNameId == 0) {
+		if (classNameModel == null) {
 			throw new NoSuchClassNameException(
 				"No class name exists with the value " + className);
 		}
 
 		MBMessage message = null;
+
+		long classNameId = classNameModel.getClassNameId();
 
 		MBDiscussion discussion = _mbDiscussionLocalService.fetchDiscussion(
 			classNameId, classPK);

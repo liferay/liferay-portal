@@ -36,7 +36,6 @@ import com.liferay.portal.kernel.util.InfrastructureUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.model.impl.ClassNameImpl;
 import com.liferay.portal.model.impl.ResourceActionImpl;
-import com.liferay.portal.service.impl.ClassNameLocalServiceImpl;
 import com.liferay.portal.service.impl.ResourceActionLocalServiceImpl;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
@@ -238,9 +237,6 @@ public class DBPartitionTest extends BaseDBPartitionTestCase {
 			}
 		}
 
-		ClassName nullClassName = ReflectionTestUtil.getFieldValue(
-			ClassNameLocalServiceImpl.class, "_nullClassName");
-
 		long finalClassNameId = classNameId;
 		String finalClassNameValue = classNameValue;
 
@@ -249,7 +245,6 @@ public class DBPartitionTest extends BaseDBPartitionTestCase {
 				ClassName className = _classNameLocalService.fetchClassName(
 					finalClassNameValue);
 
-				Assert.assertNotEquals(nullClassName, className);
 				Assert.assertEquals(
 					finalClassNameId, className.getClassNameId());
 				Assert.assertEquals(finalClassNameValue, className.getValue());

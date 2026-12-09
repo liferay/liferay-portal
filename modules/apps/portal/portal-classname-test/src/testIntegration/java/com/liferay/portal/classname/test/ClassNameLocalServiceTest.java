@@ -71,7 +71,7 @@ public class ClassNameLocalServiceTest {
 	private void _deleteClassName(String value) {
 		ClassName className = _classNameLocalService.fetchClassName(value);
 
-		if (className.getClassNameId() > 0) {
+		if (className != null) {
 			_classNameLocalService.deleteClassName(className);
 		}
 	}

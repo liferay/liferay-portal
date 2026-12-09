@@ -100,7 +100,7 @@ public class ClassNameLocalServiceImpl
 	@Override
 	public ClassName fetchClassName(String value) {
 		if (Validator.isNull(value)) {
-			return _nullClassName;
+			return null;
 		}
 
 		ClassName className = ClassNamePool.fetchByValue(value);
@@ -110,10 +110,6 @@ public class ClassNameLocalServiceImpl
 		}
 
 		className = classNamePersistence.fetchByValue(value);
-
-		if (className == null) {
-			return _nullClassName;
-		}
 
 		ClassNamePool.add(className);
 

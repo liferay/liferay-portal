@@ -188,10 +188,9 @@ public class ClassNamePostUpgradeDataCleanupProcessTest
 				}
 			},
 			() -> {
-				ClassName className = _classNameLocalService.fetchClassName(
-					classNameValue);
+				if (_classNameLocalService.fetchClassName(classNameValue) ==
+						null) {
 
-				if (className.getClassNameId() == 0) {
 					classNameAtomicReference.set(
 						_classNameLocalService.addClassName(classNameValue));
 				}
@@ -274,10 +273,8 @@ public class ClassNamePostUpgradeDataCleanupProcessTest
 							"\" is not defined in any deployed module and is ",
 							"not in use")));
 
-				ClassName className = _classNameLocalService.fetchClassName(
-					classNameValue);
-
-				Assert.assertEquals(StringPool.BLANK, className.getValue());
+				Assert.assertNull(
+					_classNameLocalService.fetchClassName(classNameValue));
 			},
 			() -> {
 				if (classNameAtomicReference.get() != null) {
@@ -359,10 +356,8 @@ public class ClassNamePostUpgradeDataCleanupProcessTest
 							"\" is not defined in any deployed module and is ",
 							"not in use")));
 
-				ClassName className = _classNameLocalService.fetchClassName(
-					classNameValue);
-
-				Assert.assertEquals(StringPool.BLANK, className.getValue());
+				Assert.assertNull(
+					_classNameLocalService.fetchClassName(classNameValue));
 			},
 			() -> {
 				if (classNameAtomicReference.get() != null) {
@@ -398,10 +393,8 @@ public class ClassNamePostUpgradeDataCleanupProcessTest
 							"\" is not defined in any deployed module and is ",
 							"not in use")));
 
-				ClassName className = _classNameLocalService.fetchClassName(
-					classNameValue);
-
-				Assert.assertEquals(StringPool.BLANK, className.getValue());
+				Assert.assertNull(
+					_classNameLocalService.fetchClassName(classNameValue));
 			},
 			() -> {
 				if (classNameAtomicReference.get() != null) {
@@ -484,10 +477,8 @@ public class ClassNamePostUpgradeDataCleanupProcessTest
 							"\" is not defined in any deployed module and is ",
 							"not in use")));
 
-				ClassName className = _classNameLocalService.fetchClassName(
-					classNameValue);
-
-				Assert.assertEquals(StringPool.BLANK, className.getValue());
+				Assert.assertNull(
+					_classNameLocalService.fetchClassName(classNameValue));
 			},
 			() -> {
 				if (classNameAtomicReference.get() != null) {

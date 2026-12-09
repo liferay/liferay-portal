@@ -18,7 +18,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -156,10 +155,7 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 	public String getStructureModelResourceName(String classNameString)
 		throws PortalException {
 
-		ClassName className = _classNameLocalService.fetchClassName(
-			classNameString);
-
-		if (className.getClassNameId() == 0) {
+		if (_classNameLocalService.fetchClassName(classNameString) == null) {
 			throw new PortalException(
 				StringBundler.concat(
 					"Class name ", classNameString, " is not valid"));

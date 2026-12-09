@@ -8,7 +8,6 @@ package com.liferay.message.boards.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.message.boards.service.MBMessageLocalService;
 import com.liferay.portal.kernel.exception.NoSuchClassNameException;
-import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -56,10 +55,8 @@ public class MBDiscussionMessageLocalServiceTest {
 				classNameString, RandomTestUtil.nextLong(),
 				WorkflowConstants.STATUS_ANY));
 
-		ClassName className = _classNameLocalService.fetchClassName(
-			classNameString);
-
-		Assert.assertEquals(0, className.getClassNameId());
+		Assert.assertNull(
+			_classNameLocalService.fetchClassName(classNameString));
 	}
 
 	@Inject
