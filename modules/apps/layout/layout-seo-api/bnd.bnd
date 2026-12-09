@@ -10,4 +10,5 @@ Export-Package:\
 	com.liferay.layout.seo.provider,\
 	com.liferay.layout.seo.service,\
 	com.liferay.layout.seo.service.persistence,\
+	com.liferay.layout.seo.structured.data,\
 	com.liferay.layout.seo.util
