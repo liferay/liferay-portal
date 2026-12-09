@@ -44,6 +44,13 @@ type TChannel = {
 
 type TCurrency = {
 	active?: boolean;
+	code?: string;
+	externalReferenceCode?: string;
+	formatPattern?: {[key: string]: string};
+	id?: number;
+	name?: {[key: string]: string};
+	rate?: number;
+	symbol?: string;
 };
 
 export type TDiagram = {
@@ -608,6 +615,26 @@ export class HeadlessCommerceAdminCatalogApiHelper {
 		}
 
 		return catalog;
+	}
+
+	async postCurrency(currency: TCurrency): Promise<TCurrency> {
+		currency = await this.apiHelpers.post(
+			`${this.apiHelpers.baseUrl}${this.basePath}/currencies`,
+			{
+				data: {
+					active: true,
+					name: {en_US: 'Currency' + getRandomInt()},
+					rate: 1,
+					...currency,
+				},
+			}
+		);
+
+		if (this.apiHelpers instanceof DataApiHelpers) {
+			this.apiHelpers.data.push({id: currency.id, type: 'currency'});
+		}
+
+		return currency;
 	}
 
 	async postImage(

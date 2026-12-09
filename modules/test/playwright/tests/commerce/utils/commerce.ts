@@ -221,7 +221,8 @@ export async function commerceReturnSetUp(
 	authorized?: number,
 	received?: number,
 	quantity?: number,
-	returnStatus?: string
+	returnStatus?: string,
+	currencyCode?: string
 ) {
 	const {
 		account,
@@ -233,7 +234,7 @@ export async function commerceReturnSetUp(
 		payment,
 		site,
 		sku,
-	} = await completedVirtualOrderItemSetUp(apiHelpers, 1);
+	} = await completedVirtualOrderItemSetUp(apiHelpers, 1, currencyCode);
 
 	amount = amount || 10;
 	authorized = authorized || 1;
@@ -667,13 +668,15 @@ export async function selectCurrentAccount(
 
 export async function completedVirtualOrderItemSetUp(
 	apiHelpers: DataApiHelpers,
-	orderItemQuantity: number
+	orderItemQuantity: number,
+	currencyCode = 'USD'
 ) {
 	const site = await apiHelpers.headlessAdminSite.postSite({
 		name: getRandomString(),
 	});
 
 	const channel = await apiHelpers.headlessCommerceAdminChannel.postChannel({
+		currencyCode,
 		name: getRandomString(),
 		siteGroupId: site.id,
 	});
@@ -714,6 +717,7 @@ export async function completedVirtualOrderItemSetUp(
 		accountId: account.id,
 		billingAddressId: address.id,
 		channelId: channel.id,
+		currencyCode,
 		orderItems: [
 			{
 				quantity: orderItemQuantity,
