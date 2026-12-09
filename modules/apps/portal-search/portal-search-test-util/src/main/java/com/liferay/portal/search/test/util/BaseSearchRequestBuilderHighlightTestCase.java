@@ -16,8 +16,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
-import com.liferay.portal.search.highlight.HighlightBuilder;
-import com.liferay.portal.search.highlight.HighlightBuilderFactory;
+import com.liferay.portal.search.highlight.Highlight;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -67,10 +66,10 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 
 		List<String> fieldNames = Arrays.asList(getFieldNames());
 
-		HighlightBuilder highlightBuilder = _highlightBuilderFactory.builder();
+		Highlight.Builder builder = new Highlight.Builder();
 
 		fieldNames.forEach(
-			fieldName -> highlightBuilder.addFieldConfig(
+			fieldName -> builder.addFieldConfig(
 				_fieldConfigBuilderFactory.builder(
 					fieldName
 				).fragmentSize(
@@ -90,7 +89,7 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 			).queryString(
 				"alpha"
 			).highlight(
-				highlightBuilder.build()
+				builder.build()
 			);
 
 		_assertSearch(
@@ -199,9 +198,6 @@ public abstract class BaseSearchRequestBuilderHighlightTestCase {
 
 	@Inject
 	private FieldConfigBuilderFactory _fieldConfigBuilderFactory;
-
-	@Inject
-	private HighlightBuilderFactory _highlightBuilderFactory;
 
 	@Inject
 	private SearchEngine _searchEngine;

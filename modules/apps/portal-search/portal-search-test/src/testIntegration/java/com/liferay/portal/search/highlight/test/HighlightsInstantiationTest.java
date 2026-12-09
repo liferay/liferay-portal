@@ -9,8 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.search.highlight.FieldConfigBuilder;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
-import com.liferay.portal.search.highlight.HighlightBuilder;
-import com.liferay.portal.search.highlight.HighlightBuilderFactory;
 import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -34,10 +32,6 @@ public class HighlightsInstantiationTest {
 
 	@Test
 	public void testBuilders() {
-		HighlightBuilder highlightBuilder = _highlightBuilderFactory.builder();
-
-		Assert.assertNotNull(highlightBuilder.build());
-
 		FieldConfigBuilder fieldConfigBuilder =
 			_fieldConfigBuilderFactory.builder("field");
 
@@ -49,8 +43,5 @@ public class HighlightsInstantiationTest {
 
 	@Inject
 	private FieldConfigBuilderFactory _fieldConfigBuilderFactory;
-
-	@Inject
-	private HighlightBuilderFactory _highlightBuilderFactory;
 
 }

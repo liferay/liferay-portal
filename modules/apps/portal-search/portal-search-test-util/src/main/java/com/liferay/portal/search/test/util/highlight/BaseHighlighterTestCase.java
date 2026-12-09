@@ -44,8 +44,9 @@ public abstract class BaseHighlighterTestCase extends BaseIndexingTestCase {
 
 		Query query = QueriesUtil.string(fieldName.concat(":alpha"));
 
-		Highlight highlight = highlightBuilderFactory.builder(
-		).addFieldConfig(
+		Highlight.Builder builder = new Highlight.Builder();
+
+		Highlight highlight = builder.addFieldConfig(
 			fieldConfigBuilderFactory.builder(
 				fieldName
 			).build()

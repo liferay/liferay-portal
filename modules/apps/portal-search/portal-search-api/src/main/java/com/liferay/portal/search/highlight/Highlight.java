@@ -102,56 +102,48 @@ public class Highlight {
 		return _useExplicitFieldOrder;
 	}
 
-	public static class Builder implements HighlightBuilder {
+	public static class Builder {
 
-		@Override
 		public Builder addFieldConfig(FieldConfig fieldConfig) {
 			_fieldConfigs.add(fieldConfig);
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryChars(char... boundaryChars) {
 			_boundaryChars = boundaryChars;
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryMaxScan(Integer boundaryMaxScan) {
 			_boundaryMaxScan = boundaryMaxScan;
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryScannerLocale(String boundaryScannerLocale) {
 			_boundaryScannerLocale = boundaryScannerLocale;
 
 			return this;
 		}
 
-		@Override
 		public Builder boundaryScannerType(String boundaryScannerType) {
 			_boundaryScannerType = boundaryScannerType;
 
 			return this;
 		}
 
-		@Override
 		public Highlight build() {
 			return new Highlight(this);
 		}
 
-		@Override
 		public Builder encoder(String encoder) {
 			_encoder = encoder;
 
 			return this;
 		}
 
-		@Override
 		public Builder fieldConfigs(Collection<FieldConfig> fieldConfigs) {
 			_fieldConfigs.clear();
 
@@ -160,105 +152,90 @@ public class Highlight {
 			return this;
 		}
 
-		@Override
 		public Builder forceSource(Boolean forceSource) {
 			_forceSource = forceSource;
 
 			return this;
 		}
 
-		@Override
 		public Builder fragmentSize(Integer fragmentSize) {
 			_fragmentSize = fragmentSize;
 
 			return this;
 		}
 
-		@Override
 		public Builder fragmenter(String fragmenter) {
 			_fragmenter = fragmenter;
 
 			return this;
 		}
 
-		@Override
 		public Builder highlightFilter(Boolean highlightFilter) {
 			_highlightFilter = highlightFilter;
 
 			return this;
 		}
 
-		@Override
 		public Builder highlightQuery(Query highlightQuery) {
 			_highlightQuery = highlightQuery;
 
 			return this;
 		}
 
-		@Override
 		public Builder highlighterType(String highlighterType) {
 			_highlighterType = highlighterType;
 
 			return this;
 		}
 
-		@Override
 		public Builder noMatchSize(Integer noMatchSize) {
 			_noMatchSize = noMatchSize;
 
 			return this;
 		}
 
-		@Override
 		public Builder numOfFragments(Integer numOfFragments) {
 			_numOfFragments = numOfFragments;
 
 			return this;
 		}
 
-		@Override
 		public Builder order(String order) {
 			_order = order;
 
 			return this;
 		}
 
-		@Override
 		public Builder phraseLimit(Integer phraseLimit) {
 			_phraseLimit = phraseLimit;
 
 			return this;
 		}
 
-		@Override
 		public Builder postTags(String... postTags) {
 			_postTags = postTags;
 
 			return this;
 		}
 
-		@Override
 		public Builder preTags(String... preTags) {
 			_preTags = preTags;
 
 			return this;
 		}
 
-		@Override
 		public Builder requireFieldMatch(Boolean requireFieldMatch) {
 			_requireFieldMatch = requireFieldMatch;
 
 			return this;
 		}
 
-		@Override
 		public Builder tagsSchema(String tagsSchema) {
 			_tagsSchema = tagsSchema;
 
 			return this;
 		}
 
-		@Override
 		public Builder useExplicitFieldOrder(Boolean useExplicitFieldOrder) {
 			_useExplicitFieldOrder = useExplicitFieldOrder;
 
