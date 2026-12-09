@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -88,6 +89,11 @@ public class ProductTypesCMSStructureObjectFolderContributor
 	@Override
 	public String getCreationMenuIcon() {
 		return "products";
+	}
+
+	@Override
+	public Set<String> getDefaultValueExcludedObjectFieldNames() {
+		return Set.of("sku");
 	}
 
 	@Override

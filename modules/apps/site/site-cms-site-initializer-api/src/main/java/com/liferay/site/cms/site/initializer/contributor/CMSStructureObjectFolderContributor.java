@@ -11,8 +11,10 @@ import com.liferay.object.model.ObjectEntryFolder;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author Stefano Motta
@@ -38,6 +40,10 @@ public interface CMSStructureObjectFolderContributor {
 
 	public default String getCreationMenuIcon() {
 		return null;
+	}
+
+	public default Set<String> getDefaultValueExcludedObjectFieldNames() {
+		return Collections.emptySet();
 	}
 
 	public default Map<String, Object> getEmptyState(

@@ -47,11 +47,18 @@ export default function UnsavedChanges({
 			<div aria-atomic="false" role="status">
 				{unsavedChanges.length ? (
 					<ul className="c-pl-3 mb-0 text-2 text-dark">
-						{unsavedChanges.map(({field, navigation, type}) => (
-							<li key={`${navigation}#${field}#${type}`}>
-								{sub(getMessage(type), getFieldLabel(field))}
-							</li>
-						))}
+						{unsavedChanges.map(
+							({field, key, label, navigation, type}) => (
+								<li
+									key={`${navigation}#${key ?? field}#${type}`}
+								>
+									{sub(
+										getMessage(type),
+										label ?? getFieldLabel(field)
+									)}
+								</li>
+							)
+						)}
 					</ul>
 				) : (
 					<p className="mb-0 text-2 text-dark">

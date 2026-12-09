@@ -84,6 +84,7 @@ export default function getUnsavedChanges(
 		if (!initialDefaultValue) {
 			unsavedChanges.push({
 				field: defaultValue.name,
+				key,
 				navigation: 'default-values',
 				type: 'added',
 			});
@@ -91,6 +92,7 @@ export default function getUnsavedChanges(
 		else if (initialDefaultValue.value !== defaultValue.value) {
 			unsavedChanges.push({
 				field: defaultValue.name,
+				key,
 				navigation: 'default-values',
 				type: 'changed',
 			});
@@ -101,6 +103,7 @@ export default function getUnsavedChanges(
 		if (!defaultValues.has(key)) {
 			unsavedChanges.push({
 				field: initialDefaultValue.name,
+				key,
 				navigation: 'default-values',
 				type: 'removed',
 			});

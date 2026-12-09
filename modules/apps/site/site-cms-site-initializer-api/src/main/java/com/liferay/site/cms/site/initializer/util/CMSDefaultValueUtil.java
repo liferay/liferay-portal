@@ -13,6 +13,7 @@ import com.liferay.list.type.service.ListTypeEntryLocalServiceUtil;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
+import com.liferay.object.constants.ObjectFieldValidationConstants;
 import com.liferay.object.field.setting.util.ObjectFieldSettingUtil;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
@@ -53,6 +54,7 @@ import com.liferay.portal.kernel.util.Validator;
 import java.io.Serializable;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -187,9 +189,7 @@ public class CMSDefaultValueUtil {
 	public static JSONObject getDefaultValue(
 		Map<String, JSONObject> defaultValues, ObjectField objectField) {
 
-		if (objectField.isMetadata() ||
-			!isSupportedBusinessType(objectField.getBusinessType())) {
-
+		if (!isAvailableObjectField(objectField)) {
 			return null;
 		}
 
@@ -359,6 +359,14 @@ public class CMSDefaultValueUtil {
 		return defaultValues;
 	}
 
+	public static int getMaxLength(ObjectField objectField) {
+		return GetterUtil.getInteger(
+			ObjectFieldSettingUtil.getValue(
+				ObjectFieldSettingConstants.NAME_MAX_LENGTH, objectField),
+			DynamicObjectDefinitionTableUtil.getMaxLength(
+				objectField.getBusinessType()));
+	}
+
 	public static String getObjectFieldKey(
 		String listTypeDefinitionExternalReferenceCode, String name,
 		String type) {
@@ -366,6 +374,23 @@ public class CMSDefaultValueUtil {
 		return StringBundler.concat(
 			GetterUtil.getString(listTypeDefinitionExternalReferenceCode),
 			StringPool.POUND, name, StringPool.POUND, type);
+	}
+
+	public static boolean isAvailableObjectField(ObjectField objectField) {
+		if (objectField.isMetadata() ||
+			!isSupportedBusinessType(objectField.getBusinessType()) ||
+			Objects.equals(
+				objectField.getReadOnly(),
+				ObjectFieldConstants.READ_ONLY_TRUE) ||
+			GetterUtil.getBoolean(
+				ObjectFieldSettingUtil.getValue(
+					ObjectFieldSettingConstants.NAME_UNIQUE_VALUES,
+					objectField))) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	public static boolean isSupportedBusinessType(String businessType) {
@@ -428,13 +453,30 @@ public class CMSDefaultValueUtil {
 			}
 			else if (Objects.equals(
 						businessType,
-						ObjectFieldConstants.BUSINESS_TYPE_DECIMAL) ||
-					 Objects.equals(
-						 businessType,
-						 ObjectFieldConstants.
-							 BUSINESS_TYPE_PRECISION_DECIMAL)) {
+						ObjectFieldConstants.BUSINESS_TYPE_DECIMAL)) {
 
 				new BigDecimal(valueString);
+			}
+			else if (Objects.equals(
+						businessType,
+						ObjectFieldConstants.BUSINESS_TYPE_PRECISION_DECIMAL)) {
+
+				BigDecimal bigDecimal = new BigDecimal(valueString);
+
+				bigDecimal = bigDecimal.setScale(16, RoundingMode.HALF_UP);
+
+				BigDecimal maxBigDecimal = new BigDecimal(
+					ObjectFieldValidationConstants.
+						BUSINESS_TYPE_PRECISION_DECIMAL_VALUE_MAX);
+				BigDecimal minBigDecimal = new BigDecimal(
+					ObjectFieldValidationConstants.
+						BUSINESS_TYPE_PRECISION_DECIMAL_VALUE_MIN);
+
+				if ((bigDecimal.compareTo(maxBigDecimal) > 0) ||
+					(bigDecimal.compareTo(minBigDecimal) < 0)) {
+
+					return false;
+				}
 			}
 			else if (Objects.equals(
 						businessType,
@@ -446,7 +488,15 @@ public class CMSDefaultValueUtil {
 						businessType,
 						ObjectFieldConstants.BUSINESS_TYPE_LONG_INTEGER)) {
 
-				Long.parseLong(valueString);
+				long valueLong = Long.parseLong(valueString);
+
+				if ((valueLong > ObjectFieldValidationConstants.
+						BUSINESS_TYPE_LONG_VALUE_MAX) ||
+					(valueLong < ObjectFieldValidationConstants.
+						BUSINESS_TYPE_LONG_VALUE_MIN)) {
+
+					return false;
+				}
 			}
 
 			return true;
@@ -463,6 +513,19 @@ public class CMSDefaultValueUtil {
 	public static void putValue(
 		String defaultLanguageId, long groupId, ObjectField objectField,
 		Object value, Map<String, Serializable> values) {
+
+		if (Validator.isNull(defaultLanguageId)) {
+			defaultLanguageId = LocaleUtil.toLanguageId(
+				LocaleUtil.getSiteDefault());
+		}
+
+		if (!objectField.isLocalized() && (value instanceof JSONObject)) {
+			JSONObject jsonObject = (JSONObject)value;
+
+			if (jsonObject.has(defaultLanguageId)) {
+				value = jsonObject.get(defaultLanguageId);
+			}
+		}
 
 		if (!objectField.isLocalized() || !(value instanceof JSONObject)) {
 			Serializable serializable = _getValue(objectField, value);
@@ -495,11 +558,6 @@ public class CMSDefaultValueUtil {
 
 		if (localizedValues.isEmpty()) {
 			return;
-		}
-
-		if (Validator.isNull(defaultLanguageId)) {
-			defaultLanguageId = LocaleUtil.toLanguageId(
-				LocaleUtil.getSiteDefault());
 		}
 
 		Serializable defaultValue = localizedValues.get(defaultLanguageId);
@@ -677,15 +735,17 @@ public class CMSDefaultValueUtil {
 
 			String valueString = (String)value;
 
-			if (valueString.length() > GetterUtil.getInteger(
-					ObjectFieldSettingUtil.getValue(
-						ObjectFieldSettingConstants.NAME_MAX_LENGTH,
-						objectField),
-					DynamicObjectDefinitionTableUtil.getMaxLength(
-						objectField.getBusinessType()))) {
+			int maxLength = getMaxLength(objectField);
 
-				return null;
+			if (valueString.length() <= maxLength) {
+				return valueString;
 			}
+
+			if (Character.isHighSurrogate(valueString.charAt(maxLength - 1))) {
+				maxLength--;
+			}
+
+			return valueString.substring(0, maxLength);
 		}
 
 		return (Serializable)value;

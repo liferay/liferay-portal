@@ -7,22 +7,32 @@ import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
 import {LanguagePicker, Provider} from '@clayui/core';
 import ClayIcon from '@clayui/icon';
 import ClayTable from '@clayui/table';
+import {datetimeUtils} from '@liferay/object-js-components-web';
+import {LiferayEditorConfig} from 'frontend-editor-ckeditor-web';
+import {openToast} from 'frontend-js-components-web';
 import {sub} from 'frontend-js-web';
-import React, {useMemo} from 'react';
+import moment from 'moment';
+import React, {useMemo, useRef, useState} from 'react';
 
-import {FieldText} from '../../../../common/components/forms';
-import {DefaultValue, InheritedDefaultValue} from '../types/EditFolder';
 import {
-	DefaultValueField,
-	getDefaultValueFields,
+	AvailableField,
+	DefaultValue,
+	InheritedDefaultValue,
+} from '../types/EditFolder';
+import {
+	getAvailableField,
+	getDefaultValueFieldLabel,
 } from '../utils/defaultValueFields';
 import {Locale} from '../utils/getLocales';
-import {getDefaultValueKey} from '../utils/getUnsavedChanges';
-
-type LocalizedValue = Record<string, string>;
+import {getDefaultValueKey, normalizeValue} from '../utils/getUnsavedChanges';
+import AddFieldsModal from './AddFieldsModal';
+import DefaultValueInput, {getLocalizedValue} from './DefaultValueInput';
+import RemoveFieldModal from './RemoveFieldModal';
 
 interface DefaultValuesFormProps {
+	availableFields: AvailableField[];
 	defaultLanguageId: string;
+	editorConfig?: LiferayEditorConfig;
 	folderName: string;
 	inheritedItems: InheritedDefaultValue[];
 	items: DefaultValue[];
@@ -32,38 +42,120 @@ interface DefaultValuesFormProps {
 	onLanguageIdChange: (languageId: string) => void;
 }
 
-function getLocalizedValue(value: unknown): LocalizedValue {
-	if (value && typeof value === 'object' && !Array.isArray(value)) {
-		return value as LocalizedValue;
+function getField(
+	availableFields: AvailableField[],
+	defaultValue: DefaultValue
+): AvailableField {
+	const availableField = getAvailableField(availableFields, defaultValue);
+
+	if (!availableField) {
+		return {
+			label: defaultValue.name,
+			listTypeDefinitionERC: defaultValue.listTypeDefinitionERC,
+			localized:
+				!!defaultValue.value &&
+				typeof defaultValue.value === 'object' &&
+				!Array.isArray(defaultValue.value),
+			name: defaultValue.name,
+			type: defaultValue.type,
+			typeLabel: defaultValue.type,
+		};
 	}
 
-	return {};
+	return {
+		...availableField,
+		label: getDefaultValueFieldLabel(availableFields, availableField),
+	};
 }
 
-function getValue({
+function copyValue(value: unknown) {
+	return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+function getText(html: string) {
+	return new DOMParser().parseFromString(html, 'text/html').body.textContent;
+}
+
+function getDisplayValue({
 	defaultLanguageId,
+	field,
 	languageId,
 	value,
 }: {
 	defaultLanguageId: string;
+	field: AvailableField;
 	languageId: string;
 	value: unknown;
 }) {
-	const localizedValue = getLocalizedValue(value);
+	let displayValue = value;
 
-	if (languageId in localizedValue) {
-		return localizedValue[languageId];
+	if (field.localized) {
+		const localizedValue = getLocalizedValue(value);
+
+		displayValue =
+			languageId in localizedValue
+				? localizedValue[languageId]
+				: localizedValue[defaultLanguageId];
 	}
 
-	return localizedValue[defaultLanguageId] ?? '';
+	if (displayValue === undefined || displayValue === null) {
+		return '';
+	}
+
+	if (field.type === 'Boolean') {
+		return displayValue
+			? Liferay.Language.get('true')
+			: Liferay.Language.get('false');
+	}
+
+	if (field.type === 'Date' || field.type === 'DateTime') {
+		const {momentFormat, serverFormat} =
+			datetimeUtils.generateDateConfigurations({
+				defaultLanguageId: Liferay.ThemeDisplay.getDefaultLanguageId(),
+				type: field.type,
+			});
+
+		const date = moment(String(displayValue), serverFormat, true);
+
+		if (date.isValid()) {
+			return date.format(momentFormat);
+		}
+	}
+
+	if (field.type === 'Picklist') {
+		const option = field.options?.find(
+			(option) => option.key === displayValue
+		);
+
+		return option?.label ?? String(displayValue);
+	}
+
+	if (field.type === 'RichText') {
+		return getText(String(displayValue));
+	}
+
+	return String(displayValue);
 }
 
-function hasValue(value: unknown) {
-	return Object.values(getLocalizedValue(value)).some(Boolean);
+function hasValue(value: unknown): boolean {
+	return normalizeValue(value) !== undefined;
+}
+
+function toDefaultValue(field: AvailableField, value: unknown): DefaultValue {
+	return {
+		...(field.listTypeDefinitionERC && {
+			listTypeDefinitionERC: field.listTypeDefinitionERC,
+		}),
+		name: field.name,
+		type: field.type,
+		value,
+	};
 }
 
 export default function DefaultValuesForm({
+	availableFields,
 	defaultLanguageId,
+	editorConfig,
 	folderName,
 	inheritedItems,
 	items,
@@ -72,36 +164,41 @@ export default function DefaultValuesForm({
 	onItemsChange,
 	onLanguageIdChange,
 }: DefaultValuesFormProps) {
-	const fields = useMemo(() => getDefaultValueFields(), []);
+	const addFieldButtonRef = useRef<HTMLButtonElement>(null);
+	const fieldRemovedRef = useRef<boolean>(false);
+	const [removeItem, setRemoveItem] = useState<DefaultValue | null>(null);
+	const [showAddFieldsModal, setShowAddFieldsModal] =
+		useState<boolean>(false);
 
-	const getItem = (field: DefaultValueField) =>
-		items.find(
-			(item) => getDefaultValueKey(item) === getDefaultValueKey(field)
-		);
+	const addedKeys = useMemo(
+		() => new Set(items.map((item) => getDefaultValueKey(item))),
+		[items]
+	);
 
-	const getInheritedItem = (field: DefaultValueField) =>
+	const getInheritedItem = (defaultValue: DefaultValue | AvailableField) =>
 		inheritedItems.find(
 			(inheritedItem) =>
 				getDefaultValueKey(inheritedItem) ===
-					getDefaultValueKey(field) && hasValue(inheritedItem.value)
+					getDefaultValueKey(defaultValue) &&
+				hasValue(inheritedItem.value)
 		);
 
-	const inheritedRows = fields.flatMap((field) => {
-		const inheritedItem = getInheritedItem(field);
+	const inheritedRows = inheritedItems.filter(
+		(inheritedItem) =>
+			hasValue(inheritedItem.value) &&
+			!addedKeys.has(getDefaultValueKey(inheritedItem))
+	);
 
-		if (!inheritedItem || getItem(field)) {
-			return [];
-		}
-
-		return [{field, inheritedItem}];
-	});
-
-	const ownFields = fields.filter(
-		(field) => getItem(field) || !getInheritedItem(field)
+	const allFieldsAdded = availableFields.every((availableField) =>
+		addedKeys.has(getDefaultValueKey(availableField))
 	);
 
 	const translations = useMemo(() => {
-		const ownItems = items.filter((item) => hasValue(item.value));
+		const ownItems = items.filter(
+			(item) =>
+				getField(availableFields, item).localized &&
+				hasValue(item.value)
+		);
 
 		return Object.fromEntries(
 			locales.map((locale) => [
@@ -114,27 +211,58 @@ export default function DefaultValuesForm({
 				},
 			])
 		);
-	}, [items, locales]);
+	}, [availableFields, items, locales]);
 
-	const setValue = (
-		field: DefaultValueField,
-		value: LocalizedValue | null
-	) => {
-		const otherItems = items.filter(
-			(item) => getDefaultValueKey(item) !== getDefaultValueKey(field)
+	const addFields = (fields: AvailableField[]) => {
+		onItemsChange([
+			...items,
+			...fields.map((field) => {
+				const inheritedItem = getInheritedItem(field);
+
+				return toDefaultValue(
+					field,
+					inheritedItem ? copyValue(inheritedItem.value) : undefined
+				);
+			}),
+		]);
+
+		openToast({
+			message:
+				fields.length === 1
+					? sub(
+							Liferay.Language.get('x-was-added-to-x'),
+							getDefaultValueFieldLabel(
+								availableFields,
+								fields[0]
+							),
+							folderName
+						)
+					: sub(
+							Liferay.Language.get('x-fields-were-added-to-x'),
+							fields.length,
+							folderName
+						),
+			type: 'success',
+		});
+	};
+
+	const removeDefaultValue = (defaultValue: DefaultValue) =>
+		onItemsChange(
+			items.filter(
+				(item) =>
+					getDefaultValueKey(item) !==
+					getDefaultValueKey(defaultValue)
+			)
 		);
 
-		if (!value) {
-			onItemsChange(otherItems);
-
-			return;
-		}
-
-		onItemsChange([
-			...otherItems,
-			{name: field.name, type: field.type, value},
-		]);
-	};
+	const setValue = (defaultValue: DefaultValue, value: unknown) =>
+		onItemsChange(
+			items.map((item) =>
+				getDefaultValueKey(item) === getDefaultValueKey(defaultValue)
+					? {...item, value}
+					: item
+			)
+		);
 
 	return (
 		<>
@@ -219,79 +347,94 @@ export default function DefaultValuesForm({
 						</ClayTable.Head>
 
 						<ClayTable.Body>
-							{inheritedRows.map(({field, inheritedItem}) => (
-								<ClayTable.Row key={field.name}>
-									<ClayTable.Cell
-										className="font-weight-semi-bold text-dark"
-										noWrap
+							{inheritedRows.map((inheritedItem) => {
+								const field = getField(
+									availableFields,
+									inheritedItem
+								);
+
+								return (
+									<ClayTable.Row
+										key={getDefaultValueKey(inheritedItem)}
 									>
-										{field.label}
-									</ClayTable.Cell>
-
-									<ClayTable.Cell
-										className="text-dark"
-										expanded
-										truncate
-									>
-										{getValue({
-											defaultLanguageId,
-											languageId,
-											value: inheritedItem.value,
-										})}
-									</ClayTable.Cell>
-
-									<ClayTable.Cell noWrap>
-										{inheritedItem.source.editFolderURL ? (
-											<a
-												className="text-dark"
-												href={
-													inheritedItem.source
-														.editFolderURL
-												}
-											>
-												<span className="inline-item inline-item-before text-secondary">
-													<ClayIcon symbol="folder" />
-												</span>
-
-												{inheritedItem.source.name}
-											</a>
-										) : (
-											inheritedItem.source.name
-										)}
-									</ClayTable.Cell>
-
-									<ClayTable.Cell align="right" noWrap>
-										<ClayButton
-											aria-label={sub(
-												Liferay.Language.get(
-													'add-to-this-folder-x'
-												),
-												field.label
-											)}
-											displayType="secondary"
-											onClick={() =>
-												setValue(field, {
-													...getLocalizedValue(
-														inheritedItem.value
-													),
-												})
-											}
-											size="sm"
+										<ClayTable.Cell
+											className="font-weight-semi-bold text-dark"
+											noWrap
 										>
-											{Liferay.Language.get(
-												'add-to-this-folder'
+											{field.label}
+										</ClayTable.Cell>
+
+										<ClayTable.Cell
+											className="text-dark"
+											expanded
+											truncate
+										>
+											{getDisplayValue({
+												defaultLanguageId,
+												field,
+												languageId,
+												value: inheritedItem.value,
+											})}
+										</ClayTable.Cell>
+
+										<ClayTable.Cell noWrap>
+											{inheritedItem.source
+												.editFolderURL ? (
+												<a
+													className="text-dark"
+													href={
+														inheritedItem.source
+															.editFolderURL
+													}
+												>
+													<span className="inline-item inline-item-before text-secondary">
+														<ClayIcon symbol="folder" />
+													</span>
+
+													{inheritedItem.source.name}
+												</a>
+											) : (
+												inheritedItem.source.name
 											)}
-										</ClayButton>
-									</ClayTable.Cell>
-								</ClayTable.Row>
-							))}
+										</ClayTable.Cell>
+
+										<ClayTable.Cell align="right" noWrap>
+											<ClayButton
+												aria-label={sub(
+													Liferay.Language.get(
+														'add-to-this-folder-x'
+													),
+													field.label
+												)}
+												displayType="secondary"
+												onClick={() =>
+													onItemsChange([
+														...items,
+														toDefaultValue(
+															field,
+															copyValue(
+																inheritedItem.value
+															)
+														),
+													])
+												}
+												size="sm"
+											>
+												{Liferay.Language.get(
+													'add-to-this-folder'
+												)}
+											</ClayButton>
+										</ClayTable.Cell>
+									</ClayTable.Row>
+								);
+							})}
 						</ClayTable.Body>
 					</ClayTable>
 				</section>
 			)}
 
 			<section className="c-mt-5">
-				{!!inheritedRows.length && !!ownFields.length && (
+				{!!inheritedRows.length && !!items.length && (
 					<>
 						<h3 className="font-weight-semi-bold mb-1 text-4 text-dark">
 							{Liferay.Language.get('set-in-this-folder')}
@@ -308,10 +451,10 @@ export default function DefaultValuesForm({
 					</>
 				)}
 
-				{ownFields.map((field) => {
-					const localizedValue = getLocalizedValue(
-						getItem(field)?.value
-					);
+				{items.map((item) => {
+					const field = getField(availableFields, item);
+
+					const key = getDefaultValueKey(item);
 					const removeLabel = sub(
 						Liferay.Language.get('remove-x'),
 						field.label
@@ -320,25 +463,17 @@ export default function DefaultValuesForm({
 					return (
 						<div
 							className="align-items-start d-flex edit-folder-default-values-own-field"
-							key={field.name}
+							key={key}
 						>
 							<div className="flex-grow-1">
-								<FieldText
-									component={field.component}
-									label={field.label}
-									name={`defaultValue_${field.name}`}
-									onChange={(event) =>
-										setValue(field, {
-											...localizedValue,
-											[languageId]: event.target.value,
-										})
-									}
-									placeholder={
-										languageId === defaultLanguageId
-											? undefined
-											: localizedValue[defaultLanguageId]
-									}
-									value={localizedValue[languageId] ?? ''}
+								<DefaultValueInput
+									defaultLanguageId={defaultLanguageId}
+									editorConfig={editorConfig}
+									field={field}
+									id={`defaultValue_${key}`}
+									languageId={languageId}
+									onChange={(value) => setValue(item, value)}
+									value={item.value}
 								/>
 							</div>
 
@@ -346,10 +481,9 @@ export default function DefaultValuesForm({
 								aria-label={removeLabel}
 								borderless
 								className="c-ml-2 c-mt-4"
-								disabled={!getItem(field)}
 								displayType="secondary"
 								monospaced
-								onClick={() => setValue(field, null)}
+								onClick={() => setRemoveItem(item)}
 								size="sm"
 								symbol="times"
 								title={removeLabel}
@@ -357,7 +491,57 @@ export default function DefaultValuesForm({
 						</div>
 					);
 				})}
+
+				<ClayButton
+					disabled={allFieldsAdded}
+					displayType="secondary"
+					onClick={() => setShowAddFieldsModal(true)}
+					ref={addFieldButtonRef}
+					title={
+						allFieldsAdded
+							? Liferay.Language.get(
+									'all-fields-have-already-been-added'
+								)
+							: undefined
+					}
+				>
+					<span className="inline-item inline-item-before">
+						<ClayIcon symbol="plus-circle-full" />
+					</span>
+
+					{Liferay.Language.get('add-field')}
+				</ClayButton>
 			</section>
+
+			{showAddFieldsModal && (
+				<AddFieldsModal
+					addedKeys={addedKeys}
+					availableFields={availableFields}
+					onAdd={addFields}
+					onCloseModal={() => setShowAddFieldsModal(false)}
+				/>
+			)}
+
+			{removeItem && (
+				<RemoveFieldModal
+					fieldLabel={getField(availableFields, removeItem).label}
+					onCloseModal={() => {
+						setRemoveItem(null);
+
+						if (fieldRemovedRef.current) {
+							fieldRemovedRef.current = false;
+
+							addFieldButtonRef.current?.focus();
+						}
+					}}
+					onRemove={() => {
+						fieldRemovedRef.current = true;
+
+						removeDefaultValue(removeItem);
+					}}
+					parentFolderName={getInheritedItem(removeItem)?.source.name}
+				/>
+			)}
 		</>
 	);
 }

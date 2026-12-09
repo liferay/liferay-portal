@@ -41,13 +41,21 @@ import {
 	EditFolderNavigation,
 	EditFolderValues,
 } from './types/EditFolder';
-import {getDefaultValueFieldLabel} from './utils/defaultValueFields';
+import {
+	getDefaultValueFieldLabel,
+	getStoredValue,
+} from './utils/defaultValueFields';
 import getLocales from './utils/getLocales';
-import getUnsavedChanges, {normalizeValue} from './utils/getUnsavedChanges';
+import getUnsavedChanges, {
+	getDefaultValueKey,
+	normalizeValue,
+} from './utils/getUnsavedChanges';
 
 function getDefaultValues(defaultValues: DefaultValue[]) {
 	return defaultValues.flatMap((defaultValue) => {
-		const value = normalizeValue(defaultValue.value);
+		const value = normalizeValue(
+			getStoredValue(defaultValue.type, defaultValue.value)
+		);
 
 		return value === undefined ? [] : [{...defaultValue, value}];
 	});
@@ -101,9 +109,34 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 		[values.defaultValues]
 	);
 
+	const availableFields = useMemo(
+		() => defaultValues?.availableFields ?? [],
+		[defaultValues]
+	);
+
 	const unsavedChanges = useMemo(
-		() => getUnsavedChanges(initialValues, values),
-		[initialValues, values]
+		() =>
+			getUnsavedChanges(initialValues, values).map((unsavedChange) => {
+				if (unsavedChange.navigation !== 'default-values') {
+					return unsavedChange;
+				}
+
+				const availableField = availableFields.find(
+					(availableField) =>
+						getDefaultValueKey(availableField) === unsavedChange.key
+				);
+
+				return {
+					...unsavedChange,
+					label: availableField
+						? getDefaultValueFieldLabel(
+								availableFields,
+								availableField
+							)
+						: unsavedChange.field,
+				};
+			}),
+		[availableFields, initialValues, values]
 	);
 
 	useEffect(() => {
@@ -366,7 +399,9 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 						component: (
 							<div className="container-fluid container-fluid-max-md edit-folder-default-values-content py-4">
 								<DefaultValuesForm
+									availableFields={availableFields}
 									defaultLanguageId={defaultLanguageId}
+									editorConfig={defaultValues?.editorConfig}
 									folderName={folderData.title}
 									inheritedItems={
 										defaultValues?.inheritedItems ?? []
@@ -401,12 +436,13 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 							(unsavedChange) =>
 								unsavedChange.navigation === 'default-values'
 						)
-						.map((unsavedChange) =>
-							getDefaultValueFieldLabel(unsavedChange.field)
+						.map(
+							(unsavedChange) =>
+								unsavedChange.label ?? unsavedChange.field
 						)}
 					entriesCount={defaultValues.entriesCount}
 					fieldLabels={currentDefaultValues.map((defaultValue) =>
-						getDefaultValueFieldLabel(defaultValue.name)
+						getDefaultValueFieldLabel(availableFields, defaultValue)
 					)}
 					folderName={getFolderTitle(values.name, folderData.space)}
 					onApply={handleSubmit}
