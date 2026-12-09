@@ -8,18 +8,23 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.constants.FieldMappingConstants;
 import com.liferay.osb.faro.engine.client.model.DataSource;
+import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
 import com.liferay.osb.faro.engine.client.model.DataSourceField;
 import com.liferay.osb.faro.engine.client.model.DataSourceFieldCatalogEntry;
+import com.liferay.osb.faro.engine.client.model.ErrorResponse;
 import com.liferay.osb.faro.engine.client.model.Field;
 import com.liferay.osb.faro.engine.client.model.FieldMapping;
 import com.liferay.osb.faro.engine.client.model.Provider;
 import com.liferay.osb.faro.engine.client.model.Results;
+import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.util.FaroPropsValues;
+import com.liferay.osb.faro.web.internal.exception.FaroException;
 import com.liferay.osb.faro.web.internal.helper.ContactsCSVHelper;
 import com.liferay.osb.faro.web.internal.model.display.FaroFDSResultsDisplay;
+import com.liferay.osb.faro.web.internal.model.display.contacts.DataSourceDisplay;
 import com.liferay.osb.faro.web.internal.model.display.contacts.DataSourceMappingDisplay;
 import com.liferay.osb.faro.web.internal.param.FaroParam;
 import com.liferay.portal.json.JSONFactoryImpl;
@@ -31,13 +36,17 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 
+import jakarta.ws.rs.core.Response;
+
 import java.nio.charset.StandardCharsets;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -190,7 +199,143 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testCreateConnector() throws Exception {
+		String authScheme = RandomTestUtil.randomString();
+		DataSource dataSource = Mockito.mock(DataSource.class);
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String name = RandomTestUtil.randomString();
+		String providerType = RandomTestUtil.randomString();
+
+		Mockito.when(
+			dataSource.getAuthScheme()
+		).thenReturn(
+			authScheme
+		);
+
+		Mockito.when(
+			dataSource.getProvider()
+		).thenReturn(
+			new ConnectorProvider(providerType)
+		);
+
+		Mockito.when(
+			_contactsEngineClient.addDataSource(
+				Mockito.eq(_faroProject), Mockito.eq(authScheme),
+				Mockito.isNull(), Mockito.anyLong(), Mockito.eq(name),
+				Mockito.isNull(), Mockito.any(Provider.class),
+				Mockito.eq(entities), Mockito.isNull(), Mockito.eq(inputs),
+				Mockito.eq("ACTIVE"))
+		).thenReturn(
+			dataSource
+		);
+
+		Mockito.when(
+			_faroProject.getSubscriptionName()
+		).thenReturn(
+			"Liferay Data Platform"
+		);
+
+		DataSourceDisplay dataSourceDisplay = null;
+
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			dataSourceDisplay = _dataSourceFaroController.createConnector(
+				RandomTestUtil.randomLong(), authScheme,
+				new FaroParam<>(entities), new FaroParam<>(inputs), name,
+				providerType, "ACTIVE");
+		}
+
+		Assert.assertEquals(
+			authScheme,
+			ReflectionTestUtil.getFieldValue(dataSourceDisplay, "_authScheme"));
+
+		ArgumentCaptor<Provider> providerArgumentCaptor =
+			ArgumentCaptor.forClass(Provider.class);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).addDataSource(
+			Mockito.eq(_faroProject), Mockito.eq(authScheme), Mockito.isNull(),
+			Mockito.anyLong(), Mockito.eq(name), Mockito.isNull(),
+			providerArgumentCaptor.capture(), Mockito.eq(entities),
+			Mockito.isNull(), Mockito.eq(inputs), Mockito.eq("ACTIVE")
+		);
+
+		Provider provider = providerArgumentCaptor.getValue();
+
+		Assert.assertEquals(providerType, provider.getType());
+	}
+
+	@Test
+	public void testCreateConnectorWithoutDataPlatformSubscription()
+		throws Exception {
+
+		Mockito.when(
+			_faroProject.getSubscriptionName()
+		).thenReturn(
+			RandomTestUtil.randomString()
+		);
+
+		String providerType = RandomTestUtil.randomString();
+
+		try {
+			_dataSourceFaroController.createConnector(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
+				new FaroParam<>(), new FaroParam<>(),
+				RandomTestUtil.randomString(), providerType, "ACTIVE");
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Assert.assertEquals(
+				"Data source type \"" + providerType +
+					"\" requires the \"Liferay Data Platform\" plan",
+				_getMessage(faroException));
+		}
+
+		Mockito.verifyNoInteractions(_contactsEngineClient);
+	}
+
+	@Test
+	public void testCreateConnectorWithoutProviderType() throws Exception {
+		try {
+			_dataSourceFaroController.createConnector(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
+				new FaroParam<>(), new FaroParam<>(),
+				RandomTestUtil.randomString(), null, "ACTIVE");
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Assert.assertEquals(
+				"Provider type cannot be blank", _getMessage(faroException));
+		}
+
+		Mockito.verifyNoInteractions(_contactsEngineClient);
+	}
+
+	@Test
 	public void testCreateTypeSalesforce() throws Exception {
+		String authScheme = RandomTestUtil.randomString();
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+
 		Mockito.when(
 			_faroProject.getSubscriptionName()
 		).thenReturn(
@@ -207,9 +352,10 @@ public class DataSourceFaroControllerTest {
 
 		Mockito.when(
 			_contactsEngineClient.addDataSource(
-				Mockito.eq(_faroProject), Mockito.isNull(), Mockito.anyLong(),
-				Mockito.eq("Salesforce"), Mockito.isNull(),
-				Mockito.any(Provider.class), Mockito.isNull(),
+				Mockito.eq(_faroProject), Mockito.eq(authScheme),
+				Mockito.isNull(), Mockito.anyLong(), Mockito.eq("Salesforce"),
+				Mockito.isNull(), Mockito.any(Provider.class),
+				Mockito.eq(entities), Mockito.isNull(), Mockito.eq(inputs),
 				Mockito.eq("ACTIVE"))
 		).thenReturn(
 			dataSource
@@ -237,9 +383,10 @@ public class DataSourceFaroControllerTest {
 			);
 
 			_dataSourceFaroController.createTypeSalesforce(
-				32719L, new FaroParam<>(),
+				32719L, new FaroParam<>(), authScheme,
 				new FaroParam<>(campaignsConfiguration), new FaroParam<>(),
-				new FaroParam<>(), null, "Salesforce",
+				new FaroParam<>(), null, new FaroParam<>(entities),
+				new FaroParam<>(inputs), "Salesforce",
 				new FaroParam<>(opportunitiesConfiguration), "ACTIVE", null);
 		}
 
@@ -249,10 +396,10 @@ public class DataSourceFaroControllerTest {
 		Mockito.verify(
 			_contactsEngineClient
 		).addDataSource(
-			Mockito.eq(_faroProject), Mockito.isNull(), Mockito.anyLong(),
-			Mockito.eq("Salesforce"), Mockito.isNull(),
-			providerArgumentCaptor.capture(), Mockito.isNull(),
-			Mockito.eq("ACTIVE")
+			Mockito.eq(_faroProject), Mockito.eq(authScheme), Mockito.isNull(),
+			Mockito.anyLong(), Mockito.eq("Salesforce"), Mockito.isNull(),
+			providerArgumentCaptor.capture(), Mockito.eq(entities),
+			Mockito.isNull(), Mockito.eq(inputs), Mockito.eq("ACTIVE")
 		);
 
 		SalesforceProvider salesforceProvider =
@@ -340,6 +487,31 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testGetDataSourceEntities() throws Exception {
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		String id = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.getDataSourceEntities(_faroProject, id)
+		).thenReturn(
+			entities
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			entities,
+			_dataSourceFaroController.getDataSourceEntities(groupId, id));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testGetDataSourceFieldCatalogEntries() throws Exception {
 		Map<String, List<DataSourceFieldCatalogEntry>>
 			dataSourceFieldCatalogEntries =
@@ -413,6 +585,31 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testGetDataSourceInputs() throws Exception {
+		String id = RandomTestUtil.randomString();
+		Map<String, Object> inputs = HashMapBuilder.<String, Object>put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+
+		Mockito.when(
+			_contactsEngineClient.getDataSourceInputs(_faroProject, id)
+		).thenReturn(
+			inputs
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			inputs, _dataSourceFaroController.getDataSourceInputs(groupId, id));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testGetDataSourceMappingDisplays() throws Exception {
 		Language language = Mockito.mock(Language.class);
 
@@ -463,6 +660,89 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testPatchConnector() throws Exception {
+		String authScheme = RandomTestUtil.randomString();
+		DataSource dataSource = Mockito.mock(DataSource.class);
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		String id = RandomTestUtil.randomString();
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String name = RandomTestUtil.randomString();
+
+		Mockito.when(
+			dataSource.getAuthScheme()
+		).thenReturn(
+			authScheme
+		);
+
+		Mockito.when(
+			dataSource.getProvider()
+		).thenReturn(
+			new ConnectorProvider(RandomTestUtil.randomString())
+		);
+
+		Mockito.when(
+			_contactsEngineClient.patchDataSource(
+				Mockito.eq(_faroProject), Mockito.eq(id),
+				Mockito.eq(authScheme), Mockito.isNull(), Mockito.eq(entities),
+				Mockito.isNull(), Mockito.eq(inputs), Mockito.eq(name),
+				Mockito.isNull(), Mockito.eq("INACTIVE"), Mockito.isNull(),
+				Mockito.anyLong())
+		).thenReturn(
+			dataSource
+		);
+
+		DataSourceDisplay dataSourceDisplay = null;
+
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			dataSourceDisplay = _dataSourceFaroController.patchConnector(
+				RandomTestUtil.randomLong(), id, authScheme,
+				new FaroParam<>(entities), new FaroParam<>(inputs), name,
+				"INACTIVE");
+		}
+
+		Assert.assertEquals(
+			authScheme,
+			ReflectionTestUtil.getFieldValue(dataSourceDisplay, "_authScheme"));
+
+		Mockito.verify(
+			_contactsEngineClient
+		).patchDataSource(
+			Mockito.eq(_faroProject), Mockito.eq(id), Mockito.eq(authScheme),
+			Mockito.isNull(), Mockito.eq(entities), Mockito.isNull(),
+			Mockito.eq(inputs), Mockito.eq(name), Mockito.isNull(),
+			Mockito.eq("INACTIVE"), Mockito.isNull(), Mockito.anyLong()
+		);
+	}
+
+	@Test
+	public void testPatchEntities() throws Exception {
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		String id = RandomTestUtil.randomString();
+
+		_dataSourceFaroController.patchEntities(
+			RandomTestUtil.randomLong(), id, new FaroParam<>(entities));
+
+		Mockito.verify(
+			_contactsEngineClient
+		).updateDataSourceEntities(
+			_faroProject, id, entities
+		);
+	}
+
+	@Test
 	public void testPatchFieldSelection() throws Exception {
 		Map<String, Set<String>> selectedFieldNames =
 			HashMapBuilder.<String, Set<String>>put(
@@ -481,6 +761,14 @@ public class DataSourceFaroControllerTest {
 
 	@Test
 	public void testPatchTypeSalesforce() throws Exception {
+		String authScheme = RandomTestUtil.randomString();
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+
 		SalesforceProvider existingSalesforceProvider =
 			new SalesforceProvider();
 
@@ -516,9 +804,11 @@ public class DataSourceFaroControllerTest {
 
 		Mockito.when(
 			_contactsEngineClient.patchDataSource(
-				Mockito.eq(_faroProject), Mockito.eq("32720"), Mockito.isNull(),
-				Mockito.isNull(), Mockito.isNull(), Mockito.any(Provider.class),
-				Mockito.isNull(), Mockito.isNull(), Mockito.anyLong())
+				Mockito.eq(_faroProject), Mockito.eq("32720"),
+				Mockito.eq(authScheme), Mockito.isNull(), Mockito.eq(entities),
+				Mockito.isNull(), Mockito.eq(inputs), Mockito.isNull(),
+				Mockito.any(Provider.class), Mockito.isNull(), Mockito.isNull(),
+				Mockito.anyLong())
 		).thenReturn(
 			dataSource
 		);
@@ -545,9 +835,10 @@ public class DataSourceFaroControllerTest {
 			);
 
 			_dataSourceFaroController.patchTypeSalesforce(
-				32719L, "32720", new FaroParam<>(),
+				32719L, "32720", new FaroParam<>(), authScheme,
 				new FaroParam<>(campaignsConfiguration), new FaroParam<>(),
-				new FaroParam<>(), null, null,
+				new FaroParam<>(), null, new FaroParam<>(entities),
+				new FaroParam<>(inputs), null,
 				new FaroParam<>(opportunitiesConfiguration), null, null);
 		}
 
@@ -557,8 +848,9 @@ public class DataSourceFaroControllerTest {
 		Mockito.verify(
 			_contactsEngineClient
 		).patchDataSource(
-			Mockito.eq(_faroProject), Mockito.eq("32720"), Mockito.isNull(),
-			Mockito.isNull(), Mockito.isNull(),
+			Mockito.eq(_faroProject), Mockito.eq("32720"),
+			Mockito.eq(authScheme), Mockito.isNull(), Mockito.eq(entities),
+			Mockito.isNull(), Mockito.eq(inputs), Mockito.isNull(),
 			providerArgumentCaptor.capture(), Mockito.isNull(),
 			Mockito.isNull(), Mockito.anyLong()
 		);
@@ -579,6 +871,57 @@ public class DataSourceFaroControllerTest {
 
 		Assert.assertTrue(
 			opportunitiesConfiguration.isEnableAllOpportunities());
+	}
+
+	@Test
+	public void testReconnect() throws Exception {
+		DataSource dataSource = Mockito.mock(DataSource.class);
+
+		Mockito.when(
+			dataSource.getProvider()
+		).thenReturn(
+			new SalesforceProvider()
+		);
+
+		String authScheme = RandomTestUtil.randomString();
+		String id = RandomTestUtil.randomString();
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+
+		Mockito.when(
+			_contactsEngineClient.reconnectDataSource(
+				Mockito.eq(_faroProject), Mockito.eq(id),
+				Mockito.eq(authScheme), Mockito.isNull(), Mockito.isNull(),
+				Mockito.eq(inputs), Mockito.isNull(), Mockito.isNull(),
+				Mockito.eq("ACTIVE"), Mockito.isNull(), Mockito.anyLong())
+		).thenReturn(
+			dataSource
+		);
+
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			_dataSourceFaroController.reconnect(
+				RandomTestUtil.randomLong(), id, authScheme,
+				new FaroParam<>(inputs));
+		}
+
+		Mockito.verify(
+			_contactsEngineClient
+		).reconnectDataSource(
+			Mockito.eq(_faroProject), Mockito.eq(id), Mockito.eq(authScheme),
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq(inputs),
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq("ACTIVE"),
+			Mockito.isNull(), Mockito.anyLong()
+		);
 	}
 
 	private Field _createField(String name, String sourceName, String value) {
@@ -615,6 +958,14 @@ public class DataSourceFaroControllerTest {
 				setOwnerType("individual");
 			}
 		};
+	}
+
+	private String _getMessage(FaroException faroException) {
+		Response response = faroException.getResponse();
+
+		ErrorResponse errorResponse = (ErrorResponse)response.getEntity();
+
+		return errorResponse.getMessage();
 	}
 
 	private final ContactsCSVHelper _contactsCSVHelper = Mockito.mock(
