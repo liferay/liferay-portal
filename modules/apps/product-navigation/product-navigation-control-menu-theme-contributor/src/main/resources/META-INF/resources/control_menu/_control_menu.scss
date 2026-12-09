@@ -54,8 +54,13 @@ html#{$cadmin-selector} {
 			font-weight: 600;
 			overflow-wrap: break-word;
 
+			@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
+				font-size: 18px;
+			}
+
 			h1 {
 				display: block;
+				font-size: inherit;
 				font-weight: inherit;
 			}
 		}
