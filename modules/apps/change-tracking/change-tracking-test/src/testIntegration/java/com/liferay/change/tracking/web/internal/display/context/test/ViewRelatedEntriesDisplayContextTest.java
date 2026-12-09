@@ -6,14 +6,19 @@
 package com.liferay.change.tracking.web.internal.display.context.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.change.tracking.constants.CTConstants;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTEntryLocalService;
+import com.liferay.fragment.model.FragmentEntryLink;
+import com.liferay.fragment.service.FragmentEntryLinkLocalService;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
@@ -33,6 +38,9 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
+
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -70,6 +78,86 @@ public class ViewRelatedEntriesDisplayContextTest {
 
 		Assert.assertTrue(_isDiscardable());
 		Assert.assertTrue(_isDiscardable(layout));
+	}
+
+	@Test
+	public void testIsDiscardableWithAddedFragmentEntryLink() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		FragmentEntryLink draftFragmentEntryLink = null;
+		FragmentEntryLink fragmentEntryLink = null;
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection.getCtCollectionId())) {
+
+			draftFragmentEntryLink =
+				ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+					"{}", draftLayout,
+					_segmentsExperienceLocalService.
+						fetchDefaultSegmentsExperienceId(
+							draftLayout.getPlid()));
+
+			ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+			fragmentEntryLink = _getFragmentEntryLink(layout);
+		}
+
+		Assert.assertFalse(
+			_isDiscardableByRow(
+				FragmentEntryLink.class,
+				draftFragmentEntryLink.getFragmentEntryLinkId()));
+		Assert.assertFalse(
+			_isDiscardableByRow(
+				FragmentEntryLink.class,
+				fragmentEntryLink.getFragmentEntryLinkId()));
+		Assert.assertTrue(_isDiscardableByRow(Layout.class, layout.getPlid()));
+	}
+
+	@Test
+	public void testIsDiscardableWithModifiedFragmentEntryLink()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			"{}", draftLayout,
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid()));
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		FragmentEntryLink fragmentEntryLink = _getFragmentEntryLink(layout);
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection.getCtCollectionId())) {
+
+			_fragmentEntryLinkLocalService.updateFragmentEntryLink(
+				TestPropsValues.getUserId(),
+				fragmentEntryLink.getFragmentEntryLinkId(),
+				JSONUtil.put(
+					RandomTestUtil.randomString(), RandomTestUtil.randomString()
+				).toString(),
+				false);
+		}
+
+		CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
+			_ctCollection.getCtCollectionId(),
+			_portal.getClassNameId(FragmentEntryLink.class),
+			fragmentEntryLink.getFragmentEntryLinkId());
+
+		Assert.assertEquals(
+			CTConstants.CT_CHANGE_TYPE_MODIFICATION, ctEntry.getChangeType());
+
+		Assert.assertTrue(
+			_isDiscardableByRow(
+				FragmentEntryLink.class,
+				fragmentEntryLink.getFragmentEntryLinkId()));
 	}
 
 	@Test
@@ -114,6 +202,17 @@ public class ViewRelatedEntriesDisplayContextTest {
 
 		Assert.assertFalse(_isDiscardable(layout));
 		Assert.assertFalse(_isDiscardableByRow(Layout.class, layout.getPlid()));
+	}
+
+	private FragmentEntryLink _getFragmentEntryLink(Layout layout) {
+		List<FragmentEntryLink> fragmentEntryLinks =
+			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+				_group.getGroupId(), layout.getPlid());
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
+
+		return fragmentEntryLinks.get(0);
 	}
 
 	private boolean _isDiscardable(Layout... layouts) throws Exception {
@@ -189,6 +288,9 @@ public class ViewRelatedEntriesDisplayContextTest {
 	@Inject
 	private CTEntryLocalService _ctEntryLocalService;
 
+	@Inject
+	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
+
 	@DeleteAfterTestRun
 	private Group _group;
 
@@ -203,5 +305,8 @@ public class ViewRelatedEntriesDisplayContextTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }
