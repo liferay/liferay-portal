@@ -25,7 +25,7 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 public interface RedirectPatternConfiguration {
 
 	@Meta.AD(
-		description = "redirect-patterns",
+		deflt = "", description = "redirect-patterns",
 		name = "redirect-patterns-description", required = false
 	)
 	public String[] patternStrings();
