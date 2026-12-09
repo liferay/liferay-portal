@@ -7,7 +7,7 @@ package com.liferay.document.library.internal.util;
 
 import com.liferay.document.library.configuration.DLConfiguration;
 import com.liferay.document.library.configuration.DLFileEntryMimeTypeConfiguration;
-import com.liferay.document.library.internal.configuration.helper.DLSizeLimitConfigurationHelper;
+import com.liferay.document.library.configuration.DLSizeLimitConfigurationProvider;
 import com.liferay.document.library.kernel.exception.FileExtensionException;
 import com.liferay.document.library.kernel.exception.FileMimeTypeException;
 import com.liferay.document.library.kernel.exception.FileNameException;
@@ -75,15 +75,13 @@ public final class DLValidatorImpl implements DLValidator {
 
 	@Override
 	public long getMaxAllowableDownloadSize(long groupId) {
-		long companyId = _getCompanyId(groupId);
-
 		return _min(
-			_dlSizeLimitConfigurationHelper.getSystemMaxSizeToDownload(),
+			_dlSizeLimitConfigurationProvider.getSystemMaxSizeToDownload(),
 			_min(
-				_dlSizeLimitConfigurationHelper.getCompanyMaxSizeToDownload(
-					companyId),
-				_dlSizeLimitConfigurationHelper.getGroupMaxSizeToDownload(
-					companyId, groupId)));
+				_dlSizeLimitConfigurationProvider.getCompanyMaxSizeToDownload(
+					_getCompanyId(groupId)),
+				_dlSizeLimitConfigurationProvider.getGroupMaxSizeToDownload(
+					groupId)));
 	}
 
 	@Override
@@ -100,34 +98,37 @@ public final class DLValidatorImpl implements DLValidator {
 			_min(
 				_getGlobalMaxAllowableSize(companyId, groupId),
 				_min(
-					_dlSizeLimitConfigurationHelper.getSystemMimeTypeSizeLimit(
-						mimeType),
+					MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+						mimeType,
+						_dlSizeLimitConfigurationProvider.
+							getSystemMimeTypeSizeLimit()),
 					_min(
-						_dlSizeLimitConfigurationHelper.
-							getCompanyMimeTypeSizeLimit(companyId, mimeType),
-						_dlSizeLimitConfigurationHelper.
-							getGroupMimeTypeSizeLimit(
-								companyId, groupId, mimeType)))));
+						MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+							mimeType,
+							_dlSizeLimitConfigurationProvider.
+								getCompanyMimeTypeSizeLimit(companyId)),
+						MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+							mimeType,
+							_dlSizeLimitConfigurationProvider.
+								getGroupMimeTypeSizeLimit(groupId))))));
 	}
 
 	@Override
 	public Map<String, Long> getMimeTypeSizeLimit(long groupId) {
-		long companyId = _getCompanyId(groupId);
-
 		Map<String, Long> mimeTypeSizeLimit = new HashMap<>(
-			_dlSizeLimitConfigurationHelper.getGroupMimeTypeSizeLimit(
-				companyId, groupId));
+			_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+				groupId));
 
 		Map<String, Long> companyMimeTypeSizeLimit =
-			_dlSizeLimitConfigurationHelper.getCompanyMimeTypeSizeLimit(
-				companyId);
+			_dlSizeLimitConfigurationProvider.getCompanyMimeTypeSizeLimit(
+				_getCompanyId(groupId));
 
 		companyMimeTypeSizeLimit.forEach(
 			(key, value) -> mimeTypeSizeLimit.merge(
 				key, value, (value1, value2) -> _min(value1, value2)));
 
 		Map<String, Long> systemMimeTypeSizeLimit =
-			_dlSizeLimitConfigurationHelper.getSystemMimeTypeSizeLimit();
+			_dlSizeLimitConfigurationProvider.getSystemMimeTypeSizeLimit();
 
 		systemMimeTypeSizeLimit.forEach(
 			(key, value) -> mimeTypeSizeLimit.merge(
@@ -426,12 +427,12 @@ public final class DLValidatorImpl implements DLValidator {
 		return _min(
 			_uploadServletRequestConfigurationProvider.getMaxSize(),
 			_min(
-				_dlSizeLimitConfigurationHelper.getSystemFileMaxSize(),
+				_dlSizeLimitConfigurationProvider.getSystemFileMaxSize(),
 				_min(
-					_dlSizeLimitConfigurationHelper.getCompanyFileMaxSize(
+					_dlSizeLimitConfigurationProvider.getCompanyFileMaxSize(
 						companyId),
-					_dlSizeLimitConfigurationHelper.getGroupFileMaxSize(
-						companyId, groupId))));
+					_dlSizeLimitConfigurationProvider.getGroupFileMaxSize(
+						groupId))));
 	}
 
 	private long _min(long a, long b) {
@@ -507,7 +508,7 @@ public final class DLValidatorImpl implements DLValidator {
 	private volatile DLConfiguration _dlConfiguration;
 
 	@Reference
-	private DLSizeLimitConfigurationHelper _dlSizeLimitConfigurationHelper;
+	private DLSizeLimitConfigurationProvider _dlSizeLimitConfigurationProvider;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

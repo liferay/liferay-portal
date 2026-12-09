@@ -9,13 +9,11 @@ import com.liferay.document.library.internal.configuration.DLConfigurationScopeK
 import com.liferay.document.library.internal.configuration.DLSizeLimitConfiguration;
 import com.liferay.document.library.internal.util.MimeTypeSizeLimitUtil;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
-import com.liferay.petra.string.CharPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.Dictionary;
@@ -61,17 +59,6 @@ public class DLSizeLimitConfigurationHelper {
 		return Collections.unmodifiableMap(entry.getValue());
 	}
 
-	public long getCompanyMimeTypeSizeLimit(long companyId, String mimeType) {
-		if (Validator.isNull(mimeType)) {
-			return 0;
-		}
-
-		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
-			_getCompanyEntry(companyId);
-
-		return _getMimeTypeSizeLimit(mimeType, entry.getValue());
-	}
-
 	public long getGroupFileMaxSize(long companyId, long groupId) {
 		DLSizeLimitConfiguration dlSizeLimitConfiguration =
 			_getGroupDLSizeLimitConfiguration(companyId, groupId);
@@ -100,19 +87,6 @@ public class DLSizeLimitConfigurationHelper {
 			_getGroupEntry(companyId, groupId);
 
 		return Collections.unmodifiableMap(entry.getValue());
-	}
-
-	public long getGroupMimeTypeSizeLimit(
-		long companyId, long groupId, String mimeType) {
-
-		if (Validator.isNull(mimeType)) {
-			return 0;
-		}
-
-		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
-			_getGroupEntry(companyId, groupId);
-
-		return _getMimeTypeSizeLimit(mimeType, entry.getValue());
 	}
 
 	public long getSystemFileMaxSize() {
@@ -147,17 +121,6 @@ public class DLSizeLimitConfigurationHelper {
 			_configurationTrackerMap.getSystemService();
 
 		return Collections.unmodifiableMap(entry.getValue());
-	}
-
-	public long getSystemMimeTypeSizeLimit(String mimeType) {
-		if (Validator.isNull(mimeType)) {
-			return 0;
-		}
-
-		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
-			_configurationTrackerMap.getSystemService();
-
-		return _getMimeTypeSizeLimit(mimeType, entry.getValue());
 	}
 
 	@Activate
@@ -238,28 +201,6 @@ public class DLSizeLimitConfigurationHelper {
 		return _configurationTrackerMap.getService(
 			new DLConfigurationScopeKey(companyId, groupId),
 			new DLConfigurationScopeKey(companyId));
-	}
-
-	private long _getMimeTypeSizeLimit(
-		String mimeType, Map<String, Long> mimeTypeSizeLimits) {
-
-		long sizeLimit = mimeTypeSizeLimits.getOrDefault(mimeType, 0L);
-
-		if (sizeLimit != 0) {
-			return sizeLimit;
-		}
-
-		return mimeTypeSizeLimits.getOrDefault(_getType(mimeType) + "/*", 0L);
-	}
-
-	private String _getType(String mimeType) {
-		int index = mimeType.indexOf(CharPool.SLASH);
-
-		if (index < 0) {
-			return mimeType;
-		}
-
-		return mimeType.substring(0, index);
 	}
 
 	private ConfigurationTrackerMap

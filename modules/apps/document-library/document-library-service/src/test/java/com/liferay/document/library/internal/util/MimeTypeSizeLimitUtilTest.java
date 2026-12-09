@@ -8,6 +8,9 @@ package com.liferay.document.library.internal.util;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Collections;
+import java.util.Map;
+
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -22,6 +25,34 @@ public class MimeTypeSizeLimitUtilTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testGetMimeTypeSizeLimit() {
+		Map<String, Long> mimeTypeSizeLimits = Map.of(
+			"image/*", 1234L, "image/png", 5678L);
+
+		Assert.assertEquals(
+			1234,
+			MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+				"image/jpg", mimeTypeSizeLimits));
+		Assert.assertEquals(
+			5678,
+			MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+				"image/png", mimeTypeSizeLimits));
+		Assert.assertEquals(
+			0,
+			MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+				"text/plain", mimeTypeSizeLimits));
+		Assert.assertEquals(
+			0,
+			MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+				null, mimeTypeSizeLimits));
+
+		Assert.assertEquals(
+			0,
+			MimeTypeSizeLimitUtil.getMimeTypeSizeLimit(
+				"image/png", Collections.emptyMap()));
+	}
 
 	@Test
 	public void testParseInvalidInput() {

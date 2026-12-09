@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.document.library.internal.configuration.helper.test;
+package com.liferay.document.library.internal.configuration.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.configuration.DLSizeLimitConfigurationProvider;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -18,7 +18,9 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
+import java.util.Collections;
 import java.util.Dictionary;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -36,7 +38,7 @@ import org.osgi.service.cm.ManagedServiceFactory;
  * @author Adolfo Pérez
  */
 @RunWith(Arquillian.class)
-public class DLSizeLimitConfigurationHelperTest {
+public class DLSizeLimitConfigurationProviderTest {
 
 	@ClassRule
 	@Rule
@@ -56,7 +58,9 @@ public class DLSizeLimitConfigurationHelperTest {
 					).build())) {
 
 			Assert.assertEquals(
-				1234, _getCompanyMimeTypeSizeLimit("image/png"));
+				Map.of("image/png", 1234L),
+				_dlSizeLimitConfigurationProvider.getCompanyMimeTypeSizeLimit(
+					TestPropsValues.getCompanyId()));
 		}
 	}
 
@@ -72,7 +76,10 @@ public class DLSizeLimitConfigurationHelperTest {
 						"mimeTypeSizeLimit", new String[0]
 					).build())) {
 
-			Assert.assertEquals(0, _getCompanyMimeTypeSizeLimit("image/png"));
+			Assert.assertEquals(
+				Collections.emptyMap(),
+				_dlSizeLimitConfigurationProvider.getCompanyMimeTypeSizeLimit(
+					TestPropsValues.getCompanyId()));
 		}
 	}
 
@@ -87,7 +94,9 @@ public class DLSizeLimitConfigurationHelperTest {
 					).build())) {
 
 			Assert.assertEquals(
-				1234, _getCompanyMimeTypeSizeLimit("image/png"));
+				Map.of("image/*", 1234L),
+				_dlSizeLimitConfigurationProvider.getCompanyMimeTypeSizeLimit(
+					TestPropsValues.getCompanyId()));
 		}
 	}
 
@@ -105,9 +114,9 @@ public class DLSizeLimitConfigurationHelperTest {
 					).build())) {
 
 			Assert.assertEquals(
-				1234, _getCompanyMimeTypeSizeLimit("image/jpg"));
-			Assert.assertEquals(
-				5678, _getCompanyMimeTypeSizeLimit("image/png"));
+				Map.of("image/*", 1234L, "image/png", 5678L),
+				_dlSizeLimitConfigurationProvider.getCompanyMimeTypeSizeLimit(
+					TestPropsValues.getCompanyId()));
 		}
 	}
 
@@ -123,7 +132,10 @@ public class DLSizeLimitConfigurationHelperTest {
 						"mimeTypeSizeLimit", new String[0]
 					).build())) {
 
-			Assert.assertEquals(0, _getGroupMimeTypeSizeLimit("image/png"));
+			Assert.assertEquals(
+				Collections.emptyMap(),
+				_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+					TestPropsValues.getGroupId()));
 		}
 	}
 
@@ -139,7 +151,10 @@ public class DLSizeLimitConfigurationHelperTest {
 						"mimeTypeSizeLimit", new String[] {"image/png:1234"}
 					).build())) {
 
-			Assert.assertEquals(1234, _getGroupMimeTypeSizeLimit("image/png"));
+			Assert.assertEquals(
+				Map.of("image/png", 1234L),
+				_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+					TestPropsValues.getGroupId()));
 		}
 	}
 
@@ -150,7 +165,9 @@ public class DLSizeLimitConfigurationHelperTest {
 				"mimeTypeSizeLimit", new String[] {"image/*:1234"}
 			).build(),
 			() -> Assert.assertEquals(
-				1234, _getGroupMimeTypeSizeLimit("image/png")));
+				Map.of("image/*", 1234L),
+				_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+					TestPropsValues.getGroupId())));
 	}
 
 	@Test
@@ -166,7 +183,10 @@ public class DLSizeLimitConfigurationHelperTest {
 						new String[] {"image/*:1234", "image/png:5678"}
 					).build())) {
 
-			Assert.assertEquals(5678, _getGroupMimeTypeSizeLimit("image/png"));
+			Assert.assertEquals(
+				Map.of("image/*", 1234L, "image/png", 5678L),
+				_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+					TestPropsValues.getGroupId()));
 		}
 	}
 
@@ -184,9 +204,9 @@ public class DLSizeLimitConfigurationHelperTest {
 					).build())) {
 
 			Assert.assertEquals(
-				5678,
-				_getGroupMimeTypeSizeLimit(
-					GroupConstants.DEFAULT_PARENT_GROUP_ID, "image/png"));
+				Map.of("image/*", 1234L, "image/png", 5678L),
+				_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+					GroupConstants.DEFAULT_PARENT_GROUP_ID));
 		}
 	}
 
@@ -195,12 +215,12 @@ public class DLSizeLimitConfigurationHelperTest {
 		throws Exception {
 
 		Bundle bundle = FrameworkUtil.getBundle(
-			DLSizeLimitConfigurationHelperTest.class);
+			DLSizeLimitConfigurationProviderTest.class);
 
 		BundleContext bundleContext = bundle.getBundleContext();
 
-		Bundle dlSizeLimitConfigurationHelperBundle = FrameworkUtil.getBundle(
-			_dlSizeLimitConfigurationHelper.getClass());
+		Bundle dlSizeLimitConfigurationProviderBundle = FrameworkUtil.getBundle(
+			_dlSizeLimitConfigurationProvider.getClass());
 
 		for (ServiceReference<ManagedServiceFactory> serviceReference :
 				bundleContext.getServiceReferences(
@@ -208,7 +228,7 @@ public class DLSizeLimitConfigurationHelperTest {
 					"(service.pid=com.liferay.document.library.internal." +
 						"configuration.DLSizeLimitConfiguration.scoped)")) {
 
-			if (!dlSizeLimitConfigurationHelperBundle.equals(
+			if (!dlSizeLimitConfigurationProviderBundle.equals(
 					serviceReference.getBundle())) {
 
 				continue;
@@ -226,29 +246,6 @@ public class DLSizeLimitConfigurationHelperTest {
 		}
 	}
 
-	private long _getCompanyMimeTypeSizeLimit(String mimeType)
-		throws Exception {
-
-		return ReflectionTestUtil.invoke(
-			_dlSizeLimitConfigurationHelper, "getCompanyMimeTypeSizeLimit",
-			new Class<?>[] {long.class, String.class},
-			TestPropsValues.getCompanyId(), mimeType);
-	}
-
-	private long _getGroupMimeTypeSizeLimit(long groupId, String mimeType)
-		throws Exception {
-
-		return ReflectionTestUtil.invoke(
-			_dlSizeLimitConfigurationHelper, "getGroupMimeTypeSizeLimit",
-			new Class<?>[] {long.class, long.class, String.class},
-			TestPropsValues.getCompanyId(), groupId, mimeType);
-	}
-
-	private long _getGroupMimeTypeSizeLimit(String mimeType) throws Exception {
-		return _getGroupMimeTypeSizeLimit(
-			TestPropsValues.getGroupId(), mimeType);
-	}
-
 	private <E extends Exception> void _withGroupConfiguration(
 			Dictionary<String, Object> properties,
 			UnsafeRunnable<E> unsafeRunnable)
@@ -263,7 +260,8 @@ public class DLSizeLimitConfigurationHelperTest {
 			properties.put("companyId", TestPropsValues.getCompanyId());
 			properties.put("groupId", TestPropsValues.getGroupId());
 
-			_getGroupMimeTypeSizeLimit("image/png");
+			_dlSizeLimitConfigurationProvider.getGroupMimeTypeSizeLimit(
+				TestPropsValues.getGroupId());
 
 			_forEachManagedServiceFactory(
 				managedServiceFactory -> managedServiceFactory.updated(
@@ -277,10 +275,7 @@ public class DLSizeLimitConfigurationHelperTest {
 		}
 	}
 
-	@Inject(
-		filter = "component.name=com.liferay.document.library.internal.configuration.helper.DLSizeLimitConfigurationHelper",
-		type = Inject.NoType.class
-	)
-	private Object _dlSizeLimitConfigurationHelper;
+	@Inject
+	private DLSizeLimitConfigurationProvider _dlSizeLimitConfigurationProvider;
 
 }
