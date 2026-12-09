@@ -202,7 +202,7 @@ export class LaunchesPage {
 			await this.page.reload();
 
 			await expect(this.publishedButton).toBeDisabled({timeout: 1000});
-		}).toPass();
+		}).toPass({timeout: 30000});
 
 		await waitForPageToBeLoaded(this.page);
 	}
