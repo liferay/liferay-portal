@@ -349,7 +349,9 @@ test(
 				hasText: objectEntry3.title,
 			});
 
-			await workflowTaskRow.getByRole('button').click();
+			await workflowTaskRow
+				.getByRole('button', {name: `${objectEntry3.title} Actions`})
+				.click();
 
 			await page.getByRole('menuitem', {name: 'Approve'}).click();
 
