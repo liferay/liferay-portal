@@ -307,8 +307,8 @@ public class LayoutMarkdownFilterTest {
 			_group.getGroupId(), Arrays.asList(LocaleUtil.SPAIN, LocaleUtil.US),
 			LocaleUtil.US);
 
-		String englishHeading = RandomTestUtil.randomString();
-		String spanishHeading = RandomTestUtil.randomString();
+		String usHeading = RandomTestUtil.randomString();
+		String esHeading = RandomTestUtil.randomString();
 
 		Layout layout = _addLayout(
 			JSONUtil.put(
@@ -317,10 +317,9 @@ public class LayoutMarkdownFilterTest {
 				JSONUtil.put(
 					"element-text",
 					JSONUtil.put(
-						LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
-						spanishHeading
+						LocaleUtil.toLanguageId(LocaleUtil.SPAIN), esHeading
 					).put(
-						LocaleUtil.toLanguageId(LocaleUtil.US), englishHeading
+						LocaleUtil.toLanguageId(LocaleUtil.US), usHeading
 					))
 			).toString(),
 			StringBundler.concat(
@@ -329,39 +328,37 @@ public class LayoutMarkdownFilterTest {
 				RandomTestUtil.randomString(), "</h1>"),
 			true);
 
-		String spanishFriendlyURL =
-			StringPool.SLASH + RandomTestUtil.randomString();
+		String friendlyURL = StringPool.SLASH + RandomTestUtil.randomString();
 
 		_layoutFriendlyURLLocalService.updateLayoutFriendlyURL(
 			TestPropsValues.getUserId(), TestPropsValues.getCompanyId(),
-			_group.getGroupId(), layout.getPlid(), false, spanishFriendlyURL,
+			_group.getGroupId(), layout.getPlid(), false, friendlyURL,
 			LocaleUtil.toLanguageId(LocaleUtil.SPAIN), new ServiceContext());
 
 		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
 
-		Assert.assertNotEquals(
-			spanishFriendlyURL, updatedLayout.getFriendlyURL());
+		Assert.assertNotEquals(friendlyURL, updatedLayout.getFriendlyURL());
 
-		String spanishRequestURI = StringBundler.concat(
-			"/web", _group.getFriendlyURL(), spanishFriendlyURL, ".md");
+		String requestURI = StringBundler.concat(
+			"/web", _group.getFriendlyURL(), friendlyURL, ".md");
 
-		String markdown = _getContent(spanishRequestURI);
+		String markdown = _getContent(requestURI);
 
-		Assert.assertFalse(markdown.contains(spanishHeading));
-		Assert.assertTrue(markdown.contains("# " + englishHeading));
+		Assert.assertFalse(markdown.contains(esHeading));
+		Assert.assertTrue(markdown.contains("# " + usHeading));
 
 		markdown = _getContent(
-			_getMockHttpServletRequest(LocaleUtil.SPAIN, spanishRequestURI));
+			_getMockHttpServletRequest(LocaleUtil.SPAIN, requestURI));
 
-		Assert.assertFalse(markdown.contains(englishHeading));
-		Assert.assertTrue(markdown.contains("# " + spanishHeading));
+		Assert.assertFalse(markdown.contains(usHeading));
+		Assert.assertTrue(markdown.contains("# " + esHeading));
 
 		markdown = _getContent(
 			_getMockHttpServletRequest(
 				LocaleUtil.SPAIN, _getRequestURI(layout)));
 
-		Assert.assertFalse(markdown.contains(englishHeading));
-		Assert.assertTrue(markdown.contains("# " + spanishHeading));
+		Assert.assertFalse(markdown.contains(usHeading));
+		Assert.assertTrue(markdown.contains("# " + esHeading));
 	}
 
 	private void _testDoFilterWithRepublishedLayout() throws Exception {
