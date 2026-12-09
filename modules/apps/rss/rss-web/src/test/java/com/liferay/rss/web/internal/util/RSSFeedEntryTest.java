@@ -41,17 +41,6 @@ public class RSSFeedEntryTest {
 	@Test
 	@TestInfo("LPD-119584")
 	public void testGetSanitizedContent() throws Exception {
-		String randomString = RandomTestUtil.randomString();
-
-		SyndEntry syndEntry = new SyndEntryImpl();
-
-		SyndContent syndContent = new SyndContentImpl();
-
-		syndContent.setType("text/html");
-		syndContent.setValue("<b>" + randomString + "</b>");
-
-		syndEntry.setDescription(syndContent);
-
 		RSSFeed rssFeed = Mockito.mock(RSSFeed.class);
 
 		SyndFeed syndFeed = new SyndFeedImpl();
@@ -69,6 +58,18 @@ public class RSSFeedEntryTest {
 		).thenReturn(
 			syndFeed
 		);
+
+		SyndEntry syndEntry = new SyndEntryImpl();
+
+		SyndContent syndContent = new SyndContentImpl();
+
+		syndContent.setType("text/html");
+
+		String randomString = RandomTestUtil.randomString();
+
+		syndContent.setValue("<b>" + randomString + "</b>");
+
+		syndEntry.setDescription(syndContent);
 
 		RSSFeedEntry rssFeedEntry = new RSSFeedEntry(
 			rssFeed, syndEntry, Mockito.mock(ThemeDisplay.class));
