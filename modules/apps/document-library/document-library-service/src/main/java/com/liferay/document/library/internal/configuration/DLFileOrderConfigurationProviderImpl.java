@@ -6,13 +6,22 @@
 package com.liferay.document.library.internal.configuration;
 
 import com.liferay.document.library.configuration.DLFileOrderConfigurationProvider;
-import com.liferay.document.library.internal.configuration.admin.service.DLFileOrderManagedServiceFactory;
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 
-import org.osgi.service.cm.ManagedServiceFactory;
+import java.util.Dictionary;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -24,65 +33,92 @@ public class DLFileOrderConfigurationProviderImpl
 
 	@Override
 	public String getCompanyOrderByColumn(long companyId) {
-		if (_dlFileOrderManagedServiceFactory == null) {
-			_dlFileOrderManagedServiceFactory =
-				(DLFileOrderManagedServiceFactory)_managedServiceFactory;
-		}
+		DLFileOrderConfiguration dlFileOrderConfiguration =
+			_getCompanyDLFileOrderConfiguration(companyId);
 
-		return _dlFileOrderManagedServiceFactory.getCompanyOrderByColumn(
-			companyId);
+		return dlFileOrderConfiguration.orderByColumn();
 	}
 
 	@Override
 	public String getCompanySortBy(long companyId) {
-		if (_dlFileOrderManagedServiceFactory == null) {
-			_dlFileOrderManagedServiceFactory =
-				(DLFileOrderManagedServiceFactory)_managedServiceFactory;
-		}
+		DLFileOrderConfiguration dlFileOrderConfiguration =
+			_getCompanyDLFileOrderConfiguration(companyId);
 
-		return _dlFileOrderManagedServiceFactory.getCompanySortBy(companyId);
+		return dlFileOrderConfiguration.sortBy();
 	}
 
 	@Override
 	public String getGroupOrderByColumn(long groupId) {
-		if (_dlFileOrderManagedServiceFactory == null) {
-			_dlFileOrderManagedServiceFactory =
-				(DLFileOrderManagedServiceFactory)_managedServiceFactory;
-		}
+		DLFileOrderConfiguration dlFileOrderConfiguration =
+			_getGroupDLFileOrderConfiguration(_getCompanyId(groupId), groupId);
 
-		return _dlFileOrderManagedServiceFactory.getGroupOrderByColumn(
-			_getCompanyId(groupId), groupId);
+		return dlFileOrderConfiguration.orderByColumn();
 	}
 
 	@Override
 	public String getGroupSortBy(long groupId) {
-		if (_dlFileOrderManagedServiceFactory == null) {
-			_dlFileOrderManagedServiceFactory =
-				(DLFileOrderManagedServiceFactory)_managedServiceFactory;
-		}
+		DLFileOrderConfiguration dlFileOrderConfiguration =
+			_getGroupDLFileOrderConfiguration(_getCompanyId(groupId), groupId);
 
-		return _dlFileOrderManagedServiceFactory.getGroupSortBy(
-			_getCompanyId(groupId), groupId);
+		return dlFileOrderConfiguration.sortBy();
 	}
 
 	@Override
 	public String getSystemOrderByColumn() {
-		if (_dlFileOrderManagedServiceFactory == null) {
-			_dlFileOrderManagedServiceFactory =
-				(DLFileOrderManagedServiceFactory)_managedServiceFactory;
-		}
+		DLFileOrderConfiguration dlFileOrderConfiguration =
+			_configurationTrackerMap.getSystemService();
 
-		return _dlFileOrderManagedServiceFactory.getSystemOrderByColumn();
+		return dlFileOrderConfiguration.orderByColumn();
 	}
 
 	@Override
 	public String getSystemSortBy() {
-		if (_dlFileOrderManagedServiceFactory == null) {
-			_dlFileOrderManagedServiceFactory =
-				(DLFileOrderManagedServiceFactory)_managedServiceFactory;
-		}
+		DLFileOrderConfiguration dlFileOrderConfiguration =
+			_configurationTrackerMap.getSystemService();
 
-		return _dlFileOrderManagedServiceFactory.getSystemSortBy();
+		return dlFileOrderConfiguration.sortBy();
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, DLFileOrderConfiguration.class,
+				(dictionary, emitter) -> {
+					long companyId = GetterUtil.getLong(
+						dictionary.get("companyId"));
+
+					if (companyId == CompanyConstants.SYSTEM) {
+						return;
+					}
+
+					emitter.emit(
+						new DLConfigurationScopeKey(
+							companyId,
+							GetterUtil.getLong(
+								dictionary.get("groupId"),
+								GroupConstants.DEFAULT_PARENT_GROUP_ID)));
+				},
+				this::_createConfigurable);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_configurationTrackerMap.close();
+	}
+
+	private DLFileOrderConfiguration _createConfigurable(
+		Dictionary<String, ?> dictionary) {
+
+		return ConfigurableUtil.createConfigurable(
+			DLFileOrderConfiguration.class, dictionary);
+	}
+
+	private DLFileOrderConfiguration _getCompanyDLFileOrderConfiguration(
+		long companyId) {
+
+		return _configurationTrackerMap.getService(
+			new DLConfigurationScopeKey(companyId));
 	}
 
 	private long _getCompanyId(long groupId) {
@@ -95,14 +131,19 @@ public class DLFileOrderConfigurationProviderImpl
 		return CompanyThreadLocal.getCompanyId();
 	}
 
-	private DLFileOrderManagedServiceFactory _dlFileOrderManagedServiceFactory;
+	private DLFileOrderConfiguration _getGroupDLFileOrderConfiguration(
+		long companyId, long groupId) {
+
+		return _configurationTrackerMap.getService(
+			new DLConfigurationScopeKey(companyId, groupId),
+			new DLConfigurationScopeKey(companyId));
+	}
+
+	private ConfigurationTrackerMap
+		<DLConfigurationScopeKey, DLFileOrderConfiguration>
+			_configurationTrackerMap;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference(
-		target = "(component.name=com.liferay.document.library.internal.configuration.admin.service.DLFileOrderManagedServiceFactory)"
-	)
-	private ManagedServiceFactory _managedServiceFactory;
 
 }

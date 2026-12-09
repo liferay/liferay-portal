@@ -7,6 +7,7 @@ package com.liferay.document.library.internal.configuration.admin.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.configuration.DLFileOrderConfigurationProvider;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -24,6 +25,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
 import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
@@ -68,6 +73,41 @@ public class DLFileOrderConfigurationProviderTest {
 		).build();
 	}
 
+	private void _forEachManagedServiceFactory(
+			UnsafeConsumer<ManagedServiceFactory, Exception> unsafeConsumer)
+		throws Exception {
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			DLFileOrderConfigurationProviderTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		Bundle dlFileOrderConfigurationProviderBundle = FrameworkUtil.getBundle(
+			_dlFileOrderConfigurationProvider.getClass());
+
+		for (ServiceReference<ManagedServiceFactory> serviceReference :
+				bundleContext.getServiceReferences(
+					ManagedServiceFactory.class,
+					"(service.pid=" + _CONFIGURATION_CLASS_NAME + ".scoped)")) {
+
+			if (!dlFileOrderConfigurationProviderBundle.equals(
+					serviceReference.getBundle())) {
+
+				continue;
+			}
+
+			ManagedServiceFactory managedServiceFactory =
+				bundleContext.getService(serviceReference);
+
+			try {
+				unsafeConsumer.accept(managedServiceFactory);
+			}
+			finally {
+				bundleContext.ungetService(serviceReference);
+			}
+		}
+	}
+
 	private <E extends Exception> void _withCompanyConfiguration(
 			String orderByColumn, String sortBy,
 			UnsafeRunnable<E> unsafeRunnable)
@@ -87,17 +127,22 @@ public class DLFileOrderConfigurationProviderTest {
 		throws Exception {
 
 		String pid =
-			"com.liferay.document.library.internal.configuration." +
-				"DLFileOrderConfiguration.scoped~" +
-					RandomTestUtil.randomString();
+			_CONFIGURATION_CLASS_NAME + ".scoped~" +
+				RandomTestUtil.randomString();
+
+		_dlFileOrderConfigurationProvider.getGroupOrderByColumn(
+			TestPropsValues.getGroupId());
 
 		try {
-			_managedServiceFactory.updated(pid, properties);
+			_forEachManagedServiceFactory(
+				managedServiceFactory -> managedServiceFactory.updated(
+					pid, properties));
 
 			unsafeRunnable.run();
 		}
 		finally {
-			_managedServiceFactory.deleted(pid);
+			_forEachManagedServiceFactory(
+				managedServiceFactory -> managedServiceFactory.deleted(pid));
 		}
 	}
 
@@ -115,12 +160,11 @@ public class DLFileOrderConfigurationProviderTest {
 		_withConfiguration(properties, unsafeRunnable);
 	}
 
+	private static final String _CONFIGURATION_CLASS_NAME =
+		"com.liferay.document.library.internal.configuration." +
+			"DLFileOrderConfiguration";
+
 	@Inject
 	private DLFileOrderConfigurationProvider _dlFileOrderConfigurationProvider;
-
-	@Inject(
-		filter = "component.name=com.liferay.document.library.internal.configuration.admin.service.DLFileOrderManagedServiceFactory"
-	)
-	private ManagedServiceFactory _managedServiceFactory;
 
 }
