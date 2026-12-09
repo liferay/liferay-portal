@@ -22,7 +22,10 @@ import com.liferay.commerce.product.service.CommerceChannelLocalServiceUtil;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderNoteLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -86,6 +89,9 @@ public class EditCommerceOrderMVCActionCommandTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
+
+		_layout = LayoutTestUtil.addTypePortletLayout(_group);
+
 		_user = UserTestUtil.addUser();
 
 		ServiceContext serviceContext =
@@ -204,16 +210,16 @@ public class EditCommerceOrderMVCActionCommandTest {
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 				new MockLiferayPortletActionRequest();
 
-			ThemeDisplay themeDisplay = new ThemeDisplay();
+			ThemeDisplay themeDisplay = ContentLayoutTestUtil.getThemeDisplay(
+				_companyLocalService.getCompany(_group.getCompanyId()), _group,
+				_layout);
 
-			themeDisplay.setCompany(
-				_companyLocalService.getCompany(_group.getCompanyId()));
 			themeDisplay.setPermissionChecker(
 				PermissionThreadLocal.getPermissionChecker());
-			themeDisplay.setScopeGroupId(_group.getGroupId());
-			themeDisplay.setSiteGroupId(_group.getGroupId());
 			themeDisplay.setUser(user);
 
+			mockLiferayPortletActionRequest.setAttribute(
+				WebKeys.LAYOUT, _layout);
 			mockLiferayPortletActionRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
 
@@ -249,6 +255,7 @@ public class EditCommerceOrderMVCActionCommandTest {
 	private CompanyLocalService _companyLocalService;
 
 	private Group _group;
+	private Layout _layout;
 
 	@Inject(
 		filter = "mvc.command.name=/commerce_open_order_content/edit_commerce_order",
