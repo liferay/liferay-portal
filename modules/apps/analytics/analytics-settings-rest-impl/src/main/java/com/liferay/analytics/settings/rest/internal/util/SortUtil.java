@@ -33,7 +33,7 @@ public class SortUtil {
 			columns.add(!sort.isReverse());
 		}
 
-		return new IgnoreCaseOrderByComparator<>(columns.toArray(), locale);
+		return new IgnoreCaseOrderByComparator(columns.toArray(), locale);
 	}
 
 }

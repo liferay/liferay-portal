@@ -5,7 +5,7 @@
 
 package com.liferay.analytics.settings.rest.internal.util.comparator;
 
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.util.CollatorUtil;
 import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -15,11 +15,12 @@ import com.liferay.portal.kernel.util.Validator;
 import java.text.Collator;
 
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * @author Thiago Buarque
  */
-public class IgnoreCaseOrderByComparator<T> extends OrderByComparator<T> {
+public class IgnoreCaseOrderByComparator extends OrderByComparator<Group> {
 
 	public IgnoreCaseOrderByComparator(Object[] columns, Locale locale) {
 		if ((columns.length == 0) || ((columns.length % 2) != 0)) {
@@ -32,14 +33,15 @@ public class IgnoreCaseOrderByComparator<T> extends OrderByComparator<T> {
 	}
 
 	@Override
-	public int compare(T object1, T object2) {
+	public int compare(Group group1, Group group2) {
+		Map<String, Object> modelAttributes1 = group1.getModelAttributes();
+		Map<String, Object> modelAttributes2 = group2.getModelAttributes();
+
 		for (int i = 0; i < _columns.length; i += 2) {
 			String columnName = String.valueOf(_columns[i]);
 
-			Object columnValue1 = BeanPropertiesUtil.getObjectSilent(
-				object1, columnName);
-			Object columnValue2 = BeanPropertiesUtil.getObjectSilent(
-				object2, columnName);
+			Object columnValue1 = modelAttributes1.get(columnName);
+			Object columnValue2 = modelAttributes2.get(columnName);
 
 			int value;
 
