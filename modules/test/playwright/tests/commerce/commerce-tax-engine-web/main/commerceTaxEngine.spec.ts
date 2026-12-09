@@ -529,3 +529,88 @@ test('COMMERCE-6263 Configure tax properties at channel level', async ({
 		}
 	}
 });
+
+test(
+	'Show the channel currency code as text in the tax rate setting dialog',
+	{tag: '@LPD-119543'},
+	async ({
+		apiHelpers,
+		commerceAdminChannelDetailsPage,
+		commerceAdminChannelsPage,
+		page,
+		taxRateSettingPage,
+	}) => {
+		const currencyCode = '<img src=x onerror=alert(document.domain)>';
+		const tableName = 'Tax Calculations';
+
+		await test.step('Store markup as the channel currency code', async () => {
+			const site =
+				await apiHelpers.headlessAdminUser.getSiteByFriendlyUrlPath(
+					'guest'
+				);
+
+			const channel =
+				await apiHelpers.headlessCommerceAdminChannel.postChannel({
+					siteGroupId: site.id,
+				});
+
+			await commerceAdminChannelsPage.goto();
+
+			await (
+				await commerceAdminChannelsPage.channelsTableRowLink(
+					channel.name
+				)
+			).click();
+
+			await commerceAdminChannelDetailsPage.channelCurrencySelect.evaluate(
+				(select: HTMLSelectElement, value: string) => {
+					select.options[select.selectedIndex].value = value;
+				},
+				currencyCode
+			);
+
+			await commerceAdminChannelDetailsPage.saveButton.click();
+
+			await waitForAlert(page);
+		});
+
+		await test.step('Activate the by address tax method', async () => {
+			await (
+				await commerceAdminChannelDetailsPage.generalCommerceAdminChannelTableLink(
+					'By Address'
+				)
+			).click();
+
+			await (
+				await commerceAdminChannelDetailsPage.activeToggle(tableName)
+			).check();
+			await (
+				await commerceAdminChannelDetailsPage.frameSaveButton(
+					false,
+					tableName
+				)
+			).click();
+
+			await waitForAlert(
+				commerceAdminChannelDetailsPage.sidePanelFrameLocator
+			);
+		});
+
+		await test.step('Open the add tax rate setting dialog and assert the currency code is text', async () => {
+			await (
+				await commerceAdminChannelDetailsPage.taxRateSettingsTab(
+					tableName
+				)
+			).click();
+			await (
+				await commerceAdminChannelDetailsPage.addTaxRateSettingButton(
+					tableName
+				)
+			).click();
+
+			await expect(taxRateSettingPage.amountSuffix).toHaveText(
+				currencyCode
+			);
+		});
+	}
+);

@@ -7,16 +7,21 @@ import {test} from '@playwright/test';
 
 import {NewTaxCategoryPage} from '../pages/commerce/commerce-tax-engine-web/NewTaxCategoryPage';
 import {TaxCategoriesPage} from '../pages/commerce/commerce-tax-engine-web/TaxCategoriesPage';
+import {TaxRateSettingPage} from '../pages/commerce/commerce-tax-engine-web/TaxRateSettingPage';
 
 const taxCategoriesPageTest = test.extend<{
 	newTaxCategoryPage: NewTaxCategoryPage;
 	taxCategoriesPage: TaxCategoriesPage;
+	taxRateSettingPage: TaxRateSettingPage;
 }>({
 	newTaxCategoryPage: async ({page}, use) => {
 		await use(new NewTaxCategoryPage(page));
 	},
 	taxCategoriesPage: async ({page}, use) => {
 		await use(new TaxCategoriesPage(page));
+	},
+	taxRateSettingPage: async ({page}, use) => {
+		await use(new TaxRateSettingPage(page));
 	},
 });
 
