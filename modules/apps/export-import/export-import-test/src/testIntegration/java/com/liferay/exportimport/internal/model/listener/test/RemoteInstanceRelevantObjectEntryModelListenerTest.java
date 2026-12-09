@@ -107,28 +107,22 @@ public class RemoteInstanceRelevantObjectEntryModelListenerTest {
 
 	@After
 	public void tearDown() throws Exception {
-		ObjectEntry remoteInstanceObjectEntry =
+		ObjectEntry remoteImportProcessObjectEntry =
 			_objectEntryLocalService.fetchObjectEntry(
-				_remoteInstanceObjectEntry.getObjectEntryId());
+				_remoteImportProcessObjectEntry.getObjectEntryId());
 
-		if (remoteInstanceObjectEntry != null) {
+		if (remoteImportProcessObjectEntry != null) {
 
 			// The remote instance cannot be deleted while it has remote imports
 			// in progress
 
 			_objectEntryLocalService.partialUpdateObjectEntry(
 				TestPropsValues.getUserId(),
-				_remoteImportProcessObjectEntry.getObjectEntryId(), 0,
+				remoteImportProcessObjectEntry.getObjectEntryId(), 0,
 				HashMapBuilder.<String, Serializable>put(
 					"importStatus", BackgroundTaskConstants.STATUS_FAILED
 				).build(),
 				ServiceContextTestUtil.getServiceContext());
-
-			// The rule would delete the remote instance without its remote
-			// import processes
-
-			_objectEntryLocalService.deleteObjectEntry(
-				remoteInstanceObjectEntry);
 		}
 
 		Group group = _groupLocalService.getCompanyGroup(
@@ -250,6 +244,8 @@ public class RemoteInstanceRelevantObjectEntryModelListenerTest {
 	private ObjectEntryLocalService _objectEntryLocalService;
 
 	private ObjectEntry _remoteImportProcessObjectEntry;
+
+	@DeleteAfterTestRun
 	private ObjectEntry _remoteInstanceObjectEntry;
 
 }

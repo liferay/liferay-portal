@@ -107,12 +107,6 @@ public class RemoteImportProcessRelevantObjectEntryModelListenerTest {
 
 	@After
 	public void tearDown() throws Exception {
-
-		// The rule would delete the remote instance without its remote import
-		// processes
-
-		_objectEntryLocalService.deleteObjectEntry(_remoteInstanceObjectEntry);
-
 		Group group = _groupLocalService.getCompanyGroup(
 			TestPropsValues.getCompanyId());
 
@@ -180,6 +174,7 @@ public class RemoteImportProcessRelevantObjectEntryModelListenerTest {
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
 
+	@DeleteAfterTestRun
 	private ObjectEntry _remoteInstanceObjectEntry;
 
 }
