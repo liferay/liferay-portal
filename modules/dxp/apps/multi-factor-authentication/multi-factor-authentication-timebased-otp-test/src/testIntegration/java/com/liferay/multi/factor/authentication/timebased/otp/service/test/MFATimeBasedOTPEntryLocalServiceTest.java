@@ -123,6 +123,28 @@ public class MFATimeBasedOTPEntryLocalServiceTest {
 	}
 
 	@Test
+	public void testResetFailedAttempts() throws Exception {
+		_mfaTimeBasedOTPEntryLocalService.addTimeBasedOTPEntry(
+			_user.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+
+		_mfaTimeBasedOTPEntryLocalService.updateAttempts(
+			_user.getUserId(), RandomTestUtil.randomString(), false);
+
+		_mfaTimeBasedOTPEntryLocalService.resetFailedAttempts(
+			_user.getUserId());
+
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry =
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				_user.getUserId());
+
+		Assert.assertEquals(0, mfaTimeBasedOTPEntry.getFailedAttempts());
+		Assert.assertNull(mfaTimeBasedOTPEntry.getLastFailDate());
+		Assert.assertEquals(
+			StringPool.BLANK, mfaTimeBasedOTPEntry.getLastFailIP());
+	}
+
+	@Test
 	public void testUpdateAlgorithm() throws Exception {
 		_mfaTimeBasedOTPEntryLocalService.addTimeBasedOTPEntry(
 			_user.getUserId(), RandomTestUtil.randomString(),
