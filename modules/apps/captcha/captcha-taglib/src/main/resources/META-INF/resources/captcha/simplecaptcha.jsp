@@ -27,6 +27,8 @@ String namespace = portletDisplay.getNamespace();
 
 	url = HttpComponentsUtil.addParameter(url, "captchaId", captchaId);
 	url = HttpComponentsUtil.addParameter(url, "t", String.valueOf(System.currentTimeMillis()));
+
+	boolean useNamespace = Validator.isNotNull(PortalUtil.getPortletId(request));
 	%>
 
 	<div class="<%= cssClass %>" data-captcha-id="<%= HtmlUtil.escapeAttribute(captchaId) %>">
@@ -42,8 +44,8 @@ String namespace = portletDisplay.getNamespace();
 			url="javascript:void(0);"
 		/>
 
-		<aui:input name="captchaId" type="hidden" value="<%= captchaId %>" />
-		<aui:input aria-describedby='<%= namespace + "captchaError" %>' class="form-control" ignoreRequestValue="<%= true %>" label="text-verification" name="captchaText" required="<%= true %>" size="10" type="text" value="" />
+		<aui:input name="captchaId" type="hidden" useNamespace="<%= useNamespace %>" value="<%= captchaId %>" />
+		<aui:input aria-describedby='<%= namespace + "captchaError" %>' class="form-control" ignoreRequestValue="<%= true %>" label="text-verification" name="captchaText" required="<%= true %>" size="10" type="text" useNamespace="<%= useNamespace %>" value="" />
 
 		<c:if test="<%= Validator.isNotNull(errorMessage) %>">
 			<p class="font-weight-semi-bold mt-1 text-danger" id="<%= namespace %>captchaError">
