@@ -63,6 +63,7 @@ import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.journal.service.JournalArticleLocalServiceWrapper;
 import com.liferay.journal.service.JournalFolderLocalServiceUtil;
+import com.liferay.journal.test.util.JournalArticleTestUtil;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.journal.util.JournalContent;
 import com.liferay.layout.test.util.LayoutTestUtil;
@@ -660,7 +661,7 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 		Assert.assertEquals(
 			1,
-			JournalArticleLocalServiceUtil.getArticlesCount(
+			JournalArticleTestUtil.getArticlesCount(
 				importedGroup.getGroupId()));
 
 		JournalArticle groupArticle =
@@ -726,7 +727,7 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 		Assert.assertEquals(
 			1,
-			JournalArticleLocalServiceUtil.getArticlesCount(
+			JournalArticleTestUtil.getArticlesCount(
 				importedGroup.getGroupId()));
 
 		JournalArticle groupArticle =
@@ -997,7 +998,7 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 		Assert.assertEquals(
 			2,
-			JournalArticleLocalServiceUtil.getArticlesCount(
+			JournalArticleTestUtil.getArticlesCount(
 				importedGroup.getGroupId()));
 	}
 
@@ -1281,7 +1282,7 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 		Assert.assertEquals(
 			2,
-			JournalArticleLocalServiceUtil.getArticlesCount(
+			JournalArticleTestUtil.getArticlesCount(
 				importedGroup.getGroupId()));
 
 		_assertAssetCategory(parentAssetCategory, article1.getUuid());
@@ -1336,7 +1337,7 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 		Assert.assertEquals(
 			1,
-			JournalArticleLocalServiceUtil.getArticlesCount(
+			JournalArticleTestUtil.getArticlesCount(
 				importedGroup.getGroupId()));
 
 		Assert.assertNotNull(
@@ -1748,7 +1749,7 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 		Assert.assertEquals(
 			1,
-			JournalArticleLocalServiceUtil.getArticlesCount(
+			JournalArticleTestUtil.getArticlesCount(
 				importedGroup.getGroupId()));
 
 		JournalArticle groupArticle =

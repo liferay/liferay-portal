@@ -34,6 +34,7 @@ import com.liferay.exportimport.kernel.staging.constants.StagingConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalService;
+import com.liferay.journal.test.util.JournalArticleTestUtil;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.test.util.LayoutTestUtil;
@@ -786,8 +787,7 @@ public class StagingImplTest {
 		enableLocalStaging(false);
 
 		Assert.assertEquals(
-			1,
-			_journalArticleLocalService.getArticlesCount(_group.getGroupId()));
+			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
 
 		Map<String, String[]> parameterMap =
 			ExportImportConfigurationParameterMapFactoryUtil.

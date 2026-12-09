@@ -15,6 +15,7 @@ import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
+import com.liferay.journal.test.util.JournalArticleTestUtil;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.NoSuchGroupException;
@@ -154,7 +155,7 @@ public class SystemEventTest {
 
 			Assert.assertEquals(
 				0,
-				JournalArticleLocalServiceUtil.getArticlesCount(
+				JournalArticleTestUtil.getArticlesCount(
 					_liveGroup.getGroupId()));
 
 			journalArticle = journalArticles.get(0);
@@ -234,8 +235,7 @@ public class SystemEventTest {
 
 		Assert.assertEquals(
 			0,
-			JournalArticleLocalServiceUtil.getArticlesCount(
-				_liveGroup.getGroupId()));
+			JournalArticleTestUtil.getArticlesCount(_liveGroup.getGroupId()));
 
 		JournalArticle firstJournalArticle = journalArticles.get(0);
 

@@ -29,6 +29,7 @@ import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalArticleService;
 import com.liferay.journal.service.JournalFolderLocalService;
+import com.liferay.journal.test.util.JournalArticleTestUtil;
 import com.liferay.journal.test.util.JournalFolderFixture;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.journal.util.comparator.ArticleIDComparator;
@@ -2566,8 +2567,7 @@ public class JournalArticleServiceTest {
 				ddmStructure.getStructureId(), ddmStructure));
 
 		Assert.assertEquals(
-			1,
-			_journalArticleLocalService.getArticlesCount(_group.getGroupId()));
+			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
 	}
 
 	private void _testAddArticleDefaultValuesWithoutUpdatePermission()
@@ -2583,8 +2583,7 @@ public class JournalArticleServiceTest {
 				ddmStructure.getStructureId(), ddmStructure));
 
 		Assert.assertEquals(
-			1,
-			_journalArticleLocalService.getArticlesCount(_group.getGroupId()));
+			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
 	}
 
 	private void _testDeleteArticleDefaultValues() throws Exception {
