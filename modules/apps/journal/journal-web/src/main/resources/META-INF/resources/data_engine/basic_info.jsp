@@ -21,7 +21,7 @@ if (ddmStructure != null) {
 
 <aui:model-context bean="<%= ddmStructure %>" model="<%= DDMStructure.class %>" />
 
-<aui:input disabled="<%= journalEditDDMStructuresDisplayContext.isStructureKeyInputDisabled() %>" name="structureKey" />
+<aui:input disabled="<%= journalEditDDMStructuresDisplayContext.isStructureKeyInputDisabled() %>" name="structureKey" type="text" value="<%= (ddmStructure != null) ? ddmStructure.getStructureKey() : StringPool.BLANK %>" />
 
 <aui:input activeLanguageIds="<%= journalEditDDMStructuresDisplayContext.getAvailableLanguageIds() %>" defaultLanguageId="<%= (ddmForm == null) ? LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()): LocaleUtil.toLanguageId(ddmForm.getDefaultLocale()) %>" languagesDropdownDirection="downleft" localized="<%= true %>" name="description" type="text" />
 
