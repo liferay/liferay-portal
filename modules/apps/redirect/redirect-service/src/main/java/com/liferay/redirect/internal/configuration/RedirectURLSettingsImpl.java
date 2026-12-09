@@ -5,33 +5,24 @@
 
 package com.liferay.redirect.internal.configuration;
 
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.redirect.RedirectURLSettings;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 
 import java.util.Dictionary;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Constants;
-import org.osgi.framework.ServiceRegistration;
-import org.osgi.service.cm.ConfigurationException;
-import org.osgi.service.cm.ManagedServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 
 /**
  * @author Drew Brokke
  */
-@Component(
-	configurationPid = "com.liferay.redirect.internal.configuration.RedirectURLConfiguration",
-	service = RedirectURLSettings.class
-)
+@Component(service = RedirectURLSettings.class)
 public class RedirectURLSettingsImpl implements RedirectURLSettings {
 
 	@Override
@@ -67,83 +58,40 @@ public class RedirectURLSettingsImpl implements RedirectURLSettings {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
+	protected void activate(BundleContext bundleContext) {
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, RedirectURLConfiguration.class,
+				(dictionary, emitter) -> {
+					long companyId = GetterUtil.getLong(
+						dictionary.get("companyId"));
 
-		modified(properties);
-
-		_serviceRegistration = bundleContext.registerService(
-			ManagedServiceFactory.class, new RedirectURLManagedServiceFactory(),
-			MapUtil.singletonDictionary(
-				Constants.SERVICE_PID,
-				"com.liferay.redirect.internal.configuration." +
-					"RedirectURLConfiguration.scoped"));
+					if (companyId != CompanyConstants.SYSTEM) {
+						emitter.emit(companyId);
+					}
+				},
+				this::_createConfigurable);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceRegistration.unregister();
+		_configurationTrackerMap.close();
 	}
 
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_systemRedirectURLConfiguration = ConfigurableUtil.createConfigurable(
-			RedirectURLConfiguration.class, properties);
+	private RedirectURLConfiguration _createConfigurable(
+		Dictionary<String, ?> dictionary) {
+
+		return ConfigurableUtil.createConfigurable(
+			RedirectURLConfiguration.class, dictionary);
 	}
 
 	private RedirectURLConfiguration _getCompanyRedirectURLConfiguration(
 		long companyId) {
 
-		return _companyConfigurationBeans.getOrDefault(
-			companyId, _systemRedirectURLConfiguration);
+		return _configurationTrackerMap.getService(companyId);
 	}
 
-	private final Map<Long, RedirectURLConfiguration>
-		_companyConfigurationBeans = new ConcurrentHashMap<>();
-	private final Map<String, Long> _companyIds = new ConcurrentHashMap<>();
-	private ServiceRegistration<ManagedServiceFactory> _serviceRegistration;
-	private volatile RedirectURLConfiguration _systemRedirectURLConfiguration;
-
-	private class RedirectURLManagedServiceFactory
-		implements ManagedServiceFactory {
-
-		@Override
-		public void deleted(String pid) {
-			_unmapPid(pid);
-		}
-
-		@Override
-		public String getName() {
-			return "com.liferay.redirect.internal.configuration." +
-				"RedirectURLConfiguration.scoped";
-		}
-
-		@Override
-		public void updated(String pid, Dictionary<String, ?> dictionary)
-			throws ConfigurationException {
-
-			_unmapPid(pid);
-
-			long companyId = GetterUtil.getLong(
-				dictionary.get("companyId"), CompanyConstants.SYSTEM);
-
-			if (companyId != CompanyConstants.SYSTEM) {
-				_companyConfigurationBeans.put(
-					companyId,
-					ConfigurableUtil.createConfigurable(
-						RedirectURLConfiguration.class, dictionary));
-				_companyIds.put(pid, companyId);
-			}
-		}
-
-		private void _unmapPid(String pid) {
-			Long companyId = _companyIds.remove(pid);
-
-			if (companyId != null) {
-				_companyConfigurationBeans.remove(companyId);
-			}
-		}
-
-	}
+	private ConfigurationTrackerMap<Long, RedirectURLConfiguration>
+		_configurationTrackerMap;
 
 }
