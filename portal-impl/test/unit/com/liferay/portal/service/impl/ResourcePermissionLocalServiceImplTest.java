@@ -6,8 +6,13 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.SAXReader;
+import com.liferay.portal.model.impl.ContactImpl;
+import com.liferay.portal.model.impl.GroupImpl;
+import com.liferay.portal.model.impl.LayoutImpl;
+import com.liferay.portal.model.impl.OrganizationImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.xml.SAXReaderImpl;
 
@@ -23,6 +28,39 @@ public class ResourcePermissionLocalServiceImplTest {
 	@ClassRule
 	public static LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testGetGroupId() {
+		ResourcePermissionLocalServiceImpl resourcePermissionLocalServiceImpl =
+			new ResourcePermissionLocalServiceImpl();
+
+		Assert.assertEquals(
+			0,
+			resourcePermissionLocalServiceImpl.getGroupId(new ContactImpl()));
+
+		LayoutImpl layoutImpl = new LayoutImpl();
+
+		layoutImpl.setGroupId(1);
+
+		Assert.assertEquals(
+			1, resourcePermissionLocalServiceImpl.getGroupId(layoutImpl));
+
+		Assert.assertEquals(
+			0,
+			resourcePermissionLocalServiceImpl.getGroupId(
+				new OrganizationImpl() {
+
+					@Override
+					public Group getGroup() {
+						Group group = new GroupImpl();
+
+						group.setGroupId(2);
+
+						return group;
+					}
+
+				}));
+	}
 
 	@Test
 	public void testQueryHintsIndex() throws Exception {
