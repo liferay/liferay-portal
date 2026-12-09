@@ -50,7 +50,7 @@ public class HighlightsImpl implements Highlights {
 	@Deprecated
 	@Override
 	public FieldConfigBuilder fieldConfigBuilder() {
-		return new FieldConfigImpl.FieldConfigBuilderImpl(null);
+		return new FieldConfig.Builder(null);
 	}
 
 	@Override

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.highlight;
 
+import com.liferay.portal.search.highlight.FieldConfig;
 import com.liferay.portal.search.highlight.FieldConfigBuilder;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
 
@@ -19,7 +20,7 @@ public class FieldConfigBuilderFactoryImpl
 
 	@Override
 	public FieldConfigBuilder builder(String fieldName) {
-		return new FieldConfigImpl.FieldConfigBuilderImpl(fieldName);
+		return new FieldConfig.Builder(fieldName);
 	}
 
 }
