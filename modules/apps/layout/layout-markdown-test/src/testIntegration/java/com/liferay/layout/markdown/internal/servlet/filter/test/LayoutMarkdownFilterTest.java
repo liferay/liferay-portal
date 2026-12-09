@@ -103,11 +103,11 @@ public class LayoutMarkdownFilterTest {
 	@Test
 	@TestInfo("LPD-118941")
 	public void testDoFilterWithDisabledFeatureFlag() throws Exception {
-		Layout layout = _addLayout(
-			"<h1>" + RandomTestUtil.randomString() + "</h1>", true);
-
 		Assert.assertEquals(
-			_CHAIN_CONTENT, _getContent(_getRequestURI(layout)));
+			_CHAIN_CONTENT,
+			_getContent(
+				"<h1>" + RandomTestUtil.randomString() + "</h1>", true,
+				StringPool.BLANK));
 	}
 
 	private void _addFragmentEntryLinkToLayout(
@@ -178,6 +178,14 @@ public class LayoutMarkdownFilterTest {
 		return _getContent(new MockHttpServletRequest("GET", requestURI));
 	}
 
+	private String _getContent(
+			String html, boolean markdownEnabled, String prefix)
+		throws Exception {
+
+		return _getContent(
+			_getRequestURI(_addLayout(html, markdownEnabled), prefix));
+	}
+
 	private MockHttpServletRequest _getMockHttpServletRequest(
 		Locale locale, String requestURI) {
 
@@ -191,8 +199,13 @@ public class LayoutMarkdownFilterTest {
 	}
 
 	private String _getRequestURI(Layout layout) {
+		return _getRequestURI(layout, StringPool.BLANK);
+	}
+
+	private String _getRequestURI(Layout layout, String prefix) {
 		return StringBundler.concat(
-			"/web", _group.getFriendlyURL(), layout.getFriendlyURL(), ".md");
+			prefix, "/web", _group.getFriendlyURL(), layout.getFriendlyURL(),
+			".md");
 	}
 
 	private void _testDoFilter() throws Exception {
@@ -274,22 +287,19 @@ public class LayoutMarkdownFilterTest {
 	}
 
 	private void _testDoFilterWithDisabledMarkdown() throws Exception {
-		Layout layout = _addLayout(
-			"<h1>" + RandomTestUtil.randomString() + "</h1>", false);
-
-		Assert.assertEquals(
-			_CHAIN_CONTENT, _getContent(_getRequestURI(layout)));
-	}
-
-	private void _testDoFilterWithInvalidPathPrefix() throws Exception {
-		Layout layout = _addLayout(
-			"<h1>" + RandomTestUtil.randomString() + "</h1>", true);
-
 		Assert.assertEquals(
 			_CHAIN_CONTENT,
 			_getContent(
-				StringPool.SLASH + RandomTestUtil.randomString() +
-					_getRequestURI(layout)));
+				"<h1>" + RandomTestUtil.randomString() + "</h1>", false,
+				StringPool.BLANK));
+	}
+
+	private void _testDoFilterWithInvalidPathPrefix() throws Exception {
+		Assert.assertEquals(
+			_CHAIN_CONTENT,
+			_getContent(
+				"<h1>" + RandomTestUtil.randomString() + "</h1>", true,
+				StringPool.SLASH + RandomTestUtil.randomString()));
 	}
 
 	private void _testDoFilterWithLocalizedFriendlyURL() throws Exception {
