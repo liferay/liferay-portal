@@ -40,8 +40,11 @@ export async function getWorkflowTasksAssignedToMe({
 	}>(fetchUrl);
 
 	if (data) {
+		const languageId = Liferay.ThemeDisplay.getLanguageId();
+
 		const assetTypes = objectDefinitions.map(
-			(item) => item.label[item.defaultLanguageId]
+			(item) =>
+				item.label[languageId] ?? item.label[item.defaultLanguageId]
 		);
 
 		const filteredWorkflowTasks = data.items.filter(
