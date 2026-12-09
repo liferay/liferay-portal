@@ -20,15 +20,17 @@ function getDefaultSection(
 	actions: ActionsMap,
 	defaultSection: DefaultSection
 ): PermissionsSection {
+	const params = {actions};
+
 	if (defaultSection === 'contents') {
-		return new ContentsDefaultPermissionSection(actions);
+		return new ContentsDefaultPermissionSection(params);
 	}
 
 	if (defaultSection === 'files') {
-		return new FilesDefaultPermissionSection(actions);
+		return new FilesDefaultPermissionSection(params);
 	}
 
-	return new SubfoldersDefaultPermissionSection(actions);
+	return new SubfoldersDefaultPermissionSection(params);
 }
 
 function getOwnSection(

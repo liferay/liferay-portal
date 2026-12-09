@@ -3,21 +3,16 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {
-	Action,
-	ActionsMap,
-	DefaultAssetTypes,
-} from '../../default_permission/DefaultPermissionTypes';
-import {PermissionsSection} from '../PermissionsPageConfig';
+import {DefaultAssetTypes} from '../../default_permission/DefaultPermissionTypes';
+import BaseDefaultPermissionsSection, {
+	DefaultPermissionsSectionParams,
+} from './BaseDefaultPermissionsSection';
 
-export default class FilesDefaultPermissionSection
-	implements PermissionsSection
-{
-	readonly actions: Action[];
+export default class FilesDefaultPermissionSection extends BaseDefaultPermissionsSection {
 	readonly key = 'files';
 	readonly label = Liferay.Language.get('files');
 
-	constructor(actions: ActionsMap) {
-		this.actions = actions[DefaultAssetTypes.L_FILES] || [];
+	constructor(params: DefaultPermissionsSectionParams) {
+		super(params, {assetType: DefaultAssetTypes.L_FILES});
 	}
 }
