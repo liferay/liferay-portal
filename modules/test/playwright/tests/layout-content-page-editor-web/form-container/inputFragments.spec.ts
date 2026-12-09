@@ -25,6 +25,7 @@ import {pageManagementSiteTest} from '../../../fixtures/pageManagementSiteTest';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import fillAndClickOutside from '../../../utils/fillAndClickOutside';
 import getRandomString from '../../../utils/getRandomString';
+import getBasicWebContentStructureId from '../../../utils/structured-content/getBasicWebContentStructureId';
 import {getObjectERC} from '../../setup/page-management-site/main/utils/getObjectERC';
 import {goToObjectEntity} from '../../setup/page-management-site/main/utils/goToObjectEntity';
 import getFormContainerDefinition from '../main/utils/getFormContainerDefinition';
@@ -54,9 +55,16 @@ test.describe('Captcha Fragment', () => {
 	test(
 		'The user could see an error message when submit a form with wrong captcha verification code',
 		{
-			tag: ['@LPS-151402', '@LPS-155168'],
+			tag: ['@LPD-120264', '@LPS-151402', '@LPS-155168'],
 		},
-		async ({apiHelpers, page, pageEditorPage, pageManagementSite}) => {
+		async ({
+			apiHelpers,
+			displayPageTemplatesPage,
+			page,
+			pageEditorPage,
+			pageManagementSite,
+			site,
+		}) => {
 
 			// Create a page with a form fragment with a captcha fragment
 
@@ -113,6 +121,69 @@ test.describe('Captcha Fragment', () => {
 			await expect(
 				page.getByText('CAPTCHA verification failed. Please try again.')
 			).toBeVisible();
+
+			// Create a web content display page template with a form fragment with a captcha fragment
+
+			const className =
+				await apiHelpers.jsonWebServicesClassName.fetchClassName(
+					'com.liferay.journal.model.JournalArticle'
+				);
+
+			const displayPageTemplateName = getRandomString();
+
+			await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addDisplayPageLayoutPageTemplateEntry(
+				{
+					classNameId: className.classNameId,
+					classTypeKey: 'BASIC-WEB-CONTENT',
+					groupId: site.id,
+					name: displayPageTemplateName,
+				}
+			);
+
+			await displayPageTemplatesPage.goto(site.friendlyUrlPath);
+
+			await displayPageTemplatesPage.editTemplate(
+				displayPageTemplateName
+			);
+
+			await pageEditorPage.addFragment(
+				'Form Components',
+				'Form Container'
+			);
+
+			await pageEditorPage.mapFormFragment(
+				await pageEditorPage.getFragmentId('Form Container'),
+				'Lemon',
+				['Lemon Size']
+			);
+
+			await pageEditorPage.addFragment(
+				'Form Components',
+				'CAPTCHA',
+				page.locator('.page-editor__form .page-editor__container')
+			);
+
+			await displayPageTemplatesPage.publishTemplate();
+
+			// Go to the display page of a new web content and assert the captcha input is not namespaced
+
+			const structuredContent =
+				await apiHelpers.headlessDelivery.postStructuredContent({
+					contentStructureId:
+						await getBasicWebContentStructureId(apiHelpers),
+					datePublished: null,
+					siteId: site.id,
+					title: getRandomString(),
+				});
+
+			await page.goto(
+				`/web${site.friendlyUrlPath}/e/${displayPageTemplateName}/${className.classNameId}/${structuredContent.id}`
+			);
+
+			await expect(page.getByLabel('Text Verification')).toHaveAttribute(
+				'name',
+				'captchaText'
+			);
 		}
 	);
 });
