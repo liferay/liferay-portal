@@ -16,16 +16,11 @@ import org.osgi.service.component.annotations.Reference;
  * @author Shuyang Zhou
  */
 @Component(service = PanelApp.class)
-public class PanelAppPortletId2 extends BasePanelApp {
+public class PanelAppPortletId extends BasePanelApp {
 
 	@Override
 	public Portlet getPortlet() {
 		return _portlet;
-	}
-
-	@Override
-	public String getPortletId() {
-		return FooPortletKeys.BAR;
 	}
 
 	@Reference(target = "(jakarta.portlet.name=" + FooPortletKeys.FOO + ")")

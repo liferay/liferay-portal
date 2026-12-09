@@ -1161,10 +1161,7 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
 	public void testPanelAppPortletId() throws Exception {
-		test("PanelAppPortletId1.testjava");
-		test("PanelAppPortletId2.testjava");
-		test("PanelAppPortletId3.testjava");
-		test("PanelAppPortletId4.testjava");
+		test("PanelAppPortletId.testjava");
 	}
 
 	@Test
