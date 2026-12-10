@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -348,6 +348,104 @@ describe('OrderableTable', () => {
 		await userEvent.click(screen.getByRole('menuitem', {name: 'Remove'}));
 
 		expect(onClick).toHaveBeenCalledWith({item: TWO_ITEMS[0]});
+	});
+
+	it('moves a row from its menu', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		const openMenu = (name: string) =>
+			userEvent.click(
+				within(getRow(name)).getByRole('button', {name: 'actions'})
+			);
+
+		await openMenu('One');
+
+		expect(
+			screen.getAllByRole('menuitem').map((item) => item.textContent)
+		).toEqual(['move-down', 'move-to-bottom']);
+
+		await userEvent.click(
+			screen.getByRole('menuitem', {name: 'move-to-bottom'})
+		);
+
+		expect(getRowNames()).toEqual(['Two', 'Three', 'One']);
+		expect(onOrderChange).toHaveBeenLastCalledWith({
+			items: [THREE_ITEMS[1], THREE_ITEMS[2], THREE_ITEMS[0]],
+			order: ['two', 'three', 'one'],
+		});
+
+		await openMenu('Three');
+
+		// Move to Top and Move to Bottom would repeat Move Up and Move Down
+
+		expect(
+			screen.getAllByRole('menuitem').map((item) => item.textContent)
+		).toEqual(['move-up', 'move-down']);
+
+		await userEvent.keyboard('{Escape}');
+		await openMenu('One');
+
+		expect(
+			screen.getAllByRole('menuitem').map((item) => item.textContent)
+		).toEqual(['move-to-top', 'move-up']);
+
+		await userEvent.click(
+			screen.getByRole('menuitem', {name: 'move-to-top'})
+		);
+
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+		expect(onOrderChange).toHaveBeenCalledTimes(2);
+	});
+
+	it('shows the moves before the row actions', async () => {
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				actions={[{label: 'Remove', onClick: jest.fn()}]}
+			/>
+		);
+
+		await userEvent.click(
+			within(getRow('Two')).getByRole('button', {name: 'actions'})
+		);
+
+		expect(
+			screen.getAllByRole('menuitem').map((item) => item.textContent)
+		).toEqual(['move-up', 'Remove']);
+	});
+
+	it('shows no moves for items that cannot move', async () => {
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				actions={[{label: 'Remove', onClick: jest.fn()}]}
+				isItemMovable={(item: IItem) => item.id === 'two'}
+			/>
+		);
+
+		await userEvent.click(
+			within(getRow('One')).getByRole('button', {name: 'actions'})
+		);
+
+		expect(
+			screen.getAllByRole('menuitem').map((item) => item.textContent)
+		).toEqual(['Remove']);
+	});
+
+	it('shows no menu when nothing can move and there are no actions', () => {
+		render(<OrderableTable {...DEFAULT_PROPS} items={[TWO_ITEMS[0]]} />);
+
+		expect(
+			screen.queryByRole('button', {name: 'actions'})
+		).not.toBeInTheDocument();
 	});
 
 	it('has no accessibility violations without search and header', async () => {
