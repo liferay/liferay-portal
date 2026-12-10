@@ -107,6 +107,15 @@ public class LayoutCDNCacheTagsContributor
 		return Layout.class;
 	}
 
+	@Override
+	protected long getClassPK(Layout layout) {
+		if (layout.isDraftLayout()) {
+			return layout.getClassPK();
+		}
+
+		return layout.getPlid();
+	}
+
 	private CDNPurgeMode _getCDNPurgeMode(
 		Layout layout, Layout originalLayout) {
 
