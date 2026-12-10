@@ -115,10 +115,6 @@ public class PortletPreferencesPortletConfigurationImporterImpl
 		long companyId, String portletId,
 		PortletPreferences portletPreferences) {
 
-		if (!ExportImportThreadLocal.isStagingInProcess()) {
-			return;
-		}
-
 		ExportImportPortletPreferencesProcessor
 			exportImportPortletPreferencesProcessor =
 				ExportImportPortletPreferencesProcessorRegistryUtil.
@@ -130,17 +126,23 @@ public class PortletPreferencesPortletConfigurationImporterImpl
 		}
 
 		try {
-			List<Capability> importCapabilities =
-				exportImportPortletPreferencesProcessor.getImportCapabilities();
+			boolean staging = ExportImportThreadLocal.isStagingInProcess();
 
-			if (ListUtil.isNotEmpty(importCapabilities)) {
-				for (Capability importCapability : importCapabilities) {
-					importCapability.process(companyId, portletPreferences);
+			if (staging) {
+				List<Capability> importCapabilities =
+					exportImportPortletPreferencesProcessor.
+						getImportCapabilities();
+
+				if (ListUtil.isNotEmpty(importCapabilities)) {
+					for (Capability importCapability : importCapabilities) {
+						importCapability.process(companyId, portletPreferences);
+					}
 				}
 			}
 
 			exportImportPortletPreferencesProcessor.
-				processImportPortletPreferences(companyId, portletPreferences);
+				processImportPortletPreferences(
+					companyId, portletPreferences, staging);
 		}
 		catch (PortletDataException portletDataException) {
 			ReflectionUtil.throwException(portletDataException);
