@@ -15,7 +15,7 @@ spec:
         encryption:
             defaultKmsKeyName: {{ $cmkKeyId | quote }}
         {{- end }}
-        forceDestroy: {{ $forceDestroy }}
+        forceDestroy: true
         labels:
             {{- merge (dict "component" "search-snapshots") $labels $snapshots.tags | toYaml | nindent 12 }}
         location: {{ $region }}

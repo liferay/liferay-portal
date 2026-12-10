@@ -19,7 +19,7 @@ metadata:
     namespace: {{ $namespace }}
 spec:
     forProvider:
-        forceDestroy: {{ $forceDestroy }}
+        forceDestroy: {{ or $forceDestroy (ne $dataPlane $activeDataPlane) }}
         region: {{ $env.region }}
         tags:
             {{- with $storage.tags }}

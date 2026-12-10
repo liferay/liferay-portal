@@ -162,7 +162,7 @@ metadata:
     namespace: {{ $namespace }}
 spec:
     forProvider:
-        forceDestroy: {{ $forceDestroy }}
+        forceDestroy: true
         path: {{ $env.crossplaneIamPath }}
         permissionsBoundary: {{ $env.crossplaneIamBoundaryArn }}
     managementPolicies: {{ $managementPolicies }}
