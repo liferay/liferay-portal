@@ -11,7 +11,6 @@ import com.liferay.headless.object.dto.v1_0.ObjectEntryFolder;
 import com.liferay.headless.object.dto.v1_0.ParentObjectEntryFolderBrief;
 import com.liferay.headless.object.dto.v1_0.Status;
 import com.liferay.headless.object.dto.v1_0.SystemProperties;
-import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.entry.folder.subscription.util.ObjectEntryFolderSubscriptionUtil;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
@@ -89,7 +88,8 @@ public class ObjectEntryFolderDTOConverter
 			featureFlagEnabled &&
 			((subscribedAncestorObjectEntryFolder != null) ||
 			 ObjectEntryFolderSubscriptionUtil.isSubscribedToObjectEntryFolder(
-				 objectEntryFolder.getCompanyId(), objectEntryFolder.getGroupId(),
+				 objectEntryFolder.getCompanyId(),
+				 objectEntryFolder.getGroupId(),
 				 objectEntryFolder.getObjectEntryFolderId(),
 				 dtoConverterContext.getUserId()));
 
@@ -296,18 +296,12 @@ public class ObjectEntryFolderDTOConverter
 						parentObjectEntryFolder.getLabelMap()));
 				setParentObjectEntryFolderId(
 					() -> {
-						long parentParentObjectEntryFolderId =
-							parentObjectEntryFolder.
-								getParentObjectEntryFolderId();
-
-						if (parentParentObjectEntryFolderId ==
-								ObjectEntryFolderConstants.
-									PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT) {
-
+						if (parentObjectEntryFolder.isRoot()) {
 							return null;
 						}
 
-						return parentParentObjectEntryFolderId;
+						return parentObjectEntryFolder.
+							getParentObjectEntryFolderId();
 					});
 				setTitle(parentObjectEntryFolder::getName);
 			}
