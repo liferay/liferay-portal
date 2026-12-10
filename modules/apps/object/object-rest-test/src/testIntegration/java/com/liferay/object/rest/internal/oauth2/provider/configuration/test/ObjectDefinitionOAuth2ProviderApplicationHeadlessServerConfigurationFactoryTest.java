@@ -95,7 +95,7 @@ public class
 	public void testPublishObjectDefinitionAfterConfiguration()
 		throws Exception {
 
-		String name = "AAA" + RandomTestUtil.randomString() + "aaa";
+		String name = ObjectDefinitionTestUtil.getRandomName();
 
 		String osgiJaxRsName = "c_" + StringUtil.toLowerCase(name);
 
