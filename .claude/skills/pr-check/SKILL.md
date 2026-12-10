@@ -173,6 +173,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Append Replacement Loop](validations/branch/append-replacement-loop.md) (static)
 
+1. [Blank Property to String](validations/branch/blank-property-to-string.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
