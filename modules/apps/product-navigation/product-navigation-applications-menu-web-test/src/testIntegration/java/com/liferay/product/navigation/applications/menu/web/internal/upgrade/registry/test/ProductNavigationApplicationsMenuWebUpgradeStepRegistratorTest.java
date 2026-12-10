@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.product.navigation.applications.menu.web.internal.upgrade.v1_0_0.test;
+package com.liferay.product.navigation.applications.menu.web.internal.upgrade.registry.test;
 
 import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
@@ -37,7 +37,7 @@ import org.junit.runner.RunWith;
  * @author Mario Leandro
  */
 @RunWith(Arquillian.class)
-public class HomeResourcePermissionUpgradeProcessTest {
+public class ProductNavigationApplicationsMenuWebUpgradeStepRegistratorTest {
 
 	@ClassRule
 	@Rule
@@ -90,7 +90,7 @@ public class HomeResourcePermissionUpgradeProcessTest {
 			Assert.assertFalse(
 				_hasResourcePermission(
 					name, ActionKeys.ACCESS_IN_CONTROL_PANEL));
-			Assert.assertTrue(_hasResourcePermission(name, ActionKeys.VIEW));
+			Assert.assertFalse(_hasResourcePermission(name, ActionKeys.VIEW));
 		}
 	}
 

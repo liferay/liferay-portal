@@ -5,12 +5,13 @@
 
 package com.liferay.product.navigation.applications.menu.web.internal.upgrade.registry;
 
-import com.liferay.portal.kernel.service.ResourceActionLocalService;
+import com.liferay.application.list.constants.ApplicationsMenuPortletKeys;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
+import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
-import com.liferay.product.navigation.applications.menu.web.internal.upgrade.v1_0_0.HomeResourcePermissionUpgradeProcess;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Mario Leandro
@@ -24,11 +25,14 @@ public class ProductNavigationApplicationsMenuWebUpgradeStepRegistrator
 		registry.registerInitialization();
 
 		registry.registerReleaseCreationUpgradeSteps(
-			new HomeResourcePermissionUpgradeProcess(
-				_resourceActionLocalService));
-	}
+			UpgradeProcessFactory.runSQL(
+				StringBundler.concat(
+					"delete from ResourcePermission where name in ('",
+					ApplicationsMenuPortletKeys.APPLICATIONS_HOME, "', '",
+					ApplicationsMenuPortletKeys.COMMERCE_HOME, "', '",
+					ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME, "')")));
 
-	@Reference
-	private ResourceActionLocalService _resourceActionLocalService;
+		registry.register("0.0.1", "1.0.0", new DummyUpgradeStep());
+	}
 
 }
