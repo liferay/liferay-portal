@@ -263,7 +263,7 @@ String forceReconsentURL = cookiesPreferenceHandlingConfigurationDisplayContext.
 		<div class="align-items-center d-flex flex-wrap">
 
 			<%
-			for (String icon : new String[] {"cookie", "shield-check", "unlock", "control-panel", "custom"}) {
+			for (String icon : CookiesPreferenceHandlingConfigurationConstants.FLOATING_ICONS) {
 			%>
 
 				<div class="align-items-center d-flex mb-3 mr-4">
