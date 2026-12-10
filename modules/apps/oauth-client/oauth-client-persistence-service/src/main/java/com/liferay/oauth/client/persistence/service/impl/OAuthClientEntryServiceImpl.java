@@ -11,9 +11,13 @@ import com.liferay.oauth.client.persistence.service.base.OAuthClientEntryService
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
+import com.liferay.portal.kernel.service.UserLocalService;
 
 import java.util.List;
 
@@ -42,10 +46,18 @@ public class OAuthClientEntryServiceImpl
 			int tokenConnectionTimeout, String tokenRequestParametersJSON)
 		throws PortalException {
 
+		PermissionChecker permissionChecker = getPermissionChecker();
+
 		ModelResourcePermissionUtil.check(
-			_oAuthClientEntryModelResourcePermission, getPermissionChecker(),
+			_oAuthClientEntryModelResourcePermission, permissionChecker,
 			GroupConstants.DEFAULT_LIVE_GROUP_ID, 0,
 			OAuthClientPersistenceActionKeys.ACTION_ADD_OAUTH_CLIENT_ENTRY);
+
+		User user = _userLocalService.getUser(userId);
+
+		if (user.getCompanyId() != permissionChecker.getCompanyId()) {
+			throw new PrincipalException();
+		}
 
 		return oAuthClientEntryLocalService.addOAuthClientEntry(
 			externalReferenceCode, userId, authRequestParametersJSON,
@@ -200,5 +212,8 @@ public class OAuthClientEntryServiceImpl
 	)
 	private ModelResourcePermission<OAuthClientEntry>
 		_oAuthClientEntryModelResourcePermission;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
