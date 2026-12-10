@@ -330,22 +330,13 @@ public class OAuth2ApplicationLocalServiceTest {
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					PropsValues.class, "FIPS_ENABLED", true)) {
 
-			String clientSecret = RandomTestUtil.randomString(14);
-
-			OAuth2Application oAuth2Application =
-				_oAuth2ApplicationLocalService.addOrUpdateOAuth2Application(
-					"ANALYTICS-CLOUD", _user.getUserId(), _user.getFullName(),
-					ListUtil.fromArray(GrantType.CLIENT_CREDENTIALS),
-					"client_secret_post", _user.getUserId(), null, 0,
-					clientSecret, null, null, null, 0, null,
-					RandomTestUtil.randomString(), null, null, false, null,
-					false, new ServiceContext());
+			OAuth2Application oAuth2Application = _fetchOAuth2Application(
+				"ANALYTICS-CLOUD");
 
 			_assertVerifyClientSecretKeepsPlaintext(
-				clientSecret, oAuth2Application);
-
-			_oAuth2ApplicationLocalService.deleteOAuth2Application(
-				oAuth2Application.getOAuth2ApplicationId());
+				_oAuth2ApplicationLocalService.getPlaintextClientSecret(
+					oAuth2Application),
+				oAuth2Application);
 		}
 	}
 
