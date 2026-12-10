@@ -5,6 +5,8 @@
 
 package com.liferay.portal.kernel.portlet;
 
+import com.liferay.portal.kernel.template.TemplateRestricted;
+
 import jakarta.portlet.PortletSession;
 
 import jakarta.servlet.http.HttpSession;
@@ -12,6 +14,7 @@ import jakarta.servlet.http.HttpSession;
 /**
  * @author Brian Wing Shun Chan
  */
+@TemplateRestricted
 public interface LiferayPortletSession extends PortletSession {
 
 	public static final String LAYOUT_SEPARATOR = "_LAYOUT_";
