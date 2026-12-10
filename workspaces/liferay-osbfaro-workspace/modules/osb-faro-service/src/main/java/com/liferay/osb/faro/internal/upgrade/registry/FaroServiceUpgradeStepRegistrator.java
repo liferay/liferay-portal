@@ -107,15 +107,9 @@ public class FaroServiceUpgradeStepRegistrator
 			new com.liferay.osb.faro.internal.upgrade.v12_0_0.
 				UpgradeFaroProjectUpgradeProcess());
 
-		registry.register(
-			"12.0.0", "13.0.0",
-			new com.liferay.osb.faro.internal.upgrade.v13_0_0.
-				UpgradeFaroUserUpgradeProcess());
+		registry.register("12.0.0", "13.0.0", new DummyUpgradeStep());
 
-		registry.register(
-			"13.0.0", "14.0.0",
-			new com.liferay.osb.faro.internal.upgrade.v14_0_0.
-				UpgradeFaroChannelUpgradeProcess());
+		registry.register("13.0.0", "14.0.0", new DummyUpgradeStep());
 
 		registry.register(
 			"14.0.0", "15.0.0",
