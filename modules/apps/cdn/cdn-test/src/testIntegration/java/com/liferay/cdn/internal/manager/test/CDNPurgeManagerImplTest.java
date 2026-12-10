@@ -72,6 +72,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Gianmarco Brunialti Masera
  */
+@FeatureFlag("LPD-107638")
 @RunWith(Arquillian.class)
 public class CDNPurgeManagerImplTest {
 
@@ -113,7 +114,6 @@ public class CDNPurgeManagerImplTest {
 		_httpServer.stop(0);
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeByCacheTags() throws Throwable {
@@ -177,7 +177,6 @@ public class CDNPurgeManagerImplTest {
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-120667")
 	public void testPurgeOnFragmentEntryLinkUpdate() throws Exception {
@@ -238,7 +237,6 @@ public class CDNPurgeManagerImplTest {
 		}
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-120667")
 	public void testPurgeOnLayoutDelete() throws Exception {
@@ -254,7 +252,6 @@ public class CDNPurgeManagerImplTest {
 			false, "layout" + layout.getPlid(), "group" + group.getGroupId());
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-120667")
 	public void testPurgeOnLayoutNavigationUpdate() throws Exception {
@@ -302,7 +299,6 @@ public class CDNPurgeManagerImplTest {
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeOnLayoutUpdate() throws Exception {
