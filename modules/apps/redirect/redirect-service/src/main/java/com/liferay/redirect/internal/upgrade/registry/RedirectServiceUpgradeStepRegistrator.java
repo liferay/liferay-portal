@@ -6,11 +6,15 @@
 package com.liferay.redirect.internal.upgrade.registry;
 
 import com.liferay.portal.configuration.upgrade.PrefsPropsToConfigurationUpgradeHelper;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.ResourceLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.upgrade.DummyUpgradeProcess;
 import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.redirect.internal.upgrade.v3_0_2.RedirectEntrySourceURLUpgradeProcess;
 import com.liferay.redirect.internal.upgrade.v3_0_3.RedirectPatternConfigurationUpgradeProcess;
+import com.liferay.redirect.internal.upgrade.v3_1_1.RedirectEntryUpgradeProcess;
 
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Component;
@@ -55,13 +59,34 @@ public class RedirectServiceUpgradeStepRegistrator
 			"3.0.3", "3.0.4",
 			new RedirectPatternConfigurationUpgradeProcess(
 				_configurationAdmin));
+
+		registry.register(
+			"3.0.4", "3.1.0",
+			UpgradeProcessFactory.addColumns(
+				"RedirectEntry", "priority INTEGER", "type_ INTEGER",
+				"userAgent VARCHAR(75) null"));
+
+		registry.register(
+			"3.1.0", "3.1.1",
+			new RedirectEntryUpgradeProcess(
+				_configurationAdmin, _groupLocalService, _resourceLocalService,
+				_userLocalService));
 	}
 
 	@Reference
 	private ConfigurationAdmin _configurationAdmin;
 
 	@Reference
+	private GroupLocalService _groupLocalService;
+
+	@Reference
 	private PrefsPropsToConfigurationUpgradeHelper
 		_prefsPropsToConfigurationUpgradeHelper;
+
+	@Reference
+	private ResourceLocalService _resourceLocalService;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
