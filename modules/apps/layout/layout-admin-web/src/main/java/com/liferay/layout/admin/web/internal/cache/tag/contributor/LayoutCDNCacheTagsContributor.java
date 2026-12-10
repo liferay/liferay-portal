@@ -38,7 +38,9 @@ public class LayoutCDNCacheTagsContributor
 
 		super.contribute(cdnCacheTagBuilder, layout, originalLayout);
 
-		if (_isPublicPageTreeChanged(layout, originalLayout)) {
+		if (_isContentPagePublishTransition(layout, originalLayout) ||
+			_isPublicPageTreeChanged(layout, originalLayout)) {
+
 			Layout currentLayout = (layout != null) ? layout : originalLayout;
 
 			cdnCacheTagBuilder.add(
@@ -57,6 +59,14 @@ public class LayoutCDNCacheTagsContributor
 		}
 
 		Layout currentLayout = (layout != null) ? layout : originalLayout;
+
+		if (currentLayout.isDraftLayout()) {
+			if (_isContentPagePublishTransition(layout, originalLayout)) {
+				return super.getCDNPurgeMode(layout, originalLayout);
+			}
+
+			return CDNPurgeMode.SKIP;
+		}
 
 		if (!_isPublishedLayout(currentLayout)) {
 			return CDNPurgeMode.SKIP;
@@ -107,6 +117,37 @@ public class LayoutCDNCacheTagsContributor
 		return super.getCDNPurgeMode(layout, originalLayout);
 	}
 
+	private boolean _isContentPagePublishTransition(
+		Layout layout, Layout originalLayout) {
+
+		if ((layout == null) || (originalLayout == null) ||
+			!layout.isDraftLayout() || layout.isTypeAssetDisplay() ||
+			layout.isTypeUtility()) {
+
+			return false;
+		}
+
+		boolean published = GetterUtil.getBoolean(
+			layout.getTypeSettingsProperty(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED));
+		boolean originalPublished = GetterUtil.getBoolean(
+			originalLayout.getTypeSettingsProperty(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED));
+
+		if (published == originalPublished) {
+			return false;
+		}
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.
+				fetchLayoutPageTemplateEntryByPlid(layout.getClassPK());
+
+		if (layoutPageTemplateEntry != null) {
+			return false;
+		}
+
+		return true;
+	}
 	private boolean _isPublicPageTreeChanged(
 		Layout layout, Layout originalLayout) {
 
