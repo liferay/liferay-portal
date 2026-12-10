@@ -88,6 +88,23 @@ public class FileEntryAssetInfoEditURLProvider
 			}
 		}
 
+		if (Validator.isNotNull(redirect)) {
+			String backURL = ParamUtil.getString(httpServletRequest, "backURL");
+
+			if (Validator.isNotNull(backURL)) {
+				redirect = HttpComponentsUtil.addParameter(
+					redirect, "p_l_back_url", backURL);
+			}
+
+			String backURLTitle = ParamUtil.getString(
+				httpServletRequest, "backURLTitle");
+
+			if (Validator.isNotNull(backURLTitle)) {
+				redirect = HttpComponentsUtil.addParameter(
+					redirect, "p_l_back_url_title", backURLTitle);
+			}
+		}
+
 		portletURL.setParameter("redirect", redirect);
 		portletURL.setParameter(
 			"fileEntryId", String.valueOf(fileEntry.getFileEntryId()));
