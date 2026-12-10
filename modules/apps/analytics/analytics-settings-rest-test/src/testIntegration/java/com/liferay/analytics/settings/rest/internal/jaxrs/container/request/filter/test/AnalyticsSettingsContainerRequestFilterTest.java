@@ -79,24 +79,24 @@ public class AnalyticsSettingsContainerRequestFilterTest {
 	public void testAnalyticsSettingsGraphQLRequiresAdministratorRole()
 		throws Exception {
 
-		_assertGraphQLForbidden("mutation { deleteDataSource }");
-		_assertGraphQLForbidden("{ contactConfiguration { syncAllContacts } }");
+		_assertGraphQLForbidden("mutation {deleteDataSource}");
+		_assertGraphQLForbidden("{contactConfiguration {syncAllContacts}}");
 		_assertGraphQLForbidden(
-			"{ fieldsPeople(page: 1, pageSize: 1) { totalCount } }");
+			"{fieldsPeople(page: 1, pageSize: 1) {totalCount}}");
 		_assertGraphQLReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
-			"{ contactConfiguration { syncAllContacts } }");
+			"{contactConfiguration {syncAllContacts}}");
 		_assertGraphQLReadsAreAllowed(
 			_analyticsAdminUser.getEmailAddress(), _PASSWORD,
-			"{ fieldsPeople(page: 1, pageSize: 1) { totalCount } }");
+			"{fieldsPeople(page: 1, pageSize: 1) {totalCount}}");
 		_assertGraphQLReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD,
-			"{ contactConfiguration { syncAllContacts } }");
+			"{contactConfiguration {syncAllContacts}}");
 		_assertGraphQLReadsAreAllowed(
 			_companyAdminUser.getEmailAddress(),
 			PropsValues.DEFAULT_ADMIN_PASSWORD,
-			"{ fieldsPeople(page: 1, pageSize: 1) { totalCount } }");
+			"{fieldsPeople(page: 1, pageSize: 1) {totalCount}}");
 	}
 
 	@Test
