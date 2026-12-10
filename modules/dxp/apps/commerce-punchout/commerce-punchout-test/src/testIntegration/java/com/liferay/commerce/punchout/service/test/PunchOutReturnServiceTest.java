@@ -113,12 +113,12 @@ public class PunchOutReturnServiceTest {
 				_punchOutReturnService.returnToPunchOutVendor(
 					_commerceOrder, _getURL("/return")));
 
+			Assert.assertEquals(0, _requestsCount.get());
+
 			_assertLogEntry(
 				logCapture,
 				"Punch out return URL " + _getURL("/return") +
 					" is not allowed");
-
-			Assert.assertEquals(0, _requestsCount.get());
 
 			try (ConfigurationTemporarySwapper configurationTemporarySwapper =
 					new ConfigurationTemporarySwapper(
@@ -131,10 +131,10 @@ public class PunchOutReturnServiceTest {
 					_punchOutReturnService.returnToPunchOutVendor(
 						_commerceOrder, _getURL("/redirect")));
 
+				Assert.assertEquals(1, _requestsCount.get());
+
 				_assertLogEntry(
 					logCapture, "PunchOut2Go cart transfer response code: 302");
-
-				Assert.assertEquals(1, _requestsCount.get());
 
 				Assert.assertEquals(
 					_REDIRECT_URL,
