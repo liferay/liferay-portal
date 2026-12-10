@@ -313,6 +313,7 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListenerTest {
 		_testUpdated();
 		_testUpdatedWithDuplicateIssuerURL();
 		_testUpdatedWithLongIssuerURL();
+		_testUpdatedWithSystemClientSecret();
 	}
 
 	private void _assertDuplicateIssuerURL(
@@ -514,6 +515,72 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListenerTest {
 
 			Assert.assertEquals(messages.toString(), 1, messages.size());
 		}
+
+		_managedServiceFactory.deleted(pid);
+	}
+
+	private void _testUpdatedWithSystemClientSecret() throws Exception {
+		String clientId = RandomTestUtil.randomString();
+		String issuerURL = "http://" + RandomTestUtil.randomString();
+		String tokenEndpoint = "http://" + RandomTestUtil.randomString();
+
+		Dictionary<String, Object> properties =
+			HashMapDictionaryBuilder.<String, Object>put(
+				"authorizationEndpoint",
+				"http://" + RandomTestUtil.randomString()
+			).put(
+				"issuerURL", issuerURL
+			).put(
+				"jwksURI", "http://" + RandomTestUtil.randomString()
+			).put(
+				"openIdConnectClientId", clientId
+			).put(
+				"openIdConnectClientSecret", RandomTestUtil.randomString()
+			).put(
+				"subjectTypes", new String[] {"public"}
+			).put(
+				"tokenEndpoint", tokenEndpoint
+			).put(
+				"userInfoEndpoint", "http://" + RandomTestUtil.randomString()
+			).build();
+
+		String pid = RandomTestUtil.randomString();
+
+		_managedServiceFactory.updated(pid, properties);
+
+		OAuthClientEntry oAuthClientEntry =
+			_oAuthClientEntryLocalService.getOAuthClientEntry(
+				TestPropsValues.getCompanyId(),
+				_generateLocalWellKnownURI(issuerURL, tokenEndpoint), clientId);
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			oAuthClientEntry.getInfoJSON());
+
+		Assert.assertFalse(jsonObject.has("client_secret"));
+
+		_managedServiceFactory.deleted(pid);
+
+		String clientSecret = RandomTestUtil.randomString();
+
+		_managedServiceFactory.updated(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>putAll(
+				properties
+			).put(
+				"companyId", TestPropsValues.getCompanyId()
+			).put(
+				"openIdConnectClientSecret", clientSecret
+			).build());
+
+		oAuthClientEntry = _oAuthClientEntryLocalService.getOAuthClientEntry(
+			TestPropsValues.getCompanyId(),
+			_generateLocalWellKnownURI(issuerURL, tokenEndpoint), clientId);
+
+		jsonObject = JSONFactoryUtil.createJSONObject(
+			oAuthClientEntry.getInfoJSON());
+
+		Assert.assertEquals(
+			clientSecret, jsonObject.getString("client_secret"));
 
 		_managedServiceFactory.deleted(pid);
 	}

@@ -125,6 +125,9 @@ public class OpenIdConnectClientInformationUtilTest {
 			clientSecret, companyId, clientSecret, oAuthClientEntryId,
 			guestUserId + 1);
 
+		_testGetOIDCClientInformationWithSystemClientSecret(
+			companyId, guestUserId);
+
 		Mockito.when(
 			_configurationAdmin.listConfigurations(Mockito.anyString())
 		).thenReturn(
@@ -201,6 +204,112 @@ public class OpenIdConnectClientInformationUtilTest {
 		Secret secret = oidcClientInformation.getSecret();
 
 		Assert.assertEquals(expectedClientSecret, secret.getValue());
+	}
+
+	private void _testGetOIDCClientInformationWithSystemClientSecret(
+			long companyId, long guestUserId)
+		throws Exception {
+
+		String clientId = RandomTestUtil.randomString();
+		String discoveryEndpoint =
+			"https://" + RandomTestUtil.randomString() +
+				"/.well-known/openid-configuration";
+		String systemClientSecret = RandomTestUtil.randomString();
+
+		Configuration[] configurations = {
+			_getConfiguration(
+				HashMapDictionaryBuilder.<String, Object>put(
+					"companyId", companyId
+				).put(
+					"discoveryEndpoint", discoveryEndpoint
+				).put(
+					"openIdConnectClientId", clientId
+				).put(
+					"openIdConnectClientSecret", RandomTestUtil.randomString()
+				).build()),
+			_getConfiguration(
+				HashMapDictionaryBuilder.<String, Object>put(
+					"discoveryEndpoint", discoveryEndpoint
+				).put(
+					"openIdConnectClientId", RandomTestUtil.randomString()
+				).put(
+					"openIdConnectClientSecret", RandomTestUtil.randomString()
+				).build()),
+			_getConfiguration(
+				HashMapDictionaryBuilder.<String, Object>put(
+					"discoveryEndpoint", discoveryEndpoint
+				).put(
+					"openIdConnectClientId", clientId
+				).put(
+					"openIdConnectClientSecret", systemClientSecret
+				).build())
+		};
+
+		Mockito.when(
+			_configurationAdmin.listConfigurations(
+				StringBundler.concat(
+					"(service.factoryPid=",
+					OpenIdConnectProviderConfiguration.class.getName(), ")"))
+		).thenReturn(
+			configurations
+		);
+
+		OAuthClientEntry oAuthClientEntry = Mockito.mock(
+			OAuthClientEntry.class);
+
+		Mockito.when(
+			oAuthClientEntry.getAuthServerWellKnownURI()
+		).thenReturn(
+			discoveryEndpoint
+		);
+
+		Mockito.when(
+			oAuthClientEntry.getClientId()
+		).thenReturn(
+			clientId
+		);
+
+		Mockito.when(
+			oAuthClientEntry.getCompanyId()
+		).thenReturn(
+			companyId
+		);
+
+		Mockito.when(
+			oAuthClientEntry.getInfoJSON()
+		).thenReturn(
+			JSONUtil.put(
+				"client_id", clientId
+			).toString()
+		);
+
+		Mockito.when(
+			oAuthClientEntry.getUserId()
+		).thenReturn(
+			guestUserId
+		);
+
+		OIDCClientInformation oidcClientInformation =
+			OpenIdConnectClientInformationUtil.getOIDCClientInformation(
+				_configurationAdmin, oAuthClientEntry, _secretResolver,
+				_userLocalService);
+
+		Secret secret = oidcClientInformation.getSecret();
+
+		Assert.assertEquals(systemClientSecret, secret.getValue());
+
+		Mockito.when(
+			oAuthClientEntry.getUserId()
+		).thenReturn(
+			guestUserId + 1
+		);
+
+		oidcClientInformation =
+			OpenIdConnectClientInformationUtil.getOIDCClientInformation(
+				_configurationAdmin, oAuthClientEntry, _secretResolver,
+				_userLocalService);
+
+		Assert.assertNull(oidcClientInformation.getSecret());
 	}
 
 	private final ConfigurationAdmin _configurationAdmin = Mockito.mock(
