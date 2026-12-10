@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ClassUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -167,7 +168,9 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 		_getLayoutReportsIssuesStrutsAction.execute(
 			mockHttpServletRequest, mockHttpServletResponse);
 
-		mockHttpServletResponse.getContentAsString();
+		Assert.assertEquals(
+			ContentTypes.APPLICATION_JSON,
+			mockHttpServletResponse.getContentType());
 
 		return JSONFactoryUtil.createJSONObject(
 			mockHttpServletResponse.getContentAsString());

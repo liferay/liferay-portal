@@ -16,12 +16,12 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -36,7 +36,6 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -58,15 +57,110 @@ public class GetLayoutReportsDataStrutsActionTest {
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
 
-	@Before
-	public void setUp() throws Exception {
+	@Test
+	public void testExecute() throws Exception {
 		_group = GroupTestUtil.addGroup();
+
+		_testExecuteWithContentLayout();
+		_testExecuteWithContentLayoutAndGooglePageSpeedDisabled();
+		_testExecuteWithContentLayoutAndSomeExperiences();
+		_testExecuteWithPortletLayout();
+		_testExecuteWithPortletLayoutAndGooglePageSpeedDisabled();
 	}
 
-	@Test
-	public void testGetLayoutReportsDataStrutsActionWithContentLayout()
-		throws Exception {
+	private void _assertGooglePageSpeedInsightsTabJSONObject(
+		Layout layout, JSONObject jsonObject) {
 
+		Assert.assertEquals("page-speed-insights", jsonObject.getString("id"));
+		Assert.assertEquals("PageSpeed Insights", jsonObject.getString("name"));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"http://localhost:", PortalUtil.getPortalServerPort(false),
+				"/layout_reports/get_google_page_speed_data?p_l_id=",
+				layout.getPlid()),
+			jsonObject.getString("url"));
+	}
+
+	private void _assertRenderTimesTabJSONObject(
+		Layout layout, JSONObject jsonObject) {
+
+		Assert.assertEquals("performance", jsonObject.getString("id"));
+		Assert.assertEquals("Performance", jsonObject.getString("name"));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"http://localhost:", PortalUtil.getPortalServerPort(false),
+				"/layout_reports/get_layout_item_data?p_l_id=",
+				layout.getPlid()),
+			jsonObject.getString("url"));
+	}
+
+	private void _assertSelectedSegmentsExperienceJSONObject(
+		Layout layout, JSONObject selectedSegmentsExperienceJSONObject) {
+
+		Assert.assertTrue(
+			selectedSegmentsExperienceJSONObject.getBoolean("active"));
+		Assert.assertTrue(
+			Validator.isNull(
+				selectedSegmentsExperienceJSONObject.getString(
+					"segmentsEntryERC")));
+		Assert.assertEquals(
+			0, selectedSegmentsExperienceJSONObject.getLong("segmentsEntryId"));
+		Assert.assertEquals(
+			"Anyone",
+			selectedSegmentsExperienceJSONObject.getString(
+				"segmentsEntryName"));
+		Assert.assertTrue(
+			Validator.isNull(
+				selectedSegmentsExperienceJSONObject.getString(
+					"segmentsEntryScopeERC")));
+		Assert.assertEquals(
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid()),
+			selectedSegmentsExperienceJSONObject.getLong(
+				"segmentsExperienceId"));
+		Assert.assertEquals(
+			"Default",
+			selectedSegmentsExperienceJSONObject.getString(
+				"segmentsExperienceName"));
+		Assert.assertEquals(
+			"Active",
+			selectedSegmentsExperienceJSONObject.getString("statusLabel"));
+	}
+
+	private JSONObject _serveResource(Layout layout) throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setLayout(layout);
+		themeDisplay.setLayoutSet(layout.getLayoutSet());
+		themeDisplay.setLocale(
+			LocaleUtil.fromLanguageId(_group.getDefaultLanguageId()));
+		themeDisplay.setPlid(layout.getPlid());
+		themeDisplay.setPortalURL(
+			"http://localhost:" + PortalUtil.getPortalServerPort(false));
+		themeDisplay.setScopeGroupId(_group.getGroupId());
+		themeDisplay.setSiteGroupId(_group.getGroupId());
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_getLayoutReportsDataStrutsAction.execute(
+			mockHttpServletRequest, mockHttpServletResponse);
+
+		Assert.assertEquals(
+			ContentTypes.APPLICATION_JSON,
+			mockHttpServletResponse.getContentType());
+
+		return JSONFactoryUtil.createJSONObject(
+			mockHttpServletResponse.getContentAsString());
+	}
+
+	private void _testExecuteWithContentLayout() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
 		JSONObject jsonObject = _serveResource(layout);
@@ -101,8 +195,7 @@ public class GetLayoutReportsDataStrutsActionTest {
 		Assert.assertEquals(2, tabsDataJSONArray.length());
 	}
 
-	@Test
-	public void testGetLayoutReportsDataStrutsActionWithContentLayoutAndGooglePageSpeedDisabled()
+	private void _testExecuteWithContentLayoutAndGooglePageSpeedDisabled()
 		throws Exception {
 
 		LayoutReportsTestUtil.
@@ -124,8 +217,7 @@ public class GetLayoutReportsDataStrutsActionTest {
 				});
 	}
 
-	@Test
-	public void testGetLayoutReportsDataStrutsActionWithContentLayoutAndSomeExperiences()
+	private void _testExecuteWithContentLayoutAndSomeExperiences()
 		throws Exception {
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
@@ -170,11 +262,11 @@ public class GetLayoutReportsDataStrutsActionTest {
 			segmentsExperience.getSegmentsEntryERC(),
 			segmentsExperienceJSONObject.getString("segmentsEntryERC"));
 		Assert.assertEquals(
-			segmentsExperience.getSegmentsEntryScopeERC(),
-			segmentsExperienceJSONObject.getString("segmentsEntryScopeERC"));
-		Assert.assertEquals(
 			segmentsEntry.getName(LocaleUtil.getDefault()),
 			segmentsExperienceJSONObject.getString("segmentsEntryName"));
+		Assert.assertEquals(
+			segmentsExperience.getSegmentsEntryScopeERC(),
+			segmentsExperienceJSONObject.getString("segmentsEntryScopeERC"));
 		Assert.assertEquals(
 			segmentsExperience.getSegmentsExperienceId(),
 			segmentsExperienceJSONObject.getLong("segmentsExperienceId"));
@@ -187,10 +279,7 @@ public class GetLayoutReportsDataStrutsActionTest {
 		Assert.assertEquals(2, segmentsExperiencesJSONArray.length());
 	}
 
-	@Test
-	public void testGetLayoutReportsDataStrutsActionWithPortletLayout()
-		throws Exception {
-
+	private void _testExecuteWithPortletLayout() throws Exception {
 		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		JSONObject jsonObject = _serveResource(layout);
@@ -214,8 +303,7 @@ public class GetLayoutReportsDataStrutsActionTest {
 		Assert.assertEquals(1, tabsDataJSONArray.length());
 	}
 
-	@Test
-	public void testGetLayoutReportsDataStrutsActionWithPortletLayoutAndGooglePageSpeedDisabled()
+	private void _testExecuteWithPortletLayoutAndGooglePageSpeedDisabled()
 		throws Exception {
 
 		LayoutReportsTestUtil.
@@ -234,102 +322,11 @@ public class GetLayoutReportsDataStrutsActionTest {
 				});
 	}
 
-	private void _assertGooglePageSpeedInsightsTabJSONObject(
-		Layout layout, JSONObject jsonObject) {
-
-		Assert.assertNotNull(jsonObject);
-		Assert.assertEquals("page-speed-insights", jsonObject.getString("id"));
-		Assert.assertEquals("PageSpeed Insights", jsonObject.getString("name"));
-		Assert.assertEquals(
-			StringBundler.concat(
-				"http://localhost:", PortalUtil.getPortalServerPort(false),
-				"/layout_reports/get_google_page_speed_data?p_l_id=",
-				layout.getPlid()),
-			jsonObject.getString("url"));
-	}
-
-	private void _assertRenderTimesTabJSONObject(
-		Layout layout, JSONObject jsonObject) {
-
-		Assert.assertEquals("performance", jsonObject.getString("id"));
-		Assert.assertEquals("Performance", jsonObject.getString("name"));
-		Assert.assertEquals(
-			StringBundler.concat(
-				"http://localhost:", PortalUtil.getPortalServerPort(false),
-				"/layout_reports/get_layout_item_data?p_l_id=",
-				layout.getPlid()),
-			jsonObject.getString("url"));
-	}
-
-	private void _assertSelectedSegmentsExperienceJSONObject(
-		Layout layout, JSONObject selectedSegmentsExperienceJSONObject) {
-
-		Assert.assertNotNull(selectedSegmentsExperienceJSONObject);
-		Assert.assertTrue(
-			selectedSegmentsExperienceJSONObject.getBoolean("active"));
-		Assert.assertEquals(
-			0, selectedSegmentsExperienceJSONObject.getLong("segmentsEntryId"));
-		Assert.assertTrue(
-			Validator.isNull(
-				selectedSegmentsExperienceJSONObject.getString(
-					"segmentsEntryERC")));
-		Assert.assertTrue(
-			Validator.isNull(
-				selectedSegmentsExperienceJSONObject.getString(
-					"segmentsEntryScopeERC")));
-		Assert.assertEquals(
-			"Anyone",
-			selectedSegmentsExperienceJSONObject.getString(
-				"segmentsEntryName"));
-		Assert.assertEquals(
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-				layout.getPlid()),
-			selectedSegmentsExperienceJSONObject.getLong(
-				"segmentsExperienceId"));
-		Assert.assertEquals(
-			"Default",
-			selectedSegmentsExperienceJSONObject.getString(
-				"segmentsExperienceName"));
-		Assert.assertEquals(
-			"Active",
-			selectedSegmentsExperienceJSONObject.getString("statusLabel"));
-	}
-
-	private JSONObject _serveResource(Layout layout) throws Exception {
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setLayout(layout);
-		themeDisplay.setLayoutSet(layout.getLayoutSet());
-		themeDisplay.setLocale(
-			LocaleUtil.fromLanguageId(_group.getDefaultLanguageId()));
-		themeDisplay.setPlid(layout.getPlid());
-		themeDisplay.setPortalURL(
-			"http://localhost:" + PortalUtil.getPortalServerPort(false));
-		themeDisplay.setScopeGroupId(_group.getGroupId());
-		themeDisplay.setSiteGroupId(_group.getGroupId());
-
-		mockHttpServletRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		MockHttpServletResponse mockHttpServletResponse =
-			new MockHttpServletResponse();
-
-		_getLayoutReportsDataStrutsAction.execute(
-			mockHttpServletRequest, mockHttpServletResponse);
-
-		return JSONFactoryUtil.createJSONObject(
-			mockHttpServletResponse.getContentAsString());
-	}
-
 	@Inject(
 		filter = "component.name=com.liferay.layout.reports.web.internal.struts.GetLayoutReportsDataStrutsAction"
 	)
 	private StrutsAction _getLayoutReportsDataStrutsAction;
 
-	@DeleteAfterTestRun
 	private Group _group;
 
 	@Inject
