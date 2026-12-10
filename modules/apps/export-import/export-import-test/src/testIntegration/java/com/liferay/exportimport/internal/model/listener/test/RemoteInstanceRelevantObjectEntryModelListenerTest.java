@@ -67,13 +67,14 @@ public class RemoteInstanceRelevantObjectEntryModelListenerTest {
 				".com.liferay.exportimport.internal.batch.01.object.definition"
 			});
 
-		Group group = _groupLocalService.getGroup(
-			TestPropsValues.getCompanyId(), GroupConstants.CONTROL_PANEL);
-
 		_backgroundTask = _backgroundTaskLocalService.createBackgroundTask(
 			_counterLocalService.increment());
 
+		Group group = _groupLocalService.getGroup(
+			TestPropsValues.getCompanyId(), GroupConstants.CONTROL_PANEL);
+
 		_backgroundTask.setGroupId(group.getGroupId());
+
 		_backgroundTask.setCompanyId(TestPropsValues.getCompanyId());
 		_backgroundTask.setUserId(TestPropsValues.getUserId());
 		_backgroundTask.setName(RandomTestUtil.randomString());
