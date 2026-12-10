@@ -12,8 +12,6 @@ import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
-import java.util.List;
-
 /**
  * @author Alan Huang
  */
@@ -37,12 +35,6 @@ public class CollectionsReverseCheck extends BaseCheck {
 		String methodCall = fullIdent.getText();
 
 		if (!methodCall.equals("Collections.reverse")) {
-			return;
-		}
-
-		List<String> importNames = getImportNames(detailAST);
-
-		if (!importNames.contains("java.util.Collections")) {
 			return;
 		}
 
