@@ -37,7 +37,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.TicketLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -292,8 +291,5 @@ public class UpdatePasswordActionTest {
 	private TicketLocalService _ticketLocalService;
 
 	private User _user;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

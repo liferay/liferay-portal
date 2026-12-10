@@ -52,7 +52,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
-import com.liferay.site.manager.RecentGroupManager;
 
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
@@ -526,10 +525,6 @@ public class ApplicationsMenuPanelAppsMVCResourceCommandTest {
 
 	private String _originalName;
 	private PermissionChecker _originalPermissionChecker;
-
-	@Inject
-	private RecentGroupManager _recentGroupManager;
-
 	private final List<Group> _recentGroups = new ArrayList<>();
 
 	@DeleteAfterTestRun

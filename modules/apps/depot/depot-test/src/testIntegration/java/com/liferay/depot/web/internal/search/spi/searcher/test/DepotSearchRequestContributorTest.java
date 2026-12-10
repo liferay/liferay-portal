@@ -12,7 +12,6 @@ import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -265,9 +264,6 @@ public class DepotSearchRequestContributorTest {
 
 	@DeleteAfterTestRun
 	private Group _group2;
-
-	@Inject
-	private LayoutLocalService _layoutLocalService;
 
 	@Inject
 	private SearchRequestBuilderFactory _searchRequestBuilderFactory;

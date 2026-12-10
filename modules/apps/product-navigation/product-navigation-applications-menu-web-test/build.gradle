@@ -3,6 +3,5 @@ dependencies {
 	testIntegrationImplementation project(":apps:design-library:design-library-api")
 	testIntegrationImplementation project(":apps:layout:layout-test-util")
 	testIntegrationImplementation project(":apps:product-navigation:product-navigation-control-menu-api")
-	testIntegrationImplementation project(":apps:site:site-api")
 	testIntegrationImplementation project(":test:arquillian-extension-junit-bridge")
 }
