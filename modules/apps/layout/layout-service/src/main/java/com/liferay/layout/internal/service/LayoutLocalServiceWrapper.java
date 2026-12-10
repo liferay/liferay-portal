@@ -259,7 +259,7 @@ public class LayoutLocalServiceWrapper
 							user.getUserId(), layout.getGroupId(),
 							layout.getPlid(), segmentsExperienceId, data);
 
-					_deleteOrphanFragmentEntryLinks(oldData, data);
+					_deleteOrphanFragmentEntryLinks(layout, data, oldData);
 
 					return null;
 				});
@@ -927,7 +927,7 @@ public class LayoutLocalServiceWrapper
 	}
 
 	private void _deleteOrphanFragmentEntryLinks(
-		String oldData, String newData) {
+		Layout layout, String newData, String oldData) {
 
 		Set<Long> oldFragmentEntryLinkIds = _getFragmentEntryLinkIds(oldData);
 		Set<Long> newFragmentEntryLinkIds = _getFragmentEntryLinkIds(newData);
@@ -941,7 +941,9 @@ public class LayoutLocalServiceWrapper
 				_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
 					fragmentEntryLinkId);
 
-			if (fragmentEntryLink == null) {
+			if ((fragmentEntryLink == null) ||
+				(fragmentEntryLink.getPlid() != layout.getPlid())) {
+
 				continue;
 			}
 
