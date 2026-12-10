@@ -28,7 +28,7 @@ public class ContainerStyledLayoutStructureItemTest {
 
 	@Test
 	@TestInfo("LPD-119710")
-	public void testUpdateItemConfigWithHTMLTag() {
+	public void testUpdateItemConfig() {
 		ContainerStyledLayoutStructureItem containerStyledLayoutStructureItem =
 			new ContainerStyledLayoutStructureItem(
 				RandomTestUtil.randomString());
