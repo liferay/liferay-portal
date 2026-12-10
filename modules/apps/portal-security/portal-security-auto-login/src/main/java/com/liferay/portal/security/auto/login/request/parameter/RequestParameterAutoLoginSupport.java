@@ -7,12 +7,12 @@ package com.liferay.portal.security.auto.login.request.parameter;
 
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
-import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.Authenticator;
 import com.liferay.portal.kernel.security.auto.login.AutoLogin;
 import com.liferay.portal.kernel.security.auto.login.BaseAutoLogin;
-import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -20,9 +20,9 @@ import com.liferay.portal.kernel.util.Validator;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.nio.charset.StandardCharsets;
-
-import java.security.MessageDigest;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -59,50 +59,32 @@ public class RequestParameterAutoLoginSupport extends BaseAutoLogin {
 
 		String authType = company.getAuthType();
 
-		long userId = 0;
+		int authResult = Authenticator.FAILURE;
+		Map<String, Object> resultsMap = new HashMap<>();
 
 		if (authType.equals(CompanyConstants.AUTH_TYPE_EA)) {
-			userId = _userLocalService.getUserIdByEmailAddress(
-				company.getCompanyId(), login);
+			authResult = _userLocalService.authenticateByEmailAddress(
+				company.getCompanyId(), login, password, Collections.emptyMap(),
+				Collections.emptyMap(), resultsMap);
 		}
 		else if (authType.equals(CompanyConstants.AUTH_TYPE_SN)) {
-			userId = _userLocalService.getUserIdByScreenName(
-				company.getCompanyId(), login);
+			authResult = _userLocalService.authenticateByScreenName(
+				company.getCompanyId(), login, password, Collections.emptyMap(),
+				Collections.emptyMap(), resultsMap);
 		}
 		else if (authType.equals(CompanyConstants.AUTH_TYPE_ID)) {
-			userId = GetterUtil.getLong(login);
+			authResult = _userLocalService.authenticateByUserId(
+				company.getCompanyId(), GetterUtil.getLong(login), password,
+				Collections.emptyMap(), Collections.emptyMap(), resultsMap);
 		}
-		else {
+
+		if (authResult != Authenticator.SUCCESS) {
 			return null;
 		}
 
-		if (userId > 0) {
-			User user = _userLocalService.getUserById(userId);
-
-			String userPassword = user.getPassword();
-
-			if (!user.isPasswordEncrypted()) {
-				userPassword = PasswordEncryptorUtil.encrypt(userPassword);
-			}
-
-			String encPassword = PasswordEncryptorUtil.encrypt(
-				password, userPassword);
-
-			boolean encPasswordMatches = MessageDigest.isEqual(
-				encPassword.getBytes(StandardCharsets.UTF_8),
-				userPassword.getBytes(StandardCharsets.UTF_8));
-
-			boolean passwordMatches = MessageDigest.isEqual(
-				password.getBytes(StandardCharsets.UTF_8),
-				userPassword.getBytes(StandardCharsets.UTF_8));
-
-			if (!encPasswordMatches && !passwordMatches) {
-				return null;
-			}
-		}
-
 		return new String[] {
-			String.valueOf(userId), password, Boolean.FALSE.toString()
+			String.valueOf(MapUtil.getLong(resultsMap, "userId")), password,
+			Boolean.FALSE.toString()
 		};
 	}
 
