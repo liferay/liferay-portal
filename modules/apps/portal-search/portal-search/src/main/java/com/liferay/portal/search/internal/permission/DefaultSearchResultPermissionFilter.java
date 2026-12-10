@@ -53,7 +53,7 @@ import com.liferay.portal.search.internal.facet.FacetDiscounter;
 import com.liferay.portal.search.internal.facet.FacetImpl;
 import com.liferay.portal.search.internal.facet.NestedFacetImpl;
 import com.liferay.portal.search.internal.facet.SimpleFacetCollector;
-import com.liferay.portal.search.internal.searcher.SearchResponseImpl;
+import com.liferay.portal.search.searcher.SearchResponse;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -374,14 +374,14 @@ public class DefaultSearchResultPermissionFilter
 	}
 
 	private void _updateSearchHits(Hits hits, SearchContext searchContext) {
-		SearchResponseImpl searchResponseImpl =
-			(SearchResponseImpl)searchContext.getAttribute("search.response");
+		SearchResponse searchResponse =
+			(SearchResponse)searchContext.getAttribute("search.response");
 
-		if (searchResponseImpl == null) {
+		if (searchResponse == null) {
 			return;
 		}
 
-		SearchHits searchHits = searchResponseImpl.getSearchHits();
+		SearchHits searchHits = searchResponse.getSearchHits();
 
 		List<SearchHit> searchHitsList = searchHits.getSearchHits();
 
@@ -394,7 +394,7 @@ public class DefaultSearchResultPermissionFilter
 		SearchHitsBuilder searchHitsBuilder = new SearchHitsBuilder();
 
 		if (documents.length == 0) {
-			searchResponseImpl.setSearchHits(searchHitsBuilder.build());
+			searchResponse.setSearchHits(searchHitsBuilder.build());
 
 			return;
 		}
@@ -412,7 +412,7 @@ public class DefaultSearchResultPermissionFilter
 		searchHitsBuilder.totalHits(hits.getLength());
 		searchHitsBuilder.totalHitsRelation(searchHits.getTotalHitsRelation());
 
-		searchResponseImpl.setSearchHits(searchHitsBuilder.build());
+		searchResponse.setSearchHits(searchHitsBuilder.build());
 	}
 
 	private static final String[] _PERMISSION_SELECTED_FIELD_NAMES = {

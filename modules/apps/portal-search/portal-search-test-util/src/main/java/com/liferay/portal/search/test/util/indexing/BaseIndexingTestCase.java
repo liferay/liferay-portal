@@ -36,7 +36,6 @@ import com.liferay.portal.search.document.DocumentBuilderFactory;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.internal.aggregation.AggregationsImpl;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderImpl;
-import com.liferay.portal.search.internal.legacy.searcher.SearchResponseBuilderImpl;
 import com.liferay.portal.search.internal.sort.SortsImpl;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -377,7 +376,7 @@ public abstract class BaseIndexingTestCase {
 				_searchContext, _getQuery());
 
 			SearchResponseBuilder searchResponseBuilder =
-				new SearchResponseBuilderImpl(_searchContext);
+				new SearchResponseBuilder(_searchContext);
 
 			_searchResponse = searchResponseBuilder.build();
 		}
@@ -387,7 +386,7 @@ public abstract class BaseIndexingTestCase {
 				_searchContext, _getQuery());
 
 			SearchResponseBuilder searchResponseBuilder =
-				new SearchResponseBuilderImpl(_searchContext);
+				new SearchResponseBuilder(_searchContext);
 
 			_searchResponse = searchResponseBuilder.build();
 

@@ -3,14 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.search.internal.searcher;
+package com.liferay.portal.search.searcher;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.hits.SearchHitsBuilder;
 import com.liferay.portal.search.hits.TotalHitsRelation;
-import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.List;
@@ -25,7 +24,7 @@ import org.junit.Test;
 /**
  * @author André de Oliveira
  */
-public class SearchResponseImplTest {
+public class SearchResponseTest {
 
 	@ClassRule
 	@Rule
@@ -34,8 +33,7 @@ public class SearchResponseImplTest {
 
 	@Test
 	public void testDefaultsAreNullSafe() {
-		SearchResponse searchResponse = new SearchResponseImpl(
-			new SearchContext());
+		SearchResponse searchResponse = new SearchResponse(new SearchContext());
 
 		_assertIs(searchResponse.getAggregationResult(null), _nullValue());
 		_assertIs(searchResponse.getAggregationResultsMap(), _emptyMap());
@@ -63,26 +61,24 @@ public class SearchResponseImplTest {
 
 	@Test
 	public void testTotalHitsRelationComesFromSearchHits() {
-		SearchResponseImpl searchResponseImpl = new SearchResponseImpl(
-			new SearchContext());
-
 		SearchHitsBuilder searchHitsBuilder = new SearchHitsBuilder();
+		SearchResponse searchResponse = new SearchResponse(new SearchContext());
 
-		searchResponseImpl.setSearchHits(
+		searchResponse.setSearchHits(
 			searchHitsBuilder.totalHitsRelation(
 				TotalHitsRelation.GTE
 			).build());
 
 		Assert.assertEquals(
-			TotalHitsRelation.GTE, searchResponseImpl.getTotalHitsRelation());
+			TotalHitsRelation.GTE, searchResponse.getTotalHitsRelation());
 
-		searchResponseImpl.setSearchHits(
+		searchResponse.setSearchHits(
 			searchHitsBuilder.totalHitsRelation(
 				TotalHitsRelation.EQ
 			).build());
 
 		Assert.assertEquals(
-			TotalHitsRelation.EQ, searchResponseImpl.getTotalHitsRelation());
+			TotalHitsRelation.EQ, searchResponse.getTotalHitsRelation());
 	}
 
 	protected static Consumer<List<?>> emptyList() {

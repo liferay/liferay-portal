@@ -20,7 +20,7 @@ public class SearchResponseBuilderFactoryImpl
 
 	@Override
 	public SearchResponseBuilder builder(SearchContext searchContext) {
-		return new SearchResponseBuilderImpl(searchContext);
+		return new SearchResponseBuilder(searchContext);
 	}
 
 }
