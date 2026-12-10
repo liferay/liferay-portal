@@ -1,0 +1,73 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import {ClayButtonWithIcon} from '@clayui/button';
+import {sub} from 'frontend-js-web';
+import React, {useContext} from 'react';
+
+import {FDS_EVENT_UPDATE_DISPLAY} from '../../../common/utils/constants';
+import {getFormattedLabel} from '../../../common/utils/getFormattedText';
+import {executeAsyncItemAction} from '../../props_transformer/utils/executeAsyncItemAction';
+import {AssetTypeInfoPanelContext} from '../context';
+
+const BUTTON_PROPS = {
+	subscribe: {
+		label: Liferay.Language.get('subscribe'),
+		successMessage: Liferay.Language.get(
+			'you-have-successfully-subscribed-to-x'
+		),
+		symbol: 'bell-on',
+	},
+	unsubscribe: {
+		label: Liferay.Language.get('unsubscribe'),
+		successMessage: Liferay.Language.get(
+			'you-have-successfully-unsubscribed-from-x'
+		),
+		symbol: 'bell-off',
+	},
+};
+
+const SubscriptionButton = ({title}: {title: string}) => {
+	const {actions, dataSetId} = useContext(AssetTypeInfoPanelContext);
+
+	const actionId = actions?.unsubscribe ? 'unsubscribe' : 'subscribe';
+
+	const action = actions?.[actionId];
+
+	if (!Liferay.FeatureFlags['LPD-103654'] || !action) {
+		return null;
+	}
+
+	const {label, successMessage, symbol} = BUTTON_PROPS[actionId];
+
+	return (
+		<ClayButtonWithIcon
+			aria-label={label}
+			borderless
+			className="lfr-portal-tooltip"
+			displayType="secondary"
+			monospaced
+			onClick={() =>
+				executeAsyncItemAction({
+					method: 'POST',
+					refreshData: () =>
+						Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
+							id: dataSetId,
+						}),
+					successMessage: sub(
+						successMessage,
+						getFormattedLabel(title)
+					),
+					url: action.href,
+				})
+			}
+			size="sm"
+			symbol={symbol}
+			title={label}
+		/>
+	);
+};
+
+export default SubscriptionButton;
