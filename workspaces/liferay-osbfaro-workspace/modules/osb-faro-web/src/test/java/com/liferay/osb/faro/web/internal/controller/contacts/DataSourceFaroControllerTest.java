@@ -493,6 +493,37 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testGetDataSourceAuthorizationURL() throws Exception {
+		Map<String, Object> authorizationURL =
+			HashMapBuilder.<String, Object>put(
+				"authorizationURL", RandomTestUtil.randomString()
+			).build();
+		String id = RandomTestUtil.randomString();
+		String redirectURI = RandomTestUtil.randomString();
+		String state = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.getDataSourceAuthorizationURL(
+				_faroProject, id, redirectURI, state)
+		).thenReturn(
+			authorizationURL
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			authorizationURL,
+			_dataSourceFaroController.getDataSourceAuthorizationURL(
+				groupId, id, redirectURI, state));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testGetDataSourceEntities() throws Exception {
 		List<DataSourceEntity> entities = Collections.singletonList(
 			new DataSourceEntity());
@@ -878,6 +909,63 @@ public class DataSourceFaroControllerTest {
 
 		Assert.assertTrue(
 			opportunitiesConfiguration.isEnableAllOpportunities());
+	}
+
+	@Test
+	public void testPostDataSourceAuthorizationCode() throws Exception {
+		String code = RandomTestUtil.randomString();
+		String id = RandomTestUtil.randomString();
+		String redirectURI = RandomTestUtil.randomString();
+		Map<String, Object> state = HashMapBuilder.<String, Object>put(
+			"state", "CREDENTIALS_VALID"
+		).build();
+
+		Mockito.when(
+			_contactsEngineClient.updateDataSourceAuthorizationCode(
+				_faroProject, id, code, redirectURI)
+		).thenReturn(
+			state
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			state,
+			_dataSourceFaroController.postDataSourceAuthorizationCode(
+				groupId, id, code, redirectURI));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
+	public void testPostDataSourceConnectionTest() throws Exception {
+		Map<String, Object> connectionTest = HashMapBuilder.<String, Object>put(
+			"success", true
+		).build();
+		String id = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.testDataSourceConnection(_faroProject, id)
+		).thenReturn(
+			connectionTest
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			connectionTest,
+			_dataSourceFaroController.postDataSourceConnectionTest(
+				groupId, id));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
 	}
 
 	@Test
