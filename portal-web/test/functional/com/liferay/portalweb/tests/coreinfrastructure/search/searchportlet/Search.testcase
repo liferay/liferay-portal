@@ -148,14 +148,7 @@ definition {
 
 		var templateKey = WidgetTemplates.getWidgetTemplateKey(templateID = ${templateID});
 
-		ApplicationsMenu.gotoRootPortlet(
-			panel = "Control Panel",
-			portlet = "System Settings");
-
-		SystemSettings.gotoConfiguration(
-			configurationCategory = "Search",
-			configurationName = "Search Results",
-			configurationScope = "Widget Scope");
+		SystemSettings.openToConfigInSystemSettings(portletId = "com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration");
 
 		var siteId = JSONGroupAPI._getGroupIdByName(
 			groupName = "Guest",
@@ -165,10 +158,9 @@ definition {
 			fieldName = "displayStyleGroupId",
 			fieldValue = ${siteId});
 
-		Type(
-			key_fieldName = "displayStyle",
-			locator1 = "FormFields#TEXT_MULTILINE_FIELD_EXACT_MATCH",
-			value1 = "ddmTemplate_${templateKey}");
+		FormFields.editTextArea(
+			fieldName = "displayStyle",
+			fieldValue = "ddmTemplate_${templateKey}");
 
 		PortletEntry.save();
 
@@ -2209,12 +2201,7 @@ definition {
 	@description = "This is a use case for LPS-186456 - SearchBar Instance Setting is not updating."
 	@priority = 3
 	test SearchInstanceSettingsAreUpdatedWhenSaved {
-		PortalSettings.openInstanceSettingsAdmin();
-
-		SystemSettings.gotoConfiguration(
-			configurationCategory = "Search",
-			configurationName = "Search Bar",
-			configurationScope = "Widget Scope");
+		PortalSettings.openToConfigInInstanceSettings(portletId = "com.liferay.portal.search.web.internal.search.bar.portlet.configuration.SearchBarPortletInstanceConfiguration");
 
 		FormFields.editText(
 			fieldName = "InstanceSettingsPortlet_suggestionsDisplayThreshold",
