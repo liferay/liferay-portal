@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.xml.DocumentType;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.UnsecureSAXReaderUtil;
 import com.liferay.portal.util.JavaFieldsParser;
-import com.liferay.social.kernel.model.SocialAchievement;
 import com.liferay.social.kernel.model.SocialActivityCounterConstants;
 import com.liferay.social.kernel.model.SocialActivityCounterDefinition;
 import com.liferay.social.kernel.model.SocialActivityDefinition;
@@ -187,53 +186,6 @@ public class SocialConfigurationImpl implements SocialConfiguration {
 		}
 	}
 
-	private void _readAchievement(
-			ClassLoader classLoader, List<Object> objects,
-			SocialActivityDefinition activityDefinition,
-			Element achievementElement)
-		throws Exception {
-
-		String achievementClassName = GetterUtil.getString(
-			achievementElement.elementText("achievement-class"));
-
-		SocialAchievement achievement =
-			(SocialAchievement)ProxyFactory.newInstance(
-				classLoader, SocialAchievement.class, achievementClassName);
-
-		achievement.setName(
-			GetterUtil.getString(achievementElement.elementText("name")));
-		achievement.setIcon(
-			GetterUtil.getString(achievementElement.elementText("icon")));
-
-		List<Element> propertyElements = achievementElement.elements(
-			"property");
-
-		for (Element propertyElement : propertyElements) {
-			_readAchievementProperty(achievement, propertyElement);
-		}
-
-		achievement.initialize(activityDefinition);
-
-		List<SocialAchievement> achievements =
-			activityDefinition.getAchievements();
-
-		achievements.add(achievement);
-
-		Tuple tuple = new Tuple(activityDefinition, achievement);
-
-		objects.add(tuple);
-	}
-
-	private void _readAchievementProperty(
-		SocialAchievement achievement, Element propertyElement) {
-
-		String name = GetterUtil.getString(propertyElement.elementText("name"));
-		String value = GetterUtil.getString(
-			propertyElement.elementText("value"));
-
-		achievement.setProperty(name, value);
-	}
-
 	private void _readActivity(
 			ClassLoader classLoader, Element activityElement,
 			SocialActivityDefinition activityDefinition)
@@ -310,14 +262,6 @@ public class SocialConfigurationImpl implements SocialConfiguration {
 
 		for (Element counterElement : counterElements) {
 			_readCounter(objects, activityDefinition, counterElement);
-		}
-
-		List<Element> achievementElements = activityElement.elements(
-			"achievement");
-
-		for (Element achievementElement : achievementElements) {
-			_readAchievement(
-				classLoader, objects, activityDefinition, achievementElement);
 		}
 	}
 

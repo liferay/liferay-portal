@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.deploy.hot.HotDeployException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Tuple;
-import com.liferay.social.kernel.model.SocialAchievement;
 import com.liferay.social.kernel.model.SocialActivityCounterDefinition;
 import com.liferay.social.kernel.model.SocialActivityDefinition;
 import com.liferay.social.kernel.util.SocialConfigurationUtil;
@@ -124,21 +123,11 @@ public class SocialHotDeployListener extends BaseHotDeployListener {
 			SocialActivityDefinition activityDefinition =
 				(SocialActivityDefinition)tuple.getObject(0);
 
-			Object tupleObject1 = tuple.getObject(1);
+			Collection<SocialActivityCounterDefinition>
+				activityCounterDefinitions =
+					activityDefinition.getActivityCounterDefinitions();
 
-			if (tupleObject1 instanceof SocialAchievement) {
-				List<SocialAchievement> achievements =
-					activityDefinition.getAchievements();
-
-				achievements.remove(tupleObject1);
-			}
-			else if (tupleObject1 instanceof SocialActivityCounterDefinition) {
-				Collection<SocialActivityCounterDefinition>
-					activityCounterDefinitions =
-						activityDefinition.getActivityCounterDefinitions();
-
-				activityCounterDefinitions.remove(tupleObject1);
-			}
+			activityCounterDefinitions.remove(tuple.getObject(1));
 		}
 
 		if (_log.isInfoEnabled()) {

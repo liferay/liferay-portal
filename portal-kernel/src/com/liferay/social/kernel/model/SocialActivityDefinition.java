@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 
 import java.io.Serializable;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -42,11 +41,6 @@ public class SocialActivityDefinition implements Serializable {
 			activityDefinition.addCounter(activityCounterDefinition.clone());
 		}
 
-		List<SocialAchievement> achievements =
-			activityDefinition.getAchievements();
-
-		achievements.addAll(_achievements);
-
 		activityDefinition.setActivityProcessor(_activityProcessor);
 		activityDefinition.setActivityType(_activityType);
 		activityDefinition.setCountersEnabled(_countersEnabled);
@@ -72,8 +66,6 @@ public class SocialActivityDefinition implements Serializable {
 
 		if ((activityDefinition != null) &&
 			Objects.equals(
-				_achievements, activityDefinition.getAchievements()) &&
-			Objects.equals(
 				_activityCounterDefinitions,
 				activityDefinition._activityCounterDefinitions) &&
 			Objects.equals(
@@ -89,10 +81,6 @@ public class SocialActivityDefinition implements Serializable {
 		}
 
 		return false;
-	}
-
-	public List<SocialAchievement> getAchievements() {
-		return _achievements;
 	}
 
 	public SocialActivityCounterDefinition getActivityCounterDefinition(
@@ -132,9 +120,8 @@ public class SocialActivityDefinition implements Serializable {
 
 	@Override
 	public int hashCode() {
-		int hash = HashUtil.hash(0, _achievements);
+		int hash = HashUtil.hash(0, _activityCounterDefinitions);
 
-		hash = HashUtil.hash(hash, _activityCounterDefinitions);
 		hash = HashUtil.hash(hash, _activityProcessor);
 		hash = HashUtil.hash(hash, _activityType);
 		hash = HashUtil.hash(hash, _countersEnabled);
@@ -191,7 +178,6 @@ public class SocialActivityDefinition implements Serializable {
 		_modelName = modelName;
 	}
 
-	private final List<SocialAchievement> _achievements = new ArrayList<>();
 	private final Map<String, SocialActivityCounterDefinition>
 		_activityCounterDefinitions = new HashMap<>();
 	private SocialActivityProcessor _activityProcessor;
