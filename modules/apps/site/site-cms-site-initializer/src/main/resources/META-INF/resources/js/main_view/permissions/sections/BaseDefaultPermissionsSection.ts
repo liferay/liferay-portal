@@ -21,6 +21,7 @@ export default abstract class BaseDefaultPermissionsSection
 	implements PermissionsSection
 {
 	readonly actions: Action[];
+	abstract readonly description: string;
 	abstract readonly key: string;
 	abstract readonly label: string;
 

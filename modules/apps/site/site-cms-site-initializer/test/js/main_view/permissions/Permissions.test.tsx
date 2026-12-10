@@ -270,6 +270,24 @@ describe('Permissions', () => {
 		await screen.findByText('Space Member');
 	});
 
+	it('describes the defaults sections', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder(['subfolders', 'contents', 'files']);
+
+		await screen.findByText('Space Member');
+
+		for (const type of ['subfolders', 'contents', 'files']) {
+			await userEvent.click(screen.getByText(type));
+
+			expect(
+				screen.getByText(
+					`new-${type}-in-this-folder-get-these-permissions.-existing-${type}-keep-theirs-unless-you-apply-these-defaults-to-them`
+				)
+			).toBeInTheDocument();
+		}
+	});
+
 	it('does not show a sidebar for an item', () => {
 		render(
 			<Permissions

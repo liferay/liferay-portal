@@ -9,6 +9,9 @@ import BaseDefaultPermissionsSection, {
 } from './BaseDefaultPermissionsSection';
 
 export default class FilesDefaultPermissionSection extends BaseDefaultPermissionsSection {
+	readonly description = Liferay.Language.get(
+		'new-files-in-this-folder-get-these-permissions.-existing-files-keep-theirs-unless-you-apply-these-defaults-to-them'
+	);
 	readonly key = 'files';
 	readonly label = Liferay.Language.get('files');
 
