@@ -114,7 +114,7 @@ public class SaveFormInstanceMVCActionCommandTest {
 		mockLiferayPortletActionRequest.addParameter(
 			"name",
 			JSONUtil.put(
-				"en_US", "Form"
+				"en_US", RandomTestUtil.randomString()
 			).toString());
 		mockLiferayPortletActionRequest.addParameter(
 			"serializedFormBuilderContext",
