@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.repository.capabilities.RepositoryEventTriggerC
 import com.liferay.portal.kernel.repository.event.RepositoryEventType;
 import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.persistence.GroupPersistence;
 import com.liferay.portal.kernel.service.persistence.RepositoryEntryPersistence;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
@@ -311,9 +310,6 @@ public class RepositoryLocalServiceImpl extends RepositoryLocalServiceBaseImpl {
 
 	@BeanReference(type = ExpandoValueLocalService.class)
 	private ExpandoValueLocalService _expandoValueLocalService;
-
-	@BeanReference(type = GroupPersistence.class)
-	private GroupPersistence _groupPersistence;
 
 	@BeanReference(type = RepositoryEntryPersistence.class)
 	private RepositoryEntryPersistence _repositoryEntryPersistence;
