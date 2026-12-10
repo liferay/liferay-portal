@@ -233,8 +233,7 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListener
 		).put(
 			"client_name", _generateClientName(properties)
 		).put(
-			"client_secret",
-			_getPropertyAsString("openIdConnectClientSecret", properties)
+			"client_secret", _getClientSecret(properties)
 		).put(
 			"grant_types",
 			JSONUtil.putAll("authorization_code", "refresh_token")
@@ -367,6 +366,16 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListener
 		return requestParametersJSONObject.put(
 			"grant_type", "authorization_code"
 		).toString();
+	}
+
+	private String _getClientSecret(Dictionary<String, ?> properties) {
+		if (GetterUtil.getLong(properties.get("companyId")) ==
+				CompanyConstants.SYSTEM) {
+
+			return null;
+		}
+
+		return _getPropertyAsString("openIdConnectClientSecret", properties);
 	}
 
 	private JSONArray _getPropertyAsJSONArray(
