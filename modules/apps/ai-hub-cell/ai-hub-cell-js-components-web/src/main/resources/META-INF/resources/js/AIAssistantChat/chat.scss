@@ -13,7 +13,7 @@ html#{$cadmin-selector} {
 		padding: 0;
 	}
 
-	.ai-assistant-chat__language-id-icon {
+	.ai-assistant-chat__option-icon {
 		margin-right: 0.5rem;
 	}
 
@@ -212,10 +212,6 @@ html#{$cadmin-selector} .cadmin {
 				background: transparent;
 				margin: 0 0.5rem 0.5rem;
 			}
-
-			&-title {
-				font-weight: 600;
-			}
 		}
 
 		.ai-assistant-chat__footer-disclaimer {
@@ -357,15 +353,6 @@ html#{$cadmin-selector} .cadmin {
 			flex-direction: row;
 		}
 
-		.ai-assistant-chat__language-select {
-			margin: 0.5rem;
-
-			.form-control,
-			input {
-				cursor: pointer;
-			}
-		}
-
 		.ai-assistant-chat__message-balloon-icon {
 			color: $cadmin-primary;
 			display: inline-block;
@@ -379,21 +366,29 @@ html#{$cadmin-selector} .cadmin {
 			}
 		}
 
-		.ai-assistant-chat__message-header {
-			display: flex;
-			flex-direction: row;
-
-			&-text {
-				margin: 0.5rem;
-			}
-		}
-
 		.ai-assistant-chat__messages-container {
 			@include ai-assistant-chat-gutter;
 
 			flex-grow: 1;
 			min-height: 0;
 			overflow: auto;
+		}
+
+		.ai-assistant-chat__multi-select {
+			.form-control,
+			input {
+				cursor: pointer;
+			}
+		}
+
+		.ai-assistant-chat__multi-select-submit {
+			display: flex;
+			gap: 0.5rem;
+			margin-bottom: 0.5rem;
+
+			.btn {
+				border-radius: 0.5rem;
+			}
 		}
 
 		.ai-assistant-chat__quick-action {
@@ -453,24 +448,6 @@ html#{$cadmin-selector} .cadmin {
 
 		.ai-assistant-chat__suggestion-hint {
 			color: $cadmin-purple;
-		}
-
-		.ai-assistant-chat__translation-review {
-			display: flex;
-			flex-direction: column;
-			gap: 0.5rem;
-			margin: 0.5rem;
-		}
-
-		.ai-assistant-chat__user-action {
-			display: flex;
-			gap: 0.5rem;
-			justify-content: flex-end;
-			margin-bottom: 0.5rem;
-
-			.btn {
-				border-radius: 0.5rem;
-			}
 		}
 
 		.ai-assistant-chat__user-image {

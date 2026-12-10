@@ -15,13 +15,18 @@ export interface HttpRequestAction {
 
 export interface AgentComponentOption {
 	action: {'http-request': HttpRequestAction};
+	icon?: string;
 	label: string;
+	selected?: boolean;
 }
 
 export interface AgentComponent {
+	displayStyle?: 'checkbox';
 	options: AgentComponentOption[];
+	placeholder?: string;
+	submitLabel?: string;
 	title: string;
-	type: 'quick-replies' | 'select';
+	type: 'multi-select' | 'quick-replies' | 'select';
 }
 
 export interface Message {
