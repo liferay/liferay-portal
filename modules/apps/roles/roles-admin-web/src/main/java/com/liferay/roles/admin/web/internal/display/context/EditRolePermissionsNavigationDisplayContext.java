@@ -170,6 +170,20 @@ public class EditRolePermissionsNavigationDisplayContext {
 		return _backURL;
 	}
 
+	private List<PanelApp> _getConfigurablePanelApps(
+		PanelCategory panelCategory) {
+
+		return ListUtil.filter(
+			_panelAppRegistry.getPanelApps(panelCategory),
+			panelApp -> !ArrayUtil.contains(
+				new String[] {
+					ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
+					ApplicationsMenuPortletKeys.COMMERCE_HOME,
+					ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
+				},
+				panelApp.getPortletId()));
+	}
+
 	private String _getEditPermissionsResourceURL(String portletResource) {
 		return ResourceURLBuilder.createResourceURL(
 			_renderResponse
@@ -247,18 +261,6 @@ public class EditRolePermissionsNavigationDisplayContext {
 					navigationItem.addNavigationItems(navigationItems);
 					navigationItem.setInitialExpanded(true);
 				}));
-	}
-
-	private List<PanelApp> _getPanelApps(PanelCategory panelCategory) {
-		return ListUtil.filter(
-			_panelAppRegistry.getPanelApps(panelCategory),
-			panelApp -> !ArrayUtil.contains(
-				new String[] {
-					ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
-					ApplicationsMenuPortletKeys.COMMERCE_HOME,
-					ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
-				},
-				panelApp.getPortletId()));
 	}
 
 	private NavigationItem _getPanelAppsNavigationItem(
@@ -563,7 +565,8 @@ public class EditRolePermissionsNavigationDisplayContext {
 			for (PanelCategory panelCategory : panelCategories) {
 				NavigationItem panelCategoryNavigationItem =
 					_getPanelAppsNavigationItem(
-						_getPanelApps(panelCategory), panelCategory);
+						_getConfigurablePanelApps(panelCategory),
+						panelCategory);
 
 				if (panelCategoryNavigationItem == null) {
 					continue;
