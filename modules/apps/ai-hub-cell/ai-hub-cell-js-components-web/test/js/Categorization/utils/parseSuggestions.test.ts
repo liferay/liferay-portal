@@ -14,6 +14,18 @@ const CANDIDATES = [
 
 describe('parseSuggestions', () => {
 	describe('categories', () => {
+		it('coerces string ids and dedupes', () => {
+			const data =
+				'{"suggestions":[{"id":"39001","confidence":0.9},{"id":39001,"confidence":0.5}]}';
+
+			expect(
+				parseSuggestions(ECategorizationAgent.AUTO_CATEGORIZE, data, {
+					candidateCategories: CANDIDATES,
+					content: 'x',
+				})
+			).toEqual([{id: 39001, name: 'International'}]);
+		});
+
 		it('parses fenced JSON and keeps only candidate ids', () => {
 			const data =
 				'```json\n{"suggestions":[{"id":39001,"name":"International","confidence":0.9},{"id":99999,"name":"Bogus","confidence":0.8}]}\n```';
@@ -36,46 +48,6 @@ describe('parseSuggestions', () => {
 					content: 'x',
 				})
 			).toEqual([{id: 39002, name: 'Roadtrip'}]);
-		});
-
-		it('takes the category name from the candidate set not the model', () => {
-			const data =
-				'{"suggestions":[{"id":39001,"name":"WRONG","confidence":0.9}]}';
-
-			expect(
-				parseSuggestions(ECategorizationAgent.AUTO_CATEGORIZE, data, {
-					candidateCategories: CANDIDATES,
-					content: 'x',
-				})
-			).toEqual([{id: 39001, name: 'International'}]);
-		});
-
-		it('coerces string ids and dedupes', () => {
-			const data =
-				'{"suggestions":[{"id":"39001","confidence":0.9},{"id":39001,"confidence":0.5}]}';
-
-			expect(
-				parseSuggestions(ECategorizationAgent.AUTO_CATEGORIZE, data, {
-					candidateCategories: CANDIDATES,
-					content: 'x',
-				})
-			).toEqual([{id: 39001, name: 'International'}]);
-		});
-
-		it('sorts by confidence and clamps to count', () => {
-			const data =
-				'{"suggestions":[{"id":39001,"confidence":0.2},{"id":39002,"confidence":0.9},{"id":39003,"confidence":0.5}]}';
-
-			expect(
-				parseSuggestions(ECategorizationAgent.AUTO_CATEGORIZE, data, {
-					candidateCategories: CANDIDATES,
-					content: 'x',
-					count: 2,
-				})
-			).toEqual([
-				{id: 39002, name: 'Roadtrip'},
-				{id: 39003, name: 'Culture'},
-			]);
 		});
 
 		it('returns an empty array for malformed JSON', () => {
@@ -105,24 +77,37 @@ describe('parseSuggestions', () => {
 				)
 			).toEqual([]);
 		});
-	});
 
-	describe('tags', () => {
-		it('keeps name and isNew and dedupes case-insensitively', () => {
+		it('sorts by confidence and clamps to count', () => {
 			const data =
-				'{"suggestions":[{"name":"Japan","isNew":false,"confidence":0.9},{"name":"japan","isNew":true,"confidence":0.4},{"name":"Culture","isNew":true,"confidence":0.7}]}';
+				'{"suggestions":[{"id":39001,"confidence":0.2},{"id":39002,"confidence":0.9},{"id":39003,"confidence":0.5}]}';
 
 			expect(
-				parseSuggestions(ECategorizationAgent.GENERATE_TAGS, data, {
+				parseSuggestions(ECategorizationAgent.AUTO_CATEGORIZE, data, {
+					candidateCategories: CANDIDATES,
 					content: 'x',
-					existingTags: ['Japan'],
+					count: 2,
 				})
 			).toEqual([
-				{isNew: false, name: 'Japan'},
-				{isNew: true, name: 'Culture'},
+				{id: 39002, name: 'Roadtrip'},
+				{id: 39003, name: 'Culture'},
 			]);
 		});
 
+		it('takes the category name from the candidate set not the model', () => {
+			const data =
+				'{"suggestions":[{"id":39001,"name":"WRONG","confidence":0.9}]}';
+
+			expect(
+				parseSuggestions(ECategorizationAgent.AUTO_CATEGORIZE, data, {
+					candidateCategories: CANDIDATES,
+					content: 'x',
+				})
+			).toEqual([{id: 39001, name: 'International'}]);
+		});
+	});
+
+	describe('tags', () => {
 		it('coerces a missing isNew to false and trims names', () => {
 			const data =
 				'{"suggestions":[{"name":"  Travel  ","confidence":0.8}]}';
@@ -149,6 +134,21 @@ describe('parseSuggestions', () => {
 				'a',
 				'b',
 				'c',
+			]);
+		});
+
+		it('keeps name and isNew and dedupes case-insensitively', () => {
+			const data =
+				'{"suggestions":[{"name":"Japan","isNew":false,"confidence":0.9},{"name":"japan","isNew":true,"confidence":0.4},{"name":"Culture","isNew":true,"confidence":0.7}]}';
+
+			expect(
+				parseSuggestions(ECategorizationAgent.GENERATE_TAGS, data, {
+					content: 'x',
+					existingTags: ['Japan'],
+				})
+			).toEqual([
+				{isNew: false, name: 'Japan'},
+				{isNew: true, name: 'Culture'},
 			]);
 		});
 

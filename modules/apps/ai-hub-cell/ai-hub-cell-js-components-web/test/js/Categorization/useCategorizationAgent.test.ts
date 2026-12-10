@@ -184,6 +184,37 @@ describe('useCategorizationAgent', () => {
 		).toEqual([{isNew: true, name: 'kayaking'}]);
 	});
 
+	it('invokes the agent when regenerating resolved targets', async () => {
+		const {fakeEventSource, result} = await renderAgent(
+			ECategorizationAgent.AUTO_CATEGORIZE
+		);
+
+		act(() => {
+			(
+				result as {current: {resolveTargets: Function}}
+			).current.resolveTargets(
+				{candidateCategories: CANDIDATES, content: 'x'},
+				['International']
+			);
+		});
+
+		await act(async () => {
+			(result as {current: {regenerate: Function}}).current.regenerate([
+				{id: 39001, name: 'International'},
+			]);
+		});
+
+		act(() => fakeEventSource.emit('Subscribe', 'sink-1'));
+
+		expect(mockPostAgentInstance).toHaveBeenCalledWith(
+			expect.objectContaining({
+				context: expect.objectContaining({
+					candidateCategories: JSON.stringify([CANDIDATES[1]]),
+				}),
+			})
+		);
+	});
+
 	it('posts the stringified candidate context and parses the suggestions', async () => {
 		const {fakeEventSource, result} = await renderAgent(
 			ECategorizationAgent.AUTO_CATEGORIZE
@@ -340,64 +371,6 @@ describe('useCategorizationAgent', () => {
 		).toEqual([{isNew: false, name: 'Travel'}]);
 	});
 
-	it('invokes the agent when regenerating resolved targets', async () => {
-		const {fakeEventSource, result} = await renderAgent(
-			ECategorizationAgent.AUTO_CATEGORIZE
-		);
-
-		act(() => {
-			(
-				result as {current: {resolveTargets: Function}}
-			).current.resolveTargets(
-				{candidateCategories: CANDIDATES, content: 'x'},
-				['International']
-			);
-		});
-
-		await act(async () => {
-			(result as {current: {regenerate: Function}}).current.regenerate([
-				{id: 39001, name: 'International'},
-			]);
-		});
-
-		act(() => fakeEventSource.emit('Subscribe', 'sink-1'));
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith(
-			expect.objectContaining({
-				context: expect.objectContaining({
-					candidateCategories: JSON.stringify([CANDIDATES[1]]),
-				}),
-			})
-		);
-	});
-
-	it('reports an empty status without invoking the agent when no candidates are left', async () => {
-		const {result} = await renderAgent(
-			ECategorizationAgent.AUTO_CATEGORIZE
-		);
-
-		act(() => {
-			(
-				result as {current: {resolveTargets: Function}}
-			).current.resolveTargets(
-				{candidateCategories: CANDIDATES, content: 'x'},
-				['International', 'Roadtrip']
-			);
-		});
-
-		await act(async () => {
-			(result as {current: {regenerate: Function}}).current.regenerate([
-				{id: 39001, name: 'International'},
-				{id: 39002, name: 'Roadtrip'},
-			]);
-		});
-
-		expect(mockPostAgentInstance).not.toHaveBeenCalled();
-		expect((result as {current: {status: string}}).current.status).toBe(
-			'empty'
-		);
-	});
-
 	it('releases the connect latch and surfaces the error when the channel fails to open', async () => {
 		const {result} = await renderAgent(
 			ECategorizationAgent.AUTO_CATEGORIZE
@@ -451,6 +424,33 @@ describe('useCategorizationAgent', () => {
 			);
 		});
 
+		expect((result as {current: {status: string}}).current.status).toBe(
+			'empty'
+		);
+	});
+
+	it('reports an empty status without invoking the agent when no candidates are left', async () => {
+		const {result} = await renderAgent(
+			ECategorizationAgent.AUTO_CATEGORIZE
+		);
+
+		act(() => {
+			(
+				result as {current: {resolveTargets: Function}}
+			).current.resolveTargets(
+				{candidateCategories: CANDIDATES, content: 'x'},
+				['International', 'Roadtrip']
+			);
+		});
+
+		await act(async () => {
+			(result as {current: {regenerate: Function}}).current.regenerate([
+				{id: 39001, name: 'International'},
+				{id: 39002, name: 'Roadtrip'},
+			]);
+		});
+
+		expect(mockPostAgentInstance).not.toHaveBeenCalled();
 		expect((result as {current: {status: string}}).current.status).toBe(
 			'empty'
 		);
