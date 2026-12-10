@@ -13,6 +13,7 @@ import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.util.CommerceOrderThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -96,6 +97,10 @@ public class CommerceOrderItemModelListener
 	public void onAfterUpdate(
 		CommerceOrderItem originalCommerceOrderItem,
 		CommerceOrderItem commerceOrderItem) {
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			return;
+		}
 
 		try {
 			CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();

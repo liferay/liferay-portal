@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -407,6 +408,29 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS);
 
 		return commerceOrderPersistence.countByG_C(groupId, commerceAccountId);
+	}
+
+	@Override
+	public CommerceOrder getOrAddEmptyCommerceOrder(
+			String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		CommerceOrder commerceOrder = fetchCommerceOrderByExternalReferenceCode(
+			externalReferenceCode, permissionChecker.getCompanyId());
+
+		if (commerceOrder != null) {
+			return commerceOrder;
+		}
+
+		_portletResourcePermission.check(
+			permissionChecker, groupId,
+			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS);
+
+		return commerceOrderLocalService.getOrAddEmptyCommerceOrder(
+			externalReferenceCode, permissionChecker.getCompanyId(), groupId,
+			permissionChecker.getUserId());
 	}
 
 	@Override
