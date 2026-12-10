@@ -290,13 +290,6 @@ public class CPDefinitionVirtualSettingLocalServiceUtil {
 			CPDefinitionVirtualSettingId);
 	}
 
-	public static CPDefinitionVirtualSetting getCPDefinitionVirtualSetting(
-			String className, long classPK)
-		throws PortalException {
-
-		return getService().getCPDefinitionVirtualSetting(className, classPK);
-	}
-
 	/**
 	 * Returns the cp definition virtual setting matching the UUID and group.
 	 *
@@ -468,4 +461,4 @@ public class CPDefinitionVirtualSettingLocalServiceUtil {
 			CPDefinitionVirtualSettingLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:644056326
+// LIFERAY-SERVICE-BUILDER-HASH:-322354285

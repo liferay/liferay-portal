@@ -249,11 +249,6 @@ public interface CPDefinitionVirtualSettingLocalService
 			long CPDefinitionVirtualSettingId)
 		throws PortalException;
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public CPDefinitionVirtualSetting getCPDefinitionVirtualSetting(
-			String className, long classPK)
-		throws PortalException;
-
 	/**
 	 * Returns the cp definition virtual setting matching the UUID and group.
 	 *
@@ -376,4 +371,4 @@ public interface CPDefinitionVirtualSettingLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:960374904
+// LIFERAY-SERVICE-BUILDER-HASH:-1812620827

@@ -348,17 +348,6 @@ public class CPDefinitionVirtualSettingLocalServiceWrapper
 			getCPDefinitionVirtualSetting(CPDefinitionVirtualSettingId);
 	}
 
-	@Override
-	public
-		com.liferay.commerce.product.type.virtual.model.
-			CPDefinitionVirtualSetting getCPDefinitionVirtualSetting(
-					String className, long classPK)
-				throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _cpDefinitionVirtualSettingLocalService.
-			getCPDefinitionVirtualSetting(className, classPK);
-	}
-
 	/**
 	 * Returns the cp definition virtual setting matching the UUID and group.
 	 *
@@ -588,4 +577,4 @@ public class CPDefinitionVirtualSettingLocalServiceWrapper
 		_cpDefinitionVirtualSettingLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1829592922
+// LIFERAY-SERVICE-BUILDER-HASH:991316886
