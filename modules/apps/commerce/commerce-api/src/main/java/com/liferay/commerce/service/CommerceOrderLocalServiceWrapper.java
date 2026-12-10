@@ -607,6 +607,16 @@ public class CommerceOrderLocalServiceWrapper
 		return _commerceOrderLocalService.getIndexableActionableDynamicQuery();
 	}
 
+	@Override
+	public com.liferay.commerce.model.CommerceOrder getOrAddEmptyCommerceOrder(
+			String externalReferenceCode, long companyId, long groupId,
+			long userId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceOrderLocalService.getOrAddEmptyCommerceOrder(
+			externalReferenceCode, companyId, groupId, userId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -1202,4 +1212,4 @@ public class CommerceOrderLocalServiceWrapper
 	private CommerceOrderLocalService _commerceOrderLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1210674704
+// LIFERAY-SERVICE-BUILDER-HASH:-1068796348

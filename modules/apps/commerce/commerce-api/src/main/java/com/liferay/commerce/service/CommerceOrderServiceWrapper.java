@@ -269,6 +269,15 @@ public class CommerceOrderServiceWrapper
 			groupId, commerceAccountId);
 	}
 
+	@Override
+	public com.liferay.commerce.model.CommerceOrder getOrAddEmptyCommerceOrder(
+			String externalReferenceCode, long groupId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceOrderService.getOrAddEmptyCommerceOrder(
+			externalReferenceCode, groupId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -799,4 +808,4 @@ public class CommerceOrderServiceWrapper
 	private CommerceOrderService _commerceOrderService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1584452172
+// LIFERAY-SERVICE-BUILDER-HASH:-1215270859
