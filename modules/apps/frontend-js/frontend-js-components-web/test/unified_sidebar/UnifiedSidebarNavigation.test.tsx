@@ -82,6 +82,13 @@ describe('UnifiedSidebarNavigation', () => {
 		);
 	});
 
+	it('makes the active item the tab stop', () => {
+		renderComponent({active: 'documents'});
+
+		expect(screen.getByText('Documents')).toHaveAttribute('tabindex', '0');
+		expect(screen.getByText('Pages')).toHaveAttribute('tabindex', '-1');
+	});
+
 	it('renders an empty state when nothing matches', () => {
 		renderComponent({empty: true});
 
