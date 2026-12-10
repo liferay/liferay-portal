@@ -6,14 +6,12 @@
 package com.liferay.journal.info.item.provider.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.info.item.InfoItemFormVariation;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
 import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -330,9 +328,6 @@ public class JournalArticleInfoItemFormVariationsProviderTest {
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
-	@Inject(filter = "ddm.form.deserializer.type=json")
-	private DDMFormDeserializer _ddmFormDeserializer;
-
 	@DeleteAfterTestRun
 	private Group _group1;
 
@@ -344,9 +339,6 @@ public class JournalArticleInfoItemFormVariationsProviderTest {
 
 	@Inject
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Inject
-	private JournalArticleLocalService _journalArticleLocalService;
 
 	@Inject
 	private Language _language;

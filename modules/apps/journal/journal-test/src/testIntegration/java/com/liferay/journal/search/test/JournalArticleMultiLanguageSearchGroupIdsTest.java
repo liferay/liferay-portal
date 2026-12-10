@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchException;
-import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -317,9 +316,6 @@ public class JournalArticleMultiLanguageSearchGroupIdsTest {
 
 	@Inject
 	private DDMStructureLocalService _ddmStructureLocalService;
-
-	@Inject
-	private GroupService _groupService;
 
 	@DeleteAfterTestRun
 	private List<Group> _groups;

@@ -70,7 +70,6 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -2309,9 +2308,6 @@ public class JournalExportImportTest extends BasePortletExportImportTestCase {
 
 	@Inject
 	private ChangesetManager _changesetManager;
-
-	@Inject
-	private ConfigurationProvider _configurationProvider;
 
 	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
