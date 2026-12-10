@@ -27,8 +27,6 @@ String namespace = portletDisplay.getNamespace();
 
 	url = HttpComponentsUtil.addParameter(url, "captchaId", captchaId);
 	url = HttpComponentsUtil.addParameter(url, "t", String.valueOf(System.currentTimeMillis()));
-
-	boolean useNamespace = Validator.isNotNull(PortalUtil.getPortletId(request));
 	%>
 
 	<div class="<%= cssClass %>" data-captcha-id="<%= HtmlUtil.escapeAttribute(captchaId) %>">
@@ -43,6 +41,10 @@ String namespace = portletDisplay.getNamespace();
 			message="refresh-captcha"
 			url="javascript:void(0);"
 		/>
+
+		<%
+		boolean useNamespace = Validator.isNotNull(PortalUtil.getPortletId(request));
+		%>
 
 		<aui:input name="captchaId" type="hidden" useNamespace="<%= useNamespace %>" value="<%= captchaId %>" />
 		<aui:input aria-describedby='<%= namespace + "captchaError" %>' class="form-control" ignoreRequestValue="<%= true %>" label="text-verification" name="captchaText" required="<%= true %>" size="10" type="text" useNamespace="<%= useNamespace %>" value="" />
