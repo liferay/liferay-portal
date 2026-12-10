@@ -49,7 +49,7 @@ public class LayoutCDNCacheTagsContributor
 	@Override
 	public CDNPurgeMode getCDNPurgeMode(Layout layout, Layout originalLayout) {
 		if (originalLayout == null) {
-			if (_isNavigationLayout(layout)) {
+			if (_isPublicSitePageInPageTree(layout, originalLayout)) {
 				return super.getCDNPurgeMode(layout, originalLayout);
 			}
 
@@ -106,20 +106,22 @@ public class LayoutCDNCacheTagsContributor
 	}
 
 	private boolean _isNavigationChange(Layout layout, Layout originalLayout) {
-		boolean navigationLayout = _isNavigationLayout(layout);
-		boolean originalNavigationLayout = _isNavigationLayout(originalLayout);
-
-		if (!navigationLayout && !originalNavigationLayout) {
+		if (!_isPublicSitePageInPageTree(layout, originalLayout)) {
 			return false;
 		}
 
-		if ((navigationLayout != originalNavigationLayout) ||
+		if (((layout == null) && _isVisible(originalLayout)) ||
+			((originalLayout == null) && _isVisible(layout))) {
+
+			return true;
+		}
+
+		if (!Objects.equals(
+				layout.getFriendlyURL(), originalLayout.getFriendlyURL()) ||
+			!Objects.equals(layout.getName(), originalLayout.getName()) ||
 			(layout.getParentLayoutId() !=
 				originalLayout.getParentLayoutId()) ||
-			(layout.getPriority() != originalLayout.getPriority()) ||
-			!Objects.equals(
-				layout.getFriendlyURL(), originalLayout.getFriendlyURL()) ||
-			!Objects.equals(layout.getName(), originalLayout.getName())) {
+			(layout.getPriority() != originalLayout.getPriority())) {
 
 			return true;
 		}
@@ -127,15 +129,23 @@ public class LayoutCDNCacheTagsContributor
 		return false;
 	}
 
-	private boolean _isNavigationLayout(Layout layout) {
-		if ((layout == null) || !layout.isApproved() ||
-			layout.isDraftLayout() || layout.isHidden() ||
-			layout.isPrivateLayout() || layout.isSystem()) {
+	private boolean _isPublicSitePageInPageTree(
+		Layout layout, Layout originalLayout) {
+
+		Layout currentLayout = (layout != null) ? layout : originalLayout;
+
+		if (currentLayout.isPrivateLayout() || !currentLayout.isPublished() ||
+			currentLayout.isTypeAssetDisplay() ||
+			currentLayout.isTypeUtility() || currentLayout.isSystem()) {
 
 			return false;
 		}
 
-		return true;
+		if (_isVisible(layout) || _isVisible(originalLayout)) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _isPublishedLayout(Layout layout) {
@@ -152,6 +162,14 @@ public class LayoutCDNCacheTagsContributor
 		return GetterUtil.getBoolean(
 			draftLayout.getTypeSettingsProperty(
 				LayoutTypeSettingsConstants.KEY_PUBLISHED));
+	}
+
+	private boolean _isVisible(Layout layout) {
+		if ((layout != null) && !layout.isHidden()) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference
