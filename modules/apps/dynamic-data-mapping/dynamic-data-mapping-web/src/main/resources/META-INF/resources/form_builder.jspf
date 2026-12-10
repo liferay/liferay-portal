@@ -348,7 +348,7 @@ for (Locale availableLocale : LanguageUtil.getAvailableLocales(themeDisplay.getS
 			<%= (structure != null) && (DDMStorageLinkLocalServiceUtil.getStructureStorageLinksCount(structure.getStructureId()) > 0) %>,
 
 		<c:if test="<%= Validator.isNotNull(fieldsJSONArrayString) %>">
-			fields: <%= fieldsJSONArrayString %>,
+			fields: JSON.parse('<%= HtmlUtil.escapeJS(fieldsJSONArrayString) %>'),
 		</c:if>
 
 		portletNamespace: '<portlet:namespace />',
