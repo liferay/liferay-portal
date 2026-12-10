@@ -1,0 +1,287 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2025 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.search.elasticsearch8.internal.configuration;
+
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration;
+import com.liferay.portal.security.key.secret.SecretResolver;
+
+import java.util.Comparator;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentSkipListSet;
+
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Bryan Engler
+ */
+@Component(
+	configurationPid = "com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration",
+	service = ElasticsearchConfigurationWrapper.class
+)
+public class ElasticsearchConfigurationWrapper
+	implements Comparator<ElasticsearchConfigurationObserver> {
+
+	public String additionalConfigurations() {
+		return _elasticsearchConfiguration.additionalConfigurations();
+	}
+
+	public String additionalIndexConfigurations() {
+		return _elasticsearchConfiguration.additionalIndexConfigurations();
+	}
+
+	public String additionalTypeMappings() {
+		return _elasticsearchConfiguration.additionalTypeMappings();
+	}
+
+	public boolean authenticationEnabled() {
+		return _elasticsearchConfiguration.authenticationEnabled();
+	}
+
+	public boolean bootstrapMlockAll() {
+		return _elasticsearchConfiguration.bootstrapMlockAll();
+	}
+
+	public long clusterHealthTimeout() {
+		return _elasticsearchConfiguration.clusterHealthTimeout();
+	}
+
+	public String clusterName() {
+		return _elasticsearchConfiguration.clusterName();
+	}
+
+	@Override
+	public int compare(
+		ElasticsearchConfigurationObserver elasticsearchConfigurationObserver1,
+		ElasticsearchConfigurationObserver
+			elasticsearchConfigurationObserver2) {
+
+		if (elasticsearchConfigurationObserver1.getPriority() >
+				elasticsearchConfigurationObserver2.getPriority()) {
+
+			return 1;
+		}
+		else if (elasticsearchConfigurationObserver1.getPriority() ==
+					elasticsearchConfigurationObserver2.getPriority()) {
+
+			return 0;
+		}
+
+		return -1;
+	}
+
+	public boolean compressionEnabled() {
+		return _elasticsearchConfiguration.compressionEnabled();
+	}
+
+	public String httpCORSAllowOrigin() {
+		return _elasticsearchConfiguration.httpCORSAllowOrigin();
+	}
+
+	public String httpCORSConfigurations() {
+		return _elasticsearchConfiguration.httpCORSConfigurations();
+	}
+
+	public boolean httpCORSEnabled() {
+		return _elasticsearchConfiguration.httpCORSEnabled();
+	}
+
+	public boolean httpSSLEnabled() {
+		return _elasticsearchConfiguration.httpSSLEnabled();
+	}
+
+	public int indexMaxResultWindow() {
+		return _elasticsearchConfiguration.indexMaxResultWindow();
+	}
+
+	public String indexNamePrefix() {
+		return _elasticsearchConfiguration.indexNamePrefix();
+	}
+
+	public String indexNumberOfReplicas() {
+		return _elasticsearchConfiguration.indexNumberOfReplicas();
+	}
+
+	public String indexNumberOfShards() {
+		return _elasticsearchConfiguration.indexNumberOfShards();
+	}
+
+	public boolean logExceptionsOnly() {
+		return _elasticsearchConfiguration.logExceptionsOnly();
+	}
+
+	public int maxConnections() {
+		return _elasticsearchConfiguration.maxConnections();
+	}
+
+	public int maxConnectionsPerRoute() {
+		return _elasticsearchConfiguration.maxConnectionsPerRoute();
+	}
+
+	public String minimumRequiredNodeVersion() {
+		return _elasticsearchConfiguration.minimumRequiredNodeVersion();
+	}
+
+	public String networkBindHost() {
+		return _elasticsearchConfiguration.networkBindHost();
+	}
+
+	public String networkHost() {
+		return _elasticsearchConfiguration.networkHost();
+	}
+
+	public String[] networkHostAddresses() {
+		return _elasticsearchConfiguration.networkHostAddresses();
+	}
+
+	public String networkPublishHost() {
+		return _elasticsearchConfiguration.networkPublishHost();
+	}
+
+	public String nodeName() {
+		return _elasticsearchConfiguration.nodeName();
+	}
+
+	public String overrideTypeMappings() {
+		return _elasticsearchConfiguration.overrideTypeMappings();
+	}
+
+	public String password() {
+		return _secretResolver.resolve(
+			CompanyConstants.SYSTEM, _elasticsearchConfiguration.password());
+	}
+
+	public boolean productionModeEnabled() {
+		return _elasticsearchConfiguration.productionModeEnabled();
+	}
+
+	public String proxyHost() {
+		return _elasticsearchConfiguration.proxyHost();
+	}
+
+	public String proxyPassword() {
+		return _secretResolver.resolve(
+			CompanyConstants.SYSTEM,
+			_elasticsearchConfiguration.proxyPassword());
+	}
+
+	public int proxyPort() {
+		return _elasticsearchConfiguration.proxyPort();
+	}
+
+	public String proxyUserName() {
+		return _elasticsearchConfiguration.proxyUserName();
+	}
+
+	public void register(
+		ElasticsearchConfigurationObserver elasticsearchConfigurationObserver) {
+
+		_elasticsearchConfigurationObservers.add(
+			elasticsearchConfigurationObserver);
+	}
+
+	public String remoteClusterConnectionId() {
+		return _elasticsearchConfiguration.remoteClusterConnectionId();
+	}
+
+	public boolean sidecarDebug() {
+		return _elasticsearchConfiguration.sidecarDebug();
+	}
+
+	public String sidecarDebugSettings() {
+		return _elasticsearchConfiguration.sidecarDebugSettings();
+	}
+
+	public long sidecarHeartbeatInterval() {
+		return _elasticsearchConfiguration.sidecarHeartbeatInterval();
+	}
+
+	public String sidecarHome() {
+		return _elasticsearchConfiguration.sidecarHome();
+	}
+
+	public String sidecarHttpPort() {
+		return _elasticsearchConfiguration.sidecarHttpPort();
+	}
+
+	public String[] sidecarJVMOptions() {
+		return _elasticsearchConfiguration.sidecarJVMOptions();
+	}
+
+	public String[] sidecarModuleNames() {
+		return _elasticsearchConfiguration.sidecarModuleNames();
+	}
+
+	public long sidecarShutdownTimeout() {
+		return _elasticsearchConfiguration.sidecarShutdownTimeout();
+	}
+
+	public int trackTotalHitsLimit() {
+		return _elasticsearchConfiguration.trackTotalHitsLimit();
+	}
+
+	public String transportTcpPort() {
+		return _elasticsearchConfiguration.transportTcpPort();
+	}
+
+	public String truststorePassword() {
+		return _secretResolver.resolve(
+			CompanyConstants.SYSTEM,
+			_elasticsearchConfiguration.truststorePassword());
+	}
+
+	public String truststorePath() {
+		return _elasticsearchConfiguration.truststorePath();
+	}
+
+	public String truststoreType() {
+		return _elasticsearchConfiguration.truststoreType();
+	}
+
+	public void unregister(
+		ElasticsearchConfigurationObserver elasticsearchConfigurationObserver) {
+
+		_elasticsearchConfigurationObservers.remove(
+			elasticsearchConfigurationObserver);
+	}
+
+	public String userName() {
+		return _elasticsearchConfiguration.username();
+	}
+
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> map) {
+		_elasticsearchConfiguration = ConfigurableUtil.createConfigurable(
+			ElasticsearchConfiguration.class, map);
+
+		_elasticsearchConfigurationObservers.forEach(
+			ElasticsearchConfigurationObserver::
+				onElasticsearchConfigurationUpdate);
+	}
+
+	protected void setElasticsearchConfiguration(
+		ElasticsearchConfiguration elasticsearchConfiguration) {
+
+		_elasticsearchConfiguration = elasticsearchConfiguration;
+	}
+
+	private volatile ElasticsearchConfiguration _elasticsearchConfiguration;
+	private final Set<ElasticsearchConfigurationObserver>
+		_elasticsearchConfigurationObservers = new ConcurrentSkipListSet<>();
+
+	@Reference(target = "(elasticsearch.configuration.ready=true)")
+	private Object _elasticsearchConfigurationReady;
+
+	@Reference
+	private SecretResolver _secretResolver;
+
+}
