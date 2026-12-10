@@ -89,10 +89,10 @@ export function Item<T extends Record<string, any>>({
 		childrenRoot,
 		close,
 		expandedKeys,
-		firstKey,
 		focusedElement,
 		open,
 		spritemap,
+		tabStopKey,
 		toggle,
 	} = useVerticalNavContext();
 
@@ -117,12 +117,12 @@ export function Item<T extends Record<string, any>>({
 	const ariaControlsId = useId();
 
 	useLayoutEffect(() => {
-		const isInitialTabStop = !focusedElement && firstKey === keyValue;
+		const isInitialTabStop = !focusedElement && tabStopKey === keyValue;
 		const isCurrentTabStop =
 			focusedElement && itemRef.current === focusedElement;
 
 		setTabIndex(isInitialTabStop || isCurrentTabStop ? 0 : -1);
-	}, [firstKey, focusedElement, keyValue]);
+	}, [focusedElement, keyValue, tabStopKey]);
 
 	const {'aria-describedby': ariaDescribedby, ...navItemProps} = otherProps;
 

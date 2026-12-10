@@ -24,10 +24,10 @@ type VerticalNavContextProps = {
 	>;
 	close: (key: React.Key) => void;
 	expandedKeys: Set<React.Key>;
-	firstKey: React.Key;
 	focusedElement?: HTMLElement | null;
 	open: (key: React.Key) => void;
 	spritemap?: string;
+	tabStopKey?: React.Key;
 	toggle: (key: React.Key) => void;
 };
 
@@ -41,11 +41,11 @@ const VerticalNavContext = createContext<
 	childrenRoot: {current: null},
 	close: () => false,
 	expandedKeys: new Set(),
-	firstKey: '',
 	focusedElement: null,
 	open: () => false,
 	setManualFocusedElement: () => null,
 	spritemap: '',
+	tabStopKey: '',
 	toggle: () => null,
 });
 
@@ -56,10 +56,10 @@ function VerticalNavContextProvider({
 	childrenRoot,
 	close,
 	expandedKeys,
-	firstKey,
 	focusedElement,
 	open,
 	spritemap,
+	tabStopKey,
 	toggle,
 }: VerticalNavContextProps & {children: ReactNode}) {
 	const [manualFocusedElement, setManualFocusedElement] =
@@ -79,11 +79,11 @@ function VerticalNavContextProvider({
 				childrenRoot,
 				close,
 				expandedKeys,
-				firstKey,
 				focusedElement: manualFocusedElement,
 				open,
 				setManualFocusedElement,
 				spritemap,
+				tabStopKey,
 				toggle,
 			}}
 		>

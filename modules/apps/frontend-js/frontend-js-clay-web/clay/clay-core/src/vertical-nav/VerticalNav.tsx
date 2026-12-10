@@ -20,6 +20,7 @@ import {Nav} from '../nav';
 import {Item} from './Item';
 import {Trigger} from './Trigger';
 import {VerticalNavContextProvider} from './context';
+import {useTabStopKey} from './useTabStopKey';
 
 import type {ChildrenFunction} from '../collection';
 
@@ -281,6 +282,14 @@ function VerticalNav<T extends Record<string, any> | string>({
 		return depthActive(items as Array<Record<string, any>>);
 	}, [active, items]);
 
+	const tabStopKey = useTabStopKey({
+		active,
+		collection,
+		expandedKeys,
+		hasDepthActive: !!hasDepthActive,
+		items,
+	});
+
 	const content = (
 		<Nav
 			{...navigationProps}
@@ -308,10 +317,10 @@ function VerticalNav<T extends Record<string, any> | string>({
 				}
 				close={close}
 				expandedKeys={expandedKeys}
-				firstKey={collection.getFirstItem().key}
 				focusedElement={navigationFocusedElement}
 				open={open}
 				spritemap={spritemap}
+				tabStopKey={tabStopKey}
 				toggle={toggle}
 			>
 				<Collection collection={collection} />
