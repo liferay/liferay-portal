@@ -44,6 +44,14 @@ variable "max_node_count" {
 	default=8
 	type=number
 }
+variable "min_master_version" {
+	default="1.36.5-gke.2370002"
+	type=string
+	validation {
+		condition=can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+-gke\\.[0-9]+$", var.min_master_version))
+		error_message="The variable \"min_master_version\" must be a full GKE version such as \"1.36.5-gke.2370002\"."
+	}
+}
 variable "min_node_count" {
 	default=1
 	type=number

@@ -57,6 +57,7 @@ resource "google_container_cluster" "primary" {
 			for_each=var.master_authorized_networks
 		}
 	}
+	min_master_version=var.min_master_version
 	monitoring_config {
 		enable_components=["SYSTEM_COMPONENTS"]
 		managed_prometheus {

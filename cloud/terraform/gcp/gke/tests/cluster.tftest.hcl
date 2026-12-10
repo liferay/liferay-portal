@@ -82,6 +82,13 @@ run "should_enable_control_plane_logging_when_turned_on" {
 		}
 	}
 }
+run "should_have_a_default_min_master_version" {
+	assert {
+		condition=google_container_cluster.primary.min_master_version == "1.36.5-gke.2370002"
+		error_message="The cluster must start on at least the default \"min_master_version\""
+	}
+	command=plan
+}
 run "should_locate_the_cluster_in_the_region" {
 	assert {
 		condition=google_container_cluster.primary.location == "us-central1"
@@ -107,6 +114,13 @@ run "should_make_nodes_preemptible_with_spot_instances" {
 		spot_instances=true
 	}
 }
+run "should_not_accept_a_partial_min_master_version" {
+	command=plan
+	expect_failures=[var.min_master_version]
+	variables {
+		min_master_version="1.36"
+	}
+}
 run "should_not_accept_deployment_name_shorter_than_3_characters" {
 	command=plan
 	expect_failures=[var.deployment_name]
@@ -119,6 +133,16 @@ run "should_not_accept_uppercase_deployment_name" {
 	expect_failures=[var.deployment_name]
 	variables {
 		deployment_name="Liferay-Test"
+	}
+}
+run "should_set_min_master_version" {
+	assert {
+		condition=google_container_cluster.primary.min_master_version == "1.37.2-gke.1325000"
+		error_message="The cluster must start on at least the version in \"min_master_version\""
+	}
+	command=plan
+	variables {
+		min_master_version="1.37.2-gke.1325000"
 	}
 }
 run "should_set_node_autoscaling_bounds" {
