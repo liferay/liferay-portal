@@ -79,9 +79,12 @@ public class LayoutCDNCacheTagsContributor
 		}
 
 		if ((layoutPageTemplateEntry != null) &&
-			Objects.equals(
+			(Objects.equals(
 				layoutPageTemplateEntry.getType(),
-				LayoutPageTemplateEntryTypeConstants.BASIC)) {
+				LayoutPageTemplateEntryTypeConstants.BASIC) ||
+			 Objects.equals(
+				 layoutPageTemplateEntry.getType(),
+				 LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE))) {
 
 			return CDNPurgeMode.SKIP;
 		}
