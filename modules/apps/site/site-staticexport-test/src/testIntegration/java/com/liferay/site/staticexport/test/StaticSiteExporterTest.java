@@ -126,7 +126,7 @@ public class StaticSiteExporterTest {
 		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
 			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK, null, null,
 			StringBundler.concat(
-				"<img src=\"//127.0.0.1:", portalServerPort, _ICONS_URL,
+				"<img src=\"//localhost:", portalServerPort, _ICONS_URL,
 				"\"><img src=\"http://localhost:", portalServerPort, _ICONS_URL,
 				"\"><img src=\"https://LOCALHOST", _ICONS_URL, "\">"),
 			StringPool.BLANK, draftLayout, null,
