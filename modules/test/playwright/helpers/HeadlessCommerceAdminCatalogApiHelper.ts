@@ -489,7 +489,10 @@ export class HeadlessCommerceAdminCatalogApiHelper {
 		);
 	}
 
-	async patchCurrency(currencyId: string, currency?: TCurrency) {
+	async patchCurrency(
+		currencyId: string,
+		currency?: TCurrency & {name?: {[key: string]: string}}
+	) {
 		return this.apiHelpers.patch(
 			`${this.apiHelpers.baseUrl}${this.basePath}/currencies/${currencyId}`,
 			{

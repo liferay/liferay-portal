@@ -13,6 +13,7 @@ export class CommerceAdminCurrencyDetailsPage {
 	readonly backLink: Locator;
 	readonly cancelButton: Locator;
 	readonly codeInput: Locator;
+	readonly exchangeRateInput: (primaryCurrencyName: string) => Locator;
 	readonly formatPatternInput: Locator;
 	readonly nameInput: Locator;
 	readonly primaryToggle: Locator;
@@ -26,6 +27,10 @@ export class CommerceAdminCurrencyDetailsPage {
 		this.backLink = page.getByRole('link', {exact: true, name: 'Back'});
 		this.cancelButton = page.getByRole('button', {name: 'Cancel'});
 		this.codeInput = page.getByLabel('Code');
+		this.exchangeRateInput = (primaryCurrencyName) =>
+			page.getByLabel(`Exchange Rate with ${primaryCurrencyName}`, {
+				exact: true,
+			});
 		this.formatPatternInput = page.getByLabel('Format Pattern');
 		this.nameInput = page.getByLabel('Name');
 		this.primaryToggle = page.getByText('Primary');

@@ -206,6 +206,62 @@ test('COMMERCE-5839 As a system admin i want to be able to create / update and d
 	}
 });
 
+test(
+	'The exchange rate label shows the primary currency name as text',
+	{tag: '@LPD-119703'},
+	async ({
+		apiHelpers,
+		commerceAdminCurrenciesPage,
+		commerceAdminCurrencyDetailsPage,
+		page,
+	}) => {
+		const {items} =
+			await apiHelpers.headlessCommerceAdminCatalog.getCurrenciesPage(
+				'USD'
+			);
+
+		const primaryCurrency = items.find(
+			(currency: {primary: boolean}) => currency.primary
+		);
+
+		const markupId = 'markup' + getRandomInt();
+
+		const markupName = `<b id="${markupId}">${markupId}</b>`;
+
+		try {
+			await test.step('Store markup in the primary currency name', async () => {
+				await apiHelpers.headlessCommerceAdminCatalog.patchCurrency(
+					primaryCurrency.id,
+					{name: {en_US: markupName}}
+				);
+			});
+
+			await test.step('Open another currency', async () => {
+				await commerceAdminCurrenciesPage.goto();
+
+				await commerceAdminCurrenciesPage
+					.currencyNameLink('Euro')
+					.click();
+			});
+
+			await test.step('Check the name is shown as text', async () => {
+				await expect(
+					commerceAdminCurrencyDetailsPage.exchangeRateInput(
+						markupName
+					)
+				).toBeVisible();
+				await expect(page.locator(`#${markupId}`)).toHaveCount(0);
+			});
+		}
+		finally {
+			await apiHelpers.headlessCommerceAdminCatalog.patchCurrency(
+				primaryCurrency.id,
+				{name: primaryCurrency.name}
+			);
+		}
+	}
+);
+
 test('COMMERCE-9936 A disabled default currency should not be usable', async ({
 	accountsPage,
 	apiHelpers,
