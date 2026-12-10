@@ -111,6 +111,26 @@ public class PortletHotDeployListenerTest {
 		return sb.toString();
 	}
 
+	private String _createLiferayPortletXML(Set<String> portletNames) {
+		StringBundler sb = new StringBundler((3 * portletNames.size()) + 6);
+
+		sb.append("<?xml version=\"1.0\"?>");
+		sb.append("<!DOCTYPE liferay-portlet-app PUBLIC ");
+		sb.append("\"-//Liferay//DTD Portlet Application 7.4.0//EN\" ");
+		sb.append("\"http://www.liferay.com/dtd/liferay-portlet-app");
+		sb.append("_7_4_0.dtd\"><liferay-portlet-app>");
+
+		for (String portletName : portletNames) {
+			sb.append("<portlet><portlet-name>");
+			sb.append(portletName);
+			sb.append("</portlet-name></portlet>");
+		}
+
+		sb.append("</liferay-portlet-app>");
+
+		return sb.toString();
+	}
+
 	private String _createPortletXML(Set<String> portletNames) {
 		StringBundler sb = new StringBundler(15);
 
@@ -139,7 +159,7 @@ public class PortletHotDeployListenerTest {
 	}
 
 	private ServletContext _createServletContext(
-		String liferayDisplayXML, String portletXML) {
+		String liferayDisplayXML, String liferayPortletXML, String portletXML) {
 
 		String servletContextName = RandomTestUtil.randomString();
 
@@ -159,6 +179,10 @@ public class PortletHotDeployListenerTest {
 
 					return new UnsyncByteArrayInputStream(
 						portletXML.getBytes());
+				}
+				else if (path.equals("/WEB-INF/liferay-portlet.xml")) {
+					return new UnsyncByteArrayInputStream(
+						liferayPortletXML.getBytes());
 				}
 				else if (path.equals("/WEB-INF/liferay-display.xml")) {
 					if (liferayDisplayXML == null) {
@@ -204,6 +228,7 @@ public class PortletHotDeployListenerTest {
 
 		ServletContext servletContext = _createServletContext(
 			_createLiferayDisplayXML(portletCategoryNames),
+			_createLiferayPortletXML(portletNames),
 			_createPortletXML(portletNames));
 
 		ServletContextClassLoaderPool.register(
