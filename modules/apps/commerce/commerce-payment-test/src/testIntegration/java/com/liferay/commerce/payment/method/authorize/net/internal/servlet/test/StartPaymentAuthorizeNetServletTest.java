@@ -97,7 +97,7 @@ public class StartPaymentAuthorizeNetServletTest {
 			_servlet.service(mockHttpServletRequest, mockHttpServletResponse);
 
 			Assert.assertEquals(
-				HttpServletResponse.SC_BAD_REQUEST,
+				HttpServletResponse.SC_FORBIDDEN,
 				mockHttpServletResponse.getStatus());
 
 			mockHttpServletRequest.addParameter(

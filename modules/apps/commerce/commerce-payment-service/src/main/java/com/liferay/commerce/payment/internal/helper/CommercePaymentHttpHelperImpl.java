@@ -90,9 +90,15 @@ public class CommercePaymentHttpHelperImpl
 				commerceOrder.getUuid());
 		}
 		else {
+			User user = _portal.getUser(httpServletRequest);
+
+			if (user == null) {
+				throw new PrincipalException.MustBeAuthenticated(
+					StringPool.BLANK);
+			}
+
 			PermissionThreadLocal.setPermissionChecker(
-				PermissionCheckerFactoryUtil.create(
-					_portal.getUser(httpServletRequest)));
+				PermissionCheckerFactoryUtil.create(user));
 
 			commerceOrder =
 				_commerceOrderService.getCommerceOrderByUuidAndGroupId(
