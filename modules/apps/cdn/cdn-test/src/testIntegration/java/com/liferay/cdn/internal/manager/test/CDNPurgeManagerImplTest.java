@@ -234,7 +234,7 @@ public class CDNPurgeManagerImplTest {
 
 			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
 
-			_assertPurge(false, "layout" + layout.getPlid());
+			_assertPurge(true, "layout" + layout.getPlid());
 		}
 	}
 
