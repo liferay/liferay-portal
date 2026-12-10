@@ -1323,19 +1323,6 @@ create table SocialActivity (
 	primary key (activityId, ctCollectionId)
 );
 
-create table SocialActivityAchievement (
-	mvccVersion LONG default 0 not null,
-	ctCollectionId LONG default 0 not null,
-	activityAchievementId LONG not null,
-	groupId LONG,
-	companyId LONG,
-	userId LONG,
-	createDate LONG,
-	name VARCHAR(75) null,
-	firstInGroup BOOLEAN,
-	primary key (activityAchievementId, ctCollectionId)
-);
-
 create table SocialActivityCounter (
 	mvccVersion LONG default 0 not null,
 	ctCollectionId LONG default 0 not null,
