@@ -17,6 +17,8 @@ spec:
             versioningEnabled: true
         location: {{ $region }}
         resourceGroupName: {{ $env.resourceGroupName }}
+        tags:
+            deletion-protection: {{ printf "%t" $xr.spec.deletionProtection | quote }}
     managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: storage.azure.m.upbound.io/v1beta1

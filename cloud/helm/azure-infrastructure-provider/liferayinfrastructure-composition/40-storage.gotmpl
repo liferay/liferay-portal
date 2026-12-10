@@ -44,6 +44,7 @@ spec:
             {{- end }}
             active: {{ printf "%t" (eq $dataPlane $activeDataPlane) | quote }}
             data-plane: {{ $dataPlane }}
+            deletion-protection: {{ printf "%t" (and $deletionProtection (eq $dataPlane $activeDataPlane)) | quote }}
             should-back-up: "true"
     managementPolicies: {{ $managementPolicies }}
     writeConnectionSecretToRef:

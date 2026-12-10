@@ -84,6 +84,7 @@ spec:
         {{- end }}
         tags:
             active: {{ printf "%t" (eq $dataPlane $activeDataPlane) | quote }}
+            deletion-protection: {{ printf "%t" (and $deletionProtection (eq $dataPlane $activeDataPlane)) | quote }}
             should-back-up: "true"
         version: {{ $databaseVersion | quote }}
     {{- if $isDatabaseRestoreTarget }}
