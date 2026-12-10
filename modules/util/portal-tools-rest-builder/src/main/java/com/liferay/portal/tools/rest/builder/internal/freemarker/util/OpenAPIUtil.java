@@ -84,7 +84,7 @@ public class OpenAPIUtil {
 				OpenAPIParserUtil.getExternalReferences(openAPIYAML)) {
 
 			_addReferencedSchema(
-				configYAML, externalSchemas, null, externalReference);
+				configYAML, externalSchemas, externalReference, null);
 		}
 
 		ObjectValuePair<String, Map<String, Schema>> objectValuePair = null;
@@ -106,8 +106,8 @@ public class OpenAPIUtil {
 
 					for (String mappingReference : mapping.values()) {
 						_addReferencedSchema(
-							configYAML, externalSchemas, documentPath,
-							mappingReference);
+							configYAML, externalSchemas, mappingReference,
+							documentPath);
 					}
 				}
 
@@ -118,8 +118,8 @@ public class OpenAPIUtil {
 				if (items != null) {
 					if (items.getReference() != null) {
 						_addReferencedSchema(
-							configYAML, externalSchemas, documentPath,
-							items.getReference());
+							configYAML, externalSchemas, items.getReference(),
+							documentPath);
 					}
 					else {
 						propertySchemas = items.getPropertySchemas();
@@ -129,8 +129,8 @@ public class OpenAPIUtil {
 					for (Schema allOfSchema : schema.getAllOfSchemas()) {
 						if (allOfSchema.getReference() != null) {
 							_addReferencedSchema(
-								configYAML, externalSchemas, documentPath,
-								allOfSchema.getReference());
+								configYAML, externalSchemas,
+								allOfSchema.getReference(), documentPath);
 						}
 						else if (allOfSchema.getPropertySchemas() != null) {
 							externalSchemas.add(
@@ -140,8 +140,8 @@ public class OpenAPIUtil {
 				}
 				else if (schema.getReference() != null) {
 					_addReferencedSchema(
-						configYAML, externalSchemas, documentPath,
-						schema.getReference());
+						configYAML, externalSchemas, schema.getReference(),
+						documentPath);
 				}
 				else {
 					propertySchemas = schema.getPropertySchemas();
@@ -158,7 +158,7 @@ public class OpenAPIUtil {
 					schemaName = formatSingular(configYAML, schemaName);
 				}
 
-				_putSchema(externalSchemas, documentPath, schemaName, schema);
+				_putSchema(documentPath, externalSchemas, schema, schemaName);
 
 				externalSchemas.add(documentPath, propertySchemas);
 			}
@@ -341,11 +341,11 @@ public class OpenAPIUtil {
 
 	private static void _addReferencedSchema(
 			ConfigYAML configYAML, ExternalSchemas externalSchemas,
-			String referencingDocumentPath, String reference)
+			String reference, String referencingDocumentPath)
 		throws Exception {
 
 		String documentPath = _getDocumentPath(
-			configYAML, referencingDocumentPath, reference);
+			configYAML, reference, referencingDocumentPath);
 
 		Map<String, Schema> documentSchemas =
 			externalSchemas.getDocumentSchemas(
@@ -370,7 +370,7 @@ public class OpenAPIUtil {
 			return;
 		}
 
-		_putSchema(externalSchemas, documentPath, referenceName, schema);
+		_putSchema(documentPath, externalSchemas, schema, referenceName);
 
 		externalSchemas.add(
 			documentPath, Collections.singletonMap(referenceName, schema));
@@ -442,8 +442,8 @@ public class OpenAPIUtil {
 	}
 
 	private static String _getDocumentPath(
-			ConfigYAML configYAML, String referencingDocumentPath,
-			String reference)
+			ConfigYAML configYAML, String reference,
+			String referencingDocumentPath)
 		throws Exception {
 
 		String baseDir = configYAML.getBaseDir();
@@ -495,8 +495,8 @@ public class OpenAPIUtil {
 	}
 
 	private static void _putSchema(
-		ExternalSchemas externalSchemas, String documentPath,
-		String schemaName, Schema schema) {
+		String documentPath, ExternalSchemas externalSchemas, Schema schema,
+		String schemaName) {
 
 		String existingDocumentPath = externalSchemas.getDocumentPath(
 			schemaName);
@@ -510,7 +510,7 @@ public class OpenAPIUtil {
 					existingDocumentPath, " and ", documentPath));
 		}
 
-		externalSchemas.put(documentPath, schemaName, schema);
+		externalSchemas.put(documentPath, schema, schemaName);
 	}
 
 	private static final Pattern _leadingUnderscorePattern = Pattern.compile(
@@ -542,7 +542,7 @@ public class OpenAPIUtil {
 			return _queue.poll();
 		}
 
-		public void put(String documentPath, String schemaName, Schema schema) {
+		public void put(String documentPath, Schema schema, String schemaName) {
 			_documentPaths.put(schemaName, documentPath);
 			_schemas.put(schemaName, schema);
 		}
