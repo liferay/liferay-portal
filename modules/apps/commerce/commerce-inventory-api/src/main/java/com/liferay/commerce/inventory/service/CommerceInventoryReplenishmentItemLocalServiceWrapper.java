@@ -155,15 +155,6 @@ public class CommerceInventoryReplenishmentItemLocalServiceWrapper
 				commerceInventoryWarehouseId);
 	}
 
-	@Override
-	public void deleteCommerceInventoryReplenishmentItems(
-		long companyId, String sku, String unitOfMeasureKey) {
-
-		_commerceInventoryReplenishmentItemLocalService.
-			deleteCommerceInventoryReplenishmentItems(
-				companyId, sku, unitOfMeasureKey);
-	}
-
 	/**
 	 * @throws PortalException
 	 */
@@ -564,4 +555,4 @@ public class CommerceInventoryReplenishmentItemLocalServiceWrapper
 		_commerceInventoryReplenishmentItemLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-646388281
+// LIFERAY-SERVICE-BUILDER-HASH:-1569566042

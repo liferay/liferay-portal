@@ -134,9 +134,6 @@ public interface CommerceInventoryReplenishmentItemLocalService
 	public void deleteCommerceInventoryReplenishmentItems(
 		long commerceInventoryWarehouseId);
 
-	public void deleteCommerceInventoryReplenishmentItems(
-		long companyId, String sku, String unitOfMeasureKey);
-
 	/**
 	 * @throws PortalException
 	 */
@@ -364,4 +361,4 @@ public interface CommerceInventoryReplenishmentItemLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-448904167
+// LIFERAY-SERVICE-BUILDER-HASH:-1897857588
