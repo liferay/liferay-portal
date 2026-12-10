@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TextFormatter;
+import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -33,6 +34,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -117,22 +119,18 @@ public class
 						"x" + RandomTestUtil.randomString(), false)),
 				ObjectDefinitionConstants.SCOPE_COMPANY);
 
-			long deadline = System.currentTimeMillis() + 10000;
-			Set<String> expectedScopes = SetUtil.fromArray(
-				"DELETE", "GET", "PATCH", "POST", "PUT");
-			Set<String> scopes = _getScopes(
-				TestPropsValues.getCompanyId(), name, osgiJaxRsName);
+			IdempotentRetryAssert.retryAssert(
+				10, TimeUnit.SECONDS, 100, TimeUnit.MILLISECONDS,
+				() -> {
+					Assert.assertEquals(
+						SetUtil.fromArray(
+							"DELETE", "GET", "PATCH", "POST", "PUT"),
+						_getScopes(
+							TestPropsValues.getCompanyId(), name,
+							osgiJaxRsName));
 
-			while (!scopes.equals(expectedScopes) &&
-				   (System.currentTimeMillis() < deadline)) {
-
-				Thread.sleep(100);
-
-				scopes = _getScopes(
-					TestPropsValues.getCompanyId(), name, osgiJaxRsName);
-			}
-
-			Assert.assertEquals(expectedScopes, scopes);
+					return null;
+				});
 		}
 		finally {
 			ConfigurationTestUtil.deleteConfiguration(pid);
