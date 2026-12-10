@@ -112,7 +112,7 @@ describe('useCategorizationAgent', () => {
 		await act(async () => {
 			(result as {current: {run: Function}}).current.run({
 				content: 'x',
-				existingTags: ['Japan'],
+				scopeId: 48850,
 			});
 		});
 
@@ -126,7 +126,7 @@ describe('useCategorizationAgent', () => {
 			expect.objectContaining({
 				agent: 'L_GENERATE_TAGS',
 				context: expect.objectContaining({
-					existingTags: JSON.stringify(['Japan']),
+					spaceId: 48850,
 				}),
 				sseEventSinkKey: 'sink-2',
 			})
@@ -209,21 +209,48 @@ describe('useCategorizationAgent', () => {
 		expect(mockPostAgentInstance).toHaveBeenCalledWith(
 			expect.objectContaining({
 				context: expect.objectContaining({
-					candidateCategories: JSON.stringify([CANDIDATES[1]]),
+					appliedCategories: JSON.stringify([39001]),
 				}),
 			})
 		);
 	});
 
-	it('posts the stringified candidate context and parses the suggestions', async () => {
+	it('leaves out the space and the class name when they are not known', async () => {
 		const {fakeEventSource, result} = await renderAgent(
 			ECategorizationAgent.AUTO_CATEGORIZE
 		);
 
 		await act(async () => {
 			(result as {current: {run: Function}}).current.run({
-				candidateCategories: CANDIDATES,
+				classNameId: -1,
 				content: 'Japan article',
+				scopeId: -1,
+			});
+		});
+
+		act(() => fakeEventSource.emit('Subscribe', 'sink-1'));
+
+		expect(mockPostAgentInstance).toHaveBeenCalledWith(
+			expect.objectContaining({
+				context: {
+					appliedCategories: JSON.stringify([]),
+					content: 'Japan article',
+					count: 3,
+				},
+			})
+		);
+	});
+
+	it('posts the space and the class name instead of the candidates and parses the suggestions', async () => {
+		const {fakeEventSource, result} = await renderAgent(
+			ECategorizationAgent.AUTO_CATEGORIZE
+		);
+
+		await act(async () => {
+			(result as {current: {run: Function}}).current.run({
+				classNameId: 39164,
+				content: 'Japan article',
+				scopeId: 48850,
 			});
 		});
 
@@ -233,9 +260,10 @@ describe('useCategorizationAgent', () => {
 			agent: 'L_AUTO_CATEGORIZE',
 			context: {
 				appliedCategories: JSON.stringify([]),
-				candidateCategories: JSON.stringify(CANDIDATES),
+				classNameId: 39164,
 				content: 'Japan article',
 				count: 3,
+				spaceId: 48850,
 			},
 			sseEventSinkKey: 'sink-1',
 		});
@@ -248,7 +276,7 @@ describe('useCategorizationAgent', () => {
 			fakeEventSource.emit(
 				'L_AUTO_CATEGORIZE',
 				JSON.stringify({
-					data: '```json\n{"suggestions":[{"id":39001,"confidence":0.9}]}\n```',
+					data: '```json\n{"suggestions":[{"id":39001,"name":"International","confidence":0.9}]}\n```',
 					nodeName: 'llm',
 				})
 			);
@@ -268,16 +296,10 @@ describe('useCategorizationAgent', () => {
 			ECategorizationAgent.AUTO_CATEGORIZE
 		);
 
-		const candidateCategories = [
-			{id: 39001, name: 'International', vocabulary: 'Travel'},
-			{id: 39002, name: 'Roadtrip', vocabulary: 'Travel'},
-			{id: 39003, name: 'Sightseeing', vocabulary: 'Travel'},
-		];
-
 		await act(async () => {
 			(result as {current: {run: Function}}).current.run({
-				candidateCategories,
 				content: 'Japan article',
+				scopeId: 48850,
 			});
 		});
 
@@ -299,9 +321,7 @@ describe('useCategorizationAgent', () => {
 		expect(mockPostAgentInstance).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				context: expect.objectContaining({
-					candidateCategories: JSON.stringify([
-						candidateCategories[2],
-					]),
+					appliedCategories: JSON.stringify([39001, 39002]),
 				}),
 			})
 		);
@@ -310,7 +330,7 @@ describe('useCategorizationAgent', () => {
 			fakeEventSource.emit(
 				'L_AUTO_CATEGORIZE',
 				JSON.stringify({
-					data: '{"suggestions":[{"id":39001},{"id":39002},{"id":39003}]}',
+					data: '{"suggestions":[{"id":39001,"name":"International"},{"id":39002,"name":"Roadtrip"},{"id":39003,"name":"Sightseeing"}]}',
 					nodeName: 'llm',
 				})
 			);
@@ -330,7 +350,6 @@ describe('useCategorizationAgent', () => {
 			(result as {current: {run: Function}}).current.run({
 				appliedTags: ['Japan'],
 				content: 'x',
-				existingTags: ['Culture', 'Japan', 'Travel'],
 			});
 		});
 
@@ -351,7 +370,6 @@ describe('useCategorizationAgent', () => {
 						'Culture',
 						'Kayaking',
 					]),
-					existingTags: JSON.stringify(['Travel']),
 				}),
 			})
 		);
@@ -429,80 +447,7 @@ describe('useCategorizationAgent', () => {
 		);
 	});
 
-	it('reports an empty status without invoking the agent when no candidates are left', async () => {
-		const {result} = await renderAgent(
-			ECategorizationAgent.AUTO_CATEGORIZE
-		);
-
-		act(() => {
-			(
-				result as {current: {resolveTargets: Function}}
-			).current.resolveTargets(
-				{candidateCategories: CANDIDATES, content: 'x'},
-				['International', 'Roadtrip']
-			);
-		});
-
-		await act(async () => {
-			(result as {current: {regenerate: Function}}).current.regenerate([
-				{id: 39001, name: 'International'},
-				{id: 39002, name: 'Roadtrip'},
-			]);
-		});
-
-		expect(mockPostAgentInstance).not.toHaveBeenCalled();
-		expect((result as {current: {status: string}}).current.status).toBe(
-			'empty'
-		);
-	});
-
-	it('sends the applied categories apart from the candidates and drops them from the suggestions', async () => {
-		const candidateCategories = [
-			{id: 39001, name: 'International', vocabulary: 'Travel'},
-			{id: 39002, name: 'Roadtrip', vocabulary: 'Travel'},
-		];
-
-		const {fakeEventSource, result} = await renderAgent(
-			ECategorizationAgent.AUTO_CATEGORIZE
-		);
-
-		await act(async () => {
-			(result as {current: {run: Function}}).current.run({
-				appliedCategoryIds: [39001],
-				candidateCategories,
-				content: 'Japan article',
-			});
-		});
-
-		act(() => fakeEventSource.emit('Subscribe', 'sink-1'));
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith(
-			expect.objectContaining({
-				context: expect.objectContaining({
-					appliedCategories: JSON.stringify([candidateCategories[0]]),
-					candidateCategories: JSON.stringify([
-						candidateCategories[1],
-					]),
-				}),
-			})
-		);
-
-		await act(async () => {
-			fakeEventSource.emit(
-				'L_AUTO_CATEGORIZE',
-				JSON.stringify({
-					data: '{"suggestions":[{"id":39001,"confidence":0.9},{"id":39002,"confidence":0.8}]}',
-					nodeName: 'llm',
-				})
-			);
-		});
-
-		expect(
-			(result as {current: {suggestions: unknown[]}}).current.suggestions
-		).toEqual([{id: 39002, name: 'Roadtrip'}]);
-	});
-
-	it('sends the applied tags apart from the existing tags and drops them from the suggestions regardless of case', async () => {
+	it('sends the applied tags and drops them from the suggestions regardless of case', async () => {
 		const {fakeEventSource, result} = await renderAgent(
 			ECategorizationAgent.GENERATE_TAGS
 		);
@@ -511,7 +456,6 @@ describe('useCategorizationAgent', () => {
 			(result as {current: {run: Function}}).current.run({
 				appliedTags: ['Japan'],
 				content: 'x',
-				existingTags: ['Japan', 'Culture'],
 			});
 		});
 
@@ -521,7 +465,6 @@ describe('useCategorizationAgent', () => {
 			expect.objectContaining({
 				context: expect.objectContaining({
 					appliedTags: JSON.stringify(['Japan']),
-					existingTags: JSON.stringify(['Culture']),
 				}),
 			})
 		);
@@ -539,6 +482,43 @@ describe('useCategorizationAgent', () => {
 		expect(
 			(result as {current: {suggestions: unknown[]}}).current.suggestions
 		).toEqual([{isNew: false, name: 'Culture'}]);
+	});
+
+	it('sends the ids of the applied categories and drops them from the suggestions', async () => {
+		const {fakeEventSource, result} = await renderAgent(
+			ECategorizationAgent.AUTO_CATEGORIZE
+		);
+
+		await act(async () => {
+			(result as {current: {run: Function}}).current.run({
+				appliedCategoryIds: [39001],
+				content: 'Japan article',
+			});
+		});
+
+		act(() => fakeEventSource.emit('Subscribe', 'sink-1'));
+
+		expect(mockPostAgentInstance).toHaveBeenCalledWith(
+			expect.objectContaining({
+				context: expect.objectContaining({
+					appliedCategories: JSON.stringify([39001]),
+				}),
+			})
+		);
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'L_AUTO_CATEGORIZE',
+				JSON.stringify({
+					data: '{"suggestions":[{"id":39001,"name":"International","confidence":0.9},{"id":39002,"name":"Roadtrip","confidence":0.8}]}',
+					nodeName: 'llm',
+				})
+			);
+		});
+
+		expect(
+			(result as {current: {suggestions: unknown[]}}).current.suggestions
+		).toEqual([{id: 39002, name: 'Roadtrip'}]);
 	});
 
 	it('stays stopped when the request fails after it was stopped', async () => {

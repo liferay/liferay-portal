@@ -339,10 +339,6 @@ describe('CategorizationMessageBalloon', () => {
 		const fakeEventSource = createFakeEventSource();
 
 		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-		mockGetCandidateCategories.mockResolvedValue([
-			{id: 39001, name: 'International', vocabulary: 'Travel'},
-			{id: 39002, name: 'Roadtrip', vocabulary: 'Travel'},
-		]);
 
 		await act(async () => {
 			render(
@@ -365,7 +361,7 @@ describe('CategorizationMessageBalloon', () => {
 			fakeEventSource.emit(
 				'L_AUTO_CATEGORIZE',
 				JSON.stringify({
-					data: '{"suggestions":[{"id":39001,"confidence":0.9},{"id":39002,"confidence":0.8}]}',
+					data: '{"suggestions":[{"id":39001,"name":"International","confidence":0.9},{"id":39002,"name":"Roadtrip","confidence":0.8}]}',
 					nodeName: 'llm',
 				})
 			);
@@ -378,65 +374,6 @@ describe('CategorizationMessageBalloon', () => {
 		expect(
 			screen.getByText(/Great! I have added 1 categories/)
 		).toBeInTheDocument();
-	});
-
-	it('fetches candidates, renders suggestions, and fires the commit event', async () => {
-		const fakeEventSource = createFakeEventSource();
-
-		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-		mockGetCandidateCategories.mockResolvedValue([
-			{id: 39001, name: 'International', vocabulary: 'Travel'},
-		]);
-
-		await act(async () => {
-			render(
-				<CategorizationMessageBalloon
-					agent={ECategorizationAgent.AUTO_CATEGORIZE}
-					cmsGroupId={20124}
-					content="Japan"
-					scopeId={555}
-					setBalloonGenerating={setBalloonGenerating}
-				/>
-			);
-		});
-
-		expect(mockGetCandidateCategories).toHaveBeenCalledWith(
-			expect.objectContaining({cmsGroupId: 20124, scopeId: 555})
-		);
-
-		await act(async () => {
-			fakeEventSource.emit('Subscribe', 'sink-1');
-		});
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith(
-			expect.objectContaining({
-				agent: 'L_AUTO_CATEGORIZE',
-				sseEventSinkKey: 'sink-1',
-			})
-		);
-
-		await act(async () => {
-			fakeEventSource.emit(
-				'L_AUTO_CATEGORIZE',
-				JSON.stringify({
-					data: '{"suggestions":[{"id":39001,"confidence":0.9}]}',
-					nodeName: 'llm',
-				})
-			);
-		});
-
-		expect(screen.getByText('International')).toBeInTheDocument();
-
-		fireEvent.click(screen.getByRole('button', {name: 'add-categories'}));
-
-		expect(mockFire).toHaveBeenCalledWith(
-			'cms:aiAssistant:commit',
-			expect.objectContaining({
-				agent: 'L_AUTO_CATEGORIZE',
-				scopeId: 555,
-				suggestions: [{id: 39001, name: 'International'}],
-			})
-		);
 	});
 
 	it('ignores case when counting new tags in the confirmation', async () => {
@@ -670,55 +607,10 @@ describe('CategorizationMessageBalloon', () => {
 		expect(mockCreateEventSource).not.toHaveBeenCalled();
 	});
 
-	it('passes the applied categories from the payload to the agent request apart from the candidates', async () => {
+	it('passes the space and the applied tags from the payload to the agent request', async () => {
 		const fakeEventSource = createFakeEventSource();
 
 		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-		mockGetCandidateCategories.mockResolvedValue([
-			{id: 39001, name: 'International', vocabulary: 'Travel'},
-			{id: 39002, name: 'Roadtrip', vocabulary: 'Travel'},
-		]);
-
-		await act(async () => {
-			render(
-				<CategorizationMessageBalloon
-					agent={ECategorizationAgent.AUTO_CATEGORIZE}
-					cmsGroupId={20124}
-					content="Japan"
-					currentCategoryIds={[39001]}
-					scopeId={555}
-					setBalloonGenerating={setBalloonGenerating}
-				/>
-			);
-		});
-
-		await act(async () => {
-			fakeEventSource.emit('Subscribe', 'sink-7');
-		});
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith(
-			expect.objectContaining({
-				context: expect.objectContaining({
-					appliedCategories: JSON.stringify([
-						{
-							id: 39001,
-							name: 'International',
-							vocabulary: 'Travel',
-						},
-					]),
-					candidateCategories: JSON.stringify([
-						{id: 39002, name: 'Roadtrip', vocabulary: 'Travel'},
-					]),
-				}),
-			})
-		);
-	});
-
-	it('passes the applied tags from the payload to the agent request apart from the existing tags', async () => {
-		const fakeEventSource = createFakeEventSource();
-
-		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-		mockGetExistingTags.mockResolvedValue(['Japan', 'Culture']);
 
 		await act(async () => {
 			render(
@@ -737,12 +629,102 @@ describe('CategorizationMessageBalloon', () => {
 			fakeEventSource.emit('Subscribe', 'sink-8');
 		});
 
+		expect(mockGetExistingTags).not.toHaveBeenCalled();
 		expect(mockPostAgentInstance).toHaveBeenCalledWith(
 			expect.objectContaining({
 				context: expect.objectContaining({
 					appliedTags: JSON.stringify(['Japan']),
-					existingTags: JSON.stringify(['Culture']),
+					spaceId: 555,
 				}),
+			})
+		);
+	});
+
+	it('passes the space, the class name and the applied categories from the payload to the agent request', async () => {
+		const fakeEventSource = createFakeEventSource();
+
+		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
+
+		await act(async () => {
+			render(
+				<CategorizationMessageBalloon
+					agent={ECategorizationAgent.AUTO_CATEGORIZE}
+					classNameId={39164}
+					cmsGroupId={20124}
+					content="Japan"
+					currentCategoryIds={[39001]}
+					scopeId={555}
+					setBalloonGenerating={setBalloonGenerating}
+				/>
+			);
+		});
+
+		await act(async () => {
+			fakeEventSource.emit('Subscribe', 'sink-7');
+		});
+
+		expect(mockGetCandidateCategories).not.toHaveBeenCalled();
+		expect(mockPostAgentInstance).toHaveBeenCalledWith(
+			expect.objectContaining({
+				context: expect.objectContaining({
+					appliedCategories: JSON.stringify([39001]),
+					classNameId: 39164,
+					spaceId: 555,
+				}),
+			})
+		);
+	});
+
+	it('renders suggestions without fetching the candidates and fires the commit event', async () => {
+		const fakeEventSource = createFakeEventSource();
+
+		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
+
+		await act(async () => {
+			render(
+				<CategorizationMessageBalloon
+					agent={ECategorizationAgent.AUTO_CATEGORIZE}
+					cmsGroupId={20124}
+					content="Japan"
+					scopeId={555}
+					setBalloonGenerating={setBalloonGenerating}
+				/>
+			);
+		});
+
+		expect(mockGetCandidateCategories).not.toHaveBeenCalled();
+
+		await act(async () => {
+			fakeEventSource.emit('Subscribe', 'sink-1');
+		});
+
+		expect(mockPostAgentInstance).toHaveBeenCalledWith(
+			expect.objectContaining({
+				agent: 'L_AUTO_CATEGORIZE',
+				sseEventSinkKey: 'sink-1',
+			})
+		);
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'L_AUTO_CATEGORIZE',
+				JSON.stringify({
+					data: '{"suggestions":[{"id":39001,"name":"International","confidence":0.9}]}',
+					nodeName: 'llm',
+				})
+			);
+		});
+
+		expect(screen.getByText('International')).toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole('button', {name: 'add-categories'}));
+
+		expect(mockFire).toHaveBeenCalledWith(
+			'cms:aiAssistant:commit',
+			expect.objectContaining({
+				agent: 'L_AUTO_CATEGORIZE',
+				scopeId: 555,
+				suggestions: [{id: 39001, name: 'International'}],
 			})
 		);
 	});
@@ -968,39 +950,5 @@ describe('CategorizationMessageBalloon', () => {
 		expect(
 			screen.queryByRole('button', {name: 'add-categories'})
 		).not.toBeInTheDocument();
-	});
-
-	it('uses the tags fetcher for the generate tags agent', async () => {
-		const fakeEventSource = createFakeEventSource();
-
-		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-		mockGetExistingTags.mockResolvedValue(['Japan']);
-
-		await act(async () => {
-			render(
-				<CategorizationMessageBalloon
-					agent={ECategorizationAgent.GENERATE_TAGS}
-					cmsGroupId={20124}
-					content="Japan"
-					scopeId={555}
-					setBalloonGenerating={setBalloonGenerating}
-				/>
-			);
-		});
-
-		expect(mockGetExistingTags).toHaveBeenCalledWith(
-			expect.objectContaining({cmsGroupId: 20124, scopeId: 555})
-		);
-
-		await act(async () => {
-			fakeEventSource.emit('Subscribe', 'sink-2');
-		});
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith(
-			expect.objectContaining({
-				agent: 'L_GENERATE_TAGS',
-				sseEventSinkKey: 'sink-2',
-			})
-		);
 	});
 });
