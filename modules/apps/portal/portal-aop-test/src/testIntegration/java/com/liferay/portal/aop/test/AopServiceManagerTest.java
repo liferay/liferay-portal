@@ -57,6 +57,7 @@ import org.osgi.service.log.LogReaderService;
 import org.osgi.service.log.LogService;
 
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 /**
  * @author Preston Crary
@@ -423,7 +424,7 @@ public class AopServiceManagerTest {
 
 			_called = true;
 
-			return null;
+			return new TransactionStatusAdapter(new SimpleTransactionStatus());
 		}
 
 		private boolean _called;

@@ -46,6 +46,7 @@ import org.osgi.framework.ServiceReference;
 import org.osgi.framework.ServiceRegistration;
 
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 /**
  * @author Preston Crary
@@ -384,7 +385,7 @@ public class AopServiceManagerConcurrencyTest {
 		}
 
 		private final TransactionStatusAdapter _transactionStatusAdapter =
-			new TransactionStatusAdapter(null);
+			new TransactionStatusAdapter(new SimpleTransactionStatus());
 
 	}
 
