@@ -38,7 +38,7 @@ import org.junit.runner.RunWith;
  */
 @FeatureFlag("LPD-71352")
 @RunWith(Arquillian.class)
-public class RemoteInstanceSearchTest {
+public class RemoteInstanceObjectDefinitionTest {
 
 	@ClassRule
 	@Rule
