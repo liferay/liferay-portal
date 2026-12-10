@@ -306,6 +306,11 @@
 			<property name="description" value="Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements." />
 			<message key="collection.assertion.move" value="Move the assertion on &quot;{0}&quot; at line &quot;{1}&quot; after line &quot;{2}&quot;, where the elements are last used" />
 		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.CollectionsReverseCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead)." />
+			<message key="reversed.use" value="Iterate over &quot;{0}.reversed()&quot; instead of reversing &quot;{0}&quot; in place" />
+		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CompanyIterationCheck">
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Checks that `CompanyLocalService.forEachCompany` or `CompanyLocalService.forEachCompanyId` is used when iterating over companies." />
@@ -584,6 +589,11 @@
 			<property name="description" value="Checks that `lambda` statements are as simple as possible." />
 			<message key="lambda.simplify.1" value="Simplify lambda statement with single statement" />
 			<message key="lambda.simplify.2" value="Simplify lambda statement with method reference" />
+		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.ListLastElementCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Finds calls like `list.get(list.size() - 1)` or `list.remove(list.size() - 1)` (use `list.getLast()` or `list.removeLast()` instead)." />
+			<message key="list.last.element.use" value="Use &quot;{0}.{1}Last()&quot; instead" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.ListUtilCheck">
 			<property name="category" value="Styling" />

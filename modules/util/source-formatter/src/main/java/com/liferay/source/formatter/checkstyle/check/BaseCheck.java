@@ -223,6 +223,41 @@ public abstract class BaseCheck extends AbstractCheck {
 			true);
 	}
 
+	protected String getBuildGradleContent(String absolutePath) {
+		String buildGradleLocation = absolutePath;
+
+		while (true) {
+			int index = buildGradleLocation.lastIndexOf(StringPool.SLASH);
+
+			if (index == -1) {
+				return null;
+			}
+
+			buildGradleLocation = buildGradleLocation.substring(0, index + 1);
+
+			String buildGradleContent = _buildGradleContentsMap.get(
+				buildGradleLocation);
+
+			if (buildGradleContent != null) {
+				return buildGradleContent;
+			}
+
+			File file = new File(buildGradleLocation + "build.gradle");
+
+			if (file.exists()) {
+				buildGradleContent = FileUtil.read(file);
+
+				_buildGradleContentsMap.put(
+					buildGradleLocation, buildGradleContent);
+
+				return buildGradleContent;
+			}
+
+			buildGradleLocation = StringUtil.replaceLast(
+				buildGradleLocation, CharPool.SLASH, StringPool.BLANK);
+		}
+	}
+
 	protected ChainInformation getChainInformation(
 		DetailAST methodCallDetailAST) {
 
@@ -1831,6 +1866,8 @@ public abstract class BaseCheck extends AbstractCheck {
 	private final Map<String, List<String>> _attributeValuesMap =
 		new ConcurrentHashMap<>();
 	private JSONObject _attributesJSONObject = new JSONObjectImpl();
+	private final Map<String, String> _buildGradleContentsMap =
+		new ConcurrentHashMap<>();
 	private Map<String, String> _bundleSymbolicNamesMap;
 	private volatile String[] _cachedAbsolutePathPair;
 	private JSONObject _excludesJSONObject = new JSONObjectImpl();

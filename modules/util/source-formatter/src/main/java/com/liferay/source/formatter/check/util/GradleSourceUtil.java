@@ -6,6 +6,7 @@
 package com.liferay.source.formatter.check.util;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.tools.ToolsUtil;
 
@@ -63,6 +64,22 @@ public class GradleSourceUtil {
 		return dependenciesBlocks;
 	}
 
+	public static boolean isJava21SourceCompatibility(String content) {
+		if (content == null) {
+			return true;
+		}
+
+		Matcher matcher = _sourceCompatibilityPattern.matcher(content);
+
+		if (!matcher.find() ||
+			(GetterUtil.getInteger(matcher.group(1)) >= 21)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	public static boolean isSpringBootExecutable(String content) {
 		Matcher matcher = _springBootPattern.matcher(content);
 
@@ -97,6 +114,8 @@ public class GradleSourceUtil {
 
 	private static final Pattern _dependenciesPattern = Pattern.compile(
 		"(\n|\\A)(\t*)dependencies \\{\n");
+	private static final Pattern _sourceCompatibilityPattern = Pattern.compile(
+		"sourceCompatibility\\s*=\\s*(?:JavaVersion\\.VERSION_)?[\"']?(\\d+)");
 	private static final Pattern _springBootPattern = Pattern.compile(
 		"\\s*springBoot\\s*\\{", Pattern.CASE_INSENSITIVE);
 

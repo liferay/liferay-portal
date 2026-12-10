@@ -23,6 +23,7 @@ CapsNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-convent
 ChainingCheck | [Styling](styling_checks.md#styling-checks) | Checks that method chaining can be used when possible. |
 ClassNameIdCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Avoid caching noncompany scoped class name IDs. |
 [CollectionAssertionOrderCheck](check/collection_assertion_order_check.md#collectionassertionordercheck) | [Styling](styling_checks.md#styling-checks) | Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements. |
+[CollectionsReverseCheck](check/collections_reverse_check.md#collectionsreversecheck) | [Styling](styling_checks.md#styling-checks) | Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead). |
 [CompanyIterationCheck](check/company_iteration_check.md#companyiterationcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that `CompanyLocalService.forEachCompany` or `CompanyLocalService.forEachCompanyId` is used when iterating over companies. |
 CompatClassImportsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that classes are imported from `compat` modules, when possible. |
 ComponentAnnotationCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on classes with @Component annotation. |
@@ -226,6 +227,7 @@ JavadocCheck | [Javadoc](javadoc_checks.md#javadoc-checks) | Performs several ch
 LPS42924Check | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds cases where `PortalUtil.getClassName*` (instead of calling `classNameLocalService` directly). |
 [LambdaCheck](check/lambda_check.md#lambdacheck) | [Styling](styling_checks.md#styling-checks) | Checks that `lambda` statements are as simple as possible. |
 LanguageKeysCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds missing language keys in `Language.properties`. |
+[ListLastElementCheck](check/list_last_element_check.md#listlastelementcheck) | [Styling](styling_checks.md#styling-checks) | Finds calls like `list.get(list.size() - 1)` or `list.remove(list.size() - 1)` (use `list.getLast()` or `list.removeLast()` instead). |
 [ListUtilCheck](check/list_util_check.md#listutilcheck) | [Styling](styling_checks.md#styling-checks) | Checks for utilization of class `ListUtil`. |
 LiteralStringEqualsCheck | [Styling](styling_checks.md#styling-checks) | Finds cases where `Objects.equals` should be used. |
 [LocalFinalVariableNameCheck](https://checkstyle.sourceforge.io/checks/naming/localfinalvariablename.html) | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks that local final variable names conform to a specified pattern. |

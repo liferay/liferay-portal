@@ -5,23 +5,15 @@
 
 package com.liferay.source.formatter.checkstyle.check;
 
-import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.source.formatter.util.FileUtil;
 
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
-import java.io.File;
-
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Hugo Huijser
@@ -111,7 +103,7 @@ public class ListUtilCheck extends BaseCheck {
 		String absolutePath = getAbsolutePath();
 
 		if (absolutePath.contains("/modules/")) {
-			String buildGradleContent = _getBuildGradleContent(absolutePath);
+			String buildGradleContent = getBuildGradleContent(absolutePath);
 
 			if ((buildGradleContent == null) ||
 				!buildGradleContent.contains("com.liferay.portal.kernel")) {
@@ -242,41 +234,6 @@ public class ListUtilCheck extends BaseCheck {
 		}
 	}
 
-	private String _getBuildGradleContent(String absolutePath) {
-		String buildGradleLocation = absolutePath;
-
-		while (true) {
-			int pos = buildGradleLocation.lastIndexOf(StringPool.SLASH);
-
-			if (pos == -1) {
-				return null;
-			}
-
-			buildGradleLocation = buildGradleLocation.substring(0, pos + 1);
-
-			String buildGradleContent = _buildGradleContentsMap.get(
-				buildGradleLocation);
-
-			if (buildGradleContent != null) {
-				return buildGradleContent;
-			}
-
-			File file = new File(buildGradleLocation + "build.gradle");
-
-			if (file.exists()) {
-				buildGradleContent = FileUtil.read(file);
-
-				_buildGradleContentsMap.put(
-					buildGradleLocation, buildGradleContent);
-
-				return buildGradleContent;
-			}
-
-			buildGradleLocation = StringUtil.replaceLast(
-				buildGradleLocation, CharPool.SLASH, StringPool.BLANK);
-		}
-	}
-
 	private List<DetailAST> _getIdentDetailASTs(
 		DetailAST detailAST, String name) {
 
@@ -344,8 +301,5 @@ public class ListUtilCheck extends BaseCheck {
 
 	private static final String _MSG_USE_LIST_UTIL_IS_EMPTY =
 		"list.util.is.empty.use";
-
-	private final Map<String, String> _buildGradleContentsMap =
-		new ConcurrentHashMap<>();
 
 }

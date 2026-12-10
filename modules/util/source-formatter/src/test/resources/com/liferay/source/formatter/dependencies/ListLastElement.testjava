@@ -1,0 +1,74 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+
+import org.junit.Assert;
+import org.junit.Test;
+
+/**
+ * @author Alan Huang
+ */
+public class ListLastElement {
+
+	public String method1(List<String> names) {
+		return names.get(names.size() - 1);
+	}
+
+	public String method2() {
+		return "names.get(names.size() - 1)";
+	}
+
+	public String method3(List<String> names) {
+		try {
+			return names.get(names.size() - 1);
+		}
+		catch (IndexOutOfBoundsException indexOutOfBoundsException) {
+			return null;
+		}
+	}
+
+	public String method4(String path) {
+		String[] parts = path.split("/");
+
+		return parts[parts.length - 1];
+	}
+
+	public String method5(String path, List<String> parts) {
+		return parts.get(parts.size() - 1) + path;
+	}
+
+	public boolean method6(BitSet bitSet) {
+		return bitSet.get(bitSet.size() - 1);
+	}
+
+	public String method7() {
+		String lastName = _names.remove(_names.size() - 1);
+
+		_names.remove(
+			_names.size() - 1);
+
+		return lastName;
+	}
+
+	@Test
+	public void method8() {
+		Assert.assertThrows(
+			IndexOutOfBoundsException.class,
+			() -> _names.get(_names.size() - 1));
+	}
+
+	@Test(expected = IndexOutOfBoundsException.class)
+	public void method9() {
+		_names.remove(_names.size() - 1);
+	}
+
+	private final ArrayList<String> _names = new ArrayList<>();
+
+}

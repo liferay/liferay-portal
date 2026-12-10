@@ -21,6 +21,7 @@ ChainingCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that meth
 CodeownersOrderCheck | CODEOWNERS | Sorts code owners in `CODEOWNERS` files. |
 CodeownersWhitespaceCheck | CODEOWNERS | Finds missing and unnecessary whitespace in `CODEOWNERS` files. |
 [CollectionAssertionOrderCheck](check/collection_assertion_order_check.md#collectionassertionordercheck) | .java | Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements. |
+[CollectionsReverseCheck](check/collections_reverse_check.md#collectionsreversecheck) | .java | Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead). |
 ConfigDefinitionKeysCheck | .cfg or .config | Sorts definition keys in `.config` files. |
 ConfigStylingCheck | .cfg or .config | Applies rules to enforce consistency in code style. |
 ConfigWhitespaceCheck | .cfg or .config | Finds missing and unnecessary whitespace. |
@@ -118,6 +119,7 @@ JavaUpgradeEmptyLinesCheck | .java | Finds missing and unnecessary empty lines i
 LDIFEntryOrderCheck | .ldif | Checks the order of entries and attributes in `.ldif` file. |
 LDIFWhitespaceCheck | .ldif | Finds missing and unnecessary whitespace. |
 [LambdaCheck](check/lambda_check.md#lambdacheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `lambda` statements are as simple as possible. |
+[ListLastElementCheck](check/list_last_element_check.md#listlastelementcheck) | .java | Finds calls like `list.get(list.size() - 1)` or `list.remove(list.size() - 1)` (use `list.getLast()` or `list.removeLast()` instead). |
 ListStylingCheck | .list | Applies rules to enforce consistency in code style. |
 [ListUtilCheck](check/list_util_check.md#listutilcheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks for utilization of class `ListUtil`. |
 LiteralStringEqualsCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds cases where `Objects.equals` should be used. |
