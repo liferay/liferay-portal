@@ -265,6 +265,14 @@ public class SiteNavigationMenuServiceTest {
 		}
 	}
 
+	@Test(expected = NoSuchMenuException.class)
+	public void testDeleteSiteNavigationMenuByMissingExternalReferenceCode()
+		throws Exception {
+
+		_siteNavigationMenuService.deleteSiteNavigationMenu(
+			RandomTestUtil.randomString(), _group.getGroupId());
+	}
+
 	@Test
 	public void testDeleteSiteNavigationMenuWithPermissions() throws Exception {
 		SiteNavigationMenu siteNavigationMenu =
