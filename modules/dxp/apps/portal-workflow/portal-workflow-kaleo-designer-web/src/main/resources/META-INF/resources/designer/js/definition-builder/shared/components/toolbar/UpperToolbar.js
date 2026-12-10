@@ -25,6 +25,7 @@ import {
 	publishDefinitionRequest,
 	saveDefinitionRequest,
 } from '../../../util/fetchUtil';
+import getInvalidParameters from '../../../util/getInvalidParameters';
 import getInvalidVariables from '../../../util/getInvalidVariables';
 import lang from '../../../util/lang';
 import {isObjectEmpty} from '../../../util/utils';
@@ -238,6 +239,29 @@ export default function UpperToolbar({
 		if (invalidVariables) {
 			showToast(
 				lang.sub(invalidVariables.message, [invalidVariables.label]),
+				'danger'
+			);
+
+			return;
+		}
+
+		const invalidParameters = await getInvalidParameters(
+			validXMLDefinition.elements,
+			selectedLanguageId ? selectedLanguageId : defaultLanguageId
+		);
+
+		if (invalidParameters) {
+			showToast(
+				lang.sub(
+					Liferay.Language.get(
+						'the-value-x-of-the-parameter-x-in-the-x-node-is-not-valid'
+					),
+					[
+						invalidParameters.value,
+						invalidParameters.name,
+						invalidParameters.label,
+					]
+				),
 				'danger'
 			);
 
