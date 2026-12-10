@@ -56,13 +56,13 @@ public class RedirectEntryLocalServiceUtil {
 
 	public static RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL,
+			boolean permanent, String sourceURL, int type, String userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			serviceContext);
+			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
+			userAgent, serviceContext);
 	}
 
 	public static RedirectEntry addRedirectEntry(
@@ -331,6 +331,12 @@ public class RedirectEntryLocalServiceUtil {
 	}
 
 	public static List<RedirectEntry> getRedirectEntries(
+		long groupId, int type, int start, int end) {
+
+		return getService().getRedirectEntries(groupId, type, start, end);
+	}
+
+	public static List<RedirectEntry> getRedirectEntries(
 		long groupId, String destinationURL) {
 
 		return getService().getRedirectEntries(groupId, destinationURL);
@@ -381,6 +387,10 @@ public class RedirectEntryLocalServiceUtil {
 		return getService().getRedirectEntriesCount(groupId);
 	}
 
+	public static int getRedirectEntriesCount(long groupId, int type) {
+		return getService().getRedirectEntriesCount(groupId, type);
+	}
+
 	/**
 	 * Returns the redirect entry with the primary key.
 	 *
@@ -409,14 +419,22 @@ public class RedirectEntryLocalServiceUtil {
 		return getService().getRedirectEntryByUuidAndGroupId(uuid, groupId);
 	}
 
+	public static RedirectEntry updatePriority(
+			long redirectEntryId, int priority)
+		throws PortalException {
+
+		return getService().updatePriority(redirectEntryId, priority);
+	}
+
 	public static RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL,
-			java.util.Date expirationDate, boolean permanent, String sourceURL)
+			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			String userAgent)
 		throws PortalException {
 
 		return getService().updateRedirectEntry(
 			redirectEntryId, destinationURL, expirationDate, permanent,
-			sourceURL);
+			sourceURL, userAgent);
 	}
 
 	public static RedirectEntry updateRedirectEntry(
@@ -457,4 +475,4 @@ public class RedirectEntryLocalServiceUtil {
 			RedirectEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1647597098
+// LIFERAY-SERVICE-BUILDER-HASH:-1745993185

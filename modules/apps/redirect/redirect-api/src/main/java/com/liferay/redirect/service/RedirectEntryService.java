@@ -47,7 +47,8 @@ public interface RedirectEntryService extends BaseService {
 	 */
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, ServiceContext serviceContext)
+			boolean permanent, String sourceURL, int type, String userAgent,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public RedirectEntry addRedirectEntry(
@@ -72,6 +73,12 @@ public interface RedirectEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<RedirectEntry> getRedirectEntries(
+			long groupId, int type, int start, int end,
+			OrderByComparator<RedirectEntry> orderByComparator)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<RedirectEntry> getRedirectEntries(
 			long groupId, int start, int end,
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException;
@@ -79,9 +86,16 @@ public interface RedirectEntryService extends BaseService {
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getRedirectEntriesCount(long groupId) throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getRedirectEntriesCount(long groupId, int type)
+		throws PortalException;
+
+	public RedirectEntry updatePriority(long redirectEntryId, int priority)
+		throws PortalException;
+
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL)
+			boolean permanent, String sourceURL, String userAgent)
 		throws PortalException;
 
 	public RedirectEntry updateRedirectEntry(
@@ -91,4 +105,4 @@ public interface RedirectEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-299212871
+// LIFERAY-SERVICE-BUILDER-HASH:49429591

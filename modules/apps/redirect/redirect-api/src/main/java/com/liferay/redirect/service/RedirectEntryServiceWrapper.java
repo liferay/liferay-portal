@@ -30,13 +30,13 @@ public class RedirectEntryServiceWrapper
 	@Override
 	public com.liferay.redirect.model.RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL,
+			boolean permanent, String sourceURL, int type, String userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			serviceContext);
+			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
+			userAgent, serviceContext);
 	}
 
 	@Override
@@ -81,6 +81,19 @@ public class RedirectEntryServiceWrapper
 	@Override
 	public java.util.List<com.liferay.redirect.model.RedirectEntry>
 			getRedirectEntries(
+				long groupId, int type, int start, int end,
+				com.liferay.portal.kernel.util.OrderByComparator
+					<com.liferay.redirect.model.RedirectEntry>
+						orderByComparator)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _redirectEntryService.getRedirectEntries(
+			groupId, type, start, end, orderByComparator);
+	}
+
+	@Override
+	public java.util.List<com.liferay.redirect.model.RedirectEntry>
+			getRedirectEntries(
 				long groupId, int start, int end,
 				com.liferay.portal.kernel.util.OrderByComparator
 					<com.liferay.redirect.model.RedirectEntry>
@@ -99,14 +112,30 @@ public class RedirectEntryServiceWrapper
 	}
 
 	@Override
+	public int getRedirectEntriesCount(long groupId, int type)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _redirectEntryService.getRedirectEntriesCount(groupId, type);
+	}
+
+	@Override
+	public com.liferay.redirect.model.RedirectEntry updatePriority(
+			long redirectEntryId, int priority)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _redirectEntryService.updatePriority(redirectEntryId, priority);
+	}
+
+	@Override
 	public com.liferay.redirect.model.RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL,
-			java.util.Date expirationDate, boolean permanent, String sourceURL)
+			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			String userAgent)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryService.updateRedirectEntry(
 			redirectEntryId, destinationURL, expirationDate, permanent,
-			sourceURL);
+			sourceURL, userAgent);
 	}
 
 	@Override
@@ -135,4 +164,4 @@ public class RedirectEntryServiceWrapper
 	private RedirectEntryService _redirectEntryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1762992251
+// LIFERAY-SERVICE-BUILDER-HASH:1795952438

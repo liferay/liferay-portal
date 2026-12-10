@@ -33,13 +33,13 @@ public class RedirectEntryServiceUtil {
 	 */
 	public static RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL,
+			boolean permanent, String sourceURL, int type, String userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			serviceContext);
+			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
+			userAgent, serviceContext);
 	}
 
 	public static RedirectEntry addRedirectEntry(
@@ -76,6 +76,15 @@ public class RedirectEntryServiceUtil {
 	}
 
 	public static List<RedirectEntry> getRedirectEntries(
+			long groupId, int type, int start, int end,
+			OrderByComparator<RedirectEntry> orderByComparator)
+		throws PortalException {
+
+		return getService().getRedirectEntries(
+			groupId, type, start, end, orderByComparator);
+	}
+
+	public static List<RedirectEntry> getRedirectEntries(
 			long groupId, int start, int end,
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException {
@@ -90,14 +99,28 @@ public class RedirectEntryServiceUtil {
 		return getService().getRedirectEntriesCount(groupId);
 	}
 
+	public static int getRedirectEntriesCount(long groupId, int type)
+		throws PortalException {
+
+		return getService().getRedirectEntriesCount(groupId, type);
+	}
+
+	public static RedirectEntry updatePriority(
+			long redirectEntryId, int priority)
+		throws PortalException {
+
+		return getService().updatePriority(redirectEntryId, priority);
+	}
+
 	public static RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL,
-			java.util.Date expirationDate, boolean permanent, String sourceURL)
+			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			String userAgent)
 		throws PortalException {
 
 		return getService().updateRedirectEntry(
 			redirectEntryId, destinationURL, expirationDate, permanent,
-			sourceURL);
+			sourceURL, userAgent);
 	}
 
 	public static RedirectEntry updateRedirectEntry(
@@ -121,4 +144,4 @@ public class RedirectEntryServiceUtil {
 			RedirectEntryServiceUtil.class, RedirectEntryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2091177368
+// LIFERAY-SERVICE-BUILDER-HASH:-1335998512

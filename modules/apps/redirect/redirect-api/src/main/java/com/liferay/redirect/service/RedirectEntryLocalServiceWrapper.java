@@ -52,13 +52,13 @@ public class RedirectEntryLocalServiceWrapper
 	@Override
 	public com.liferay.redirect.model.RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL,
+			boolean permanent, String sourceURL, int type, String userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryLocalService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			serviceContext);
+			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
+			userAgent, serviceContext);
 	}
 
 	@Override
@@ -377,6 +377,14 @@ public class RedirectEntryLocalServiceWrapper
 
 	@Override
 	public java.util.List<com.liferay.redirect.model.RedirectEntry>
+		getRedirectEntries(long groupId, int type, int start, int end) {
+
+		return _redirectEntryLocalService.getRedirectEntries(
+			groupId, type, start, end);
+	}
+
+	@Override
+	public java.util.List<com.liferay.redirect.model.RedirectEntry>
 		getRedirectEntries(long groupId, String destinationURL) {
 
 		return _redirectEntryLocalService.getRedirectEntries(
@@ -434,6 +442,12 @@ public class RedirectEntryLocalServiceWrapper
 		return _redirectEntryLocalService.getRedirectEntriesCount(groupId);
 	}
 
+	@Override
+	public int getRedirectEntriesCount(long groupId, int type) {
+		return _redirectEntryLocalService.getRedirectEntriesCount(
+			groupId, type);
+	}
+
 	/**
 	 * Returns the redirect entry with the primary key.
 	 *
@@ -467,14 +481,24 @@ public class RedirectEntryLocalServiceWrapper
 	}
 
 	@Override
+	public com.liferay.redirect.model.RedirectEntry updatePriority(
+			long redirectEntryId, int priority)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _redirectEntryLocalService.updatePriority(
+			redirectEntryId, priority);
+	}
+
+	@Override
 	public com.liferay.redirect.model.RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL,
-			java.util.Date expirationDate, boolean permanent, String sourceURL)
+			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			String userAgent)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryLocalService.updateRedirectEntry(
 			redirectEntryId, destinationURL, expirationDate, permanent,
-			sourceURL);
+			sourceURL, userAgent);
 	}
 
 	@Override
@@ -527,4 +551,4 @@ public class RedirectEntryLocalServiceWrapper
 	private RedirectEntryLocalService _redirectEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-742217886
+// LIFERAY-SERVICE-BUILDER-HASH:765227211

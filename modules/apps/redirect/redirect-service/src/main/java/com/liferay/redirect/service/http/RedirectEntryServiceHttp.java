@@ -44,6 +44,7 @@ public class RedirectEntryServiceHttp {
 	public static com.liferay.redirect.model.RedirectEntry addRedirectEntry(
 			HttpPrincipal httpPrincipal, long groupId, String destinationURL,
 			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			int type, String userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -54,7 +55,7 @@ public class RedirectEntryServiceHttp {
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, destinationURL, expirationDate, permanent,
-				sourceURL, serviceContext);
+				sourceURL, type, userAgent, serviceContext);
 
 			Object returnObj = null;
 
@@ -212,7 +213,8 @@ public class RedirectEntryServiceHttp {
 
 	public static java.util.List<com.liferay.redirect.model.RedirectEntry>
 			getRedirectEntries(
-				HttpPrincipal httpPrincipal, long groupId, int start, int end,
+				HttpPrincipal httpPrincipal, long groupId, int type, int start,
+				int end,
 				com.liferay.portal.kernel.util.OrderByComparator
 					<com.liferay.redirect.model.RedirectEntry>
 						orderByComparator)
@@ -222,6 +224,51 @@ public class RedirectEntryServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				RedirectEntryServiceUtil.class, "getRedirectEntries",
 				_getRedirectEntriesParameterTypes4);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, groupId, type, start, end, orderByComparator);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (java.util.List<com.liferay.redirect.model.RedirectEntry>)
+				returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
+	public static java.util.List<com.liferay.redirect.model.RedirectEntry>
+			getRedirectEntries(
+				HttpPrincipal httpPrincipal, long groupId, int start, int end,
+				com.liferay.portal.kernel.util.OrderByComparator
+					<com.liferay.redirect.model.RedirectEntry>
+						orderByComparator)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				RedirectEntryServiceUtil.class, "getRedirectEntries",
+				_getRedirectEntriesParameterTypes5);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, start, end, orderByComparator);
@@ -262,7 +309,7 @@ public class RedirectEntryServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				RedirectEntryServiceUtil.class, "getRedirectEntriesCount",
-				_getRedirectEntriesCountParameterTypes5);
+				_getRedirectEntriesCountParameterTypes6);
 
 			MethodHandler methodHandler = new MethodHandler(methodKey, groupId);
 
@@ -294,20 +341,100 @@ public class RedirectEntryServiceHttp {
 		}
 	}
 
+	public static int getRedirectEntriesCount(
+			HttpPrincipal httpPrincipal, long groupId, int type)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				RedirectEntryServiceUtil.class, "getRedirectEntriesCount",
+				_getRedirectEntriesCountParameterTypes7);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, groupId, type);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return ((Integer)returnObj).intValue();
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
+	public static com.liferay.redirect.model.RedirectEntry updatePriority(
+			HttpPrincipal httpPrincipal, long redirectEntryId, int priority)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				RedirectEntryServiceUtil.class, "updatePriority",
+				_updatePriorityParameterTypes8);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, redirectEntryId, priority);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.redirect.model.RedirectEntry)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static com.liferay.redirect.model.RedirectEntry updateRedirectEntry(
 			HttpPrincipal httpPrincipal, long redirectEntryId,
 			String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL)
+			boolean permanent, String sourceURL, String userAgent)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
 				RedirectEntryServiceUtil.class, "updateRedirectEntry",
-				_updateRedirectEntryParameterTypes6);
+				_updateRedirectEntryParameterTypes9);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, redirectEntryId, destinationURL, expirationDate,
-				permanent, sourceURL);
+				permanent, sourceURL, userAgent);
 
 			Object returnObj = null;
 
@@ -347,7 +474,7 @@ public class RedirectEntryServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				RedirectEntryServiceUtil.class, "updateRedirectEntry",
-				_updateRedirectEntryParameterTypes7);
+				_updateRedirectEntryParameterTypes10);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, redirectEntryId, destinationURL, expirationDate,
@@ -388,7 +515,8 @@ public class RedirectEntryServiceHttp {
 	private static final Class<?>[] _addRedirectEntryParameterTypes0 =
 		new Class[] {
 			long.class, String.class, java.util.Date.class, boolean.class,
-			String.class, com.liferay.portal.kernel.service.ServiceContext.class
+			String.class, int.class, String.class,
+			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _addRedirectEntryParameterTypes1 =
 		new Class[] {
@@ -402,21 +530,30 @@ public class RedirectEntryServiceHttp {
 		new Class[] {long.class};
 	private static final Class<?>[] _getRedirectEntriesParameterTypes4 =
 		new Class[] {
+			long.class, int.class, int.class, int.class,
+			com.liferay.portal.kernel.util.OrderByComparator.class
+		};
+	private static final Class<?>[] _getRedirectEntriesParameterTypes5 =
+		new Class[] {
 			long.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
-	private static final Class<?>[] _getRedirectEntriesCountParameterTypes5 =
+	private static final Class<?>[] _getRedirectEntriesCountParameterTypes6 =
 		new Class[] {long.class};
-	private static final Class<?>[] _updateRedirectEntryParameterTypes6 =
+	private static final Class<?>[] _getRedirectEntriesCountParameterTypes7 =
+		new Class[] {long.class, int.class};
+	private static final Class<?>[] _updatePriorityParameterTypes8 =
+		new Class[] {long.class, int.class};
+	private static final Class<?>[] _updateRedirectEntryParameterTypes9 =
 		new Class[] {
 			long.class, String.class, java.util.Date.class, boolean.class,
-			String.class
+			String.class, String.class
 		};
-	private static final Class<?>[] _updateRedirectEntryParameterTypes7 =
+	private static final Class<?>[] _updateRedirectEntryParameterTypes10 =
 		new Class[] {
 			long.class, String.class, java.util.Date.class, String.class,
 			boolean.class, String.class, boolean.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1720452034
+// LIFERAY-SERVICE-BUILDER-HASH:-64584731
