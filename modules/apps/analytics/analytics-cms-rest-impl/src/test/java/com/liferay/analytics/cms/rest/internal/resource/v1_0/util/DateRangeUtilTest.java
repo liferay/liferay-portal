@@ -27,14 +27,14 @@ public class DateRangeUtilTest {
 
 	@Test
 	public void testGetPreviousStartDate() {
-		_assertPreviousStartDate("1799-12-31", "2200-01-01", "2000-01-01");
-		_assertPreviousStartDate("2023-12-02", "2024-01-31", "2024-01-01");
-		_assertPreviousStartDate("2024-01-31", "2024-03-31", "2024-03-01");
-		_assertPreviousStartDate("2024-03-01", "2024-03-01", "2024-03-31");
-		_assertPreviousStartDate("2024-03-31", "2024-03-31", "2024-03-31");
+		_testPreviousStartDate("1799-12-31", "2200-01-01", "2000-01-01");
+		_testPreviousStartDate("2023-12-02", "2024-01-31", "2024-01-01");
+		_testPreviousStartDate("2024-01-31", "2024-03-31", "2024-03-01");
+		_testPreviousStartDate("2024-03-01", "2024-03-01", "2024-03-31");
+		_testPreviousStartDate("2024-03-31", "2024-03-31", "2024-03-31");
 	}
 
-	private void _assertPreviousStartDate(
+	private void _testPreviousStartDate(
 		String expectedPreviousStartDate, String rangeEnd, String rangeStart) {
 
 		DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
