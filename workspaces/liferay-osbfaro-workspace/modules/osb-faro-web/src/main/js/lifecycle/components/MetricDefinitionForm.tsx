@@ -6,22 +6,20 @@ import BaseEditPage from 'shared/components/base-edit-page';
 import Card from 'shared/components/Card';
 import CriteriaBuilder from 'lifecycle/components/CriteriaBuilder';
 import LifecycleFieldRow from 'lifecycle/components/LifecycleFieldRow';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
+import {getLocale} from 'shared/util/locale';
 import {getFieldErrorMessage} from 'lifecycle/utils/lifecycleValidation';
 import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
-import {ICatalogField} from 'shared/api/catalog';
 import type {IOverviewMetricsPage} from 'shared/api/overview-metrics';
 import {ICriteria} from 'lifecycle/utils/stageConfiguration';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
-	LIFECYCLE_STAGE_FIELD_NAME,
 } from 'lifecycle/utils/constants';
 import {
 	criteriaFromMetric,
 	getMetricIdentity,
 	getOtherLifecycles,
-	hasStageCondition,
 	isMetricComplete,
 	MetricFormValue,
 	saveAsNewMetric,
@@ -34,6 +32,19 @@ import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
 import {useDebounce} from 'shared/hooks/useDebounce';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {useRequest} from 'shared/hooks/useRequest';
+
+// `Intl.ListFormat` is missing from the TypeScript lib this module compiles
+// against.
+
+const {ListFormat} = Intl as unknown as {
+	ListFormat: new (
+		locale: string,
+		options: {type: 'conjunction'}
+	) => {format: (items: string[]) => string};
+};
+
+const joinNames = (names: string[]) =>
+	new ListFormat(getLocale(), {type: 'conjunction'}).format(names);
 
 const NAME_CHECK_DEBOUNCE_DELAY = 300;
 
@@ -71,11 +82,11 @@ interface IMetricDefinitionFormProps {
 	isFieldErrorVisible?: (id: string) => boolean;
 	lifecycleExternalReferenceCode?: string;
 	metric: MetricFormValue;
+	nameAction?: React.ReactNode;
 	nameError?: string;
 	onChange: (metric: MetricFormValue) => void;
 	onCompletenessChange?: (complete: boolean) => void;
 	onFieldBlur?: (id: string) => void;
-	stages: string[];
 }
 
 const NAME_ID = 'overviewMetricName';
@@ -86,11 +97,11 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 	isFieldErrorVisible = () => false,
 	lifecycleExternalReferenceCode,
 	metric,
+	nameAction,
 	nameError,
 	onChange,
 	onCompletenessChange = noop,
 	onFieldBlur = noop,
-	stages,
 }) => {
 	const {channelId, groupId} = usePageConfig();
 
@@ -110,27 +121,6 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 
 		setCriteriaState({criteria, identity});
 	}
-
-	const fields = useMemo<ICatalogField[]>(
-		() => [
-			...(catalogFields?.items ?? []),
-			...(stages.length
-				? [
-						{
-							dataCategory: 'Text' as const,
-							dataType: 'STRING',
-							description: null,
-							displayName: Liferay.Language.get('stage'),
-							id: LIFECYCLE_STAGE_FIELD_NAME,
-							name: LIFECYCLE_STAGE_FIELD_NAME,
-							parentField: null,
-							tableName: 'account',
-						},
-					]
-				: []),
-		],
-		[catalogFields, stages]
-	);
 
 	const debouncedName = useDebounce(
 		metric.name.trim(),
@@ -163,6 +153,8 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 		onCompletenessChange(complete);
 	}, [complete, onCompletenessChange]);
 
+	const [warningDismissed, setWarningDismissed] = useState(false);
+
 	const otherLifecycles = getOtherLifecycles(
 		metric,
 		lifecycleExternalReferenceCode
@@ -194,44 +186,62 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 
 	return (
 		<>
-			{!!otherLifecycles.length && (
+			{!!otherLifecycles.length && !warningDismissed && (
 				<ClayAlert
+					actions={
+						<ClayButton
+							displayType="warning"
+							onClick={() =>
+								onChange(
+									saveAsNewMetric(
+										metric,
+										matchingMetrics?.page.items.map(
+											getOverviewMetricName
+										)
+									)
+								)
+							}
+							size="sm"
+						>
+							{Liferay.Language.get('save-as-new-metric')}
+						</ClayButton>
+					}
 					className="mb-4"
 					displayType="warning"
-					title={
-						sub(
-							Liferay.Language.get(
-								'this-custom-metric-is-also-used-in-x.-changes-apply-to-all-of-them'
-							),
-							[otherLifecycles.map(({name}) => name).join(', ')],
-							false
-						) as string
-					}
+					onClose={() => setWarningDismissed(true)}
+					title={`${Liferay.Language.get('warning')}:`}
+					variant="inline"
 				>
-					<ClayButton
-						displayType="link"
-						onClick={() => onChange(saveAsNewMetric(metric))}
-						size="sm"
-					>
-						{Liferay.Language.get('save-as-a-new-metric-instead')}
-					</ClayButton>
+					{sub(
+						Liferay.Language.get(
+							'this-custom-metric-is-also-used-in-x.-changes-apply-to-all-of-them'
+						),
+						[joinNames(otherLifecycles.map(({name}) => name))],
+						false
+					)}
 				</ClayAlert>
 			)}
 
-			<div className="mb-5">
-				<BaseEditPage.Title
-					errorMessage={nameErrorMessage}
-					id={NAME_ID}
-					label={Liferay.Language.get('name')}
-					maxLength={LIFECYCLE_METRIC_NAME_MAX_LENGTH}
-					onBlur={() => onFieldBlur(NAME_ID)}
-					onChange={(event) =>
-						onChange({...metric, name: event.target.value})
-					}
-					placeholder={Liferay.Language.get('new-metric')}
-					required
-					value={metric.name}
-				/>
+			<div className="align-items-center d-flex mb-5">
+				<div className="flex-grow-1">
+					<BaseEditPage.Title
+						errorMessage={nameErrorMessage}
+						id={NAME_ID}
+						label={Liferay.Language.get('name')}
+						maxLength={LIFECYCLE_METRIC_NAME_MAX_LENGTH}
+						onBlur={() => onFieldBlur(NAME_ID)}
+						onChange={(event) =>
+							onChange({...metric, name: event.target.value})
+						}
+						placeholder={Liferay.Language.get('new-metric')}
+						required
+						value={metric.name}
+					/>
+				</div>
+
+				{nameAction && (
+					<div className="flex-shrink-0 ml-3">{nameAction}</div>
+				)}
 			</div>
 
 			<LifecycleFieldRow
@@ -279,10 +289,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 					<div className="mt-3">
 						<CriteriaBuilder
 							addLabel={Liferay.Language.get('add-criterion')}
-							fields={fields}
-							fieldValueOptions={{
-								[LIFECYCLE_STAGE_FIELD_NAME]: stages,
-							}}
+							fields={catalogFields?.items ?? []}
 							matchLabel={Liferay.Language.get(
 								'x-of-these-criteria-are-met'
 							)}
@@ -297,15 +304,6 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 							value={criteria}
 						/>
 					</div>
-					{hasStageCondition(criteria) && (
-						<ClayAlert
-							className="mt-3"
-							displayType="warning"
-							title={Liferay.Language.get(
-								'stage-names-differ-between-lifecycles,-so-this-metric-only-works-in-lifecycles-with-the-same-stages'
-							)}
-						/>
-					)}
 				</Card.Body>
 			</Card>
 		</>

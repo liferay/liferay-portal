@@ -1,5 +1,4 @@
 import * as API from 'shared/api';
-import ClayButton from '@clayui/button';
 import ClayList from '@clayui/list';
 import ClayModal from '@clayui/modal';
 import {ClayPaginationBarWithBasicItems} from '@clayui/pagination-bar';
@@ -8,7 +7,6 @@ import DeleteMetricModal from 'lifecycle/components/DeleteMetricModal';
 import ErrorDisplay from 'shared/components/ErrorDisplay';
 import Label from '@clayui/label';
 import Loading from 'shared/components/Loading';
-import moment from 'moment';
 import MountedModal from 'shared/components/MountedModal';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React, {useState} from 'react';
@@ -20,12 +18,13 @@ import {
 } from 'lifecycle/utils/lifecycleLabels';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
-import {formatDate} from 'shared/util/date';
+import {formatDateToTimeZone, SHORT_DATE_TIME_FORMAT} from 'shared/util/date';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useDebounce} from 'shared/hooks/useDebounce';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {useRequest} from 'shared/hooks/useRequest';
+import {useTimeZone} from 'shared/hooks/useTimeZone';
 
 export const SELECT_METRIC_PAGE_SIZE = 20;
 
@@ -47,19 +46,19 @@ interface IMetricOptionProps {
 	metric: IOverviewMetricDefinition;
 	onDelete: () => void;
 	onSelect: () => void;
-	selected: boolean;
 }
 
-const getMetricSourceText = ({
-	authorName,
-	createDate,
-	source,
-}: IOverviewMetricDefinition) => {
+const getMetricSourceText = (
+	{authorName, createDate, source}: IOverviewMetricDefinition,
+	timeZoneId: string
+) => {
 	if (source === OverviewMetricSource.Suggested) {
 		return Liferay.Language.get('provided-by-liferay');
 	}
 
-	const date = createDate ? formatDate(moment.utc(createDate)) : '';
+	const date = createDate
+		? formatDateToTimeZone(createDate, SHORT_DATE_TIME_FORMAT, timeZoneId)
+		: '';
 
 	return authorName && date
 		? sub(Liferay.Language.get('x-by-x'), [date, authorName])
@@ -71,8 +70,9 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 	metric,
 	onDelete,
 	onSelect,
-	selected,
 }) => {
+	const {timeZoneId} = useTimeZone();
+
 	const description = getOverviewMetricDescription(metric);
 	const name = getOverviewMetricName(metric);
 
@@ -93,8 +93,8 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 	return (
 		<ClayList.Item
 			action
-			active={selected}
-			aria-selected={selected}
+			active={current}
+			aria-selected={current}
 			className="align-items-center justify-content-between"
 			flex
 			onClick={onSelect}
@@ -115,25 +115,25 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 			tabIndex={0}
 		>
 			<ClayList.ItemField expand>
-				<div className="align-items-center c-gap-2 d-flex">
-					<Text size={4} weight="semi-bold">
-						{name}
-					</Text>
-
-					{current && (
-						<Label displayType="info">
-							{Liferay.Language.get('current')}
-						</Label>
-					)}
-				</div>
+				<Text size={4} weight="semi-bold">
+					<span style={{textDecoration: 'underline'}}>{name}</span>
+				</Text>
 
 				{description && (
 					<span className="text-secondary">{description}</span>
 				)}
 
 				<span className="text-secondary">
-					{getMetricSourceText(metric)}
+					{getMetricSourceText(metric, timeZoneId)}
 				</span>
+
+				{current && (
+					<div className="mt-1">
+						<Label displayType="info">
+							{Liferay.Language.get('current')}
+						</Label>
+					</div>
+				)}
 			</ClayList.ItemField>
 
 			{metric.source === OverviewMetricSource.Custom && (
@@ -184,9 +184,6 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 		useState<IOverviewMetricDefinition>();
 
 	const [activeTab, setActiveTab] = useState(0);
-	const [currentId, setCurrentId] = useState(currentMetricId);
-	const [pickedMetric, setPickedMetric] =
-		useState<IOverviewMetricDefinition>();
 	const [search, setSearch] = useState('');
 
 	const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_DELAY);
@@ -216,37 +213,17 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 
 	const items = data?.items ?? [];
 
-	const selectedId = pickedMetric?.id ?? currentId;
-
-	const selectedMetric =
-		pickedMetric ?? items.find(({id}) => id === currentId);
-
 	const handleDeleted = (
 		deletedId: string,
 		replacement: IOverviewMetricDefinition
 	) => {
-		if (selectedId === deletedId) {
-			setPickedMetric(replacement);
-		}
-
-		if (currentId === deletedId) {
-			setCurrentId(replacement.id);
-		}
-
-		if (items.length === 1 && page > 1) {
-			setPage(page - 1);
-		}
-		else {
-			refetch();
-		}
-
 		onMetricDeleted?.(deletedId, replacement);
+
+		onClose();
 	};
 
-	const handleSelect = () => {
-		if (selectedMetric) {
-			onSelect(selectedMetric);
-		}
+	const handleSelect = (metric: IOverviewMetricDefinition) => {
+		onSelect(metric);
 
 		onClose();
 	};
@@ -276,12 +253,11 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 			<ClayList aria-label={TABS[activeTab].label()} role="listbox">
 				{items.map((metric) => (
 					<MetricOption
-						current={metric.id === currentId}
+						current={metric.id === currentMetricId}
 						key={metric.id}
 						metric={metric}
 						onDelete={() => setMetricToDelete(metric)}
-						onSelect={() => setPickedMetric(metric)}
-						selected={metric.id === selectedId}
+						onSelect={() => handleSelect(metric)}
 					/>
 				))}
 			</ClayList>
@@ -298,27 +274,19 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 			</ClayModal.Header>
 
 			<ClayModal.Body>
-				<div className="pt-3">
-					<ClayTabs active={activeTab} onActiveChange={setActiveTab}>
-						{TABS.map(({label, source: tabSource}) => (
-							<ClayTabs.Item key={tabSource}>
-								{label()}
-							</ClayTabs.Item>
-						))}
-					</ClayTabs>
-				</div>
+				<ClayTabs active={activeTab} onActiveChange={setActiveTab}>
+					{TABS.map(({label, source: tabSource}) => (
+						<ClayTabs.Item key={tabSource}>{label()}</ClayTabs.Item>
+					))}
+				</ClayTabs>
 
 				<div className="pt-3">
 					<SearchInput
-						aria-label={Liferay.Language.get(
-							'search-by-name-or-author'
-						)}
+						aria-label={Liferay.Language.get('search')}
 						autoFocus
 						className="mb-3"
 						onChange={setSearch}
-						placeholder={Liferay.Language.get(
-							'search-by-name-or-author'
-						)}
+						placeholder={Liferay.Language.get('search')}
 						value={search}
 					/>
 				</div>
@@ -346,23 +314,6 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 					/>
 				)}
 			</ClayModal.Body>
-
-			<ClayModal.Footer
-				last={
-					<ClayButton.Group spaced>
-						<ClayButton displayType="secondary" onClick={onClose}>
-							{Liferay.Language.get('cancel')}
-						</ClayButton>
-
-						<ClayButton
-							disabled={!selectedMetric}
-							onClick={handleSelect}
-						>
-							{Liferay.Language.get('select')}
-						</ClayButton>
-					</ClayButton.Group>
-				}
-			/>
 
 			{metricToDelete && (
 				<DeleteMetricModal

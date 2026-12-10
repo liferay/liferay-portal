@@ -29,7 +29,7 @@ const OVERVIEW_METRIC_TEXT: Record<
 > = {
 	'new-accounts': () => ({
 		description: Liferay.Language.get(
-			'accounts-that-entered-this-lifecycle-in-the-last-90-days'
+			'accounts-that-entered-this-lifecycle-within-the-selected-timeframe'
 		),
 		name: Liferay.Language.get('new-accounts'),
 	}),
@@ -41,7 +41,7 @@ const OVERVIEW_METRIC_TEXT: Record<
 	}),
 	'total-accounts': () => ({
 		description: Liferay.Language.get(
-			'displays-all-accounts-in-this-lifecycle-in-the-last-90-days'
+			'all-accounts-in-this-lifecycle-within-the-selected-timeframe'
 		),
 		name: Liferay.Language.get('total-accounts'),
 	}),

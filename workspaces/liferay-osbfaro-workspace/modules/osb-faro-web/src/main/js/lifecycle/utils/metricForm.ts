@@ -20,7 +20,6 @@ import {
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
-	LIFECYCLE_STAGE_FIELD_NAME,
 } from 'lifecycle/utils/constants';
 
 export type MetricFormValue = IOverviewMetricDraft &
@@ -54,8 +53,37 @@ export const withCriteria = (
 	filterString: buildStageFilter(criteria),
 });
 
-export const hasStageCondition = (criteria: ICriteria) =>
-	criteria.conditions.some(({field}) => field === LIFECYCLE_STAGE_FIELD_NAME);
+export interface IMetricErrors {
+	criteria?: boolean;
+	description?: boolean;
+	name?: boolean;
+}
+
+const isCriteriaComplete = (criteria: ICriteria) =>
+	isStageConfigured(criteria) &&
+	criteria.conditions.every(
+		(condition) => !condition.field || isConditionComplete(condition)
+	);
+
+export const getMetricErrors = (
+	metric: IOverviewMetricDraft
+): IMetricErrors => {
+	const errors: IMetricErrors = {};
+
+	if (!metric.name.trim()) {
+		errors.name = true;
+	}
+
+	if (!metric.description.trim()) {
+		errors.description = true;
+	}
+
+	if (!isCriteriaComplete(criteriaFromMetric(metric))) {
+		errors.criteria = true;
+	}
+
+	return errors;
+};
 
 export const isMetricComplete = (metric: IOverviewMetricDraft): boolean => {
 	const name = metric.name.trim();
@@ -68,26 +96,49 @@ export const isMetricComplete = (metric: IOverviewMetricDraft): boolean => {
 		name.length <= LIFECYCLE_METRIC_NAME_MAX_LENGTH &&
 		!!description &&
 		description.length <= LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH &&
-		isStageConfigured(criteria) &&
-		criteria.conditions.every(
-			(condition) => !condition.field || isConditionComplete(condition)
-		)
+		isCriteriaComplete(criteria)
 	);
 };
 
-const COPY_SUFFIX = ' (1)';
+const getCopyName = (baseName: string, copyNumber: number) => {
+	const suffix = ` (${copyNumber})`;
 
-export const saveAsNewMetric = (metric: MetricFormValue): MetricFormValue => {
-	const baseName = metric.name
-		.trim()
-		.slice(0, LIFECYCLE_METRIC_NAME_MAX_LENGTH - COPY_SUFFIX.length)
+	const name = baseName
+		.slice(0, LIFECYCLE_METRIC_NAME_MAX_LENGTH - suffix.length)
 		.trim();
+
+	return `${name}${suffix}`;
+};
+
+export const saveAsNewMetric = (
+	metric: MetricFormValue,
+	existingNames: string[] = []
+): MetricFormValue => {
+	const baseName = metric.name.trim();
+
+	const takenNames = new Set(
+		existingNames.map((name) => name.trim().toLowerCase())
+	);
+
+	let name = '';
+
+	if (baseName) {
+		let copyNumber = 1;
+
+		while (
+			takenNames.has(getCopyName(baseName, copyNumber).toLowerCase())
+		) {
+			copyNumber++;
+		}
+
+		name = getCopyName(baseName, copyNumber);
+	}
 
 	return {
 		...metric,
 		id: undefined,
 		lifecycles: undefined,
-		name: baseName && `${baseName}${COPY_SUFFIX}`,
+		name,
 	};
 };
 

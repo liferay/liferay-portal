@@ -1,6 +1,7 @@
 import * as API from 'shared/api';
 import ClayButton from '@clayui/button';
-import ClayForm, {ClaySelect} from '@clayui/form';
+import ClayDropDown from '@clayui/drop-down';
+import ClayForm from '@clayui/form';
 import ClayModal from '@clayui/modal';
 import ErrorDisplay from 'shared/components/ErrorDisplay';
 import Label from 'shared/components/form/Label';
@@ -9,6 +10,7 @@ import MountedModal from 'shared/components/MountedModal';
 import React, {useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
+import {Icon} from '@clayui/core';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
 import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
@@ -59,7 +61,9 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 }) => {
 	const {channelId, groupId} = usePageConfig();
 
+	const [open, setOpen] = useState(false);
 	const [replacementId, setReplacementId] = useState('');
+	const [search, setSearch] = useState('');
 	const [submitting, setSubmitting] = useState(false);
 
 	const {data, error, loading, refetch} = useRequest({
@@ -122,14 +126,21 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 			);
 	};
 
-	const renderOptions = (metrics: IOverviewMetricDefinition[]) =>
-		metrics.map((option) => (
-			<ClaySelect.Option
-				key={option.id}
-				label={getOverviewMetricName(option)}
-				value={option.id}
-			/>
-		));
+	const term = search.trim().toLowerCase();
+
+	const matches = (option: IOverviewMetricDefinition) =>
+		getOverviewMetricName(option).toLowerCase().includes(term);
+
+	const groups = [
+		{
+			header: Liferay.Language.get('suggested'),
+			items: suggested.filter(matches),
+		},
+		{
+			header: Liferay.Language.get('custom-metrics'),
+			items: custom.filter(matches),
+		},
+	].filter(({items}) => items.length);
 
 	const renderBody = () => {
 		if (error) {
@@ -146,25 +157,78 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 					{Liferay.Language.get('replacement-metric')}
 				</Label>
 
-				<ClaySelect
-					id="delete-metric-replacement"
-					onChange={(event) => setReplacementId(event.target.value)}
-					value={selectedId}
-				>
-					<ClaySelect.OptGroup
-						label={Liferay.Language.get('suggested')}
-					>
-						{renderOptions(suggested)}
-					</ClaySelect.OptGroup>
+				<ClayDropDown
+					active={open}
+					onActiveChange={(active) => {
+						setOpen(active);
 
-					{!!custom.length && (
-						<ClaySelect.OptGroup
-							label={Liferay.Language.get('custom-metrics')}
+						if (!active) {
+							setSearch('');
+						}
+					}}
+					trigger={
+						<ClayButton
+							className="align-items-center d-flex justify-content-between w-100"
+							displayType="secondary"
+							id="delete-metric-replacement"
 						>
-							{renderOptions(custom)}
-						</ClaySelect.OptGroup>
+							<span className="text-truncate">
+								{replacement
+									? getOverviewMetricName(replacement)
+									: ''}
+							</span>
+
+							<Icon
+								className="inline-item inline-item-after"
+								symbol="caret-double"
+							/>
+						</ClayButton>
+					}
+				>
+					<ClayDropDown.Search
+						aria-label={Liferay.Language.get('search')}
+						onChange={setSearch}
+						placeholder={Liferay.Language.get('search')}
+						value={search}
+					/>
+
+					{groups.length ? (
+						<ClayDropDown.ItemList>
+							{groups.map(({header, items}) => (
+								<ClayDropDown.Group
+									header={header}
+									items={items}
+									key={header}
+								>
+									{(option: IOverviewMetricDefinition) => (
+										<ClayDropDown.Item
+											active={option.id === selectedId}
+											key={option.id}
+											onClick={() => {
+												setReplacementId(option.id);
+
+												setOpen(false);
+
+												setSearch('');
+											}}
+											symbolRight={
+												option.id === selectedId
+													? 'check'
+													: undefined
+											}
+										>
+											{getOverviewMetricName(option)}
+										</ClayDropDown.Item>
+									)}
+								</ClayDropDown.Group>
+							))}
+						</ClayDropDown.ItemList>
+					) : (
+						<ClayDropDown.Caption>
+							{Liferay.Language.get('no-results-were-found')}
+						</ClayDropDown.Caption>
 					)}
-				</ClaySelect>
+				</ClayDropDown>
 			</ClayForm.Group>
 		);
 	};
