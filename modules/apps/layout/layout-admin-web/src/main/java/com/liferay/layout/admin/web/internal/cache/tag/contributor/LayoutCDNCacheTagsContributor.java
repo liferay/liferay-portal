@@ -38,7 +38,7 @@ public class LayoutCDNCacheTagsContributor
 
 		super.contribute(cdnCacheTagBuilder, layout, originalLayout);
 
-		if (_isNavigationChange(layout, originalLayout)) {
+		if (_isPublicPageTreeChanged(layout, originalLayout)) {
 			Layout currentLayout = (layout != null) ? layout : originalLayout;
 
 			cdnCacheTagBuilder.add(
@@ -97,7 +97,9 @@ public class LayoutCDNCacheTagsContributor
 		return Layout.class;
 	}
 
-	private CDNPurgeMode _getCDNPurgeMode(Layout layout, Layout originalLayout) {
+	private CDNPurgeMode _getCDNPurgeMode(
+		Layout layout, Layout originalLayout) {
+
 		if (layout == null) {
 			return CDNPurgeMode.HARD;
 		}
@@ -105,7 +107,9 @@ public class LayoutCDNCacheTagsContributor
 		return super.getCDNPurgeMode(layout, originalLayout);
 	}
 
-	private boolean _isNavigationChange(Layout layout, Layout originalLayout) {
+	private boolean _isPublicPageTreeChanged(
+		Layout layout, Layout originalLayout) {
+
 		if (!_isPublicSitePageInPageTree(layout, originalLayout)) {
 			return false;
 		}
@@ -121,7 +125,8 @@ public class LayoutCDNCacheTagsContributor
 			!Objects.equals(layout.getName(), originalLayout.getName()) ||
 			(layout.getParentLayoutId() !=
 				originalLayout.getParentLayoutId()) ||
-			(layout.getPriority() != originalLayout.getPriority())) {
+			(layout.getPriority() != originalLayout.getPriority()) ||
+			(layout.isHidden() != originalLayout.isHidden())) {
 
 			return true;
 		}
