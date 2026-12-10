@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import java.util.Collections;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -32,13 +33,29 @@ public class DataSourceEntityTest {
 	}
 
 	@Test
+	public void testReadValue() throws Exception {
+		String entityType = RandomTestUtil.randomString();
+		String label = RandomTestUtil.randomString();
+
+		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
+			"{\"entityType\": \"" + entityType + "\", \"label\": \"" + label +
+				"\"}",
+			DataSourceEntity.class);
+
+		Assert.assertEquals(entityType, dataSourceEntity.getEntityType());
+		Assert.assertEquals(label, dataSourceEntity.getLabel());
+	}
+
+	@Test
 	public void testWriteValueAsString() throws Exception {
 		DataSourceEntity dataSourceEntity = new DataSourceEntity();
 
 		String entityType = RandomTestUtil.randomString();
+		String label = RandomTestUtil.randomString();
 
 		dataSourceEntity.setEnabled(true);
 		dataSourceEntity.setEntityType(entityType);
+		dataSourceEntity.setLabel(label);
 		dataSourceEntity.setRequiredEntityTypes(Collections.emptyList());
 
 		JSONAssert.assertEquals(
@@ -46,6 +63,8 @@ public class DataSourceEntityTest {
 				"enabled", true
 			).put(
 				"entityType", entityType
+			).put(
+				"label", label
 			).put(
 				"requiredEntityTypes", JSONFactoryUtil.createJSONArray()
 			).toString(),
