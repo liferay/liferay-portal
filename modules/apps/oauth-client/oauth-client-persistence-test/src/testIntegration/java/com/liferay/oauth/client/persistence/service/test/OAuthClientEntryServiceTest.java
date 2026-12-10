@@ -30,6 +30,8 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
+import java.util.Collections;
+
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -93,6 +95,88 @@ public class OAuthClientEntryServiceTest {
 
 			Assert.assertEquals(
 				_company.getCompanyId(), _oAuthClientEntry.getCompanyId());
+		}
+	}
+
+	@Test
+	public void testGetCompanyOAuthClientEntries() throws Exception {
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId());
+			ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
+
+			try {
+				_oAuthClientEntryService.getCompanyOAuthClientEntries(
+					TestPropsValues.getCompanyId());
+
+				Assert.fail();
+			}
+			catch (PrincipalException principalException) {
+				Assert.assertNotNull(principalException);
+			}
+
+			try {
+				_oAuthClientEntryService.getCompanyOAuthClientEntries(
+					TestPropsValues.getCompanyId(), 0, 1);
+
+				Assert.fail();
+			}
+			catch (PrincipalException principalException) {
+				Assert.assertNotNull(principalException);
+			}
+
+			Assert.assertEquals(
+				Collections.singletonList(_oAuthClientEntry),
+				_oAuthClientEntryService.getCompanyOAuthClientEntries(
+					_company.getCompanyId()));
+			Assert.assertEquals(
+				Collections.singletonList(_oAuthClientEntry),
+				_oAuthClientEntryService.getCompanyOAuthClientEntries(
+					_company.getCompanyId(), 0, 1));
+		}
+	}
+
+	@Test
+	public void testGetUserOAuthClientEntries() throws Exception {
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId());
+			ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
+
+			try {
+				_oAuthClientEntryService.getUserOAuthClientEntries(
+					TestPropsValues.getUserId());
+
+				Assert.fail();
+			}
+			catch (PrincipalException principalException) {
+				Assert.assertNotNull(principalException);
+			}
+
+			try {
+				_oAuthClientEntryService.getUserOAuthClientEntries(
+					TestPropsValues.getUserId(), 0, 1);
+
+				Assert.fail();
+			}
+			catch (PrincipalException principalException) {
+				Assert.assertNotNull(principalException);
+			}
+
+			Assert.assertEquals(
+				Collections.singletonList(_oAuthClientEntry),
+				_oAuthClientEntryService.getUserOAuthClientEntries(
+					_user.getUserId()));
+			Assert.assertEquals(
+				Collections.singletonList(_oAuthClientEntry),
+				_oAuthClientEntryService.getUserOAuthClientEntries(
+					_user.getUserId(), 0, 1));
 		}
 	}
 
