@@ -269,8 +269,9 @@ public class OAuthClientEntryServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getCompanyOAuthClientEntries(
-				HttpPrincipal httpPrincipal, long companyId) {
+				getCompanyOAuthClientEntries(
+					HttpPrincipal httpPrincipal, long companyId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
@@ -287,6 +288,13 @@ public class OAuthClientEntryServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -306,9 +314,10 @@ public class OAuthClientEntryServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getCompanyOAuthClientEntries(
-				HttpPrincipal httpPrincipal, long companyId, int start,
-				int end) {
+				getCompanyOAuthClientEntries(
+					HttpPrincipal httpPrincipal, long companyId, int start,
+					int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
@@ -325,6 +334,13 @@ public class OAuthClientEntryServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -431,8 +447,9 @@ public class OAuthClientEntryServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getUserOAuthClientEntries(
-				HttpPrincipal httpPrincipal, long userId) {
+				getUserOAuthClientEntries(
+					HttpPrincipal httpPrincipal, long userId)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
@@ -447,6 +464,13 @@ public class OAuthClientEntryServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -466,8 +490,10 @@ public class OAuthClientEntryServiceHttp {
 
 	public static java.util.List
 		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getUserOAuthClientEntries(
-				HttpPrincipal httpPrincipal, long userId, int start, int end) {
+				getUserOAuthClientEntries(
+					HttpPrincipal httpPrincipal, long userId, int start,
+					int end)
+			throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
 			MethodKey methodKey = new MethodKey(
@@ -483,6 +509,13 @@ public class OAuthClientEntryServiceHttp {
 				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
 			}
 			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
 				throw new com.liferay.portal.kernel.exception.SystemException(
 					exception);
 			}
@@ -590,4 +623,4 @@ public class OAuthClientEntryServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-264091617
+// LIFERAY-SERVICE-BUILDER-HASH:-114484025
