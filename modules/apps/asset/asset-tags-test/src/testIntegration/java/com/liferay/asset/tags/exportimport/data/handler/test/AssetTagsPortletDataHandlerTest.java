@@ -37,6 +37,7 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.AssetTagGroupRelTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -306,7 +307,7 @@ public class AssetTagsPortletDataHandlerTest
 			Assert.assertNotNull(importedTag);
 
 			List<AssetTagGroupRel> assetTagGroupRels =
-				_assetTagGroupRelLocalService.getAssetTagGroupRelsByGroupId(
+				AssetTagGroupRelTestUtil.getAssetTagGroupRelsByGroupId(
 					depotGroup.getGroupId());
 
 			Assert.assertTrue(

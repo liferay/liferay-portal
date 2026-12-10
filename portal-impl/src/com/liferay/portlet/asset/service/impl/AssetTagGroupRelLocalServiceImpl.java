@@ -70,11 +70,6 @@ public class AssetTagGroupRelLocalServiceImpl
 	}
 
 	@Override
-	public List<AssetTagGroupRel> getAssetTagGroupRelsByGroupId(long groupId) {
-		return assetTagGroupRelPersistence.findByGroupId(groupId);
-	}
-
-	@Override
 	public List<AssetTagGroupRel>
 		getAssetTagGroupRelsByGroupIdAndDepotEntryType(
 			long groupId, int depotEntryType) {

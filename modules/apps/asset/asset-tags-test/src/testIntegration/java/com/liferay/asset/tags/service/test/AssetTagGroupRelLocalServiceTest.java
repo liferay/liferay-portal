@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.util.AssetTagGroupRelTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -99,7 +100,7 @@ public class AssetTagGroupRelLocalServiceTest {
 			DepotConstants.TYPE_SPACE);
 
 		List<AssetTagGroupRel> assetTagGroupRels =
-			_assetTagGroupRelLocalService.getAssetTagGroupRelsByGroupId(
+			AssetTagGroupRelTestUtil.getAssetTagGroupRelsByGroupId(
 				group.getGroupId());
 
 		Assert.assertEquals(
@@ -113,7 +114,7 @@ public class AssetTagGroupRelLocalServiceTest {
 		_groupLocalService.deleteGroup(group);
 
 		assetTagGroupRels =
-			_assetTagGroupRelLocalService.getAssetTagGroupRelsByGroupId(
+			AssetTagGroupRelTestUtil.getAssetTagGroupRelsByGroupId(
 				group.getGroupId());
 
 		Assert.assertTrue(assetTagGroupRels.isEmpty());
