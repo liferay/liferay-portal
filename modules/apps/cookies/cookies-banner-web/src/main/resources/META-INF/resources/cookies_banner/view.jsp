@@ -29,7 +29,7 @@ CookiesBannerDisplayContext cookiesBannerDisplayContext = (CookiesBannerDisplayC
 				id='<%= liferayPortletResponse.getNamespace() + "floatingIconButton" %>'
 			>
 				<clay:icon
-					symbol="<%= floatingIcon %>"
+					symbol="<%= HtmlUtil.escapeAttribute(floatingIcon) %>"
 				/>
 			</clay:button>
 		</c:otherwise>
