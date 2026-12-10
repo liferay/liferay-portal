@@ -45,7 +45,7 @@ public interface VelocityEngineConfiguration {
 	public String loggerCategory();
 
 	@Meta.AD(
-		deflt = "java.lang.Class|java.lang.ClassLoader|java.lang.Package|java.lang.Process|java.lang.ProcessBuilder|java.lang.Runtime|java.lang.RuntimePermission|java.lang.SecurityManager|java.lang.System|java.lang.Thread|java.lang.ThreadGroup|java.lang.ThreadLocal|java.nio.file.FileSystem|java.nio.file.Path|java.nio.file.spi.FileSystemProvider",
+		deflt = "jakarta.servlet.http.HttpSession|java.lang.Class|java.lang.ClassLoader|java.lang.Package|java.lang.Process|java.lang.ProcessBuilder|java.lang.Runtime|java.lang.RuntimePermission|java.lang.SecurityManager|java.lang.System|java.lang.Thread|java.lang.ThreadGroup|java.lang.ThreadLocal|java.nio.file.FileSystem|java.nio.file.Path|java.nio.file.spi.FileSystemProvider",
 		name = "restricted-classes", required = false
 	)
 	public String[] restrictedClasses();
