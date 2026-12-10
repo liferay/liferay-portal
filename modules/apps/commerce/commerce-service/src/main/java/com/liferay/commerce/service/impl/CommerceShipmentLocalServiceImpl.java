@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.messaging.DestinationNames;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBusUtil;
@@ -152,6 +153,14 @@ public class CommerceShipmentLocalServiceImpl
 
 		commerceShipment.setStatus(
 			CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING);
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			commerceShipment.setStatus(
+				GetterUtil.getInteger(
+					serviceContext.getAttribute("status"),
+					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING));
+		}
+
 		commerceShipment.setExpandoBridgeAttributes(serviceContext);
 
 		commerceShipment = commerceShipmentPersistence.update(commerceShipment);
@@ -569,9 +578,9 @@ public class CommerceShipmentLocalServiceImpl
 
 		User user = _userLocalService.getUser(serviceContext.getUserId());
 
-		int oldStatus = commerceShipment.getStatus();
-
-		_validateStatus(status, oldStatus);
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			_validateStatus(status, commerceShipment.getStatus());
+		}
 
 		if (commerceShipment.getCommerceShippingMethodId() !=
 				commerceShippingMethodId) {
@@ -699,7 +708,9 @@ public class CommerceShipmentLocalServiceImpl
 
 		commerceShipment.setStatus(status);
 
-		if (ArrayUtil.contains(messageShipmentStatuses, status)) {
+		if (!LazyReferencingThreadLocal.isEnabled() &&
+			ArrayUtil.contains(messageShipmentStatuses, status)) {
+
 			sendShipmentStatusMessage(commerceShipment);
 		}
 

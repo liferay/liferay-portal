@@ -16,6 +16,7 @@ import com.liferay.commerce.service.CommerceOrderPaymentLocalService;
 import com.liferay.commerce.util.CommerceGroupThreadLocal;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -40,6 +41,10 @@ public class CommercePaymentEntryModelListener
 			CommercePaymentEntry originalCommercePaymentEntry,
 			CommercePaymentEntry commercePaymentEntry)
 		throws ModelListenerException {
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			return;
+		}
 
 		try {
 			if (StringUtil.equals(

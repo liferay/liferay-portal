@@ -29,6 +29,7 @@ import com.liferay.commerce.service.persistence.CommerceOrderItemPersistence;
 import com.liferay.commerce.service.persistence.CommerceShipmentPersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -79,7 +80,7 @@ public class CommerceShipmentItemLocalServiceImpl
 		CommerceOrderItem commerceOrderItem =
 			_commerceOrderItemPersistence.findByPrimaryKey(commerceOrderItemId);
 
-		if (validateInventory) {
+		if (validateInventory && !LazyReferencingThreadLocal.isEnabled()) {
 			_validate(
 				commerceOrderItem,
 				_commerceShipmentPersistence.findByPrimaryKey(
@@ -125,16 +126,20 @@ public class CommerceShipmentItemLocalServiceImpl
 		commerceShipmentItem = commerceShipmentItemPersistence.update(
 			commerceShipmentItem);
 
-		// Stock quantity
+		if (!LazyReferencingThreadLocal.isEnabled()) {
 
-		_updateStockQuantity(
-			commerceOrderItem, commerceShipmentItem.getCommerceShipmentItemId(),
-			commerceShipmentItem.getQuantity());
+			// Stock quantity
 
-		// Commerce Order Item
+			_updateStockQuantity(
+				commerceOrderItem,
+				commerceShipmentItem.getCommerceShipmentItemId(),
+				commerceShipmentItem.getQuantity());
 
-		_commerceOrderItemLocalService.incrementShippedQuantity(
-			commerceShipmentItem.getCommerceOrderItemId(), quantity);
+			// Commerce Order Item
+
+			_commerceOrderItemLocalService.incrementShippedQuantity(
+				commerceShipmentItem.getCommerceOrderItemId(), quantity);
+		}
 
 		_reindexCommerceShipment(commerceShipmentItem.getCommerceShipmentId());
 
@@ -208,6 +213,10 @@ public class CommerceShipmentItemLocalServiceImpl
 		throws PortalException {
 
 		commerceShipmentItemPersistence.remove(commerceShipmentItem);
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			return commerceShipmentItem;
+		}
 
 		// Commerce order item
 
@@ -335,7 +344,7 @@ public class CommerceShipmentItemLocalServiceImpl
 
 		BigDecimal originalQuantity = commerceShipmentItem.getQuantity();
 
-		if (validateInventory) {
+		if (validateInventory && !LazyReferencingThreadLocal.isEnabled()) {
 			_validate(
 				commerceOrderItem, commerceShipmentItem.getCommerceShipment(),
 				commerceInventoryWarehouseId, originalQuantity, quantity);
@@ -347,6 +356,13 @@ public class CommerceShipmentItemLocalServiceImpl
 
 		commerceShipmentItem = commerceShipmentItemPersistence.update(
 			commerceShipmentItem);
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			_reindexCommerceShipment(
+				commerceShipmentItem.getCommerceShipmentId());
+
+			return commerceShipmentItem;
+		}
 
 		BigDecimal quantityDelta = quantity.subtract(originalQuantity);
 

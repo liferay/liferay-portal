@@ -30,6 +30,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
@@ -184,6 +185,12 @@ public class CommercePaymentEntryLocalServiceImpl
 				transactionCode, type, serviceContext);
 
 		commercePaymentEntry.setExternalReferenceCode(externalReferenceCode);
+
+		if (LazyReferencingThreadLocal.isEnabled()) {
+			commercePaymentEntry.setErrorMessages(errorMessages);
+			commercePaymentEntry.setPaymentStatus(paymentStatus);
+			commercePaymentEntry.setRedirectURL(redirectURL);
+		}
 
 		return commercePaymentEntryPersistence.update(commercePaymentEntry);
 	}
@@ -644,9 +651,10 @@ public class CommercePaymentEntryLocalServiceImpl
 			CommercePaymentEntry commercePaymentEntry =
 				commercePaymentEntryPersistence.fetchByPrimaryKey(classPK);
 
-			if ((commercePaymentEntry == null) ||
-				(commercePaymentEntry.getPaymentStatus() !=
-					CommercePaymentEntryConstants.STATUS_COMPLETED)) {
+			if (!LazyReferencingThreadLocal.isEnabled() &&
+				((commercePaymentEntry == null) ||
+				 (commercePaymentEntry.getPaymentStatus() !=
+					 CommercePaymentEntryConstants.STATUS_COMPLETED))) {
 
 				throw new CommercePaymentEntryClassPKException();
 			}
@@ -660,7 +668,9 @@ public class CommercePaymentEntryLocalServiceImpl
 			throw new CommercePaymentEntryPaymentIntegrationTypeException();
 		}
 
-		if (paymentStatus == CommercePaymentEntryConstants.STATUS_REFUNDED) {
+		if (!LazyReferencingThreadLocal.isEnabled() &&
+			(paymentStatus == CommercePaymentEntryConstants.STATUS_REFUNDED)) {
+
 			throw new CommercePaymentEntryPaymentStatusException();
 		}
 
