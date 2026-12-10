@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.service.ReleaseLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -142,17 +143,20 @@ public class UpgradeOSGiCommandsTest {
 				"com.liferay.portal.kernel.upgrade.UpgradeProcessFactory#" +
 					"dropTables",
 				stepJSONObject.getString("className"));
+
+			_assertOperationsJSONArray("customChange", stepJSONObject);
+
 			Assert.assertEquals(2, stepJSONObject.getInt("position"));
 
 			_assertSourceJSONObject(
 				TestUpgradeProcess.class.getName(), stepJSONObject);
 
 			_assertStepJSONObject(
-				TestPreUpgradeStep.class, 0, null,
+				TestPreUpgradeStep.class, 0, null, "customChange",
 				stepsJSONArray.getJSONObject(0));
 			_assertStepJSONObject(
 				TestUpgradeProcess.class, 1, UpgradeOSGiCommandsTest.class,
-				stepsJSONArray.getJSONObject(1));
+				"customChange", stepsJSONArray.getJSONObject(1));
 
 			Assert.assertEquals(
 				stepsJSONArray.toString(), 3, stepsJSONArray.length());
@@ -244,7 +248,7 @@ public class UpgradeOSGiCommandsTest {
 
 			_assertStepJSONObject(
 				DummyUpgradeStep.class, 0, UpgradeOSGiCommandsTest.class,
-				stepsJSONArray.getJSONObject(0));
+				"noop", stepsJSONArray.getJSONObject(0));
 
 			Assert.assertEquals(
 				"1.0.0", edgeJSONObject.getString("toSchemaVersion"));
@@ -608,6 +612,19 @@ public class UpgradeOSGiCommandsTest {
 				"The upgrade of module " + bundleSymbolicName + " failed"));
 	}
 
+	private void _assertOperationsJSONArray(
+		String expectedType, JSONObject stepJSONObject) {
+
+		JSONArray operationsJSONArray = stepJSONObject.getJSONArray(
+			"operations");
+
+		Assert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put("type", expectedType)
+			).toString(),
+			operationsJSONArray.toString());
+	}
+
 	private void _assertRecovered(
 		String bundleSymbolicName, String expectedSchemaVersion) {
 
@@ -641,11 +658,14 @@ public class UpgradeOSGiCommandsTest {
 
 	private void _assertStepJSONObject(
 		Class<?> expectedClass, int expectedPosition,
-		Class<?> expectedSourceClass, JSONObject stepJSONObject) {
+		Class<?> expectedSourceClass, String expectedType,
+		JSONObject stepJSONObject) {
 
 		Assert.assertEquals(
 			expectedClass.getName(), stepJSONObject.getString("className"));
-		Assert.assertTrue(stepJSONObject.isNull("operations"));
+
+		_assertOperationsJSONArray(expectedType, stepJSONObject);
+
 		Assert.assertEquals(
 			expectedPosition, stepJSONObject.getInt("position"));
 
