@@ -6,6 +6,7 @@
 package com.liferay.message.boards.search.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBMessageConstants;
 import com.liferay.message.boards.model.MBMessage;
@@ -95,7 +96,7 @@ public class MBMessageIndexerTest {
 
 			CommentManagerUtil.addComment(
 				TestPropsValues.getUserId(), _group.getGroupId(),
-				RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
+				BlogsEntry.class.getName(), RandomTestUtil.randomLong(),
 				RandomTestUtil.randomString(), s -> serviceContext);
 
 			_indexer.reindexCompany(TestPropsValues.getCompanyId());
