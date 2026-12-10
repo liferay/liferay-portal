@@ -202,13 +202,6 @@ public class DataSourceFaroControllerTest {
 	public void testCreateConnector() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
 		DataSource dataSource = Mockito.mock(DataSource.class);
-		List<DataSourceEntity> entities = Collections.singletonList(
-			new DataSourceEntity());
-		Map<String, String> inputs = HashMapBuilder.put(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString()
-		).build();
-		String name = RandomTestUtil.randomString();
-		String providerType = RandomTestUtil.randomString();
 
 		Mockito.when(
 			dataSource.getAuthScheme()
@@ -216,11 +209,20 @@ public class DataSourceFaroControllerTest {
 			authScheme
 		);
 
+		String providerType = RandomTestUtil.randomString();
+
 		Mockito.when(
 			dataSource.getProvider()
 		).thenReturn(
 			new ConnectorProvider(providerType)
 		);
+
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String name = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_contactsEngineClient.addDataSource(
@@ -251,10 +253,11 @@ public class DataSourceFaroControllerTest {
 				Mockito.mock(PermissionChecker.class)
 			);
 
-			dataSourceDisplay = _dataSourceFaroController.createConnector(
-				RandomTestUtil.randomLong(), authScheme,
-				new FaroParam<>(entities), new FaroParam<>(inputs), name,
-				providerType, "ACTIVE");
+			dataSourceDisplay =
+				_dataSourceFaroController.createConnector(
+					RandomTestUtil.randomLong(), authScheme,
+					new FaroParam<>(entities), new FaroParam<>(inputs), name,
+					providerType, "ACTIVE");
 		}
 
 		Assert.assertEquals(
@@ -310,7 +313,9 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
-	public void testCreateConnectorWithoutProviderType() throws Exception {
+	public void testCreateConnectorWithoutProviderType()
+		throws Exception {
+
 		try {
 			_dataSourceFaroController.createConnector(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
@@ -664,13 +669,6 @@ public class DataSourceFaroControllerTest {
 	public void testPatchConnector() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
 		DataSource dataSource = Mockito.mock(DataSource.class);
-		List<DataSourceEntity> entities = Collections.singletonList(
-			new DataSourceEntity());
-		String id = RandomTestUtil.randomString();
-		Map<String, String> inputs = HashMapBuilder.put(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString()
-		).build();
-		String name = RandomTestUtil.randomString();
 
 		Mockito.when(
 			dataSource.getAuthScheme()
@@ -683,6 +681,14 @@ public class DataSourceFaroControllerTest {
 		).thenReturn(
 			new ConnectorProvider(RandomTestUtil.randomString())
 		);
+
+		List<DataSourceEntity> entities = Collections.singletonList(
+			new DataSourceEntity());
+		String id = RandomTestUtil.randomString();
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String name = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_contactsEngineClient.patchDataSource(
@@ -707,10 +713,11 @@ public class DataSourceFaroControllerTest {
 				Mockito.mock(PermissionChecker.class)
 			);
 
-			dataSourceDisplay = _dataSourceFaroController.patchConnector(
-				RandomTestUtil.randomLong(), id, authScheme,
-				new FaroParam<>(entities), new FaroParam<>(inputs), name,
-				"INACTIVE");
+			dataSourceDisplay =
+				_dataSourceFaroController.patchConnector(
+					RandomTestUtil.randomLong(), id, authScheme,
+					new FaroParam<>(entities), new FaroParam<>(inputs), name,
+					"INACTIVE");
 		}
 
 		Assert.assertEquals(
