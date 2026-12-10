@@ -10,6 +10,7 @@ import com.liferay.oauth2.provider.configuration.OAuth2ProviderApplicationHeadle
 import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -32,6 +33,9 @@ import com.liferay.portal.security.key.secret.Secret;
 import com.liferay.portal.security.key.secret.exception.SecretException;
 import com.liferay.portal.security.key.spi.ProviderStatus;
 import com.liferay.portal.security.key.spi.secret.SecretProvider;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -250,7 +254,11 @@ public class OAuth2ApplicationLocalServiceTest {
 
 		try (AutoCloseable autoCloseable =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					PropsValues.class, "FIPS_ENABLED", true)) {
+					PropsValues.class, "FIPS_ENABLED", true);
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.security.key.internal.secret." +
+					"SecretResolverImpl",
+				LoggerTestUtil.WARN)) {
 
 			String clientSecret = RandomTestUtil.randomString(14);
 
@@ -266,6 +274,22 @@ public class OAuth2ApplicationLocalServiceTest {
 
 			_oAuth2ApplicationLocalService.deleteOAuth2Application(
 				oAuth2Application);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					oAuth2Application.getOAuth2ApplicationId(),
+					" was stored in plaintext because no secret provider is ",
+					"configured for company ",
+					oAuth2Application.getCompanyId()),
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
@@ -531,8 +555,31 @@ public class OAuth2ApplicationLocalServiceTest {
 					portalException.getMessage());
 			}
 
-			_assertVerifyClientSecretKeepsPlaintext(
-				clientSecret, oAuth2Application);
+			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					"com.liferay.oauth2.provider.service.impl." +
+						"OAuth2ApplicationLocalServiceImpl",
+					LoggerTestUtil.WARN)) {
+
+				_assertVerifyClientSecretKeepsPlaintext(
+					clientSecret, oAuth2Application);
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"Client secret of OAuth 2 application ",
+						oAuth2Application.getOAuth2ApplicationId(),
+						" is shorter than 14 bytes and will not be encrypted"),
+					logEntry.getMessage());
+				Assert.assertEquals(
+					LoggerTestUtil.WARN, logEntry.getPriority());
+				Assert.assertNull(logEntry.getThrowable());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
+			}
 		}
 
 		_oAuth2ApplicationLocalService.deleteOAuth2Application(
