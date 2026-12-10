@@ -376,7 +376,7 @@ test(
 
 test(
 	'The account role is also visible on the user page',
-	{tag: ['@LPD-47225']},
+	{tag: ['@LPD-47225', '@LPD-120071']},
 	async ({
 		accountRoleSelectorPage,
 		accountRolesPage,
@@ -385,9 +385,12 @@ test(
 		apiHelpers,
 		editAccountRolePage,
 		editUserPage,
+		page,
 		usersAndOrganizationsPage,
 	}) => {
-		const roles = ['Account Administrator', getRandomString()];
+		const randomString = getRandomString();
+
+		const roles = ['Account Administrator', `<b>${randomString}</b>`];
 
 		const account = await apiHelpers.headlessAdminUser.postAccount();
 
@@ -449,6 +452,7 @@ test(
 				)
 			).row
 		).toContainText(roles[1]);
+		await expect(page.locator('b', {hasText: randomString})).toHaveCount(0);
 	}
 );
 
