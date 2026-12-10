@@ -254,6 +254,8 @@ public class LayoutExportController implements ExportController {
 			portletDataContext.getGroupId());
 
 		headerElement.addAttribute(
+			"group-external-reference-code", group.getExternalReferenceCode());
+		headerElement.addAttribute(
 			"group-friendly-url", group.getFriendlyURL());
 
 		RemoteStagingGroupExporter remoteStagingGroupExporter =

@@ -329,6 +329,25 @@ public class PortletDataContextFactoryImpl
 			}
 		}
 
+		String sourceGroupExternalReferenceCode = headerElement.attributeValue(
+			"group-external-reference-code");
+
+		if (Validator.isNotNull(sourceGroupExternalReferenceCode)) {
+			Group scopeGroup = _groupLocalService.fetchGroup(
+				portletDataContext.getScopeGroupId());
+
+			if (scopeGroup != null) {
+				Map<String, String> groupExternalReferenceCodes =
+					(Map<String, String>)
+						portletDataContext.getNewPrimaryKeysMap(
+							Group.class + ".externalReferenceCode");
+
+				groupExternalReferenceCodes.putIfAbsent(
+					sourceGroupExternalReferenceCode,
+					scopeGroup.getExternalReferenceCode());
+			}
+		}
+
 		Element groupExternalReferenceCodeMappingsElement =
 			headerElement.element("group-external-reference-code-mappings");
 
