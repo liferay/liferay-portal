@@ -5,26 +5,21 @@
 
 package com.liferay.redirect.internal.provider;
 
-import com.google.re2j.Pattern;
-
-import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.matcher.UserAgentMatcher;
-import com.liferay.redirect.model.RedirectPatternEntry;
+import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.provider.RedirectProvider;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Dictionary;
-import java.util.List;
-import java.util.Set;
+import java.time.Instant;
+
+import java.util.Arrays;
+import java.util.Date;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -60,11 +55,10 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testControlPanelURLs() {
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^.*/control_panel/manage"), "xyz",
-					StringPool.BLANK)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^.*/control_panel/manage",
+				StringPool.BLANK));
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect(
@@ -79,7 +73,7 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testEmptyPatterns() {
-		_setupRedirectPatternEntries(Collections.emptyList());
+		_setUpRedirectEntries();
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect(
@@ -89,17 +83,30 @@ public class RedirectProviderImplTest {
 	}
 
 	@Test
+	public void testExpiredPatternDoesntMatch() {
+		Instant instant = Instant.now();
+
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", Date.from(instant.minusSeconds(3600)), false, "^abc",
+				StringPool.BLANK),
+			_mockRedirectEntry(
+				"u$1w", Date.from(instant.plusSeconds(3600)), false, "^a(b)c",
+				StringPool.BLANK));
+
+		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
+			"abc", StringPool.BLANK);
+
+		Assert.assertEquals("ubw", redirect.getDestinationURL());
+
+		_verifyMockInvocations();
+	}
+
+	@Test
 	public void testFirstReplacementPatternMatches() {
-		List<RedirectPatternEntry> redirectPatternEntries = new ArrayList<>();
-
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^a(b)c"), "u$1w", StringPool.BLANK));
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^abc"), "xyz", StringPool.BLANK));
-
-		_setupRedirectPatternEntries(redirectPatternEntries);
+		_setUpRedirectEntries(
+			_mockRedirectEntry("u$1w", null, false, "^a(b)c", StringPool.BLANK),
+			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -111,16 +118,10 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testFirstSimplePatternMatches() {
-		List<RedirectPatternEntry> redirectPatternEntries = new ArrayList<>();
-
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^abc"), "xyz", StringPool.BLANK));
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^a(b)c"), "u$1w", StringPool.BLANK));
-
-		_setupRedirectPatternEntries(redirectPatternEntries);
+		_setUpRedirectEntries(
+			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK),
+			_mockRedirectEntry(
+				"u$1w", null, false, "^a(b)c", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -131,26 +132,11 @@ public class RedirectProviderImplTest {
 	}
 
 	@Test
-	public void testGetRedirectPatternEntries() {
-		Assert.assertEquals(
-			Collections.emptyList(),
-			ReflectionTestUtil.invoke(
-				_redirectProviderImpl, "_getRedirectPatternEntries",
-				new Class<?>[] {Dictionary.class}, new HashMapDictionary<>()));
-	}
-
-	@Test
 	public void testLastReplacementPatternMatches() {
-		List<RedirectPatternEntry> redirectPatternEntries = new ArrayList<>();
-
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^uvw"), "xyz", StringPool.BLANK));
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^a(b)c"), "u$1w", StringPool.BLANK));
-
-		_setupRedirectPatternEntries(redirectPatternEntries);
+		_setUpRedirectEntries(
+			_mockRedirectEntry("xyz", null, false, "^uvw", StringPool.BLANK),
+			_mockRedirectEntry(
+				"u$1w", null, false, "^a(b)c", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -162,16 +148,9 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testLastSimplePatternMatches() {
-		List<RedirectPatternEntry> redirectPatternEntries = new ArrayList<>();
-
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^u(v)w"), "x$1z", StringPool.BLANK));
-		redirectPatternEntries.add(
-			new RedirectPatternEntry(
-				Pattern.compile("^abc"), "123", StringPool.BLANK));
-
-		_setupRedirectPatternEntries(redirectPatternEntries);
+		_setUpRedirectEntries(
+			_mockRedirectEntry("x$1z", null, false, "^u(v)w", StringPool.BLANK),
+			_mockRedirectEntry("123", null, false, "^abc", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -182,11 +161,24 @@ public class RedirectProviderImplTest {
 	}
 
 	@Test
+	public void testPermanentPatternMatches() {
+		_setUpRedirectEntries(
+			_mockRedirectEntry("xyz", null, true, "^abc", StringPool.BLANK));
+
+		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
+			"abc", StringPool.BLANK);
+
+		Assert.assertEquals("xyz", redirect.getDestinationURL());
+		Assert.assertTrue(redirect.isPermanent());
+
+		_verifyMockInvocations();
+	}
+
+	@Test
 	public void testRewritePatternSingleMatch() {
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^a(b)c"), "x$1z", StringPool.BLANK)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"x$1z", null, false, "^a(b)c", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -198,10 +190,9 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testRewritePatternSingleMismatch() {
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^a(b)c"), "x$1z", StringPool.BLANK)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"x$1z", null, false, "^a(b)c", StringPool.BLANK));
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect("123", StringPool.BLANK));
@@ -217,11 +208,10 @@ public class RedirectProviderImplTest {
 			false
 		);
 
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz",
-					RedirectEntryConstants.USER_AGENT_BOT)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_BOT));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "another");
@@ -239,11 +229,10 @@ public class RedirectProviderImplTest {
 			true
 		);
 
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz",
-					RedirectEntryConstants.USER_AGENT_HUMAN)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_HUMAN));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "bot");
@@ -261,10 +250,8 @@ public class RedirectProviderImplTest {
 			true
 		);
 
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz", StringPool.BLANK)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "CrawlerBot");
@@ -276,11 +263,10 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testSimplePatternMatchesNoUserAgentOnRedirect() {
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz",
-					RedirectEntryConstants.USER_AGENT_BOT)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_BOT));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -298,11 +284,10 @@ public class RedirectProviderImplTest {
 			true
 		);
 
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz",
-					RedirectEntryConstants.USER_AGENT_BOT)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_BOT));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "CrawlerBot");
@@ -314,10 +299,8 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testSimplePatternSingleMatch() {
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz", StringPool.BLANK)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -335,11 +318,10 @@ public class RedirectProviderImplTest {
 			true
 		);
 
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz",
-					RedirectEntryConstants.USER_AGENT_ALL)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "CrawlerBot");
@@ -357,11 +339,10 @@ public class RedirectProviderImplTest {
 			false
 		);
 
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz",
-					RedirectEntryConstants.USER_AGENT_HUMAN)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_HUMAN));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "human");
@@ -373,10 +354,8 @@ public class RedirectProviderImplTest {
 
 	@Test
 	public void testSimplePatternSingleMismatch() {
-		_setupRedirectPatternEntries(
-			Collections.singletonList(
-				new RedirectPatternEntry(
-					Pattern.compile("^abc"), "xyz", StringPool.BLANK)));
+		_setUpRedirectEntries(
+			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect("123", StringPool.BLANK));
@@ -391,44 +370,53 @@ public class RedirectProviderImplTest {
 			_GROUP_ID, friendlyURL, StringUtil.randomString(), userAgent);
 	}
 
-	private void _setupRedirectPatternEntries(
-		List<RedirectPatternEntry> redirectPatternEntries) {
+	private RedirectEntry _mockRedirectEntry(
+		String destinationURL, Date expirationDate, boolean permanent,
+		String sourceURL, String userAgent) {
 
-		ReflectionTestUtil.setFieldValue(
-			_redirectProviderImpl, "_configurationTrackerMap",
-			new ConfigurationTrackerMap<Long, List<RedirectPatternEntry>>() {
+		RedirectEntry redirectEntry = Mockito.mock(RedirectEntry.class);
 
-				@Override
-				public void close() {
-				}
+		Mockito.when(
+			redirectEntry.getDestinationURL()
+		).thenReturn(
+			destinationURL
+		);
 
-				@Override
-				public List<RedirectPatternEntry> getService(Long groupId) {
-					if (groupId == _GROUP_ID) {
-						return redirectPatternEntries;
-					}
+		Mockito.when(
+			redirectEntry.getExpirationDate()
+		).thenReturn(
+			expirationDate
+		);
 
-					return null;
-				}
+		Mockito.when(
+			redirectEntry.getSourceURL()
+		).thenReturn(
+			sourceURL
+		);
 
-				@Override
-				public List<RedirectPatternEntry> getService(
-					Long groupId, Long fallbackGroupId) {
+		Mockito.when(
+			redirectEntry.getUserAgent()
+		).thenReturn(
+			userAgent
+		);
 
-					throw new UnsupportedOperationException();
-				}
+		Mockito.when(
+			redirectEntry.isPermanent()
+		).thenReturn(
+			permanent
+		);
 
-				@Override
-				public List<RedirectPatternEntry> getSystemService() {
-					throw new UnsupportedOperationException();
-				}
+		return redirectEntry;
+	}
 
-				@Override
-				public Set<Long> keySet() {
-					return Collections.singleton(_GROUP_ID);
-				}
-
-			});
+	private void _setUpRedirectEntries(RedirectEntry... redirectEntries) {
+		Mockito.when(
+			_redirectEntryLocalService.getRedirectEntries(
+				_GROUP_ID, RedirectEntryConstants.TYPE_PATTERN,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS)
+		).thenReturn(
+			Arrays.asList(redirectEntries)
+		);
 	}
 
 	private void _verifyMockInvocations() {

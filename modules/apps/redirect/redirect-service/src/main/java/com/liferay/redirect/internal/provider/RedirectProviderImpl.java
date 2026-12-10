@@ -8,29 +8,24 @@ package com.liferay.redirect.internal.provider;
 import com.google.re2j.Matcher;
 import com.google.re2j.Pattern;
 
-import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
-import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
-import com.liferay.portal.kernel.model.GroupConstants;
-import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.redirect.constants.RedirectEntryConstants;
-import com.liferay.redirect.internal.configuration.RedirectPatternConfiguration;
-import com.liferay.redirect.internal.util.PatternUtil;
 import com.liferay.redirect.matcher.UserAgentMatcher;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.model.RedirectPatternEntry;
 import com.liferay.redirect.provider.RedirectProvider;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
-import java.util.Dictionary;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -61,29 +56,27 @@ public class RedirectProviderImpl implements RedirectProvider {
 				redirectEntry.getDestinationURL(), redirectEntry.isPermanent());
 		}
 
-		List<RedirectPatternEntry> redirectPatternEntries =
-			_configurationTrackerMap.getService(groupId);
+		for (RedirectEntry patternRedirectEntry :
+				_redirectEntryLocalService.getRedirectEntries(
+					groupId, RedirectEntryConstants.TYPE_PATTERN,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS)) {
 
-		if (redirectPatternEntries == null) {
-			return null;
-		}
+			if (_isExpired(patternRedirectEntry) ||
+				!_isUserAgentMatch(patternRedirectEntry, userAgent)) {
 
-		for (RedirectPatternEntry redirectPatternEntry :
-				redirectPatternEntries) {
-
-			if (!_isUserAgentMatch(redirectPatternEntry, userAgent)) {
 				continue;
 			}
 
-			Pattern pattern = redirectPatternEntry.getPattern();
+			Pattern pattern = _patterns.computeIfAbsent(
+				patternRedirectEntry.getSourceURL(), Pattern::compile);
 
 			Matcher matcher = pattern.matcher(friendlyURL);
 
 			if (matcher.matches()) {
 				return new RedirectImpl(
 					matcher.replaceFirst(
-						redirectPatternEntry.getDestinationURL()),
-					false);
+						patternRedirectEntry.getDestinationURL()),
+					patternRedirectEntry.isPermanent());
 			}
 		}
 
@@ -92,29 +85,15 @@ public class RedirectProviderImpl implements RedirectProvider {
 
 	@Override
 	public List<RedirectPatternEntry> getRedirectPatternEntries(long groupId) {
-		return _configurationTrackerMap.getService(groupId);
-	}
-
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_configurationTrackerMap =
-			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
-				bundleContext, RedirectPatternConfiguration.class,
-				(dictionary, emitter) -> {
-					long groupId = GetterUtil.getLong(
-						dictionary.get("groupId"),
-						GroupConstants.DEFAULT_PARENT_GROUP_ID);
-
-					if (groupId != GroupConstants.DEFAULT_PARENT_GROUP_ID) {
-						emitter.emit(groupId);
-					}
-				},
-				this::_getRedirectPatternEntries);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_configurationTrackerMap.close();
+		return TransformUtil.transform(
+			_redirectEntryLocalService.getRedirectEntries(
+				groupId, RedirectEntryConstants.TYPE_PATTERN, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS),
+			redirectEntry -> new RedirectPatternEntry(
+				_patterns.computeIfAbsent(
+					redirectEntry.getSourceURL(), Pattern::compile),
+				redirectEntry.getDestinationURL(),
+				redirectEntry.getUserAgent()));
 	}
 
 	protected void setCrawlerUserAgentsMatcher(
@@ -129,24 +108,26 @@ public class RedirectProviderImpl implements RedirectProvider {
 		_redirectEntryLocalService = redirectEntryLocalService;
 	}
 
-	private List<RedirectPatternEntry> _getRedirectPatternEntries(
-		Dictionary<String, ?> dictionary) {
+	private boolean _isExpired(RedirectEntry redirectEntry) {
+		Date expirationDate = redirectEntry.getExpirationDate();
 
-		RedirectPatternConfiguration redirectPatternConfiguration =
-			ConfigurableUtil.createConfigurable(
-				RedirectPatternConfiguration.class, dictionary);
+		if ((expirationDate != null) &&
+			(DateUtil.compareTo(expirationDate, DateUtil.newDate()) <= 0)) {
 
-		return PatternUtil.parse(redirectPatternConfiguration.patternStrings());
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _isUserAgentMatch(
-		RedirectPatternEntry redirectPatternEntry, String userAgent) {
+		RedirectEntry redirectEntry, String userAgent) {
 
-		if (Validator.isNull(redirectPatternEntry.getUserAgent()) ||
+		if (Validator.isNull(redirectEntry.getUserAgent()) ||
 			Validator.isNull(userAgent) ||
 			Objects.equals(
 				RedirectEntryConstants.USER_AGENT_ALL,
-				redirectPatternEntry.getUserAgent())) {
+				redirectEntry.getUserAgent())) {
 
 			return true;
 		}
@@ -157,7 +138,7 @@ public class RedirectProviderImpl implements RedirectProvider {
 		if (crawlerUserAgent &&
 			Objects.equals(
 				RedirectEntryConstants.USER_AGENT_BOT,
-				redirectPatternEntry.getUserAgent())) {
+				redirectEntry.getUserAgent())) {
 
 			return true;
 		}
@@ -165,7 +146,7 @@ public class RedirectProviderImpl implements RedirectProvider {
 		if (!crawlerUserAgent &&
 			Objects.equals(
 				RedirectEntryConstants.USER_AGENT_HUMAN,
-				redirectPatternEntry.getUserAgent())) {
+				redirectEntry.getUserAgent())) {
 
 			return true;
 		}
@@ -173,8 +154,7 @@ public class RedirectProviderImpl implements RedirectProvider {
 		return false;
 	}
 
-	private ConfigurationTrackerMap<Long, List<RedirectPatternEntry>>
-		_configurationTrackerMap;
+	private final Map<String, Pattern> _patterns = new ConcurrentHashMap<>();
 
 	@Reference
 	private RedirectEntryLocalService _redirectEntryLocalService;

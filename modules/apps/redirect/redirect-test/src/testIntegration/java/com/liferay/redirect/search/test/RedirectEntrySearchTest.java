@@ -138,15 +138,22 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults(
-			"http://www.liferay.com");
+		_assertSearchResults("http://www.liferay.com", redirectEntry);
 
-		SearchResult searchResult = searchResults.get(0);
+		_redirectEntryLocalService.addRedirectEntry(
+			serviceContext.getScopeGroupId(), "http://www.liferay.com", null,
+			false, RandomTestUtil.randomString(),
+			RedirectEntryConstants.TYPE_PATTERN,
+			RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
+		_assertSearchResults("http://www.liferay.com", redirectEntry);
 
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		Indexer<?> indexer = IndexerRegistryUtil.getIndexer(
+			getBaseModelClass());
+
+		indexer.reindexCompany(serviceContext.getCompanyId());
+
+		_assertSearchResults("http://www.liferay.com", redirectEntry);
 	}
 
 	@Test
@@ -160,15 +167,7 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults(
-			"http://www.liferay.co");
-
-		SearchResult searchResult = searchResults.get(0);
-
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
-
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		_assertSearchResults("http://www.liferay.co", redirectEntry);
 	}
 
 	@Test
@@ -182,14 +181,7 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults("liferay");
-
-		SearchResult searchResult = searchResults.get(0);
-
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
-
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		_assertSearchResults("liferay", redirectEntry);
 	}
 
 	@Test
@@ -203,14 +195,7 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults("liferay.com");
-
-		SearchResult searchResult = searchResults.get(0);
-
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
-
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		_assertSearchResults("liferay.com", redirectEntry);
 	}
 
 	@Override
@@ -229,14 +214,7 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults("test");
-
-		SearchResult searchResult = searchResults.get(0);
-
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
-
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		_assertSearchResults("test", redirectEntry);
 	}
 
 	@Test
@@ -257,14 +235,7 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, "http://localhost/site", false, "page2", true,
 				serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults("page2");
-
-		SearchResult searchResult = searchResults.get(0);
-
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
-
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		_assertSearchResults("page2", redirectEntry);
 	}
 
 	@Test
@@ -278,14 +249,7 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 				null, false, "liferay", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
-		List<SearchResult> searchResults = _getSearchResults("life");
-
-		SearchResult searchResult = searchResults.get(0);
-
-		Assert.assertEquals(
-			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
-
-		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
+		_assertSearchResults("life", redirectEntry);
 	}
 
 	@Override
@@ -465,6 +429,20 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 			redirectEntry2.getRedirectEntryId(), searchResult2.getClassPK());
 
 		Assert.assertEquals(searchResults.toString(), 2, searchResults.size());
+	}
+
+	private void _assertSearchResults(
+			String keywords, RedirectEntry redirectEntry)
+		throws Exception {
+
+		List<SearchResult> searchResults = _getSearchResults(keywords);
+
+		SearchResult searchResult = searchResults.get(0);
+
+		Assert.assertEquals(
+			redirectEntry.getRedirectEntryId(), searchResult.getClassPK());
+
+		Assert.assertEquals(searchResults.toString(), 1, searchResults.size());
 	}
 
 	private List<SearchResult> _getSearchResults(SearchContext searchContext)
