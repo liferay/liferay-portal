@@ -245,6 +245,68 @@ public class ObjectEntryFolderResourceTest
 			subscribedObjectEntryFolderBrief.getParentObjectEntryFolderId());
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
+
+		_subscriptionLocalService.addSubscription(
+			user.getUserId(), _testDepotEntry.getGroupId(),
+			com.liferay.object.model.ObjectEntryFolder.class.getName(),
+			objectEntryFolder.getId());
+
+		getObjectEntryFolder =
+			userObjectEntryFolderResource.getObjectEntryFolder(
+				objectEntryFolder.getId());
+
+		actions = getObjectEntryFolder.getActions();
+		subscribedObjectEntryFolderBrief =
+			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
+
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
+		Assert.assertEquals(
+			parentObjectEntryFolder.getId(),
+			subscribedObjectEntryFolderBrief.getId());
+		Assert.assertFalse(actions.containsKey("subscribe"));
+		Assert.assertFalse(actions.containsKey("unsubscribe"));
+
+		_subscriptionLocalService.deleteSubscription(
+			user.getUserId(),
+			com.liferay.object.model.ObjectEntryFolder.class.getName(),
+			parentObjectEntryFolder.getId());
+
+		getObjectEntryFolder =
+			userObjectEntryFolderResource.getObjectEntryFolder(
+				objectEntryFolder.getId());
+
+		actions = getObjectEntryFolder.getActions();
+
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
+		Assert.assertNull(
+			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief());
+		Assert.assertFalse(actions.containsKey("subscribe"));
+		Assert.assertTrue(actions.containsKey("unsubscribe"));
+
+		userObjectEntryFolderResource.
+			postScopeScopeKeyObjectEntryFolderByExternalReferenceCodeUnsubscribe(
+				objectEntryFolder.getScopeKey(),
+				objectEntryFolder.getExternalReferenceCode());
+
+		_subscriptionLocalService.addSubscription(
+			user.getUserId(), _testDepotEntry.getGroupId(),
+			com.liferay.object.model.ObjectEntryFolder.class.getName(),
+			_testDepotEntry.getGroupId());
+
+		getObjectEntryFolder =
+			userObjectEntryFolderResource.getObjectEntryFolder(
+				objectEntryFolder.getId());
+
+		actions = getObjectEntryFolder.getActions();
+
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
+		Assert.assertNull(
+			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief());
+		Assert.assertFalse(actions.containsKey("subscribe"));
+		Assert.assertFalse(actions.containsKey("unsubscribe"));
 	}
 
 	@FeatureFlag("LPD-103654")
@@ -252,11 +314,22 @@ public class ObjectEntryFolderResourceTest
 	public void testGetObjectEntryFolderSubscriptionActionsWithRootFolder()
 		throws Exception {
 
+		DepotEntry spaceDepotEntry = _depotEntryLocalService.addDepotEntry(
+			Collections.singletonMap(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
+			null, DepotConstants.TYPE_SPACE,
+			new ServiceContext() {
+				{
+					setCompanyId(testGroup.getCompanyId());
+					setUserId(TestPropsValues.getUserId());
+				}
+			});
+
 		com.liferay.object.model.ObjectEntryFolder rootObjectEntryFolder =
 			_objectEntryFolderLocalService.
 				getObjectEntryFolderByExternalReferenceCode(
 					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
-					_testDepotEntry.getGroupId(), testCompany.getCompanyId());
+					spaceDepotEntry.getGroupId(), testCompany.getCompanyId());
 
 		_addResourcePermission(
 			ActionKeys.SUBSCRIBE, TestPropsValues.getUserId());
