@@ -40,6 +40,16 @@ public interface ExportImportPortletPreferencesProcessor {
 		throws PortletDataException {
 	}
 
+	public default void processImportPortletPreferences(
+			long companyId, PortletPreferences portletPreferences,
+			boolean staging)
+		throws PortletDataException {
+
+		if (staging) {
+			processImportPortletPreferences(companyId, portletPreferences);
+		}
+	}
+
 	public PortletPreferences processImportPortletPreferences(
 			PortletDataContext portletDataContext,
 			PortletPreferences portletPreferences)
