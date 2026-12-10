@@ -27,7 +27,17 @@
 		<column name="expirationDate" type="Date" />
 		<column name="lastOccurrenceDate" type="Date" />
 		<column db-name="permanent_" name="permanent" type="boolean" />
+		<column name="priority" type="int" />
 		<column name="sourceURL" type="String" />
+		<column name="type" type="int" />
+		<column name="userAgent" type="String" />
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="priority" />
+			<order-column name="redirectEntryId" />
+		</order>
 
 		<!-- Finder methods -->
 
@@ -38,9 +48,15 @@
 			<finder-column name="groupId" />
 			<finder-column name="destinationURL" />
 		</finder>
-		<finder name="G_S" return-type="RedirectEntry" unique="true">
+		<finder name="G_T" return-type="Collection">
+			<finder-column name="groupId" />
+			<finder-column name="type" />
+		</finder>
+		<finder name="G_S_T_U" return-type="RedirectEntry" unique="true">
 			<finder-column name="groupId" />
 			<finder-column name="sourceURL" />
+			<finder-column name="type" />
+			<finder-column name="userAgent" />
 		</finder>
 	</entity>
 	<entity local-service="true" name="RedirectNotFoundEntry" remote-service="false" trash-enabled="false">
@@ -78,6 +94,11 @@
 	</entity>
 	<exceptions>
 		<exception>DuplicateRedirectEntrySourceURL</exception>
+		<exception>RedirectEntryDestinationURL</exception>
+		<exception>RedirectEntryExpirationDate</exception>
+		<exception>RedirectEntrySourceURL</exception>
+		<exception>RedirectEntryType</exception>
+		<exception>RedirectEntryUserAgent</exception>
 		<exception>RequiredRedirectEntryDestinationURL</exception>
 		<exception>RequiredRedirectEntrySourceURL</exception>
 	</exceptions>

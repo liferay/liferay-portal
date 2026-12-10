@@ -10,7 +10,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.redirect.constants.RedirectConstants;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 
 import java.util.Dictionary;
 
@@ -70,7 +70,8 @@ public class RedirectPatternConfigurationUpgradeProcess extends UpgradeProcess {
 				else {
 					patternStringsArray[i++] = StringBundler.concat(
 						values[0], StringPool.SPACE, values[1],
-						StringPool.SPACE, RedirectConstants.USER_AGENT_ALL);
+						StringPool.SPACE,
+						RedirectEntryConstants.USER_AGENT_ALL);
 				}
 			}
 

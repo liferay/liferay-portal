@@ -14,7 +14,7 @@ import com.liferay.portal.configuration.module.configuration.ScopedConfiguration
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.redirect.constants.RedirectConstants;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.internal.configuration.RedirectPatternConfiguration;
 import com.liferay.redirect.internal.util.PatternUtil;
 import com.liferay.redirect.matcher.UserAgentMatcher;
@@ -145,7 +145,7 @@ public class RedirectProviderImpl implements RedirectProvider {
 		if (Validator.isNull(redirectPatternEntry.getUserAgent()) ||
 			Validator.isNull(userAgent) ||
 			Objects.equals(
-				RedirectConstants.USER_AGENT_ALL,
+				RedirectEntryConstants.USER_AGENT_ALL,
 				redirectPatternEntry.getUserAgent())) {
 
 			return true;
@@ -156,7 +156,7 @@ public class RedirectProviderImpl implements RedirectProvider {
 
 		if (crawlerUserAgent &&
 			Objects.equals(
-				RedirectConstants.USER_AGENT_BOT,
+				RedirectEntryConstants.USER_AGENT_BOT,
 				redirectPatternEntry.getUserAgent())) {
 
 			return true;
@@ -164,7 +164,7 @@ public class RedirectProviderImpl implements RedirectProvider {
 
 		if (!crawlerUserAgent &&
 			Objects.equals(
-				RedirectConstants.USER_AGENT_HUMAN,
+				RedirectEntryConstants.USER_AGENT_HUMAN,
 				redirectPatternEntry.getUserAgent())) {
 
 			return true;

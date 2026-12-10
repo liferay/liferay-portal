@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.redirect.configuration.RedirectPatternConfigurationProvider;
-import com.liferay.redirect.constants.RedirectConstants;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.model.RedirectPatternEntry;
 import com.liferay.staging.StagingGroupHelper;
 
@@ -80,7 +80,8 @@ public class RedirectPatternConfigurationDisplayContext {
 								if (redirectPatternEntry.getUserAgent() ==
 										null) {
 
-									return RedirectConstants.USER_AGENT_ALL;
+									return RedirectEntryConstants.
+										USER_AGENT_ALL;
 								}
 
 								return redirectPatternEntry.getUserAgent();

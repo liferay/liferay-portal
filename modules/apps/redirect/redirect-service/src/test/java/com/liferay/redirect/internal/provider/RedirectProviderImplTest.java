@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
-import com.liferay.redirect.constants.RedirectConstants;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.matcher.UserAgentMatcher;
 import com.liferay.redirect.model.RedirectPatternEntry;
 import com.liferay.redirect.provider.RedirectProvider;
@@ -221,7 +221,7 @@ public class RedirectProviderImplTest {
 			Collections.singletonList(
 				new RedirectPatternEntry(
 					Pattern.compile("^abc"), "xyz",
-					RedirectConstants.USER_AGENT_BOT)));
+					RedirectEntryConstants.USER_AGENT_BOT)));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "another");
@@ -243,7 +243,7 @@ public class RedirectProviderImplTest {
 			Collections.singletonList(
 				new RedirectPatternEntry(
 					Pattern.compile("^abc"), "xyz",
-					RedirectConstants.USER_AGENT_HUMAN)));
+					RedirectEntryConstants.USER_AGENT_HUMAN)));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "bot");
@@ -280,7 +280,7 @@ public class RedirectProviderImplTest {
 			Collections.singletonList(
 				new RedirectPatternEntry(
 					Pattern.compile("^abc"), "xyz",
-					RedirectConstants.USER_AGENT_BOT)));
+					RedirectEntryConstants.USER_AGENT_BOT)));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -302,7 +302,7 @@ public class RedirectProviderImplTest {
 			Collections.singletonList(
 				new RedirectPatternEntry(
 					Pattern.compile("^abc"), "xyz",
-					RedirectConstants.USER_AGENT_BOT)));
+					RedirectEntryConstants.USER_AGENT_BOT)));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "CrawlerBot");
@@ -339,7 +339,7 @@ public class RedirectProviderImplTest {
 			Collections.singletonList(
 				new RedirectPatternEntry(
 					Pattern.compile("^abc"), "xyz",
-					RedirectConstants.USER_AGENT_ALL)));
+					RedirectEntryConstants.USER_AGENT_ALL)));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "CrawlerBot");
@@ -361,7 +361,7 @@ public class RedirectProviderImplTest {
 			Collections.singletonList(
 				new RedirectPatternEntry(
 					Pattern.compile("^abc"), "xyz",
-					RedirectConstants.USER_AGENT_HUMAN)));
+					RedirectEntryConstants.USER_AGENT_HUMAN)));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", "human");
