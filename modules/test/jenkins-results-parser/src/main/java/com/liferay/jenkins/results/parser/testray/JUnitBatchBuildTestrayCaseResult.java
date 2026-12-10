@@ -94,7 +94,7 @@ public class JUnitBatchBuildTestrayCaseResult
 			return "Failed prior to running test";
 		}
 
-		if (!_isTestClassReportsFailing() && !_isTestClassReportsSkipped()) {
+		if (!_isTestClassReportsFailing()) {
 			return null;
 		}
 
