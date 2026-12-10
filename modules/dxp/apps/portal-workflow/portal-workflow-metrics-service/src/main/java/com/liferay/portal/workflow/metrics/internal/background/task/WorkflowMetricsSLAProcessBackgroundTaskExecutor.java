@@ -781,7 +781,6 @@ public class WorkflowMetricsSLAProcessBackgroundTaskExecutor
 				indexName + WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE);
 
 		updateByQueryDocumentRequest.setProceedOnConflicts(true);
-
 		updateByQueryDocumentRequest.setRefresh(
 			IndexWriterHelperUtil.isIndexCommitImmediately());
 

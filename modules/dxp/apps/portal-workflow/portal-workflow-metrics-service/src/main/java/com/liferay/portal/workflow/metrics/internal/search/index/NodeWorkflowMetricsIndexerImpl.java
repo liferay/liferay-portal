@@ -122,7 +122,6 @@ public class NodeWorkflowMetricsIndexerImpl
 						document.getLong("nodeId"),
 						document.getLong("processId"),
 						document.getString("name"))));
-
 			bulkDocumentRequest.addBulkableDocumentRequest(
 				new IndexDocumentRequest(
 					WorkflowMetricsIndexUtil.getIndexName(
@@ -141,7 +140,6 @@ public class NodeWorkflowMetricsIndexerImpl
 					document.getLong("companyId"), _indexNameBuilder,
 					WorkflowMetricsIndexNameConstants.SUFFIX_NODE),
 				document));
-
 		bulkDocumentRequest.setRefresh(
 			IndexWriterHelperUtil.isIndexCommitImmediately());
 

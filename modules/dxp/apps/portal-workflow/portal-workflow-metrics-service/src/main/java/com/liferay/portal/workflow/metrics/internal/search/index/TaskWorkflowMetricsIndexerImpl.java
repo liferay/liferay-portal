@@ -196,7 +196,6 @@ public class TaskWorkflowMetricsIndexerImpl
 						).build());
 
 				updateDocumentRequest.setScriptedUpsert(true);
-
 				updateDocumentRequest.setRefresh(
 					IndexWriterHelperUtil.isIndexCommitImmediately());
 

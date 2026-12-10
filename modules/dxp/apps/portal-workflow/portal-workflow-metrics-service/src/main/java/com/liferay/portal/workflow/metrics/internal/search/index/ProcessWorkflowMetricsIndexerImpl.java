@@ -53,7 +53,6 @@ public class ProcessWorkflowMetricsIndexerImpl
 				_createWorkflowMetricsInstanceDocument(
 					document.getLong("companyId"),
 					document.getLong("processId"))));
-
 		bulkDocumentRequest.addBulkableDocumentRequest(
 			new IndexDocumentRequest(
 				_slaInstanceResultWorkflowMetricsIndexer.getIndexName(
@@ -61,14 +60,12 @@ public class ProcessWorkflowMetricsIndexerImpl
 				_slaInstanceResultWorkflowMetricsIndexer.createDefaultDocument(
 					document.getLong("companyId"),
 					document.getLong("processId"))));
-
 		bulkDocumentRequest.addBulkableDocumentRequest(
 			new IndexDocumentRequest(
 				WorkflowMetricsIndexUtil.getIndexName(
 					document.getLong("companyId"), _indexNameBuilder,
 					WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS),
 				document));
-
 		bulkDocumentRequest.setRefresh(
 			IndexWriterHelperUtil.isIndexCommitImmediately());
 
