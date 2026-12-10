@@ -1,0 +1,19 @@
+release:
+    name: my-release
+    namespace: argocd-system
+set:
+    gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
+suite: Deletion Protection ValidatingAdmissionPolicy
+templates:
+    -   templates/validatingadmissionpolicy-deletion-protection.yaml
+tests:
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the deletion protection policy when Crossplane is disabled
+        set:
+            crossplane.enabled: false

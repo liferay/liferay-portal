@@ -1,0 +1,44 @@
+{{- if .Values.crossplane.enabled -}}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-wave: "-90"
+    labels:
+        {{- include "liferay-platform.labels" . | nindent 8 }}
+        app.kubernetes.io/name: liferay-deletion-protection
+    name: liferay-deletion-protection
+spec:
+    failurePolicy: Fail
+    matchConstraints:
+        resourceRules:
+            -   apiGroups:
+                    -   liferay.com
+                apiVersions:
+                    -   "*"
+                operations:
+                    -   DELETE
+                resources:
+                    -   liferayinfrastructures
+                    -   liferayoverlays
+    validations:
+        -   expression: "has(oldObject.spec.deletionProtection) && !oldObject.spec.deletionProtection"
+            messageExpression: >-
+                'Unable to delete the "' + oldObject.kind + '" "' + oldObject.metadata.namespace + '/' + oldObject.metadata.name +
+                '" because "deletionProtection" is true. Set "deletionProtection" to false and sync, then delete it.'
+            reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-wave: "-90"
+    labels:
+        {{- include "liferay-platform.labels" . | nindent 8 }}
+        app.kubernetes.io/name: liferay-deletion-protection
+    name: liferay-deletion-protection
+spec:
+    policyName: liferay-deletion-protection
+    validationActions:
+        -   Deny
+{{- end -}}
