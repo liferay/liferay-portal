@@ -23,6 +23,10 @@ public abstract class BaseCDNCacheTagsContributor<T extends BaseModel<T>>
 			CDNCacheTagBuilder cdnCacheTagBuilder, T model, T originalModel)
 		throws PortalException {
 
+		if (originalModel == null) {
+			return;
+		}
+
 		T currentModel = (model != null) ? model : originalModel;
 
 		cdnCacheTagBuilder.add(
