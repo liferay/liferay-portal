@@ -39,6 +39,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataContextFactoryUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.PortletDataHandler;
+import com.liferay.exportimport.kernel.lar.PortletDataHandlerControl;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.UserIdStrategy;
@@ -55,6 +56,11 @@ import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngin
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.journal.constants.JournalContentPortletKeys;
+import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
+import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
+import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
@@ -5018,6 +5024,73 @@ public class BatchEnginePortletDataHandlerTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118551")
+	public void testExportLayoutPageTemplateEntriesWithDeletions()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		_layoutPageTemplateEntryLocalService.deleteLayoutPageTemplateEntry(
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
+				WorkflowConstants.STATUS_APPROVED));
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layoutPageTemplateEntryLocalService.deleteLayoutPageTemplateEntry(
+			layoutPageTemplateEntry);
+
+		Map<String, String[]> parameterMap = _getExportImportParameterMap(
+			true, false, false, false, false, false, false, false,
+			Collections.emptyList());
+
+		parameterMap.put(
+			PortletDataHandlerControl.getNamespacedName(
+				LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES,
+				LayoutPageTemplateEntry.class.getName() + "-" +
+					LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE),
+			new String[] {Boolean.FALSE.toString()});
+		parameterMap.put(
+			PortletDataHandlerKeys.PORTLET_DATA + "_" +
+				LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES,
+			new String[] {Boolean.TRUE.toString()});
+
+		File file = _exportImportLocalService.exportLayoutsAsFile(
+			_exportImportConfigurationLocalService.
+				addDraftExportImportConfiguration(
+					TestPropsValues.getUserId(),
+					ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT,
+					ExportImportConfigurationSettingsMapFactoryUtil.
+						buildExportLayoutSettingsMap(
+							TestPropsValues.getUser(), group.getGroupId(),
+							false, new long[0], parameterMap)));
+
+		JSONArray externalReferenceCodesJSONArray =
+			_getExternalReferenceCodesJSONArray(
+				StringBundler.concat(
+					LayoutPageTemplateEntry.class.getName(), "-",
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					_FILE_NAME_SUFFIX_DELETIONS),
+				file, group.getGroupId());
+
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				layoutPageTemplateEntry.getExternalReferenceCode()
+			).toString(),
+			externalReferenceCodesJSONArray.toString(), JSONCompareMode.STRICT);
+
+		Assert.assertEquals(
+			String.valueOf(externalReferenceCodesJSONArray.length()),
+			_getModelDeletionCount(
+				file, LayoutPageTemplateEntry.class.getName()));
+	}
+
+	@Test
 	@TestInfo("LPD-104572")
 	public void testExportObjectDefinitionsWithUnserializableObjectField()
 		throws Exception {
@@ -8225,6 +8298,10 @@ public class BatchEnginePortletDataHandlerTest {
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
+
+	@Inject
+	private LayoutPageTemplateEntryLocalService
+		_layoutPageTemplateEntryLocalService;
 
 	@Inject
 	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
