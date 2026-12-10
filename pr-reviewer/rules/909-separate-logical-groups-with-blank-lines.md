@@ -26,7 +26,7 @@ ObjectEntry objectEntryAA2 = _addObjectEntry(
 ObjectEntry objectEntryAA3 = _addObjectEntry(objectDefinitionAA, Map.of());
 ```
 
-**Example:** `Foo first = create("first");` and `Foo second = create("second");` lost the blank line between them, two `Assert.assertEquals` calls on `alpha` and `beta` did the same, and a blank line was added between the last setter on `foo` and the `Bar` declaration that starts the next block, while the blank line between `Bar bar = new Bar();` and its first setter stays, per rule 203. In https://github.com/brianchandotcom/liferay-portal/commit/5abb796e27f21c6f1d21d40f85ae8ee598553f0c Brian Chan removed the blank line between two consecutive `mockDeployedFile(hashedFilesRegistry, ...)` calls, left over after the `if` around the second call was removed. Commit `0a47aec` (LPD-116133, from BChan #188172) sorted two independent permission checks per rule 202 and dropped the blank line between them. Brian Chan added the blank line that rule 203 requires between two mock declarations in commit `e08301f9781a0` (`HTTPRequestNodeExecutorTest`), where the `kaleoTransition.getTargetKaleoNode()` stub returns `targetKaleoNode`, and in commit `f22f5c1e8d34d` (`EditAgentDefinitionDisplayContextTest`), where the `accountEntry.getAccountEntryGroupId()` stub returns the ID that `_groupLocalService.getGroup` turns into `group`.
+**Example:** `Foo first = create("first");` and `Foo second = create("second");` lost the blank line between them, two `Assert.assertEquals` calls on `alpha` and `beta` did the same, and a blank line was added between the last setter on `foo` and the `Bar` declaration that starts the next block, while the blank line between `Bar bar = new Bar();` and its first setter stays, per rule 203. In https://github.com/brianchandotcom/liferay-portal/commit/5abb796e27f21c6f1d21d40f85ae8ee598553f0c Brian Chan removed the blank line between two consecutive `mockDeployedFile(hashedFilesRegistry, ...)` calls, left over after the `if` around the second call was removed. The last diff below sorts two independent permission checks per rule 202 and drops the blank line between them. Brian Chan added the blank line that rule 203 requires between two mock declarations in commit `e08301f9781a0` (`HTTPRequestNodeExecutorTest`), where the `kaleoTransition.getTargetKaleoNode()` stub returns `targetKaleoNode`, and in commit `f22f5c1e8d34d` (`EditAgentDefinitionDisplayContextTest`), where the `accountEntry.getAccountEntryGroupId()` stub returns the ID that `_groupLocalService.getGroup` turns into `group`.
 
 ```diff
  Foo first = create("first");
@@ -61,13 +61,11 @@ Assert.assertEquals(
 ```
 
 ```diff
--_ddmTemplateModelResourcePermission.check(
--	getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
+-_fooModelResourcePermission.check(
+-	getPermissionChecker(), foo, ActionKeys.VIEW);
 -
- _ddmPermissionSupport.checkAddTemplatePermission(
- 	getPermissionChecker(), sourceTemplate.getGroupId(),
- 	sourceTemplate.getClassNameId(),
- 	sourceTemplate.getResourceClassName());
-+_ddmTemplateModelResourcePermission.check(
-+	getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
+ _barPermission.check(
+ 	getPermissionChecker(), foo.getGroupId(), ActionKeys.ADD_FOO);
++_fooModelResourcePermission.check(
++	getPermissionChecker(), foo, ActionKeys.VIEW);
 ```
