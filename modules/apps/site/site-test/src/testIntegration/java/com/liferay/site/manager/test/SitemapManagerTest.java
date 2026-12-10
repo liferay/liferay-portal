@@ -54,6 +54,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -91,6 +92,9 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReader;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -99,6 +103,7 @@ import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 import com.liferay.site.constants.SitemapConstants;
 import com.liferay.site.manager.SitemapManager;
+import com.liferay.site.provider.SitemapURLProvider;
 import com.liferay.site.storage.helper.SitemapStorageHelper;
 import com.liferay.translation.info.item.provider.InfoItemLanguagesProvider;
 
@@ -108,6 +113,7 @@ import java.time.OffsetDateTime;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -126,6 +132,11 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -690,6 +701,102 @@ public class SitemapManagerTest {
 			Assert.assertEquals("urlset", rootElement.getName());
 
 			Assert.assertFalse(elements.toString(), elements.isEmpty());
+		}
+	}
+
+	@Test
+	public void testSitemapByAssetTypeWiringToProviderWithoutModelClassName()
+		throws Exception {
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						_PID_SITEMAP_COMPANY_CONFIGURATION,
+						HashMapDictionaryBuilder.<String, Object>put(
+							"xmlSitemapIndexEnabled", true
+						).put(
+							"xmlSitemapIndexMode",
+							SitemapConstants.INDEX_MODE_ASSET_TYPE
+						).build());
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.site.internal.manager.SitemapManagerImpl",
+				LoggerTestUtil.WARN)) {
+
+			Bundle bundle = FrameworkUtil.getBundle(SitemapManagerTest.class);
+
+			BundleContext bundleContext = bundle.getBundleContext();
+
+			List<Long> groupIds = new ArrayList<>();
+
+			SitemapURLProvider sitemapURLProvider = new SitemapURLProvider() {
+
+				@Override
+				public String getClassName() {
+					return User.class.getName();
+				}
+
+				@Override
+				public Date getModifiedDate(long companyId, long groupId) {
+					return null;
+				}
+
+				@Override
+				public boolean isInclude(long companyId, long groupId) {
+					groupIds.add(groupId);
+
+					return false;
+				}
+
+				@Override
+				public void visitLayout(
+					Element element, String layoutUuid, LayoutSet layoutSet,
+					ThemeDisplay themeDisplay) {
+				}
+
+				@Override
+				public void visitLayoutSet(
+					Element element, LayoutSet layoutSet,
+					ThemeDisplay themeDisplay) {
+				}
+
+			};
+
+			ServiceRegistration<SitemapURLProvider> serviceRegistration =
+				bundleContext.registerService(
+					SitemapURLProvider.class, sitemapURLProvider, null);
+
+			try {
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Class<?> clazz = sitemapURLProvider.getClass();
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"Add the service property \"model.class.name=",
+						User.class.getName(), "\" to sitemap URL provider ",
+						clazz.getName()),
+					logEntry.getMessage());
+
+				Assert.assertEquals(
+					LoggerTestUtil.WARN, logEntry.getPriority());
+				Assert.assertNull(logEntry.getThrowable());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
+
+				Assert.assertNull(
+					_sitemapManager.getSitemap(
+						PortalUtil.getClassNameId(User.class), null,
+						_group.getGroupId(), false, _themeDisplay));
+				Assert.assertEquals(
+					Collections.singletonList(_group.getGroupId()), groupIds);
+			}
+			finally {
+				serviceRegistration.unregister();
+			}
 		}
 	}
 
