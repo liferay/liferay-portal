@@ -1,0 +1,82 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class BlankPropertyToString {
+
+	public String method1(List<String> list) {
+		return StringUtil.merge(list);
+	}
+
+	public String method2(List<String> list) {
+		return StringUtil.merge(list);
+	}
+
+	public String method3(Object value) {
+		return StringUtil.merge((List<?>)value, StringPool.SLASH);
+	}
+
+	public String method4(String[] array) {
+		return StringUtil.merge(array, "', '");
+	}
+
+	public String method5(List<Long> list) {
+		return StringUtil.merge(
+			ListUtil.subList(list, 0, list.size() - 2),
+			StringPool.COMMA_AND_SPACE);
+	}
+
+	public String method6(Long[] array) {
+		return StringUtil.merge(array);
+	}
+
+	public String method7(List<Integer> list) {
+		return StringUtil.merge(
+			TransformUtil.transform(
+				list,
+				value -> {
+					if (value == null) {
+						return "null, value";
+					}
+
+					return String.valueOf(value + 1);
+				}));
+	}
+
+	public String method8(List<Object> list) {
+		return ListUtil.toString(list, "descriptiveName");
+	}
+
+	public String method9(List<Object> list) {
+		return ListUtil.toString(list, "descriptiveName", StringPool.SEMICOLON);
+	}
+
+	public String method10(List<String> list) {
+		return ListUtil.toString(list, String::trim, StringPool.COMMA);
+	}
+
+	public String method11(Object[] array, Locale locale) {
+		return ArrayUtil.toString(
+			array, StringPool.BLANK, StringPool.COMMA, locale);
+	}
+
+	public String method12() {
+		return "ListUtil.toString(list, StringPool.BLANK)";
+	}
+
+}

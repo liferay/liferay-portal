@@ -1,0 +1,28 @@
+<%--
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+--%>
+
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
+<%@ page import="com.liferay.petra.string.StringPool" %><%@
+page import="com.liferay.portal.kernel.util.ListUtil" %><%@
+page import="com.liferay.portal.kernel.util.StringUtil" %>
+
+<%@ page import="java.util.List" %>
+
+<%
+List<String> tickets = (List<String>)request.getAttribute("tickets");
+
+String ticketsString = StringUtil.merge(tickets);
+
+String[] names = (String[])request.getAttribute("names");
+%>
+
+<c:out value="<%= StringUtil.merge(names, StringPool.COMMA_AND_SPACE) %>" />
+
+<c:out value='<%= ListUtil.toString(tickets, "descriptiveName", StringPool.COMMA_AND_SPACE) %>' />
+
+<c:out value="<%= StringUtil.toUpperCase(ticketsString) %>" />

@@ -69,6 +69,13 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testBlankPropertyToString() throws Exception {
+		test("BlankPropertyToString.testjava");
+		test("BlankPropertyToStringPetra.testjava");
+		test("ListUtilTest.testjava");
+	}
+
+	@Test
 	public void testBouncyCastleFIPS() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(

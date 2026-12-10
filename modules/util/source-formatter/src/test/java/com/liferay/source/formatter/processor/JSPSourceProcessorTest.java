@@ -13,6 +13,11 @@ import org.junit.Test;
 public class JSPSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
+	public void testBlankPropertyToString() throws Exception {
+		test("BlankPropertyToString.testjsp");
+	}
+
+	@Test
 	public void testCombineJavaSourceBlocks() throws Exception {
 		test(
 			"CombineJavaSourceBlocks1.testjsp",
