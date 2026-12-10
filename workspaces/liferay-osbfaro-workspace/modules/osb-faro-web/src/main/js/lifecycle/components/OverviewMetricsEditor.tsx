@@ -64,7 +64,6 @@ interface IOverviewMetricsEditorProps {
 	onSave: (
 		slots: OverviewMetricSlots<OverviewMetricSlot>
 	) => Promise<unknown> | void;
-	stages: string[];
 	title: string;
 }
 
@@ -75,7 +74,6 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 	onCancel,
 	onMetricDeleted,
 	onSave,
-	stages,
 	title,
 }) => {
 	const [saving, setSaving] = useState(false);
@@ -304,7 +302,6 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 									editor.setComplete(complete)
 								}
 								onFieldBlur={(id) => editor.blurField(id)}
-								stages={stages}
 							/>
 						</>
 					)}

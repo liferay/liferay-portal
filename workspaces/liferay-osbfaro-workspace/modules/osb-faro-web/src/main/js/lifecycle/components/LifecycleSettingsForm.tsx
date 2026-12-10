@@ -100,7 +100,6 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 							overviewMetricsEditor.close();
 						});
 					}}
-					stages={form.stageConfigs.map(({name}) => name)}
 					title={Liferay.Language.get('configure-overview-metrics')}
 				/>
 			</>

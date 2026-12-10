@@ -62,9 +62,6 @@ const OverviewMetricsRouteEditor: React.FC<
 						slots,
 					}).then(() => setLeaving(true))
 				}
-				stages={(lifecycle.accountLifecycleStages ?? []).map(
-					({name}) => name
-				)}
 				title={Liferay.Language.get('edit-overview-metrics')}
 			/>
 		</>
