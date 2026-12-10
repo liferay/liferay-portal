@@ -5,10 +5,14 @@
 
 package com.liferay.commerce.service.test;
 
+import com.liferay.account.model.AccountEntry;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
+import com.liferay.commerce.constants.CommerceAddressConstants;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
+import com.liferay.commerce.exception.NoSuchAddressException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
@@ -18,6 +22,7 @@ import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.test.util.CPTestUtil;
+import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalService;
@@ -25,8 +30,10 @@ import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOpt
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.commerce.util.comparator.CommerceShipmentCreateDateComparator;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -35,6 +42,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -106,6 +114,191 @@ public class CommerceShipmentLocalServiceTest {
 
 		_testGetCommerceShipmentsCount(commerceOrder);
 		_testGetCommerceShipmentsCountByCommerceAccountId(commerceOrder);
+	}
+
+	@Test
+	public void testUpdateAddress() throws Exception {
+		CommerceOrder commerceOrder = _addCommerceOrder();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				commerceOrder.getGroupId());
+
+		CommerceShipment commerceShipment =
+			_commerceShipmentLocalService.addCommerceShipment(
+				commerceOrder.getCommerceOrderId(), serviceContext);
+
+		CommerceAddress commerceAddress1 =
+			commerceShipment.fetchCommerceAddress();
+
+		String name = RandomTestUtil.randomString();
+
+		commerceShipment = _commerceShipmentLocalService.updateAddress(
+			commerceAddress1.getExternalReferenceCode(),
+			commerceShipment.getCommerceShipmentId(), name,
+			commerceAddress1.getDescription(), commerceAddress1.getStreet1(),
+			commerceAddress1.getStreet2(), commerceAddress1.getStreet3(),
+			commerceAddress1.getCity(), commerceAddress1.getZip(),
+			commerceAddress1.getRegionId(), commerceAddress1.getCountryId(),
+			commerceAddress1.getPhoneNumber(), serviceContext);
+
+		CommerceAddress shipmentCommerceAddress =
+			commerceShipment.fetchCommerceAddress();
+
+		Assert.assertEquals(
+			CommerceShipment.class.getName(),
+			shipmentCommerceAddress.getClassName());
+		Assert.assertEquals(
+			commerceShipment.getCommerceShipmentId(),
+			shipmentCommerceAddress.getClassPK());
+		Assert.assertNotEquals(
+			commerceAddress1.getCommerceAddressId(),
+			shipmentCommerceAddress.getCommerceAddressId());
+		Assert.assertNotEquals(
+			commerceAddress1.getExternalReferenceCode(),
+			shipmentCommerceAddress.getExternalReferenceCode());
+		Assert.assertEquals(name, shipmentCommerceAddress.getName());
+
+		CommerceAddress existingCommerceAddress =
+			_commerceAddressLocalService.getCommerceAddress(
+				commerceAddress1.getCommerceAddressId());
+
+		Assert.assertEquals(
+			commerceAddress1.getName(), existingCommerceAddress.getName());
+
+		name = RandomTestUtil.randomString();
+
+		commerceShipment = _commerceShipmentLocalService.updateAddress(
+			shipmentCommerceAddress.getExternalReferenceCode(),
+			commerceShipment.getCommerceShipmentId(), name,
+			shipmentCommerceAddress.getDescription(),
+			shipmentCommerceAddress.getStreet1(),
+			shipmentCommerceAddress.getStreet2(),
+			shipmentCommerceAddress.getStreet3(),
+			shipmentCommerceAddress.getCity(), shipmentCommerceAddress.getZip(),
+			shipmentCommerceAddress.getRegionId(),
+			shipmentCommerceAddress.getCountryId(),
+			shipmentCommerceAddress.getPhoneNumber(), serviceContext);
+
+		Assert.assertEquals(
+			shipmentCommerceAddress.getCommerceAddressId(),
+			commerceShipment.getCommerceAddressId());
+
+		shipmentCommerceAddress = commerceShipment.fetchCommerceAddress();
+
+		Assert.assertEquals(name, shipmentCommerceAddress.getName());
+
+		CommerceAddress commerceAddress2 =
+			_commerceAddressLocalService.addCommerceAddress(
+				null, AccountEntry.class.getName(),
+				commerceOrder.getCommerceAccountId(),
+				shipmentCommerceAddress.getCountryId(),
+				shipmentCommerceAddress.getRegionId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				CommerceAddressConstants.ADDRESS_TYPE_BILLING_AND_SHIPPING,
+				RandomTestUtil.randomString(), serviceContext);
+
+		commerceShipment = _commerceShipmentLocalService.updateAddress(
+			commerceAddress2.getExternalReferenceCode(),
+			commerceShipment.getCommerceShipmentId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), commerceAddress2.getRegionId(),
+			commerceAddress2.getCountryId(), RandomTestUtil.randomString(),
+			serviceContext);
+
+		Assert.assertEquals(
+			commerceAddress2.getCommerceAddressId(),
+			commerceShipment.getCommerceAddressId());
+
+		shipmentCommerceAddress = commerceShipment.fetchCommerceAddress();
+
+		Assert.assertEquals(
+			commerceAddress2.getName(), shipmentCommerceAddress.getName());
+		Assert.assertEquals(
+			commerceAddress2.getStreet1(),
+			shipmentCommerceAddress.getStreet1());
+
+		CommerceAddress commerceAddress3 = null;
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			commerceAddress3 =
+				_commerceAddressLocalService.getOrAddEmptyCommerceAddress(
+					RandomTestUtil.randomString(), _user.getCompanyId(),
+					_user.getUserId(), AccountEntry.class.getName(),
+					commerceOrder.getCommerceAccountId());
+		}
+
+		name = RandomTestUtil.randomString();
+
+		commerceShipment = _commerceShipmentLocalService.updateAddress(
+			commerceAddress3.getExternalReferenceCode(),
+			commerceShipment.getCommerceShipmentId(), name,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			shipmentCommerceAddress.getRegionId(),
+			shipmentCommerceAddress.getCountryId(),
+			RandomTestUtil.randomString(), serviceContext);
+
+		Assert.assertEquals(
+			commerceAddress3.getCommerceAddressId(),
+			commerceShipment.getCommerceAddressId());
+
+		shipmentCommerceAddress = commerceShipment.fetchCommerceAddress();
+
+		Assert.assertEquals(name, shipmentCommerceAddress.getName());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED,
+			shipmentCommerceAddress.getStatus());
+
+		AccountEntry accountEntry =
+			CommerceAccountTestUtil.addBusinessAccountEntry(
+				_user.getUserId(), RandomTestUtil.randomString(), null,
+				serviceContext);
+
+		CommerceAddress commerceAddress4 =
+			_commerceAddressLocalService.addCommerceAddress(
+				null, AccountEntry.class.getName(),
+				accountEntry.getAccountEntryId(),
+				shipmentCommerceAddress.getCountryId(),
+				shipmentCommerceAddress.getRegionId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				CommerceAddressConstants.ADDRESS_TYPE_BILLING_AND_SHIPPING,
+				RandomTestUtil.randomString(), serviceContext);
+
+		try {
+			_commerceShipmentLocalService.updateAddress(
+				commerceAddress4.getExternalReferenceCode(),
+				commerceShipment.getCommerceShipmentId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), commerceAddress4.getRegionId(),
+				commerceAddress4.getCountryId(), RandomTestUtil.randomString(),
+				serviceContext);
+
+			Assert.fail();
+		}
+		catch (NoSuchAddressException noSuchAddressException) {
+			Assert.assertNotNull(noSuchAddressException);
+		}
+
+		commerceShipment = _commerceShipmentLocalService.getCommerceShipment(
+			commerceShipment.getCommerceShipmentId());
+
+		Assert.assertEquals(
+			commerceAddress3.getCommerceAddressId(),
+			commerceShipment.getCommerceAddressId());
 	}
 
 	private CommerceOrder _addCommerceOrder() throws Exception {
@@ -303,6 +496,9 @@ public class CommerceShipmentLocalServiceTest {
 					_commerceChannel.getGroupId(),
 					commerceOrder.getCommerceAccountId()));
 	}
+
+	@Inject
+	private CommerceAddressLocalService _commerceAddressLocalService;
 
 	private CommerceChannel _commerceChannel;
 	private CommerceCurrency _commerceCurrency;

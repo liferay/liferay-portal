@@ -24,8 +24,10 @@ import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Country;
@@ -515,6 +517,44 @@ public class CommerceAddressServiceTest {
 
 			Assert.assertEquals(
 				commerceAddresses.toString(), 1, commerceAddresses.size());
+		}
+	}
+
+	@Test
+	public void testGetOrAddEmptyCommerceAddress() throws Exception {
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser(TestPropsValues.getCompanyId()));
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			_commerceAddressService.getOrAddEmptyCommerceAddress(
+				externalReferenceCode, AccountEntry.class.getName(),
+				_accountEntry.getAccountEntryId());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			_assertAccountEntryPermission(principalException);
+		}
+
+		Assert.assertNull(
+			_commerceAddressService.fetchCommerceAddressByExternalReferenceCode(
+				externalReferenceCode, TestPropsValues.getCompanyId()));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user);
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			CommerceAddress commerceAddress =
+				_commerceAddressService.getOrAddEmptyCommerceAddress(
+					externalReferenceCode, AccountEntry.class.getName(),
+					_accountEntry.getAccountEntryId());
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_EMPTY, commerceAddress.getStatus());
 		}
 	}
 

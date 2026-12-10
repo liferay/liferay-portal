@@ -54,12 +54,14 @@ import com.liferay.headless.commerce.admin.order.client.problem.Problem;
 import com.liferay.headless.commerce.admin.order.client.resource.v1_0.OrderResource;
 import com.liferay.headless.commerce.core.util.DateConfig;
 import com.liferay.petra.function.UnsafeConsumer;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -96,6 +98,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -385,6 +388,7 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		_testPostOrderWithBillingAddressAndShippingAddress();
 		_testPostOrderWithCreator();
 		_testPostOrderWithDateCustomField();
+		_testPostOrderWithExistingBillingAddressAndShippingAddress();
 		_testPostOrderWithInvalidCommerceAddressIds();
 		_testPostOrderWithMoreExternalReferenceCodes();
 		_testPostOrderWithOrderItems(
@@ -1459,6 +1463,85 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 				String.valueOf(
 					orderResource.getOrder(
 						commerceOrder.getCommerceOrderId()))));
+	}
+
+	private void _testPostOrderWithExistingBillingAddressAndShippingAddress()
+		throws Exception {
+
+		Order randomOrder = randomOrder();
+
+		randomOrder.setBillingAddress(
+			new BillingAddress() {
+				{
+					city = RandomTestUtil.randomString();
+					countryISOCode = _country.getA2();
+					externalReferenceCode =
+						_orderAddress.getExternalReferenceCode();
+					name = RandomTestUtil.randomString();
+					regionISOCode = _region.getRegionCode();
+					street1 = RandomTestUtil.randomString();
+					zip = RandomTestUtil.randomString();
+				}
+			});
+		randomOrder.setBillingAddressId(0L);
+
+		String shippingAddressExternalReferenceCode = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			_commerceAddressLocalService.getOrAddEmptyCommerceAddress(
+				shippingAddressExternalReferenceCode,
+				testCompany.getCompanyId(), _user.getUserId(),
+				AccountEntry.class.getName(),
+				_accountEntry.getAccountEntryId());
+		}
+
+		ShippingAddress shippingAddress = new ShippingAddress() {
+			{
+				city = RandomTestUtil.randomString();
+				countryISOCode = _country.getA2();
+				externalReferenceCode = shippingAddressExternalReferenceCode;
+				name = RandomTestUtil.randomString();
+				regionISOCode = _region.getRegionCode();
+				street1 = RandomTestUtil.randomString();
+				zip = RandomTestUtil.randomString();
+			}
+		};
+
+		randomOrder.setShippingAddress(shippingAddress);
+
+		randomOrder.setShippingAddressId(0L);
+
+		Order postOrder = testPostOrder_addOrder(randomOrder);
+
+		Assert.assertEquals(
+			_orderAddress.getExternalReferenceCode(),
+			postOrder.getBillingAddressExternalReferenceCode());
+		Assert.assertEquals(
+			0,
+			_commerceAddressLocalService.getCommerceAddressesCount(
+				CommerceOrder.class.getName(), postOrder.getId()));
+		Assert.assertEquals(
+			shippingAddressExternalReferenceCode,
+			postOrder.getShippingAddressExternalReferenceCode());
+
+		Address address = _addressLocalService.getAddress(
+			_orderAddress.getAddressId());
+
+		Assert.assertEquals(_orderAddress.getName(), address.getName());
+
+		CommerceAddress commerceAddress =
+			_commerceAddressLocalService.
+				fetchCommerceAddressByExternalReferenceCode(
+					shippingAddressExternalReferenceCode,
+					testCompany.getCompanyId());
+
+		Assert.assertEquals(
+			shippingAddress.getName(), commerceAddress.getName());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, commerceAddress.getStatus());
 	}
 
 	private void _testPostOrderWithInvalidCommerceAddressIds()
