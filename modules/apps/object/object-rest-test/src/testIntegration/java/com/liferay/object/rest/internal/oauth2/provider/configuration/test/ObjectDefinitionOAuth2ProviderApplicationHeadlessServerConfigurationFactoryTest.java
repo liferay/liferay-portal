@@ -99,29 +99,10 @@ public class
 
 		String osgiJaxRsName = "c_" + StringUtil.toLowerCase(name);
 
-		String pid = ConfigurationTestUtil.createFactoryConfiguration(
-			"com.liferay.oauth2.provider.configuration." +
-				"OAuth2ProviderApplicationHeadlessServerConfiguration",
-			HashMapDictionaryBuilder.<String, Object>put(
-				"baseURL", "${portalURL}/o/c/" + StringUtil.toLowerCase(name)
-			).put(
-				"companyId", TestPropsValues.getCompanyId()
-			).put(
-				"description", RandomTestUtil.randomString()
-			).put(
-				"homePageURL",
-				"http://localhost:" + PortalUtil.getPortalServerPort(false)
-			).put(
-				"name", name
-			).put(
-				"projectId", name
-			).put(
-				"projectName", name
-			).put(
-				"properties", new String[0]
-			).put(
-				"scopes", new String[] {osgiJaxRsName + ".everything"}
-			).build());
+		String pid = _createOAuth2ProviderApplicationHeadlessServerConfiguration(
+			"${portalURL}/o/c/" + StringUtil.toLowerCase(name),
+			TestPropsValues.getCompanyId(), name,
+			osgiJaxRsName + ".everything");
 
 		ObjectDefinition objectDefinition = null;
 
@@ -164,6 +145,35 @@ public class
 					objectDefinition);
 			}
 		}
+	}
+
+	private String _createOAuth2ProviderApplicationHeadlessServerConfiguration(
+			String baseURL, long companyId, String name, String scope)
+		throws Exception {
+
+		return ConfigurationTestUtil.createFactoryConfiguration(
+			"com.liferay.oauth2.provider.configuration." +
+				"OAuth2ProviderApplicationHeadlessServerConfiguration",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"baseURL", baseURL
+			).put(
+				"companyId", companyId
+			).put(
+				"description", RandomTestUtil.randomString()
+			).put(
+				"homePageURL",
+				"http://localhost:" + PortalUtil.getPortalServerPort(false)
+			).put(
+				"name", name
+			).put(
+				"projectId", name
+			).put(
+				"projectName", name
+			).put(
+				"properties", new String[0]
+			).put(
+				"scopes", new String[] {scope}
+			).build());
 	}
 
 	private OAuth2Application _getOAuth2Application(
@@ -215,31 +225,10 @@ public class
 			String scope)
 		throws Exception {
 
-		String pid = ConfigurationTestUtil.createFactoryConfiguration(
-			"com.liferay.oauth2.provider.configuration." +
-				"OAuth2ProviderApplicationHeadlessServerConfiguration",
-			HashMapDictionaryBuilder.<String, Object>put(
-				"baseURL",
-				"${portalURL}/o/" +
-					TextFormatter.formatPlural(objectDefinition.getShortName())
-			).put(
-				"companyId", objectDefinition.getCompanyId()
-			).put(
-				"description", RandomTestUtil.randomString()
-			).put(
-				"homePageURL",
-				"http://localhost:" + PortalUtil.getPortalServerPort(false)
-			).put(
-				"name", objectDefinition.getName()
-			).put(
-				"projectId", objectDefinition.getName()
-			).put(
-				"projectName", objectDefinition.getName()
-			).put(
-				"properties", new String[0]
-			).put(
-				"scopes", new String[] {scope}
-			).build());
+		String pid = _createOAuth2ProviderApplicationHeadlessServerConfiguration(
+			"${portalURL}/o/" +
+				TextFormatter.formatPlural(objectDefinition.getShortName()),
+			objectDefinition.getCompanyId(), objectDefinition.getName(), scope);
 
 		try {
 			OAuth2Application oAuth2Application = _getOAuth2Application(
