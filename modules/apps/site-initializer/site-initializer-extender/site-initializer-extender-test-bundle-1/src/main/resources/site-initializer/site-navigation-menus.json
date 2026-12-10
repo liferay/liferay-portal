@@ -37,6 +37,19 @@
 				"type": "node"
 			},
 			{
+				"append": true,
+				"externalReferenceCode": "TESTSITENAVIGATIONMENUITEM3",
+				"menuItems": [
+					{
+						"externalReferenceCode": "TESTSITENAVIGATIONMENUITEM10",
+						"friendlyURL": "/test-public-child-layout",
+						"privateLayout": false,
+						"type": "layout"
+					}
+				],
+				"type": "node"
+			},
+			{
 				"externalReferenceCode": "TESTSITENAVIGATIONMENUITEM5",
 				"key": "/site-initializer/taxonomy-vocabularies/group/test-asset-vocabulary-2/test-asset-category-3/test-asset-category-4.json",
 				"type": "display-page"
