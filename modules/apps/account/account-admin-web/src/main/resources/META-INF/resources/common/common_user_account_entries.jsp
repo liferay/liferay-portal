@@ -102,7 +102,7 @@ boolean singleSelect = ParamUtil.getBoolean(request, "singleSelect", true);
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
 				name="roles"
-				value="<%= accountUserDisplay.getAccountRoleNamesString(accountEntryDisplay.getAccountEntryId(), locale) %>"
+				value="<%= HtmlUtil.escape(accountUserDisplay.getAccountRoleNamesString(accountEntryDisplay.getAccountEntryId(), locale)) %>"
 			/>
 
 			<liferay-ui:search-container-column-text
