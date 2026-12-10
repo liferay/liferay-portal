@@ -9,12 +9,12 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.util.ExpandoConverterUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.PwdEncryptorException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Image;
 import com.liferay.portal.kernel.model.ListType;
@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.Function;
 
 import javax.naming.Binding;
 import javax.naming.directory.Attribute;
@@ -366,6 +367,10 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 		Modifications modifications = _getModifications(
 			user, userMappings, _reservedUserFieldNames);
 
+		_addModificationItem(
+			userMappings.getProperty(UserConverterKeys.FULL_NAME),
+			user.getFullName(), modifications);
+
 		if (PasswordModificationThreadLocal.isPasswordModified() &&
 			Validator.isNotNull(
 				PasswordModificationThreadLocal.getPasswordUnencrypted())) {
@@ -481,7 +486,8 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 		}
 	}
 
-	private Object _getAttributeValue(Object object, String fieldName)
+	private <T extends BaseModel<T>> Object _getAttributeValue(
+			T baseModel, String fieldName)
 		throws PortalException {
 
 		boolean listTypeFieldName = false;
@@ -495,8 +501,7 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 			listTypeFieldName = true;
 		}
 
-		Object attributeValue = _beanProperties.getObjectSilent(
-			object, fieldName);
+		Object attributeValue = _getValue(baseModel, fieldName);
 
 		if ((attributeValue != null) && listTypeFieldName) {
 			ListType listType = _listTypeService.getListType(
@@ -554,8 +559,8 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 		return password;
 	}
 
-	private Modifications _getModifications(
-		Object object, Properties objectMappings,
+	private <T extends BaseModel<T>> Modifications _getModifications(
+		T baseModel, Properties objectMappings,
 		Set<String> reservedFieldNames) {
 
 		Modifications modifications = Modifications.getInstance();
@@ -570,7 +575,8 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 			String ldapAttributeName = (String)entry.getValue();
 
 			try {
-				Object attributeValue = _getAttributeValue(object, fieldName);
+				Object attributeValue = _getAttributeValue(
+					baseModel, fieldName);
 
 				if (attributeValue != null) {
 					_addModificationItem(
@@ -583,7 +589,7 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 					_log.warn(
 						StringBundler.concat(
 							"Unable to map field ", fieldName, " to class ",
-							object.getClass()),
+							baseModel.getClass()),
 						exception);
 				}
 			}
@@ -617,6 +623,22 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 		}
 
 		return bytes;
+	}
+
+	private <T extends BaseModel<T>> Object _getValue(
+		T baseModel, String fieldName) {
+
+		Map<String, Function<T, Object>> attributeGetterFunctions =
+			baseModel.getAttributeGetterFunctions();
+
+		Function<T, Object> attributeGetterFunction =
+			attributeGetterFunctions.get(fieldName);
+
+		if (attributeGetterFunction == null) {
+			return null;
+		}
+
+		return attributeGetterFunction.apply(baseModel);
 	}
 
 	private void _populateCustomAttributeModifications(
@@ -668,11 +690,9 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 
 	private static final Set<String> _reservedUserFieldNames =
 		SetUtil.fromArray(
-			UserConverterKeys.GROUP, UserConverterKeys.PASSWORD,
-			UserConverterKeys.PORTRAIT, UserConverterKeys.SCREEN_NAME);
-
-	@Reference
-	private BeanProperties _beanProperties;
+			UserConverterKeys.FULL_NAME, UserConverterKeys.GROUP,
+			UserConverterKeys.PASSWORD, UserConverterKeys.PORTRAIT,
+			UserConverterKeys.SCREEN_NAME);
 
 	@Reference
 	private ImageLocalService _imageLocalService;
