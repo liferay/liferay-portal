@@ -32,10 +32,14 @@ function refresh_workspaces {
 		rsync \
 			--archive \
 			--delete \
+			--exclude .DS_Store \
 			--exclude .github \
+			--exclude .gradle \
+			--exclude .idea \
 			--exclude Jenkinsfile \
 			--exclude README.md \
 			--exclude build.gradle \
+			--exclude bundles \
 			--exclude client-extensions \
 			--exclude docker-compose-*.yaml \
 			--exclude gradle-local.properties \
