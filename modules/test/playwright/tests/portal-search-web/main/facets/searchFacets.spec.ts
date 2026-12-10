@@ -13,6 +13,7 @@ import {loginTest} from '../../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../../fixtures/pageEditorPagesTest';
 import {searchPageTest} from '../../../../fixtures/searchPageTest';
 import getRandomString from '../../../../utils/getRandomString';
+import addApprovedStructuredContent from '../../../../utils/structured-content/addApprovedStructuredContent';
 import getBasicWebContentStructureId from '../../../../utils/structured-content/getBasicWebContentStructureId';
 
 export const test = mergeTests(
@@ -629,5 +630,113 @@ test.describe('Folder Facet', () => {
 				})
 			).toBeVisible();
 		});
+	});
+});
+
+test.describe('Site Facet', () => {
+	test('Orders the site terms by the configured sort option', async ({
+		apiHelpers,
+		layout,
+		page,
+		searchPage,
+	}) => {
+		const siteNamePrefix = getRandomString();
+		const webContentKeyword = getRandomString();
+
+		const siteFacetTerms = page.locator('.portlet-site-facet .term-name');
+
+		await test.step('Add sites with a different number of web contents each', async () => {
+			const contentStructureId =
+				await getBasicWebContentStructureId(apiHelpers);
+
+			for (const [siteName, count] of [
+				['Sales', 1],
+				['Community', 3],
+				['Product', 2],
+				['Engineering', 4],
+			] as const) {
+				const site = await apiHelpers.headlessAdminSite.postSite({
+					name: `${siteNamePrefix} ${siteName}`,
+				});
+
+				for (let index = 1; index <= count; index++) {
+					await addApprovedStructuredContent({
+						apiHelpers,
+						contentStructureId,
+						siteId: site.id,
+						title: `${webContentKeyword} ${siteName} ${index}`,
+					});
+				}
+			}
+		});
+
+		await test.step('Add search widgets to new page', async () => {
+			await page.goto('/web/guest' + layout.friendlyURL);
+
+			await searchPage.addPortlet('Search Bar', 'Search');
+			await searchPage.addPortlet('Site Facet', 'Search');
+			await searchPage.addPortlet('Search Results', 'Search');
+		});
+
+		await test.step('Configure search bar scope', async () => {
+			await searchPage.openSearchPortletConfiguration('Search Bar', 1);
+
+			await searchPage.selectPortletConfigurationsSelect([
+				{
+					label: 'Scope',
+					value: 'Everything',
+				},
+			]);
+
+			await searchPage.savePortletConfiguration();
+		});
+
+		await test.step('Search and expect terms ordered by frequency descending by default', async () => {
+			await searchPage.searchKeywordInMainContent(webContentKeyword);
+
+			await expect(searchPage.searchResultsTotalLabel).toHaveText(
+				`10 Results for ${webContentKeyword}`
+			);
+
+			await expect(siteFacetTerms).toHaveText(
+				['Engineering', 'Community', 'Product', 'Sales'].map(
+					(siteName) => `${siteNamePrefix} ${siteName}`
+				)
+			);
+		});
+
+		for (const {siteNames, sortOption} of [
+			{
+				siteNames: ['Sales', 'Product', 'Community', 'Engineering'],
+				sortOption: 'Term Frequency Ascending',
+			},
+			{
+				siteNames: ['Community', 'Engineering', 'Product', 'Sales'],
+				sortOption: 'Term Value Ascending',
+			},
+			{
+				siteNames: ['Sales', 'Product', 'Engineering', 'Community'],
+				sortOption: 'Term Value Descending',
+			},
+		]) {
+			await test.step(`Order terms by ${sortOption}`, async () => {
+				await searchPage.openSearchPortletConfiguration('Site Facet');
+
+				await searchPage.selectPortletConfigurationsSelect([
+					{
+						label: 'Order Terms By',
+						value: sortOption,
+					},
+				]);
+
+				await searchPage.savePortletConfiguration();
+
+				await page.reload();
+
+				await expect(siteFacetTerms).toHaveText(
+					siteNames.map((siteName) => `${siteNamePrefix} ${siteName}`)
+				);
+			});
+		}
 	});
 });
