@@ -303,15 +303,6 @@ public class CPDefinitionVirtualSettingLocalServiceImpl
 	}
 
 	@Override
-	public CPDefinitionVirtualSetting getCPDefinitionVirtualSetting(
-			String className, long classPK)
-		throws PortalException {
-
-		return cpDefinitionVirtualSettingPersistence.findByC_C(
-			_classNameLocalService.getClassNameId(className), classPK);
-	}
-
-	@Override
 	public CPDefinitionVirtualSetting updateCPDefinitionVirtualSetting(
 			long cpDefinitionVirtualSettingId, long fileEntryId, String url,
 			int activationStatus, long duration, int maxUsages,
