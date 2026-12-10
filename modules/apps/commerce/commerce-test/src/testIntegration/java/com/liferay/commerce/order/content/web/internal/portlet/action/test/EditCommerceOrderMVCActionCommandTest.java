@@ -89,9 +89,6 @@ public class EditCommerceOrderMVCActionCommandTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
-
-		_layout = LayoutTestUtil.addTypePortletLayout(_group);
-
 		_user = UserTestUtil.addUser();
 
 		ServiceContext serviceContext =
@@ -210,16 +207,18 @@ public class EditCommerceOrderMVCActionCommandTest {
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 				new MockLiferayPortletActionRequest();
 
+			Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
 			ThemeDisplay themeDisplay = ContentLayoutTestUtil.getThemeDisplay(
 				_companyLocalService.getCompany(_group.getCompanyId()), _group,
-				_layout);
+				layout);
 
 			themeDisplay.setPermissionChecker(
 				PermissionThreadLocal.getPermissionChecker());
 			themeDisplay.setUser(user);
 
 			mockLiferayPortletActionRequest.setAttribute(
-				WebKeys.LAYOUT, _layout);
+				WebKeys.LAYOUT, layout);
 			mockLiferayPortletActionRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
 
@@ -255,7 +254,6 @@ public class EditCommerceOrderMVCActionCommandTest {
 	private CompanyLocalService _companyLocalService;
 
 	private Group _group;
-	private Layout _layout;
 
 	@Inject(
 		filter = "mvc.command.name=/commerce_open_order_content/edit_commerce_order",
