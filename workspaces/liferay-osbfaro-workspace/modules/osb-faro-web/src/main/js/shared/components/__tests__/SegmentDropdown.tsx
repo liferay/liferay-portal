@@ -23,6 +23,7 @@ const openPicker = () => {
 };
 
 describe('SegmentDropdown', () => {
+
 	// The api mock is shared across the suite, so a test that opens the picker
 	// would otherwise leave calls behind for the next one to trip over.
 
