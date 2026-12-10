@@ -122,12 +122,12 @@ public class EditRankingDisplayBuilderTest extends BaseRankingsWebTestCase {
 		);
 
 		PortletURL portletURL = Mockito.mock(PortletURL.class);
-		String renderURL = RandomTestUtil.randomString();
+		String portletURLString = RandomTestUtil.randomString();
 
 		Mockito.when(
 			portletURL.toString()
 		).thenReturn(
-			renderURL
+			portletURLString
 		);
 
 		Mockito.doReturn(
@@ -139,7 +139,8 @@ public class EditRankingDisplayBuilderTest extends BaseRankingsWebTestCase {
 		EditRankingDisplayContext editRankingDisplayContext =
 			_editRankingDisplayBuilder.build();
 
-		Assert.assertEquals(renderURL, editRankingDisplayContext.getRedirect());
+		Assert.assertEquals(
+			portletURLString, editRankingDisplayContext.getRedirect());
 	}
 
 	protected HttpServletRequest httpServletRequest = Mockito.mock(

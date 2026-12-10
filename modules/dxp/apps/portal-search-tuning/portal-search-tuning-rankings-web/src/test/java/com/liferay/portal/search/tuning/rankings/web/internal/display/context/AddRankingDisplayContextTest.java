@@ -94,7 +94,7 @@ public class AddRankingDisplayContextTest extends BaseRankingsWebTestCase {
 
 		props = _addRankingDisplayContext.getProps();
 
-		Assert.assertEquals(_RENDER_URL, props.get("cancelURL"));
+		Assert.assertEquals(_PORTLET_URL_STRING, props.get("cancelURL"));
 	}
 
 	private void _setUpItemSelector() {
@@ -120,7 +120,7 @@ public class AddRankingDisplayContextTest extends BaseRankingsWebTestCase {
 		Mockito.when(
 			portletURL.toString()
 		).thenReturn(
-			_RENDER_URL
+			_PORTLET_URL_STRING
 		);
 
 		Mockito.doReturn(
@@ -136,7 +136,8 @@ public class AddRankingDisplayContextTest extends BaseRankingsWebTestCase {
 		).getNamespace();
 	}
 
-	private static final String _RENDER_URL = RandomTestUtil.randomString();
+	private static final String _PORTLET_URL_STRING =
+		RandomTestUtil.randomString();
 
 	private AddRankingDisplayContext _addRankingDisplayContext;
 	private final ItemSelector _itemSelector = Mockito.mock(ItemSelector.class);
