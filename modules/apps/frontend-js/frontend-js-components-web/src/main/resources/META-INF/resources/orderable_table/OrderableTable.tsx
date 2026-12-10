@@ -321,9 +321,10 @@ function Row<T extends object>({
 									)
 								)}
 
-								{!!(
-									!!moveActions.length && !!visibleActions.length
-								) && <ClayDropDown.Divider />}
+								{!!moveActions.length &&
+									!!visibleActions.length && (
+										<ClayDropDown.Divider />
+									)}
 
 								{visibleActions.map(
 									({icon, label: actionLabel, onClick}) => (
