@@ -13,7 +13,6 @@ import jakarta.portlet.RenderRequest;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -30,27 +29,17 @@ public class PortletSharedTaskExecutorImpl
 		PortletSharedTask<T> portletSharedTask, String attributeSuffix,
 		RenderRequest renderRequest) {
 
-		FutureTask<T> futureTask = null;
-
-		AtomicBoolean oldTaskExists = new AtomicBoolean(true);
-
 		String attributeName = "LIFERAY_SHARED_" + attributeSuffix;
 
-		synchronized (renderRequest) {
-			futureTask = portletSharedRequestHelper.getAttribute(
-				attributeName, renderRequest);
+		FutureTask<T> futureTask = portletSharedRequestHelper.getAttribute(
+			attributeName, renderRequest);
 
-			if (futureTask == null) {
-				futureTask = new FutureTask<>(portletSharedTask::execute);
+		if (futureTask == null) {
+			futureTask = new FutureTask<>(portletSharedTask::execute);
 
-				portletSharedRequestHelper.setAttribute(
-					attributeName, futureTask, renderRequest);
+			portletSharedRequestHelper.setAttribute(
+				attributeName, futureTask, renderRequest);
 
-				oldTaskExists.set(false);
-			}
-		}
-
-		if (!oldTaskExists.get()) {
 			futureTask.run();
 		}
 
