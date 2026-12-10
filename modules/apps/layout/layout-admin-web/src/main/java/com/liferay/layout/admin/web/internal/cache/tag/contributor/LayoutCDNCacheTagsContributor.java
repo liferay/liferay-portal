@@ -136,11 +136,11 @@ public class LayoutCDNCacheTagsContributor
 			return false;
 		}
 
-		boolean published = GetterUtil.getBoolean(
-			layout.getTypeSettingsProperty(
-				LayoutTypeSettingsConstants.KEY_PUBLISHED));
 		boolean originalPublished = GetterUtil.getBoolean(
 			originalLayout.getTypeSettingsProperty(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED));
+		boolean published = GetterUtil.getBoolean(
+			layout.getTypeSettingsProperty(
 				LayoutTypeSettingsConstants.KEY_PUBLISHED));
 
 		if (published == originalPublished) {
