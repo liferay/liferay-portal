@@ -337,6 +337,36 @@ public class CDNPurgeManagerImplTest {
 			true);
 	}
 
+	private void _assertPurge(
+			boolean expectGroupTag, boolean expectPurge, Layout layout)
+		throws Exception {
+
+		String body = _bodies.poll(2, TimeUnit.SECONDS);
+
+		if (!expectPurge) {
+			Assert.assertNull(body);
+
+			return;
+		}
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(body);
+
+		JSONArray jsonArray = jsonObject.getJSONArray("tags");
+
+		Assert.assertEquals(
+			_NAMESPACE + "layout" + layout.getPlid(), jsonArray.getString(0));
+
+		if (!expectGroupTag || layout.isPrivateLayout() || layout.isSystem()) {
+			Assert.assertEquals(1, jsonArray.length());
+
+			return;
+		}
+
+		Assert.assertEquals(
+			_NAMESPACE + "group" + layout.getGroupId(), jsonArray.getString(1));
+		Assert.assertEquals(2, jsonArray.length());
+	}
+
 	private void _assertPurge(boolean soft, String... cacheTags)
 		throws Exception {
 
@@ -358,35 +388,6 @@ public class CDNPurgeManagerImplTest {
 			expectedCacheTags,
 			SetUtil.fromList(
 				JSONUtil.toStringList(jsonObject.getJSONArray("tags"))));
-	}
-
-	private void _assertPurge(Layout layout, boolean expectPurge)
-		throws Exception {
-
-		String body = _bodies.poll(2, TimeUnit.SECONDS);
-
-		if (!expectPurge) {
-			Assert.assertNull(body);
-
-			return;
-		}
-
-		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(body);
-
-		JSONArray jsonArray = jsonObject.getJSONArray("tags");
-
-		Assert.assertEquals(
-			_NAMESPACE + "layout" + layout.getPlid(), jsonArray.getString(0));
-
-		if (layout.isPrivateLayout() || layout.isSystem()) {
-			Assert.assertEquals(1, jsonArray.length());
-
-			return;
-		}
-
-		Assert.assertEquals(
-			_NAMESPACE + "group" + layout.getGroupId(), jsonArray.getString(1));
-		Assert.assertEquals(2, jsonArray.length());
 	}
 
 	private CompanyConfigurationTemporarySwapper
@@ -422,12 +423,18 @@ public class CDNPurgeManagerImplTest {
 
 		_pollBodies();
 
-		_layoutLocalService.updateName(
+		layout = _layoutLocalService.updateName(
 			_layoutLocalService.getLayout(layout.getPlid()),
 			RandomTestUtil.randomString(),
 			LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()));
 
-		_assertPurge(layout, expectPurge);
+		_assertPurge(true, expectPurge, layout);
+
+		layout.setThemeId(RandomTestUtil.randomString());
+
+		layout = _layoutLocalService.updateLayout(layout);
+
+		_assertPurge(false, expectPurge, layout);
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.
@@ -439,19 +446,17 @@ public class CDNPurgeManagerImplTest {
 			return;
 		}
 
-		layout = _layoutLocalService.getLayout(layout.getPlid());
-
 		layout.setHidden(true);
 
 		layout = _layoutLocalService.updateLayout(layout);
 
-		_assertPurge(layout, expectPurge);
+		_assertPurge(true, expectPurge, layout);
 
 		layout.setHidden(false);
 
 		layout = _layoutLocalService.updateLayout(layout);
 
-		_assertPurge(layout, expectPurge);
+		_assertPurge(true, expectPurge, layout);
 
 		Layout parentLayout = LayoutTestUtil.addTypePortletLayout(
 			layout.getGroup());
@@ -461,7 +466,7 @@ public class CDNPurgeManagerImplTest {
 		_layoutLocalService.updateParentLayoutId(
 			layout.getPlid(), parentLayout.getPlid());
 
-		_assertPurge(layout, expectPurge);
+		_assertPurge(true, expectPurge, layout);
 	}
 
 	private static final String _NAMESPACE = RandomTestUtil.randomString();
