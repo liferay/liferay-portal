@@ -13,6 +13,7 @@ import com.liferay.petra.process.ProcessChannel;
 import com.liferay.petra.process.ProcessConfig;
 import com.liferay.petra.process.ProcessExecutor;
 import com.liferay.petra.process.local.LocalProcessExecutor;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
@@ -234,6 +235,7 @@ public abstract class BaseCORSClientTestCase {
 		_addToClassPath(sb, DCLSingleton.class);
 		_addToClassPath(sb, Logger.class);
 		_addToClassPath(sb, LogManager.class);
+		_addToClassPath(sb, ReflectionUtil.class);
 		_addToClassPath(sb, StringBundler.class);
 		_addToClassPath(sb, StringUtil.class);
 
