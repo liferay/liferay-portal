@@ -7,9 +7,11 @@ package com.liferay.redirect.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.LayoutFriendlyURLException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -23,8 +25,15 @@ import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.exception.CircularRedirectEntryException;
 import com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException;
+import com.liferay.redirect.exception.RedirectEntryDestinationURLException;
+import com.liferay.redirect.exception.RedirectEntryExpirationDateException;
+import com.liferay.redirect.exception.RedirectEntrySourceURLException;
+import com.liferay.redirect.exception.RedirectEntryTypeException;
+import com.liferay.redirect.exception.RedirectEntryUserAgentException;
+import com.liferay.redirect.exception.RequiredRedirectEntryDestinationURLException;
 import com.liferay.redirect.exception.RequiredRedirectEntrySourceURLException;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.model.RedirectNotFoundEntry;
@@ -34,7 +43,10 @@ import com.liferay.redirect.service.persistence.RedirectNotFoundEntryUtil;
 
 import java.time.Instant;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -72,6 +84,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertNull(
@@ -88,6 +102,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -111,7 +127,9 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(),
 			_appendGroupBaseURL(_URL_INTERMEDIATE_DESTINATION), null, false,
-			_URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			_URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_FINAL_DESTINATION, null, _URL_GROUP_BASE,
@@ -138,16 +156,43 @@ public class RedirectEntryLocalServiceTest {
 			_redirectEntry.getDestinationURL());
 	}
 
+	@Test
+	public void testAddRedirectEntryDoesNotFixAPatternChain() throws Exception {
+		String destinationURL = _appendGroupBaseURL(
+			_friendlyURLNormalizer.normalizeWithEncoding(_URL_SOURCE));
+
+		RedirectEntry redirectEntry =
+			_redirectEntryLocalService.addRedirectEntry(
+				_group.getGroupId(), destinationURL, null, false,
+				RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_PATTERN,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext());
+
+		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
+			_group.getGroupId(), _URL_DESTINATION, null, _URL_GROUP_BASE, false,
+			_URL_SOURCE, true, ServiceContextTestUtil.getServiceContext());
+
+		redirectEntry = _redirectEntryLocalService.getRedirectEntry(
+			redirectEntry.getRedirectEntryId());
+
+		Assert.assertEquals(destinationURL, redirectEntry.getDestinationURL());
+	}
+
 	@Test(expected = DuplicateRedirectEntrySourceURLException.class)
 	public void testAddRedirectEntryFailsWhenDuplicateSourceURL()
 		throws Exception {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -157,10 +202,14 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, true, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -170,11 +219,15 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, new Date(), true,
-			_URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			_URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, new Date(), false,
-			_URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			_URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 	}
 
 	@Test(expected = DuplicateRedirectEntrySourceURLException.class)
@@ -184,11 +237,15 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _appendGroupBaseURL(_URL_DESTINATION), null,
 			false, StringUtil.toUpperCase(_URL_SOURCE),
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false,
 			StringUtil.toLowerCase(_URL_SOURCE),
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -200,7 +257,8 @@ public class RedirectEntryLocalServiceTest {
 			_group.getGroupId(),
 			_appendGroupBaseURL(
 				_friendlyURLNormalizer.normalizeWithEncoding(_URL_DESTINATION)),
-			null, false, _URL_SOURCE,
+			null, false, _URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -220,6 +278,8 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _appendGroupBaseURL(_URL_DESTINATION), null,
 			false, StringUtil.toUpperCase(_URL_SOURCE),
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -247,6 +307,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, "a//a",
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -256,6 +318,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, "a/",
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -265,7 +329,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false,
-			"questions",
+			"questions", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -275,7 +340,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false,
-			"tunnel-web",
+			"tunnel-web", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -283,7 +349,8 @@ public class RedirectEntryLocalServiceTest {
 	public void testAddRedirectEntryFailsWhenSourceURLNull() throws Exception {
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false,
-			StringPool.BLANK,
+			StringPool.BLANK, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -293,6 +360,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false, "a",
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -302,7 +371,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false,
-			"-/test",
+			"-/test", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -312,6 +382,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, "/a",
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -321,7 +393,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false,
-			StringUtil.randomString(256),
+			StringUtil.randomString(256), RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}
 
@@ -331,6 +404,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false, "/b/",
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -340,7 +415,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), "http://www.liferay.com", null, false,
-			"es/test",
+			"es/test", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -355,7 +431,8 @@ public class RedirectEntryLocalServiceTest {
 			_appendGroupBaseURL(
 				_friendlyURLNormalizer.normalizeWithEncoding(
 					_URL_INTERMEDIATE)),
-			null, false, _URL_SOURCE,
+			null, false, _URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -375,12 +452,25 @@ public class RedirectEntryLocalServiceTest {
 				ServiceContextTestUtil.getServiceContext());
 	}
 
+	@Test(expected = RedirectEntryUserAgentException.class)
+	public void testAddRedirectEntryFailsWhenUserAgentNotAll()
+		throws Exception {
+
+		_redirectEntryLocalService.addRedirectEntry(
+			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_BOT,
+			ServiceContextTestUtil.getServiceContext());
+	}
+
 	@Test
 	public void testAddRedirectEntryFixesAChainByDestinationURL()
 		throws Exception {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -407,7 +497,9 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(),
 			_appendGroupBaseURL(normalizedIntermediateDestinationURL), null,
-			false, _URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			false, _URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_FINAL_DESTINATION, null, _URL_GROUP_BASE,
@@ -449,6 +541,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -474,7 +568,8 @@ public class RedirectEntryLocalServiceTest {
 			_appendGroupBaseURL(
 				_friendlyURLNormalizer.normalizeWithEncoding(
 					_URL_INTERMEDIATE_DESTINATION)),
-			null, false, "über-mİch",
+			null, false, "über-mİch", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -496,6 +591,8 @@ public class RedirectEntryLocalServiceTest {
 	public void testAddRedirectEntryNotNormalizedSourceURL() throws Exception {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, "attaché",
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertEquals(
@@ -507,7 +604,9 @@ public class RedirectEntryLocalServiceTest {
 	public void testAddRedirectEntryWithTwoStepRedirectLoop() throws Exception {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _appendGroupBaseURL(_URL_INTERMEDIATE), null,
-			false, _URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			false, _URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _appendGroupBaseURL(_URL_SOURCE), null,
@@ -552,12 +651,108 @@ public class RedirectEntryLocalServiceTest {
 	}
 
 	@Test
+	public void testAddRedirectEntryWithTypePattern() throws Exception {
+		RedirectEntry redirectEntry1 = _addPatternRedirectEntry(
+			"/blog/(.*)", RedirectEntryConstants.USER_AGENT_ALL);
+
+		Assert.assertEquals(0, redirectEntry1.getPriority());
+		Assert.assertEquals("^blog/(.*)", redirectEntry1.getSourceURL());
+		Assert.assertEquals(
+			RedirectEntryConstants.TYPE_PATTERN, redirectEntry1.getType());
+		Assert.assertEquals(
+			RedirectEntryConstants.USER_AGENT_ALL,
+			redirectEntry1.getUserAgent());
+
+		RedirectEntry redirectEntry2 = _addPatternRedirectEntry(
+			"^blog/(.*)", RedirectEntryConstants.USER_AGENT_BOT);
+
+		Assert.assertEquals(1, redirectEntry2.getPriority());
+		Assert.assertEquals("^blog/(.*)", redirectEntry2.getSourceURL());
+
+		AssertUtils.assertFailure(
+			DuplicateRedirectEntrySourceURLException.class, null,
+			() -> _addPatternRedirectEntry(
+				"blog/(.*)", RedirectEntryConstants.USER_AGENT_ALL));
+		AssertUtils.assertFailure(
+			RedirectEntryDestinationURLException.MustNotExceedMaximumLength.
+				class,
+			"Destination URL must not have more than 4000 characters",
+			() -> _redirectEntryLocalService.addRedirectEntry(
+				_group.getGroupId(), RandomTestUtil.randomString(4001), null,
+				false, RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_PATTERN,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext()));
+
+		Instant instant = Instant.now();
+
+		Date expirationDate = Date.from(instant.minusSeconds(3600));
+
+		AssertUtils.assertFailure(
+			RedirectEntryExpirationDateException.class,
+			"Expiration date " + expirationDate + " is in the past",
+			() -> _redirectEntryLocalService.addRedirectEntry(
+				_group.getGroupId(), _URL_DESTINATION, expirationDate, false,
+				RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_PATTERN,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext()));
+
+		AssertUtils.assertFailure(
+			RedirectEntrySourceURLException.MustBeValidPattern.class,
+			"Source URL \"^blog/(\" must be a valid regular expression",
+			() -> _addPatternRedirectEntry(
+				"blog/(", RedirectEntryConstants.USER_AGENT_ALL));
+		AssertUtils.assertFailure(
+			RedirectEntrySourceURLException.MustNotExceedMaximumLength.class,
+			"Source URL must not have more than 4000 characters",
+			() -> _addPatternRedirectEntry(
+				RandomTestUtil.randomString(4000),
+				RedirectEntryConstants.USER_AGENT_ALL));
+		AssertUtils.assertFailure(
+			RedirectEntryTypeException.class, "Invalid type 2",
+			() -> _redirectEntryLocalService.addRedirectEntry(
+				_group.getGroupId(), _URL_DESTINATION, null, false,
+				RandomTestUtil.randomString(), 2,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext()));
+
+		String userAgent = RandomTestUtil.randomString();
+
+		AssertUtils.assertFailure(
+			RedirectEntryUserAgentException.class,
+			"Invalid user agent \"" + userAgent + "\"",
+			() -> _addPatternRedirectEntry(
+				RandomTestUtil.randomString(), userAgent));
+
+		AssertUtils.assertFailure(
+			RequiredRedirectEntryDestinationURLException.class, null,
+			() -> _redirectEntryLocalService.addRedirectEntry(
+				_group.getGroupId(), StringPool.BLANK, null, false,
+				RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_PATTERN,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext()));
+		AssertUtils.assertFailure(
+			RequiredRedirectEntrySourceURLException.class, null,
+			() -> _addPatternRedirectEntry(
+				StringPool.BLANK, RedirectEntryConstants.USER_AGENT_ALL));
+
+		Assert.assertEquals(
+			2,
+			_redirectEntryLocalService.getRedirectEntriesCount(
+				_group.getGroupId(), RedirectEntryConstants.TYPE_PATTERN));
+	}
+
+	@Test
 	public void testFetchExpiredRedirectEntry() throws Exception {
 		Instant instant = Instant.now();
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION,
 			Date.from(instant.minusSeconds(3600)), false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertNull(
@@ -572,6 +767,8 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION,
 			Date.from(instant.plusSeconds(3600)), false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertEquals(
@@ -585,6 +782,8 @@ public class RedirectEntryLocalServiceTest {
 	public void testFetchRedirectEntry() throws Exception {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertEquals(
@@ -592,6 +791,14 @@ public class RedirectEntryLocalServiceTest {
 			_redirectEntryLocalService.fetchRedirectEntry(
 				_group.getGroupId(),
 				_friendlyURLNormalizer.normalizeWithEncoding(_URL_SOURCE)));
+
+		RedirectEntry redirectEntry = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+
+		Assert.assertNull(
+			_redirectEntryLocalService.fetchRedirectEntry(
+				_group.getGroupId(), redirectEntry.getSourceURL()));
 	}
 
 	@Test
@@ -600,6 +807,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertNull(_redirectEntry.getLastOccurrenceDate());
@@ -617,6 +826,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertNull(_redirectEntry.getLastOccurrenceDate());
@@ -636,6 +847,8 @@ public class RedirectEntryLocalServiceTest {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertNull(_redirectEntry.getLastOccurrenceDate());
@@ -656,11 +869,117 @@ public class RedirectEntryLocalServiceTest {
 	}
 
 	@Test
+	public void testGetRedirectEntriesCount() throws Exception {
+		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
+			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
+
+		_addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+
+		Assert.assertEquals(
+			2,
+			_redirectEntryLocalService.getRedirectEntriesCount(
+				_group.getGroupId()));
+	}
+
+	@Test
+	public void testGetRedirectEntriesIgnoresPatterns() throws Exception {
+		_redirectEntryLocalService.addRedirectEntry(
+			_group.getGroupId(), _appendGroupBaseURL(_URL_SOURCE), null, false,
+			RandomTestUtil.randomString(), RedirectEntryConstants.TYPE_PATTERN,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertEquals(
+			Collections.emptyList(),
+			_redirectEntryLocalService.getRedirectEntries(
+				_group.getGroupId(), _appendGroupBaseURL(_URL_SOURCE)));
+	}
+
+	@Test
+	public void testUpdatePriority() throws Exception {
+		RedirectEntry redirectEntry1 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+		RedirectEntry redirectEntry2 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+		RedirectEntry redirectEntry3 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+		RedirectEntry redirectEntry4 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+
+		_redirectEntryLocalService.updatePriority(
+			redirectEntry3.getRedirectEntryId(), 0);
+
+		_assertPatternRedirectEntries(
+			redirectEntry3, redirectEntry1, redirectEntry2, redirectEntry4);
+
+		_redirectEntryLocalService.updatePriority(
+			redirectEntry3.getRedirectEntryId(), Integer.MAX_VALUE);
+
+		_assertPatternRedirectEntries(
+			redirectEntry1, redirectEntry2, redirectEntry4, redirectEntry3);
+
+		_redirectEntryLocalService.updatePriority(
+			redirectEntry2.getRedirectEntryId(), 0);
+
+		_assertPatternRedirectEntries(
+			redirectEntry2, redirectEntry1, redirectEntry4, redirectEntry3);
+
+		_redirectEntryLocalService.updatePriority(
+			redirectEntry1.getRedirectEntryId(), 2);
+
+		_assertPatternRedirectEntries(
+			redirectEntry2, redirectEntry4, redirectEntry1, redirectEntry3);
+
+		_redirectEntryLocalService.deleteRedirectEntry(redirectEntry4);
+
+		_assertPatternRedirectEntries(
+			redirectEntry2, redirectEntry1, redirectEntry3);
+
+		RedirectEntry redirectEntry5 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+
+		_assertPatternRedirectEntries(
+			redirectEntry2, redirectEntry1, redirectEntry3, redirectEntry5);
+
+		_redirectEntryLocalService.deleteRedirectEntry(redirectEntry2);
+
+		_assertPatternRedirectEntries(
+			redirectEntry1, redirectEntry3, redirectEntry5);
+
+		RedirectEntry redirectEntry6 =
+			_redirectEntryLocalService.addRedirectEntry(
+				_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+				RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext());
+
+		AssertUtils.assertFailure(
+			RedirectEntryTypeException.class,
+			"Redirect entry " + redirectEntry6.getRedirectEntryId() +
+				" is not a pattern",
+			() -> _redirectEntryLocalService.updatePriority(
+				redirectEntry6.getRedirectEntryId(),
+				RandomTestUtil.randomInt()));
+	}
+
+	@Test
 	public void testUpdateRedirectEntryDoesNotFixAChainByDestinationURL()
 		throws Exception {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
@@ -689,7 +1008,9 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(),
 			_appendGroupBaseURL(_URL_INTERMEDIATE_DESTINATION), null, false,
-			_URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			_URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_FINAL_DESTINATION, null, _URL_GROUP_BASE,
@@ -744,12 +1065,29 @@ public class RedirectEntryLocalServiceTest {
 			_URL_SOURCE, false);
 	}
 
+	@Test(expected = RedirectEntryUserAgentException.class)
+	public void testUpdateRedirectEntryFailsWhenUserAgentNotAll()
+		throws Exception {
+
+		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
+			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
+
+		_redirectEntryLocalService.updateRedirectEntry(
+			_redirectEntry.getRedirectEntryId(), _URL_DESTINATION, null, false,
+			_URL_SOURCE, RedirectEntryConstants.USER_AGENT_BOT);
+	}
+
 	@Test
 	public void testUpdateRedirectEntryFixesAChainByDestinationURL()
 		throws Exception {
 
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		String groupSourceURL = _appendGroupBaseURL(
@@ -783,7 +1121,9 @@ public class RedirectEntryLocalServiceTest {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(),
 			_appendGroupBaseURL(normalizedIntermediateDestinationURL), null,
-			false, _URL_SOURCE, ServiceContextTestUtil.getServiceContext());
+			false, _URL_SOURCE, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		_chainedRedirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_FINAL_DESTINATION, null, _URL_GROUP_BASE,
@@ -816,11 +1156,13 @@ public class RedirectEntryLocalServiceTest {
 	public void testUpdateRedirectEntryNormalizedSourceURL() throws Exception {
 		_redirectEntry = _redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), _URL_DESTINATION, null, false, _URL_SOURCE,
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		_redirectEntry = _redirectEntryLocalService.updateRedirectEntry(
 			_redirectEntry.getRedirectEntryId(), _URL_DESTINATION, null, false,
-			"attaché");
+			"attaché", RedirectEntryConstants.USER_AGENT_ALL);
 
 		Assert.assertEquals(
 			_friendlyURLNormalizer.normalizeWithEncoding("attaché"),
@@ -844,8 +1186,88 @@ public class RedirectEntryLocalServiceTest {
 			_redirectEntry.getSourceURL());
 	}
 
+	@Test
+	public void testUpdateRedirectEntryWithTypePattern() throws Exception {
+		RedirectEntry redirectEntry1 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+
+		Instant instant = Instant.now();
+
+		Date expirationDate = Date.from(instant.minusSeconds(3600));
+
+		redirectEntry1 = _redirectEntryLocalService.updateRedirectEntry(
+			redirectEntry1.getRedirectEntryId(), "/c/$1", expirationDate, true,
+			"/c/(.*)", RedirectEntryConstants.USER_AGENT_HUMAN);
+
+		Assert.assertEquals("/c/$1", redirectEntry1.getDestinationURL());
+		Assert.assertEquals(expirationDate, redirectEntry1.getExpirationDate());
+		Assert.assertTrue(redirectEntry1.isPermanent());
+		Assert.assertEquals(0, redirectEntry1.getPriority());
+		Assert.assertEquals("^c/(.*)", redirectEntry1.getSourceURL());
+		Assert.assertEquals(
+			RedirectEntryConstants.USER_AGENT_HUMAN,
+			redirectEntry1.getUserAgent());
+
+		_redirectEntryLocalService.updateRedirectEntry(
+			redirectEntry1.getRedirectEntryId(), _URL_DESTINATION, null, false,
+			"^c/(.*)", RedirectEntryConstants.USER_AGENT_HUMAN);
+
+		RedirectEntry redirectEntry2 = _addPatternRedirectEntry(
+			RandomTestUtil.randomString(),
+			RedirectEntryConstants.USER_AGENT_ALL);
+
+		long redirectEntryId = redirectEntry2.getRedirectEntryId();
+
+		AssertUtils.assertFailure(
+			DuplicateRedirectEntrySourceURLException.class, null,
+			() -> _redirectEntryLocalService.updateRedirectEntry(
+				redirectEntryId, _URL_DESTINATION, null, false, "c/(.*)",
+				RedirectEntryConstants.USER_AGENT_HUMAN));
+		AssertUtils.assertFailure(
+			RedirectEntrySourceURLException.MustBeValidPattern.class,
+			"Source URL \"^b(\" must be a valid regular expression",
+			() -> _redirectEntryLocalService.updateRedirectEntry(
+				redirectEntryId, _URL_DESTINATION, null, false, "b(",
+				RedirectEntryConstants.USER_AGENT_ALL));
+		AssertUtils.assertFailure(
+			RedirectEntryTypeException.class,
+			"Redirect entry " + redirectEntryId + " is not an alias",
+			() -> _redirectEntryLocalService.updateRedirectEntry(
+				redirectEntryId, _URL_DESTINATION, null, _URL_GROUP_BASE, false,
+				_URL_SOURCE, false));
+	}
+
+	private RedirectEntry _addPatternRedirectEntry(
+			String sourceURL, String userAgent)
+		throws Exception {
+
+		return _redirectEntryLocalService.addRedirectEntry(
+			_group.getGroupId(), _URL_DESTINATION, null, false, sourceURL,
+			RedirectEntryConstants.TYPE_PATTERN, userAgent,
+			ServiceContextTestUtil.getServiceContext());
+	}
+
 	private String _appendGroupBaseURL(String url) {
 		return _URL_GROUP_BASE + StringPool.SLASH + url;
+	}
+
+	private void _assertPatternRedirectEntries(
+		RedirectEntry... expectedRedirectEntries) {
+
+		List<RedirectEntry> redirectEntries =
+			_redirectEntryLocalService.getRedirectEntries(
+				_group.getGroupId(), RedirectEntryConstants.TYPE_PATTERN,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+		Assert.assertEquals(
+			Arrays.asList(expectedRedirectEntries), redirectEntries);
+
+		for (int i = 0; i < redirectEntries.size(); i++) {
+			RedirectEntry redirectEntry = redirectEntries.get(i);
+
+			Assert.assertEquals(i, redirectEntry.getPriority());
+		}
 	}
 
 	private static final String _URL_ANOTHER_SOURCE =

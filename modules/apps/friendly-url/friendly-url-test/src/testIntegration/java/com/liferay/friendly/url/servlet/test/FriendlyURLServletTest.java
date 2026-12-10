@@ -86,6 +86,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LanguageIds;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
@@ -717,7 +718,9 @@ public class FriendlyURLServletTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			sourceURL, ServiceContextTestUtil.getServiceContext());
+			sourceURL, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
@@ -749,7 +752,8 @@ public class FriendlyURLServletTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			_layout.getName(LocaleUtil.US),
+			_layout.getName(LocaleUtil.US), RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
 		MockHttpServletRequest mockHttpServletRequest =
@@ -823,7 +827,9 @@ public class FriendlyURLServletTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			"TÉSTREDIRECT", ServiceContextTestUtil.getServiceContext());
+			"TÉSTREDIRECT", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
@@ -844,7 +850,9 @@ public class FriendlyURLServletTest {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			"TESTREDIRECT", ServiceContextTestUtil.getServiceContext());
+			"TESTREDIRECT", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL,
+			ServiceContextTestUtil.getServiceContext());
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
@@ -1734,7 +1742,9 @@ public class FriendlyURLServletTest {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				_group.getGroupId(), "http://www.liferay.com", null, permanent,
-				sourceURL, ServiceContextTestUtil.getServiceContext());
+				sourceURL, RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL,
+				ServiceContextTestUtil.getServiceContext());
 
 		try {
 			MockHttpServletResponse mockHttpServletResponse =

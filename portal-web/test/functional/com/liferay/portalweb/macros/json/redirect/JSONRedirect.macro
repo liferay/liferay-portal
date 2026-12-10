@@ -22,6 +22,14 @@ definition {
 			var permanent = "false";
 		}
 
+		if (!(isSet(type))) {
+			var type = 0;
+		}
+
+		if (!(isSet(userAgent))) {
+			var userAgent = "all";
+		}
+
 		if (!(isSet(userEmailAddress))) {
 			var userEmailAddress = "test@liferay.com";
 		}
@@ -37,7 +45,9 @@ definition {
 				-d destinationURL=${destinationURL} \
 				-d expirationDate=${expirationDate} \
 				-d permanent=${permanent} \
-				-d sourceURL=${sourceURL}
+				-d sourceURL=${sourceURL} \
+				-d type=${type} \
+				-d userAgent=${userAgent}
 		''';
 
 		echo("## Adding a 'Redirection' with the following info using JSONWS:");

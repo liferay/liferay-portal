@@ -5,10 +5,16 @@
 
 package com.liferay.redirect.service.impl;
 
+import com.google.re2j.Pattern;
+import com.google.re2j.PatternSyntaxException;
+
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.LayoutFriendlyURLException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
@@ -17,16 +23,25 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.ModelPermissions;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizer;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.model.impl.LayoutImpl;
 import com.liferay.portal.service.impl.LayoutLocalServiceHelper;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.exception.CircularRedirectEntryException;
 import com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException;
+import com.liferay.redirect.exception.RedirectEntryDestinationURLException;
+import com.liferay.redirect.exception.RedirectEntryExpirationDateException;
+import com.liferay.redirect.exception.RedirectEntrySourceURLException;
+import com.liferay.redirect.exception.RedirectEntryTypeException;
+import com.liferay.redirect.exception.RedirectEntryUserAgentException;
 import com.liferay.redirect.exception.RequiredRedirectEntryDestinationURLException;
 import com.liferay.redirect.exception.RequiredRedirectEntrySourceURLException;
 import com.liferay.redirect.model.RedirectEntry;
+import com.liferay.redirect.model.RedirectEntryTable;
 import com.liferay.redirect.model.RedirectNotFoundEntry;
 import com.liferay.redirect.service.RedirectNotFoundEntryLocalService;
 import com.liferay.redirect.service.base.RedirectEntryLocalServiceBaseImpl;
@@ -35,8 +50,10 @@ import com.liferay.redirect.service.persistence.RedirectNotFoundEntryPersistence
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -78,16 +95,27 @@ public class RedirectEntryLocalServiceImpl
 	@Override
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, ServiceContext serviceContext)
+			boolean permanent, String sourceURL, int type, String userAgent,
+			ServiceContext serviceContext)
 		throws PortalException {
 
-		sourceURL = _friendlyURLNormalizer.normalizeWithEncoding(sourceURL);
+		if ((type == RedirectEntryConstants.TYPE_ALIAS) &&
+			Validator.isNull(userAgent)) {
 
-		_validate(destinationURL, sourceURL);
-
-		if (redirectEntryPersistence.fetchByG_S(groupId, sourceURL) != null) {
-			throw new DuplicateRedirectEntrySourceURLException();
+			userAgent = RedirectEntryConstants.USER_AGENT_ALL;
 		}
+
+		if ((type == RedirectEntryConstants.TYPE_PATTERN) &&
+			(expirationDate != null) &&
+			(DateUtil.compareTo(expirationDate, DateUtil.newDate()) <= 0)) {
+
+			throw new RedirectEntryExpirationDateException(
+				"Expiration date " + expirationDate + " is in the past");
+		}
+
+		sourceURL = _normalize(sourceURL, type);
+
+		_validate(destinationURL, groupId, 0, sourceURL, type, userAgent);
 
 		RedirectEntry redirectEntry = redirectEntryPersistence.create(
 			counterLocalService.increment());
@@ -99,7 +127,14 @@ public class RedirectEntryLocalServiceImpl
 		redirectEntry.setDestinationURL(destinationURL);
 		redirectEntry.setExpirationDate(expirationDate);
 		redirectEntry.setPermanent(permanent);
+
+		if (type == RedirectEntryConstants.TYPE_PATTERN) {
+			redirectEntry.setPriority(_getNextPriority(groupId));
+		}
+
 		redirectEntry.setSourceURL(sourceURL);
+		redirectEntry.setType(type);
+		redirectEntry.setUserAgent(userAgent);
 
 		redirectEntry = redirectEntryPersistence.update(redirectEntry);
 
@@ -115,12 +150,15 @@ public class RedirectEntryLocalServiceImpl
 				redirectEntry, serviceContext.getModelPermissions());
 		}
 
-		RedirectNotFoundEntry redirectNotFoundEntry =
-			_redirectNotFoundEntryPersistence.fetchByG_U(groupId, sourceURL);
+		if (type == RedirectEntryConstants.TYPE_ALIAS) {
+			RedirectNotFoundEntry redirectNotFoundEntry =
+				_redirectNotFoundEntryPersistence.fetchByG_U(
+					groupId, sourceURL);
 
-		if (redirectNotFoundEntry != null) {
-			_redirectNotFoundEntryLocalService.deleteRedirectNotFoundEntry(
-				redirectNotFoundEntry);
+			if (redirectNotFoundEntry != null) {
+				_redirectNotFoundEntryLocalService.deleteRedirectNotFoundEntry(
+					redirectNotFoundEntry);
+			}
 		}
 
 		return redirectEntry;
@@ -140,7 +178,8 @@ public class RedirectEntryLocalServiceImpl
 
 		RedirectEntry redirectEntry = addRedirectEntry(
 			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			serviceContext);
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		_checkChainedRedirectEntries(groupBaseURL, redirectEntry);
 
@@ -185,7 +224,19 @@ public class RedirectEntryLocalServiceImpl
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			redirectEntry.getRedirectEntryId());
 
-		return super.deleteRedirectEntry(redirectEntry);
+		redirectEntry = super.deleteRedirectEntry(redirectEntry);
+
+		if (!GroupThreadLocal.isDeleteInProcess() &&
+			(redirectEntry.getType() == RedirectEntryConstants.TYPE_PATTERN)) {
+
+			_updatePriorities(
+				new ArrayList<>(
+					redirectEntryPersistence.findByG_T(
+						redirectEntry.getGroupId(),
+						RedirectEntryConstants.TYPE_PATTERN)));
+		}
+
+		return redirectEntry;
 	}
 
 	@Override
@@ -198,12 +249,16 @@ public class RedirectEntryLocalServiceImpl
 	public RedirectEntry fetchRedirectEntry(
 		long groupId, String sourceURL, boolean updateLastOccurrenceDate) {
 
-		if (redirectEntryPersistence.countByGroupId(groupId) == 0) {
+		int redirectEntriesCount = redirectEntryPersistence.countByG_T(
+			groupId, RedirectEntryConstants.TYPE_ALIAS);
+
+		if (redirectEntriesCount == 0) {
 			return null;
 		}
 
-		RedirectEntry redirectEntry = redirectEntryPersistence.fetchByG_S(
-			groupId, sourceURL);
+		RedirectEntry redirectEntry = redirectEntryPersistence.fetchByG_S_T_U(
+			groupId, sourceURL, RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL);
 
 		if (redirectEntry != null) {
 			if (_isExpired(redirectEntry)) {
@@ -228,11 +283,21 @@ public class RedirectEntryLocalServiceImpl
 
 	@Override
 	public List<RedirectEntry> getRedirectEntries(
+		long groupId, int type, int start, int end) {
+
+		return redirectEntryPersistence.findByG_T(groupId, type, start, end);
+	}
+
+	@Override
+	public List<RedirectEntry> getRedirectEntries(
 		long groupId, String destinationURL) {
 
 		return ListUtil.filter(
 			redirectEntryPersistence.findByG_D(groupId, destinationURL),
-			redirectEntry -> !_isExpired(redirectEntry));
+			redirectEntry ->
+				(redirectEntry.getType() ==
+					RedirectEntryConstants.TYPE_ALIAS) &&
+				!_isExpired(redirectEntry));
 	}
 
 	@Override
@@ -240,33 +305,64 @@ public class RedirectEntryLocalServiceImpl
 		return redirectEntryPersistence.countByGroupId(groupId);
 	}
 
+	@Override
+	public int getRedirectEntriesCount(long groupId, int type) {
+		return redirectEntryPersistence.countByG_T(groupId, type);
+	}
+
+	@Override
+	public RedirectEntry updatePriority(long redirectEntryId, int priority)
+		throws PortalException {
+
+		RedirectEntry redirectEntry = getRedirectEntry(redirectEntryId);
+
+		if (redirectEntry.getType() != RedirectEntryConstants.TYPE_PATTERN) {
+			throw new RedirectEntryTypeException(
+				"Redirect entry " + redirectEntryId + " is not a pattern");
+		}
+
+		List<RedirectEntry> redirectEntries = new ArrayList<>(
+			redirectEntryPersistence.findByG_T(
+				redirectEntry.getGroupId(),
+				RedirectEntryConstants.TYPE_PATTERN));
+
+		redirectEntries.remove(redirectEntry);
+
+		int index = Math.max(0, Math.min(priority, redirectEntries.size()));
+
+		redirectEntries.add(index, redirectEntry);
+
+		_updatePriorities(redirectEntries);
+
+		return redirectEntries.get(index);
+	}
+
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL)
+			boolean permanent, String sourceURL, String userAgent)
 		throws PortalException {
-
-		sourceURL = _friendlyURLNormalizer.normalizeWithEncoding(sourceURL);
-
-		_validate(destinationURL, sourceURL);
 
 		RedirectEntry redirectEntry = getRedirectEntry(redirectEntryId);
 
-		RedirectEntry existingRedirectEntry =
-			redirectEntryPersistence.fetchByG_S(
-				redirectEntry.getGroupId(), sourceURL);
+		if ((redirectEntry.getType() == RedirectEntryConstants.TYPE_ALIAS) &&
+			Validator.isNull(userAgent)) {
 
-		if ((existingRedirectEntry != null) &&
-			(existingRedirectEntry.getRedirectEntryId() != redirectEntryId)) {
-
-			throw new DuplicateRedirectEntrySourceURLException();
+			userAgent = RedirectEntryConstants.USER_AGENT_ALL;
 		}
+
+		sourceURL = _normalize(sourceURL, redirectEntry.getType());
+
+		_validate(
+			destinationURL, redirectEntry.getGroupId(), redirectEntryId,
+			sourceURL, redirectEntry.getType(), userAgent);
 
 		redirectEntry.setDestinationURL(destinationURL);
 		redirectEntry.setExpirationDate(expirationDate);
 		redirectEntry.setPermanent(permanent);
 		redirectEntry.setSourceURL(sourceURL);
+		redirectEntry.setUserAgent(userAgent);
 
 		return redirectEntryPersistence.update(redirectEntry);
 	}
@@ -279,14 +375,20 @@ public class RedirectEntryLocalServiceImpl
 			boolean updateChainedRedirectEntries)
 		throws PortalException {
 
+		RedirectEntry redirectEntry = getRedirectEntry(redirectEntryId);
+
+		if (redirectEntry.getType() != RedirectEntryConstants.TYPE_ALIAS) {
+			throw new RedirectEntryTypeException(
+				"Redirect entry " + redirectEntryId + " is not an alias");
+		}
+
 		_checkDestinationURLMustNotBeEqualToSourceURL(
 			destinationURL, groupBaseURL,
 			_friendlyURLNormalizer.normalizeWithEncoding(sourceURL));
 
-		RedirectEntry redirectEntry =
-			redirectEntryLocalService.updateRedirectEntry(
-				redirectEntryId, destinationURL, expirationDate, permanent,
-				sourceURL);
+		redirectEntry = redirectEntryLocalService.updateRedirectEntry(
+			redirectEntryId, destinationURL, expirationDate, permanent,
+			sourceURL, RedirectEntryConstants.USER_AGENT_ALL);
 
 		_checkChainedRedirectEntries(groupBaseURL, redirectEntry);
 
@@ -360,6 +462,28 @@ public class RedirectEntryLocalServiceImpl
 		return instant.truncatedTo(ChronoUnit.DAYS);
 	}
 
+	private int _getNextPriority(long groupId) {
+		List<Integer> results = redirectEntryPersistence.dslQuery(
+			DSLQueryFactoryUtil.select(
+				DSLFunctionFactoryUtil.max(
+					RedirectEntryTable.INSTANCE.priority
+				).as(
+					"maxPriority"
+				)
+			).from(
+				RedirectEntryTable.INSTANCE
+			).where(
+				RedirectEntryTable.INSTANCE.groupId.eq(
+					groupId
+				).and(
+					RedirectEntryTable.INSTANCE.type.eq(
+						RedirectEntryConstants.TYPE_PATTERN)
+				)
+			));
+
+		return GetterUtil.getInteger(results.get(0), -1) + 1;
+	}
+
 	private boolean _isExpired(RedirectEntry redirectEntry) {
 		Date expirationDate = redirectEntry.getExpirationDate();
 
@@ -377,6 +501,26 @@ public class RedirectEntryLocalServiceImpl
 		Instant instant2 = _getDayInstant(date2);
 
 		return instant1.equals(instant2);
+	}
+
+	private String _normalize(String sourceURL, int type) {
+		if (type == RedirectEntryConstants.TYPE_ALIAS) {
+			return _friendlyURLNormalizer.normalizeWithEncoding(sourceURL);
+		}
+
+		if (Validator.isNull(sourceURL)) {
+			return sourceURL;
+		}
+
+		if (sourceURL.startsWith(StringPool.CARET)) {
+			sourceURL = sourceURL.substring(1);
+		}
+
+		if (sourceURL.startsWith(StringPool.SLASH)) {
+			sourceURL = sourceURL.substring(1);
+		}
+
+		return StringPool.CARET + sourceURL;
 	}
 
 	private RedirectEntry _updateChainedRedirectEntries(
@@ -429,7 +573,24 @@ public class RedirectEntryLocalServiceImpl
 		return redirectEntry;
 	}
 
-	private void _validate(String destinationURL, String sourceURL)
+	private void _updatePriorities(List<RedirectEntry> redirectEntries) {
+		for (int i = 0; i < redirectEntries.size(); i++) {
+			RedirectEntry redirectEntry = redirectEntries.get(i);
+
+			if (redirectEntry.getPriority() == i) {
+				continue;
+			}
+
+			redirectEntry.setPriority(i);
+
+			redirectEntries.set(
+				i, redirectEntryPersistence.update(redirectEntry));
+		}
+	}
+
+	private void _validate(
+			String destinationURL, long groupId, long redirectEntryId,
+			String sourceURL, int type, String userAgent)
 		throws PortalException {
 
 		if (Validator.isNull(destinationURL)) {
@@ -440,20 +601,77 @@ public class RedirectEntryLocalServiceImpl
 			throw new RequiredRedirectEntrySourceURLException();
 		}
 
-		if (sourceURL.startsWith(StringPool.SLASH)) {
-			throw new LayoutFriendlyURLException(
-				LayoutFriendlyURLException.DOES_NOT_START_WITH_SLASH);
+		if (type == RedirectEntryConstants.TYPE_ALIAS) {
+			if (sourceURL.startsWith(StringPool.SLASH)) {
+				throw new LayoutFriendlyURLException(
+					LayoutFriendlyURLException.DOES_NOT_START_WITH_SLASH);
+			}
+
+			int exceptionType = LayoutImpl.validateFriendlyURL(
+				StringPool.SLASH + sourceURL, true);
+
+			if (exceptionType != -1) {
+				throw new LayoutFriendlyURLException(exceptionType);
+			}
+
+			_layoutLocalServiceHelper.validateFriendlyURLKeyword(
+				StringPool.SLASH + sourceURL);
+
+			if (!Objects.equals(
+					userAgent, RedirectEntryConstants.USER_AGENT_ALL)) {
+
+				throw new RedirectEntryUserAgentException(
+					"Invalid user agent \"" + userAgent + "\" for an alias");
+			}
+		}
+		else if (type == RedirectEntryConstants.TYPE_PATTERN) {
+			int destinationURLMaxLength = ModelHintsUtil.getMaxLength(
+				RedirectEntry.class.getName(), "destinationURL");
+
+			if (destinationURL.length() > destinationURLMaxLength) {
+				throw new RedirectEntryDestinationURLException.
+					MustNotExceedMaximumLength(destinationURLMaxLength);
+			}
+
+			int sourceURLMaxLength = ModelHintsUtil.getMaxLength(
+				RedirectEntry.class.getName(), "sourceURL");
+
+			if (sourceURL.length() > sourceURLMaxLength) {
+				throw new RedirectEntrySourceURLException.
+					MustNotExceedMaximumLength(sourceURLMaxLength);
+			}
+
+			try {
+				Pattern.compile(sourceURL);
+			}
+			catch (PatternSyntaxException patternSyntaxException) {
+				throw new RedirectEntrySourceURLException.MustBeValidPattern(
+					sourceURL, patternSyntaxException);
+			}
+
+			if (!Objects.equals(
+					userAgent, RedirectEntryConstants.USER_AGENT_ALL) &&
+				!Objects.equals(
+					userAgent, RedirectEntryConstants.USER_AGENT_BOT) &&
+				!Objects.equals(
+					userAgent, RedirectEntryConstants.USER_AGENT_HUMAN)) {
+
+				throw new RedirectEntryUserAgentException(
+					"Invalid user agent \"" + userAgent + "\"");
+			}
+		}
+		else {
+			throw new RedirectEntryTypeException("Invalid type " + type);
 		}
 
-		int exceptionType = LayoutImpl.validateFriendlyURL(
-			StringPool.SLASH + sourceURL, true);
+		RedirectEntry redirectEntry = redirectEntryPersistence.fetchByG_S_T_U(
+			groupId, sourceURL, type, userAgent);
 
-		if (exceptionType != -1) {
-			throw new LayoutFriendlyURLException(exceptionType);
+		if ((redirectEntry != null) &&
+			(redirectEntry.getRedirectEntryId() != redirectEntryId)) {
+
+			throw new DuplicateRedirectEntrySourceURLException();
 		}
-
-		_layoutLocalServiceHelper.validateFriendlyURLKeyword(
-			StringPool.SLASH + sourceURL);
 	}
 
 	@Reference

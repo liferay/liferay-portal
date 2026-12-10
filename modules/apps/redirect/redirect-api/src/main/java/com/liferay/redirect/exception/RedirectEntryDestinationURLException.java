@@ -12,21 +12,19 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class RedirectEntryDestinationURLException extends PortalException {
 
-	public RedirectEntryDestinationURLException() {
+	public static class MustNotExceedMaximumLength
+		extends RedirectEntryDestinationURLException {
+
+		public MustNotExceedMaximumLength(int destinationURLMaxLength) {
+			super(
+				"Destination URL must not have more than " +
+					destinationURLMaxLength + " characters");
+		}
+
 	}
 
-	public RedirectEntryDestinationURLException(String msg) {
+	private RedirectEntryDestinationURLException(String msg) {
 		super(msg);
-	}
-
-	public RedirectEntryDestinationURLException(
-		String msg, Throwable throwable) {
-
-		super(msg, throwable);
-	}
-
-	public RedirectEntryDestinationURLException(Throwable throwable) {
-		super(throwable);
 	}
 
 }

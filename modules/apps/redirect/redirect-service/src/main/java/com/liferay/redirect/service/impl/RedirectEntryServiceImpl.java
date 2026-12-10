@@ -43,15 +43,16 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	@Override
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, ServiceContext serviceContext)
+			boolean permanent, String sourceURL, int type, String userAgent,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId, ActionKeys.ADD_ENTRY);
 
 		return redirectEntryLocalService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			serviceContext);
+			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
+			userAgent, serviceContext);
 	}
 
 	@Override
@@ -100,20 +101,23 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public List<RedirectEntry> getRedirectEntries(
+			long groupId, int type, int start, int end,
+			OrderByComparator<RedirectEntry> orderByComparator)
+		throws PortalException {
+
+		_checkViewPermission(groupId);
+
+		return redirectEntryPersistence.findByG_T(
+			groupId, type, start, end, orderByComparator);
+	}
+
+	@Override
+	public List<RedirectEntry> getRedirectEntries(
 			long groupId, int start, int end,
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException {
 
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (!permissionChecker.hasPermission(
-				groupId, RedirectEntry.class.getName(),
-				RedirectEntry.class.getName(), ActionKeys.VIEW)) {
-
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, RedirectEntry.class.getName(),
-				RedirectEntry.class.getName(), ActionKeys.VIEW);
-		}
+		_checkViewPermission(groupId);
 
 		return redirectEntryPersistence.findByGroupId(
 			groupId, start, end, orderByComparator);
@@ -121,24 +125,35 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public int getRedirectEntriesCount(long groupId) throws PortalException {
-		PermissionChecker permissionChecker = getPermissionChecker();
-
-		if (!permissionChecker.hasPermission(
-				groupId, RedirectEntry.class.getName(),
-				RedirectEntry.class.getName(), ActionKeys.VIEW)) {
-
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, RedirectEntry.class.getName(),
-				RedirectEntry.class.getName(), ActionKeys.VIEW);
-		}
+		_checkViewPermission(groupId);
 
 		return redirectEntryPersistence.countByGroupId(groupId);
 	}
 
 	@Override
+	public int getRedirectEntriesCount(long groupId, int type)
+		throws PortalException {
+
+		_checkViewPermission(groupId);
+
+		return redirectEntryPersistence.countByG_T(groupId, type);
+	}
+
+	@Override
+	public RedirectEntry updatePriority(long redirectEntryId, int priority)
+		throws PortalException {
+
+		_redirectEntryModelResourcePermission.check(
+			getPermissionChecker(), redirectEntryId, ActionKeys.UPDATE);
+
+		return redirectEntryLocalService.updatePriority(
+			redirectEntryId, priority);
+	}
+
+	@Override
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL)
+			boolean permanent, String sourceURL, String userAgent)
 		throws PortalException {
 
 		_redirectEntryModelResourcePermission.check(
@@ -146,7 +161,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 		return redirectEntryLocalService.updateRedirectEntry(
 			redirectEntryId, destinationURL, expirationDate, permanent,
-			sourceURL);
+			sourceURL, userAgent);
 	}
 
 	@Override
@@ -186,6 +201,19 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 			_redirectEntryModelResourcePermission.check(
 				getPermissionChecker(), chainedRedirectEntry,
 				ActionKeys.UPDATE);
+		}
+	}
+
+	private void _checkViewPermission(long groupId) throws PortalException {
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if (!permissionChecker.hasPermission(
+				groupId, RedirectEntry.class.getName(),
+				RedirectEntry.class.getName(), ActionKeys.VIEW)) {
+
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, RedirectEntry.class.getName(),
+				RedirectEntry.class.getName(), ActionKeys.VIEW);
 		}
 	}
 

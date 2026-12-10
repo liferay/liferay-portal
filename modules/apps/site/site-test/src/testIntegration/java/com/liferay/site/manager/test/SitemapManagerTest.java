@@ -99,6 +99,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 import com.liferay.site.constants.SitemapConstants;
@@ -2450,6 +2451,7 @@ public class SitemapManagerTest {
 		redirectEntry.setDestinationURL("https://liferay.com");
 		redirectEntry.setPermanent(true);
 		redirectEntry.setSourceURL(sourceURL);
+		redirectEntry.setUserAgent(RedirectEntryConstants.USER_AGENT_ALL);
 
 		_redirectEntryLocalService.addRedirectEntry(redirectEntry);
 	}

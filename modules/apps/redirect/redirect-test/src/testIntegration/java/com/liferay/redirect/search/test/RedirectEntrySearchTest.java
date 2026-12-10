@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.search.test.util.BaseSearchTestCase;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
@@ -96,7 +97,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "liferay", serviceContext);
+				null, false, "liferay", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
 			group.getGroupId());
@@ -133,7 +135,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "test", serviceContext);
+				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		List<SearchResult> searchResults = _getSearchResults(
 			"http://www.liferay.com");
@@ -154,7 +157,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "test", serviceContext);
+				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		List<SearchResult> searchResults = _getSearchResults(
 			"http://www.liferay.co");
@@ -175,7 +179,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "test", serviceContext);
+				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		List<SearchResult> searchResults = _getSearchResults("liferay");
 
@@ -195,7 +200,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "test", serviceContext);
+				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		List<SearchResult> searchResults = _getSearchResults("liferay.com");
 
@@ -220,7 +226,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "test", serviceContext);
+				null, false, "test", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		List<SearchResult> searchResults = _getSearchResults("test");
 
@@ -241,7 +248,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 
 		_redirectEntryLocalService.addRedirectEntry(
 			serviceContext.getScopeGroupId(), "http://localhost/site/page2",
-			null, false, "page1", serviceContext);
+			null, false, "page1", RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
@@ -267,7 +275,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "liferay", serviceContext);
+				null, false, "liferay", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		List<SearchResult> searchResults = _getSearchResults("life");
 
@@ -322,11 +331,15 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry1 =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com/a",
-				null, false, RandomTestUtil.randomString(), serviceContext);
+				null, false, RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 		RedirectEntry redirectEntry2 =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com/b",
-				null, false, RandomTestUtil.randomString(), serviceContext);
+				null, false, RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		_assertSearchResults(
 			redirectEntry1, redirectEntry2,
@@ -348,11 +361,13 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 		RedirectEntry redirectEntry1 =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "aaaa", serviceContext);
+				null, false, "aaaa", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 		RedirectEntry redirectEntry2 =
 			_redirectEntryLocalService.addRedirectEntry(
 				serviceContext.getScopeGroupId(), "http://www.liferay.com",
-				null, false, "bbbb", serviceContext);
+				null, false, "bbbb", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		_assertSearchResults(
 			redirectEntry1, redirectEntry2,
@@ -389,7 +404,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 
 		return _redirectEntryLocalService.addRedirectEntry(
 			serviceContext.getScopeGroupId(), keywords, null, false, keywords,
-			serviceContext);
+			RedirectEntryConstants.TYPE_ALIAS,
+			RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 	}
 
 	@Override
@@ -417,7 +433,8 @@ public class RedirectEntrySearchTest extends BaseSearchTestCase {
 
 		return _redirectEntryLocalService.updateRedirectEntry(
 			redirectEntry.getRedirectEntryId(), keywords, null,
-			RandomTestUtil.randomBoolean(), keywords);
+			RandomTestUtil.randomBoolean(), keywords,
+			RedirectEntryConstants.USER_AGENT_ALL);
 	}
 
 	private void _assertSearchResults(

@@ -5,6 +5,7 @@
 
 package com.liferay.redirect.exception;
 
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 
 /**
@@ -12,19 +13,36 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public class RedirectEntrySourceURLException extends PortalException {
 
-	public RedirectEntrySourceURLException() {
+	public static class MustBeValidPattern
+		extends RedirectEntrySourceURLException {
+
+		public MustBeValidPattern(String sourceURL, Throwable throwable) {
+			super(
+				StringBundler.concat(
+					"Source URL \"", sourceURL,
+					"\" must be a valid regular expression"),
+				throwable);
+		}
+
 	}
 
-	public RedirectEntrySourceURLException(String msg) {
+	public static class MustNotExceedMaximumLength
+		extends RedirectEntrySourceURLException {
+
+		public MustNotExceedMaximumLength(int sourceURLMaxLength) {
+			super(
+				"Source URL must not have more than " + sourceURLMaxLength +
+					" characters");
+		}
+
+	}
+
+	private RedirectEntrySourceURLException(String msg) {
 		super(msg);
 	}
 
-	public RedirectEntrySourceURLException(String msg, Throwable throwable) {
+	private RedirectEntrySourceURLException(String msg, Throwable throwable) {
 		super(msg, throwable);
-	}
-
-	public RedirectEntrySourceURLException(Throwable throwable) {
-		super(throwable);
 	}
 
 }

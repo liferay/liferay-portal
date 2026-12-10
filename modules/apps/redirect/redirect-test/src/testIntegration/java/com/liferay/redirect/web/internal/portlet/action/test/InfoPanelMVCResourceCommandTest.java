@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
@@ -66,7 +67,8 @@ public class InfoPanelMVCResourceCommandTest {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
 				_group2.getGroupId(), "destinationURL", null, false,
-				"sourceURL",
+				"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext(_group2.getGroupId()));
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(

@@ -93,6 +93,8 @@ public class RedirectEntryUpgradeProcessTest {
 			_redirectEntryLocalService.addRedirectEntry(
 				_group.getGroupId(), RandomTestUtil.randomString(), null, false,
 				RandomTestUtil.randomString(),
+				RedirectEntryConstants.TYPE_ALIAS,
+				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		DB db = DBManagerUtil.getDB();
