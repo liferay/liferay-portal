@@ -98,14 +98,6 @@ public class CommerceInventoryReplenishmentItemLocalServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceInventoryReplenishmentItems(
-		long companyId, String sku, String unitOfMeasureKey) {
-
-		commerceInventoryReplenishmentItemPersistence.removeByC_S_U(
-			companyId, sku, unitOfMeasureKey);
-	}
-
-	@Override
 	public CommerceInventoryReplenishmentItem
 		fetchCommerceInventoryReplenishmentItem(
 			long companyId, String sku, String unitOfMeasureKey,
