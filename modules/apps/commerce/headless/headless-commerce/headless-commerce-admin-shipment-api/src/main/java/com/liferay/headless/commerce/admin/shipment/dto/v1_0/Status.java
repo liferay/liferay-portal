@@ -56,7 +56,7 @@ public class Status implements Serializable {
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Integer status of the shipment -- 0=Processing, 1=Ready to be shipped, 2=Shipped, 3=Delivered. Transitions are driven by the dedicated status-* endpoints and cannot run backwards. Read-only.",
+		description = "Integer status of the shipment -- 0=Processing, 1=Ready to be shipped, 2=Shipped, 3=Delivered. Transitions are driven by the dedicated status-* endpoints and cannot run backwards. An import keeps the exported value.",
 		example = "2"
 	)
 	public Integer getCode() {
@@ -91,9 +91,9 @@ public class Status implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Integer status of the shipment -- 0=Processing, 1=Ready to be shipped, 2=Shipped, 3=Delivered. Transitions are driven by the dedicated status-* endpoints and cannot run backwards. Read-only."
+		description = "Integer status of the shipment -- 0=Processing, 1=Ready to be shipped, 2=Shipped, 3=Delivered. Transitions are driven by the dedicated status-* endpoints and cannot run backwards. An import keeps the exported value."
 	)
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Integer code;
 
 	@JsonIgnore
@@ -384,4 +384,4 @@ public class Status implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1650395009
+// LIFERAY-REST-BUILDER-HASH:-50163932

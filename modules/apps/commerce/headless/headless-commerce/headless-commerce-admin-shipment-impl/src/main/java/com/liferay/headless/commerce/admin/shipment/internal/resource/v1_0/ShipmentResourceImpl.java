@@ -24,17 +24,21 @@ import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngin
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.Shipment;
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.ShipmentItem;
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.ShippingAddress;
+import com.liferay.headless.commerce.admin.shipment.dto.v1_0.Status;
 import com.liferay.headless.commerce.admin.shipment.internal.odata.entity.v1_0.ShipmentEntityModel;
 import com.liferay.headless.commerce.admin.shipment.internal.util.v1_0.ShipmentItemUtil;
 import com.liferay.headless.commerce.admin.shipment.internal.util.v1_0.ShippingAddressUtil;
 import com.liferay.headless.commerce.admin.shipment.resource.v1_0.ShipmentResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
+import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -336,24 +340,8 @@ public class ShipmentResourceImpl
 
 	@Override
 	protected Shipment doPostShipment(Shipment shipment) throws Exception {
-		CommerceOrder commerceOrder = _getCommerceOrder(shipment);
-
-		CommerceShipment commerceShipment =
-			_commerceShipmentService.addCommerceShipment(
-				shipment.getExternalReferenceCode(), commerceOrder.getGroupId(),
-				commerceOrder.getCommerceAccountId(),
-				commerceOrder.getShippingAddressId(),
-				_getCommerceShippingMethodId(
-					commerceOrder.getCommerceShippingMethodId(),
-					commerceOrder.getGroupId(), shipment),
-				commerceOrder.getShippingOptionName(),
-				_serviceContextHelper.getServiceContext(contextUser));
-
-		_updateCommerceShipment(commerceShipment, shipment);
-
-		_updateNestedResources(commerceShipment, shipment);
-
-		return _toShipment(commerceShipment.getCommerceShipmentId());
+		return _executeWithServiceContext(
+			shipment, () -> _postShipment(shipment));
 	}
 
 	@Override
@@ -361,30 +349,10 @@ public class ShipmentResourceImpl
 			String externalReferenceCode, Shipment shipment)
 		throws Exception {
 
-		CommerceShipment commerceShipment =
-			_commerceShipmentService.
-				fetchCommerceShipmentByExternalReferenceCode(
-					contextCompany.getCompanyId(), externalReferenceCode);
-
-		if (commerceShipment == null) {
-			CommerceOrder commerceOrder = _getCommerceOrder(shipment);
-
-			commerceShipment = _commerceShipmentService.addCommerceShipment(
-				externalReferenceCode, commerceOrder.getGroupId(),
-				commerceOrder.getCommerceAccountId(),
-				commerceOrder.getShippingAddressId(),
-				_getCommerceShippingMethodId(
-					commerceOrder.getCommerceShippingMethodId(),
-					commerceOrder.getGroupId(), shipment),
-				commerceOrder.getShippingOptionName(),
-				_serviceContextHelper.getServiceContext(contextUser));
-		}
-
-		_updateCommerceShipment(commerceShipment, shipment);
-
-		_updateNestedResources(commerceShipment, shipment);
-
-		return _toShipment(commerceShipment);
+		return _executeWithServiceContext(
+			shipment,
+			() -> _putShipmentByExternalReferenceCode(
+				externalReferenceCode, shipment));
 	}
 
 	@Override
@@ -398,6 +366,37 @@ public class ShipmentResourceImpl
 	@Override
 	protected String getPermissionCheckerResourceName(Object id) {
 		return CommerceShipment.class.getName();
+	}
+
+	private Shipment _executeWithServiceContext(
+			Shipment shipment,
+			UnsafeSupplier<Shipment, Exception> unsafeSupplier)
+		throws Exception {
+
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			return unsafeSupplier.get();
+		}
+
+		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
+			contextUser);
+
+		serviceContext.setCreateDate(shipment.getDateCreated());
+		serviceContext.setModifiedDate(shipment.getDateModified());
+
+		Status status = shipment.getStatus();
+
+		if ((status != null) && (status.getCode() != null)) {
+			serviceContext.setAttribute("status", status.getCode());
+		}
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			return unsafeSupplier.get();
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	private Map<String, Map<String, String>> _getActions(
@@ -477,6 +476,57 @@ public class ShipmentResourceImpl
 		}
 
 		return commerceShippingMethod.getCommerceShippingMethodId();
+	}
+
+	private Shipment _postShipment(Shipment shipment) throws Exception {
+		CommerceOrder commerceOrder = _getCommerceOrder(shipment);
+
+		CommerceShipment commerceShipment =
+			_commerceShipmentService.addCommerceShipment(
+				shipment.getExternalReferenceCode(), commerceOrder.getGroupId(),
+				commerceOrder.getCommerceAccountId(),
+				commerceOrder.getShippingAddressId(),
+				_getCommerceShippingMethodId(
+					commerceOrder.getCommerceShippingMethodId(),
+					commerceOrder.getGroupId(), shipment),
+				commerceOrder.getShippingOptionName(),
+				_serviceContextHelper.getServiceContext(contextUser));
+
+		_updateCommerceShipment(commerceShipment, shipment);
+
+		_updateNestedResources(commerceShipment, shipment);
+
+		return _toShipment(commerceShipment.getCommerceShipmentId());
+	}
+
+	private Shipment _putShipmentByExternalReferenceCode(
+			String externalReferenceCode, Shipment shipment)
+		throws Exception {
+
+		CommerceShipment commerceShipment =
+			_commerceShipmentService.
+				fetchCommerceShipmentByExternalReferenceCode(
+					contextCompany.getCompanyId(), externalReferenceCode);
+
+		if (commerceShipment == null) {
+			CommerceOrder commerceOrder = _getCommerceOrder(shipment);
+
+			commerceShipment = _commerceShipmentService.addCommerceShipment(
+				externalReferenceCode, commerceOrder.getGroupId(),
+				commerceOrder.getCommerceAccountId(),
+				commerceOrder.getShippingAddressId(),
+				_getCommerceShippingMethodId(
+					commerceOrder.getCommerceShippingMethodId(),
+					commerceOrder.getGroupId(), shipment),
+				commerceOrder.getShippingOptionName(),
+				_serviceContextHelper.getServiceContext(contextUser));
+		}
+
+		_updateCommerceShipment(commerceShipment, shipment);
+
+		_updateNestedResources(commerceShipment, shipment);
+
+		return _toShipment(commerceShipment);
 	}
 
 	private Shipment _toShipment(CommerceShipment commerceShipment)
@@ -569,7 +619,10 @@ public class ShipmentResourceImpl
 				commerceShipment.getTrackingNumber()),
 			GetterUtil.get(
 				shipment.getTrackingURL(), commerceShipment.getTrackingURL()),
-			commerceShipment.getStatus(), serviceContext);
+			GetterUtil.getInteger(
+				serviceContext.getAttribute("status"),
+				commerceShipment.getStatus()),
+			serviceContext);
 	}
 
 	private CommerceShipment _updateNestedResources(

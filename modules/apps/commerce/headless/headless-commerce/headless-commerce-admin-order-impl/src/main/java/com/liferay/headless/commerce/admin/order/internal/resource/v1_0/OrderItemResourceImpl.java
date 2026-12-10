@@ -408,14 +408,15 @@ public class OrderItemResourceImpl extends BaseOrderItemResourceImpl {
 
 		CommerceOrderItem commerceOrderItem =
 			OrderItemUtil.addCommerceOrderItem(
-				_cpInstanceService, _commerceAddressService,
-				_commerceOrderItemService,
-				_commerceOrderModelResourcePermission, orderItem, commerceOrder,
+				_commerceAddressService,
 				_commerceContextFactory.create(
 					commerceOrder.getCommerceAccountId(),
 					commerceOrder.getGroupId(), null,
 					commerceOrder.getCommerceOrderId(),
 					contextCompany.getCompanyId()),
+				commerceOrder, _commerceOrderItemService,
+				_commerceOrderModelResourcePermission, _cpInstanceService,
+				orderItem,
 				_serviceContextHelper.getServiceContext(
 					commerceOrder.getGroupId()));
 

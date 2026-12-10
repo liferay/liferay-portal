@@ -56,7 +56,8 @@ public class Status implements Serializable {
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Integer status code value.", example = "0"
+		description = "Integer status code value. An import keeps the exported value.",
+		example = "0"
 	)
 	public Integer getCode() {
 		if (_codeSupplier != null) {
@@ -89,8 +90,10 @@ public class Status implements Serializable {
 		};
 	}
 
-	@GraphQLField(description = "Integer status code value.")
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	@GraphQLField(
+		description = "Integer status code value. An import keeps the exported value."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected Integer code;
 
 	@JsonIgnore
@@ -379,4 +382,4 @@ public class Status implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1986978371
+// LIFERAY-REST-BUILDER-HASH:191095614

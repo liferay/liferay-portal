@@ -2351,10 +2351,9 @@ components:
             properties:
                 code:
                     description:
-                        Integer status code value.
+                        Integer status code value. An import keeps the exported value.
                     example: 0
                     format: int32
-                    readOnly: true
                     type: integer
                 label:
                     description:

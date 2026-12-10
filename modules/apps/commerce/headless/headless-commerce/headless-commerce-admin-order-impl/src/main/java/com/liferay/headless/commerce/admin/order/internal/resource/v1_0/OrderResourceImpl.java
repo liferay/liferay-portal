@@ -40,6 +40,7 @@ import com.liferay.headless.commerce.admin.order.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.OrderItem;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.ShippingAddress;
+import com.liferay.headless.commerce.admin.order.dto.v1_0.Status;
 import com.liferay.headless.commerce.admin.order.internal.odata.entity.v1_0.OrderEntityModel;
 import com.liferay.headless.commerce.admin.order.internal.util.v1_0.BillingAddressUtil;
 import com.liferay.headless.commerce.admin.order.internal.util.v1_0.OrderItemUtil;
@@ -51,8 +52,10 @@ import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
 import com.liferay.headless.commerce.core.util.DateConfig;
 import com.liferay.headless.commerce.core.util.ExpandoUtil;
 import com.liferay.petra.function.UnsafeFunction;
+import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
@@ -65,6 +68,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -285,8 +289,9 @@ public class OrderResourceImpl
 
 	@Override
 	public Order postOrder(Order order) throws Exception {
-		CommerceOrder commerceOrder = _addOrUpdateOrder(
-			order.getExternalReferenceCode(), order);
+		CommerceOrder commerceOrder = _executeWithServiceContext(
+			order,
+			() -> _addOrUpdateOrder(order.getExternalReferenceCode(), order));
 
 		return _toOrder(
 			commerceOrder.getCommerceOrderId(),
@@ -300,8 +305,8 @@ public class OrderResourceImpl
 			String externalReferenceCode, Order order)
 		throws Exception {
 
-		CommerceOrder commerceOrder = _addOrUpdateOrder(
-			externalReferenceCode, order);
+		CommerceOrder commerceOrder = _executeWithServiceContext(
+			order, () -> _addOrUpdateOrder(externalReferenceCode, order));
 
 		return _toOrder(
 			commerceOrder.getCommerceOrderId(),
@@ -553,6 +558,39 @@ public class OrderResourceImpl
 			commerceOrder.getGroupId(), actionId);
 	}
 
+	private CommerceOrder _executeWithServiceContext(
+			Order order,
+			UnsafeSupplier<CommerceOrder, Exception> unsafeSupplier)
+		throws Exception {
+
+		if (!LazyReferencingThreadLocal.isEnabled()) {
+			return unsafeSupplier.get();
+		}
+
+		ServiceContext serviceContext = _serviceContextHelper.getServiceContext(
+			contextUser);
+
+		serviceContext.setCreateDate(order.getDateCreated());
+		serviceContext.setModifiedDate(order.getDateModified());
+
+		Status workflowStatusInfo = order.getWorkflowStatusInfo();
+
+		if ((workflowStatusInfo != null) &&
+			(workflowStatusInfo.getCode() != null)) {
+
+			serviceContext.setAttribute("status", workflowStatusInfo.getCode());
+		}
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			return unsafeSupplier.get();
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+	}
+
 	private Map<String, Map<String, String>> _getActions(
 			CommerceOrder commerceOrder)
 		throws Exception {
@@ -786,15 +824,16 @@ public class OrderResourceImpl
 			for (OrderItem orderItem : orderItems) {
 				CommerceOrderItem commerceOrderItem =
 					OrderItemUtil.addOrUpdateCommerceOrderItem(
-						_cpInstanceService, _cpInstanceUnitOfMeasureService,
-						_commerceAddressService, _commerceOrderItemService,
-						_commerceOrderModelResourcePermission, orderItem,
-						commerceOrder,
+						_commerceAddressService,
 						_commerceContextFactory.create(
 							commerceOrder.getCommerceAccountId(),
 							commerceOrder.getGroupId(), null,
 							commerceOrder.getCommerceOrderId(),
 							contextCompany.getCompanyId()),
+						commerceOrder, _commerceOrderItemService,
+						_commerceOrderModelResourcePermission,
+						_cpInstanceService, _cpInstanceUnitOfMeasureService,
+						orderItem,
 						_serviceContextHelper.getServiceContext(
 							commerceOrder.getGroupId()));
 

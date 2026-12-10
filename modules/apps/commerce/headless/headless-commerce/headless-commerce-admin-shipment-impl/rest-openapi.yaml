@@ -564,10 +564,9 @@ components:
             properties:
                 code:
                     description:
-                        Integer status of the shipment -- 0=Processing, 1=Ready to be shipped, 2=Shipped, 3=Delivered. Transitions are driven by the dedicated status-* endpoints and cannot run backwards. Read-only.
+                        Integer status of the shipment -- 0=Processing, 1=Ready to be shipped, 2=Shipped, 3=Delivered. Transitions are driven by the dedicated status-* endpoints and cannot run backwards. An import keeps the exported value.
                     example: 2
                     format: int32
-                    readOnly: true
                     type: integer
                 label:
                     description:
