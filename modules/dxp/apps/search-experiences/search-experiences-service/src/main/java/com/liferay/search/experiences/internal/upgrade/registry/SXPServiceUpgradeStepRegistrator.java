@@ -9,6 +9,7 @@ import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.upgrade.BaseExternalReferenceCodeUpgradeProcess;
+import com.liferay.portal.kernel.upgrade.DummyUpgradeProcess;
 import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.search.experiences.internal.upgrade.v3_1_4.SXPBlueprintAndSXPElementUpgradeProcess;
@@ -51,25 +52,13 @@ public class SXPServiceUpgradeStepRegistrator
 			new com.liferay.search.experiences.internal.upgrade.v1_3_0.
 				SXPBlueprintAndSXPElementUpgradeProcess());
 
-		registry.register(
-			"1.3.0", "1.3.1",
-			new com.liferay.search.experiences.internal.upgrade.v1_3_1.
-				DummyUpgradeProcess());
+		registry.register("1.3.0", "1.3.1", new DummyUpgradeProcess());
 
-		registry.register(
-			"1.3.1", "1.3.2",
-			new com.liferay.search.experiences.internal.upgrade.v1_3_2.
-				DummyUpgradeProcess());
+		registry.register("1.3.1", "1.3.2", new DummyUpgradeProcess());
 
-		registry.register(
-			"1.3.2", "1.3.3",
-			new com.liferay.search.experiences.internal.upgrade.v1_3_3.
-				DummyUpgradeProcess());
+		registry.register("1.3.2", "1.3.3", new DummyUpgradeProcess());
 
-		registry.register(
-			"1.3.3", "2.0.0",
-			new com.liferay.search.experiences.internal.upgrade.v2_0_0.
-				DummyUpgradeProcess());
+		registry.register("1.3.3", "2.0.0", new DummyUpgradeProcess());
 
 		registry.register(
 			"2.0.0", "2.0.1",
