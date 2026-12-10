@@ -521,7 +521,7 @@ public class DDMStructureStagedModelDataHandler
 
 		structureElement.addAttribute(
 			_DDM_DATA_PROVIDER_INSTANCE_IDS,
-			StringUtil.merge(ddmDataProviderInstanceIds.toArray(new Long[0])));
+			StringUtil.merge(ddmDataProviderInstanceIds));
 	}
 
 	private void _exportDDMForm(

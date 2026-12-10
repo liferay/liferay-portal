@@ -2205,8 +2205,7 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 					}
 
 					return StringUtil.merge(
-						ListUtil.fromArray(listOfItemsPerPage),
-						StringPool.COMMA_AND_SPACE);
+						listOfItemsPerPage, StringPool.COMMA_AND_SPACE);
 				}
 			).build()
 		);
