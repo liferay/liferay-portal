@@ -571,68 +571,210 @@ public class RedirectEntryPersistenceImpl
 			finderCache, new Object[] {groupId, destinationURL}, groupId);
 	}
 
-	private UniquePersistenceFinder<RedirectEntry, NoSuchEntryException>
-		_uniquePersistenceFinderByG_S;
+	private FilterCollectionPersistenceFinder
+		<RedirectEntry, NoSuchEntryException> _collectionPersistenceFinderByG_T;
 
 	/**
-	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; or throws a <code>NoSuchEntryException</code> if it could not be found.
+	 * Returns an ordered range of all the redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching redirect entries
+	 */
+	@Override
+	public List<RedirectEntry> findByG_T(
+		long groupId, int type, int start, int end,
+		OrderByComparator<RedirectEntry> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByG_T.find(
+			finderCache, new Object[] {groupId, type}, start, end,
+			orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first redirect entry in the ordered set where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching redirect entry
+	 * @throws NoSuchEntryException if a matching redirect entry could not be found
+	 */
+	@Override
+	public RedirectEntry findByG_T_First(
+			long groupId, int type,
+			OrderByComparator<RedirectEntry> orderByComparator)
+		throws NoSuchEntryException {
+
+		return _collectionPersistenceFinderByG_T.findFirst(
+			finderCache, new Object[] {groupId, type}, orderByComparator);
+	}
+
+	/**
+	 * Returns the first redirect entry in the ordered set where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
+	 */
+	@Override
+	public RedirectEntry fetchByG_T_First(
+		long groupId, int type,
+		OrderByComparator<RedirectEntry> orderByComparator) {
+
+		return _collectionPersistenceFinderByG_T.fetchFirst(
+			finderCache, new Object[] {groupId, type}, orderByComparator);
+	}
+
+	/**
+	 * Returns an ordered range of all the redirect entries that the user has permissions to view where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching redirect entries that the user has permission to view
+	 */
+	@Override
+	public List<RedirectEntry> filterFindByG_T(
+		long groupId, int type, int start, int end,
+		OrderByComparator<RedirectEntry> orderByComparator) {
+
+		return _collectionPersistenceFinderByG_T.filterFind(
+			finderCache, new Object[] {groupId, type}, start, end,
+			orderByComparator, groupId);
+	}
+
+	/**
+	 * Removes all the redirect entries where groupId = &#63; and type = &#63; from the database.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 */
+	@Override
+	public void removeByG_T(long groupId, int type) {
+		_collectionPersistenceFinderByG_T.remove(
+			finderCache, new Object[] {groupId, type});
+	}
+
+	/**
+	 * Returns the number of redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @return the number of matching redirect entries
+	 */
+	@Override
+	public int countByG_T(long groupId, int type) {
+		return _collectionPersistenceFinderByG_T.count(
+			finderCache, new Object[] {groupId, type});
+	}
+
+	/**
+	 * Returns the number of redirect entries that the user has permission to view where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @return the number of matching redirect entries that the user has permission to view
+	 */
+	@Override
+	public int filterCountByG_T(long groupId, int type) {
+		return _collectionPersistenceFinderByG_T.filterCount(
+			finderCache, new Object[] {groupId, type}, groupId);
+	}
+
+	private UniquePersistenceFinder<RedirectEntry, NoSuchEntryException>
+		_uniquePersistenceFinderByG_S_T_U;
+
+	/**
+	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; or throws a <code>NoSuchEntryException</code> if it could not be found.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the matching redirect entry
 	 * @throws NoSuchEntryException if a matching redirect entry could not be found
 	 */
 	@Override
-	public RedirectEntry findByG_S(long groupId, String sourceURL)
+	public RedirectEntry findByG_S_T_U(
+			long groupId, String sourceURL, int type, String userAgent)
 		throws NoSuchEntryException {
 
-		return _uniquePersistenceFinderByG_S.find(
-			finderCache, new Object[] {groupId, sourceURL});
+		return _uniquePersistenceFinderByG_S_T_U.find(
+			finderCache, new Object[] {groupId, sourceURL, type, userAgent});
 	}
 
 	/**
-	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
 	@Override
-	public RedirectEntry fetchByG_S(
-		long groupId, String sourceURL, boolean useFinderCache) {
+	public RedirectEntry fetchByG_S_T_U(
+		long groupId, String sourceURL, int type, String userAgent,
+		boolean useFinderCache) {
 
-		return _uniquePersistenceFinderByG_S.fetch(
-			finderCache, new Object[] {groupId, sourceURL}, useFinderCache);
+		return _uniquePersistenceFinderByG_S_T_U.fetch(
+			finderCache, new Object[] {groupId, sourceURL, type, userAgent},
+			useFinderCache);
 	}
 
 	/**
-	 * Removes the redirect entry where groupId = &#63; and sourceURL = &#63; from the database.
+	 * Removes the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; from the database.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the redirect entry that was removed
 	 */
 	@Override
-	public RedirectEntry removeByG_S(long groupId, String sourceURL)
+	public RedirectEntry removeByG_S_T_U(
+			long groupId, String sourceURL, int type, String userAgent)
 		throws NoSuchEntryException {
 
-		RedirectEntry redirectEntry = findByG_S(groupId, sourceURL);
+		RedirectEntry redirectEntry = findByG_S_T_U(
+			groupId, sourceURL, type, userAgent);
 
 		return remove(redirectEntry);
 	}
 
 	/**
-	 * Returns the number of redirect entries where groupId = &#63; and sourceURL = &#63;.
+	 * Returns the number of redirect entries where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63;.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the number of matching redirect entries
 	 */
 	@Override
-	public int countByG_S(long groupId, String sourceURL) {
-		return _uniquePersistenceFinderByG_S.count(
-			finderCache, new Object[] {groupId, sourceURL});
+	public int countByG_S_T_U(
+		long groupId, String sourceURL, int type, String userAgent) {
+
+		return _uniquePersistenceFinderByG_S_T_U.count(
+			finderCache, new Object[] {groupId, sourceURL, type, userAgent});
 	}
 
 	public RedirectEntryPersistenceImpl() {
@@ -640,6 +782,7 @@ public class RedirectEntryPersistenceImpl
 
 		dbColumnNames.put("uuid", "uuid_");
 		dbColumnNames.put("permanent", "permanent_");
+		dbColumnNames.put("type", "type_");
 
 		setDBColumnNames(dbColumnNames);
 
@@ -1018,21 +1161,67 @@ public class RedirectEntryPersistenceImpl
 					FinderColumn.Type.STRING, "=", true, true,
 					RedirectEntry::getDestinationURL));
 
-		_uniquePersistenceFinderByG_S = new UniquePersistenceFinder<>(
+		_collectionPersistenceFinderByG_T =
+			new FilterCollectionPersistenceFinder<>(
+				this, RedirectEntry::getRedirectEntryId,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByG_T",
+					new String[] {
+						Long.class.getName(), Integer.class.getName()
+					},
+					new String[] {"groupId", "type_"}, false),
+				"", RedirectEntryModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByG_T",
+					new String[] {
+						Long.class.getName(), Integer.class.getName(),
+						Integer.class.getName(), Integer.class.getName(),
+						OrderByComparator.class.getName()
+					},
+					new String[] {"groupId", "type_"}, true),
+				_SQL_COUNT_REDIRECTENTRY_WHERE, _SQL_SELECT_REDIRECTENTRY_WHERE,
+				null,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByG_T",
+					new String[] {
+						Long.class.getName(), Integer.class.getName()
+					},
+					new String[] {"groupId", "type_"}, true),
+				"",
+				new FinderColumn<>(
+					"redirectEntry.", "groupId", FinderColumn.Type.LONG, "=",
+					true, true, RedirectEntry::getGroupId),
+				new FinderColumn<>(
+					"redirectEntry.", "type", "type_",
+					FinderColumn.Type.INTEGER, "=", true, true,
+					RedirectEntry::getType));
+
+		_uniquePersistenceFinderByG_S_T_U = new UniquePersistenceFinder<>(
 			this,
 			createUniqueFinderPath(
-				FINDER_CLASS_NAME_ENTITY, "fetchByG_S",
-				new String[] {Long.class.getName(), String.class.getName()},
-				new String[] {"groupId", "sourceURL"}, 0, 2, false,
-				RedirectEntry::getGroupId,
-				convertNullFunction(RedirectEntry::getSourceURL)),
+				FINDER_CLASS_NAME_ENTITY, "fetchByG_S_T_U",
+				new String[] {
+					Long.class.getName(), String.class.getName(),
+					Integer.class.getName(), String.class.getName()
+				},
+				new String[] {"groupId", "sourceURL", "type_", "userAgent"}, 0,
+				10, false, RedirectEntry::getGroupId,
+				convertNullFunction(RedirectEntry::getSourceURL),
+				RedirectEntry::getType,
+				convertNullFunction(RedirectEntry::getUserAgent)),
 			_SQL_SELECT_REDIRECTENTRY_WHERE, "",
 			new FinderColumn<>(
 				"redirectEntry.", "groupId", FinderColumn.Type.LONG, "=", true,
 				true, RedirectEntry::getGroupId),
 			new FinderColumn<>(
 				"redirectEntry.", "sourceURL", FinderColumn.Type.STRING, "=",
-				true, true, RedirectEntry::getSourceURL));
+				true, true, RedirectEntry::getSourceURL),
+			new FinderColumn<>(
+				"redirectEntry.", "type", "type_", FinderColumn.Type.INTEGER,
+				"=", true, true, RedirectEntry::getType),
+			new FinderColumn<>(
+				"redirectEntry.", "userAgent", FinderColumn.Type.STRING, "=",
+				true, true, RedirectEntry::getUserAgent));
 
 		RedirectEntryUtil.setPersistence(this);
 	}
@@ -1089,7 +1278,7 @@ public class RedirectEntryPersistenceImpl
 		"SELECT COUNT(redirectEntry) FROM RedirectEntry redirectEntry WHERE ";
 
 	private static final Set<String> _badColumnNames = SetUtil.fromArray(
-		new String[] {"uuid", "permanent"});
+		new String[] {"uuid", "permanent", "type"});
 
 	@Override
 	protected FinderCache getFinderCache() {
@@ -1097,4 +1286,4 @@ public class RedirectEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1749963611
+// LIFERAY-SERVICE-BUILDER-HASH:1777131391

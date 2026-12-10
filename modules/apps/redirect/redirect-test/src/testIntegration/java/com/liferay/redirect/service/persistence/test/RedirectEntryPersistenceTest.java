@@ -139,7 +139,13 @@ public class RedirectEntryPersistenceTest {
 
 		newRedirectEntry.setPermanent(RandomTestUtil.randomBoolean());
 
+		newRedirectEntry.setPriority(RandomTestUtil.nextInt());
+
 		newRedirectEntry.setSourceURL(RandomTestUtil.randomString());
+
+		newRedirectEntry.setType(RandomTestUtil.nextInt());
+
+		newRedirectEntry.setUserAgent(RandomTestUtil.randomString());
 
 		newRedirectEntry = _persistence.update(newRedirectEntry);
 
@@ -186,8 +192,16 @@ public class RedirectEntryPersistenceTest {
 			existingRedirectEntry.isPermanent(),
 			newRedirectEntry.isPermanent());
 		Assert.assertEquals(
+			existingRedirectEntry.getPriority(),
+			newRedirectEntry.getPriority());
+		Assert.assertEquals(
 			existingRedirectEntry.getSourceURL(),
 			newRedirectEntry.getSourceURL());
+		Assert.assertEquals(
+			existingRedirectEntry.getType(), newRedirectEntry.getType());
+		Assert.assertEquals(
+			existingRedirectEntry.getUserAgent(),
+			newRedirectEntry.getUserAgent());
 	}
 
 	@Test
@@ -234,12 +248,21 @@ public class RedirectEntryPersistenceTest {
 	}
 
 	@Test
-	public void testCountByG_S() throws Exception {
-		_persistence.countByG_S(RandomTestUtil.nextLong(), "");
+	public void testCountByG_T() throws Exception {
+		_persistence.countByG_T(
+			RandomTestUtil.nextLong(), RandomTestUtil.nextInt());
 
-		_persistence.countByG_S(0L, "null");
+		_persistence.countByG_T(0L, 0);
+	}
 
-		_persistence.countByG_S(0L, (String)null);
+	@Test
+	public void testCountByG_S_T_U() throws Exception {
+		_persistence.countByG_S_T_U(
+			RandomTestUtil.nextLong(), "", RandomTestUtil.nextInt(), "");
+
+		_persistence.countByG_S_T_U(0L, "null", 0, "null");
+
+		_persistence.countByG_S_T_U(0L, (String)null, 0, (String)null);
 	}
 
 	@Test
@@ -295,8 +318,8 @@ public class RedirectEntryPersistenceTest {
 			"redirectEntryId", true, "groupId", true, "companyId", true,
 			"userId", true, "userName", true, "createDate", true,
 			"modifiedDate", true, "destinationURL", true, "expirationDate",
-			true, "lastOccurrenceDate", true, "permanent", true, "sourceURL",
-			true);
+			true, "lastOccurrenceDate", true, "permanent", true, "priority",
+			true, "sourceURL", true, "type", true, "userAgent", true);
 	}
 
 	@Test
@@ -584,6 +607,16 @@ public class RedirectEntryPersistenceTest {
 			ReflectionTestUtil.invoke(
 				redirectEntry, "getColumnOriginalValue",
 				new Class<?>[] {String.class}, "sourceURL"));
+		Assert.assertEquals(
+			Integer.valueOf(redirectEntry.getType()),
+			ReflectionTestUtil.<Integer>invoke(
+				redirectEntry, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "type_"));
+		Assert.assertEquals(
+			redirectEntry.getUserAgent(),
+			ReflectionTestUtil.invoke(
+				redirectEntry, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "userAgent"));
 	}
 
 	protected RedirectEntry addRedirectEntry() throws Exception {
@@ -613,7 +646,13 @@ public class RedirectEntryPersistenceTest {
 
 		redirectEntry.setPermanent(RandomTestUtil.randomBoolean());
 
+		redirectEntry.setPriority(RandomTestUtil.nextInt());
+
 		redirectEntry.setSourceURL(RandomTestUtil.randomString());
+
+		redirectEntry.setType(RandomTestUtil.nextInt());
+
+		redirectEntry.setUserAgent(RandomTestUtil.randomString());
 
 		_redirectEntries.add(_persistence.update(redirectEntry));
 
@@ -626,4 +665,4 @@ public class RedirectEntryPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1753418487
+// LIFERAY-SERVICE-BUILDER-HASH:2041767240

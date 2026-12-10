@@ -47,7 +47,10 @@ public class RedirectEntryWrapper
 		attributes.put("expirationDate", getExpirationDate());
 		attributes.put("lastOccurrenceDate", getLastOccurrenceDate());
 		attributes.put("permanent", isPermanent());
+		attributes.put("priority", getPriority());
 		attributes.put("sourceURL", getSourceURL());
+		attributes.put("type", getType());
+		attributes.put("userAgent", getUserAgent());
 
 		return attributes;
 	}
@@ -132,10 +135,28 @@ public class RedirectEntryWrapper
 			setPermanent(permanent);
 		}
 
+		Integer priority = (Integer)attributes.get("priority");
+
+		if (priority != null) {
+			setPriority(priority);
+		}
+
 		String sourceURL = (String)attributes.get("sourceURL");
 
 		if (sourceURL != null) {
 			setSourceURL(sourceURL);
+		}
+
+		Integer type = (Integer)attributes.get("type");
+
+		if (type != null) {
+			setType(type);
+		}
+
+		String userAgent = (String)attributes.get("userAgent");
+
+		if (userAgent != null) {
+			setUserAgent(userAgent);
 		}
 	}
 
@@ -245,6 +266,16 @@ public class RedirectEntryWrapper
 	}
 
 	/**
+	 * Returns the priority of this redirect entry.
+	 *
+	 * @return the priority of this redirect entry
+	 */
+	@Override
+	public int getPriority() {
+		return model.getPriority();
+	}
+
+	/**
 	 * Returns the redirect entry ID of this redirect entry.
 	 *
 	 * @return the redirect entry ID of this redirect entry
@@ -262,6 +293,26 @@ public class RedirectEntryWrapper
 	@Override
 	public String getSourceURL() {
 		return model.getSourceURL();
+	}
+
+	/**
+	 * Returns the type of this redirect entry.
+	 *
+	 * @return the type of this redirect entry
+	 */
+	@Override
+	public int getType() {
+		return model.getType();
+	}
+
+	/**
+	 * Returns the user agent of this redirect entry.
+	 *
+	 * @return the user agent of this redirect entry
+	 */
+	@Override
+	public String getUserAgent() {
+		return model.getUserAgent();
 	}
 
 	/**
@@ -420,6 +471,16 @@ public class RedirectEntryWrapper
 	}
 
 	/**
+	 * Sets the priority of this redirect entry.
+	 *
+	 * @param priority the priority of this redirect entry
+	 */
+	@Override
+	public void setPriority(int priority) {
+		model.setPriority(priority);
+	}
+
+	/**
 	 * Sets the redirect entry ID of this redirect entry.
 	 *
 	 * @param redirectEntryId the redirect entry ID of this redirect entry
@@ -437,6 +498,26 @@ public class RedirectEntryWrapper
 	@Override
 	public void setSourceURL(String sourceURL) {
 		model.setSourceURL(sourceURL);
+	}
+
+	/**
+	 * Sets the type of this redirect entry.
+	 *
+	 * @param type the type of this redirect entry
+	 */
+	@Override
+	public void setType(int type) {
+		model.setType(type);
+	}
+
+	/**
+	 * Sets the user agent of this redirect entry.
+	 *
+	 * @param userAgent the user agent of this redirect entry
+	 */
+	@Override
+	public void setUserAgent(String userAgent) {
+		model.setUserAgent(userAgent);
 	}
 
 	/**
@@ -495,4 +576,4 @@ public class RedirectEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-666205322
+// LIFERAY-SERVICE-BUILDER-HASH:-1060277680

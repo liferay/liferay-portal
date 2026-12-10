@@ -68,7 +68,7 @@ public class RedirectEntryCacheModel
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(29);
+		StringBundler sb = new StringBundler(35);
 
 		sb.append("{mvccVersion=");
 		sb.append(mvccVersion);
@@ -96,8 +96,14 @@ public class RedirectEntryCacheModel
 		sb.append(lastOccurrenceDate);
 		sb.append(", permanent=");
 		sb.append(permanent);
+		sb.append(", priority=");
+		sb.append(priority);
 		sb.append(", sourceURL=");
 		sb.append(sourceURL);
+		sb.append(", type=");
+		sb.append(type);
+		sb.append(", userAgent=");
+		sb.append(userAgent);
 		sb.append("}");
 
 		return sb.toString();
@@ -165,12 +171,22 @@ public class RedirectEntryCacheModel
 		}
 
 		redirectEntryImpl.setPermanent(permanent);
+		redirectEntryImpl.setPriority(priority);
 
 		if (sourceURL == null) {
 			redirectEntryImpl.setSourceURL("");
 		}
 		else {
 			redirectEntryImpl.setSourceURL(sourceURL);
+		}
+
+		redirectEntryImpl.setType(type);
+
+		if (userAgent == null) {
+			redirectEntryImpl.setUserAgent("");
+		}
+		else {
+			redirectEntryImpl.setUserAgent(userAgent);
 		}
 
 		redirectEntryImpl.resetOriginalValues();
@@ -198,7 +214,12 @@ public class RedirectEntryCacheModel
 		lastOccurrenceDate = objectInput.readLong();
 
 		permanent = objectInput.readBoolean();
+
+		priority = objectInput.readInt();
 		sourceURL = objectInput.readUTF();
+
+		type = objectInput.readInt();
+		userAgent = objectInput.readUTF();
 	}
 
 	@Override
@@ -242,11 +263,22 @@ public class RedirectEntryCacheModel
 
 		objectOutput.writeBoolean(permanent);
 
+		objectOutput.writeInt(priority);
+
 		if (sourceURL == null) {
 			objectOutput.writeUTF("");
 		}
 		else {
 			objectOutput.writeUTF(sourceURL);
+		}
+
+		objectOutput.writeInt(type);
+
+		if (userAgent == null) {
+			objectOutput.writeUTF("");
+		}
+		else {
+			objectOutput.writeUTF(userAgent);
 		}
 	}
 
@@ -263,7 +295,10 @@ public class RedirectEntryCacheModel
 	public long expirationDate;
 	public long lastOccurrenceDate;
 	public boolean permanent;
+	public int priority;
 	public String sourceURL;
+	public int type;
+	public String userAgent;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:827461505
+// LIFERAY-SERVICE-BUILDER-HASH:242829716

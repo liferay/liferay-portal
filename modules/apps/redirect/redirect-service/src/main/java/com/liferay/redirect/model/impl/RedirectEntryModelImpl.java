@@ -71,7 +71,8 @@ public class RedirectEntryModelImpl
 		{"modifiedDate", Types.TIMESTAMP}, {"destinationURL", Types.VARCHAR},
 		{"expirationDate", Types.TIMESTAMP},
 		{"lastOccurrenceDate", Types.TIMESTAMP}, {"permanent_", Types.BOOLEAN},
-		{"sourceURL", Types.VARCHAR}
+		{"priority", Types.INTEGER}, {"sourceURL", Types.VARCHAR},
+		{"type_", Types.INTEGER}, {"userAgent", Types.VARCHAR}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -91,11 +92,14 @@ public class RedirectEntryModelImpl
 		TABLE_COLUMNS_MAP.put("expirationDate", Types.TIMESTAMP);
 		TABLE_COLUMNS_MAP.put("lastOccurrenceDate", Types.TIMESTAMP);
 		TABLE_COLUMNS_MAP.put("permanent_", Types.BOOLEAN);
+		TABLE_COLUMNS_MAP.put("priority", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("sourceURL", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("type_", Types.INTEGER);
+		TABLE_COLUMNS_MAP.put("userAgent", Types.VARCHAR);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table RedirectEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,redirectEntryId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,destinationURL STRING null,expirationDate DATE null,lastOccurrenceDate DATE null,permanent_ BOOLEAN,sourceURL STRING null)";
+		"create table RedirectEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,redirectEntryId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,destinationURL STRING null,expirationDate DATE null,lastOccurrenceDate DATE null,permanent_ BOOLEAN,priority INTEGER,sourceURL STRING null,type_ INTEGER,userAgent VARCHAR(75) null)";
 
 	public static final String TABLE_SQL_DROP = "drop table RedirectEntry";
 
@@ -104,13 +108,13 @@ public class RedirectEntryModelImpl
 	public static final String FILTER_PK_COLUMN_NAME = "redirectEntryId";
 
 	public static final String ORDER_BY_JPQL =
-		" ORDER BY redirectEntry.redirectEntryId ASC";
+		" ORDER BY redirectEntry.priority ASC, redirectEntry.redirectEntryId ASC";
 
 	public static final String ORDER_BY_SQL =
-		" ORDER BY RedirectEntry.redirectEntryId ASC";
+		" ORDER BY RedirectEntry.priority ASC, RedirectEntry.redirectEntryId ASC";
 
 	public static final String ORDER_BY_SQL_INLINE_DISTINCT =
-		" ORDER BY redirectEntry.redirectEntryId ASC";
+		" ORDER BY redirectEntry.priority ASC, redirectEntry.redirectEntryId ASC";
 
 	public static final String DATA_SOURCE = "liferayDataSource";
 
@@ -146,14 +150,33 @@ public class RedirectEntryModelImpl
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long UUID_COLUMN_BITMASK = 16L;
+	public static final long TYPE_COLUMN_BITMASK = 16L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long USERAGENT_COLUMN_BITMASK = 32L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long UUID_COLUMN_BITMASK = 64L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
 	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long REDIRECTENTRYID_COLUMN_BITMASK = 32L;
+	public static final long PRIORITY_COLUMN_BITMASK = 128L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *		#getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long REDIRECTENTRYID_COLUMN_BITMASK = 256L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
@@ -289,7 +312,12 @@ public class RedirectEntryModelImpl
 			attributeGetterFunctions.put(
 				"permanent", RedirectEntry::getPermanent);
 			attributeGetterFunctions.put(
+				"priority", RedirectEntry::getPriority);
+			attributeGetterFunctions.put(
 				"sourceURL", RedirectEntry::getSourceURL);
+			attributeGetterFunctions.put("type", RedirectEntry::getType);
+			attributeGetterFunctions.put(
+				"userAgent", RedirectEntry::getUserAgent);
 
 			_attributeGetterFunctions = Collections.unmodifiableMap(
 				attributeGetterFunctions);
@@ -353,8 +381,17 @@ public class RedirectEntryModelImpl
 				(BiConsumer<RedirectEntry, Boolean>)
 					RedirectEntry::setPermanent);
 			attributeSetterBiConsumers.put(
+				"priority",
+				(BiConsumer<RedirectEntry, Integer>)RedirectEntry::setPriority);
+			attributeSetterBiConsumers.put(
 				"sourceURL",
 				(BiConsumer<RedirectEntry, String>)RedirectEntry::setSourceURL);
+			attributeSetterBiConsumers.put(
+				"type",
+				(BiConsumer<RedirectEntry, Integer>)RedirectEntry::setType);
+			attributeSetterBiConsumers.put(
+				"userAgent",
+				(BiConsumer<RedirectEntry, String>)RedirectEntry::setUserAgent);
 
 			_attributeSetterBiConsumers = Collections.unmodifiableMap(
 				(Map)attributeSetterBiConsumers);
@@ -639,6 +676,21 @@ public class RedirectEntryModelImpl
 
 	@JSON
 	@Override
+	public int getPriority() {
+		return _priority;
+	}
+
+	@Override
+	public void setPriority(int priority) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_priority = priority;
+	}
+
+	@JSON
+	@Override
 	public String getSourceURL() {
 		if (_sourceURL == null) {
 			return "";
@@ -664,6 +716,60 @@ public class RedirectEntryModelImpl
 	@Deprecated
 	public String getOriginalSourceURL() {
 		return getColumnOriginalValue("sourceURL");
+	}
+
+	@JSON
+	@Override
+	public int getType() {
+		return _type;
+	}
+
+	@Override
+	public void setType(int type) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_type = type;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public int getOriginalType() {
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("type_"));
+	}
+
+	@JSON
+	@Override
+	public String getUserAgent() {
+		if (_userAgent == null) {
+			return "";
+		}
+		else {
+			return _userAgent;
+		}
+	}
+
+	@Override
+	public void setUserAgent(String userAgent) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_userAgent = userAgent;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public String getOriginalUserAgent() {
+		return getColumnOriginalValue("userAgent");
 	}
 
 	@Override
@@ -741,7 +847,10 @@ public class RedirectEntryModelImpl
 		redirectEntryImpl.setExpirationDate(getExpirationDate());
 		redirectEntryImpl.setLastOccurrenceDate(getLastOccurrenceDate());
 		redirectEntryImpl.setPermanent(isPermanent());
+		redirectEntryImpl.setPriority(getPriority());
 		redirectEntryImpl.setSourceURL(getSourceURL());
+		redirectEntryImpl.setType(getType());
+		redirectEntryImpl.setUserAgent(getUserAgent());
 
 		redirectEntryImpl.resetOriginalValues();
 
@@ -777,25 +886,51 @@ public class RedirectEntryModelImpl
 			this.<Date>getColumnOriginalValue("lastOccurrenceDate"));
 		redirectEntryImpl.setPermanent(
 			this.<Boolean>getColumnOriginalValue("permanent_"));
+		redirectEntryImpl.setPriority(
+			this.<Integer>getColumnOriginalValue("priority"));
 		redirectEntryImpl.setSourceURL(
 			this.<String>getColumnOriginalValue("sourceURL"));
+		redirectEntryImpl.setType(
+			this.<Integer>getColumnOriginalValue("type_"));
+		redirectEntryImpl.setUserAgent(
+			this.<String>getColumnOriginalValue("userAgent"));
 
 		return redirectEntryImpl;
 	}
 
 	@Override
 	public int compareTo(RedirectEntry redirectEntry) {
-		long primaryKey = redirectEntry.getPrimaryKey();
+		int value = 0;
 
-		if (getPrimaryKey() < primaryKey) {
-			return -1;
+		if (getPriority() < redirectEntry.getPriority()) {
+			value = -1;
 		}
-		else if (getPrimaryKey() > primaryKey) {
-			return 1;
+		else if (getPriority() > redirectEntry.getPriority()) {
+			value = 1;
 		}
 		else {
-			return 0;
+			value = 0;
 		}
+
+		if (value != 0) {
+			return value;
+		}
+
+		if (getRedirectEntryId() < redirectEntry.getRedirectEntryId()) {
+			value = -1;
+		}
+		else if (getRedirectEntryId() > redirectEntry.getRedirectEntryId()) {
+			value = 1;
+		}
+		else {
+			value = 0;
+		}
+
+		if (value != 0) {
+			return value;
+		}
+
+		return 0;
 	}
 
 	@Override
@@ -930,12 +1065,24 @@ public class RedirectEntryModelImpl
 
 		redirectEntryCacheModel.permanent = isPermanent();
 
+		redirectEntryCacheModel.priority = getPriority();
+
 		redirectEntryCacheModel.sourceURL = getSourceURL();
 
 		String sourceURL = redirectEntryCacheModel.sourceURL;
 
 		if ((sourceURL != null) && (sourceURL.length() == 0)) {
 			redirectEntryCacheModel.sourceURL = null;
+		}
+
+		redirectEntryCacheModel.type = getType();
+
+		redirectEntryCacheModel.userAgent = getUserAgent();
+
+		String userAgent = redirectEntryCacheModel.userAgent;
+
+		if ((userAgent != null) && (userAgent.length() == 0)) {
+			redirectEntryCacheModel.userAgent = null;
 		}
 
 		return redirectEntryCacheModel;
@@ -1013,7 +1160,10 @@ public class RedirectEntryModelImpl
 	private Date _expirationDate;
 	private Date _lastOccurrenceDate;
 	private boolean _permanent;
+	private int _priority;
 	private String _sourceURL;
+	private int _type;
+	private String _userAgent;
 
 	public <T> T getColumnValue(String columnName) {
 		columnName = _attributeNames.getOrDefault(columnName, columnName);
@@ -1058,7 +1208,10 @@ public class RedirectEntryModelImpl
 		_columnOriginalValues.put("expirationDate", _expirationDate);
 		_columnOriginalValues.put("lastOccurrenceDate", _lastOccurrenceDate);
 		_columnOriginalValues.put("permanent_", _permanent);
+		_columnOriginalValues.put("priority", _priority);
 		_columnOriginalValues.put("sourceURL", _sourceURL);
+		_columnOriginalValues.put("type_", _type);
+		_columnOriginalValues.put("userAgent", _userAgent);
 	}
 
 	private static final Map<String, String> _attributeNames;
@@ -1068,6 +1221,7 @@ public class RedirectEntryModelImpl
 
 		attributeNames.put("uuid_", "uuid");
 		attributeNames.put("permanent_", "permanent");
+		attributeNames.put("type_", "type");
 
 		_attributeNames = Collections.unmodifiableMap(attributeNames);
 	}
@@ -1109,7 +1263,13 @@ public class RedirectEntryModelImpl
 
 		columnBitmasks.put("permanent_", 4096L);
 
-		columnBitmasks.put("sourceURL", 8192L);
+		columnBitmasks.put("priority", 8192L);
+
+		columnBitmasks.put("sourceURL", 16384L);
+
+		columnBitmasks.put("type_", 32768L);
+
+		columnBitmasks.put("userAgent", 65536L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
@@ -1118,4 +1278,4 @@ public class RedirectEntryModelImpl
 	private RedirectEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1209634989
+// LIFERAY-SERVICE-BUILDER-HASH:-199077545

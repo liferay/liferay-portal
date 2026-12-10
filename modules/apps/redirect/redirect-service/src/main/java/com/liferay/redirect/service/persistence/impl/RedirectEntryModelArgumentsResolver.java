@@ -67,6 +67,14 @@ public class RedirectEntryModelArgumentsResolver implements ArgumentsResolver {
 					redirectEntryModelImpl.getColumnBitmask(columnName);
 			}
 
+			if (finderPath.isBaseModelResult() &&
+				(RedirectEntryPersistenceImpl.
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION ==
+						finderPath.getCacheName())) {
+
+				finderPathColumnBitmask |= _ORDER_BY_COLUMNS_BITMASK;
+			}
+
 			_finderPathColumnBitmasksCache.put(
 				finderPath, finderPathColumnBitmask);
 		}
@@ -118,5 +126,16 @@ public class RedirectEntryModelArgumentsResolver implements ArgumentsResolver {
 	private static final Map<FinderPath, Long> _finderPathColumnBitmasksCache =
 		new ConcurrentHashMap<>();
 
+	private static final long _ORDER_BY_COLUMNS_BITMASK;
+
+	static {
+		long orderByColumnsBitmask = 0;
+
+		orderByColumnsBitmask |= RedirectEntryModelImpl.getColumnBitmask(
+			"priority");
+
+		_ORDER_BY_COLUMNS_BITMASK = orderByColumnsBitmask;
+	}
+
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1040144262
+// LIFERAY-SERVICE-BUILDER-HASH:1693137704

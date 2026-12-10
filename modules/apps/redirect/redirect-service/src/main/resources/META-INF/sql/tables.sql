@@ -12,7 +12,10 @@ create table RedirectEntry (
 	expirationDate DATE null,
 	lastOccurrenceDate DATE null,
 	permanent_ BOOLEAN,
-	sourceURL STRING null
+	priority INTEGER,
+	sourceURL STRING null,
+	type_ INTEGER,
+	userAgent VARCHAR(75) null
 );
 
 create table RedirectNotFoundEntry (

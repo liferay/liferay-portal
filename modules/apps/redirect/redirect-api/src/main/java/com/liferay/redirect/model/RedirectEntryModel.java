@@ -277,6 +277,20 @@ public interface RedirectEntryModel
 	public void setPermanent(boolean permanent);
 
 	/**
+	 * Returns the priority of this redirect entry.
+	 *
+	 * @return the priority of this redirect entry
+	 */
+	public int getPriority();
+
+	/**
+	 * Sets the priority of this redirect entry.
+	 *
+	 * @param priority the priority of this redirect entry
+	 */
+	public void setPriority(int priority);
+
+	/**
 	 * Returns the source url of this redirect entry.
 	 *
 	 * @return the source url of this redirect entry
@@ -291,6 +305,35 @@ public interface RedirectEntryModel
 	 */
 	public void setSourceURL(String sourceURL);
 
+	/**
+	 * Returns the type of this redirect entry.
+	 *
+	 * @return the type of this redirect entry
+	 */
+	public int getType();
+
+	/**
+	 * Sets the type of this redirect entry.
+	 *
+	 * @param type the type of this redirect entry
+	 */
+	public void setType(int type);
+
+	/**
+	 * Returns the user agent of this redirect entry.
+	 *
+	 * @return the user agent of this redirect entry
+	 */
+	@AutoEscape
+	public String getUserAgent();
+
+	/**
+	 * Sets the user agent of this redirect entry.
+	 *
+	 * @param userAgent the user agent of this redirect entry
+	 */
+	public void setUserAgent(String userAgent);
+
 	@Override
 	public RedirectEntry cloneWithOriginalValues();
 
@@ -299,4 +342,4 @@ public interface RedirectEntryModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-44323162
+// LIFERAY-SERVICE-BUILDER-HASH:1025566968

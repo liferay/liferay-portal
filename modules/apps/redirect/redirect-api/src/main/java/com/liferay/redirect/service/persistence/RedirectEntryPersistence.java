@@ -382,45 +382,151 @@ public interface RedirectEntryPersistence
 	public int filterCountByG_D(long groupId, String destinationURL);
 
 	/**
-	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; or throws a <code>NoSuchEntryException</code> if it could not be found.
+	 * Returns an ordered range of all the redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.redirect.model.impl.RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching redirect entries
+	 */
+	public java.util.List<RedirectEntry> findByG_T(
+		long groupId, int type, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<RedirectEntry>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first redirect entry in the ordered set where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching redirect entry
+	 * @throws NoSuchEntryException if a matching redirect entry could not be found
+	 */
+	public RedirectEntry findByG_T_First(
+			long groupId, int type,
+			com.liferay.portal.kernel.util.OrderByComparator<RedirectEntry>
+				orderByComparator)
+		throws NoSuchEntryException;
+
+	/**
+	 * Returns the first redirect entry in the ordered set where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
+	 */
+	public RedirectEntry fetchByG_T_First(
+		long groupId, int type,
+		com.liferay.portal.kernel.util.OrderByComparator<RedirectEntry>
+			orderByComparator);
+
+	/**
+	 * Returns an ordered range of all the redirect entries that the user has permissions to view where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.redirect.model.impl.RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching redirect entries that the user has permission to view
+	 */
+	public java.util.List<RedirectEntry> filterFindByG_T(
+		long groupId, int type, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<RedirectEntry>
+			orderByComparator);
+
+	/**
+	 * Removes all the redirect entries where groupId = &#63; and type = &#63; from the database.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 */
+	public void removeByG_T(long groupId, int type);
+
+	/**
+	 * Returns the number of redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @return the number of matching redirect entries
+	 */
+	public int countByG_T(long groupId, int type);
+
+	/**
+	 * Returns the number of redirect entries that the user has permission to view where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @return the number of matching redirect entries that the user has permission to view
+	 */
+	public int filterCountByG_T(long groupId, int type);
+
+	/**
+	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; or throws a <code>NoSuchEntryException</code> if it could not be found.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the matching redirect entry
 	 * @throws NoSuchEntryException if a matching redirect entry could not be found
 	 */
-	public RedirectEntry findByG_S(long groupId, String sourceURL)
+	public RedirectEntry findByG_S_T_U(
+			long groupId, String sourceURL, int type, String userAgent)
 		throws NoSuchEntryException;
 
 	/**
-	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
-	public RedirectEntry fetchByG_S(
-		long groupId, String sourceURL, boolean useFinderCache);
+	public RedirectEntry fetchByG_S_T_U(
+		long groupId, String sourceURL, int type, String userAgent,
+		boolean useFinderCache);
 
 	/**
-	 * Removes the redirect entry where groupId = &#63; and sourceURL = &#63; from the database.
+	 * Removes the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; from the database.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the redirect entry that was removed
 	 */
-	public RedirectEntry removeByG_S(long groupId, String sourceURL)
+	public RedirectEntry removeByG_S_T_U(
+			long groupId, String sourceURL, int type, String userAgent)
 		throws NoSuchEntryException;
 
 	/**
-	 * Returns the number of redirect entries where groupId = &#63; and sourceURL = &#63;.
+	 * Returns the number of redirect entries where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63;.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the number of matching redirect entries
 	 */
-	public int countByG_S(long groupId, String sourceURL);
+	public int countByG_S_T_U(
+		long groupId, String sourceURL, int type, String userAgent);
 
 	/**
 	 * Creates a new redirect entry with the primary key. Does not add the redirect entry to the database.
@@ -472,14 +578,18 @@ public interface RedirectEntryPersistence
 	}
 
 	/**
-	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the redirect entry where groupId = &#63; and sourceURL = &#63; and type = &#63; and userAgent = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
 	 * @param groupId the group ID
 	 * @param sourceURL the source url
+	 * @param type the type
+	 * @param userAgent the user agent
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
-	public default RedirectEntry fetchByG_S(long groupId, String sourceURL) {
-		return fetchByG_S(groupId, sourceURL, true);
+	public default RedirectEntry fetchByG_S_T_U(
+		long groupId, String sourceURL, int type, String userAgent) {
+
+		return fetchByG_S_T_U(groupId, sourceURL, type, userAgent, true);
 	}
 
 	/**
@@ -767,5 +877,95 @@ public interface RedirectEntryPersistence
 		return filterFindByG_D(groupId, destinationURL, start, end, null);
 	}
 
+	/**
+	 * Returns all the redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @return the matching redirect entries
+	 */
+	public default java.util.List<RedirectEntry> findByG_T(
+		long groupId, int type) {
+
+		return findByG_T(
+			groupId, type, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null, true);
+	}
+
+	/**
+	 * Returns a range of all the redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.redirect.model.impl.RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @return the range of matching redirect entries
+	 */
+	public default java.util.List<RedirectEntry> findByG_T(
+		long groupId, int type, int start, int end) {
+
+		return findByG_T(groupId, type, start, end, null, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the redirect entries where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.redirect.model.impl.RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching redirect entries
+	 */
+	public default java.util.List<RedirectEntry> findByG_T(
+		long groupId, int type, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<RedirectEntry>
+			orderByComparator) {
+
+		return findByG_T(groupId, type, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns all the redirect entries that the user has permission to view where groupId = &#63; and type = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @return the matching redirect entries that the user has permission to view
+	 */
+	public default java.util.List<RedirectEntry> filterFindByG_T(
+		long groupId, int type) {
+
+		return filterFindByG_T(
+			groupId, type, com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS,
+			com.liferay.portal.kernel.dao.orm.QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the redirect entries that the user has permission to view where groupId = &#63; and type = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.redirect.model.impl.RedirectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param groupId the group ID
+	 * @param type the type
+	 * @param start the lower bound of the range of redirect entries
+	 * @param end the upper bound of the range of redirect entries (not inclusive)
+	 * @return the range of matching redirect entries that the user has permission to view
+	 */
+	public default java.util.List<RedirectEntry> filterFindByG_T(
+		long groupId, int type, int start, int end) {
+
+		return filterFindByG_T(groupId, type, start, end, null);
+	}
+
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-516869485
+// LIFERAY-SERVICE-BUILDER-HASH:1397400661

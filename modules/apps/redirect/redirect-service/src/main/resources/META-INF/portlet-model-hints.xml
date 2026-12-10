@@ -18,10 +18,13 @@
 		<field name="expirationDate" type="Date" />
 		<field name="lastOccurrenceDate" type="Date" />
 		<field name="permanent" type="boolean" />
+		<field name="priority" type="int" />
 		<field name="sourceURL" type="String">
 			<hint-collection name="URL" />
 			<sanitize content-type="text/plain" modes="ALL" />
 		</field>
+		<field name="type" type="int" />
+		<field name="userAgent" type="String" />
 	</model>
 	<model name="com.liferay.redirect.model.RedirectNotFoundEntry">
 		<field name="mvccVersion" type="long" />
