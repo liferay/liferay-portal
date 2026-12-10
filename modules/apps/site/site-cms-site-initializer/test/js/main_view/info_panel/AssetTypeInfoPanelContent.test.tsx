@@ -6,17 +6,24 @@
 import '@testing-library/jest-dom';
 import {SidePanel} from '@clayui/core';
 import {cleanup, render, screen, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import SpaceService from '../../../../src/main/resources/META-INF/resources/js/common/services/SpaceService';
 import {Space} from '../../../../src/main/resources/META-INF/resources/js/common/types/Space';
+import {FDS_EVENT_UPDATE_DISPLAY} from '../../../../src/main/resources/META-INF/resources/js/common/utils/constants';
 import AssetTypeInfoPanelContent from '../../../../src/main/resources/META-INF/resources/js/main_view/info_panel/AssetTypeInfoPanelContent';
 import ObjectEntryService from '../../../../src/main/resources/META-INF/resources/js/main_view/info_panel/services/ObjectEntryService';
+import {executeAsyncItemAction} from '../../../../src/main/resources/META-INF/resources/js/main_view/props_transformer/utils/executeAsyncItemAction';
 import {
 	CONTENT_OBJECT_ENTRY,
 	DOCUMENT_OBJECT_ENTRY,
 	FOLDER_OBJECT_ENTRY,
 } from './mocks';
+
+jest.mock(
+	'../../../../src/main/resources/META-INF/resources/js/main_view/props_transformer/utils/executeAsyncItemAction'
+);
 
 const testObjectEntryData = {
 	data: {
@@ -390,6 +397,105 @@ describe('CMS Asset Type Info Panel', () => {
 		expect(
 			within(breadcrumb).getByRole('button', {name: 'content-folder'})
 		).toBeInTheDocument();
+	});
+
+	describe('subscription', () => {
+		const renderContent = (actions: object) =>
+			render(
+				<SidePanel containerRef={{current: null}}>
+					<AssetTypeInfoPanelContent
+						additionalProps={testAdditionalProps}
+						dataSetId="testDataSetId"
+						items={
+							[
+								{
+									...CONTENT_OBJECT_ENTRY,
+									actions: {
+										...CONTENT_OBJECT_ENTRY.actions,
+										...actions,
+									},
+								},
+							] as any
+						}
+					/>
+				</SidePanel>
+			);
+
+		beforeEach(() => {
+			Liferay.FeatureFlags['LPD-103654'] = true;
+		});
+
+		afterEach(() => {
+			delete Liferay.FeatureFlags['LPD-103654'];
+		});
+
+		it('subscribes to the asset and refreshes the data set', async () => {
+			const originalFire = global.Liferay.fire;
+
+			global.Liferay.fire = jest.fn();
+
+			try {
+				renderContent({
+					subscribe: {href: '/subscribe', method: 'POST'},
+				});
+
+				await userEvent.click(
+					screen.getByRole('button', {name: 'subscribe'})
+				);
+
+				expect(executeAsyncItemAction).toHaveBeenCalledWith(
+					expect.objectContaining({
+						method: 'POST',
+						url: '/subscribe',
+					})
+				);
+
+				const [{refreshData}] = (executeAsyncItemAction as jest.Mock)
+					.mock.calls[0];
+
+				refreshData();
+
+				expect(global.Liferay.fire).toHaveBeenCalledWith(
+					FDS_EVENT_UPDATE_DISPLAY,
+					{id: 'testDataSetId'}
+				);
+			}
+			finally {
+				global.Liferay.fire = originalFire;
+			}
+		});
+
+		it('shows the unsubscribe button for a subscribed asset', () => {
+			renderContent({
+				unsubscribe: {href: '/unsubscribe', method: 'POST'},
+			});
+
+			expect(
+				screen.getByRole('button', {name: 'unsubscribe'})
+			).toBeInTheDocument();
+
+			expect(
+				screen.queryByRole('button', {name: 'subscribe'})
+			).not.toBeInTheDocument();
+		});
+
+		it('renders no subscription button without subscription actions', () => {
+			renderContent({});
+
+			expect(
+				screen.queryByRole('button', {name: /subscribe/})
+			).not.toBeInTheDocument();
+		});
+
+		it('renders no subscription button when the feature flag is disabled', () => {
+			delete Liferay.FeatureFlags['LPD-103654'];
+
+			renderContent({subscribe: {href: '/subscribe', method: 'POST'}});
+
+			expect(
+				screen.queryByRole('button', {name: 'subscribe'})
+			).not.toBeInTheDocument();
+		});
 	});
 
 	describe('user time zone', () => {
