@@ -5,7 +5,7 @@
 
 import '@testing-library/jest-dom';
 import {SidePanel} from '@clayui/core';
-import {cleanup, render, screen, within} from '@testing-library/react';
+import {act, cleanup, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -436,6 +436,7 @@ describe('CMS Asset Type Info Panel', () => {
 
 			try {
 				renderContent({
+					get: {href: '/get', method: 'GET'},
 					subscribe: {href: '/subscribe', method: 'POST'},
 				});
 
@@ -453,7 +454,7 @@ describe('CMS Asset Type Info Panel', () => {
 				const [{refreshData}] = (executeAsyncItemAction as jest.Mock)
 					.mock.calls[0];
 
-				refreshData();
+				await act(() => refreshData());
 
 				expect(global.Liferay.fire).toHaveBeenCalledWith(
 					FDS_EVENT_UPDATE_DISPLAY,
@@ -463,6 +464,39 @@ describe('CMS Asset Type Info Panel', () => {
 			finally {
 				global.Liferay.fire = originalFire;
 			}
+		});
+
+		it('shows the new subscription state when the asset is not refreshed', async () => {
+			ObjectEntryService.getObjectEntry = jest.fn().mockResolvedValue({
+				data: {
+					actions: {
+						unsubscribe: {href: '/unsubscribe', method: 'POST'},
+					},
+				},
+			});
+
+			renderContent({
+				get: {href: '/get', method: 'GET'},
+				subscribe: {href: '/subscribe', method: 'POST'},
+			});
+
+			await userEvent.click(
+				screen.getByRole('button', {name: 'subscribe'})
+			);
+
+			const [{refreshData}] = (executeAsyncItemAction as jest.Mock).mock
+				.calls[0];
+
+			await act(() => refreshData());
+
+			expect(ObjectEntryService.getObjectEntry).toHaveBeenCalledWith(
+				'/get',
+				''
+			);
+
+			expect(
+				screen.getByRole('button', {name: 'unsubscribe'})
+			).toBeInTheDocument();
 		});
 
 		it('shows the unsubscribe button for a subscribed asset', () => {
