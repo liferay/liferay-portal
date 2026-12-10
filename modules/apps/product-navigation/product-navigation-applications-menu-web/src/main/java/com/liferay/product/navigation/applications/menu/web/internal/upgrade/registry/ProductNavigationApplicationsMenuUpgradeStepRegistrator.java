@@ -17,7 +17,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Mario Leandro
  */
 @Component(service = UpgradeStepRegistrator.class)
-public class ProductNavigationApplicationsMenuWebUpgradeStepRegistrator
+public class ProductNavigationApplicationsMenuUpgradeStepRegistrator
 	implements UpgradeStepRegistrator {
 
 	@Override

@@ -37,7 +37,7 @@ import org.junit.runner.RunWith;
  * @author Mario Leandro
  */
 @RunWith(Arquillian.class)
-public class ProductNavigationApplicationsMenuWebUpgradeStepRegistratorTest {
+public class ProductNavigationApplicationsMenuUpgradeStepRegistratorTest {
 
 	@ClassRule
 	@Rule
@@ -128,7 +128,7 @@ public class ProductNavigationApplicationsMenuWebUpgradeStepRegistratorTest {
 	private Role _role;
 
 	@Inject(
-		filter = "component.name=com.liferay.product.navigation.applications.menu.web.internal.upgrade.registry.ProductNavigationApplicationsMenuWebUpgradeStepRegistrator"
+		filter = "component.name=com.liferay.product.navigation.applications.menu.web.internal.upgrade.registry.ProductNavigationApplicationsMenuUpgradeStepRegistrator"
 	)
 	private UpgradeStepRegistrator _upgradeStepRegistrator;
 
