@@ -87,7 +87,7 @@ public class EditRolePermissionsNavigationDisplayContextTest {
 	}
 
 	@Test
-	public void testGetPanelApps() {
+	public void testGetConfigurablePanelApps() {
 		PanelApp panelApp = _mockPanelApp(RandomTestUtil.randomString());
 
 		List<PanelApp> panelApps = Arrays.asList(
@@ -107,7 +107,8 @@ public class EditRolePermissionsNavigationDisplayContextTest {
 		Assert.assertEquals(
 			Arrays.asList(panelApp),
 			ReflectionTestUtil.<List<PanelApp>>invoke(
-				_editRolePermissionsNavigationDisplayContext, "_getPanelApps",
+				_editRolePermissionsNavigationDisplayContext,
+				"_getConfigurablePanelApps",
 				new Class<?>[] {PanelCategory.class}, panelCategory));
 	}
 
