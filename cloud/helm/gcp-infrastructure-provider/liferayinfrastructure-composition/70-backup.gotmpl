@@ -261,7 +261,7 @@ spec:
         encryption:
             defaultKmsKeyName: {{ $cmkKeyId | quote }}
         {{- end }}
-        forceDestroy: {{ $forceDestroy }}
+        forceDestroy: {{ not $deletionProtection }}
         labels:
             {{- merge (dict "is-backup-vault" "true") $labels $backup.vaultTags | toYaml | nindent 12 }}
         lifecycleRule:

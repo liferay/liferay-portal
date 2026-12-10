@@ -24,7 +24,7 @@ spec:
         encryption:
             defaultKmsKeyName: {{ $cmkKeyId }}
         {{- end }}
-        forceDestroy: {{ or $forceDestroy (ne $dataPlane $activeDataPlane) }}
+        forceDestroy: {{ not (and $deletionProtection (eq $dataPlane $activeDataPlane)) }}
         labels:
             {{- merge (dict "active" (eq $dataPlane $activeDataPlane | toString)) $backupTargetLabels $xr.spec.storage.tags | toYaml | nindent 12 }}
         location: {{ $region }}

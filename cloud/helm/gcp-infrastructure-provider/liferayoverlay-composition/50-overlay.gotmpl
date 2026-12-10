@@ -8,7 +8,7 @@ metadata:
     name: {{ printf "%s-overlay-%s" $env.deploymentName (printf "%.18s-%s" $xr.spec.projectId (printf "%s-%s-%s" $env.projectId $env.deploymentName $xr.spec.projectId | sha256sum | trunc 6)) }}
 spec:
     forProvider:
-        forceDestroy: {{ $xr.spec.forceDestroy }}
+        forceDestroy: {{ not $xr.spec.deletionProtection }}
         labels:
             {{- merge (dict "app" "liferay" "deployment-name" $env.deploymentName "project-id" $xr.spec.projectId) $xr.spec.commonTags | toYaml | nindent 12 }}
         location: {{ $env.region }}

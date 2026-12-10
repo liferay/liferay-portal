@@ -1,4 +1,3 @@
-{{- $forceDestroy := $xr.spec.forceDestroy -}}
 {{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
 {{- $namespace := $xr.metadata.namespace -}}
 
@@ -17,7 +16,7 @@ metadata:
     namespace: {{ $namespace }}
 spec:
     forProvider:
-        forceDestroy: {{ $forceDestroy }}
+        forceDestroy: {{ not $xr.spec.deletionProtection }}
         region: {{ $env.region }}
         tags:
             Name: {{ $overlayBucketName }}

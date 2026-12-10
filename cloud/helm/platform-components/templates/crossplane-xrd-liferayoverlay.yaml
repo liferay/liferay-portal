@@ -33,8 +33,8 @@ spec:
                                         type: string
                                     default: {}
                                     type: object
-                                forceDestroy:
-                                    default: false
+                                deletionProtection:
+                                    default: true
                                     type: boolean
                                 orphanOnDelete:
                                     default: false

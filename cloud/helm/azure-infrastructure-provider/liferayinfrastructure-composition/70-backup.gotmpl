@@ -1,5 +1,4 @@
 {{- $anchorDates := dict "Friday" "2024-01-05" "Monday" "2024-01-01" "Saturday" "2024-01-06" "Sunday" "2024-01-07" "Thursday" "2024-01-04" "Tuesday" "2024-01-02" "Wednesday" "2024-01-03" -}}
-{{- $forceDestroy := $xr.spec.forceDestroy -}}
 {{- $isWeekly := eq $backup.frequency "Weekly" -}}
 
 {{- $anchorDate := $isWeekly | ternary (index $anchorDates $backup.dayOfWeek) "2024-01-01" -}}
@@ -250,7 +249,7 @@ spec:
         redundancy: LocallyRedundant
         resourceGroupName: {{ $env.resourceGroupName }}
         retentionDurationInDays: 14
-        softDelete: {{ $forceDestroy | ternary "Off" "On" | quote }}
+        softDelete: {{ $deletionProtection | ternary "On" "Off" | quote }}
         {{- with $backup.vaultTags }}
         tags:
             {{- . | toYaml | nindent 12 }}

@@ -26,10 +26,10 @@ spec:
     {{- end }}
     database:
         {{- $database | toYaml | nindent 8 }}
-    environmentId: {{ .Values.environmentId | quote }}
-    {{- if hasKey .Values "forceDestroy" }}
-    forceDestroy: {{ .Values.forceDestroy }}
+    {{- if hasKey .Values "deletionProtection" }}
+    deletionProtection: {{ .Values.deletionProtection }}
     {{- end }}
+    environmentId: {{ .Values.environmentId | quote }}
     {{- if hasKey .Values "orphanOnDelete" }}
     orphanOnDelete: {{ .Values.orphanOnDelete }}
     {{- end }}

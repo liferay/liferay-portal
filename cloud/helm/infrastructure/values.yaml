@@ -30,7 +30,6 @@ overlayAccess: {}
 overlayBucket:
     commonTags: {}
     enabled: false
-    forceDestroy: false
     orphanOnDelete: false
 persistence:
     storageClassName: ""

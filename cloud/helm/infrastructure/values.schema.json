@@ -212,6 +212,10 @@
 			},
 			"type": "object"
 		},
+		"deletionProtection": {
+			"description": "Blocks deleting the environment and its database, document library and backups.",
+			"type": "boolean"
+		},
 		"enabled": {
 			"description": "Renders the environment's infrastructure.",
 			"type": "boolean"
@@ -431,10 +435,6 @@
 				"string"
 			]
 		},
-		"forceDestroy": {
-			"description": "Deletes cloud resources even when they hold data.",
-			"type": "boolean"
-		},
 		"gateway": {
 			"additionalProperties": false,
 			"description": "The environment's gateway.",
@@ -554,12 +554,12 @@
 					"description": "Tags for the overlay bucket.",
 					"type": "object"
 				},
-				"enabled": {
-					"description": "Creates the overlay bucket.",
+				"deletionProtection": {
+					"description": "Blocks deleting the overlay bucket.",
 					"type": "boolean"
 				},
-				"forceDestroy": {
-					"description": "Deletes the overlay bucket even when it holds objects.",
+				"enabled": {
+					"description": "Creates the overlay bucket.",
 					"type": "boolean"
 				},
 				"orphanOnDelete": {

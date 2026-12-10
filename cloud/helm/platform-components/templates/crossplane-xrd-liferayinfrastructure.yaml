@@ -127,12 +127,12 @@ spec:
                                         version:
                                             type: string
                                     type: object
+                                deletionProtection:
+                                    default: true
+                                    type: boolean
                                 environmentId:
                                     minLength: 1
                                     type: string
-                                forceDestroy:
-                                    default: false
-                                    type: boolean
                                 orphanOnDelete:
                                     default: false
                                     type: boolean

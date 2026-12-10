@@ -13,8 +13,8 @@
 {{- $databaseEngineSettings := get (dict
     "mysql" (dict "adminUsername" "liferay_admin" "defaultVersion" "8.4" "engine" "mysql" "port" 3306)
     "postgresql" (dict "adminUsername" "liferay_database_admin" "defaultVersion" "18" "engine" "postgres" "port" 5432)) $env.databaseEngine -}}
+{{- $deletionProtection := $xr.spec.deletionProtection -}}
 {{- $environmentId := $xr.spec.environmentId -}}
-{{- $forceDestroy := $xr.spec.forceDestroy -}}
 {{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
 {{- $namespace := $xr.metadata.namespace -}}
 {{- $opensearch := $xr.spec.search.opensearch -}}

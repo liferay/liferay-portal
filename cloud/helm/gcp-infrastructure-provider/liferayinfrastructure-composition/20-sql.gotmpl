@@ -158,7 +158,7 @@ metadata:
 spec:
     forProvider:
         databaseVersion: {{ $databaseVersion }}
-        deletionProtection: {{ and (not $forceDestroy) (eq $dataPlane $activeDataPlane) }}
+        deletionProtection: {{ and $deletionProtection (eq $dataPlane $activeDataPlane) }}
         {{- if $cmkEnabled }}
         encryptionKeyName: {{ $cmkKeyId }}
         {{- end }}

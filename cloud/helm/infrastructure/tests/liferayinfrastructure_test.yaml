@@ -41,7 +41,7 @@ tests:
             -   isEmpty:
                     path: spec.backup
             -   notExists:
-                    path: spec.forceDestroy
+                    path: spec.deletionProtection
             -   notExists:
                     path: spec.orphanOnDelete
             -   notExists:
@@ -81,14 +81,14 @@ tests:
         it: Omits the common tags when none are set
     -   asserts:
             -   equal:
-                    path: spec.forceDestroy
+                    path: spec.deletionProtection
                     value: false
             -   equal:
                     path: spec.orphanOnDelete
                     value: false
-        it: Passes forceDestroy and orphanOnDelete through whenever they are set
+        it: Passes deletionProtection and orphanOnDelete through whenever they are set
         set:
-            forceDestroy: false
+            deletionProtection: false
             orphanOnDelete: false
     -   asserts:
             -   equal:

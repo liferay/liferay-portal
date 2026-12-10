@@ -14,6 +14,7 @@
 
 {{- $backup := $xr.spec.backup -}}
 {{- $cmkEnabled := $xr.spec.cmk.enabled -}}
+{{- $deletionProtection := $xr.spec.deletionProtection -}}
 {{- $environmentId := $xr.spec.environmentId -}}
 {{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
 {{- $namespace := $xr.metadata.namespace -}}

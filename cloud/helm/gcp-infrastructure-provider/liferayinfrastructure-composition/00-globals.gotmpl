@@ -16,8 +16,8 @@
 {{- $databaseBootstrapEmail := dig "database-bootstrap-gsa" "resource" "status" "atProvider" "email" "" $observedResources -}}
 {{- $databaseBootstrapMember := dig "database-bootstrap-gsa" "resource" "status" "atProvider" "member" "" $observedResources -}}
 {{- $databaseInstanceNamePrefix := printf "%s-db-instance-" $xr.metadata.name -}}
+{{- $deletionProtection := $xr.spec.deletionProtection -}}
 {{- $environmentId := $xr.spec.environmentId -}}
-{{- $forceDestroy := $xr.spec.forceDestroy -}}
 {{- $gsaEmail := dig "liferay-gsa" "resource" "status" "atProvider" "email" "" $observedResources -}}
 {{- $gsaMember := dig "liferay-gsa" "resource" "status" "atProvider" "member" "" $observedResources -}}
 {{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}

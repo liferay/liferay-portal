@@ -13,7 +13,9 @@ spec:
     commonTags:
         {{- . | toYaml | nindent 8 }}
     {{- end }}
-    forceDestroy: {{ $overlayBucket.forceDestroy }}
+    {{- if hasKey $overlayBucket "deletionProtection" }}
+    deletionProtection: {{ $overlayBucket.deletionProtection }}
+    {{- end }}
     orphanOnDelete: {{ $overlayBucket.orphanOnDelete }}
     projectId: {{ .Values.projectId | quote }}
 {{- end -}}

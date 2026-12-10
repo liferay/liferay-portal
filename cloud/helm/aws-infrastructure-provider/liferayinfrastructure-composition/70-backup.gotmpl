@@ -89,7 +89,7 @@ metadata:
     name: {{ $baseName }}-backup-vault
 spec:
     forProvider:
-        forceDestroy: {{ $forceDestroy }}
+        forceDestroy: {{ not $deletionProtection }}
         {{- if $cmkEnabled }}
         kmsKeyArnSelector:
             matchLabels:

@@ -43,7 +43,7 @@ spec:
                 dataPlane: {{ $dataPlane }}
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-        deletionProtection: {{ and (not $forceDestroy) (eq $dataPlane $activeDataPlane) }}
+        deletionProtection: {{ and $deletionProtection (eq $dataPlane $activeDataPlane) }}
         engine: {{ $databaseEngineSettings.engine }}
         engineVersion: {{ $database.version | default $databaseEngineSettings.defaultVersion | quote }}
         iamDatabaseAuthenticationEnabled: true

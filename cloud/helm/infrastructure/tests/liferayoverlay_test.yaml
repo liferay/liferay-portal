@@ -24,9 +24,23 @@ tests:
         set:
             overlayBucket.enabled: true
     -   asserts:
+            -   notExists:
+                    path: spec.deletionProtection
+        it: Omits deletionProtection when it is unset
+        set:
+            overlayBucket.enabled: true
+    -   asserts:
             -   hasDocuments:
                     count: 0
         it: Omits the LiferayOverlay when the overlay bucket is disabled
+    -   asserts:
+            -   equal:
+                    path: spec.deletionProtection
+                    value: false
+        it: Passes deletionProtection through when it is set
+        set:
+            overlayBucket.deletionProtection: false
+            overlayBucket.enabled: true
     -   asserts:
             -   hasDocuments:
                     count: 1
