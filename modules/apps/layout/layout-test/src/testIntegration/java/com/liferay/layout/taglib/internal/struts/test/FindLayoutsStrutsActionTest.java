@@ -39,13 +39,14 @@ public class FindLayoutsStrutsActionTest {
 	@Test
 	@TestInfo("LPD-119255")
 	public void testExecuteContentType() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
+		Group group = GroupTestUtil.addGroup();
+
 		mockHttpServletRequest.setParameter(
 			"groupId", String.valueOf(group.getGroupId()));
+
 		mockHttpServletRequest.setParameter(
 			"keywords", RandomTestUtil.randomString());
 
