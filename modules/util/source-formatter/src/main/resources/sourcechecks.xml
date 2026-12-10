@@ -488,6 +488,10 @@
 			<category name="Performance" />
 			<description name="Checks if performance can be improved by using different methods that can be used by collections." />
 		</check>
+		<check name="BlankPropertyToStringCheck">
+			<category name="Styling" />
+			<description name="Checks that `StringUtil.merge` is used instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name." />
+		</check>
 		<check name="BouncyCastleFIPSCheck">
 			<category name="Bug Prevention" />
 			<description name="Finds imports of non-FIPS BouncyCastle packages." />
@@ -1285,6 +1289,10 @@
 		<check name="ArrayCheck">
 			<category name="Performance" />
 			<description name="Checks if performance can be improved by using different methods that can be used by collections." />
+		</check>
+		<check name="BlankPropertyToStringCheck">
+			<category name="Styling" />
+			<description name="Checks that `StringUtil.merge` is used instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name." />
 		</check>
 		<check name="EmptyCollectionCheck">
 			<category name="Styling" />

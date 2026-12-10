@@ -14,6 +14,7 @@ BNDLineBreaksCheck | .bnd | Finds missing and unnecessary line breaks in `.bnd` 
 BNDRunInstructionsOrderCheck | .bndrun | Sorts definition keys alphabetically. |
 BNDStylingCheck | .bnd | Applies rules to enforce consistency in code style. |
 BNDWhitespaceCheck | .bnd | Finds missing and unnecessary whitespace in `.bnd` files. |
+[BlankPropertyToStringCheck](check/blank_property_to_string_check.md#blankpropertytostringcheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `StringUtil.merge` is used instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name. |
 CSSCommentsCheck | .css or .scss | Validates comments in `.css` files. |
 CSSImportsCheck | .css or .scss | Sorts and groups imports in `.css` files. |
 CSSPropertiesOrderCheck | .css or .scss | Sorts properties in `.css` files. |
