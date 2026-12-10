@@ -83,16 +83,12 @@ const ParametersSummary = () => {
 	return (
 		<SidebarPanel panelTitle={Liferay.Language.get('parameters')}>
 			{!!parameters.length && (
-				<table className="table table-autofit table-list">
+				<table className="parameters-table table table-list">
 					<thead>
 						<tr>
-							<th className="table-cell-expand">
-								{Liferay.Language.get('parameter')}
-							</th>
+							<th>{Liferay.Language.get('parameter')}</th>
 
-							<th className="table-cell-expand">
-								{Liferay.Language.get('value')}
-							</th>
+							<th>{Liferay.Language.get('value')}</th>
 
 							<th />
 						</tr>
@@ -101,13 +97,9 @@ const ParametersSummary = () => {
 					<tbody>
 						{parameters.map(({name, value}, index) => (
 							<tr key={name}>
-								<td className="table-cell-expand text-break">
-									{name}
-								</td>
+								<td className="text-break">{name}</td>
 
-								<td className="table-cell-expand text-break">
-									{value}
-								</td>
+								<td className="text-break">{value}</td>
 
 								<td>
 									<ClayDropDownWithItems

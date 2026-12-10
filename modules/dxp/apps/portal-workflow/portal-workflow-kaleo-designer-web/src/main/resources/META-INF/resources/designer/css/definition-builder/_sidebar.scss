@@ -180,6 +180,29 @@
 		}
 	}
 
+	.parameters-table {
+		table-layout: fixed;
+
+		td,
+		th {
+			padding-left: 8px;
+			padding-right: 8px;
+		}
+
+		td:last-child {
+			padding-left: 0;
+			padding-right: 4px;
+		}
+
+		th:last-child {
+			width: 40px;
+		}
+
+		th:nth-child(2) {
+			width: 26%;
+		}
+	}
+
 	.spaced-items {
 		align-items: center;
 		display: flex;
