@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.license.LicenseInfo;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * @author Amos Fong
@@ -34,25 +33,6 @@ public interface LicenseManager {
 
 	public Date getAppExpirationDate(App app);
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public List<Map<String, String>> getClusterLicenseProperties(
-		String clusterNodeId);
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public String getHostName();
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public Set<String> getIpAddresses();
-
 	public LicenseInfo getLicenseInfo(String productId);
 
 	public List<Map<String, String>> getLicenseProperties();
@@ -62,12 +42,6 @@ public interface LicenseManager {
 	public int getLicenseState(Map<String, String> licenseProperties);
 
 	public int getLicenseState(String productId);
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
-	public Set<String> getMacAddresses();
 
 	public boolean isAppEnabled(App app);
 

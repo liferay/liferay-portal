@@ -9,13 +9,10 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.license.LicenseInfo;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManager;
-import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.util.LicenseUtil;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * @author Amos Fong
@@ -29,23 +26,6 @@ public class DefaultLicenseManagerImpl implements LicenseManager {
 	@Override
 	public Date getAppExpirationDate(App app) {
 		return null;
-	}
-
-	@Override
-	public List<Map<String, String>> getClusterLicenseProperties(
-		String clusterNodeId) {
-
-		return null;
-	}
-
-	@Override
-	public String getHostName() {
-		return PortalUtil.getComputerName();
-	}
-
-	@Override
-	public Set<String> getIpAddresses() {
-		return LicenseUtil.getIpAddresses();
 	}
 
 	@Override
@@ -71,11 +51,6 @@ public class DefaultLicenseManagerImpl implements LicenseManager {
 	@Override
 	public int getLicenseState(String productId) {
 		throw new UnsupportedOperationException();
-	}
-
-	@Override
-	public Set<String> getMacAddresses() {
-		return LicenseUtil.getMacAddresses();
 	}
 
 	@Override

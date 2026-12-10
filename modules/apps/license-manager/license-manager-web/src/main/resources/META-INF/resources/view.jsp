@@ -21,20 +21,26 @@
 	%>'
 />
 
-<clay:container-fluid
-	cssClass="container-form-lg"
->
-	<clay:sheet
-		size="fluid"
+<%
+String entitlementActivationPath = (String)request.getAttribute(LicenseManagerWebKeys.ENTITLEMENT_ACTIVATION_PATH);
+%>
+
+<c:if test="<%= entitlementActivationPath != null %>">
+	<clay:container-fluid
+		cssClass="container-form-lg"
 	>
-		<iframe allowTransparency="true" class="border-0 w-100" frameborder="0" id="<portlet:namespace />iframe" scrolling="no" src="<%= themeDisplay.getPathMain() + (String)request.getAttribute(LicenseManagerWebKeys.ENTITLEMENT_ACTIVATION_PATH) %>?p_l_id=<%= themeDisplay.getPlid() %>&p_p_state=pop_up"></iframe>
-	</clay:sheet>
-</clay:container-fluid>
+		<clay:sheet
+			size="fluid"
+		>
+			<iframe allowTransparency="true" class="border-0 w-100" frameborder="0" id="<portlet:namespace />iframe" scrolling="no" src="<%= themeDisplay.getPathMain() + entitlementActivationPath %>?p_l_id=<%= themeDisplay.getPlid() %>&p_p_state=pop_up"></iframe>
+		</clay:sheet>
+	</clay:container-fluid>
 
-<aui:script use="aui-autosize-iframe">
-	var iframe = A.one('#<portlet:namespace />iframe');
+	<aui:script use="aui-autosize-iframe">
+		var iframe = A.one('#<portlet:namespace />iframe');
 
-	if (iframe) {
-		iframe.plug(A.Plugin.AutosizeIframe);
-	}
-</aui:script>
+		if (iframe) {
+			iframe.plug(A.Plugin.AutosizeIframe);
+		}
+	</aui:script>
+</c:if>
