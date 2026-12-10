@@ -363,9 +363,6 @@
 	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityModelArgumentsResolver" id="com.liferay.portlet.social.service.persistence.impl.SocialActivityModelArgumentsResolver" />
 	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityPersistenceImpl" id="com.liferay.social.kernel.service.persistence.SocialActivityPersistence" />
 	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityFinderImpl" id="com.liferay.social.kernel.service.persistence.SocialActivityFinder" />
-	<bean class="com.liferay.portlet.social.service.impl.SocialActivityAchievementLocalServiceImpl" id="com.liferay.social.kernel.service.SocialActivityAchievementLocalService" />
-	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityAchievementModelArgumentsResolver" id="com.liferay.portlet.social.service.persistence.impl.SocialActivityAchievementModelArgumentsResolver" />
-	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityAchievementPersistenceImpl" id="com.liferay.social.kernel.service.persistence.SocialActivityAchievementPersistence" />
 	<bean class="com.liferay.portlet.social.service.impl.SocialActivityCounterLocalServiceImpl" id="com.liferay.social.kernel.service.SocialActivityCounterLocalService" />
 	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityCounterModelArgumentsResolver" id="com.liferay.portlet.social.service.persistence.impl.SocialActivityCounterModelArgumentsResolver" />
 	<bean class="com.liferay.portlet.social.service.persistence.impl.SocialActivityCounterPersistenceImpl" id="com.liferay.social.kernel.service.persistence.SocialActivityCounterPersistence" />

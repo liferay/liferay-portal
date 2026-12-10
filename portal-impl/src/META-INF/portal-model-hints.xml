@@ -1870,17 +1870,6 @@
 		</field>
 		<field name="receiverUserId" type="long" />
 	</model>
-	<model name="com.liferay.social.kernel.model.SocialActivityAchievement">
-		<field name="mvccVersion" type="long" />
-		<field name="ctCollectionId" type="long" />
-		<field name="activityAchievementId" type="long" />
-		<field name="groupId" type="long" />
-		<field name="companyId" type="long" />
-		<field name="userId" type="long" />
-		<field name="createDate" type="long" />
-		<field name="name" type="String" />
-		<field name="firstInGroup" type="boolean" />
-	</model>
 	<model name="com.liferay.social.kernel.model.SocialActivityCounter">
 		<field name="mvccVersion" type="long" />
 		<field name="ctCollectionId" type="long" />
