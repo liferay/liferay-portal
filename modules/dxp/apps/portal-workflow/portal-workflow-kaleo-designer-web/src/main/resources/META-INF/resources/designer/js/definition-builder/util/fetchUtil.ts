@@ -108,6 +108,18 @@ export function retrieveMCPServers(
 	);
 }
 
+export function retrieveModelProviderModelParameters(
+	modelProviderExternalReferenceCode: string
+) {
+	return fetch(
+		`${window.location.origin}${contextUrl}${aiHubBaseURL}/v1.0/model-providers/by-external-reference-code/${encodeURIComponent(modelProviderExternalReferenceCode)}/model-parameters`,
+		{
+			headers: HEADERS,
+			method: 'GET',
+		}
+	);
+}
+
 export function retrieveModelProviderModels(
 	modelProviderExternalReferenceCode: string
 ) {

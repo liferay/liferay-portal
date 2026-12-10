@@ -9,6 +9,8 @@ import ClayModal, {useModal} from '@clayui/modal';
 import PropTypes from 'prop-types';
 import React, {useState} from 'react';
 
+import getModelParameterValueError from '../../../../../util/getModelParameterValueError';
+
 const FieldFeedback = ({message}) => (
 	<ClayForm.FeedbackGroup>
 		<ClayForm.FeedbackItem>
@@ -19,7 +21,13 @@ const FieldFeedback = ({message}) => (
 	</ClayForm.FeedbackGroup>
 );
 
-const ParameterModal = ({onClose, onSave, parameter, parameterNames}) => {
+const ParameterModal = ({
+	modelParameters,
+	onClose,
+	onSave,
+	parameter,
+	parameterNames,
+}) => {
 	const [name, setName] = useState(parameter?.name ?? '');
 	const [submitted, setSubmitted] = useState(false);
 	const [value, setValue] = useState(parameter?.value ?? '');
@@ -40,19 +48,35 @@ const ParameterModal = ({onClose, onSave, parameter, parameterNames}) => {
 		nameError = Liferay.Language.get('this-parameter-is-already-set');
 	}
 
-	const valueError =
-		submitted && !value.trim()
-			? Liferay.Language.get('this-field-is-required')
-			: null;
+	const trimmedValue = value.trim();
+
+	const modelParameter = modelParameters.find(
+		(currentModelParameter) => currentModelParameter.name === trimmedName
+	);
+
+	let valueError = null;
+
+	if (submitted && !trimmedValue) {
+		valueError = Liferay.Language.get('this-field-is-required');
+	}
+	else if (submitted && modelParameter) {
+		valueError = getModelParameterValueError(modelParameter, trimmedValue);
+	}
 
 	const save = () => {
 		setSubmitted(true);
 
-		if (!trimmedName || duplicated || !value.trim()) {
+		if (
+			!trimmedName ||
+			duplicated ||
+			!trimmedValue ||
+			(modelParameter &&
+				getModelParameterValueError(modelParameter, trimmedValue))
+		) {
 			return;
 		}
 
-		onSave({name: trimmedName, value: value.trim()});
+		onSave({name: trimmedName, value: trimmedValue});
 	};
 
 	return (
@@ -119,6 +143,14 @@ const ParameterModal = ({onClose, onSave, parameter, parameterNames}) => {
 };
 
 ParameterModal.propTypes = {
+	modelParameters: PropTypes.arrayOf(
+		PropTypes.shape({
+			max: PropTypes.number,
+			min: PropTypes.number,
+			name: PropTypes.string,
+			type: PropTypes.string,
+		})
+	).isRequired,
 	onClose: PropTypes.func.isRequired,
 	onSave: PropTypes.func.isRequired,
 	parameter: PropTypes.shape({
