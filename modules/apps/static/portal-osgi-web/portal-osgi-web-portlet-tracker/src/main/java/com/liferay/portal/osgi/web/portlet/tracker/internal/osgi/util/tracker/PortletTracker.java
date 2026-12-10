@@ -13,7 +13,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.application.type.ApplicationType;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.concurrent.SystemExecutorServiceUtil;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.configuration.ConfigurationFactoryUtil;
@@ -93,7 +92,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.FutureTask;
-import java.util.function.Supplier;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -113,141 +111,39 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 @Component(service = {})
 public class PortletTracker
 	implements ServiceTrackerCustomizer
-		<Portlet, Supplier<com.liferay.portal.kernel.model.Portlet>> {
+		<Portlet, PortletTracker.PortletModelHolder> {
 
 	@Override
-	public Supplier<com.liferay.portal.kernel.model.Portlet> addingService(
+	public PortletModelHolder addingService(
 		ServiceReference<Portlet> serviceReference) {
 
-		Portlet portlet = _bundleContext.getService(serviceReference);
-
-		if (portlet == null) {
-			return null;
-		}
-
-		String portletName = (String)serviceReference.getProperty(
-			"jakarta.portlet.name");
-
-		if (Validator.isNull(portletName)) {
-			Class<?> clazz = portlet.getClass();
-
-			portletName = clazz.getName();
-		}
-
-		String portletId = StringUtil.replace(
-			portletName, new char[] {'.', '$'}, new char[] {'_', '_'});
-
-		portletId = _portal.getJsSafePortletId(portletId);
-
-		if (portletId.length() >
-				PortletIdCodec.PORTLET_INSTANCE_KEY_MAX_LENGTH) {
-
-			_log.error(
-				StringBundler.concat(
-					"Portlet ID ", portletId, " has more than ",
-					PortletIdCodec.PORTLET_INSTANCE_KEY_MAX_LENGTH,
-					" characters"));
-
-			_bundleContext.ungetService(serviceReference);
-
-			return null;
-		}
-
-		com.liferay.portal.kernel.model.Portlet portletModel =
-			_portletLocalService.getPortletById(portletId);
-
-		if (portletModel != null) {
-			_log.error("Portlet id " + portletId + " is already in use");
-
-			_bundleContext.ungetService(serviceReference);
-
-			return null;
-		}
-
-		if (_log.isInfoEnabled()) {
-			_log.info("Adding " + serviceReference);
-		}
-
-		String finalPortletName = portletName;
-		String finalPortletId = portletId;
-
 		FutureTask<com.liferay.portal.kernel.model.Portlet> futureTask =
-			new FutureTask<>(
-				new CompanyInheritableThreadLocalCallable<>(
-					() -> {
-						com.liferay.portal.kernel.model.Portlet
-							addedPortletModel = _addingPortlet(
-								serviceReference, portlet, finalPortletName,
-								finalPortletId);
+			_addingService(serviceReference);
 
-						if (addedPortletModel == null) {
-							_bundleContext.ungetService(serviceReference);
-						}
-
-						return addedPortletModel;
-					}));
-
-		if (_parallel && Validator.isNull(PrincipalThreadLocal.getName()) &&
-			GetterUtil.getBoolean(
-				serviceReference.getProperty(
-					"com.liferay.portlet.deploy.parallel"),
-				true)) {
-
-			ExecutorService executorService =
-				SystemExecutorServiceUtil.getExecutorService();
-
-			executorService.submit(futureTask);
-		}
-		else {
-			futureTask.run();
+		if (futureTask == null) {
+			return null;
 		}
 
-		return () -> {
-			try {
-				return futureTask.get();
-			}
-			catch (Exception exception) {
-				return ReflectionUtil.throwException(exception);
-			}
-		};
+		return new PortletModelHolder(futureTask);
 	}
 
 	@Override
 	public void modifiedService(
 		ServiceReference<Portlet> serviceReference,
-		Supplier<com.liferay.portal.kernel.model.Portlet>
-			portletModelSupplier) {
+		PortletModelHolder portletModelHolder) {
 
-		com.liferay.portal.kernel.model.Portlet portletModel =
-			portletModelSupplier.get();
+		removedService(serviceReference, portletModelHolder);
 
-		removedService(serviceReference, portletModelSupplier);
-
-		Supplier<com.liferay.portal.kernel.model.Portlet>
-			newPortletModelSupplier = addingService(serviceReference);
-
-		if (newPortletModelSupplier == null) {
-			return;
-		}
-
-		com.liferay.portal.kernel.model.Portlet newPortletModel =
-			newPortletModelSupplier.get();
-
-		if (newPortletModel == null) {
-			return;
-		}
-
-		_beanProperties.copyProperties(newPortletModel, portletModel);
+		portletModelHolder._setFutureTask(_addingService(serviceReference));
 	}
 
 	@Override
 	public void removedService(
 		ServiceReference<Portlet> serviceReference,
-		Supplier<com.liferay.portal.kernel.model.Portlet>
-			portletModelSupplier) {
+		PortletModelHolder portletModelHolder) {
 
 		com.liferay.portal.kernel.model.Portlet portletModel =
-			portletModelSupplier.get();
+			portletModelHolder._getPortletModel();
 
 		if (portletModel == null) {
 			return;
@@ -315,6 +211,41 @@ public class PortletTracker
 		}
 
 		serviceRegistrations.removeServiceReference(serviceReference);
+	}
+
+	public static class PortletModelHolder {
+
+		private PortletModelHolder(
+			FutureTask<com.liferay.portal.kernel.model.Portlet> futureTask) {
+
+			_futureTask = futureTask;
+		}
+
+		private com.liferay.portal.kernel.model.Portlet _getPortletModel() {
+			FutureTask<com.liferay.portal.kernel.model.Portlet> futureTask =
+				_futureTask;
+
+			if (futureTask == null) {
+				return null;
+			}
+
+			try {
+				return futureTask.get();
+			}
+			catch (Exception exception) {
+				return ReflectionUtil.throwException(exception);
+			}
+		}
+
+		private void _setFutureTask(
+			FutureTask<com.liferay.portal.kernel.model.Portlet> futureTask) {
+
+			_futureTask = futureTask;
+		}
+
+		private volatile FutureTask<com.liferay.portal.kernel.model.Portlet>
+			_futureTask;
+
 	}
 
 	@Activate
@@ -470,6 +401,95 @@ public class PortletTracker
 
 			return null;
 		}
+	}
+
+	private FutureTask<com.liferay.portal.kernel.model.Portlet> _addingService(
+		ServiceReference<Portlet> serviceReference) {
+
+		Portlet portlet = _bundleContext.getService(serviceReference);
+
+		if (portlet == null) {
+			return null;
+		}
+
+		String portletName = (String)serviceReference.getProperty(
+			"jakarta.portlet.name");
+
+		if (Validator.isNull(portletName)) {
+			Class<?> clazz = portlet.getClass();
+
+			portletName = clazz.getName();
+		}
+
+		String portletId = StringUtil.replace(
+			portletName, new char[] {'.', '$'}, new char[] {'_', '_'});
+
+		portletId = _portal.getJsSafePortletId(portletId);
+
+		if (portletId.length() >
+				PortletIdCodec.PORTLET_INSTANCE_KEY_MAX_LENGTH) {
+
+			_log.error(
+				StringBundler.concat(
+					"Portlet ID ", portletId, " has more than ",
+					PortletIdCodec.PORTLET_INSTANCE_KEY_MAX_LENGTH,
+					" characters"));
+
+			_bundleContext.ungetService(serviceReference);
+
+			return null;
+		}
+
+		com.liferay.portal.kernel.model.Portlet portletModel =
+			_portletLocalService.getPortletById(portletId);
+
+		if (portletModel != null) {
+			_log.error("Portlet ID " + portletId + " is already in use");
+
+			_bundleContext.ungetService(serviceReference);
+
+			return null;
+		}
+
+		if (_log.isInfoEnabled()) {
+			_log.info("Adding " + serviceReference);
+		}
+
+		String finalPortletName = portletName;
+		String finalPortletId = portletId;
+
+		FutureTask<com.liferay.portal.kernel.model.Portlet> futureTask =
+			new FutureTask<>(
+				new CompanyInheritableThreadLocalCallable<>(
+					() -> {
+						com.liferay.portal.kernel.model.Portlet
+							addedPortletModel = _addingPortlet(
+								serviceReference, portlet, finalPortletName,
+								finalPortletId);
+
+						if (addedPortletModel == null) {
+							_bundleContext.ungetService(serviceReference);
+						}
+
+						return addedPortletModel;
+					}));
+
+		if (_parallel && Validator.isNull(PrincipalThreadLocal.getName()) &&
+			GetterUtil.getBoolean(
+				serviceReference.getProperty(
+					"com.liferay.portlet.deploy.parallel"),
+				true)) {
+
+			ExecutorService executorService =
+				SystemExecutorServiceUtil.getExecutorService();
+
+			executorService.submit(futureTask);
+		}
+		else {
+			futureTask.run();
+		}
+
+		return futureTask;
 	}
 
 	private com.liferay.portal.kernel.model.Portlet _buildPortletModel(
@@ -1451,9 +1471,6 @@ public class PortletTracker
 				String.valueOf(WindowState.MAXIMIZED),
 				String.valueOf(WindowState.MINIMIZED),
 				String.valueOf(WindowState.NORMAL)));
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	private BundleContext _bundleContext;
 
