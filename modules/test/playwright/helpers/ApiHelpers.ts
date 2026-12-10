@@ -36,6 +36,7 @@ import {HeadlessCommerceAdminOrderAttachmentApiHelper} from './HeadlessCommerceA
 import {HeadlessCommerceAdminPaymentApiHelper} from './HeadlessCommerceAdminPaymentApiHelper';
 import {HeadlessCommerceAdminPricingApiHelper} from './HeadlessCommerceAdminPricingApiHelper';
 import {HeadlessCommerceAdminShipmentApiHelper} from './HeadlessCommerceAdminShipmentApiHelper';
+import {HeadlessCommerceAdminSiteSettingApiHelper} from './HeadlessCommerceAdminSiteSettingApiHelper';
 import {HeadlessCommerceDeliveryCartApiHelper} from './HeadlessCommerceDeliveryCartApiHelper';
 import {HeadlessCommerceDeliveryCatalogApiHelper} from './HeadlessCommerceDeliveryCatalogApiHelper';
 import {HeadlessCommerceReturnApiHelper} from './HeadlessCommerceReturnApiHelper';
@@ -61,7 +62,9 @@ import {JSONWebServicesCalendarApiHelper} from './json-web-services/JSONWebServi
 import {JSONWebServicesCalendarResourceApiHelper} from './json-web-services/JSONWebServicesCalendarResourceApiHelper';
 import {JSONWebServicesClassNameApiHelper} from './json-web-services/JSONWebServicesClassNameApiHelper';
 import {JSONWebServicesClientExtensionApiHelper} from './json-web-services/JSONWebServicesClientExtensionApiHelper';
+import {JSONWebServicesCommerceChannelApiHelper} from './json-web-services/JSONWebServicesCommerceChannelApiHelper';
 import {JSONWebServicesCommercePaymentMethodGroupRelApiHelper} from './json-web-services/JSONWebServicesCommercePaymentMethodGroupRelApiHelper';
+import {JSONWebServicesCommerceShippingMethodApiHelper} from './json-web-services/JSONWebServicesCommerceShippingMethodApiHelper';
 import {JSONWebServicesCompanyApiHelper} from './json-web-services/JSONWebServicesCompanyApiHelper';
 import {JSONWebServicesDDMApiHelper} from './json-web-services/JSONWebServicesDDMApiHelper';
 import {JSONWebServicesDepotApiHelper} from './json-web-services/JSONWebServicesDepotApiHelper';
@@ -120,6 +123,7 @@ export class ApiHelpers extends BaseApiHelpers {
 	readonly headlessCommerceAdminPaymentApiHelper: HeadlessCommerceAdminPaymentApiHelper;
 	readonly headlessCommerceAdminPricing: HeadlessCommerceAdminPricingApiHelper;
 	readonly headlessCommerceAdminShipment: HeadlessCommerceAdminShipmentApiHelper;
+	readonly headlessCommerceAdminSiteSetting: HeadlessCommerceAdminSiteSettingApiHelper;
 	readonly headlessCommerceDeliveryCart: HeadlessCommerceDeliveryCartApiHelper;
 	readonly headlessCommerceDeliveryCatalog: HeadlessCommerceDeliveryCatalogApiHelper;
 	readonly headlessCommerceReturn: HeadlessCommerceReturnApiHelper;
@@ -136,7 +140,9 @@ export class ApiHelpers extends BaseApiHelpers {
 	readonly jsonWebServicesCalendarResource: JSONWebServicesCalendarResourceApiHelper;
 	readonly jsonWebServicesClassName: JSONWebServicesClassNameApiHelper;
 	readonly jsonWebServicesClientExtension: JSONWebServicesClientExtensionApiHelper;
+	readonly jsonWebServicesCommerceChannel: JSONWebServicesCommerceChannelApiHelper;
 	readonly jsonWebServicesCommercePaymentMethodGroupRel: JSONWebServicesCommercePaymentMethodGroupRelApiHelper;
+	readonly jsonWebServicesCommerceShippingMethod: JSONWebServicesCommerceShippingMethodApiHelper;
 	readonly jsonWebServicesCompany: JSONWebServicesCompanyApiHelper;
 	readonly jsonWebServicesDDM: JSONWebServicesDDMApiHelper;
 	readonly jsonWebServicesDepot: JSONWebServicesDepotApiHelper;
@@ -213,6 +219,8 @@ export class ApiHelpers extends BaseApiHelpers {
 			new HeadlessCommerceAdminPricingApiHelper(this);
 		this.headlessCommerceAdminShipment =
 			new HeadlessCommerceAdminShipmentApiHelper(this);
+		this.headlessCommerceAdminSiteSetting =
+			new HeadlessCommerceAdminSiteSettingApiHelper(this);
 		this.headlessCommerceDeliveryCart =
 			new HeadlessCommerceDeliveryCartApiHelper(this);
 		this.headlessCommerceDeliveryCatalog =
@@ -245,8 +253,12 @@ export class ApiHelpers extends BaseApiHelpers {
 		);
 		this.jsonWebServicesClientExtension =
 			new JSONWebServicesClientExtensionApiHelper(this);
+		this.jsonWebServicesCommerceChannel =
+			new JSONWebServicesCommerceChannelApiHelper(this);
 		this.jsonWebServicesCommercePaymentMethodGroupRel =
 			new JSONWebServicesCommercePaymentMethodGroupRelApiHelper(this);
+		this.jsonWebServicesCommerceShippingMethod =
+			new JSONWebServicesCommerceShippingMethodApiHelper(this);
 		this.jsonWebServicesCompany = new JSONWebServicesCompanyApiHelper(this);
 		this.jsonWebServicesDDM = new JSONWebServicesDDMApiHelper(this);
 		this.jsonWebServicesDepot = new JSONWebServicesDepotApiHelper(this);
@@ -392,6 +404,11 @@ export class DataApiHelpers extends ApiHelpers {
 		}
 		else if (item.type === 'listTypeDefinition') {
 			await this.listTypeAdmin.deleteListTypeDefinition(item.id);
+		}
+		else if (item.type === 'measurementUnit') {
+			await this.headlessCommerceAdminSiteSetting.deleteMeasurementUnit(
+				item.id
+			);
 		}
 		else if (item.type === 'navigationMenu') {
 			const [

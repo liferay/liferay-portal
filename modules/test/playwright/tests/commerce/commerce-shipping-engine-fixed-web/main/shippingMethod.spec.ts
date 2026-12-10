@@ -501,3 +501,118 @@ test(
 		).toBeVisible();
 	}
 );
+
+test(
+	'Shipping option setting shows the weight unit and the currency code as text',
+	{tag: ['@LPD-119706', '@LPD-119707', '@LPD-119708', '@LPD-119709']},
+	async ({apiHelpers, commerceShippingFixedOptionRelPage, site}) => {
+		const {channel, commerceChannel, shippingOptionName} =
+			await test.step('Add a shipping option to a channel', async () => {
+				const channel =
+					await apiHelpers.headlessCommerceAdminChannel.postChannel({
+						siteGroupId: site.id,
+					});
+
+				const commerceChannel =
+					await apiHelpers.jsonWebServicesCommerceChannel.getCommerceChannel(
+						channel.id
+					);
+
+				const commerceChannelGroup =
+					await apiHelpers.jsonWebServicesGroup.getGroupByKey(
+						commerceChannel.companyId,
+						String(channel.id)
+					);
+
+				const commerceShippingMethod =
+					await apiHelpers.jsonWebServicesCommerceShippingMethod.addCommerceShippingMethod(
+						'by-weight',
+						Number(commerceChannelGroup.groupId),
+						getRandomString()
+					);
+
+				const shippingOptionName = getRandomString();
+
+				await apiHelpers.jsonWebServicesCommerceShippingMethod.addCommerceShippingFixedOption(
+					commerceShippingMethod,
+					shippingOptionName
+				);
+
+				return {channel, commerceChannel, shippingOptionName};
+			});
+
+		const addURL =
+			await test.step('Get the URL of the shipping option setting form', () =>
+				commerceShippingFixedOptionRelPage.getAddURL(
+					channel.name,
+					shippingOptionName
+				));
+
+		const {
+			currencyCode,
+			primaryWeightMeasurementUnit,
+			weightMeasurementUnitName,
+		} =
+			await test.step('Store markup in the currency code and the weight unit name', async () => {
+				const currencyCode = `<b id="currency${getRandomInt()}">`;
+
+				await apiHelpers.jsonWebServicesCommerceChannel.updateCommerceChannelCurrencyCode(
+					commerceChannel,
+					currencyCode
+				);
+
+				const {items: weightMeasurementUnits} =
+					await apiHelpers.headlessCommerceAdminSiteSetting.getMeasurementUnitsByType(
+						'Weight'
+					);
+
+				const primaryWeightMeasurementUnit =
+					weightMeasurementUnits.find(
+						(measurementUnit) => measurementUnit.primary
+					);
+
+				const weightMeasurementUnitName = `<b id="weight${getRandomInt()}">`;
+
+				await apiHelpers.headlessCommerceAdminSiteSetting.postMeasurementUnit(
+					{
+						name: {en_US: weightMeasurementUnitName},
+						primary: true,
+						type: 'Weight',
+					}
+				);
+
+				return {
+					currencyCode,
+					primaryWeightMeasurementUnit,
+					weightMeasurementUnitName,
+				};
+			});
+
+		try {
+			await test.step('Check the input suffixes', async () => {
+				await commerceShippingFixedOptionRelPage.goto(addURL);
+
+				await expect(
+					commerceShippingFixedOptionRelPage.inputSuffix(currencyCode)
+				).toHaveCount(2);
+				await expect(
+					commerceShippingFixedOptionRelPage.inputSuffix(
+						weightMeasurementUnitName
+					)
+				).toHaveCount(2);
+			});
+		}
+		finally {
+			if (primaryWeightMeasurementUnit) {
+				await apiHelpers.headlessCommerceAdminSiteSetting.patchMeasurementUnit(
+					primaryWeightMeasurementUnit.id,
+					{
+						name: primaryWeightMeasurementUnit.name,
+						primary: true,
+						type: 'Weight',
+					}
+				);
+			}
+		}
+	}
+);

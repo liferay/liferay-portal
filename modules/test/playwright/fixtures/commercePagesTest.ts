@@ -77,6 +77,7 @@ import {CommerceSpecificationsPage} from '../pages/commerce/commerce-product-opt
 import {VirtualOrderItemContentPage} from '../pages/commerce/commerce-product-type-virtual-order-content-web/virtualOrderItemContentPage';
 import {CommerceShipmentContentPage} from '../pages/commerce/commerce-shipment-content-web/commerceShipmentContentPage';
 import {CommerceAdminShipmentsPage} from '../pages/commerce/commerce-shipment-web/commerceAdminShipmentsPage';
+import {CommerceShippingFixedOptionRelPage} from '../pages/commerce/commerce-shipping-engine-fixed-web/commerceShippingFixedOptionRelPage';
 import {TermsAndConditionDetailsPage} from '../pages/commerce/commerce-term-web/termsAndConditionDetailsPage';
 import {TermsAndConditionsPage} from '../pages/commerce/commerce-term-web/termsAndConditionsPage';
 import {CommerceThemeClassicCatalogPage} from '../pages/commerce/commerce-theme-classic/commerceThemeClassicCatalogPage';
@@ -152,6 +153,7 @@ const commercePagesTest = test.extend<{
 	commercePaymentsPage: CommercePaymentsPage;
 	commercePricingSystemSettingsPage: CommercePricingSystemSettingsPage;
 	commerceShipmentContentPage: CommerceShipmentContentPage;
+	commerceShippingFixedOptionRelPage: CommerceShippingFixedOptionRelPage;
 	commerceSpecificationsPage: CommerceSpecificationsPage;
 	commerceThemeClassicCatalogPage: CommerceThemeClassicCatalogPage;
 	commerceThemeClassicOrdersPage: CommerceThemeClassicOrdersPage;
@@ -362,6 +364,9 @@ const commercePagesTest = test.extend<{
 	},
 	commerceShipmentContentPage: async ({page}, use) => {
 		await use(new CommerceShipmentContentPage(page));
+	},
+	commerceShippingFixedOptionRelPage: async ({page}, use) => {
+		await use(new CommerceShippingFixedOptionRelPage(page));
 	},
 	commerceSpecificationsPage: async ({page}, use) => {
 		await use(new CommerceSpecificationsPage(page));
