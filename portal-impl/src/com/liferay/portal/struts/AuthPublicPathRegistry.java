@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class AuthPublicPathRegistry {
 
-	public static boolean hasPath(String path) {
+	public static boolean contains(String path) {
 		if (!_paths.contains(path) && !_serviceTrackerMap.containsKey(path)) {
 			return false;
 		}
