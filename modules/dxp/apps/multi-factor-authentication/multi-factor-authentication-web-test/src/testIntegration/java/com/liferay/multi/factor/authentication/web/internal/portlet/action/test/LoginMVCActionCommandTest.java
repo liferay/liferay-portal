@@ -74,6 +74,7 @@ import org.junit.runner.RunWith;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -105,6 +106,9 @@ public class LoginMVCActionCommandTest {
 			ServiceContextTestUtil.getServiceContext(
 				user1.getGroupId(), user1.getUserId()));
 
+		ServiceRegistration<HeadlessMFAChecker> falseServiceRegistration = null;
+		ServiceRegistration<HeadlessMFAChecker> trueServiceRegistration = null;
+
 		try (CompanyConfigurationTemporarySwapper
 				configurationTemporarySwapper =
 					new CompanyConfigurationTemporarySwapper(
@@ -126,7 +130,7 @@ public class LoginMVCActionCommandTest {
 
 			BundleContext bundleContext = bundle.getBundleContext();
 
-			bundleContext.registerService(
+			falseServiceRegistration = bundleContext.registerService(
 				HeadlessMFAChecker.class, new FalseHeadlessMFAChecker(),
 				MapUtil.singletonDictionary(
 					"companyId", _company.getCompanyId()));
@@ -149,7 +153,7 @@ public class LoginMVCActionCommandTest {
 				user1.isPasswordReset(), user2.isPasswordReset());
 			Assert.assertTrue(user2.isPasswordReset());
 
-			bundleContext.registerService(
+			trueServiceRegistration = bundleContext.registerService(
 				HeadlessMFAChecker.class, new TrueHeadlessMFAChecker(),
 				MapUtil.singletonDictionary(
 					"companyId", _company.getCompanyId()));
@@ -207,6 +211,14 @@ public class LoginMVCActionCommandTest {
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
+
+			if (falseServiceRegistration != null) {
+				falseServiceRegistration.unregister();
+			}
+
+			if (trueServiceRegistration != null) {
+				trueServiceRegistration.unregister();
+			}
 		}
 	}
 
