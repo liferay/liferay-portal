@@ -202,13 +202,6 @@ public class CollectionsReverseCheck extends BaseCheck {
 			}
 
 			if (TokenUtil.isOfType(
-					parentDetailAST, TokenTypes.LAMBDA, TokenTypes.LITERAL_DO,
-					TokenTypes.LITERAL_FOR, TokenTypes.LITERAL_WHILE)) {
-
-				return true;
-			}
-
-			if (TokenUtil.isOfType(
 					parentDetailAST, TokenTypes.CTOR_DEF,
 					TokenTypes.METHOD_DEF)) {
 
@@ -221,6 +214,13 @@ public class CollectionsReverseCheck extends BaseCheck {
 				if (parentDetailAST.getType() == TokenTypes.OBJBLOCK) {
 					return false;
 				}
+
+				return true;
+			}
+
+			if (TokenUtil.isOfType(
+					parentDetailAST, TokenTypes.LAMBDA, TokenTypes.LITERAL_DO,
+					TokenTypes.LITERAL_FOR, TokenTypes.LITERAL_WHILE)) {
 
 				return true;
 			}
