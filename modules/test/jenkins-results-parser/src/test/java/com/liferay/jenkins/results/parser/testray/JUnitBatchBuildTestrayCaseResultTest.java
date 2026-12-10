@@ -34,13 +34,8 @@ public class JUnitBatchBuildTestrayCaseResultTest
 
 	@Test
 	public void testGetErrors() {
-		String testName1 = RandomTestUtil.randomString();
-
-		_testGetErrors(
-			"1 Skipped test\n    " + testName1,
-			_getTestClassReport(_getTestReport(null, "SKIPPED", testName1)));
-
 		String errorDetails = RandomTestUtil.randomString();
+		String testName1 = RandomTestUtil.randomString();
 		String testName2 = RandomTestUtil.randomString();
 
 		_testGetErrors(
@@ -50,16 +45,32 @@ public class JUnitBatchBuildTestrayCaseResultTest
 			_getTestClassReport(_getTestReport(null, "SKIPPED", testName1)),
 			_getTestClassReport(
 				_getTestReport(errorDetails, "FAILED", testName2)));
+
+		String testName3 = RandomTestUtil.randomString();
+
 		_testGetErrors(
 			JenkinsResultsParserUtil.combine(
-				"2 Skipped tests\n    ", testName1, "\n    ", testName2),
+				"2 Skipped tests\n    ", testName1, "\n    ", testName2, "\n\n",
+				testName3, ": ", errorDetails),
 			_getTestClassReport(
 				_getTestReport(null, "SKIPPED", testName1),
-				_getTestReport(null, "SKIPPED", testName2)));
+				_getTestReport(null, "SKIPPED", testName2)),
+			_getTestClassReport(
+				_getTestReport(errorDetails, "FAILED", testName3)));
+
 		_testGetErrors(
 			null,
 			_getTestClassReport(
 				_getTestReport(null, "PASSED", testName1),
+				_getTestReport(null, "SKIPPED", testName2)));
+
+		_testGetErrors(
+			null,
+			_getTestClassReport(_getTestReport(null, "SKIPPED", testName1)));
+		_testGetErrors(
+			null,
+			_getTestClassReport(
+				_getTestReport(null, "SKIPPED", testName1),
 				_getTestReport(null, "SKIPPED", testName2)));
 	}
 
