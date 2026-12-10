@@ -19,6 +19,10 @@ public class DataSourceEntity {
 		return _entityType;
 	}
 
+	public String getLabel() {
+		return _label;
+	}
+
 	public String getParentEntityType() {
 		return _parentEntityType;
 	}
@@ -39,6 +43,10 @@ public class DataSourceEntity {
 		_entityType = entityType;
 	}
 
+	public void setLabel(String label) {
+		_label = label;
+	}
+
 	public void setParentEntityType(String parentEntityType) {
 		_parentEntityType = parentEntityType;
 	}
@@ -49,6 +57,7 @@ public class DataSourceEntity {
 
 	private boolean _enabled;
 	private String _entityType;
+	private String _label;
 	private String _parentEntityType;
 	private List<String> _requiredEntityTypes;
 

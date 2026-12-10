@@ -135,8 +135,17 @@ public interface Rels {
 
 	public static final String DATA_SOURCE = "data-source";
 
+	public static final String DATA_SOURCE_AUTHORIZATION_CODE =
+		"data-source-authorization-code";
+
+	public static final String DATA_SOURCE_AUTHORIZATION_URL =
+		"data-source-authorization-url";
+
 	public static final String DATA_SOURCE_CHANNEL_CONNECTED =
 		"data-sources-connected";
+
+	public static final String DATA_SOURCE_CONNECTION_TESTS =
+		"data-source-connection-tests";
 
 	public static final String DATA_SOURCE_DISCONNECT =
 		"data-source-disconnect";

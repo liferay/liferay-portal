@@ -2272,6 +2272,22 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public Map<String, Object> getDataSourceAuthorizationURL(
+		FaroProject faroProject, String id, String redirectURI, String state) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject, id);
+
+		uriVariables.put("redirectURI", redirectURI);
+		uriVariables.put("state", state);
+
+		return get(
+			faroProject, Rels.DATA_SOURCE_AUTHORIZATION_URL,
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
+			uriVariables);
+	}
+
+	@Override
 	public List<DataSourceEntity> getDataSourceEntities(
 		FaroProject faroProject, String id) {
 
@@ -4051,6 +4067,17 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public Map<String, Object> testDataSourceConnection(
+		FaroProject faroProject, String id) {
+
+		return post(
+			faroProject, Rels.DATA_SOURCE_CONNECTION_TESTS, null,
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
+			getUriVariables(faroProject, id));
+	}
+
+	@Override
 	public AccountLifecycle updateAccountLifecycle(
 		FaroProject faroProject, AccountLifecycle accountLifecycle,
 		long userId) {
@@ -4136,6 +4163,22 @@ public class ContactsEngineClientImpl
 
 		return put(
 			faroProject, Rels.DATA_SOURCE, dataSource, DataSource.class,
+			getUriVariables(faroProject, id));
+	}
+
+	@Override
+	public Map<String, Object> updateDataSourceAuthorizationCode(
+		FaroProject faroProject, String id, String code, String redirectURI) {
+
+		return post(
+			faroProject, Rels.DATA_SOURCE_AUTHORIZATION_CODE,
+			HashMapBuilder.put(
+				"code", code
+			).put(
+				"redirectURI", redirectURI
+			).build(),
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
 			getUriVariables(faroProject, id));
 	}
 

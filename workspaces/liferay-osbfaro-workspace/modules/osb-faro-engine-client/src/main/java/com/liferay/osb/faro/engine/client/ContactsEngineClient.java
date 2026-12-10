@@ -440,6 +440,9 @@ public interface ContactsEngineClient {
 	public DataSource getDataSource(FaroProject faroProject, String id)
 		throws FaroEngineClientException;
 
+	public Map<String, Object> getDataSourceAuthorizationURL(
+		FaroProject faroProject, String id, String redirectURI, String state);
+
 	public List<DataSourceEntity> getDataSourceEntities(
 		FaroProject faroProject, String id);
 
@@ -740,6 +743,9 @@ public interface ContactsEngineClient {
 
 	public void setEngineURL(String engineURL);
 
+	public Map<String, Object> testDataSourceConnection(
+		FaroProject faroProject, String id);
+
 	public AccountLifecycle updateAccountLifecycle(
 		FaroProject faroProject, AccountLifecycle accountLifecycle,
 		long userId);
@@ -762,6 +768,9 @@ public interface ContactsEngineClient {
 		Credentials credentials, List<DataSourceEntity> entities, Event event,
 		Map<String, String> inputs, String name, Provider provider,
 		String status, String url, long userId);
+
+	public Map<String, Object> updateDataSourceAuthorizationCode(
+		FaroProject faroProject, String id, String code, String redirectURI);
 
 	public void updateDataSourceEntities(
 		FaroProject faroProject, String id, List<DataSourceEntity> entities);
