@@ -74,7 +74,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Eduardo García
  */
-@Component(service = SitemapURLProvider.class)
+@Component(
+	property = "model.class.name=com.liferay.journal.model.JournalArticle",
+	service = SitemapURLProvider.class
+)
 public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 
 	@Override

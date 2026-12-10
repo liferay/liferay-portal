@@ -48,7 +48,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Eduardo García
  */
-@Component(service = SitemapURLProvider.class)
+@Component(
+	property = "model.class.name=com.liferay.portal.kernel.model.Layout",
+	service = SitemapURLProvider.class
+)
 public class LayoutSitemapURLProvider implements SitemapURLProvider {
 
 	@Override

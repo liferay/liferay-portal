@@ -590,12 +590,33 @@ public class SitemapManagerImpl implements SitemapManager {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, SitemapURLProvider.class, null,
 			(serviceReference, emitter) -> {
-				SitemapURLProvider sitemapURLProvider =
-					bundleContext.getService(serviceReference);
+				String className = GetterUtil.getString(
+					serviceReference.getProperty("model.class.name"));
 
-				emitter.emit(
-					_classNameLocalService.getClassNameId(
-						sitemapURLProvider.getClassName()));
+				if (Validator.isNull(className)) {
+					SitemapURLProvider sitemapURLProvider =
+						bundleContext.getService(serviceReference);
+
+					try {
+						className = sitemapURLProvider.getClassName();
+
+						if (_log.isWarnEnabled()) {
+							Class<?> clazz = sitemapURLProvider.getClass();
+
+							_log.warn(
+								StringBundler.concat(
+									"Add the service property ",
+									"\"model.class.name=", className,
+									"\" to sitemap URL provider ",
+									clazz.getName()));
+						}
+					}
+					finally {
+						bundleContext.ungetService(serviceReference);
+					}
+				}
+
+				emitter.emit(_classNameLocalService.getClassNameId(className));
 			});
 	}
 

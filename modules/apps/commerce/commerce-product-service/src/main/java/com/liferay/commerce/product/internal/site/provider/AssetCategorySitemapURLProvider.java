@@ -52,7 +52,10 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Alec Sloan
  */
-@Component(service = SitemapURLProvider.class)
+@Component(
+	property = "model.class.name=com.liferay.asset.kernel.model.AssetCategory",
+	service = SitemapURLProvider.class
+)
 public class AssetCategorySitemapURLProvider implements SitemapURLProvider {
 
 	@Override
