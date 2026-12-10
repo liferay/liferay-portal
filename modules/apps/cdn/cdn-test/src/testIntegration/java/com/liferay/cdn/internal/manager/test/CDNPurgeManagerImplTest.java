@@ -199,15 +199,9 @@ public class CDNPurgeManagerImplTest {
 			group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
-		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-			StringPool.BLANK, fragmentEntry.getCss(),
-			fragmentEntry.getConfiguration(),
-			fragmentEntry.getExternalReferenceCode(), null,
-			fragmentEntry.getHtml(), fragmentEntry.getJs(), layout,
-			fragmentEntry.getFragmentEntryKey(),
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-				layout.getPlid()),
-			fragmentEntry.getType());
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		_addFragmentEntryLinkToLayout(fragmentEntry, draftLayout);
 
 		_pollBodies();
 
@@ -230,11 +224,28 @@ public class CDNPurgeManagerImplTest {
 			draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
 				draftFragmentEntry);
 
+			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
+
+			_assertPurge(false, false, layout);
+
+			ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+			_assertPurge(false, true, layout);
+
+			draftFragmentEntry = _fragmentEntryLocalService.getDraft(
+				fragmentEntry);
+
+			draftFragmentEntry.setHtml(
+				"<div>" + RandomTestUtil.randomString() + "</div>");
+
+			draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
+				draftFragmentEntry);
+
 			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 
 			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
 
-			_assertPurge(true, "layout" + layout.getPlid());
+			_assertPurge(false, true, layout);
 		}
 	}
 
@@ -344,6 +355,21 @@ public class CDNPurgeManagerImplTest {
 			true);
 	}
 
+	private void _addFragmentEntryLinkToLayout(
+			FragmentEntry fragmentEntry, Layout layout)
+		throws Exception {
+
+		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			StringPool.BLANK, fragmentEntry.getCss(),
+			fragmentEntry.getConfiguration(),
+			fragmentEntry.getExternalReferenceCode(), null,
+			fragmentEntry.getHtml(), fragmentEntry.getJs(), layout,
+			fragmentEntry.getFragmentEntryKey(),
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid()),
+			fragmentEntry.getType());
+	}
+
 	private void _assertPurge(
 			boolean expectGroupTag, boolean expectPurge, Layout layout)
 		throws Exception {
@@ -357,6 +383,8 @@ public class CDNPurgeManagerImplTest {
 		}
 
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(body);
+
+		Assert.assertTrue(jsonObject.getBoolean("soft"));
 
 		JSONArray jsonArray = jsonObject.getJSONArray("tags");
 
