@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -52,7 +52,7 @@ public class MultiselectInfoFieldTypeTemplateNodeTransformer
 			return StringPool.BLANK;
 		}
 
-		return ListUtil.toString(
+		return StringUtil.merge(
 			TransformUtil.transform(
 				JSONUtil.toStringList(selectedOptionValuesJSONArray),
 				key -> {
@@ -61,8 +61,7 @@ public class MultiselectInfoFieldTypeTemplateNodeTransformer
 					}
 
 					return optionsMap.get(key);
-				}),
-			StringPool.BLANK);
+				}));
 	}
 
 	@Override

@@ -3796,8 +3796,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 						StringBundler.concat(
 							"No resource action found with name ",
 							jsonObject.getString("resourceName"),
-							" and action IDs ",
-							ArrayUtil.toString(actionIds, "")));
+							" and action IDs ", StringUtil.merge(actionIds)));
 				}
 
 				continue;

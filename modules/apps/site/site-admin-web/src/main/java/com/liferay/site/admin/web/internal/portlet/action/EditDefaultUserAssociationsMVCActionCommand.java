@@ -6,7 +6,6 @@
 package com.liferay.site.admin.web.internal.portlet.action;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -15,9 +14,9 @@ import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import jakarta.portlet.ActionRequest;
@@ -58,12 +57,10 @@ public class EditDefaultUserAssociationsMVCActionCommand
 
 		typeSettingsUnicodeProperties.setProperty(
 			"defaultSiteRoleIds",
-			ListUtil.toString(
-				ActionUtil.getRoleIds(actionRequest), StringPool.BLANK));
+			StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
 		typeSettingsUnicodeProperties.setProperty(
 			"defaultTeamIds",
-			ListUtil.toString(
-				ActionUtil.getTeamIds(actionRequest), StringPool.BLANK));
+			StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
 
 		UnicodeProperties formTypeSettingsUnicodeProperties =
 			PropertiesParamUtil.getProperties(

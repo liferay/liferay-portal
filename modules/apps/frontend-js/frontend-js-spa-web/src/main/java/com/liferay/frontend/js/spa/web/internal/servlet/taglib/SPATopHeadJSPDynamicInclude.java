@@ -31,12 +31,12 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilder;
@@ -383,8 +383,7 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 			navigationExceptionSelectors,
 			spaConfiguration.navigationExceptionSelectors());
 
-		return ListUtil.toString(
-			navigationExceptionSelectors, (String)null, StringPool.BLANK);
+		return StringUtil.merge(navigationExceptionSelectors, StringPool.BLANK);
 	}
 
 	private JSONArray _getPortletsBlacklistJSONArray(long companyId) {

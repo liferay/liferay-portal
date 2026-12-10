@@ -47,7 +47,6 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -388,12 +387,10 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 
 		typeSettingsUnicodeProperties.setProperty(
 			"defaultSiteRoleIds",
-			ListUtil.toString(
-				ActionUtil.getRoleIds(actionRequest), StringPool.BLANK));
+			StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
 		typeSettingsUnicodeProperties.setProperty(
 			"defaultTeamIds",
-			ListUtil.toString(
-				ActionUtil.getTeamIds(actionRequest), StringPool.BLANK));
+			StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
 
 		String[] analyticsTypes = PrefsPropsUtil.getStringArray(
 			themeDisplay.getCompanyId(), PropsKeys.ADMIN_ANALYTICS_TYPES,

@@ -6,11 +6,11 @@
 package com.liferay.portal.upgrade.v7_0_3;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.List;
 
@@ -36,8 +36,8 @@ public class UpgradeOrganization extends UpgradeProcess {
 	}
 
 	protected void updateOrganizationsType() throws Exception {
-		String organizationTypesString = ListUtil.toString(
-			getOrganizationTypes(), StringPool.NULL, "', '");
+		String organizationTypesString = StringUtil.merge(
+			getOrganizationTypes(), "', '");
 
 		try (LoggingTimer loggingTimer = new LoggingTimer()) {
 			runSQL(

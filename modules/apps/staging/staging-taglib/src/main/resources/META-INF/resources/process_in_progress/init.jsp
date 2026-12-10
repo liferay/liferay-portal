@@ -25,7 +25,7 @@ long allProgressBarCountersTotal = 0;
 int percentage = 100;
 
 if (backgroundTaskStatus != null) {
-	cmd = ArrayUtil.toString(ExportImportConfigurationUtil.getExportImportConfigurationParameter(backgroundTask, Constants.CMD), StringPool.BLANK);
+	cmd = StringUtil.merge(ExportImportConfigurationUtil.getExportImportConfigurationParameter(backgroundTask, Constants.CMD));
 
 	long allModelAdditionCountersTotal = GetterUtil.getLong(backgroundTaskStatus.getAttribute("allModelAdditionCountersTotal"));
 	long allPortletAdditionCounter = GetterUtil.getLong(backgroundTaskStatus.getAttribute("allPortletAdditionCounter"));

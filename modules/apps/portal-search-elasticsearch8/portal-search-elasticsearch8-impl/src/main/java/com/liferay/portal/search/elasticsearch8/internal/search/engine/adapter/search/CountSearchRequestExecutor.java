@@ -16,7 +16,7 @@ import co.elastic.clients.json.JsonData;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.engine.adapter.search.CountSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.CountSearchResponse;
@@ -51,8 +51,8 @@ public class CountSearchRequestExecutor {
 		builder.trackTotalHits(
 			TrackHits.of(trackHits -> trackHits.enabled(true)));
 
-		String indexNames = ArrayUtil.toString(
-			countSearchRequest.getIndexNames(), "");
+		String indexNames = StringUtil.merge(
+			countSearchRequest.getIndexNames());
 
 		if (_log.isInfoEnabled()) {
 			_log.info(

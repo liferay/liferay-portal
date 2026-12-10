@@ -1920,8 +1920,7 @@ public class EmailNotificationTypeTest extends BaseNotificationTypeTest {
 							"singleRecipient", String.valueOf(singleRecipient)),
 					NotificationRecipientSettingUtil.
 						createNotificationRecipientSetting("to", to)),
-				ListUtil.toString(
-					getTermNames(), StringPool.BLANK, StringPool.SEMICOLON),
+				StringUtil.merge(getTermNames(), StringPool.SEMICOLON),
 				NotificationConstants.TYPE_EMAIL,
 				Collections.singletonList(objectField.getObjectFieldId())));
 	}
@@ -2367,8 +2366,7 @@ public class EmailNotificationTypeTest extends BaseNotificationTypeTest {
 		executeNotificationObjectAction(
 			fileEntry.getFileEntryId(),
 			_addNotificationTemplate(
-				ListUtil.toString(
-					getTermNames(), StringPool.BLANK, StringPool.SEMICOLON),
+				StringUtil.merge(getTermNames(), StringPool.SEMICOLON),
 				NotificationTemplateConstants.EDITOR_TYPE_RICH_TEXT,
 				Collections.singletonMap(
 					LocaleUtil.US, "[%CURRENT_USER_FIRST_NAME%]"),
@@ -2416,8 +2414,7 @@ public class EmailNotificationTypeTest extends BaseNotificationTypeTest {
 
 		Assert.assertTrue(
 			MailServiceTestUtil.lastMailMessageContains(
-				ListUtil.toString(
-					getTermValues(), StringPool.BLANK, StringPool.SEMICOLON)));
+				StringUtil.merge(getTermValues(), StringPool.SEMICOLON)));
 
 		MailServiceTestUtil.clearMessages();
 

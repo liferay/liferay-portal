@@ -540,8 +540,7 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 				}
 
 				typeSettingsUnicodeProperties.setProperty(
-					"defaultSiteRoleIds",
-					ListUtil.toString(defaultSiteRoleIds, StringPool.BLANK));
+					"defaultSiteRoleIds", StringUtil.merge(defaultSiteRoleIds));
 
 				_groupLocalService.updateGroup(
 					group.getGroupId(),

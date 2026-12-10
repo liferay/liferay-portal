@@ -13,7 +13,7 @@ import com.liferay.portal.configuration.persistence.listener.ConfigurationModelL
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Dictionary;
 import java.util.List;
@@ -61,7 +61,7 @@ public class AccountEntryGroupConfigurationModelListener
 		if (!invalidAllowedTypes.isEmpty()) {
 			throw new ConfigurationModelListenerException(
 				"Invalid account types: " +
-					ListUtil.toString(invalidAllowedTypes, (String)null),
+					StringUtil.merge(invalidAllowedTypes),
 				AccountEntryGroupConfiguration.class,
 				AccountEntryGroupSettingsImpl.class, properties);
 		}

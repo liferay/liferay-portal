@@ -67,7 +67,6 @@ import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -567,15 +566,12 @@ public class UserManagerImpl implements UserManager {
 			"scimDisplayName", portalUser, false, scimUser.getDisplayName());
 		_addOrUpdateExpandoValue(
 			"scimEntitlements", portalUser, true,
-			ArrayUtil.toString(
-				scimUser.getEntitlements(), StringPool.BLANK,
-				StringPool.NEW_LINE));
+			StringUtil.merge(scimUser.getEntitlements(), StringPool.NEW_LINE));
 		_addOrUpdateExpandoValue(
 			"scimNickName", portalUser, false, scimUser.getNickName());
 		_addOrUpdateExpandoValue(
 			"scimPhotos", portalUser, true,
-			ArrayUtil.toString(
-				scimUser.getPhotos(), StringPool.BLANK, StringPool.NEW_LINE));
+			StringUtil.merge(scimUser.getPhotos(), StringPool.NEW_LINE));
 		_addOrUpdateExpandoValue(
 			"scimPreferredLanguage", portalUser, false,
 			scimUser.getPreferredLanguage());
@@ -583,9 +579,8 @@ public class UserManagerImpl implements UserManager {
 			"scimUserType", portalUser, false, scimUser.getUserType());
 		_addOrUpdateExpandoValue(
 			"scimX509Certificates", portalUser, true,
-			ArrayUtil.toString(
-				scimUser.getX509Certificates(), StringPool.BLANK,
-				StringPool.NEW_LINE));
+			StringUtil.merge(
+				scimUser.getX509Certificates(), StringPool.NEW_LINE));
 
 		_addressLocalService.deleteAddresses(
 			portalUser.getCompanyId(), Contact.class.getName(),

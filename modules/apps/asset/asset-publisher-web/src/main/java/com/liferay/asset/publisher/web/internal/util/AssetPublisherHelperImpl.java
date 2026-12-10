@@ -290,8 +290,8 @@ public class AssetPublisherHelperImpl implements AssetPublisherHelper {
 
 			if (!missingAssetEntryUuids.isEmpty()) {
 				if (_log.isDebugEnabled()) {
-					String deletedAssetEntries = ListUtil.toString(
-						missingAssetEntryUuids, StringPool.BLANK);
+					String deletedAssetEntries = StringUtil.merge(
+						missingAssetEntryUuids);
 
 					_log.debug(
 						"Removing out of scope asset entries: " +

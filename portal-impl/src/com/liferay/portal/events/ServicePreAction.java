@@ -2108,9 +2108,8 @@ public class ServicePreAction extends Action {
 
 		httpServletResponse.setHeader(
 			"X-Liferay-Request-Group",
-			ListUtil.toString(
-				liferayRequestGroupHeaderValues, (String)null,
-				StringPool.SPACE));
+			StringUtil.merge(
+				liferayRequestGroupHeaderValues, StringPool.SPACE));
 
 		User user = themeDisplay.getUser();
 

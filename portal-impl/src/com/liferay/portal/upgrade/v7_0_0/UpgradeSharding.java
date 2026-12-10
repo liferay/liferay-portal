@@ -6,7 +6,6 @@
 package com.liferay.portal.upgrade.v7_0_0;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.jdbc.spring.DataSourceFactoryBean;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -16,6 +15,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.upgrade.util.UpgradeTableFactoryUtil;
 import com.liferay.portal.upgrade.v7_0_0.util.ClassNameTable;
 import com.liferay.portal.upgrade.v7_0_0.util.ClusterGroupTable;
@@ -56,8 +56,7 @@ public class UpgradeSharding extends UpgradeProcess {
 			CompanyTable.TABLE_COLUMNS, CompanyTable.TABLE_SQL_CREATE,
 			CompanyTable.TABLE_SQL_ADD_INDEXES);
 
-		String companyIdsString = ListUtil.toString(
-			getCompanyIds(shardName), StringPool.NULL, StringPool.COMMA);
+		String companyIdsString = StringUtil.merge(getCompanyIds(shardName));
 
 		runSQL(
 			sourceConnection,

@@ -18,7 +18,7 @@ import co.elastic.clients.json.JsonData;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
@@ -50,8 +50,8 @@ public class SearchSearchRequestExecutor {
 		SearchSearchRequestAssembler.INSTANCE.assemble(
 			searchRequestBuilder, searchSearchRequest);
 
-		String indexNames = ArrayUtil.toString(
-			searchSearchRequest.getIndexNames(), "");
+		String indexNames = StringUtil.merge(
+			searchSearchRequest.getIndexNames());
 
 		if (_log.isInfoEnabled()) {
 			_log.info(

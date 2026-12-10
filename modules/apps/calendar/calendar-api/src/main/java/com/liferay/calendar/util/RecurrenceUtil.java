@@ -19,7 +19,6 @@ import com.liferay.calendar.recurrence.Weekday;
 import com.liferay.calendar.util.comparator.CalendarBookingStartTimeComparator;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -285,11 +284,10 @@ public class RecurrenceUtil {
 			sb.append("-on-x");
 
 			arguments.add(
-				ListUtil.toString(
+				StringUtil.merge(
 					TransformUtil.transform(
 						weekdays,
-						weekday -> _weekdayLabels.get(weekday.toString())),
-					StringPool.BLANK));
+						weekday -> _weekdayLabels.get(weekday.toString()))));
 		}
 
 		Calendar untilJCalendar = recurrence.getUntilJCalendar();

@@ -6,7 +6,7 @@
 package com.liferay.portal.upgrade.v7_4_x;
 
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
-import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Arrays;
 
@@ -33,8 +33,7 @@ public class UpgradeUsersUserGroups extends UpgradeProcess {
 		runSQL(
 			String.format(
 				"alter table Users_UserGroups add primary key (%s)",
-				ArrayUtil.toString(
-					expectedPrimaryKeyColumnNames, (String)null)));
+				StringUtil.merge(expectedPrimaryKeyColumnNames)));
 	}
 
 }

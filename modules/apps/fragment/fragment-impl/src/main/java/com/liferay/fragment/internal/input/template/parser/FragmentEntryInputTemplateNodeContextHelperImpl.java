@@ -1446,10 +1446,9 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 				(List<OptionInfoFieldType>)infoField.getAttribute(
 					MultiselectInfoFieldType.OPTIONS);
 
-			return ListUtil.toString(
+			return StringUtil.merge(
 				_getSelectedOptions(
-					optionInfoFieldTypes, keyLocalizedLabelPairs),
-				StringPool.BLANK);
+					optionInfoFieldTypes, keyLocalizedLabelPairs));
 		}
 
 		if ((infoField.getInfoFieldType() == NumberInfoFieldType.INSTANCE) &&
@@ -1486,10 +1485,9 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 				(List<OptionInfoFieldType>)infoField.getAttribute(
 					PicklistMultiselectInfoFieldType.OPTIONS);
 
-			return ListUtil.toString(
+			return StringUtil.merge(
 				_getSelectedOptions(
-					optionInfoFieldTypes, keyLocalizedLabelPairs),
-				StringPool.BLANK);
+					optionInfoFieldTypes, keyLocalizedLabelPairs));
 		}
 
 		if (infoField.getInfoFieldType() ==
@@ -1510,10 +1508,9 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 				(List<OptionInfoFieldType>)infoField.getAttribute(
 					PicklistSelectInfoFieldType.OPTIONS);
 
-			return ListUtil.toString(
+			return StringUtil.merge(
 				_getSelectedOptions(
-					optionInfoFieldTypes, keyLocalizedLabelPairs),
-				StringPool.BLANK);
+					optionInfoFieldTypes, keyLocalizedLabelPairs));
 		}
 
 		if (infoField.getInfoFieldType() == SelectInfoFieldType.INSTANCE) {
@@ -1532,10 +1529,9 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 				(List<OptionInfoFieldType>)infoField.getAttribute(
 					SelectInfoFieldType.OPTIONS);
 
-			return ListUtil.toString(
+			return StringUtil.merge(
 				_getSelectedOptions(
-					optionInfoFieldTypes, keyLocalizedLabelPairs),
-				StringPool.BLANK);
+					optionInfoFieldTypes, keyLocalizedLabelPairs));
 		}
 
 		if (Validator.isNull(value)) {

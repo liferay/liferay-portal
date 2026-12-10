@@ -8,7 +8,6 @@ package com.liferay.asset.publisher.web.internal.util;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -71,8 +70,7 @@ public class AssetListTypeSettingsUtil {
 				continue;
 			}
 
-			unicodeProperties.put(
-				"groupIds", ListUtil.toString(groupIds, StringPool.BLANK));
+			unicodeProperties.put("groupIds", StringUtil.merge(groupIds));
 		}
 
 		if (Validator.isNull(unicodeProperties.getProperty("anyAssetType"))) {

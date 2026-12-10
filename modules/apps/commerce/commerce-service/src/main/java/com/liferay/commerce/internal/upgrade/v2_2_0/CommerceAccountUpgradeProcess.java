@@ -23,7 +23,7 @@ import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
-import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.sql.ResultSet;
@@ -100,9 +100,8 @@ public class CommerceAccountUpgradeProcess extends UpgradeProcess {
 					"Organization data is missing, so accounts cannot be " +
 						"correctly created. Aborting data transformation.");
 
-				String organizationIdsString = ListUtil.toString(
-					organizationIds, StringPool.BLANK,
-					StringPool.COMMA_AND_SPACE);
+				String organizationIdsString = StringUtil.merge(
+					organizationIds, StringPool.COMMA_AND_SPACE);
 
 				_log.error(
 					"The following organizations are orphaned: " +

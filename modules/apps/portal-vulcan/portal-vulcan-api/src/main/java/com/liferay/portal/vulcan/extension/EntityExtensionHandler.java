@@ -6,6 +6,7 @@
 package com.liferay.portal.vulcan.extension;
 
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.extension.validation.PropertyValidator;
 
 import jakarta.validation.ValidationException;
@@ -182,9 +183,8 @@ public class EntityExtensionHandler {
 
 		if (ListUtil.isNotEmpty(unknownPropertyNames)) {
 			throw new ValidationException(
-				"The properties [" +
-					ListUtil.toString(unknownPropertyNames, "") +
-						"] are unknown");
+				"The properties [" + StringUtil.merge(unknownPropertyNames) +
+					"] are unknown");
 		}
 
 		if (partialUpdate) {
@@ -207,7 +207,7 @@ public class EntityExtensionHandler {
 		if (ListUtil.isNotEmpty(missingRequiredPropertyNames)) {
 			throw new ValidationException(
 				"The properties [" +
-					ListUtil.toString(missingRequiredPropertyNames, "") +
+					StringUtil.merge(missingRequiredPropertyNames) +
 						"] are required");
 		}
 	}

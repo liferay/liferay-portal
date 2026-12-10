@@ -50,6 +50,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -2203,8 +2204,8 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 						return null;
 					}
 
-					return ListUtil.toString(
-						ListUtil.fromArray(listOfItemsPerPage), (String)null,
+					return StringUtil.merge(
+						ListUtil.fromArray(listOfItemsPerPage),
 						StringPool.COMMA_AND_SPACE);
 				}
 			).build()

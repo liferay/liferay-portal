@@ -7,7 +7,6 @@ package com.liferay.portal.upgrade.test.util;
 
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBInspector;
@@ -26,9 +25,9 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.InfrastructureUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.version.Version;
 import com.liferay.portal.test.rule.Inject;
@@ -120,9 +119,7 @@ public abstract class BaseExternalReferenceCodeUpgradeProcessTestCase {
 
 		String sql = StringBundler.concat(
 			"select 1 from ", tableName, " where externalReferenceCode in ('",
-			ArrayUtil.toString(
-				externalReferenceCodes, StringPool.BLANK, "', '"),
-			"')");
+			StringUtil.merge(externalReferenceCodes, "', '"), "')");
 
 		if (hasGroupIdColumn) {
 			sql = sql + " AND groupId = ?";
@@ -184,9 +181,7 @@ public abstract class BaseExternalReferenceCodeUpgradeProcessTestCase {
 		String sql = StringBundler.concat(
 			"update ", tableName, " set externalReferenceCode = null where ",
 			"externalReferenceCode in ('",
-			ArrayUtil.toString(
-				externalReferenceCodes, StringPool.BLANK, "', '"),
-			"')");
+			StringUtil.merge(externalReferenceCodes, "', '"), "')");
 
 		if (hasGroupIdColumn) {
 			sql = StringBundler.concat(

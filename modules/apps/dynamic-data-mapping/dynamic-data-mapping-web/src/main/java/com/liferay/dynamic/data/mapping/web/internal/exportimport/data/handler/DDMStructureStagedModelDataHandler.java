@@ -40,7 +40,6 @@ import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -522,9 +521,7 @@ public class DDMStructureStagedModelDataHandler
 
 		structureElement.addAttribute(
 			_DDM_DATA_PROVIDER_INSTANCE_IDS,
-			ArrayUtil.toString(
-				ddmDataProviderInstanceIds.toArray(new Long[0]),
-				StringPool.BLANK));
+			StringUtil.merge(ddmDataProviderInstanceIds.toArray(new Long[0])));
 	}
 
 	private void _exportDDMForm(

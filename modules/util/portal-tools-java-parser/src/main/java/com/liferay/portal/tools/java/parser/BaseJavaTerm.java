@@ -8,7 +8,6 @@ package com.liferay.portal.tools.java.parser;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.tools.ToolsUtil;
@@ -487,8 +486,8 @@ public abstract class BaseJavaTerm implements JavaTerm {
 		String prefix, String suffix, int maxLineLength) {
 
 		return _appendSingleLine(
-			sb, ListUtil.toString(list, StringPool.BLANK, delimiter), prefix,
-			suffix, maxLineLength);
+			sb, StringUtil.merge(list, delimiter), prefix, suffix,
+			maxLineLength);
 	}
 
 	protected String appendWithLineBreak(

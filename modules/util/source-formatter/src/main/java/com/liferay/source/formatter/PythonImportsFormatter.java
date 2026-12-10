@@ -7,7 +7,6 @@ package com.liferay.source.formatter;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -148,9 +147,7 @@ public class PythonImportsFormatter extends BaseImportsFormatter {
 			Collections.sort(importNamesList);
 
 			sb.append(
-				ListUtil.toString(
-					importNamesList, StringPool.BLANK,
-					StringPool.COMMA_AND_SPACE));
+				StringUtil.merge(importNamesList, StringPool.COMMA_AND_SPACE));
 
 			sb.append(StringPool.NEW_LINE);
 		}

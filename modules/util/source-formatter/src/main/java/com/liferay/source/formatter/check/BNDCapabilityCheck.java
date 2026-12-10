@@ -181,7 +181,7 @@ public class BNDCapabilityCheck extends BaseFileCheck {
 
 				String sortedConditions = StringBundler.concat(
 					StringPool.OPEN_PARENTHESIS,
-					ListUtil.toString(conditionsList, StringPool.BLANK, ")("),
+					StringUtil.merge(conditionsList, ")("),
 					StringPool.CLOSE_PARENTHESIS);
 
 				filter = StringUtil.replaceFirst(
@@ -223,8 +223,8 @@ public class BNDCapabilityCheck extends BaseFileCheck {
 
 		Collections.sort(resourceBundleAggregatesList);
 
-		String sortedResourceBundleAggregates = ListUtil.toString(
-			resourceBundleAggregatesList, StringPool.BLANK, StringPool.COMMA);
+		String sortedResourceBundleAggregates = StringUtil.merge(
+			resourceBundleAggregatesList);
 
 		return StringUtil.replaceFirst(
 			capabilities, resourceBundleAggregates,

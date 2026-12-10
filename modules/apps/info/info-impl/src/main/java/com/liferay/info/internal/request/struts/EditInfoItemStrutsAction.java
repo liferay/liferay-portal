@@ -78,10 +78,10 @@ import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -854,7 +854,7 @@ public class EditInfoItemStrutsAction implements StrutsAction {
 		Object value = infoFieldValue.getValue();
 
 		if (value instanceof List) {
-			return ListUtil.toString((List<?>)value, StringPool.BLANK);
+			return StringUtil.merge((List<?>)value);
 		}
 
 		if (value instanceof InfoLocalizedValue) {

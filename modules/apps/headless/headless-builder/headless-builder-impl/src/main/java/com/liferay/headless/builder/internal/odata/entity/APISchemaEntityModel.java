@@ -9,6 +9,7 @@ import com.liferay.headless.builder.application.APIApplication;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.odata.entity.CollectionEntityField;
 import com.liferay.portal.odata.entity.ComplexEntityField;
 import com.liferay.portal.odata.entity.EntityField;
@@ -123,9 +124,8 @@ public class APISchemaEntityModel implements EntityModel {
 			return entityField.getName();
 		}
 
-		String prefix = ListUtil.toString(
-			property.getObjectRelationshipNames(), (String)null,
-			StringPool.SLASH);
+		String prefix = StringUtil.merge(
+			property.getObjectRelationshipNames(), StringPool.SLASH);
 
 		return prefix + StringPool.SLASH + entityField.getName();
 	}

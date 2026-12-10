@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -103,8 +102,7 @@ public class UserNotificationType extends BaseNotificationType {
 			values.add(notificationRecipientSetting.getValue());
 		}
 
-		return ListUtil.toString(
-			values, (String)null, StringPool.COMMA_AND_SPACE);
+		return StringUtil.merge(values, StringPool.COMMA_AND_SPACE);
 	}
 
 	@Override

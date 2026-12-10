@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -452,7 +452,7 @@ public class FIPSApplicationStateMachineUtilTest {
 			IllegalStateException.class, suppressedThrowables1[0].getClass());
 
 		Assert.assertEquals(
-			ArrayUtil.toString(suppressedThrowables1, ""), 1,
+			StringUtil.merge(suppressedThrowables1), 1,
 			suppressedThrowables1.length);
 
 		_fipsAuditLogEntries.clear();
@@ -510,7 +510,7 @@ public class FIPSApplicationStateMachineUtilTest {
 			RuntimeException.class, suppressedThrowables2[0].getClass());
 
 		Assert.assertEquals(
-			ArrayUtil.toString(suppressedThrowables2, ""), 1,
+			StringUtil.merge(suppressedThrowables2), 1,
 			suppressedThrowables2.length);
 	}
 

@@ -332,8 +332,8 @@ public class ObjectEntryModelDocumentContributor
 			String valueString = null;
 
 			if (fieldValue instanceof List) {
-				valueString = ListUtil.toString(
-					(List)fieldValue, (String)null, StringPool.COMMA_AND_SPACE);
+				valueString = StringUtil.merge(
+					(List)fieldValue, StringPool.COMMA_AND_SPACE);
 			}
 			else {
 				valueString = String.valueOf(fieldValue);

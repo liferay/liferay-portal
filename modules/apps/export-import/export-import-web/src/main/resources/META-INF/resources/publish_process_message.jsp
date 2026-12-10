@@ -26,7 +26,7 @@ BackgroundTask backgroundTask = (BackgroundTask)row.getObject();
 	<c:if test="<%= backgroundTaskStatus != null %>">
 
 		<%
-		String cmd = ArrayUtil.toString(ExportImportConfigurationUtil.getExportImportConfigurationParameter(backgroundTask, Constants.CMD), StringPool.BLANK);
+		String cmd = StringUtil.merge(ExportImportConfigurationUtil.getExportImportConfigurationParameter(backgroundTask, Constants.CMD));
 
 		int percentage = 100;
 

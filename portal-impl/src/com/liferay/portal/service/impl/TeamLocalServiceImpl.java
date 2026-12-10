@@ -6,7 +6,6 @@
 package com.liferay.portal.service.impl;
 
 import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.DuplicateTeamException;
@@ -217,8 +216,7 @@ public class TeamLocalServiceImpl extends TeamLocalServiceBaseImpl {
 			}
 
 			typeSettingsUnicodeUnicodeProperties.setProperty(
-				"defaultTeamIds",
-				ListUtil.toString(defaultTeamIds, StringPool.BLANK));
+				"defaultTeamIds", StringUtil.merge(defaultTeamIds));
 
 			_groupLocalService.updateGroup(
 				group.getGroupId(),

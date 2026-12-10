@@ -172,9 +172,8 @@ public class CustomAssetDisplayPageFriendlyURLResolver
 
 		String classNameId = parts.get(parts.size() - 2);
 		String identifier = parts.getLast();
-		String friendlyURL = ListUtil.toString(
-			ListUtil.subList(parts, 0, parts.size() - 2), StringPool.BLANK,
-			StringPool.SLASH);
+		String friendlyURL = StringUtil.merge(
+			ListUtil.subList(parts, 0, parts.size() - 2), StringPool.SLASH);
 
 		return new String[] {friendlyURL, classNameId, identifier};
 	}

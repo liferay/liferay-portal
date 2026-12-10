@@ -130,8 +130,7 @@ public class BNDImportsFormatter extends BaseImportsFormatter {
 
 			});
 
-		return ListUtil.toString(
-			attributeList, StringPool.BLANK, StringPool.SEMICOLON);
+		return StringUtil.merge(attributeList, StringPool.SEMICOLON);
 	}
 
 }

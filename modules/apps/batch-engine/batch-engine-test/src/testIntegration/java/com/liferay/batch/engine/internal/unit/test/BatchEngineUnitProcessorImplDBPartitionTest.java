@@ -11,7 +11,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.lang.SafeCloseable;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.model.Company;
@@ -23,8 +22,8 @@ import com.liferay.portal.kernel.test.rule.AssumeTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -141,8 +140,8 @@ public class BatchEngineUnitProcessorImplDBPartitionTest {
 				_objectDefinitionLocalService.getSystemObjectDefinitions();
 
 			Assert.assertEquals(
-				ListUtil.toString(objectDefinitions2, StringPool.BLANK),
-				objectDefinitions1.size(), objectDefinitions2.size());
+				StringUtil.merge(objectDefinitions2), objectDefinitions1.size(),
+				objectDefinitions2.size());
 			Assert.assertEquals(
 				objectEntriesCount, _getObjectEntriesCount(objectDefinitions2));
 		}

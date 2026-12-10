@@ -107,9 +107,8 @@ public class PythonClassesAndMethodsOrderCheck extends BaseFileCheck {
 			if (ListUtil.isNotEmpty(parentClassList)) {
 				sb.append(StringPool.OPEN_PARENTHESIS);
 				sb.append(
-					ListUtil.toString(
-						parentClassList, StringPool.BLANK,
-						StringPool.COMMA_AND_SPACE));
+					StringUtil.merge(
+						parentClassList, StringPool.COMMA_AND_SPACE));
 				sb.append(StringPool.CLOSE_PARENTHESIS);
 			}
 
