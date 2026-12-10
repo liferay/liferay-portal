@@ -225,6 +225,7 @@ public abstract class BasePriceListResourceTestCase {
 		priceList.setCurrencyExternalReferenceCode(regex);
 		priceList.setExternalReferenceCode(regex);
 		priceList.setName(regex);
+		priceList.setParentPriceListExternalReferenceCode(regex);
 
 		String json = PriceListSerDes.toJSON(priceList);
 
@@ -243,6 +244,8 @@ public abstract class BasePriceListResourceTestCase {
 			regex, priceList.getCurrencyExternalReferenceCode());
 		Assert.assertEquals(regex, priceList.getExternalReferenceCode());
 		Assert.assertEquals(regex, priceList.getName());
+		Assert.assertEquals(
+			regex, priceList.getParentPriceListExternalReferenceCode());
 	}
 
 	@Test
@@ -2004,6 +2007,19 @@ public abstract class BasePriceListResourceTestCase {
 			}
 
 			if (Objects.equals(
+					"parentPriceListExternalReferenceCode",
+					additionalAssertFieldName)) {
+
+				if (priceList.getParentPriceListExternalReferenceCode() ==
+						null) {
+
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
 					"parentPriceListId", additionalAssertFieldName)) {
 
 				if (priceList.getParentPriceListId() == null) {
@@ -2491,6 +2507,20 @@ public abstract class BasePriceListResourceTestCase {
 				if (!Objects.deepEquals(
 						priceList1.getNeverExpire(),
 						priceList2.getNeverExpire())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"parentPriceListExternalReferenceCode",
+					additionalAssertFieldName)) {
+
+				if (!Objects.deepEquals(
+						priceList1.getParentPriceListExternalReferenceCode(),
+						priceList2.getParentPriceListExternalReferenceCode())) {
 
 					return false;
 				}
@@ -3347,6 +3377,52 @@ public abstract class BasePriceListResourceTestCase {
 				"Invalid entity field " + entityFieldName);
 		}
 
+		if (entityFieldName.equals("parentPriceListExternalReferenceCode")) {
+			Object object = priceList.getParentPriceListExternalReferenceCode();
+
+			String value = String.valueOf(object);
+
+			if (operator.equals("contains")) {
+				sb = new StringBundler();
+
+				sb.append("contains(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 2)) {
+					sb.append(value.substring(1, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else if (operator.equals("startswith")) {
+				sb = new StringBundler();
+
+				sb.append("startswith(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 1)) {
+					sb.append(value.substring(0, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else {
+				sb.append("'");
+				sb.append(value);
+				sb.append("'");
+			}
+
+			return sb.toString();
+		}
+
 		if (entityFieldName.equals("parentPriceListId")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
@@ -3478,6 +3554,8 @@ public abstract class BasePriceListResourceTestCase {
 				name = StringUtil.toLowerCase(RandomTestUtil.randomString());
 				netPrice = RandomTestUtil.randomBoolean();
 				neverExpire = RandomTestUtil.randomBoolean();
+				parentPriceListExternalReferenceCode = StringUtil.toLowerCase(
+					RandomTestUtil.randomString());
 				parentPriceListId = RandomTestUtil.randomLong();
 				priority = RandomTestUtil.randomDouble();
 			}
@@ -3747,4 +3825,4 @@ public abstract class BasePriceListResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-557534665
+// LIFERAY-REST-BUILDER-HASH:694284941

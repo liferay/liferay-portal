@@ -210,6 +210,20 @@ public class ChannelSerDes {
 			sb.append("]");
 		}
 
+		if (channel.getSiteExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"siteExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(channel.getSiteExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (channel.getSiteGroupId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -349,6 +363,15 @@ public class ChannelSerDes {
 			map.put("permissions", String.valueOf(channel.getPermissions()));
 		}
 
+		if (channel.getSiteExternalReferenceCode() == null) {
+			map.put("siteExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"siteExternalReferenceCode",
+				String.valueOf(channel.getSiteExternalReferenceCode()));
+		}
+
 		if (channel.getSiteGroupId() == null) {
 			map.put("siteGroupId", null);
 		}
@@ -420,6 +443,11 @@ public class ChannelSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "permissions")) {
+				return false;
+			}
+			else if (Objects.equals(
+						jsonParserFieldName, "siteExternalReferenceCode")) {
+
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "siteGroupId")) {
@@ -526,6 +554,14 @@ public class ChannelSerDes {
 					channel.setPermissions(permissionsArray);
 				}
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "siteExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					channel.setSiteExternalReferenceCode(
+						(String)jsonParserFieldValue);
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "siteGroupId")) {
 				if (jsonParserFieldValue != null) {
 					channel.setSiteGroupId(
@@ -624,4 +660,4 @@ public class ChannelSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1293681184
+// LIFERAY-REST-BUILDER-HASH:-1128653747

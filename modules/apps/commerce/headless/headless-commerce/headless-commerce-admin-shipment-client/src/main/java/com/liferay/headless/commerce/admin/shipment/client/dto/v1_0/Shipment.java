@@ -408,6 +408,32 @@ public class Shipment implements Cloneable, Serializable {
 
 	protected ShippingAddress shippingAddress;
 
+	public String getShippingAddressExternalReferenceCode() {
+		return shippingAddressExternalReferenceCode;
+	}
+
+	public void setShippingAddressExternalReferenceCode(
+		String shippingAddressExternalReferenceCode) {
+
+		this.shippingAddressExternalReferenceCode =
+			shippingAddressExternalReferenceCode;
+	}
+
+	public void setShippingAddressExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingAddressExternalReferenceCodeUnsafeSupplier) {
+
+		try {
+			shippingAddressExternalReferenceCode =
+				shippingAddressExternalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String shippingAddressExternalReferenceCode;
+
 	public Long getShippingAddressId() {
 		return shippingAddressId;
 	}
@@ -449,6 +475,32 @@ public class Shipment implements Cloneable, Serializable {
 	}
 
 	protected Date shippingDate;
+
+	public String getShippingMethodExternalReferenceCode() {
+		return shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		String shippingMethodExternalReferenceCode) {
+
+		this.shippingMethodExternalReferenceCode =
+			shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingMethodExternalReferenceCodeUnsafeSupplier) {
+
+		try {
+			shippingMethodExternalReferenceCode =
+				shippingMethodExternalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String shippingMethodExternalReferenceCode;
 
 	public Long getShippingMethodId() {
 		return shippingMethodId;
@@ -608,4 +660,4 @@ public class Shipment implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1539447669
+// LIFERAY-REST-BUILDER-HASH:939653888

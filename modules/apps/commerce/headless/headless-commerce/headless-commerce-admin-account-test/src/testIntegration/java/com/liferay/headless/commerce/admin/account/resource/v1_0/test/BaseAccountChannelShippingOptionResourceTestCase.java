@@ -223,6 +223,8 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 
 		accountChannelShippingOption.setAccountExternalReferenceCode(regex);
 		accountChannelShippingOption.setChannelExternalReferenceCode(regex);
+		accountChannelShippingOption.setShippingMethodExternalReferenceCode(
+			regex);
 		accountChannelShippingOption.setShippingMethodKey(regex);
 		accountChannelShippingOption.setShippingOptionKey(regex);
 
@@ -240,6 +242,10 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 		Assert.assertEquals(
 			regex,
 			accountChannelShippingOption.getChannelExternalReferenceCode());
+		Assert.assertEquals(
+			regex,
+			accountChannelShippingOption.
+				getShippingMethodExternalReferenceCode());
 		Assert.assertEquals(
 			regex, accountChannelShippingOption.getShippingMethodKey());
 		Assert.assertEquals(
@@ -1505,6 +1511,19 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals(
+					"shippingMethodExternalReferenceCode",
+					additionalAssertFieldName)) {
+
+				if (accountChannelShippingOption.
+						getShippingMethodExternalReferenceCode() == null) {
+
+					valid = false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("shippingMethodId", additionalAssertFieldName)) {
 				if (accountChannelShippingOption.getShippingMethodId() ==
 						null) {
@@ -1741,6 +1760,22 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 				if (!Objects.deepEquals(
 						accountChannelShippingOption1.getId(),
 						accountChannelShippingOption2.getId())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"shippingMethodExternalReferenceCode",
+					additionalAssertFieldName)) {
+
+				if (!Objects.deepEquals(
+						accountChannelShippingOption1.
+							getShippingMethodExternalReferenceCode(),
+						accountChannelShippingOption2.
+							getShippingMethodExternalReferenceCode())) {
 
 					return false;
 				}
@@ -2020,6 +2055,54 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 				"Invalid entity field " + entityFieldName);
 		}
 
+		if (entityFieldName.equals("shippingMethodExternalReferenceCode")) {
+			Object object =
+				accountChannelShippingOption.
+					getShippingMethodExternalReferenceCode();
+
+			String value = String.valueOf(object);
+
+			if (operator.equals("contains")) {
+				sb = new StringBundler();
+
+				sb.append("contains(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 2)) {
+					sb.append(value.substring(1, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else if (operator.equals("startswith")) {
+				sb = new StringBundler();
+
+				sb.append("startswith(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 1)) {
+					sb.append(value.substring(0, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else {
+				sb.append("'");
+				sb.append(value);
+				sb.append("'");
+			}
+
+			return sb.toString();
+		}
+
 		if (entityFieldName.equals("shippingMethodId")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
@@ -2178,6 +2261,8 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 					RandomTestUtil.randomString());
 				channelId = RandomTestUtil.randomLong();
 				id = RandomTestUtil.randomLong();
+				shippingMethodExternalReferenceCode = StringUtil.toLowerCase(
+					RandomTestUtil.randomString());
 				shippingMethodId = RandomTestUtil.randomLong();
 				shippingMethodKey = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
@@ -2461,4 +2546,4 @@ public abstract class BaseAccountChannelShippingOptionResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-989432932
+// LIFERAY-REST-BUILDER-HASH:1270307628

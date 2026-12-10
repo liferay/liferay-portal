@@ -3308,6 +3308,57 @@ public class Order implements Serializable {
 	private Supplier<String> _shippingMethodSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the shipping method; it takes precedence over `shippingMethod`. The method must belong to the site of the order's channel. An unresolved code fails the request with 404.",
+		example = "AB-34098-789-N"
+	)
+	public String getShippingMethodExternalReferenceCode() {
+		if (_shippingMethodExternalReferenceCodeSupplier != null) {
+			shippingMethodExternalReferenceCode =
+				_shippingMethodExternalReferenceCodeSupplier.get();
+
+			_shippingMethodExternalReferenceCodeSupplier = null;
+		}
+
+		return shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		String shippingMethodExternalReferenceCode) {
+
+		this.shippingMethodExternalReferenceCode =
+			shippingMethodExternalReferenceCode;
+
+		_shippingMethodExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setShippingMethodExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingMethodExternalReferenceCodeUnsafeSupplier) {
+
+		_shippingMethodExternalReferenceCodeSupplier = () -> {
+			try {
+				return shippingMethodExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the shipping method; it takes precedence over `shippingMethod`. The method must belong to the site of the order's channel. An unresolved code fails the request with 404."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String shippingMethodExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _shippingMethodExternalReferenceCodeSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Buyer-visible label for the shipping option chosen at checkout.",
 		example = "Standard Ground"
 	)
@@ -6664,6 +6715,23 @@ public class Order implements Serializable {
 			sb.append("\"");
 		}
 
+		String shippingMethodExternalReferenceCode =
+			getShippingMethodExternalReferenceCode();
+
+		if (shippingMethodExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingMethodExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(shippingMethodExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		String shippingOption = getShippingOption();
 
 		if (shippingOption != null) {
@@ -7421,4 +7489,4 @@ public class Order implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1444036
+// LIFERAY-REST-BUILDER-HASH:599823208

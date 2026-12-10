@@ -237,6 +237,7 @@ public abstract class BaseChannelResourceTestCase {
 		channel.setCurrencyExternalReferenceCode(regex);
 		channel.setExternalReferenceCode(regex);
 		channel.setName(regex);
+		channel.setSiteExternalReferenceCode(regex);
 		channel.setType(regex);
 
 		String json = ChannelSerDes.toJSON(channel);
@@ -250,6 +251,7 @@ public abstract class BaseChannelResourceTestCase {
 		Assert.assertEquals(regex, channel.getCurrencyExternalReferenceCode());
 		Assert.assertEquals(regex, channel.getExternalReferenceCode());
 		Assert.assertEquals(regex, channel.getName());
+		Assert.assertEquals(regex, channel.getSiteExternalReferenceCode());
 		Assert.assertEquals(regex, channel.getType());
 	}
 
@@ -2176,6 +2178,16 @@ public abstract class BaseChannelResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals(
+					"siteExternalReferenceCode", additionalAssertFieldName)) {
+
+				if (channel.getSiteExternalReferenceCode() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("siteGroupId", additionalAssertFieldName)) {
 				if (channel.getSiteGroupId() == null) {
 					valid = false;
@@ -2436,6 +2448,19 @@ public abstract class BaseChannelResourceTestCase {
 			if (Objects.equals("permissions", additionalAssertFieldName)) {
 				if (!Objects.deepEquals(
 						channel1.getPermissions(), channel2.getPermissions())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"siteExternalReferenceCode", additionalAssertFieldName)) {
+
+				if (!Objects.deepEquals(
+						channel1.getSiteExternalReferenceCode(),
+						channel2.getSiteExternalReferenceCode())) {
 
 					return false;
 				}
@@ -2883,6 +2908,52 @@ public abstract class BaseChannelResourceTestCase {
 				"Invalid entity field " + entityFieldName);
 		}
 
+		if (entityFieldName.equals("siteExternalReferenceCode")) {
+			Object object = channel.getSiteExternalReferenceCode();
+
+			String value = String.valueOf(object);
+
+			if (operator.equals("contains")) {
+				sb = new StringBundler();
+
+				sb.append("contains(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 2)) {
+					sb.append(value.substring(1, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else if (operator.equals("startswith")) {
+				sb = new StringBundler();
+
+				sb.append("startswith(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 1)) {
+					sb.append(value.substring(0, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else {
+				sb.append("'");
+				sb.append(value);
+				sb.append("'");
+			}
+
+			return sb.toString();
+		}
+
 		if (entityFieldName.equals("siteGroupId")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
@@ -2995,6 +3066,8 @@ public abstract class BaseChannelResourceTestCase {
 					RandomTestUtil.randomString());
 				id = RandomTestUtil.randomLong();
 				name = StringUtil.toLowerCase(RandomTestUtil.randomString());
+				siteExternalReferenceCode =
+					testGroup.getExternalReferenceCode();
 				siteGroupId = RandomTestUtil.randomLong();
 				type = StringUtil.toLowerCase(RandomTestUtil.randomString());
 			}
@@ -3003,6 +3076,9 @@ public abstract class BaseChannelResourceTestCase {
 
 	protected Channel randomIrrelevantChannel() throws Exception {
 		Channel randomIrrelevantChannel = randomChannel();
+
+		randomIrrelevantChannel.setSiteExternalReferenceCode(
+			irrelevantGroup.getExternalReferenceCode());
 
 		return randomIrrelevantChannel;
 	}
@@ -3284,4 +3360,4 @@ public abstract class BaseChannelResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1669042213
+// LIFERAY-REST-BUILDER-HASH:1145583902

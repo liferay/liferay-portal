@@ -159,6 +159,32 @@ public class AccountChannelShippingOption implements Cloneable, Serializable {
 
 	protected Long id;
 
+	public String getShippingMethodExternalReferenceCode() {
+		return shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		String shippingMethodExternalReferenceCode) {
+
+		this.shippingMethodExternalReferenceCode =
+			shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingMethodExternalReferenceCodeUnsafeSupplier) {
+
+		try {
+			shippingMethodExternalReferenceCode =
+				shippingMethodExternalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String shippingMethodExternalReferenceCode;
+
 	public Long getShippingMethodId() {
 		return shippingMethodId;
 	}
@@ -279,4 +305,4 @@ public class AccountChannelShippingOption implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1557063827
+// LIFERAY-REST-BUILDER-HASH:92080030

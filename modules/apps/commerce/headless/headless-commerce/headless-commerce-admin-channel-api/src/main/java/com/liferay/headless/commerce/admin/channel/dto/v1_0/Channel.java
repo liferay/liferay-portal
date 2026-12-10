@@ -622,6 +622,54 @@ public class Channel implements Serializable {
 		_permissionsSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the Liferay site that backs this channel; it takes precedence over `siteGroupId`. An unresolved code fails the request with 404.",
+		example = "AB-34098-789-N"
+	)
+	public String getSiteExternalReferenceCode() {
+		if (_siteExternalReferenceCodeSupplier != null) {
+			siteExternalReferenceCode =
+				_siteExternalReferenceCodeSupplier.get();
+
+			_siteExternalReferenceCodeSupplier = null;
+		}
+
+		return siteExternalReferenceCode;
+	}
+
+	public void setSiteExternalReferenceCode(String siteExternalReferenceCode) {
+		this.siteExternalReferenceCode = siteExternalReferenceCode;
+
+		_siteExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setSiteExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			siteExternalReferenceCodeUnsafeSupplier) {
+
+		_siteExternalReferenceCodeSupplier = () -> {
+			try {
+				return siteExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the Liferay site that backs this channel; it takes precedence over `siteGroupId`. An unresolved code fails the request with 404."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String siteExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _siteExternalReferenceCodeSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the Liferay site that backs this channel (FK identifier); drives content scoping, theme, and language settings. 0 means the channel has no site; any other value must match an existing site of the instance, or the write is rejected with 400.",
 		example = "20121"
 	)
@@ -926,6 +974,22 @@ public class Channel implements Serializable {
 			sb.append("]");
 		}
 
+		String siteExternalReferenceCode = getSiteExternalReferenceCode();
+
+		if (siteExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"siteExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(siteExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long siteGroupId = getSiteGroupId();
 
 		if (siteGroupId != null) {
@@ -1076,4 +1140,4 @@ public class Channel implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:151815653
+// LIFERAY-REST-BUILDER-HASH:1035989419

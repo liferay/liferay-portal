@@ -342,6 +342,53 @@ public class WarehouseItem implements Serializable {
 	private Supplier<String> _skuSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the SKU the inventory record applies to; on create it takes precedence over `sku`, which is set to the code of the resolved SKU. An unresolved code fails the request with 404. On read, it is populated only when exactly one SKU of the company has the stored `sku` code.",
+		example = "AB-34098-789-N"
+	)
+	public String getSkuExternalReferenceCode() {
+		if (_skuExternalReferenceCodeSupplier != null) {
+			skuExternalReferenceCode = _skuExternalReferenceCodeSupplier.get();
+
+			_skuExternalReferenceCodeSupplier = null;
+		}
+
+		return skuExternalReferenceCode;
+	}
+
+	public void setSkuExternalReferenceCode(String skuExternalReferenceCode) {
+		this.skuExternalReferenceCode = skuExternalReferenceCode;
+
+		_skuExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setSkuExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			skuExternalReferenceCodeUnsafeSupplier) {
+
+		_skuExternalReferenceCodeSupplier = () -> {
+			try {
+				return skuExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the SKU the inventory record applies to; on create it takes precedence over `sku`, which is set to the code of the resolved SKU. An unresolved code fails the request with 404. On read, it is populated only when exactly one SKU of the company has the stored `sku` code."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String skuExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _skuExternalReferenceCodeSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Key of the unit-of-measure the quantities are expressed in. When omitted on create and the SKU has exactly one unit-of-measure defined, the runtime resolves the key automatically; when the SKU has more than one, an explicit key is required.",
 		example = "lt"
 	)
@@ -598,6 +645,22 @@ public class WarehouseItem implements Serializable {
 			sb.append("\"");
 		}
 
+		String skuExternalReferenceCode = getSkuExternalReferenceCode();
+
+		if (skuExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"skuExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(skuExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		String unitOfMeasureKey = getUnitOfMeasureKey();
 
 		if (unitOfMeasureKey != null) {
@@ -765,4 +828,4 @@ public class WarehouseItem implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-948255096
+// LIFERAY-REST-BUILDER-HASH:-1439146736

@@ -1183,6 +1183,57 @@ public class PriceList implements Serializable {
 	@JsonIgnore
 	private Supplier<Boolean> _neverExpireSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the parent price list; it takes precedence over `parentPriceListId`. The parent must belong to the same catalog as the child. An unresolved code fails the request with 404.",
+		example = "AB-34098-789-N"
+	)
+	public String getParentPriceListExternalReferenceCode() {
+		if (_parentPriceListExternalReferenceCodeSupplier != null) {
+			parentPriceListExternalReferenceCode =
+				_parentPriceListExternalReferenceCodeSupplier.get();
+
+			_parentPriceListExternalReferenceCodeSupplier = null;
+		}
+
+		return parentPriceListExternalReferenceCode;
+	}
+
+	public void setParentPriceListExternalReferenceCode(
+		String parentPriceListExternalReferenceCode) {
+
+		this.parentPriceListExternalReferenceCode =
+			parentPriceListExternalReferenceCode;
+
+		_parentPriceListExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setParentPriceListExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			parentPriceListExternalReferenceCodeUnsafeSupplier) {
+
+		_parentPriceListExternalReferenceCodeSupplier = () -> {
+			try {
+				return parentPriceListExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the parent price list; it takes precedence over `parentPriceListId`. The parent must belong to the same catalog as the child. An unresolved code fails the request with 404."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String parentPriceListExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _parentPriceListExternalReferenceCodeSupplier;
+
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the parent price list; non-null when this list is a child of another price list.",
@@ -2084,6 +2135,23 @@ public class PriceList implements Serializable {
 			sb.append(neverExpire);
 		}
 
+		String parentPriceListExternalReferenceCode =
+			getParentPriceListExternalReferenceCode();
+
+		if (parentPriceListExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"parentPriceListExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(parentPriceListExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long parentPriceListId = getParentPriceListId();
 
 		if (parentPriceListId != null) {
@@ -2449,4 +2517,4 @@ public class PriceList implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-596945570
+// LIFERAY-REST-BUILDER-HASH:-945515148

@@ -345,6 +345,57 @@ public class AccountChannelShippingOption implements Serializable {
 	@JsonIgnore
 	private Supplier<Long> _idSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the shipping method; it takes precedence over `shippingMethodKey` and `shippingMethodId`. The method must belong to the site of the channel. An unresolved code fails the request with 404.",
+		example = "AB-34098-789-N"
+	)
+	public String getShippingMethodExternalReferenceCode() {
+		if (_shippingMethodExternalReferenceCodeSupplier != null) {
+			shippingMethodExternalReferenceCode =
+				_shippingMethodExternalReferenceCodeSupplier.get();
+
+			_shippingMethodExternalReferenceCodeSupplier = null;
+		}
+
+		return shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		String shippingMethodExternalReferenceCode) {
+
+		this.shippingMethodExternalReferenceCode =
+			shippingMethodExternalReferenceCode;
+
+		_shippingMethodExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setShippingMethodExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingMethodExternalReferenceCodeUnsafeSupplier) {
+
+		_shippingMethodExternalReferenceCodeSupplier = () -> {
+			try {
+				return shippingMethodExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the shipping method; it takes precedence over `shippingMethodKey` and `shippingMethodId`. The method must belong to the site of the channel. An unresolved code fails the request with 404."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String shippingMethodExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _shippingMethodExternalReferenceCodeSupplier;
+
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the resolved shipping method (FK identifier). Read-only output computed from `shippingMethodKey` against the channel; 0 when the key matches no active method.",
@@ -640,6 +691,23 @@ public class AccountChannelShippingOption implements Serializable {
 			sb.append(id);
 		}
 
+		String shippingMethodExternalReferenceCode =
+			getShippingMethodExternalReferenceCode();
+
+		if (shippingMethodExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingMethodExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(shippingMethodExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long shippingMethodId = getShippingMethodId();
 
 		if (shippingMethodId != null) {
@@ -818,4 +886,4 @@ public class AccountChannelShippingOption implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1327862634
+// LIFERAY-REST-BUILDER-HASH:117142662

@@ -129,6 +129,25 @@ public class AccountChannelShippingOptionSerDes {
 			sb.append(accountChannelShippingOption.getId());
 		}
 
+		if (accountChannelShippingOption.
+				getShippingMethodExternalReferenceCode() != null) {
+
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingMethodExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				_escape(
+					accountChannelShippingOption.
+						getShippingMethodExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (accountChannelShippingOption.getShippingMethodId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -261,6 +280,19 @@ public class AccountChannelShippingOptionSerDes {
 			map.put("id", String.valueOf(accountChannelShippingOption.getId()));
 		}
 
+		if (accountChannelShippingOption.
+				getShippingMethodExternalReferenceCode() == null) {
+
+			map.put("shippingMethodExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"shippingMethodExternalReferenceCode",
+				String.valueOf(
+					accountChannelShippingOption.
+						getShippingMethodExternalReferenceCode()));
+		}
+
 		if (accountChannelShippingOption.getShippingMethodId() == null) {
 			map.put("shippingMethodId", null);
 		}
@@ -341,6 +373,12 @@ public class AccountChannelShippingOptionSerDes {
 			else if (Objects.equals(jsonParserFieldName, "id")) {
 				return false;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingMethodExternalReferenceCode")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "shippingMethodId")) {
 				return false;
 			}
@@ -402,6 +440,16 @@ public class AccountChannelShippingOptionSerDes {
 				if (jsonParserFieldValue != null) {
 					accountChannelShippingOption.setId(
 						Long.valueOf((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingMethodExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					accountChannelShippingOption.
+						setShippingMethodExternalReferenceCode(
+							(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingMethodId")) {
@@ -515,4 +563,4 @@ public class AccountChannelShippingOptionSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-795670147
+// LIFERAY-REST-BUILDER-HASH:1536224840

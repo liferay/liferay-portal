@@ -342,6 +342,56 @@ public class Payment implements Serializable {
 	@JsonIgnore
 	private Supplier<String> _cancelURLSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the storefront channel that owns the payment; it takes precedence over `channelId`. An unresolved code fails the request with 404.",
+		example = "AB-34098-789-N"
+	)
+	public String getChannelExternalReferenceCode() {
+		if (_channelExternalReferenceCodeSupplier != null) {
+			channelExternalReferenceCode =
+				_channelExternalReferenceCodeSupplier.get();
+
+			_channelExternalReferenceCodeSupplier = null;
+		}
+
+		return channelExternalReferenceCode;
+	}
+
+	public void setChannelExternalReferenceCode(
+		String channelExternalReferenceCode) {
+
+		this.channelExternalReferenceCode = channelExternalReferenceCode;
+
+		_channelExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setChannelExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			channelExternalReferenceCodeUnsafeSupplier) {
+
+		_channelExternalReferenceCodeSupplier = () -> {
+			try {
+				return channelExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the storefront channel that owns the payment; it takes precedence over `channelId`. An unresolved code fails the request with 404."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String channelExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _channelExternalReferenceCodeSupplier;
+
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the storefront channel that owns the payment (FK identifier).",
@@ -1361,6 +1411,57 @@ public class Payment implements Serializable {
 	@JsonIgnore
 	private Supplier<String> _redirectURLSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the related entity named by `relatedItemName`; it takes precedence over `relatedItemId`. Supported for orders and, on a refund record, payments; for any other related entity the request fails with 400. An unresolved code fails the request with 404. Applied on create only, like `relatedItemId`.",
+		example = "AB-34098-789-N"
+	)
+	public String getRelatedItemExternalReferenceCode() {
+		if (_relatedItemExternalReferenceCodeSupplier != null) {
+			relatedItemExternalReferenceCode =
+				_relatedItemExternalReferenceCodeSupplier.get();
+
+			_relatedItemExternalReferenceCodeSupplier = null;
+		}
+
+		return relatedItemExternalReferenceCode;
+	}
+
+	public void setRelatedItemExternalReferenceCode(
+		String relatedItemExternalReferenceCode) {
+
+		this.relatedItemExternalReferenceCode =
+			relatedItemExternalReferenceCode;
+
+		_relatedItemExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setRelatedItemExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			relatedItemExternalReferenceCodeUnsafeSupplier) {
+
+		_relatedItemExternalReferenceCodeSupplier = () -> {
+			try {
+				return relatedItemExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the related entity named by `relatedItemName`; it takes precedence over `relatedItemId`. Supported for orders and, on a refund record, payments; for any other related entity the request fails with 400. An unresolved code fails the request with 404. Applied on create only, like `relatedItemId`."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String relatedItemExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _relatedItemExternalReferenceCodeSupplier;
+
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the related entity (FK identifier). Typically the order the payment funds, or the source payment when this record is a refund. Filterable and sortable via the OData query parameter.",
@@ -1754,6 +1855,22 @@ public class Payment implements Serializable {
 			sb.append("\"");
 		}
 
+		String channelExternalReferenceCode = getChannelExternalReferenceCode();
+
+		if (channelExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"channelExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(channelExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long channelId = getChannelId();
 
 		if (channelId != null) {
@@ -2082,6 +2199,23 @@ public class Payment implements Serializable {
 			sb.append("\"");
 		}
 
+		String relatedItemExternalReferenceCode =
+			getRelatedItemExternalReferenceCode();
+
+		if (relatedItemExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"relatedItemExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(relatedItemExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long relatedItemId = getRelatedItemId();
 
 		if (relatedItemId != null) {
@@ -2292,4 +2426,4 @@ public class Payment implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2119055206
+// LIFERAY-REST-BUILDER-HASH:553810024

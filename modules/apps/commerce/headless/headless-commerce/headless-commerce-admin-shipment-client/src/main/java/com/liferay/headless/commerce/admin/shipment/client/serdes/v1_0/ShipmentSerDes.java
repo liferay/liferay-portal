@@ -288,6 +288,21 @@ public class ShipmentSerDes {
 			sb.append(String.valueOf(shipment.getShippingAddress()));
 		}
 
+		if (shipment.getShippingAddressExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingAddressExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				_escape(shipment.getShippingAddressExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (shipment.getShippingAddressId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -309,6 +324,21 @@ public class ShipmentSerDes {
 
 			sb.append(
 				liferayToJSONDateFormat.format(shipment.getShippingDate()));
+
+			sb.append("\"");
+		}
+
+		if (shipment.getShippingMethodExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingMethodExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				_escape(shipment.getShippingMethodExternalReferenceCode()));
 
 			sb.append("\"");
 		}
@@ -546,6 +576,16 @@ public class ShipmentSerDes {
 				String.valueOf(shipment.getShippingAddress()));
 		}
 
+		if (shipment.getShippingAddressExternalReferenceCode() == null) {
+			map.put("shippingAddressExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"shippingAddressExternalReferenceCode",
+				String.valueOf(
+					shipment.getShippingAddressExternalReferenceCode()));
+		}
+
 		if (shipment.getShippingAddressId() == null) {
 			map.put("shippingAddressId", null);
 		}
@@ -562,6 +602,16 @@ public class ShipmentSerDes {
 			map.put(
 				"shippingDate",
 				liferayToJSONDateFormat.format(shipment.getShippingDate()));
+		}
+
+		if (shipment.getShippingMethodExternalReferenceCode() == null) {
+			map.put("shippingMethodExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"shippingMethodExternalReferenceCode",
+				String.valueOf(
+					shipment.getShippingMethodExternalReferenceCode()));
 		}
 
 		if (shipment.getShippingMethodId() == null) {
@@ -683,10 +733,22 @@ public class ShipmentSerDes {
 			else if (Objects.equals(jsonParserFieldName, "shippingAddress")) {
 				return false;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingAddressExternalReferenceCode")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "shippingAddressId")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingDate")) {
+				return false;
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingMethodExternalReferenceCode")) {
+
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingMethodId")) {
@@ -862,6 +924,15 @@ public class ShipmentSerDes {
 							(String)jsonParserFieldValue));
 				}
 			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingAddressExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					shipment.setShippingAddressExternalReferenceCode(
+						(String)jsonParserFieldValue);
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "shippingAddressId")) {
 				if (jsonParserFieldValue != null) {
 					shipment.setShippingAddressId(
@@ -872,6 +943,15 @@ public class ShipmentSerDes {
 				if (jsonParserFieldValue != null) {
 					shipment.setShippingDate(
 						toDate((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingMethodExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					shipment.setShippingMethodExternalReferenceCode(
+						(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingMethodId")) {
@@ -996,4 +1076,4 @@ public class ShipmentSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-716453659
+// LIFERAY-REST-BUILDER-HASH:217953951

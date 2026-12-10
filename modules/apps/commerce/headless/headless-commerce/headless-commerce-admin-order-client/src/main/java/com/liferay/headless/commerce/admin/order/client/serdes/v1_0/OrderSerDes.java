@@ -880,6 +880,20 @@ public class OrderSerDes {
 			sb.append("\"");
 		}
 
+		if (order.getShippingMethodExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingMethodExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(order.getShippingMethodExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (order.getShippingOption() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -1988,6 +2002,15 @@ public class OrderSerDes {
 				"shippingMethod", String.valueOf(order.getShippingMethod()));
 		}
 
+		if (order.getShippingMethodExternalReferenceCode() == null) {
+			map.put("shippingMethodExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"shippingMethodExternalReferenceCode",
+				String.valueOf(order.getShippingMethodExternalReferenceCode()));
+		}
+
 		if (order.getShippingOption() == null) {
 			map.put("shippingOption", null);
 		}
@@ -2700,6 +2723,12 @@ public class OrderSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingMethod")) {
+				return false;
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingMethodExternalReferenceCode")) {
+
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "shippingOption")) {
@@ -3419,6 +3448,15 @@ public class OrderSerDes {
 					order.setShippingMethod((String)jsonParserFieldValue);
 				}
 			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"shippingMethodExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					order.setShippingMethodExternalReferenceCode(
+						(String)jsonParserFieldValue);
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "shippingOption")) {
 				if (jsonParserFieldValue != null) {
 					order.setShippingOption((String)jsonParserFieldValue);
@@ -3875,4 +3913,4 @@ public class OrderSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1621927157
+// LIFERAY-REST-BUILDER-HASH:584554675

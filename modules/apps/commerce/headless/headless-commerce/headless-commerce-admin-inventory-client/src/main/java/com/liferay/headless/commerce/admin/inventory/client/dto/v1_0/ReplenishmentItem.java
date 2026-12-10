@@ -129,6 +129,29 @@ public class ReplenishmentItem implements Cloneable, Serializable {
 
 	protected String sku;
 
+	public String getSkuExternalReferenceCode() {
+		return skuExternalReferenceCode;
+	}
+
+	public void setSkuExternalReferenceCode(String skuExternalReferenceCode) {
+		this.skuExternalReferenceCode = skuExternalReferenceCode;
+	}
+
+	public void setSkuExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			skuExternalReferenceCodeUnsafeSupplier) {
+
+		try {
+			skuExternalReferenceCode =
+				skuExternalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String skuExternalReferenceCode;
+
 	public String getUnitOfMeasureKey() {
 		return unitOfMeasureKey;
 	}
@@ -149,6 +172,31 @@ public class ReplenishmentItem implements Cloneable, Serializable {
 	}
 
 	protected String unitOfMeasureKey;
+
+	public String getWarehouseExternalReferenceCode() {
+		return warehouseExternalReferenceCode;
+	}
+
+	public void setWarehouseExternalReferenceCode(
+		String warehouseExternalReferenceCode) {
+
+		this.warehouseExternalReferenceCode = warehouseExternalReferenceCode;
+	}
+
+	public void setWarehouseExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			warehouseExternalReferenceCodeUnsafeSupplier) {
+
+		try {
+			warehouseExternalReferenceCode =
+				warehouseExternalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String warehouseExternalReferenceCode;
 
 	public Long getWarehouseId() {
 		return warehouseId;
@@ -203,4 +251,4 @@ public class ReplenishmentItem implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1814132499
+// LIFERAY-REST-BUILDER-HASH:-423597453

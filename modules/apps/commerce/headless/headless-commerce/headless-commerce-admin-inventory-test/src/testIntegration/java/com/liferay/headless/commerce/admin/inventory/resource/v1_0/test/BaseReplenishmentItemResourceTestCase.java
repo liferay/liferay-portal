@@ -217,7 +217,9 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 
 		replenishmentItem.setExternalReferenceCode(regex);
 		replenishmentItem.setSku(regex);
+		replenishmentItem.setSkuExternalReferenceCode(regex);
 		replenishmentItem.setUnitOfMeasureKey(regex);
+		replenishmentItem.setWarehouseExternalReferenceCode(regex);
 
 		String json = ReplenishmentItemSerDes.toJSON(replenishmentItem);
 
@@ -228,7 +230,11 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 		Assert.assertEquals(
 			regex, replenishmentItem.getExternalReferenceCode());
 		Assert.assertEquals(regex, replenishmentItem.getSku());
+		Assert.assertEquals(
+			regex, replenishmentItem.getSkuExternalReferenceCode());
 		Assert.assertEquals(regex, replenishmentItem.getUnitOfMeasureKey());
+		Assert.assertEquals(
+			regex, replenishmentItem.getWarehouseExternalReferenceCode());
 	}
 
 	@Test
@@ -2153,8 +2159,31 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals(
+					"skuExternalReferenceCode", additionalAssertFieldName)) {
+
+				if (replenishmentItem.getSkuExternalReferenceCode() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("unitOfMeasureKey", additionalAssertFieldName)) {
 				if (replenishmentItem.getUnitOfMeasureKey() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"warehouseExternalReferenceCode",
+					additionalAssertFieldName)) {
+
+				if (replenishmentItem.getWarehouseExternalReferenceCode() ==
+						null) {
+
 					valid = false;
 				}
 
@@ -2351,10 +2380,38 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals(
+					"skuExternalReferenceCode", additionalAssertFieldName)) {
+
+				if (!Objects.deepEquals(
+						replenishmentItem1.getSkuExternalReferenceCode(),
+						replenishmentItem2.getSkuExternalReferenceCode())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("unitOfMeasureKey", additionalAssertFieldName)) {
 				if (!Objects.deepEquals(
 						replenishmentItem1.getUnitOfMeasureKey(),
 						replenishmentItem2.getUnitOfMeasureKey())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"warehouseExternalReferenceCode",
+					additionalAssertFieldName)) {
+
+				if (!Objects.deepEquals(
+						replenishmentItem1.getWarehouseExternalReferenceCode(),
+						replenishmentItem2.
+							getWarehouseExternalReferenceCode())) {
 
 					return false;
 				}
@@ -2613,8 +2670,101 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 			return sb.toString();
 		}
 
+		if (entityFieldName.equals("skuExternalReferenceCode")) {
+			Object object = replenishmentItem.getSkuExternalReferenceCode();
+
+			String value = String.valueOf(object);
+
+			if (operator.equals("contains")) {
+				sb = new StringBundler();
+
+				sb.append("contains(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 2)) {
+					sb.append(value.substring(1, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else if (operator.equals("startswith")) {
+				sb = new StringBundler();
+
+				sb.append("startswith(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 1)) {
+					sb.append(value.substring(0, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else {
+				sb.append("'");
+				sb.append(value);
+				sb.append("'");
+			}
+
+			return sb.toString();
+		}
+
 		if (entityFieldName.equals("unitOfMeasureKey")) {
 			Object object = replenishmentItem.getUnitOfMeasureKey();
+
+			String value = String.valueOf(object);
+
+			if (operator.equals("contains")) {
+				sb = new StringBundler();
+
+				sb.append("contains(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 2)) {
+					sb.append(value.substring(1, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else if (operator.equals("startswith")) {
+				sb = new StringBundler();
+
+				sb.append("startswith(");
+				sb.append(entityFieldName);
+				sb.append(",'");
+
+				if ((object != null) && (value.length() > 1)) {
+					sb.append(value.substring(0, value.length() - 1));
+				}
+				else {
+					sb.append(value);
+				}
+
+				sb.append("')");
+			}
+			else {
+				sb.append("'");
+				sb.append(value);
+				sb.append("'");
+			}
+
+			return sb.toString();
+		}
+
+		if (entityFieldName.equals("warehouseExternalReferenceCode")) {
+			Object object =
+				replenishmentItem.getWarehouseExternalReferenceCode();
 
 			String value = String.valueOf(object);
 
@@ -2716,7 +2866,11 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 					RandomTestUtil.randomString());
 				id = RandomTestUtil.randomLong();
 				sku = StringUtil.toLowerCase(RandomTestUtil.randomString());
+				skuExternalReferenceCode = StringUtil.toLowerCase(
+					RandomTestUtil.randomString());
 				unitOfMeasureKey = StringUtil.toLowerCase(
+					RandomTestUtil.randomString());
+				warehouseExternalReferenceCode = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
 				warehouseId = RandomTestUtil.randomLong();
 			}
@@ -2990,4 +3144,4 @@ public abstract class BaseReplenishmentItemResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:962311491
+// LIFERAY-REST-BUILDER-HASH:592794621

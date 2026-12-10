@@ -119,6 +119,20 @@ public class ReplenishmentItemSerDes {
 			sb.append("\"");
 		}
 
+		if (replenishmentItem.getSkuExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"skuExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(replenishmentItem.getSkuExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (replenishmentItem.getUnitOfMeasureKey() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -129,6 +143,21 @@ public class ReplenishmentItemSerDes {
 			sb.append("\"");
 
 			sb.append(_escape(replenishmentItem.getUnitOfMeasureKey()));
+
+			sb.append("\"");
+		}
+
+		if (replenishmentItem.getWarehouseExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"warehouseExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				_escape(replenishmentItem.getWarehouseExternalReferenceCode()));
 
 			sb.append("\"");
 		}
@@ -208,6 +237,16 @@ public class ReplenishmentItemSerDes {
 			map.put("sku", String.valueOf(replenishmentItem.getSku()));
 		}
 
+		if (replenishmentItem.getSkuExternalReferenceCode() == null) {
+			map.put("skuExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"skuExternalReferenceCode",
+				String.valueOf(
+					replenishmentItem.getSkuExternalReferenceCode()));
+		}
+
 		if (replenishmentItem.getUnitOfMeasureKey() == null) {
 			map.put("unitOfMeasureKey", null);
 		}
@@ -215,6 +254,16 @@ public class ReplenishmentItemSerDes {
 			map.put(
 				"unitOfMeasureKey",
 				String.valueOf(replenishmentItem.getUnitOfMeasureKey()));
+		}
+
+		if (replenishmentItem.getWarehouseExternalReferenceCode() == null) {
+			map.put("warehouseExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"warehouseExternalReferenceCode",
+				String.valueOf(
+					replenishmentItem.getWarehouseExternalReferenceCode()));
 		}
 
 		if (replenishmentItem.getWarehouseId() == null) {
@@ -261,7 +310,18 @@ public class ReplenishmentItemSerDes {
 			else if (Objects.equals(jsonParserFieldName, "sku")) {
 				return false;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "skuExternalReferenceCode")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "unitOfMeasureKey")) {
+				return false;
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"warehouseExternalReferenceCode")) {
+
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "warehouseId")) {
@@ -307,9 +367,26 @@ public class ReplenishmentItemSerDes {
 					replenishmentItem.setSku((String)jsonParserFieldValue);
 				}
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "skuExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					replenishmentItem.setSkuExternalReferenceCode(
+						(String)jsonParserFieldValue);
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "unitOfMeasureKey")) {
 				if (jsonParserFieldValue != null) {
 					replenishmentItem.setUnitOfMeasureKey(
+						(String)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"warehouseExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					replenishmentItem.setWarehouseExternalReferenceCode(
 						(String)jsonParserFieldValue);
 				}
 			}
@@ -406,4 +483,4 @@ public class ReplenishmentItemSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1404753332
+// LIFERAY-REST-BUILDER-HASH:2047681986

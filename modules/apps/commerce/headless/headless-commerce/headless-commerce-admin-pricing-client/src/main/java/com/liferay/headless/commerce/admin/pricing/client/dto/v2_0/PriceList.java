@@ -541,6 +541,32 @@ public class PriceList implements Cloneable, Serializable {
 
 	protected Boolean neverExpire;
 
+	public String getParentPriceListExternalReferenceCode() {
+		return parentPriceListExternalReferenceCode;
+	}
+
+	public void setParentPriceListExternalReferenceCode(
+		String parentPriceListExternalReferenceCode) {
+
+		this.parentPriceListExternalReferenceCode =
+			parentPriceListExternalReferenceCode;
+	}
+
+	public void setParentPriceListExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			parentPriceListExternalReferenceCodeUnsafeSupplier) {
+
+		try {
+			parentPriceListExternalReferenceCode =
+				parentPriceListExternalReferenceCodeUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String parentPriceListExternalReferenceCode;
+
 	public Long getParentPriceListId() {
 		return parentPriceListId;
 	}
@@ -853,4 +879,4 @@ public class PriceList implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1489478478
+// LIFERAY-REST-BUILDER-HASH:930466011

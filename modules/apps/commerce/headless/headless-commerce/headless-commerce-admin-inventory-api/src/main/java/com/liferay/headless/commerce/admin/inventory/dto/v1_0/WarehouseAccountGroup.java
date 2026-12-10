@@ -21,7 +21,6 @@ import jakarta.annotation.Generated;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotNull;
 
 import jakarta.xml.bind.annotation.XmlRootElement;
 
@@ -45,8 +44,7 @@ import java.util.function.Supplier;
 	value = "WarehouseAccountGroup"
 )
 @io.swagger.v3.oas.annotations.media.Schema(
-	description = "Binding that scopes a warehouse to a specific account group, restricting which buyer cohort the warehouse can source inventory for. Created by POSTing under a warehouse and deleted through its own top-level resource path. Adding or removing the binding reindexes the parent warehouse.",
-	requiredProperties = {"accountGroupId", "warehouseId"}
+	description = "Binding that scopes a warehouse to a specific account group, restricting which buyer cohort the warehouse can source inventory for. Created by POSTing under a warehouse and deleted through its own top-level resource path. Adding or removing the binding reindexes the parent warehouse."
 )
 @JsonFilter("Liferay.Vulcan")
 @XmlRootElement(name = "WarehouseAccountGroup")
@@ -196,7 +194,6 @@ public class WarehouseAccountGroup implements Serializable {
 		description = "Reference to the bound account group (FK identifier). Either accountGroupId or accountGroupExternalReferenceCode must resolve to an existing account group on create."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	@NotNull
 	protected Long accountGroupId;
 
 	@JsonIgnore
@@ -388,7 +385,6 @@ public class WarehouseAccountGroup implements Serializable {
 		description = "Reference to the warehouse side of the binding (FK identifier)."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	@NotNull
 	protected Long warehouseId;
 
 	@JsonIgnore
@@ -638,4 +634,4 @@ public class WarehouseAccountGroup implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1296763628
+// LIFERAY-REST-BUILDER-HASH:826813642

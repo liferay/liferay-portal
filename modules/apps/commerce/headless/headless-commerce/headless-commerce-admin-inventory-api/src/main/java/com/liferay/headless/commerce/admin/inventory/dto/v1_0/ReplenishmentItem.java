@@ -291,6 +291,53 @@ public class ReplenishmentItem implements Serializable {
 	private Supplier<String> _skuSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the SKU the planned restock targets; on create it takes precedence over `sku`, which is set to the code of the resolved SKU. An unresolved code fails the request with 404. On read, it is populated only when exactly one SKU of the company has the stored `sku` code. It cannot be changed on update.",
+		example = "AB-34098-789-N"
+	)
+	public String getSkuExternalReferenceCode() {
+		if (_skuExternalReferenceCodeSupplier != null) {
+			skuExternalReferenceCode = _skuExternalReferenceCodeSupplier.get();
+
+			_skuExternalReferenceCodeSupplier = null;
+		}
+
+		return skuExternalReferenceCode;
+	}
+
+	public void setSkuExternalReferenceCode(String skuExternalReferenceCode) {
+		this.skuExternalReferenceCode = skuExternalReferenceCode;
+
+		_skuExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setSkuExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			skuExternalReferenceCodeUnsafeSupplier) {
+
+		_skuExternalReferenceCodeSupplier = () -> {
+			try {
+				return skuExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the SKU the planned restock targets; on create it takes precedence over `sku`, which is set to the code of the resolved SKU. An unresolved code fails the request with 404. On read, it is populated only when exactly one SKU of the company has the stored `sku` code. It cannot be changed on update."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String skuExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _skuExternalReferenceCodeSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Key of the unit-of-measure the quantity is expressed in. Empty string denotes the SKU's default unit. Immutable on update.",
 		example = "lt"
 	)
@@ -335,6 +382,56 @@ public class ReplenishmentItem implements Serializable {
 
 	@JsonIgnore
 	private Supplier<String> _unitOfMeasureKeySupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the warehouse the planned restock targets; on create it takes precedence over `warehouseId`. An unresolved code fails the request with 404. It cannot be changed on update.",
+		example = "AB-34098-789-N"
+	)
+	public String getWarehouseExternalReferenceCode() {
+		if (_warehouseExternalReferenceCodeSupplier != null) {
+			warehouseExternalReferenceCode =
+				_warehouseExternalReferenceCodeSupplier.get();
+
+			_warehouseExternalReferenceCodeSupplier = null;
+		}
+
+		return warehouseExternalReferenceCode;
+	}
+
+	public void setWarehouseExternalReferenceCode(
+		String warehouseExternalReferenceCode) {
+
+		this.warehouseExternalReferenceCode = warehouseExternalReferenceCode;
+
+		_warehouseExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setWarehouseExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			warehouseExternalReferenceCodeUnsafeSupplier) {
+
+		_warehouseExternalReferenceCodeSupplier = () -> {
+			try {
+				return warehouseExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the warehouse the planned restock targets; on create it takes precedence over `warehouseId`. An unresolved code fails the request with 404. It cannot be changed on update."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String warehouseExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _warehouseExternalReferenceCodeSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the warehouse the planned restock targets (FK identifier). Immutable on update.",
@@ -484,6 +581,22 @@ public class ReplenishmentItem implements Serializable {
 			sb.append("\"");
 		}
 
+		String skuExternalReferenceCode = getSkuExternalReferenceCode();
+
+		if (skuExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"skuExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(skuExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		String unitOfMeasureKey = getUnitOfMeasureKey();
 
 		if (unitOfMeasureKey != null) {
@@ -496,6 +609,23 @@ public class ReplenishmentItem implements Serializable {
 			sb.append("\"");
 
 			sb.append(_escape(unitOfMeasureKey));
+
+			sb.append("\"");
+		}
+
+		String warehouseExternalReferenceCode =
+			getWarehouseExternalReferenceCode();
+
+		if (warehouseExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"warehouseExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(warehouseExternalReferenceCode));
 
 			sb.append("\"");
 		}
@@ -634,4 +764,4 @@ public class ReplenishmentItem implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-181369717
+// LIFERAY-REST-BUILDER-HASH:-1909338805

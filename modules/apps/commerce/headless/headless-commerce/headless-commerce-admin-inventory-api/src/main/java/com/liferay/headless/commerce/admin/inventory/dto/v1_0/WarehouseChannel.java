@@ -21,7 +21,6 @@ import jakarta.annotation.Generated;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotNull;
 
 import jakarta.xml.bind.annotation.XmlRootElement;
 
@@ -45,8 +44,7 @@ import java.util.function.Supplier;
 	value = "WarehouseChannel"
 )
 @io.swagger.v3.oas.annotations.media.Schema(
-	description = "Binding that scopes a warehouse to a specific channel, restricting which storefront the warehouse can source inventory for. Created by POSTing under a warehouse and deleted through its own top-level resource path. A duplicate (warehouse, channel) pair is rejected with a 409. Does not reindex the parent warehouse on add or delete.",
-	requiredProperties = {"channelId", "warehouseId"}
+	description = "Binding that scopes a warehouse to a specific channel, restricting which storefront the warehouse can source inventory for. Created by POSTing under a warehouse and deleted through its own top-level resource path. A duplicate (warehouse, channel) pair is rejected with a 409. Does not reindex the parent warehouse on add or delete."
 )
 @JsonFilter("Liferay.Vulcan")
 @XmlRootElement(name = "WarehouseChannel")
@@ -241,7 +239,6 @@ public class WarehouseChannel implements Serializable {
 		description = "Reference to the bound channel (FK identifier). Either channelId or channelExternalReferenceCode must resolve to an existing channel on create."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	@NotNull
 	protected Long channelId;
 
 	@JsonIgnore
@@ -386,7 +383,6 @@ public class WarehouseChannel implements Serializable {
 		description = "Reference to the warehouse side of the binding (FK identifier)."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	@NotNull
 	protected Long warehouseId;
 
 	@JsonIgnore
@@ -634,4 +630,4 @@ public class WarehouseChannel implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1502357406
+// LIFERAY-REST-BUILDER-HASH:-1323461199

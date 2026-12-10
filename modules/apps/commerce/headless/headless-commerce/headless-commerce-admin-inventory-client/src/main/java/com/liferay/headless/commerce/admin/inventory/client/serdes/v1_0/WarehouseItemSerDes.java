@@ -129,6 +129,20 @@ public class WarehouseItemSerDes {
 			sb.append("\"");
 		}
 
+		if (warehouseItem.getSkuExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"skuExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(warehouseItem.getSkuExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (warehouseItem.getUnitOfMeasureKey() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -239,6 +253,15 @@ public class WarehouseItemSerDes {
 			map.put("sku", String.valueOf(warehouseItem.getSku()));
 		}
 
+		if (warehouseItem.getSkuExternalReferenceCode() == null) {
+			map.put("skuExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"skuExternalReferenceCode",
+				String.valueOf(warehouseItem.getSkuExternalReferenceCode()));
+		}
+
 		if (warehouseItem.getUnitOfMeasureKey() == null) {
 			map.put("unitOfMeasureKey", null);
 		}
@@ -302,6 +325,11 @@ public class WarehouseItemSerDes {
 			else if (Objects.equals(jsonParserFieldName, "sku")) {
 				return false;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "skuExternalReferenceCode")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "unitOfMeasureKey")) {
 				return false;
 			}
@@ -356,6 +384,14 @@ public class WarehouseItemSerDes {
 			else if (Objects.equals(jsonParserFieldName, "sku")) {
 				if (jsonParserFieldValue != null) {
 					warehouseItem.setSku((String)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName, "skuExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					warehouseItem.setSkuExternalReferenceCode(
+						(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "unitOfMeasureKey")) {
@@ -466,4 +502,4 @@ public class WarehouseItemSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1375291987
+// LIFERAY-REST-BUILDER-HASH:2076852709

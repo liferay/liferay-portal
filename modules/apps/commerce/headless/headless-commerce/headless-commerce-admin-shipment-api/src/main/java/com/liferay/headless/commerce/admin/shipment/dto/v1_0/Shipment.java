@@ -859,6 +859,57 @@ public class Shipment implements Serializable {
 	@JsonIgnore
 	private Supplier<ShippingAddress> _shippingAddressSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the postal address the parcel ships to. This field is read only. To change the address, supply a nested shippingAddress or call the shipping address endpoint.",
+		example = "AB-34098-789-N"
+	)
+	public String getShippingAddressExternalReferenceCode() {
+		if (_shippingAddressExternalReferenceCodeSupplier != null) {
+			shippingAddressExternalReferenceCode =
+				_shippingAddressExternalReferenceCodeSupplier.get();
+
+			_shippingAddressExternalReferenceCodeSupplier = null;
+		}
+
+		return shippingAddressExternalReferenceCode;
+	}
+
+	public void setShippingAddressExternalReferenceCode(
+		String shippingAddressExternalReferenceCode) {
+
+		this.shippingAddressExternalReferenceCode =
+			shippingAddressExternalReferenceCode;
+
+		_shippingAddressExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setShippingAddressExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingAddressExternalReferenceCodeUnsafeSupplier) {
+
+		_shippingAddressExternalReferenceCodeSupplier = () -> {
+			try {
+				return shippingAddressExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the postal address the parcel ships to. This field is read only. To change the address, supply a nested shippingAddress or call the shipping address endpoint."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	protected String shippingAddressExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _shippingAddressExternalReferenceCodeSupplier;
+
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "Reference to the postal address the parcel ships to (FK identifier). Copied from the source order at creation time; can be retargeted by supplying a nested shippingAddress or by calling the shipping-address endpoint.",
@@ -951,6 +1002,57 @@ public class Shipment implements Serializable {
 
 	@JsonIgnore
 	private Supplier<Date> _shippingDateSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "External reference code of the shipping method used by the carrier; it takes precedence over `shippingMethodId`. The method must belong to the site of the order's channel. An unresolved code fails the request with 404.",
+		example = "AB-34098-789-N"
+	)
+	public String getShippingMethodExternalReferenceCode() {
+		if (_shippingMethodExternalReferenceCodeSupplier != null) {
+			shippingMethodExternalReferenceCode =
+				_shippingMethodExternalReferenceCodeSupplier.get();
+
+			_shippingMethodExternalReferenceCodeSupplier = null;
+		}
+
+		return shippingMethodExternalReferenceCode;
+	}
+
+	public void setShippingMethodExternalReferenceCode(
+		String shippingMethodExternalReferenceCode) {
+
+		this.shippingMethodExternalReferenceCode =
+			shippingMethodExternalReferenceCode;
+
+		_shippingMethodExternalReferenceCodeSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setShippingMethodExternalReferenceCode(
+		UnsafeSupplier<String, Exception>
+			shippingMethodExternalReferenceCodeUnsafeSupplier) {
+
+		_shippingMethodExternalReferenceCodeSupplier = () -> {
+			try {
+				return shippingMethodExternalReferenceCodeUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "External reference code of the shipping method used by the carrier; it takes precedence over `shippingMethodId`. The method must belong to the site of the order's channel. An unresolved code fails the request with 404."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String shippingMethodExternalReferenceCode;
+
+	@JsonIgnore
+	private Supplier<String> _shippingMethodExternalReferenceCodeSupplier;
 
 	@DecimalMin("0")
 	@io.swagger.v3.oas.annotations.media.Schema(
@@ -1527,6 +1629,23 @@ public class Shipment implements Serializable {
 			sb.append(String.valueOf(shippingAddress));
 		}
 
+		String shippingAddressExternalReferenceCode =
+			getShippingAddressExternalReferenceCode();
+
+		if (shippingAddressExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingAddressExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(shippingAddressExternalReferenceCode));
+
+			sb.append("\"");
+		}
+
 		Long shippingAddressId = getShippingAddressId();
 
 		if (shippingAddressId != null) {
@@ -1551,6 +1670,23 @@ public class Shipment implements Serializable {
 			sb.append("\"");
 
 			sb.append(liferayToJSONDateFormat.format(shippingDate));
+
+			sb.append("\"");
+		}
+
+		String shippingMethodExternalReferenceCode =
+			getShippingMethodExternalReferenceCode();
+
+		if (shippingMethodExternalReferenceCode != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"shippingMethodExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(shippingMethodExternalReferenceCode));
 
 			sb.append("\"");
 		}
@@ -1765,4 +1901,4 @@ public class Shipment implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1233909015
+// LIFERAY-REST-BUILDER-HASH:-2062829484

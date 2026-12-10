@@ -360,6 +360,21 @@ public class PriceListSerDes {
 			sb.append(priceList.getNeverExpire());
 		}
 
+		if (priceList.getParentPriceListExternalReferenceCode() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"parentPriceListExternalReferenceCode\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				_escape(priceList.getParentPriceListExternalReferenceCode()));
+
+			sb.append("\"");
+		}
+
 		if (priceList.getParentPriceListId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -762,6 +777,16 @@ public class PriceListSerDes {
 			map.put("neverExpire", String.valueOf(priceList.getNeverExpire()));
 		}
 
+		if (priceList.getParentPriceListExternalReferenceCode() == null) {
+			map.put("parentPriceListExternalReferenceCode", null);
+		}
+		else {
+			map.put(
+				"parentPriceListExternalReferenceCode",
+				String.valueOf(
+					priceList.getParentPriceListExternalReferenceCode()));
+		}
+
 		if (priceList.getParentPriceListId() == null) {
 			map.put("parentPriceListId", null);
 		}
@@ -956,6 +981,12 @@ public class PriceListSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "neverExpire")) {
+				return false;
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"parentPriceListExternalReferenceCode")) {
+
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "parentPriceListId")) {
@@ -1155,6 +1186,15 @@ public class PriceListSerDes {
 			else if (Objects.equals(jsonParserFieldName, "neverExpire")) {
 				if (jsonParserFieldValue != null) {
 					priceList.setNeverExpire((Boolean)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"parentPriceListExternalReferenceCode")) {
+
+				if (jsonParserFieldValue != null) {
+					priceList.setParentPriceListExternalReferenceCode(
+						(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "parentPriceListId")) {
@@ -1396,4 +1436,4 @@ public class PriceListSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-17191812
+// LIFERAY-REST-BUILDER-HASH:623881571

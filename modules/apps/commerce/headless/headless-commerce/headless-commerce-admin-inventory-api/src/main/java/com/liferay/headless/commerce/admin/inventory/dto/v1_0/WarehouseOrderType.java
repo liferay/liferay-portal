@@ -21,7 +21,6 @@ import jakarta.annotation.Generated;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotNull;
 
 import jakarta.xml.bind.annotation.XmlRootElement;
 
@@ -45,8 +44,7 @@ import java.util.function.Supplier;
 	value = "WarehouseOrderType"
 )
 @io.swagger.v3.oas.annotations.media.Schema(
-	description = "Binding that scopes a warehouse to a specific order type, restricting which order kinds the warehouse can source inventory for. Created by POSTing under a warehouse and deleted through its own top-level resource path. Adding or removing the binding reindexes the parent warehouse.",
-	requiredProperties = {"orderTypeId", "warehouseId"}
+	description = "Binding that scopes a warehouse to a specific order type, restricting which order kinds the warehouse can source inventory for. Created by POSTing under a warehouse and deleted through its own top-level resource path. Adding or removing the binding reindexes the parent warehouse."
 )
 @JsonFilter("Liferay.Vulcan")
 @XmlRootElement(name = "WarehouseOrderType")
@@ -241,7 +239,6 @@ public class WarehouseOrderType implements Serializable {
 		description = "Reference to the bound order type (FK identifier). Either orderTypeId or orderTypeExternalReferenceCode must resolve to an existing order type on create."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	@NotNull
 	protected Long orderTypeId;
 
 	@JsonIgnore
@@ -386,7 +383,6 @@ public class WarehouseOrderType implements Serializable {
 		description = "Reference to the warehouse side of the binding (FK identifier)."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	@NotNull
 	protected Long warehouseId;
 
 	@JsonIgnore
@@ -694,4 +690,4 @@ public class WarehouseOrderType implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:694986038
+// LIFERAY-REST-BUILDER-HASH:856077112
