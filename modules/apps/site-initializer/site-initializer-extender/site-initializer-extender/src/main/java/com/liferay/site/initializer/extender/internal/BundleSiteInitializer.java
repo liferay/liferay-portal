@@ -4180,30 +4180,32 @@ public class BundleSiteInitializer implements SiteInitializer {
 				}
 			}
 			else if (type.equals(SiteNavigationMenuItemTypeConstants.NODE)) {
+				if (menuItemJSONObject.getBoolean("append")) {
+					SiteNavigationMenuItem siteNavigationMenuItem =
+						_siteNavigationMenuItemLocalService.
+							fetchSiteNavigationMenuItemByExternalReferenceCode(
+								menuItemJSONObject.getString(
+									"externalReferenceCode"),
+								serviceContext.getScopeGroupId());
+
+					if (siteNavigationMenuItem != null) {
+						_addOrUpdateSiteNavigationMenuItems(
+							menuItemJSONObject, siteNavigationMenu,
+							siteNavigationMenuItem.
+								getSiteNavigationMenuItemId(),
+							serviceContext, siteNavigationMenuItemSettings,
+							stringUtilReplaceValues);
+					}
+
+					continue;
+				}
+
 				UnicodePropertiesBuilder.UnicodePropertiesWrapper
 					unicodePropertiesWrapper =
 						_getNavigationMenuItemUnicodePropertiesWrapper(
 							menuItemJSONObject);
 
 				if (unicodePropertiesWrapper == null) {
-					if (menuItemJSONObject.getBoolean("append")) {
-						SiteNavigationMenuItem siteNavigationMenuItem =
-							_siteNavigationMenuItemLocalService.
-								fetchSiteNavigationMenuItemByExternalReferenceCode(
-									menuItemJSONObject.getString(
-										"externalReferenceCode"),
-									serviceContext.getScopeGroupId());
-
-						if (siteNavigationMenuItem != null) {
-							_addOrUpdateSiteNavigationMenuItems(
-								menuItemJSONObject, siteNavigationMenu,
-								siteNavigationMenuItem.
-									getSiteNavigationMenuItemId(),
-								serviceContext, siteNavigationMenuItemSettings,
-								stringUtilReplaceValues);
-						}
-					}
-
 					continue;
 				}
 
