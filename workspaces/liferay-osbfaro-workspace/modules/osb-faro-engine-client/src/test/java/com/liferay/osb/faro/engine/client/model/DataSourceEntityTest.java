@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import java.util.Collections;
 
-import org.junit.BeforeClass;
+import org.junit.Before;
 import org.junit.Test;
 
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -24,8 +24,8 @@ import org.skyscreamer.jsonassert.JSONAssert;
  */
 public class DataSourceEntityTest {
 
-	@BeforeClass
-	public static void setUpClass() {
+	@Before
+	public void setUp() {
 		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
 
 		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
