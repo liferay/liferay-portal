@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.rule.Inject;
 
 import java.math.BigDecimal;
@@ -354,7 +355,7 @@ public class AttachmentResourceTest extends BaseAttachmentResourceTestCase {
 			field -> {
 				String value = getGraphQLValue(field.get(attachment));
 
-				if (value == null) {
+				if (Validator.isNull(value)) {
 					return null;
 				}
 
