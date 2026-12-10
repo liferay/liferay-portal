@@ -247,8 +247,8 @@ public class ContactsEngineClientImpl
 
 		DataSource dataSource = new DataSource();
 
-		dataSource.setAuthor(author);
 		dataSource.setAuthScheme(authScheme);
+		dataSource.setAuthor(author);
 		dataSource.setCredentials(credentials);
 		dataSource.setEntities(entities);
 		dataSource.setInputs(inputs);
@@ -4040,8 +4040,8 @@ public class ContactsEngineClientImpl
 		DataSource dataSource = new DataSource();
 
 		dataSource.setId(id);
-		dataSource.setAuthor(getAuthor(userId));
 		dataSource.setAuthScheme(authScheme);
+		dataSource.setAuthor(getAuthor(userId));
 		dataSource.setCredentials(credentials);
 		dataSource.setEntities(entities);
 		dataSource.setInputs(inputs);
