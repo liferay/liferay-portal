@@ -275,13 +275,13 @@ public class SecretResolverTest {
 
 	private void _testResolveWithSecretContext() throws Exception {
 		String key = RandomTestUtil.randomString();
-		String pid = RandomTestUtil.randomString();
+		String settingsId = RandomTestUtil.randomString();
 		String value = RandomTestUtil.randomString();
 
 		String keyReferenceString = KeyReferenceUtil.toKeyReferenceString(
 			_putSecret(
 				CompanyConstants.SYSTEM,
-				StringBundler.concat("config/", pid, "/system/0/", key),
+				StringBundler.concat("config/", settingsId, "/system/0/", key),
 				value));
 
 		long companyId = TestPropsValues.getCompanyId();
@@ -291,7 +291,8 @@ public class SecretResolverTest {
 			_secretResolver.resolve(
 				companyId,
 				SecretContextFactory.fromSettings(
-					key, new CompanyServiceSettingsLocator(companyId, pid)),
+					key,
+					new CompanyServiceSettingsLocator(companyId, settingsId)),
 				keyReferenceString));
 
 		SecretContext secretContext = SecretContextFactory.fromSettings(

@@ -490,6 +490,30 @@ public class SecretResolverImplTest {
 		Mockito.verifyNoInteractions(_secretManager);
 	}
 
+	private Layout _mockLayout(long companyId, long groupId, long plid) {
+		Layout layout = Mockito.mock(Layout.class);
+
+		Mockito.when(
+			layout.getCompanyId()
+		).thenReturn(
+			companyId
+		);
+
+		Mockito.when(
+			layout.getGroupId()
+		).thenReturn(
+			groupId
+		);
+
+		Mockito.when(
+			layout.getPlid()
+		).thenReturn(
+			plid
+		);
+
+		return layout;
+	}
+
 	private void _setUpConfigurationPidMapping(
 		Class<?> clazz, String configurationPid) {
 
@@ -541,30 +565,6 @@ public class SecretResolverImplTest {
 		).thenReturn(
 			keyManagerProfile
 		);
-	}
-
-	private Layout _setUpLayout(long companyId, long groupId, long plid) {
-		Layout layout = Mockito.mock(Layout.class);
-
-		Mockito.when(
-			layout.getCompanyId()
-		).thenReturn(
-			companyId
-		);
-
-		Mockito.when(
-			layout.getGroupId()
-		).thenReturn(
-			groupId
-		);
-
-		Mockito.when(
-			layout.getPlid()
-		).thenReturn(
-			plid
-		);
-
-		return layout;
 	}
 
 	private void _testResolve() throws Exception {
@@ -973,7 +973,7 @@ public class SecretResolverImplTest {
 
 		_setUpGroup(companyId, groupId);
 
-		Layout layout = _setUpLayout(
+		Layout layout = _mockLayout(
 			companyId, groupId, RandomTestUtil.randomLong());
 
 		Mockito.when(
@@ -1029,7 +1029,7 @@ public class SecretResolverImplTest {
 			SecretContextFactory.fromSettings(
 				key,
 				new PortletInstanceSettingsLocator(
-					_setUpLayout(companyId, groupId, plid), portletId)));
+					_mockLayout(companyId, groupId, plid), portletId)));
 	}
 
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsGroup()
@@ -1108,7 +1108,7 @@ public class SecretResolverImplTest {
 		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key,
 			new PortletInstanceSettingsLocator(
-				_setUpLayout(companyId, groupId, plid), portletId,
+				_mockLayout(companyId, groupId, plid), portletId,
 				configurationPid));
 
 		_assertResolve(
@@ -1458,7 +1458,7 @@ public class SecretResolverImplTest {
 			SecretContextFactory.fromSettings(
 				key,
 				new PortletInstanceSettingsLocator(
-					_setUpLayout(companyId, groupId, plid), portletId,
+					_mockLayout(companyId, groupId, plid), portletId,
 					RandomTestUtil.randomString())));
 	}
 
