@@ -8,7 +8,6 @@ package com.liferay.portal.workflow.metrics.service.internal.search.index.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
@@ -16,7 +15,6 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
-import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
 import com.liferay.portal.workflow.metrics.model.WorkflowMetricsSLADefinition;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 import com.liferay.portal.workflow.metrics.service.WorkflowMetricsSLADefinitionLocalService;
@@ -152,13 +150,6 @@ public class SLAInstanceResultWorkflowMetricsIndexerTest
 
 	@Inject
 	private IndexNameBuilder _indexNameBuilder;
-
-	@Inject
-	private JSONFactory _jsonFactory;
-
-	@Inject
-	private KaleoDefinitionVersionLocalService
-		_kaleoDefinitionVersionLocalService;
 
 	@Inject
 	private WorkflowMetricsSLADefinitionLocalService

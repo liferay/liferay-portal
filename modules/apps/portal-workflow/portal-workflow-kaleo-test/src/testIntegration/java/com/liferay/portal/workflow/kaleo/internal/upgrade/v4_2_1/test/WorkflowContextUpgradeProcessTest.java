@@ -6,7 +6,6 @@
 package com.liferay.portal.workflow.kaleo.internal.upgrade.v4_2_1.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -144,9 +143,6 @@ public class WorkflowContextUpgradeProcessTest {
 	private static final String _CLASS_NAME =
 		"com.liferay.portal.workflow.kaleo.internal.upgrade.v4_2_1." +
 			"WorkflowContextUpgradeProcess";
-
-	@Inject
-	private BlogsEntryLocalService _blogsEntryLocalService;
 
 	@DeleteAfterTestRun
 	private KaleoInstance _kaleoInstance;

@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.randomizerbumpers.NumericStringRandomizerBumper;
@@ -47,7 +46,6 @@ import com.liferay.portal.workflow.constants.WorkflowDefinitionConstants;
 import com.liferay.portal.workflow.kaleo.model.KaleoDefinition;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionLocalService;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionService;
-import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
 
 import java.io.InputStream;
 
@@ -978,17 +976,10 @@ public class KaleoDefinitionServiceImplTest {
 	private AccountEntryUserRelLocalService _accountEntryUserRelLocalService;
 
 	@Inject
-	private GroupLocalService _groupLocalService;
-
-	@Inject
 	private KaleoDefinitionLocalService _kaleoDefinitionLocalService;
 
 	@Inject
 	private KaleoDefinitionService _kaleoDefinitionService;
-
-	@Inject
-	private KaleoDefinitionVersionLocalService
-		_kaleoDefinitionVersionLocalService;
 
 	private String _originalName;
 	private PermissionChecker _originalPermissionChecker;

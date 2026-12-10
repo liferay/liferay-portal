@@ -10,7 +10,6 @@ import com.liferay.list.type.entry.util.ListTypeEntryUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
-import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.notification.constants.NotificationRecipientConstants;
 import com.liferay.notification.constants.NotificationTemplateConstants;
 import com.liferay.notification.context.NotificationContext;
@@ -953,10 +952,6 @@ public class BaseNotificationTypeTest {
 
 	private Map<String, Object> _childAuthorTermValues;
 	private Map<String, Object> _generalTermValues;
-
-	@Inject
-	private ListTypeEntryLocalService _listTypeEntryLocalService;
-
 	private Map<String, Object> _parentAuthorTermValues;
 
 }

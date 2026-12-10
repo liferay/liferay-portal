@@ -20,15 +20,12 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
-import com.liferay.commerce.payment.engine.CommerceSubscriptionEngine;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.service.CommerceOrderLocalService;
-import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.test.util.DLTestUtil;
-import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.list.type.entry.util.ListTypeEntryUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
@@ -86,7 +83,6 @@ import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.model.role.RoleConstants;
-import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
@@ -139,7 +135,6 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.SynchronousMailTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
-import com.liferay.subscription.service.SubscriptionLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -2509,25 +2504,10 @@ public class EmailNotificationTypeTest extends BaseNotificationTypeTest {
 	private CommerceOrderLocalService _commerceOrderLocalService;
 
 	@Inject
-	private CommerceSubscriptionEngine _commerceSubscriptionEngine;
-
-	@Inject
-	private CommerceSubscriptionEntryLocalService
-		_commerceSubscriptionEntryLocalService;
-
-	@Inject
 	private GroupLocalService _groupLocalService;
 
 	@Inject
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Inject
 	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
-
-	@Inject(
-		filter = "mvc.command.name=/notification_templates/notification_template_ftl_elements"
-	)
-	private MVCResourceCommand _mvcResourceCommand;
 
 	@Inject
 	private NotificationQueueEntryAttachmentLocalService
@@ -2553,9 +2533,6 @@ public class EmailNotificationTypeTest extends BaseNotificationTypeTest {
 
 	@Inject
 	private RoleLocalService _roleLocalService;
-
-	@Inject
-	private SubscriptionLocalService _subscriptionLocalService;
 
 	@DeleteAfterTestRun
 	private User _user;
