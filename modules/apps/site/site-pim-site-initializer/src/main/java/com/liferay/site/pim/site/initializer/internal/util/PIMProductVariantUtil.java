@@ -39,8 +39,7 @@ public class PIMProductVariantUtil {
 						0, objectFieldListTypeEntriesList.size() - 1))) {
 
 			for (ListTypeEntry listTypeEntry :
-					objectFieldListTypeEntriesList.get(
-						objectFieldListTypeEntriesList.size() - 1)) {
+					objectFieldListTypeEntriesList.getLast()) {
 
 				listTypeEntriesList.add(
 					ListUtil.concat(

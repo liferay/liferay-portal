@@ -378,8 +378,7 @@ public class LiferayCommercePIMConnector extends BasePIMConnector {
 					continue;
 				}
 
-				String objectFieldName = sourceFieldPathParts.get(
-					sourceFieldPathParts.size() - 1);
+				String objectFieldName = sourceFieldPathParts.getLast();
 
 				boolean repeatableGroupPath = false;
 
