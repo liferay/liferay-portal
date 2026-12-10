@@ -99,7 +99,7 @@ public class SiteNavigationMenuServiceImpl
 		throws PortalException {
 
 		SiteNavigationMenu siteNavigationMenu =
-			siteNavigationMenuPersistence.fetchByERC_G(
+			siteNavigationMenuPersistence.findByERC_G(
 				externalReferenceCode, groupId);
 
 		_siteNavigationMenuModelResourcePermission.check(
