@@ -7,11 +7,14 @@ import {
 	Action,
 	ActionsMap,
 	DefaultAssetTypes,
+	RoleSelectedActions,
 } from '../../default_permission/DefaultPermissionTypes';
 import {PermissionsSection} from '../PermissionsPageConfig';
+import {DefaultPermissionsLoader} from '../createDefaultPermissionsLoader';
 
 export interface DefaultPermissionsSectionParams {
 	actions: ActionsMap;
+	loadDefaultPermissions: DefaultPermissionsLoader;
 }
 
 export default abstract class BaseDefaultPermissionsSection
@@ -21,10 +24,21 @@ export default abstract class BaseDefaultPermissionsSection
 	abstract readonly key: string;
 	abstract readonly label: string;
 
+	private readonly assetType: DefaultAssetTypes;
+	private readonly loadDefaultPermissions: DefaultPermissionsLoader;
+
 	constructor(
-		{actions}: DefaultPermissionsSectionParams,
+		{actions, loadDefaultPermissions}: DefaultPermissionsSectionParams,
 		{assetType}: {assetType: DefaultAssetTypes}
 	) {
 		this.actions = actions[assetType] || [];
+		this.assetType = assetType;
+		this.loadDefaultPermissions = loadDefaultPermissions;
+	}
+
+	async loadValues(): Promise<RoleSelectedActions> {
+		const defaultPermissions = await this.loadDefaultPermissions();
+
+		return defaultPermissions[this.assetType] || {};
 	}
 }

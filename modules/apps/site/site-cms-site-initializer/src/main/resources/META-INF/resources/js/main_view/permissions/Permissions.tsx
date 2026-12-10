@@ -19,6 +19,7 @@ import {
 import PermissionsMatrix from './PermissionsMatrix';
 import {DefaultSection, OWN_PERMISSIONS} from './PermissionsPageConfig';
 import PermissionsSectionHeader from './PermissionsSectionHeader';
+import createDefaultPermissionsLoader from './createDefaultPermissionsLoader';
 import getPermissionsPageConfig from './getPermissionsPageConfig';
 
 import './Permissions.scss';
@@ -26,6 +27,7 @@ import './Permissions.scss';
 interface PermissionsProps {
 	actions: ActionsMap;
 	backURL: string;
+	classExternalReferenceCode: string;
 	className: string;
 	classPK: number;
 	defaultSections: DefaultSection[];
@@ -35,6 +37,7 @@ interface PermissionsProps {
 export default function Permissions({
 	actions,
 	backURL,
+	classExternalReferenceCode,
 	className,
 	classPK,
 	defaultSections,
@@ -56,8 +59,18 @@ export default function Permissions({
 				className,
 				classPK,
 				defaultSections,
+				loadDefaultPermissions: createDefaultPermissionsLoader({
+					classExternalReferenceCode,
+					className,
+				}),
 			}),
-		[actions, className, classPK, defaultSections]
+		[
+			actions,
+			classExternalReferenceCode,
+			className,
+			classPK,
+			defaultSections,
+		]
 	);
 
 	const activeSection =

@@ -11,6 +11,7 @@ import {
 	PermissionsPageConfig,
 	PermissionsSection,
 } from './PermissionsPageConfig';
+import {DefaultPermissionsLoader} from './createDefaultPermissionsLoader';
 import ContentsDefaultPermissionSection from './sections/ContentsDefaultPermissionSection';
 import FilesDefaultPermissionSection from './sections/FilesDefaultPermissionSection';
 import FolderOwnPermissionSection from './sections/FolderOwnPermissionSection';
@@ -18,9 +19,10 @@ import SubfoldersDefaultPermissionSection from './sections/SubfoldersDefaultPerm
 
 function getDefaultSection(
 	actions: ActionsMap,
-	defaultSection: DefaultSection
+	defaultSection: DefaultSection,
+	loadDefaultPermissions: DefaultPermissionsLoader
 ): PermissionsSection {
-	const params = {actions};
+	const params = {actions, loadDefaultPermissions};
 
 	if (defaultSection === 'contents') {
 		return new ContentsDefaultPermissionSection(params);
@@ -54,17 +56,23 @@ export default function getPermissionsPageConfig({
 	className,
 	classPK,
 	defaultSections,
+	loadDefaultPermissions,
 }: {
 	actions: ActionsMap;
 	className: string;
 	classPK: number;
 	defaultSections: DefaultSection[];
+	loadDefaultPermissions: DefaultPermissionsLoader;
 }): PermissionsPageConfig {
 	return {
 		sections: [
 			getOwnSection(actions, className, classPK),
 			...defaultSections.map((defaultSection) =>
-				getDefaultSection(actions, defaultSection)
+				getDefaultSection(
+					actions,
+					defaultSection,
+					loadDefaultPermissions
+				)
 			),
 		],
 	};
