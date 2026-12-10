@@ -14,6 +14,7 @@ import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeConstants;
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
+import com.liferay.commerce.product.type.grouped.test.util.CPDefinitionGroupedEntryTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -79,7 +80,7 @@ public class CProductModelListenerTest {
 		_cProductLocalService.deleteCProduct(cpDefinition2.getCProductId());
 
 		List<CPDefinitionGroupedEntry> cpDefinitionGroupedEntries =
-			_cpDefinitionGroupedEntryLocalService.getCPDefinitionGroupedEntries(
+			CPDefinitionGroupedEntryTestUtil.getCPDefinitionGroupedEntries(
 				cpDefinition1.getCPDefinitionId());
 
 		Assert.assertEquals(

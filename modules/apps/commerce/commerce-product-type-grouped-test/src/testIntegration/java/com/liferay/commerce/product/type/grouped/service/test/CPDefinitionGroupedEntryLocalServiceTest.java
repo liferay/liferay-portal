@@ -13,6 +13,7 @@ import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeConstants;
 import com.liferay.commerce.product.type.grouped.model.CPDefinitionGroupedEntry;
 import com.liferay.commerce.product.type.grouped.service.CPDefinitionGroupedEntryLocalService;
+import com.liferay.commerce.product.type.grouped.test.util.CPDefinitionGroupedEntryTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -94,7 +95,7 @@ public class CPDefinitionGroupedEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			Collections.emptyList(),
-			_cpDefinitionGroupedEntryLocalService.getCPDefinitionGroupedEntries(
+			CPDefinitionGroupedEntryTestUtil.getCPDefinitionGroupedEntries(
 				cpDefinition1.getCPDefinitionId()));
 
 		_assertSearchCPDefinitionGroupedEntriesCount(cpDefinition1, 0);
@@ -124,7 +125,7 @@ public class CPDefinitionGroupedEntryLocalServiceTest {
 			1, _serviceContext);
 
 		List<CPDefinitionGroupedEntry> cpDefinitionGroupedEntries =
-			_cpDefinitionGroupedEntryLocalService.getCPDefinitionGroupedEntries(
+			CPDefinitionGroupedEntryTestUtil.getCPDefinitionGroupedEntries(
 				cpDefinition1.getCPDefinitionId());
 
 		Assert.assertEquals(
@@ -138,7 +139,7 @@ public class CPDefinitionGroupedEntryLocalServiceTest {
 				cpDefinition2.getCProductId());
 
 		cpDefinitionGroupedEntries =
-			_cpDefinitionGroupedEntryLocalService.getCPDefinitionGroupedEntries(
+			CPDefinitionGroupedEntryTestUtil.getCPDefinitionGroupedEntries(
 				cpDefinition1.getCPDefinitionId());
 
 		CPDefinitionGroupedEntry cpDefinitionGroupedEntry =

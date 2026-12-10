@@ -166,14 +166,6 @@ public class CPDefinitionGroupedEntryLocalServiceImpl
 
 	@Override
 	public List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
-		long cpDefinitionId) {
-
-		return cpDefinitionGroupedEntryPersistence.findByCPDefinitionId(
-			cpDefinitionId);
-	}
-
-	@Override
-	public List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
 		long cpDefinitionId, int start, int end,
 		OrderByComparator<CPDefinitionGroupedEntry> orderByComparator) {
 
