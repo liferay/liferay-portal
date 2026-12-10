@@ -38,13 +38,15 @@ public class CollectionsReverseCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST exprDetailAST = detailAST.getParent();
+		DetailAST parentDetailAST = detailAST.getParent();
 
-		DetailAST slistDetailAST = exprDetailAST.getParent();
+		if (parentDetailAST.getType() != TokenTypes.EXPR) {
+			return;
+		}
 
-		if ((exprDetailAST.getType() != TokenTypes.EXPR) ||
-			(slistDetailAST.getType() != TokenTypes.SLIST)) {
+		DetailAST grandParentDetailAST = parentDetailAST.getParent();
 
+		if (grandParentDetailAST.getType() != TokenTypes.SLIST) {
 			return;
 		}
 
@@ -55,17 +57,17 @@ public class CollectionsReverseCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST semiDetailAST = exprDetailAST.getNextSibling();
+		DetailAST nextSiblingDetailAST = parentDetailAST.getNextSibling();
 
-		DetailAST literalForDetailAST = semiDetailAST.getNextSibling();
+		nextSiblingDetailAST = nextSiblingDetailAST.getNextSibling();
 
-		if ((literalForDetailAST == null) ||
-			(literalForDetailAST.getType() != TokenTypes.LITERAL_FOR)) {
+		if ((nextSiblingDetailAST == null) ||
+			(nextSiblingDetailAST.getType() != TokenTypes.LITERAL_FOR)) {
 
 			return;
 		}
 
-		DetailAST forEachClauseDetailAST = literalForDetailAST.findFirstToken(
+		DetailAST forEachClauseDetailAST = nextSiblingDetailAST.findFirstToken(
 			TokenTypes.FOR_EACH_CLAUSE);
 
 		if (forEachClauseDetailAST == null) {
@@ -166,15 +168,16 @@ public class CollectionsReverseCheck extends BaseCheck {
 				continue;
 			}
 
-			if (parentDetailAST.getType() == TokenTypes.DOT) {
-				DetailAST firstChildDetailAST = parentDetailAST.getFirstChild();
+			if (parentDetailAST.getType() != TokenTypes.DOT) {
+				return true;
+			}
 
-				if (!equals(firstChildDetailAST, identDetailAST) &&
-					(firstChildDetailAST.getType() !=
-						TokenTypes.LITERAL_THIS)) {
+			DetailAST firstChildDetailAST = parentDetailAST.getFirstChild();
 
-					continue;
-				}
+			if (!equals(firstChildDetailAST, identDetailAST) &&
+				(firstChildDetailAST.getType() != TokenTypes.LITERAL_THIS)) {
+
+				continue;
 			}
 
 			return true;
