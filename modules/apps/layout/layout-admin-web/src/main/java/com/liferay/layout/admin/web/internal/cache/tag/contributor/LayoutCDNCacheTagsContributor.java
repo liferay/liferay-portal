@@ -157,6 +157,7 @@ public class LayoutCDNCacheTagsContributor
 
 		return true;
 	}
+
 	private boolean _isPublicPageTreeChanged(
 		Layout layout, Layout originalLayout) {
 
