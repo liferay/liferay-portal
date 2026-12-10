@@ -80,31 +80,30 @@ export default function CategorizationMessageBalloon({
 			}
 		};
 
-		(async () => {
-			const data =
-				agent === ECategorizationAgent.AUTO_CATEGORIZE
-					? await fetchCandidateCategories()
-					: await fetchExistingTags();
+		const context = {
+			appliedCategoryIds: currentCategoryIds,
+			appliedTags: currentTagNames,
+			classNameId,
+			content,
+			count,
+			scopeId,
+		};
 
-			if (!active) {
-				return;
-			}
+		if (targets?.length) {
+			(async () => {
+				const data =
+					agent === ECategorizationAgent.AUTO_CATEGORIZE
+						? await fetchCandidateCategories()
+						: await fetchExistingTags();
 
-			const context = {
-				appliedCategoryIds: currentCategoryIds,
-				appliedTags: currentTagNames,
-				content,
-				count,
-				...data,
-			};
-
-			if (targets?.length) {
-				resolveTargets(context, targets);
-			}
-			else {
-				run(context);
-			}
-		})();
+				if (active) {
+					resolveTargets({...context, ...data}, targets);
+				}
+			})();
+		}
+		else {
+			run(context);
+		}
 
 		return () => {
 			active = false;

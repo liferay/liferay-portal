@@ -28,9 +28,11 @@ export interface CategorizationContext {
 	appliedCategoryIds?: number[];
 	appliedTags?: string[];
 	candidateCategories?: CandidateCategory[];
+	classNameId?: number;
 	content: string;
 	count?: number;
 	existingTags?: string[];
+	scopeId?: number;
 }
 
 export interface IntentAction {

@@ -4,7 +4,6 @@
  */
 
 import {
-	CandidateCategory,
 	CategorizationContext,
 	ECategorizationAgent,
 	Suggestion,
@@ -29,17 +28,10 @@ export function stripCodeFences(text: string): string {
 
 function parseCategories(
 	rawSuggestions: RawSuggestion[],
-	candidateCategories: CandidateCategory[],
 	appliedCategoryIds: number[],
 	count: number
 ): Suggestion[] {
 	const applied = new Set(appliedCategoryIds);
-
-	const candidatesById = new Map<number, CandidateCategory>();
-
-	candidateCategories.forEach((candidate) =>
-		candidatesById.set(candidate.id, candidate)
-	);
 
 	const seen = new Set<number>();
 	const suggestions: Suggestion[] = [];
@@ -63,15 +55,15 @@ function parseCategories(
 			return;
 		}
 
-		const candidate = candidatesById.get(id);
+		const name = (rawSuggestion.name ?? '').trim();
 
-		if (!candidate) {
+		if (!name) {
 			return;
 		}
 
 		seen.add(id);
 
-		suggestions.push({id, name: candidate.name});
+		suggestions.push({id, name});
 	});
 
 	return suggestions;
@@ -145,12 +137,7 @@ export function parseSuggestions(
 			: DEFAULT_COUNT;
 
 	if (agent === ECategorizationAgent.AUTO_CATEGORIZE) {
-		return parseCategories(
-			sorted,
-			context.candidateCategories ?? [],
-			context.appliedCategoryIds ?? [],
-			count
-		);
+		return parseCategories(sorted, context.appliedCategoryIds ?? [], count);
 	}
 
 	return parseTags(sorted, context.appliedTags ?? [], count);

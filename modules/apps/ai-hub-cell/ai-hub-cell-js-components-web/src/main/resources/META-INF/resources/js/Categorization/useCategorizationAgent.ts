@@ -25,41 +25,28 @@ function toRequestContext(
 	agent: ECategorizationAgent,
 	context: CategorizationContext
 ): Record<string, unknown> {
+	const {classNameId = -1, scopeId = 0} = context;
+
 	const requestContext: Record<string, unknown> = {
 		content: context.content,
 		count: context.count ?? DEFAULT_COUNT,
 	};
 
-	if (agent === ECategorizationAgent.AUTO_CATEGORIZE) {
-		const appliedCategoryIds = new Set(context.appliedCategoryIds ?? []);
-		const candidateCategories = context.candidateCategories ?? [];
+	if (Number.isInteger(scopeId) && scopeId > 0) {
+		requestContext.spaceId = scopeId;
+	}
 
+	if (agent === ECategorizationAgent.AUTO_CATEGORIZE) {
 		requestContext.appliedCategories = JSON.stringify(
-			candidateCategories.filter((candidateCategory) =>
-				appliedCategoryIds.has(candidateCategory.id)
-			)
+			context.appliedCategoryIds ?? []
 		);
-		requestContext.candidateCategories = JSON.stringify(
-			candidateCategories.filter(
-				(candidateCategory) =>
-					!appliedCategoryIds.has(candidateCategory.id)
-			)
-		);
+
+		if (Number.isInteger(classNameId) && classNameId >= 0) {
+			requestContext.classNameId = classNameId;
+		}
 	}
 	else {
-		const appliedTags = context.appliedTags ?? [];
-
-		const lowerCaseAppliedTags = new Set(
-			appliedTags.map((appliedTag) => appliedTag.toLowerCase())
-		);
-
-		requestContext.appliedTags = JSON.stringify(appliedTags);
-		requestContext.existingTags = JSON.stringify(
-			(context.existingTags ?? []).filter(
-				(existingTag) =>
-					!lowerCaseAppliedTags.has(existingTag.toLowerCase())
-			)
-		);
+		requestContext.appliedTags = JSON.stringify(context.appliedTags ?? []);
 	}
 
 	return requestContext;
@@ -335,25 +322,15 @@ export default function useCategorizationAgent(agent: ECategorizationAgent) {
 			}
 
 			if (agent === ECategorizationAgent.AUTO_CATEGORIZE) {
-				const excludedCategoryIds = new Set(
-					excludedSuggestions.map((suggestion) => suggestion.id)
-				);
-
-				const candidateCategories = (
-					context.candidateCategories ?? []
-				).filter(
-					(candidateCategory) =>
-						!excludedCategoryIds.has(candidateCategory.id)
-				);
-
-				if (!candidateCategories.length) {
-					setSuggestions([]);
-					setStatus('empty');
-
-					return;
-				}
-
-				run({...context, candidateCategories});
+				run({
+					...context,
+					appliedCategoryIds: [
+						...(context.appliedCategoryIds ?? []),
+						...excludedSuggestions.map(
+							(suggestion) => suggestion.id as number
+						),
+					],
+				});
 			}
 			else {
 				run({
