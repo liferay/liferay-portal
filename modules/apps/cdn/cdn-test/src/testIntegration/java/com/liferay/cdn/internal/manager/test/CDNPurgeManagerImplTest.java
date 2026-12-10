@@ -243,14 +243,17 @@ public class CDNPurgeManagerImplTest {
 	public void testPurgeOnLayoutDelete() throws Exception {
 		Group group = GroupTestUtil.addGroup();
 
+		String groupCacheTag = "group" + group.getGroupId();
+
 		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+
+		_assertPurge(true, groupCacheTag);
 
 		_pollBodies();
 
 		_layoutLocalService.deleteLayout(layout);
 
-		_assertPurge(
-			false, "layout" + layout.getPlid(), "group" + group.getGroupId());
+		_assertPurge(false, "layout" + layout.getPlid(), groupCacheTag);
 	}
 
 	@Test
