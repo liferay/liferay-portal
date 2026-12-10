@@ -5,12 +5,18 @@
 
 import {ClayButtonWithIcon} from '@clayui/button';
 import {sub} from 'frontend-js-web';
-import React, {useContext} from 'react';
+import React, {useContext, useState} from 'react';
 
 import {FDS_EVENT_UPDATE_DISPLAY} from '../../../common/utils/constants';
 import {getFormattedLabel} from '../../../common/utils/getFormattedText';
 import {executeAsyncItemAction} from '../../props_transformer/utils/executeAsyncItemAction';
-import {AssetTypeInfoPanelContext} from '../context';
+import {
+	AssetTypeInfoPanelContext,
+	IAssetTypeInfoPanelContext,
+} from '../context';
+import ObjectEntryService from '../services/ObjectEntryService';
+
+type Actions = IAssetTypeInfoPanelContext['actions'];
 
 const BUTTON_PROPS = {
 	subscribe: {
@@ -30,7 +36,19 @@ const BUTTON_PROPS = {
 };
 
 const SubscriptionButton = ({title}: {title: string}) => {
-	const {actions, dataSetId} = useContext(AssetTypeInfoPanelContext);
+	const {actions: assetActions, dataSetId} = useContext(
+		AssetTypeInfoPanelContext
+	);
+
+	const [reloadedActions, setReloadedActions] = useState<{
+		actions: Actions;
+		assetActions: Actions;
+	} | null>(null);
+
+	const actions =
+		reloadedActions?.assetActions === assetActions
+			? reloadedActions.actions
+			: assetActions;
 
 	const actionId = actions?.unsubscribe ? 'unsubscribe' : 'subscribe';
 
@@ -52,10 +70,23 @@ const SubscriptionButton = ({title}: {title: string}) => {
 			onClick={() =>
 				executeAsyncItemAction({
 					method: 'POST',
-					refreshData: () =>
+					refreshData: async () => {
+						const {data} = await ObjectEntryService.getObjectEntry(
+							actions.get.href,
+							''
+						);
+
+						if (data?.actions) {
+							setReloadedActions({
+								actions: data.actions,
+								assetActions,
+							});
+						}
+
 						Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
 							id: dataSetId,
-						}),
+						});
+					},
 					successMessage: sub(
 						successMessage,
 						getFormattedLabel(title)
