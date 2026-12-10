@@ -49,6 +49,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -534,6 +535,10 @@ public class EvaluateLayoutStructureRulesStrutsActionTest {
 			_getMockHttpServletRequest(
 				fieldValues, layoutStructureRuleIds, user),
 			mockHttpServletResponse);
+
+		Assert.assertEquals(
+			ContentTypes.APPLICATION_JSON,
+			mockHttpServletResponse.getContentType());
 
 		JSONArray actualJSONArray = _jsonFactory.createJSONArray(
 			mockHttpServletResponse.getContentAsString());
