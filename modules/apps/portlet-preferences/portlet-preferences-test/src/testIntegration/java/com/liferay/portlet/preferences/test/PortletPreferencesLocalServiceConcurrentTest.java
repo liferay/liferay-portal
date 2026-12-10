@@ -8,6 +8,7 @@ package com.liferay.portlet.preferences.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
+import com.liferay.portal.kernel.service.ServiceWrapper;
 import com.liferay.portal.kernel.service.persistence.PortletPreferencesPersistence;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.SynchronousInvocationHandler;
@@ -75,9 +76,14 @@ public class PortletPreferencesLocalServiceConcurrentTest {
 			ProxyUtil.fetchInvocationHandler(
 				_portletPreferencesLocalService, AopInvocationHandler.class);
 
+		Object target = aopInvocationHandler.getTarget();
+
+		while (target instanceof ServiceWrapper<?> serviceWrapper) {
+			target = serviceWrapper.getWrappedService();
+		}
+
 		PortletPreferencesLocalServiceImpl portletPreferencesLocalServiceImpl =
-			(PortletPreferencesLocalServiceImpl)
-				aopInvocationHandler.getTarget();
+			(PortletPreferencesLocalServiceImpl)target;
 
 		PortletPreferencesPersistence portletPreferencesPersistence =
 			portletPreferencesLocalServiceImpl.
