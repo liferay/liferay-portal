@@ -37,6 +37,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.Arrays;
@@ -322,7 +323,7 @@ public class AccountResourceTest extends BaseAccountResourceTestCase {
 			field -> {
 				String value = getGraphQLValue(field.get(account));
 
-				if (value == null) {
+				if (Validator.isNull(value)) {
 					return null;
 				}
 
