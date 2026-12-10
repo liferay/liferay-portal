@@ -2,11 +2,11 @@
 
 <Configuration strict="true">
 	<Loggers>
-		<Logger level="ERROR" name="com.liferay.portal.search.elasticsearch8" />
-		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch8.internal.ElasticsearchSearchEngine" />
-		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch8.internal.index.CompanyIndexHelper" />
-		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch8.internal.index.MappingsHelper" />
-		<Logger level="INFO" name="com.liferay.portal.search.elasticsearch8.internal.sidecar" />
-		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch8.internal.upgrade.v1_0_0.ElasticsearchConfigurationUpgradeProcess" />
+		<Logger level="ERROR" name="com.liferay.portal.search.elasticsearch9" />
+		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch9.internal.ElasticsearchSearchEngine" />
+		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch9.internal.index.CompanyIndexHelper" />
+		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch9.internal.index.MappingsHelper" />
+		<Logger level="INFO" name="com.liferay.portal.search.elasticsearch9.internal.sidecar" />
+		<Logger level="WARN" name="com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_0_0.ElasticsearchConfigurationUpgradeProcess" />
 	</Loggers>
 </Configuration>

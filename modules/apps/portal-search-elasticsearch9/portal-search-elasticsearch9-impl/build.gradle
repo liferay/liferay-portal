@@ -194,7 +194,7 @@ test {
 		}
 
 		project.copy {
-			include "com.liferay.portal.search.elasticsearch8.sidecar.agent*.jar"
+			include "com.liferay.portal.search.elasticsearch9.sidecar.agent*.jar"
 
 			configurations.compileInclude.allDependencies.each {
 				rename "-${it.version}", ""
