@@ -297,12 +297,6 @@ public class AssetTagGroupRelLocalServiceUtil {
 		return getService().getAssetTagGroupRels(start, end);
 	}
 
-	public static List<AssetTagGroupRel> getAssetTagGroupRelsByGroupId(
-		long groupId) {
-
-		return getService().getAssetTagGroupRelsByGroupId(groupId);
-	}
-
 	public static List<AssetTagGroupRel>
 		getAssetTagGroupRelsByGroupIdAndDepotEntryType(
 			long groupId, int depotEntryType) {
@@ -419,4 +413,4 @@ public class AssetTagGroupRelLocalServiceUtil {
 	private static volatile AssetTagGroupRelLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1942315640
+// LIFERAY-SERVICE-BUILDER-HASH:-1734202391

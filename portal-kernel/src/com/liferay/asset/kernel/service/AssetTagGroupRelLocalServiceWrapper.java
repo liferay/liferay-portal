@@ -334,14 +334,6 @@ public class AssetTagGroupRelLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List<AssetTagGroupRel> getAssetTagGroupRelsByGroupId(
-		long groupId) {
-
-		return _assetTagGroupRelLocalService.getAssetTagGroupRelsByGroupId(
-			groupId);
-	}
-
-	@Override
 	public java.util.List<AssetTagGroupRel>
 		getAssetTagGroupRelsByGroupIdAndDepotEntryType(
 			long groupId, int depotEntryType) {
@@ -503,4 +495,4 @@ public class AssetTagGroupRelLocalServiceWrapper
 	private AssetTagGroupRelLocalService _assetTagGroupRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-788949252
+// LIFERAY-SERVICE-BUILDER-HASH:1416659383

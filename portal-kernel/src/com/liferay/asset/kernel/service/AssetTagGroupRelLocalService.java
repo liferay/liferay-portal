@@ -270,9 +270,6 @@ public interface AssetTagGroupRelLocalService
 	public List<AssetTagGroupRel> getAssetTagGroupRels(int start, int end);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<AssetTagGroupRel> getAssetTagGroupRelsByGroupId(long groupId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<AssetTagGroupRel>
 		getAssetTagGroupRelsByGroupIdAndDepotEntryType(
 			long groupId, int depotEntryType);
@@ -367,4 +364,4 @@ public interface AssetTagGroupRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:809679208
+// LIFERAY-SERVICE-BUILDER-HASH:-1787841109
