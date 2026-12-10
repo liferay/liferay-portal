@@ -18,6 +18,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.model.ReleaseConstants;
 import com.liferay.portal.kernel.service.ReleaseLocalService;
+import com.liferay.portal.kernel.upgrade.DummyUpgradeProcess;
+import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.kernel.util.ReleaseInfo;
 import com.liferay.portal.kernel.util.Validator;
@@ -292,6 +294,18 @@ public class UpgradeDescriber {
 		);
 	}
 
+	private JSONArray _getOperationsJSONArray(UpgradeStep upgradeStep) {
+		Class<?> clazz = upgradeStep.getClass();
+
+		if ((clazz == DummyUpgradeProcess.class) ||
+			(clazz == DummyUpgradeStep.class)) {
+
+			return JSONUtil.putAll(JSONUtil.put("type", "noop"));
+		}
+
+		return JSONUtil.putAll(JSONUtil.put("type", "customChange"));
+	}
+
 	private Object _getStateLabel(int state) {
 		if (state == ReleaseConstants.STATE_GOOD) {
 			return "good";
@@ -319,10 +333,12 @@ public class UpgradeDescriber {
 		JSONArray jsonArray = JSONUtil.putAll();
 
 		for (int index = 0; index < upgradeSteps.size(); index++) {
+			UpgradeStep upgradeStep = upgradeSteps.get(index);
+
 			JSONObject jsonObject = JSONUtil.put(
-				"className", _getClassName(upgradeSteps.get(index))
+				"className", _getClassName(upgradeStep)
 			).put(
-				"operations", _NULL
+				"operations", _getOperationsJSONArray(upgradeStep)
 			).put(
 				"position", index
 			).put(
