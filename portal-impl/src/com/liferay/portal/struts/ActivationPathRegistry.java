@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ActivationPathRegistry {
 
-	public static boolean hasPath(String path) {
+	public static boolean contains(String path) {
 		return _paths.contains(path);
 	}
 

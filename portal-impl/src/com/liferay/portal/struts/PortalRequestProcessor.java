@@ -575,7 +575,7 @@ public class PortalRequestProcessor {
 		// Setup wizard
 
 		if (PropsValues.SETUP_WIZARD_ENABLED) {
-			if (!ActivationPathRegistry.hasPath(path) &&
+			if (!ActivationPathRegistry.contains(path) &&
 				!path.equals(_PATH_PORTAL_STATUS)) {
 
 				return _PATH_PORTAL_SETUP_WIZARD;
