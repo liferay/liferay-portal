@@ -5,6 +5,7 @@
 
 import {test} from '@playwright/test';
 
+import {CommerceAccountItemSelectorPage} from '../pages/commerce/commerce-account-web/commerceAccountItemSelectorPage';
 import {CommerceAccountAddressEligibilityPage} from '../pages/commerce/commerce-account-web/commerceAccountAddressEligibilityPage';
 import {CommerceAccountGroupAccountItemSelectorPage} from '../pages/commerce/commerce-account-web/commerceAccountGroupAccountItemSelectorPage';
 import {CommerceAccountManagementPage} from '../pages/commerce/commerce-account-web/commerceAccountManagementPage';
@@ -97,6 +98,7 @@ const commercePagesTest = test.extend<{
 	checkoutPage: CheckoutPage;
 	commerceAccountAddressEligibilityPage: CommerceAccountAddressEligibilityPage;
 	commerceAccountGroupAccountItemSelectorPage: CommerceAccountGroupAccountItemSelectorPage;
+	commerceAccountItemSelectorPage: CommerceAccountItemSelectorPage;
 	commerceAccountManagementPage: CommerceAccountManagementPage;
 	commerceAdminCatalogDetailsPage: CommerceAdminCatalogDetailsPage;
 	commerceAdminCatalogsPage: CommerceAdminCatalogsPage;
@@ -191,6 +193,9 @@ const commercePagesTest = test.extend<{
 	},
 	commerceAccountGroupAccountItemSelectorPage: async ({page}, use) => {
 		await use(new CommerceAccountGroupAccountItemSelectorPage(page));
+	},
+	commerceAccountItemSelectorPage: async ({page}, use) => {
+		await use(new CommerceAccountItemSelectorPage(page));
 	},
 	commerceAccountManagementPage: async ({page}, use) => {
 		await use(new CommerceAccountManagementPage(page));
