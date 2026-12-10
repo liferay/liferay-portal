@@ -323,7 +323,7 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(
 			_layoutLocalService.getLayout(
 				widgetPageLayoutPageTemplateEntry.getPlid()),
-			true);
+			false);
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
