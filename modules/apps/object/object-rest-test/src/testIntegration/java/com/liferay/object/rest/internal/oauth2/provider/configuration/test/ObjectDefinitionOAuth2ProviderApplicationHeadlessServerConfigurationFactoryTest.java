@@ -56,9 +56,17 @@ public class
 
 	@Test
 	public void test() throws Exception {
+		String shortName = ObjectDefinitionTestUtil.getRandomName();
+
+		String pid =
+			_createOAuth2ProviderApplicationHeadlessServerConfiguration(
+				"${portalURL}/o/c/" + StringUtil.toLowerCase(shortName),
+				TestPropsValues.getCompanyId(), shortName,
+				"c_" + StringUtil.toLowerCase(shortName) + ".everything");
+
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
-				"AAA" + RandomTestUtil.randomString() + "aaa",
+				shortName,
 				Collections.singletonList(
 					ObjectFieldUtil.createObjectField(
 						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
@@ -66,6 +74,24 @@ public class
 						RandomTestUtil.randomString(),
 						"x" + RandomTestUtil.randomString(), false)),
 				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		try {
+			IdempotentRetryAssert.retryAssert(
+				10, TimeUnit.SECONDS, 100, TimeUnit.MILLISECONDS,
+				() -> {
+					Assert.assertEquals(
+						SetUtil.fromArray(
+							"DELETE", "GET", "PATCH", "POST", "PUT"),
+						_getScopes(
+							objectDefinition.getCompanyId(), shortName,
+							objectDefinition.getOSGiJaxRsName()));
+
+					return null;
+				});
+		}
+		finally {
+			ConfigurationTestUtil.deleteConfiguration(pid);
+		}
 
 		String name = objectDefinition.getName();
 
@@ -91,55 +117,6 @@ public class
 				"com.liferay.object.rest.impl/" + lowerCaseName + "/everything",
 				objectDefinition,
 				"com.liferay.object.rest.impl/" + name + "/everything"));
-	}
-
-	@Test
-	public void testPublishObjectDefinitionAfterConfiguration()
-		throws Exception {
-
-		String name = ObjectDefinitionTestUtil.getRandomName();
-
-		String osgiJaxRsName = "c_" + StringUtil.toLowerCase(name);
-
-		String pid = _createOAuth2ProviderApplicationHeadlessServerConfiguration(
-			"${portalURL}/o/c/" + StringUtil.toLowerCase(name),
-			TestPropsValues.getCompanyId(), name,
-			osgiJaxRsName + ".everything");
-
-		ObjectDefinition objectDefinition = null;
-
-		try {
-			objectDefinition = ObjectDefinitionTestUtil.publishObjectDefinition(
-				name,
-				Collections.singletonList(
-					ObjectFieldUtil.createObjectField(
-						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-						ObjectFieldConstants.DB_TYPE_STRING, true, true, null,
-						RandomTestUtil.randomString(),
-						"x" + RandomTestUtil.randomString(), false)),
-				ObjectDefinitionConstants.SCOPE_COMPANY);
-
-			IdempotentRetryAssert.retryAssert(
-				10, TimeUnit.SECONDS, 100, TimeUnit.MILLISECONDS,
-				() -> {
-					Assert.assertEquals(
-						SetUtil.fromArray(
-							"DELETE", "GET", "PATCH", "POST", "PUT"),
-						_getScopes(
-							TestPropsValues.getCompanyId(), name,
-							osgiJaxRsName));
-
-					return null;
-				});
-		}
-		finally {
-			ConfigurationTestUtil.deleteConfiguration(pid);
-
-			if (objectDefinition != null) {
-				_objectDefinitionLocalService.deleteObjectDefinition(
-					objectDefinition);
-			}
-		}
 	}
 
 	private String _createOAuth2ProviderApplicationHeadlessServerConfiguration(
