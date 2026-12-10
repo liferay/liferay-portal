@@ -29,7 +29,7 @@ test(
 			});
 
 			const userAccount =
-					(await apiHelpers.headlessAdminUser.getMyUserAccount()) as unknown as TUserAccount;
+				(await apiHelpers.headlessAdminUser.getMyUserAccount()) as unknown as TUserAccount;
 
 			await apiHelpers.headlessAdminUser.assignUserToAccountByEmailAddress(
 				account.id,

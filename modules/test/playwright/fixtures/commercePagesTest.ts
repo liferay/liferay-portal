@@ -5,9 +5,9 @@
 
 import {test} from '@playwright/test';
 
-import {CommerceAccountItemSelectorPage} from '../pages/commerce/commerce-account-web/commerceAccountItemSelectorPage';
 import {CommerceAccountAddressEligibilityPage} from '../pages/commerce/commerce-account-web/commerceAccountAddressEligibilityPage';
 import {CommerceAccountGroupAccountItemSelectorPage} from '../pages/commerce/commerce-account-web/commerceAccountGroupAccountItemSelectorPage';
+import {CommerceAccountItemSelectorPage} from '../pages/commerce/commerce-account-web/commerceAccountItemSelectorPage';
 import {CommerceAccountManagementPage} from '../pages/commerce/commerce-account-web/commerceAccountManagementPage';
 import {CommerceChannelDefaultsPage} from '../pages/commerce/commerce-account-web/commerceChannelDefaultsPage';
 import {CommerceCartPage} from '../pages/commerce/commerce-cart-content-web/commerceCartPage';
