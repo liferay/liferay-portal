@@ -5,13 +5,14 @@
 
 package com.liferay.segments.asah.rest.internal.resource.v1_0;
 
-import com.liferay.analytics.settings.security.constants.AnalyticsSecurityConstants;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -110,16 +111,15 @@ public class AsahSegmentsEntryResourceImpl
 	}
 
 	private void _checkAnalyticsAdminUser() throws Exception {
-		User user = _userLocalService.fetchUserByScreenName(
-			contextCompany.getCompanyId(),
-			AnalyticsSecurityConstants.SCREEN_NAME_ANALYTICS_ADMIN);
+		if (!_roleLocalService.hasUserRole(
+				contextUser.getUserId(), contextCompany.getCompanyId(),
+				RoleConstants.ANALYTICS_ADMINISTRATOR, true)) {
 
-		if ((user == null) || (user.getUserId() != contextUser.getUserId())) {
 			throw new PrincipalException(
 				StringBundler.concat(
-					"User ", contextUser.getUserId(), " must be the \"",
-					AnalyticsSecurityConstants.SCREEN_NAME_ANALYTICS_ADMIN,
-					"\" user to post Analytics Cloud segments"));
+					"User ", contextUser.getUserId(), " must have the \"",
+					RoleConstants.ANALYTICS_ADMINISTRATOR,
+					"\" role to post Analytics Cloud segments"));
 		}
 	}
 
@@ -195,6 +195,9 @@ public class AsahSegmentsEntryResourceImpl
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private RoleLocalService _roleLocalService;
 
 	@Reference
 	private SegmentsEntryLocalService _segmentsEntryLocalService;
