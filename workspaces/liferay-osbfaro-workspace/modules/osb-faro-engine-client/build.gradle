@@ -30,6 +30,7 @@ dependencies {
 	testImplementation group: "org.apache.logging.log4j", name: "log4j-api", version: "2.20.0"
 	testImplementation group: "org.apache.logging.log4j", name: "log4j-core", version: "2.20.0"
 	testImplementation group: "org.mockito", name: "mockito-core", version: "5.14.2"
+	testImplementation group: "org.skyscreamer", name: "jsonassert", version: "1.2.3"
 	testImplementation group: "org.springframework", name: "spring-web", version: "7.0.9"
 	testImplementation group: "org.springframework.hateoas", name: "spring-hateoas", version: "2.5.3"
 	testImplementation project(":modules:osb-faro-api")

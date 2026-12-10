@@ -10,10 +10,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.liferay.osb.faro.engine.client.BaseEngineClient;
 import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
+import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
@@ -21,10 +25,20 @@ import org.junit.Test;
  */
 public class ProviderTest {
 
+	@BeforeClass
+	public static void setUpClass() {
+		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
+
+		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
+	}
+
 	@Test
 	public void testReadValue() throws Exception {
 		Provider provider = _objectMapper.readValue(
-			"{\"type\": \"" + SalesforceProvider.TYPE + "\"}", Provider.class);
+			JSONUtil.put(
+				"type", SalesforceProvider.TYPE
+			).toString(),
+			Provider.class);
 
 		Assert.assertTrue(provider instanceof SalesforceProvider);
 	}
@@ -34,7 +48,10 @@ public class ProviderTest {
 		String type = RandomTestUtil.randomString();
 
 		Provider provider = _objectMapper.readValue(
-			"{\"type\": \"" + type + "\"}", Provider.class);
+			JSONUtil.put(
+				"type", type
+			).toString(),
+			Provider.class);
 
 		Assert.assertTrue(provider instanceof ConnectorProvider);
 		Assert.assertEquals(type, provider.getType());
