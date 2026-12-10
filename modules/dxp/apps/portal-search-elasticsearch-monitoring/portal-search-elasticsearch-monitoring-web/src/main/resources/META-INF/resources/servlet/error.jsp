@@ -34,7 +34,7 @@ Exception e = errorDisplayContext.getException();
 		<liferay-ui:message key="please-sign-in-to-access-this-application" />
 	</c:if>
 
-	<c:if test="<%= e instanceof PrincipalException.MustHavePermission %>">
+	<c:if test="<%= e instanceof PrincipalException.MustBeOmniadmin %>">
 		<liferay-ui:message key="you-do-not-have-the-required-permissions" />
 	</c:if>
 </div>

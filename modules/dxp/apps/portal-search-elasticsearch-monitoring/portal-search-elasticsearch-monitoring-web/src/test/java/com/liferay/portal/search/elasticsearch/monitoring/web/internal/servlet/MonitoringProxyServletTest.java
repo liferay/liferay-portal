@@ -7,11 +7,9 @@ package com.liferay.portal.search.elasticsearch.monitoring.web.internal.servlet;
 
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringPortletKeys;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringProxyServletWebKeys;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.servlet.display.context.ErrorDisplayContext;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -40,24 +38,15 @@ public class MonitoringProxyServletTest {
 	@Before
 	public void setUp() throws Exception {
 		Mockito.when(
-			_permissionChecker.hasPermission(
-				Mockito.anyLong(), Mockito.eq(MonitoringPortletKeys.MONITORING),
-				Mockito.eq(MonitoringPortletKeys.MONITORING),
-				Mockito.eq(ActionKeys.VIEW))
+			_portal.getUser(_mockHttpServletRequest)
 		).thenReturn(
-			true
+			_user
 		);
 
 		Mockito.when(
 			_permissionCheckerFactory.create(_user)
 		).thenReturn(
 			_permissionChecker
-		);
-
-		Mockito.when(
-			_portal.getUser(_mockHttpServletRequest)
-		).thenReturn(
-			_user
 		);
 
 		_monitoringProxyServlet.permissionCheckerFactory =
@@ -67,12 +56,6 @@ public class MonitoringProxyServletTest {
 
 	@Test
 	public void testService() throws Exception {
-		_monitoringProxyServlet.service(
-			_mockHttpServletRequest, new MockHttpServletResponse());
-
-		Assert.assertTrue(
-			_getException() instanceof PrincipalException.MustHavePermission);
-
 		Mockito.when(
 			_permissionChecker.isOmniadmin()
 		).thenReturn(
@@ -83,6 +66,18 @@ public class MonitoringProxyServletTest {
 			_mockHttpServletRequest, new MockHttpServletResponse());
 
 		Assert.assertFalse(_getException() instanceof PrincipalException);
+
+		Mockito.when(
+			_permissionChecker.isOmniadmin()
+		).thenReturn(
+			false
+		);
+
+		_monitoringProxyServlet.service(
+			_mockHttpServletRequest, new MockHttpServletResponse());
+
+		Assert.assertTrue(
+			_getException() instanceof PrincipalException.MustBeOmniadmin);
 	}
 
 	private Exception _getException() {
