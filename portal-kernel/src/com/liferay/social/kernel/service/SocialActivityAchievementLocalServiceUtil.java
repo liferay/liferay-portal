@@ -35,13 +35,6 @@ public class SocialActivityAchievementLocalServiceUtil {
 	 *
 	 * Never modify this class directly. Add custom service methods to <code>com.liferay.portlet.social.service.impl.SocialActivityAchievementLocalServiceImpl</code> and rerun ServiceBuilder to regenerate this class.
 	 */
-	public static void addActivityAchievement(
-			long userId, long groupId,
-			com.liferay.social.kernel.model.SocialAchievement achievement)
-		throws PortalException {
-
-		getService().addActivityAchievement(userId, groupId, achievement);
-	}
 
 	/**
 	 * Adds the social activity achievement to the database. Also notifies the appropriate model listeners.
@@ -221,12 +214,6 @@ public class SocialActivityAchievementLocalServiceUtil {
 			activityAchievementId);
 	}
 
-	public static SocialActivityAchievement fetchUserAchievement(
-		long userId, long groupId, String name) {
-
-		return getService().fetchUserAchievement(userId, groupId, name);
-	}
-
 	public static com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery
 		getActionableDynamicQuery() {
 
@@ -328,4 +315,4 @@ public class SocialActivityAchievementLocalServiceUtil {
 	private static volatile SocialActivityAchievementLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-3897876
+// LIFERAY-SERVICE-BUILDER-HASH:1980475279

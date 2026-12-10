@@ -541,25 +541,6 @@ public class SocialActivityCounterLocalServiceWrapper
 	}
 
 	/**
-	 * Increments the <code>user.achievements</code> counter for a user.
-	 *
-	 * <p>
-	 * This method should be used by an external achievement class when the
-	 * users unlocks an achievement.
-	 * </p>
-	 *
-	 * @param userId the primary key of the user
-	 * @param groupId the primary key of the group
-	 */
-	@Override
-	public void incrementUserAchievementCounter(long userId, long groupId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_socialActivityCounterLocalService.incrementUserAchievementCounter(
-			userId, groupId);
-	}
-
-	/**
 	 * Updates the social activity counter in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
 	 *
 	 * <p>
@@ -618,4 +599,4 @@ public class SocialActivityCounterLocalServiceWrapper
 		_socialActivityCounterLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1622692746
+// LIFERAY-SERVICE-BUILDER-HASH:44956833

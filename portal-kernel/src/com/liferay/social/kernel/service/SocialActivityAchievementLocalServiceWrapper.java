@@ -34,16 +34,6 @@ public class SocialActivityAchievementLocalServiceWrapper
 			socialActivityAchievementLocalService;
 	}
 
-	@Override
-	public void addActivityAchievement(
-			long userId, long groupId,
-			com.liferay.social.kernel.model.SocialAchievement achievement)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_socialActivityAchievementLocalService.addActivityAchievement(
-			userId, groupId, achievement);
-	}
-
 	/**
 	 * Adds the social activity achievement to the database. Also notifies the appropriate model listeners.
 	 *
@@ -252,14 +242,6 @@ public class SocialActivityAchievementLocalServiceWrapper
 	}
 
 	@Override
-	public SocialActivityAchievement fetchUserAchievement(
-		long userId, long groupId, String name) {
-
-		return _socialActivityAchievementLocalService.fetchUserAchievement(
-			userId, groupId, name);
-	}
-
-	@Override
 	public com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery
 		getActionableDynamicQuery() {
 
@@ -405,4 +387,4 @@ public class SocialActivityAchievementLocalServiceWrapper
 		_socialActivityAchievementLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-962014685
+// LIFERAY-SERVICE-BUILDER-HASH:22391456

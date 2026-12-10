@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.transaction.Isolation;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
-import com.liferay.social.kernel.model.SocialAchievement;
 import com.liferay.social.kernel.model.SocialActivityAchievement;
 
 import java.io.Serializable;
@@ -65,9 +64,6 @@ public interface SocialActivityAchievementLocalService
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portlet.social.service.impl.SocialActivityAchievementLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the social activity achievement local service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link SocialActivityAchievementLocalServiceUtil} if injection and service tracking are not available.
 	 */
-	public void addActivityAchievement(
-			long userId, long groupId, SocialAchievement achievement)
-		throws PortalException;
 
 	/**
 	 * Adds the social activity achievement to the database. Also notifies the appropriate model listeners.
@@ -213,10 +209,6 @@ public interface SocialActivityAchievementLocalService
 		long activityAchievementId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public SocialActivityAchievement fetchUserAchievement(
-		long userId, long groupId, String name);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ActionableDynamicQuery getActionableDynamicQuery();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -302,4 +294,4 @@ public interface SocialActivityAchievementLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-641059187
+// LIFERAY-SERVICE-BUILDER-HASH:773001698
