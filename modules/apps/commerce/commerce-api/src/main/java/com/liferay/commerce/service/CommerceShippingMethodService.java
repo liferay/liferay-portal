@@ -89,6 +89,12 @@ public interface CommerceShippingMethodService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceShippingMethod
+			fetchCommerceShippingMethodByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceAddressRestriction> getCommerceAddressRestrictions(
 			long commerceShippingMethodId, int start, int end,
 			OrderByComparator<CommerceAddressRestriction> orderByComparator)
@@ -147,4 +153,4 @@ public interface CommerceShippingMethodService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1574203662
+// LIFERAY-SERVICE-BUILDER-HASH:-1504481325

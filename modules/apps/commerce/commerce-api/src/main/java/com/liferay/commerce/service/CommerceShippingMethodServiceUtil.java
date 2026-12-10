@@ -105,6 +105,15 @@ public class CommerceShippingMethodServiceUtil {
 		return getService().fetchCommerceShippingMethod(groupId, engineKey);
 	}
 
+	public static CommerceShippingMethod
+			fetchCommerceShippingMethodByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws PortalException {
+
+		return getService().fetchCommerceShippingMethodByExternalReferenceCode(
+			externalReferenceCode, companyId);
+	}
+
 	public static List<com.liferay.commerce.model.CommerceAddressRestriction>
 			getCommerceAddressRestrictions(
 				long commerceShippingMethodId, int start, int end,
@@ -210,4 +219,4 @@ public class CommerceShippingMethodServiceUtil {
 			CommerceShippingMethodService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:667618440
+// LIFERAY-SERVICE-BUILDER-HASH:1115183842

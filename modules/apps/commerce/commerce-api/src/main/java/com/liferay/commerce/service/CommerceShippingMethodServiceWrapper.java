@@ -111,6 +111,17 @@ public class CommerceShippingMethodServiceWrapper
 	}
 
 	@Override
+	public com.liferay.commerce.model.CommerceShippingMethod
+			fetchCommerceShippingMethodByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceShippingMethodService.
+			fetchCommerceShippingMethodByExternalReferenceCode(
+				externalReferenceCode, companyId);
+	}
+
+	@Override
 	public java.util.List<com.liferay.commerce.model.CommerceAddressRestriction>
 			getCommerceAddressRestrictions(
 				long commerceShippingMethodId, int start, int end,
@@ -245,4 +256,4 @@ public class CommerceShippingMethodServiceWrapper
 	private CommerceShippingMethodService _commerceShippingMethodService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:614153344
+// LIFERAY-SERVICE-BUILDER-HASH:-1073286511

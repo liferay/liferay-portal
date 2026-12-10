@@ -372,6 +372,49 @@ public class CommerceShippingMethodServiceHttp {
 		}
 	}
 
+	public static com.liferay.commerce.model.CommerceShippingMethod
+			fetchCommerceShippingMethodByExternalReferenceCode(
+				HttpPrincipal httpPrincipal, String externalReferenceCode,
+				long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				CommerceShippingMethodServiceUtil.class,
+				"fetchCommerceShippingMethodByExternalReferenceCode",
+				_fetchCommerceShippingMethodByExternalReferenceCodeParameterTypes8);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, externalReferenceCode, companyId);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.commerce.model.CommerceShippingMethod)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static java.util.List
 		<com.liferay.commerce.model.CommerceAddressRestriction>
 				getCommerceAddressRestrictions(
@@ -386,7 +429,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceAddressRestrictions",
-				_getCommerceAddressRestrictionsParameterTypes8);
+				_getCommerceAddressRestrictionsParameterTypes9);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId, start, end,
@@ -430,7 +473,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceAddressRestrictionsCount",
-				_getCommerceAddressRestrictionsCountParameterTypes9);
+				_getCommerceAddressRestrictionsCountParameterTypes10);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId);
@@ -472,7 +515,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceShippingMethod",
-				_getCommerceShippingMethodParameterTypes10);
+				_getCommerceShippingMethodParameterTypes11);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId);
@@ -519,7 +562,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceShippingMethods",
-				_getCommerceShippingMethodsParameterTypes11);
+				_getCommerceShippingMethodsParameterTypes12);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, active, start, end, orderByComparator);
@@ -567,7 +610,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceShippingMethods",
-				_getCommerceShippingMethodsParameterTypes12);
+				_getCommerceShippingMethodsParameterTypes13);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, start, end, orderByComparator);
@@ -612,7 +655,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceShippingMethods",
-				_getCommerceShippingMethodsParameterTypes13);
+				_getCommerceShippingMethodsParameterTypes14);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, countryId, active);
@@ -654,7 +697,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"getCommerceShippingMethodsCount",
-				_getCommerceShippingMethodsCountParameterTypes14);
+				_getCommerceShippingMethodsCountParameterTypes15);
 
 			MethodHandler methodHandler = new MethodHandler(methodKey, groupId);
 
@@ -694,7 +737,7 @@ public class CommerceShippingMethodServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class, "setActive",
-				_setActiveParameterTypes15);
+				_setActiveParameterTypes16);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId, active);
@@ -738,7 +781,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"updateCommerceShippingMethod",
-				_updateCommerceShippingMethodParameterTypes16);
+				_updateCommerceShippingMethodParameterTypes17);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethod);
@@ -784,7 +827,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"updateCommerceShippingMethod",
-				_updateCommerceShippingMethodParameterTypes17);
+				_updateCommerceShippingMethodParameterTypes18);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId, nameMap, descriptionMap,
@@ -852,46 +895,49 @@ public class CommerceShippingMethodServiceHttp {
 			long.class, String.class
 		};
 	private static final Class<?>[]
-		_getCommerceAddressRestrictionsParameterTypes8 = new Class[] {
+		_fetchCommerceShippingMethodByExternalReferenceCodeParameterTypes8 =
+			new Class[] {String.class, long.class};
+	private static final Class<?>[]
+		_getCommerceAddressRestrictionsParameterTypes9 = new Class[] {
 			long.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getCommerceAddressRestrictionsCountParameterTypes9 = new Class[] {
+		_getCommerceAddressRestrictionsCountParameterTypes10 = new Class[] {
 			long.class
 		};
-	private static final Class<?>[] _getCommerceShippingMethodParameterTypes10 =
+	private static final Class<?>[] _getCommerceShippingMethodParameterTypes11 =
 		new Class[] {long.class};
 	private static final Class<?>[]
-		_getCommerceShippingMethodsParameterTypes11 = new Class[] {
+		_getCommerceShippingMethodsParameterTypes12 = new Class[] {
 			long.class, boolean.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getCommerceShippingMethodsParameterTypes12 = new Class[] {
+		_getCommerceShippingMethodsParameterTypes13 = new Class[] {
 			long.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getCommerceShippingMethodsParameterTypes13 = new Class[] {
+		_getCommerceShippingMethodsParameterTypes14 = new Class[] {
 			long.class, long.class, boolean.class
 		};
 	private static final Class<?>[]
-		_getCommerceShippingMethodsCountParameterTypes14 = new Class[] {
+		_getCommerceShippingMethodsCountParameterTypes15 = new Class[] {
 			long.class
 		};
-	private static final Class<?>[] _setActiveParameterTypes15 = new Class[] {
+	private static final Class<?>[] _setActiveParameterTypes16 = new Class[] {
 		long.class, boolean.class
 	};
 	private static final Class<?>[]
-		_updateCommerceShippingMethodParameterTypes16 = new Class[] {
+		_updateCommerceShippingMethodParameterTypes17 = new Class[] {
 			com.liferay.commerce.model.CommerceShippingMethod.class
 		};
 	private static final Class<?>[]
-		_updateCommerceShippingMethodParameterTypes17 = new Class[] {
+		_updateCommerceShippingMethodParameterTypes18 = new Class[] {
 			long.class, java.util.Map.class, java.util.Map.class, boolean.class,
 			java.io.File.class, double.class, String.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1945229712
+// LIFERAY-SERVICE-BUILDER-HASH:1777623690
