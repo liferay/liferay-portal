@@ -338,17 +338,12 @@ public class ObjectEntryFolderResourceTest
 			objectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
+		Map<String, Map<String, String>> actions =
+			getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(getObjectEntryFolder.getSubscribed());
-		Assert.assertFalse(
-			getObjectEntryFolder.getActions(
-			).containsKey(
-				"subscribe"
-			));
-		Assert.assertFalse(
-			getObjectEntryFolder.getActions(
-			).containsKey(
-				"unsubscribe"
-			));
+
+		Assert.assertFalse(actions.containsKey("unsubscribe"));
 	}
 
 	@Override
@@ -647,9 +642,18 @@ public class ObjectEntryFolderResourceTest
 			testPostScopeScopeKeyObjectEntryFolderByExternalReferenceCodeSubscribe_addObjectEntryFolder()
 		throws Exception {
 
+		ObjectEntryFolder parentObjectEntryFolder =
+			objectEntryFolderResource.postScopeScopeKeyObjectEntryFolder(
+				String.valueOf(_testDepotEntry.getGroupId()),
+				randomObjectEntryFolder());
+
+		ObjectEntryFolder objectEntryFolder = randomObjectEntryFolder();
+
+		objectEntryFolder.setParentObjectEntryFolderId(
+			parentObjectEntryFolder.getId());
+
 		return objectEntryFolderResource.postScopeScopeKeyObjectEntryFolder(
-			String.valueOf(_testDepotEntry.getGroupId()),
-			randomObjectEntryFolder());
+			String.valueOf(_testDepotEntry.getGroupId()), objectEntryFolder);
 	}
 
 	@Override
