@@ -1,0 +1,34 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+
+import java.util.List;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class LPD_120702 {
+
+	public void method(List<Object> list, String[] array) {
+		String s1 = ListUtil.toString(list, StringPool.BLANK);
+		String s2 = ListUtil.toString(list, "", StringPool.COMMA);
+		String s3 = ArrayUtil.toString(array, (String)null, "', '");
+		String s4 = ListUtil.toString(
+			ListUtil.subList(list, 0, list.size() - 2), StringPool.NULL,
+			StringPool.SLASH);
+		String s5 = ListUtil.toString(list, "descriptiveName");
+		String s6 = ListUtil.toString(
+			list, "descriptiveName", StringPool.COMMA_AND_SPACE);
+		String s7 = ArrayUtil.toString(array, StringPool.BLANK);
+		String s8 = ListUtil.toString(
+			ListUtil.remove(list, ""), "descriptiveName");
+	}
+
+}
