@@ -9,7 +9,6 @@ Export-Package:\
 	com.liferay.portal.search.web.interpreter,\
 	com.liferay.portal.search.web.layout.prototype,\
 	com.liferay.portal.search.web.portlet.shared.search,\
-	com.liferay.portal.search.web.portlet.shared.task,\
 	com.liferay.portal.search.web.search.request
 Import-Package:\
 	!com.liferay.util.xml,\
