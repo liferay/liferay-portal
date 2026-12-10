@@ -34,23 +34,11 @@ public interface LicenseManager {
 
 	public Date getAppExpirationDate(App app);
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
 	public List<Map<String, String>> getClusterLicenseProperties(
 		String clusterNodeId);
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
 	public String getHostName();
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
 	public Set<String> getIpAddresses();
 
 	public LicenseInfo getLicenseInfo(String productId);
@@ -63,10 +51,6 @@ public interface LicenseManager {
 
 	public int getLicenseState(String productId);
 
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
-	 */
-	@Deprecated
 	public Set<String> getMacAddresses();
 
 	public boolean isAppEnabled(App app);

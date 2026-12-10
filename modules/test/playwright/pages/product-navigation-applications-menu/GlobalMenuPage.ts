@@ -45,6 +45,7 @@ type ControlPanelMenuItem =
 	| 'Job Scheduler'
 	| 'Language Override'
 	| 'Monitoring'
+	| 'License Manager'
 	| 'OAuth 2 Administration'
 	| 'OAuth Client Administration'
 	| 'Objects'

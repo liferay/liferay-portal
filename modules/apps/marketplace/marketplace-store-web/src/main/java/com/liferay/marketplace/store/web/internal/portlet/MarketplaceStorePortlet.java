@@ -15,6 +15,7 @@ import com.liferay.marketplace.store.web.internal.configuration.MarketplaceStore
 import com.liferay.marketplace.store.web.internal.constants.MarketplaceConstants;
 import com.liferay.marketplace.store.web.internal.constants.MarketplaceStoreWebKeys;
 import com.liferay.marketplace.store.web.internal.oauth.api.MarketplaceApi;
+import com.liferay.marketplace.store.web.internal.util.MarketplaceLicenseUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -414,6 +415,9 @@ public class MarketplaceStorePortlet extends MVCPortlet {
 
 		long appPackageId = ParamUtil.getLong(actionRequest, "appPackageId");
 		boolean unlicensed = ParamUtil.getBoolean(actionRequest, "unlicensed");
+		String orderUuid = ParamUtil.getString(actionRequest, "orderUuid");
+		String productEntryName = ParamUtil.getString(
+			actionRequest, "productEntryName");
 
 		File file = null;
 
@@ -423,6 +427,17 @@ public class MarketplaceStorePortlet extends MVCPortlet {
 			downloadApp(actionRequest, appPackageId, unlicensed, file);
 
 			App app = appService.updateApp(file);
+
+			if (Validator.isNull(orderUuid) &&
+				Validator.isNotNull(productEntryName)) {
+
+				orderUuid = MarketplaceLicenseUtil.getOrder(productEntryName);
+			}
+
+			if (Validator.isNotNull(orderUuid)) {
+				MarketplaceLicenseUtil.registerOrder(
+					orderUuid, productEntryName);
+			}
 
 			appService.installApp(app.getRemoteAppId());
 
@@ -441,6 +456,34 @@ public class MarketplaceStorePortlet extends MVCPortlet {
 				file.delete();
 			}
 		}
+	}
+
+	public void updateAppLicense(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws Exception {
+
+		String orderUuid = ParamUtil.getString(actionRequest, "orderUuid");
+		String productEntryName = ParamUtil.getString(
+			actionRequest, "productEntryName");
+
+		JSONObject jsonObject = JSONUtil.put("cmd", "updateAppLicense");
+
+		if (Validator.isNull(orderUuid) &&
+			Validator.isNotNull(productEntryName)) {
+
+			orderUuid = MarketplaceLicenseUtil.getOrder(productEntryName);
+		}
+
+		if (Validator.isNotNull(orderUuid)) {
+			MarketplaceLicenseUtil.registerOrder(orderUuid, productEntryName);
+
+			jsonObject.put("message", "success");
+		}
+		else {
+			jsonObject.put("message", "failed");
+		}
+
+		writeJSON(actionRequest, actionResponse, jsonObject);
 	}
 
 	public void updateApps(

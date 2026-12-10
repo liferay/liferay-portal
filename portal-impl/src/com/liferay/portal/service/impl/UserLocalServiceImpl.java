@@ -1216,6 +1216,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			autoScreenName = true;
 		}
 
+		// PLACEHOLDER 01
+
 		long userId = counterLocalService.increment();
 
 		EmailAddressGenerator emailAddressGenerator =
