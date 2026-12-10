@@ -42,6 +42,7 @@ import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
+import com.liferay.exportimport.test.util.LazyReferencingTestUtil;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.BillingAddress;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Creator;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
@@ -98,6 +99,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.test.rule.Inject;
@@ -385,6 +387,7 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 	public void testPostOrder() throws Exception {
 		super.testPostOrder();
 
+		_testPostOrderBatchWithLazyReferencing();
 		_testPostOrderWithBillingAddressAndShippingAddress();
 		_testPostOrderWithCreator();
 		_testPostOrderWithDateCustomField();
@@ -1341,6 +1344,61 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		Assert.assertEquals(
 			commerceShippingMethod.getExternalReferenceCode(),
 			getOrder.getShippingMethodExternalReferenceCode());
+	}
+
+	private void _testPostOrderBatchWithLazyReferencing() throws Exception {
+		Order order = _randomOrderWithNestedFields(true);
+
+		Date dateCreated = new Date(
+			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
+				Time.SECOND);
+
+		order.setDateCreated(dateCreated);
+
+		Date dateModified = new Date(
+			(System.currentTimeMillis() - Time.DAY) / Time.SECOND *
+				Time.SECOND);
+
+		order.setDateModified(dateModified);
+
+		order.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_COMPLETED);
+		order.setPaymentStatus(CommerceOrderPaymentConstants.STATUS_COMPLETED);
+
+		JSONObject jsonObject = _jsonFactory.createJSONObject(order.toString());
+
+		jsonObject.put(
+			"workflowStatusInfo",
+			JSONUtil.put("code", WorkflowConstants.STATUS_APPROVED));
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingTestUtil.setLazyReferencingWithSafeCloseable(
+					true)) {
+
+			HttpInvoker.HttpResponse httpResponse =
+				orderResource.postOrderBatchHttpResponse(
+					null, JSONUtil.putAll(jsonObject));
+
+			Assert.assertEquals(202, httpResponse.getStatusCode());
+
+			waitForFinish(
+				"COMPLETED",
+				_jsonFactory.createJSONObject(httpResponse.getContent()));
+		}
+
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.getCommerceOrderByExternalReferenceCode(
+				order.getExternalReferenceCode(), testCompany.getCompanyId());
+
+		Assert.assertEquals(dateCreated, commerceOrder.getCreateDate());
+		Assert.assertEquals(dateModified, commerceOrder.getModifiedDate());
+		Assert.assertEquals(
+			CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+			commerceOrder.getOrderStatus());
+		Assert.assertEquals(
+			CommerceOrderPaymentConstants.STATUS_COMPLETED,
+			commerceOrder.getPaymentStatus());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, commerceOrder.getStatus());
 	}
 
 	private void _testPostOrderWithBillingAddressAndShippingAddress()

@@ -6,6 +6,7 @@
 package com.liferay.headless.commerce.admin.shipment.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
@@ -19,16 +20,23 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemLocalServiceUtil;
+import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalServiceUtil;
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.exportimport.test.util.LazyReferencingTestUtil;
+import com.liferay.headless.batch.engine.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.shipment.client.dto.v1_0.Creator;
 import com.liferay.headless.commerce.admin.shipment.client.dto.v1_0.Shipment;
 import com.liferay.headless.commerce.admin.shipment.client.dto.v1_0.ShippingAddress;
 import com.liferay.headless.commerce.admin.shipment.client.pagination.Page;
 import com.liferay.headless.commerce.admin.shipment.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.shipment.client.resource.v1_0.ShipmentResource;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.model.SystemEvent;
@@ -47,6 +55,7 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.test.rule.Inject;
 
@@ -55,6 +64,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.Assert;
@@ -147,6 +157,7 @@ public class ShipmentResourceTest extends BaseShipmentResourceTestCase {
 	public void testPostShipment() throws Exception {
 		super.testPostShipment();
 
+		_testPostShipmentBatchWithLazyReferencing();
 		_testPostShipmentWithCreator();
 		_testPostShipmentWithMoreExternalReferenceCodes();
 		_testPostShipmentWithShippingMethodExternalReferenceCode();
@@ -488,6 +499,60 @@ public class ShipmentResourceTest extends BaseShipmentResourceTestCase {
 		Assert.assertEquals(1, shipmentsPage.getTotalCount());
 	}
 
+	private void _testPostShipmentBatchWithLazyReferencing() throws Exception {
+		Shipment shipment = randomShipment();
+
+		Date dateCreated = new Date(
+			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
+				Time.SECOND);
+
+		shipment.setDateCreated(dateCreated);
+
+		Date dateModified = new Date(
+			(System.currentTimeMillis() - Time.DAY) / Time.SECOND *
+				Time.SECOND);
+
+		shipment.setDateModified(dateModified);
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			shipment.toString());
+
+		jsonObject.put(
+			"status",
+			JSONUtil.put(
+				"code", CommerceShipmentConstants.SHIPMENT_STATUS_DELIVERED));
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingTestUtil.setLazyReferencingWithSafeCloseable(
+					true)) {
+
+			HttpInvoker.HttpResponse httpResponse =
+				importTaskResource.postImportTaskHttpResponse(
+					"com.liferay.headless.commerce.admin.shipment.dto.v1_0." +
+						"Shipment",
+					null, null, null, null, null, null, null, null,
+					JSONUtil.putAll(jsonObject));
+
+			Assert.assertEquals(200, httpResponse.getStatusCode());
+
+			waitForFinish(
+				"COMPLETED",
+				JSONFactoryUtil.createJSONObject(httpResponse.getContent()));
+		}
+
+		CommerceShipment commerceShipment =
+			_commerceShipmentLocalService.
+				getCommerceShipmentByExternalReferenceCode(
+					shipment.getExternalReferenceCode(),
+					testCompany.getCompanyId());
+
+		Assert.assertEquals(dateCreated, commerceShipment.getCreateDate());
+		Assert.assertEquals(dateModified, commerceShipment.getModifiedDate());
+		Assert.assertEquals(
+			CommerceShipmentConstants.SHIPMENT_STATUS_DELIVERED,
+			commerceShipment.getStatus());
+	}
+
 	private void _testPostShipmentWithCreator() throws Exception {
 		String password = RandomTestUtil.randomString();
 		User user = UserTestUtil.addCompanyAdminUser(testCompany);
@@ -713,6 +778,9 @@ public class ShipmentResourceTest extends BaseShipmentResourceTestCase {
 
 	@DeleteAfterTestRun
 	private CommerceShipment _commerceShipment;
+
+	@Inject
+	private CommerceShipmentLocalService _commerceShipmentLocalService;
 
 	@DeleteAfterTestRun
 	private final List<CommerceShipment> _commerceShipments = new ArrayList<>();

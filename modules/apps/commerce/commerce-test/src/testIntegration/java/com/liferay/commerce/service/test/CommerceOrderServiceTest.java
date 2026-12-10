@@ -34,9 +34,11 @@ import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.commerce.test.util.context.TestCommerceContext;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -401,6 +403,45 @@ public class CommerceOrderServiceTest {
 
 		_commerceOrderService.getCommerceOrder(
 			_commerceOrder.getCommerceOrderId());
+	}
+
+	@Test
+	public void testGetOrAddEmptyCommerceOrder() throws Exception {
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user));
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			_commerceOrderService.getOrAddEmptyCommerceOrder(
+				externalReferenceCode, _commerceChannel.getGroupId());
+
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			_assertMessage(
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS,
+				exception.getMessage(), user.getUserId());
+		}
+
+		Assert.assertNull(
+			_commerceOrderLocalService.
+				fetchCommerceOrderByExternalReferenceCode(
+					externalReferenceCode, TestPropsValues.getCompanyId()));
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			CommerceOrder commerceOrder =
+				_commerceOrderService.getOrAddEmptyCommerceOrder(
+					externalReferenceCode, _commerceChannel.getGroupId());
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_EMPTY, commerceOrder.getStatus());
+		}
 	}
 
 	@Test

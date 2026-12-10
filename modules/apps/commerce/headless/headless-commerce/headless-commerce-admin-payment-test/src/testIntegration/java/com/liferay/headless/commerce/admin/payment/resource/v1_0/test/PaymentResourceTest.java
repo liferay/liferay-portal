@@ -21,15 +21,18 @@ import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.exportimport.test.util.LazyReferencingTestUtil;
 import com.liferay.headless.commerce.admin.payment.client.dto.v1_0.Creator;
 import com.liferay.headless.commerce.admin.payment.client.dto.v1_0.Payment;
 import com.liferay.headless.commerce.admin.payment.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.payment.client.pagination.Page;
 import com.liferay.headless.commerce.admin.payment.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.payment.client.resource.v1_0.PaymentResource;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.SystemEvent;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
@@ -195,6 +198,7 @@ public class PaymentResourceTest extends BasePaymentResourceTestCase {
 			_commerceChannel.getCommerceChannelId(),
 			CommercePaymentIntegrationConstants.TYPE_INTERNAL_ONLINE_STANDARD,
 			null);
+		_testPostPaymentBatchWithLazyReferencing();
 		_testPostPaymentWithCommercePaymentIntegration();
 		_testPostPaymentWithCommercePaymentMethod();
 		_testPostPaymentWithCreator();
@@ -648,6 +652,47 @@ public class PaymentResourceTest extends BasePaymentResourceTestCase {
 		Assert.assertEquals(
 			Integer.valueOf(expectedPaymentIntegrationType),
 			payment.getPaymentIntegrationType());
+	}
+
+	private void _testPostPaymentBatchWithLazyReferencing() throws Exception {
+		Payment payment = randomPayment();
+
+		Date dateCreated = new Date(
+			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
+				Time.SECOND);
+
+		payment.setDateCreated(dateCreated);
+
+		payment.setPaymentStatus(
+			CommercePaymentEntryConstants.STATUS_COMPLETED);
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingTestUtil.setLazyReferencingWithSafeCloseable(
+					true)) {
+
+			HttpInvoker.HttpResponse httpResponse =
+				paymentResource.postPaymentBatchHttpResponse(
+					null,
+					JSONUtil.putAll(
+						JSONFactoryUtil.createJSONObject(payment.toString())));
+
+			Assert.assertEquals(202, httpResponse.getStatusCode());
+
+			waitForFinish(
+				"COMPLETED",
+				JSONFactoryUtil.createJSONObject(httpResponse.getContent()));
+		}
+
+		CommercePaymentEntry commercePaymentEntry =
+			_commercePaymentEntryLocalService.
+				getCommercePaymentEntryByExternalReferenceCode(
+					payment.getExternalReferenceCode(),
+					testCompany.getCompanyId());
+
+		Assert.assertEquals(dateCreated, commercePaymentEntry.getCreateDate());
+		Assert.assertEquals(
+			CommercePaymentEntryConstants.STATUS_COMPLETED,
+			commercePaymentEntry.getPaymentStatus());
 	}
 
 	private void _testPostPaymentByExternalReferenceCodeRefundWithoutCommercePaymentIntegration()

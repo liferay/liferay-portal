@@ -11,6 +11,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
 import com.liferay.commerce.constants.CommerceAddressConstants;
 import com.liferay.commerce.constants.CommerceOrderConstants;
+import com.liferay.commerce.constants.CommerceOrderPaymentConstants;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
@@ -25,6 +26,7 @@ import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.payment.test.util.TestCommercePaymentMethod;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
+import com.liferay.commerce.product.exception.NoSuchChannelAccountEntryRelException;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.model.CPDefinition;
@@ -51,8 +53,11 @@ import com.liferay.commerce.test.util.context.TestCommerceContext;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Group;
@@ -64,6 +69,7 @@ import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -76,6 +82,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -442,6 +449,81 @@ public class CommerceOrderLocalServiceTest {
 	}
 
 	@Test
+	public void testAddOrUpdateCommerceOrder() throws Exception {
+		_accountEntry = CommerceAccountTestUtil.addBusinessAccountEntry(
+			_user.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString() + "@liferay.com",
+			RandomTestUtil.randomString(), new long[] {_user.getUserId()}, null,
+			_serviceContext);
+
+		AccountEntry accountEntry =
+			CommerceAccountTestUtil.addBusinessAccountEntry(
+				_user.getUserId(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString() + "@liferay.com",
+				RandomTestUtil.randomString(), new long[] {_user.getUserId()},
+				null, _serviceContext);
+
+		_commerceChannelAccountEntryRelLocalService.
+			addCommerceChannelAccountEntryRel(
+				_user.getUserId(), accountEntry.getAccountEntryId(),
+				CommerceChannel.class.getName(),
+				_commerceChannel.getCommerceChannelId(),
+				_commerceChannel.getCommerceChannelId(), false, 0,
+				CommerceChannelAccountEntryRelConstants.TYPE_ELIGIBILITY);
+
+		AssertUtils.assertFailure(
+			NoSuchChannelAccountEntryRelException.class,
+			"This commerce account is not eligible for this commerce channel",
+			() -> _commerceOrderLocalService.addOrUpdateCommerceOrder(
+				RandomTestUtil.randomString(), _user.getUserId(),
+				_commerceChannel.getGroupId(), 0,
+				_accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0, 0, 0, null, null, null, 0, 0, 0, 0, 0,
+				CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+				CommerceOrderPaymentConstants.STATUS_COMPLETED, null,
+				BigDecimal.ZERO, null, BigDecimal.ZERO, BigDecimal.ZERO,
+				BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+				BigDecimal.ZERO, _commerceContext, _serviceContext));
+
+		CommerceOrder commerceOrder;
+
+		Date createDate = new Date(
+			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
+				Time.SECOND);
+
+		_serviceContext.setAttribute(
+			"status", WorkflowConstants.STATUS_APPROVED);
+		_serviceContext.setCreateDate(createDate);
+
+		ServiceContextThreadLocal.pushServiceContext(_serviceContext);
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			commerceOrder = _commerceOrderLocalService.addOrUpdateCommerceOrder(
+				RandomTestUtil.randomString(), _user.getUserId(),
+				_commerceChannel.getGroupId(), 0,
+				_accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0, 0, 0, null, null, null, 0, 0, 0, 0, 0,
+				CommerceOrderConstants.ORDER_STATUS_COMPLETED,
+				CommerceOrderPaymentConstants.STATUS_COMPLETED, null,
+				BigDecimal.ZERO, null, BigDecimal.ZERO, BigDecimal.ZERO,
+				BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+				BigDecimal.ZERO, _commerceContext, _serviceContext);
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+
+		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
+			commerceOrder.getCommerceOrderId());
+
+		Assert.assertEquals(createDate, commerceOrder.getCreateDate());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, commerceOrder.getStatus());
+	}
+
+	@Test
 	public void testAddOrUpdateCommerceOrderItem() throws Exception {
 		_commerceOrderItemLocalService.addOrUpdateCommerceOrderItem(
 			_user.getUserId(), _commerceOrder.getCommerceOrderId(),
@@ -669,6 +751,70 @@ public class CommerceOrderLocalServiceTest {
 			commerceOrders.toString(), commerceOrder1, commerceOrders.get(0));
 		Assert.assertEquals(
 			commerceOrders.toString(), commerceOrder2, commerceOrders.get(1));
+	}
+
+	@Test
+	public void testGetOrAddEmptyCommerceOrder() throws Exception {
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		AssertUtils.assertFailure(
+			NoSuchOrderException.class,
+			StringBundler.concat(
+				"No CommerceOrder exists with the key {externalReferenceCode=",
+				externalReferenceCode, ", companyId=", _group.getCompanyId(),
+				"}"),
+			() -> _commerceOrderLocalService.getOrAddEmptyCommerceOrder(
+				externalReferenceCode, _group.getCompanyId(),
+				_commerceChannel.getGroupId(), _user.getUserId()));
+
+		CommerceOrder commerceOrder;
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			commerceOrder =
+				_commerceOrderLocalService.getOrAddEmptyCommerceOrder(
+					externalReferenceCode, _group.getCompanyId(),
+					_commerceChannel.getGroupId(), _user.getUserId());
+
+			Assert.assertEquals(
+				AccountConstants.ACCOUNT_ENTRY_ID_GUEST,
+				commerceOrder.getCommerceAccountId());
+			Assert.assertEquals(
+				externalReferenceCode,
+				commerceOrder.getExternalReferenceCode());
+			Assert.assertEquals(
+				_commerceChannel.getGroupId(), commerceOrder.getGroupId());
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_EMPTY, commerceOrder.getStatus());
+			Assert.assertEquals(
+				commerceOrder,
+				_commerceOrderLocalService.getOrAddEmptyCommerceOrder(
+					externalReferenceCode, _group.getCompanyId(),
+					_commerceChannel.getGroupId(), _user.getUserId()));
+		}
+
+		_accountEntry = CommerceAccountTestUtil.addBusinessAccountEntry(
+			_user.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString() + "@liferay.com",
+			RandomTestUtil.randomString(), new long[] {_user.getUserId()}, null,
+			_serviceContext);
+
+		commerceOrder = _commerceOrderLocalService.addOrUpdateCommerceOrder(
+			externalReferenceCode, _user.getUserId(),
+			_commerceChannel.getGroupId(), 0, _accountEntry.getAccountEntryId(),
+			_commerceCurrency.getCode(), 0, 0, 0, null, null, null, 0, 0, 0, 0,
+			0, CommerceOrderConstants.ORDER_STATUS_PENDING,
+			CommerceOrderPaymentConstants.STATUS_PENDING, null, BigDecimal.ZERO,
+			null, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, _commerceContext,
+			_serviceContext);
+
+		Assert.assertEquals(
+			_accountEntry.getAccountEntryId(),
+			commerceOrder.getCommerceAccountId());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, commerceOrder.getStatus());
 	}
 
 	@Test
