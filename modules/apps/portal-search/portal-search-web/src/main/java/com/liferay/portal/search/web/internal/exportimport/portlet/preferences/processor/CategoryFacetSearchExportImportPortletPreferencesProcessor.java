@@ -87,7 +87,8 @@ public class CategoryFacetSearchExportImportPortletPreferencesProcessor
 
 	@Override
 	public void processImportPortletPreferences(
-			long companyId, PortletPreferences portletPreferences)
+			long companyId, PortletPreferences portletPreferences,
+			boolean staging)
 		throws PortletDataException {
 
 		try {
