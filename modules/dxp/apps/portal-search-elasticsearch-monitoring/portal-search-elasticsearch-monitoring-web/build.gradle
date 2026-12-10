@@ -16,4 +16,5 @@ dependencies {
 	compileOnly project(":apps:static:portal:portal-upgrade-api")
 	compileOnly project(":core:petra:petra-io")
 	compileOnly project(":core:petra:petra-string")
+	testImplementation group: "org.apache.httpcomponents", name: "httpclient", version: "4.5.13"
 }
