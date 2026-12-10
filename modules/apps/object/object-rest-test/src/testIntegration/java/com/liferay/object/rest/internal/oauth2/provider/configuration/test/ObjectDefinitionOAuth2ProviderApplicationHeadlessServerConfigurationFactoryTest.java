@@ -7,7 +7,6 @@ package com.liferay.object.rest.internal.oauth2.provider.configuration.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.oauth2.provider.model.OAuth2Application;
-import com.liferay.oauth2.provider.model.OAuth2ScopeGrant;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ScopeGrantLocalService;
@@ -17,6 +16,7 @@ import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -189,30 +189,24 @@ public class
 	private Set<String> _getScopes(
 		long companyId, String name, String osgiJaxRsName) {
 
-		Set<String> scopes = new HashSet<>();
-
 		OAuth2Application oAuth2Application = _getOAuth2Application(
 			companyId, name);
 
-		if (oAuth2Application == null) {
-			return scopes;
-		}
-
-		for (OAuth2ScopeGrant oAuth2ScopeGrant :
+		return SetUtil.fromList(
+			TransformUtil.transform(
 				_oAuth2ScopeGrantLocalService.getOAuth2ScopeGrants(
 					oAuth2Application.getOAuth2ApplicationScopeAliasesId(),
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+				oAuth2ScopeGrant -> {
+					if (!StringUtil.equals(
+							osgiJaxRsName,
+							oAuth2ScopeGrant.getApplicationName())) {
 
-			if (!StringUtil.equals(
-					osgiJaxRsName, oAuth2ScopeGrant.getApplicationName())) {
+						return null;
+					}
 
-				continue;
-			}
-
-			scopes.add(oAuth2ScopeGrant.getScope());
-		}
-
-		return scopes;
+					return oAuth2ScopeGrant.getScope();
+				}));
 	}
 
 	private void _testWithOAuth2ProviderApplicationHeadlessServerConfiguration(
