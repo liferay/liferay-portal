@@ -11,7 +11,9 @@ import {
 	ensureHost,
 	getState,
 	open,
+	registerDefaultCommand,
 	subscribe,
+	unregisterDefaultCommand,
 } from './AIAssistant';
 import AIAssistantTrigger from './components/AIAssistantTrigger';
 
@@ -49,6 +51,18 @@ const AIAssistantTriggerButton: React.FC<AIAssistantTriggerButtonProps> = ({
 	useEffect(() => {
 		ensureHost();
 	}, []);
+
+	useEffect(() => {
+		registerDefaultCommand({
+			presentation: 'sidebar',
+			...command,
+			anchorId:
+				anchorId && document.getElementById(anchorId) ? anchorId : id,
+			triggerId: id,
+		});
+
+		return () => unregisterDefaultCommand(id);
+	});
 
 	const handleClick = () => {
 		if (active) {

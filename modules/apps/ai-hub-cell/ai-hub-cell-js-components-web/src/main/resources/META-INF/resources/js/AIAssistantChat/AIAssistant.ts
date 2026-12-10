@@ -41,6 +41,7 @@ interface AIAssistantState {
 type Listener = (state: AIAssistantState) => void;
 
 interface AIAssistantSingleton {
+	defaultCommands: Map<string, AIAssistantOpenCommand>;
 	eventBound: boolean;
 	expandedPreferences: Map<string, boolean>;
 	hostMounted: boolean;
@@ -68,6 +69,7 @@ function getSingleton(): AIAssistantSingleton {
 
 	if (!singleton) {
 		singleton = {
+			defaultCommands: new Map(),
 			eventBound: false,
 			expandedPreferences: new Map(),
 			hostMounted: false,
@@ -128,6 +130,22 @@ export function close(): void {
 	emit();
 }
 
+export function getDefaultCommandKey(): string {
+	return getDefaultCommand()?.triggerId ?? '';
+}
+
+export function getDefaultCommand(): AIAssistantOpenCommand | null {
+	const commands = Array.from(getSingleton().defaultCommands.values());
+
+	return (
+		commands
+			.reverse()
+			.find(({context, getContext}) => context || getContext) ??
+		commands[0] ??
+		null
+	);
+}
+
 export function getState(): AIAssistantState {
 	return getSingleton().state;
 }
@@ -148,6 +166,16 @@ export function open(command: AIAssistantOpenCommand): void {
 	emit();
 }
 
+export function registerDefaultCommand(command: AIAssistantOpenCommand): void {
+	const previousKey = getDefaultCommandKey();
+
+	getSingleton().defaultCommands.set(command.triggerId, command);
+
+	if (getDefaultCommandKey() !== previousKey) {
+		emit();
+	}
+}
+
 export function setExpanded(expanded: boolean): void {
 	const singleton = getSingleton();
 
@@ -160,6 +188,10 @@ export function setExpanded(expanded: boolean): void {
 	singleton.state = {...singleton.state, expanded};
 
 	emit();
+}
+
+export function unregisterDefaultCommand(triggerId: string): void {
+	getSingleton().defaultCommands.delete(triggerId);
 }
 
 export function subscribe(listener: Listener): () => void {

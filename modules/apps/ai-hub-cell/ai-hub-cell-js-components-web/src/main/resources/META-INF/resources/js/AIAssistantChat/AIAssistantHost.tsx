@@ -18,6 +18,8 @@ import ReportFeedbackModal from '../ReportFeedback/ReportFeedbackModal';
 import {
 	AIAssistantOpenCommand,
 	close,
+	getDefaultCommand,
+	getDefaultCommandKey,
 	getState,
 	releaseHost,
 	setExpanded,
@@ -32,6 +34,11 @@ import './chat.scss';
 
 const AIAssistantHost: React.FC = () => {
 	const {command, expanded} = useSyncExternalStore(subscribe, getState);
+
+	// Re-renders the host when the page's default command changes, so the
+	// chat does not keep the context of a trigger that mounted earlier.
+
+	useSyncExternalStore(subscribe, getDefaultCommandKey);
 
 	const [lastCommand, setLastCommand] =
 		useState<AIAssistantOpenCommand | null>(null);
@@ -87,7 +94,7 @@ const AIAssistantHost: React.FC = () => {
 		setOpenedByEvent(false);
 	}, [command]);
 
-	const activeCommand = command ?? lastCommand;
+	const activeCommand = command ?? (openedByEvent ? null : lastCommand);
 	const anchorId = activeCommand?.anchorId;
 	const containerId = activeCommand?.containerId;
 	const startCommand = sessionCommand ?? command;
@@ -156,16 +163,17 @@ const AIAssistantHost: React.FC = () => {
 		[bodyNode]
 	);
 
+	const chatCommand = activeCommand ?? getDefaultCommand();
+
 	const chat = useAIChat({
 		chatbotExternalReferenceCode: command?.chatbotExternalReferenceCode,
-		context: activeCommand?.context,
-		enableFreeFormCategorization:
-			activeCommand?.enableFreeFormCategorization,
-		getContext: activeCommand?.getContext,
+		context: chatCommand?.context,
+		enableFreeFormCategorization: chatCommand?.enableFreeFormCategorization,
+		getContext: chatCommand?.getContext,
 		initialMessage: startCommand?.initialMessage,
 		instructionDefinitionScope:
-			activeCommand?.instructionDefinitionScope ?? '',
-		onAction: activeCommand?.onAction,
+			chatCommand?.instructionDefinitionScope ?? '',
+		onAction: chatCommand?.onAction,
 		onCloseRequested: handleClose,
 		onOpenRequested: () => setOpenedByEvent(true),
 		sessionKey,
