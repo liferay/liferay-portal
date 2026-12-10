@@ -1,7 +1,9 @@
 dependencies {
+	testIntegrationImplementation group: "com.liferay", name: "jodd.util", version: "6.0.1.LIFERAY-PATCHED-2"
 	testIntegrationImplementation project(":apps:portal-configuration:portal-configuration-test-util")
 	testIntegrationImplementation project(":apps:portal-security:portal-security-key-api")
 	testIntegrationImplementation project(":apps:portal-security:portal-security-key-spi")
+	testIntegrationImplementation project(":dxp:apps:multi-factor-authentication:multi-factor-authentication-spi")
 	testIntegrationImplementation project(":dxp:apps:multi-factor-authentication:multi-factor-authentication-timebased-otp-api")
 	testIntegrationImplementation project(":test:arquillian-extension-junit-bridge")
 }
