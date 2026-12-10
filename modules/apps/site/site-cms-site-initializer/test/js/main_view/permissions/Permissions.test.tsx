@@ -29,6 +29,10 @@ const ACTIONS = {
 
 const BACK_URL = '/cms/contents';
 
+const DEFAULT_PERMISSIONS_URL = '/o/cms/default-permissions';
+
+const FOLDER_EXTERNAL_REFERENCE_CODE = 'FOLDER_ERC';
+
 const FOLDER_CLASS_NAME = 'com.liferay.object.model.ObjectEntryFolder';
 
 const FOLDER_PERMISSIONS_RESPONSE = {
@@ -47,8 +51,35 @@ const ROLES = [
 	{actions: ['VIEW'], key: 'User', name: 'User', type: '1'},
 ];
 
+function _findCheckbox(roleKey: string, actionKey: string) {
+	return screen.findByTestId(`row-checkbox-${roleKey}_${actionKey}`);
+}
+
 function _getCheckbox(roleKey: string, actionKey: string) {
 	return screen.getByTestId(`row-checkbox-${roleKey}_${actionKey}`);
+}
+
+function _getDefaultPermissionsFetchCount() {
+	return mockFetch.mock.calls.filter(([url]) =>
+		url.startsWith(DEFAULT_PERMISSIONS_URL)
+	).length;
+}
+
+function _getDefaultPermissionsResponse(defaultPermissions?: object) {
+	return {
+		json: async () => ({
+			items: defaultPermissions
+				? [{defaultPermissions: JSON.stringify(defaultPermissions)}]
+				: [],
+		}),
+		ok: true,
+		status: 200,
+	};
+}
+
+function _getFolderPermissionsFetchCount() {
+	return mockFetch.mock.calls.filter(([url]) => url.endsWith('/permissions'))
+		.length;
 }
 
 function _mockFolderPermissions() {
@@ -60,6 +91,7 @@ function _renderFolder(defaultSections = ['subfolders', 'contents']) {
 		<Permissions
 			actions={ACTIONS}
 			backURL={BACK_URL}
+			classExternalReferenceCode={FOLDER_EXTERNAL_REFERENCE_CODE}
 			className={FOLDER_CLASS_NAME}
 			classPK={1}
 			defaultSections={defaultSections as any}
@@ -71,6 +103,8 @@ function _renderFolder(defaultSections = ['subfolders', 'contents']) {
 describe('Permissions', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+
+		mockFetch.mockResolvedValue(_getDefaultPermissionsResponse());
 	});
 
 	it('shows the folder sections in the sidebar', async () => {
@@ -163,7 +197,7 @@ describe('Permissions', () => {
 		await userEvent.click(screen.getByText('this-folder'));
 
 		expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked();
-		expect(mockFetch).toHaveBeenCalledTimes(1);
+		expect(_getFolderPermissionsFetchCount()).toBe(1);
 	});
 
 	it('loads the folder permissions once when the folder section is reopened while they load', async () => {
@@ -187,7 +221,7 @@ describe('Permissions', () => {
 		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
 
 		expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked();
-		expect(mockFetch).toHaveBeenCalledTimes(1);
+		expect(_getFolderPermissionsFetchCount()).toBe(1);
 	});
 
 	it('filters the roles', async () => {
@@ -241,6 +275,7 @@ describe('Permissions', () => {
 			<Permissions
 				actions={{}}
 				backURL={BACK_URL}
+				classExternalReferenceCode=""
 				className="com.liferay.object.model.ObjectDefinition#Z7P5"
 				classPK={1}
 				defaultSections={[]}
@@ -252,6 +287,84 @@ describe('Permissions', () => {
 			screen.getByRole('heading', {level: 2, name: 'permissions'})
 		).toBeInTheDocument();
 		expect(screen.queryByText('this-folder')).not.toBeInTheDocument();
+	});
+
+	it('loads each defaults section from its own type in the folder default permissions', async () => {
+		_mockFolderPermissions();
+
+		mockFetch.mockResolvedValueOnce(
+			_getDefaultPermissionsResponse({
+				L_CONTENTS: {'Space Member': ['VIEW']},
+				OBJECT_ENTRY_FOLDERS: {'Space Member': ['UPDATE']},
+			})
+		);
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(screen.getByText('subfolders'));
+
+		await waitFor(() =>
+			expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked()
+		);
+
+		expect(_getCheckbox('Space Member', 'VIEW')).not.toBeChecked();
+
+		await userEvent.click(screen.getByText('contents'));
+
+		await waitFor(() =>
+			expect(_getCheckbox('Space Member', 'VIEW')).toBeChecked()
+		);
+
+		expect(mockFetch).toHaveBeenCalledWith(
+			expect.stringContaining(
+				`classExternalReferenceCode eq '${FOLDER_EXTERNAL_REFERENCE_CODE}'`
+			),
+			expect.anything()
+		);
+		expect(_getDefaultPermissionsFetchCount()).toBe(1);
+	});
+
+	it('keeps changes in one defaults section out of the others', async () => {
+		_mockFolderPermissions();
+
+		mockFetch.mockResolvedValueOnce(
+			_getDefaultPermissionsResponse({
+				L_CONTENTS: {},
+				OBJECT_ENTRY_FOLDERS: {},
+			})
+		);
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(screen.getByText('subfolders'));
+
+		await userEvent.click(await _findCheckbox('Space Member', 'VIEW'));
+
+		await userEvent.click(screen.getByText('contents'));
+
+		expect(await _findCheckbox('Space Member', 'VIEW')).not.toBeChecked();
+
+		await userEvent.click(screen.getByText('subfolders'));
+
+		expect(_getCheckbox('Space Member', 'VIEW')).toBeChecked();
+	});
+
+	it('shows empty defaults sections when the folder has no default permissions', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(screen.getByText('subfolders'));
+
+		expect(await _findCheckbox('Space Member', 'UPDATE')).not.toBeChecked();
+		expect(_getCheckbox('Space Member', 'VIEW')).not.toBeChecked();
+		expect(openToast).not.toHaveBeenCalled();
 	});
 
 	it('returns to the previous view on cancel', async () => {

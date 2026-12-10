@@ -30,6 +30,7 @@ describe('getPermissionsPageConfig', () => {
 			className: 'com.liferay.object.model.ObjectEntryFolder',
 			classPK: 1,
 			defaultSections: ['subfolders', 'contents'],
+			loadDefaultPermissions: async () => ({}),
 		});
 
 		expect(getSectionActions(sections)).toEqual({
