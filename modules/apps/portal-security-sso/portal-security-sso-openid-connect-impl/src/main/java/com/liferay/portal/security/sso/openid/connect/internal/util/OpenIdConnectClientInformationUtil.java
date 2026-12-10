@@ -11,6 +11,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
 import com.liferay.portal.security.key.secret.SecretResolver;
@@ -44,6 +45,18 @@ public class OpenIdConnectClientInformationUtil {
 		String clientSecret = GetterUtil.getString(
 			jsonObject.get("client_secret"));
 
+		if (Validator.isNull(clientSecret) &&
+			(oAuthClientEntry.getUserId() == userLocalService.getGuestUserId(
+				oAuthClientEntry.getCompanyId()))) {
+
+			clientSecret = _getOpenIdConnectProviderClientSecret(
+				configurationAdmin, oAuthClientEntry);
+
+			if (clientSecret != null) {
+				jsonObject.put("client_secret", clientSecret);
+			}
+		}
+
 		if (_isResolvable(
 				clientSecret, configurationAdmin, oAuthClientEntry,
 				userLocalService)) {
@@ -55,6 +68,57 @@ public class OpenIdConnectClientInformationUtil {
 		}
 
 		return OIDCClientInformation.parse(jsonObject);
+	}
+
+	private static String _getAuthServerWellKnownURI(
+			Dictionary<String, Object> properties)
+		throws Exception {
+
+		String discoveryEndpoint = GetterUtil.getString(
+			properties.get("discoveryEndpoint"));
+
+		if (Validator.isNotNull(discoveryEndpoint)) {
+			return discoveryEndpoint;
+		}
+
+		return OpenIdConnectProviderUtil.generateLocalWellKnownURI(
+			GetterUtil.getString(properties.get("issuerURL")),
+			GetterUtil.getString(properties.get("tokenEndpoint")));
+	}
+
+	private static String _getOpenIdConnectProviderClientSecret(
+			ConfigurationAdmin configurationAdmin,
+			OAuthClientEntry oAuthClientEntry)
+		throws Exception {
+
+		Configuration[] configurations = configurationAdmin.listConfigurations(
+			StringBundler.concat(
+				"(service.factoryPid=",
+				OpenIdConnectProviderConfiguration.class.getName(), ")"));
+
+		if (configurations == null) {
+			return null;
+		}
+
+		for (Configuration configuration : configurations) {
+			Dictionary<String, Object> properties =
+				configuration.getProperties();
+
+			if ((GetterUtil.getLong(properties.get("companyId")) ==
+					CompanyConstants.SYSTEM) &&
+				Objects.equals(
+					oAuthClientEntry.getClientId(),
+					properties.get("openIdConnectClientId")) &&
+				Objects.equals(
+					oAuthClientEntry.getAuthServerWellKnownURI(),
+					_getAuthServerWellKnownURI(properties))) {
+
+				return GetterUtil.getString(
+					properties.get("openIdConnectClientSecret"), null);
+			}
+		}
+
+		return null;
 	}
 
 	private static boolean _isOpenIdConnectProviderClientSecret(
