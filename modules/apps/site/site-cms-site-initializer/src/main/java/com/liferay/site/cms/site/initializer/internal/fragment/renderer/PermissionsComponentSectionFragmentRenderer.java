@@ -127,7 +127,17 @@ public class PermissionsComponentSectionFragmentRenderer
 			ActionKeys.PERMISSIONS);
 
 		return HashMapBuilder.<String, Object>put(
-			"actions", _getActions(className, httpServletRequest, themeDisplay)
+			"actions",
+			() -> {
+				if (!Objects.equals(
+						className, ObjectEntryFolder.class.getName())) {
+
+					return Collections.emptyMap();
+				}
+
+				return PermissionUtil.getActionsMap(
+					httpServletRequest, themeDisplay);
+			}
 		).put(
 			"backURL",
 			_portal.escapeRedirect(
@@ -139,19 +149,17 @@ public class PermissionsComponentSectionFragmentRenderer
 		).put(
 			"defaultSections", _getDefaultSections(className, classPK)
 		).put(
-			"roles", _getRoles(className, themeDisplay)
+			"roles",
+			() -> {
+				if (!Objects.equals(
+						className, ObjectEntryFolder.class.getName())) {
+
+					return new Map[0];
+				}
+
+				return PermissionUtil.getRoles(themeDisplay);
+			}
 		).build();
-	}
-
-	private Map<String, Map<String, Object>[]> _getActions(
-		String className, HttpServletRequest httpServletRequest,
-		ThemeDisplay themeDisplay) {
-
-		if (!Objects.equals(className, ObjectEntryFolder.class.getName())) {
-			return Collections.emptyMap();
-		}
-
-		return PermissionUtil.getActionsMap(httpServletRequest, themeDisplay);
 	}
 
 	private List<String> _getDefaultSections(String className, long classPK) {
@@ -182,16 +190,6 @@ public class PermissionsComponentSectionFragmentRenderer
 		}
 
 		return ListUtil.fromArray("subfolders");
-	}
-
-	private Map<String, Object>[] _getRoles(
-		String className, ThemeDisplay themeDisplay) {
-
-		if (!Objects.equals(className, ObjectEntryFolder.class.getName())) {
-			return new Map[0];
-		}
-
-		return PermissionUtil.getRoles(themeDisplay);
 	}
 
 	@Reference
