@@ -97,6 +97,8 @@ public class DataCleanupPreupgradeProcessSuite {
 			new JournalDataCleanupPreupgradeProcess();
 		DataCleanupPreupgradeProcess layoutDataCleanupPreupgradeProcess =
 			new LayoutDataCleanupPreupgradeProcess();
+		DataCleanupPreupgradeProcess mbDataCleanupPreupgradeProcess =
+			new MBDataCleanupPreupgradeProcess();
 		DataCleanupPreupgradeProcess
 			portalPreferencesDataCleanupPreupgradeProcess =
 				new PortalPreferencesDataCleanupPreupgradeProcess();
@@ -164,6 +166,7 @@ public class DataCleanupPreupgradeProcessSuite {
 					journalDataCleanupPreupgradeProcess,
 					layoutDataCleanupPreupgradeProcess,
 					illegalCharactersContentDataCleanupPreupgradeProcess,
+					mbDataCleanupPreupgradeProcess,
 					portalPreferencesDataCleanupPreupgradeProcess,
 					portletPreferencesDataCleanupPreupgradeProcess,
 					quartzJobDetailsDataCleanupPreupgradeProcess,
@@ -214,6 +217,15 @@ public class DataCleanupPreupgradeProcessSuite {
 					groupDataCleanupPreupgradeProcess,
 					userDataCleanupPreupgradeProcess)
 			).put(
+				mbDataCleanupPreupgradeProcess,
+				DataCleanupPreupgradeProcess.dependsOn(
+					companyDataCleanupPreupgradeProcess,
+					databaseTableAndColumnCaseDataCleanupPreupgradeProcess,
+					dlFileEntryDataCleanupPreupgradeProcess,
+					groupDataCleanupPreupgradeProcess,
+					journalDataCleanupPreupgradeProcess,
+					layoutDataCleanupPreupgradeProcess)
+			).put(
 				portalPreferencesDataCleanupPreupgradeProcess,
 				DataCleanupPreupgradeProcess.dependsOn(
 					companyDataCleanupPreupgradeProcess,
@@ -245,6 +257,7 @@ public class DataCleanupPreupgradeProcessSuite {
 					journalDataCleanupPreupgradeProcess,
 					layoutDataCleanupPreupgradeProcess,
 					illegalCharactersContentDataCleanupPreupgradeProcess,
+					mbDataCleanupPreupgradeProcess,
 					portalPreferencesDataCleanupPreupgradeProcess,
 					portletPreferencesDataCleanupPreupgradeProcess,
 					quartzJobDetailsDataCleanupPreupgradeProcess,
