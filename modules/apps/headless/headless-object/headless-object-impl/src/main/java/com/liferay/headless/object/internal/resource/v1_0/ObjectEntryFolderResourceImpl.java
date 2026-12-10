@@ -740,14 +740,30 @@ public class ObjectEntryFolderResourceImpl
 				com.liferay.object.model.ObjectEntryFolder.class.getName(),
 				serviceBuilderObjectEntryFolder.getObjectEntryFolderId());
 
+		com.liferay.object.model.ObjectEntryFolder
+			subscribedAncestorObjectEntryFolder = null;
+
+		if (featureFlagEnabled) {
+			subscribedAncestorObjectEntryFolder =
+				ObjectEntryFolderSubscriptionUtil.
+					fetchSubscribedAncestorObjectEntryFolder(
+						serviceBuilderObjectEntryFolder,
+						contextUser.getUserId());
+		}
+
 		boolean subscribed =
 			featureFlagEnabled &&
 			(directlySubscribed ||
+			 (subscribedAncestorObjectEntryFolder != null) ||
 			 ObjectEntryFolderSubscriptionUtil.isSubscribedToObjectEntryFolder(
 				 contextUser.getCompanyId(),
 				 serviceBuilderObjectEntryFolder.getGroupId(),
 				 serviceBuilderObjectEntryFolder.getObjectEntryFolderId(),
 				 contextUser.getUserId()));
+
+		com.liferay.object.model.ObjectEntryFolder
+			finalSubscribedAncestorObjectEntryFolder =
+				subscribedAncestorObjectEntryFolder;
 
 		boolean root = serviceBuilderObjectEntryFolder.isRoot();
 
@@ -911,7 +927,9 @@ public class ObjectEntryFolderResourceImpl
 					"unsubscribe",
 					() -> {
 						if (!featureFlagEnabled || root ||
-							!directlySubscribed) {
+							!directlySubscribed ||
+							(finalSubscribedAncestorObjectEntryFolder !=
+								null)) {
 
 							return null;
 						}

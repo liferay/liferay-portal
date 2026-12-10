@@ -34,7 +34,6 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.sharing.model.SharingEntry;
 import com.liferay.sharing.security.permission.SharingEntryAction;
 import com.liferay.sharing.service.SharingEntryLocalService;
-import com.liferay.subscription.service.SubscriptionLocalService;
 import com.liferay.trash.model.TrashEntry;
 import com.liferay.trash.service.TrashEntryLocalService;
 
@@ -76,31 +75,23 @@ public class ObjectEntryFolderDTOConverter
 		boolean featureFlagEnabled = FeatureFlagManagerUtil.isEnabled(
 			objectEntryFolder.getCompanyId(), "LPD-103654");
 
-		boolean directlySubscribed = false;
-
-		if (featureFlagEnabled &&
-			_subscriptionLocalService.isSubscribed(
-				objectEntryFolder.getCompanyId(),
-				dtoConverterContext.getUserId(),
-				com.liferay.object.model.ObjectEntryFolder.class.getName(),
-				objectEntryFolder.getObjectEntryFolderId())) {
-
-			directlySubscribed = true;
-		}
-
 		com.liferay.object.model.ObjectEntryFolder
 			subscribedAncestorObjectEntryFolder = null;
 
-		if (featureFlagEnabled && !directlySubscribed) {
+		if (featureFlagEnabled) {
 			subscribedAncestorObjectEntryFolder =
 				ObjectEntryFolderSubscriptionUtil.
 					fetchSubscribedAncestorObjectEntryFolder(
-						objectEntryFolder.getCompanyId(), objectEntryFolder,
-						dtoConverterContext.getUserId());
+						objectEntryFolder, dtoConverterContext.getUserId());
 		}
 
-		boolean subscribed =
-			directlySubscribed || (subscribedAncestorObjectEntryFolder != null);
+		boolean folderSubscribed =
+			featureFlagEnabled &&
+			((subscribedAncestorObjectEntryFolder != null) ||
+			 ObjectEntryFolderSubscriptionUtil.isSubscribedToObjectEntryFolder(
+				 objectEntryFolder.getCompanyId(), objectEntryFolder.getGroupId(),
+				 objectEntryFolder.getObjectEntryFolderId(),
+				 dtoConverterContext.getUserId()));
 
 		com.liferay.object.model.ObjectEntryFolder
 			finalSubscribedAncestorObjectEntryFolder =
@@ -237,7 +228,7 @@ public class ObjectEntryFolderDTOConverter
 										objectEntryFolder.getStatus())));
 						}
 					});
-				setSubscribed(() -> subscribed);
+				setSubscribed(() -> folderSubscribed);
 				setSubscribedObjectEntryFolderBrief(
 					() -> _getParentObjectEntryFolderBrief(
 						dtoConverterContext,
@@ -357,9 +348,6 @@ public class ObjectEntryFolderDTOConverter
 
 	@Reference
 	private SharingEntryLocalService _sharingEntryLocalService;
-
-	@Reference
-	private SubscriptionLocalService _subscriptionLocalService;
 
 	@Reference
 	private TrashEntryLocalService _trashEntryLocalService;
