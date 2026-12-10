@@ -268,6 +268,10 @@ public class CDNPurgeManagerImplTest {
 		ContentLayoutTestUtil.publishLayout(
 			contentLayout.fetchDraftLayout(), contentLayout);
 
+		_assertPurge(
+			true, "layout" + contentLayout.getPlid(),
+			"group" + group.getGroupId());
+
 		_testPurgeOnLayoutUpdate(contentLayout, true);
 
 		Layout privateContentLayout = LayoutTestUtil.addTypeContentLayout(
