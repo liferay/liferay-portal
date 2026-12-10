@@ -324,11 +324,11 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 					2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
 					cpInstance.getSku());
 
-			_assertLogEntry(logCapture);
-
 			Assert.assertEquals(
 				"Unit of Measure",
 				cpInstanceUnitOfMeasure.getName(LocaleUtil.getDefault()));
+
+			_assertLogEntry(logCapture);
 		}
 	}
 
@@ -655,11 +655,11 @@ public class CPInstanceUnitOfMeasureLocalServiceTest {
 						2, BigDecimal.ZERO, true, 0.0, BigDecimal.ONE,
 						cpInstance.getSku());
 
-			_assertLogEntry(logCapture);
-
 			Assert.assertEquals(
 				"Unit of Measure",
 				cpInstanceUnitOfMeasure.getName(LocaleUtil.getDefault()));
+
+			_assertLogEntry(logCapture);
 		}
 	}
 
