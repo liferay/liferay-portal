@@ -283,12 +283,6 @@ public class CPDefinitionGroupedEntryLocalServiceUtil {
 	}
 
 	public static List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
-		long cpDefinitionId) {
-
-		return getService().getCPDefinitionGroupedEntries(cpDefinitionId);
-	}
-
-	public static List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
 		long cpDefinitionId, int start, int end,
 		OrderByComparator<CPDefinitionGroupedEntry> orderByComparator) {
 
@@ -482,4 +476,4 @@ public class CPDefinitionGroupedEntryLocalServiceUtil {
 			CPDefinitionGroupedEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:832026682
+// LIFERAY-SERVICE-BUILDER-HASH:169874984

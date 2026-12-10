@@ -334,16 +334,6 @@ public class CPDefinitionGroupedEntryLocalServiceWrapper
 	public java.util.List
 		<com.liferay.commerce.product.type.grouped.model.
 			CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
-				long cpDefinitionId) {
-
-		return _cpDefinitionGroupedEntryLocalService.
-			getCPDefinitionGroupedEntries(cpDefinitionId);
-	}
-
-	@Override
-	public java.util.List
-		<com.liferay.commerce.product.type.grouped.model.
-			CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
 				long cpDefinitionId, int start, int end,
 				com.liferay.portal.kernel.util.OrderByComparator
 					<com.liferay.commerce.product.type.grouped.model.
@@ -602,4 +592,4 @@ public class CPDefinitionGroupedEntryLocalServiceWrapper
 		_cpDefinitionGroupedEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1511664276
+// LIFERAY-SERVICE-BUILDER-HASH:766865716

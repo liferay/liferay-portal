@@ -248,10 +248,6 @@ public interface CPDefinitionGroupedEntryLocalService
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
-		long cpDefinitionId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CPDefinitionGroupedEntry> getCPDefinitionGroupedEntries(
 		long cpDefinitionId, int start, int end,
 		OrderByComparator<CPDefinitionGroupedEntry> orderByComparator);
 
@@ -386,4 +382,4 @@ public interface CPDefinitionGroupedEntryLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-163577396
+// LIFERAY-SERVICE-BUILDER-HASH:322444861
