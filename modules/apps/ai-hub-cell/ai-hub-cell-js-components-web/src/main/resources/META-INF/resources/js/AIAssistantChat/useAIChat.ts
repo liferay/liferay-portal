@@ -328,6 +328,7 @@ export default function useAIChat({
 			const postToChat = () =>
 				postChatByExternalReferenceCodeMessage({
 					chatContext: {
+						siteId: Liferay.ThemeDisplay.getScopeGroupId?.(),
 						...contextRef.current,
 						...getContextRef.current?.(),
 						...runtimeContextRef.current,

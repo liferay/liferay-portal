@@ -258,6 +258,7 @@ public class AIHubCellProvisioner {
 				"Liferay.Headless.Admin.User.everything.read",
 				"Liferay.Headless.Batch.Engine.everything",
 				"Liferay.Headless.CMP.everything.read",
+				"Liferay.Headless.Delivery.everything.read",
 				"Liferay.Object.Admin.REST.everything.read",
 				"Liferay.Portal.Search.REST.everything.read",
 				"cmpprojectlink.everything"));
