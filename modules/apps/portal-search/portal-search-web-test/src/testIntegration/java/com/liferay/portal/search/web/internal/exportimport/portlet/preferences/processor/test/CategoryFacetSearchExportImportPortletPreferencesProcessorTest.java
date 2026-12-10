@@ -15,14 +15,18 @@ import com.liferay.exportimport.portlet.preferences.processor.ExportImportPortle
 import com.liferay.exportimport.test.util.ExportImportTestUtil;
 import com.liferay.layout.exporter.PortletPreferencesPortletConfigurationExporter;
 import com.liferay.layout.importer.PortletPreferencesPortletConfigurationImporter;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -36,6 +40,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.portlet.PortletPreferences;
+
+import java.io.File;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -146,6 +152,69 @@ public class CategoryFacetSearchExportImportPortletPreferencesProcessorTest
 				"groupVocabularyExternalReferenceCodes", ""));
 
 		ExportImportThreadLocal.setPortletStagingInProcess(false);
+	}
+
+	@Test
+	@TestInfo("LPD-120544")
+	public void testImportContentPageCategoryFacetWithOtherSiteAssetVocabulary()
+		throws Exception {
+
+		Group otherGroup = GroupTestUtil.addGroup();
+
+		AssetVocabulary assetVocabulary = AssetTestUtil.addVocabulary(
+			otherGroup.getGroupId());
+
+		String groupVocabularyExternalReferenceCodes =
+			otherGroup.getExternalReferenceCode() + "&&" +
+				assetVocabulary.getExternalReferenceCode();
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		String portletId = _addCategoryFacetToContentLayout(
+			groupVocabularyExternalReferenceCodes, layout);
+
+		Group targetGroup = GroupTestUtil.addGroup();
+
+		_addAssetVocabulary(
+			assetVocabulary.getExternalReferenceCode(),
+			targetGroup.getGroupId());
+
+		Layout importedLayout = _exportImportLayout(targetGroup, layout);
+
+		Assert.assertEquals(
+			groupVocabularyExternalReferenceCodes,
+			_getGroupVocabularyExternalReferenceCodes(
+				importedLayout, portletId));
+	}
+
+	@Test
+	@TestInfo("LPD-120544")
+	public void testImportContentPageCategoryFacetWithSameSiteAssetVocabulary()
+		throws Exception {
+
+		AssetVocabulary assetVocabulary = AssetTestUtil.addVocabulary(
+			_group.getGroupId());
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		String portletId = _addCategoryFacetToContentLayout(
+			_group.getExternalReferenceCode() + "&&" +
+				assetVocabulary.getExternalReferenceCode(),
+			layout);
+
+		Group targetGroup = GroupTestUtil.addGroup();
+
+		_addAssetVocabulary(
+			assetVocabulary.getExternalReferenceCode(),
+			targetGroup.getGroupId());
+
+		Layout importedLayout = _exportImportLayout(targetGroup, layout);
+
+		Assert.assertEquals(
+			targetGroup.getExternalReferenceCode() + "&&" +
+				assetVocabulary.getExternalReferenceCode(),
+			_getGroupVocabularyExternalReferenceCodes(
+				importedLayout, portletId));
 	}
 
 	@Test
@@ -304,6 +373,42 @@ public class CategoryFacetSearchExportImportPortletPreferencesProcessorTest
 		return _exportImportPortletPreferencesProcessor;
 	}
 
+	private void _addAssetVocabulary(String externalReferenceCode, long groupId)
+		throws Exception {
+
+		AssetVocabulary assetVocabulary = AssetTestUtil.addVocabulary(groupId);
+
+		assetVocabulary.setExternalReferenceCode(externalReferenceCode);
+
+		AssetVocabularyLocalServiceUtil.updateAssetVocabulary(assetVocabulary);
+	}
+
+	private String _addCategoryFacetToContentLayout(
+			String groupVocabularyExternalReferenceCodes, Layout layout)
+		throws Exception {
+
+		String instanceId = JSONUtil.getValueAsString(
+			ContentLayoutTestUtil.addPortletToLayout(
+				layout, CategoryFacetPortletKeys.CATEGORY_FACET),
+			"JSONObject/fragmentEntryLink", "JSONObject/editableValues",
+			"Object/instanceId");
+
+		String portletId = PortletIdCodec.encode(
+			CategoryFacetPortletKeys.CATEGORY_FACET, instanceId);
+
+		PortletPreferences portletPreferences =
+			PortletPreferencesFactoryUtil.getStrictPortletSetup(
+				layout, portletId);
+
+		portletPreferences.setValue(
+			"groupVocabularyExternalReferenceCodes",
+			groupVocabularyExternalReferenceCodes);
+
+		portletPreferences.store();
+
+		return portletId;
+	}
+
 	private void _assertImportedPortletPreference(
 			AssetVocabulary assetVocabulary,
 			PortletPreferences exportedPortletPreferences)
@@ -325,6 +430,29 @@ public class CategoryFacetSearchExportImportPortletPreferencesProcessorTest
 			_group.getExternalReferenceCode() + "&&" +
 				assetVocabulary.getExternalReferenceCode(),
 			importedGroupVocabularyExternalReferenceCodes);
+	}
+
+	private Layout _exportImportLayout(Group group, Layout layout)
+		throws Exception {
+
+		File larFile = ExportImportTestUtil.exportLayoutsAsFile(_group, layout);
+
+		ExportImportTestUtil.assertBackgroundTaskSuccessful(
+			ExportImportTestUtil.importLayoutsInBackground(group, larFile));
+
+		return LayoutLocalServiceUtil.getLayoutByUuidAndGroupId(
+			layout.getUuid(), group.getGroupId(), false);
+	}
+
+	private String _getGroupVocabularyExternalReferenceCodes(
+			Layout layout, String portletId)
+		throws Exception {
+
+		PortletPreferences portletPreferences =
+			LayoutTestUtil.getPortletPreferences(layout, portletId);
+
+		return portletPreferences.getValue(
+			"groupVocabularyExternalReferenceCodes", "");
 	}
 
 	private void _setCategoryFacetPortletPreferences(
