@@ -52,9 +52,7 @@ describe('URLSelector', () => {
 			render(<URLSelector onURLChange={jest.fn()} url="" />);
 
 			expect(
-				screen.queryByText(
-					'enter-a-full-url-starting-with-http-or-https'
-				)
+				screen.queryByText('enter-a-full-url-starting-with-x-or-x')
 			).not.toBeInTheDocument();
 		});
 
@@ -62,7 +60,7 @@ describe('URLSelector', () => {
 			render(<URLSelector onURLChange={jest.fn()} url="not-a-url" />);
 
 			expect(
-				screen.getByText('enter-a-full-url-starting-with-http-or-https')
+				screen.getByText('enter-a-full-url-starting-with-x-or-x')
 			).toBeInTheDocument();
 		});
 
@@ -75,9 +73,7 @@ describe('URLSelector', () => {
 			);
 
 			expect(
-				screen.queryByText(
-					'enter-a-full-url-starting-with-http-or-https'
-				)
+				screen.queryByText('enter-a-full-url-starting-with-x-or-x')
 			).not.toBeInTheDocument();
 		});
 	});
