@@ -569,6 +569,20 @@ public class DataSourceFaroController extends BaseFaroController {
 	}
 
 	@GET
+	@Path("/{id}/authorization-url")
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public Map<String, Object> getDataSourceAuthorizationURL(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@QueryParam("redirectURI") String redirectURI,
+			@QueryParam("state") String state)
+		throws Exception {
+
+		return contactsEngineClient.getDataSourceAuthorizationURL(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
+			redirectURI, state);
+	}
+
+	@GET
 	@Path("/{id}")
 	@RolesAllowed(RoleConstants.SITE_MEMBER)
 	public DataSourceDisplay getDataSourceDisplay(
@@ -1470,6 +1484,31 @@ public class DataSourceFaroController extends BaseFaroController {
 			groupId, id, authScheme, credentials, entitiesFaroParam.getValue(),
 			null, null, 0, inputsFaroParam.getValue(), name, true,
 			salesforceProvider, SalesforceProvider.TYPE, status, url);
+	}
+
+	@Path("/{id}/authorization-code")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public Map<String, Object> postDataSourceAuthorizationCode(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@FormParam("code") String code,
+			@FormParam("redirectURI") String redirectURI)
+		throws Exception {
+
+		return contactsEngineClient.updateDataSourceAuthorizationCode(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id, code,
+			redirectURI);
+	}
+
+	@Path("/{id}/connection-test")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public Map<String, Object> postDataSourceConnectionTest(
+			@PathParam("groupId") long groupId, @PathParam("id") String id)
+		throws Exception {
+
+		return contactsEngineClient.testDataSourceConnection(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id);
 	}
 
 	@Path("/{id}")
