@@ -191,10 +191,12 @@ public class
 			String scope)
 		throws Exception {
 
-		String pid = _createOAuth2ProviderApplicationHeadlessServerConfiguration(
-			"${portalURL}/o/" +
-				TextFormatter.formatPlural(objectDefinition.getShortName()),
-			objectDefinition.getCompanyId(), objectDefinition.getName(), scope);
+		String pid =
+			_createOAuth2ProviderApplicationHeadlessServerConfiguration(
+				"${portalURL}/o/" +
+					TextFormatter.formatPlural(objectDefinition.getShortName()),
+				objectDefinition.getCompanyId(), objectDefinition.getName(),
+				scope);
 
 		try {
 			OAuth2Application oAuth2Application = _getOAuth2Application(
