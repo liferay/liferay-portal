@@ -90,39 +90,6 @@
 			<finder-column name="receiverUserId" />
 		</finder>
 	</entity>
-	<entity local-service="true" name="SocialActivityAchievement" remote-service="false">
-
-		<!-- PK fields -->
-
-		<column name="activityAchievementId" primary="true" type="long" />
-
-		<!-- Group instance -->
-
-		<column name="groupId" type="long" />
-
-		<!-- Audit fields -->
-
-		<column name="companyId" type="long" />
-		<column name="userId" type="long" />
-		<column name="createDate" type="long" />
-
-		<!-- Other fields -->
-
-		<column name="name" type="String" />
-		<column name="firstInGroup" type="boolean" />
-
-		<!-- Finder methods -->
-
-		<finder name="G_N" return-type="Collection">
-			<finder-column name="groupId" />
-			<finder-column name="name" />
-		</finder>
-		<finder name="G_U_N" return-type="SocialActivityAchievement" unique="true">
-			<finder-column name="groupId" />
-			<finder-column name="userId" />
-			<finder-column name="name" />
-		</finder>
-	</entity>
 	<entity local-service="true" name="SocialActivityCounter" remote-service="false">
 
 		<!-- PK fields -->
