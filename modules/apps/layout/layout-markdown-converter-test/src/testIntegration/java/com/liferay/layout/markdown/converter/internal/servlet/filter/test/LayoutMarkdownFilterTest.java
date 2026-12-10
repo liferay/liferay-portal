@@ -104,7 +104,7 @@ public class LayoutMarkdownFilterTest {
 	@TestInfo("LPD-118941")
 	public void testDoFilterWithDisabledFeatureFlag() throws Exception {
 		Assert.assertEquals(
-			_CHAIN_CONTENT,
+			_UNFILTERED_CONTENT,
 			_getContent(
 				"<h1>" + RandomTestUtil.randomString() + "</h1>", true,
 				StringPool.BLANK));
@@ -168,7 +168,7 @@ public class LayoutMarkdownFilterTest {
 			(servletRequest, servletResponse) -> {
 				PrintWriter printWriter = servletResponse.getWriter();
 
-				printWriter.write(_CHAIN_CONTENT);
+				printWriter.write(_UNFILTERED_CONTENT);
 			});
 
 		return mockHttpServletResponse.getContentAsString();
@@ -217,12 +217,12 @@ public class LayoutMarkdownFilterTest {
 				"<h1>", heading, "</h1><p>", paragraph, "</p>"),
 			true);
 
-		String markdown = _getContent(_getRequestURI(layout));
+		String content = _getContent(_getRequestURI(layout));
 
-		Assert.assertTrue(markdown.contains("# " + heading));
-		Assert.assertFalse(markdown.contains("<h1>"));
-		Assert.assertFalse(markdown.contains("<html"));
-		Assert.assertTrue(markdown.contains(paragraph));
+		Assert.assertTrue(content.contains("# " + heading));
+		Assert.assertFalse(content.contains("<h1>"));
+		Assert.assertFalse(content.contains("<html"));
+		Assert.assertTrue(content.contains(paragraph));
 	}
 
 	private void _testDoFilter(String pathContext, String pathProxy)
@@ -254,9 +254,9 @@ public class LayoutMarkdownFilterTest {
 
 					})) {
 
-			String markdown = _getContent(mockHttpServletRequest);
+			String content = _getContent(mockHttpServletRequest);
 
-			Assert.assertTrue(markdown.contains("# " + heading));
+			Assert.assertTrue(content.contains("# " + heading));
 		}
 	}
 
@@ -270,7 +270,7 @@ public class LayoutMarkdownFilterTest {
 			0, RandomTestUtil.randomString(), null);
 
 		String ctCollectionText = RandomTestUtil.randomString();
-		String markdown = null;
+		String content = null;
 
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
@@ -279,16 +279,16 @@ public class LayoutMarkdownFilterTest {
 			_addFragmentEntryLinkToLayout(
 				StringPool.BLANK, "<p>" + ctCollectionText + "</p>", layout);
 
-			markdown = _getContent(_getRequestURI(layout));
+			content = _getContent(_getRequestURI(layout));
 		}
 
-		Assert.assertFalse(markdown.contains(ctCollectionText));
-		Assert.assertTrue(markdown.contains(text));
+		Assert.assertFalse(content.contains(ctCollectionText));
+		Assert.assertTrue(content.contains(text));
 	}
 
 	private void _testDoFilterWithDisabledMarkdown() throws Exception {
 		Assert.assertEquals(
-			_CHAIN_CONTENT,
+			_UNFILTERED_CONTENT,
 			_getContent(
 				"<h1>" + RandomTestUtil.randomString() + "</h1>", false,
 				StringPool.BLANK));
@@ -296,7 +296,7 @@ public class LayoutMarkdownFilterTest {
 
 	private void _testDoFilterWithInvalidPathPrefix() throws Exception {
 		Assert.assertEquals(
-			_CHAIN_CONTENT,
+			_UNFILTERED_CONTENT,
 			_getContent(
 				"<h1>" + RandomTestUtil.randomString() + "</h1>", true,
 				StringPool.SLASH + RandomTestUtil.randomString()));
@@ -342,23 +342,23 @@ public class LayoutMarkdownFilterTest {
 		String requestURI = StringBundler.concat(
 			"/web", _group.getFriendlyURL(), friendlyURL, ".md");
 
-		String markdown = _getContent(requestURI);
+		String content = _getContent(requestURI);
 
-		Assert.assertFalse(markdown.contains(esHeading));
-		Assert.assertTrue(markdown.contains("# " + usHeading));
+		Assert.assertFalse(content.contains(esHeading));
+		Assert.assertTrue(content.contains("# " + usHeading));
 
-		markdown = _getContent(
+		content = _getContent(
 			_getMockHttpServletRequest(LocaleUtil.SPAIN, requestURI));
 
-		Assert.assertTrue(markdown.contains("# " + esHeading));
-		Assert.assertFalse(markdown.contains(usHeading));
+		Assert.assertTrue(content.contains("# " + esHeading));
+		Assert.assertFalse(content.contains(usHeading));
 
-		markdown = _getContent(
+		content = _getContent(
 			_getMockHttpServletRequest(
 				LocaleUtil.SPAIN, _getRequestURI(layout)));
 
-		Assert.assertTrue(markdown.contains("# " + esHeading));
-		Assert.assertFalse(markdown.contains(usHeading));
+		Assert.assertTrue(content.contains("# " + esHeading));
+		Assert.assertFalse(content.contains(usHeading));
 	}
 
 	private void _testDoFilterWithRepublishedLayout() throws Exception {
@@ -371,10 +371,10 @@ public class LayoutMarkdownFilterTest {
 		_addFragmentEntryLinkToLayout(
 			StringPool.BLANK, "<p>" + text + "</p>", layout);
 
-		String markdown = _getContent(_getRequestURI(layout));
+		String content = _getContent(_getRequestURI(layout));
 
-		Assert.assertTrue(markdown.contains("# " + heading));
-		Assert.assertTrue(markdown.contains(text));
+		Assert.assertTrue(content.contains("# " + heading));
+		Assert.assertTrue(content.contains(text));
 	}
 
 	private void _testDoFilterWithSystemLayout() throws Exception {
@@ -386,7 +386,7 @@ public class LayoutMarkdownFilterTest {
 		layout = _layoutLocalService.updateLayout(layout);
 
 		Assert.assertEquals(
-			_CHAIN_CONTENT, _getContent(_getRequestURI(layout)));
+			_UNFILTERED_CONTENT, _getContent(_getRequestURI(layout)));
 	}
 
 	private void _testDoFilterWithoutGuestViewPermission() throws Exception {
@@ -403,7 +403,7 @@ public class LayoutMarkdownFilterTest {
 			ActionKeys.VIEW);
 
 		Assert.assertEquals(
-			_CHAIN_CONTENT, _getContent(_getRequestURI(layout)));
+			_UNFILTERED_CONTENT, _getContent(_getRequestURI(layout)));
 	}
 
 	private void _testDoFilterWithoutMarkdownSuffix() throws Exception {
@@ -411,12 +411,13 @@ public class LayoutMarkdownFilterTest {
 			"<h1>" + RandomTestUtil.randomString() + "</h1>", true);
 
 		Assert.assertEquals(
-			_CHAIN_CONTENT,
+			_UNFILTERED_CONTENT,
 			_getContent(
 				"/web" + _group.getFriendlyURL() + layout.getFriendlyURL()));
 	}
 
-	private static final String _CHAIN_CONTENT = RandomTestUtil.randomString();
+	private static final String _UNFILTERED_CONTENT =
+		RandomTestUtil.randomString();
 
 	@Inject
 	private CTCollectionLocalService _ctCollectionLocalService;
