@@ -199,7 +199,7 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
-	public void testCreateConnector() throws Exception {
+	public void testCreateDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
@@ -254,7 +254,7 @@ public class DataSourceFaroControllerTest {
 			);
 
 			dataSourceDisplay =
-				_dataSourceFaroController.createConnector(
+				_dataSourceFaroController.createDataSourceDisplay(
 					RandomTestUtil.randomLong(), authScheme,
 					new FaroParam<>(entities), new FaroParam<>(inputs), name,
 					providerType, "ACTIVE");
@@ -282,7 +282,7 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
-	public void testCreateConnectorWithoutDataPlatformSubscription()
+	public void testCreateDataSourceDisplayWithoutDataPlatformSubscription()
 		throws Exception {
 
 		Mockito.when(
@@ -294,7 +294,7 @@ public class DataSourceFaroControllerTest {
 		String providerType = RandomTestUtil.randomString();
 
 		try {
-			_dataSourceFaroController.createConnector(
+			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 				new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), providerType,
@@ -313,11 +313,11 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
-	public void testCreateConnectorWithoutProviderType()
+	public void testCreateDataSourceDisplayWithoutProviderType()
 		throws Exception {
 
 		try {
-			_dataSourceFaroController.createConnector(
+			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 				new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), null,
@@ -666,7 +666,7 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
-	public void testPatchConnector() throws Exception {
+	public void testPatchDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
@@ -714,7 +714,7 @@ public class DataSourceFaroControllerTest {
 			);
 
 			dataSourceDisplay =
-				_dataSourceFaroController.patchConnector(
+				_dataSourceFaroController.patchDataSourceDisplay(
 					RandomTestUtil.randomLong(), id, authScheme,
 					new FaroParam<>(entities), new FaroParam<>(inputs), name,
 					"INACTIVE");

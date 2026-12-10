@@ -212,7 +212,7 @@ public class DataSourceFaroController extends BaseFaroController {
 
 	@POST
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
-	public DataSourceDisplay createConnector(
+	public DataSourceDisplay createDataSourceDisplay(
 			@PathParam("groupId") long groupId,
 			@FormParam("authScheme") String authScheme,
 			@DefaultValue(StringPool.BLANK) @FormParam("entities") FaroParam
@@ -1110,7 +1110,7 @@ public class DataSourceFaroController extends BaseFaroController {
 	@PATCH
 	@Path("/{id}")
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
-	public DataSourceDisplay patchConnector(
+	public DataSourceDisplay patchDataSourceDisplay(
 			@PathParam("groupId") long groupId, @PathParam("id") String id,
 			@FormParam("authScheme") String authScheme,
 			@DefaultValue(StringPool.BLANK) @FormParam("entities") FaroParam
