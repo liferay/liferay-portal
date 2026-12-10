@@ -672,6 +672,10 @@ public class RedirectEntryLocalServiceTest {
 		AssertUtils.assertFailure(
 			DuplicateRedirectEntrySourceURLException.class, null,
 			() -> _addPatternRedirectEntry(
+				"^/blog/(.*)", RedirectEntryConstants.USER_AGENT_ALL));
+		AssertUtils.assertFailure(
+			DuplicateRedirectEntrySourceURLException.class, null,
+			() -> _addPatternRedirectEntry(
 				"blog/(.*)", RedirectEntryConstants.USER_AGENT_ALL));
 		AssertUtils.assertFailure(
 			RedirectEntryDestinationURLException.MustNotExceedMaximumLength.

@@ -8,19 +8,16 @@ package com.liferay.redirect.internal.provider;
 import com.google.re2j.Matcher;
 import com.google.re2j.Pattern;
 
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.matcher.UserAgentMatcher;
 import com.liferay.redirect.model.RedirectEntry;
-import com.liferay.redirect.model.RedirectPatternEntry;
 import com.liferay.redirect.provider.RedirectProvider;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -81,19 +78,6 @@ public class RedirectProviderImpl implements RedirectProvider {
 		}
 
 		return null;
-	}
-
-	@Override
-	public List<RedirectPatternEntry> getRedirectPatternEntries(long groupId) {
-		return TransformUtil.transform(
-			_redirectEntryLocalService.getRedirectEntries(
-				groupId, RedirectEntryConstants.TYPE_PATTERN, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS),
-			redirectEntry -> new RedirectPatternEntry(
-				_patterns.computeIfAbsent(
-					redirectEntry.getSourceURL(), Pattern::compile),
-				redirectEntry.getDestinationURL(),
-				redirectEntry.getUserAgent()));
 	}
 
 	protected void setCrawlerUserAgentsMatcher(

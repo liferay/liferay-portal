@@ -118,10 +118,11 @@ public class RedirectEntryUpgradeProcessTest {
 			_assertLogEntry("broken", logEntries.get(0));
 			_assertLogEntry("blog /news", logEntries.get(1));
 			_assertLogEntry("promo/(.*) /offers/$1 all", logEntries.get(2));
-			_assertLogEntry("docs /docs everyone", logEntries.get(3));
-			_assertLogEntry(_TOO_LONG_PATTERN_STRING, logEntries.get(4));
+			_assertLogEntry("*** /news all", logEntries.get(3));
+			_assertLogEntry("docs /docs everyone", logEntries.get(4));
+			_assertLogEntry(_TOO_LONG_PATTERN_STRING, logEntries.get(5));
 
-			Assert.assertEquals(logEntries.toString(), 5, logEntries.size());
+			Assert.assertEquals(logEntries.toString(), 6, logEntries.size());
 		}
 
 		redirectEntry = _redirectEntryLocalService.getRedirectEntry(
@@ -258,8 +259,8 @@ public class RedirectEntryUpgradeProcessTest {
 				new String[] {
 					"^blog/(.*) /news/$1 all", "broken", "blog /news",
 					"/promo/(.*) /sale/$1 all", "promo/(.*) /offers/$1 all",
-					"^promo/(.*) /bots/$1 bot", "docs /docs everyone",
-					"docs/.* https://liferay.com human",
+					"^promo/(.*) /bots/$1 bot", "*** /news all",
+					"docs /docs everyone", "docs/.* https://liferay.com human",
 					_TOO_LONG_PATTERN_STRING
 				}
 			).build());
