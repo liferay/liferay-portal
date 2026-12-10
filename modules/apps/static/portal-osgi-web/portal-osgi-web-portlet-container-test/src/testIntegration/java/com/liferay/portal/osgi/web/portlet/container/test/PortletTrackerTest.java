@@ -213,6 +213,39 @@ public class PortletTrackerTest extends BasePortletContainerTestCase {
 	}
 
 	@Test
+	public void testModifiedService() throws Exception {
+		Assume.assumeFalse(PropsValues.DATABASE_PARTITION_ENABLED);
+
+		setUpPortlet(
+			_internalClassTestPortlet, new HashMapDictionary<String, Object>(),
+			"modifiedserviceportlet", false);
+
+		ServiceRegistration<?> serviceRegistration = serviceRegistrations.get(
+			serviceRegistrations.size() - 1);
+
+		String displayName = RandomTestUtil.randomString();
+
+		serviceRegistration.setProperties(
+			HashMapDictionaryBuilder.<String, Object>put(
+				"jakarta.portlet.display-name", displayName
+			).put(
+				"jakarta.portlet.name", "modifiedserviceportlet"
+			).build());
+
+		Portlet portlet = _portletLocalService.getPortletById(
+			"modifiedserviceportlet");
+
+		Assert.assertEquals(displayName, portlet.getDisplayName());
+		Assert.assertTrue(portlet.isReady());
+
+		serviceRegistration.unregister();
+
+		serviceRegistrations.remove(serviceRegistration);
+
+		Assert.assertFalse(portlet.isReady());
+	}
+
+	@Test
 	public void testPortletDisplayCategory() throws Exception {
 		String displayCategory = RandomTestUtil.randomString();
 
