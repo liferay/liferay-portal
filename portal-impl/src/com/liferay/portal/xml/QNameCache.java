@@ -5,13 +5,17 @@
 
 package com.liferay.portal.xml;
 
+import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.cache.PortalCache;
+import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
+import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
+
+import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.dom4j.DocumentFactory;
 import org.dom4j.Namespace;
@@ -30,10 +34,13 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 	@Override
 	public QName get(String name) {
+		PortalCache<QNameKey, QName> portalCache =
+			PortalCacheHolder._portalCache;
+
 		QName qName = null;
 
 		if (name != null) {
-			qName = _noNamespaceCache.get(name);
+			qName = portalCache.get(new QNameKey(name, Namespace.NO_NAMESPACE));
 		}
 		else {
 			name = StringPool.BLANK;
@@ -44,7 +51,7 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 			qName.setDocumentFactory(_documentFactory);
 
-			_noNamespaceCache.put(name, qName);
+			portalCache.put(new QNameKey(name, Namespace.NO_NAMESPACE), qName);
 		}
 
 		return qName;
@@ -52,12 +59,13 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 	@Override
 	public QName get(String name, Namespace namespace) {
-		Map<String, QName> map = _getNamespaceCache(namespace);
+		PortalCache<QNameKey, QName> portalCache =
+			PortalCacheHolder._portalCache;
 
 		QName qName = null;
 
 		if (name != null) {
-			qName = map.get(name);
+			qName = portalCache.get(new QNameKey(name, namespace));
 		}
 		else {
 			name = StringPool.BLANK;
@@ -68,7 +76,7 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 			qName.setDocumentFactory(_documentFactory);
 
-			map.put(name, qName);
+			portalCache.put(new QNameKey(name, namespace), qName);
 		}
 
 		return qName;
@@ -78,12 +86,13 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 	public QName get(
 		String localName, Namespace namespace, String qualifiedName) {
 
-		Map<String, QName> map = _getNamespaceCache(namespace);
+		PortalCache<QNameKey, QName> portalCache =
+			PortalCacheHolder._portalCache;
 
 		QName qName = null;
 
 		if (localName != null) {
-			qName = map.get(localName);
+			qName = portalCache.get(new QNameKey(localName, namespace));
 		}
 		else {
 			localName = StringPool.BLANK;
@@ -94,7 +103,7 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 			qName.setDocumentFactory(_documentFactory);
 
-			map.put(localName, qName);
+			portalCache.put(new QNameKey(localName, namespace), qName);
 		}
 
 		return qName;
@@ -123,10 +132,17 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 	public List<QName> getQNames() {
 		List<QName> qNames = new ArrayList<>();
 
-		qNames.addAll(_noNamespaceCache.values());
+		PortalCache<QNameKey, QName> portalCache =
+			PortalCacheHolder._portalCache;
 
-		for (Map<String, QName> map : _namespaceCache.values()) {
-			qNames.addAll(map.values());
+		for (QNameKey qNameKey : portalCache.getKeys()) {
+			QName qName = portalCache.get(qNameKey);
+
+			if (qName == null) {
+				continue;
+			}
+
+			qNames.add(qName);
 		}
 
 		return qNames;
@@ -138,30 +154,48 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 			qName.getName(), qName.getNamespace(), qName.getQualifiedName());
 	}
 
-	private Map<String, QName> _getNamespaceCache(Namespace namespace) {
-		if (namespace == Namespace.NO_NAMESPACE) {
-			return _noNamespaceCache;
-		}
+	private final DocumentFactory _documentFactory;
 
-		Map<String, QName> map = null;
+	private static class PortalCacheHolder {
 
-		if (namespace != null) {
-			map = _namespaceCache.get(namespace);
-		}
+		private static final PortalCache<QNameKey, QName> _portalCache =
+			PortalCacheHelperUtil.getPortalCache(
+				PortalCacheManagerNames.SINGLE_VM, QNameCache.class.getName());
 
-		if (map == null) {
-			map = new ConcurrentHashMap<>();
-
-			_namespaceCache.put(namespace, map);
-		}
-
-		return map;
 	}
 
-	private final DocumentFactory _documentFactory;
-	private final Map<Namespace, Map<String, QName>> _namespaceCache =
-		new ConcurrentHashMap<>();
-	private final Map<String, QName> _noNamespaceCache =
-		new ConcurrentHashMap<>();
+	private static class QNameKey implements Serializable {
+
+		@Override
+		public boolean equals(Object object) {
+			QNameKey qNameKey = (QNameKey)object;
+
+			if (qNameKey._name.equals(_name) &&
+				qNameKey._namespace.equals(_namespace)) {
+
+				return true;
+			}
+
+			return false;
+		}
+
+		@Override
+		public int hashCode() {
+			int hashCode = HashUtil.hash(0, _name);
+
+			return HashUtil.hash(hashCode, _namespace);
+		}
+
+		private QNameKey(String name, Namespace namespace) {
+			_name = name;
+			_namespace = namespace;
+		}
+
+		private static final long serialVersionUID = 1L;
+
+		private final String _name;
+		private final Namespace _namespace;
+
+	}
 
 }
