@@ -455,8 +455,8 @@ public class PortletTracker
 			_log.info("Adding " + serviceReference);
 		}
 
-		String finalPortletName = portletName;
 		String finalPortletId = portletId;
+		String finalPortletName = portletName;
 
 		FutureTask<com.liferay.portal.kernel.model.Portlet> futureTask =
 			new FutureTask<>(
