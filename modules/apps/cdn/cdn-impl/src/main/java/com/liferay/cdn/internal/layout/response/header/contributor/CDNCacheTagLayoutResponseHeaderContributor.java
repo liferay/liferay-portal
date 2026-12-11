@@ -7,6 +7,7 @@ package com.liferay.cdn.internal.layout.response.header.contributor;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
+import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.constants.InfoDisplayWebKeys;
