@@ -25,6 +25,12 @@ type Props = {
 	focusElementRef?: React.RefObject<HTMLElement>;
 
 	/**
+	 * Elements outside the trap that stay usable while the rest of the page
+	 * is blocked. The list is read when the trap turns on.
+	 */
+	keepUsableOutside?: Array<React.RefObject<HTMLElement>>;
+
+	/**
 	 * Flag that indicates whether the FocusScope stops keyboard event propagation
 	 * to parent FocusScope components.
 	 * */
@@ -46,6 +52,7 @@ export function FocusTrap({
 	active = false,
 	children,
 	focusElementRef,
+	keepUsableOutside = [],
 	stopPropagation = false,
 }: Props) {
 	const childrenRef = useRef<HTMLDivElement>(null);
@@ -68,16 +75,20 @@ export function FocusTrap({
 
 	useEffect(() => {
 		if (childrenRef.current && active) {
+			const elements = [
+				childrenRef.current,
+				...keepUsableOutside.map((ref) => ref.current),
+			].filter((element): element is HTMLElement => Boolean(element));
 
 			// Inert is a new native feature to better handle DOM arias that are not
 			// assertive to a SR or that should ignore any user interaction.
 			// https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert
 
 			if (supportsInert()) {
-				return suppressOthers(childrenRef.current);
+				return suppressOthers(elements);
 			}
 			else {
-				return hideOthers(childrenRef.current);
+				return hideOthers(elements);
 			}
 		}
 	}, [active]);

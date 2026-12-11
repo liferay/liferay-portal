@@ -152,6 +152,12 @@ export type Props = {
 	'id'?: string;
 
 	/**
+	 * Elements outside the SidePanel that stay usable while the rest of the
+	 * page is blocked (on mobile devices or with `backdrop`).
+	 */
+	'keepUsableOutside'?: Array<React.RefObject<HTMLElement>>;
+
+	/**
 	 * Sets a custom width on the sidebar panel. The minimum width is 280px.
 	 */
 	'panelWidth'?: number;
@@ -187,6 +193,7 @@ export function SidePanel({
 	fluid = false,
 	fullHeight = false,
 	'id': externalId,
+	keepUsableOutside,
 	onOpenChange,
 	'open': externalOpen,
 	'panelWidth': externalPanelWidth,
@@ -427,6 +434,7 @@ export function SidePanel({
 							>
 								<FocusTrap
 									active={(isMobile || backdrop) && open}
+									keepUsableOutside={keepUsableOutside}
 								>
 									{children}
 								</FocusTrap>
