@@ -573,6 +573,26 @@ describe('CMS Asset Type Info Panel', () => {
 			).toBeInTheDocument();
 		});
 
+		it('disables the button until the subscription finishes', async () => {
+			renderContent({
+				get: {href: '/get', method: 'GET'},
+				subscribe: {href: '/subscribe', method: 'POST'},
+			});
+
+			const button = screen.getByRole('button', {name: 'subscribe'});
+
+			await userEvent.click(button);
+
+			expect(button).toBeDisabled();
+
+			const [{refreshData}] = (executeAsyncItemAction as jest.Mock).mock
+				.calls[0];
+
+			await act(() => refreshData());
+
+			expect(button).toBeEnabled();
+		});
+
 		it('renders no subscription button when the feature flag is disabled', () => {
 			delete Liferay.FeatureFlags['LPD-103654'];
 
