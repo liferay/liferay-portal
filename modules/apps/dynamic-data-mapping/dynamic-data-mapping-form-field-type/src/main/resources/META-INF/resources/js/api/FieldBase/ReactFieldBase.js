@@ -578,7 +578,10 @@ export default function FieldBase({
 				resetTranslations
 			);
 			Liferay.detach('inputLocalized:markAsTranslated', markAsTranslated);
-			Liferay.on('translationFilterChange', translationFilterChange);
+			Liferay.detach(
+				'inputLocalized:translationFilterChange',
+				translationFilterChange
+			);
 		};
 	}, [resetTranslations, markAsTranslated, translationFilterChange]);
 
