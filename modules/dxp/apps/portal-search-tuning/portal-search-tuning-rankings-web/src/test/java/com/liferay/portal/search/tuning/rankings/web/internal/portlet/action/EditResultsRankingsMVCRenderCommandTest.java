@@ -43,15 +43,12 @@ public class EditResultsRankingsMVCRenderCommandTest
 	public void setUp() throws Exception {
 		_setUpGroupLocalServiceUtil();
 
-		_editResultsRankingsMVCRenderCommand =
-			new EditResultsRankingsMVCRenderCommand();
-
-		ReflectionTestUtil.setFieldValue(
-			_editResultsRankingsMVCRenderCommand, "_portal", portal);
-
 		PortalUtil portalUtil = new PortalUtil();
 
 		portalUtil.setPortal(portal);
+
+		ReflectionTestUtil.setFieldValue(
+			_editResultsRankingsMVCRenderCommand, "_portal", portal);
 	}
 
 	@After
@@ -120,7 +117,8 @@ public class EditResultsRankingsMVCRenderCommandTest
 	}
 
 	private EditResultsRankingsMVCRenderCommand
-		_editResultsRankingsMVCRenderCommand;
+		_editResultsRankingsMVCRenderCommand =
+			new EditResultsRankingsMVCRenderCommand();
 	private final MockedStatic<GroupLocalServiceUtil>
 		_groupLocalServiceUtilMockedStatic = Mockito.mockStatic(
 			GroupLocalServiceUtil.class);
