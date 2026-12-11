@@ -14,6 +14,8 @@ Focus Trap is a component that wraps elements in the DOM and prevents focus from
 
 It definitely is used when trying to build accessible components, blocking all interactions outside of it while Focus Trap is active.
 
+The rest of the page is blocked: it cannot be clicked, focused or read by screen readers. To keep an element outside the trap usable, for example the button that opens and closes it, pass it in `keepUsableOutside`. Tab still moves only between the trap's children.
+
 <div className="clay-site-alert alert alert-warning">
 	It's the responsibility of the user to add an escape method for the focus
 	trap, either with a button or the escape key.
