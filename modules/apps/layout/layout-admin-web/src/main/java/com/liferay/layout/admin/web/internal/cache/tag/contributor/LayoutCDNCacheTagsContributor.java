@@ -38,8 +38,8 @@ public class LayoutCDNCacheTagsContributor
 
 		super.contribute(cdnCacheTagBuilder, layout, originalLayout);
 
-		if (_isContentPagePublishTransition(layout, originalLayout) ||
-			_isPublicPageTreeChanged(layout, originalLayout)) {
+		if (_isContentLayoutPublishTransition(layout, originalLayout) ||
+			_isPublicNavigableLayoutChanged(layout, originalLayout)) {
 
 			Layout currentLayout = (layout != null) ? layout : originalLayout;
 
@@ -51,7 +51,7 @@ public class LayoutCDNCacheTagsContributor
 	@Override
 	public CDNPurgeMode getCDNPurgeMode(Layout layout, Layout originalLayout) {
 		if (originalLayout == null) {
-			if (_isPublicSitePageInPageTree(layout, originalLayout)) {
+			if (_isPublicNavigableLayout(layout, originalLayout)) {
 				return super.getCDNPurgeMode(layout, originalLayout);
 			}
 
@@ -61,7 +61,7 @@ public class LayoutCDNCacheTagsContributor
 		Layout currentLayout = (layout != null) ? layout : originalLayout;
 
 		if (currentLayout.isDraftLayout()) {
-			if (_isContentPagePublishTransition(layout, originalLayout)) {
+			if (_isContentLayoutPublishTransition(layout, originalLayout)) {
 				return super.getCDNPurgeMode(layout, originalLayout);
 			}
 
@@ -126,7 +126,7 @@ public class LayoutCDNCacheTagsContributor
 		return super.getCDNPurgeMode(layout, originalLayout);
 	}
 
-	private boolean _isContentPagePublishTransition(
+	private boolean _isContentLayoutPublishTransition(
 		Layout layout, Layout originalLayout) {
 
 		if ((layout == null) || (originalLayout == null) ||
@@ -158,10 +158,29 @@ public class LayoutCDNCacheTagsContributor
 		return true;
 	}
 
-	private boolean _isPublicPageTreeChanged(
+	private boolean _isPublicNavigableLayout(
 		Layout layout, Layout originalLayout) {
 
-		if (!_isPublicSitePageInPageTree(layout, originalLayout)) {
+		Layout currentLayout = (layout != null) ? layout : originalLayout;
+
+		if (currentLayout.isPrivateLayout() || !currentLayout.isPublished() ||
+			currentLayout.isTypeAssetDisplay() ||
+			currentLayout.isTypeUtility() || currentLayout.isSystem()) {
+
+			return false;
+		}
+
+		if (_isVisible(layout) || _isVisible(originalLayout)) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _isPublicNavigableLayoutChanged(
+		Layout layout, Layout originalLayout) {
+
+		if (!_isPublicNavigableLayout(layout, originalLayout)) {
 			return false;
 		}
 
@@ -179,25 +198,6 @@ public class LayoutCDNCacheTagsContributor
 			(layout.getPriority() != originalLayout.getPriority()) ||
 			(layout.isHidden() != originalLayout.isHidden())) {
 
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isPublicSitePageInPageTree(
-		Layout layout, Layout originalLayout) {
-
-		Layout currentLayout = (layout != null) ? layout : originalLayout;
-
-		if (currentLayout.isPrivateLayout() || !currentLayout.isPublished() ||
-			currentLayout.isTypeAssetDisplay() ||
-			currentLayout.isTypeUtility() || currentLayout.isSystem()) {
-
-			return false;
-		}
-
-		if (_isVisible(layout) || _isVisible(originalLayout)) {
 			return true;
 		}
 
