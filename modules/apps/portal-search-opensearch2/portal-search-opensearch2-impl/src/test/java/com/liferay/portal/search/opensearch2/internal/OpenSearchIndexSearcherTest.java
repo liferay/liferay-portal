@@ -75,7 +75,7 @@ public class OpenSearchIndexSearcherTest {
 	@Test
 	public void testFacetSampleSize() {
 		_assertFacetSampleSize(1000, 1000);
-		_assertFacetSampleSize(11000, 50000);
+		_assertFacetSampleSize(50000, 50000);
 		_assertFacetSampleSize(null, null);
 	}
 
