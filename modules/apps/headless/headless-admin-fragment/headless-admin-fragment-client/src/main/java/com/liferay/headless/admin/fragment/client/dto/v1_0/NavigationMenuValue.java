@@ -121,4 +121,4 @@ public abstract class NavigationMenuValue implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-824751795
+// LIFERAY-REST-BUILDER-HASH:890073741

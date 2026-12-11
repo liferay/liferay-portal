@@ -246,4 +246,4 @@ public class TemplateReferenceSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1694612993
+// LIFERAY-REST-BUILDER-HASH:-110110271

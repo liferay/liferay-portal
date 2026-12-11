@@ -261,4 +261,4 @@ public class CollectionReferenceSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-999600575
+// LIFERAY-REST-BUILDER-HASH:1898023553

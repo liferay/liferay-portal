@@ -325,4 +325,4 @@ public class CollectionItemExternalReferenceSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1835419858
+// LIFERAY-REST-BUILDER-HASH:1279144814

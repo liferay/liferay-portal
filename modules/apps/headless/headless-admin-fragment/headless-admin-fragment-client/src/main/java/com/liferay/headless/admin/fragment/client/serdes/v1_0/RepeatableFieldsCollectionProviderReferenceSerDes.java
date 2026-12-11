@@ -365,4 +365,4 @@ public class RepeatableFieldsCollectionProviderReferenceSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-626640139
+// LIFERAY-REST-BUILDER-HASH:1695925941

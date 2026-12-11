@@ -8,7 +8,7 @@ package com.liferay.headless.admin.fragment.dto.v1_0;
 import com.fasterxml.jackson.annotation.JsonFilter;
 
 import com.liferay.headless.admin.site.dto.v1_0.ThumbnailURLReference;
-import com.liferay.headless.admin.user.dto.v1_0.Creator;
+import com.liferay.headless.delivery.dto.v1_0.Creator;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -427,4 +427,4 @@ public class BasicFragment extends Fragment implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-631316396
+// LIFERAY-REST-BUILDER-HASH:-639623618

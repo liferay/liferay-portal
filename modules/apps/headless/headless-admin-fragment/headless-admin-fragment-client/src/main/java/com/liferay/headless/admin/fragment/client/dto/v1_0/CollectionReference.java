@@ -122,4 +122,4 @@ public abstract class CollectionReference implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-82132984
+// LIFERAY-REST-BUILDER-HASH:1262497480

@@ -132,4 +132,4 @@ public class RepeatableFieldsCollectionProviderReference
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1422193547
+// LIFERAY-REST-BUILDER-HASH:1084837067

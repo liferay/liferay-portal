@@ -99,4 +99,4 @@ public class TemplateReference implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1428238539
+// LIFERAY-REST-BUILDER-HASH:1114038155

@@ -129,4 +129,4 @@ public class CollectionItemExternalReference
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-860793455
+// LIFERAY-REST-BUILDER-HASH:-1020062639

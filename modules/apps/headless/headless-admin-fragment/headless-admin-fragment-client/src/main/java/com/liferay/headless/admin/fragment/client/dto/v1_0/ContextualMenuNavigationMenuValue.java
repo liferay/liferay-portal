@@ -126,4 +126,4 @@ public class ContextualMenuNavigationMenuValue
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:872602608
+// LIFERAY-REST-BUILDER-HASH:-1495467344

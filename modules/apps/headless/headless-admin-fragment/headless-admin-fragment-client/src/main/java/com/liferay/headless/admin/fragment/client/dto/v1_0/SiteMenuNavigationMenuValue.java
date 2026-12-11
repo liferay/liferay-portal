@@ -114,4 +114,4 @@ public class SiteMenuNavigationMenuValue
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1007656110
+// LIFERAY-REST-BUILDER-HASH:-115942254

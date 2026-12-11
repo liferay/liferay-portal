@@ -76,4 +76,4 @@ public class HrefURLValue extends URLValue implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1702350779
+// LIFERAY-REST-BUILDER-HASH:-1765118341

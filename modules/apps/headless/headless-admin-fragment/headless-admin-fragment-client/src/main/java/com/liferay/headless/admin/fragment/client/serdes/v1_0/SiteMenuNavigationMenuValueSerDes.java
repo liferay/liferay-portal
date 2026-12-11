@@ -316,4 +316,4 @@ public class SiteMenuNavigationMenuValueSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:199556618
+// LIFERAY-REST-BUILDER-HASH:-1837946422

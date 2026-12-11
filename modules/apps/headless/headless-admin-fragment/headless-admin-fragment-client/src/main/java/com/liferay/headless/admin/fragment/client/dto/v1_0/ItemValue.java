@@ -103,4 +103,4 @@ public class ItemValue implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:57003700
+// LIFERAY-REST-BUILDER-HASH:1696873844

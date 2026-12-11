@@ -125,4 +125,4 @@ public class ItemExternalReference implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1332121985
+// LIFERAY-REST-BUILDER-HASH:1337763775

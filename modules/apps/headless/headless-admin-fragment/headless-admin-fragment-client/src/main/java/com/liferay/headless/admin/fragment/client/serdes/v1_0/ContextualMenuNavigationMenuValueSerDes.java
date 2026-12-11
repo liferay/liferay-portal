@@ -257,4 +257,4 @@ public class ContextualMenuNavigationMenuValueSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1629259475
+// LIFERAY-REST-BUILDER-HASH:-1946340717
