@@ -19,21 +19,23 @@ export default function createDefaultPermissionsLoader({
 		null;
 
 	return () => {
-		if (!defaultPermissionsPromise) {
-			defaultPermissionsPromise =
-				CMSDefaultPermissionService.fetchObjectEntry({
-					classExternalReferenceCode,
-					className,
-				})
-					.then((objectEntry) =>
-						JSON.parse(objectEntry?.defaultPermissions || '{}')
-					)
-					.catch((error) => {
-						defaultPermissionsPromise = null;
-
-						throw error;
-					});
+		if (defaultPermissionsPromise) {
+			return defaultPermissionsPromise;
 		}
+
+		defaultPermissionsPromise =
+			CMSDefaultPermissionService.fetchObjectEntry({
+				classExternalReferenceCode,
+				className,
+			})
+				.then((objectEntry) =>
+					JSON.parse(objectEntry?.defaultPermissions || '{}')
+				)
+				.catch((error) => {
+					defaultPermissionsPromise = null;
+
+					throw error;
+				});
 
 		return defaultPermissionsPromise;
 	};

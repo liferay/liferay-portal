@@ -82,7 +82,7 @@ async function fetchObjectEntry({
 		throw new Error(error || '');
 	}
 
-	return data.items[0] || null;
+	return data.items[0] ?? null;
 }
 
 async function getObjectEntry({
