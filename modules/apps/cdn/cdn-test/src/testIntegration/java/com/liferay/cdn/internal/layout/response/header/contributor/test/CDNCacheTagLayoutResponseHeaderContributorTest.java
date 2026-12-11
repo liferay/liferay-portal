@@ -319,7 +319,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertTrue(logEntries.toString(), logEntries.isEmpty());
+			Assert.assertTrue(logEntries.isEmpty());
 		}
 	}
 
