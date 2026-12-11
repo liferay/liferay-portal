@@ -2979,6 +2979,8 @@ sendPasswordCaptchaEnabled=&quot;true&quot;</echo>
 			<if>
 				<equals arg1="${app.server.type}" arg2="jboss" />
 				<then>
+					<mkdir dir="${app.server.dir}/modules/com/liferay/portal/main" />
+
 					<echo file="${liferay.home}/tools/portal-tools-db-upgrade-client/app-server.properties">dir=${app.server.dir}
 extra.lib.dirs=modules/system/layers/base/jakarta/mail,modules/system/layers/base/jakarta/persistence,modules/system/layers/base/jakarta/servlet,modules/system/layers/base/jakarta/transaction
 global.lib.dir=modules/com/liferay/portal/main
@@ -3008,6 +3010,8 @@ server.detector.server.id=weblogic</echo>
 				<elseif>
 					<equals arg1="${app.server.type}" arg2="wildfly" />
 					<then>
+						<mkdir dir="${app.server.dir}/modules/com/liferay/portal/main" />
+
 						<echo file="${liferay.home}/tools/portal-tools-db-upgrade-client/app-server.properties">dir=${app.server.dir}
 extra.lib.dirs=modules/system/layers/base/jakarta/mail,modules/system/layers/base/jakarta/persistence,modules/system/layers/base/jakarta/servlet,modules/system/layers/base/jakarta/transaction
 global.lib.dir=modules/com/liferay/portal/main
