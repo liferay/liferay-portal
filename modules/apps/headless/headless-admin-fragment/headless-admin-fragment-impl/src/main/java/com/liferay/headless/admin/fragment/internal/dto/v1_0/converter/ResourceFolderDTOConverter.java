@@ -11,8 +11,8 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
-import com.liferay.headless.admin.fragment.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ResourceFolderUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.UnsafeSupplierValue;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -49,7 +49,9 @@ public class ResourceFolderDTOConverter
 
 		return new ResourceFolder() {
 			{
-				setCreator(() -> CreatorUtil.toCreator(dlFolder.getUserId()));
+				setCreator(
+					() -> CreatorUtil.toCreator(
+						dlFolder.getUserId(), dlFolder.getUserName()));
 				setDateCreated(dlFolder::getCreateDate);
 				setDateModified(dlFolder::getModifiedDate);
 				setExternalReferenceCode(dlFolder::getExternalReferenceCode);

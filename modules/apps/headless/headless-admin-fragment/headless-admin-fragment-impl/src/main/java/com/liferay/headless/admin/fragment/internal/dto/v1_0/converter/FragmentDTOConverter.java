@@ -20,11 +20,11 @@ import com.liferay.headless.admin.fragment.dto.v1_0.FormFragment;
 import com.liferay.headless.admin.fragment.dto.v1_0.Fragment;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentVersion;
-import com.liferay.headless.admin.fragment.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.fragment.internal.util.ConfigurationUtil;
 import com.liferay.headless.admin.fragment.internal.util.FieldTypeUtil;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentConfigurationFieldValue;
 import com.liferay.headless.admin.site.dto.v1_0.util.ThumbnailURLReferenceUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.UnsafeSupplierValue;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
@@ -114,7 +114,9 @@ public class FragmentDTOConverter
 			{
 				setCacheable(fragmentEntry::isCacheable);
 				setCreator(
-					() -> CreatorUtil.toCreator(fragmentEntry.getUserId()));
+					() -> CreatorUtil.toCreator(
+						fragmentEntry.getUserId(),
+						fragmentEntry.getUserName()));
 				setDateCreated(fragmentEntry::getCreateDate);
 				setDateModified(fragmentEntry::getModifiedDate);
 				setExternalReferenceCode(
@@ -165,7 +167,9 @@ public class FragmentDTOConverter
 			{
 				setCacheable(fragmentEntry::isCacheable);
 				setCreator(
-					() -> CreatorUtil.toCreator(fragmentEntry.getUserId()));
+					() -> CreatorUtil.toCreator(
+						fragmentEntry.getUserId(),
+						fragmentEntry.getUserName()));
 				setDateCreated(fragmentEntry::getCreateDate);
 				setDateModified(fragmentEntry::getModifiedDate);
 				setExternalReferenceCode(

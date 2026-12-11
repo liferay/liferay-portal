@@ -18,8 +18,8 @@ import com.liferay.headless.admin.fragment.dto.v1_0.FileURLReference;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFile;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
-import com.liferay.headless.admin.fragment.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ResourceFolderUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.UnsafeSupplierValue;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Company;
@@ -74,7 +74,9 @@ public class ResourceFileDTOConverter
 
 		return new ResourceFile() {
 			{
-				setCreator(() -> CreatorUtil.toCreator(fileEntry.getUserId()));
+				setCreator(
+					() -> CreatorUtil.toCreator(
+						fileEntry.getUserId(), fileEntry.getUserName()));
 				setDateCreated(fileEntry::getCreateDate);
 				setDateModified(fileEntry::getModifiedDate);
 				setExternalReferenceCode(fileEntry::getExternalReferenceCode);

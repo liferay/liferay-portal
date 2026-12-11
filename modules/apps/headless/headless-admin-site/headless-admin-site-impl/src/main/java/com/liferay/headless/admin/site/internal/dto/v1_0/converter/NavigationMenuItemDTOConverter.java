@@ -12,7 +12,7 @@ import com.liferay.headless.admin.site.dto.v1_0.PageNavigationMenuItemSettings;
 import com.liferay.headless.admin.site.dto.v1_0.URLNavigationMenuItemSettings;
 import com.liferay.headless.admin.site.dto.v1_0.VocabularyNavigationMenuItemSettings;
 import com.liferay.headless.admin.site.internal.constants.DisplayPageTypeSiteNavigationMenuItemTypeConstants;
-import com.liferay.headless.admin.site.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;

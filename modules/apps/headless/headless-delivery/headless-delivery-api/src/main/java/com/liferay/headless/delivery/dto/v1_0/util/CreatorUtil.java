@@ -12,9 +12,12 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -35,6 +38,25 @@ public class CreatorUtil {
 			() -> _containsNestedFieldsValue(dtoConverterContext, "profileURL"),
 			user,
 			() -> _isUserGroupBriefs(user.getCompanyId(), dtoConverterContext));
+	}
+
+	public static Creator toCreator(long userId, String userName) {
+		User user = UserLocalServiceUtil.fetchUser(userId);
+
+		if (user != null) {
+			return toCreator(
+				PortalUtil.getPortal(), () -> false, user, () -> false);
+		}
+
+		if (Validator.isNull(userName)) {
+			return null;
+		}
+
+		return new Creator() {
+			{
+				setName(() -> userName);
+			}
+		};
 	}
 
 	public static Creator toCreator(

@@ -379,7 +379,7 @@ components:
                         A flag that indicates whether the fragment output is cacheable.
                     type: boolean
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The fragment's creator.
                     readOnly: true
@@ -461,7 +461,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The fragment set's creator.
                     readOnly: true
@@ -661,7 +661,7 @@ components:
                 A resource file of a fragment set.
             properties:
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The resource file's creator.
                     readOnly: true
@@ -713,7 +713,7 @@ components:
                 A folder that organizes a fragment set's resources (such as files and other folders).
             properties:
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The resource folder's creator.
                     readOnly: true

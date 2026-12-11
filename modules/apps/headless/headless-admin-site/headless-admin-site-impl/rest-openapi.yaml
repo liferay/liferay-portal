@@ -768,7 +768,7 @@ components:
                     description:
                         The content type (and optionally subtype) associated to the display page template.
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The display page template's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -884,7 +884,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The display page template folder's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -2479,7 +2479,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The master page's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -2622,7 +2622,7 @@ components:
                         A Boolean value that specifies whether or not the Navigation Menu displays as an option when creating a new page
                     type: boolean
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The navigation menu's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -2716,7 +2716,7 @@ components:
                     readOnly: true
                     type: array
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The navigation menu item's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -3207,7 +3207,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The page specification version's creator. It is not returned by default. It can be embedded via nestedFields.
                 dateCreated:
@@ -3290,7 +3290,7 @@ components:
                 propertyName: type
             properties:
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The page template's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -3410,7 +3410,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The page template set's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -3733,7 +3733,7 @@ components:
                         Whether to allow subsites to display content from this site.
                     type: boolean
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The site's creator.
                     readOnly: true
@@ -3880,7 +3880,7 @@ components:
                     readOnly: true
                     type: array
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The page's creator. It is not returned by default. It can be embedded via nestedFields.
@@ -4173,7 +4173,7 @@ components:
                     readOnly: true
                     type: object
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     description:
                         The style book's creator.
                     readOnly: true
@@ -4555,7 +4555,7 @@ components:
                 The definition of a Utility Page.
             properties:
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
                     # @review
                     description:
                         The utility page's creator. It is not returned by default. It can be embedded via nestedFields.

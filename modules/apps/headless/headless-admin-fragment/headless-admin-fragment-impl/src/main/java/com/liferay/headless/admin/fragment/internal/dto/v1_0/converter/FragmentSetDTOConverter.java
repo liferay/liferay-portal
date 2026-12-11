@@ -7,7 +7,7 @@ package com.liferay.headless.admin.fragment.internal.dto.v1_0.converter;
 
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
-import com.liferay.headless.admin.fragment.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -49,7 +49,8 @@ public class FragmentSetDTOConverter
 					});
 				setCreator(
 					() -> CreatorUtil.toCreator(
-						fragmentCollection.getUserId()));
+						fragmentCollection.getUserId(),
+						fragmentCollection.getUserName()));
 				setDateCreated(fragmentCollection::getCreateDate);
 				setDateModified(fragmentCollection::getModifiedDate);
 				setDescription(fragmentCollection::getDescription);
