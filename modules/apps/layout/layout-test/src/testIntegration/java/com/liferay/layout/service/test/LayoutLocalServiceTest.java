@@ -28,6 +28,7 @@ import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.petra.function.UnsafeBiFunction;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
@@ -514,73 +515,8 @@ public class LayoutLocalServiceTest {
 	@Test
 	@TestInfo("LPD-101671")
 	public void testUpdateLayoutContent() throws Exception {
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		long segmentsExperienceId =
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-				draftLayout.getPlid());
-
-		FragmentEntryLink fragmentEntryLink1 =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				"{}", draftLayout, segmentsExperienceId);
-		FragmentEntryLink fragmentEntryLink2 =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				"{}", draftLayout, segmentsExperienceId);
-
-		_assertFragmentEntryLinks(
-			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
-			draftLayout, segmentsExperienceId);
-
-		LayoutPageTemplateStructure layoutPageTemplateStructure =
-			_layoutPageTemplateStructureLocalService.
-				fetchLayoutPageTemplateStructure(
-					draftLayout.getGroupId(), draftLayout.getPlid());
-
-		String data = layoutPageTemplateStructure.getData(segmentsExperienceId);
-
-		_layoutLocalService.updateLayoutContent(
-			data, draftLayout, segmentsExperienceId);
-
-		_assertFragmentEntryLinks(
-			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
-			draftLayout, segmentsExperienceId);
-
-		FragmentEntryLink orphanFragmentEntryLink =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				"{}", draftLayout, segmentsExperienceId);
-
-		_assertFragmentEntryLinks(
-			ListUtil.fromArray(
-				fragmentEntryLink1, fragmentEntryLink2,
-				orphanFragmentEntryLink),
-			draftLayout, segmentsExperienceId);
-
-		_layoutLocalService.updateLayoutContent(
-			data, draftLayout, segmentsExperienceId);
-
-		_assertFragmentEntryLinks(
-			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
-			draftLayout, segmentsExperienceId);
-
-		Assert.assertNull(
-			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
-				orphanFragmentEntryLink.getFragmentEntryLinkId()));
-
-		FragmentEntryLink deletedFragmentEntryLink =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				"{}", draftLayout, segmentsExperienceId);
-
-		_fragmentEntryLinkLocalService.deleteFragmentEntryLink(
-			deletedFragmentEntryLink);
-
-		_layoutLocalService.updateLayoutContent(
-			data, draftLayout, segmentsExperienceId);
-
-		_assertFragmentEntryLinks(
-			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
-			draftLayout, segmentsExperienceId);
+		_testUpdateLayoutContent();
+		_testUpdateLayoutContentWithFragmentEntryLinkFromDifferentGroup();
 	}
 
 	@Test
@@ -1465,6 +1401,125 @@ public class LayoutLocalServiceTest {
 			layout2,
 			_layoutLocalService.getFriendlyURLLayout(
 				_group.getGroupId(), true, friendlyURL1));
+	}
+
+	private void _testUpdateLayoutContent() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		long segmentsExperienceId =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid());
+
+		FragmentEntryLink fragmentEntryLink1 =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout, segmentsExperienceId);
+		FragmentEntryLink fragmentEntryLink2 =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout, segmentsExperienceId);
+
+		_assertFragmentEntryLinks(
+			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
+			draftLayout, segmentsExperienceId);
+
+		LayoutPageTemplateStructure layoutPageTemplateStructure =
+			_layoutPageTemplateStructureLocalService.
+				fetchLayoutPageTemplateStructure(
+					draftLayout.getGroupId(), draftLayout.getPlid());
+
+		String data = layoutPageTemplateStructure.getData(segmentsExperienceId);
+
+		_layoutLocalService.updateLayoutContent(
+			data, draftLayout, segmentsExperienceId);
+
+		_assertFragmentEntryLinks(
+			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
+			draftLayout, segmentsExperienceId);
+
+		FragmentEntryLink orphanFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout, segmentsExperienceId);
+
+		_assertFragmentEntryLinks(
+			ListUtil.fromArray(
+				fragmentEntryLink1, fragmentEntryLink2,
+				orphanFragmentEntryLink),
+			draftLayout, segmentsExperienceId);
+
+		_layoutLocalService.updateLayoutContent(
+			data, draftLayout, segmentsExperienceId);
+
+		_assertFragmentEntryLinks(
+			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
+			draftLayout, segmentsExperienceId);
+
+		Assert.assertNull(
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				orphanFragmentEntryLink.getFragmentEntryLinkId()));
+
+		FragmentEntryLink deletedFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout, segmentsExperienceId);
+
+		_fragmentEntryLinkLocalService.deleteFragmentEntryLink(
+			deletedFragmentEntryLink);
+
+		_layoutLocalService.updateLayoutContent(
+			data, draftLayout, segmentsExperienceId);
+
+		_assertFragmentEntryLinks(
+			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
+			draftLayout, segmentsExperienceId);
+	}
+
+	private void _testUpdateLayoutContentWithFragmentEntryLinkFromDifferentGroup()
+		throws Exception {
+
+		Layout layout1 = LayoutTestUtil.addTypeContentLayout(
+			GroupTestUtil.addGroup());
+
+		Layout draftLayout1 = layout1.fetchDraftLayout();
+
+		long segmentsExperienceId1 =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout1.getPlid());
+
+		FragmentEntryLink fragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout1, segmentsExperienceId1);
+
+		Layout layout2 = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout2 = layout2.fetchDraftLayout();
+
+		long segmentsExperienceId2 =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout2.getPlid());
+
+		LayoutPageTemplateStructure layoutPageTemplateStructure =
+			_layoutPageTemplateStructureLocalService.
+				fetchLayoutPageTemplateStructure(
+					draftLayout2.getGroupId(), draftLayout2.getPlid());
+
+		String data = layoutPageTemplateStructure.getData(
+			segmentsExperienceId2);
+
+		LayoutStructure layoutStructure = LayoutStructure.of(data);
+
+		layoutStructure.addFragmentStyledLayoutStructureItem(
+			fragmentEntryLink.getFragmentEntryLinkId(),
+			layoutStructure.getMainItemId(), 0);
+
+		_layoutLocalService.updateLayoutContent(
+			layoutStructure.toString(), draftLayout2, segmentsExperienceId2);
+
+		_layoutLocalService.updateLayoutContent(
+			data, draftLayout2, segmentsExperienceId2);
+
+		Assert.assertNotNull(
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				fragmentEntryLink.getFragmentEntryLinkId()));
 	}
 
 	private void _testUpdateLayoutWithDraftLayout() throws Exception {
