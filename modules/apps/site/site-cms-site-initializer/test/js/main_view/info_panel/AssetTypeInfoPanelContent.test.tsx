@@ -521,6 +521,58 @@ describe('CMS Asset Type Info Panel', () => {
 			).not.toBeInTheDocument();
 		});
 
+		it('keeps the new subscription state of each asset in the view modal', async () => {
+			const getAsset = (id: number) => ({
+				...CONTENT_OBJECT_ENTRY,
+				actions: {
+					get: {href: `/get/${id}`, method: 'GET'},
+					subscribe: {href: `/subscribe/${id}`, method: 'POST'},
+				},
+				embedded: {...CONTENT_OBJECT_ENTRY.embedded, id},
+			});
+
+			const firstAsset = getAsset(1);
+			const secondAsset = getAsset(2);
+
+			const renderAsset = (asset: object) => (
+				<SidePanel containerRef={{current: null}}>
+					<AssetTypeInfoPanelContent
+						additionalProps={testAdditionalProps}
+						items={[asset] as any}
+					/>
+				</SidePanel>
+			);
+
+			ObjectEntryService.getObjectEntry = jest.fn().mockResolvedValue({
+				data: {
+					actions: {
+						unsubscribe: {href: '/unsubscribe', method: 'POST'},
+					},
+				},
+			});
+
+			const {rerender} = render(renderAsset(firstAsset));
+
+			for (const [index, asset] of [firstAsset, secondAsset].entries()) {
+				rerender(renderAsset(asset));
+
+				await userEvent.click(
+					screen.getByRole('button', {name: 'subscribe'})
+				);
+
+				const [{refreshData}] = (executeAsyncItemAction as jest.Mock)
+					.mock.calls[index];
+
+				await act(() => refreshData());
+			}
+
+			rerender(renderAsset(firstAsset));
+
+			expect(
+				screen.getByRole('button', {name: 'unsubscribe'})
+			).toBeInTheDocument();
+		});
+
 		it('renders no subscription button when the feature flag is disabled', () => {
 			delete Liferay.FeatureFlags['LPD-103654'];
 
