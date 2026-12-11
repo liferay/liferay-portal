@@ -148,10 +148,6 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 
 			DetailAST parentDetailAST = identDetailAST.getParent();
 
-			if (parentDetailAST.getType() == TokenTypes.METHOD_CALL) {
-				continue;
-			}
-
 			if (parentDetailAST.getType() != TokenTypes.DOT) {
 				return true;
 			}

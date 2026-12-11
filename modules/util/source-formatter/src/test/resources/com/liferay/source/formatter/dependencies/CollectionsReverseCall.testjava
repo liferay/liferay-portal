@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * @author Alan Huang
  */
-public class CollectionsReverseCall extends BaseCollectionsReverseCall {
+public class CollectionsReverseCall {
 
 	public void method1(List<String> names) {
 		List<String> reversedNames = new ArrayList<>(names);
@@ -169,39 +169,6 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 					_print(prefix + reversedName);
 				}
 			});
-	}
-
-	public void method16() {
-		Collections.reverse(names);
-
-		for (String name : names) {
-			_print(name);
-		}
-
-		_print(super.names.toString());
-	}
-
-	public void method17(List<String> sortedNames) {
-		Collections.reverse(sortedNames);
-
-		for (String sortedName : sortedNames) {
-			_print(sortedName);
-		}
-
-		_print(sortedNames());
-	}
-
-	public void method18(
-		BaseCollectionsReverseCall baseCollectionsReverseCall,
-		List<String> names) {
-
-		Collections.reverse(names);
-
-		for (String name : names) {
-			_print(name);
-		}
-
-		_print(baseCollectionsReverseCall.names.toString());
 	}
 
 	private void _print(String s) {
