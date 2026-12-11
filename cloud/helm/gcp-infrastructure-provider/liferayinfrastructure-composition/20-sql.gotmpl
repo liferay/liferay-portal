@@ -116,7 +116,6 @@ spec:
             metadata:
                 name: database-scripts
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- range $dataPlane := $dataPlanes }}
 ---
 apiVersion: sql.gcp.m.upbound.io/v1beta1
@@ -158,7 +157,6 @@ metadata:
 spec:
     forProvider:
         databaseVersion: {{ $databaseVersion }}
-        deletionProtection: {{ and $deletionProtection (eq $dataPlane $activeDataPlane) }}
         {{- if $cmkEnabled }}
         encryptionKeyName: {{ $cmkKeyId }}
         {{- end }}
@@ -184,6 +182,9 @@ spec:
             diskSize: {{ $database.storageGB }}
             diskType: PD_SSD
             edition: {{ hasPrefix "db-perf-optimized-" $instanceType | ternary "ENTERPRISE_PLUS" "ENTERPRISE" }}
+            finalBackupConfig:
+                enabled: {{ and $retainData (eq $dataPlane $activeDataPlane) }}
+                retentionDays: 365
             insightsConfig:
                 queryInsightsEnabled: true
             ipConfiguration:
@@ -194,7 +195,6 @@ spec:
             tier: {{ $instanceType }}
             userLabels:
                 {{- merge (dict "active" (eq $dataPlane $activeDataPlane | toString)) $backupTargetLabels | toYaml | nindent 16 }}
-    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $managementPolicies ((list "*") | toJson) }}
 {{- end }}
 {{- if not (and (eq $dataPlane $targetActiveDataPlane) (eq $restorePhase "provisioning")) }}
 {{- if $databaseBootstrapEmail }}
@@ -334,5 +334,4 @@ spec:
             metadata:
                 name: database-server-details
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}

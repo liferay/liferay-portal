@@ -40,7 +40,6 @@ spec:
                 ],
                 "Version": "2012-10-17"
             }
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
 kind: Role
@@ -77,7 +76,6 @@ spec:
             }
         path: {{ $env.crossplaneIamPath }}
         permissionsBoundary: {{ $env.crossplaneIamBoundaryArn }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
 kind: RolePolicyAttachment
@@ -105,7 +103,6 @@ spec:
                 component: liferay-role
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ $managementPolicies }}
 {{- range $dataPlane := list "blue" "green" }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
@@ -143,7 +140,6 @@ spec:
                 ],
                 "Version": "2012-10-17"
             }
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
 kind: RolePolicyAttachment
@@ -173,7 +169,6 @@ spec:
                 component: liferay-role
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
@@ -261,7 +256,6 @@ spec:
             }
         path: {{ $env.crossplaneIamPath }}
         permissionsBoundary: {{ $env.crossplaneIamBoundaryArn }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
 kind: Role
@@ -296,7 +290,6 @@ spec:
             -   arn:{{ $env.partition }}:iam::aws:policy/AWSBackupServiceRolePolicyForS3Restore
         path: {{ $env.crossplaneIamPath }}
         permissionsBoundary: {{ $env.crossplaneIamBoundaryArn }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
 kind: RolePolicyAttachment
@@ -323,4 +316,3 @@ spec:
                 component: backup-restore-role
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ $managementPolicies }}

@@ -24,7 +24,6 @@ spec:
                     azure.workload.identity/client-id: {{ dig "database-bootstrap-identity" "resource" "status" "atProvider" "clientId" "" $observedResources }}
                 name: database-bootstrap
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 {{ include "database-bootstrap-job" (dict
     "baseName" $baseName

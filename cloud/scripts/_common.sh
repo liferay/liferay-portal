@@ -53,7 +53,7 @@ function confirm_teardown {
 
 	echo "This will destroy the ${cluster_type} cluster and the Liferay platform."
 	echo ""
-	echo "Every environment and overlay bucket blocks the teardown until its \"deletionProtection\" is set to false and synced. Do that before continuing."
+	echo "Environments and overlay buckets keep their data after the teardown unless \"retainData\" is set to false. The kept data is billed until you delete it."
 	echo ""
 
 	if ! is_confirmed "continue"

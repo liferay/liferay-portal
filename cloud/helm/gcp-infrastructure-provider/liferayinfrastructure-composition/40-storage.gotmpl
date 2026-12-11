@@ -24,7 +24,7 @@ spec:
         encryption:
             defaultKmsKeyName: {{ $cmkKeyId }}
         {{- end }}
-        forceDestroy: {{ not (and $deletionProtection (eq $dataPlane $activeDataPlane)) }}
+        forceDestroy: true
         labels:
             {{- merge (dict "active" (eq $dataPlane $activeDataPlane | toString)) $backupTargetLabels $xr.spec.storage.tags | toYaml | nindent 12 }}
         location: {{ $region }}
@@ -32,7 +32,7 @@ spec:
         uniformBucketLevelAccess: true
         versioning:
             enabled: true
-    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $managementPolicies ((list "*") | toJson) }}
+    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $dataManagementPolicies ((list "*") | toJson) }}
 {{- end }}
 {{- if $gsaMember }}
 ---
@@ -52,7 +52,6 @@ spec:
                 dataPlane: {{ $dataPlane }}
         member: {{ $gsaMember }}
         role: roles/storage.admin
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 {{- if and (eq $dataPlane $activeDataPlane) $isDoclibReady }}
 ---
@@ -74,6 +73,5 @@ spec:
                 name: document-library-connection-details
                 namespace: {{ $namespace }}
             type: Opaque
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 {{- end }}

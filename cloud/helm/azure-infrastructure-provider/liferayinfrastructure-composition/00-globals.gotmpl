@@ -1,6 +1,7 @@
 {{- $databaseAdminLogin := "liferay_database_admin" -}}
 {{- $databaseName := "lportal" -}}
 {{- $env := index .context "apiextensions.crossplane.io/environment" -}}
+{{- $keptManagementPolicies := (list "Create" "LateInitialize" "Observe" "Update") | toJson -}}
 {{- $observedResources := .observed.resources | default dict -}}
 {{- $xr := .observed.composite.resource -}}
 
@@ -14,20 +15,20 @@
 
 {{- $backup := $xr.spec.backup -}}
 {{- $cmkEnabled := $xr.spec.cmk.enabled -}}
-{{- $deletionProtection := $xr.spec.deletionProtection -}}
 {{- $environmentId := $xr.spec.environmentId -}}
-{{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
 {{- $namespace := $xr.metadata.namespace -}}
 {{- $overlayAccess := $xr.spec.overlayAccess -}}
 {{- $projectId := $xr.spec.projectId -}}
 {{- $region := $env.region -}}
 {{- $restoreGeneration := $xr.spec.restoreGeneration | default "" -}}
 {{- $restorePhase := $xr.spec.restorePhase -}}
+{{- $retainData := $xr.spec.retainData -}}
 {{- $retainedDataPlanes := $xr.spec.retainedDataPlanes -}}
 {{- $targetActiveDataPlane := $xr.spec.targetActiveDataPlane -}}
 
 {{- $activeDataPlane := $targetActiveDataPlane -}}
 {{- $backupRetentionDays := max 7 (min 35 (int $backup.retentionDays)) -}}
+{{- $dataManagementPolicies := $retainData | ternary $keptManagementPolicies ((list "*") | toJson) -}}
 {{- $dataPlanes := list $targetActiveDataPlane -}}
 {{- $databaseEngineValues := get (dict
     "mysql" (dict "apiVersion" "dbformysql.azure.m.upbound.io/v1beta1" "databaseKind" "FlexibleDatabase" "serverType" "Microsoft.DBforMySQL/flexibleServers" "skuName" "GP_Standard_D2ds_v4" "version" "8.4")
@@ -95,7 +96,6 @@
     {{- $demotedDataPlane = $targetInactiveDataPlane -}}
 {{- end }}
 
-{{- $demotedManagementPolicies := (eq $demotedDataPlane "") | ternary $managementPolicies (list "Create" "Observe" "Update" | toJson) -}}
 {{- $renderedDataPlaneKeys := list -}}
 
 {{- range $dataPlane := $dataPlanes -}}

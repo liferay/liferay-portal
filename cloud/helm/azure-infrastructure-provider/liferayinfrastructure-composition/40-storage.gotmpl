@@ -44,9 +44,8 @@ spec:
             {{- end }}
             active: {{ printf "%t" (eq $dataPlane $activeDataPlane) | quote }}
             data-plane: {{ $dataPlane }}
-            deletion-protection: {{ printf "%t" (and $deletionProtection (eq $dataPlane $activeDataPlane)) | quote }}
             should-back-up: "true"
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
     writeConnectionSecretToRef:
         name: liferay-storage-{{ $dataPlane }}-credentials
 {{- if or (eq $dataPlane $activeDataPlane) (eq $restorePhase "promoting") }}
@@ -66,6 +65,6 @@ spec:
             matchControllerRef: true
             matchLabels:
                 dataPlane: {{ $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 {{- end }}
 {{- end }}

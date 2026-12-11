@@ -30,7 +30,6 @@ spec:
                 scheduleExpressionTimezone: {{ $backup.timeZone | quote }}
                 startWindow: 60
                 targetVaultName: {{ $baseName }}-backup-vault
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: backup.aws.m.upbound.io/v1beta1
 kind: Selection
@@ -73,7 +72,6 @@ spec:
         region: {{ $env.region }}
         resources:
             -   "*"
-    managementPolicies: {{ $managementPolicies }}
 ---
 {{- end }}
 apiVersion: backup.aws.m.upbound.io/v1beta1
@@ -89,7 +87,7 @@ metadata:
     name: {{ $baseName }}-backup-vault
 spec:
     forProvider:
-        forceDestroy: {{ not $deletionProtection }}
+        forceDestroy: true
         {{- if $cmkEnabled }}
         kmsKeyArnSelector:
             matchLabels:
@@ -103,4 +101,4 @@ spec:
         tags:
             {{- . | toYaml | nindent 12 }}
         {{- end }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}

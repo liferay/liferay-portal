@@ -74,7 +74,6 @@ spec:
                     environmentId: {{ $environmentId }}
                     projectId: {{ $projectId }}
             subnetIds: {{ $clusterSubnetIds | toJson }}
-    managementPolicies: {{ $managementPolicies }}
     writeConnectionSecretToRef:
         name: liferay-search-credentials
 ---
@@ -115,7 +114,6 @@ spec:
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
         region: {{ $env.region }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: cloudwatchlogs.aws.m.upbound.io/v1beta1
 kind: Group
@@ -184,7 +182,6 @@ spec:
         tags:
             Name: {{ $searchName }}-security-group
         vpcId: {{ $env.vpcId }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: ec2.aws.m.upbound.io/v1beta1
 kind: SecurityGroupIngressRule
@@ -210,5 +207,4 @@ spec:
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
         toPort: 443
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}

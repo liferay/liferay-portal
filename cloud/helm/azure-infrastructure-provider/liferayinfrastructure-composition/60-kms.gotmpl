@@ -13,7 +13,7 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Key Vault Crypto Service Encryption User
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.KeyVault/vaults/{{ $keyVaultName }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -35,7 +35,7 @@ spec:
         keyVaultIdSelector:
             matchControllerRef: true
         name: {{ $baseName }}-key
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: keyvault.azure.m.upbound.io/v1beta1
 kind: Vault
@@ -51,7 +51,7 @@ spec:
         resourceGroupName: {{ $env.resourceGroupName }}
         skuName: standard
         tenantId: {{ $env.tenantId }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: managedidentity.azure.m.upbound.io/v1beta1
 kind: UserAssignedIdentity
@@ -64,7 +64,7 @@ spec:
         location: {{ $region }}
         name: {{ $baseName }}-cmk
         resourceGroupName: {{ $env.resourceGroupName }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam

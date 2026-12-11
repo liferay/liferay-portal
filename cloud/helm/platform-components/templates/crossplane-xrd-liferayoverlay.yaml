@@ -33,15 +33,12 @@ spec:
                                         type: string
                                     default: {}
                                     type: object
-                                deletionProtection:
-                                    default: true
-                                    type: boolean
-                                orphanOnDelete:
-                                    default: false
-                                    type: boolean
                                 projectId:
                                     minLength: 1
                                     type: string
+                                retainData:
+                                    default: true
+                                    type: boolean
                             required:
                                 -   projectId
                             type: object

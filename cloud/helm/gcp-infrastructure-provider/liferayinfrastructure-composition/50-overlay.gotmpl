@@ -13,7 +13,6 @@ spec:
         bucket: {{ $overlayBucketName }}
         member: {{ $gsaMember }}
         role: roles/storage.objectViewer
-    managementPolicies: {{ $managementPolicies }}
 ---
 {{- end }}
 apiVersion: protection.crossplane.io/v1beta1
@@ -58,5 +57,4 @@ spec:
                 name: overlay-bucket-details
                 namespace: {{ $namespace }}
             type: Opaque
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}

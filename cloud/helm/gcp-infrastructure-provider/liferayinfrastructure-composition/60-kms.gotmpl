@@ -11,7 +11,7 @@ metadata:
 spec:
     forProvider:
         location: {{ $region }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: kms.gcp.m.upbound.io/v1beta1
 kind: CryptoKey
@@ -30,7 +30,7 @@ spec:
                 component: cmk-key-ring
         purpose: ENCRYPT_DECRYPT
         rotationPeriod: 86400s
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: kms.gcp.m.upbound.io/v1beta1
 kind: CryptoKeyIAMMember
@@ -45,7 +45,7 @@ spec:
                 component: cmk-key
         member: serviceAccount:service-{{ $env.projectNumber }}@gcp-sa-cloud-sql.iam.gserviceaccount.com
         role: roles/cloudkms.cryptoKeyEncrypterDecrypter
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: kms.gcp.m.upbound.io/v1beta1
 kind: CryptoKeyIAMMember
@@ -60,5 +60,5 @@ spec:
                 component: cmk-key
         member: serviceAccount:service-{{ $env.projectNumber }}@gs-project-accounts.iam.gserviceaccount.com
         role: roles/cloudkms.cryptoKeyEncrypterDecrypter
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 {{- end }}

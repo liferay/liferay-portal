@@ -20,7 +20,6 @@ spec:
             metadata:
                 name: database-scripts
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- if $activeDatabaseAddress }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1

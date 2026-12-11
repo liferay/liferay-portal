@@ -17,7 +17,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Storage Blob Data Contributor
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.Storage/storageAccounts/{{ index $storageAccountNames $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -39,7 +38,6 @@ spec:
             name: {{ $identityName }}
         resourceGroupName: {{ $env.resourceGroupName }}
         subject: system:serviceaccount:{{ $namespace }}:liferay-default
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -55,7 +53,6 @@ spec:
         location: {{ $region }}
         name: {{ $identityName }}
         resourceGroupName: {{ $env.resourceGroupName }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam

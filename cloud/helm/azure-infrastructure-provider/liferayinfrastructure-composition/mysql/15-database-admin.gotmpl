@@ -22,7 +22,6 @@ spec:
                 refreshInterval: 0s
                 target:
                     name: database-admin-password
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -45,4 +44,3 @@ spec:
                 noUpper: false
                 symbolCharacters: -_$@
                 symbols: 2
-    managementPolicies: {{ $managementPolicies }}

@@ -19,7 +19,7 @@ spec:
                 component: backup-vault
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: kms.aws.m.upbound.io/v1beta1
 kind: Key
@@ -66,7 +66,7 @@ spec:
                 "Version": "2012-10-17"
             }
         region: {{ $env.region }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 {{- end }}
 {{- if and $opensearchEnabled $cmkEnabled }}
 ---
@@ -90,7 +90,6 @@ spec:
                 component: search
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kms.aws.m.upbound.io/v1beta1
 kind: Key
@@ -137,5 +136,4 @@ spec:
                 "Version": "2012-10-17"
             }
         region: {{ $env.region }}
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}

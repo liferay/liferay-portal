@@ -17,9 +17,7 @@ spec:
             versioningEnabled: true
         location: {{ $region }}
         resourceGroupName: {{ $env.resourceGroupName }}
-        tags:
-            deletion-protection: {{ printf "%t" $xr.spec.deletionProtection | quote }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: storage.azure.m.upbound.io/v1beta1
 kind: Container
@@ -32,4 +30,4 @@ spec:
     forProvider:
         storageAccountIdRef:
             name: {{ $overlayStorageAccountName }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}

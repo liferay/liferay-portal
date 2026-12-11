@@ -10,7 +10,6 @@ spec:
         member: {{ $backupRestorePrincipal | quote }}
         project: {{ $env.projectId }}
         role: roles/cloudsql.admin
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: cloudplatform.gcp.m.upbound.io/v1beta1
 kind: ProjectIAMMember
@@ -22,7 +21,6 @@ spec:
         member: {{ $backupRestorePrincipal | quote }}
         project: {{ $env.projectId }}
         role: roles/storagetransfer.admin
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -53,7 +51,6 @@ spec:
                     workflowTemplateRef:
                         clusterScope: true
                         name: backup-cleanup-cluster-workflow-template
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -77,7 +74,6 @@ spec:
                 -   kind: ServiceAccount
                     name: backup-cleanup-service-account
                     namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -93,7 +89,6 @@ spec:
             metadata:
                 name: backup-cleanup-service-account
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -117,7 +112,6 @@ spec:
                 -   kind: ServiceAccount
                     name: backup-create-service-account
                     namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- if $backup.enabled }}
 ---
 {{- $timeOfDayParts := splitList ":" $backup.timeOfDay }}
@@ -147,7 +141,6 @@ spec:
                     workflowTemplateRef:
                         clusterScope: true
                         name: backup-create-cluster-workflow-template
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
@@ -164,7 +157,6 @@ spec:
             metadata:
                 name: backup-create-service-account
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -187,7 +179,6 @@ spec:
                 -   kind: ServiceAccount
                     name: backup-restore-service-account
                     namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -211,7 +202,6 @@ spec:
                 -   kind: ServiceAccount
                     name: backup-restore-service-account
                     namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -227,7 +217,6 @@ spec:
             metadata:
                 name: backup-restore-service-account
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -246,7 +235,7 @@ spec:
                 name: backup-restore-service-account.service-account-token
                 namespace: {{ $namespace }}
             type: kubernetes.io/service-account-token
-    managementPolicies: {{ $xr.spec.orphanOnDelete | ternary (list "Create" "Observe") (list "Create" "Delete" "Observe") | toJson }}
+    managementPolicies: {{ list "Create" "Delete" "Observe" | toJson }}
 {{- if $isCMKKeyReady }}
 ---
 apiVersion: storage.gcp.m.upbound.io/v1beta1
@@ -261,7 +250,7 @@ spec:
         encryption:
             defaultKmsKeyName: {{ $cmkKeyId | quote }}
         {{- end }}
-        forceDestroy: {{ not $deletionProtection }}
+        forceDestroy: true
         labels:
             {{- merge (dict "is-backup-vault" "true") $labels $backup.vaultTags | toYaml | nindent 12 }}
         lifecycleRule:
@@ -272,7 +261,7 @@ spec:
         location: {{ $region }}
         storageClass: NEARLINE
         uniformBucketLevelAccess: true
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 {{- end }}
 {{- range $dataPlane := $dataPlanes }}
 ---
@@ -292,5 +281,4 @@ spec:
                 dataPlane: {{ $dataPlane }}
         member: {{ $backupRestorePrincipal | quote }}
         role: roles/storage.objectUser
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}

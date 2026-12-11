@@ -8,7 +8,7 @@ metadata:
     name: {{ printf "%s-overlay-%s" $env.deploymentName (printf "%.18s-%s" $xr.spec.projectId (printf "%s-%s-%s" $env.projectId $env.deploymentName $xr.spec.projectId | sha256sum | trunc 6)) }}
 spec:
     forProvider:
-        forceDestroy: {{ not $xr.spec.deletionProtection }}
+        forceDestroy: true
         labels:
             {{- merge (dict "app" "liferay" "deployment-name" $env.deploymentName "project-id" $xr.spec.projectId) $xr.spec.commonTags | toYaml | nindent 12 }}
         location: {{ $env.region }}
@@ -16,4 +16,4 @@ spec:
         uniformBucketLevelAccess: true
         versioning:
             enabled: true
-    managementPolicies: {{ $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson }}
+    managementPolicies: {{ $xr.spec.retainData | ternary (list "Create" "LateInitialize" "Observe" "Update") (list "*") | toJson }}

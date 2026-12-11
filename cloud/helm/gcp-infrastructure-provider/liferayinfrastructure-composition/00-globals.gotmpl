@@ -16,16 +16,15 @@
 {{- $databaseBootstrapEmail := dig "database-bootstrap-gsa" "resource" "status" "atProvider" "email" "" $observedResources -}}
 {{- $databaseBootstrapMember := dig "database-bootstrap-gsa" "resource" "status" "atProvider" "member" "" $observedResources -}}
 {{- $databaseInstanceNamePrefix := printf "%s-db-instance-" $xr.metadata.name -}}
-{{- $deletionProtection := $xr.spec.deletionProtection -}}
 {{- $environmentId := $xr.spec.environmentId -}}
 {{- $gsaEmail := dig "liferay-gsa" "resource" "status" "atProvider" "email" "" $observedResources -}}
 {{- $gsaMember := dig "liferay-gsa" "resource" "status" "atProvider" "member" "" $observedResources -}}
-{{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
 {{- $namespace := $xr.metadata.namespace -}}
 {{- $overlayAccess := $xr.spec.overlayAccess -}}
 {{- $projectId := $xr.spec.projectId -}}
 {{- $region := $env.region -}}
 {{- $restorePhase := $xr.spec.restorePhase -}}
+{{- $retainData := $xr.spec.retainData -}}
 {{- $targetActiveDataPlane := $xr.spec.targetActiveDataPlane -}}
 
 {{- $activeDataPlane := $targetActiveDataPlane -}}
@@ -35,6 +34,7 @@
     "postgresql" (dict "charset" "UTF8" "collation" "en_US.UTF8" "defaultVersion" "18" "versionPrefix" "POSTGRES")) $env.databaseEngine -}}
 {{- $databaseIamUser := eq $env.databaseEngine "mysql" | ternary (splitList "@" $gsaEmail | first) (trimSuffix ".gserviceaccount.com" $gsaEmail) -}}
 {{- $databaseVersion := printf "%s_%s" $databaseEngineSettings.versionPrefix ($xr.spec.database.version | default $databaseEngineSettings.defaultVersion | replace "." "_") -}}
+{{- $dataManagementPolicies := $retainData | ternary (list "Create" "LateInitialize" "Observe" "Update") (list "*") | toJson -}}
 {{- $dataPlanes := list $targetActiveDataPlane -}}
 {{- $isCMKKeyReady := or (not $cmkEnabled) $cmkKeyId -}}
 {{- $labels := merge (dict "app" "liferay" "deployment-name" $env.deploymentName "environment-id" $environmentId "project-id" $projectId) $xr.spec.commonTags -}}

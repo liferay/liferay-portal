@@ -13,18 +13,18 @@
 {{- $databaseEngineSettings := get (dict
     "mysql" (dict "adminUsername" "liferay_admin" "defaultVersion" "8.4" "engine" "mysql" "port" 3306)
     "postgresql" (dict "adminUsername" "liferay_database_admin" "defaultVersion" "18" "engine" "postgres" "port" 5432)) $env.databaseEngine -}}
-{{- $deletionProtection := $xr.spec.deletionProtection -}}
 {{- $environmentId := $xr.spec.environmentId -}}
-{{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
 {{- $namespace := $xr.metadata.namespace -}}
 {{- $opensearch := $xr.spec.search.opensearch -}}
 {{- $opensearchEnabled := eq $xr.spec.search.engine "opensearch" -}}
 {{- $overlayAccess := $xr.spec.overlayAccess -}}
 {{- $projectId := $xr.spec.projectId -}}
 {{- $restorePhase := $xr.spec.restorePhase -}}
+{{- $retainData := $xr.spec.retainData -}}
 {{- $targetActiveDataPlane := $xr.spec.targetActiveDataPlane -}}
 
 {{- $activeDataPlane := eq $restorePhase "provisioning" | ternary (eq $targetActiveDataPlane "blue" | ternary "green" "blue") $targetActiveDataPlane -}}
+{{- $dataManagementPolicies := $retainData | ternary (list "Create" "LateInitialize" "Observe" "Update") (list "*") | toJson -}}
 {{- $overlayBucketName := printf "%s-overlay-%s" $env.deploymentName (printf "%.18s-%s" $projectId (printf "%s-%s-%s" $env.accountId $env.deploymentName $projectId | sha256sum | trunc 6)) -}}
 {{- $projectIdFull := printf "%s-%s" $projectId $environmentId -}}
 

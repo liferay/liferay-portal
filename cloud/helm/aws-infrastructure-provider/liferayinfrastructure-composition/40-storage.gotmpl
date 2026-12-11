@@ -19,7 +19,7 @@ metadata:
     namespace: {{ $namespace }}
 spec:
     forProvider:
-        forceDestroy: {{ not (and $deletionProtection (eq $dataPlane $activeDataPlane)) }}
+        forceDestroy: true
         region: {{ $env.region }}
         tags:
             {{- with $storage.tags }}
@@ -28,7 +28,7 @@ spec:
             Active: {{ printf "%t" (eq $dataPlane $activeDataPlane) | quote }}
             Backup: "true"
             Name: {{ $storageName }}-{{ $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: s3.aws.m.upbound.io/v1beta1
 kind: BucketLifecycleConfiguration
@@ -58,7 +58,7 @@ spec:
                 noncurrentVersionExpiration:
                     -   noncurrentDays: 7
                 status: Enabled
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: s3.aws.m.upbound.io/v1beta1
 kind: BucketOwnershipControls
@@ -84,7 +84,7 @@ spec:
         region: {{ $env.region }}
         rule:
             objectOwnership: BucketOwnerPreferred
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: s3.aws.m.upbound.io/v1beta1
 kind: BucketPublicAccessBlock
@@ -112,7 +112,7 @@ spec:
         ignorePublicAcls: true
         region: {{ $env.region }}
         restrictPublicBuckets: true
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: s3.aws.m.upbound.io/v1beta1
 kind: BucketVersioning
@@ -140,5 +140,5 @@ spec:
         region: {{ $env.region }}
         versioningConfiguration:
             status: Enabled
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 {{- end }}

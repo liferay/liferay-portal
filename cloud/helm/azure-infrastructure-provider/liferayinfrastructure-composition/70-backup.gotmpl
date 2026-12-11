@@ -39,7 +39,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Storage Account Backup Contributor
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.Storage/storageAccounts/{{ index $storageAccountNames $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -62,7 +61,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Reader
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/{{ $databaseEngineValues.serverType }}/{{ index $databaseServerNames $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -84,7 +82,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Reader
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/{{ $databaseEngineValues.serverType }}/{{ index $dataPlaneNames $retainedDataPlaneKey "databaseServer" }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -106,7 +103,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Storage Blob Data Contributor
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.Storage/storageAccounts/{{ index $storageAccountNames $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -125,7 +121,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Reader
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.Storage/storageAccounts/{{ index $storageAccountNames $dataPlane }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -143,7 +138,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Backup Contributor
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.DataProtection/backupVaults/{{ $backupVaultName }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -160,7 +154,6 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Reader
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.DataProtection/backupVaults/{{ $backupVaultName }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -194,7 +187,7 @@ spec:
                 dataPlane: {{ $dataPlane }}
         vaultIdRef:
             name: {{ $backupVaultName }}
-    managementPolicies: {{ (eq $dataPlane $demotedDataPlane) | ternary $demotedManagementPolicies $managementPolicies }}
+    managementPolicies: {{ (eq $dataPlane $demotedDataPlane) | ternary $keptManagementPolicies $dataManagementPolicies }}
 ---
 {{- end }}
 {{- end }}
@@ -231,7 +224,7 @@ spec:
         vaultDefaultRetentionDuration: {{ $backupRetentionDuration }}
         vaultIdRef:
             name: {{ $backupVaultName }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 {{- end }}
 apiVersion: dataprotection.azure.m.upbound.io/v1beta1
@@ -249,12 +242,12 @@ spec:
         redundancy: LocallyRedundant
         resourceGroupName: {{ $env.resourceGroupName }}
         retentionDurationInDays: 14
-        softDelete: {{ $deletionProtection | ternary "On" "Off" | quote }}
+        softDelete: {{ $retainData | ternary "On" "Off" | quote }}
         {{- with $backup.vaultTags }}
         tags:
             {{- . | toYaml | nindent 12 }}
         {{- end }}
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ $dataManagementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -290,7 +283,6 @@ spec:
                                             template: release-retained-data-planes
                     ttlStrategy:
                         secondsAfterCompletion: 86400
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -314,7 +306,6 @@ spec:
                 -   kind: ServiceAccount
                     name: backup-restore-service-account
                     namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 {{- if $backupRestoreIdentityClientId }}
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
@@ -333,7 +324,6 @@ spec:
                     azure.workload.identity/client-id: {{ $backupRestoreIdentityClientId }}
                 name: backup-restore-service-account
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 {{- end }}
 apiVersion: managedidentity.azure.m.upbound.io/v1beta1
@@ -351,7 +341,6 @@ spec:
             name: {{ $backupRestoreIdentityName }}
         resourceGroupName: {{ $env.resourceGroupName }}
         subject: system:serviceaccount:{{ $namespace }}:backup-restore-service-account
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
@@ -367,7 +356,6 @@ spec:
         location: {{ $region }}
         name: {{ $backupRestoreIdentityName }}
         resourceGroupName: {{ $env.resourceGroupName }}
-    managementPolicies: {{ $managementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam

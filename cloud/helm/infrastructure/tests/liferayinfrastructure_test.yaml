@@ -41,9 +41,7 @@ tests:
             -   isEmpty:
                     path: spec.backup
             -   notExists:
-                    path: spec.deletionProtection
-            -   notExists:
-                    path: spec.orphanOnDelete
+                    path: spec.retainData
             -   notExists:
                     path: metadata.annotations["liferay.com/search-snapshots-checksum"]
             -   notExists:
@@ -81,15 +79,11 @@ tests:
         it: Omits the common tags when none are set
     -   asserts:
             -   equal:
-                    path: spec.deletionProtection
+                    path: spec.retainData
                     value: false
-            -   equal:
-                    path: spec.orphanOnDelete
-                    value: false
-        it: Passes deletionProtection and orphanOnDelete through whenever they are set
+        it: Passes retainData through when it is set
         set:
-            deletionProtection: false
-            orphanOnDelete: false
+            retainData: false
     -   asserts:
             -   equal:
                     path: spec.search.engine

@@ -26,16 +26,13 @@ spec:
     {{- end }}
     database:
         {{- $database | toYaml | nindent 8 }}
-    {{- if hasKey .Values "deletionProtection" }}
-    deletionProtection: {{ .Values.deletionProtection }}
-    {{- end }}
     environmentId: {{ .Values.environmentId | quote }}
-    {{- if hasKey .Values "orphanOnDelete" }}
-    orphanOnDelete: {{ .Values.orphanOnDelete }}
-    {{- end }}
     overlayAccess:
         {{- .Values.overlayAccess | toYaml | nindent 8 }}
     projectId: {{ .Values.projectId | quote }}
+    {{- if hasKey .Values "retainData" }}
+    retainData: {{ .Values.retainData }}
+    {{- end }}
     search:
         engine: {{ $searchEngine }}
         {{- if and (eq $searchEngine "opensearch") .Values.search.opensearch }}

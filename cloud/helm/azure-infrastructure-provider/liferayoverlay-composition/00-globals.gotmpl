@@ -1,7 +1,7 @@
 {{- $env := index .context "apiextensions.crossplane.io/environment" -}}
 {{- $xr := .observed.composite.resource -}}
 
-{{- $managementPolicies := $xr.spec.orphanOnDelete | ternary (list "Create" "Observe" "Update") (list "*") | toJson -}}
+{{- $dataManagementPolicies := $xr.spec.retainData | ternary (list "Create" "LateInitialize" "Observe" "Update") (list "*") | toJson -}}
 {{- $projectId := $xr.spec.projectId -}}
 {{- $region := $env.region -}}
 

@@ -43,9 +43,11 @@ spec:
                 dataPlane: {{ $dataPlane }}
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-        deletionProtection: {{ and $deletionProtection (eq $dataPlane $activeDataPlane) }}
         engine: {{ $databaseEngineSettings.engine }}
         engineVersion: {{ $database.version | default $databaseEngineSettings.defaultVersion | quote }}
+        {{- if and $retainData (eq $dataPlane $activeDataPlane) }}
+        finalSnapshotIdentifier: {{ $baseName }}-database-{{ $dataPlane }}-final-{{ $xr.metadata.uid }}
+        {{- end }}
         iamDatabaseAuthenticationEnabled: true
         identifier: {{ $baseName }}-database-{{ $dataPlane }}
         instanceClass: {{ $database.instanceType | default "db.t3.medium" }}
@@ -57,7 +59,7 @@ spec:
             key: password
             name: liferay-database-{{ $dataPlane }}-password
         region: {{ $env.region }}
-        skipFinalSnapshot: true
+        skipFinalSnapshot: {{ not (and $retainData (eq $dataPlane $activeDataPlane)) }}
         {{- if and (eq $restorePhase "provisioning") (eq $dataPlane $targetActiveDataPlane) }}
         snapshotIdentifier: {{ $restoreSnapshotId }}
         {{- end }}
@@ -78,7 +80,6 @@ spec:
                 dataPlane: {{ $dataPlane }}
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $managementPolicies ((list "*") | toJson) }}
     writeConnectionSecretToRef:
         name: liferay-database-{{ $dataPlane }}-credentials
 ---
@@ -100,7 +101,6 @@ spec:
         tags:
             Name: {{ $baseName }}-database-security-group-{{ $dataPlane }}
         vpcId: {{ $env.vpcId }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: ec2.aws.m.upbound.io/v1beta1
 kind: SecurityGroupIngressRule
@@ -128,7 +128,6 @@ spec:
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
         toPort: {{ $databaseEngineSettings.port }}
-    managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: rds.aws.m.upbound.io/v1beta1
 kind: SubnetGroup
@@ -149,5 +148,4 @@ spec:
         subnetIds: {{ $clusterSubnetIds | toJson }}
         tags:
             Name: {{ $baseName }}-database-{{ $dataPlane }}-subnets
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}

@@ -46,7 +46,6 @@ spec:
                     projectId: {{ $projectId }}
                 name: liferay-default
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
@@ -82,7 +81,6 @@ spec:
                 -   kind: ServiceAccount
                     name: backup-restore-service-account
                     namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- if $backupRestoreRoleArn }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
@@ -112,7 +110,6 @@ spec:
                     projectId: {{ $projectId }}
                 name: backup-restore-service-account
                 namespace: {{ $namespace }}
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 {{- if $opensearchEnabled }}
 ---
@@ -144,7 +141,7 @@ spec:
             stringData:
                 password: {{ $searchMasterPassword | quote }}
             type: Opaque
-    managementPolicies: {{ $xr.spec.orphanOnDelete | ternary (list "Create" "Observe") (list "Create" "Delete" "Observe") | toJson }}
+    managementPolicies: {{ list "Create" "Delete" "Observe" | toJson }}
 {{- end }}
 {{- if $isDatabaseReady }}
 ---
@@ -182,7 +179,6 @@ spec:
                         kind: LiferayInfrastructure
                         name: {{ $xr.metadata.name }}
                         uid: {{ $xr.metadata.uid }}
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 {{- if and $searchEndpoint $searchPassword }}
 ---
@@ -223,7 +219,6 @@ spec:
                         name: {{ $xr.metadata.name }}
                         uid: {{ $xr.metadata.uid }}
             type: Opaque
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 {{- if $doclibBucketName }}
 ---
@@ -263,7 +258,6 @@ spec:
                         name: {{ $xr.metadata.name }}
                         uid: {{ $xr.metadata.uid }}
             type: Opaque
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 {{- if $overlayAccess.enabled }}
 ---
@@ -302,7 +296,6 @@ spec:
                         name: {{ $xr.metadata.name }}
                         uid: {{ $xr.metadata.uid }}
             type: Opaque
-    managementPolicies: {{ $managementPolicies }}
 {{- end }}
 ---
 apiVersion: liferay.com/v1alpha1
