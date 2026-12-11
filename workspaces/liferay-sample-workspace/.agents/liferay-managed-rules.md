@@ -49,11 +49,11 @@ Use Blade as the primary CLI. Prefer `blade gw <task>` over invoking Gradle dire
 - **Parallel execution**: when tailing logs during deployment, run the deploy command as a nonblocking background process so log watching can happen concurrently. Use whatever background execution mechanism your tool provides.
 - **Verification**: success is defined by runtime activation (`STARTED` log status), not just a successful command exit code.
 
-## Server Restarts — Ask Once per Session
+## Server Restarts: Ask Once per Session
 
 Stopping a running Liferay server interrupts the user: sessions end, open editors lose work, and the MCP connection drops without reconnecting. The **user** therefore decides how restarts are handled, once per session.
 
-**Covered:** any stop, restart, or kill of a running Tomcat or Liferay container — `shutdown.sh`/`startup.sh`, `blade server stop`, `docker compose down`/`restart`. It also covers anything that requires one, such as clearing `bundles/osgi/state`. **Not covered:** starting a server that is not running, when the user asked for it or a setup skill calls for it.
+**Covered:** any stop, restart, or kill of a running Tomcat or Liferay container, such as `shutdown.sh`/`startup.sh`, `blade server stop`, or `docker compose down`/`restart`. It also covers anything that requires one, such as clearing `bundles/osgi/state`. **Not covered:** starting a server that is not running, when the user asked for it or a setup skill calls for it.
 
 **The first time a restart is needed in a session**, stop and ask which behavior the user wants for the rest of the session:
 
@@ -66,7 +66,7 @@ Keep the answer for the current session only. Do not write it to a file or to me
 Whatever the choice:
 
 - **Check that a restart is really needed first.** Many changes take effect live (a flag toggled in the Feature Flags UI, OSGi `.config` files, CET redeploys). A change that did not work is more often the wrong endpoint or a stale zip than a missing restart. A Deprecation flag that a new database stored as off is not changed by a restart either (`rules/liferay-managed-feature-flags-catalog.md`).
-- **Never stop a process this session did not start** — another workspace holding port 8080, for example — without asking, even under permission 2.
+- **Never stop a process this session did not start** (another workspace holding port 8080, for example) without asking, even under permission 2.
 - **Every environment except local always needs confirmation** (dev, UAT, prod, Liferay Cloud), whatever was chosen; see `liferay-managed-production-standards`.
 - **After any restart,** wait for the server to answer, then prompt the user to reconnect MCP if it is in use (`skills/liferay-managed-mcp-server/SKILL.md`).
 
@@ -90,7 +90,7 @@ Before writing the **first line** of any artifact below, load its skill. Load it
 | Data Set definition or Data Set fragment | `liferay-managed-manage-data-sets` |
 | `Analytics.track` call or segment lookup | `liferay-managed-manage-analytics` |
 
-Most real tasks match two or more rows — load all of them. Skipping one is not the smaller risk: much of what these skills document are failures that are **silent**, where the build succeeds and the defect only shows later, and the skill is the only place that behavior is written down. Reading portal source instead is not a substitute — the source shows what the code does, not which of its behaviors have already cost someone a day.
+Most real tasks match two or more rows: load all of them. Skipping one is not the smaller risk: much of what these skills document are failures that are **silent**, where the build succeeds and the defect only shows later, and the skill is the only place that behavior is written down. Reading portal source instead is not a substitute: the source shows what the code does, not which of its behaviors have already cost someone a day.
 
 If a skill turns out to be wrong or to omit the answer, fix the skill as part of the task rather than working around it locally.
 
@@ -119,7 +119,7 @@ Liferay provides an MCP server for AI agent integration, gated by a feature flag
 
 ## Skill Router
 
-Every skill lives under `skills` and owns one workflow. Match the user's intent to a skill below and load it on demand — even in an empty workspace (see the Preflight Rule above).
+Every skill lives under `skills` and owns one workflow. Match the user's intent to a skill below and load it on demand, even in an empty workspace (see the Preflight Rule above).
 
 The prefix `liferay-managed` is reserved for skills and rules managed by Liferay and must not be modified. Custom skills and rules created by the user must not use the prefix `liferay-managed`.
 
@@ -132,7 +132,7 @@ The prefix `liferay-managed` is reserved for skills and rules managed by Liferay
 | Set up the MCP server or diagnose an MCP call | `liferay-managed-mcp-server` |
 | Enforce production readiness on code bound for a nonlocal environment | `liferay-managed-production-standards` |
 | Create or change an object definition, field, relationship, picklist, or validation | `liferay-managed-manage-objects` |
-| Add object business logic — actions, workflows, notifications | `liferay-managed-manage-object-logic` |
+| Add object business logic: actions, workflows, and notifications | `liferay-managed-manage-object-logic` |
 | Create the OAuth application a client extension needs, or call a CET from browser code | `liferay-managed-setup-oauth` |
 | Back an object with an external REST, database, or SaaS data source | `liferay-managed-integrate-external-data` |
 | Build a page fragment or reusable page component | `liferay-managed-scaffold-fragment` |
@@ -157,16 +157,16 @@ Site building is **site initializer first**: the `siteInitializer` CET tree is t
 
 ## Reference Cards
 
-Reference cards under `rules` hold the data skills look up. Skills cite the card path explicitly. A card with `paths` frontmatter loads on its own once you read or edit a file it covers; until then, read it from `.claude/rules/<card>` when a skill cites it or the list below names the topic. A card states the **fact** and routes to the skill that holds the **procedure** — read the card, then load the skill it names.
+Reference cards under `rules` hold the data skills look up. Skills cite the card path explicitly. A card with `paths` frontmatter loads on its own once you read or edit a file it covers; until then, read it from `.claude/rules/<card>` when a skill cites it or the list below names the topic. A card states the **fact** and routes to the skill that holds the **procedure**: read the card, then load the skill it names.
 
-- `rules/liferay-managed-client-extension-types.md` — client extension types, their YAML, and which types may share a project
-- `rules/liferay-managed-feature-flags-catalog.md` — flag table with defaults and dependencies
-- `rules/liferay-managed-guest-access.md` — what an anonymous visitor can and cannot read; read before building anything public
-- `rules/liferay-managed-headless-apis.md` — REST modules, base URIs, and OAuth scopes
-- `rules/liferay-managed-oauth-scopes.md` — `Liferay.*` scope strings for `oAuthApplicationHeadlessServer` blocks in CET scaffolding
-- `rules/liferay-managed-object-actions-catalog.md` — triggers, conditions, and action types
-- `rules/liferay-managed-page-types.md` — page types and their applicable APIs
-- `rules/liferay-managed-site-initializer-format.md` — site initializer directory tree and per entity file formats
+- `rules/liferay-managed-client-extension-types.md`: client extension types, their YAML, and which types may share a project
+- `rules/liferay-managed-feature-flags-catalog.md`: flag table with defaults and dependencies
+- `rules/liferay-managed-guest-access.md`: what an anonymous visitor can and cannot read; read before building anything public
+- `rules/liferay-managed-headless-apis.md`: REST modules, base URIs, and OAuth scopes
+- `rules/liferay-managed-oauth-scopes.md`: `Liferay.*` scope strings for `oAuthApplicationHeadlessServer` blocks in CET scaffolding
+- `rules/liferay-managed-object-actions-catalog.md`: triggers, conditions, and action types
+- `rules/liferay-managed-page-types.md`: page types and their applicable APIs
+- `rules/liferay-managed-site-initializer-format.md`: site initializer directory tree and per entity file formats
 
 ## Information Sources
 
