@@ -28,10 +28,11 @@ export default abstract class BaseDefaultPermissionsSection
 	private readonly assetType: DefaultAssetTypes;
 	private readonly loadDefaultPermissions: DefaultPermissionsLoader;
 
-	constructor(
-		{actions, loadDefaultPermissions}: DefaultPermissionsSectionParams,
-		{assetType}: {assetType: DefaultAssetTypes}
-	) {
+	constructor({
+		actions,
+		assetType,
+		loadDefaultPermissions,
+	}: DefaultPermissionsSectionParams & {assetType: DefaultAssetTypes}) {
 		this.actions = actions[assetType] || [];
 		this.assetType = assetType;
 		this.loadDefaultPermissions = loadDefaultPermissions;

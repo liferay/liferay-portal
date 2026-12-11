@@ -16,6 +16,6 @@ export default class SubfoldersDefaultPermissionSection extends BaseDefaultPermi
 	readonly label = Liferay.Language.get('subfolders');
 
 	constructor(params: DefaultPermissionsSectionParams) {
-		super(params, {assetType: DefaultAssetTypes.OBJECT_ENTRY_FOLDERS});
+		super({...params, assetType: DefaultAssetTypes.OBJECT_ENTRY_FOLDERS});
 	}
 }

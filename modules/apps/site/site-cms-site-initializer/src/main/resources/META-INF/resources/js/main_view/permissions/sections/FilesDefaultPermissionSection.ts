@@ -16,6 +16,6 @@ export default class FilesDefaultPermissionSection extends BaseDefaultPermission
 	readonly label = Liferay.Language.get('files');
 
 	constructor(params: DefaultPermissionsSectionParams) {
-		super(params, {assetType: DefaultAssetTypes.L_FILES});
+		super({...params, assetType: DefaultAssetTypes.L_FILES});
 	}
 }

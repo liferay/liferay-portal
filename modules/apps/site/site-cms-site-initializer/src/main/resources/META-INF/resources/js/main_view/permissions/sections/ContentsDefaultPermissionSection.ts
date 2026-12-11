@@ -16,6 +16,6 @@ export default class ContentsDefaultPermissionSection extends BaseDefaultPermiss
 	readonly label = Liferay.Language.get('contents');
 
 	constructor(params: DefaultPermissionsSectionParams) {
-		super(params, {assetType: DefaultAssetTypes.L_CONTENTS});
+		super({...params, assetType: DefaultAssetTypes.L_CONTENTS});
 	}
 }
