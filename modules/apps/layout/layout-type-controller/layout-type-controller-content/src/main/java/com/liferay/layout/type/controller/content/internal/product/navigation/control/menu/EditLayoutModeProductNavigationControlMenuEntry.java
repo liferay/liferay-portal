@@ -112,6 +112,7 @@ public class EditLayoutModeProductNavigationControlMenuEntry
 					unicodeProperties.toString(), true, true,
 					Collections.emptyMap(),
 					layout.getMasterLayoutPageTemplateEntryERC(),
+					layout.getMasterLayoutPageTemplateEntryScopeERC(),
 					serviceContext);
 
 				draftLayout = _layoutLocalService.copyLayoutContent(

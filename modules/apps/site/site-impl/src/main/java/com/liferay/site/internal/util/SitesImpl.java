@@ -182,6 +182,8 @@ public class SitesImpl implements Sites {
 				layoutPrototypeLayout.isIconImage(), iconBytes, null, null,
 				null, null,
 				layoutPrototypeLayout.getMasterLayoutPageTemplateEntryERC(),
+				layoutPrototypeLayout.
+					getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 		}
 		finally {

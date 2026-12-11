@@ -156,7 +156,7 @@ public class AddContentLayoutMVCActionCommand
 					new HashMap<>(), new HashMap<>(), new HashMap<>(),
 					LayoutConstants.TYPE_CONTENT,
 					typeSettingsUnicodeProperties.toString(), false, false,
-					new HashMap<>(), masterLayoutPageTemplateEntryERC,
+					new HashMap<>(), masterLayoutPageTemplateEntryERC, null,
 					serviceContext);
 			}
 

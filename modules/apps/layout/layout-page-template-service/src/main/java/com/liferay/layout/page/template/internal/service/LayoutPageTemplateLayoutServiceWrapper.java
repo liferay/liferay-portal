@@ -44,6 +44,7 @@ public class LayoutPageTemplateLayoutServiceWrapper
 			Map<Locale, String> robotsMap, String type, String typeSettings,
 			boolean hidden, boolean system, Map<Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -54,7 +55,7 @@ public class LayoutPageTemplateLayoutServiceWrapper
 			classNameId, classPK, localeNamesMap, localeTitlesMap,
 			descriptionMap, keywordsMap, robotsMap, type, typeSettings, hidden,
 			system, friendlyURLMap, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	@Override
@@ -62,6 +63,7 @@ public class LayoutPageTemplateLayoutServiceWrapper
 			long plid, Map<Locale, String> nameMap, String type,
 			long classNameId, long classPK,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws Exception {
 
@@ -72,7 +74,8 @@ public class LayoutPageTemplateLayoutServiceWrapper
 
 		return super.convertEmptyLayout(
 			plid, nameMap, type, classNameId, classPK,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	private void _checkLayoutPageTemplateEntryPermission(

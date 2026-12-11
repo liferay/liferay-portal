@@ -132,7 +132,7 @@ public class ConvertEmptyLayoutMVCActionCommand
 					LocaleUtil.getSiteDefault(),
 					ParamUtil.getString(actionRequest, "name")
 				).build(),
-				type, classNameId, classPK, masterLayoutPageTemplateEntryERC,
+				type, classNameId, classPK, masterLayoutPageTemplateEntryERC, null,
 				serviceContext);
 
 			JSONPortletResponseUtil.writeJSON(

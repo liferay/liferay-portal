@@ -88,7 +88,8 @@ public class EditSEOMVCActionCommand extends BaseMVCActionCommand {
 			layout.getStyleBookEntryERC(), layout.getStyleBookEntryScopeERC(),
 			layout.getFaviconFileEntryERC(),
 			layout.getFaviconFileEntryScopeERC(),
-			layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+			layout.getMasterLayoutPageTemplateEntryERC(),
+			layout.getMasterLayoutPageTemplateEntryScopeERC(), serviceContext);
 
 		boolean canonicalURLEnabled = ParamUtil.getBoolean(
 			actionRequest, "canonicalURLEnabled");

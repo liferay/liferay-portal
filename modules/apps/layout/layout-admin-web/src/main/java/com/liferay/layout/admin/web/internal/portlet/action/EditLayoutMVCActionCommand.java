@@ -130,7 +130,9 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 				layout.getStyleBookEntryScopeERC(),
 				layout.getFaviconFileEntryERC(),
 				layout.getFaviconFileEntryScopeERC(),
-				layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+				layout.getMasterLayoutPageTemplateEntryERC(),
+				layout.getMasterLayoutPageTemplateEntryScopeERC(),
+				serviceContext);
 
 			UnicodeProperties formTypeSettingsUnicodeProperties =
 				PropertiesParamUtil.getProperties(
@@ -157,6 +159,7 @@ public class EditLayoutMVCActionCommand extends BaseMVCActionCommand {
 					draftLayout.getFaviconFileEntryERC(),
 					draftLayout.getFaviconFileEntryScopeERC(),
 					draftLayout.getMasterLayoutPageTemplateEntryERC(),
+					draftLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 					serviceContext);
 			}
 

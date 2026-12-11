@@ -2894,7 +2894,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 				layout.getStyleBookEntryScopeERC(),
 				pageJSONObject.getString("faviconFileEntryERC"),
 				pageJSONObject.getString("faviconFileEntryScopeERC"),
-				layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+				layout.getMasterLayoutPageTemplateEntryERC(),
+				layout.getMasterLayoutPageTemplateEntryScopeERC(),
+				serviceContext);
 
 			_layoutLocalService.updateTypeSettings(
 				layout, unicodeProperties.toString());
@@ -6408,10 +6410,11 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (layoutPageTemplateEntry != null) {
 				draftLayout =
-					_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+					_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 						draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
 						draftLayout.getLayoutId(),
-						layoutPageTemplateEntry.getExternalReferenceCode());
+						layoutPageTemplateEntry.getExternalReferenceCode(),
+						StringPool.BLANK);
 			}
 		}
 

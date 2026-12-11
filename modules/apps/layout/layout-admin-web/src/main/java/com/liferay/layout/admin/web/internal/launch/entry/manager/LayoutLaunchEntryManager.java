@@ -283,6 +283,7 @@ public class LayoutLaunchEntryManager implements LaunchEntryManager {
 				baseLayout.getTypeSettings(), true, true,
 				Collections.emptyMap(),
 				baseLayout.getMasterLayoutPageTemplateEntryERC(),
+				baseLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 				serviceContext);
 		}
 		finally {

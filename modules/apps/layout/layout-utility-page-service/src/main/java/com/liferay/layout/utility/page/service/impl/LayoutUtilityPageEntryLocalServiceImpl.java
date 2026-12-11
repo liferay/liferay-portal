@@ -75,6 +75,7 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 			String externalReferenceCode, long userId, long groupId, long plid,
 			long previewFileEntryId, boolean defaultLayoutUtilityPageEntry,
 			String name, String type, String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -109,6 +110,7 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 			Layout layout = _addLayout(
 				layoutUtilityPageEntry.getExternalReferenceCode() + "-layout",
 				userId, groupId, name, masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC,
 				defaultLayoutUtilityPageEntry, serviceContext);
 
 			if (layout != null) {
@@ -168,6 +170,7 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 			sourceLayoutUtilityPageEntry.getName());
 
 		String masterLayoutPageTemplateEntryERC = null;
+		String masterLayoutPageTemplateEntryScopeERC = null;
 
 		Layout layout = _layoutLocalService.fetchLayout(
 			sourceLayoutUtilityPageEntry.getPlid());
@@ -175,13 +178,16 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 		if (layout != null) {
 			masterLayoutPageTemplateEntryERC =
 				layout.getMasterLayoutPageTemplateEntryERC();
+			masterLayoutPageTemplateEntryScopeERC =
+				layout.getMasterLayoutPageTemplateEntryScopeERC();
 		}
 
 		LayoutUtilityPageEntry targetLayoutUtilityPageEntry =
 			addLayoutUtilityPageEntry(
 				null, userId, groupId, 0, 0, false, name,
 				sourceLayoutUtilityPageEntry.getType(),
-				masterLayoutPageTemplateEntryERC, serviceContext);
+				masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 		long previewFileEntryId = _copyPreviewFileEntryId(
 			targetLayoutUtilityPageEntry.getLayoutUtilityPageEntryId(),
@@ -402,7 +408,9 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 			draftLayout.getStyleBookEntryScopeERC(),
 			draftLayout.getFaviconFileEntryERC(),
 			draftLayout.getFaviconFileEntryScopeERC(),
-			draftLayout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+			draftLayout.getMasterLayoutPageTemplateEntryERC(),
+			draftLayout.getMasterLayoutPageTemplateEntryScopeERC(),
+			serviceContext);
 
 		Layout layout = _layoutLocalService.getLayout(
 			layoutUtilityPageEntry.getPlid());
@@ -416,7 +424,8 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 			layout.getStyleBookEntryERC(), layout.getStyleBookEntryScopeERC(),
 			layout.getFaviconFileEntryERC(),
 			layout.getFaviconFileEntryScopeERC(),
-			layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+			layout.getMasterLayoutPageTemplateEntryERC(),
+			layout.getMasterLayoutPageTemplateEntryScopeERC(), serviceContext);
 
 		return layoutUtilityPageEntry;
 	}
@@ -424,7 +433,8 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 	private Layout _addLayout(
 			String externalReferenceCode, long userId, long groupId,
 			String name, String masterLayoutPageTemplateEntryERC,
-			boolean published, ServiceContext serviceContext)
+			String masterLayoutPageTemplateEntryScopeERC, boolean published,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		Map<Locale, String> titleMap = Collections.singletonMap(
@@ -462,7 +472,8 @@ public class LayoutUtilityPageEntryLocalServiceImpl
 				externalReferenceCode),
 			userId, groupId, false, 0, 0, 0, titleMap, titleMap, null, null,
 			null, LayoutConstants.TYPE_UTILITY, typeSettings, true, true,
-			new HashMap<>(), masterLayoutPageTemplateEntryERC, serviceContext);
+			new HashMap<>(), masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 		Layout draftLayout = layout.fetchDraftLayout();
 

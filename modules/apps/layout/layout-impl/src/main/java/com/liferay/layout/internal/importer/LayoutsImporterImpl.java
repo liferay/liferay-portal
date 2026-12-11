@@ -1820,7 +1820,7 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 				layoutUtilityPageEntry =
 					_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 						externalReferenceCode, groupId, 0, 0, false, name, type,
-						null, serviceContext);
+						null, null, serviceContext);
 
 				added = true;
 			}

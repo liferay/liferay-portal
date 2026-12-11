@@ -9,6 +9,7 @@ import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.admin.web.internal.handler.LayoutUtilityPageEntryPortalExceptionRequestHandlerUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -94,19 +95,26 @@ public class AddLayoutUtilityPageEntryMVCActionCommand
 			_layoutPageTemplateEntryLocalService.
 				fetchLayoutPageTemplateEntryByPlid(masterLayoutPlid);
 
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			actionRequest);
+
 		String masterLayoutPageTemplateEntryERC = null;
+		String masterLayoutPageTemplateEntryScopeERC = null;
 
 		if (masterLayoutPageTemplateEntry != null) {
 			masterLayoutPageTemplateEntryERC =
 				masterLayoutPageTemplateEntry.getExternalReferenceCode();
+			masterLayoutPageTemplateEntryScopeERC =
+				LayoutPageTemplateEntryUtil.getScopeERC(
+					LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+						serviceContext.getScopeGroupId(),
+						masterLayoutPageTemplateEntry));
 		}
-
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			actionRequest);
 
 		return _layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 			null, serviceContext.getScopeGroupId(), 0, 0, false, name, type,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	private String _getRedirectURL(

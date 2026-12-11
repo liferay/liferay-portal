@@ -137,7 +137,7 @@ public class LayoutUtil {
 				groupId, privateLayout, parentLayoutId, 0, 0, nameMap, titleMap,
 				descriptionMap, keywordsMap, robotsMap, type,
 				typeSettingsUnicodeProperties.toString(), hidden, system,
-				friendlyURLMap, null, serviceContext);
+				friendlyURLMap, null, null, serviceContext);
 
 			return LayoutLocalServiceUtil.updateStatus(
 				serviceContext.getUserId(), layout.getPlid(), status,
@@ -233,7 +233,8 @@ public class LayoutUtil {
 			groupId, privateLayout, parentLayoutId, 0, 0, nameMap, titleMap,
 			descriptionMap, keywordsMap, robotsMap, type,
 			typeSettingsUnicodeProperties.toString(), hidden, system,
-			friendlyURLMap, masterLayoutPageTemplateEntryERC, serviceContext);
+			friendlyURLMap, masterLayoutPageTemplateEntryERC, null,
+			serviceContext);
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
@@ -321,7 +322,7 @@ public class LayoutUtil {
 		return LayoutServiceUtil.addLayout(
 			externalReferenceCode, groupId, privateLayout, parentLayoutId,
 			nameMap, null, null, null, null, type, typeSettings,
-			hiddenFromNavigation, friendlyURLMap, null, serviceContext);
+			hiddenFromNavigation, friendlyURLMap, null, null, serviceContext);
 	}
 
 	public static Layout addPortletLayout(
@@ -349,7 +350,7 @@ public class LayoutUtil {
 			externalReferenceCode, groupId, privateLayout, parentLayoutId,
 			nameMap, titleMap, descriptionMap, keywordsMap, robotsMap,
 			LayoutConstants.TYPE_PORTLET, typeSettings, hiddenFromNavigation,
-			friendlyURLMap, null, serviceContext);
+			friendlyURLMap, null, null, serviceContext);
 
 		layout = updateLayout(
 			cetManager, null, infoItemServiceRegistry, layout,
@@ -462,8 +463,9 @@ public class LayoutUtil {
 				layout.getStyleBookEntryScopeERC(),
 				layout.getFaviconFileEntryERC(),
 				layout.getFaviconFileEntryScopeERC(),
-				layout.getMasterLayoutPageTemplateEntryERC(), friendlyURLMap,
-				serviceContext);
+				layout.getMasterLayoutPageTemplateEntryERC(),
+				layout.getMasterLayoutPageTemplateEntryScopeERC(),
+				friendlyURLMap, serviceContext);
 		}
 
 		PageSpecification[] sortedContentPageSpecifications =
@@ -574,7 +576,7 @@ public class LayoutUtil {
 
 		layout = _updateLayout(
 			layout, nameMap, null, null, null, null, null, null, null, null,
-			null, friendlyURLMap, serviceContext);
+			null, null, friendlyURLMap, serviceContext);
 
 		UnicodeProperties layoutTypeSettingsUnicodeProperties =
 			layout.getTypeSettingsProperties();
@@ -1257,23 +1259,10 @@ public class LayoutUtil {
 			faviconFileEntryERC, faviconFileEntryScopeERC,
 			masterLayoutPageTemplateEntryReference.
 				getMasterLayoutPageTemplateEntryERC(),
-			friendlyURLMap, serviceContext);
-
-		String masterLayoutPageTemplateEntryScopeERC = GetterUtil.getString(
-			masterLayoutPageTemplateEntryReference.
-				getMasterLayoutPageTemplateEntryScopeERC());
-
-		if (!Objects.equals(
-				layout.getMasterLayoutPageTemplateEntryScopeERC(),
-				masterLayoutPageTemplateEntryScopeERC)) {
-
-			layout = LayoutLocalServiceUtil.updateMasterLayoutPageTemplateEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(),
+			GetterUtil.getString(
 				masterLayoutPageTemplateEntryReference.
-					getMasterLayoutPageTemplateEntryERC(),
-				masterLayoutPageTemplateEntryScopeERC);
-		}
+					getMasterLayoutPageTemplateEntryScopeERC()),
+			friendlyURLMap, serviceContext);
 
 		layout = LayoutLocalServiceUtil.updateIconImage(
 			layout.getPlid(), _getIconImageByteArray(settings));
@@ -1288,6 +1277,7 @@ public class LayoutUtil {
 			String styleBookEntryERC, String styleBookEntryScopeERC,
 			String faviconFileEntryERC, String faviconFileEntryScopeERC,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			Map<Locale, String> friendlyURLMap, ServiceContext serviceContext)
 		throws Exception {
 
@@ -1308,7 +1298,7 @@ public class LayoutUtil {
 			friendlyURLMap, layout.getIconImage(), null, styleBookEntryERC,
 			styleBookEntryScopeERC, faviconFileEntryERC,
 			faviconFileEntryScopeERC, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	private static Layout _updateLookAndFeel(Layout layout, Settings settings)

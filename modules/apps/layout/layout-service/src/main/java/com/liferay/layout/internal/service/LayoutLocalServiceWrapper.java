@@ -1834,7 +1834,7 @@ public class LayoutLocalServiceWrapper
 				imageBytes = image.getTextObj();
 			}
 
-			Layout layout = updateLayout(
+			return updateLayout(
 				_targetLayout.getGroupId(), _targetLayout.isPrivateLayout(),
 				_targetLayout.getLayoutId(),
 				_getTypeSettings(_sourceLayout, _targetLayout), imageBytes,
@@ -1843,23 +1843,9 @@ public class LayoutLocalServiceWrapper
 				_sourceLayout.getStyleBookEntryScopeERC(),
 				_sourceLayout.getCss(), _sourceLayout.getFaviconFileEntryERC(),
 				_sourceLayout.getFaviconFileEntryScopeERC(),
-				_sourceLayout.getMasterLayoutPageTemplateEntryERC());
-
-			String masterLayoutPageTemplateEntryScopeERC =
-				_getMasterLayoutPageTemplateEntryScopeERC();
-
-			if (StringUtil.equals(
-					GetterUtil.getString(masterLayoutPageTemplateEntryScopeERC),
-					layout.getMasterLayoutPageTemplateEntryScopeERC())) {
-
-				return layout;
-			}
-
-			return updateMasterLayoutPageTemplateEntry(
-				layout.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(),
-				layout.getMasterLayoutPageTemplateEntryERC(),
-				masterLayoutPageTemplateEntryScopeERC);
+				_sourceLayout.getMasterLayoutPageTemplateEntryERC(),
+				GetterUtil.getString(
+					_getMasterLayoutPageTemplateEntryScopeERC()));
 		}
 
 		private CopyLayoutCallable(

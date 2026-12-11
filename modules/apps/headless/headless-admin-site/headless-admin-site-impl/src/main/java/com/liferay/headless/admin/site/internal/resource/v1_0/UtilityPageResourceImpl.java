@@ -383,7 +383,7 @@ public class UtilityPageResourceImpl
 					utilityPage.getThumbnailURLReference(),
 					contextUser.getUserId()),
 				GetterUtil.getBoolean(utilityPage.getMarkedAsDefault()),
-				utilityPage.getName(), type, null, serviceContext);
+				utilityPage.getName(), type, null, null, serviceContext);
 
 		return _utilityPageDTOConverter.toDTO(
 			DTOConverterContextUtil.getDTOConverterContext(

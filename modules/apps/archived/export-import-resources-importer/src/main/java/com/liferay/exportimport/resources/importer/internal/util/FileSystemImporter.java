@@ -1372,7 +1372,7 @@ public class FileSystemImporter extends BaseImporter {
 					layout.getDescriptionMap(), layout.getKeywordsMap(),
 					layout.getRobotsMap(), type, hidden, friendlyURLMap,
 					layout.getIconImage(), null, null, null, null, null, null,
-					serviceContext);
+					null, serviceContext);
 			}
 
 			if (Validator.isNotNull(themeId) ||

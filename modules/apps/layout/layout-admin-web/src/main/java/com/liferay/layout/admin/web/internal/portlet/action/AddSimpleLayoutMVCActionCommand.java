@@ -119,7 +119,7 @@ public class AddSimpleLayoutMVCActionCommand
 				null, groupId, privateLayout, parentLayoutId, nameMap,
 				new HashMap<>(), new HashMap<>(), new HashMap<>(),
 				new HashMap<>(), type, typeSettingsUnicodeProperties.toString(),
-				false, new HashMap<>(), masterLayoutPageTemplateEntryERC,
+				false, new HashMap<>(), masterLayoutPageTemplateEntryERC, null,
 				serviceContext);
 
 			if (!Objects.equals(type, LayoutConstants.TYPE_CONTENT)) {

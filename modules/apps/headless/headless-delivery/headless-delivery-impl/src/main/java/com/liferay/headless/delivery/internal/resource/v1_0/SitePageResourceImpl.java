@@ -433,7 +433,7 @@ public class SitePageResourceImpl
 			descriptionMap, keywordsMap, robotsMap,
 			LayoutConstants.TYPE_CONTENT,
 			typeSettingsUnicodeProperties.toString(), hidden, friendlyUrlMap,
-			null, serviceContext);
+			null, null, serviceContext);
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 

@@ -285,9 +285,10 @@ public class CMSPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 			return;
 		}
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(),
+			StringPool.BLANK);
 	}
 
 	private void _setResourcePermissions(Layout layout) throws PortalException {
