@@ -315,10 +315,10 @@ public class ViewObjectEntriesDisplayContext {
 	}
 
 	private String _getNestedFieldsQueryString() {
+		List<String> objectFieldNames = null;
+
 		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
 			_objectDefinition.getObjectDefinitionId());
-
-		List<String> objectFieldNames = null;
 
 		if (objectView != null) {
 			objectFieldNames = TransformUtil.transform(
