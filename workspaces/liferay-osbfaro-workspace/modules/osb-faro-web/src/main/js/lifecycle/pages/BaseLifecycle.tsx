@@ -72,15 +72,7 @@ const LifecycleOverview = () => {
 	return <OverviewSection loading={overviewLoading} metrics={overviewData} />;
 };
 
-interface ILifecycleStagesSectionProps {
-	description?: string;
-	name?: string;
-}
-
-const LifecycleStagesSection = ({
-	description,
-	name,
-}: ILifecycleStagesSectionProps) => {
+const LifecycleStagesSection = () => {
 	const {groupId} = usePageConfig();
 
 	const {filters, lifecycleId} = useLifecycle();
@@ -104,10 +96,8 @@ const LifecycleStagesSection = ({
 
 	return (
 		<LifecycleChart
-			description={description}
 			error={!!stagesError}
 			loading={stagesLoading}
-			name={name}
 			stages={stagesData}
 		/>
 	);
@@ -415,10 +405,7 @@ const BaseLifecycle = () => {
 						<>
 							<LifecycleOverview />
 
-							<LifecycleStagesSection
-								description={lifecycle.description}
-								name={lifecycle.name}
-							/>
+							<LifecycleStagesSection />
 
 							<LifecycleAccounts />
 						</>

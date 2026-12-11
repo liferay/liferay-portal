@@ -91,31 +91,11 @@ const getStageNames = (container: HTMLElement) =>
 	).map((element) => element.textContent);
 
 describe('LifecycleChart', () => {
-	it('should title the card with the lifecycle name and description', () => {
-		renderChart({
-			description: 'Lifecycle for marketing-qualified accounts',
-			name: 'Growth and Retention Hub',
-			stages: sampleStages,
-		});
+	it('should show the fixed title and description once the stages load', () => {
+		renderChart({stages: sampleStages});
 
-		expect(
-			screen.getByText('Growth and Retention Hub')
-		).toBeInTheDocument();
-		expect(
-			screen.getByText('Lifecycle for marketing-qualified accounts')
-		).toBeInTheDocument();
-	});
-
-	it('should show only the lifecycle name when it has no description', () => {
-		renderChart({
-			name: 'Growth and Retention Hub',
-			stages: sampleStages,
-		});
-
-		expect(
-			screen.getByText('Growth and Retention Hub')
-		).toBeInTheDocument();
-		expect(screen.queryByText(/the distribution of accounts/i)).toBeNull();
+		expect(screen.getByText(/^accounts.by.stage$/i)).toBeInTheDocument();
+		expect(screen.getByText(/account.distribution/i)).toBeInTheDocument();
 	});
 
 	it('should render a loading spinner while the request is in flight', () => {
@@ -126,6 +106,8 @@ describe('LifecycleChart', () => {
 			container.querySelector('.loading-root')?.closest('.card')
 		).toHaveStyle({minHeight: '432px'});
 		expect(queryByText(/^aware$/i)).toBeNull();
+		expect(queryByText(/^accounts.by.stage$/i)).toBeNull();
+		expect(queryByText(/account.distribution/i)).toBeNull();
 	});
 
 	it('should not reserve the loading height once the stages arrive', () => {
@@ -142,17 +124,16 @@ describe('LifecycleChart', () => {
 		expect(
 			screen.getByText(/no lifecycle data available/i)
 		).toBeInTheDocument();
+		expect(screen.getByText(/^accounts.by.stage$/i)).toBeInTheDocument();
+		expect(screen.getByText(/account.distribution/i)).toBeInTheDocument();
 		expect(container.querySelector('.stage-metrics')).toBeNull();
 	});
 
 	it('should render nothing when the lifecycle has no stages', () => {
-		const {container} = renderChart({
-			name: 'Growth and Retention Hub',
-			stages: [],
-		});
+		const {container} = renderChart({stages: []});
 
 		expect(screen.queryByText(/lifecycle stages/i)).toBeNull();
-		expect(screen.queryByText('Growth and Retention Hub')).toBeNull();
+		expect(screen.queryByText(/^accounts.by.stage$/i)).toBeNull();
 		expect(container.querySelector('.card')).toBeNull();
 	});
 
