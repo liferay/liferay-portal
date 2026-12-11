@@ -150,6 +150,8 @@ public class ContentEditorToolbarComponentSectionFragmentRenderer
 					themeDisplay.getTimeZone());
 			}
 		).put(
+			"externalReferenceCode", objectEntry.getExternalReferenceCode()
+		).put(
 			"getPreviewDataURL",
 			StringBundler.concat(
 				themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
@@ -205,6 +207,15 @@ public class ContentEditorToolbarComponentSectionFragmentRenderer
 				Constants.ADD,
 				ParamUtil.getString(httpServletRequest, Constants.CMD))
 		).put(
+			"objectDefinitionName",
+			() -> {
+				if (objectDefinition == null) {
+					return null;
+				}
+
+				return objectDefinition.getName();
+			}
+		).put(
 			"objectFields",
 			() -> {
 				if (objectDefinition == null) {
@@ -224,6 +235,8 @@ public class ContentEditorToolbarComponentSectionFragmentRenderer
 						).put(
 							"label",
 							objectField.getLabel(themeDisplay.getLocale())
+						).put(
+							"localized", objectField.isLocalized()
 						).put(
 							"name", objectField.getName()
 						);
