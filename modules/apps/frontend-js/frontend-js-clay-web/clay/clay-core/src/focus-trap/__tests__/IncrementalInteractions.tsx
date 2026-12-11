@@ -14,19 +14,31 @@ import {Button, FocusTrap} from '../../';
 type Props = {
 	active?: boolean;
 	enableSecondButtonRef?: boolean;
+	keepTriggerUsable?: boolean;
 };
 
 function Component({
 	active: initialActive = false,
 	enableSecondButtonRef = false,
+	keepTriggerUsable = false,
 }: Props) {
 	const [active, setActive] = useState(initialActive);
 	const secondButtonRef = useRef<HTMLButtonElement>(null);
+	const triggerRef = useRef<HTMLButtonElement>(null);
 
 	return (
 		<>
-			<Button onClick={() => setActive(true)}>Active Trap</Button>
-			<FocusTrap active={active} focusElementRef={secondButtonRef}>
+			<Button onClick={() => setActive(true)} ref={triggerRef}>
+				Active Trap
+			</Button>
+
+			<p>Page element</p>
+
+			<FocusTrap
+				active={active}
+				focusElementRef={secondButtonRef}
+				keepUsableOutside={keepTriggerUsable ? [triggerRef] : undefined}
+			>
 				<Button>First Button</Button>
 
 				<Button {...(enableSecondButtonRef && {ref: secondButtonRef})}>
@@ -76,5 +88,39 @@ describe('FocusTrap incremental interactions', () => {
 		userEvent.tab();
 
 		expect(screen.getByText('First Button')).toHaveFocus();
+	});
+
+	describe('keepUsableOutside', () => {
+		it('keeps the listed element out of the page lock', () => {
+			render(<Component active keepTriggerUsable />);
+
+			const trigger = screen.getByText('Active Trap');
+
+			expect(trigger.closest('[aria-hidden="true"]')).toBeNull();
+			expect(trigger.closest('[inert]')).toBeNull();
+
+			const pageElement = screen.getByText('Page element');
+
+			expect(
+				pageElement.closest('[aria-hidden="true"], [inert]')
+			).not.toBeNull();
+		});
+
+		it('keeps focus within trap', () => {
+			render(<Component active keepTriggerUsable />);
+
+			const trigger = screen.getByText('Active Trap');
+
+			expect(screen.getByText('First Button')).toHaveFocus();
+
+			userEvent.tab();
+
+			expect(screen.getByText('Second Button')).toHaveFocus();
+
+			userEvent.tab();
+
+			expect(screen.getByText('First Button')).toHaveFocus();
+			expect(trigger).not.toHaveFocus();
+		});
 	});
 });

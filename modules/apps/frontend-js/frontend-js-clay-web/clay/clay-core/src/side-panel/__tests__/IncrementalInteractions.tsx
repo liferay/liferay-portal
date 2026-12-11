@@ -31,17 +31,20 @@ function Example({
 	closeOnEscape,
 	defaultOpen = false,
 	fullHeight = false,
+	keepTriggerUsable = false,
 	position,
 }: {
 	backdrop?: boolean;
 	closeOnEscape?: boolean;
 	defaultOpen?: boolean;
 	fullHeight?: boolean;
+	keepTriggerUsable?: boolean;
 	position?: 'absolute' | 'fixed';
 }) {
 	const [open, setOpen] = useState(defaultOpen);
 
 	const ref = useRef(null);
+	const triggerRef = useRef<HTMLButtonElement>(null);
 
 	return (
 		<Provider spritemap="icons.svg">
@@ -49,6 +52,7 @@ function Example({
 				aria-controls="sidepanel"
 				aria-pressed={open}
 				onClick={() => setOpen(!open)}
+				ref={triggerRef}
 			>
 				Open
 			</Button>
@@ -61,6 +65,9 @@ function Example({
 					containerRef={ref}
 					fullHeight={fullHeight}
 					id="sidepanel"
+					keepUsableOutside={
+						keepTriggerUsable ? [triggerRef] : undefined
+					}
 					onOpenChange={setOpen}
 					open={open}
 					position={position}
@@ -280,6 +287,28 @@ describe('SidePanel incremental interactions', () => {
 		await waitFor(() => {
 			expect(panel).toHaveAttribute('inert');
 		});
+	});
+
+	it('passes the elements kept usable outside to the focus trap', async () => {
+		const {getAllByRole, getByRole} = render(
+			<Example backdrop keepTriggerUsable />
+		);
+
+		const [button] = getAllByRole('button');
+		const panel = getByRole('complementary');
+
+		userEvent.click(button!);
+
+		await waitFor(() => {
+			expect(panel).not.toHaveAttribute('inert');
+		});
+
+		expect(mockFocusTrap).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				active: true,
+				keepUsableOutside: [{current: button}],
+			})
+		);
 	});
 
 	it('runs the full height from the top', () => {
