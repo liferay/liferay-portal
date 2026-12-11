@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -27,8 +28,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
 import org.osgi.service.component.runtime.ServiceComponentRuntime;
 import org.osgi.service.component.runtime.dto.ComponentDescriptionDTO;
 import org.osgi.util.promise.Promise;
@@ -51,12 +50,12 @@ public class LayoutModelListenerTest {
 
 		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
 
-		Bundle bundle = FrameworkUtil.getBundle(LayoutModelListenerTest.class);
-
 		ComponentDescriptionDTO componentDescriptionDTO =
 			_serviceComponentRuntime.getComponentDescriptionDTO(
 				BundleUtil.getBundle(
-					bundle.getBundleContext(), "com.liferay.layout.impl"),
+					BundleContextTestUtil.getBundleContext(
+						LayoutModelListenerTest.class),
+					"com.liferay.layout.impl"),
 				"com.liferay.layout.internal.search." +
 					"LayoutModelSearchConfigurator");
 
