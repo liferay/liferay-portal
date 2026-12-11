@@ -214,24 +214,28 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			).addExpectedMessage(
 				"Iterate over \"_names.reversed()\" instead of reversing " +
 					"\"_names\" in place",
-				94
+				84
 			).addExpectedMessage(
-				"Iterate over \"reversedNames.reversed()\" instead of " +
-					"reversing \"reversedNames\" in place",
+				"Iterate over \"names.reversed()\" instead of reversing " +
+					"\"names\" in place",
+				140
+			).addExpectedMessage(
+				"Iterate over \"names.reversed()\" instead of reversing " +
+					"\"names\" in place",
 				149
-			).addExpectedMessage(
-				"Iterate over \"names.reversed()\" instead of reversing " +
-					"\"names\" in place",
-				173
-			).addExpectedMessage(
-				"Iterate over \"names.reversed()\" instead of reversing " +
-					"\"names\" in place",
-				182
 			).addExpectedMessage(
 				"Iterate over \"reversedNamesWithoutDuplicateOrBlankValues" +
 					"List.reversed()\" instead of reversing \"reversedNames" +
 						"WithoutDuplicateOrBlankValuesList\" in place",
-				196
+				163
+			).addExpectedMessage(
+				"Iterate over \"sortedNames.reversed()\" instead of " +
+					"reversing \"sortedNames\" in place",
+				185
+			).addExpectedMessage(
+				"Iterate over \"names.reversed()\" instead of reversing " +
+					"\"names\" in place",
+				198
 			));
 	}
 

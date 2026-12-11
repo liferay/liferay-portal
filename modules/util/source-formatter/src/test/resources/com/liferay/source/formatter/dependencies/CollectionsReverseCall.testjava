@@ -72,17 +72,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 	}
 
-	public void method7(List<String> names, String prefix) {
-		Collections.reverse(names);
-
-		for (String name : names) {
-			_print(prefix + name);
-		}
-
-		_names.addAll(names);
-	}
-
-	public void method8(List<String> names) {
+	public void method7(List<String> names) {
 		Collections.reverse(names);
 
 		for (String name : names) {
@@ -90,7 +80,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 	}
 
-	public void method9() {
+	public void method8() {
 		Collections.reverse(_names);
 
 		for (String name : _names) {
@@ -98,17 +88,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 	}
 
-	public void method10(String prefix) {
-		Collections.reverse(_names);
-
-		for (String name : _names) {
-			_print(prefix + name);
-		}
-
-		_print(_names.toString());
-	}
-
-	public List<String> method11(List<String> names) {
+	public List<String> method9(List<String> names) {
 		Collections.reverse(names);
 
 		_print(names.toString());
@@ -116,7 +96,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		return names;
 	}
 
-	public void method12(List<String> names, int count) {
+	public void method10(List<String> names, int count) {
 		for (List<String> reversedNames = new ArrayList<>(names);
 			 reversedNames.size() < count;) {
 
@@ -130,7 +110,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 	}
 
-	public void method13(List<String> names, List<String> prefixes) {
+	public void method11(List<String> names, List<String> prefixes) {
 		prefixes.forEach(
 			prefix -> {
 				Collections.reverse(names);
@@ -141,20 +121,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 			});
 	}
 
-	public void method14(List<String> names, List<String> prefixes) {
-		prefixes.forEach(
-			prefix -> {
-				List<String> reversedNames = new ArrayList<>(names);
-
-				Collections.reverse(reversedNames);
-
-				for (String reversedName : reversedNames) {
-					_print(prefix + reversedName);
-				}
-			});
-	}
-
-	public Runnable method15(List<String> names) {
+	public Runnable method12(List<String> names) {
 		return new Runnable() {
 
 			@Override
@@ -169,7 +136,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		};
 	}
 
-	public void method16(List<String> names) {
+	public void method13(List<String> names) {
 		Collections.reverse(names);
 
 		for (String name : names) {
@@ -177,7 +144,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 	}
 
-	public void method17(List<List<String>> namesList) {
+	public void method14(List<List<String>> namesList) {
 		for (List<String> names : namesList) {
 			Collections.reverse(names);
 
@@ -187,7 +154,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 	}
 
-	public void method18(List<String> names, List<String> prefixes) {
+	public void method15(List<String> names, List<String> prefixes) {
 		prefixes.forEach(
 			prefix -> {
 				List<String> reversedNamesWithoutDuplicateOrBlankValuesList =
@@ -204,7 +171,7 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 			});
 	}
 
-	public void method19() {
+	public void method16() {
 		Collections.reverse(names);
 
 		for (String name : names) {
@@ -212,6 +179,29 @@ public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 		}
 
 		_print(super.names.toString());
+	}
+
+	public void method17(List<String> sortedNames) {
+		Collections.reverse(sortedNames);
+
+		for (String sortedName : sortedNames) {
+			_print(sortedName);
+		}
+
+		_print(sortedNames());
+	}
+
+	public void method18(
+		BaseCollectionsReverseCall baseCollectionsReverseCall,
+		List<String> names) {
+
+		Collections.reverse(names);
+
+		for (String name : names) {
+			_print(name);
+		}
+
+		_print(baseCollectionsReverseCall.names.toString());
 	}
 
 	private void _print(String s) {
