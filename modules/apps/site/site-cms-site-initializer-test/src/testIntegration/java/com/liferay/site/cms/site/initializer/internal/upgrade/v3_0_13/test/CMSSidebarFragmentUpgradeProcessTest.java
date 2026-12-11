@@ -89,7 +89,9 @@ public class CMSSidebarFragmentUpgradeProcessTest {
 		}
 
 		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
-			_upgradeStepRegistrator, _CLASS_NAME);
+			_upgradeStepRegistrator,
+			"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_13." +
+				"CMSSidebarFragmentUpgradeProcess");
 
 		upgradeProcess.upgrade();
 
@@ -110,12 +112,12 @@ public class CMSSidebarFragmentUpgradeProcessTest {
 		List<FragmentEntryLink> fragmentEntryLinks =
 			_getCMSSidebarFragmentEntryLinks(layout);
 
-		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
-
 		Assert.assertEquals(
 			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 
 		LayoutStructure layoutStructure = _getLayoutStructure(layout);
+
+		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
 
 		LayoutStructureItem layoutStructureItem =
 			layoutStructure.getLayoutStructureItemByFragmentEntryLinkId(
@@ -209,10 +211,6 @@ public class CMSSidebarFragmentUpgradeProcessTest {
 
 		return layouts;
 	}
-
-	private static final String _CLASS_NAME =
-		"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_13." +
-			"CMSSidebarFragmentUpgradeProcess";
 
 	private static Company _company;
 

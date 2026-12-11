@@ -136,7 +136,7 @@ public class CMSSidebarFragmentUpgradeProcess extends UpgradeProcess {
 		}
 
 		for (String layoutPageTemplateEntryKey :
-				_LAYOUT_PAGE_TEMPLATE_ENTRY_KEYS) {
+				new String[] {"cms-master", "cms-space-master"}) {
 
 			LayoutPageTemplateEntry layoutPageTemplateEntry =
 				_layoutPageTemplateEntryLocalService.
@@ -214,10 +214,6 @@ public class CMSSidebarFragmentUpgradeProcess extends UpgradeProcess {
 				layout.getUserId(), layout.getGroupId(), layout.getPlid(),
 				segmentsExperienceId, layoutStructure.toString());
 	}
-
-	private static final String[] _LAYOUT_PAGE_TEMPLATE_ENTRY_KEYS = {
-		"cms-master", "cms-space-master"
-	};
 
 	private final CompanyLocalService _companyLocalService;
 	private final FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
