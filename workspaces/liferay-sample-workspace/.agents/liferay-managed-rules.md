@@ -15,7 +15,7 @@ Before answering, identify three things:
 
 1. **Workspace root**: the directory containing `gradle.properties` and `settings.gradle`. If neither exists, the user has not initialized a workspace; invoke the `liferay-managed-workspace-init` skill.
 
-1. **DXP version**: read `liferay.workspace.product` from `gradle.properties`. Quarterly releases (`-Qx`) and 7.4 lines use the modern path (Client Extensions, Objects, Fragments). Versions below 7.4 use legacy OSGi modules. **This pack is the same for every release**, so a 2026.Q1 workspace reads text verified on later quarters. Each skill states a release difference where it describes the feature ("on 2026.Q1 and 2026.Q2", or a heading prefixed `DXP 2026.Q3+:`); compare it with this version before acting. A `Verified on 2026.QN` note means unverified on any earlier quarter, and `Verified on 2026.Q2.7` means that patch only. "From source" means read from master source, not run.
+1. **DXP version**: read `liferay.workspace.product` from `gradle.properties`. Quarterly releases (`-Qx`) and 7.4 lines use the modern path (Client Extensions, Objects, Fragments). Versions below 7.4 use legacy OSGi modules. **This pack is the same for every release**, so a 2026.Q1 workspace reads text verified on later quarters. Each skill states a release difference where it describes the feature ("on 2026.Q1 and 2026.Q2", or a heading prefixed `DXP 2026.Q3+:`); compare it with this version before acting. A `Verified on 2026.QN` note means that the text was not verified on any earlier quarter, and `Verified on 2026.Q2.7` means that it was verified on that patch only. "From source" means that the text was read from the master source, not run.
 
 1. **Bundle state**: the `bundles` directory exists when `blade server init` has run. The Tomcat install lives at `bundles/tomcat*`. The active HTTP port is the `port` attribute on the `<Connector protocol="HTTP/1.1">` element in `bundles/tomcat*/conf/server.xml`. The default is 8080.
 
@@ -31,11 +31,11 @@ Before answering, identify three things:
 | Logs | `bundles/tomcat*/logs/catalina.out` and `bundles/logs/liferay.<YYYY-MM-DD>.log` |
 | Deployed bundles | `bundles/osgi/modules` and `bundles/osgi/client-extensions` |
 
-`configs/common` holds shared settings. `configs/local` is the default for development. Promotion order is `local` to `dev` to `uat` to `prod`.
+`configs/common` holds shared settings. `configs/local` is the default for development. The promotion order is `local` to `dev` to `uat` to `prod`.
 
 ## Tooling
 
-Use Blade as the primary CLI. Prefer `blade gw <task>` over invoking Gradle directly; this guarantees the workspace Gradle wrapper. Key commands:
+Use Blade as the primary CLI. Prefer `blade gw <task>` over invoking Gradle directly; this guarantees that the workspace Gradle wrapper is used. The key commands are:
 
 - `blade init` to scaffold a workspace
 - `blade server init` to download the bundle
@@ -45,13 +45,13 @@ Use Blade as the primary CLI. Prefer `blade gw <task>` over invoking Gradle dire
 
 ## AI Agent Guidelines
 
+- **CLI capability check**: before using a CLI tool to scaffold or initialize a project, verify what it supports (e.g., `blade --help`, `blade <command> --help`) rather than assuming. Do not assume a command supports a given task without checking first.
 - **Parallel execution**: when tailing logs during deployment, run the deploy command as a nonblocking background process so log watching can happen concurrently. Use whatever background execution mechanism your tool provides.
 - **Verification**: success is defined by runtime activation (`STARTED` log status), not just a successful command exit code.
-- **CLI capability check**: before using a CLI tool to scaffold or initialize a project, verify what it supports (e.g., `blade --help`, `blade <command> --help`) rather than assuming. Do not assume a command supports a given task without checking first.
 
 ## Server Restarts — Ask Once per Session
 
-Stopping a running Liferay server interrupts the user: sessions end, open editors lose work, and the MCP connection drops without reconnecting. So the **user** decides how restarts are handled, once per session.
+Stopping a running Liferay server interrupts the user: sessions end, open editors lose work, and the MCP connection drops without reconnecting. The **user** therefore decides how restarts are handled, once per session.
 
 **Covered:** any stop, restart, or kill of a running Tomcat or Liferay container — `shutdown.sh`/`startup.sh`, `blade server stop`, `docker compose down`/`restart`. It also covers anything that requires one, such as clearing `bundles/osgi/state`. **Not covered:** starting a server that is not running, when the user asked for it or a setup skill calls for it.
 
@@ -74,9 +74,9 @@ Skills that restart the server (`liferay-managed-feature-flags`, `liferay-manage
 
 ## Preflight Rule for New Code Generation
 
-Before writing the **first line** of any artifact below, load its skill. Always, and before authoring — not after something fails. Glob based autoloading does not fire on an empty workspace, so nothing else will surface these.
+Before writing the **first line** of any artifact below, load its skill. Load it every time, and before authoring rather than after something fails. Glob based autoloading does not fire on an empty workspace, so nothing else will surface these.
 
-| About to author | Load first |
+| About to Author | Load First |
 | --- | --- |
 | Object definition, field, picklist, relationship | `liferay-managed-manage-objects` |
 | Object action, notification template, workflow | `liferay-managed-manage-object-logic` |
@@ -159,14 +159,14 @@ Site building is **site initializer first**: the `siteInitializer` CET tree is t
 
 Reference cards under `rules` hold the data skills look up. Skills cite the card path explicitly. A card with `paths` frontmatter loads on its own once you read or edit a file it covers; until then, read it from `.claude/rules/<card>` when a skill cites it or the list below names the topic. A card states the **fact** and routes to the skill that holds the **procedure** — read the card, then load the skill it names.
 
-- `rules/liferay-managed-client-extension-types.md` — client extension types, their yaml, and which types may share a project
-- `rules/liferay-managed-guest-access.md` — what an anonymous visitor can and cannot read; read before building anything public
-- `rules/liferay-managed-headless-apis.md` — REST modules, base URIs, OAuth scopes
+- `rules/liferay-managed-client-extension-types.md` — client extension types, their YAML, and which types may share a project
 - `rules/liferay-managed-feature-flags-catalog.md` — flag table with defaults and dependencies
-- `rules/liferay-managed-site-initializer-format.md` — site initializer directory tree and per entity file formats
-- `rules/liferay-managed-object-actions-catalog.md` — triggers, conditions, action types
+- `rules/liferay-managed-guest-access.md` — what an anonymous visitor can and cannot read; read before building anything public
+- `rules/liferay-managed-headless-apis.md` — REST modules, base URIs, and OAuth scopes
 - `rules/liferay-managed-oauth-scopes.md` — `Liferay.*` scope strings for `oAuthApplicationHeadlessServer` blocks in CET scaffolding
+- `rules/liferay-managed-object-actions-catalog.md` — triggers, conditions, and action types
 - `rules/liferay-managed-page-types.md` — page types and their applicable APIs
+- `rules/liferay-managed-site-initializer-format.md` — site initializer directory tree and per entity file formats
 
 ## Information Sources
 
