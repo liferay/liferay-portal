@@ -87,6 +87,7 @@ export class JSONWebServicesLayoutApiHelper {
 			'masterLayoutPageTemplateEntryERC',
 			masterLayoutPageTemplateEntryERC
 		);
+		urlSearchParams.append('masterLayoutPageTemplateEntryScopeERC', '');
 
 		urlSearchParams.append('serviceContext', JSON.stringify({}));
 

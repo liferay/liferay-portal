@@ -433,7 +433,7 @@ public class CDNPurgeManagerImplTest {
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
 				LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR,
-				null, ServiceContextTestUtil.getServiceContext());
+				null, null, ServiceContextTestUtil.getServiceContext());
 
 		_testPurgeOnLayoutUpdate(
 			_layoutLocalService.getLayout(layoutUtilityPageEntry.getPlid()),

@@ -870,7 +870,7 @@ public class LayoutContentVersionLocalServiceTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(), null, null,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		_testAddLayoutContentVersionWithUnsupportedLayout(

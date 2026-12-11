@@ -117,7 +117,7 @@ public class UpdatePasswordActionTest {
 				null, serviceContext.getUserId(), group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
 				LayoutUtilityPageEntryConstants.TYPE_FORGOT_PASSWORD, null,
-				serviceContext);
+				null, serviceContext);
 
 		Layout layout = _layoutLocalService.fetchLayout(
 			layoutUtilityPageEntry.getPlid());

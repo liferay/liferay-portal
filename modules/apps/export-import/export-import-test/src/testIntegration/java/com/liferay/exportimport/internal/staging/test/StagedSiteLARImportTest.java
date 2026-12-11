@@ -399,7 +399,7 @@ public class StagedSiteLARImportTest {
 			Collections.emptyMap(), Collections.emptyMap(),
 			Collections.emptyMap(), Collections.emptyMap(),
 			LayoutConstants.TYPE_CONTENT, StringPool.BLANK, false, false,
-			Collections.emptyMap(), null,
+			Collections.emptyMap(), null, null,
 			ServiceContextTestUtil.getServiceContext(
 				_sourceGroup.getGroupId(), TestPropsValues.getUserId()));
 	}

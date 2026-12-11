@@ -451,7 +451,7 @@ public class EditLayoutDesignMVCActionCommandTest {
 			draftLayout.isHidden(), draftLayout.getFriendlyURLMap(), false,
 			null, styleBookEntry.getExternalReferenceCode(), null,
 			fileEntry.getExternalReferenceCode(), faviconFileEntryScopeERC,
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =

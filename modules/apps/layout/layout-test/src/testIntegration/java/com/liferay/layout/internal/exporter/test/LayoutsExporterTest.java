@@ -113,7 +113,7 @@ public class LayoutsExporterTest {
 				null, serviceContext.getUserId(),
 				serviceContext.getScopeGroupId(), 0, 0, false,
 				RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				serviceContext);
 
 		_layoutUtilityPageEntryId =

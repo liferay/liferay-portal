@@ -458,7 +458,7 @@ public class ExportImportPerformanceTest {
 				).build(),
 				new HashMap<>(), new HashMap<>(), new HashMap<>(),
 				new HashMap<>(), _layoutType, StringPool.BLANK, false, false,
-				new HashMap<>(), null, _serviceContext);
+				new HashMap<>(), null, null, _serviceContext);
 
 			if (Objects.equals(_layoutType, LayoutConstants.TYPE_CONTENT)) {
 				_addFragmentEntryLinks(layout);

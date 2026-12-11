@@ -632,7 +632,7 @@ public class PageSpecificationResourceTest
 			Collections.emptyMap(), Collections.emptyMap(),
 			Collections.emptyMap(), type, _getTypeSettings(), false, false,
 			Collections.emptyMap(),
-			_getMasterLayoutPageTemplateEntryERC(serviceContext),
+			_getMasterLayoutPageTemplateEntryERC(serviceContext), null,
 			serviceContext);
 	}
 
@@ -2003,7 +2003,7 @@ public class PageSpecificationResourceTest
 			layout.isHidden(), layout.getFriendlyURLMap(),
 			layout.getIconImage(), null, _getStyleBookEntryERC(serviceContext),
 			null, null, null, layout.getMasterLayoutPageTemplateEntryERC(),
-			serviceContext);
+			layout.getMasterLayoutPageTemplateEntryScopeERC(), serviceContext);
 	}
 
 	@Inject

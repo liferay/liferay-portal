@@ -90,7 +90,7 @@ public class UtilityLayoutTypeControllerTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		_layout = _layoutLocalService.getLayout(
@@ -182,10 +182,10 @@ public class UtilityLayoutTypeControllerTest {
 				WorkflowConstants.STATUS_DRAFT,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_layout.getGroupId(), _layout.isPrivateLayout(),
 			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		mockHttpServletRequest = new MockHttpServletRequest();
 

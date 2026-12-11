@@ -101,7 +101,7 @@ public class ExportImportLayoutUtilityPageTest {
 				externalReferenceCode, _serviceContext.getUserId(),
 				_serviceContext.getScopeGroupId(), 0, 0, false,
 				StringUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				_serviceContext);
 
 		_addItemsToLayout(
@@ -199,7 +199,7 @@ public class ExportImportLayoutUtilityPageTest {
 				externalReferenceCode, _serviceContext.getUserId(),
 				_serviceContext.getScopeGroupId(), 0, 0, false,
 				StringUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				_serviceContext);
 
 		_addItemsToLayout(

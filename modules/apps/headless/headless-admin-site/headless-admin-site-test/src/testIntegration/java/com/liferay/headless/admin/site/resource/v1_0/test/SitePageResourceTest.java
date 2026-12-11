@@ -859,7 +859,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			stagingLayout.getNameMap(), Collections.emptyMap(),
 			Collections.emptyMap(), Collections.emptyMap(),
 			Collections.emptyMap(), LayoutConstants.TYPE_PORTLET, null, false,
-			false, stagingLayout.getFriendlyURLMap(), null, serviceContext);
+			false, stagingLayout.getFriendlyURLMap(), null, null,
+			serviceContext);
 	}
 
 	private Layout _addLayout(
@@ -872,7 +873,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			RandomTestUtil.randomLocaleStringMap(), Collections.emptyMap(),
 			Collections.emptyMap(), Collections.emptyMap(),
 			Collections.emptyMap(), type, typeSettings, false, false,
-			Collections.emptyMap(), null, serviceContext);
+			Collections.emptyMap(), null, null, serviceContext);
 	}
 
 	private void _addStatus(

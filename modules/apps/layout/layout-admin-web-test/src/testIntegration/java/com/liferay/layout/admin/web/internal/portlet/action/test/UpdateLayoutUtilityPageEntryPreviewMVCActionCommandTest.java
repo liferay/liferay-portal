@@ -144,7 +144,7 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 				null, TestPropsValues.getUserId(), group.getGroupId(), 0,
 				previewFileEntry.getFileEntryId(), false,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null,
+				null, null,
 				ServiceContextTestUtil.getServiceContext(group.getGroupId()));
 
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(

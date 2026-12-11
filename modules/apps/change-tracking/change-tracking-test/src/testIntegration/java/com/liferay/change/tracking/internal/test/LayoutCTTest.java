@@ -1381,6 +1381,7 @@ public class LayoutCTTest {
 					layout.getFaviconFileEntryERC(),
 					layout.getFaviconFileEntryScopeERC(),
 					layout.getMasterLayoutPageTemplateEntryERC(),
+					layout.getMasterLayoutPageTemplateEntryScopeERC(),
 					serviceContext);
 			}
 		}

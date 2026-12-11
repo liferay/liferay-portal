@@ -182,7 +182,7 @@ public class LayoutUtilityPageEntryDraftLayoutUpgradeProcessTest {
 			draftLayout.getTitleMap(), draftLayout.getDescriptionMap(),
 			draftLayout.getKeywordsMap(), draftLayout.getRobotsMap(),
 			draftLayout.getType(), draftLayout.getTypeSettings(), true, true,
-			Collections.emptyMap(), null, _serviceContext);
+			Collections.emptyMap(), null, null, _serviceContext);
 	}
 
 	private LayoutUtilityPageEntry _addLayoutUtilityPageEntry(
@@ -192,7 +192,8 @@ public class LayoutUtilityPageEntryDraftLayoutUpgradeProcessTest {
 		return _layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 			externalReferenceCode, TestPropsValues.getUserId(),
 			_group.getGroupId(), 0, 0, false, RandomTestUtil.randomString(),
-			LayoutUtilityPageEntryConstants.TYPE_STATUS, null, _serviceContext);
+			LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
+			_serviceContext);
 	}
 
 	private void _runUpgrade() throws Exception {

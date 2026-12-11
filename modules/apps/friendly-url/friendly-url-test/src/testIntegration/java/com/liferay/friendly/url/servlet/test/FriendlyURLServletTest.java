@@ -894,6 +894,7 @@ public class FriendlyURLServletTest {
 			null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0, true,
 			"Maintenance Page",
 			LayoutUtilityPageEntryConstants.TYPE_SC_SERVICE_UNAVAILABLE, null,
+			null,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		MockHttpServletResponse mockHttpServletResponse =
@@ -1159,6 +1160,7 @@ public class FriendlyURLServletTest {
 			layout.getStyleBookEntryScopeERC(), layout.getFaviconFileEntryERC(),
 			layout.getFaviconFileEntryScopeERC(),
 			layout.getMasterLayoutPageTemplateEntryERC(),
+			layout.getMasterLayoutPageTemplateEntryScopeERC(),
 			ServiceContextTestUtil.getServiceContext());
 
 		mockHttpServletRequest.setAttribute(
@@ -1615,7 +1617,7 @@ public class FriendlyURLServletTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), group.getGroupId(), 0, 0,
 				true, "Create Account",
-				LayoutUtilityPageEntryConstants.TYPE_CREATE_ACCOUNT, null,
+				LayoutUtilityPageEntryConstants.TYPE_CREATE_ACCOUNT, null, null,
 				ServiceContextTestUtil.getServiceContext());
 
 		Layout layout = LayoutTestUtil.addTypePortletLayout(group);

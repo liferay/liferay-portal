@@ -27,7 +27,7 @@ public class LayoutUtilityPageEntryTestUtil {
 			null, TestPropsValues.getUserId(), serviceContext.getScopeGroupId(),
 			0, 0, false, RandomTestUtil.randomString(),
 			LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR, null,
-			serviceContext);
+			null, serviceContext);
 	}
 
 	public static Layout getLayoutUtilityPageEntryLayout(

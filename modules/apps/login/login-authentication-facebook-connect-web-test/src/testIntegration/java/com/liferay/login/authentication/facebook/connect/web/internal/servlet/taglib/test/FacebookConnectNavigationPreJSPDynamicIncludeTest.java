@@ -85,7 +85,7 @@ public class FacebookConnectNavigationPreJSPDynamicIncludeTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_LOGIN, null,
+				LayoutUtilityPageEntryConstants.TYPE_LOGIN, null, null,
 				_serviceContext);
 
 			Layout layout =

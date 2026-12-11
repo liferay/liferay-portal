@@ -237,7 +237,7 @@ public class LayoutPageTemplateLayoutServiceWrapperTest {
 			_portal.getClassNameId(LayoutPageTemplateEntry.class), classPK,
 			RandomTestUtil.randomLocaleStringMap(), null, null, null, null,
 			LayoutConstants.TYPE_CONTENT, StringPool.BLANK, false, false,
-			new HashMap<>(), null,
+			new HashMap<>(), null, null,
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
 	}
@@ -256,7 +256,7 @@ public class LayoutPageTemplateLayoutServiceWrapperTest {
 		return _layoutService.convertEmptyLayout(
 			layout.getPlid(), layout.getNameMap(), LayoutConstants.TYPE_CONTENT,
 			_portal.getClassNameId(LayoutPageTemplateEntry.class), classPK,
-			null,
+			null, null,
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
 	}

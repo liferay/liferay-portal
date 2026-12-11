@@ -145,10 +145,10 @@ public class CMSSidebarTemplateContextContributorTest {
 			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
 				_group.getGroupId(), layoutPageTemplateEntryKey);
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_layout.getGroupId(), _layout.isPrivateLayout(),
 			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 	}
 
 	private String _bodyCssClass;

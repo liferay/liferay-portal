@@ -191,7 +191,7 @@ public class WelcomeSiteInitializerTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, _serviceContext.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_CREATE_ACCOUNT, null,
+				LayoutUtilityPageEntryConstants.TYPE_CREATE_ACCOUNT, null, null,
 				_serviceContext);
 
 		Layout layout1 = _layoutLocalService.fetchLayout(
@@ -232,7 +232,7 @@ public class WelcomeSiteInitializerTest {
 				null, _serviceContext.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
 				LayoutUtilityPageEntryConstants.TYPE_FORGOT_PASSWORD, null,
-				_serviceContext);
+				null, _serviceContext);
 
 		Layout layout1 = _layoutLocalService.fetchLayout(
 			layoutUtilityPageEntry.getPlid());
@@ -311,7 +311,7 @@ public class WelcomeSiteInitializerTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, _serviceContext.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_LOGIN, null,
+				LayoutUtilityPageEntryConstants.TYPE_LOGIN, null, null,
 				_serviceContext);
 
 		Layout layout1 = _layoutLocalService.fetchLayout(

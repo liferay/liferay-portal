@@ -122,7 +122,8 @@ public class LayoutGetFaviconURLTest {
 			_layout.getThemeId(), _layout.getColorSchemeId(),
 			_layout.getStyleBookEntryERC(), _layout.getStyleBookEntryScopeERC(),
 			_layout.getCss(), null, null,
-			_layout.getMasterLayoutPageTemplateEntryERC());
+			_layout.getMasterLayoutPageTemplateEntryERC(),
+			_layout.getMasterLayoutPageTemplateEntryScopeERC());
 
 		Layout layout = _layoutLocalService.fetchLayout(_layout.getPlid());
 

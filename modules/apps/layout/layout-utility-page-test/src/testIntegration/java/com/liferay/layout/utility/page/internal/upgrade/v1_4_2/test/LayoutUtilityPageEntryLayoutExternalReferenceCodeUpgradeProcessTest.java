@@ -84,7 +84,7 @@ public class
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				externalReferenceCode1, TestPropsValues.getUserId(),
 				_group.getGroupId(), 0, 0, false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_STATUS, null,
+				LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
 				_serviceContext);
 
 		String externalReferenceCode2 = RandomTestUtil.randomString();
@@ -93,7 +93,7 @@ public class
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				externalReferenceCode2, TestPropsValues.getUserId(),
 				_group.getGroupId(), 0, 0, false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_STATUS, null,
+				LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
 				_serviceContext);
 
 		_updateExternalReferenceCodes(

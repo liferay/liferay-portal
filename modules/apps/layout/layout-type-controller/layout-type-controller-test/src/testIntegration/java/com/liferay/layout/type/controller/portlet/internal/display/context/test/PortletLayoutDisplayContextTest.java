@@ -99,11 +99,10 @@ public class PortletLayoutDisplayContextTest {
 			_layoutLocalService.getLayout(
 				masterLayoutPageTemplateEntry.getPlid()));
 
-		portletLayout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-				portletLayout.getGroupId(), portletLayout.isPrivateLayout(),
-				portletLayout.getLayoutId(),
-				masterLayoutPageTemplateEntry.getExternalReferenceCode());
+		portletLayout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			portletLayout.getGroupId(), portletLayout.isPrivateLayout(),
+			portletLayout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		_testGetLayoutStructure(
 			portletLayout, LayoutDataItemTypeConstants.TYPE_CONTAINER,
@@ -126,11 +125,11 @@ public class PortletLayoutDisplayContextTest {
 			LayoutDataItemTypeConstants.TYPE_ROOT);
 
 		portletLayoutPageTemplateEntryLayout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+			_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 				portletLayoutPageTemplateEntryLayout.getGroupId(),
 				portletLayoutPageTemplateEntryLayout.isPrivateLayout(),
 				portletLayoutPageTemplateEntryLayout.getLayoutId(),
-				masterLayoutPageTemplateEntry.getExternalReferenceCode());
+				masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		_testGetLayoutStructure(
 			portletLayoutPageTemplateEntryLayout,

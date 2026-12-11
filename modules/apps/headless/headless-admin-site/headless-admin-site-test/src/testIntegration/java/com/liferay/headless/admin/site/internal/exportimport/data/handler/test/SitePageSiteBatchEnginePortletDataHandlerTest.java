@@ -168,7 +168,7 @@ public class SitePageSiteBatchEnginePortletDataHandlerTest
 				LocaleUtil.getSiteDefault(),
 				"/" + StringUtil.toLowerCase(RandomTestUtil.randomString())
 			).build(),
-			false, null, null, null, null, null, null,
+			false, null, null, null, null, null, null, null,
 			ServiceContextTestUtil.getServiceContext(
 				groupId, layout.getUserId()));
 	}

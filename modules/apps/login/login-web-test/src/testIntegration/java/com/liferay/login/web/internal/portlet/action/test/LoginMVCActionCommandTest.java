@@ -92,7 +92,7 @@ public class LoginMVCActionCommandTest {
 				_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 					null, _serviceContext.getUserId(), _group.getGroupId(), 0,
 					0, true, RandomTestUtil.randomString(),
-					LayoutUtilityPageEntryConstants.TYPE_LOGIN, null,
+					LayoutUtilityPageEntryConstants.TYPE_LOGIN, null, null,
 					_serviceContext);
 
 			CustomMockLiferayPortletActionResponse

@@ -227,11 +227,10 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
-		draftLayout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-				draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
-				draftLayout.getLayoutId(),
-				masterLayoutPageTemplateEntry.getExternalReferenceCode());
+		draftLayout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
+			draftLayout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(
 			draftLayout);

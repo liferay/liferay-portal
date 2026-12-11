@@ -89,7 +89,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
-				true, name, RandomTestUtil.randomString(), null,
+				true, name, RandomTestUtil.randomString(), null, null,
 				_serviceContext);
 
 		Assert.assertTrue(
@@ -110,7 +110,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), null, _serviceContext);
+				RandomTestUtil.randomString(), null, null, _serviceContext);
 
 		Assert.assertTrue(
 			Validator.isNotNull(
@@ -127,7 +127,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 				layoutUtilityPageEntry.getExternalReferenceCode(),
 				TestPropsValues.getUserId(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 			Assert.fail();
 		}
@@ -148,7 +148,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				null, _group.getGroupId(), 0, 0, true,
 				"Test Layout Utility Page", RandomTestUtil.randomString(), null,
-				_serviceContext);
+				null, _serviceContext);
 
 		Assert.assertEquals(
 			"test-layout-utility-page",
@@ -162,7 +162,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				"ERC", _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		Assert.assertEquals(
 			"ERC", layoutUtilityPageEntry.getExternalReferenceCode());
@@ -178,7 +178,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				_serviceContext);
 
 		Assert.assertTrue(
@@ -188,7 +188,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				_serviceContext);
 
 		Assert.assertFalse(
@@ -239,7 +239,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 				_serviceContext);
 
 		Layout layout = _layoutLocalService.getLayout(
@@ -371,7 +371,7 @@ public class LayoutUtilityPageEntryLocalServiceTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				externalReferenceCode, TestPropsValues.getUserId(),
 				_group.getGroupId(), 0, 0, true, RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), null, _serviceContext);
+				RandomTestUtil.randomString(), null, null, _serviceContext);
 
 		if (Validator.isNull(externalReferenceCode)) {
 			Assert.assertNotNull(

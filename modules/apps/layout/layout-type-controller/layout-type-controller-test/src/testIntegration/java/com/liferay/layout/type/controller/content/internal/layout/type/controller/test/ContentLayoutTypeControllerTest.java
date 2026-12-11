@@ -225,10 +225,10 @@ public class ContentLayoutTypeControllerTest {
 				WorkflowConstants.STATUS_DRAFT,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_layout.getGroupId(), _layout.isPrivateLayout(),
 			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		html = ContentLayoutTestUtil.getRenderLayoutHTML(
 			_layout, _layoutServiceContextHelper, _layoutStructureProvider,
@@ -324,10 +324,10 @@ public class ContentLayoutTypeControllerTest {
 				WorkflowConstants.STATUS_DRAFT,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_layout.getGroupId(), _layout.isPrivateLayout(),
 			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		mockHttpServletRequest = new MockHttpServletRequest();
 

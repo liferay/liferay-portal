@@ -1510,9 +1510,9 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 		Layout layout = _layoutLocalService.getLayout(
 			layoutPageTemplateEntry.getPlid());
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			masterPage.getExternalReferenceCode());
+			masterPage.getExternalReferenceCode(), null);
 
 		ProblemExceptionTestUtil.assertProblemException(
 			"CONFLICT", "The master page is used by one or more pages",

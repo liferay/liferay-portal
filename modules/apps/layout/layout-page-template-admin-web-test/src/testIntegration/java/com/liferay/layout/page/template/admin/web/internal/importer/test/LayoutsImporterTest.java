@@ -293,10 +293,10 @@ public class LayoutsImporterTest {
 		Layout draftLayout = layout.fetchDraftLayout();
 
 		ContentLayoutTestUtil.publishLayout(
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+			_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 				draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
 				draftLayout.getLayoutId(),
-				masterLayoutPageTemplateEntry.getExternalReferenceCode()),
+				masterLayoutPageTemplateEntry.getExternalReferenceCode(), null),
 			layout);
 
 		File file = _layoutsExporter.exportLayoutPageTemplateEntries(

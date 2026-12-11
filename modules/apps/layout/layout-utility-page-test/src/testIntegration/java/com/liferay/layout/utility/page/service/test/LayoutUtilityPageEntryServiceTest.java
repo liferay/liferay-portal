@@ -126,7 +126,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		LayoutUtilityPageEntry curLayoutUtilityPageEntry =
 			_layoutUtilityPageEntryService.
@@ -169,12 +169,14 @@ public class LayoutUtilityPageEntryServiceTest {
 		LayoutUtilityPageEntry layoutUtilityPageEntry1 =
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
-				RandomTestUtil.randomString(), type, null, _serviceContext);
+				RandomTestUtil.randomString(), type, null, null,
+				_serviceContext);
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry2 =
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
-				RandomTestUtil.randomString(), type, null, _serviceContext);
+				RandomTestUtil.randomString(), type, null, null,
+				_serviceContext);
 
 		Layout layout = _layoutLocalService.getLayout(
 			layoutUtilityPageEntry2.getPlid());
@@ -243,7 +245,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
@@ -316,7 +318,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(),
 				layout.getPlid(), 0, false, RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), null, _serviceContext);
+				RandomTestUtil.randomString(), null, null, _serviceContext);
 
 			Assert.fail();
 		}
@@ -340,7 +342,7 @@ public class LayoutUtilityPageEntryServiceTest {
 				RandomTestUtil.randomString(), _group.getGroupId(), 0,
 				fileEntry.getFileEntryId(), false,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 			Assert.fail();
 		}
@@ -362,7 +364,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 			Assert.fail();
 		}
@@ -378,7 +380,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		FileEntry fileEntry = _addPreviewFileEntry(_group);
 
@@ -443,7 +445,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		Group group = GroupTestUtil.addGroup();
 
@@ -469,7 +471,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		User user = UserTestUtil.addUser();
 
@@ -511,7 +513,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
@@ -556,7 +558,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			_group.getCompanyId(), LayoutUtilityPageEntry.class.getName(),
@@ -584,7 +586,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
@@ -615,7 +617,7 @@ public class LayoutUtilityPageEntryServiceTest {
 			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, true,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				null, _serviceContext);
+				null, null, _serviceContext);
 
 		layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.updateLayoutUtilityPageEntry(
@@ -647,7 +649,7 @@ public class LayoutUtilityPageEntryServiceTest {
 				_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 					RandomTestUtil.randomString(), _group.getGroupId(), 0, 0,
 					false, RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(), null, _serviceContext);
+					RandomTestUtil.randomString(), null, null, _serviceContext);
 
 			_layoutUtilityPageEntryService.updateLayoutUtilityPageEntry(
 				layoutUtilityPageEntry.getLayoutUtilityPageEntryId(),

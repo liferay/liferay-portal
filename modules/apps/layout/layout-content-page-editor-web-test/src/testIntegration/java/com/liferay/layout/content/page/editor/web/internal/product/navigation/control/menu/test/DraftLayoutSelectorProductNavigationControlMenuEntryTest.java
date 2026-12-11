@@ -209,7 +209,7 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(), null, null,
 				ServiceContextTestUtil.getServiceContext(
 					_group.getGroupId(), TestPropsValues.getUserId()));
 

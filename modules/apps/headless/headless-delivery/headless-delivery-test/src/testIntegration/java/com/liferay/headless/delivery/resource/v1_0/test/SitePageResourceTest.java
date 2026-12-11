@@ -1249,9 +1249,9 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_addMasterLayoutPageTemplateEntry(testGroup.getGroupId());
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		_assertMasterPage(
 			layout.getFriendlyURL(),

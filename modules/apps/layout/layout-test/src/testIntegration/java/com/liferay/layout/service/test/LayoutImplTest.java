@@ -143,9 +143,9 @@ public class LayoutImplTest {
 			_addThemeSettingProperty(
 				key, masterLayout.getTypeSettingsProperties(), value));
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_group.getGroupId(), false, _layout.getLayoutId(),
-			masterLayoutPageTemplateEntryERC);
+			masterLayoutPageTemplateEntryERC, null);
 
 		Assert.assertEquals(value, _layout.getThemeSetting(key, "regular"));
 	}
@@ -173,20 +173,19 @@ public class LayoutImplTest {
 		Layout privateLayout = LayoutTestUtil.addTypePortletLayout(
 			_group, true);
 
-		privateLayout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-				privateLayout.getGroupId(), privateLayout.isPrivateLayout(),
-				privateLayout.getLayoutId(), masterLayoutPageTemplateEntryERC);
+		privateLayout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			privateLayout.getGroupId(), privateLayout.isPrivateLayout(),
+			privateLayout.getLayoutId(), masterLayoutPageTemplateEntryERC,
+			null);
 
 		_assertThemeId(privateLayout, "admin_WAR_admintheme");
 
 		Layout publicLayout = LayoutTestUtil.addTypePortletLayout(
 			_group, false);
 
-		publicLayout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-				publicLayout.getGroupId(), publicLayout.isPrivateLayout(),
-				publicLayout.getLayoutId(), masterLayoutPageTemplateEntryERC);
+		publicLayout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			publicLayout.getGroupId(), publicLayout.isPrivateLayout(),
+			publicLayout.getLayoutId(), masterLayoutPageTemplateEntryERC, null);
 
 		_assertThemeId(publicLayout, "cms_WAR_cmstheme");
 	}
@@ -485,9 +484,9 @@ public class LayoutImplTest {
 			masterLayout.getLayoutId(), StringPool.BLANK, StringPool.BLANK,
 			StringPool.BLANK);
 
-		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			masterLayoutPageTemplateEntryERC);
+			masterLayoutPageTemplateEntryERC, null);
 
 		_assertThemeId(layout, "admin_WAR_admintheme");
 
@@ -528,9 +527,9 @@ public class LayoutImplTest {
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			_addMasterLayoutPageTemplateEntry(_group.getGroupId());
 
-		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			masterLayoutPageTemplateEntry.getExternalReferenceCode());
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		Assert.assertEquals(
 			masterLayoutPageTemplateEntry.getPlid(),
@@ -550,11 +549,10 @@ public class LayoutImplTest {
 
 		Layout masterLayout = _addMasterLayout(
 			masterLayoutPageTemplateEntry.getExternalReferenceCode());
-		Layout layout =
-			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-				_layout.getGroupId(), _layout.isPrivateLayout(),
-				_layout.getLayoutId(),
-				masterLayoutPageTemplateEntry.getExternalReferenceCode());
+		Layout layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			_layout.getGroupId(), _layout.isPrivateLayout(),
+			_layout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		Assert.assertEquals(
 			masterLayout.getPlid(), layout.getMasterLayoutPlid());

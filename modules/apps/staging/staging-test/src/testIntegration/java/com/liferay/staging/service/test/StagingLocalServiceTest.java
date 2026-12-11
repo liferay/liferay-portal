@@ -111,6 +111,7 @@ public class StagingLocalServiceTest {
 				stagingLayout.getFaviconFileEntryERC(),
 				stagingLayout.getFaviconFileEntryScopeERC(),
 				stagingLayout.getMasterLayoutPageTemplateEntryERC(),
+				stagingLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 				new ServiceContext());
 
 			stagingLayout = _layoutLocalService.updateLayout(
@@ -129,6 +130,7 @@ public class StagingLocalServiceTest {
 				stagingLayout.getFaviconFileEntryERC(),
 				stagingLayout.getFaviconFileEntryScopeERC(),
 				stagingLayout.getMasterLayoutPageTemplateEntryERC(),
+				stagingLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 				new ServiceContext());
 
 			Map<Locale, String> layoutNameMap = stagingLayout.getNameMap();

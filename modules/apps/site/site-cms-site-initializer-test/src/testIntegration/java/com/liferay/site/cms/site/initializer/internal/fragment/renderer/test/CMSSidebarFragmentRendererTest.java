@@ -183,10 +183,10 @@ public class CMSSidebarFragmentRendererTest {
 			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
 				_group.getGroupId(), layoutPageTemplateEntryKey);
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_layout.getGroupId(), _layout.isPrivateLayout(),
 			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 	}
 
 	@Inject

@@ -303,7 +303,7 @@ public class BaseModelUADDisplayTest {
 			Collections.singletonMap(
 				_user.getLocale(), robots.concat("robots")),
 			LayoutConstants.TYPE_PORTLET, StringPool.BLANK, false, false,
-			Collections.emptyMap(), null,
+			Collections.emptyMap(), null, null,
 			ServiceContextTestUtil.getServiceContext(groupId));
 
 		_layouts.add(layout);

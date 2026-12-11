@@ -84,7 +84,7 @@ public class LayoutUtilityPageEntryLayoutFriendlyURLUpgradeProcessTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				"LFR-" + RandomTestUtil.randomString(),
 				TestPropsValues.getUserId(), _group.getGroupId(), 0, 0, false,
-				name1, LayoutUtilityPageEntryConstants.TYPE_STATUS, null,
+				name1, LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
 				_serviceContext);
 
 		String name2 = String.valueOf(RandomTestUtil.randomInt());
@@ -97,7 +97,7 @@ public class LayoutUtilityPageEntryLayoutFriendlyURLUpgradeProcessTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				"LFR-" + RandomTestUtil.randomString(),
 				TestPropsValues.getUserId(), _group.getGroupId(), 0, 0, false,
-				name2, LayoutUtilityPageEntryConstants.TYPE_STATUS, null,
+				name2, LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
 				_serviceContext);
 
 		Layout[] layouts = _getLayouts();
@@ -156,7 +156,7 @@ public class LayoutUtilityPageEntryLayoutFriendlyURLUpgradeProcessTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_STATUS, null,
+				LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
 				_serviceContext);
 
 		return new Layout[] {

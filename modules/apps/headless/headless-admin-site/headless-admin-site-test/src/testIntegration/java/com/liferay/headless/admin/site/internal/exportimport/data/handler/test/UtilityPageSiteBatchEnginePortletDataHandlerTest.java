@@ -43,7 +43,7 @@ public class UtilityPageSiteBatchEnginePortletDataHandlerTest
 		_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 			externalReferenceCode, TestPropsValues.getUserId(), groupId, 0, 0,
 			false, RandomTestUtil.randomString(),
-			LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+			LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null, null,
 			ServiceContextTestUtil.getServiceContext(
 				groupId, TestPropsValues.getUserId()));
 	}

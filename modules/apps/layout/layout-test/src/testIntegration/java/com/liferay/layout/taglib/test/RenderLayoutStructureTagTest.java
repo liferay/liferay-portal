@@ -812,10 +812,10 @@ public class RenderLayoutStructureTagTest {
 
 		ContentLayoutTestUtil.publishLayout(draftMasterLayout, masterLayout);
 
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
 			draftLayout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+			layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		return _layoutLocalService.getLayout(draftLayout.getPlid());
 	}

@@ -77,7 +77,7 @@ public class LayoutSEOScreenNavigationEntryTest {
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				false, RandomTestUtil.randomString(),
 				LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR,
-				null, ServiceContextTestUtil.getServiceContext());
+				null, null, ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertTrue(
 			_screenNavigationEntry.isVisible(

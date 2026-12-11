@@ -1348,6 +1348,7 @@ public class StagingImplTest {
 			stagingLayout.getFaviconFileEntryERC(),
 			stagingLayout.getFaviconFileEntryScopeERC(),
 			stagingLayout.getMasterLayoutPageTemplateEntryERC(),
+			stagingLayout.getMasterLayoutPageTemplateEntryScopeERC(),
 			serviceContext);
 
 		ServiceContextThreadLocal.popServiceContext();

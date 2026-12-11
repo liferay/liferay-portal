@@ -275,9 +275,9 @@ public class OrphanPortletsDisplayContextTest {
 
 		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
-		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			masterLayoutPageTemplateEntry.getExternalReferenceCode());
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		_addPortletPreferences(layout, _getPortletId(masterLayout));
 

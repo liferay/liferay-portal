@@ -269,9 +269,9 @@ public class DisplayPageLayoutTypeControllerTest {
 				WorkflowConstants.STATUS_DRAFT,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			masterLayoutPageTemplateEntry.getExternalReferenceCode());
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		mockHttpServletRequest = _getMockHttpServletRequest(
 			layout, TestPropsValues.getUser());

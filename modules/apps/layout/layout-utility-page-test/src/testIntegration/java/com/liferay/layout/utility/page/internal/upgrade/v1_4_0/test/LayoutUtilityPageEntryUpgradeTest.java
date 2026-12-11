@@ -78,7 +78,7 @@ public class LayoutUtilityPageEntryUpgradeTest {
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				StringPool.BLANK, TestPropsValues.getUserId(),
 				_group.getGroupId(), 0, 0, false, RandomTestUtil.randomString(),
-				LayoutUtilityPageEntryConstants.TYPE_STATUS, null,
+				LayoutUtilityPageEntryConstants.TYPE_STATUS, null, null,
 				_serviceContext);
 
 		Layout layout = _layoutLocalService.fetchLayout(

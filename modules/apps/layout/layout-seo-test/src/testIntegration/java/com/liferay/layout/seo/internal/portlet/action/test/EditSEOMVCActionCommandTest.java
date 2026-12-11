@@ -217,10 +217,10 @@ public class EditSEOMVCActionCommandTest {
 				WorkflowConstants.STATUS_APPROVED,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
 			_group.getGroupId(), _layout.isPrivateLayout(),
 			_layout.getLayoutId(),
-			masterLayoutPageTemplateEntry.getExternalReferenceCode());
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			_setUpMockLiferayPortletActionRequest();
