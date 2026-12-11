@@ -113,9 +113,10 @@ public class EntryServiceTest {
 		PermissionThreadLocal.setPermissionChecker(_adminPermissionChecker);
 
 		Entry entry1 = _addEntry();
-		Entry entry2 = _addEntry();
 
 		String[] attachmentsFileNames = entry1.getAttachmentsFileNames();
+
+		Entry entry2 = _addEntry();
 
 		AssertUtils.assertFailure(
 			NoSuchFileException.class,
@@ -220,9 +221,10 @@ public class EntryServiceTest {
 		PermissionThreadLocal.setPermissionChecker(_adminPermissionChecker);
 
 		Entry entry1 = _addEntry();
-		Entry entry2 = _addEntry();
 
 		String[] attachmentsFileNames = entry1.getAttachmentsFileNames();
+
+		Entry entry2 = _addEntry();
 
 		AssertUtils.assertFailure(
 			NoSuchFileException.class,
