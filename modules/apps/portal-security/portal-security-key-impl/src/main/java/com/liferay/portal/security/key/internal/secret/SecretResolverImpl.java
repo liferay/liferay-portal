@@ -91,12 +91,12 @@ public class SecretResolverImpl implements SecretResolver {
 		}
 
 		try {
-			KeyReference keyReference = _getKeyReference(value);
-
 			SequencedMap<String, Long> secretIdentifiers =
 				_getSecretIdentifiers(secretContext);
 
 			Map.Entry<String, Long> entry = secretIdentifiers.firstEntry();
+
+			KeyReference keyReference = _getKeyReference(value);
 
 			_secretManager.deleteSecret(
 				_getScopeCompanyId(
@@ -383,7 +383,7 @@ public class SecretResolverImpl implements SecretResolver {
 
 			secretIdentifiers.put(
 				StringBundler.concat(
-					"preference/portal/",
+					_IDENTIFIER_PREFIX_PREFERENCE, "portal/",
 					portalPreferencesSecretContext.getCompanyId(),
 					StringPool.SLASH, secretContext.getKey()),
 				portalPreferencesSecretContext.getCompanyId());
