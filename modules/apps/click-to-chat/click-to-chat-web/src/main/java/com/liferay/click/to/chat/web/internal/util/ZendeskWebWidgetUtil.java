@@ -27,6 +27,8 @@ public class ZendeskWebWidgetUtil {
 			String chatProviderKeyId, String chatProviderSecretKey, User user)
 		throws GeneralSecurityException {
 
+		Mac mac = Mac.getInstance(_ALGORITHM);
+
 		String headerJSON = JSONUtil.put(
 			"alg", "HS256"
 		).put(
@@ -52,8 +54,6 @@ public class ZendeskWebWidgetUtil {
 
 		byte[] chatProviderSecretKeyBytes = chatProviderSecretKey.getBytes(
 			StandardCharsets.UTF_8);
-
-		Mac mac = Mac.getInstance(_ALGORITHM);
 
 		mac.init(new SecretKeySpec(chatProviderSecretKeyBytes, _ALGORITHM));
 
