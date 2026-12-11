@@ -107,21 +107,19 @@ public class AssetCreatorResourceImpl extends BaseAssetCreatorResourceImpl {
 	}
 
 	private BooleanClause<?> _getBooleanClause(Filter filter) {
+		BooleanQuery booleanQuery = new BooleanQuery();
 		BooleanFilter booleanFilter = new BooleanFilter();
+
+		TermsFilter termsFilter = new TermsFilter("cms_section");
+
+		termsFilter.addValues("contents", "files");
 
 		if (filter != null) {
 			booleanFilter.add(filter, BooleanClauseOccur.MUST);
 		}
 
 		booleanFilter.addRequiredTerm("rootDescendantNode", false);
-
-		TermsFilter termsFilter = new TermsFilter("cms_section");
-
-		termsFilter.addValues("contents", "files");
-
 		booleanFilter.add(termsFilter, BooleanClauseOccur.MUST);
-
-		BooleanQuery booleanQuery = new BooleanQuery();
 
 		booleanQuery.add(new MatchAllQuery(), BooleanClauseOccur.MUST);
 		booleanQuery.setPreBooleanFilter(booleanFilter);

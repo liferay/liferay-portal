@@ -68,14 +68,14 @@ public class AssetCreatorResourceTest extends BaseAssetCreatorResourceTestCase {
 		super.testGetAssetCreatorsPage();
 
 		DepotEntry depotEntry1 = _addSpaceDepotEntry();
-		DepotEntry depotEntry2 = _addSpaceDepotEntry();
-
 		User user1 = UserTestUtil.addUser(
-			testCompany, RandomTestUtil.randomString());
-		User user2 = UserTestUtil.addUser(
 			testCompany, RandomTestUtil.randomString());
 
 		_addObjectEntry(depotEntry1, user1);
+
+		DepotEntry depotEntry2 = _addSpaceDepotEntry();
+		User user2 = UserTestUtil.addUser(
+			testCompany, RandomTestUtil.randomString());
 
 		ObjectEntry objectEntry = _addObjectEntry(depotEntry2, user2);
 
