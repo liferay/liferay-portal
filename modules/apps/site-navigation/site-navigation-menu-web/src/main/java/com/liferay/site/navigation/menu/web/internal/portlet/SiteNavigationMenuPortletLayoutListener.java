@@ -84,10 +84,11 @@ public class SiteNavigationMenuPortletLayoutListener
 			SiteNavigationMenu siteNavigationMenu = _getSiteNavigationMenu(
 				layout, portletId);
 
-			if (siteNavigationMenu != null) {
-				_addLayoutClassedModelUsage(
-					layout, portletId, siteNavigationMenu);
+			if (siteNavigationMenu == null) {
+				return;
 			}
+
+			_addLayoutClassedModelUsage(layout, portletId, siteNavigationMenu);
 		}
 		catch (Exception exception) {
 			throw new PortletLayoutListenerException(exception);
@@ -156,9 +157,11 @@ public class SiteNavigationMenuPortletLayoutListener
 			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 				groupExternalReferenceCode, layout.getCompanyId());
 
-			if (group != null) {
-				groupId = group.getGroupId();
+			if (group == null) {
+				return null;
 			}
+
+			groupId = group.getGroupId();
 		}
 
 		return _siteNavigationMenuLocalService.
