@@ -5,6 +5,7 @@
 
 import ClayLayout from '@clayui/layout';
 import {IFDSState} from '@liferay/frontend-data-set-web';
+import {Atom} from '@liferay/frontend-js-state-web';
 import {useLiferayState} from '@liferay/frontend-js-state-web/react';
 import {fetch} from 'frontend-js-web';
 import React, {useCallback, useState} from 'react';
@@ -57,9 +58,17 @@ function fetchCount(apiURL: string, odataFilter: string): Promise<number> {
 		.then((data) => data.totalCount ?? 0);
 }
 
-export default function TasksQuickFilters({apiURL}: {apiURL: string}) {
+export default function TasksQuickFilters({
+	apiURL,
+	fdsAtom = tasksFDSAtom,
+	fdsName = CMSSiteInitializerFDSNames.TASKS_SECTION,
+}: {
+	apiURL: string;
+	fdsAtom?: Atom<IFDSState>;
+	fdsName?: string;
+}) {
 	const [tasksFDSState, setTasksFDSState] =
-		useLiferayState<IFDSState>(tasksFDSAtom);
+		useLiferayState<IFDSState>(fdsAtom);
 
 	const activeQuickFilter = getActiveQuickFilter(
 		tasksFDSState.filters,
@@ -87,10 +96,7 @@ export default function TasksQuickFilters({apiURL}: {apiURL: string}) {
 			});
 	}, [apiURL]);
 
-	useRefreshOnFDSDisplayUpdated(
-		CMSSiteInitializerFDSNames.TASKS_SECTION,
-		fetchCounts
-	);
+	useRefreshOnFDSDisplayUpdated(fdsName, fetchCounts);
 
 	const applyQuickFilter = useCallback(
 		(quickFilterType: TaskQuickFilterType) => {
