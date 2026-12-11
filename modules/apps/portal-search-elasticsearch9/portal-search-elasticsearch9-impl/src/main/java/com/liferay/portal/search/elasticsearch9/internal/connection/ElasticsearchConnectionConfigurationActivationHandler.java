@@ -9,7 +9,7 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConnectionConfiguration;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Map;
@@ -58,14 +58,14 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).password(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContext.fromConfiguration("password", properties),
+				SecretContextFactory.fromConfiguration("password", properties),
 				elasticsearchConnectionConfiguration.password())
 		).proxyConfig(
 			createProxyConfig(elasticsearchConnectionConfiguration, properties)
 		).truststorePassword(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContext.fromConfiguration(
+				SecretContextFactory.fromConfiguration(
 					"truststorePassword", properties),
 				elasticsearchConnectionConfiguration.truststorePassword())
 		).truststorePath(
@@ -94,7 +94,8 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 		).password(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContext.fromConfiguration("proxyPassword", properties),
+				SecretContextFactory.fromConfiguration(
+					"proxyPassword", properties),
 				elasticsearchConnectionConfiguration.proxyPassword())
 		).port(
 			elasticsearchConnectionConfiguration.proxyPort()
