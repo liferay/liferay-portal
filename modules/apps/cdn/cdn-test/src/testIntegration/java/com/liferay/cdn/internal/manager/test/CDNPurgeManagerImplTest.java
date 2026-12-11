@@ -48,6 +48,9 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+import com.liferay.site.navigation.constants.SiteNavigationConstants;
+import com.liferay.site.navigation.model.SiteNavigationMenu;
+import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -365,6 +368,53 @@ public class CDNPurgeManagerImplTest {
 			true);
 	}
 
+	@Test
+	@TestInfo({"LPD-115753", "LPD-120955"})
+	public void testPurgeOnSiteNavigationMenuUpdate() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		SiteNavigationMenu defaultSiteNavigationMenu =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_DEFAULT,
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), TestPropsValues.getUserId()));
+		SiteNavigationMenu primarySiteNavigationMenu =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_PRIMARY,
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), TestPropsValues.getUserId()));
+
+		_pollBodies();
+
+		_siteNavigationMenuLocalService.updateSiteNavigationMenu(
+			TestPropsValues.getUserId(),
+			defaultSiteNavigationMenu.getSiteNavigationMenuId(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(
+			true,
+			"site-navigation-menu" +
+				defaultSiteNavigationMenu.getSiteNavigationMenuId());
+
+		_siteNavigationMenuLocalService.updateSiteNavigationMenu(
+			TestPropsValues.getUserId(),
+			primarySiteNavigationMenu.getSiteNavigationMenuId(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(
+			true, "group" + group.getGroupId(),
+			"site-navigation-menu" +
+				primarySiteNavigationMenu.getSiteNavigationMenuId());
+	}
+
 	private void _addFragmentEntryLinkToLayout(
 			FragmentEntry fragmentEntry, Layout layout)
 		throws Exception {
@@ -546,5 +596,8 @@ public class CDNPurgeManagerImplTest {
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
+
+	@Inject
+	private SiteNavigationMenuLocalService _siteNavigationMenuLocalService;
 
 }
