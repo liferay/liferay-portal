@@ -22,6 +22,7 @@ renderResponse.setTitle((editRedirectEntryDisplayContext.getRedirectEntryId() ==
 	action="<%= editPatternRedirectEntryURL %>"
 	method="post"
 	name="fm"
+	onSubmit="event.preventDefault();"
 >
 	<aui:input name="redirect" type="hidden" value="<%= editRedirectEntryDisplayContext.getRedirect() %>" />
 
@@ -52,6 +53,16 @@ renderResponse.setTitle((editRedirectEntryDisplayContext.getRedirectEntryId() ==
 			<aui:validator name="urlAllowRelative" />
 		</aui:input>
 
+		<aui:select helpMessage="the-redirect-type-affects-how-search-engines-and-users-browsers-cache-treat-it" label="type" name="permanent">
+			<aui:option selected="<%= editRedirectEntryDisplayContext.isRedirectEntryPermanent() %>" value="<%= true %>">
+				<liferay-ui:message arguments="<%= HttpServletResponse.SC_MOVED_PERMANENTLY %>" key="permanent-x" />
+			</aui:option>
+
+			<aui:option selected="<%= editRedirectEntryDisplayContext.isRedirectEntryTemporary() %>" value="<%= false %>">
+				<liferay-ui:message arguments="<%= HttpServletResponse.SC_FOUND %>" key="temporary-x" />
+			</aui:option>
+		</aui:select>
+
 		<aui:select label="user-agent" name="userAgent" value="<%= editRedirectEntryDisplayContext.getUserAgent() %>">
 			<aui:option label="all" value="<%= RedirectEntryConstants.USER_AGENT_ALL %>" />
 			<aui:option label="bot" value="<%= RedirectEntryConstants.USER_AGENT_BOT %>" />
@@ -68,3 +79,16 @@ renderResponse.setTitle((editRedirectEntryDisplayContext.getRedirectEntryId() ==
 		/>
 	</liferay-frontend:edit-form-footer>
 </liferay-frontend:edit-form>
+
+<liferay-frontend:component
+	context='<%=
+		HashMapBuilder.<String, Object>put(
+			"redirectEntryPermanent", editRedirectEntryDisplayContext.isRedirectEntryPermanent()
+		).put(
+			"redirectEntrySourceURL", editRedirectEntryDisplayContext.getSourceURL()
+		).put(
+			"submitButtonLabel", editRedirectEntryDisplayContext.getSubmitButtonLabel()
+		).build()
+	%>'
+	module="{editPatternRedirectEntry} from redirect-web"
+/>

@@ -61,6 +61,74 @@ test('Ensure that a redirect alias will override a redirect pattern', async ({
 	await expect(page.url()).toContain(patternPage.friendlyURL);
 });
 
+test(
+	'Ensure that a redirect pattern can be permanent or temporary',
+	{tag: '@LPD-120768'},
+	async ({page, redirectPage, site}) => {
+		await redirectPage.goto(site.friendlyUrlPath);
+
+		await redirectPage.openAddRedirectPattern();
+
+		await redirectPage.fillRedirectPatternDetails(
+			'(.*)/source/url$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}`
+		);
+
+		await redirectPage.type.selectOption('true');
+
+		await redirectPage.createButton.click();
+
+		const dialog = page.getByRole('dialog');
+
+		await expect(
+			dialog.getByText(
+				'Browsers and search engines cache permanent redirects'
+			)
+		).toBeVisible();
+
+		await dialog.getByRole('button', {name: 'Cancel'}).click();
+
+		await expect(dialog).toBeHidden();
+
+		await expect(redirectPage.pattern).toHaveValue('(.*)/source/url$');
+
+		await redirectPage.createButton.click();
+
+		await dialog.getByRole('button', {name: 'Create'}).click();
+
+		await waitForAlert(page);
+
+		await expect(
+			page.getByRole('row', {name: '(.*)/source/url$'})
+		).toContainText('Permanent (301)');
+
+		let response = await page.request.get(
+			`/web/${site.name}/test/source/url`,
+			{maxRedirects: 0}
+		);
+
+		expect(response.status()).toBe(301);
+
+		await redirectPage.clickRowAction('(.*)/source/url$', 'Edit');
+
+		await redirectPage.type.selectOption('false');
+
+		await redirectPage.saveButton.click();
+
+		await waitForAlert(page);
+
+		await expect(
+			page.getByRole('row', {name: '(.*)/source/url$'})
+		).toContainText('Temporary (302)');
+
+		response = await page.request.get(`/web/${site.name}/test/source/url`, {
+			maxRedirects: 0,
+		});
+
+		expect(response.status()).toBe(302);
+	}
+);
+
 test('Ensure that a redirect pattern can be updated', async ({
 	apiHelpers,
 	page,

@@ -54,6 +54,7 @@ public class EditPatternRedirectEntryMVCActionCommand
 		String destinationURL = ParamUtil.getString(
 			actionRequest, "destinationURL");
 		Date expirationDate = _getExpirationDate(actionRequest, themeDisplay);
+		boolean permanent = ParamUtil.getBoolean(actionRequest, "permanent");
 		String sourceURL = ParamUtil.getString(actionRequest, "sourceURL");
 		String userAgent = ParamUtil.getString(actionRequest, "userAgent");
 
@@ -61,14 +62,14 @@ public class EditPatternRedirectEntryMVCActionCommand
 			if (redirectEntryId == 0) {
 				_redirectEntryService.addRedirectEntry(
 					themeDisplay.getScopeGroupId(), destinationURL,
-					expirationDate, false, sourceURL,
+					expirationDate, permanent, sourceURL,
 					RedirectEntryConstants.TYPE_PATTERN, userAgent,
 					ServiceContextFactory.getInstance(
 						RedirectEntry.class.getName(), actionRequest));
 			}
 			else {
 				_redirectEntryService.updateRedirectEntry(
-					redirectEntryId, destinationURL, expirationDate, false,
+					redirectEntryId, destinationURL, expirationDate, permanent,
 					sourceURL, userAgent);
 			}
 		}

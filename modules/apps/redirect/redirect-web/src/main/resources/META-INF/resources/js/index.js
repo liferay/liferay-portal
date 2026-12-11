@@ -8,4 +8,5 @@ export {default as ChainedRedirectionsModal} from './ChainedRedirectionsModal';
 export {default as DestinationUrlInput} from './DestinationUrlInput';
 export {default as RedirectManagementToolbarPropsTransformer} from './RedirectManagementToolbarPropsTransformer';
 export {default as RedirectNotFoundEntriesManagementToolbarPropsTransformer} from './RedirectNotFoundEntriesManagementToolbarPropsTransformer';
+export {default as editPatternRedirectEntry} from './editPatternRedirectEntry';
 export {default as editRedirectEntry} from './editRedirectEntry';

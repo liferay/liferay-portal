@@ -100,6 +100,20 @@ SearchContainer<RedirectEntry> patternRedirectEntriesSearchContainer = patternRe
 
 							<liferay-ui:search-container-column-text
 								cssClass="table-cell-expand-smallest"
+								name="type"
+							>
+								<c:choose>
+									<c:when test="<%= redirectEntry.isPermanent() %>">
+										<liferay-ui:message arguments="<%= HttpServletResponse.SC_MOVED_PERMANENTLY %>" key="permanent-x" />
+									</c:when>
+									<c:otherwise>
+										<liferay-ui:message arguments="<%= HttpServletResponse.SC_FOUND %>" key="temporary-x" />
+									</c:otherwise>
+								</c:choose>
+							</liferay-ui:search-container-column-text>
+
+							<liferay-ui:search-container-column-text
+								cssClass="table-cell-expand-smallest"
 								name="user-agent"
 							>
 								<liferay-ui:message key="<%= redirectEntry.getUserAgent() %>" />
