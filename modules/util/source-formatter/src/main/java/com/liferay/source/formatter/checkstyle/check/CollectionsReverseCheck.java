@@ -93,6 +93,20 @@ public class CollectionsReverseCheck extends BaseCheck {
 		log(detailAST, _MSG_USE_REVERSED, variableName);
 	}
 
+	private boolean _contains(
+		DetailAST ancestorDetailAST, DetailAST detailAST) {
+
+		while (detailAST != null) {
+			if (equals(detailAST, ancestorDetailAST)) {
+				return true;
+			}
+
+			detailAST = detailAST.getParent();
+		}
+
+		return false;
+	}
+
 	private DetailAST _getBodyDetailAST(DetailAST detailAST) {
 		DetailAST parentDetailAST = detailAST.getParent();
 
@@ -124,20 +138,6 @@ public class CollectionsReverseCheck extends BaseCheck {
 		}
 
 		return firstChildDetailAST;
-	}
-
-	private boolean _isInside(
-		DetailAST detailAST, DetailAST ancestorDetailAST) {
-
-		while (detailAST != null) {
-			if (equals(detailAST, ancestorDetailAST)) {
-				return true;
-			}
-
-			detailAST = detailAST.getParent();
-		}
-
-		return false;
 	}
 
 	private boolean _isReferencedLater(
@@ -191,7 +191,7 @@ public class CollectionsReverseCheck extends BaseCheck {
 		DetailAST parentDetailAST = detailAST.getParent();
 
 		while (parentDetailAST != null) {
-			if (_isInside(variableDefinitionDetailAST, parentDetailAST)) {
+			if (_contains(parentDetailAST, variableDefinitionDetailAST)) {
 				parentDetailAST = variableDefinitionDetailAST.getParent();
 
 				if (parentDetailAST.getType() == TokenTypes.FOR_INIT) {
