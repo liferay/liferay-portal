@@ -227,6 +227,11 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Iterate over \"names.reversed()\" instead of reversing " +
 					"\"names\" in place",
 				182
+			).addExpectedMessage(
+				"Iterate over \"reversedNamesWithoutDuplicateOrBlankValues" +
+					"List.reversed()\" instead of reversing \"reversedNames" +
+						"WithoutDuplicateOrBlankValuesList\" in place",
+				196
 			));
 	}
 

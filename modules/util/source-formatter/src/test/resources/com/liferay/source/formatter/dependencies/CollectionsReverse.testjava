@@ -187,6 +187,23 @@ public class CollectionsReverse {
 		}
 	}
 
+	public void method18(List<String> names, List<String> prefixes) {
+		prefixes.forEach(
+			prefix -> {
+				List<String> reversedNamesWithoutDuplicateOrBlankValuesList =
+					new ArrayList<>(names);
+
+				Collections.reverse(
+					reversedNamesWithoutDuplicateOrBlankValuesList);
+
+				for (String reversedName :
+						reversedNamesWithoutDuplicateOrBlankValuesList) {
+
+					_print(prefix + reversedName);
+				}
+			});
+	}
+
 	private void _print(String s) {
 		System.out.println(s);
 	}

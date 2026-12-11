@@ -154,7 +154,7 @@ public class CollectionsReverseCheck extends BaseCheck {
 				getAllChildTokens(bodyDetailAST, true, TokenTypes.IDENT)) {
 
 			if (!variableName.equals(identDetailAST.getText()) ||
-				(identDetailAST.getLineNo() <= detailAST.getLineNo()) ||
+				(identDetailAST.getLineNo() <= getEndLineNumber(detailAST)) ||
 				equals(identDetailAST, iterableIdentDetailAST)) {
 
 				continue;
