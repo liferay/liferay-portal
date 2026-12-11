@@ -40,10 +40,10 @@ boolean maximumSearchDepthEnabled = FeatureFlagManagerUtil.isEnabled("LPD-64988"
 	<span class="form-help-text">
 		<c:choose>
 			<c:when test="<%= maximumSearchDepthEnabled %>">
-				<liferay-ui:message key="limit-result-count-accuracy-maximum-search-depth-help" />
+				<liferay-ui:message arguments="<%= SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE %>" key="limit-result-count-accuracy-maximum-search-depth-help" translateArguments="<%= false %>" />
 			</c:when>
 			<c:otherwise>
-				<liferay-ui:message arguments="<%= SearchResultsPortletSharedSearchContributor.RESULT_COUNT_ACCURACY_LIMIT %>" key="limit-result-count-accuracy-help" translateArguments="<%= false %>" />
+				<liferay-ui:message arguments="<%= new Object[] {SearchResultsPortletSharedSearchContributor.RESULT_COUNT_ACCURACY_LIMIT, SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE} %>" key="limit-result-count-accuracy-help" translateArguments="<%= false %>" />
 			</c:otherwise>
 		</c:choose>
 

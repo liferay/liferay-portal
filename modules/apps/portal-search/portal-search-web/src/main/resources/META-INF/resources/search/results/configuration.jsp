@@ -82,11 +82,11 @@ SearchResultsPortletPreferences searchResultsPortletPreferences = new SearchResu
 			boolean limitResultCountAccuracyFeatureFlagEnabled = searchResultsPortletDisplayContext.isLimitResultCountAccuracyFeatureFlagEnabled();
 			boolean maximumSearchDepthFeatureFlagEnabled = searchResultsPortletDisplayContext.isMaximumSearchDepthFeatureFlagEnabled();
 
-			String limitResultCountAccuracyHelpMessage = LanguageUtil.format(request, "limit-result-count-accuracy-help", SearchResultsPortletSharedSearchContributor.RESULT_COUNT_ACCURACY_LIMIT, false);
+			String limitResultCountAccuracyHelpMessage = LanguageUtil.format(request, "limit-result-count-accuracy-help", new Object[] {SearchResultsPortletSharedSearchContributor.RESULT_COUNT_ACCURACY_LIMIT, SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE}, false);
 			String limitResultCountAccuracyInputName = SearchResultsPortletPreferences.PREFERENCE_KEY_LIMIT_RESULT_COUNT_ACCURACY;
 
 			if (maximumSearchDepthFeatureFlagEnabled) {
-				limitResultCountAccuracyHelpMessage = LanguageUtil.get(request, "limit-result-count-accuracy-maximum-search-depth-help");
+				limitResultCountAccuracyHelpMessage = LanguageUtil.format(request, "limit-result-count-accuracy-maximum-search-depth-help", SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE, false);
 			}
 
 			if (limitResultCountAccuracyFeatureFlagEnabled) {

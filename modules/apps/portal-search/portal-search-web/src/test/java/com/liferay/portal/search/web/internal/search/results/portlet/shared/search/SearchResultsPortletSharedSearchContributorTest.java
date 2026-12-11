@@ -468,7 +468,9 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
 		Assert.assertEquals(
-			Integer.valueOf(10000), searchRequest.getFacetSampleSize());
+			Integer.valueOf(
+				SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE),
+			searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			Integer.valueOf(10000), searchRequest.getTrackTotalHitsLimit());
 	}
@@ -533,8 +535,15 @@ public class SearchResultsPortletSharedSearchContributorTest {
 			_createPortletSharedSearchSettings(
 				null, null, searchRequestBuilder));
 
+		Integer expectedFacetSampleSize = null;
+
+		if (expectedTrackTotalHitsLimit != null) {
+			expectedFacetSampleSize =
+				SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE;
+		}
+
 		Assert.assertEquals(
-			expectedTrackTotalHitsLimit, searchRequest.getFacetSampleSize());
+			expectedFacetSampleSize, searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			expectedTrackTotalHitsLimit,
 			searchRequest.getTrackTotalHitsLimit());
@@ -562,7 +571,9 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
 		Assert.assertEquals(
-			Integer.valueOf(100), searchRequest.getFacetSampleSize());
+			Integer.valueOf(
+				SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE),
+			searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			Integer.valueOf(100), searchRequest.getTrackTotalHitsLimit());
 	}
