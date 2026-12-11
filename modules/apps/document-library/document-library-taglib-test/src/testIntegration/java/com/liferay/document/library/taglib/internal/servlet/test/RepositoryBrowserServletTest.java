@@ -6,15 +6,18 @@
 package com.liferay.document.library.taglib.internal.servlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.petra.memory.DeleteFileFinalizeAction;
 import com.liferay.petra.memory.FinalizeManager;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -31,6 +34,9 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -38,6 +44,7 @@ import com.liferay.portal.upload.test.util.UploadTestUtil;
 
 import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -48,6 +55,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 
 import org.junit.Assert;
@@ -133,6 +141,82 @@ public class RepositoryBrowserServletTest {
 		_testIncludeExtension("testIncludeExtension", true);
 		_testIncludeExtension("testIncludeExtension.txt", false);
 		_testIncludeExtension("testIncludeExtension.txt", true);
+	}
+
+	@Test
+	@TestInfo("LPD-118953")
+	public void testServiceWithoutAuthToken() throws Exception {
+		String fileName = RandomTestUtil.randomString();
+
+		_servlet.service(
+			_getMockMultipartHttpServletRequest(
+				fileName, false, new MockMultipartFile("file", _BYTES), true),
+			new MockHttpServletResponse());
+
+		String folderName = RandomTestUtil.randomString();
+
+		_servlet.service(
+			_getMockMultipartHttpServletRequest(
+				0, false, "PUT", folderName, true),
+			new MockHttpServletResponse());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.document.library.taglib.internal.servlet." +
+					"RepositoryBrowserServlet",
+				LoggerTestUtil.ERROR)) {
+
+			FileEntry fileEntry = _getFileEntry(fileName);
+
+			_serviceWithoutAuthToken(
+				_getMockMultipartHttpServletRequest(
+					fileEntry.getFileEntryId(), false, "POST",
+					RandomTestUtil.randomString(), true));
+
+			MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
+				_getMockMultipartHttpServletRequest(
+					0, false, "POST", RandomTestUtil.randomString(), true);
+
+			Folder folder = _getFolder(folderName);
+
+			mockMultipartHttpServletRequest.setParameter(
+				"folderId", String.valueOf(folder.getFolderId()));
+
+			_serviceWithoutAuthToken(mockMultipartHttpServletRequest);
+
+			String newFolderName = RandomTestUtil.randomString();
+
+			_serviceWithoutAuthToken(
+				_getMockMultipartHttpServletRequest(
+					0, false, "PUT", newFolderName, true));
+
+			mockMultipartHttpServletRequest =
+				_getMockMultipartHttpServletRequest(
+					fileEntry.getFileEntryId(), false, "DELETE", null, true);
+
+			mockMultipartHttpServletRequest.setParameter(
+				"folderId", String.valueOf(folder.getFolderId()));
+			mockMultipartHttpServletRequest.setParameter(
+				"repositoryEntryIds",
+				String.valueOf(fileEntry.getFileEntryId()));
+
+			_serviceWithoutAuthToken(mockMultipartHttpServletRequest);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			Assert.assertEquals(logEntries.toString(), 4, logEntries.size());
+
+			for (LogEntry logEntry : logEntries) {
+				Assert.assertTrue(
+					logEntry.getThrowable() instanceof
+						PrincipalException.MustHaveValidCSRFToken);
+			}
+
+			Assert.assertThrows(
+				NoSuchFolderException.class, () -> _getFolder(newFolderName));
+		}
+
+		_getFileEntry(fileName);
+		_getFolder(folderName);
 	}
 
 	private FileItem _createFileItem(byte[] bytes, String fileName)
@@ -224,6 +308,9 @@ public class RepositoryBrowserServletTest {
 		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
 			new MockMultipartHttpServletRequest();
 
+		mockMultipartHttpServletRequest.addHeader(
+			"X-CSRF-Token",
+			AuthTokenUtil.getToken(mockMultipartHttpServletRequest));
 		mockMultipartHttpServletRequest.setAttribute(
 			WebKeys.CURRENT_URL, RandomTestUtil.randomString());
 		mockMultipartHttpServletRequest.setAttribute(
@@ -266,6 +353,28 @@ public class RepositoryBrowserServletTest {
 				).build(),
 				new HashMap<>()),
 			null, RandomTestUtil.randomString());
+	}
+
+	private void _serviceWithoutAuthToken(
+			MockMultipartHttpServletRequest mockMultipartHttpServletRequest)
+		throws Exception {
+
+		mockMultipartHttpServletRequest.removeHeader("X-CSRF-Token");
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_servlet.service(
+			mockMultipartHttpServletRequest, mockHttpServletResponse);
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+			mockHttpServletResponse.getStatus());
+		Assert.assertEquals(
+			JSONUtil.put(
+				"success", false
+			).toString(),
+			mockHttpServletResponse.getContentAsString());
 	}
 
 	private void _testIncludeExtension(
