@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
@@ -302,6 +303,9 @@ public class RepositoryBrowserServlet extends HttpServlet {
 				throw new PrincipalException.MustBeAuthenticated(
 					StringPool.BLANK);
 			}
+
+			AuthTokenUtil.checkCSRFToken(
+				httpServletRequest, RepositoryBrowserServlet.class.getName());
 
 			PrincipalThreadLocal.setName(user.getUserId());
 
