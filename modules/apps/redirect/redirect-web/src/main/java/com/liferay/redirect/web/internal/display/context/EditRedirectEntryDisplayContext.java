@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.redirect.constants.RedirectEntryConstants;
 import com.liferay.redirect.model.RedirectEntry;
 
 import jakarta.portlet.ResourceURL;
@@ -140,6 +141,16 @@ public class EditRedirectEntryDisplayContext {
 
 		return LanguageUtil.get(
 			_liferayPortletRequest.getHttpServletRequest(), "edit-redirect");
+	}
+
+	public String getUserAgent() {
+		if (_redirectEntry != null) {
+			return _redirectEntry.getUserAgent();
+		}
+
+		return ParamUtil.getString(
+			_liferayPortletRequest, "userAgent",
+			RedirectEntryConstants.USER_AGENT_ALL);
 	}
 
 	public boolean isAutoFocusDestinationURL() {

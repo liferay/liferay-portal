@@ -34,7 +34,7 @@ export class RedirectPage {
 		this.expirationDate = page.getByLabel('Expiration Date');
 		this.notFoundURLsColumns = page.locator('td.lfr-not-found-urls-column');
 		this.page = page;
-		this.pattern = page.getByLabel('Pattern', {exact: true});
+		this.pattern = page.getByRole('textbox', {name: 'Pattern'});
 		this.patternLink = page.getByRole('link', {name: 'Patterns'});
 		this.redirectChainModal = page.getByRole('dialog');
 		this.saveButton = page.getByRole('button', {name: 'Save'});
@@ -66,14 +66,18 @@ export class RedirectPage {
 	async addRedirectPattern(
 		pattern: string,
 		destinationURL: string,
-		isSuccessful: boolean = true
+		isSuccessful: boolean = true,
+		expirationDate?: string
 	) {
-		await this.patternLink.click();
+		await this.openAddRedirectPattern();
 
-		await this.pattern.fill(pattern);
-		await this.destinationURL.fill(destinationURL);
+		await this.fillRedirectPatternDetails(
+			pattern,
+			destinationURL,
+			expirationDate
+		);
 
-		await this.saveButton.click();
+		await this.createButton.click();
 
 		if (isSuccessful) {
 			await waitForAlert(this.page);
@@ -101,6 +105,16 @@ export class RedirectPage {
 		}).toPass({timeout: 30000});
 	}
 
+	async clickRowAction(rowName: string, name: string) {
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: this.page.getByRole('menuitem', {name}),
+			trigger: this.page
+				.getByRole('row', {name: rowName})
+				.getByLabel('Show Actions'),
+		});
+	}
+
 	async configureRedirectNotFound(enabled: boolean) {
 		await this.systemSettingsPage.goToSystemSetting('Pages', 'Redirection');
 
@@ -117,13 +131,7 @@ export class RedirectPage {
 	}
 
 	async deleteRedirect(currentSourceURL: string) {
-		await clickAndExpectToBeVisible({
-			autoClick: true,
-			target: this.page.getByRole('menuitem', {name: 'Delete'}),
-			trigger: this.page
-				.getByRole('row', {name: currentSourceURL})
-				.getByLabel('Show Actions'),
-		});
+		await this.clickRowAction(currentSourceURL, 'Delete');
 
 		await waitForAlert(this.page);
 	}
@@ -135,13 +143,7 @@ export class RedirectPage {
 		permanent: boolean,
 		expirationDate?: string
 	) {
-		await clickAndExpectToBeVisible({
-			autoClick: true,
-			target: this.page.getByRole('menuitem', {name: 'Edit'}),
-			trigger: this.page
-				.getByRole('row', {name: currentSourceURL})
-				.getByLabel('Show Actions'),
-		});
+		await this.clickRowAction(currentSourceURL, 'Edit');
 
 		await this.fillRedirectDetails(
 			sourceURL,
@@ -153,6 +155,25 @@ export class RedirectPage {
 		await this.saveButton.click();
 
 		await this.page.getByText(sourceURL).waitFor();
+	}
+
+	async editRedirectPattern(
+		currentPattern: string,
+		pattern: string,
+		destinationURL: string,
+		expirationDate?: string
+	) {
+		await this.clickRowAction(currentPattern, 'Edit');
+
+		await this.fillRedirectPatternDetails(
+			pattern,
+			destinationURL,
+			expirationDate
+		);
+
+		await this.saveButton.click();
+
+		await waitForAlert(this.page);
 	}
 
 	async fillRedirectDetails(
@@ -175,10 +196,31 @@ export class RedirectPage {
 		}
 	}
 
+	async fillRedirectPatternDetails(
+		pattern: string,
+		destinationURL: string,
+		expirationDate?: string
+	) {
+		await this.pattern.fill(pattern);
+		await this.destinationURL.fill(destinationURL);
+
+		if (expirationDate) {
+			await this.expirationDate.fill(expirationDate);
+		}
+	}
+
 	async goto(siteUrl?: Site['friendlyUrlPath']) {
 		await this.page.goto(
 			`/group${siteUrl || '/guest'}${PORTLET_URLS.redirect}`
 		);
+	}
+
+	async openAddRedirectPattern() {
+		await this.patternLink.click();
+
+		await this.page.waitForURL(/navigation=patterns/);
+
+		await this.page.getByRole('link', {name: 'Add'}).click();
 	}
 
 	async orderBy(name: string) {

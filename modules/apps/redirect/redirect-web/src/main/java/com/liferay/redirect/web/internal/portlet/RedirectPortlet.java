@@ -10,18 +10,17 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.redirect.configuration.RedirectConfiguration;
-import com.liferay.redirect.configuration.RedirectPatternConfigurationProvider;
 import com.liferay.redirect.constants.RedirectConstants;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalService;
 import com.liferay.redirect.service.RedirectEntryService;
 import com.liferay.redirect.service.RedirectNotFoundEntryLocalService;
 import com.liferay.redirect.web.internal.constants.RedirectPortletKeys;
+import com.liferay.redirect.web.internal.display.context.PatternRedirectEntriesDisplayContext;
 import com.liferay.redirect.web.internal.display.context.RedirectDisplayContext;
 import com.liferay.redirect.web.internal.display.context.RedirectEntriesDisplayContext;
 import com.liferay.redirect.web.internal.display.context.RedirectEntryInfoPanelDisplayContext;
 import com.liferay.redirect.web.internal.display.context.RedirectNotFoundEntriesDisplayContext;
-import com.liferay.redirect.web.internal.display.context.RedirectPatternConfigurationDisplayContext;
 import com.liferay.staging.StagingGroupHelper;
 
 import jakarta.portlet.Portlet;
@@ -100,12 +99,13 @@ public class RedirectPortlet extends MVCPortlet {
 		}
 		else {
 			renderRequest.setAttribute(
-				RedirectPatternConfigurationDisplayContext.class.getName(),
-				new RedirectPatternConfigurationDisplayContext(
+				PatternRedirectEntriesDisplayContext.class.getName(),
+				new PatternRedirectEntriesDisplayContext(
 					_portal.getHttpServletRequest(renderRequest),
+					_portal.getLiferayPortletRequest(renderRequest),
 					_portal.getLiferayPortletResponse(renderResponse),
-					_redirectPatternConfigurationProvider,
-					_stagingGroupHelper));
+					_modelResourcePermission, _portletResourcePermission,
+					_redirectEntryService, _stagingGroupHelper));
 		}
 
 		super.render(renderRequest, renderResponse);
@@ -136,10 +136,6 @@ public class RedirectPortlet extends MVCPortlet {
 	@Reference
 	private RedirectNotFoundEntryLocalService
 		_redirectNotFoundEntryLocalService;
-
-	@Reference
-	private RedirectPatternConfigurationProvider
-		_redirectPatternConfigurationProvider;
 
 	@Reference
 	private StagingGroupHelper _stagingGroupHelper;

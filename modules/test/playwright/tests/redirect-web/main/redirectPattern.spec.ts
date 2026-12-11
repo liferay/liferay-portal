@@ -79,7 +79,8 @@ test('Ensure that a redirect pattern can be updated', async ({
 		`${liferayConfig.environment.baseUrl}/web/${site.name}/invalid-page`
 	);
 
-	await redirectPage.addRedirectPattern(
+	await redirectPage.editRedirectPattern(
+		'(.*)/source/url$',
 		'(.*)/source/url$',
 		`${liferayConfig.environment.baseUrl}/web/${site.name}${destinationPage.friendlyURL}`
 	);
@@ -88,6 +89,127 @@ test('Ensure that a redirect pattern can be updated', async ({
 
 	await expect(page.url()).toContain(destinationPage.friendlyURL);
 });
+
+test(
+	'Ensure that an expired redirect pattern does not redirect',
+	{tag: '@LPD-120767'},
+	async ({apiHelpers, page, redirectPage, site}) => {
+		const destinationPage =
+			await apiHelpers.jsonWebServicesLayout.addLayout({
+				groupId: site.id,
+				title: 'Destination Page',
+			});
+
+		await redirectPage.goto(site.friendlyUrlPath);
+
+		await redirectPage.addRedirectPattern(
+			'(.*)/source/url$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}${destinationPage.friendlyURL}`,
+			false,
+			'2020-01-01'
+		);
+
+		await expect(
+			page.getByText('Expiration date must be a future date.')
+		).toBeVisible();
+
+		await redirectPage.fillRedirectPatternDetails(
+			'(.*)/source/url$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}${destinationPage.friendlyURL}`,
+			'2099-01-01'
+		);
+
+		await redirectPage.createButton.click();
+
+		await waitForAlert(page);
+
+		await redirectPage.editRedirectPattern(
+			'(.*)/source/url$',
+			'(.*)/source/url$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}${destinationPage.friendlyURL}`,
+			'2020-01-01'
+		);
+
+		await expect(
+			page.getByRole('row', {name: '(.*)/source/url$'})
+		).toContainText('Expired');
+
+		const response = await page.request.get(
+			`/web/${site.name}/test/source/url`,
+			{maxRedirects: 0}
+		);
+
+		expect(response.status()).toBe(404);
+	}
+);
+
+test(
+	'Ensure that the first matching redirect pattern is used',
+	{tag: '@LPD-120767'},
+	async ({apiHelpers, page, redirectPage, site}) => {
+		const firstPage = await apiHelpers.jsonWebServicesLayout.addLayout({
+			groupId: site.id,
+			title: 'First Page',
+		});
+
+		const secondPage = await apiHelpers.jsonWebServicesLayout.addLayout({
+			groupId: site.id,
+			title: 'Second Page',
+		});
+
+		await redirectPage.goto(site.friendlyUrlPath);
+
+		await redirectPage.addRedirectPattern(
+			'(.*)/source/url$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}${firstPage.friendlyURL}`
+		);
+
+		await redirectPage.addRedirectPattern(
+			'test/(.*)$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}${secondPage.friendlyURL}`
+		);
+
+		await redirectPage.addRedirectPattern(
+			'test/(.*)$',
+			`${liferayConfig.environment.baseUrl}/web/${site.name}${secondPage.friendlyURL}`,
+			false
+		);
+
+		await expect(
+			page.getByText(
+				'A pattern with the same regular expression and user agent already exists.'
+			)
+		).toBeVisible();
+
+		await page.goto(`/web/${site.name}/test/source/url`);
+
+		await expect(page.url()).toContain(firstPage.friendlyURL);
+
+		await redirectPage.goto(site.friendlyUrlPath);
+
+		await redirectPage.patternLink.click();
+
+		await redirectPage.clickRowAction('test/(.*)$', 'Move Up');
+
+		await waitForAlert(page);
+
+		await page.goto(`/web/${site.name}/test/source/url`);
+
+		await expect(page.url()).toContain(secondPage.friendlyURL);
+
+		await redirectPage.goto(site.friendlyUrlPath);
+
+		await redirectPage.patternLink.click();
+
+		await redirectPage.clickRowAction('test/(.*)$', 'Delete');
+
+		await waitForAlert(page);
+
+		await page.goto(`/web/${site.name}/test/source/url`);
+
+		await expect(page.url()).toContain(firstPage.friendlyURL);
+	}
+);
 
 test('Ensure that a long destination URL is persisted and truncated by ellipsis', async ({
 	page,
@@ -101,14 +223,12 @@ test('Ensure that a long destination URL is persisted and truncated by ellipsis'
 		'/web/test-site/$1/000000000000000000000000000000000'
 	);
 
-	await expect(page.getByLabel('Destination URL')).toHaveValue(
-		'/web/test-site/$1/000000000000000000000000000000000'
-	);
-
-	await expect(page.getByLabel('Destination URL')).toHaveCSS(
-		'text-overflow',
-		'ellipsis'
-	);
+	await expect(
+		page.getByRole('cell', {
+			exact: true,
+			name: '/web/test-site/$1/000000000000000000000000000000000',
+		})
+	).toHaveCSS('text-overflow', 'ellipsis');
 });
 
 test('Ensure that an error displays when entering an invalid destination URL', async ({
@@ -132,11 +252,7 @@ test('Ensure that an error displays when entering an invalid pattern', async ({
 
 	await redirectPage.addRedirectPattern('(', '/web/guest/home', false);
 
-	await waitForAlert(
-		page,
-		'Error:Patterns must be valid regular expressions.',
-		{
-			type: 'danger',
-		}
-	);
+	await expect(
+		page.getByText('Please enter a valid regular expression.')
+	).toBeVisible();
 });

@@ -20,9 +20,10 @@ taglib uri="http://liferay.com/tld/util" prefix="liferay-util" %>
 
 <%@ page import="com.liferay.frontend.taglib.servlet.taglib.util.AnimationType" %><%@
 page import="com.liferay.petra.string.StringPool" %><%@
+page import="com.liferay.portal.kernel.dao.search.SearchContainer" %><%@
 page import="com.liferay.portal.kernel.exception.LayoutFriendlyURLException" %><%@
 page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
-page import="com.liferay.portal.kernel.servlet.SessionErrors" %><%@
+page import="com.liferay.portal.kernel.model.ModelHintsUtil" %><%@
 page import="com.liferay.portal.kernel.util.Constants" %><%@
 page import="com.liferay.portal.kernel.util.DateUtil" %><%@
 page import="com.liferay.portal.kernel.util.HashMapBuilder" %><%@
@@ -31,16 +32,21 @@ page import="com.liferay.portal.kernel.util.ParamUtil" %><%@
 page import="com.liferay.portal.kernel.util.StringUtil" %><%@
 page import="com.liferay.portal.kernel.util.URLCodec" %><%@
 page import="com.liferay.portal.kernel.util.Validator" %><%@
+page import="com.liferay.redirect.constants.RedirectEntryConstants" %><%@
 page import="com.liferay.redirect.exception.CircularRedirectEntryException" %><%@
 page import="com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException" %><%@
+page import="com.liferay.redirect.exception.RedirectEntryDestinationURLException" %><%@
+page import="com.liferay.redirect.exception.RedirectEntryExpirationDateException" %><%@
+page import="com.liferay.redirect.exception.RedirectEntrySourceURLException" %><%@
 page import="com.liferay.redirect.exception.RequiredRedirectEntryDestinationURLException" %><%@
 page import="com.liferay.redirect.exception.RequiredRedirectEntrySourceURLException" %><%@
+page import="com.liferay.redirect.model.RedirectEntry" %><%@
 page import="com.liferay.redirect.web.internal.display.context.EditRedirectEntryDisplayContext" %><%@
+page import="com.liferay.redirect.web.internal.display.context.PatternRedirectEntriesDisplayContext" %><%@
 page import="com.liferay.redirect.web.internal.display.context.RedirectDisplayContext" %><%@
 page import="com.liferay.redirect.web.internal.display.context.RedirectEntriesDisplayContext" %><%@
 page import="com.liferay.redirect.web.internal.display.context.RedirectEntryInfoPanelDisplayContext" %><%@
 page import="com.liferay.redirect.web.internal.display.context.RedirectNotFoundEntriesDisplayContext" %><%@
-page import="com.liferay.redirect.web.internal.display.context.RedirectPatternConfigurationDisplayContext" %><%@
 page import="com.liferay.redirect.web.internal.util.RedirectUtil" %>
 
 <liferay-frontend:defineObjects />

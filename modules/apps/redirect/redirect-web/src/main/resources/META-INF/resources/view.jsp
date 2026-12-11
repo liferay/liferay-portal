@@ -23,30 +23,6 @@ RedirectDisplayContext redirectDisplayContext = (RedirectDisplayContext)request.
 		<liferay-util:include page="/view_redirect_not_found_entries.jsp" servletContext="<%= application %>" />
 	</c:when>
 	<c:otherwise>
-
-		<%
-		RedirectPatternConfigurationDisplayContext redirectPatternConfigurationDisplayContext = (RedirectPatternConfigurationDisplayContext)request.getAttribute(RedirectPatternConfigurationDisplayContext.class.getName());
-		%>
-
-		<div>
-			<react:component
-				module="{RedirectPatterns} from redirect-web"
-				props="<%= redirectPatternConfigurationDisplayContext.getRedirectPatterns() %>"
-			/>
-		</div>
-
-		<c:if test='<%= SessionErrors.contains(renderRequest, "redirectPatternInvalid") %>'>
-			<aui:script>
-				Liferay.Util.openToast({
-					message:
-						'<liferay-ui:message key="patterns-must-be-valid-regular-expressions" />',
-					title: '<liferay-ui:message key="error" />',
-					toastProps: {
-						autoClose: 5000,
-					},
-					type: 'danger',
-				});
-			</aui:script>
-		</c:if>
+		<liferay-util:include page="/view_pattern_redirect_entries.jsp" servletContext="<%= application %>" />
 	</c:otherwise>
 </c:choose>
