@@ -71,6 +71,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Gianmarco Brunialti Masera
  */
+@FeatureFlag("LPD-107638")
 @RunWith(Arquillian.class)
 public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
@@ -103,7 +104,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_companyConfigurationTemporarySwapper.close();
 	}
 
-	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo({"LPD-115489", "LPD-120869"})
 	public void testContribute() throws Exception {
