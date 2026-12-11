@@ -7,8 +7,9 @@ package com.liferay.cdn.internal.manager;
 
 import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
+import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
+import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.internal.provider.CDNProviderRegistryImpl;
 import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
@@ -17,8 +18,6 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -97,13 +96,10 @@ public class CDNPurgeManagerImplTest {
 			_cdnPurgeManagerImpl, "_depotEntryLocalService",
 			_depotEntryLocalService);
 		ReflectionTestUtil.setFieldValue(
+			_cdnPurgeManagerImpl, "_classedModelCDNCacheTagProviderRegistry",
+			_mockClassedModelCDNCacheTagProviderRegistry());
+		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_groupLocalService", _groupLocalService);
-		ReflectionTestUtil.setFieldValue(
-			_cdnPurgeManagerImpl, "_infoItemServiceRegistry",
-			_mockInfoItemServiceRegistry());
-		ReflectionTestUtil.setFieldValue(
-			_cdnPurgeManagerImpl, "_infoSearchClassMapperRegistry",
-			_mockInfoSearchClassMapperRegistry());
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_scheduledExecutorService",
 			_scheduledExecutorService);
@@ -973,6 +969,23 @@ public class CDNPurgeManagerImplTest {
 		return baseModel;
 	}
 
+	private ClassedModelCDNCacheTagProviderRegistry
+		_mockClassedModelCDNCacheTagProviderRegistry() {
+
+		ClassedModelCDNCacheTagProviderRegistry
+			classedModelCDNCacheTagProviderRegistry = Mockito.mock(
+				ClassedModelCDNCacheTagProviderRegistry.class);
+
+		Mockito.when(
+			classedModelCDNCacheTagProviderRegistry.
+				getClassedModelCDNCacheTagProvider(Layout.class.getName())
+		).thenAnswer(
+			invocation -> (ClassedModelCDNCacheTagProvider)() -> "layout"
+		);
+
+		return classedModelCDNCacheTagProviderRegistry;
+	}
+
 	private DepotEntryGroupRel _mockDepotEntryGroupRel() {
 		DepotEntryGroupRel depotEntryGroupRel = Mockito.mock(
 			DepotEntryGroupRel.class);
@@ -984,34 +997,6 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		return depotEntryGroupRel;
-	}
-
-	private InfoItemServiceRegistry _mockInfoItemServiceRegistry() {
-		InfoItemServiceRegistry infoItemServiceRegistry = Mockito.mock(
-			InfoItemServiceRegistry.class);
-
-		Mockito.when(
-			infoItemServiceRegistry.getFirstInfoItemService(
-				Mockito.eq(InfoItemCDNCacheTagProvider.class),
-				Mockito.eq(Layout.class.getName()))
-		).thenAnswer(
-			invocation -> (InfoItemCDNCacheTagProvider<?>)() -> "layout"
-		);
-
-		return infoItemServiceRegistry;
-	}
-
-	private InfoSearchClassMapperRegistry _mockInfoSearchClassMapperRegistry() {
-		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry =
-			Mockito.mock(InfoSearchClassMapperRegistry.class);
-
-		Mockito.when(
-			infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
-		).thenAnswer(
-			invocation -> invocation.getArgument(0)
-		);
-
-		return infoSearchClassMapperRegistry;
 	}
 
 	private void _setUpCDNConfiguration() throws Exception {

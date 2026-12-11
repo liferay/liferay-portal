@@ -5,12 +5,11 @@
 
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
+import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
+import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.petra.string.StringBundler;
@@ -60,14 +59,11 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_cdnProviderRegistry);
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_classedModelCDNCacheTagProviderRegistry",
+			_mockClassedModelCDNCacheTagProviderRegistry());
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_configurationProvider", _configurationProvider);
-		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_infoItemServiceRegistry", _mockInfoItemServiceRegistry());
-		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_infoSearchClassMapperRegistry",
-			_mockInfoSearchClassMapperRegistry());
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_layoutClassedModelUsageLocalService",
@@ -254,31 +250,21 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		return mockHttpServletResponse.getHeader(_CACHE_TAG_HEADER_NAME);
 	}
 
-	private InfoItemServiceRegistry _mockInfoItemServiceRegistry() {
-		InfoItemServiceRegistry infoItemServiceRegistry = Mockito.mock(
-			InfoItemServiceRegistry.class);
+	private ClassedModelCDNCacheTagProviderRegistry
+		_mockClassedModelCDNCacheTagProviderRegistry() {
+
+		ClassedModelCDNCacheTagProviderRegistry
+			classedModelCDNCacheTagProviderRegistry = Mockito.mock(
+				ClassedModelCDNCacheTagProviderRegistry.class);
 
 		Mockito.when(
-			infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemCDNCacheTagProvider.class, Layout.class.getName())
+			classedModelCDNCacheTagProviderRegistry.
+				getClassedModelCDNCacheTagProvider(Layout.class.getName())
 		).thenAnswer(
-			invocation -> (InfoItemCDNCacheTagProvider<?>)() -> "layout"
+			invocation -> (ClassedModelCDNCacheTagProvider)() -> "layout"
 		);
 
-		return infoItemServiceRegistry;
-	}
-
-	private InfoSearchClassMapperRegistry _mockInfoSearchClassMapperRegistry() {
-		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry =
-			Mockito.mock(InfoSearchClassMapperRegistry.class);
-
-		Mockito.when(
-			infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
-		).thenAnswer(
-			invocation -> invocation.getArgument(0)
-		);
-
-		return infoSearchClassMapperRegistry;
+		return classedModelCDNCacheTagProviderRegistry;
 	}
 
 	private void _setCDNConfiguration() throws Exception {

@@ -5,9 +5,7 @@
 
 package com.liferay.cdn.internal.cache.tag;
 
-import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
+import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -17,6 +15,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Objects;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -41,9 +40,7 @@ public class CDNCacheTagBuilderImplTest {
 		String namespace = RandomTestUtil.randomString();
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
-			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry, _mockInfoSearchClassMapperRegistry(),
-				namespace);
+			new CDNCacheTagBuilderImpl(className -> null, namespace);
 
 		long companyId = RandomTestUtil.randomLong();
 
@@ -72,48 +69,34 @@ public class CDNCacheTagBuilderImplTest {
 		String namespace = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_infoItemCDNCacheTagProvider.get(classPK, namespace)
+			_classedModelCDNCacheTagProvider.get(classPK, namespace)
 		).thenReturn(
 			expectedCacheTag
 		);
 
-		String className = RandomTestUtil.randomString();
-
-		Mockito.when(
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemCDNCacheTagProvider.class, className)
-		).thenReturn(
-			_infoItemCDNCacheTagProvider
-		);
+		String providerClassName = RandomTestUtil.randomString();
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry, _mockInfoSearchClassMapperRegistry(),
+				className -> {
+					if (Objects.equals(className, providerClassName)) {
+						return _classedModelCDNCacheTagProvider;
+					}
+
+					return null;
+				},
 				namespace);
 
 		Assert.assertEquals(
-			expectedCacheTag, cdnCacheTagBuilderImpl.get(className, classPK));
+			expectedCacheTag,
+			cdnCacheTagBuilderImpl.get(providerClassName, classPK));
 		Assert.assertNull(
 			cdnCacheTagBuilderImpl.get(
 				RandomTestUtil.randomString(), RandomTestUtil.randomLong()));
 	}
 
-	private InfoSearchClassMapperRegistry _mockInfoSearchClassMapperRegistry() {
-		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry =
-			Mockito.mock(InfoSearchClassMapperRegistry.class);
-
-		Mockito.when(
-			infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
-		).thenAnswer(
-			invocation -> invocation.getArgument(0)
-		);
-
-		return infoSearchClassMapperRegistry;
-	}
-
-	private final InfoItemCDNCacheTagProvider<?> _infoItemCDNCacheTagProvider =
-		Mockito.mock(InfoItemCDNCacheTagProvider.class);
-	private final InfoItemServiceRegistry _infoItemServiceRegistry =
-		Mockito.mock(InfoItemServiceRegistry.class);
+	private final ClassedModelCDNCacheTagProvider
+		_classedModelCDNCacheTagProvider = Mockito.mock(
+			ClassedModelCDNCacheTagProvider.class);
 
 }

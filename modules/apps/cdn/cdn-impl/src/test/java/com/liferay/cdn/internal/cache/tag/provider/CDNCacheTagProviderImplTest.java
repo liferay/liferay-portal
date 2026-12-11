@@ -5,10 +5,8 @@
 
 package com.liferay.cdn.internal.cache.tag.provider;
 
+import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -56,7 +54,7 @@ public class CDNCacheTagProviderImplTest {
 		String expectedCacheTag = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_infoItemCDNCacheTagProvider.get(classPK, namespace)
+			_classedModelCDNCacheTagProvider.get(classPK, namespace)
 		).thenReturn(
 			expectedCacheTag
 		);
@@ -64,30 +62,21 @@ public class CDNCacheTagProviderImplTest {
 		String className = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemCDNCacheTagProvider.class, className)
+			_classedModelCDNCacheTagProviderRegistry.
+				getClassedModelCDNCacheTagProvider(className)
 		).thenReturn(
-			_infoItemCDNCacheTagProvider
-		);
-
-		Mockito.when(
-			_infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
-		).thenAnswer(
-			invocation -> invocation.getArgument(0)
+			_classedModelCDNCacheTagProvider
 		);
 
 		CDNCacheTagProviderImpl cdnCacheTagProviderImpl =
 			new CDNCacheTagProviderImpl();
 
 		ReflectionTestUtil.setFieldValue(
+			cdnCacheTagProviderImpl, "_classedModelCDNCacheTagProviderRegistry",
+			_classedModelCDNCacheTagProviderRegistry);
+		ReflectionTestUtil.setFieldValue(
 			cdnCacheTagProviderImpl, "_configurationProvider",
 			_configurationProvider);
-		ReflectionTestUtil.setFieldValue(
-			cdnCacheTagProviderImpl, "_infoItemServiceRegistry",
-			_infoItemServiceRegistry);
-		ReflectionTestUtil.setFieldValue(
-			cdnCacheTagProviderImpl, "_infoSearchClassMapperRegistry",
-			_infoSearchClassMapperRegistry);
 
 		Assert.assertEquals(
 			expectedCacheTag,
@@ -99,13 +88,13 @@ public class CDNCacheTagProviderImplTest {
 
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
+	private final ClassedModelCDNCacheTagProvider
+		_classedModelCDNCacheTagProvider = Mockito.mock(
+			ClassedModelCDNCacheTagProvider.class);
+	private final ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry = Mockito.mock(
+			ClassedModelCDNCacheTagProviderRegistry.class);
 	private final ConfigurationProvider _configurationProvider = Mockito.mock(
 		ConfigurationProvider.class);
-	private final InfoItemCDNCacheTagProvider<?> _infoItemCDNCacheTagProvider =
-		Mockito.mock(InfoItemCDNCacheTagProvider.class);
-	private final InfoItemServiceRegistry _infoItemServiceRegistry =
-		Mockito.mock(InfoItemServiceRegistry.class);
-	private final InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry =
-		Mockito.mock(InfoSearchClassMapperRegistry.class);
 
 }
