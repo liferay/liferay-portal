@@ -177,10 +177,9 @@ public class LayoutSEOLinkManagerImpl implements LayoutSEOLinkManager {
 		Locale siteDefaultLocale) {
 
 		LayoutSEOEntry layoutSEOEntry =
-			_layoutSEOEntryLocalService.fetchLayoutSEOEntry(layout);
+			_layoutSEOEntryLocalService.fetchAddressableLayoutSEOEntry(layout);
 
 		if ((layoutSEOEntry == null) ||
-			(layoutSEOEntry.getGroupId() != layout.getGroupId()) ||
 			!layoutSEOEntry.isCanonicalURLEnabled() ||
 			MapUtil.isEmpty(layoutSEOEntry.getCanonicalURLMap())) {
 
