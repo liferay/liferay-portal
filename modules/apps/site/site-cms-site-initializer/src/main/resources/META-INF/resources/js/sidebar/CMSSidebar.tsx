@@ -369,10 +369,8 @@ function InteractiveCMSSidebar({
 	useEffect(
 		function keepColumnInteractive() {
 
-			// The sidebar fragment makes its column inert when the menu it
-			// replaces was left closed, and this sidebar renders inside it.
-			// This is only needed while that fragment is on the master page,
-			// and goes away with it.
+			// The old sidebar fragment makes this column inert when its menu
+			// was left closed. Remove with that fragment.
 
 			const column = document
 				.getElementById(navigationId)
@@ -401,10 +399,8 @@ function InteractiveCMSSidebar({
 	useEffect(
 		function listenToTrigger() {
 
-			// The click is handled before it reaches the trigger, so the
-			// sidebar fragment's own handler does not toggle the menu it
-			// replaces. This is only needed while that fragment is on the
-			// master page, and goes away with it.
+			// Stop the click before the old sidebar fragment's own handler
+			// toggles its menu. Remove with that fragment.
 
 			const handleClick = (event: MouseEvent) => {
 				const trigger = getTrigger();
