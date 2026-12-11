@@ -135,407 +135,36 @@ public class LayoutLocalServiceTest {
 	}
 
 	@Test
-	public void testAddContentLayoutWithExternalReferenceCode()
-		throws Exception {
-
-		String externalReferenceCode = StringUtil.randomString();
-
-		Layout layout = _layoutLocalService.addLayout(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
-
-		Assert.assertEquals(
-			externalReferenceCode, layout.getExternalReferenceCode());
-
-		layout = _layoutLocalService.getLayoutByExternalReferenceCode(
-			externalReferenceCode, _group.getGroupId());
-
-		Assert.assertEquals(
-			externalReferenceCode, layout.getExternalReferenceCode());
-
-		Layout draftLayout1 = layout.fetchDraftLayout();
-
-		_assertExternalReferenceCodes(
-			draftLayout1,
-			(curExternalReferenceCode, suffix) -> Objects.equals(
-				curExternalReferenceCode, externalReferenceCode + suffix));
-
-		Layout draftLayout2 =
-			_layoutLocalService.getLayoutByExternalReferenceCode(
-				draftLayout1.getExternalReferenceCode(), _group.getGroupId());
-
-		Assert.assertEquals(draftLayout1, draftLayout2);
-
-		Map<String, String> expectedExternalReferenceCodesMap =
-			HashMapBuilder.put(
-				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT,
-				RandomTestUtil.randomString()
-			).put(
-				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT,
-				RandomTestUtil.randomString()
-			).put(
-				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT +
-					LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT,
-				RandomTestUtil.randomString()
-			).build();
-
-		_serviceContext.setAttribute(
-			"defaultSegmentsExperienceExternalReferenceCode",
-			expectedExternalReferenceCodesMap.get(
-				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT));
-		_serviceContext.setAttribute(
-			"draftLayoutDefaultSegmentsExperienceExternalReferenceCode",
-			expectedExternalReferenceCodesMap.get(
-				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT +
-					LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT));
-		_serviceContext.setAttribute(
-			"draftLayoutExternalReferenceCode",
-			expectedExternalReferenceCodesMap.get(
-				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT));
-
-		try {
-			layout = _layoutLocalService.addLayout(
-				StringUtil.randomString(), TestPropsValues.getUserId(),
-				_group.getGroupId(), true,
-				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-				RandomTestUtil.randomString(), null,
-				RandomTestUtil.randomString(), LayoutConstants.TYPE_CONTENT,
-				false, false, null, _serviceContext);
-
-			_assertExternalReferenceCodes(
-				layout.fetchDraftLayout(),
-				(curExternalReferenceCode, suffix) -> Objects.equals(
-					curExternalReferenceCode,
-					expectedExternalReferenceCodesMap.get(suffix)));
-		}
-		finally {
-			_serviceContext.removeAttribute(
-				"defaultSegmentsExperienceExternalReferenceCode");
-			_serviceContext.removeAttribute(
-				"draftLayoutDefaultSegmentsExperienceExternalReferenceCode");
-			_serviceContext.removeAttribute("draftLayoutExternalReferenceCode");
-		}
-	}
-
-	@Test
-	public void testAddContentLayoutWithoutExternalReferenceCode()
-		throws Exception {
-
-		Layout layout1 = _layoutLocalService.addLayout(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), true,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
-
-		String externalReferenceCode = layout1.getExternalReferenceCode();
-
-		Assert.assertEquals(externalReferenceCode, layout1.getUuid());
-
-		Layout layout2 = _layoutLocalService.getLayoutByExternalReferenceCode(
-			externalReferenceCode, _group.getGroupId());
-
-		Assert.assertEquals(layout1, layout2);
-
-		Layout draftLayout1 = layout1.fetchDraftLayout();
-
-		_assertExternalReferenceCodes(
-			draftLayout1,
-			(curExternalReferenceCode, suffix) -> Objects.equals(
-				curExternalReferenceCode, externalReferenceCode + suffix));
-
-		Layout draftLayout2 =
-			_layoutLocalService.getLayoutByExternalReferenceCode(
-				draftLayout1.getExternalReferenceCode(), _group.getGroupId());
-
-		Assert.assertEquals(draftLayout1, draftLayout2);
-	}
-
-	@Test
 	@TestInfo("LPD-67894")
-	public void testAddEmptyLayout() throws Exception {
-		try {
-			_layoutLocalService.addLayout(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-				RandomTestUtil.randomString(), StringPool.BLANK,
-				StringPool.BLANK, LayoutConstants.TYPE_EMPTY, true,
-				StringPool.BLANK, _serviceContext);
-
-			Assert.fail();
-		}
-		catch (LayoutTypeException layoutTypeException) {
-			Assert.assertEquals(
-				LayoutTypeException.EMPTY, layoutTypeException.getType());
-		}
-
-		try (SafeCloseable safeCloseable =
-				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
-
-			_serviceContext.setAttribute(
-				"layout.instanceable.allowed", Boolean.TRUE);
-
-			Layout layout = LayoutLocalServiceUtil.addLayout(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-				RandomTestUtil.randomString(), StringPool.BLANK,
-				StringPool.BLANK, LayoutConstants.TYPE_EMPTY, true,
-				StringPool.BLANK, _serviceContext);
-
-			Assert.assertEquals(LayoutConstants.TYPE_EMPTY, layout.getType());
-		}
-	}
-
-	@Test
 	public void testAddLayout() throws Exception {
-		Map<Locale, String> nameMap = HashMapBuilder.put(
-			LocaleUtil.SPAIN, RandomTestUtil.randomString(4001)
-		).put(
-			LocaleUtil.US, RandomTestUtil.randomString()
-		).build();
-
-		Layout layout = _layoutLocalService.addLayout(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, nameMap, null, null, null,
-			null, LayoutConstants.TYPE_PORTLET, null, false, false,
-			HashMapBuilder.put(
-				LocaleUtil.SPAIN,
-				"/" + StringUtil.toLowerCase(RandomTestUtil.randomString())
-			).put(
-				LocaleUtil.US,
-				"/" + StringUtil.toLowerCase(RandomTestUtil.randomString())
-			).build(),
-			_serviceContext);
-
-		layout = _layoutLocalService.getLayout(layout.getPlid());
-
-		Assert.assertEquals(nameMap, layout.getNameMap());
-	}
-
-	@Test(expected = DuplicateLayoutExternalReferenceCodeException.class)
-	public void testAddLayoutWithExistingExternalReferenceCode()
-		throws Exception {
-
-		String externalReferenceCode = RandomTestUtil.randomString();
-
-		_layoutLocalService.addLayout(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
-
-		_layoutLocalService.addLayout(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
-	}
-
-	@Test
-	public void testAddWidgetLayoutWithExternalReferenceCode()
-		throws Exception {
-
-		String externalReferenceCode = StringUtil.randomString();
-
-		Layout layout = _layoutLocalService.addLayout(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_PORTLET, false, false, null, _serviceContext);
-
-		Assert.assertEquals(
-			externalReferenceCode, layout.getExternalReferenceCode());
-
-		layout = _layoutLocalService.getLayoutByExternalReferenceCode(
-			externalReferenceCode, _group.getGroupId());
-
-		Assert.assertEquals(
-			externalReferenceCode, layout.getExternalReferenceCode());
-	}
-
-	@Test
-	public void testAddWidgetLayoutWithoutExternalReferenceCode()
-		throws Exception {
-
-		Layout layout1 = _layoutLocalService.addLayout(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), true,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_PORTLET, false, false, null, _serviceContext);
-
-		String externalReferenceCode = layout1.getExternalReferenceCode();
-
-		Assert.assertEquals(externalReferenceCode, layout1.getUuid());
-
-		Layout layout2 = _layoutLocalService.getLayoutByExternalReferenceCode(
-			externalReferenceCode, _group.getGroupId());
-
-		Assert.assertEquals(layout1, layout2);
+		_testAddLayout();
+		_testAddLayoutWithExistingExternalReferenceCode();
+		_testAddLayoutWithFriendlyURLFromDeletedLayout();
+		_testAddLayoutWithFriendlyURLFromPrivateLayout();
+		_testAddLayoutWithTypeContent();
+		_testAddLayoutWithTypeContentAndExternalReferenceCode();
+		_testAddLayoutWithTypeEmpty();
+		_testAddLayoutWithTypePortlet();
+		_testAddLayoutWithTypePortletAndExternalReferenceCode();
 	}
 
 	@Test
 	@TestInfo({"LPD-64609", "LPD-72013"})
-	public void testConvertEmptyLayoutToContentLayout() throws Exception {
-		Layout layout = _addEmptyLayout();
-
-		_serviceContext.setAttribute(
-			"layout.instanceable.allowed", Boolean.TRUE);
-
-		try {
-			layout = _layoutLocalService.updateLayout(
-				_group.getGroupId(), layout.isPrivateLayout(),
-				layout.getLayoutId(), layout.getParentLayoutId(),
-				layout.getNameMap(), layout.getTitleMap(),
-				layout.getDescriptionMap(), layout.getKeywordsMap(),
-				layout.getRobotsMap(), layout.getType(), false,
-				layout.getFriendlyURLMap(), layout.isIconImage(), null,
-				layout.getStyleBookEntryERC(),
-				layout.getStyleBookEntryScopeERC(),
-				layout.getFaviconFileEntryERC(),
-				layout.getFaviconFileEntryScopeERC(),
-				layout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
-
-			Assert.fail();
-		}
-		catch (LayoutTypeException layoutTypeException) {
-			Assert.assertEquals(
-				LayoutTypeException.EMPTY, layoutTypeException.getType());
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(layoutTypeException);
-			}
-		}
-
-		try {
-			layout = _layoutLocalService.convertEmptyLayout(
-				TestPropsValues.getUserId(), layout.getPlid(),
-				RandomTestUtil.randomLocaleStringMap(),
-				LayoutConstants.TYPE_CONTENT, 0, 0, null, _serviceContext);
-		}
-		finally {
-			_serviceContext.removeAttribute("layout.instanceable.allowed");
-		}
-
-		Assert.assertFalse(layout.isPublished());
-		Assert.assertTrue(layout.isTypeContent());
-	}
-
-	@Test
-	@TestInfo({"LPD-64609", "LPD-72013"})
-	public void testConvertEmptyLayoutToPortletLayout() throws Exception {
-		Layout layout = _addEmptyLayout();
-
-		layout = _layoutLocalService.convertEmptyLayout(
-			TestPropsValues.getUserId(), layout.getPlid(),
-			RandomTestUtil.randomLocaleStringMap(),
-			LayoutConstants.TYPE_PORTLET, 0, 0, null, _serviceContext);
-
-		Assert.assertTrue(layout.isTypePortlet());
+	public void testConvertEmptyLayout() throws Exception {
+		_testConvertEmptyLayoutWithTypeContent();
+		_testConvertEmptyLayoutWithTypePortlet();
 	}
 
 	@Test
 	@TestInfo("LPD-67157")
-	public void testDeleteLayoutByExternalReferenceCode() throws Exception {
-		Layout layout = _layoutLocalService.addLayout(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), true,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
-
-		_layoutLocalService.deleteLayout(
-			layout.getExternalReferenceCode(), layout.getGroupId());
-
-		Assert.assertNull(_layoutLocalService.fetchLayout(layout.getPlid()));
-		Assert.assertNotNull(
-			_systemEventLocalService.fetchSystemEvent(
-				_group.getGroupId(), _portal.getClassNameId(Layout.class),
-				layout.getPlid(), SystemEventConstants.TYPE_DELETE));
+	public void testDeleteLayout() throws Exception {
+		_testDeleteLayoutWithExternalReferenceCode();
 	}
 
 	@Test
 	public void testDeleteLayouts() throws Exception {
 		_testDeleteLayouts(false);
 		_testDeleteLayouts(true);
-	}
-
-	@Test
-	public void testEditWidgetLayoutWithEmptyDefaultFriendlyURL()
-		throws Exception {
-
-		String name = RandomTestUtil.randomString();
-
-		Layout layout = _layoutLocalService.addLayout(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, 0, 0,
-			Collections.singletonMap(LocaleUtil.US, name),
-			Collections.singletonMap(LocaleUtil.US, name),
-			Collections.emptyMap(), null, null, LayoutConstants.TYPE_PORTLET,
-			StringPool.BLANK, false, false,
-			HashMapBuilder.put(
-				LocaleUtil.SPAIN, "/spanishurl"
-			).put(
-				LocaleUtil.US, "/englishurl"
-			).build(),
-			null, _serviceContext);
-
-		Map<Locale, String> friendlyURLMap = layout.getFriendlyURLMap();
-
-		Assert.assertEquals("/englishurl", friendlyURLMap.get(LocaleUtil.US));
-
-		friendlyURLMap.remove(LocaleUtil.US);
-
-		layout = _layoutLocalService.updateLayout(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layout.getParentLayoutId(), layout.getNameMap(),
-			layout.getTitleMap(), layout.getDescriptionMap(),
-			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
-			layout.isHidden(), friendlyURLMap, layout.isIconImage(), null,
-			layout.getStyleBookEntryERC(), layout.getStyleBookEntryScopeERC(),
-			layout.getFaviconFileEntryERC(),
-			layout.getFaviconFileEntryScopeERC(),
-			layout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
-
-		friendlyURLMap = layout.getFriendlyURLMap();
-
-		Assert.assertEquals(
-			StringPool.SLASH +
-				FriendlyURLNormalizerUtil.normalizeWithEncoding(name),
-			friendlyURLMap.get(LocaleUtil.US));
-	}
-
-	@Test
-	public void testExistingLayoutCanHaveTheSameFriendlyURLAsDeletedOne()
-		throws Exception {
-
-		String friendlyURL1 = "/friendly-url-1";
-
-		Layout layout1 = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL1));
-
-		String friendlyURL2 = "/friendly-url-2";
-
-		Layout layout2 = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL2));
-
-		_layoutLocalService.deleteLayout(layout1);
-
-		layout2 = _layoutLocalService.updateFriendlyURL(
-			TestPropsValues.getUserId(), layout2.getPlid(), friendlyURL1,
-			_group.getDefaultLanguageId());
-
-		Assert.assertEquals(
-			layout2,
-			_layoutLocalService.fetchLayoutByFriendlyURL(
-				_group.getGroupId(), true, friendlyURL1));
-		Assert.assertEquals(
-			layout2,
-			_layoutLocalService.getFriendlyURLLayout(
-				_group.getGroupId(), true, friendlyURL1));
 	}
 
 	@Test
@@ -627,6 +256,11 @@ public class LayoutLocalServiceTest {
 	}
 
 	@Test
+	public void testFetchLayoutByFriendlyURL() throws Exception {
+		_testFetchLayoutByFriendlyURLWithOldFriendlyURL();
+	}
+
+	@Test
 	@TestInfo("LPD-112154")
 	public void testGetClassPKsByLaunchSetId() throws Exception {
 		long launchSetId = RandomTestUtil.randomLong();
@@ -697,45 +331,9 @@ public class LayoutLocalServiceTest {
 	}
 
 	@Test
-	public void testGetLayoutWithOldFriendlyURLWhenNewLayoutWithSameNameIsCreated()
-		throws Exception {
-
-		String friendlyURL1 = "/friendly-url-1";
-
-		Layout layout1 = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), false,
-			Collections.singletonMap(LocaleUtil.getDefault(), "friendly url 1"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL1));
-
-		layout1 = _layoutLocalService.updateLayout(
-			layout1.getGroupId(), layout1.isPrivateLayout(),
-			layout1.getLayoutId(), layout1.getParentLayoutId(),
-			layout1.getNameMap(), layout1.getTitleMap(),
-			layout1.getDescriptionMap(), layout1.getKeywordsMap(),
-			layout1.getRobotsMap(), layout1.getType(), layout1.isHidden(),
-			HashMapBuilder.put(
-				LocaleUtil.US, "/friendly-url-2"
-			).build(),
-			false, null, layout1.getStyleBookEntryERC(),
-			layout1.getStyleBookEntryScopeERC(),
-			layout1.getFaviconFileEntryERC(),
-			layout1.getFaviconFileEntryScopeERC(),
-			layout1.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
-
-		Layout layout2 = _layoutLocalService.addLayout(
-			null, TestPropsValues.getUserId(), _group.getGroupId(), false,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, "friendly url 1", null,
-			RandomTestUtil.randomString(), LayoutConstants.TYPE_PORTLET, false,
-			false, null, _serviceContext);
-
-		Assert.assertEquals(
-			layout1,
-			_layoutLocalService.fetchLayoutByFriendlyURL(
-				_group.getGroupId(), false, friendlyURL1));
-		Assert.assertNotEquals(
-			layout2,
-			_layoutLocalService.fetchLayoutByFriendlyURL(
-				_group.getGroupId(), false, friendlyURL1));
+	public void testGetFriendlyURLLayout() throws Exception {
+		_testGetFriendlyURLLayoutWithDoubleHttpEncodedLegacyFriendlyURL();
+		_testGetFriendlyURLLayoutWithHttpEncodedFriendlyURL();
 	}
 
 	@Test
@@ -846,137 +444,6 @@ public class LayoutLocalServiceTest {
 	}
 
 	@Test
-	public void testKeepsAHistoryOfOldFriendlyURLs() throws Exception {
-		String friendlyURL = "/friendly-url";
-
-		Layout layout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), false,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
-
-		for (int i = 0; i < 10; i++) {
-			layout = _layoutLocalService.updateFriendlyURL(
-				TestPropsValues.getUserId(), layout.getPlid(),
-				"/friendly-url-" + i, _group.getDefaultLanguageId());
-		}
-
-		for (int i = 0; i < 10; i++) {
-			Assert.assertEquals(
-				layout,
-				_layoutLocalService.fetchLayoutByFriendlyURL(
-					_group.getGroupId(), false, "/friendly-url-" + i));
-			Assert.assertEquals(
-				layout,
-				_layoutLocalService.getFriendlyURLLayout(
-					_group.getGroupId(), false, "/friendly-url-" + i));
-		}
-	}
-
-	@Test
-	public void testLayoutsAreFoundBasedOnDoubleHttpEncodedLegacyFriendlyURL()
-		throws Exception {
-
-		String name = "café";
-
-		String friendlyURL = HttpComponentsUtil.decodeURL(
-			StringPool.SLASH + name);
-
-		friendlyURL = HttpComponentsUtil.decodeURL(friendlyURL);
-
-		Layout layout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), false,
-			Collections.singletonMap(LocaleUtil.getDefault(), name),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
-
-		Assert.assertEquals(
-			layout,
-			_layoutLocalService.getFriendlyURLLayout(
-				_group.getGroupId(), false, friendlyURL));
-	}
-
-	@Test
-	public void testLayoutsAreFoundBasedOnHttpEncodedFriendlyURL()
-		throws Exception {
-
-		String name = "café";
-
-		String friendlyURL = HttpComponentsUtil.decodeURL(
-			StringPool.SLASH + name);
-
-		Layout layout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), false,
-			Collections.singletonMap(LocaleUtil.getDefault(), name),
-			Collections.singletonMap(LocaleUtil.getDefault(), null));
-
-		Assert.assertEquals(
-			layout,
-			_layoutLocalService.getFriendlyURLLayout(
-				_group.getGroupId(), false, friendlyURL));
-	}
-
-	@Test
-	public void testNewLayoutCanHaveTheSameFriendlyURLAsDeletedOne()
-		throws Exception {
-
-		String friendlyURL = "/friendly-url";
-
-		Layout layout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
-
-		_layoutLocalService.deleteLayout(layout);
-
-		layout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
-
-		Assert.assertEquals(
-			layout,
-			_layoutLocalService.fetchLayoutByFriendlyURL(
-				_group.getGroupId(), true, friendlyURL));
-		Assert.assertEquals(
-			layout,
-			_layoutLocalService.getFriendlyURLLayout(
-				_group.getGroupId(), true, friendlyURL));
-	}
-
-	@Test
-	public void testPrivateLayoutCanHaveTheSameFriendlyURLAsPublicOne()
-		throws Exception {
-
-		String friendlyURL = "/friendly-url";
-
-		Layout privateLayout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), true,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
-
-		Layout publicLayout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), false,
-			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
-			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
-
-		Assert.assertEquals(
-			privateLayout,
-			_layoutLocalService.fetchLayoutByFriendlyURL(
-				_group.getGroupId(), true, friendlyURL));
-		Assert.assertEquals(
-			privateLayout,
-			_layoutLocalService.getFriendlyURLLayout(
-				_group.getGroupId(), true, friendlyURL));
-		Assert.assertEquals(
-			publicLayout,
-			_layoutLocalService.fetchLayoutByFriendlyURL(
-				_group.getGroupId(), false, friendlyURL));
-		Assert.assertEquals(
-			publicLayout,
-			_layoutLocalService.getFriendlyURLLayout(
-				_group.getGroupId(), false, friendlyURL));
-	}
-
-	@Test
 	public void testSearch() throws Exception {
 		String name = RandomTestUtil.randomString();
 
@@ -1015,145 +482,33 @@ public class LayoutLocalServiceTest {
 
 		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
 
-		_assertSearch(keyword, name, true, 0);
 		_assertSearch(keyword, name, false, 1);
-		_assertSearch(name, name, true, 1);
+		_assertSearch(keyword, name, true, 0);
 		_assertSearch(name, name, false, 1);
+		_assertSearch(name, name, true, 1);
 	}
 
 	@Test
 	@TestInfo("LPD-112154")
-	public void testSearchCountWithLaunchPreviewThreadLocal() throws Exception {
-		String keyword = RandomTestUtil.randomString();
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(
-			_group, keyword + RandomTestUtil.randomString());
-
-		long launchSetId = RandomTestUtil.randomLong();
-
-		LayoutTestUtil.addLaunchSetDraftLayout(launchSetId, layout);
-
-		Assert.assertEquals(
-			0,
-			_layoutLocalService.searchCount(
-				_group, false, keyword, true,
-				new String[] {LayoutConstants.TYPE_CONTENT},
-				new int[] {WorkflowConstants.STATUS_APPROVED}));
-
-		try (SafeCloseable safeCloseable =
-				LaunchSetThreadLocal.setLaunchSetIdWithSafeCloseable(
-					launchSetId, LaunchSetMode.PREVIEW)) {
-
-			Assert.assertEquals(
-				1,
-				_layoutLocalService.searchCount(
-					_group, false, keyword, true,
-					new String[] {LayoutConstants.TYPE_CONTENT},
-					new int[] {WorkflowConstants.STATUS_APPROVED}));
-		}
+	public void testSearchCount() throws Exception {
+		_testSearchCountWithLaunchSetModePreview();
+		_testSearchCountWithStatuses();
 	}
 
 	@Test
-	@TestInfo("LPD-112154")
-	public void testSearchCountWithStatuses() throws Exception {
-		String keyword = RandomTestUtil.randomString();
-
-		LayoutTestUtil.addTypeContentLayout(
-			_group, keyword + RandomTestUtil.randomString());
-		LayoutTestUtil.addTypeContentPublishedLayout(
-			_group, keyword + RandomTestUtil.randomString(),
-			WorkflowConstants.STATUS_APPROVED);
-
-		Assert.assertEquals(
-			1,
-			_layoutLocalService.searchCount(
-				_group, false, keyword, true,
-				new String[] {LayoutConstants.TYPE_CONTENT},
-				new int[] {WorkflowConstants.STATUS_APPROVED}));
-		Assert.assertEquals(
-			1,
-			_layoutLocalService.searchCount(
-				_group, false, keyword, true,
-				new String[] {LayoutConstants.TYPE_CONTENT},
-				new int[] {WorkflowConstants.STATUS_DRAFT}));
-		Assert.assertEquals(
-			2,
-			_layoutLocalService.searchCount(
-				_group, false, keyword, true,
-				new String[] {LayoutConstants.TYPE_CONTENT},
-				new int[] {
-					WorkflowConstants.STATUS_APPROVED,
-					WorkflowConstants.STATUS_DRAFT
-				}));
+	public void testUpdateFriendlyURL() throws Exception {
+		_testUpdateFriendlyURL();
+		_testUpdateFriendlyURLWithFriendlyURLFromDeletedLayout();
 	}
 
 	@Test
-	public void testUpdateDraftLayoutAfterOriginalLayoutUpdatesWithNewFriendlyURL()
-		throws Exception {
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		layout = _layoutLocalService.updateLayout(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layout.getParentLayoutId(), layout.getNameMap(),
-			layout.getTitleMap(), layout.getDescriptionMap(),
-			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
-			layout.isHidden(),
-			HashMapBuilder.put(
-				LocaleUtil.US, "/friendly-url-2"
-			).build(),
-			false, null, layout.getStyleBookEntryERC(),
-			layout.getStyleBookEntryScopeERC(), layout.getFaviconFileEntryERC(),
-			layout.getFaviconFileEntryScopeERC(),
-			layout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		_layoutLocalService.updateLayout(
-			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
-			draftLayout.getLayoutId(), draftLayout.getParentLayoutId(),
-			draftLayout.getNameMap(), draftLayout.getTitleMap(),
-			draftLayout.getDescriptionMap(), draftLayout.getKeywordsMap(),
-			draftLayout.getRobotsMap(), draftLayout.getType(),
-			draftLayout.isHidden(), draftLayout.getFriendlyURLMap(), false,
-			null, draftLayout.getStyleBookEntryERC(),
-			draftLayout.getStyleBookEntryScopeERC(),
-			draftLayout.getFaviconFileEntryERC(),
-			draftLayout.getFaviconFileEntryScopeERC(),
-			draftLayout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
-	}
-
-	@Test
-	public void testUpdateFriendlyURLMap() throws Exception {
-		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
-
-		long userId = layout.getUserId();
-
-		layout.setUserId(-1);
-
-		layout = _layoutLocalService.updateLayout(layout);
-
-		Map<Locale, String> friendlyURLMap = layout.getFriendlyURLMap();
-
-		String friendlyURL = _friendlyURLNormalizer.normalizeWithEncoding(
-			StringPool.SLASH + RandomTestUtil.randomString());
-
-		friendlyURLMap.put(LocaleUtil.GERMANY, friendlyURL);
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setUserId(userId);
-
-		layout = _layoutLocalService.updateLayout(
-			_group.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layout.getParentLayoutId(), layout.getNameMap(),
-			layout.getTitleMap(), layout.getDescriptionMap(),
-			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
-			layout.isHidden(), friendlyURLMap, layout.getIconImage(), null,
-			null, null, null, null, null, serviceContext);
-
-		Assert.assertEquals(
-			friendlyURL, layout.getFriendlyURL(LocaleUtil.GERMANY));
+	public void testUpdateLayout() throws Exception {
+		_testUpdateLayoutWithDraftLayout();
+		_testUpdateLayoutWithEmptyDefaultFriendlyURL();
+		_testUpdateLayoutWithFriendlyURLMap();
+		_testUpdateLayoutWithInvalidMasterLayoutPageTemplateEntryERC();
+		_testUpdateLayoutWithLayoutPrototype();
+		_testUpdateLayoutWithoutDefaultFriendlyURL();
 	}
 
 	@Test
@@ -1226,86 +581,6 @@ public class LayoutLocalServiceTest {
 		_assertFragmentEntryLinks(
 			ListUtil.fromArray(fragmentEntryLink1, fragmentEntryLink2),
 			draftLayout, segmentsExperienceId);
-	}
-
-	@Test
-	public void testUpdateLayoutWithEmptyDefaultFriendlyURLAndAnotherLocaleAdded()
-		throws Exception {
-
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId());
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group, "home");
-
-		layout = _layoutLocalService.updateLayout(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layout.getParentLayoutId(), layout.getNameMap(),
-			layout.getTitleMap(), layout.getDescriptionMap(),
-			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
-			layout.isHidden(),
-			HashMapBuilder.put(
-				LocaleUtil.SPAIN, "/casa"
-			).put(
-				LocaleUtil.US, ""
-			).build(),
-			false, null, layout.getStyleBookEntryERC(),
-			layout.getStyleBookEntryScopeERC(), layout.getFaviconFileEntryERC(),
-			layout.getFaviconFileEntryScopeERC(),
-			layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
-
-		Assert.assertEquals("/home", layout.getFriendlyURL(LocaleUtil.US));
-	}
-
-	@Test(expected = MasterLayoutException.class)
-	public void testUpdateLayoutWithInvalidMasterLayoutPageTemplateEntryERC()
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				LayoutPageTemplateConstants.
-					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
-				null, RandomTestUtil.randomString(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
-				WorkflowConstants.STATUS_DRAFT, _serviceContext);
-
-		Layout layout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_layoutLocalService.updateLayout(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layout.getParentLayoutId(), layout.getNameMap(),
-			layout.getTitleMap(), layout.getDescriptionMap(),
-			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
-			layout.isHidden(), layout.getFriendlyURLMap(),
-			layout.getIconImage(), null, layout.getStyleBookEntryERC(),
-			layout.getStyleBookEntryScopeERC(), layout.getFaviconFileEntryERC(),
-			layout.getFaviconFileEntryScopeERC(),
-			layoutPageTemplateEntry.getExternalReferenceCode(),
-			_serviceContext);
-	}
-
-	@Test(expected = LayoutJavaScriptException.class)
-	public void testUpdateLayoutWithJavaScriptInvalidValue1() throws Exception {
-		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
-
-		_layoutLocalService.updateTypeSettings(
-			layout,
-			UnicodePropertiesBuilder.put(
-				"javascript", "<script>"
-			).buildString());
-	}
-
-	@Test(expected = LayoutJavaScriptException.class)
-	public void testUpdateLayoutWithJavaScriptInvalidValue2() throws Exception {
-		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
-
-		_layoutLocalService.updateTypeSettings(
-			layout,
-			UnicodePropertiesBuilder.put(
-				"javascript", "</script>"
-			).buildString());
 	}
 
 	@Test
@@ -1382,25 +657,9 @@ public class LayoutLocalServiceTest {
 			layout.getMasterLayoutPlid());
 	}
 
-	@Test(expected = MasterLayoutException.class)
-	public void testUpdateMasterLayoutPageTemplateEntryERCWithInvalidMasterLayoutPageTemplateEntryERC()
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				LayoutPageTemplateConstants.
-					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
-				null, RandomTestUtil.randomString(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
-				WorkflowConstants.STATUS_DRAFT, _serviceContext);
-
-		Layout layout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-			_group.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode());
+	@Test
+	public void testUpdateMasterLayoutPageTemplateEntryERC() throws Exception {
+		_testUpdateMasterLayoutPageTemplateEntryERCWithInvalidMasterLayoutPageTemplateEntryERC();
 	}
 
 	@Test
@@ -1427,71 +686,71 @@ public class LayoutLocalServiceTest {
 		_layoutLocalService.updatePriority(layout4.getPlid(), 3);
 		_layoutLocalService.updatePriority(layout5.getPlid(), 4);
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 1, layout2);
-		_testUpdatePriority(0, 2, layout3);
-		_testUpdatePriority(0, 3, layout4);
-		_testUpdatePriority(0, 4, layout5);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 1, layout2);
+		_assertParentLayoutIdAndPriority(0, 2, layout3);
+		_assertParentLayoutIdAndPriority(0, 3, layout4);
+		_assertParentLayoutIdAndPriority(0, 4, layout5);
 
 		_layoutLocalService.updatePriority(layout4.getPlid(), 1);
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 1, layout4);
-		_testUpdatePriority(0, 2, layout2);
-		_testUpdatePriority(0, 3, layout3);
-		_testUpdatePriority(0, 4, layout5);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 1, layout4);
+		_assertParentLayoutIdAndPriority(0, 2, layout2);
+		_assertParentLayoutIdAndPriority(0, 3, layout3);
+		_assertParentLayoutIdAndPriority(0, 4, layout5);
 
 		layout5 = _layoutLocalService.updatePriority(layout5.getPlid(), 5);
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 1, layout4);
-		_testUpdatePriority(0, 2, layout2);
-		_testUpdatePriority(0, 3, layout3);
-		_testUpdatePriority(0, 4, layout5);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 1, layout4);
+		_assertParentLayoutIdAndPriority(0, 2, layout2);
+		_assertParentLayoutIdAndPriority(0, 3, layout3);
+		_assertParentLayoutIdAndPriority(0, 4, layout5);
 
 		layout3 = _layoutLocalService.updatePriority(layout3.getPlid(), -1);
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 1, layout4);
-		_testUpdatePriority(0, 2, layout2);
-		_testUpdatePriority(0, 3, layout5);
-		_testUpdatePriority(0, 4, layout3);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 1, layout4);
+		_assertParentLayoutIdAndPriority(0, 2, layout2);
+		_assertParentLayoutIdAndPriority(0, 3, layout5);
+		_assertParentLayoutIdAndPriority(0, 4, layout3);
 
 		layout2 = _layoutLocalService.updateParentLayoutId(
 			layout2.getPlid(), layout1.getPlid());
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 1, layout4);
-		_testUpdatePriority(0, 3, layout5);
-		_testUpdatePriority(0, 4, layout3);
-		_testUpdatePriority(layout1.getLayoutId(), 0, layout2);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 1, layout4);
+		_assertParentLayoutIdAndPriority(0, 3, layout5);
+		_assertParentLayoutIdAndPriority(0, 4, layout3);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 0, layout2);
 
 		layout4 = _layoutLocalService.updateParentLayoutId(
 			layout4.getPlid(), layout1.getPlid());
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 3, layout5);
-		_testUpdatePriority(0, 4, layout3);
-		_testUpdatePriority(layout1.getLayoutId(), 0, layout2);
-		_testUpdatePriority(layout1.getLayoutId(), 1, layout4);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 3, layout5);
+		_assertParentLayoutIdAndPriority(0, 4, layout3);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 0, layout2);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 1, layout4);
 
 		layout3 = _layoutLocalService.updateParentLayoutIdAndPriority(
 			layout3.getPlid(), layout1.getPlid(), 3);
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(0, 3, layout5);
-		_testUpdatePriority(layout1.getLayoutId(), 0, layout2);
-		_testUpdatePriority(layout1.getLayoutId(), 1, layout4);
-		_testUpdatePriority(layout1.getLayoutId(), 2, layout3);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(0, 3, layout5);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 0, layout2);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 1, layout4);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 2, layout3);
 
 		layout5 = _layoutLocalService.updateParentLayoutIdAndPriority(
 			layout5.getPlid(), layout1.getPlid(), -1);
 
-		_testUpdatePriority(0, 0, layout1);
-		_testUpdatePriority(layout1.getLayoutId(), 0, layout2);
-		_testUpdatePriority(layout1.getLayoutId(), 1, layout4);
-		_testUpdatePriority(layout1.getLayoutId(), 2, layout3);
-		_testUpdatePriority(layout1.getLayoutId(), 3, layout5);
+		_assertParentLayoutIdAndPriority(0, 0, layout1);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 0, layout2);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 1, layout4);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 2, layout3);
+		_assertParentLayoutIdAndPriority(layout1.getLayoutId(), 3, layout5);
 	}
 
 	@Test
@@ -1514,35 +773,8 @@ public class LayoutLocalServiceTest {
 
 	@Test
 	public void testUpdateTypeSettings() throws Exception {
-		LayoutPrototype layoutPrototype = LayoutTestUtil.addLayoutPrototype(
-			RandomTestUtil.randomString());
-
-		Layout layout = layoutPrototype.getLayout();
-
-		layout = _layoutLocalService.updateLayout(layout);
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setUserId(layout.getUserId());
-
-		_layoutLocalService.updateLayout(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			layout.getParentLayoutId(), layout.getNameMap(),
-			layout.getTitleMap(), layout.getDescriptionMap(),
-			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
-			layout.isHidden(), layout.getFriendlyURLMap(),
-			layout.getIconImage(), null, null, null, null, null, null,
-			serviceContext);
-
-		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			updatedLayout.getTypeSettingsProperties();
-
-		Assert.assertFalse(
-			"Updating layout prototype should not add property \"" +
-				Sites.LAYOUT_UPDATEABLE + "\"",
-			typeSettingsUnicodeProperties.containsKey(Sites.LAYOUT_UPDATEABLE));
+		_testUpdateTypeSettingsWithScriptEndTag();
+		_testUpdateTypeSettingsWithScriptStartTag();
 	}
 
 	private Layout _addEmptyLayout() throws Exception {
@@ -1607,6 +839,15 @@ public class LayoutLocalServiceTest {
 			fragmentEntryLinks.toString(), fragmentEntryLinks.isEmpty());
 	}
 
+	private void _assertParentLayoutIdAndPriority(
+		long expectedParentLayoutId, int expectedPriority, Layout layout) {
+
+		layout = _layoutLocalService.fetchLayout(layout.getPlid());
+
+		Assert.assertEquals(expectedParentLayoutId, layout.getParentLayoutId());
+		Assert.assertEquals(expectedPriority, layout.getPriority());
+	}
+
 	private void _assertSearch(
 			String keyword, String name, boolean searchOnlyByName, int count)
 		throws Exception {
@@ -1635,6 +876,380 @@ public class LayoutLocalServiceTest {
 			group, TestPropsValues.getUserId());
 	}
 
+	private void _testAddLayout() throws Exception {
+		Map<Locale, String> nameMap = HashMapBuilder.put(
+			LocaleUtil.SPAIN, RandomTestUtil.randomString(4001)
+		).put(
+			LocaleUtil.US, RandomTestUtil.randomString()
+		).build();
+
+		Layout layout = _layoutLocalService.addLayout(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, nameMap, null, null, null,
+			null, LayoutConstants.TYPE_PORTLET, null, false, false,
+			HashMapBuilder.put(
+				LocaleUtil.SPAIN,
+				"/" + StringUtil.toLowerCase(RandomTestUtil.randomString())
+			).put(
+				LocaleUtil.US,
+				"/" + StringUtil.toLowerCase(RandomTestUtil.randomString())
+			).build(),
+			_serviceContext);
+
+		layout = _layoutLocalService.getLayout(layout.getPlid());
+
+		Assert.assertEquals(nameMap, layout.getNameMap());
+	}
+
+	private void _testAddLayoutWithExistingExternalReferenceCode()
+		throws Exception {
+
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		_layoutLocalService.addLayout(
+			externalReferenceCode, TestPropsValues.getUserId(),
+			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
+
+		try {
+			_layoutLocalService.addLayout(
+				externalReferenceCode, TestPropsValues.getUserId(),
+				_group.getGroupId(), true,
+				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(), LayoutConstants.TYPE_CONTENT,
+				false, false, null, _serviceContext);
+
+			Assert.fail();
+		}
+		catch (DuplicateLayoutExternalReferenceCodeException
+					duplicateLayoutExternalReferenceCodeException) {
+
+			Assert.assertNotNull(duplicateLayoutExternalReferenceCodeException);
+		}
+	}
+
+	private void _testAddLayoutWithFriendlyURLFromDeletedLayout()
+		throws Exception {
+
+		String friendlyURL = "/friendly-url";
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
+
+		_layoutLocalService.deleteLayout(layout);
+
+		layout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
+
+		Assert.assertEquals(
+			layout,
+			_layoutLocalService.fetchLayoutByFriendlyURL(
+				_group.getGroupId(), true, friendlyURL));
+		Assert.assertEquals(
+			layout,
+			_layoutLocalService.getFriendlyURLLayout(
+				_group.getGroupId(), true, friendlyURL));
+	}
+
+	private void _testAddLayoutWithFriendlyURLFromPrivateLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		String friendlyURL = "/friendly-url";
+
+		Layout privateLayout = LayoutTestUtil.addTypePortletLayout(
+			group.getGroupId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
+
+		Layout publicLayout = LayoutTestUtil.addTypePortletLayout(
+			group.getGroupId(), false,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
+
+		Assert.assertEquals(
+			privateLayout,
+			_layoutLocalService.fetchLayoutByFriendlyURL(
+				group.getGroupId(), true, friendlyURL));
+		Assert.assertEquals(
+			privateLayout,
+			_layoutLocalService.getFriendlyURLLayout(
+				group.getGroupId(), true, friendlyURL));
+		Assert.assertEquals(
+			publicLayout,
+			_layoutLocalService.fetchLayoutByFriendlyURL(
+				group.getGroupId(), false, friendlyURL));
+		Assert.assertEquals(
+			publicLayout,
+			_layoutLocalService.getFriendlyURLLayout(
+				group.getGroupId(), false, friendlyURL));
+	}
+
+	private void _testAddLayoutWithTypeContent() throws Exception {
+		Layout layout1 = _layoutLocalService.addLayout(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), true,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
+
+		String externalReferenceCode = layout1.getExternalReferenceCode();
+
+		Assert.assertEquals(externalReferenceCode, layout1.getUuid());
+
+		Layout layout2 = _layoutLocalService.getLayoutByExternalReferenceCode(
+			externalReferenceCode, _group.getGroupId());
+
+		Assert.assertEquals(layout1, layout2);
+
+		Layout draftLayout1 = layout1.fetchDraftLayout();
+
+		_assertExternalReferenceCodes(
+			draftLayout1,
+			(curExternalReferenceCode, suffix) -> Objects.equals(
+				curExternalReferenceCode, externalReferenceCode + suffix));
+
+		Layout draftLayout2 =
+			_layoutLocalService.getLayoutByExternalReferenceCode(
+				draftLayout1.getExternalReferenceCode(), _group.getGroupId());
+
+		Assert.assertEquals(draftLayout1, draftLayout2);
+	}
+
+	private void _testAddLayoutWithTypeContentAndExternalReferenceCode()
+		throws Exception {
+
+		String externalReferenceCode = StringUtil.randomString();
+
+		Layout layout = _layoutLocalService.addLayout(
+			externalReferenceCode, TestPropsValues.getUserId(),
+			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
+
+		Assert.assertEquals(
+			externalReferenceCode, layout.getExternalReferenceCode());
+
+		layout = _layoutLocalService.getLayoutByExternalReferenceCode(
+			externalReferenceCode, _group.getGroupId());
+
+		Assert.assertEquals(
+			externalReferenceCode, layout.getExternalReferenceCode());
+
+		Layout draftLayout1 = layout.fetchDraftLayout();
+
+		_assertExternalReferenceCodes(
+			draftLayout1,
+			(curExternalReferenceCode, suffix) -> Objects.equals(
+				curExternalReferenceCode, externalReferenceCode + suffix));
+
+		Layout draftLayout2 =
+			_layoutLocalService.getLayoutByExternalReferenceCode(
+				draftLayout1.getExternalReferenceCode(), _group.getGroupId());
+
+		Assert.assertEquals(draftLayout1, draftLayout2);
+
+		Map<String, String> expectedExternalReferenceCodesMap =
+			HashMapBuilder.put(
+				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT,
+				RandomTestUtil.randomString()
+			).put(
+				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT,
+				RandomTestUtil.randomString()
+			).put(
+				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT +
+					LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT,
+				RandomTestUtil.randomString()
+			).build();
+
+		_serviceContext.setAttribute(
+			"defaultSegmentsExperienceExternalReferenceCode",
+			expectedExternalReferenceCodesMap.get(
+				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT));
+		_serviceContext.setAttribute(
+			"draftLayoutDefaultSegmentsExperienceExternalReferenceCode",
+			expectedExternalReferenceCodesMap.get(
+				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT +
+					LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DEFAULT));
+		_serviceContext.setAttribute(
+			"draftLayoutExternalReferenceCode",
+			expectedExternalReferenceCodesMap.get(
+				LayoutConstants.EXTERNAL_REFERENCE_CODE_SUFFIX_DRAFT));
+
+		try {
+			layout = _layoutLocalService.addLayout(
+				StringUtil.randomString(), TestPropsValues.getUserId(),
+				_group.getGroupId(), true,
+				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(), LayoutConstants.TYPE_CONTENT,
+				false, false, null, _serviceContext);
+
+			_assertExternalReferenceCodes(
+				layout.fetchDraftLayout(),
+				(curExternalReferenceCode, suffix) -> Objects.equals(
+					curExternalReferenceCode,
+					expectedExternalReferenceCodesMap.get(suffix)));
+		}
+		finally {
+			_serviceContext.removeAttribute(
+				"defaultSegmentsExperienceExternalReferenceCode");
+			_serviceContext.removeAttribute(
+				"draftLayoutDefaultSegmentsExperienceExternalReferenceCode");
+			_serviceContext.removeAttribute("draftLayoutExternalReferenceCode");
+		}
+	}
+
+	private void _testAddLayoutWithTypeEmpty() throws Exception {
+		try {
+			_layoutLocalService.addLayout(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
+				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				StringPool.BLANK, LayoutConstants.TYPE_EMPTY, true,
+				StringPool.BLANK, _serviceContext);
+
+			Assert.fail();
+		}
+		catch (LayoutTypeException layoutTypeException) {
+			Assert.assertEquals(
+				LayoutTypeException.EMPTY, layoutTypeException.getType());
+		}
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			_serviceContext.setAttribute(
+				"layout.instanceable.allowed", Boolean.TRUE);
+
+			Layout layout = LayoutLocalServiceUtil.addLayout(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
+				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				StringPool.BLANK, LayoutConstants.TYPE_EMPTY, true,
+				StringPool.BLANK, _serviceContext);
+
+			Assert.assertEquals(LayoutConstants.TYPE_EMPTY, layout.getType());
+		}
+	}
+
+	private void _testAddLayoutWithTypePortlet() throws Exception {
+		Layout layout1 = _layoutLocalService.addLayout(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), true,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			LayoutConstants.TYPE_PORTLET, false, false, null, _serviceContext);
+
+		String externalReferenceCode = layout1.getExternalReferenceCode();
+
+		Assert.assertEquals(externalReferenceCode, layout1.getUuid());
+
+		Layout layout2 = _layoutLocalService.getLayoutByExternalReferenceCode(
+			externalReferenceCode, _group.getGroupId());
+
+		Assert.assertEquals(layout1, layout2);
+	}
+
+	private void _testAddLayoutWithTypePortletAndExternalReferenceCode()
+		throws Exception {
+
+		String externalReferenceCode = StringUtil.randomString();
+
+		Layout layout = _layoutLocalService.addLayout(
+			externalReferenceCode, TestPropsValues.getUserId(),
+			_group.getGroupId(), true, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			LayoutConstants.TYPE_PORTLET, false, false, null, _serviceContext);
+
+		Assert.assertEquals(
+			externalReferenceCode, layout.getExternalReferenceCode());
+
+		layout = _layoutLocalService.getLayoutByExternalReferenceCode(
+			externalReferenceCode, _group.getGroupId());
+
+		Assert.assertEquals(
+			externalReferenceCode, layout.getExternalReferenceCode());
+	}
+
+	private void _testConvertEmptyLayoutWithTypeContent() throws Exception {
+		Layout layout = _addEmptyLayout();
+
+		_serviceContext.setAttribute(
+			"layout.instanceable.allowed", Boolean.TRUE);
+
+		try {
+			layout = _layoutLocalService.updateLayout(
+				_group.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId(), layout.getParentLayoutId(),
+				layout.getNameMap(), layout.getTitleMap(),
+				layout.getDescriptionMap(), layout.getKeywordsMap(),
+				layout.getRobotsMap(), layout.getType(), false,
+				layout.getFriendlyURLMap(), layout.isIconImage(), null,
+				layout.getStyleBookEntryERC(),
+				layout.getStyleBookEntryScopeERC(),
+				layout.getFaviconFileEntryERC(),
+				layout.getFaviconFileEntryScopeERC(),
+				layout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
+
+			Assert.fail();
+		}
+		catch (LayoutTypeException layoutTypeException) {
+			Assert.assertEquals(
+				LayoutTypeException.EMPTY, layoutTypeException.getType());
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(layoutTypeException);
+			}
+		}
+
+		try {
+			layout = _layoutLocalService.convertEmptyLayout(
+				TestPropsValues.getUserId(), layout.getPlid(),
+				RandomTestUtil.randomLocaleStringMap(),
+				LayoutConstants.TYPE_CONTENT, 0, 0, null, _serviceContext);
+		}
+		finally {
+			_serviceContext.removeAttribute("layout.instanceable.allowed");
+		}
+
+		Assert.assertFalse(layout.isPublished());
+		Assert.assertTrue(layout.isTypeContent());
+	}
+
+	private void _testConvertEmptyLayoutWithTypePortlet() throws Exception {
+		Layout layout = _addEmptyLayout();
+
+		layout = _layoutLocalService.convertEmptyLayout(
+			TestPropsValues.getUserId(), layout.getPlid(),
+			RandomTestUtil.randomLocaleStringMap(),
+			LayoutConstants.TYPE_PORTLET, 0, 0, null, _serviceContext);
+
+		Assert.assertTrue(layout.isTypePortlet());
+	}
+
+	private void _testDeleteLayoutWithExternalReferenceCode() throws Exception {
+		Layout layout = _layoutLocalService.addLayout(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), true,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			LayoutConstants.TYPE_CONTENT, false, false, null, _serviceContext);
+
+		_layoutLocalService.deleteLayout(
+			layout.getExternalReferenceCode(), layout.getGroupId());
+
+		Assert.assertNull(_layoutLocalService.fetchLayout(layout.getPlid()));
+		Assert.assertNotNull(
+			_systemEventLocalService.fetchSystemEvent(
+				_group.getGroupId(), _portal.getClassNameId(Layout.class),
+				layout.getPlid(), SystemEventConstants.TYPE_DELETE));
+	}
+
 	private void _testDeleteLayouts(boolean system) throws Exception {
 		LayoutTestUtil.addTypeContentLayout(_group, false, system);
 		LayoutTestUtil.addTypeContentLayout(_group, true, system);
@@ -1648,13 +1263,474 @@ public class LayoutLocalServiceTest {
 			0, _layoutLocalService.getLayoutsCount(_group.getGroupId()));
 	}
 
-	private void _testUpdatePriority(
-		long expectedParentLayoutId, int expectedPriority, Layout layout) {
+	private void _testFetchLayoutByFriendlyURLWithOldFriendlyURL()
+		throws Exception {
 
-		layout = _layoutLocalService.fetchLayout(layout.getPlid());
+		String friendlyURL1 = "/friendly-url-1";
 
-		Assert.assertEquals(expectedParentLayoutId, layout.getParentLayoutId());
-		Assert.assertEquals(expectedPriority, layout.getPriority());
+		Layout layout1 = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), false,
+			Collections.singletonMap(LocaleUtil.getDefault(), "friendly url 1"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL1));
+
+		layout1 = _layoutLocalService.updateLayout(
+			layout1.getGroupId(), layout1.isPrivateLayout(),
+			layout1.getLayoutId(), layout1.getParentLayoutId(),
+			layout1.getNameMap(), layout1.getTitleMap(),
+			layout1.getDescriptionMap(), layout1.getKeywordsMap(),
+			layout1.getRobotsMap(), layout1.getType(), layout1.isHidden(),
+			HashMapBuilder.put(
+				LocaleUtil.US, "/friendly-url-2"
+			).build(),
+			false, null, layout1.getStyleBookEntryERC(),
+			layout1.getStyleBookEntryScopeERC(),
+			layout1.getFaviconFileEntryERC(),
+			layout1.getFaviconFileEntryScopeERC(),
+			layout1.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
+
+		Layout layout2 = _layoutLocalService.addLayout(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, "friendly url 1", null,
+			RandomTestUtil.randomString(), LayoutConstants.TYPE_PORTLET, false,
+			false, null, _serviceContext);
+
+		Assert.assertEquals(
+			layout1,
+			_layoutLocalService.fetchLayoutByFriendlyURL(
+				_group.getGroupId(), false, friendlyURL1));
+		Assert.assertNotEquals(
+			layout2,
+			_layoutLocalService.fetchLayoutByFriendlyURL(
+				_group.getGroupId(), false, friendlyURL1));
+	}
+
+	private void _testGetFriendlyURLLayoutWithDoubleHttpEncodedLegacyFriendlyURL()
+		throws Exception {
+
+		String name = "café";
+
+		String friendlyURL = HttpComponentsUtil.decodeURL(
+			StringPool.SLASH + name);
+
+		friendlyURL = HttpComponentsUtil.decodeURL(friendlyURL);
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), false,
+			Collections.singletonMap(LocaleUtil.getDefault(), name),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
+
+		Assert.assertEquals(
+			layout,
+			_layoutLocalService.getFriendlyURLLayout(
+				_group.getGroupId(), false, friendlyURL));
+	}
+
+	private void _testGetFriendlyURLLayoutWithHttpEncodedFriendlyURL()
+		throws Exception {
+
+		String name = "café";
+
+		String friendlyURL = HttpComponentsUtil.decodeURL(
+			StringPool.SLASH + name);
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			group.getGroupId(), false,
+			Collections.singletonMap(LocaleUtil.getDefault(), name),
+			Collections.singletonMap(LocaleUtil.getDefault(), null));
+
+		Assert.assertEquals(
+			layout,
+			_layoutLocalService.getFriendlyURLLayout(
+				group.getGroupId(), false, friendlyURL));
+	}
+
+	private void _testSearchCountWithLaunchSetModePreview() throws Exception {
+		String keyword = RandomTestUtil.randomString();
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(
+			_group, keyword + RandomTestUtil.randomString());
+
+		long launchSetId = RandomTestUtil.randomLong();
+
+		LayoutTestUtil.addLaunchSetDraftLayout(launchSetId, layout);
+
+		Assert.assertEquals(
+			0,
+			_layoutLocalService.searchCount(
+				_group, false, keyword, true,
+				new String[] {LayoutConstants.TYPE_CONTENT},
+				new int[] {WorkflowConstants.STATUS_APPROVED}));
+
+		try (SafeCloseable safeCloseable =
+				LaunchSetThreadLocal.setLaunchSetIdWithSafeCloseable(
+					launchSetId, LaunchSetMode.PREVIEW)) {
+
+			Assert.assertEquals(
+				1,
+				_layoutLocalService.searchCount(
+					_group, false, keyword, true,
+					new String[] {LayoutConstants.TYPE_CONTENT},
+					new int[] {WorkflowConstants.STATUS_APPROVED}));
+		}
+	}
+
+	private void _testSearchCountWithStatuses() throws Exception {
+		String keyword = RandomTestUtil.randomString();
+
+		LayoutTestUtil.addTypeContentLayout(
+			_group, keyword + RandomTestUtil.randomString());
+		LayoutTestUtil.addTypeContentPublishedLayout(
+			_group, keyword + RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertEquals(
+			1,
+			_layoutLocalService.searchCount(
+				_group, false, keyword, true,
+				new String[] {LayoutConstants.TYPE_CONTENT},
+				new int[] {WorkflowConstants.STATUS_APPROVED}));
+		Assert.assertEquals(
+			1,
+			_layoutLocalService.searchCount(
+				_group, false, keyword, true,
+				new String[] {LayoutConstants.TYPE_CONTENT},
+				new int[] {WorkflowConstants.STATUS_DRAFT}));
+		Assert.assertEquals(
+			2,
+			_layoutLocalService.searchCount(
+				_group, false, keyword, true,
+				new String[] {LayoutConstants.TYPE_CONTENT},
+				new int[] {
+					WorkflowConstants.STATUS_APPROVED,
+					WorkflowConstants.STATUS_DRAFT
+				}));
+	}
+
+	private void _testUpdateFriendlyURL() throws Exception {
+		String friendlyURL = "/friendly-url";
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), false,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL));
+
+		for (int i = 0; i < 10; i++) {
+			layout = _layoutLocalService.updateFriendlyURL(
+				TestPropsValues.getUserId(), layout.getPlid(),
+				"/friendly-url-" + i, _group.getDefaultLanguageId());
+		}
+
+		for (int i = 0; i < 10; i++) {
+			Assert.assertEquals(
+				layout,
+				_layoutLocalService.fetchLayoutByFriendlyURL(
+					_group.getGroupId(), false, "/friendly-url-" + i));
+			Assert.assertEquals(
+				layout,
+				_layoutLocalService.getFriendlyURLLayout(
+					_group.getGroupId(), false, "/friendly-url-" + i));
+		}
+	}
+
+	private void _testUpdateFriendlyURLWithFriendlyURLFromDeletedLayout()
+		throws Exception {
+
+		String friendlyURL1 = "/friendly-url-1";
+
+		Layout layout1 = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL1));
+
+		String friendlyURL2 = "/friendly-url-2";
+
+		Layout layout2 = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), "name"),
+			Collections.singletonMap(LocaleUtil.getDefault(), friendlyURL2));
+
+		_layoutLocalService.deleteLayout(layout1);
+
+		layout2 = _layoutLocalService.updateFriendlyURL(
+			TestPropsValues.getUserId(), layout2.getPlid(), friendlyURL1,
+			_group.getDefaultLanguageId());
+
+		Assert.assertEquals(
+			layout2,
+			_layoutLocalService.fetchLayoutByFriendlyURL(
+				_group.getGroupId(), true, friendlyURL1));
+		Assert.assertEquals(
+			layout2,
+			_layoutLocalService.getFriendlyURLLayout(
+				_group.getGroupId(), true, friendlyURL1));
+	}
+
+	private void _testUpdateLayoutWithDraftLayout() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		layout = _layoutLocalService.updateLayout(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			layout.getParentLayoutId(), layout.getNameMap(),
+			layout.getTitleMap(), layout.getDescriptionMap(),
+			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
+			layout.isHidden(),
+			HashMapBuilder.put(
+				LocaleUtil.US, "/friendly-url-2"
+			).build(),
+			false, null, layout.getStyleBookEntryERC(),
+			layout.getStyleBookEntryScopeERC(), layout.getFaviconFileEntryERC(),
+			layout.getFaviconFileEntryScopeERC(),
+			layout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		_layoutLocalService.updateLayout(
+			draftLayout.getGroupId(), draftLayout.isPrivateLayout(),
+			draftLayout.getLayoutId(), draftLayout.getParentLayoutId(),
+			draftLayout.getNameMap(), draftLayout.getTitleMap(),
+			draftLayout.getDescriptionMap(), draftLayout.getKeywordsMap(),
+			draftLayout.getRobotsMap(), draftLayout.getType(),
+			draftLayout.isHidden(), draftLayout.getFriendlyURLMap(), false,
+			null, draftLayout.getStyleBookEntryERC(),
+			draftLayout.getStyleBookEntryScopeERC(),
+			draftLayout.getFaviconFileEntryERC(),
+			draftLayout.getFaviconFileEntryScopeERC(),
+			draftLayout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
+	}
+
+	private void _testUpdateLayoutWithEmptyDefaultFriendlyURL()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId());
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group, "home");
+
+		layout = _layoutLocalService.updateLayout(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			layout.getParentLayoutId(), layout.getNameMap(),
+			layout.getTitleMap(), layout.getDescriptionMap(),
+			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
+			layout.isHidden(),
+			HashMapBuilder.put(
+				LocaleUtil.SPAIN, "/casa"
+			).put(
+				LocaleUtil.US, ""
+			).build(),
+			false, null, layout.getStyleBookEntryERC(),
+			layout.getStyleBookEntryScopeERC(), layout.getFaviconFileEntryERC(),
+			layout.getFaviconFileEntryScopeERC(),
+			layout.getMasterLayoutPageTemplateEntryERC(), serviceContext);
+
+		Assert.assertEquals("/home", layout.getFriendlyURL(LocaleUtil.US));
+	}
+
+	private void _testUpdateLayoutWithFriendlyURLMap() throws Exception {
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		long userId = layout.getUserId();
+
+		layout.setUserId(-1);
+
+		layout = _layoutLocalService.updateLayout(layout);
+
+		Map<Locale, String> friendlyURLMap = layout.getFriendlyURLMap();
+
+		String friendlyURL = _friendlyURLNormalizer.normalizeWithEncoding(
+			StringPool.SLASH + RandomTestUtil.randomString());
+
+		friendlyURLMap.put(LocaleUtil.GERMANY, friendlyURL);
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setUserId(userId);
+
+		layout = _layoutLocalService.updateLayout(
+			_group.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			layout.getParentLayoutId(), layout.getNameMap(),
+			layout.getTitleMap(), layout.getDescriptionMap(),
+			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
+			layout.isHidden(), friendlyURLMap, layout.getIconImage(), null,
+			null, null, null, null, null, serviceContext);
+
+		Assert.assertEquals(
+			friendlyURL, layout.getFriendlyURL(LocaleUtil.GERMANY));
+	}
+
+	private void _testUpdateLayoutWithInvalidMasterLayoutPageTemplateEntryERC()
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				LayoutPageTemplateConstants.
+					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+				null, RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
+				WorkflowConstants.STATUS_DRAFT, _serviceContext);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		try {
+			_layoutLocalService.updateLayout(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId(), layout.getParentLayoutId(),
+				layout.getNameMap(), layout.getTitleMap(),
+				layout.getDescriptionMap(), layout.getKeywordsMap(),
+				layout.getRobotsMap(), layout.getType(), layout.isHidden(),
+				layout.getFriendlyURLMap(), layout.getIconImage(), null,
+				layout.getStyleBookEntryERC(),
+				layout.getStyleBookEntryScopeERC(),
+				layout.getFaviconFileEntryERC(),
+				layout.getFaviconFileEntryScopeERC(),
+				layoutPageTemplateEntry.getExternalReferenceCode(),
+				_serviceContext);
+
+			Assert.fail();
+		}
+		catch (MasterLayoutException masterLayoutException) {
+			Assert.assertNotNull(masterLayoutException);
+		}
+	}
+
+	private void _testUpdateLayoutWithLayoutPrototype() throws Exception {
+		LayoutPrototype layoutPrototype = LayoutTestUtil.addLayoutPrototype(
+			RandomTestUtil.randomString());
+
+		Layout layout = layoutPrototype.getLayout();
+
+		layout = _layoutLocalService.updateLayout(layout);
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setUserId(layout.getUserId());
+
+		_layoutLocalService.updateLayout(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			layout.getParentLayoutId(), layout.getNameMap(),
+			layout.getTitleMap(), layout.getDescriptionMap(),
+			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
+			layout.isHidden(), layout.getFriendlyURLMap(),
+			layout.getIconImage(), null, null, null, null, null, null,
+			serviceContext);
+
+		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
+
+		UnicodeProperties typeSettingsUnicodeProperties =
+			updatedLayout.getTypeSettingsProperties();
+
+		Assert.assertFalse(
+			"Updating layout prototype should not add property \"" +
+				Sites.LAYOUT_UPDATEABLE + "\"",
+			typeSettingsUnicodeProperties.containsKey(Sites.LAYOUT_UPDATEABLE));
+	}
+
+	private void _testUpdateLayoutWithoutDefaultFriendlyURL() throws Exception {
+		String name = RandomTestUtil.randomString();
+
+		Layout layout = _layoutLocalService.addLayout(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, 0, 0,
+			Collections.singletonMap(LocaleUtil.US, name),
+			Collections.singletonMap(LocaleUtil.US, name),
+			Collections.emptyMap(), null, null, LayoutConstants.TYPE_PORTLET,
+			StringPool.BLANK, false, false,
+			HashMapBuilder.put(
+				LocaleUtil.SPAIN, "/spanishurl"
+			).put(
+				LocaleUtil.US, "/englishurl"
+			).build(),
+			null, _serviceContext);
+
+		Map<Locale, String> friendlyURLMap = layout.getFriendlyURLMap();
+
+		Assert.assertEquals("/englishurl", friendlyURLMap.get(LocaleUtil.US));
+
+		friendlyURLMap.remove(LocaleUtil.US);
+
+		layout = _layoutLocalService.updateLayout(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			layout.getParentLayoutId(), layout.getNameMap(),
+			layout.getTitleMap(), layout.getDescriptionMap(),
+			layout.getKeywordsMap(), layout.getRobotsMap(), layout.getType(),
+			layout.isHidden(), friendlyURLMap, layout.isIconImage(), null,
+			layout.getStyleBookEntryERC(), layout.getStyleBookEntryScopeERC(),
+			layout.getFaviconFileEntryERC(),
+			layout.getFaviconFileEntryScopeERC(),
+			layout.getMasterLayoutPageTemplateEntryERC(), _serviceContext);
+
+		friendlyURLMap = layout.getFriendlyURLMap();
+
+		Assert.assertEquals(
+			StringPool.SLASH +
+				FriendlyURLNormalizerUtil.normalizeWithEncoding(name),
+			friendlyURLMap.get(LocaleUtil.US));
+	}
+
+	private void _testUpdateMasterLayoutPageTemplateEntryERCWithInvalidMasterLayoutPageTemplateEntryERC()
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				LayoutPageTemplateConstants.
+					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+				null, RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
+				WorkflowConstants.STATUS_DRAFT, _serviceContext);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		try {
+			_layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
+				_group.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId(),
+				layoutPageTemplateEntry.getExternalReferenceCode());
+
+			Assert.fail();
+		}
+		catch (MasterLayoutException masterLayoutException) {
+			Assert.assertNotNull(masterLayoutException);
+		}
+	}
+
+	private void _testUpdateTypeSettingsWithScriptEndTag() throws Exception {
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		try {
+			_layoutLocalService.updateTypeSettings(
+				layout,
+				UnicodePropertiesBuilder.put(
+					"javascript", "</script>"
+				).buildString());
+
+			Assert.fail();
+		}
+		catch (LayoutJavaScriptException layoutJavaScriptException) {
+			Assert.assertNotNull(layoutJavaScriptException);
+		}
+	}
+
+	private void _testUpdateTypeSettingsWithScriptStartTag() throws Exception {
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		try {
+			_layoutLocalService.updateTypeSettings(
+				layout,
+				UnicodePropertiesBuilder.put(
+					"javascript", "<script>"
+				).buildString());
+
+			Assert.fail();
+		}
+		catch (LayoutJavaScriptException layoutJavaScriptException) {
+			Assert.assertNotNull(layoutJavaScriptException);
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
