@@ -158,15 +158,13 @@ public class CollectionsReverseCheck extends BaseCheck {
 
 			DetailAST firstChildDetailAST = parentDetailAST.getFirstChild();
 
-			if (!equals(firstChildDetailAST, identDetailAST) &&
-				!TokenUtil.isOfType(
+			if (equals(firstChildDetailAST, identDetailAST) ||
+				TokenUtil.isOfType(
 					firstChildDetailAST, TokenTypes.LITERAL_SUPER,
 					TokenTypes.LITERAL_THIS)) {
 
-				continue;
+				return true;
 			}
-
-			return true;
 		}
 
 		return false;
