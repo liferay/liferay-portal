@@ -5,9 +5,11 @@
 
 import '@testing-library/jest-dom';
 import {FDS_EVENT} from '@liferay/frontend-data-set-web';
-import {fireEvent, render, waitFor} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import {cmpWorkflowTasksFDSAtom} from '../../js/components/props_transformer/atoms';
 import WorkflowTasksOverview from '../../js/components/task/WorkflowTasksOverview';
 import {mockFetch} from '../js/__mocks__/frontend-js-web';
 
@@ -18,11 +20,32 @@ jest.mock('@liferay/frontend-js-state-web/react', () => ({
 	useLiferayState: (...args: any[]) => mockUseLiferayState(...args),
 }));
 
+jest.mock('@liferay/site-cms-site-initializer', () => ({
+	TasksQuickFilters: jest.requireActual(
+		'@liferay/site-cms-site-initializer/src/main/resources/META-INF/resources/js/main_view/tasks/TasksQuickFilters'
+	).default,
+}));
+
 function mockWorkflowTasksResponse(totalCount: number) {
 	return {
 		json: async () => ({totalCount}),
 		ok: true,
 	} as Response;
+}
+
+function mockWorkflowTasksCounts({
+	completed,
+	overdue,
+	pending,
+}: {
+	completed: number;
+	overdue: number;
+	pending: number;
+}) {
+	mockFetch
+		.mockResolvedValueOnce(mockWorkflowTasksResponse(completed))
+		.mockResolvedValueOnce(mockWorkflowTasksResponse(overdue))
+		.mockResolvedValueOnce(mockWorkflowTasksResponse(pending));
 }
 
 describe('WorkflowTasksOverview', () => {
@@ -34,6 +57,8 @@ describe('WorkflowTasksOverview', () => {
 		Object.keys(eventHandlers).forEach((key) => {
 			delete eventHandlers[key];
 		});
+
+		(global as any).Liferay.ThemeDisplay.getTimeZone = () => 'UTC';
 
 		(global as any).Liferay.on = jest.fn(
 			(event: string, handler: Function) => {
@@ -73,6 +98,14 @@ describe('WorkflowTasksOverview', () => {
 						},
 					},
 					{
+						active: false,
+						id: 'dueDate',
+						selectedData: {
+							from: null,
+							to: null,
+						},
+					},
+					{
 						active: true,
 						id: 'assetType',
 						selectedData: {
@@ -94,51 +127,19 @@ describe('WorkflowTasksOverview', () => {
 		]);
 	});
 
-	it('clicking quick filters updates the completed filter in the data set state', async () => {
-		mockFetch
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(20))
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(30));
+	it('clicking quick filters replaces the filters of the workflow tasks data set', async () => {
+		mockWorkflowTasksCounts({completed: 20, overdue: 5, pending: 30});
 
-		const {getByText} = render(
+		render(
 			<WorkflowTasksOverview filterURL="/o/search/v1.0/search?filter=test" />
 		);
 
-		await waitFor(() => getByText('pending'));
-
-		fireEvent.click(getByText('pending').closest('button') as HTMLElement);
-
-		expect(mockSetWorkflowTasksFDSState).toHaveBeenCalledWith(
-			expect.objectContaining({
-				filters: [
-					expect.objectContaining({
-						active: true,
-						id: 'completed',
-						selectedData: {
-							exclude: false,
-							selectedItems: [
-								{
-									label: 'pending',
-									value: 'false',
-								},
-							],
-						},
-					}),
-					expect.objectContaining({
-						active: false,
-						id: 'assetType',
-						selectedData: {
-							exclude: false,
-							selectedItems: [],
-						},
-					}),
-				],
-			})
+		await userEvent.click(
+			await screen.findByRole('button', {name: /completed$/})
 		);
 
-		mockSetWorkflowTasksFDSState.mockClear();
-
-		fireEvent.click(
-			getByText('completed').closest('button') as HTMLElement
+		expect(mockUseLiferayState).toHaveBeenCalledWith(
+			cmpWorkflowTasksFDSAtom
 		);
 
 		expect(mockSetWorkflowTasksFDSState).toHaveBeenCalledWith(
@@ -159,35 +160,86 @@ describe('WorkflowTasksOverview', () => {
 					}),
 					expect.objectContaining({
 						active: false,
+						id: 'dueDate',
+						selectedData: undefined,
+					}),
+					expect.objectContaining({
+						active: false,
 						id: 'assetType',
+						selectedData: undefined,
+					}),
+				],
+			})
+		);
+
+		mockSetWorkflowTasksFDSState.mockClear();
+
+		const now = new Date();
+
+		await userEvent.click(screen.getByRole('button', {name: /overdue$/}));
+
+		expect(mockSetWorkflowTasksFDSState).toHaveBeenCalledWith(
+			expect.objectContaining({
+				filters: [
+					expect.objectContaining({
+						active: true,
+						id: 'completed',
 						selectedData: {
 							exclude: false,
-							selectedItems: [],
+							selectedItems: [
+								{
+									label: 'pending',
+									value: 'false',
+								},
+							],
 						},
+					}),
+					expect.objectContaining({
+						active: true,
+						id: 'dueDate',
+						selectedData: {
+							exclude: false,
+							from: null,
+							to: expect.objectContaining({
+								day: now.getUTCDate(),
+								month: now.getUTCMonth() + 1,
+								year: now.getUTCFullYear(),
+							}),
+						},
+					}),
+					expect.objectContaining({
+						active: false,
+						id: 'assetType',
+						selectedData: undefined,
 					}),
 				],
 			})
 		);
 	});
 
-	it('refetches counts when the data set display is updated', async () => {
-		mockFetch
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(20))
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(30))
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(21))
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(31));
+	it('refetches the counts only when the workflow tasks data set is updated', async () => {
+		mockWorkflowTasksCounts({completed: 20, overdue: 5, pending: 30});
+		mockWorkflowTasksCounts({completed: 21, overdue: 6, pending: 31});
 
-		const {getByText} = render(
+		render(
 			<WorkflowTasksOverview filterURL="/o/search/v1.0/search?filter=test" />
 		);
 
-		await waitFor(() => getByText('30'));
+		await screen.findByText('30');
 
-		(global as any).Liferay.fire(FDS_EVENT.DISPLAY_UPDATED, {});
-
-		await waitFor(() => {
-			expect(getByText('31')).toBeInTheDocument();
+		(global as any).Liferay.fire(FDS_EVENT.DISPLAY_UPDATED, {
+			id: 'com.liferay.content.marketing.platform.web-project-tasks',
 		});
+
+		expect(mockFetch).toHaveBeenCalledTimes(3);
+
+		(global as any).Liferay.fire(FDS_EVENT.DISPLAY_UPDATED, {
+			id: 'com.liferay.content.marketing.platform.web-workflow-tasks',
+		});
+
+		expect(await screen.findByText('31')).toBeInTheDocument();
+		expect(screen.getByText('6')).toBeInTheDocument();
+		expect(screen.getByText('21')).toBeInTheDocument();
 	});
 
 	it('renders nothing and skips the fetch when filterURL is missing', async () => {
@@ -200,31 +252,11 @@ describe('WorkflowTasksOverview', () => {
 		expect(mockFetch).not.toHaveBeenCalled();
 	});
 
-	it('renders pending and completed counts', async () => {
-		mockFetch
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(20))
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(30));
+	it('renders nothing when the fetch fails', async () => {
+		const consoleError = jest
+			.spyOn(console, 'error')
+			.mockImplementation(() => {});
 
-		const {getByText} = render(
-			<WorkflowTasksOverview filterURL="/o/search/v1.0/search?filter=test" />
-		);
-
-		await waitFor(() => {
-			expect(getByText('30')).toBeInTheDocument();
-			expect(getByText('pending')).toBeInTheDocument();
-			expect(getByText('20')).toBeInTheDocument();
-			expect(getByText('completed')).toBeInTheDocument();
-		});
-
-		expect(mockFetch).toHaveBeenCalledWith(
-			'/o/search/v1.0/search?filter=%28test%29+and+%28completed+eq+true%29&pageSize=1'
-		);
-		expect(mockFetch).toHaveBeenCalledWith(
-			'/o/search/v1.0/search?filter=%28test%29+and+%28completed+eq+false%29&pageSize=1'
-		);
-	});
-
-	it('returns null when API fetch fails', async () => {
 		mockFetch.mockRejectedValueOnce(new Error('network error'));
 
 		const {container} = render(
@@ -232,33 +264,55 @@ describe('WorkflowTasksOverview', () => {
 		);
 
 		await waitFor(() => {
-			expect(container.firstChild).toBeNull();
+			expect(consoleError).toHaveBeenCalled();
 		});
+
+		expect(container.firstChild).toBeEmptyDOMElement();
+
+		consoleError.mockRestore();
 	});
 
-	it('returns null when total count is zero', async () => {
-		mockFetch
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(0))
-			.mockResolvedValueOnce(mockWorkflowTasksResponse(0));
+	it('renders nothing when there are no workflow tasks', async () => {
+		mockWorkflowTasksCounts({completed: 0, overdue: 0, pending: 0});
 
 		const {container} = render(
 			<WorkflowTasksOverview filterURL="/o/search/v1.0/search?filter=test" />
 		);
 
 		await waitFor(() => {
-			expect(container.firstChild).toBeNull();
+			expect(mockFetch).toHaveBeenCalledTimes(3);
 		});
+
+		expect(container.firstChild).toBeEmptyDOMElement();
 	});
 
-	it('shows loading indicator before fetch completes', () => {
-		mockFetch.mockImplementation(() => new Promise(() => {}));
+	it('renders the pending, overdue and completed counts', async () => {
+		mockWorkflowTasksCounts({completed: 20, overdue: 5, pending: 30});
 
-		const {container} = render(
+		render(
 			<WorkflowTasksOverview filterURL="/o/search/v1.0/search?filter=test" />
 		);
 
 		expect(
-			container.querySelector('.loading-animation')
+			await screen.findByRole('button', {name: /^30\s*pending$/})
 		).toBeInTheDocument();
+		expect(
+			screen.getByRole('button', {name: /^5\s*overdue$/})
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('button', {name: /^20\s*completed$/})
+		).toBeInTheDocument();
+
+		expect(mockFetch).toHaveBeenCalledWith(
+			'/o/search/v1.0/search?filter=%28test%29+and+%28completed+eq+true%29&pageSize=1'
+		);
+		expect(mockFetch).toHaveBeenCalledWith(
+			expect.stringMatching(
+				/^\/o\/search\/v1\.0\/search\?filter=%28test%29\+and\+%28completed\+eq\+false\+and\+dueDate\+le\+[^&+]+%29&pageSize=1$/
+			)
+		);
+		expect(mockFetch).toHaveBeenCalledWith(
+			'/o/search/v1.0/search?filter=%28test%29+and+%28completed+eq+false%29&pageSize=1'
+		);
 	});
 });
