@@ -8,6 +8,7 @@ package com.liferay.launch.internal.servlet.filter;
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
 import com.liferay.launch.internal.util.LaunchUtil;
+import com.liferay.launch.set.permission.LaunchSetPermission;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -27,7 +28,10 @@ import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -36,6 +40,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.preview.PreviewableResolverUtil;
 import com.liferay.portal.servlet.filters.BasePortalFilter;
 
@@ -84,7 +89,9 @@ public class LaunchSetFilter extends BasePortalFilter {
 		throws Exception {
 
 		if ((LaunchSetThreadLocal.getLaunchSetMode() != null) ||
-			(PreviewableResolverUtil.getPreviewId() != null)) {
+			(PreviewableResolverUtil.getPreviewId() != null) ||
+			(httpServletRequest.getAttribute(WebKeys.PORTAL_STATUS_EXCEPTION) !=
+				null)) {
 
 			processFilter(
 				LaunchSetFilter.class.getName(), httpServletRequest,
@@ -140,11 +147,33 @@ public class LaunchSetFilter extends BasePortalFilter {
 			User user = _portal.getUser(httpServletRequest);
 
 			if ((user != null) && !user.isGuestUser()) {
-				_processFilter(
-					filterChain, httpServletRequest, httpServletResponse,
-					Math.max(launchSetId, 0), LaunchSetMode.PREVIEW);
+				PermissionChecker permissionChecker =
+					_permissionCheckerFactory.create(user);
 
-				return;
+				if ((launchSetId <= 0) ||
+					_launchSetPermission.contains(
+						permissionChecker, launchSetId, ActionKeys.VIEW)) {
+
+					_processFilter(
+						filterChain, httpServletRequest, httpServletResponse,
+						Math.max(launchSetId, 0), LaunchSetMode.PREVIEW);
+
+					return;
+				}
+
+				if (!fromHeader) {
+					ObjectDefinition objectDefinition =
+						_objectDefinitionLocalService.getObjectDefinition(
+							user.getCompanyId(), "LaunchSet");
+
+					_portal.sendError(
+						new PrincipalException.MustHavePermission(
+							permissionChecker, objectDefinition.getClassName(),
+							launchSetId, ActionKeys.VIEW),
+						httpServletRequest, httpServletResponse);
+
+					return;
+				}
 			}
 
 			if (!fromHeader) {
@@ -349,6 +378,9 @@ public class LaunchSetFilter extends BasePortalFilter {
 	private LaunchEntryManagerRegistry _launchEntryManagerRegistry;
 
 	@Reference
+	private LaunchSetPermission _launchSetPermission;
+
+	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	@Reference
@@ -356,6 +388,9 @@ public class LaunchSetFilter extends BasePortalFilter {
 
 	@Reference
 	private ObjectEntryService _objectEntryService;
+
+	@Reference
+	private PermissionCheckerFactory _permissionCheckerFactory;
 
 	@Reference
 	private Portal _portal;
