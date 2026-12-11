@@ -24,6 +24,15 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 
 	@Override
 	protected void doVisitToken(DetailAST detailAST) {
+		String absolutePath = getAbsolutePath();
+
+		if (absolutePath.contains("/workspaces/") ||
+			!GradleSourceUtil.isJava21SourceCompatibility(
+				getBuildGradleContent(absolutePath))) {
+
+			return;
+		}
+
 		DetailAST dotDetailAST = detailAST.findFirstToken(TokenTypes.DOT);
 
 		if (dotDetailAST == null) {
@@ -83,9 +92,7 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 			!variableName.equals(iterableIdentDetailAST.getText()) ||
 			_isReferencedAfter(
 				detailAST, iterableIdentDetailAST, variableName) ||
-			_isReversedAgain(detailAST, variableName) ||
-			!GradleSourceUtil.isJava21SourceCompatibility(
-				getBuildGradleContent(getAbsolutePath()))) {
+			_isReversedAgain(detailAST, variableName)) {
 
 			return;
 		}

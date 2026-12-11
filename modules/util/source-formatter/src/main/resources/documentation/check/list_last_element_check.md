@@ -31,5 +31,6 @@ instead of `IndexOutOfBoundsException`. The check does not flag a call that sits
 in a `try` block catching an `IndexOutOfBoundsException`, in a method whose
 annotations or `throws` clause name one, such as
 `@Test(expected = IndexOutOfBoundsException.class)`, or in the arguments of a
-call that names one, such as `Assert.assertThrows`. It also skips modules whose
+call that names one, such as `Assert.assertThrows`. It also skips files under
+`workspaces`, since each workspace picks its own JDK, and modules whose
 `build.gradle` sets a `sourceCompatibility` lower than 21.

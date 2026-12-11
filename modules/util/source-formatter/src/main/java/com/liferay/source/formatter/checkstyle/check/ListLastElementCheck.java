@@ -27,6 +27,15 @@ public class ListLastElementCheck extends BaseCheck {
 
 	@Override
 	protected void doVisitToken(DetailAST detailAST) {
+		String absolutePath = getAbsolutePath();
+
+		if (absolutePath.contains("/workspaces/") ||
+			!GradleSourceUtil.isJava21SourceCompatibility(
+				getBuildGradleContent(absolutePath))) {
+
+			return;
+		}
+
 		DetailAST dotDetailAST = detailAST.findFirstToken(TokenTypes.DOT);
 
 		if (dotDetailAST == null) {
@@ -72,9 +81,7 @@ public class ListLastElementCheck extends BaseCheck {
 
 		if (!_isSizeMethodCall(minusDetailAST.getFirstChild(), variableName) ||
 			!_isListVariable(detailAST, variableName) ||
-			_isIndexOutOfBoundsExceptionExpected(detailAST) ||
-			!GradleSourceUtil.isJava21SourceCompatibility(
-				getBuildGradleContent(getAbsolutePath()))) {
+			_isIndexOutOfBoundsExceptionExpected(detailAST)) {
 
 			return;
 		}
