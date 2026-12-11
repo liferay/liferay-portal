@@ -61,6 +61,8 @@ public class LayoutServiceWrapper
 	 String)}.
 	 * @param masterLayoutPageTemplateEntryERC the external reference code key
 	 of the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Must set the
 	 UUID for the layout. Can set the creation date, modification
 	 date, and expando bridge attributes for the layout. For layouts
@@ -82,6 +84,7 @@ public class LayoutServiceWrapper
 			String typeSettings, boolean hidden, boolean system,
 			java.util.Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -90,7 +93,7 @@ public class LayoutServiceWrapper
 			classNameId, classPK, localeNamesMap, localeTitlesMap,
 			descriptionMap, keywordsMap, robotsMap, type, typeSettings, hidden,
 			system, friendlyURLMap, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -187,6 +190,8 @@ public class LayoutServiceWrapper
 	 String)}.
 	 * @param masterLayoutPageTemplateEntryERC the external reference code key
 	 of the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Must set the
 	 UUID for the layout. Can set the creation date, modification
 	 date, and expando bridge attributes for the layout. For layouts
@@ -208,6 +213,7 @@ public class LayoutServiceWrapper
 			String typeSettings, boolean hidden,
 			java.util.Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -215,7 +221,8 @@ public class LayoutServiceWrapper
 			externalReferenceCode, groupId, privateLayout, parentLayoutId,
 			localeNamesMap, localeTitlesMap, descriptionMap, keywordsMap,
 			robotsMap, type, typeSettings, hidden, friendlyURLMap,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -283,12 +290,14 @@ public class LayoutServiceWrapper
 			long plid, java.util.Map<java.util.Locale, String> nameMap,
 			String type, long classNameId, long classPK,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		return _layoutService.convertEmptyLayout(
 			plid, nameMap, type, classNameId, classPK,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	@Override
@@ -961,6 +970,8 @@ public class LayoutServiceWrapper
 	 code of the layout's new favicon
 	 * @param masterLayoutPageTemplateEntryERC the external reference code key
 	 of the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Can set the
 	 modification date and expando bridge attributes for the layout.
 	 * @return the updated layout
@@ -981,6 +992,7 @@ public class LayoutServiceWrapper
 			String styleBookEntryScopeERC, String faviconFileEntryERC,
 			String faviconFileEntryScopeERC,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -990,7 +1002,7 @@ public class LayoutServiceWrapper
 			hidden, friendlyURLMap, hasIconImage, iconBytes, styleBookEntryERC,
 			styleBookEntryScopeERC, faviconFileEntryERC,
 			faviconFileEntryScopeERC, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -1212,4 +1224,4 @@ public class LayoutServiceWrapper
 	private LayoutService _layoutService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:415089122
+// LIFERAY-SERVICE-BUILDER-HASH:109248396

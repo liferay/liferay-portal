@@ -83,6 +83,7 @@ public interface LayoutUtilityPageEntryLocalService
 			String externalReferenceCode, long userId, long groupId, long plid,
 			long previewFileEntryId, boolean defaultLayoutUtilityPageEntry,
 			String name, String type, String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -415,4 +416,4 @@ public interface LayoutUtilityPageEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:643734031
+// LIFERAY-SERVICE-BUILDER-HASH:-1036318620

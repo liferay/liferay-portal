@@ -86,6 +86,8 @@ public class LayoutLocalServiceUtil {
 	 FriendlyURLNormalizerUtil#normalize(String)}.
 	 * @param masterLayoutPageTemplateEntryERC the external reference code of
 	 the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Must set the
 	 UUID for the layout. Can set the creation date, modification
 	 date, and expando bridge attributes for the layout. For layouts
@@ -113,6 +115,7 @@ public class LayoutLocalServiceUtil {
 			String typeSettings, boolean hidden, boolean system,
 			Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -121,7 +124,7 @@ public class LayoutLocalServiceUtil {
 			parentLayoutId, classNameId, classPK, nameMap, titleMap,
 			descriptionMap, keywordsMap, robotsMap, type, typeSettings, hidden,
 			system, friendlyURLMap, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -382,12 +385,14 @@ public class LayoutLocalServiceUtil {
 			long userId, long plid, Map<java.util.Locale, String> nameMap,
 			String type, long classNameId, long classPK,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		return getService().convertEmptyLayout(
 			userId, plid, nameMap, type, classNameId, classPK,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	public static Layout copyLayout(
@@ -1735,6 +1740,8 @@ public class LayoutLocalServiceUtil {
 	 code of the layout's new favicon
 	 * @param masterLayoutPageTemplateEntryERC the external reference code of
 	 the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Can set the
 	 modification date and expando bridge attributes for the layout.
 	 For layouts that are linked to a layout prototype, attributes
@@ -1759,6 +1766,7 @@ public class LayoutLocalServiceUtil {
 			String styleBookEntryScopeERC, String faviconFileEntryERC,
 			String faviconFileEntryScopeERC,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -1768,7 +1776,7 @@ public class LayoutLocalServiceUtil {
 			friendlyURLMap, hasIconImage, iconBytes, styleBookEntryERC,
 			styleBookEntryScopeERC, faviconFileEntryERC,
 			faviconFileEntryScopeERC, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	public static Layout updateLayout(
@@ -1777,14 +1785,16 @@ public class LayoutLocalServiceUtil {
 			String colorSchemeId, String styleBookEntryERC,
 			String styleBookEntryScopeERC, String css,
 			String faviconFileEntryERC, String faviconFileEntryScopeERC,
-			String masterLayoutPageTemplateEntryERC)
+			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC)
 		throws PortalException {
 
 		return getService().updateLayout(
 			groupId, privateLayout, layoutId, typeSettings, iconBytes, themeId,
 			colorSchemeId, styleBookEntryERC, styleBookEntryScopeERC, css,
 			faviconFileEntryERC, faviconFileEntryScopeERC,
-			masterLayoutPageTemplateEntryERC);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC);
 	}
 
 	public static void updateLayoutContent(
@@ -1824,27 +1834,6 @@ public class LayoutLocalServiceUtil {
 		return getService().updateMasterLayoutPageTemplateEntry(
 			groupId, privateLayout, layoutId, masterLayoutPageTemplateEntryERC,
 			masterLayoutPageTemplateEntryScopeERC);
-	}
-
-	/**
-	 * Updates the layout replacing its master layout page template entry
-	 * external reference code
-	 *
-	 * @param groupId the primary key of the group
-	 * @param privateLayout whether the layout is private to the group
-	 * @param layoutId the layout ID of the layout
-	 * @param masterLayoutPageTemplateEntryERC the external reference code of
-	 the master layout page template entry
-	 * @return the updated layout
-	 * @throws PortalException if a portal exception occurred
-	 */
-	public static Layout updateMasterLayoutPageTemplateEntryERC(
-			long groupId, boolean privateLayout, long layoutId,
-			String masterLayoutPageTemplateEntryERC)
-		throws PortalException {
-
-		return getService().updateMasterLayoutPageTemplateEntryERC(
-			groupId, privateLayout, layoutId, masterLayoutPageTemplateEntryERC);
 	}
 
 	/**
@@ -2105,4 +2094,4 @@ public class LayoutLocalServiceUtil {
 	private static volatile LayoutLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1699935088
+// LIFERAY-SERVICE-BUILDER-HASH:-1809919278

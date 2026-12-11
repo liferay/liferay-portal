@@ -47,6 +47,7 @@ public class LayoutUtilityPageEntryServiceHttp {
 				long groupId, long plid, long previewFileEntryId,
 				boolean defaultLayoutUtilityPageEntry, String name, String type,
 				String masterLayoutPageTemplateEntryERC,
+				String masterLayoutPageTemplateEntryScopeERC,
 				com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -59,7 +60,8 @@ public class LayoutUtilityPageEntryServiceHttp {
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, groupId, plid,
 				previewFileEntryId, defaultLayoutUtilityPageEntry, name, type,
-				masterLayoutPageTemplateEntryERC, serviceContext);
+				masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 			Object returnObj = null;
 
@@ -876,7 +878,7 @@ public class LayoutUtilityPageEntryServiceHttp {
 	private static final Class<?>[] _addLayoutUtilityPageEntryParameterTypes0 =
 		new Class[] {
 			String.class, long.class, long.class, long.class, boolean.class,
-			String.class, String.class, String.class,
+			String.class, String.class, String.class, String.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _copyLayoutUtilityPageEntryParameterTypes1 =
@@ -956,4 +958,4 @@ public class LayoutUtilityPageEntryServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2008021252
+// LIFERAY-SERVICE-BUILDER-HASH:-227813663

@@ -56,13 +56,15 @@ public class LayoutUtilityPageEntryLocalServiceWrapper
 			String externalReferenceCode, long userId, long groupId, long plid,
 			long previewFileEntryId, boolean defaultLayoutUtilityPageEntry,
 			String name, String type, String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 			externalReferenceCode, userId, groupId, plid, previewFileEntryId,
 			defaultLayoutUtilityPageEntry, name, type,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	@Override
@@ -577,4 +579,4 @@ public class LayoutUtilityPageEntryLocalServiceWrapper
 		_layoutUtilityPageEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:237549645
+// LIFERAY-SERVICE-BUILDER-HASH:-1155396062

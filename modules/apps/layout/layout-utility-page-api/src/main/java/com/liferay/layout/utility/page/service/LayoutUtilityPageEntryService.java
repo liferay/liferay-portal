@@ -50,6 +50,7 @@ public interface LayoutUtilityPageEntryService extends BaseService {
 			String externalReferenceCode, long groupId, long plid,
 			long previewFileEntryId, boolean defaultLayoutUtilityPageEntry,
 			String name, String type, String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -148,4 +149,4 @@ public interface LayoutUtilityPageEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1384896640
+// LIFERAY-SERVICE-BUILDER-HASH:1534806469

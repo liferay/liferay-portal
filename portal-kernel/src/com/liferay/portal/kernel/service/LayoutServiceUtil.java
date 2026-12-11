@@ -70,6 +70,8 @@ public class LayoutServiceUtil {
 	 String)}.
 	 * @param masterLayoutPageTemplateEntryERC the external reference code key
 	 of the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Must set the
 	 UUID for the layout. Can set the creation date, modification
 	 date, and expando bridge attributes for the layout. For layouts
@@ -90,6 +92,7 @@ public class LayoutServiceUtil {
 			String typeSettings, boolean hidden, boolean system,
 			Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -98,7 +101,7 @@ public class LayoutServiceUtil {
 			classNameId, classPK, localeNamesMap, localeTitlesMap,
 			descriptionMap, keywordsMap, robotsMap, type, typeSettings, hidden,
 			system, friendlyURLMap, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -193,6 +196,8 @@ public class LayoutServiceUtil {
 	 String)}.
 	 * @param masterLayoutPageTemplateEntryERC the external reference code key
 	 of the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Must set the
 	 UUID for the layout. Can set the creation date, modification
 	 date, and expando bridge attributes for the layout. For layouts
@@ -212,6 +217,7 @@ public class LayoutServiceUtil {
 			String typeSettings, boolean hidden,
 			Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -219,7 +225,8 @@ public class LayoutServiceUtil {
 			externalReferenceCode, groupId, privateLayout, parentLayoutId,
 			localeNamesMap, localeTitlesMap, descriptionMap, keywordsMap,
 			robotsMap, type, typeSettings, hidden, friendlyURLMap,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -284,12 +291,14 @@ public class LayoutServiceUtil {
 			long plid, Map<java.util.Locale, String> nameMap, String type,
 			long classNameId, long classPK,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws Exception {
 
 		return getService().convertEmptyLayout(
 			plid, nameMap, type, classNameId, classPK,
-			masterLayoutPageTemplateEntryERC, serviceContext);
+			masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	public static Layout copyLayout(
@@ -903,6 +912,8 @@ public class LayoutServiceUtil {
 	 code of the layout's new favicon
 	 * @param masterLayoutPageTemplateEntryERC the external reference code key
 	 of the master layout page template entry
+	 * @param masterLayoutPageTemplateEntryScopeERC the scope external
+	 reference code of the master layout page template entry
 	 * @param serviceContext the service context to be applied. Can set the
 	 modification date and expando bridge attributes for the layout.
 	 * @return the updated layout
@@ -920,6 +931,7 @@ public class LayoutServiceUtil {
 			String styleBookEntryScopeERC, String faviconFileEntryERC,
 			String faviconFileEntryScopeERC,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -929,7 +941,7 @@ public class LayoutServiceUtil {
 			hidden, friendlyURLMap, hasIconImage, iconBytes, styleBookEntryERC,
 			styleBookEntryScopeERC, faviconFileEntryERC,
 			faviconFileEntryScopeERC, masterLayoutPageTemplateEntryERC,
-			serviceContext);
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 	}
 
 	/**
@@ -1138,4 +1150,4 @@ public class LayoutServiceUtil {
 	private static volatile LayoutService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1564256147
+// LIFERAY-SERVICE-BUILDER-HASH:532472941

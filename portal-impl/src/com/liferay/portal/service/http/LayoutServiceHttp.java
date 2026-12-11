@@ -53,6 +53,7 @@ public class LayoutServiceHttp {
 			String typeSettings, boolean hidden, boolean system,
 			java.util.Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -66,7 +67,8 @@ public class LayoutServiceHttp {
 				parentLayoutId, classNameId, classPK, localeNamesMap,
 				localeTitlesMap, descriptionMap, keywordsMap, robotsMap, type,
 				typeSettings, hidden, system, friendlyURLMap,
-				masterLayoutPageTemplateEntryERC, serviceContext);
+				masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 			Object returnObj = null;
 
@@ -159,6 +161,7 @@ public class LayoutServiceHttp {
 			String typeSettings, boolean hidden,
 			java.util.Map<java.util.Locale, String> friendlyURLMap,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -172,7 +175,7 @@ public class LayoutServiceHttp {
 				parentLayoutId, localeNamesMap, localeTitlesMap, descriptionMap,
 				keywordsMap, robotsMap, type, typeSettings, hidden,
 				friendlyURLMap, masterLayoutPageTemplateEntryERC,
-				serviceContext);
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 			Object returnObj = null;
 
@@ -298,6 +301,7 @@ public class LayoutServiceHttp {
 			java.util.Map<java.util.Locale, String> nameMap, String type,
 			long classNameId, long classPK,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws Exception {
 
@@ -308,7 +312,8 @@ public class LayoutServiceHttp {
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, plid, nameMap, type, classNameId, classPK,
-				masterLayoutPageTemplateEntryERC, serviceContext);
+				masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 			Object returnObj = null;
 
@@ -2388,6 +2393,7 @@ public class LayoutServiceHttp {
 			String styleBookEntryScopeERC, String faviconFileEntryERC,
 			String faviconFileEntryScopeERC,
 			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -2402,7 +2408,8 @@ public class LayoutServiceHttp {
 				robotsMap, type, hidden, friendlyURLMap, hasIconImage,
 				iconBytes, styleBookEntryERC, styleBookEntryScopeERC,
 				faviconFileEntryERC, faviconFileEntryScopeERC,
-				masterLayoutPageTemplateEntryERC, serviceContext);
+				masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 			Object returnObj = null;
 
@@ -2890,7 +2897,7 @@ public class LayoutServiceHttp {
 		long.class, java.util.Map.class, java.util.Map.class,
 		java.util.Map.class, java.util.Map.class, java.util.Map.class,
 		String.class, String.class, boolean.class, boolean.class,
-		java.util.Map.class, String.class,
+		java.util.Map.class, String.class, String.class,
 		com.liferay.portal.kernel.service.ServiceContext.class
 	};
 	private static final Class<?>[] _addLayoutParameterTypes1 = new Class[] {
@@ -2904,7 +2911,7 @@ public class LayoutServiceHttp {
 		String.class, long.class, boolean.class, long.class,
 		java.util.Map.class, java.util.Map.class, java.util.Map.class,
 		java.util.Map.class, java.util.Map.class, String.class, String.class,
-		boolean.class, java.util.Map.class, String.class,
+		boolean.class, java.util.Map.class, String.class, String.class,
 		com.liferay.portal.kernel.service.ServiceContext.class
 	};
 	private static final Class<?>[] _addLayoutParameterTypes3 = new Class[] {
@@ -2920,7 +2927,7 @@ public class LayoutServiceHttp {
 	private static final Class<?>[] _convertEmptyLayoutParameterTypes5 =
 		new Class[] {
 			long.class, java.util.Map.class, String.class, long.class,
-			long.class, String.class,
+			long.class, String.class, String.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _copyLayoutParameterTypes6 = new Class[] {
@@ -3083,7 +3090,8 @@ public class LayoutServiceHttp {
 			java.util.Map.class, java.util.Map.class, String.class,
 			boolean.class, java.util.Map.class, boolean.class, byte[].class,
 			String.class, String.class, String.class, String.class,
-			String.class, com.liferay.portal.kernel.service.ServiceContext.class
+			String.class, String.class,
+			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _updateLookAndFeelParameterTypes59 =
 		new Class[] {
@@ -3119,4 +3127,4 @@ public class LayoutServiceHttp {
 		new Class[] {long.class, boolean.class, long.class, String.class};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1959307598
+// LIFERAY-SERVICE-BUILDER-HASH:-992508410
