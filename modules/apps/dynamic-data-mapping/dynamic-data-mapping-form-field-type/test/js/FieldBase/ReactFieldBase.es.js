@@ -226,6 +226,26 @@ describe('ReactFieldBase', () => {
 		expect(group).toHaveAttribute('aria-labelledby');
 	});
 
+	it('detaches the translation filter listener when unmounted', () => {
+		const {unmount} = render(
+			<FieldBaseWithProvider spritemap={spritemap} />
+		);
+
+		const [, translationFilterChange] = Liferay.on.mock.calls
+			.filter(
+				([eventName]) =>
+					eventName === 'inputLocalized:translationFilterChange'
+			)
+			.pop();
+
+		unmount();
+
+		expect(Liferay.detach).toHaveBeenCalledWith(
+			'inputLocalized:translationFilterChange',
+			translationFilterChange
+		);
+	});
+
 	it('does not add aria-labelledby to fieldset when it has a label', () => {
 		render(
 			<FieldBaseWithProvider
