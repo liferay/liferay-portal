@@ -41,6 +41,7 @@ function renderToggler({
 				onOpenChange={onOpenChange}
 				open={nextState === 'pinned'}
 				peek={nextState === 'peek'}
+				togglerRef={React.createRef()}
 			/>
 		);
 	}

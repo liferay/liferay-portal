@@ -36,8 +36,16 @@ function renderWithToggler(
 }
 
 describe('UnifiedSidebar', () => {
+	let page: HTMLElement;
+
 	beforeEach(() => {
 		mockViewport(1440);
+
+		page = document.body.appendChild(document.createElement('div'));
+	});
+
+	afterEach(() => {
+		page.remove();
 	});
 
 	it('renders the label', () => {
@@ -204,6 +212,23 @@ describe('UnifiedSidebar', () => {
 			await userEvent.click(toggler);
 
 			expect(onOpenChange).toHaveBeenCalledWith(false);
+		});
+	});
+
+	describe('with the page locked', () => {
+		const LOCKED_SELECTOR = '[aria-hidden="true"], [inert]';
+
+		it('keeps the toggle out of the page lock while the backdrop is shown', () => {
+			mockViewport(991);
+
+			renderWithToggler({backdrop: true, open: true});
+
+			expect(
+				document
+					.querySelector('[data-qa-id="sideNavigationToggler"]')!
+					.closest(LOCKED_SELECTOR)
+			).not.toBeInTheDocument();
+			expect(page.closest(LOCKED_SELECTOR)).toBeInTheDocument();
 		});
 	});
 
