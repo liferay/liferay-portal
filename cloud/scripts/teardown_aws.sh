@@ -38,10 +38,47 @@ function main {
 
 	_delete_container_insights_log_groups "${configuration_json_file}"
 
-	if has_remote_tfstate "${configuration_json_file}"
+	if ! has_remote_tfstate "${configuration_json_file}"
 	then
-		_delete_tfstate_bucket "${configuration_json_file}"
+		return
 	fi
+
+	local bucket_name
+
+	bucket_name=$(jq --raw-output '.tfstate.bucket_name' "${configuration_json_file}")
+
+	local region
+
+	region=$(jq --raw-output '.region' "${configuration_json_file}")
+
+	if has_tfstate_storage "${configuration_json_file}"
+	then
+		local tfstate_prefix
+
+		tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")
+
+		_delete_deployment_tfstate "${bucket_name}" "${tfstate_prefix}" "${region}"
+
+		if _has_other_deployment_tfstate "${bucket_name}" "${region}"
+		then
+			echo "Bucket ${bucket_name} was kept because it still holds the Terraform state of other deployments."
+
+			return
+		fi
+
+		if ! is_confirmed "delete the Terraform state bucket ${bucket_name}"
+		then
+			echo "Bucket ${bucket_name} was kept."
+
+			return
+		fi
+
+		_delete_tfstate_bucket "${bucket_name}" "${region}"
+	else
+		echo "Bucket ${bucket_name} does not exist."
+	fi
+
+	_delete_tfstate_kms_key "${bucket_name}" "${region}"
 }
 
 function _delete_container_insights_log_groups {
@@ -70,10 +107,30 @@ function _delete_container_insights_log_groups {
 	done
 }
 
+function _delete_deployment_tfstate {
+	local bucket_name="${1}"
+	local key_prefix="${2}"
+	local region="${3}"
+
+	echo "Deleting the Terraform state of this deployment from bucket ${bucket_name}."
+
+	_delete_object_versions "${bucket_name}" "${key_prefix}" "${region}"
+}
+
 function _delete_object_versions {
 	local bucket_name="${1}"
-	local object_versions_json="${2}"
+	local key_prefix="${2}"
 	local region="${3}"
+
+	local object_versions_json
+
+	object_versions_json=$( \
+		aws s3api list-object-versions \
+			--bucket "${bucket_name}" \
+			--output json \
+			--prefix "${key_prefix}" \
+			--query '[Versions, DeleteMarkers][].{Key: Key, VersionId: VersionId}' \
+			--region "${region}")
 
 	local delete_request_file
 
@@ -108,65 +165,16 @@ function _delete_object_versions {
 }
 
 function _delete_tfstate_bucket {
-	local configuration_json_file="${1}"
-
-	local bucket_name
-
-	bucket_name=$(jq --raw-output '.tfstate.bucket_name' "${configuration_json_file}")
-
-	local region
-
-	region=$(jq --raw-output '.region' "${configuration_json_file}")
-
-	if ! has_tfstate_storage "${configuration_json_file}"
-	then
-		echo "Bucket ${bucket_name} does not exist. Cleaning up its KMS key."
-
-		_delete_tfstate_kms_key "${bucket_name}" "${region}"
-
-		return
-	fi
-
-	local object_versions_json
-
-	object_versions_json=$( \
-		aws s3api list-object-versions \
-			--bucket "${bucket_name}" \
-			--output json \
-			--query '[Versions, DeleteMarkers][].{Key: Key, VersionId: VersionId}' \
-			--region "${region}")
-
-	local tfstate_prefix
-
-	tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")
-
-	local foreign_object_count
-
-	foreign_object_count=$(jq --arg prefix "${tfstate_prefix}" '[.[] | select(.Key | startswith($prefix) | not)] | length' <<< "${object_versions_json}")
-
-	if [ ${foreign_object_count} -gt 0 ]
-	then
-		echo "Bucket ${bucket_name} was kept because it still holds the Terraform state of other deployments."
-
-		return
-	fi
-
-	if ! is_confirmed "delete the Terraform state bucket ${bucket_name}"
-	then
-		echo "Bucket ${bucket_name} was kept."
-
-		return
-	fi
+	local bucket_name="${1}"
+	local region="${2}"
 
 	echo "Deleting bucket ${bucket_name}."
 
-	_delete_object_versions "${bucket_name}" "${object_versions_json}" "${region}"
+	_delete_object_versions "${bucket_name}" "" "${region}"
 
 	aws s3api delete-bucket --bucket "${bucket_name}" --region "${region}"
 
 	echo "Bucket ${bucket_name} was deleted successfully."
-
-	_delete_tfstate_kms_key "${bucket_name}" "${region}"
 }
 
 function _delete_tfstate_kms_key {
@@ -198,6 +206,22 @@ function _delete_tfstate_kms_key {
 	aws kms delete-alias --alias-name "${alias_name}" --region "${region}"
 
 	echo "KMS key ${kms_key_id} was scheduled for deletion on ${deletion_date}."
+}
+
+function _has_other_deployment_tfstate {
+	local bucket_name="${1}"
+	local region="${2}"
+
+	local foreign_objects_count
+
+	foreign_objects_count=$( \
+		aws s3api list-objects-v2 \
+			--bucket "${bucket_name}" \
+			--output text \
+			--query 'length(Contents || `[]`)' \
+			--region "${region}")
+
+	[ ${foreign_objects_count} -gt 0 ]
 }
 
 main "${@}"
