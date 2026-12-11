@@ -19,6 +19,8 @@ import com.liferay.portal.kernel.launch.LaunchSetThreadLocal;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -46,11 +48,13 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.Serializable;
 
 import java.util.Collections;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -291,6 +295,13 @@ public class LaunchSetFilterTest {
 		_assertProcessFilterWithLaunchSetModePreview(
 			-1, null, mockHttpServletRequest, null);
 
+		// Launch set ID header with user without view permission
+
+		_user = UserTestUtil.addUser();
+
+		_assertProcessFilterWithLaunchSetModePreview(
+			-1, null, mockHttpServletRequest, _user);
+
 		// Launch set ID header without a launch set mode
 
 		mockHttpServletRequest = new MockHttpServletRequest();
@@ -332,6 +343,41 @@ public class LaunchSetFilterTest {
 					launchSetId,
 					"&p_launch_set_mode=preview&p_l_mode=preview")),
 			mockHttpServletRequest, null);
+
+		// Launch set ID parameter with status exception
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.PORTAL_STATUS_EXCEPTION,
+			new PrincipalException.MustHavePermission(
+				_user.getUserId(), ActionKeys.VIEW));
+
+		MockHttpServletResponse mockHttpServletResponse =
+			_assertProcessFilterWithLaunchSetModePreview(
+				-1, null, mockHttpServletRequest, _user);
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_OK, mockHttpServletResponse.getStatus());
+
+		mockHttpServletRequest.removeAttribute(WebKeys.PORTAL_STATUS_EXCEPTION);
+
+		// Launch set ID parameter with user without view permission
+
+		mockHttpServletResponse = _assertProcessFilterWithLaunchSetModePreview(
+			-1, null, mockHttpServletRequest, _user);
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_FORBIDDEN,
+			mockHttpServletResponse.getStatus());
+
+		// Launch set ID parameter with zero and user without view permission
+
+		mockHttpServletRequest = new MockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter("p_l_mode", Constants.PREVIEW);
+		mockHttpServletRequest.setParameter("p_launch_set_id", "0");
+
+		_assertProcessFilterWithLaunchSetModePreview(
+			0, null, mockHttpServletRequest, _user);
 
 		// Launch set ID parameter without a launch set mode
 
@@ -488,9 +534,10 @@ public class LaunchSetFilterTest {
 		Assert.assertNull(PreviewableResolverUtil.getPreviewId());
 	}
 
-	private void _assertProcessFilterWithLaunchSetModePreview(
-			long expectedLaunchSetId, String expectedRedirectedURL,
-			MockHttpServletRequest mockHttpServletRequest, User user)
+	private MockHttpServletResponse
+			_assertProcessFilterWithLaunchSetModePreview(
+				long expectedLaunchSetId, String expectedRedirectedURL,
+				MockHttpServletRequest mockHttpServletRequest, User user)
 		throws Exception {
 
 		mockHttpServletRequest.removeAttribute(WebKeys.USER);
@@ -499,6 +546,7 @@ public class LaunchSetFilterTest {
 			mockHttpServletRequest.setAttribute(WebKeys.USER, user);
 		}
 
+		AtomicBoolean filterChainInvoked = new AtomicBoolean();
 		AtomicLong launchSetId = new AtomicLong(-1);
 		AtomicReference<LaunchSetMode> launchSetMode = new AtomicReference<>();
 		MockHttpServletResponse mockHttpServletResponse =
@@ -507,13 +555,18 @@ public class LaunchSetFilterTest {
 		_filter.doFilter(
 			mockHttpServletRequest, mockHttpServletResponse,
 			(servletRequest, servletResponse) -> {
+				filterChainInvoked.set(true);
 				launchSetId.set(LaunchSetThreadLocal.getLaunchSetId());
 				launchSetMode.set(LaunchSetThreadLocal.getLaunchSetMode());
 			});
 
+		Assert.assertEquals(
+			mockHttpServletResponse.getStatus() == HttpServletResponse.SC_OK,
+			filterChainInvoked.get());
+
 		Assert.assertEquals(expectedLaunchSetId, launchSetId.get());
 
-		if (expectedLaunchSetId > 0) {
+		if (expectedLaunchSetId >= 0) {
 			Assert.assertEquals(LaunchSetMode.PREVIEW, launchSetMode.get());
 		}
 		else {
@@ -523,6 +576,8 @@ public class LaunchSetFilterTest {
 		Assert.assertEquals(
 			expectedRedirectedURL, mockHttpServletResponse.getRedirectedUrl());
 		Assert.assertNull(PreviewableResolverUtil.getPreviewId());
+
+		return mockHttpServletResponse;
 	}
 
 	@Inject(filter = "servlet-filter-name=Launch Set Filter")
