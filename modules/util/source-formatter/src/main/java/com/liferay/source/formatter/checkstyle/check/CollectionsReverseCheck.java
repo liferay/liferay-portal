@@ -81,7 +81,7 @@ public class CollectionsReverseCheck extends BaseCheck {
 
 		if ((iterableIdentDetailAST == null) ||
 			!variableName.equals(iterableIdentDetailAST.getText()) ||
-			_isReferencedLater(
+			_isReferencedAfter(
 				detailAST, iterableIdentDetailAST, variableName) ||
 			_isReversedAgain(detailAST, variableName) ||
 			!GradleSourceUtil.isJava21SourceCompatibility(
@@ -140,7 +140,7 @@ public class CollectionsReverseCheck extends BaseCheck {
 		return firstChildDetailAST;
 	}
 
-	private boolean _isReferencedLater(
+	private boolean _isReferencedAfter(
 		DetailAST detailAST, DetailAST iterableIdentDetailAST,
 		String variableName) {
 
