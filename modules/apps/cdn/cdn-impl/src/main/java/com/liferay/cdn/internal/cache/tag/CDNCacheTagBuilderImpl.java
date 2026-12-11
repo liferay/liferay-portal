@@ -6,6 +6,7 @@
 package com.liferay.cdn.internal.cache.tag;
 
 import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * @author Gianmarco Brunialti Masera
@@ -27,10 +29,14 @@ import java.util.Set;
 public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 
 	public CDNCacheTagBuilderImpl(
+		Function<String, ClassedModelCDNCacheTagProvider>
+			classedModelCDNCacheTagProviderFunction,
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
 		String namespace) {
 
+		_classedModelCDNCacheTagProviderFunction =
+			classedModelCDNCacheTagProviderFunction;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_infoSearchClassMapperRegistry = infoSearchClassMapperRegistry;
 		_namespace = namespace;
@@ -70,6 +76,13 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 			return StringBundler.concat(_namespace, fixedPrefix, classPK);
 		}
 
+		ClassedModelCDNCacheTagProvider classedModelCDNCacheTagProvider =
+			_classedModelCDNCacheTagProviderFunction.apply(className);
+
+		if (classedModelCDNCacheTagProvider != null) {
+			return classedModelCDNCacheTagProvider.get(classPK, _namespace);
+		}
+
 		InfoItemCDNCacheTagProvider<?> infoItemCDNCacheTagProvider =
 			_infoItemServiceRegistry.getFirstInfoItemService(
 				InfoItemCDNCacheTagProvider.class,
@@ -93,6 +106,8 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 		).build();
 
 	private final Set<String> _cacheTags = new LinkedHashSet<>();
+	private final Function<String, ClassedModelCDNCacheTagProvider>
+		_classedModelCDNCacheTagProviderFunction;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 	private final String _namespace;

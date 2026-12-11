@@ -89,6 +89,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
@@ -201,6 +203,10 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 	@Reference
 	private CDNProviderRegistry _cdnProviderRegistry;
+
+	@Reference
+	private ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

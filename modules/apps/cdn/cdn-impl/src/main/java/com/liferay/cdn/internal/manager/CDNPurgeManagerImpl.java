@@ -300,6 +300,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
@@ -388,6 +390,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
@@ -673,6 +677,11 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	private CDNProviderRegistry _cdnProviderRegistry;
 
 	private final Map<Long, Long> _changesCounts = new HashMap<>();
+
+	@Reference
+	private ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry;
+
 	private final Map<Long, Long> _coalesceStartTimes = new HashMap<>();
 
 	@Reference

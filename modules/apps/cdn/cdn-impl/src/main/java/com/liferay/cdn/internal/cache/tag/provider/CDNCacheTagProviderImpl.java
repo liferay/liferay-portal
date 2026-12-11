@@ -40,6 +40,8 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
+				_classedModelCDNCacheTagProviderRegistry::
+					getClassedModelCDNCacheTagProvider,
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
@@ -48,6 +50,10 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CDNCacheTagProviderImpl.class);
+
+	@Reference
+	private ClassedModelCDNCacheTagProviderRegistry
+		_classedModelCDNCacheTagProviderRegistry;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
