@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
@@ -41,6 +42,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 /**
  * @author Gianmarco Brunialti Masera
  */
+@FeatureFlag("LPD-107638")
 public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@ClassRule

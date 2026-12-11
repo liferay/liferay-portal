@@ -22,6 +22,7 @@ import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.layout.response.header.contributor.LayoutResponseHeaderContributor;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -55,7 +56,9 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		throws Exception {
 
 		if (!Objects.equals(httpServletRequest.getMethod(), HttpMethods.GET) ||
-			!CTCollectionThreadLocal.isProductionMode()) {
+			!CTCollectionThreadLocal.isProductionMode() ||
+			!FeatureFlagManagerUtil.isEnabled(
+				layout.getCompanyId(), "LPD-107638")) {
 
 			return;
 		}
