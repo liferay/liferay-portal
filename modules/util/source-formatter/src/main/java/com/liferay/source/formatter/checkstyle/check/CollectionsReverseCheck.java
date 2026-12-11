@@ -126,8 +126,8 @@ public class CollectionsReverseCheck extends BaseCheck {
 		return firstChildDetailAST;
 	}
 
-	private boolean _isAncestor(
-		DetailAST ancestorDetailAST, DetailAST detailAST) {
+	private boolean _isInside(
+		DetailAST detailAST, DetailAST ancestorDetailAST) {
 
 		while (detailAST != null) {
 			if (equals(detailAST, ancestorDetailAST)) {
@@ -191,7 +191,7 @@ public class CollectionsReverseCheck extends BaseCheck {
 		DetailAST parentDetailAST = detailAST.getParent();
 
 		while (parentDetailAST != null) {
-			if (_isAncestor(parentDetailAST, variableDefinitionDetailAST)) {
+			if (_isInside(variableDefinitionDetailAST, parentDetailAST)) {
 				parentDetailAST = variableDefinitionDetailAST.getParent();
 
 				if (parentDetailAST.getType() == TokenTypes.FOR_INIT) {
