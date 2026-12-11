@@ -683,6 +683,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        This is the user who created the order. It is read only and embedded through the `creator` nested field.
+                    readOnly: true
                 creatorEmailAddress:
                     description:
                         Email address of the user who created the order. Indexed for search.
@@ -1768,6 +1771,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the order rule. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the order rule. It is read only and set when the order rule is first persisted. Filterable and sortable via the OData query parameter.
@@ -2101,6 +2107,9 @@ components:
                     type: boolean
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the order type. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     additionalProperties: true
                     description:
@@ -2385,6 +2394,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the term. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the term. It is read only and set when the term is first persisted. Filterable and sortable via the OData query parameter.

@@ -488,6 +488,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the discount. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     additionalProperties: true
                     description:
@@ -1553,6 +1556,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the price list. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 currencyCode:
                     description:
                         ISO 4217 currency code in which monetary values on this record are expressed.

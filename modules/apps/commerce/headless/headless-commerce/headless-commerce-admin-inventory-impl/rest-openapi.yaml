@@ -383,6 +383,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the warehouse. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the warehouse. It is read only and set when the warehouse is first persisted. Filterable and sortable via the OData query parameter.

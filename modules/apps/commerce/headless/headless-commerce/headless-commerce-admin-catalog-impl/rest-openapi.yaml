@@ -747,6 +747,9 @@ components:
                     type: object
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the catalog. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 currencyCode:
                     description:
                         ISO 4217 code of the catalog's default currency; on write the catalog's default currency can be identified by `currencyCode`, `currencyExternalReferenceCode`, or `currencyId`.
@@ -918,6 +921,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the currency. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 dateCreated:
                     description:
                         Creation timestamp in ISO 8601 (UTC). Read-only; set when the currency is first persisted. Filterable and sortable via the OData query parameter.
@@ -1412,6 +1418,9 @@ components:
                     type: integer
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the option. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     description:
                         Custom field values stored against the option through the expando bridge; localized when the request accepts all languages.
@@ -1748,6 +1757,9 @@ components:
                     type: string
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the product. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     description:
                         Custom field values stored against the product; written as expando attribute values during save.
@@ -3430,6 +3442,9 @@ components:
                     type: number
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the SKU. Read-only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     description:
                         Custom expando fields defined for SKUs; read using the request locale and written back as expando attributes alongside the SKU.

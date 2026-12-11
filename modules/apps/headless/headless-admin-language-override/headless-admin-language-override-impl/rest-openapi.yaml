@@ -4,6 +4,9 @@ components:
             properties:
                 creator:
                     $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        The user who created the language override.
+                    readOnly: true
                 dateCreated:
                     description:
                         The language override's creation date.

@@ -153,6 +153,9 @@ components:
             properties:
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the availability estimate. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the availability estimate. It is read only and set when the availability estimate is first persisted. Filterable and sortable via the OData query parameter.

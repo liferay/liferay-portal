@@ -466,6 +466,9 @@ components:
                     type: integer
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the channel. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 currencyCode:
                     description:
                         ISO 4217 currency code applied to every monetary amount handled by this channel; required on create and must match a currency configured for the company. On PATCH an unrecognized code is ignored and the channel's current currency is preserved; on PUT the code must resolve to an existing currency or the request fails with 404.
@@ -1108,6 +1111,9 @@ components:
             properties:
                 creator:
                     $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the tax category. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 dateCreated:
                     description:
                         The creation timestamp in ISO 8601 (UTC) of the tax category. It is read only and set when the tax category is first persisted. Filterable and sortable via the OData query parameter.
