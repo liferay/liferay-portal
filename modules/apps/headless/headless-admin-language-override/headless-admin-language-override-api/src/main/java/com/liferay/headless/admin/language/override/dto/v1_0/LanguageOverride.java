@@ -60,7 +60,9 @@ public class LanguageOverride implements Serializable {
 		return ObjectMapperUtil.unsafeReadValue(LanguageOverride.class, json);
 	}
 
-	@io.swagger.v3.oas.annotations.media.Schema
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "The user who created the language override."
+	)
 	@Valid
 	public Creator getCreator() {
 		if (_creatorSupplier != null) {
@@ -95,8 +97,8 @@ public class LanguageOverride implements Serializable {
 		};
 	}
 
-	@GraphQLField
-	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	@GraphQLField(description = "The user who created the language override.")
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	protected Creator creator;
 
 	@JsonIgnore
@@ -678,4 +680,4 @@ public class LanguageOverride implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1145616198
+// LIFERAY-REST-BUILDER-HASH:1584134573

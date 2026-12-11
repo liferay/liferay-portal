@@ -66,7 +66,9 @@ public class AvailabilityEstimate implements Serializable {
 			AvailabilityEstimate.class, json);
 	}
 
-	@io.swagger.v3.oas.annotations.media.Schema
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "User who created the availability estimate. Read only; embedded through the `creator` nested field."
+	)
 	@Valid
 	public Creator getCreator() {
 		if (_creatorSupplier != null) {
@@ -101,8 +103,10 @@ public class AvailabilityEstimate implements Serializable {
 		};
 	}
 
-	@GraphQLField
-	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	@GraphQLField(
+		description = "User who created the availability estimate. Read only; embedded through the `creator` nested field."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	protected Creator creator;
 
 	@JsonIgnore
@@ -764,4 +768,4 @@ public class AvailabilityEstimate implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1423830022
+// LIFERAY-REST-BUILDER-HASH:386443755
