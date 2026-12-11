@@ -57,6 +57,7 @@ export default function UnifiedSidebar({
 	togglerContainer,
 }: UnifiedSidebarProps) {
 	const internalContainerRef = useRef<HTMLElement>(null);
+	const togglerRef = useRef<HTMLDivElement>(null);
 
 	const containerRef = externalContainerRef ?? internalContainerRef;
 
@@ -83,6 +84,7 @@ export default function UnifiedSidebar({
 					onOpenChange={onOpenChange}
 					open={open}
 					peek={peek}
+					togglerRef={togglerRef}
 				/>
 			)}
 
@@ -104,6 +106,7 @@ export default function UnifiedSidebar({
 				floating={peek}
 				fullHeight
 				id={navigationId}
+				keepUsableOutside={[togglerRef]}
 				onOpenChange={peek ? dismiss : onOpenChange}
 				open={open || peek}
 				position="fixed"
