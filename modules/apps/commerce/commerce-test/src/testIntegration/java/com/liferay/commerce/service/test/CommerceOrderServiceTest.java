@@ -537,16 +537,16 @@ public class CommerceOrderServiceTest {
 				ServiceContextTestUtil.getServiceContext(
 					TestPropsValues.getGroupId()));
 
-		Role role = _roleLocalService.getRole(
+		Role role1 = _roleLocalService.getRole(
 			TestPropsValues.getCompanyId(),
 			AccountRoleConstants.ROLE_NAME_ACCOUNT_BUYER);
 
 		_userGroupRoleLocalService.addUserGroupRole(
 			user1.getUserId(), accountEntry.getAccountEntryGroupId(),
-			role.getRoleId());
+			role1.getRoleId());
 		_userGroupRoleLocalService.addUserGroupRole(
 			user2.getUserId(), accountEntry.getAccountEntryGroupId(),
-			role.getRoleId());
+			role1.getRoleId());
 
 		CommerceOrder commerceOrder1 =
 			_commerceOrderLocalService.addCommerceOrder(
@@ -585,6 +585,65 @@ public class CommerceOrderServiceTest {
 		Assert.assertNotNull(
 			_commerceOrderLocalService.fetchCommerceOrder(
 				commerceOrder1.getCommerceOrderId()));
+
+		User guestUser = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
+
+		CommerceOrder guestCommerceOrder =
+			_commerceOrderLocalService.addCommerceOrder(
+				guestUser.getUserId(), _commerceChannel.getGroupId(),
+				AccountConstants.ACCOUNT_ENTRY_ID_GUEST,
+				_commerceCurrency.getCode(), 0);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			_commerceOrderService.mergeGuestCommerceOrder(
+				guestCommerceOrder.getCommerceOrderId(),
+				commerceOrder2.getCommerceOrderId(), null,
+				ServiceContextTestUtil.getServiceContext(
+					TestPropsValues.getGroupId()));
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.DELETE}, principalException.actionId);
+		}
+
+		Assert.assertNotNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				guestCommerceOrder.getCommerceOrderId()));
+
+		Role role2 = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role2, CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()),
+			CommerceOrderActionKeys.DELETE_COMMERCE_ORDERS);
+		RoleTestUtil.addResourcePermission(
+			role2, CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()),
+			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS);
+
+		_roleLocalService.addUserRole(user1.getUserId(), role2);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			_commerceOrderService.mergeGuestCommerceOrder(
+				guestCommerceOrder.getCommerceOrderId(),
+				commerceOrder2.getCommerceOrderId(), null,
+				ServiceContextTestUtil.getServiceContext(
+					TestPropsValues.getGroupId()));
+		}
+
+		Assert.assertNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				guestCommerceOrder.getCommerceOrderId()));
 	}
 
 	@Test
