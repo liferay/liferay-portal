@@ -6,6 +6,12 @@
 package com.liferay.site.provider.helper.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -13,15 +19,19 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
-import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.site.provider.helper.SitemapURLProviderHelper;
@@ -45,23 +55,43 @@ public class SitemapURLProviderHelperTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
 
+	@FeatureFlag("LPD-57283")
 	@Test
 	public void testIsExcludeLayoutFromSitemap() throws Exception {
-		_group = GroupTestUtil.addGroup();
 		_user = UserTestUtil.addUser();
 		_userGroup = UserGroupTestUtil.addUserGroup();
+
+		// Design library layout
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			TestPropsValues.getCompanyId(), true, "LPD-57283");
+
+		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			RandomTestUtil.randomLocaleStringMap(),
+			RandomTestUtil.randomLocaleStringMap(),
+			DepotConstants.TYPE_DESIGN_LIBRARY,
+			ServiceContextTestUtil.getServiceContext());
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+				_depotEntry.getGroupId(),
+				_portal.getClassNameId(JournalArticle.class), null, true,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_updateLayoutSEOEntry(true, layout);
+
+		Assert.assertFalse(
+			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
+				new VirtualLayout(layout, _user.getGroup())));
 
 		// Layout
 
 		Assert.assertTrue(
 			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
 				_addLayout(true, _user.getGroup(), false)));
-
-		// Site layout
-
-		Assert.assertFalse(
-			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
-				_addVirtualLayout(true, _group, false)));
 
 		// User group layout
 
@@ -89,13 +119,7 @@ public class SitemapURLProviderHelperTest {
 		Layout layout = LayoutTestUtil.addTypePortletLayout(
 			group, privateLayout);
 
-		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
-			TestPropsValues.getUserId(), group.getGroupId(), privateLayout,
-			layout.getLayoutId(), canonicalURLEnabled,
-			Collections.singletonMap(
-				LocaleUtil.getDefault(),
-				"https://" + RandomTestUtil.randomString()),
-			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+		_updateLayoutSEOEntry(canonicalURLEnabled, layout);
 
 		return layout;
 	}
@@ -109,11 +133,33 @@ public class SitemapURLProviderHelperTest {
 			_user.getGroup());
 	}
 
+	private void _updateLayoutSEOEntry(
+			boolean canonicalURLEnabled, Layout layout)
+		throws Exception {
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), layout.getGroupId(),
+			layout.isPrivateLayout(), layout.getLayoutId(), canonicalURLEnabled,
+			Collections.singletonMap(
+				LocaleUtil.getDefault(),
+				"https://" + RandomTestUtil.randomString()),
+			ServiceContextTestUtil.getServiceContext(layout.getGroupId()));
+	}
+
 	@DeleteAfterTestRun
-	private Group _group;
+	private DepotEntry _depotEntry;
+
+	@Inject
+	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
 
 	@Inject
 	private LayoutSEOEntryLocalService _layoutSEOEntryLocalService;
+
+	@Inject
+	private Portal _portal;
 
 	@Inject
 	private SitemapURLProviderHelper _sitemapURLProviderHelper;
