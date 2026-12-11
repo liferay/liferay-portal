@@ -917,7 +917,7 @@ public class UpgradeJakartaTest {
 				LocaleUtil.fromLanguageId(languageId),
 				RandomTestUtil.randomString()),
 			null, DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null,
-			TemplateConstants.LANG_TYPE_VM, _JAVAX_IMPORT, false, false, null,
+			TemplateConstants.LANG_TYPE_FTL, _JAVAX_IMPORT, false, false, null,
 			null, _serviceContext);
 	}
 
