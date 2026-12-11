@@ -373,17 +373,17 @@ public class EmailOTPBrowserMFAChecker implements BrowserMFAChecker {
 	}
 
 	private boolean _verify(HttpSession httpSession, String otp, long userId) {
-		ObjectValuePair<Long, String> objectValuePair =
-			(ObjectValuePair<Long, String>)httpSession.getAttribute(
-				MFAEmailOTPWebKeys.MFA_EMAIL_OTP);
+		Object mfaEmailOTP = httpSession.getAttribute(
+			MFAEmailOTPWebKeys.MFA_EMAIL_OTP);
 
-		if ((objectValuePair == null) || (otp == null) ||
+		if (!(mfaEmailOTP instanceof ObjectValuePair<?, ?> objectValuePair) ||
+			(otp == null) ||
 			!Objects.equals(objectValuePair.getKey(), userId)) {
 
 			return false;
 		}
 
-		String expectedMFAEmailOTP = objectValuePair.getValue();
+		String expectedMFAEmailOTP = (String)objectValuePair.getValue();
 
 		if (!MessageDigest.isEqual(
 				otp.getBytes(StandardCharsets.UTF_8),
