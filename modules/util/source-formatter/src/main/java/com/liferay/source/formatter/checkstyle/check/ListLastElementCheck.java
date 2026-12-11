@@ -5,6 +5,7 @@
 
 package com.liferay.source.formatter.checkstyle.check;
 
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.source.formatter.check.util.GradleSourceUtil;
 
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
@@ -13,7 +14,6 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author Alan Huang
@@ -96,39 +96,37 @@ public class ListLastElementCheck extends BaseCheck {
 
 		DetailAST parameterExprDetailAST = parameterExprDetailASTs.get(0);
 
-		DetailAST minusDetailAST = parameterExprDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = parameterExprDetailAST.getFirstChild();
 
-		if (minusDetailAST.getType() != TokenTypes.MINUS) {
+		if (firstChildDetailAST.getType() != TokenTypes.MINUS) {
 			return false;
 		}
 
-		DetailAST numIntDetailAST = minusDetailAST.getLastChild();
+		DetailAST lastChildDetailAST = firstChildDetailAST.getLastChild();
 
-		if ((numIntDetailAST.getType() != TokenTypes.NUM_INT) ||
-			!Objects.equals(numIntDetailAST.getText(), "1")) {
+		if ((lastChildDetailAST.getType() != TokenTypes.NUM_INT) ||
+			!StringUtil.equals(lastChildDetailAST.getText(), "1")) {
 
 			return false;
 		}
 
-		DetailAST sizeMethodCallDetailAST = minusDetailAST.getFirstChild();
+		firstChildDetailAST = firstChildDetailAST.getFirstChild();
 
-		if (sizeMethodCallDetailAST.getType() != TokenTypes.METHOD_CALL) {
+		if (firstChildDetailAST.getType() != TokenTypes.METHOD_CALL) {
 			return false;
 		}
 
 		FullIdent fullIdent = FullIdent.createFullIdentBelow(
-			sizeMethodCallDetailAST);
+			firstChildDetailAST);
 
-		String methodCall = fullIdent.getText();
-
-		if (!methodCall.equals(variableName + ".size")) {
+		if (!StringUtil.equals(fullIdent.getText(), variableName + ".size")) {
 			return false;
 		}
 
-		DetailAST elistDetailAST = sizeMethodCallDetailAST.findFirstToken(
+		DetailAST elistDetailAST = firstChildDetailAST.findFirstToken(
 			TokenTypes.ELIST);
 
-		if (elistDetailAST.getChildCount() > 0) {
+		if (elistDetailAST.getChildCount() != 0) {
 			return false;
 		}
 
@@ -137,7 +135,6 @@ public class ListLastElementCheck extends BaseCheck {
 
 	private boolean _isIndexOutOfBoundsExceptionExpected(DetailAST detailAST) {
 		DetailAST childDetailAST = detailAST;
-
 		DetailAST parentDetailAST = detailAST.getParent();
 
 		while (parentDetailAST != null) {
@@ -170,10 +167,10 @@ public class ListLastElementCheck extends BaseCheck {
 						TokenTypes.METHOD_DEF)) {
 
 				if (_containsIndexOutOfBoundsException(
-						parentDetailAST.findFirstToken(TokenTypes.MODIFIERS)) ||
-					_containsIndexOutOfBoundsException(
 						parentDetailAST.findFirstToken(
-							TokenTypes.LITERAL_THROWS))) {
+							TokenTypes.LITERAL_THROWS)) ||
+					_containsIndexOutOfBoundsException(
+						parentDetailAST.findFirstToken(TokenTypes.MODIFIERS))) {
 
 					return true;
 				}
