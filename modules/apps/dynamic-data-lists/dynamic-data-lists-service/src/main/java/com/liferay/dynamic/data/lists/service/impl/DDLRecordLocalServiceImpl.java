@@ -20,8 +20,11 @@ import com.liferay.dynamic.data.lists.service.persistence.DDLRecordSetPersistenc
 import com.liferay.dynamic.data.lists.service.persistence.DDLRecordVersionPersistence;
 import com.liferay.dynamic.data.lists.util.DDL;
 import com.liferay.dynamic.data.mapping.exception.StorageException;
+import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
+import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.dynamic.data.mapping.storage.Field;
@@ -40,6 +43,8 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.sanitizer.Sanitizer;
+import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Hits;
@@ -60,6 +65,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.ratings.kernel.service.RatingsStatsLocalService;
@@ -133,6 +139,9 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 		record.setUserName(user.getFullName());
 		record.setVersionUserId(user.getUserId());
 		record.setVersionUserName(user.getFullName());
+
+		_sanitizeDDMFormFieldValues(
+			ddmFormValues.getDDMFormFieldValues(), record, userId);
 
 		long ddmStorageId = ddmStorageEngineManager.create(
 			recordSet.getCompanyId(), recordSet.getDDMStructureId(),
@@ -663,6 +672,9 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 		record.setModifiedDate(serviceContext.getModifiedDate(null));
 
 		record = ddlRecordPersistence.update(record);
+
+		_sanitizeDDMFormFieldValues(
+			ddmFormValues.getDDMFormFieldValues(), record, userId);
 
 		// Record version
 
@@ -1231,6 +1243,50 @@ public class DDLRecordLocalServiceImpl extends DDLRecordLocalServiceBaseImpl {
 		}
 
 		return serializableValues;
+	}
+
+	private void _sanitizeDDMFormFieldValues(
+			List<DDMFormFieldValue> ddmFormFieldValues, DDLRecord record,
+			long userId)
+		throws PortalException {
+
+		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
+			if (ListUtil.isNotEmpty(
+					ddmFormFieldValue.getNestedDDMFormFieldValues())) {
+
+				_sanitizeDDMFormFieldValues(
+					ddmFormFieldValue.getNestedDDMFormFieldValues(), record,
+					userId);
+			}
+
+			if (!Objects.equals(
+					ddmFormFieldValue.getType(), DDMFormFieldType.TEXT_HTML)) {
+
+				continue;
+			}
+
+			Value value = ddmFormFieldValue.getValue();
+
+			if (value == null) {
+				continue;
+			}
+
+			for (Locale locale : value.getAvailableLocales()) {
+				String valueString = value.getString(locale);
+
+				if (Validator.isNull(valueString)) {
+					continue;
+				}
+
+				value.addString(
+					locale,
+					SanitizerUtil.sanitize(
+						record.getCompanyId(), record.getGroupId(), userId,
+						DDLRecord.class.getName(), record.getRecordId(),
+						ContentTypes.TEXT_HTML, Sanitizer.MODE_ALL, valueString,
+						null));
+			}
+		}
 	}
 
 	private static final String _FIELDS_DISPLAY_NAME = "_fieldsDisplay";
