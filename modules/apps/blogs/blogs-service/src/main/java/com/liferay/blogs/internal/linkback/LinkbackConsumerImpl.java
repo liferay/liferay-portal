@@ -10,7 +10,10 @@ import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.util.Tuple;
+
+import java.net.URL;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,10 +54,17 @@ public class LinkbackConsumerImpl implements LinkbackConsumer {
 	@Override
 	public void verifyTrackback(long commentId, String url, String entryURL) {
 		try {
-			String result = _http.URLtoString(url);
+			if (_isAllowedURL(url)) {
+				Http.Options options = new Http.Options();
 
-			if (result.contains(entryURL)) {
-				return;
+				options.setFollowRedirects(false);
+				options.setLocation(url);
+
+				String html = _http.URLtoString(options);
+
+				if (html.contains(entryURL)) {
+					return;
+				}
 			}
 		}
 		catch (Exception exception) {
@@ -70,6 +80,28 @@ public class LinkbackConsumerImpl implements LinkbackConsumer {
 			_log.error(
 				"Unable to delete trackback comment " + commentId, exception);
 		}
+	}
+
+	private boolean _isAllowedURL(String url) {
+		try {
+			URL urlObject = new URL(url);
+
+			String protocol = urlObject.getProtocol();
+
+			if (!protocol.equals(Http.HTTP) && !protocol.equals(Http.HTTPS)) {
+				return false;
+			}
+
+			return !InetAddressUtil.isLocalInetAddress(
+				InetAddressUtil.getInetAddressByName(urlObject.getHost()));
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
