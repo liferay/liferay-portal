@@ -28,7 +28,9 @@ import com.liferay.commerce.exception.CommerceOrderDateException;
 import com.liferay.commerce.exception.CommerceOrderPaymentMethodException;
 import com.liferay.commerce.exception.CommerceOrderPurchaseOrderNumberException;
 import com.liferay.commerce.exception.CommerceOrderRequestedDeliveryDateException;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.exception.GuestCartMaxAllowedException;
+import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.internal.util.CommerceAddressUtil;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
@@ -848,6 +850,20 @@ public class CommerceOrderLocalServiceImpl
 			long userId, long guestCommerceOrderId, long userCommerceOrderId,
 			CommerceContext commerceContext, ServiceContext serviceContext)
 		throws PortalException {
+
+		CommerceOrder guestCommerceOrder =
+			commerceOrderPersistence.findByPrimaryKey(guestCommerceOrderId);
+
+		if (!guestCommerceOrder.isGuestOrder()) {
+			throw new NoSuchOrderException();
+		}
+
+		CommerceOrder userCommerceOrder =
+			commerceOrderPersistence.findByPrimaryKey(userCommerceOrderId);
+
+		if (!guestCommerceOrder.isOpen() || !userCommerceOrder.isOpen()) {
+			throw new CommerceOrderStatusException();
+		}
 
 		List<CommerceOrderItem> guestCommerceOrderItems =
 			_commerceOrderItemPersistence.findByCommerceOrderId(
