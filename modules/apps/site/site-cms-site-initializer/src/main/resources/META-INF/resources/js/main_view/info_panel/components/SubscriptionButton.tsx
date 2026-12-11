@@ -40,6 +40,8 @@ const SubscriptionButton = ({title}: {title: string}) => {
 		AssetTypeInfoPanelContext
 	);
 
+	const [loading, setLoading] = useState(false);
+
 	const [reloadedActions, setReloadedActions] = useState<
 		Record<string, {actions: Actions; assetActions: Actions}>
 	>({});
@@ -66,38 +68,50 @@ const SubscriptionButton = ({title}: {title: string}) => {
 			aria-label={label}
 			borderless
 			className="lfr-portal-tooltip"
+			disabled={loading}
 			displayType="secondary"
 			monospaced
-			onClick={() =>
+			onClick={() => {
+				setLoading(true);
+
 				executeAsyncItemAction({
 					method: 'POST',
 					refreshData: async () => {
-						const {data} = await ObjectEntryService.getObjectEntry(
-							actions.get.href,
-							''
-						);
+						try {
+							const {data} =
+								await ObjectEntryService.getObjectEntry(
+									actions.get.href,
+									''
+								);
 
-						if (data?.actions) {
-							setReloadedActions((currentReloadedActions) => ({
-								...currentReloadedActions,
-								[assetActions.get.href]: {
-									actions: data.actions,
-									assetActions,
-								},
-							}));
+							if (data?.actions) {
+								setReloadedActions(
+									(currentReloadedActions) => ({
+										...currentReloadedActions,
+										[assetActions.get.href]: {
+											actions: data.actions,
+											assetActions,
+										},
+									})
+								);
+							}
+
+							Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
+								id: dataSetId,
+							});
 						}
-
-						Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
-							id: dataSetId,
-						});
+						finally {
+							setLoading(false);
+						}
 					},
+					setActionItemLoading: setLoading,
 					successMessage: sub(
 						successMessage,
 						getFormattedLabel(title)
 					),
 					url: action.href,
-				})
-			}
+				});
+			}}
 			size="sm"
 			symbol={symbol}
 			title={label}
