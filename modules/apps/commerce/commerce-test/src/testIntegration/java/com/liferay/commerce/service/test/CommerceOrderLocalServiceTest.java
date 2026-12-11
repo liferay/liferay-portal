@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.service.test;
 
+import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
@@ -13,6 +14,8 @@ import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
+import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
@@ -666,6 +669,76 @@ public class CommerceOrderLocalServiceTest {
 			commerceOrders.toString(), commerceOrder1, commerceOrders.get(0));
 		Assert.assertEquals(
 			commerceOrders.toString(), commerceOrder2, commerceOrders.get(1));
+	}
+
+	@Test
+	@TestInfo("LPD-119781")
+	public void testMergeGuestCommerceOrder() throws Exception {
+		CommerceOrder commerceOrder1 = CommerceTestUtil.addB2BCommerceOrder(
+			_commerceChannel.getSiteGroupId(), _user.getUserId(),
+			_commerceOrder.getCommerceAccountId(),
+			_commerceCurrency.getCommerceCurrencyId());
+
+		Assert.assertThrows(
+			NoSuchOrderException.class,
+			() -> _commerceOrderLocalService.mergeGuestCommerceOrder(
+				_user.getUserId(), commerceOrder1.getCommerceOrderId(),
+				_commerceOrder.getCommerceOrderId(), _commerceContext,
+				_serviceContext));
+		Assert.assertNotNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				commerceOrder1.getCommerceOrderId()));
+
+		commerceOrder1.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+
+		_commerceOrderLocalService.updateCommerceOrder(commerceOrder1);
+
+		CommerceOrder commerceOrder2 =
+			_commerceOrderLocalService.addCommerceOrder(
+				_user.getUserId(), _commerceChannel.getGroupId(),
+				AccountConstants.ACCOUNT_ENTRY_ID_GUEST,
+				_commerceCurrency.getCode(), 0);
+
+		Assert.assertThrows(
+			CommerceOrderStatusException.class,
+			() -> _commerceOrderLocalService.mergeGuestCommerceOrder(
+				_user.getUserId(), commerceOrder2.getCommerceOrderId(),
+				commerceOrder1.getCommerceOrderId(), _commerceContext,
+				_serviceContext));
+		Assert.assertNotNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				commerceOrder2.getCommerceOrderId()));
+
+		commerceOrder2.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+
+		_commerceOrderLocalService.updateCommerceOrder(commerceOrder2);
+
+		Assert.assertThrows(
+			CommerceOrderStatusException.class,
+			() -> _commerceOrderLocalService.mergeGuestCommerceOrder(
+				_user.getUserId(), commerceOrder2.getCommerceOrderId(),
+				_commerceOrder.getCommerceOrderId(), _commerceContext,
+				_serviceContext));
+		Assert.assertNotNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				commerceOrder2.getCommerceOrderId()));
+
+		CommerceOrder commerceOrder3 =
+			_commerceOrderLocalService.addCommerceOrder(
+				_user.getUserId(), _commerceChannel.getGroupId(),
+				AccountConstants.ACCOUNT_ENTRY_ID_GUEST,
+				_commerceCurrency.getCode(), 0);
+
+		_commerceOrderLocalService.mergeGuestCommerceOrder(
+			_user.getUserId(), commerceOrder3.getCommerceOrderId(),
+			_commerceOrder.getCommerceOrderId(), _commerceContext,
+			_serviceContext);
+
+		Assert.assertNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				commerceOrder3.getCommerceOrderId()));
 	}
 
 	@Test
