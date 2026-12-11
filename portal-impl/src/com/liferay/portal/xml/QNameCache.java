@@ -5,6 +5,9 @@
 
 package com.liferay.portal.xml;
 
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringPool;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,9 +26,6 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 		super(documentFactory);
 
 		_documentFactory = documentFactory;
-
-		namespaceCache = new ConcurrentHashMap<>();
-		noNamespaceCache = new ConcurrentHashMap<>();
 	}
 
 	@Override
@@ -33,10 +33,10 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 		QName qName = null;
 
 		if (name != null) {
-			qName = noNamespaceCache.get(name);
+			qName = _noNamespaceCache.get(name);
 		}
 		else {
-			name = "";
+			name = StringPool.BLANK;
 		}
 
 		if (qName == null) {
@@ -44,7 +44,7 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 			qName.setDocumentFactory(_documentFactory);
 
-			noNamespaceCache.put(name, qName);
+			_noNamespaceCache.put(name, qName);
 		}
 
 		return qName;
@@ -60,7 +60,7 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 			qName = map.get(name);
 		}
 		else {
-			name = "";
+			name = StringPool.BLANK;
 		}
 
 		if (qName == null) {
@@ -86,7 +86,7 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 			qName = map.get(localName);
 		}
 		else {
-			localName = "";
+			localName = StringPool.BLANK;
 		}
 
 		if (qName == null) {
@@ -102,14 +102,15 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 	@Override
 	public QName get(String qualifiedName, String uri) {
-		int index = qualifiedName.indexOf(':');
+		int index = qualifiedName.indexOf(CharPool.COLON);
 
 		if (index < 0) {
 			return get(qualifiedName, Namespace.get(uri));
 		}
-		else if (index == 0) {
+
+		if (index == 0) {
 			throw new IllegalArgumentException(
-				"Qualified name cannot start with ':'");
+				"Qualified name cannot start with \":\"");
 		}
 
 		String name = qualifiedName.substring(index + 1);
@@ -122,14 +123,10 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 	public List<QName> getQNames() {
 		List<QName> qNames = new ArrayList<>();
 
-		synchronized (noNamespaceCache) {
-			qNames.addAll(noNamespaceCache.values());
-		}
+		qNames.addAll(_noNamespaceCache.values());
 
-		synchronized (namespaceCache) {
-			for (Map<String, QName> map : namespaceCache.values()) {
-				qNames.addAll(map.values());
-			}
+		for (Map<String, QName> map : _namespaceCache.values()) {
+			qNames.addAll(map.values());
 		}
 
 		return qNames;
@@ -143,24 +140,28 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 	private Map<String, QName> _getNamespaceCache(Namespace namespace) {
 		if (namespace == Namespace.NO_NAMESPACE) {
-			return noNamespaceCache;
+			return _noNamespaceCache;
 		}
 
 		Map<String, QName> map = null;
 
 		if (namespace != null) {
-			map = namespaceCache.get(namespace);
+			map = _namespaceCache.get(namespace);
 		}
 
 		if (map == null) {
 			map = new ConcurrentHashMap<>();
 
-			namespaceCache.put(namespace, map);
+			_namespaceCache.put(namespace, map);
 		}
 
 		return map;
 	}
 
 	private final DocumentFactory _documentFactory;
+	private final Map<Namespace, Map<String, QName>> _namespaceCache =
+		new ConcurrentHashMap<>();
+	private final Map<String, QName> _noNamespaceCache =
+		new ConcurrentHashMap<>();
 
 }
