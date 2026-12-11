@@ -289,6 +289,13 @@ public class ListTypeDefinitionLocalServiceImpl
 				existingListTypeEntry =
 					_listTypeEntryPersistence.fetchByPrimaryKey(
 						listTypeEntry.getListTypeEntryId());
+
+				if ((existingListTypeEntry != null) &&
+					(existingListTypeEntry.getListTypeDefinitionId() !=
+						listTypeDefinitionId)) {
+
+					existingListTypeEntry = null;
+				}
 			}
 
 			if ((existingListTypeEntry == null) &&
