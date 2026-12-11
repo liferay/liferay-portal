@@ -11,6 +11,7 @@ import com.liferay.commerce.util.CommerceCheckoutStepRegistry;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -77,6 +78,16 @@ public class SaveStepMVCActionCommand extends BaseMVCActionCommand {
 		CommerceCheckoutStep commerceCheckoutStep =
 			_commerceCheckoutStepRegistry.getCommerceCheckoutStep(
 				checkoutStepName);
+
+		if ((commerceCheckoutStep == null) ||
+			!commerceCheckoutStep.isActive(
+				_portal.getHttpServletRequest(actionRequest),
+				_portal.getHttpServletResponse(actionResponse))) {
+
+			throw new PrincipalException(
+				"Commerce checkout step " + checkoutStepName +
+					" is not active");
+		}
 
 		commerceCheckoutStep.processAction(actionRequest, actionResponse);
 
