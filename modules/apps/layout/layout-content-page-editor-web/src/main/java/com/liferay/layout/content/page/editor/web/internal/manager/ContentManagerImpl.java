@@ -1213,9 +1213,6 @@ public class ContentManagerImpl implements ContentManager {
 						layoutClassedModelUsage.getClassName());
 
 			if (layoutDisplayPageProvider == null) {
-				_layoutClassedModelUsageLocalService.
-					deleteLayoutClassedModelUsage(layoutClassedModelUsage);
-
 				continue;
 			}
 
