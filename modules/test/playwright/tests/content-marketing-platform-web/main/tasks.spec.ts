@@ -2280,3 +2280,44 @@ test(
 		await expect(tasksPage.getItem(taskNames[0])).toBeHidden();
 	}
 );
+
+test(
+	'Filters the workflow tasks with the Overdue card',
+	{tag: ['@LPD-120628']},
+	async ({apiHelpers, page, tasksPage}) => {
+		const dueLaterTitle = getRandomString();
+		const overdueTitle = getRandomString();
+
+		const {workflowTask} = await addSpaceWithWorkflowTaskAssignedToMe(
+			apiHelpers,
+			dueLaterTitle
+		);
+
+		await apiHelpers.headlessAdminWorkflow.postWorkflowTaskUpdateDueDate(
+			workflowTask.id,
+			new Date(Date.now() + 60 * 60 * 1000)
+		);
+
+		await addSpaceWithOverdueWorkflowTask(apiHelpers, overdueTitle);
+
+		await page.clock.install({time: Date.now() + 2 * 60 * 1000});
+
+		await tasksPage.goto();
+
+		await tasksPage.workflowTasksTab.click();
+
+		await expect(tasksPage.getItem(dueLaterTitle)).toBeVisible();
+		await expect(tasksPage.getItem(overdueTitle)).toBeVisible();
+
+		const overdueCard = page
+			.getByRole('tabpanel')
+			.getByRole('button', {name: /^\d+\s*Overdue$/});
+
+		await overdueCard.click();
+
+		await expect(overdueCard).toHaveAttribute('aria-pressed', 'true');
+
+		await expect(tasksPage.getItem(dueLaterTitle)).toBeHidden();
+		await expect(tasksPage.getItem(overdueTitle)).toBeVisible();
+	}
+);
