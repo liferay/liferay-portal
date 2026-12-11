@@ -240,6 +240,14 @@ public class LayoutSEOEntryLocalServiceWrapper
 	}
 
 	@Override
+	public LayoutSEOEntry fetchAddressableLayoutSEOEntry(
+		com.liferay.portal.kernel.model.Layout layout) {
+
+		return _layoutSEOEntryLocalService.fetchAddressableLayoutSEOEntry(
+			layout);
+	}
+
+	@Override
 	public LayoutSEOEntry fetchLayoutSEOEntry(
 		com.liferay.portal.kernel.model.Layout layout) {
 
@@ -552,4 +560,4 @@ public class LayoutSEOEntryLocalServiceWrapper
 	private LayoutSEOEntryLocalService _layoutSEOEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1732395369
+// LIFERAY-SERVICE-BUILDER-HASH:-2126028525

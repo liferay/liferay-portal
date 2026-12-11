@@ -214,6 +214,9 @@ public interface LayoutSEOEntryLocalService
 		DynamicQuery dynamicQuery, Projection projection);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public LayoutSEOEntry fetchAddressableLayoutSEOEntry(Layout layout);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public LayoutSEOEntry fetchLayoutSEOEntry(Layout layout);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -402,4 +405,4 @@ public interface LayoutSEOEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1905923090
+// LIFERAY-SERVICE-BUILDER-HASH:-50685246
