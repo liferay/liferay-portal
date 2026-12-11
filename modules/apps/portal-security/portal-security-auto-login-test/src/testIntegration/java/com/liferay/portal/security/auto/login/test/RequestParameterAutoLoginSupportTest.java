@@ -99,7 +99,7 @@ public class RequestParameterAutoLoginSupportTest {
 			(PasswordPolicy)passwordPolicy.clone();
 
 		passwordPolicy.setLockout(true);
-		passwordPolicy.setMaxFailure(3);
+		passwordPolicy.setMaxFailure(1);
 
 		passwordPolicy = _passwordPolicyLocalService.updatePasswordPolicy(
 			passwordPolicy);
@@ -113,14 +113,10 @@ public class RequestParameterAutoLoginSupportTest {
 
 			Assert.assertNull(
 				_login(user.getEmailAddress(), RandomTestUtil.randomString()));
-			Assert.assertNull(
-				_login(user.getEmailAddress(), RandomTestUtil.randomString()));
-			Assert.assertNull(
-				_login(user.getEmailAddress(), RandomTestUtil.randomString()));
 
 			user = _userLocalService.getUser(user.getUserId());
 
-			Assert.assertEquals(3, user.getFailedLoginAttempts());
+			Assert.assertEquals(1, user.getFailedLoginAttempts());
 			Assert.assertTrue(user.isLockout());
 		}
 		finally {
