@@ -5,6 +5,7 @@
 
 package com.liferay.portal.xml;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
@@ -14,7 +15,6 @@ import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
 
 import java.io.Serializable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.dom4j.DocumentFactory;
@@ -130,22 +130,10 @@ public class QNameCache extends org.dom4j.tree.QNameCache {
 
 	@Override
 	public List<QName> getQNames() {
-		List<QName> qNames = new ArrayList<>();
-
 		PortalCache<QNameKey, QName> portalCache =
 			PortalCacheHolder._portalCache;
 
-		for (QNameKey qNameKey : portalCache.getKeys()) {
-			QName qName = portalCache.get(qNameKey);
-
-			if (qName == null) {
-				continue;
-			}
-
-			qNames.add(qName);
-		}
-
-		return qNames;
+		return TransformUtil.transform(portalCache.getKeys(), portalCache::get);
 	}
 
 	@Override
