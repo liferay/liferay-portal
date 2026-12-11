@@ -107,23 +107,6 @@ public class CollectionsReverseCheck extends BaseCheck {
 		return false;
 	}
 
-	private DetailAST _getBodyDetailAST(DetailAST detailAST) {
-		DetailAST parentDetailAST = detailAST.getParent();
-
-		while (parentDetailAST != null) {
-			if (TokenUtil.isOfType(
-					parentDetailAST, TokenTypes.CTOR_DEF, TokenTypes.LAMBDA,
-					TokenTypes.METHOD_DEF)) {
-
-				return parentDetailAST;
-			}
-
-			parentDetailAST = parentDetailAST.getParent();
-		}
-
-		return null;
-	}
-
 	private DetailAST _getIdentDetailAST(DetailAST exprDetailAST) {
 		if ((exprDetailAST == null) ||
 			(exprDetailAST.getType() != TokenTypes.EXPR)) {
@@ -144,14 +127,17 @@ public class CollectionsReverseCheck extends BaseCheck {
 		DetailAST detailAST, DetailAST iterableIdentDetailAST,
 		String variableName) {
 
-		DetailAST bodyDetailAST = _getBodyDetailAST(detailAST);
+		DetailAST methodOrLambdaDetailAST = getParentWithTokenType(
+			detailAST, TokenTypes.CTOR_DEF, TokenTypes.LAMBDA,
+			TokenTypes.METHOD_DEF);
 
-		if (bodyDetailAST == null) {
+		if (methodOrLambdaDetailAST == null) {
 			return true;
 		}
 
 		for (DetailAST identDetailAST :
-				getAllChildTokens(bodyDetailAST, true, TokenTypes.IDENT)) {
+				getAllChildTokens(
+					methodOrLambdaDetailAST, true, TokenTypes.IDENT)) {
 
 			if (!variableName.equals(identDetailAST.getText()) ||
 				(identDetailAST.getLineNo() <= getEndLineNumber(detailAST)) ||
