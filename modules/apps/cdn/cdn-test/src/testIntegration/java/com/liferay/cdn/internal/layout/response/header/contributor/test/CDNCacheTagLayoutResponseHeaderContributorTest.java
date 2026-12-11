@@ -47,6 +47,9 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -54,6 +57,7 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.portlet.PortletPreferences;
 
+import java.util.List;
 import java.util.Set;
 
 import org.junit.After;
@@ -101,10 +105,11 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@FeatureFlag("LPD-107638")
 	@Test
-	@TestInfo("LPD-115489")
+	@TestInfo({"LPD-115489", "LPD-120869"})
 	public void testContribute() throws Exception {
 		_testContributeAssetDisplayLayout();
 		_testContributeContentLayout();
+		_testContributeContentLayoutWithoutDraft();
 		_testContributeUtilityLayout();
 	}
 
@@ -290,6 +295,31 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 						).build())) {
 
 			Assert.assertNull(_getCacheTags(layout, true));
+		}
+	}
+
+	private void _testContributeContentLayoutWithoutDraft() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			_group, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		_layoutLocalService.deleteLayout(draftLayout.getPlid());
+
+		layout = _layoutLocalService.getLayout(layout.getPlid());
+
+		Assert.assertNull(layout.fetchDraftLayout());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.action.LayoutAction",
+				LoggerTestUtil.ERROR)) {
+
+			Assert.assertNull(_getCacheTags(layout, false));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			Assert.assertTrue(logEntries.toString(), logEntries.isEmpty());
 		}
 	}
 
