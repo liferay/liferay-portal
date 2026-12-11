@@ -40,14 +40,15 @@ const SubscriptionButton = ({title}: {title: string}) => {
 		AssetTypeInfoPanelContext
 	);
 
-	const [reloadedActions, setReloadedActions] = useState<{
-		actions: Actions;
-		assetActions: Actions;
-	} | null>(null);
+	const [reloadedActions, setReloadedActions] = useState<
+		Record<string, {actions: Actions; assetActions: Actions}>
+	>({});
+
+	const assetReloadedActions = reloadedActions[assetActions?.get?.href];
 
 	const actions =
-		reloadedActions?.assetActions === assetActions
-			? reloadedActions.actions
+		assetReloadedActions?.assetActions === assetActions
+			? assetReloadedActions.actions
 			: assetActions;
 
 	const actionId = actions?.unsubscribe ? 'unsubscribe' : 'subscribe';
@@ -77,10 +78,13 @@ const SubscriptionButton = ({title}: {title: string}) => {
 						);
 
 						if (data?.actions) {
-							setReloadedActions({
-								actions: data.actions,
-								assetActions,
-							});
+							setReloadedActions((currentReloadedActions) => ({
+								...currentReloadedActions,
+								[assetActions.get.href]: {
+									actions: data.actions,
+									assetActions,
+								},
+							}));
 						}
 
 						Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
