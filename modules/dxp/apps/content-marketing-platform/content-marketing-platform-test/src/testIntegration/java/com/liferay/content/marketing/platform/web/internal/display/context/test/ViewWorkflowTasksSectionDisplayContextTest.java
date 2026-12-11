@@ -200,9 +200,14 @@ public class ViewWorkflowTasksSectionDisplayContextTest
 		assertFDSFilter(
 			FDSEntityFieldTypes.INTEGER, "scopeGroupId", "space",
 			fdsFilters.get(1));
+
+		FDSFilter dueDateFDSFilter = fdsFilters.get(2);
+
 		assertFDSFilter(
 			FDSEntityFieldTypes.DATE_TIME, "dueDate", "due-date",
-			fdsFilters.get(2));
+			dueDateFDSFilter);
+		Assert.assertEquals("dateTimeRange", dueDateFDSFilter.getType());
+
 		assertFDSFilter(
 			FDSEntityFieldTypes.BOOLEAN, "completed", "status",
 			fdsFilters.get(3));
