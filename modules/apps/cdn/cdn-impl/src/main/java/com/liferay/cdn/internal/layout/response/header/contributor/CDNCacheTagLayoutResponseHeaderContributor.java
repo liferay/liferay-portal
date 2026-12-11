@@ -17,7 +17,6 @@ import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemDetailsProvider;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
@@ -91,7 +90,6 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			new CDNCacheTagBuilderImpl(
 				_classedModelCDNCacheTagProviderRegistry::
 					getClassedModelCDNCacheTagProvider,
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
 		cdnCacheTagBuilderImpl.add(
@@ -213,9 +211,6 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
-	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
 	@Reference
 	private LayoutClassedModelUsageLocalService

@@ -19,8 +19,6 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -302,7 +300,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			new CDNCacheTagBuilderImpl(
 				_classedModelCDNCacheTagProviderRegistry::
 					getClassedModelCDNCacheTagProvider,
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
 		for (Map.Entry<Long, Set<String>> entry : cacheTagsMap.entrySet()) {
@@ -392,7 +389,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			new CDNCacheTagBuilderImpl(
 				_classedModelCDNCacheTagProviderRegistry::
 					getClassedModelCDNCacheTagProvider,
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
 		cdnCacheTagsContributor.contribute(
@@ -700,13 +696,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private final Map<Long, Map<Long, Set<String>>> _hardPurgeCacheTagsMaps =
 		new HashMap<>();
-
-	@Reference
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
-	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
-
 	private ScheduledExecutorService _scheduledExecutorService;
 	private ServiceTrackerMap<String, List<CDNCacheTagsContributor>>
 		_serviceTrackerMap;
