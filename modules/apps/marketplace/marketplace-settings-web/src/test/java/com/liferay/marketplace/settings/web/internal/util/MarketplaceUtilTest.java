@@ -78,10 +78,9 @@ public class MarketplaceUtilTest {
 
 	@Test
 	public void testDeleteTokens() throws Exception {
-		long companyId = RandomTestUtil.randomLong();
-
 		String accessToken = KeyReferenceUtil.toKeyReferenceString(
 			_getKeyReference());
+		long companyId = RandomTestUtil.randomLong();
 
 		_mockPreference(companyId, "marketplaceAccessToken", accessToken);
 
@@ -167,10 +166,8 @@ public class MarketplaceUtilTest {
 	@Test
 	public void testGetToken() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
-
 		String keyReferenceString = KeyReferenceUtil.toKeyReferenceString(
 			_getKeyReference());
-
 		String token = RandomTestUtil.randomString();
 
 		Mockito.when(
