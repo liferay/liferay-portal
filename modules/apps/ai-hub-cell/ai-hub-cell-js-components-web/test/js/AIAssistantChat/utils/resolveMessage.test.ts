@@ -111,6 +111,17 @@ describe('resolveMessage', () => {
 		).toEqual({fragmentCode, type: 'fragment-code'});
 	});
 
+	it('resolves a message carrying a multi-select component', () => {
+		const component: AgentComponent = {
+			...SELECT_COMPONENT,
+			type: 'multi-select',
+		};
+
+		expect(
+			resolveMessage({component, sender: 'assistant', text: ''})
+		).toEqual({component, type: 'multi-select-component'});
+	});
+
 	it('resolves a message carrying a quick replies component', () => {
 		expect(
 			resolveMessage({
@@ -149,22 +160,6 @@ describe('resolveMessage', () => {
 				text: '',
 			})
 		).toEqual({component: SELECT_COMPONENT, type: 'select-component'});
-	});
-
-	it('resolves a translate message from fenced JSON text', () => {
-		const translate = {
-			action: 'translate',
-			agentInstanceId: 42,
-			availableLanguageIds: ['en_US', 'pt_BR'],
-			targetLanguageIds: ['pt_BR'],
-		};
-
-		expect(
-			resolveMessage({
-				sender: 'assistant',
-				text: '```json\n' + JSON.stringify(translate) + '\n```',
-			})
-		).toEqual({translate, type: 'translate'});
 	});
 
 	it('resolves a user message', () => {

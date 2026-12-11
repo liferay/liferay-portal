@@ -11,10 +11,15 @@ import '@testing-library/jest-dom';
 
 import AIAssistant, {
 	close,
+	getDefaultCommand,
+	getDefaultCommandKey,
 	getState,
 	open,
+	registerDefaultCommand,
 	releaseHost,
 	setExpanded,
+	subscribe,
+	unregisterDefaultCommand,
 } from '../../../src/main/resources/META-INF/resources/js/AIAssistantChat/AIAssistant';
 import AIAssistantTriggerButton from '../../../src/main/resources/META-INF/resources/js/AIAssistantChat/AIAssistantTriggerButton';
 
@@ -226,5 +231,75 @@ describe('AIAssistantTriggerButton', () => {
 		open(command('toolbar'));
 
 		expect(getState().expanded).toBe(false);
+	});
+});
+
+describe('AIAssistant default commands', () => {
+	afterEach(() => {
+		unregisterDefaultCommand('first');
+		unregisterDefaultCommand('second');
+	});
+
+	it('falls back to the previous command after unregistering the latest', () => {
+		registerDefaultCommand(command('first'));
+		registerDefaultCommand(command('second'));
+
+		unregisterDefaultCommand('second');
+
+		expect(getDefaultCommand()?.triggerId).toBe('first');
+	});
+
+	it('has no default command until one is registered', () => {
+		expect(getDefaultCommand()).toBeNull();
+	});
+
+	it('notifies subscribers when the default command changes', () => {
+		const listener = jest.fn();
+
+		const unsubscribe = subscribe(listener);
+
+		registerDefaultCommand(command('first'));
+
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(getDefaultCommandKey()).toBe('first');
+
+		registerDefaultCommand({...command('first'), label: 'again'} as never);
+
+		expect(listener).toHaveBeenCalledTimes(1);
+
+		unsubscribe();
+	});
+
+	it('prefers the command that carries a context over a later one without it', () => {
+		registerDefaultCommand({
+			...command('first'),
+			context: {externalReferenceCode: 'erc'},
+		});
+		registerDefaultCommand(command('second'));
+
+		expect(getDefaultCommand()?.triggerId).toBe('first');
+	});
+
+	it('registers the command of a mounted trigger button', () => {
+		const {unmount} = renderTL(
+			<AIAssistantTriggerButton
+				instructionDefinitionScope="cms"
+				label="Generate"
+				triggerId="first"
+			/>
+		);
+
+		expect(getDefaultCommand()?.instructionDefinitionScope).toBe('cms');
+
+		unmount();
+
+		expect(getDefaultCommand()).toBeNull();
+	});
+
+	it('returns the most recently registered default command', () => {
+		registerDefaultCommand(command('first'));
+		registerDefaultCommand(command('second'));
+
+		expect(getDefaultCommand()?.triggerId).toBe('second');
 	});
 });

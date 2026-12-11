@@ -143,6 +143,14 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 			_layoutPageTemplateEntry
 		);
 
+		String objectDefinitionName = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_objectDefinition.getName()
+		).thenReturn(
+			objectDefinitionName
+		);
+
 		Mockito.when(
 			_objectDefinition.getObjectDefinitionId()
 		).thenReturn(
@@ -154,6 +162,14 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 				_OBJECT_DEFINITION_ID)
 		).thenReturn(
 			_objectDefinition
+		);
+
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_objectEntry.getExternalReferenceCode()
+		).thenReturn(
+			externalReferenceCode
 		);
 
 		Mockito.when(
@@ -184,6 +200,12 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 			_objectField.getName()
 		).thenReturn(
 			name
+		);
+
+		Mockito.when(
+			_objectField.isLocalized()
+		).thenReturn(
+			true
 		);
 
 		Mockito.when(
@@ -229,12 +251,18 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 			_contentEditorToolbarComponentSectionFragmentRenderer.getProps(
 				null, mockHttpServletRequest);
 
+		Assert.assertEquals(
+			externalReferenceCode, props.get("externalReferenceCode"));
+		Assert.assertEquals(
+			objectDefinitionName, props.get("objectDefinitionName"));
+
 		JSONArray jsonArray = (JSONArray)props.get("objectFields");
 
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(businessType, jsonObject.getString("businessType"));
 		Assert.assertEquals(label, jsonObject.getString("label"));
+		Assert.assertTrue(jsonObject.getBoolean("localized"));
 		Assert.assertEquals(name, jsonObject.getString("name"));
 
 		Assert.assertEquals(1, jsonArray.length());
