@@ -65,7 +65,7 @@ html#{$cadmin-selector} {
 			#wrapper,
 			.cadmin.control-menu-container {
 				@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
-					padding-left: 280px;
+					padding-left: var(--product-menu-width);
 				}
 			}
 		}

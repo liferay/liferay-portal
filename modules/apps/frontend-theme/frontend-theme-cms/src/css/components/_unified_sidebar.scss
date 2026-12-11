@@ -1,4 +1,6 @@
 body.cms-unified-sidebar:has(.cms-sidebar-container) {
+	--unified-sidebar-width: 280px;
+
 	&.c-slideout-transition-in,
 	&.c-slideout-transition-out {
 		overflow: visible;
@@ -34,7 +36,7 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 
 	@include media-breakpoint-up(lg) {
 		&.cms-sidebar-open #wrapper {
-			padding-left: 280px;
+			padding-left: var(--unified-sidebar-width);
 		}
 	}
 }
@@ -87,7 +89,7 @@ html:not(#__):not(#___)
 }
 
 html:not(#__):not(#___) .cms-sidebar-container {
-	--cadmin-c-slideout-sidebar-width: 280px;
+	--cadmin-c-slideout-sidebar-width: var(--unified-sidebar-width);
 
 	.cms-sidebar-skeleton {
 		display: none;
