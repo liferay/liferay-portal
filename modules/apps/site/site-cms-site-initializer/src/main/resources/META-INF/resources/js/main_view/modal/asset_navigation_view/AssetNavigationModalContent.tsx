@@ -21,6 +21,7 @@ interface AssetNavigationModalContentProps {
 	additionalProps: any;
 	contentViewURL: string;
 	currentIndex: number;
+	dataSetId?: string;
 	items: ISearchAssetObjectEntry[];
 	showInfoPanel?: boolean;
 }
@@ -82,6 +83,7 @@ export default function AssetNavigationModalContent({
 	additionalProps,
 	contentViewURL,
 	currentIndex = 0,
+	dataSetId,
 	items,
 	showInfoPanel = true,
 }: AssetNavigationModalContentProps) {
@@ -215,6 +217,7 @@ export default function AssetNavigationModalContent({
 						) : showInfoPanel ? (
 							<AssetTypeInfoPanel
 								additionalProps={additionalProps as any}
+								dataSetId={dataSetId}
 								items={[currentItem]}
 							/>
 						) : null}

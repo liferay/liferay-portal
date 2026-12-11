@@ -314,6 +314,7 @@ export default function AssetsFDSPropsTransformer({
 												contentViewURL:
 													additionalProps.contentViewURL,
 												currentIndex: 0,
+												dataSetId: otherProps.id,
 												items: [item],
 											}),
 										size: 'full-screen',
@@ -780,6 +781,7 @@ export default function AssetsFDSPropsTransformer({
 							additionalProps,
 							contentViewURL: additionalProps.contentViewURL,
 							currentIndex: currentItemPos,
+							dataSetId: otherProps.id,
 							items: filteredItems,
 						}),
 					size: 'full-screen',
