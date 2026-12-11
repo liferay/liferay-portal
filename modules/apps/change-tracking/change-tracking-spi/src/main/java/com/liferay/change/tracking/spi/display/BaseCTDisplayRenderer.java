@@ -681,7 +681,9 @@ public abstract class BaseCTDisplayRenderer<T extends BaseModel<T>>
 
 				writer.write("<tr><td class=\"publications-key-td ");
 				writer.write("table-cell-expand-small\">");
-				writer.write(LanguageUtil.get(_resourceBundle, languageKey));
+				writer.write(
+					HtmlUtil.escape(
+						LanguageUtil.get(_resourceBundle, languageKey)));
 				writer.write("</td><td class=\"table-cell-expand\">");
 
 				if (formatted) {
@@ -790,8 +792,9 @@ public abstract class BaseCTDisplayRenderer<T extends BaseModel<T>>
 				writer.write("<tr><td class=\"publications-section-header ");
 				writer.write("table-cell-expand-small\">");
 				writer.write(
-					StringUtil.toUpperCase(
-						LanguageUtil.get(_resourceBundle, languageKey)));
+					HtmlUtil.escape(
+						StringUtil.toUpperCase(
+							LanguageUtil.get(_resourceBundle, languageKey))));
 				writer.write("</td><td class=\"publications-section-header ");
 				writer.write("table-cell-expand\" /></tr>");
 			}
