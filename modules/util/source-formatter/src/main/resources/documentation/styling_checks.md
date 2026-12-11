@@ -21,7 +21,7 @@ ChainingCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that meth
 CodeownersOrderCheck | CODEOWNERS | Sorts code owners in `CODEOWNERS` files. |
 CodeownersWhitespaceCheck | CODEOWNERS | Finds missing and unnecessary whitespace in `CODEOWNERS` files. |
 [CollectionAssertionOrderCheck](check/collection_assertion_order_check.md#collectionassertionordercheck) | .java | Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements. |
-[CollectionsReverseCheck](check/collections_reverse_check.md#collectionsreversecheck) | .java | Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead). |
+[CollectionsReverseCallCheck](check/collections_reverse_call_check.md#collectionsreversecallcheck) | .java | Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead). |
 ConfigDefinitionKeysCheck | .cfg or .config | Sorts definition keys in `.config` files. |
 ConfigStylingCheck | .cfg or .config | Applies rules to enforce consistency in code style. |
 ConfigWhitespaceCheck | .cfg or .config | Finds missing and unnecessary whitespace. |

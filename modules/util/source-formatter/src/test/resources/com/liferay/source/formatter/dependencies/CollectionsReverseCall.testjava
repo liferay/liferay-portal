@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * @author Alan Huang
  */
-public class CollectionsReverse extends BaseCollectionsReverse {
+public class CollectionsReverseCall extends BaseCollectionsReverseCall {
 
 	public void method1(List<String> names) {
 		List<String> reversedNames = new ArrayList<>(names);

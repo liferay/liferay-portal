@@ -1,4 +1,4 @@
-## CollectionsReverseCheck
+## CollectionsReverseCallCheck
 
 Do not reverse a list in place with `Collections.reverse` only to iterate over
 it in the for-each loop that follows. Iterate over `List.reversed()`, added in

@@ -199,10 +199,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
-	public void testCollectionsReverse() throws Exception {
+	public void testCollectionsReverseCall() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
-				"CollectionsReverse.testjava"
+				"CollectionsReverseCall.testjava"
 			).addExpectedMessage(
 				"Iterate over \"reversedNames.reversed()\" instead of " +
 					"reversing \"reversedNames\" in place",

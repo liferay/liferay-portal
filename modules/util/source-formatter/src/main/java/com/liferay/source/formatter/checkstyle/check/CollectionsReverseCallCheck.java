@@ -15,7 +15,7 @@ import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 /**
  * @author Alan Huang
  */
-public class CollectionsReverseCheck extends BaseCheck {
+public class CollectionsReverseCallCheck extends BaseCheck {
 
 	@Override
 	public int[] getDefaultTokens() {

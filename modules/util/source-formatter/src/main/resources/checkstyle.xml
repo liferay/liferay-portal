@@ -306,7 +306,7 @@
 			<property name="description" value="Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements." />
 			<message key="collection.assertion.move" value="Move the assertion on &quot;{0}&quot; at line &quot;{1}&quot; after line &quot;{2}&quot;, where the elements are last used" />
 		</module>
-		<module name="com.liferay.source.formatter.checkstyle.check.CollectionsReverseCheck">
+		<module name="com.liferay.source.formatter.checkstyle.check.CollectionsReverseCallCheck">
 			<property name="category" value="Styling" />
 			<property name="description" value="Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead)." />
 			<message key="reversed.use" value="Iterate over &quot;{0}.reversed()&quot; instead of reversing &quot;{0}&quot; in place" />
