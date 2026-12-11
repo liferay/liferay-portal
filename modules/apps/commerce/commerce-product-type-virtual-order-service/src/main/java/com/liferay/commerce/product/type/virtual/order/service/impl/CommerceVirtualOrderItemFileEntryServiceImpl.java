@@ -12,6 +12,7 @@ import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrde
 import com.liferay.commerce.product.type.virtual.order.model.CommerceVirtualOrderItemFileEntry;
 import com.liferay.commerce.product.type.virtual.order.service.base.CommerceVirtualOrderItemFileEntryServiceBaseImpl;
 import com.liferay.commerce.product.type.virtual.order.service.persistence.CommerceVirtualOrderItemPersistence;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -100,6 +101,11 @@ public class CommerceVirtualOrderItemFileEntryServiceImpl
 			getPermissionChecker(), commerceOrderItem.getCommerceOrderId(),
 			ActionKeys.UPDATE);
 
+		if (fileEntryId > 0) {
+			_dlFileEntryModelResourcePermission.check(
+				getPermissionChecker(), fileEntryId, ActionKeys.VIEW);
+		}
+
 		return commerceVirtualOrderItemFileEntryLocalService.
 			updateCommerceVirtualOrderItemFileEntry(
 				commerceVirtualOrderItemFileEntryId, fileEntryId, url, usages,
@@ -121,5 +127,11 @@ public class CommerceVirtualOrderItemFileEntryServiceImpl
 	@Reference
 	private CommerceVirtualOrderItemPersistence
 		_commerceVirtualOrderItemPersistence;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.document.library.kernel.model.DLFileEntry)"
+	)
+	private ModelResourcePermission<DLFileEntry>
+		_dlFileEntryModelResourcePermission;
 
 }
