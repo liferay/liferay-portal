@@ -577,13 +577,13 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 			MFATimeBasedOTPEntry.class);
 
 		Mockito.when(
-			mfaTimeBasedOTPEntry.getLastValidTOTP()
+			mfaTimeBasedOTPEntry.getAlgorithm()
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
 
 		Mockito.when(
-			mfaTimeBasedOTPEntry.getAlgorithm()
+			mfaTimeBasedOTPEntry.getLastValidTOTP()
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
