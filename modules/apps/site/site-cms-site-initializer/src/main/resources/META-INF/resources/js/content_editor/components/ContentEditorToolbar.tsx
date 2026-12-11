@@ -10,7 +10,10 @@ import {ClayDropDownWithItems} from '@clayui/drop-down';
 import {ClayInput} from '@clayui/form';
 import ClayIcon from '@clayui/icon';
 import ClayLink from '@clayui/link';
-import {AIAssistantTriggerButton} from '@liferay/ai-hub-cell-js-components-web';
+import {
+	AIAssistantTriggerButton,
+	CONTENT_CHANGED_EVENT,
+} from '@liferay/ai-hub-cell-js-components-web';
 import {isCtrlOrMeta} from '@liferay/layout-js-components-web';
 import classNames from 'classnames';
 import {openToast, useSessionState} from 'frontend-js-components-web';
@@ -257,6 +260,22 @@ export default function ContentEditorToolbar({
 				handleApplyObjectFieldValues
 			);
 	}, [getForm, localizationLanguageId]);
+
+	useEffect(() => {
+		const handleContentChanged = ({data}: {data?: string}) => {
+			try {
+				if (JSON.parse(data as string).data === externalReferenceCode) {
+					window.location.reload();
+				}
+			}
+			catch {}
+		};
+
+		Liferay.on(CONTENT_CHANGED_EVENT, handleContentChanged);
+
+		return () =>
+			Liferay.detach(CONTENT_CHANGED_EVENT, handleContentChanged);
+	}, [externalReferenceCode]);
 
 	return (
 		<Toolbar
