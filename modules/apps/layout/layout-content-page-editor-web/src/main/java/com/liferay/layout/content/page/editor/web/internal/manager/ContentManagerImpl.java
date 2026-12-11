@@ -22,6 +22,8 @@ import com.liferay.asset.util.AssetHelper;
 import com.liferay.asset.util.AssetPublisherAddItemHolder;
 import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.helper.DLURLHelper;
+import com.liferay.fragment.contributor.ClassedModelReference;
+import com.liferay.fragment.contributor.FragmentEntryLinkClassedModelReferenceContributor;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.renderer.DefaultFragmentRendererContext;
@@ -71,6 +73,8 @@ import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructureItemUtil;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -144,7 +148,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -367,48 +374,36 @@ public class ContentManagerImpl implements ContentManager {
 			_portal.getClassNameId(FragmentEntryLink.class.getName()),
 			fragmentEntryLink.getPlid());
 
-		Set<LayoutDisplayPageObjectProvider<?>>
-			layoutDisplayPageObjectProviders =
-				getFragmentEntryLinkMappedLayoutDisplayPageObjectProviders(
-					fragmentEntryLink);
+		Set<ClassedModelReference> classedModelReferences = new HashSet<>();
 
 		for (LayoutDisplayPageObjectProvider<?>
 				layoutDisplayPageObjectProvider :
-					layoutDisplayPageObjectProviders) {
+					getFragmentEntryLinkMappedLayoutDisplayPageObjectProviders(
+						fragmentEntryLink)) {
 
-			LayoutClassedModelUsage layoutClassedModelUsage =
-				_layoutClassedModelUsageLocalService.
-					fetchLayoutClassedModelUsage(
-						fragmentEntryLink.getGroupId(),
-						layoutDisplayPageObjectProvider.
-							getExternalReferenceCode(),
-						layoutDisplayPageObjectProvider.getClassNameId(),
-						layoutDisplayPageObjectProvider.getClassPK(),
-						String.valueOf(
-							fragmentEntryLink.getFragmentEntryLinkId()),
-						_portal.getClassNameId(
-							FragmentEntryLink.class.getName()),
-						fragmentEntryLink.getPlid());
+			classedModelReferences.add(
+				new ClassedModelReference(
+					layoutDisplayPageObjectProvider.getExternalReferenceCode(),
+					layoutDisplayPageObjectProvider.getClassNameId(),
+					layoutDisplayPageObjectProvider.getClassPK()));
+		}
 
-			if (layoutClassedModelUsage != null) {
-				continue;
-			}
+		for (FragmentEntryLinkClassedModelReferenceContributor
+				fragmentEntryLinkClassedModelReferenceContributor :
+					_serviceTrackerList) {
 
-			ServiceContext serviceContext =
-				ServiceContextThreadLocal.getServiceContext();
+			fragmentEntryLinkClassedModelReferenceContributor.contribute(
+				classedModelReferences, fragmentEntryLink);
+		}
 
-			if (serviceContext == null) {
-				serviceContext = new ServiceContext();
-			}
+		for (ClassedModelReference classedModelReference :
+				classedModelReferences) {
 
-			_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
-				fragmentEntryLink.getGroupId(),
-				layoutDisplayPageObjectProvider.getExternalReferenceCode(),
-				layoutDisplayPageObjectProvider.getClassNameId(),
-				layoutDisplayPageObjectProvider.getClassPK(),
+			_addLayoutClassedModelUsage(
+				classedModelReference,
 				String.valueOf(fragmentEntryLink.getFragmentEntryLinkId()),
 				_portal.getClassNameId(FragmentEntryLink.class.getName()),
-				fragmentEntryLink.getPlid(), serviceContext);
+				fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid());
 		}
 	}
 
@@ -432,54 +427,66 @@ public class ContentManagerImpl implements ContentManager {
 			_portal.getClassNameId(LayoutPageTemplateStructure.class.getName()),
 			layoutPageTemplateStructure.getPlid());
 
-		Set<LayoutDisplayPageObjectProvider<?>>
-			layoutDisplayPageObjectProviders =
-				_getLayoutMappedLayoutDisplayPageObjectProviders(
-					layoutPageTemplateStructure.getGroupId(),
-					layoutPageTemplateStructureRel.getData());
-
 		for (LayoutDisplayPageObjectProvider<?>
 				layoutDisplayPageObjectProvider :
-					layoutDisplayPageObjectProviders) {
-
-			LayoutClassedModelUsage layoutClassedModelUsage =
-				_layoutClassedModelUsageLocalService.
-					fetchLayoutClassedModelUsage(
+					_getLayoutMappedLayoutDisplayPageObjectProviders(
 						layoutPageTemplateStructure.getGroupId(),
-						layoutDisplayPageObjectProvider.
-							getExternalReferenceCode(),
-						layoutDisplayPageObjectProvider.getClassNameId(),
-						layoutDisplayPageObjectProvider.getClassPK(),
-						String.valueOf(
-							layoutPageTemplateStructure.
-								getLayoutPageTemplateStructureId()),
-						_portal.getClassNameId(
-							LayoutPageTemplateStructure.class.getName()),
-						layoutPageTemplateStructure.getPlid());
+						layoutPageTemplateStructureRel.getData())) {
 
-			if (layoutClassedModelUsage != null) {
-				continue;
-			}
-
-			ServiceContext serviceContext =
-				ServiceContextThreadLocal.getServiceContext();
-
-			if (serviceContext == null) {
-				serviceContext = new ServiceContext();
-			}
-
-			_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
-				layoutPageTemplateStructure.getGroupId(),
-				layoutDisplayPageObjectProvider.getExternalReferenceCode(),
-				layoutDisplayPageObjectProvider.getClassNameId(),
-				layoutDisplayPageObjectProvider.getClassPK(),
+			_addLayoutClassedModelUsage(
+				new ClassedModelReference(
+					layoutDisplayPageObjectProvider.getExternalReferenceCode(),
+					layoutDisplayPageObjectProvider.getClassNameId(),
+					layoutDisplayPageObjectProvider.getClassPK()),
 				String.valueOf(
 					layoutPageTemplateStructure.
 						getLayoutPageTemplateStructureId()),
 				_portal.getClassNameId(
 					LayoutPageTemplateStructure.class.getName()),
-				layoutPageTemplateStructure.getPlid(), serviceContext);
+				layoutPageTemplateStructure.getGroupId(),
+				layoutPageTemplateStructure.getPlid());
 		}
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_serviceTrackerList = ServiceTrackerListFactory.open(
+			bundleContext,
+			FragmentEntryLinkClassedModelReferenceContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerList.close();
+	}
+
+	private void _addLayoutClassedModelUsage(
+		ClassedModelReference classedModelReference, String containerKey,
+		long containerTypeClassNameId, long groupId, long plid) {
+
+		LayoutClassedModelUsage layoutClassedModelUsage =
+			_layoutClassedModelUsageLocalService.fetchLayoutClassedModelUsage(
+				groupId, classedModelReference.getClassExternalReferenceCode(),
+				classedModelReference.getClassNameId(),
+				classedModelReference.getClassPK(), containerKey,
+				containerTypeClassNameId, plid);
+
+		if (layoutClassedModelUsage != null) {
+			return;
+		}
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		if (serviceContext == null) {
+			serviceContext = new ServiceContext();
+		}
+
+		_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
+			groupId, classedModelReference.getClassExternalReferenceCode(),
+			classedModelReference.getClassNameId(),
+			classedModelReference.getClassPK(), containerKey,
+			containerTypeClassNameId, plid, serviceContext);
 	}
 
 	private LiferayRenderRequest _createRenderRequest(
@@ -2109,5 +2116,8 @@ public class ContentManagerImpl implements ContentManager {
 
 	@Reference
 	private SegmentsEntryRetriever _segmentsEntryRetriever;
+
+	private ServiceTrackerList
+		<FragmentEntryLinkClassedModelReferenceContributor> _serviceTrackerList;
 
 }
