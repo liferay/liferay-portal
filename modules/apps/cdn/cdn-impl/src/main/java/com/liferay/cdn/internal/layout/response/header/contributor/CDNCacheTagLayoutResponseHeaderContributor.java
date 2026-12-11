@@ -167,7 +167,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
-		if (!GetterUtil.getBoolean(
+		if ((draftLayout == null) ||
+			!GetterUtil.getBoolean(
 				draftLayout.getTypeSettingsProperty(
 					LayoutTypeSettingsConstants.KEY_PUBLISHED))) {
 
