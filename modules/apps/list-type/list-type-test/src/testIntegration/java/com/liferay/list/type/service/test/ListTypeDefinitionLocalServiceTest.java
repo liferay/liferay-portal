@@ -16,6 +16,7 @@ import com.liferay.list.type.exception.ListTypeDefinitionSystemException;
 import com.liferay.list.type.exception.NoSuchListTypeDefinitionException;
 import com.liferay.list.type.exception.RequiredListTypeDefinitionException;
 import com.liferay.list.type.model.ListTypeDefinition;
+import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.object.constants.ObjectDefinitionConstants;
@@ -96,7 +97,7 @@ public class ListTypeDefinitionLocalServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-55656")
+	@TestInfo({"LPD-55656", "LPD-119795"})
 	public void testAddOrUpdateListTypeEntries() throws Exception {
 		String key = RandomTestUtil.randomString();
 
@@ -124,6 +125,34 @@ public class ListTypeDefinitionLocalServiceTest {
 				Collections.singletonList(
 					ListTypeEntryUtil.createListTypeEntry(key)),
 				new ServiceContext());
+
+		Assert.assertEquals(
+			1,
+			_listTypeEntryLocalService.getListTypeEntriesCount(
+				listTypeDefinition.getListTypeDefinitionId()));
+
+		ListTypeEntry listTypeEntry1 =
+			_listTypeEntryLocalService.getListTypeEntry(
+				listTypeDefinition.getListTypeDefinitionId(), key);
+
+		ListTypeEntry listTypeEntry2 = ListTypeEntryUtil.createListTypeEntry(
+			RandomTestUtil.randomString());
+
+		listTypeEntry2.setListTypeEntryId(listTypeEntry1.getListTypeEntryId());
+
+		listTypeDefinition =
+			_listTypeDefinitionLocalService.addListTypeDefinition(
+				null, TestPropsValues.getUserId(),
+				Collections.singletonMap(
+					LocaleUtil.US, RandomTestUtil.randomString()),
+				false, Collections.singletonList(listTypeEntry2),
+				new ServiceContext());
+
+		listTypeEntry1 = _listTypeEntryLocalService.getListTypeEntry(
+			listTypeEntry1.getListTypeEntryId());
+
+		Assert.assertEquals(
+			key, listTypeEntry1.getName(LocaleUtil.getDefault()));
 
 		Assert.assertEquals(
 			1,
