@@ -54,32 +54,9 @@ public class ListLastElementCheck extends BaseCheck {
 			return;
 		}
 
-		List<DetailAST> parameterExprDetailASTs = getParameterExprDetailASTs(
-			detailAST);
-
-		if (parameterExprDetailASTs.size() != 1) {
-			return;
-		}
-
-		DetailAST parameterExprDetailAST = parameterExprDetailASTs.get(0);
-
-		DetailAST minusDetailAST = parameterExprDetailAST.getFirstChild();
-
-		if (minusDetailAST.getType() != TokenTypes.MINUS) {
-			return;
-		}
-
-		DetailAST numIntDetailAST = minusDetailAST.getLastChild();
-
-		if ((numIntDetailAST.getType() != TokenTypes.NUM_INT) ||
-			!Objects.equals(numIntDetailAST.getText(), "1")) {
-
-			return;
-		}
-
 		String variableName = firstChildDetailAST.getText();
 
-		if (!_isSizeMethodCall(minusDetailAST.getFirstChild(), variableName) ||
+		if (!_hasSizeMinusOneArgument(detailAST, variableName) ||
 			!_isListVariable(detailAST, variableName) ||
 			_isIndexOutOfBoundsExceptionExpected(detailAST)) {
 
@@ -105,6 +82,57 @@ public class ListLastElementCheck extends BaseCheck {
 		}
 
 		return false;
+	}
+
+	private boolean _hasSizeMinusOneArgument(
+		DetailAST methodCallDetailAST, String variableName) {
+
+		List<DetailAST> parameterExprDetailASTs = getParameterExprDetailASTs(
+			methodCallDetailAST);
+
+		if (parameterExprDetailASTs.size() != 1) {
+			return false;
+		}
+
+		DetailAST parameterExprDetailAST = parameterExprDetailASTs.get(0);
+
+		DetailAST minusDetailAST = parameterExprDetailAST.getFirstChild();
+
+		if (minusDetailAST.getType() != TokenTypes.MINUS) {
+			return false;
+		}
+
+		DetailAST numIntDetailAST = minusDetailAST.getLastChild();
+
+		if ((numIntDetailAST.getType() != TokenTypes.NUM_INT) ||
+			!Objects.equals(numIntDetailAST.getText(), "1")) {
+
+			return false;
+		}
+
+		DetailAST sizeMethodCallDetailAST = minusDetailAST.getFirstChild();
+
+		if (sizeMethodCallDetailAST.getType() != TokenTypes.METHOD_CALL) {
+			return false;
+		}
+
+		FullIdent fullIdent = FullIdent.createFullIdentBelow(
+			sizeMethodCallDetailAST);
+
+		String methodCall = fullIdent.getText();
+
+		if (!methodCall.equals(variableName + ".size")) {
+			return false;
+		}
+
+		DetailAST elistDetailAST = sizeMethodCallDetailAST.findFirstToken(
+			TokenTypes.ELIST);
+
+		if (elistDetailAST.getChildCount() > 0) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private boolean _isIndexOutOfBoundsExceptionExpected(DetailAST detailAST) {
@@ -173,30 +201,6 @@ public class ListLastElementCheck extends BaseCheck {
 		}
 
 		return false;
-	}
-
-	private boolean _isSizeMethodCall(
-		DetailAST detailAST, String variableName) {
-
-		if (detailAST.getType() != TokenTypes.METHOD_CALL) {
-			return false;
-		}
-
-		FullIdent fullIdent = FullIdent.createFullIdentBelow(detailAST);
-
-		String methodCall = fullIdent.getText();
-
-		if (!methodCall.equals(variableName + ".size")) {
-			return false;
-		}
-
-		DetailAST elistDetailAST = detailAST.findFirstToken(TokenTypes.ELIST);
-
-		if (elistDetailAST.getChildCount() > 0) {
-			return false;
-		}
-
-		return true;
 	}
 
 	private static final String _MSG_USE_LIST_LAST_ELEMENT =
