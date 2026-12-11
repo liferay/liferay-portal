@@ -117,7 +117,6 @@ public class LinkbackConsumerTest {
 	@Test
 	public void testDeleteCommentIfURLIsNotAllowed() throws Exception {
 		String localHost = RandomTestUtil.randomString();
-
 		InetAddress localInetAddress = Mockito.mock(InetAddress.class);
 
 		_inetAddressUtilMockedStatic.when(

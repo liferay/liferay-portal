@@ -82,18 +82,18 @@ public class LinkbackConsumerImpl implements LinkbackConsumer {
 		}
 	}
 
-	private boolean _isAllowedURL(String url) {
+	private boolean _isAllowedURL(String urlString) {
 		try {
-			URL urlObject = new URL(url);
+			URL url = new URL(urlString);
 
-			String protocol = urlObject.getProtocol();
+			String protocol = url.getProtocol();
 
 			if (!protocol.equals(Http.HTTP) && !protocol.equals(Http.HTTPS)) {
 				return false;
 			}
 
 			return !InetAddressUtil.isLocalInetAddress(
-				InetAddressUtil.getInetAddressByName(urlObject.getHost()));
+				InetAddressUtil.getInetAddressByName(url.getHost()));
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
