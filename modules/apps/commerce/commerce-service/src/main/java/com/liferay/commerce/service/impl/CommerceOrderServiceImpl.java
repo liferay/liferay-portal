@@ -610,24 +610,6 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 	}
 
 	@Override
-	public void mergeGuestCommerceOrder(
-			long guestCommerceOrderId, long userCommerceOrderId,
-			CommerceContext commerceContext, ServiceContext serviceContext)
-		throws PortalException {
-
-		_commerceOrderModelResourcePermission.check(
-			getPermissionChecker(), guestCommerceOrderId, ActionKeys.DELETE);
-		_commerceOrderModelResourcePermission.check(
-			getPermissionChecker(), guestCommerceOrderId, ActionKeys.VIEW);
-		_commerceOrderModelResourcePermission.check(
-			getPermissionChecker(), userCommerceOrderId, ActionKeys.UPDATE);
-
-		commerceOrderLocalService.mergeGuestCommerceOrder(
-			getUserId(), guestCommerceOrderId, userCommerceOrderId,
-			commerceContext, serviceContext);
-	}
-
-	@Override
 	public CommerceOrder recalculatePrice(
 			long commerceOrderId, CommerceContext commerceContext)
 		throws PortalException {
