@@ -373,17 +373,6 @@ public class CommerceOrderServiceUtil {
 			companyId, groupId, keywords);
 	}
 
-	public static void mergeGuestCommerceOrder(
-			long guestCommerceOrderId, long userCommerceOrderId,
-			com.liferay.commerce.context.CommerceContext commerceContext,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws PortalException {
-
-		getService().mergeGuestCommerceOrder(
-			guestCommerceOrderId, userCommerceOrderId, commerceContext,
-			serviceContext);
-	}
-
 	public static CommerceOrder recalculatePrice(
 			long commerceOrderId,
 			com.liferay.commerce.context.CommerceContext commerceContext)
@@ -721,4 +710,4 @@ public class CommerceOrderServiceUtil {
 			CommerceOrderServiceUtil.class, CommerceOrderService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:792812979
+// LIFERAY-SERVICE-BUILDER-HASH:-399921690

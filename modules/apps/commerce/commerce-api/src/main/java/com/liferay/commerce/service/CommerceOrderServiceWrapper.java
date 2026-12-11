@@ -428,18 +428,6 @@ public class CommerceOrderServiceWrapper
 	}
 
 	@Override
-	public void mergeGuestCommerceOrder(
-			long guestCommerceOrderId, long userCommerceOrderId,
-			com.liferay.commerce.context.CommerceContext commerceContext,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_commerceOrderService.mergeGuestCommerceOrder(
-			guestCommerceOrderId, userCommerceOrderId, commerceContext,
-			serviceContext);
-	}
-
-	@Override
 	public com.liferay.commerce.model.CommerceOrder recalculatePrice(
 			long commerceOrderId,
 			com.liferay.commerce.context.CommerceContext commerceContext)
@@ -811,4 +799,4 @@ public class CommerceOrderServiceWrapper
 	private CommerceOrderService _commerceOrderService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1632505293
+// LIFERAY-SERVICE-BUILDER-HASH:-1584452172

@@ -258,11 +258,6 @@ public interface CommerceOrderService extends BaseService {
 			long companyId, long groupId, String keywords)
 		throws PortalException;
 
-	public void mergeGuestCommerceOrder(
-			long guestCommerceOrderId, long userCommerceOrderId,
-			CommerceContext commerceContext, ServiceContext serviceContext)
-		throws PortalException;
-
 	public CommerceOrder recalculatePrice(
 			long commerceOrderId, CommerceContext commerceContext)
 		throws PortalException;
@@ -442,4 +437,4 @@ public interface CommerceOrderService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1299818158
+// LIFERAY-SERVICE-BUILDER-HASH:1717637787
