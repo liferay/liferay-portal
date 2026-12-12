@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCall
 import com.liferay.portal.kernel.service.BaseLocalService;
 import com.liferay.portal.kernel.util.PropsValues;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import java.util.ArrayList;
@@ -327,8 +328,15 @@ public class IndexableActionableDynamicQuery {
 			List<Future<?>> futures)
 		throws Throwable {
 
-		List<Object> objects = (List<Object>)_dynamicQueryMethod.invoke(
-			_baseLocalService, dynamicQuery);
+		List<Object> objects = null;
+
+		try {
+			objects = (List<Object>)_dynamicQueryMethod.invoke(
+				_baseLocalService, dynamicQuery);
+		}
+		catch (InvocationTargetException invocationTargetException) {
+			throw invocationTargetException.getTargetException();
+		}
 
 		if (objects.isEmpty()) {
 			return -1L;
@@ -413,6 +421,10 @@ public class IndexableActionableDynamicQuery {
 			return (Long)_dynamicQueryCountMethod.invoke(
 				_baseLocalService, _createDynamicQuery(),
 				ProjectionFactoryUtil.rowCount());
+		}
+		catch (InvocationTargetException invocationTargetException) {
+			throw ReflectionUtil.<RuntimeException>throwException(
+				invocationTargetException.getTargetException());
 		}
 		catch (Exception exception) {
 			throw ReflectionUtil.<RuntimeException>throwException(exception);
