@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 
 import java.io.Serializable;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,13 +28,6 @@ public class PortalCacheManagerProvider {
 		return _dynamicPortalCacheManagers.computeIfAbsent(
 			portalCacheManagerName,
 			key -> new DynamicPortalCacheManager<>(key));
-	}
-
-	public static Collection<PortalCacheManager<? extends Serializable, ?>>
-		getPortalCacheManagers() {
-
-		return Collections.unmodifiableCollection(
-			_dynamicPortalCacheManagers.values());
 	}
 
 	private static final BundleContext _bundleContext =

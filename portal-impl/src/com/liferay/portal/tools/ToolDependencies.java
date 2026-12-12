@@ -205,13 +205,6 @@ public class ToolDependencies {
 
 		@Override
 		public PortalCache<? extends Serializable, ? extends Serializable>
-			getPortalCache(String portalCacheName, boolean mvcc) {
-
-			return getPortalCache(portalCacheName);
-		}
-
-		@Override
-		public PortalCache<? extends Serializable, ? extends Serializable>
 			getPortalCache(
 				String portalCacheName, boolean mvcc, boolean sharded) {
 

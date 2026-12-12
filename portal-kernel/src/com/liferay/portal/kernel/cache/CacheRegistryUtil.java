@@ -31,22 +31,6 @@ public class CacheRegistryUtil {
 		}
 	}
 
-	public static void clear(String name) {
-		CacheRegistryItem cacheRegistryItem = _cacheRegistryItems.getService(
-			name);
-
-		if (cacheRegistryItem == null) {
-			_log.error("No cache registry found with name " + name);
-		}
-		else {
-			if (_log.isDebugEnabled()) {
-				_log.debug("Invalidating " + name);
-			}
-
-			cacheRegistryItem.invalidate();
-		}
-	}
-
 	public static boolean isActive() {
 		return _active;
 	}

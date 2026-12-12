@@ -174,10 +174,6 @@ public class DynamicPortalCacheManager<K extends Serializable, V>
 		_portalCacheManagerListeners.clear();
 	}
 
-	protected PortalCacheManager<K, V> getPortalCacheManager() {
-		return _portalCacheManager;
-	}
-
 	protected void setPortalCacheManager(
 		PortalCacheManager<? extends Serializable, ?> portalCacheManager) {
 
