@@ -101,7 +101,7 @@ public class ViewDesignLibraryAdminDisplayContext {
 				LanguageUtil.get(_httpServletRequest, "import"), "get",
 				"update", null),
 			new FDSActionDropdownItem(
-				"{actions.delete.href}", "trash", "delete",
+				null, "trash", "delete",
 				LanguageUtil.get(_httpServletRequest, "delete"), "delete",
 				"delete", null));
 	}

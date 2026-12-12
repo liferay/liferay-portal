@@ -9,20 +9,24 @@ import {sub} from 'frontend-js-web';
 import DesignLibraryService from '../../services/DesignLibraryService';
 import {ConfirmationMessage, EntryActions} from '../../types';
 
-type DeletableEntries = Array<{actions?: EntryActions}>;
+type DeletableEntry = {actions?: EntryActions};
 
-export default function confirmAndDeleteEntriesAction({
+export default function confirmAndDeleteEntriesAction<
+	T extends DeletableEntry,
+>({
 	confirmationMessage: {
 		bodyHTML,
 		partialSuccessMessage,
 		successMessage,
 		title,
 	},
+	getErrorMessage,
 	items,
 	loadData,
 }: {
 	confirmationMessage: ConfirmationMessage;
-	items: DeletableEntries;
+	getErrorMessage?: (item: T, status: number) => string | undefined;
+	items: T[];
 	loadData?: () => void;
 }) {
 	return openModal({
@@ -41,12 +45,12 @@ export default function confirmAndDeleteEntriesAction({
 					processClose();
 
 					const results = await Promise.allSettled(
-						items.flatMap((item) =>
+						items.map((item) =>
 							item.actions?.delete
 								? DesignLibraryService.remove(
 										item.actions.delete
 									)
-								: []
+								: Promise.reject()
 						)
 					);
 
@@ -68,10 +72,24 @@ export default function confirmAndDeleteEntriesAction({
 						});
 					}
 					else {
+						const errorMessages = new Set(
+							results.map((result, index) =>
+								result.status === 'rejected'
+									? getErrorMessage?.(
+											items[index],
+											result.reason?.status
+										)
+									: undefined
+							)
+						);
+
 						openToast({
-							message: Liferay.Language.get(
-								'an-unexpected-error-occurred'
-							),
+							message:
+								(errorMessages.size === 1 &&
+									Array.from(errorMessages)[0]) ||
+								Liferay.Language.get(
+									'an-unexpected-error-occurred'
+								),
 							type: 'danger',
 						});
 					}

@@ -73,6 +73,7 @@ export interface DesignLibraryResourceType {
 	creationItemsCategoryKey?: string;
 	creationItemsSubmenuLabel?: string;
 	defaultActionId: string;
+	deleteErrorMessages?: Record<string, string>;
 	entryClassName: string;
 	key: string;
 	label: string;

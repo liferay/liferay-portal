@@ -106,16 +106,12 @@ export default function DesignLibraryAdminFDSPropsTransformer({
 		id,
 		onActionDropdownItemClick: ({
 			action,
-			event,
 			itemData,
 		}: {
 			action: ActionItem;
-			event: Event;
 			itemData: DesignLibrary;
 		}) => {
 			if (action.data.id === 'delete') {
-				event?.preventDefault();
-
 				confirmAndDeleteEntriesAction({
 					confirmationMessage: getDesignLibrariesConfirmationMessage([
 						itemData,

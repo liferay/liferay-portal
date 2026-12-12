@@ -42,6 +42,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -144,6 +145,14 @@ public class ViewResourcesDesignLibraryDisplayContext
 						"module", _resolveESImport((String)data.get("module")));
 				}
 
+				if ((data != null) &&
+					Objects.equals(data.get("id"), "delete")) {
+
+					throw new PortalException(
+						designLibraryResourceTypeContributor.getKey() +
+							" must not return a delete action");
+				}
+
 				fdsActionDropdownItem.setVisibilityFilters(
 					_getVisibilityFilters(
 						designLibraryResourceTypeContributor));
@@ -151,6 +160,12 @@ public class ViewResourcesDesignLibraryDisplayContext
 				fdsActionDropdownItems.add(fdsActionDropdownItem);
 			}
 		}
+
+		fdsActionDropdownItems.add(
+			new FDSActionDropdownItem(
+				null, "trash", "delete",
+				LanguageUtil.get(httpServletRequest, "delete"), "delete",
+				"delete", null));
 
 		return fdsActionDropdownItems;
 	}
@@ -172,6 +187,10 @@ public class ViewResourcesDesignLibraryDisplayContext
 				).put(
 					"defaultActionId",
 					designLibraryResourceTypeContributor.getDefaultActionId()
+				).put(
+					"deleteErrorMessages",
+					designLibraryResourceTypeContributor.getDeleteErrorMessages(
+						themeDisplay.getLocale())
 				).put(
 					"entryClassName",
 					designLibraryResourceTypeContributor.getEntryClassName()

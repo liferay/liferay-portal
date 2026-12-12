@@ -36,6 +36,9 @@ export default function DesignLibraryAssetsFDSPropsTransformer({
 
 	const primaryItems = getGroupedCreationMenuItems(resourceTypes);
 
+	const getDeleteErrorMessage = (item: DesignAsset, status: number) =>
+		findResourceType(resourceTypes, item)?.deleteErrorMessages?.[status];
+
 	return {
 		...props,
 		bulkActions: bulkActions?.map((bulkAction): IBulkActionItem => {
@@ -136,9 +139,19 @@ export default function DesignLibraryAssetsFDSPropsTransformer({
 			itemData: DesignAsset;
 			loadData: () => void;
 		}) => {
-			const {module, moduleProps} = action.data;
+			const {id, module, moduleProps} = action.data;
 
-			if (module) {
+			if (id === 'delete') {
+				confirmAndDeleteEntriesAction({
+					confirmationMessage: getDesignAssetsConfirmationMessage([
+						itemData,
+					]),
+					getErrorMessage: getDeleteErrorMessage,
+					items: [itemData],
+					loadData,
+				});
+			}
+			else if (module) {
 				event?.preventDefault();
 
 				openModuleModal({
@@ -161,6 +174,7 @@ export default function DesignLibraryAssetsFDSPropsTransformer({
 					confirmationMessage: getDesignAssetsConfirmationMessage(
 						selectedData.items
 					),
+					getErrorMessage: getDeleteErrorMessage,
 					items: selectedData.items,
 					loadData,
 				});

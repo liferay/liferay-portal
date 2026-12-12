@@ -66,11 +66,7 @@ async function remove({href, method}: {href: string; method: string}) {
 	});
 
 	if (!response.ok) {
-		const errorData = await response.json().catch(() => {
-			return null;
-		});
-
-		throw errorData;
+		throw {status: response.status};
 	}
 }
 

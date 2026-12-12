@@ -156,11 +156,7 @@ public class LayoutPageTemplateCollectionDesignLibraryResourceTypeContributor
 				).buildString(),
 				"password-policies", "permissions",
 				LanguageUtil.get(httpServletRequest, "permissions"), null,
-				"permissions", "modal-permissions"),
-			new FDSActionDropdownItem(
-				"{actions.delete.href}", "trash", "delete",
-				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				"delete", "async"));
+				"permissions", "modal-permissions"));
 	}
 
 	@Override

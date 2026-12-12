@@ -30,10 +30,12 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -98,6 +100,17 @@ public class MasterPageDesignLibraryResourceTypeContributor
 	}
 
 	@Override
+	public Map<Integer, String> getDeleteErrorMessages(Locale locale) {
+		return HashMapBuilder.put(
+			HttpServletResponse.SC_CONFLICT,
+			LanguageUtil.get(
+				locale,
+				"you-cannot-delete-master-pages-that-are-used-by-a-page,-a-" +
+					"page-template,-or-a-display-page-template")
+		).build();
+	}
+
+	@Override
 	public String getEntryClassName() {
 		return LayoutPageTemplateEntry.class.getName();
 	}
@@ -155,8 +168,7 @@ public class MasterPageDesignLibraryResourceTypeContributor
 				).buildString(),
 				"password-policies", "permissions",
 				LanguageUtil.get(httpServletRequest, "permissions"), null,
-				"permissions", "modal-permissions"),
-			_getDeleteFDSActionDropdownItem(httpServletRequest));
+				"permissions", "modal-permissions"));
 	}
 
 	@Override
@@ -228,24 +240,6 @@ public class MasterPageDesignLibraryResourceTypeContributor
 		copyMenuFDSActionDropdownItem.setType("contextual");
 
 		return copyMenuFDSActionDropdownItem;
-	}
-
-	private FDSActionDropdownItem _getDeleteFDSActionDropdownItem(
-		HttpServletRequest httpServletRequest) {
-
-		FDSActionDropdownItem deleteFDSActionDropdownItem =
-			new FDSActionDropdownItem(
-				"{actions.delete.href}", "trash", "delete",
-				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				"delete", "async");
-
-		deleteFDSActionDropdownItem.setErrorMessage(
-			LanguageUtil.get(
-				httpServletRequest,
-				"you-cannot-delete-master-pages-that-are-used-by-a-page,-a-" +
-					"page-template,-or-a-display-page-template"));
-
-		return deleteFDSActionDropdownItem;
 	}
 
 	private FDSActionDropdownItem _getRenameFDSActionDropdownItem(

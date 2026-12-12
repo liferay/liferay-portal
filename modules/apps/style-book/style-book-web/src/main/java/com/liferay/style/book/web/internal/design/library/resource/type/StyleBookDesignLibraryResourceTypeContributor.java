@@ -103,11 +103,7 @@ public class StyleBookDesignLibraryResourceTypeContributor
 				"pencil", "edit",
 				LanguageUtil.get(
 					httpServletRequest, "edit-in-style-book-editor"),
-				null, "get", "link"),
-			new FDSActionDropdownItem(
-				"{actions.delete.href}", "trash", "delete",
-				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				"delete", "async"));
+				null, "get", "link"));
 	}
 
 	@Override

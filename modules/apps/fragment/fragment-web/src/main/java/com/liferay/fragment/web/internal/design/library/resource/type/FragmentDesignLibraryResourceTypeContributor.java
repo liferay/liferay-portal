@@ -132,11 +132,7 @@ public class FragmentDesignLibraryResourceTypeContributor
 					"{embedded.externalReferenceCode}"
 				).buildString(),
 				"pencil", "edit", LanguageUtil.get(httpServletRequest, "edit"),
-				null, null, "link"),
-			new FDSActionDropdownItem(
-				"{actions.delete.href}", "trash", "delete",
-				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				"delete", "async"));
+				null, null, "link"));
 	}
 
 	@Override
