@@ -61,22 +61,28 @@ public class PortalCacheIndexer<I, K extends Serializable, V> {
 	private void _addIndexedCacheKey(K key) {
 		I index = _indexEncoder.encode(key);
 
-		Set<K> keys = _indexedCacheKeys.get(index);
-
-		if (keys == null) {
-			Set<K> newKeys = Collections.newSetFromMap(
-				new ConcurrentHashMap<>());
-
-			newKeys.add(key);
-
-			keys = _indexedCacheKeys.putIfAbsent(index, newKeys);
+		while (true) {
+			Set<K> keys = _indexedCacheKeys.get(index);
 
 			if (keys == null) {
+				Set<K> newKeys = Collections.newSetFromMap(
+					new ConcurrentHashMap<>());
+
+				newKeys.add(key);
+
+				keys = _indexedCacheKeys.putIfAbsent(index, newKeys);
+
+				if (keys == null) {
+					return;
+				}
+			}
+
+			keys.add(key);
+
+			if (_indexedCacheKeys.get(index) == keys) {
 				return;
 			}
 		}
-
-		keys.add(key);
 	}
 
 	private void _removeIndexedCacheKey(K key) {
