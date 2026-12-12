@@ -154,11 +154,8 @@ public class
 		_assertFDSActionDropdownItem(
 			fdsActionDropdownItems.get(2), "password-policies", "permissions",
 			"permissions", null, "permissions", "modal-permissions");
-		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(3), "trash", "delete", "delete",
-			"delete", "delete", "async");
 		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 4,
+			fdsActionDropdownItems.toString(), 3,
 			fdsActionDropdownItems.size());
 
 		Mockito.verify(

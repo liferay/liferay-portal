@@ -16,6 +16,7 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -33,6 +34,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -41,6 +43,7 @@ import com.liferay.portal.url.builder.AbsolutePortalURLBuilder;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilderFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -193,6 +196,7 @@ public class ViewResourcesDesignLibraryDisplayContextTest {
 	@Test
 	@TestInfo("LPD-114990")
 	public void testGetFDSActionDropdownItems() throws Exception {
+		_setUpLanguageUtil();
 		_setUpPortletURLMocks();
 
 		_setUpRegistry(
@@ -213,8 +217,24 @@ public class ViewResourcesDesignLibraryDisplayContextTest {
 			visibilityFilters.toString(),
 			visibilityFilters.containsKey("type"));
 
+		FDSActionDropdownItem deleteFDSActionDropdownItem =
+			fdsActionDropdownItems.get(1);
+
+		Assert.assertNull(deleteFDSActionDropdownItem.get("href"));
+		Assert.assertEquals("trash", deleteFDSActionDropdownItem.get("icon"));
+		Assert.assertEquals("delete", deleteFDSActionDropdownItem.get("label"));
+		Assert.assertNull(deleteFDSActionDropdownItem.get("target"));
+
+		Map<String, Object> data =
+			(Map<String, Object>)deleteFDSActionDropdownItem.get("data");
+
+		Assert.assertEquals("delete", data.get("id"));
+		Assert.assertEquals("delete", data.get("method"));
+		Assert.assertEquals("delete", data.get("permissionKey"));
+		Assert.assertNull(data.get("visibilityFilters"));
+
 		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 1,
+			fdsActionDropdownItems.toString(), 2,
 			fdsActionDropdownItems.size());
 
 		_testGetFDSActionDropdownItemsWithModule();
@@ -242,15 +262,56 @@ public class ViewResourcesDesignLibraryDisplayContextTest {
 		Assert.assertEquals("3", visibilityFilters.get("type"));
 	}
 
+	@Test(expected = PortalException.class)
+	@TestInfo("LPD-119210")
+	public void testGetFDSActionDropdownItemsWithDeleteAction()
+		throws Exception {
+
+		_setUpPortletURLMocks();
+
+		DesignLibraryResourceTypeContributor
+			designLibraryResourceTypeContributor = _mockContributor(
+				false, _CLASS_NAME_1, "fragment", Collections.emptyMap(), null);
+
+		Mockito.when(
+			designLibraryResourceTypeContributor.getFDSActionDropdownItems(
+				Mockito.any(), Mockito.any(), Mockito.any())
+		).thenReturn(
+			Collections.singletonList(
+				new FDSActionDropdownItem(
+					null, RandomTestUtil.randomString(), "delete",
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), null))
+		);
+
+		_setUpRegistry(designLibraryResourceTypeContributor);
+
+		_viewResourcesDesignLibraryDisplayContext.getFDSActionDropdownItems();
+	}
+
 	@Test
 	@TestInfo("LPD-108834")
 	public void testGetFDSAdditionalProps() throws Exception {
 		_setUpPortletURLMocks();
 
-		_setUpRegistry(
-			_mockContributor(
+		DesignLibraryResourceTypeContributor
+			designLibraryResourceTypeContributor = _mockContributor(
 				false, _CLASS_NAME_3, "style-book", Collections.emptyMap(),
-				null));
+				null);
+
+		Map<Integer, String> deleteErrorMessages = HashMapBuilder.put(
+			HttpServletResponse.SC_CONFLICT, RandomTestUtil.randomString()
+		).build();
+
+		Mockito.when(
+			designLibraryResourceTypeContributor.getDeleteErrorMessages(
+				Mockito.any(Locale.class))
+		).thenReturn(
+			deleteErrorMessages
+		);
+
+		_setUpRegistry(designLibraryResourceTypeContributor);
 
 		List<Map<String, Object>> resourceTypes = _getResourceTypes();
 
@@ -261,6 +322,8 @@ public class ViewResourcesDesignLibraryDisplayContextTest {
 		Assert.assertNull(resourceType.get("creationItemsCategoryKey"));
 		Assert.assertNull(resourceType.get("creationItemsSubmenuLabel"));
 		Assert.assertEquals("edit", resourceType.get("defaultActionId"));
+		Assert.assertEquals(
+			deleteErrorMessages, resourceType.get("deleteErrorMessages"));
 		Assert.assertEquals(_CLASS_NAME_3, resourceType.get("entryClassName"));
 		Assert.assertEquals("style-book", resourceType.get("key"));
 		Assert.assertEquals("style-book-label", resourceType.get("label"));

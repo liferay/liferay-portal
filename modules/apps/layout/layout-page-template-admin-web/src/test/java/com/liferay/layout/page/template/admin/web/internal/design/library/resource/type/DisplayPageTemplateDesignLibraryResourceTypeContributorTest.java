@@ -196,9 +196,6 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 		_assertFDSActionDropdownItem(
 			fdsActionDropdownItems.get(6), "password-policies", "permissions",
 			"permissions", null, "permissions", "modal-permissions");
-		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(7), "trash", "delete", "delete",
-			"delete", "delete", "async");
 
 		FDSActionDropdownItem editFDSActionDropdownItem =
 			fdsActionDropdownItems.get(0);
@@ -289,14 +286,8 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			String.valueOf(_permissionsLiferayPortletURL),
 			permissionsFDSActionDropdownItem.get("href"));
 
-		FDSActionDropdownItem deleteFDSActionDropdownItem =
-			fdsActionDropdownItems.get(7);
-
 		Assert.assertEquals(
-			"{actions.delete.href}", deleteFDSActionDropdownItem.get("href"));
-
-		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 8,
+			fdsActionDropdownItems.toString(), 7,
 			fdsActionDropdownItems.size());
 
 		Mockito.verify(

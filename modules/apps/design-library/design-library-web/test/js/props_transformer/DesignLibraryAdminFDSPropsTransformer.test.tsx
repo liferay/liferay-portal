@@ -111,7 +111,6 @@ describe('DesignLibraryAdminFDSPropsTransformer', () => {
 			BASE_PROPS
 		).onActionDropdownItemClick({
 			action: {data: {id: 'delete'}},
-			event: {preventDefault: jest.fn()},
 			itemData: DELETABLE_ITEM,
 		});
 

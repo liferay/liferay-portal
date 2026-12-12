@@ -22,6 +22,8 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -29,8 +31,10 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.After;
@@ -130,6 +134,26 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119210")
+	public void testGetDeleteErrorMessages() {
+		_languageUtilMockedStatic.when(
+			() -> LanguageUtil.get(
+				Mockito.any(Locale.class), Mockito.anyString())
+		).thenAnswer(
+			invocation -> invocation.getArgument(1)
+		);
+
+		Assert.assertEquals(
+			HashMapBuilder.put(
+				HttpServletResponse.SC_CONFLICT,
+				"you-cannot-delete-master-pages-that-are-used-by-a-page,-a-" +
+					"page-template,-or-a-display-page-template"
+			).build(),
+			_masterPageDesignLibraryResourceTypeContributor.
+				getDeleteErrorMessages(LocaleUtil.US));
+	}
+
+	@Test
 	@TestInfo({"LPD-108812", "LPD-108816"})
 	public void testGetFDSActionDropdownItems() throws Exception {
 		_setUpRenderLiferayPortletURLs();
@@ -160,9 +184,6 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 			String.valueOf(_permissionsLiferayPortletURL), "password-policies",
 			"permissions", "permissions", null, "permissions",
 			"modal-permissions");
-		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(6), "{actions.delete.href}", "trash",
-			"delete", "delete", "delete", "delete", "async");
 
 		FDSActionDropdownItem renameFDSActionDropdownItem =
 			fdsActionDropdownItems.get(1);
@@ -180,18 +201,8 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 
 		Assert.assertEquals("rename-master-page", moduleProps.get("title"));
 
-		FDSActionDropdownItem deleteFDSActionDropdownItem =
-			fdsActionDropdownItems.get(6);
-
-		data = (Map<String, Object>)deleteFDSActionDropdownItem.get("data");
-
 		Assert.assertEquals(
-			"you-cannot-delete-master-pages-that-are-used-by-a-page,-a-page-" +
-				"template,-or-a-display-page-template",
-			data.get("errorMessage"));
-
-		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 7,
+			fdsActionDropdownItems.toString(), 6,
 			fdsActionDropdownItems.size());
 
 		_assertLiferayPortletURL(

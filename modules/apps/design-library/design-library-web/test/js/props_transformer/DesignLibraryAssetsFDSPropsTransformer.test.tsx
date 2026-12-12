@@ -5,6 +5,7 @@
 
 import '@testing-library/jest-dom';
 import {render, screen} from '@testing-library/react';
+import fetch from 'jest-fetch-mock';
 import React from 'react';
 
 import {TableCellContentType} from '../../../src/main/resources/META-INF/resources/js/constants';
@@ -12,10 +13,11 @@ import DesignLibraryAssetsFDSPropsTransformer from '../../../src/main/resources/
 
 const mockOpenModal = jest.fn();
 const mockOpenModuleModal = jest.fn();
+const mockOpenToast = jest.fn();
 
 jest.mock('frontend-js-components-web', () => ({
 	openModal: (...args: any[]) => mockOpenModal(...args),
-	openToast: jest.fn(),
+	openToast: (...args: any[]) => mockOpenToast(...args),
 }));
 
 jest.mock(
@@ -33,6 +35,22 @@ const BASE_PROPS = {
 	],
 	id: 'fds-design-library-resources',
 	items: [],
+	itemsActions: [
+		{
+			data: {
+				id: 'delete',
+				method: 'delete',
+			},
+			icon: 'trash',
+			label: 'delete',
+		},
+		{
+			data: {id: 'permissions'},
+			href: '{actions.permissions.href}',
+			label: 'permissions',
+			target: 'modal-permissions',
+		},
+	],
 } as any;
 
 const DELETABLE_ITEM = {
@@ -43,6 +61,7 @@ const DELETABLE_ITEM = {
 		},
 	},
 	embedded: {externalReferenceCode: 'style-book-erc', name: 'Style Book'},
+	entryClassName: 'com.liferay.style.book.model.StyleBookEntry',
 };
 
 const DISPLAY_PAGE_TEMPLATE_RESOURCE_TYPE = {
@@ -102,6 +121,14 @@ function getBulkAction(id: string) {
 
 	return (bulkActions as Array<any>).find(
 		(bulkAction) => bulkAction.data.id === id
+	);
+}
+
+function getItemAction(id: string) {
+	const {itemsActions} = DesignLibraryAssetsFDSPropsTransformer(BASE_PROPS);
+
+	return (itemsActions as Array<any>).find(
+		(itemAction) => itemAction.data.id === id
 	);
 }
 
@@ -473,6 +500,137 @@ describe('DesignLibraryAssetsFDSPropsTransformer', () => {
 				loadData,
 				title: 'rename-foo',
 			},
+		});
+	});
+
+	it('confirms the deletion of the design asset of a row', () => {
+		DesignLibraryAssetsFDSPropsTransformer(
+			BASE_PROPS
+		).onActionDropdownItemClick({
+			action: getItemAction('delete'),
+			event: {preventDefault: jest.fn()},
+			itemData: DELETABLE_ITEM,
+			loadData: jest.fn(),
+		});
+
+		expect(mockOpenModal).toHaveBeenCalledTimes(1);
+		expect(mockOpenModal.mock.calls[0][0].title).toBe(
+			'delete-design-asset-confirmation-title'
+		);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('offers to cancel the deletion of the design asset of a row', () => {
+		DesignLibraryAssetsFDSPropsTransformer(
+			BASE_PROPS
+		).onActionDropdownItemClick({
+			action: getItemAction('delete'),
+			event: {preventDefault: jest.fn()},
+			itemData: DELETABLE_ITEM,
+			loadData: jest.fn(),
+		});
+
+		const [cancelButton] = mockOpenModal.mock.calls[0][0].buttons;
+
+		expect(cancelButton.type).toBe('cancel');
+		expect(fetch).not.toHaveBeenCalled();
+		expect(mockOpenToast).not.toHaveBeenCalled();
+	});
+
+	it('deletes the design asset of a row and reloads the list when the user confirms', async () => {
+		fetch.mockResponse('{}');
+
+		const loadData = jest.fn();
+
+		DesignLibraryAssetsFDSPropsTransformer(
+			BASE_PROPS
+		).onActionDropdownItemClick({
+			action: getItemAction('delete'),
+			event: {preventDefault: jest.fn()},
+			itemData: DELETABLE_ITEM,
+			loadData,
+		});
+
+		const [, deleteButton] = mockOpenModal.mock.calls[0][0].buttons;
+
+		await deleteButton.onClick({processClose: jest.fn()});
+
+		expect(fetch).toHaveBeenCalledWith(
+			DELETABLE_ITEM.actions.delete.href,
+			expect.objectContaining({method: 'DELETE'})
+		);
+		expect(mockOpenToast).toHaveBeenCalledWith({
+			message: 'x-was-successfully-deleted',
+			type: 'success',
+		});
+		expect(loadData).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		[409, 'It is in use.'],
+		[404, 'an-unexpected-error-occurred'],
+	])(
+		'shows the error message of the resource type for the status %s when the deletion of a row fails',
+		async (status, message) => {
+			fetch.mockResponse('{}', {status});
+
+			const loadData = jest.fn();
+
+			DesignLibraryAssetsFDSPropsTransformer({
+				...BASE_PROPS,
+				additionalProps: {
+					resourceTypes: [
+						{
+							...STYLE_BOOK_RESOURCE_TYPE,
+							deleteErrorMessages: {409: 'It is in use.'},
+						},
+					],
+				},
+			}).onActionDropdownItemClick({
+				action: getItemAction('delete'),
+				event: {preventDefault: jest.fn()},
+				itemData: DELETABLE_ITEM,
+				loadData,
+			});
+
+			const [, deleteButton] = mockOpenModal.mock.calls[0][0].buttons;
+
+			await deleteButton.onClick({processClose: jest.fn()});
+
+			expect(mockOpenToast).toHaveBeenCalledWith({
+				message,
+				type: 'danger',
+			});
+			expect(loadData).not.toHaveBeenCalled();
+		}
+	);
+
+	it('shows the error message of the resource type when the deletion of the selected design assets fails', async () => {
+		fetch.mockResponse('{}', {status: 409});
+
+		DesignLibraryAssetsFDSPropsTransformer({
+			...BASE_PROPS,
+			additionalProps: {
+				resourceTypes: [
+					{
+						...STYLE_BOOK_RESOURCE_TYPE,
+						deleteErrorMessages: {409: 'It is in use.'},
+					},
+				],
+			},
+		}).onBulkActionItemClick({
+			action: {data: {id: 'delete'}},
+			loadData: jest.fn(),
+			selectedData: {items: [DELETABLE_ITEM, DELETABLE_ITEM]},
+		});
+
+		const [, deleteButton] = mockOpenModal.mock.calls[0][0].buttons;
+
+		await deleteButton.onClick({processClose: jest.fn()});
+
+		expect(mockOpenToast).toHaveBeenCalledWith({
+			message: 'It is in use.',
+			type: 'danger',
 		});
 	});
 });
