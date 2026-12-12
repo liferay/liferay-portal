@@ -629,7 +629,7 @@ public class AssetEntryQuery {
 		sb.append(", keywords=");
 		sb.append(_keywords);
 		sb.append(", linkedAssetEntryIds=");
-		sb.append(_linkedAssetEntryIds);
+		sb.append(StringUtil.merge(_linkedAssetEntryIds));
 		sb.append(", listable=");
 		sb.append(_listable);
 		sb.append(", notAllCategoryIds=");
