@@ -3129,7 +3129,6 @@
 		<exception>MembershipRequestComments</exception>
 		<exception>OldServiceComponent</exception>
 		<exception>OrganizationComments</exception>
-		<exception>OrganizationId</exception>
 		<exception>OrganizationName</exception>
 		<exception>OrganizationParent</exception>
 		<exception>OrganizationType</exception>
@@ -3139,7 +3138,6 @@
 		<exception>PhoneNumber</exception>
 		<exception>PhoneNumberExtension</exception>
 		<exception>PortletActive</exception>
-		<exception>PortletDefaultPreferences</exception>
 		<exception>PortletId</exception>
 		<exception>PortletItemName</exception>
 		<exception>PortletPreferences</exception>
