@@ -86,8 +86,9 @@ public class JAXRSWhiteboard implements SafeCloseable {
 					ariesJaxrsServiceRuntime, bundleContext, _registry,
 					serviceReference),
 				_jaxrsServiceRuntimeServiceRegistration,
-				_runPipeline(
-					bundleContext, _applicationResourcesMethod, whiteboard));
+				JAXRSResourcePublisherFactory.create(
+					ariesJaxrsServiceRuntime, bundleContext, _registry,
+					serviceReference));
 		}
 		catch (ReflectiveOperationException reflectiveOperationException) {
 			throw ReflectionUtil.<RuntimeException>throwException(
@@ -166,7 +167,6 @@ public class JAXRSWhiteboard implements SafeCloseable {
 	}
 
 	private static final Field _applicationRegistryField;
-	private static final Method _applicationResourcesMethod;
 	private static final Method _applicationsMethod;
 	private static final Field _bundleContextField;
 	private static final Field _runtimeField;
@@ -176,8 +176,6 @@ public class JAXRSWhiteboard implements SafeCloseable {
 		try {
 			_applicationRegistryField = ReflectionUtil.getDeclaredField(
 				Whiteboard.class, "_applicationRegistry");
-			_applicationResourcesMethod = ReflectionUtil.getDeclaredMethod(
-				Whiteboard.class, "applicationResources", OSGi.class);
 			_applicationsMethod = ReflectionUtil.getDeclaredMethod(
 				Whiteboard.class, "applications", OSGi.class);
 			_bundleContextField = ReflectionUtil.getDeclaredField(

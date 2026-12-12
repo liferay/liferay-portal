@@ -175,7 +175,7 @@ public abstract class JAXRSBinding {
 
 	protected abstract void addDependent();
 
-	protected ServiceTuple<Object> getServiceTuple() {
+	protected ServiceObjects<Object> getServiceObjects() {
 		Map<String, ?> properties = cxfJaxrsServiceRegistrator.getProperties();
 
 		Bundle bundle = _bundleContext.getBundle(
@@ -183,8 +183,12 @@ public abstract class JAXRSBinding {
 
 		BundleContext bundleContext = bundle.getBundleContext();
 
-		ServiceObjects<Object> serviceObjects = bundleContext.getServiceObjects(
+		return bundleContext.getServiceObjects(
 			cachingServiceReference.getServiceReference());
+	}
+
+	protected ServiceTuple<Object> getServiceTuple() {
+		ServiceObjects<Object> serviceObjects = getServiceObjects();
 
 		Object service = serviceObjects.getService();
 
