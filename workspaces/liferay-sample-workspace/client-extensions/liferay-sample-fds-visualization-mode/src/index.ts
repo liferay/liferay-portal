@@ -9,7 +9,6 @@ import type {
 	FDSVisualizationMode,
 	FDSVisualizationModeArgs,
 	FDSVisualizationModeItem,
-	FDSVisualizationModeSchema,
 	FDSVisualizationModeSelection,
 } from '@liferay/js-api/data-set';
 
@@ -28,25 +27,10 @@ function addStyle() {
 	document.head.append(style);
 }
 
-function getValue(
-	item: FDSVisualizationModeItem,
-	name: string,
-	schema?: FDSVisualizationModeSchema
-) {
-	return item[schema?.[name] ?? name];
-}
-
-function isSelected(
-	item: FDSVisualizationModeItem,
-	selection: FDSVisualizationModeSelection
-) {
-	return selection.selectedValues.includes(item[selection.itemsKey]);
-}
-
 function createEntry(
 	dateTimeFormat: Intl.DateTimeFormat,
 	item: FDSVisualizationModeItem,
-	schema?: FDSVisualizationModeSchema,
+	getItemValue: FDSVisualizationModeArgs['getItemValue'],
 	selection?: FDSVisualizationModeSelection,
 	toggleItem?: () => void
 ) {
@@ -62,7 +46,7 @@ function createEntry(
 		['Created', 'createdDate'],
 		['Modified', 'modifiedDate'],
 	].forEach(([label, name]) => {
-		const dateValue = getValue(item, name, schema);
+		const dateValue = getItemValue(item, name);
 
 		const date = typeof dateValue === 'string' ? new Date(dateValue) : null;
 
@@ -104,14 +88,14 @@ function createEntry(
 
 		title.append(checkbox);
 
-		checkbox.checked = isSelected(item, selection);
+		checkbox.checked = selection.isSelected(item);
 	}
 
-	title.append(String(getValue(item, 'title', schema) ?? ''));
+	title.append(String(getItemValue(item, 'title') ?? ''));
 
 	entry.append(title);
 
-	const descriptionValue = getValue(item, 'description', schema);
+	const descriptionValue = getItemValue(item, 'description');
 
 	if (descriptionValue) {
 		const description = document.createElement('p');
@@ -125,18 +109,15 @@ function createEntry(
 	return {checkbox, entry};
 }
 
-const fdsVisualizationMode: FDSVisualizationMode = (container) => {
-	const dateTimeFormat = new Intl.DateTimeFormat(
-		document.documentElement.lang || undefined,
-		{
-			day: 'numeric',
-			hour: 'numeric',
-			minute: 'numeric',
-			month: 'short',
-			second: 'numeric',
-			year: 'numeric',
-		}
-	);
+const fdsVisualizationMode: FDSVisualizationMode = (container, {locale}) => {
+	const dateTimeFormat = new Intl.DateTimeFormat(locale, {
+		day: 'numeric',
+		hour: 'numeric',
+		minute: 'numeric',
+		month: 'short',
+		second: 'numeric',
+		year: 'numeric',
+	});
 
 	addStyle();
 
@@ -200,18 +181,19 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 
 			args.loadPage(nextPage)
 				.then((page) => {
-					const itemsKey = args?.selection?.itemsKey;
+					if (page.stale) {
+						return;
+					}
 
-					const loadedValues = new Set(
-						getItems().map((item) =>
-							itemsKey ? item[itemsKey] : item
-						)
+					const getItemKey = args?.getItemKey;
+
+					const loadedKeys = new Set(
+						getItems().map((item) => getItemKey?.(item))
 					);
 
 					loadedItems.push(
 						...page.items.filter(
-							(item) =>
-								!itemsKey || !loadedValues.has(item[itemsKey])
+							(item) => !loadedKeys.has(getItemKey?.(item))
 						)
 					);
 
@@ -248,10 +230,8 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 				current.hasSelection === !!nextArgs.selection
 			) {
 				if (current.checkbox && nextArgs.selection) {
-					current.checkbox.checked = isSelected(
-						item,
-						nextArgs.selection
-					);
+					current.checkbox.checked =
+						nextArgs.selection.isSelected(item);
 				}
 
 				return;
@@ -260,7 +240,7 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 			const {checkbox, entry} = createEntry(
 				dateTimeFormat,
 				item,
-				nextArgs.schema,
+				nextArgs.getItemValue,
 				nextArgs.selection,
 				() => args?.selection?.toggleItem(item)
 			);
