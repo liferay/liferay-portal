@@ -60,7 +60,9 @@ public class BackgroundTaskConstants {
 	public static final int STATUS_SUCCESSFUL = 3;
 
 	public static String getStatusCssClass(int status) {
-		if ((status == STATUS_CANCELLED) || (status == STATUS_IN_PROGRESS)) {
+		if ((status == STATUS_CANCELLED) || (status == STATUS_IN_PROGRESS) ||
+			(status == STATUS_NEW) || (status == STATUS_QUEUED)) {
+
 			return "text-info";
 		}
 		else if (status == STATUS_COMPLETED_WITH_ERRORS) {
@@ -68,11 +70,6 @@ public class BackgroundTaskConstants {
 		}
 		else if (status == STATUS_FAILED) {
 			return "text-danger";
-		}
-		else if ((status == BackgroundTaskConstants.STATUS_NEW) ||
-				 (status == BackgroundTaskConstants.STATUS_QUEUED)) {
-
-			return "text-info";
 		}
 		else if (status == STATUS_SUCCESSFUL) {
 			return "text-success";
