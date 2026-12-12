@@ -90,7 +90,7 @@ public class ModelValidatorRepositoryWrapper extends RepositoryWrapper {
 
 		FileContentReference fileContentReference =
 			FileContentReference.fromFile(
-				fileEntryId, sourceFileName,
+				serviceContext.getScopeGroupId(), fileEntryId, sourceFileName,
 				DLAppUtil.getExtension(title, sourceFileName), mimeType, file);
 
 		_modelValidator.validate(fileContentReference);
