@@ -8,6 +8,8 @@ package com.liferay.ai.hub.cell.util;
 import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -16,6 +18,29 @@ import com.liferay.portal.kernel.service.UserLocalService;
  * @author Stefano Motta
  */
 public class AIHubAgentDefinitionServiceAccountUtil {
+
+	public static User fetchServiceAccountUser(
+		String aiHubAgentDefinitionExternalReferenceCode, long companyId,
+		UserLocalService userLocalService) {
+
+		try {
+			User user = userLocalService.fetchUserByExternalReferenceCode(
+				getExternalReferenceCode(
+					aiHubAgentDefinitionExternalReferenceCode),
+				companyId);
+
+			_validateServiceAccountUser(user);
+
+			return user;
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+
+			return null;
+		}
+	}
 
 	public static String getExternalReferenceCode(
 		String aiHubAgentDefinitionExternalReferenceCode) {
@@ -33,15 +58,7 @@ public class AIHubAgentDefinitionServiceAccountUtil {
 			getExternalReferenceCode(aiHubAgentDefinitionExternalReferenceCode),
 			companyId);
 
-		if (user.getType() != UserConstants.TYPE_SERVICE_ACCOUNT) {
-			throw new PortalException(
-				"User " + user.getUserId() + " is not a service account");
-		}
-
-		if (!user.isActive()) {
-			throw new PortalException(
-				"Service account " + user.getUserId() + " is inactive");
-		}
+		_validateServiceAccountUser(user);
 
 		return user;
 	}
@@ -56,5 +73,26 @@ public class AIHubAgentDefinitionServiceAccountUtil {
 
 		return false;
 	}
+
+	private static void _validateServiceAccountUser(User user)
+		throws PortalException {
+
+		if (user == null) {
+			return;
+		}
+
+		if (user.getType() != UserConstants.TYPE_SERVICE_ACCOUNT) {
+			throw new PortalException(
+				"User " + user.getUserId() + " is not a service account");
+		}
+
+		if (!user.isActive()) {
+			throw new PortalException(
+				"Service account " + user.getUserId() + " is inactive");
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AIHubAgentDefinitionServiceAccountUtil.class);
 
 }

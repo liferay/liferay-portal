@@ -5,6 +5,8 @@
 
 package com.liferay.object.web.internal.object.definitions.display.context;
 
+import com.liferay.ai.hub.cell.client.AIHubClient;
+import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.notification.service.NotificationTemplateLocalService;
@@ -32,12 +34,16 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.notifications.UserNotificationManagerUtil;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.portlet.url.builder.ResourceURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.security.script.management.configuration.helper.ScriptManagementConfigurationHelper;
 
@@ -54,7 +60,8 @@ public class ObjectDefinitionsActionsDisplayContext
 	extends BaseObjectDefinitionsDisplayContext {
 
 	public ObjectDefinitionsActionsDisplayContext(
-		HttpServletRequest httpServletRequest, JSONFactory jsonFactory,
+		AIHubClient aiHubClient, HttpServletRequest httpServletRequest,
+		JSONFactory jsonFactory,
 		NotificationTemplateLocalService notificationTemplateLocalService,
 		ObjectActionExecutorRegistry objectActionExecutorRegistry,
 		ObjectActionTriggerRegistry objectActionTriggerRegistry,
@@ -63,13 +70,14 @@ public class ObjectDefinitionsActionsDisplayContext
 			objectDefinitionModelResourcePermission,
 		ObjectFieldLocalService objectFieldLocalService,
 		ObjectFolderLocalService objectFolderLocalService,
-		ScriptManagementConfigurationHelper
-			scriptManagementConfigurationHelper) {
+		ScriptManagementConfigurationHelper scriptManagementConfigurationHelper,
+		UserLocalService userLocalService) {
 
 		super(
 			httpServletRequest, objectDefinitionModelResourcePermission,
 			objectFolderLocalService);
 
+		_aiHubClient = aiHubClient;
 		_jsonFactory = jsonFactory;
 		_notificationTemplateLocalService = notificationTemplateLocalService;
 		_objectActionExecutorRegistry = objectActionExecutorRegistry;
@@ -78,6 +86,74 @@ public class ObjectDefinitionsActionsDisplayContext
 		_objectFieldLocalService = objectFieldLocalService;
 		_scriptManagementConfigurationHelper =
 			scriptManagementConfigurationHelper;
+		_userLocalService = userLocalService;
+	}
+
+	public JSONArray getAIHubAgentDefinitionsJSONArray() {
+		JSONArray aiHubAgentDefinitionsJSONArray =
+			_jsonFactory.createJSONArray();
+
+		ThemeDisplay themeDisplay = objectRequestHelper.getThemeDisplay();
+
+		ObjectActionExecutor objectActionExecutor =
+			_objectActionExecutorRegistry.getObjectActionExecutor(
+				themeDisplay.getCompanyId(),
+				ObjectActionExecutorConstants.KEY_AI_HUB_AGENT);
+
+		if (!objectActionExecutor.isEnabled(themeDisplay.getCompanyId())) {
+			return aiHubAgentDefinitionsJSONArray;
+		}
+
+		JSONArray allAIHubAgentDefinitionsJSONArray = null;
+
+		try {
+			allAIHubAgentDefinitionsJSONArray =
+				_aiHubClient.getAIHubAgentDefinitionsJSONArray(
+					themeDisplay.getCompanyId(), themeDisplay.getLanguageId());
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+
+			return aiHubAgentDefinitionsJSONArray;
+		}
+
+		for (int i = 0; i < allAIHubAgentDefinitionsJSONArray.length(); i++) {
+			JSONObject jsonObject =
+				allAIHubAgentDefinitionsJSONArray.getJSONObject(i);
+
+			if (!jsonObject.getBoolean("active")) {
+				continue;
+			}
+
+			String externalReferenceCode = jsonObject.getString(
+				"externalReferenceCode");
+
+			User serviceAccountUser =
+				AIHubAgentDefinitionServiceAccountUtil.fetchServiceAccountUser(
+					externalReferenceCode, themeDisplay.getCompanyId(),
+					_userLocalService);
+
+			if (serviceAccountUser == null) {
+				continue;
+			}
+
+			aiHubAgentDefinitionsJSONArray.put(
+				JSONUtil.put(
+					"description", jsonObject.getString("description")
+				).put(
+					"externalReferenceCode", externalReferenceCode
+				).put(
+					"inputVariables", jsonObject.getJSONArray("inputVariables")
+				).put(
+					"model", jsonObject.getJSONObject("model")
+				).put(
+					"system", jsonObject.getBoolean("system")
+				).put(
+					"title", jsonObject.getString("title")
+				));
+		}
+
+		return aiHubAgentDefinitionsJSONArray;
 	}
 
 	public String getEditObjectActionURL() throws Exception {
@@ -326,6 +402,10 @@ public class ObjectDefinitionsActionsDisplayContext
 		};
 	}
 
+	private static final Log _log = LogFactoryUtil.getLog(
+		ObjectDefinitionsActionsDisplayContext.class);
+
+	private final AIHubClient _aiHubClient;
 	private final JSONFactory _jsonFactory;
 	private final NotificationTemplateLocalService
 		_notificationTemplateLocalService;
@@ -335,5 +415,6 @@ public class ObjectDefinitionsActionsDisplayContext
 	private final ObjectFieldLocalService _objectFieldLocalService;
 	private final ScriptManagementConfigurationHelper
 		_scriptManagementConfigurationHelper;
+	private final UserLocalService _userLocalService;
 
 }

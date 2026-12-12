@@ -20,6 +20,8 @@ ObjectDefinitionsActionsDisplayContext objectDefinitionsActionsDisplayContext = 
 	module="{AddObjectAction} from object-web"
 	props='<%=
 		HashMapBuilder.<String, Object>put(
+			"aiHubAgentDefinitions", objectDefinitionsActionsDisplayContext.getAIHubAgentDefinitionsJSONArray()
+		).put(
 			"allowScriptContentToBeExecutedOrIncluded", objectDefinitionsActionsDisplayContext.isAllowScriptContentToBeExecutedOrIncluded()
 		).put(
 			"apiURL", objectDefinitionsActionsDisplayContext.getAPIURL()

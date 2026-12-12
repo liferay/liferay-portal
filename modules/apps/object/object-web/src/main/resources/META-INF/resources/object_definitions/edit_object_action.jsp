@@ -19,6 +19,8 @@ ObjectAction objectAction = objectDefinitionsActionsDisplayContext.getObjectActi
 	module="{EditObjectAction} from object-web"
 	props='<%=
 		HashMapBuilder.<String, Object>put(
+			"aiHubAgentDefinitions", objectDefinitionsActionsDisplayContext.getAIHubAgentDefinitionsJSONArray()
+		).put(
 			"allowScriptContentToBeExecutedOrIncluded", objectDefinitionsActionsDisplayContext.isAllowScriptContentToBeExecutedOrIncluded()
 		).put(
 			"companyAdmin", permissionChecker.isCompanyAdmin()

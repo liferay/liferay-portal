@@ -5,6 +5,7 @@
 
 package com.liferay.object.web.internal.object.definitions.portlet.action;
 
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.notification.service.NotificationTemplateLocalService;
 import com.liferay.object.action.executor.ObjectActionExecutorRegistry;
 import com.liferay.object.action.trigger.ObjectActionTriggerRegistry;
@@ -22,6 +23,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -66,13 +68,13 @@ public class EditObjectActionMVCRenderCommand implements MVCRenderCommand {
 			renderRequest.setAttribute(
 				WebKeys.PORTLET_DISPLAY_CONTEXT,
 				new ObjectDefinitionsActionsDisplayContext(
-					_portal.getHttpServletRequest(renderRequest), _jsonFactory,
-					_notificationTemplateLocalService,
+					_aiHubClient, _portal.getHttpServletRequest(renderRequest),
+					_jsonFactory, _notificationTemplateLocalService,
 					_objectActionExecutorRegistry, _objectActionTriggerRegistry,
 					_objectDefinitionLocalService,
 					_objectDefinitionModelResourcePermission,
 					_objectFieldLocalService, _objectFolderLocalService,
-					_scriptManagementConfigurationHelper));
+					_scriptManagementConfigurationHelper, _userLocalService));
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(renderRequest, portalException.getClass());
@@ -80,6 +82,9 @@ public class EditObjectActionMVCRenderCommand implements MVCRenderCommand {
 
 		return "/object_definitions/edit_object_action.jsp";
 	}
+
+	@Reference
+	private AIHubClient _aiHubClient;
 
 	@Reference
 	private JSONFactory _jsonFactory;
@@ -120,5 +125,8 @@ public class EditObjectActionMVCRenderCommand implements MVCRenderCommand {
 	@Reference
 	private ScriptManagementConfigurationHelper
 		_scriptManagementConfigurationHelper;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
