@@ -47,6 +47,29 @@ public class ConfigurationImplTest {
 		Class.forName(Initializer.class.getName());
 	}
 
+	@Test
+	public void testContains() throws IOException {
+		TestResourceClassLoader testResourceClassLoader =
+			new TestResourceClassLoader();
+
+		testResourceClassLoader.addPropertiesResource(
+			ConfigurationImplTest.class.getName(),
+			"key1=value1,value2\nkey2=value3\nkey3=${key2}value4");
+
+		ConfigurationImpl configurationImpl = new ConfigurationImpl(
+			testResourceClassLoader, ConfigurationImplTest.class.getName());
+
+		Assert.assertTrue(configurationImpl.contains("key1"));
+		Assert.assertTrue(configurationImpl.contains("key2"));
+		Assert.assertTrue(configurationImpl.contains("key3"));
+		Assert.assertFalse(configurationImpl.contains("key4"));
+
+		Assert.assertEquals("value1,value2", configurationImpl.get("key1"));
+		Assert.assertEquals("value3", configurationImpl.get("key2"));
+		Assert.assertEquals("value3value4", configurationImpl.get("key3"));
+		Assert.assertNull(configurationImpl.get("key4"));
+	}
+
 	@NewEnv(type = NewEnv.Type.JVM)
 	@NewEnv.Environment(
 		variables = {
