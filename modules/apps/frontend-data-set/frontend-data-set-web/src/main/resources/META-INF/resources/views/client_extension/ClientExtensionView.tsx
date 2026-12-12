@@ -13,6 +13,7 @@ import filterItemActions from '../../utils/actionItems/filterItemActions';
 import formatActionURL from '../../utils/actionItems/formatActionURL';
 import handleActionClick from '../../utils/actionItems/handleActionClick';
 import canUpdateItem from '../../utils/canUpdateItem';
+import {getLocalizedValue} from '../../utils/getLocalizedValue';
 import {EItemActionsType, IItemsActions} from '../../utils/types';
 import ViewErrorAlert from '../ViewErrorAlert';
 
@@ -26,6 +27,7 @@ import type {
 } from '@liferay/js-api/data-set';
 
 interface IClientExtensionViewProps {
+	configuration?: Record<string, unknown>;
 	items: Array<FDSVisualizationModeItem>;
 	moduleURL?: string;
 	onItemSelectionChange: (
@@ -114,6 +116,7 @@ function isItemSelected({
 }
 
 export default function ClientExtensionView({
+	configuration,
 	items,
 	moduleURL,
 	onItemSelectionChange,
@@ -123,6 +126,7 @@ export default function ClientExtensionView({
 	const context: IFrontendDataSetContext = useContext(FrontendDataSetContext);
 
 	const {
+		allItemsSelectedActive,
 		loadData,
 		requestPage,
 		selectable,
@@ -131,6 +135,14 @@ export default function ClientExtensionView({
 		selectionType,
 		total,
 	} = context;
+
+	const config = useMemo<FDSVisualizationModeArgs['config']>(() => {
+		const options = {...configuration};
+
+		delete options.sectionFields;
+
+		return Object.keys(options).length ? options : undefined;
+	}, [configuration]);
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [error, setError] = useState(false);
@@ -154,6 +166,7 @@ export default function ClientExtensionView({
 	const args = useMemo<FDSVisualizationModeArgs>(
 		() => ({
 			canUpdateItem,
+			config,
 			getItemActions: (item) => {
 				const current = contextRef.current;
 
@@ -216,6 +229,25 @@ export default function ClientExtensionView({
 					label: action.label ?? '',
 				}));
 			},
+			getItemKey: (item) =>
+				getObjectValueFromPath({
+					object: item,
+					path: contextRef.current.selectedItemsKey,
+				}),
+			getItemValue: (item, section) => {
+				const fieldName = schema?.[section];
+
+				if (!fieldName) {
+					return undefined;
+				}
+
+				try {
+					return getLocalizedValue(item, fieldName)?.value;
+				}
+				catch {
+					return undefined;
+				}
+			},
 			items,
 			loadData: async () => {
 				await loadDataRef.current();
@@ -245,10 +277,18 @@ export default function ClientExtensionView({
 					total: totalCount,
 				};
 			},
+			locale: Liferay.ThemeDisplay.getBCP47LanguageId(),
 			schema,
 			selection:
 				selectable && selectionType
 					? {
+							isSelected: (item) =>
+								isItemSelected({
+									allItemsSelectedActive,
+									item,
+									selectedItemsKey,
+									selectedItemsValue,
+								}),
 							itemsKey: selectedItemsKey,
 							selectedValues: selectedItemsValue ?? [],
 							toggleItem: (item) =>
@@ -264,6 +304,8 @@ export default function ClientExtensionView({
 				contextRef.current.patchItem(item, patch, options),
 		}),
 		[
+			allItemsSelectedActive,
+			config,
 			items,
 			schema,
 			selectable,

@@ -309,6 +309,7 @@ export type ISchema =
 
 export interface IView {
 	component?: any;
+	configuration?: Readonly<Record<string, unknown>>;
 	contentRenderer?: string;
 	contentRendererClientExtension?: boolean;
 	contentRendererModuleURL?: string;

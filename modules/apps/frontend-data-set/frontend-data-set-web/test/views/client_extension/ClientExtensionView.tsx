@@ -356,6 +356,7 @@ describe('ClientExtensionView page loading', () => {
 		items: [{id: 3, name: 'Sample3'}],
 		lastPage: 2,
 		page: 2,
+		stale: false,
 		totalCount: 3,
 	};
 
@@ -430,9 +431,20 @@ describe('ClientExtensionView page loading', () => {
 			items: PAGE.items,
 			lastPage: 2,
 			page: 2,
+			stale: false,
 			total: 3,
 		});
 		expect(getLastArgs(update).items).toEqual(ITEMS);
+	});
+
+	it('tells the client extension when a page is stale', async () => {
+		const requestPage = jest.fn().mockResolvedValue({...PAGE, stale: true});
+
+		const {update} = renderPageView({requestPage});
+
+		const page = await getLastArgs(update).loadPage(2);
+
+		expect(page.stale).toBe(true);
 	});
 
 	it('lets the client extension ask for a page size of its own', async () => {
@@ -616,5 +628,170 @@ describe('ClientExtensionView item updates and actions', () => {
 		expect(onClick).toHaveBeenCalledWith(
 			expect.objectContaining({itemData: UPDATABLE_ITEM})
 		);
+	});
+
+	describe('the info panel action', () => {
+		const renderInfoPanelView = (selectedItemsValue: Array<unknown>) => {
+			const onItemSelectionChange = jest.fn();
+			const update = jest.fn();
+
+			const ClientExtensionView = getClientExtensionViewComponent(
+				jest.fn(() => ({destroy, update})),
+				`default from ${MODULE_URL}`
+			);
+
+			render(
+				<FrontendDataSetContext.Provider
+					value={
+						{
+							infoPanelOpen: false,
+							itemsActions: [
+								{label: 'View info', target: 'infoPanel'},
+							],
+							loadData: jest.fn(),
+							onInfoPanelToggleButtonClick: jest.fn(),
+							selectable: true,
+							selectedItemsKey: 'id',
+							selectedItemsValue,
+						} as any
+					}
+				>
+					<ClientExtensionView
+						items={[UPDATABLE_ITEM]}
+						onItemSelectionChange={onItemSelectionChange}
+					/>
+				</FrontendDataSetContext.Provider>
+			);
+
+			const args: FDSVisualizationModeArgs =
+				update.mock.calls[update.mock.calls.length - 1][0];
+
+			args.getItemActions(UPDATABLE_ITEM)[0].execute();
+
+			return onItemSelectionChange;
+		};
+
+		it('selects the item when it is not selected', () => {
+			const onItemSelectionChange = renderInfoPanelView([]);
+
+			expect(onItemSelectionChange).toHaveBeenCalledWith(UPDATABLE_ITEM);
+		});
+
+		it('keeps the item selected when it already is', () => {
+			const onItemSelectionChange = renderInfoPanelView([1]);
+
+			expect(onItemSelectionChange).not.toHaveBeenCalled();
+		});
+	});
+});
+
+describe('ClientExtensionView item identity, values and configuration', () => {
+	const renderArgsView = ({
+		allItemsSelectedActive = false,
+		configuration,
+		selectable = true,
+		selectedItemsValue = [],
+	}: {
+		allItemsSelectedActive?: boolean;
+		configuration?: Record<string, unknown>;
+		selectable?: boolean;
+		selectedItemsValue?: Array<unknown>;
+	} = {}) => {
+		const update = jest.fn();
+		const visualizationMode = jest.fn(() => ({destroy, update}));
+
+		const ClientExtensionView = getClientExtensionViewComponent(
+			visualizationMode,
+			`default from ${MODULE_URL}`
+		);
+
+		render(
+			<FrontendDataSetContext.Provider
+				value={
+					{
+						allItemsSelectedActive,
+						loadData: jest.fn(),
+						selectable,
+						selectedItemsKey: 'id',
+						selectedItemsValue,
+						selectionType: 'multiple',
+					} as any
+				}
+			>
+				<ClientExtensionView
+					configuration={configuration}
+					items={[]}
+					onItemSelectionChange={jest.fn()}
+					schema={{
+						owner: 'author.name',
+						title: 'title',
+					}}
+				/>
+			</FrontendDataSetContext.Provider>
+		);
+
+		const args: FDSVisualizationModeArgs =
+			update.mock.calls[update.mock.calls.length - 1][0];
+
+		return args;
+	};
+
+	it('gives the key of an item even when the items cannot be selected', () => {
+		const args = renderArgsView({selectable: false});
+
+		expect(args.selection).toBeUndefined();
+		expect(args.getItemKey({id: 7})).toBe(7);
+	});
+
+	it('tells which items are selected', () => {
+		const args = renderArgsView({selectedItemsValue: [1, '2']});
+
+		expect(args.selection?.isSelected({id: 1})).toBe(true);
+		expect(args.selection?.isSelected({id: 2})).toBe(true);
+		expect(args.selection?.isSelected({id: 3})).toBe(false);
+	});
+
+	it('reads the value of a section of the schema, nested or localized', () => {
+		const args = renderArgsView();
+
+		expect(
+			args.getItemValue(
+				{
+					author: {name: 'Ana'},
+					title: 'Hello',
+				},
+				'owner'
+			)
+		).toBe('Ana');
+
+		expect(args.getItemValue({title: 'Hello'}, 'title')).toBe('Hello');
+		expect(args.getItemValue({title: 'Hello'}, 'unmapped')).toBeUndefined();
+		expect(args.getItemValue({}, 'owner')).toBeUndefined();
+	});
+
+	it('hands the configuration and the language of the user', () => {
+		const args = renderArgsView({
+			configuration: {
+				columns: ['Todo', 'Done'],
+				sectionFields: {title: 'name'},
+			},
+		});
+
+		expect(args.config).toEqual({columns: ['Todo', 'Done']});
+		expect(args.locale).toBe(Liferay.ThemeDisplay.getBCP47LanguageId());
+	});
+
+	it('has no configuration when the view only maps its sections', () => {
+		const args = renderArgsView({
+			configuration: {sectionFields: {title: 'name'}},
+		});
+
+		expect(args.config).toBeUndefined();
+	});
+
+	it('tells every item is selected when all of them are', () => {
+		const args = renderArgsView({allItemsSelectedActive: true});
+
+		expect(args.selection?.isSelected({id: 99})).toBe(true);
 	});
 });
