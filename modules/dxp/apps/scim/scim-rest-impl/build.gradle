@@ -1,5 +1,5 @@
 dependencies {
-	compileInclude group: "org.json.wso2", name: "json", version: "3.0.0.wso2v1"
+	compileInclude group: "com.liferay", name: "org.json", version: "20260814.LIFERAY-PATCHED-1"
 	compileInclude group: "org.wso2.charon", name: "org.wso2.charon3.core", version: "4.0.7"
 	compileInclude group: "org.wso2.charon", name: "org.wso2.charon3.utils", version: "4.0.7"
 	compileOnly group: "com.liferay", name: "biz.aQute.bnd.annotation", version: "4.2.0.LIFERAY-PATCHED-2"
@@ -31,10 +31,4 @@ dependencies {
 	compileOnly project(":core:petra:petra-sql-dsl-api")
 	compileOnly project(":core:petra:petra-string")
 	compileOnly project(":dxp:apps:scim:scim-rest-api")
-}
-
-repositories {
-	maven {
-		url "https://maven.wso2.org/nexus/content/repositories/releases/"
-	}
 }
