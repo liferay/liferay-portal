@@ -1537,6 +1537,50 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testScreenNavigationEntryKey() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"ScreenNavigationEntryKey1.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyCategory.testjava"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"ScreenNavigationEntryKey2.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyBase2.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyCategory.testjava"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"ScreenNavigationEntryKey3.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyCategory.testjava"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"ScreenNavigationEntryKey4.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyCategory.testjava"
+			));
+		test(
+			SourceProcessorTestParameters.create(
+				"ScreenNavigationEntryKey5.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyBase1.testjava"
+			));
+		test("ScreenNavigationEntryKey6.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"ScreenNavigationEntryKey7.testjava"
+			).addDependentFileName(
+				"ScreenNavigationEntryKeyCategory.testjava"
+			));
+		test("ScreenNavigationEntryKey8.testjava");
+	}
+
+	@Test
 	public void testSealedModifierUsage() throws Exception {
 		test(
 			"SealedModifierUsage.testjava",
