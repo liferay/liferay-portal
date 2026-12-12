@@ -47,19 +47,7 @@ public class ConfigurationImpl implements Configuration {
 
 	@Override
 	public boolean contains(String key) {
-		Object value = _configurationCache.get(key);
-
-		if (value == null) {
-			value = _classLoaderAggregateProperties.getProperty(key);
-
-			if (value == null) {
-				value = _nullValue;
-			}
-
-			_configurationCache.put(key, value);
-		}
-
-		if (value == _nullValue) {
+		if (get(key) == null) {
 			return false;
 		}
 
