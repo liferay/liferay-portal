@@ -35,7 +35,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.Time;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.search.test.util.HitsAssert;
@@ -166,7 +166,7 @@ public abstract class BaseCalendarIndexerTestCase {
 
 		SearchContext searchContext = getSearchContext(keywords, locale);
 
-		searchRequestBuilderFactory.builder(
+		new SearchRequestBuilder(
 			searchContext
 		).fetchSourceIncludes(
 			new String[] {"*_sortable"}
@@ -203,9 +203,6 @@ public abstract class BaseCalendarIndexerTestCase {
 
 	@Inject
 	protected SearchEngineHelper searchEngineHelper;
-
-	@Inject
-	protected SearchRequestBuilderFactory searchRequestBuilderFactory;
 
 	protected User user;
 

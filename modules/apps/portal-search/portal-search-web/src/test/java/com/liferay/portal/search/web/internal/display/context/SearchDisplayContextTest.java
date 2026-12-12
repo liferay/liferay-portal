@@ -20,8 +20,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upgrade.MockPortletPreferences;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.summary.SummaryBuilderFactory;
@@ -117,8 +115,6 @@ public class SearchDisplayContextTest {
 	protected PortletURLFactory portletURLFactory = Mockito.mock(
 		PortletURLFactory.class);
 	protected RenderRequest renderRequest = Mockito.mock(RenderRequest.class);
-	protected SearchRequestBuilderFactory searchRequestBuilderFactory =
-		new SearchRequestBuilderFactoryImpl();
 	protected SearchResponse searchResponse = Mockito.mock(
 		SearchResponse.class);
 	protected Searcher searcher = Mockito.mock(Searcher.class);
@@ -242,8 +238,7 @@ public class SearchDisplayContextTest {
 		return new SearchDisplayContext(
 			renderRequest, portletPreferences, _createPortal(renderRequest),
 			Mockito.mock(Language.class), searcher, portletURLFactory,
-			Mockito.mock(SummaryBuilderFactory.class),
-			searchRequestBuilderFactory, _createJSONFactory());
+			Mockito.mock(SummaryBuilderFactory.class), _createJSONFactory());
 	}
 
 	private ThemeDisplay _createThemeDisplay() throws Exception {

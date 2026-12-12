@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
-import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.solr8.internal.SolrIndexSearcher;
 import com.liferay.portal.search.solr8.internal.SolrIndexWriter;
 import com.liferay.portal.search.solr8.internal.SolrQuerySuggester;
@@ -150,9 +149,6 @@ public class SolrIndexingFixture implements IndexingFixture {
 			createSolrQuerySuggester(solrClientManager));
 		ReflectionTestUtil.setFieldValue(
 			solrIndexSearcher, "_searchEngineAdapter", searchEngineAdapter);
-		ReflectionTestUtil.setFieldValue(
-			solrIndexSearcher, "_searchRequestBuilderFactory",
-			new SearchRequestBuilderFactoryImpl());
 
 		return solrIndexSearcher;
 	}

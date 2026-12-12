@@ -8,7 +8,6 @@ package com.liferay.portal.search.web.internal.search.request;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
@@ -24,13 +23,11 @@ public class SearchRequestImpl {
 
 	public SearchRequestImpl(
 		SearchContextBuilder searchContextBuilder,
-		SearchContainerBuilder searchContainerBuilder, Searcher searcher,
-		SearchRequestBuilderFactory searchRequestBuilderFactory) {
+		SearchContainerBuilder searchContainerBuilder, Searcher searcher) {
 
 		_searchContextBuilder = searchContextBuilder;
 		_searchContainerBuilder = searchContainerBuilder;
 		_searcher = searcher;
-		_searchRequestBuilderFactory = searchRequestBuilderFactory;
 	}
 
 	public void addSearchSettingsContributor(
@@ -48,8 +45,8 @@ public class SearchRequestImpl {
 	public SearchResponseImpl search() {
 		SearchContext searchContext = _buildSearchContext();
 
-		SearchRequestBuilder searchRequestBuilder =
-			_searchRequestBuilderFactory.builder(searchContext);
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
+			searchContext);
 
 		searchRequestBuilder.fetchSource(true);
 
@@ -125,7 +122,6 @@ public class SearchRequestImpl {
 
 	private final SearchContainerBuilder _searchContainerBuilder;
 	private final SearchContextBuilder _searchContextBuilder;
-	private final SearchRequestBuilderFactory _searchRequestBuilderFactory;
 	private final Set<SearchSettingsContributor> _searchSettingsContributors =
 		new HashSet<>();
 	private final Searcher _searcher;

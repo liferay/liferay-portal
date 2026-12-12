@@ -33,7 +33,6 @@ import com.liferay.portal.search.engine.adapter.search.CountSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.CountSearchResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponseBuilder;
@@ -383,8 +382,8 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 	}
 
 	private SearchRequest _getSearchRequest(SearchContext searchContext) {
-		SearchRequestBuilder searchRequestBuilder =
-			_searchRequestBuilderFactory.builder(searchContext);
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
+			searchContext);
 
 		return searchRequestBuilder.build();
 	}
@@ -400,9 +399,6 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 
 	@Reference(target = "(search.engine.impl=Solr)")
 	private SearchEngineAdapter _searchEngineAdapter;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	private volatile SolrConfiguration _solrConfiguration;
 

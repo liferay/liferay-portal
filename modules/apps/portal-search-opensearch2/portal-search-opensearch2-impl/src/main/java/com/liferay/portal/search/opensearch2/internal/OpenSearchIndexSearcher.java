@@ -45,7 +45,6 @@ import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.opensearch2.configuration.DeepPaginationConfiguration;
 import com.liferay.portal.search.opensearch2.constants.OpenSearchSearchContextAttributes;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
@@ -513,16 +512,10 @@ public class OpenSearchIndexSearcher extends BaseIndexSearcher {
 	}
 
 	private SearchRequest _getSearchRequest(SearchContext searchContext) {
-		SearchRequestBuilder searchRequestBuilder = _getSearchRequestBuilder(
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
 			searchContext);
 
 		return searchRequestBuilder.build();
-	}
-
-	private SearchRequestBuilder _getSearchRequestBuilder(
-		SearchContext searchContext) {
-
-		return _searchRequestBuilderFactory.builder(searchContext);
 	}
 
 	private Integer _getTrackTotalHitsLimit(Integer trackTotalHitsLimit) {
@@ -825,9 +818,6 @@ public class OpenSearchIndexSearcher extends BaseIndexSearcher {
 
 	@Reference(target = "(search.engine.impl=OpenSearch)")
 	private SearchEngineAdapter _searchEngineAdapter;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Reference
 	private Sorts _sorts;

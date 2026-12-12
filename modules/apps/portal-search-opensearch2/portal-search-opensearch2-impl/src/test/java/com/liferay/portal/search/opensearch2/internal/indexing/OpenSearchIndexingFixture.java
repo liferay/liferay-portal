@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.opensearch2.configuration.OpenSearchConfiguration;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchIndexSearcher;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchIndexWriter;
@@ -223,9 +222,6 @@ public class OpenSearchIndexingFixture implements IndexingFixture {
 		ReflectionTestUtil.setFieldValue(
 			openSearchIndexSearcher, "_searchEngineAdapter",
 			searchEngineAdapter);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_searchRequestBuilderFactory",
-			new SearchRequestBuilderFactoryImpl());
 
 		return openSearchIndexSearcher;
 	}

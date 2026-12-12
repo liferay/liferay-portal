@@ -54,7 +54,6 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.search.aggregation.Aggregations;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
@@ -167,7 +166,7 @@ public class StructuredContentResourceImpl
 				searchContext.setGroupIds(new long[] {siteId});
 
 				SearchRequestBuilder searchRequestBuilder =
-					_searchRequestBuilderFactory.builder(searchContext);
+					new SearchRequestBuilder(searchContext);
 
 				AggregationUtil.processVulcanAggregation(
 					_aggregations, _ddmIndexer, searchRequestBuilder,
@@ -448,9 +447,6 @@ public class StructuredContentResourceImpl
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Reference
 	private Sorts _sorts;

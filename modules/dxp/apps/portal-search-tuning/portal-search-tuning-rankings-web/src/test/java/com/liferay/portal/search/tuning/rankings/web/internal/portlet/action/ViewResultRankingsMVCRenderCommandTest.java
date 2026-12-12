@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.search.tuning.rankings.index.RankingBuilderFactory;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -64,9 +63,6 @@ public class ViewResultRankingsMVCRenderCommandTest
 			_viewResultRankingsMVCRenderCommand, "searchEngineInformation",
 			_searchEngineInformation);
 		ReflectionTestUtil.setFieldValue(
-			_viewResultRankingsMVCRenderCommand, "searchRequestBuilderFactory",
-			_searchRequestBuilderFactory);
-		ReflectionTestUtil.setFieldValue(
 			_viewResultRankingsMVCRenderCommand, "sorts", _sorts);
 	}
 
@@ -108,8 +104,6 @@ public class ViewResultRankingsMVCRenderCommandTest
 		RenderResponse.class);
 	private final SearchEngineInformation _searchEngineInformation =
 		Mockito.mock(SearchEngineInformation.class);
-	private final SearchRequestBuilderFactory _searchRequestBuilderFactory =
-		Mockito.mock(SearchRequestBuilderFactory.class);
 	private final Sorts _sorts = Mockito.mock(Sorts.class);
 	private ViewResultRankingsMVCRenderCommand
 		_viewResultRankingsMVCRenderCommand;

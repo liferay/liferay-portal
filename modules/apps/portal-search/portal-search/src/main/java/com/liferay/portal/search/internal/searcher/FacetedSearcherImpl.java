@@ -27,8 +27,8 @@ import com.liferay.portal.search.internal.indexer.helper.AddSearchKeywordsQueryC
 import com.liferay.portal.search.internal.indexer.helper.PostProcessSearchQueryContributorHelper;
 import com.liferay.portal.search.internal.indexer.helper.PreFilterContributorHelper;
 import com.liferay.portal.search.internal.searcher.helper.IndexSearcherHelper;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -50,8 +50,7 @@ public class FacetedSearcherImpl
 		PostProcessSearchQueryContributorHelper
 			postProcessSearchQueryContributorHelper,
 		PreFilterContributorHelper preFilterContributorHelper,
-		SearchableAssetClassNamesProvider searchableAssetClassNamesProvider,
-		SearchRequestBuilderFactory searchRequestBuilderFactory) {
+		SearchableAssetClassNamesProvider searchableAssetClassNamesProvider) {
 
 		_addSearchKeywordsQueryContributorHelper =
 			addSearchKeywordsQueryContributorHelper;
@@ -62,7 +61,6 @@ public class FacetedSearcherImpl
 			postProcessSearchQueryContributorHelper;
 		_preFilterContributorHelper = preFilterContributorHelper;
 		_searchableAssetClassNamesProvider = searchableAssetClassNamesProvider;
-		_searchRequestBuilderFactory = searchRequestBuilderFactory;
 	}
 
 	@Override
@@ -230,7 +228,7 @@ public class FacetedSearcherImpl
 	}
 
 	private SearchRequest _getSearchRequest(SearchContext searchContext) {
-		return _searchRequestBuilderFactory.builder(
+		return new SearchRequestBuilder(
 			searchContext
 		).build();
 	}
@@ -267,7 +265,6 @@ public class FacetedSearcherImpl
 	private final PostProcessSearchQueryContributorHelper
 		_postProcessSearchQueryContributorHelper;
 	private final PreFilterContributorHelper _preFilterContributorHelper;
-	private final SearchRequestBuilderFactory _searchRequestBuilderFactory;
 	private final SearchableAssetClassNamesProvider
 		_searchableAssetClassNamesProvider;
 

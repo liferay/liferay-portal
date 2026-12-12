@@ -22,9 +22,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.configuration.DefaultSearchResultPermissionFilterConfiguration;
-import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.internal.permission.DefaultSearchResultPermissionFilter;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.test.util.indexing.BaseIndexingTestCase;
 import com.liferay.portal.search.test.util.indexing.DocumentCreationHelpers;
@@ -478,11 +476,8 @@ public abstract class BasePermissionFilteredPaginationTestCase
 		searchContext.setSorts(
 			new Sort(Field.PRIORITY, Sort.DOUBLE_TYPE, false));
 
-		SearchRequestBuilderFactory searchRequestBuilderFactory =
-			new SearchRequestBuilderFactoryImpl();
-
-		SearchRequestBuilder searchRequestBuilder =
-			searchRequestBuilderFactory.builder(searchContext);
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
+			searchContext);
 
 		searchRequestBuilder.from(from);
 		searchRequestBuilder.size(size);

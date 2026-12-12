@@ -36,7 +36,7 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.test.rule.Inject;
@@ -197,7 +197,7 @@ public class FileResolutionContentDashboardItemFilterProviderTest {
 
 	private SearchResponse _getSearchResponse(SearchContext searchContext) {
 		return _searcher.search(
-			_searchRequestBuilderFactory.builder(
+			new SearchRequestBuilder(
 				searchContext
 			).emptySearchEnabled(
 				true
@@ -236,9 +236,6 @@ public class FileResolutionContentDashboardItemFilterProviderTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
-
-	@Inject
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Inject
 	private Searcher _searcher;

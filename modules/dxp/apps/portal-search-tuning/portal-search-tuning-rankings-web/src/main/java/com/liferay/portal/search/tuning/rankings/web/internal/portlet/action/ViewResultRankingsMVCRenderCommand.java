@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.search.tuning.rankings.index.RankingBuilderFactory;
 import com.liferay.portal.search.tuning.rankings.index.name.RankingIndexNameBuilder;
@@ -75,9 +74,6 @@ public class ViewResultRankingsMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	protected SearchEngineInformation searchEngineInformation;
-
-	@Reference
-	protected SearchRequestBuilderFactory searchRequestBuilderFactory;
 
 	@Reference
 	protected Sorts sorts;

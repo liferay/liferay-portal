@@ -63,8 +63,8 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.query.QueriesUtil;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.sort.FieldSort;
@@ -538,7 +538,7 @@ public class AssetHelperImpl implements AssetHelper {
 		_prepareSearchContext(assetEntryQueries, end, searchContext, start);
 
 		SearchResponse searchResponse = _searcher.search(
-			_searchRequestBuilderFactory.builder(
+			new SearchRequestBuilder(
 				searchContext
 			).emptySearchEnabled(
 				true
@@ -621,7 +621,7 @@ public class AssetHelperImpl implements AssetHelper {
 		_prepareSearchContext(assetEntryQueries, end, searchContext, start);
 
 		SearchResponse searchResponse = _searcher.search(
-			_searchRequestBuilderFactory.builder(
+			new SearchRequestBuilder(
 				searchContext
 			).emptySearchEnabled(
 				true
@@ -850,7 +850,7 @@ public class AssetHelperImpl implements AssetHelper {
 			searchContext.setLike(true);
 		}
 
-		_searchRequestBuilderFactory.builder(
+		new SearchRequestBuilder(
 			searchContext
 		).emptySearchEnabled(
 			true
@@ -881,9 +881,6 @@ public class AssetHelperImpl implements AssetHelper {
 
 	@Reference
 	private PortletLocalService _portletLocalService;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Reference
 	private Searcher _searcher;

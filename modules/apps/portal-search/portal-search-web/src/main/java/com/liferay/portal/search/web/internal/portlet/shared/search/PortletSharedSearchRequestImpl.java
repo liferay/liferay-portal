@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.web.internal.display.context.PortletRequestThemeDisplaySupplier;
 import com.liferay.portal.search.web.internal.display.context.ThemeDisplaySupplier;
@@ -110,9 +109,6 @@ public class PortletSharedSearchRequestImpl
 	protected PortletSharedRequestHelper portletSharedRequestHelper;
 
 	@Reference
-	protected SearchRequestBuilderFactory searchRequestBuilderFactory;
-
-	@Reference
 	protected Searcher searcher;
 
 	private SearchContainer<Document> _buildSearchContainer(
@@ -171,8 +167,7 @@ public class PortletSharedSearchRequestImpl
 				searchSettings, renderRequest);
 
 		return new SearchRequestImpl(
-			searchContextBuilder, searchContainerBuilder, searcher,
-			searchRequestBuilderFactory);
+			searchContextBuilder, searchContainerBuilder, searcher);
 	}
 
 	private <T> T _executeOnlyOnce(

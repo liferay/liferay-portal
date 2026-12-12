@@ -15,7 +15,6 @@ import com.liferay.portal.search.internal.indexer.helper.AddSearchKeywordsQueryC
 import com.liferay.portal.search.internal.indexer.helper.PostProcessSearchQueryContributorHelper;
 import com.liferay.portal.search.internal.indexer.helper.PreFilterContributorHelper;
 import com.liferay.portal.search.internal.searcher.helper.IndexSearcherHelper;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -32,7 +31,7 @@ public class FacetedSearcherManagerImpl implements FacetedSearcherManager {
 			addSearchKeywordsQueryContributorHelper,
 			expandoQueryContributorHelper, indexerRegistry, indexSearcherHelper,
 			postProcessSearchQueryContributorHelper, preFilterContributorHelper,
-			searchableAssetClassNamesProvider, searchRequestBuilderFactory);
+			searchableAssetClassNamesProvider);
 	}
 
 	@Reference
@@ -56,9 +55,6 @@ public class FacetedSearcherManagerImpl implements FacetedSearcherManager {
 
 	@Reference
 	protected PreFilterContributorHelper preFilterContributorHelper;
-
-	@Reference
-	protected SearchRequestBuilderFactory searchRequestBuilderFactory;
 
 	@Reference
 	protected SearchableAssetClassNamesProvider

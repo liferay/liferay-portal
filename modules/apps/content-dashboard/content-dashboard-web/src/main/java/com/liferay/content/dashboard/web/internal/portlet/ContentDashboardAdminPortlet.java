@@ -36,7 +36,6 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.search.aggregation.Aggregations;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.sharing.display.context.util.SharingJavaScriptFactory;
 
@@ -103,8 +102,7 @@ public class ContentDashboardAdminPortlet extends MVCPortlet {
 				ContentDashboardSearchRequestBuilderUtil.builder(
 					_contentDashboardItemFactoryRegistry,
 					_infoSearchClassMapperRegistry,
-					contentDashboardSearchContextBuilder.build(),
-					_searchRequestBuilderFactory),
+					contentDashboardSearchContextBuilder.build()),
 				_searcher);
 
 		LiferayPortletRequest liferayPortletRequest =
@@ -119,7 +117,7 @@ public class ContentDashboardAdminPortlet extends MVCPortlet {
 					_contentDashboardItemFactoryRegistry,
 					_contentDashboardItemFilterProviderRegistry,
 					_infoSearchClassMapperRegistry, _portal, renderRequest,
-					renderResponse, _searchRequestBuilderFactory, _searcher);
+					renderResponse, _searcher);
 
 		SearchContainer<ContentDashboardItem<?>> searchContainer =
 			contentDashboardItemSearchContainerFactory.create();
@@ -223,9 +221,6 @@ public class ContentDashboardAdminPortlet extends MVCPortlet {
 
 	@Reference
 	private Portal _portal;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Reference
 	private Searcher _searcher;

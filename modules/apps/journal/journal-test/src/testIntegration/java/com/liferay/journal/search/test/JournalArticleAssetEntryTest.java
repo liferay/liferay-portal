@@ -44,7 +44,6 @@ import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.test.util.IndexerFixture;
 import com.liferay.portal.search.test.util.SearchContextTestUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -118,8 +117,7 @@ public class JournalArticleAssetEntryTest {
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
 
-		_indexerFixture = new IndexerFixture<>(
-			JournalArticle.class, _searchRequestBuilderFactory);
+		_indexerFixture = new IndexerFixture<>(JournalArticle.class);
 	}
 
 	@Test
@@ -505,8 +503,5 @@ public class JournalArticleAssetEntryTest {
 
 	@Inject
 	private Portal _portal;
-
-	@Inject
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 }

@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.test.util.HitsAssert;
@@ -28,12 +27,8 @@ import java.util.Objects;
  */
 public class DLSearchFixture {
 
-	public DLSearchFixture(
-		IndexerRegistry indexerRegistry,
-		SearchRequestBuilderFactory searchRequestBuilderFactory) {
-
+	public DLSearchFixture(IndexerRegistry indexerRegistry) {
 		_indexerRegistry = indexerRegistry;
-		_searchRequestBuilderFactory = searchRequestBuilderFactory;
 	}
 
 	public SearchContext getSearchContext(String keywords, Locale locale)
@@ -67,8 +62,8 @@ public class DLSearchFixture {
 
 		SearchContext searchContext = getSearchContext(keywords, locale);
 
-		SearchRequestBuilder searchRequestBuilder =
-			_searchRequestBuilderFactory.builder(searchContext);
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
+			searchContext);
 
 		searchRequestBuilder.fetchSource(true);
 
@@ -111,7 +106,6 @@ public class DLSearchFixture {
 	private Group _group;
 	private Indexer<?> _indexer;
 	private final IndexerRegistry _indexerRegistry;
-	private final SearchRequestBuilderFactory _searchRequestBuilderFactory;
 	private User _user;
 
 }

@@ -30,7 +30,6 @@ import com.liferay.portal.search.elasticsearch8.internal.search.engine.adapter.E
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.test.util.indexing.IndexingFixture;
 import com.liferay.portal.util.LocalizationImpl;
 
@@ -258,9 +257,6 @@ public class ElasticsearchIndexingFixture implements IndexingFixture {
 		ReflectionTestUtil.setFieldValue(
 			elasticsearchIndexSearcher, "_searchEngineAdapter",
 			searchEngineAdapter);
-		ReflectionTestUtil.setFieldValue(
-			elasticsearchIndexSearcher, "_searchRequestBuilderFactory",
-			new SearchRequestBuilderFactoryImpl());
 
 		return elasticsearchIndexSearcher;
 	}

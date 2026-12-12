@@ -62,7 +62,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.StringEntityField;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.sort.FieldSort;
 import com.liferay.portal.search.sort.SortOrder;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -201,7 +201,7 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 				Field.ENTRY_CLASS_PK),
 			searchContext -> {
 				if (sorts != null) {
-					_searchRequestBuilderFactory.builder(
+					new SearchRequestBuilder(
 						searchContext
 					).sorts(
 						_getSearchSorts(ddlRecordSet.getDDMStructure(), sorts)
@@ -602,9 +602,6 @@ public class DataRecordResourceImpl extends BaseDataRecordResourceImpl {
 
 	@Reference
 	private Portal _portal;
-
-	@Reference
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Reference
 	private SPIDDMFormRuleConverter _spiDDMFormRuleConverter;

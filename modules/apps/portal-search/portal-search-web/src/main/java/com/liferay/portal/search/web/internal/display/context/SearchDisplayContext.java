@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.constants.SearchContextAttributes;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
@@ -71,7 +70,6 @@ public class SearchDisplayContext {
 			Portal portal, Language language, Searcher searcher,
 			PortletURLFactory portletURLFactory,
 			SummaryBuilderFactory summaryBuilderFactory,
-			SearchRequestBuilderFactory searchRequestBuilderFactory,
 			JSONFactory jsonFactory)
 		throws PortletException {
 
@@ -152,7 +150,7 @@ public class SearchDisplayContext {
 
 		SearchRequestImpl searchRequestImpl = new SearchRequestImpl(
 			() -> searchContext, searchContainerOptions -> searchContainer,
-			searcher, searchRequestBuilderFactory);
+			searcher);
 
 		searchRequestImpl.addSearchSettingsContributor(
 			this::_contributeSearchSettings);

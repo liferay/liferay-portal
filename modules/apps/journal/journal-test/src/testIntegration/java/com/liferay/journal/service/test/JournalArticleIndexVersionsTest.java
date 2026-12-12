@@ -37,7 +37,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.test.rule.SearchTestRule;
@@ -355,7 +355,7 @@ public class JournalArticleIndexVersionsTest {
 		searchContext.setGroupIds(new long[] {_group.getGroupId()});
 
 		SearchResponse searchResponse = _searcher.search(
-			_searchRequestBuilderFactory.builder(
+			new SearchRequestBuilder(
 				searchContext
 			).emptySearchEnabled(
 				true
@@ -472,9 +472,6 @@ public class JournalArticleIndexVersionsTest {
 
 	private boolean _originalExpireAllArticleVersionsEnabled;
 	private boolean _originalIndexAllArticleVersionsEnabled;
-
-	@Inject
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Inject
 	private Searcher _searcher;

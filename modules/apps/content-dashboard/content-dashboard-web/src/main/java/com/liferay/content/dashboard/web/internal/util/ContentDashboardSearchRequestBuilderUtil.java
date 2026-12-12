@@ -11,7 +11,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 
 /**
@@ -22,8 +21,7 @@ public class ContentDashboardSearchRequestBuilderUtil {
 	public static SearchRequestBuilder builder(
 		ContentDashboardItemFactoryRegistry contentDashboardItemFactoryRegistry,
 		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
-		SearchContext searchContext,
-		SearchRequestBuilderFactory searchRequestBuilderFactory) {
+		SearchContext searchContext) {
 
 		if (ArrayUtil.isEmpty(searchContext.getEntryClassNames())) {
 			searchContext.setEntryClassNames(
@@ -44,7 +42,7 @@ public class ContentDashboardSearchRequestBuilderUtil {
 					String.class));
 		}
 
-		return searchRequestBuilderFactory.builder(
+		return new SearchRequestBuilder(
 			searchContext
 		).emptySearchEnabled(
 			true

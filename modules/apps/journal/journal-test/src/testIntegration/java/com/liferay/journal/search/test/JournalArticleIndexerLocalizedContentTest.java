@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.search.test.util.FieldValuesAssert;
@@ -67,8 +66,7 @@ public class JournalArticleIndexerLocalizedContentTest {
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
 
-		_indexerFixture = new IndexerFixture<>(
-			JournalArticle.class, _searchRequestBuilderFactory);
+		_indexerFixture = new IndexerFixture<>(JournalArticle.class);
 
 		_journalArticleSearchFixture = new JournalArticleSearchFixture(
 			_ddmStructureLocalService, _journalArticleLocalService, _portal);
@@ -417,8 +415,5 @@ public class JournalArticleIndexerLocalizedContentTest {
 
 	@Inject
 	private Portal _portal;
-
-	@Inject
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 }

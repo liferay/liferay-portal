@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 
@@ -55,16 +54,14 @@ public class ContentDashboardItemSearchContainerFactory {
 			contentDashboardItemFilterProviderRegistry,
 		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
 		Portal portal, PortletRequest portletRequest,
-		PortletResponse portletResponse,
-		SearchRequestBuilderFactory searchRequestBuilderFactory,
-		Searcher searcher) {
+		PortletResponse portletResponse, Searcher searcher) {
 
 		return new ContentDashboardItemSearchContainerFactory(
 			assetCategoryLocalService, assetVocabularyLocalService,
 			contentDashboardItemFactoryRegistry,
 			contentDashboardItemFilterProviderRegistry,
 			infoSearchClassMapperRegistry, portal, portletRequest,
-			portletResponse, searchRequestBuilderFactory, searcher);
+			portletResponse, searcher);
 	}
 
 	public SearchContainer<ContentDashboardItem<?>> create()
@@ -86,9 +83,7 @@ public class ContentDashboardItemSearchContainerFactory {
 			contentDashboardItemFilterProviderRegistry,
 		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
 		Portal portal, PortletRequest portletRequest,
-		PortletResponse portletResponse,
-		SearchRequestBuilderFactory searchRequestBuilderFactory,
-		Searcher searcher) {
+		PortletResponse portletResponse, Searcher searcher) {
 
 		_assetCategoryLocalService = assetCategoryLocalService;
 		_assetVocabularyLocalService = assetVocabularyLocalService;
@@ -100,7 +95,6 @@ public class ContentDashboardItemSearchContainerFactory {
 		_portal = portal;
 		_portletRequest = portletRequest;
 		_portletResponse = portletResponse;
-		_searchRequestBuilderFactory = searchRequestBuilderFactory;
 		_searcher = searcher;
 
 		_locale = portal.getLocale(portletRequest);
@@ -191,8 +185,7 @@ public class ContentDashboardItemSearchContainerFactory {
 		return _searcher.search(
 			ContentDashboardSearchRequestBuilderUtil.builder(
 				_contentDashboardItemFactoryRegistry,
-				_infoSearchClassMapperRegistry, searchContext,
-				_searchRequestBuilderFactory
+				_infoSearchClassMapperRegistry, searchContext
 			).build());
 	}
 
@@ -265,7 +258,6 @@ public class ContentDashboardItemSearchContainerFactory {
 	private final Portal _portal;
 	private final PortletRequest _portletRequest;
 	private final PortletResponse _portletResponse;
-	private final SearchRequestBuilderFactory _searchRequestBuilderFactory;
 	private final Searcher _searcher;
 
 }

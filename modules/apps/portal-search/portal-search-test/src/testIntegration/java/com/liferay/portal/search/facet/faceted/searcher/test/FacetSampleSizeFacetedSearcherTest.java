@@ -34,7 +34,6 @@ import com.liferay.portal.search.facet.tag.AssetTagNamesFacetFactory;
 import com.liferay.portal.search.facet.type.AssetEntriesFacetFactory;
 import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.hits.SearchHits;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
@@ -273,16 +272,15 @@ public class FacetSampleSizeFacetedSearcherTest
 				ServiceContextTestUtil.getServiceContext());
 		}
 
-		SearchRequestBuilder searchRequestBuilder =
-			_searchRequestBuilderFactory.builder(
-				getSearchContextWithGroupIdsUnset(null)
-			).emptySearchEnabled(
-				true
-			).entryClassNames(
-				_objectDefinition.getClassName()
-			).facetSampleSize(
-				_DOCUMENTS_COUNT - 2
-			);
+		SearchRequestBuilder searchRequestBuilder = new SearchRequestBuilder(
+			getSearchContextWithGroupIdsUnset(null)
+		).emptySearchEnabled(
+			true
+		).entryClassNames(
+			_objectDefinition.getClassName()
+		).facetSampleSize(
+			_DOCUMENTS_COUNT - 2
+		);
 
 		String aggregationName = RandomTestUtil.randomString();
 
@@ -356,7 +354,7 @@ public class FacetSampleSizeFacetedSearcherTest
 	private SearchRequestBuilder _getSearchRequestBuilder(
 		Facet facet, Integer facetSampleSize, SearchContext searchContext) {
 
-		return _searchRequestBuilderFactory.builder(
+		return new SearchRequestBuilder(
 			searchContext
 		).facetSampleSize(
 			facetSampleSize
@@ -387,9 +385,6 @@ public class FacetSampleSizeFacetedSearcherTest
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
-
-	@Inject
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 	@Inject
 	private Searcher _searcher;

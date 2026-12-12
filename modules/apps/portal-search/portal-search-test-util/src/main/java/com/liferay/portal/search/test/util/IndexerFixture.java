@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 
 import java.io.Serializable;
@@ -28,15 +28,6 @@ import java.util.Map;
 public class IndexerFixture<T> {
 
 	public IndexerFixture(Class<T> clazz) {
-		this(clazz, null);
-	}
-
-	public IndexerFixture(
-		Class<T> clazz,
-		SearchRequestBuilderFactory searchRequestBuilderFactory) {
-
-		_searchRequestBuilderFactory = searchRequestBuilderFactory;
-
 		_indexer = IndexerRegistryUtil.getIndexer(clazz);
 	}
 
@@ -184,7 +175,7 @@ public class IndexerFixture<T> {
 				SearchContextTestUtil.getSearchContext(
 					TestPropsValues.getUserId(), keywords, locale);
 
-			_searchRequestBuilderFactory.builder(
+			new SearchRequestBuilder(
 				searchContext
 			).fetchSourceIncludes(
 				new String[] {"*_sortable"}
@@ -204,6 +195,5 @@ public class IndexerFixture<T> {
 	}
 
 	private final Indexer<T> _indexer;
-	private final SearchRequestBuilderFactory _searchRequestBuilderFactory;
 
 }
