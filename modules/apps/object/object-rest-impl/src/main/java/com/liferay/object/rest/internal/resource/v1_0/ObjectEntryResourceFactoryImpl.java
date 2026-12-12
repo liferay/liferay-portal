@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.FilterParserProvider;
 import com.liferay.portal.odata.sort.SortParserProvider;
@@ -31,7 +30,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.core.UriInfo;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -152,34 +150,6 @@ public class ObjectEntryResourceFactoryImpl
 		};
 	}
 
-	private static Function<InvocationHandler, ObjectEntryResource>
-		_getProxyProviderFunction() {
-
-		Class<?> proxyClass = ProxyUtil.getProxyClass(
-			ObjectEntryResource.class.getClassLoader(),
-			ObjectEntryResource.class);
-
-		try {
-			Constructor<ObjectEntryResource> constructor =
-				(Constructor<ObjectEntryResource>)proxyClass.getConstructor(
-					InvocationHandler.class);
-
-			return invocationHandler -> {
-				try {
-					return constructor.newInstance(invocationHandler);
-				}
-				catch (ReflectiveOperationException
-							reflectiveOperationException) {
-
-					throw new InternalError(reflectiveOperationException);
-				}
-			};
-		}
-		catch (NoSuchMethodException noSuchMethodException) {
-			throw new InternalError(noSuchMethodException);
-		}
-	}
-
 	private ObjectDefinition _fetchObjectDefinition(long companyId) {
 		Long objectDefinitionId = _objectDefinitionIds.get(companyId);
 
@@ -255,7 +225,9 @@ public class ObjectEntryResourceFactoryImpl
 	}
 
 	private static final Function<InvocationHandler, ObjectEntryResource>
-		_objectEntryResourceProxyProviderFunction = _getProxyProviderFunction();
+		_objectEntryResourceProxyProviderFunction =
+			ResourceProxyProviderFunctionUtil.getProxyProviderFunction(
+				ObjectEntryResource.class);
 
 	private final CompanyLocalService _companyLocalService;
 	private final PermissionCheckerFactory _defaultPermissionCheckerFactory;

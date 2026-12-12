@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.FilterParserProvider;
 import com.liferay.portal.odata.sort.SortParserProvider;
@@ -31,7 +30,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.core.UriInfo;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -157,34 +155,6 @@ public class CollaboratorResourceFactoryImpl
 		};
 	}
 
-	private static Function<InvocationHandler, CollaboratorResource>
-		_getProxyProviderFunction() {
-
-		Class<?> proxyClass = ProxyUtil.getProxyClass(
-			CollaboratorResource.class.getClassLoader(),
-			CollaboratorResource.class);
-
-		try {
-			Constructor<CollaboratorResource> constructor =
-				(Constructor<CollaboratorResource>)proxyClass.getConstructor(
-					InvocationHandler.class);
-
-			return invocationHandler -> {
-				try {
-					return constructor.newInstance(invocationHandler);
-				}
-				catch (ReflectiveOperationException
-							reflectiveOperationException) {
-
-					throw new InternalError(reflectiveOperationException);
-				}
-			};
-		}
-		catch (NoSuchMethodException noSuchMethodException) {
-			throw new InternalError(noSuchMethodException);
-		}
-	}
-
 	private ObjectDefinition _getObjectDefinition(long companyId) {
 		Long objectDefinitionId = _objectDefinitionIds.get(companyId);
 
@@ -279,7 +249,8 @@ public class CollaboratorResourceFactoryImpl
 
 		private static final Function<InvocationHandler, CollaboratorResource>
 			_collaboratorResourceProxyProviderFunction =
-				_getProxyProviderFunction();
+				ResourceProxyProviderFunctionUtil.getProxyProviderFunction(
+					CollaboratorResource.class);
 
 	}
 

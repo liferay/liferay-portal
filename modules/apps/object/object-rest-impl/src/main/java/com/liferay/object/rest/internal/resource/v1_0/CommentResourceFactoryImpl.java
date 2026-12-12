@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.FilterParserProvider;
 import com.liferay.portal.odata.sort.SortParserProvider;
@@ -28,7 +27,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.core.UriInfo;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -148,33 +146,6 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		};
 	}
 
-	private static Function<InvocationHandler, CommentResource>
-		_getProxyProviderFunction() {
-
-		Class<?> proxyClass = ProxyUtil.getProxyClass(
-			CommentResource.class.getClassLoader(), CommentResource.class);
-
-		try {
-			Constructor<CommentResource> constructor =
-				(Constructor<CommentResource>)proxyClass.getConstructor(
-					InvocationHandler.class);
-
-			return invocationHandler -> {
-				try {
-					return constructor.newInstance(invocationHandler);
-				}
-				catch (ReflectiveOperationException
-							reflectiveOperationException) {
-
-					throw new InternalError(reflectiveOperationException);
-				}
-			};
-		}
-		catch (NoSuchMethodException noSuchMethodException) {
-			throw new InternalError(noSuchMethodException);
-		}
-	}
-
 	private Object _invoke(
 			Method method, Object[] arguments, boolean checkPermissions,
 			HttpServletRequest httpServletRequest,
@@ -249,7 +220,9 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 	private static class ResourceProxyProviderFunctionHolder {
 
 		private static final Function<InvocationHandler, CommentResource>
-			_commentResourceProxyProviderFunction = _getProxyProviderFunction();
+			_commentResourceProxyProviderFunction =
+				ResourceProxyProviderFunctionUtil.getProxyProviderFunction(
+					CommentResource.class);
 
 	}
 
