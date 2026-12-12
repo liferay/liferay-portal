@@ -49,7 +49,6 @@ import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
-import com.liferay.portal.search.legacy.searcher.SearchResponseBuilderFactory;
 import com.liferay.portal.search.pit.PointInTime;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -116,7 +115,7 @@ public class ElasticsearchIndexSearcher extends BaseIndexSearcher {
 			SearchRequest searchRequest = _getSearchRequest(searchContext);
 
 			SearchResponseBuilder searchResponseBuilder =
-				_getSearchResponseBuilder(searchContext);
+				new SearchResponseBuilder(searchContext);
 
 			Hits hits = null;
 
@@ -187,7 +186,7 @@ public class ElasticsearchIndexSearcher extends BaseIndexSearcher {
 			}
 
 			_populateResponse(
-				countSearchResponse, _getSearchResponseBuilder(searchContext));
+				countSearchResponse, new SearchResponseBuilder(searchContext));
 
 			return countSearchResponse.getCount();
 		}
@@ -471,12 +470,6 @@ public class ElasticsearchIndexSearcher extends BaseIndexSearcher {
 		SearchContext searchContext) {
 
 		return _searchRequestBuilderFactory.builder(searchContext);
-	}
-
-	private SearchResponseBuilder _getSearchResponseBuilder(
-		SearchContext searchContext) {
-
-		return _searchResponseBuilderFactory.builder(searchContext);
 	}
 
 	private Integer _getTrackTotalHitsLimit(Integer trackTotalHitsLimit) {
@@ -804,9 +797,6 @@ public class ElasticsearchIndexSearcher extends BaseIndexSearcher {
 
 	@Reference
 	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
-
-	@Reference
-	private SearchResponseBuilderFactory _searchResponseBuilderFactory;
 
 	@Reference
 	private Sorts _sorts;

@@ -19,7 +19,6 @@ import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
-import com.liferay.portal.search.internal.legacy.searcher.SearchResponseBuilderFactoryImpl;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.opensearch2.constants.OpenSearchSearchContextAttributes;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
@@ -289,9 +288,6 @@ public class OpenSearchIndexSearcherTest {
 		ReflectionTestUtil.setFieldValue(
 			openSearchIndexSearcher, "_searchRequestBuilderFactory",
 			searchRequestBuilderFactory);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_searchResponseBuilderFactory",
-			new SearchResponseBuilderFactoryImpl());
 
 		return openSearchIndexSearcher;
 	}

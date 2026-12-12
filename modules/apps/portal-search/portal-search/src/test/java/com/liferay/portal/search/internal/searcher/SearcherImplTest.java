@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.search.constants.SearchContextAttributes;
-import com.liferay.portal.search.internal.legacy.searcher.SearchResponseBuilderFactoryImpl;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -61,9 +60,6 @@ public class SearcherImplTest {
 
 		ReflectionTestUtil.setFieldValue(
 			_searcherImpl, "_indexerRegistry", _indexerRegistry);
-		ReflectionTestUtil.setFieldValue(
-			_searcherImpl, "_searchResponseBuilderFactory",
-			new SearchResponseBuilderFactoryImpl());
 	}
 
 	@Test

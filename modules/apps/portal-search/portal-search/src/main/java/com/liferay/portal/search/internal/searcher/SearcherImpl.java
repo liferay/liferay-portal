@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.internal.searcher.helper.IndexSearcherHelper;
-import com.liferay.portal.search.legacy.searcher.SearchResponseBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.SearchResponseBuilder;
@@ -64,9 +63,8 @@ public class SearcherImpl implements Searcher {
 	}
 
 	protected SearchResponse doSearch(SearchRequest searchRequest) {
-		SearchResponseBuilder searchResponseBuilder =
-			_searchResponseBuilderFactory.builder(
-				searchRequest.getSearchContext());
+		SearchResponseBuilder searchResponseBuilder = new SearchResponseBuilder(
+			searchRequest.getSearchContext());
 
 		SearchContext searchContext = searchRequest.getSearchContext();
 
@@ -306,9 +304,6 @@ public class SearcherImpl implements Searcher {
 
 	@Reference
 	private IndexerRegistry _indexerRegistry;
-
-	@Reference
-	private SearchResponseBuilderFactory _searchResponseBuilderFactory;
 
 	private ServiceTrackerMap<String, List<SearchRequestContributor>>
 		_serviceTrackerMap;

@@ -21,7 +21,6 @@ import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
-import com.liferay.portal.search.internal.legacy.searcher.SearchResponseBuilderFactoryImpl;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.test.util.indexing.DocumentFixture;
@@ -289,9 +288,6 @@ public class ElasticsearchIndexSearcherTest {
 		ReflectionTestUtil.setFieldValue(
 			elasticsearchIndexSearcher, "_searchEngineAdapter",
 			_searchEngineAdapter);
-		ReflectionTestUtil.setFieldValue(
-			elasticsearchIndexSearcher, "_searchResponseBuilderFactory",
-			new SearchResponseBuilderFactoryImpl());
 		ReflectionTestUtil.setFieldValue(
 			elasticsearchIndexSearcher, "_searchRequestBuilderFactory",
 			searchRequestBuilderFactory);

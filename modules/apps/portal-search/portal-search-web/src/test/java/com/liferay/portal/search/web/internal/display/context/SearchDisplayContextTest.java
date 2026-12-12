@@ -22,9 +22,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
-import com.liferay.portal.search.legacy.searcher.SearchResponseBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
-import com.liferay.portal.search.searcher.SearchResponseBuilder;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.constants.SearchPortletParameterNames;
@@ -81,7 +79,6 @@ public class SearchDisplayContextTest {
 		_setUpPortletURLFactory();
 		_setUpRenderRequest();
 		_setUpSearcher();
-		_setUpSearchResponseBuilderFactory();
 	}
 
 	@Test
@@ -124,10 +121,6 @@ public class SearchDisplayContextTest {
 		new SearchRequestBuilderFactoryImpl();
 	protected SearchResponse searchResponse = Mockito.mock(
 		SearchResponse.class);
-	protected SearchResponseBuilder searchResponseBuilder = Mockito.mock(
-		SearchResponseBuilder.class);
-	protected SearchResponseBuilderFactory searchResponseBuilderFactory =
-		Mockito.mock(SearchResponseBuilderFactory.class);
 	protected Searcher searcher = Mockito.mock(Searcher.class);
 	protected ThemeDisplay themeDisplay;
 
@@ -306,22 +299,6 @@ public class SearchDisplayContextTest {
 		).getParameter(
 			SearchPortletParameterNames.KEYWORDS
 		);
-	}
-
-	private void _setUpSearchResponseBuilderFactory() {
-		Mockito.doReturn(
-			searchResponseBuilder
-		).when(
-			searchResponseBuilderFactory
-		).builder(
-			Mockito.any()
-		);
-
-		Mockito.doReturn(
-			searchResponse
-		).when(
-			searchResponseBuilder
-		).build();
 	}
 
 	private void _setUpSearcher() throws Exception {

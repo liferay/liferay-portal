@@ -34,7 +34,6 @@ import com.liferay.portal.search.engine.adapter.search.CountSearchResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
-import com.liferay.portal.search.legacy.searcher.SearchResponseBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponseBuilder;
@@ -106,7 +105,7 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 			}
 
 			SearchResponseBuilder searchResponseBuilder =
-				_getSearchResponseBuilder(searchContext);
+				new SearchResponseBuilder(searchContext);
 
 			Hits hits = null;
 
@@ -198,7 +197,7 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 			}
 
 			populateResponse(
-				countSearchResponse, _getSearchResponseBuilder(searchContext));
+				countSearchResponse, new SearchResponseBuilder(searchContext));
 
 			return countSearchResponse.getCount();
 		}
@@ -390,12 +389,6 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 		return searchRequestBuilder.build();
 	}
 
-	private SearchResponseBuilder _getSearchResponseBuilder(
-		SearchContext searchContext) {
-
-		return _searchResponseBuilderFactory.builder(searchContext);
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		SolrIndexSearcher.class);
 
@@ -410,9 +403,6 @@ public class SolrIndexSearcher extends BaseIndexSearcher {
 
 	@Reference
 	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
-
-	@Reference
-	private SearchResponseBuilderFactory _searchResponseBuilderFactory;
 
 	private volatile SolrConfiguration _solrConfiguration;
 

@@ -31,7 +31,6 @@ import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderFactoryImpl;
-import com.liferay.portal.search.internal.legacy.searcher.SearchResponseBuilderFactoryImpl;
 import com.liferay.portal.search.test.util.indexing.IndexingFixture;
 import com.liferay.portal.util.LocalizationImpl;
 
@@ -262,9 +261,6 @@ public class ElasticsearchIndexingFixture implements IndexingFixture {
 		ReflectionTestUtil.setFieldValue(
 			elasticsearchIndexSearcher, "_searchRequestBuilderFactory",
 			new SearchRequestBuilderFactoryImpl());
-		ReflectionTestUtil.setFieldValue(
-			elasticsearchIndexSearcher, "_searchResponseBuilderFactory",
-			new SearchResponseBuilderFactoryImpl());
 
 		return elasticsearchIndexSearcher;
 	}

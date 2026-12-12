@@ -23,7 +23,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.legacy.searcher.SearchResponseBuilderFactory;
+import com.liferay.portal.search.searcher.SearchResponseBuilder;
 import com.liferay.portal.search.test.util.DocumentsAssert;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -156,7 +156,7 @@ public class WikiPageTitleSearcherTest {
 	}
 
 	protected String getRequestString() {
-		return searchResponseBuilderFactory.builder(
+		return new SearchResponseBuilder(
 			_searchContext
 		).build(
 		).getRequestString();
@@ -171,9 +171,6 @@ public class WikiPageTitleSearcherTest {
 
 		return _wikiPageSearcher.search(_searchContext);
 	}
-
-	@Inject
-	protected static SearchResponseBuilderFactory searchResponseBuilderFactory;
 
 	@Inject
 	protected static WikiPageLocalService wikiPageLocalService;
