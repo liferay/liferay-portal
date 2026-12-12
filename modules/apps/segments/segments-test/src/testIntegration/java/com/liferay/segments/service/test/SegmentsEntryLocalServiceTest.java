@@ -28,12 +28,14 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.TransactionTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -58,6 +60,8 @@ import com.liferay.segments.service.SegmentsEntryRelLocalService;
 import com.liferay.segments.service.SegmentsEntryRoleLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.service.SegmentsExperimentLocalService;
+import com.liferay.segments.service.persistence.SegmentsEntryUtil;
+import com.liferay.segments.test.util.SegmentsEntryTestUtil;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
 import java.util.ArrayList;
@@ -206,7 +210,7 @@ public class SegmentsEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testDeleteSegmentsEntries() throws PortalException {
+	public void testDeleteSegmentsEntries() throws Exception {
 		int count = 5;
 
 		for (int i = 0; i < count; i++) {
@@ -215,15 +219,13 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			count,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
-				_group.getGroupId()));
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(_group.getGroupId()));
 
 		_segmentsEntryLocalService.deleteSegmentsEntries(_group.getGroupId());
 
 		Assert.assertEquals(
 			0,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
-				_group.getGroupId()));
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(_group.getGroupId()));
 	}
 
 	@Test
@@ -569,6 +571,17 @@ public class SegmentsEntryLocalServiceTest {
 			0);
 	}
 
+	private int _getSegmentsEntriesCount(
+			long groupId, String[] sources, int[] types)
+		throws Exception {
+
+		return TransactionTestUtil.invoke(
+			SegmentsEntryUtil.getPersistence(),
+			segmentsEntryPersistence -> segmentsEntryPersistence.countByG_SRC_T(
+				PortalUtil.getCurrentAndAncestorSiteGroupIds(groupId), sources,
+				types));
+	}
+
 	private SegmentsEntry _setType(SegmentsEntry segmentsEntry, int type)
 		throws Exception {
 
@@ -600,8 +613,7 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			1,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
-				_group.getGroupId()));
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(_group.getGroupId()));
 	}
 
 	private void _testAddSegmentsEntryWithExistingKey() throws Exception {
@@ -727,8 +739,7 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			0,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
-				_group.getGroupId()));
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(_group.getGroupId()));
 	}
 
 	private void _testDeleteSegmentsEntryReferencedBySegmentsExperiences()
@@ -832,13 +843,13 @@ public class SegmentsEntryLocalServiceTest {
 	private void _testGetSegmentsEntriesBySourceWithType() throws Exception {
 		String[] sources = {SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND};
 
-		int batchCount = _segmentsEntryLocalService.getSegmentsEntriesCount(
+		int batchCount = _getSegmentsEntriesCount(
 			_group.getGroupId(), sources,
 			new int[] {
 				SegmentsEntryConstants.TYPE_BATCH,
 				SegmentsEntryConstants.TYPE_DEFAULT
 			});
-		int realTimeCount = _segmentsEntryLocalService.getSegmentsEntriesCount(
+		int realTimeCount = _getSegmentsEntriesCount(
 			_group.getGroupId(), sources,
 			new int[] {SegmentsEntryConstants.TYPE_REAL_TIME});
 
@@ -871,7 +882,7 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			batchCount + 2,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
+			_getSegmentsEntriesCount(
 				_group.getGroupId(), sources,
 				new int[] {
 					SegmentsEntryConstants.TYPE_BATCH,
@@ -892,7 +903,7 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			realTimeCount + 1,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
+			_getSegmentsEntriesCount(
 				_group.getGroupId(), sources,
 				new int[] {SegmentsEntryConstants.TYPE_REAL_TIME}));
 	}
@@ -907,7 +918,7 @@ public class SegmentsEntryLocalServiceTest {
 		_groups.add(0, childGroup);
 
 		int segmentsEntriesCount =
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(
 				childGroup.getGroupId());
 
 		Assert.assertTrue(segmentsEntriesCount > 0);
@@ -1025,8 +1036,7 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			1,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
-				_group.getGroupId()));
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(_group.getGroupId()));
 	}
 
 	private void _testUpdateSegmentsEntryUsedByDraftSegmentsExperiment()

@@ -383,20 +383,6 @@ public class SegmentsEntryLocalServiceImpl
 	}
 
 	@Override
-	public int getSegmentsEntriesCount(long groupId) {
-		return segmentsEntryPersistence.countByGroupId(
-			_portal.getCurrentAndAncestorSiteGroupIds(groupId));
-	}
-
-	@Override
-	public int getSegmentsEntriesCount(
-		long groupId, String[] sources, int[] types) {
-
-		return segmentsEntryPersistence.countByG_SRC_T(
-			_portal.getCurrentAndAncestorSiteGroupIds(groupId), sources, types);
-	}
-
-	@Override
 	public BaseModelSearchResult<SegmentsEntry> searchSegmentsEntries(
 			long companyId, long groupId, String keywords,
 			LinkedHashMap<String, Object> params, int start, int end, Sort sort)

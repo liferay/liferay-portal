@@ -556,7 +556,7 @@ public class SegmentsExperienceLocalServiceTest {
 		boolean active = RandomTestUtil.randomBoolean();
 
 		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null, _plid, nameMap,
 				active,
@@ -584,7 +584,7 @@ public class SegmentsExperienceLocalServiceTest {
 			_group.getGroupId());
 
 		SegmentsExperience segmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null, _plid,
 				RandomTestUtil.randomLocaleStringMap(),
@@ -691,7 +691,7 @@ public class SegmentsExperienceLocalServiceTest {
 			_group.getGroupId());
 
 		SegmentsExperience segmentsExperience1 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null, _plid,
 				RandomTestUtil.randomLocaleStringMap(),
@@ -701,7 +701,7 @@ public class SegmentsExperienceLocalServiceTest {
 		Assert.assertEquals(1, segmentsExperience1.getPriority());
 
 		SegmentsExperience segmentsExperience2 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null, _plid,
 				RandomTestUtil.randomLocaleStringMap(),
@@ -770,27 +770,27 @@ public class SegmentsExperienceLocalServiceTest {
 		throws Exception {
 
 		SegmentsExperience segmentsExperience1 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 		SegmentsExperience segmentsExperience2 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 		SegmentsExperience segmentsExperience3 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 		SegmentsExperience segmentsExperience4 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 		SegmentsExperience segmentsExperience5 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
@@ -1050,7 +1050,7 @@ public class SegmentsExperienceLocalServiceTest {
 		throws Exception {
 
 		SegmentsExperience segmentsExperience1 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
@@ -1058,7 +1058,7 @@ public class SegmentsExperienceLocalServiceTest {
 		Assert.assertEquals(1, segmentsExperience1.getPriority());
 
 		SegmentsExperience segmentsExperience2 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
@@ -1149,7 +1149,7 @@ public class SegmentsExperienceLocalServiceTest {
 		throws Exception {
 
 		SegmentsExperience segmentsExperience1 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
@@ -1157,7 +1157,7 @@ public class SegmentsExperienceLocalServiceTest {
 		Assert.assertEquals(1, segmentsExperience1.getPriority());
 
 		SegmentsExperience segmentsExperience2 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
@@ -1184,7 +1184,7 @@ public class SegmentsExperienceLocalServiceTest {
 		throws Exception {
 
 		SegmentsExperience segmentsExperience1 =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(), null, null,
 				_plid, RandomTestUtil.randomLocaleStringMap(), true,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));

@@ -222,6 +222,7 @@ import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+import com.liferay.segments.test.util.SegmentsEntryTestUtil;
 import com.liferay.site.configuration.manager.MenuAccessConfigurationManager;
 import com.liferay.site.exception.InitializationException;
 import com.liferay.site.initializer.SiteInitializer;
@@ -4216,11 +4217,10 @@ public class BundleSiteInitializerTest {
 			allowedServiceSignatures2.size());
 	}
 
-	private void _assertSegmentsEntries() {
+	private void _assertSegmentsEntries() throws Exception {
 		Assert.assertEquals(
 			2,
-			_segmentsEntryLocalService.getSegmentsEntriesCount(
-				_group.getGroupId()));
+			SegmentsEntryTestUtil.getSegmentsEntriesCount(_group.getGroupId()));
 
 		SegmentsEntry segmentsEntry1 =
 			_segmentsEntryLocalService.fetchSegmentsEntry(

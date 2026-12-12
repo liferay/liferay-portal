@@ -24,6 +24,9 @@ import com.liferay.segments.service.SegmentsEntryLocalServiceUtil;
 import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.segments.service.SegmentsExperimentLocalServiceUtil;
 
+import java.util.Locale;
+import java.util.Map;
+
 /**
  * @author Eduardo García
  */
@@ -178,6 +181,18 @@ public class SegmentsTestUtil {
 			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
 			StringPool.BLANK,
 			ServiceContextTestUtil.getServiceContext(groupId));
+	}
+
+	public static SegmentsExperience appendSegmentsExperience(
+			long userId, long groupId, String segmentsEntryERC,
+			String segmentsEntryScopeERC, long plid,
+			Map<Locale, String> nameMap, boolean active,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		return SegmentsExperienceLocalServiceUtil.appendSegmentsExperience(
+			userId, groupId, segmentsEntryERC, segmentsEntryScopeERC, plid,
+			nameMap, active, new UnicodeProperties(true), serviceContext);
 	}
 
 	private static final String _EMPTY_CRITERIA_STRING =

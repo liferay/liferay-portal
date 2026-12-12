@@ -967,7 +967,7 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperience2);
 
 		SegmentsExperience variantSegmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null,
 				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
@@ -1065,7 +1065,7 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperience1);
 
 		SegmentsExperience variantSegmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null,
 				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
@@ -1161,7 +1161,7 @@ public class SegmentsExperimentLocalServiceTest {
 				_layout.getPlid());
 
 		SegmentsExperience variantSegmentsExperience =
-			_segmentsExperienceLocalService.appendSegmentsExperience(
+			SegmentsTestUtil.appendSegmentsExperience(
 				TestPropsValues.getUserId(), _group.getGroupId(),
 				segmentsEntry.getExternalReferenceCode(), null,
 				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
