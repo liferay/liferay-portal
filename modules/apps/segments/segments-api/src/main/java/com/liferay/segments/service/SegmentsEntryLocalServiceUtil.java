@@ -403,16 +403,6 @@ public class SegmentsEntryLocalServiceUtil {
 		return getService().getSegmentsEntriesCount();
 	}
 
-	public static int getSegmentsEntriesCount(long groupId) {
-		return getService().getSegmentsEntriesCount(groupId);
-	}
-
-	public static int getSegmentsEntriesCount(
-		long groupId, String[] sources, int[] types) {
-
-		return getService().getSegmentsEntriesCount(groupId, sources, types);
-	}
-
 	/**
 	 * Returns the segments entry with the primary key.
 	 *
@@ -507,4 +497,4 @@ public class SegmentsEntryLocalServiceUtil {
 			SegmentsEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1977058021
+// LIFERAY-SERVICE-BUILDER-HASH:2095638895

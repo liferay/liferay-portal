@@ -112,18 +112,6 @@ public class SegmentsExperienceLocalServiceUtil {
 			long userId, long groupId, String segmentsEntryERC,
 			String segmentsEntryScopeERC, long plid,
 			Map<java.util.Locale, String> nameMap, boolean active,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws PortalException {
-
-		return getService().appendSegmentsExperience(
-			userId, groupId, segmentsEntryERC, segmentsEntryScopeERC, plid,
-			nameMap, active, serviceContext);
-	}
-
-	public static SegmentsExperience appendSegmentsExperience(
-			long userId, long groupId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, long plid,
-			Map<java.util.Locale, String> nameMap, boolean active,
 			com.liferay.portal.kernel.util.UnicodeProperties
 				typeSettingsUnicodeProperties,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
@@ -644,4 +632,4 @@ public class SegmentsExperienceLocalServiceUtil {
 			SegmentsExperienceLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:288825894
+// LIFERAY-SERVICE-BUILDER-HASH:364350584

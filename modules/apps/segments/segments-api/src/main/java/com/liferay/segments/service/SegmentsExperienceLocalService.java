@@ -114,13 +114,6 @@ public interface SegmentsExperienceLocalService
 			long userId, long groupId, String segmentsEntryERC,
 			String segmentsEntryScopeERC, long plid,
 			Map<Locale, String> nameMap, boolean active,
-			ServiceContext serviceContext)
-		throws PortalException;
-
-	public SegmentsExperience appendSegmentsExperience(
-			long userId, long groupId, String segmentsEntryERC,
-			String segmentsEntryScopeERC, long plid,
-			Map<Locale, String> nameMap, boolean active,
 			UnicodeProperties typeSettingsUnicodeProperties,
 			ServiceContext serviceContext)
 		throws PortalException;
@@ -501,4 +494,4 @@ public interface SegmentsExperienceLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1140635860
+// LIFERAY-SERVICE-BUILDER-HASH:-1356389649
