@@ -872,6 +872,8 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Use \"_names.removeLast()\" instead", 52
 			).addExpectedMessage(
 				"Use \"_names.removeLast()\" instead", 54
+			).addExpectedMessage(
+				"Use \"names.getLast()\" instead", 82
 			));
 	}
 

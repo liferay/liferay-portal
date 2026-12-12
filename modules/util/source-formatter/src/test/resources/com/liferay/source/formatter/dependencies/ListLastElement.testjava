@@ -51,8 +51,7 @@ public class ListLastElement {
 	public String method7() {
 		String lastName = _names.remove(_names.size() - 1);
 
-		_names.remove(
-			_names.size() - 1);
+		_names.remove(_names.size() - 1);
 
 		return lastName;
 	}
@@ -67,6 +66,21 @@ public class ListLastElement {
 	@Test(expected = IndexOutOfBoundsException.class)
 	public void method9() {
 		_names.remove(_names.size() - 1);
+	}
+
+	public String method10(List<String> names)
+		throws IndexOutOfBoundsException {
+
+		return names.get(names.size() - 1);
+	}
+
+	public String method11(List<String> names) {
+		try {
+			return names.get(0);
+		}
+		catch (IndexOutOfBoundsException indexOutOfBoundsException) {
+			return names.get(names.size() - 1);
+		}
 	}
 
 	private final ArrayList<String> _names = new ArrayList<>();
