@@ -7,15 +7,19 @@ package com.liferay.portal.odata.internal.filter.expression;
 
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
+import com.liferay.portal.odata.filter.expression.CollectionPropertyExpression;
+import com.liferay.portal.odata.filter.expression.ComplexPropertyExpression;
 import com.liferay.portal.odata.filter.expression.Expression;
 import com.liferay.portal.odata.filter.expression.LambdaFunctionExpression;
+import com.liferay.portal.odata.filter.expression.LambdaVariableExpression;
 import com.liferay.portal.odata.filter.expression.ListExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
+import com.liferay.portal.odata.filter.expression.MemberExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.NavigationPropertyExpression;
+import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 
 import java.util.List;
 import java.util.Objects;
@@ -55,10 +59,6 @@ import org.apache.olingo.server.api.uri.queryoption.expression.UnaryOperatorKind
  * @author Cristina González
  */
 public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
-
-	public ExpressionVisitorImpl(ExpressionFactory expressionFactory) {
-		_expressionFactory = expressionFactory;
-	}
 
 	@Override
 	public Expression visitAlias(String alias) {
@@ -102,7 +102,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 				"Binary operator: " + binaryOperatorKind);
 		}
 
-		return _expressionFactory.createBinaryExpression(
+		return new BinaryExpression(
 			leftBinaryOperationExpression, binaryExpressionOperation,
 			rightBinaryOperationExpression);
 	}
@@ -114,7 +114,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		List<Expression> rightListOperationExpressions) {
 
 		if (binaryOperatorKind == BinaryOperatorKind.IN) {
-			return _expressionFactory.createListExpression(
+			return new ListExpression(
 				leftListOperationExpression, ListExpression.Operation.IN,
 				rightListOperationExpressions);
 		}
@@ -146,7 +146,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 				lambdaFunctionExpression = expression.accept(this);
 			}
 
-			return _expressionFactory.createLambdaFunctionExpression(
+			return new LambdaFunctionExpression(
 				LambdaFunctionExpression.Type.ANY, lambdaVariable,
 				lambdaFunctionExpression);
 		}
@@ -166,32 +166,32 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		EdmType edmType = literal.getType();
 
 		if (edmType instanceof EdmBoolean) {
-			return _expressionFactory.createLiteralExpression(
+			return new LiteralExpression(
 				literal.getText(), LiteralExpression.Type.BOOLEAN);
 		}
 		else if (edmType instanceof EdmByte || edmType instanceof EdmInt16 ||
 				 edmType instanceof EdmInt32 || edmType instanceof EdmInt64 ||
 				 edmType instanceof EdmSByte) {
 
-			return _expressionFactory.createLiteralExpression(
+			return new LiteralExpression(
 				literal.getText(), LiteralExpression.Type.INTEGER);
 		}
 		else if (edmType instanceof EdmDate) {
-			return _expressionFactory.createLiteralExpression(
+			return new LiteralExpression(
 				literal.getText(), LiteralExpression.Type.DATE);
 		}
 		else if (edmType instanceof EdmDateTimeOffset) {
-			return _expressionFactory.createLiteralExpression(
+			return new LiteralExpression(
 				literal.getText(), LiteralExpression.Type.DATE_TIME);
 		}
 		else if (edmType instanceof EdmDecimal ||
 				 edmType instanceof EdmDouble) {
 
-			return _expressionFactory.createLiteralExpression(
+			return new LiteralExpression(
 				literal.getText(), LiteralExpression.Type.DOUBLE);
 		}
 		else if (edmType instanceof EdmString) {
-			return _expressionFactory.createLiteralExpression(
+			return new LiteralExpression(
 				literal.getText(), LiteralExpression.Type.STRING);
 		}
 		else if ((edmType == null) ||
@@ -210,7 +210,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 
 		UriInfoResource uriInfoResource = member.getResourcePath();
 
-		return _expressionFactory.createMemberExpression(
+		return new MemberExpression(
 			_getExpression(uriInfoResource.getUriResourceParts()));
 	}
 
@@ -219,15 +219,14 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		MethodKind methodKind, List<Expression> expressions) {
 
 		if (methodKind == MethodKind.CONTAINS) {
-			return _expressionFactory.createMethodExpression(
+			return new MethodExpression(
 				expressions, MethodExpression.Type.CONTAINS);
 		}
 		else if (methodKind == MethodKind.NOW) {
-			return _expressionFactory.createMethodExpression(
-				expressions, MethodExpression.Type.NOW);
+			return new MethodExpression(expressions, MethodExpression.Type.NOW);
 		}
 		else if (methodKind == MethodKind.STARTSWITH) {
-			return _expressionFactory.createMethodExpression(
+			return new MethodExpression(
 				expressions, MethodExpression.Type.STARTS_WITH);
 		}
 
@@ -245,7 +244,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		UnaryOperatorKind unaryOperatorKind, Expression expression) {
 
 		if (unaryOperatorKind == UnaryOperatorKind.NOT) {
-			return _expressionFactory.createUnaryExpression(
+			return new UnaryExpression(
 				expression, UnaryExpression.Operation.NOT);
 		}
 
@@ -261,13 +260,13 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		if ((uriResources.size() == 1) &&
 			(uriResource instanceof UriResourcePrimitiveProperty)) {
 
-			return _expressionFactory.createPrimitivePropertyExpression(
+			return new PrimitivePropertyExpression(
 				uriResource.getSegmentValue());
 		}
 		else if ((uriResources.size() > 1) &&
 				 (uriResource instanceof UriResourceComplexProperty)) {
 
-			return _expressionFactory.createComplexPropertyExpression(
+			return new ComplexPropertyExpression(
 				uriResource.getSegmentValue(),
 				(PropertyExpression)_getExpression(
 					uriResources.subList(1, uriResources.size())));
@@ -275,7 +274,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		else if ((uriResources.size() > 1) &&
 				 (uriResource instanceof UriResourceNavigation)) {
 
-			return _expressionFactory.createNavigationPropertyExpression(
+			return new NavigationPropertyExpression(
 				uriResource.getSegmentValue(), _getType(uriResources.get(1)));
 		}
 		else if ((uriResources.size() > 1) &&
@@ -288,15 +287,13 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 					(UriResourceLambdaAny)lambdaUriResource;
 
 				try {
-					return _expressionFactory.
-						createCollectionPropertyExpression(
-							(LambdaFunctionExpression)visitLambdaExpression(
-								LambdaFunctionExpression.Type.ANY.name(),
-								uriResourceLambdaAny.getLambdaVariable(),
-								uriResourceLambdaAny.getExpression()),
-							(PropertyExpression)_getExpression(
-								uriResources.subList(
-									0, uriResources.size() - 1)));
+					return new CollectionPropertyExpression(
+						(LambdaFunctionExpression)visitLambdaExpression(
+							LambdaFunctionExpression.Type.ANY.name(),
+							uriResourceLambdaAny.getLambdaVariable(),
+							uriResourceLambdaAny.getExpression()),
+						(PropertyExpression)_getExpression(
+							uriResources.subList(0, uriResources.size() - 1)));
 				}
 				catch (ODataApplicationException oDataApplicationException) {
 					throw new ExpressionVisitException(
@@ -312,7 +309,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 					uriResourcePartTyped.getKind(),
 					UriResourceKind.lambdaVariable)) {
 
-				return _expressionFactory.createLambdaVariableExpression(
+				return new LambdaVariableExpression(
 					uriResource.getSegmentValue());
 			}
 		}
@@ -331,7 +328,5 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 
 		return NavigationPropertyExpression.Type.SIMPLE;
 	}
-
-	private final ExpressionFactory _expressionFactory;
 
 }

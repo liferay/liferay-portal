@@ -8,10 +8,8 @@ package com.liferay.portal.odata.internal.filter;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.filter.FilterParser;
 import com.liferay.portal.odata.filter.FilterParserProvider;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Cristina González
@@ -21,10 +19,7 @@ public class FilterParserProviderImpl implements FilterParserProvider {
 
 	@Override
 	public FilterParser provide(EntityModel entityModel) {
-		return new FilterParserImpl(entityModel, _expressionFactory);
+		return new FilterParserImpl(entityModel);
 	}
-
-	@Reference
-	private ExpressionFactory _expressionFactory;
 
 }

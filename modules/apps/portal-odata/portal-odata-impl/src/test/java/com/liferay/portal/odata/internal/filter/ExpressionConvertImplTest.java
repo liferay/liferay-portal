@@ -24,15 +24,16 @@ import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.StringEntityField;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
+import com.liferay.portal.odata.filter.expression.CollectionPropertyExpression;
 import com.liferay.portal.odata.filter.expression.ExpressionVisitException;
 import com.liferay.portal.odata.filter.expression.LambdaFunctionExpression;
+import com.liferay.portal.odata.filter.expression.LambdaVariableExpression;
 import com.liferay.portal.odata.filter.expression.ListExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
 import com.liferay.portal.odata.filter.expression.MemberExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.NavigationPropertyExpression;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
-import com.liferay.portal.odata.internal.filter.expression.factory.ExpressionFactoryImpl;
+import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.text.ParseException;
@@ -88,15 +89,13 @@ public class ExpressionConvertImplTest {
 	public void testConvertBinaryExpressionWithCount()
 		throws ExpressionVisitException {
 
-		BinaryExpression binaryExpression =
-			_expressionFactory.createBinaryExpression(
-				_expressionFactory.createMemberExpression(
-					_expressionFactory.createNavigationPropertyExpression(
-						"EntityModelName",
-						NavigationPropertyExpression.Type.COUNT)),
-				BinaryExpression.Operation.GE,
-				_expressionFactory.createLiteralExpression(
-					"2", LiteralExpression.Type.INTEGER));
+		BinaryExpression binaryExpression = new BinaryExpression(
+			new MemberExpression(
+				new NavigationPropertyExpression(
+					"EntityModelName",
+					NavigationPropertyExpression.Type.COUNT)),
+			BinaryExpression.Operation.GE,
+			new LiteralExpression("2", LiteralExpression.Type.INTEGER));
 
 		_expressionConvertImpl.convert(
 			binaryExpression, LocaleUtil.getDefault(), _entityModel);
@@ -106,14 +105,10 @@ public class ExpressionConvertImplTest {
 	public void testConvertBinaryExpressionWithEqOnPrimitiveField()
 		throws ExpressionVisitException {
 
-		BinaryExpression binaryExpression =
-			_expressionFactory.createBinaryExpression(
-				_expressionFactory.createMemberExpression(
-					_expressionFactory.createPrimitivePropertyExpression(
-						"title")),
-				BinaryExpression.Operation.EQ,
-				_expressionFactory.createLiteralExpression(
-					"test", LiteralExpression.Type.STRING));
+		BinaryExpression binaryExpression = new BinaryExpression(
+			new MemberExpression(new PrimitivePropertyExpression("title")),
+			BinaryExpression.Operation.EQ,
+			new LiteralExpression("test", LiteralExpression.Type.STRING));
 
 		QueryFilter queryFilter = (QueryFilter)_expressionConvertImpl.convert(
 			binaryExpression, LocaleUtil.getDefault(), _entityModel);
@@ -130,14 +125,11 @@ public class ExpressionConvertImplTest {
 	public void testConvertBinaryExpressionWithGtOnPrimitiveFieldAndLiteralField()
 		throws ExpressionVisitException {
 
-		BinaryExpression binaryExpression =
-			_expressionFactory.createBinaryExpression(
-				_expressionFactory.createMemberExpression(
-					_expressionFactory.createPrimitivePropertyExpression(
-						"dateTime")),
-				BinaryExpression.Operation.GT,
-				_expressionFactory.createLiteralExpression(
-					"2012-05-29T09:13:28Z", LiteralExpression.Type.DATE_TIME));
+		BinaryExpression binaryExpression = new BinaryExpression(
+			new MemberExpression(new PrimitivePropertyExpression("dateTime")),
+			BinaryExpression.Operation.GT,
+			new LiteralExpression(
+				"2012-05-29T09:13:28Z", LiteralExpression.Type.DATE_TIME));
 
 		QueryFilter queryFilter = (QueryFilter)_expressionConvertImpl.convert(
 			binaryExpression, LocaleUtil.getDefault(), _entityModel);
@@ -159,14 +151,11 @@ public class ExpressionConvertImplTest {
 
 		Instant initialInstant = initialDate.toInstant();
 
-		BinaryExpression binaryExpression =
-			_expressionFactory.createBinaryExpression(
-				_expressionFactory.createMemberExpression(
-					_expressionFactory.createPrimitivePropertyExpression(
-						"dateTime")),
-				BinaryExpression.Operation.GT,
-				_expressionFactory.createMethodExpression(
-					Collections.emptyList(), MethodExpression.Type.NOW));
+		BinaryExpression binaryExpression = new BinaryExpression(
+			new MemberExpression(new PrimitivePropertyExpression("dateTime")),
+			BinaryExpression.Operation.GT,
+			new MethodExpression(
+				Collections.emptyList(), MethodExpression.Type.NOW));
 
 		ExpressionConvertImpl expressionConvertImpl =
 			new ExpressionConvertImpl();
@@ -201,13 +190,11 @@ public class ExpressionConvertImplTest {
 	public void testConvertListExpressionWithInOnPrimitiveField()
 		throws ExpressionVisitException {
 
-		ListExpression listExpression = _expressionFactory.createListExpression(
-			_expressionFactory.createMemberExpression(
-				_expressionFactory.createPrimitivePropertyExpression("title")),
+		ListExpression listExpression = new ListExpression(
+			new MemberExpression(new PrimitivePropertyExpression("title")),
 			ListExpression.Operation.IN,
 			Collections.singletonList(
-				_expressionFactory.createLiteralExpression(
-					"test", LiteralExpression.Type.STRING)));
+				new LiteralExpression("test", LiteralExpression.Type.STRING)));
 
 		QueryFilter queryFilter = (QueryFilter)_expressionConvertImpl.convert(
 			listExpression, LocaleUtil.getDefault(), _entityModel);
@@ -233,20 +220,16 @@ public class ExpressionConvertImplTest {
 	public void testConvertMemberExpressionWithLambdaAnyEqOnCollectionField()
 		throws ExpressionVisitException {
 
-		MemberExpression memberExpression =
-			_expressionFactory.createMemberExpression(
-				_expressionFactory.createCollectionPropertyExpression(
-					_expressionFactory.createLambdaFunctionExpression(
-						LambdaFunctionExpression.Type.ANY, "k",
-						_expressionFactory.createBinaryExpression(
-							_expressionFactory.createMemberExpression(
-								_expressionFactory.
-									createLambdaVariableExpression("k")),
-							BinaryExpression.Operation.EQ,
-							_expressionFactory.createLiteralExpression(
-								"'keyword1'", LiteralExpression.Type.STRING))),
-					_expressionFactory.createPrimitivePropertyExpression(
-						"keywords")));
+		MemberExpression memberExpression = new MemberExpression(
+			new CollectionPropertyExpression(
+				new LambdaFunctionExpression(
+					LambdaFunctionExpression.Type.ANY, "k",
+					new BinaryExpression(
+						new MemberExpression(new LambdaVariableExpression("k")),
+						BinaryExpression.Operation.EQ,
+						new LiteralExpression(
+							"'keyword1'", LiteralExpression.Type.STRING))),
+				new PrimitivePropertyExpression("keywords")));
 
 		QueryFilter queryFilter = (QueryFilter)_expressionConvertImpl.convert(
 			memberExpression, LocaleUtil.getDefault(), _entityModel);
@@ -283,9 +266,6 @@ public class ExpressionConvertImplTest {
 		}
 
 	};
-
-	private static final ExpressionFactory _expressionFactory =
-		new ExpressionFactoryImpl();
 
 	private final ExpressionConvertImpl _expressionConvertImpl =
 		new ExpressionConvertImpl();

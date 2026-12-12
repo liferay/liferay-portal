@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.module.framework.service.IdentifiableOSGiServic
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.SetUtil;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 import com.liferay.portal.odata.sort.SortParserProvider;
 import com.liferay.portal.vulcan.resource.OpenAPIResource;
 
@@ -178,9 +177,9 @@ public class APIApplicationPublisherImpl
 		_bundleContext = bundleContext;
 
 		_endpointHelper = new EndpointHelper(
-			_entityModelProvider, _expressionFactory,
-			_objectDefinitionFilterParser, _objectDefinitionLocalService,
-			_objectEntryHelper, _sortParserProvider);
+			_entityModelProvider, _objectDefinitionFilterParser,
+			_objectDefinitionLocalService, _objectEntryHelper,
+			_sortParserProvider);
 	}
 
 	@Deactivate
@@ -312,9 +311,6 @@ public class APIApplicationPublisherImpl
 
 	@Reference
 	private EntityModelProvider _entityModelProvider;
-
-	@Reference
-	private ExpressionFactory _expressionFactory;
 
 	@Reference
 	private ObjectDefinitionFilterParser _objectDefinitionFilterParser;

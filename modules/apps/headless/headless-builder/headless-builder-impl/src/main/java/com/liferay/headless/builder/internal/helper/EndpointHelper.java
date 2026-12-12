@@ -29,7 +29,6 @@ import com.liferay.portal.odata.filter.InvalidFilterException;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
 import com.liferay.portal.odata.filter.expression.Expression;
 import com.liferay.portal.odata.filter.expression.ExpressionVisitException;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 import com.liferay.portal.odata.sort.SortParserProvider;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -55,14 +54,12 @@ public class EndpointHelper {
 
 	public EndpointHelper(
 		EntityModelProvider entityModelProvider,
-		ExpressionFactory expressionFactory,
 		ObjectDefinitionFilterParser objectDefinitionFilterParser,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectEntryHelper objectEntryHelper,
 		SortParserProvider sortParserProvider) {
 
 		_entityModelProvider = entityModelProvider;
-		_expressionFactory = expressionFactory;
 		_objectDefinitionFilterParser = objectDefinitionFilterParser;
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectEntryHelper = objectEntryHelper;
@@ -231,7 +228,7 @@ public class EndpointHelper {
 			try {
 				requestFilterExpression = expression.accept(
 					new APISchemaTranslatorExpressionVisitor(
-						apiSchemaEntityModel, _expressionFactory));
+						apiSchemaEntityModel));
 			}
 			catch (ExpressionVisitException expressionVisitException) {
 				throw new InvalidFilterException(
@@ -247,7 +244,7 @@ public class EndpointHelper {
 			return endpointFilterExpression;
 		}
 
-		return _expressionFactory.createBinaryExpression(
+		return new BinaryExpression(
 			endpointFilterExpression, BinaryExpression.Operation.AND,
 			requestFilterExpression);
 	}
@@ -434,7 +431,6 @@ public class EndpointHelper {
 	}
 
 	private final EntityModelProvider _entityModelProvider;
-	private final ExpressionFactory _expressionFactory;
 	private final ObjectDefinitionFilterParser _objectDefinitionFilterParser;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectEntryHelper _objectEntryHelper;

@@ -25,7 +25,6 @@ import com.liferay.portal.odata.filter.expression.NavigationPropertyExpression;
 import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 
 import java.util.HashMap;
 import java.util.List;
@@ -38,11 +37,7 @@ import java.util.Objects;
 public class APISchemaTranslatorExpressionVisitor
 	implements ExpressionVisitor<Expression> {
 
-	public APISchemaTranslatorExpressionVisitor(
-		EntityModel entityModel, ExpressionFactory expressionFactory) {
-
-		_expressionFactory = expressionFactory;
-
+	public APISchemaTranslatorExpressionVisitor(EntityModel entityModel) {
 		Map<String, EntityField> entityFieldsMap =
 			entityModel.getEntityFieldsMap();
 
@@ -61,8 +56,7 @@ public class APISchemaTranslatorExpressionVisitor
 		BinaryExpression.Operation operation, Expression leftExpression,
 		Expression rightExpression) {
 
-		return _expressionFactory.createBinaryExpression(
-			leftExpression, operation, rightExpression);
+		return new BinaryExpression(leftExpression, operation, rightExpression);
 	}
 
 	@Override
@@ -76,7 +70,7 @@ public class APISchemaTranslatorExpressionVisitor
 		PropertyExpression propertyExpression =
 			collectionPropertyExpression.getPropertyExpression();
 
-		return _expressionFactory.createCollectionPropertyExpression(
+		return new CollectionPropertyExpression(
 			(LambdaFunctionExpression)lambdaFunctionExpression.accept(this),
 			(PropertyExpression)propertyExpression.accept(this));
 	}
@@ -93,8 +87,7 @@ public class APISchemaTranslatorExpressionVisitor
 		LambdaFunctionExpression.Type type, String variableName,
 		Expression expression) {
 
-		return _expressionFactory.createLambdaFunctionExpression(
-			type, variableName, expression);
+		return new LambdaFunctionExpression(type, variableName, expression);
 	}
 
 	@Override
@@ -109,8 +102,7 @@ public class APISchemaTranslatorExpressionVisitor
 		ListExpression.Operation operation, Expression leftExpression,
 		List<Expression> rightExpressions) {
 
-		return _expressionFactory.createListExpression(
-			leftExpression, operation, rightExpressions);
+		return new ListExpression(leftExpression, operation, rightExpressions);
 	}
 
 	@Override
@@ -126,15 +118,14 @@ public class APISchemaTranslatorExpressionVisitor
 
 		Expression expression = memberExpression.getExpression();
 
-		return _expressionFactory.createMemberExpression(
-			expression.accept(this));
+		return new MemberExpression(expression.accept(this));
 	}
 
 	@Override
 	public Expression visitMethodExpression(
 		List<Expression> expressions, MethodExpression.Type type) {
 
-		return _expressionFactory.createMethodExpression(expressions, type);
+		return new MethodExpression(expressions, type);
 	}
 
 	@Override
@@ -148,7 +139,7 @@ public class APISchemaTranslatorExpressionVisitor
 	public Expression visitPrimitivePropertyExpression(
 		PrimitivePropertyExpression primitivePropertyExpression) {
 
-		return _expressionFactory.createPrimitivePropertyExpression(
+		return new PrimitivePropertyExpression(
 			_propertyNames.get(primitivePropertyExpression.getName()));
 	}
 
@@ -156,7 +147,7 @@ public class APISchemaTranslatorExpressionVisitor
 	public Expression visitUnaryExpressionOperation(
 		UnaryExpression.Operation operation, Expression expression) {
 
-		return _expressionFactory.createUnaryExpression(expression, operation);
+		return new UnaryExpression(expression, operation);
 	}
 
 	private APIPropertyEntityField _getAPIPropertyEntityField(
@@ -175,7 +166,6 @@ public class APISchemaTranslatorExpressionVisitor
 		return (APIPropertyEntityField)entityField;
 	}
 
-	private final ExpressionFactory _expressionFactory;
 	private final Map<String, String> _propertyNames = new HashMap<>();
 
 }

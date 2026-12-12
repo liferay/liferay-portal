@@ -26,14 +26,16 @@ import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.entity.StringEntityField;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
+import com.liferay.portal.odata.filter.expression.CollectionPropertyExpression;
+import com.liferay.portal.odata.filter.expression.ComplexPropertyExpression;
 import com.liferay.portal.odata.filter.expression.ExpressionVisitException;
 import com.liferay.portal.odata.filter.expression.LambdaFunctionExpression;
+import com.liferay.portal.odata.filter.expression.LambdaVariableExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
 import com.liferay.portal.odata.filter.expression.MemberExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
+import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
-import com.liferay.portal.odata.internal.filter.expression.factory.ExpressionFactoryImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.text.ParseException;
@@ -490,9 +492,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitDateISO8601LiteralExpression() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"2012-05-29T09:13:28Z", LiteralExpression.Type.DATE_TIME);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"2012-05-29T09:13:28Z", LiteralExpression.Type.DATE_TIME);
 
 		Assert.assertEquals(
 			"20120529091328",
@@ -501,9 +502,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitDateISOLiteralExpression() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"2012-05-29T11:58:16+00:00", LiteralExpression.Type.DATE_TIME);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"2012-05-29T11:58:16+00:00", LiteralExpression.Type.DATE_TIME);
 
 		Assert.assertEquals(
 			"20120529115816",
@@ -512,9 +512,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitDateUTCLiteralExpression() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"2012-05-29", LiteralExpression.Type.DATE);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"2012-05-29", LiteralExpression.Type.DATE);
 
 		Assert.assertEquals(
 			"20120529000000",
@@ -526,13 +525,12 @@ public class ExpressionVisitorImplTest {
 		throws ExpressionVisitException {
 
 		LambdaFunctionExpression lambdaFunctionExpression =
-			_expressionFactory.createLambdaFunctionExpression(
+			new LambdaFunctionExpression(
 				LambdaFunctionExpression.Type.ANY, "k",
-				_expressionFactory.createBinaryExpression(
-					_expressionFactory.createMemberExpression(
-						_expressionFactory.createLambdaVariableExpression("k")),
+				new BinaryExpression(
+					new MemberExpression(new LambdaVariableExpression("k")),
 					BinaryExpression.Operation.EQ,
-					_expressionFactory.createLiteralExpression(
+					new LiteralExpression(
 						"keyword1", LiteralExpression.Type.STRING)));
 
 		Map<String, EntityField> entityFieldsMap =
@@ -577,12 +575,9 @@ public class ExpressionVisitorImplTest {
 	public void testVisitMemberExpressionComplexField()
 		throws ExpressionVisitException {
 
-		MemberExpression memberExpression =
-			_expressionFactory.createMemberExpression(
-				_expressionFactory.createComplexPropertyExpression(
-					"values",
-					_expressionFactory.createPrimitivePropertyExpression(
-						"value1")));
+		MemberExpression memberExpression = new MemberExpression(
+			new ComplexPropertyExpression(
+				"values", new PrimitivePropertyExpression("value1")));
 
 		EntityField entityField =
 			(EntityField)_expressionVisitorImpl.visitMemberExpression(
@@ -597,20 +592,16 @@ public class ExpressionVisitorImplTest {
 	public void testVisitMemberExpressionLambdaAnyOnCollectionField()
 		throws ExpressionVisitException {
 
-		MemberExpression memberExpression =
-			_expressionFactory.createMemberExpression(
-				_expressionFactory.createCollectionPropertyExpression(
-					_expressionFactory.createLambdaFunctionExpression(
-						LambdaFunctionExpression.Type.ANY, "k",
-						_expressionFactory.createBinaryExpression(
-							_expressionFactory.createMemberExpression(
-								_expressionFactory.
-									createLambdaVariableExpression("k")),
-							BinaryExpression.Operation.EQ,
-							_expressionFactory.createLiteralExpression(
-								"'keyword1'", LiteralExpression.Type.STRING))),
-					_expressionFactory.createPrimitivePropertyExpression(
-						"keywords")));
+		MemberExpression memberExpression = new MemberExpression(
+			new CollectionPropertyExpression(
+				new LambdaFunctionExpression(
+					LambdaFunctionExpression.Type.ANY, "k",
+					new BinaryExpression(
+						new MemberExpression(new LambdaVariableExpression("k")),
+						BinaryExpression.Operation.EQ,
+						new LiteralExpression(
+							"'keyword1'", LiteralExpression.Type.STRING))),
+				new PrimitivePropertyExpression("keywords")));
 
 		QueryFilter queryFilter =
 			(QueryFilter)_expressionVisitorImpl.visitMemberExpression(
@@ -629,9 +620,8 @@ public class ExpressionVisitorImplTest {
 	public void testVisitMemberExpressionStringEntityField()
 		throws ExpressionVisitException {
 
-		MemberExpression memberExpression =
-			_expressionFactory.createMemberExpression(
-				_expressionFactory.createPrimitivePropertyExpression("title"));
+		MemberExpression memberExpression = new MemberExpression(
+			new PrimitivePropertyExpression("title"));
 
 		EntityField entityField =
 			(EntityField)_expressionVisitorImpl.visitMemberExpression(
@@ -667,9 +657,8 @@ public class ExpressionVisitorImplTest {
 
 			});
 
-		MemberExpression memberExpression =
-			_expressionFactory.createMemberExpression(
-				_expressionFactory.createLambdaVariableExpression("k"));
+		MemberExpression memberExpression = new MemberExpression(
+			new LambdaVariableExpression("k"));
 
 		EntityField entityField2 =
 			(EntityField)expressionVisitorImpl.visitMemberExpression(
@@ -795,9 +784,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitStringLiteralExpressionWithDoubleSingleQuotes() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"'L''Oreal'", LiteralExpression.Type.STRING);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"'L''Oreal'", LiteralExpression.Type.STRING);
 
 		Assert.assertEquals(
 			"l'oreal",
@@ -806,9 +794,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitStringLiteralExpressionWithMultipleDoubleSingleQuotes() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"'L''Oreal and L''Oreal'", LiteralExpression.Type.STRING);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"'L''Oreal and L''Oreal'", LiteralExpression.Type.STRING);
 
 		Assert.assertEquals(
 			"l'oreal and l'oreal",
@@ -817,9 +804,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitStringLiteralExpressionWithOneSingleQuote() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"'L'Oreal'", LiteralExpression.Type.STRING);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"'L'Oreal'", LiteralExpression.Type.STRING);
 
 		Assert.assertEquals(
 			"l'oreal",
@@ -828,9 +814,8 @@ public class ExpressionVisitorImplTest {
 
 	@Test
 	public void testVisitStringLiteralExpressionWithSurroundingSingleQuotes() {
-		LiteralExpression literalExpression =
-			_expressionFactory.createLiteralExpression(
-				"'LOreal'", LiteralExpression.Type.STRING);
+		LiteralExpression literalExpression = new LiteralExpression(
+			"'LOreal'", LiteralExpression.Type.STRING);
 
 		Assert.assertEquals(
 			"loreal",
@@ -895,8 +880,6 @@ public class ExpressionVisitorImplTest {
 
 	};
 
-	private static final ExpressionFactory _expressionFactory =
-		new ExpressionFactoryImpl();
 	private static final ExpressionVisitorImpl _expressionVisitorImpl =
 		new ExpressionVisitorImpl(
 			new SimpleDateFormat("yyyyMMddHHmmss"), LocaleUtil.getDefault(),
