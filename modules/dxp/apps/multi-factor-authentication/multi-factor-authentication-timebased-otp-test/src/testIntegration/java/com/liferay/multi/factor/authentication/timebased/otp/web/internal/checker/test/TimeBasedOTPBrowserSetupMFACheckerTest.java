@@ -153,6 +153,20 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 		mfaTimeBasedOTPEntry.setLastFailDate(
 			new Date(
 				System.currentTimeMillis() -
+					((_RETRY_TIMEOUT - 30) * Time.SECOND)));
+
+		mfaTimeBasedOTPEntry =
+			_mfaTimeBasedOTPEntryLocalService.updateMFATimeBasedOTPEntry(
+				mfaTimeBasedOTPEntry);
+
+		Assert.assertFalse(
+			_browserMFAChecker.verifyBrowserRequest(
+				mockHttpServletRequest, new MockHttpServletResponse(),
+				_user.getUserId()));
+
+		mfaTimeBasedOTPEntry.setLastFailDate(
+			new Date(
+				System.currentTimeMillis() -
 					((_RETRY_TIMEOUT + 1) * Time.SECOND)));
 
 		_mfaTimeBasedOTPEntryLocalService.updateMFATimeBasedOTPEntry(
@@ -195,7 +209,8 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 
 	private static final int _FAILED_ATTEMPTS_ALLOWED = 3;
 
-	private static final long _RETRY_TIMEOUT = 300;
+	private static final long _RETRY_TIMEOUT = RandomTestUtil.randomInt(
+		60, 3600);
 
 	private BrowserMFAChecker _browserMFAChecker;
 
