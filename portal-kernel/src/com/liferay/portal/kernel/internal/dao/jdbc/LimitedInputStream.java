@@ -92,41 +92,20 @@ public class LimitedInputStream extends InputStream {
 	}
 
 	@Override
-	public int read(byte[] bytes) throws IOException {
-		if (_read >= _length) {
-			return -1;
-		}
-
-		int read = 0;
-
-		if ((_read + bytes.length) > _length) {
-			read = _inputStream.read(bytes, 0, (int)(_length - _read));
-		}
-		else {
-			read = _inputStream.read(bytes);
-		}
-
-		_read += read;
-
-		return read;
-	}
-
-	@Override
 	public int read(byte[] bytes, int offset, int length) throws IOException {
 		if (_read >= _length) {
 			return -1;
 		}
 
-		int read = 0;
-
 		if ((_read + length) > _length) {
-			read = _inputStream.read(bytes, 0, (int)(_length - _read));
-		}
-		else {
-			read = _inputStream.read(bytes, offset, length);
+			length = (int)(_length - _read);
 		}
 
-		_read += read;
+		int read = _inputStream.read(bytes, offset, length);
+
+		if (read > 0) {
+			_read += read;
+		}
 
 		return read;
 	}
