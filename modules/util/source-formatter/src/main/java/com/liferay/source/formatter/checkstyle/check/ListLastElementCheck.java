@@ -138,10 +138,23 @@ public class ListLastElementCheck extends BaseCheck {
 		DetailAST parentDetailAST = detailAST.getParent();
 
 		while (parentDetailAST != null) {
-			if ((parentDetailAST.getType() == TokenTypes.LITERAL_TRY) &&
-				!TokenUtil.isOfType(
-					childDetailAST, TokenTypes.LITERAL_CATCH,
-					TokenTypes.LITERAL_FINALLY)) {
+			if (TokenUtil.isOfType(
+					parentDetailAST, TokenTypes.CTOR_DEF,
+					TokenTypes.METHOD_DEF)) {
+
+				if (_containsIndexOutOfBoundsException(
+						parentDetailAST.findFirstToken(
+							TokenTypes.LITERAL_THROWS)) ||
+					_containsIndexOutOfBoundsException(
+						parentDetailAST.findFirstToken(TokenTypes.MODIFIERS))) {
+
+					return true;
+				}
+			}
+			else if ((parentDetailAST.getType() == TokenTypes.LITERAL_TRY) &&
+					 !TokenUtil.isOfType(
+						 childDetailAST, TokenTypes.LITERAL_CATCH,
+						 TokenTypes.LITERAL_FINALLY)) {
 
 				for (DetailAST literalCatchDetailAST :
 						getAllChildTokens(
@@ -159,19 +172,6 @@ public class ListLastElementCheck extends BaseCheck {
 					 (childDetailAST.getType() == TokenTypes.ELIST)) {
 
 				if (_containsIndexOutOfBoundsException(childDetailAST)) {
-					return true;
-				}
-			}
-			else if (TokenUtil.isOfType(
-						parentDetailAST, TokenTypes.CTOR_DEF,
-						TokenTypes.METHOD_DEF)) {
-
-				if (_containsIndexOutOfBoundsException(
-						parentDetailAST.findFirstToken(
-							TokenTypes.LITERAL_THROWS)) ||
-					_containsIndexOutOfBoundsException(
-						parentDetailAST.findFirstToken(TokenTypes.MODIFIERS))) {
-
 					return true;
 				}
 			}
