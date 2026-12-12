@@ -323,7 +323,7 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 			ParamUtil.getString(httpServletRequest, _redirectParamName));
 	}
 
-	private ServiceTracker<Object, Object>
+	private ServiceTracker<Object, List<String>>
 			_getNavigationExceptionSelectorTracker(BundleContext bundleContext)
 		throws Exception {
 
@@ -336,36 +336,33 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 			new ServiceTrackerCustomizer<>() {
 
 				@Override
-				public Object addingService(
+				public List<String> addingService(
 					ServiceReference<Object> serviceReference) {
 
-					_globalNavigationExceptionSelectors.addAll(
+					List<String> navigationExceptionSelectors =
 						StringPlus.asList(
 							serviceReference.getProperty(
-								_SPA_NAVIGATION_EXCEPTION_SELECTOR_KEY)));
+								_SPA_NAVIGATION_EXCEPTION_SELECTOR_KEY));
 
-					return bundleContext.getService(serviceReference);
+					_globalNavigationExceptionSelectors.addAll(
+						navigationExceptionSelectors);
+
+					return navigationExceptionSelectors;
 				}
 
 				@Override
 				public void modifiedService(
-					ServiceReference<Object> serviceReference, Object service) {
-
-					removedService(serviceReference, service);
-
-					addingService(serviceReference);
+					ServiceReference<Object> serviceReference,
+					List<String> navigationExceptionSelectors) {
 				}
 
 				@Override
 				public void removedService(
-					ServiceReference<Object> serviceReference, Object service) {
+					ServiceReference<Object> serviceReference,
+					List<String> navigationExceptionSelectors) {
 
 					_globalNavigationExceptionSelectors.removeAll(
-						StringPlus.asList(
-							serviceReference.getProperty(
-								_SPA_NAVIGATION_EXCEPTION_SELECTOR_KEY)));
-
-					bundleContext.ungetService(serviceReference);
+						navigationExceptionSelectors);
 				}
 
 			});
@@ -455,7 +452,8 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 	@Reference
 	private Language _language;
 
-	private ServiceTracker<Object, Object> _navigationExceptionSelectorTracker;
+	private ServiceTracker<Object, List<String>>
+		_navigationExceptionSelectorTracker;
 
 	@Reference
 	private Portal _portal;
