@@ -98,14 +98,21 @@ public class TimeBasedOTPBrowserSetupMFAChecker
 			HttpServletResponse httpServletResponse, long userId)
 		throws IOException, ServletException {
 
-		if (_isMaximumAllowedAttemptsReached(
-				_mfaTimeBasedOTPEntryLocalService.
-					fetchMFATimeBasedOTPEntryByUserId(userId))) {
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry =
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				userId);
+
+		if (_isMaximumAllowedAttemptsReached(mfaTimeBasedOTPEntry)) {
+			Date lastFailDate = mfaTimeBasedOTPEntry.getLastFailDate();
+
+			long time =
+				(_mfaTimeBasedOTPConfiguration.retryTimeout() * Time.SECOND) +
+					lastFailDate.getTime();
 
 			httpServletRequest.setAttribute(
 				MFATimeBasedOTPWebKeys.
 					MFA_TIME_BASED_OTP_FAILED_ATTEMPTS_RETRY_TIMEOUT,
-				_mfaTimeBasedOTPConfiguration.retryTimeout());
+				Math.ceilDiv(time - System.currentTimeMillis(), Time.SECOND));
 		}
 
 		RequestDispatcher requestDispatcher =
