@@ -7,6 +7,11 @@ package com.liferay.portal.kernel.internal.security.access.control;
 
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
+
+import java.util.List;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -45,6 +50,44 @@ public class AllowedIPAddressesValidatorTest {
 	@AfterClass
 	public static void tearDownClass() {
 		_propsUtilMockedStatic.close();
+	}
+
+	@Test
+	public void testCreateWithIPv4MappedIPv6CIDRNetmask() {
+		AllowedIPAddressesValidator allowedIPAddressesValidator =
+			AllowedIPAddressesValidatorFactory.create("::ffff:192.168.1.0/24");
+
+		Assert.assertTrue(
+			allowedIPAddressesValidator.isAllowedIPAddress(_ADDRESS_IP_V4));
+		Assert.assertFalse(
+			allowedIPAddressesValidator.isAllowedIPAddress("192.168.2.104"));
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				AllowedIPAddressesValidatorFactory.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			allowedIPAddressesValidator =
+				AllowedIPAddressesValidatorFactory.create(
+					"::ffff:192.168.1.0/120");
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Invalid configured address: ", logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+
+			Throwable throwable = logEntry.getThrowable();
+
+			Assert.assertSame(
+				ArrayIndexOutOfBoundsException.class, throwable.getClass());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertFalse(
+			allowedIPAddressesValidator.isAllowedIPAddress(_ADDRESS_IP_V4));
 	}
 
 	@Test
