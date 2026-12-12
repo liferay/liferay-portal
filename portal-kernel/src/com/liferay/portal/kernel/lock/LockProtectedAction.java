@@ -31,38 +31,49 @@ public class LockProtectedAction<T> {
 	}
 
 	public void performAction() throws PortalException {
-		Lock lock = LockManagerUtil.lock(_className, _lockKey, _lockKey);
+		while (true) {
+			Lock lock = LockManagerUtil.lock(_className, _lockKey, _lockKey);
 
-		if (lock.isNew()) {
-			try {
-				_returnValue = performProtectedAction();
+			if (lock.isNew()) {
+				try {
+					_returnValue = performProtectedAction();
+				}
+				finally {
+					LockManagerUtil.unlock(_className, _lockKey, _lockKey);
+				}
+
+				return;
 			}
-			finally {
-				LockManagerUtil.unlock(_className, _lockKey, _lockKey);
+
+			Date createDate = lock.getCreateDate();
+
+			if ((System.currentTimeMillis() - createDate.getTime()) >=
+					_timeout) {
+
+				LockManagerUtil.unlock(_className, _lockKey, lock.getOwner());
+
+				if (_log.isWarnEnabled()) {
+					_log.warn("Removed lock " + lock + " due to timeout");
+				}
+
+				continue;
 			}
 
-			return;
-		}
-
-		Date createDate = lock.getCreateDate();
-
-		if ((System.currentTimeMillis() - createDate.getTime()) >= _timeout) {
-			LockManagerUtil.unlock(_className, _lockKey, lock.getOwner());
-
-			if (_log.isWarnEnabled()) {
-				_log.warn("Removed lock " + lock + " due to timeout");
-			}
-		}
-		else {
 			try {
 				Thread.sleep(_retryDelay);
 			}
 			catch (InterruptedException interruptedException) {
+				Thread currentThread = Thread.currentThread();
+
+				currentThread.interrupt();
+
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						"Interrupted while waiting to reacquire lock",
 						interruptedException);
 				}
+
+				return;
 			}
 		}
 	}
