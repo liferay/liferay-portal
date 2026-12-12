@@ -765,7 +765,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 			AssetListTestUtil.addAssetListEntry(_group.getGroupId());
 
 		int count =
-			_assetListEntryAssetEntryRelLocalService.
+			AssetListEntryAssetEntryRelTestUtil.
 				getAssetListEntryAssetEntryRelsCount(
 					groupAssetListEntry.getAssetListEntryId());
 
@@ -784,7 +784,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 
 		Assert.assertEquals(
 			count,
-			_assetListEntryAssetEntryRelLocalService.
+			AssetListEntryAssetEntryRelTestUtil.
 				getAssetListEntryAssetEntryRelsCount(
 					groupAssetListEntry.getAssetListEntryId()));
 
