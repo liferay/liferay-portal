@@ -12,6 +12,8 @@ public class ObjectActionExecutorConstants {
 
 	public static final String KEY_ADD_OBJECT_ENTRY = "add-object-entry";
 
+	public static final String KEY_AI_HUB_AGENT = "ai-hub-agent";
+
 	public static final String KEY_FUNCTION = "function";
 
 	public static final String KEY_GROOVY = "groovy";

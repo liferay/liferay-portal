@@ -65,10 +65,13 @@ public class ObjectEntryVariablesUtil {
 				continue;
 			}
 
-			ObjectField objectField =
-				ObjectFieldLocalServiceUtil.fetchObjectField(
+			ObjectField objectField = null;
+
+			if (objectDefinition != null) {
+				objectField = ObjectFieldLocalServiceUtil.fetchObjectField(
 					objectDefinition.getObjectDefinitionId(),
 					jsonObject.getString("name"));
+			}
 
 			if ((objectField != null) &&
 				objectField.compareBusinessType(
