@@ -15,7 +15,6 @@ import com.liferay.portal.odata.sort.SortParserProvider;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.osgi.framework.Bundle;
@@ -100,15 +99,6 @@ public class ParserRegistrar {
 		public void modifiedService(
 			ServiceReference<EntityModel> serviceReference,
 			ParserServiceRegistrations parserServiceRegistrations) {
-
-			if (!Objects.equals(
-					serviceReference.getProperty("entity.model.name"),
-					parserServiceRegistrations._entityModelName)) {
-
-				removedService(serviceReference, parserServiceRegistrations);
-
-				addingService(serviceReference);
-			}
 		}
 
 		@Override
