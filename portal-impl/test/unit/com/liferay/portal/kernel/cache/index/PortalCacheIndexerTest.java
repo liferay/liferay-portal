@@ -104,6 +104,30 @@ public class PortalCacheIndexerTest {
 	}
 
 	@Test
+	public void testAddIndexedCacheKeyConcurrentRemove()
+		throws ReflectiveOperationException {
+
+		_portalCache.put(_INDEX_1_KEY_1, _VALUE);
+
+		_mappedMethodCallableInvocationHandler.putAfterCallable(
+			ConcurrentMap.class.getMethod("get", Object.class),
+			new Callable<Void>() {
+
+				@Override
+				public Void call() {
+					_portalCache.remove(_INDEX_1_KEY_1);
+
+					return null;
+				}
+
+			});
+
+		_portalCache.put(_INDEX_1_KEY_2, _VALUE);
+
+		assertIndexCacheSynchronization();
+	}
+
+	@Test
 	public void testAddIndexedCacheKeyPutSameKey() {
 		_portalCache.put(_INDEX_1_KEY_1, _VALUE);
 		_portalCache.put(_INDEX_1_KEY_1, _VALUE);
