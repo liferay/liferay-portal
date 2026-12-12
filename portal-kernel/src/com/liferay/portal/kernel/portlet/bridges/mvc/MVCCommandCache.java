@@ -13,7 +13,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.util.ClassUtil;
 import com.liferay.portal.kernel.util.InstanceFactory;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -123,19 +122,9 @@ public class MVCCommandCache<T extends MVCCommand> {
 	}
 
 	public List<T> getMVCCommands(String key) {
-		List<T> mvcCommands = _mvcCommands.get(key);
+		List<T> mvcCommands = new ArrayList<>();
 
-		String[] mvcCommandNames = StringUtil.split(key);
-
-		if ((mvcCommands != null) &&
-			(mvcCommands.size() == mvcCommandNames.length)) {
-
-			return mvcCommands;
-		}
-
-		mvcCommands = new ArrayList<>();
-
-		for (String mvcCommandName : mvcCommandNames) {
+		for (String mvcCommandName : StringUtil.split(key)) {
 			T mvcCommand = getMVCCommand(mvcCommandName);
 
 			if (mvcCommand != _emptyMVCCommand) {
@@ -146,22 +135,6 @@ public class MVCCommandCache<T extends MVCCommand> {
 					_log.warn("Unable to find MVCCommand " + key);
 				}
 			}
-		}
-
-		_mvcCommands.put(key, mvcCommands);
-
-		for (MVCCommand mvcCommand : mvcCommands) {
-			String mvcCommandClassName = ClassUtil.getClassName(mvcCommand);
-
-			List<String> keys = _mvcCommandKeys.get(mvcCommandClassName);
-
-			if (keys == null) {
-				keys = new ArrayList<>();
-
-				_mvcCommandKeys.put(mvcCommandClassName, keys);
-			}
-
-			keys.add(key);
 		}
 
 		return mvcCommands;
@@ -188,10 +161,7 @@ public class MVCCommandCache<T extends MVCCommand> {
 	private final String _filterString;
 	private final Map<String, T> _mvcCommandCache = new ConcurrentHashMap<>();
 	private final Class<T> _mvcCommandClass;
-	private final Map<String, List<String>> _mvcCommandKeys =
-		new ConcurrentHashMap<>();
 	private final String _mvcCommandPostFix;
-	private final Map<String, List<T>> _mvcCommands = new ConcurrentHashMap<>();
 	private final String _packagePrefix;
 	private final ServiceTrackerMap<String, T> _serviceTrackerMap;
 
