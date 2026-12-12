@@ -305,6 +305,16 @@ public class TimeBasedOTPBrowserSetupMFAChecker
 			return false;
 		}
 
+		if (_isMaximumAllowedAttemptsReached(mfaTimeBasedOTPEntry)) {
+			_mfaTimeBasedOTPAuditMessageBuilder.routeAuditMessage(
+				_mfaTimeBasedOTPAuditMessageBuilder.
+					buildVerificationFailureAuditMessage(
+						user, _getClassName(),
+						"Reached maximum allowed attempts"));
+
+			return false;
+		}
+
 		String mfaTimeBasedOTP = ParamUtil.getString(
 			httpServletRequest, "mfaTimeBasedOTP");
 
@@ -334,16 +344,6 @@ public class TimeBasedOTPBrowserSetupMFAChecker
 			SessionErrors.add(
 				httpServletRequest, "mfaVerificationFailedReason",
 				"your-time-based-one-time-password-setup-was-removed");
-
-			return false;
-		}
-
-		if (_isMaximumAllowedAttemptsReached(mfaTimeBasedOTPEntry)) {
-			_mfaTimeBasedOTPAuditMessageBuilder.routeAuditMessage(
-				_mfaTimeBasedOTPAuditMessageBuilder.
-					buildVerificationFailureAuditMessage(
-						user, _getClassName(),
-						"Reached maximum allowed attempts"));
 
 			return false;
 		}
