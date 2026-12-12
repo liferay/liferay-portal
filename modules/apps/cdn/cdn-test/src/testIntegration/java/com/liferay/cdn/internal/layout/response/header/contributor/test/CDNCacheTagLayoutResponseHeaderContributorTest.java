@@ -7,6 +7,8 @@ package com.liferay.cdn.internal.layout.response.header.contributor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
+import com.liferay.fragment.model.FragmentEntryLink;
+import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.friendly.url.provider.FriendlyURLSeparatorProvider;
 import com.liferay.journal.constants.JournalContentPortletKeys;
 import com.liferay.journal.model.JournalArticle;
@@ -24,10 +26,12 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletLayoutListener;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -38,6 +42,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Base64;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -62,6 +67,7 @@ import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 import jakarta.portlet.PortletPreferences;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.After;
@@ -101,10 +107,16 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				).put(
 					"providerKey", "webhook"
 				).build());
+
+		ServiceContextThreadLocal.pushServiceContext(
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
 	}
 
 	@After
 	public void tearDown() throws Exception {
+		ServiceContextThreadLocal.popServiceContext();
+
 		_companyConfigurationTemporarySwapper.close();
 	}
 
@@ -126,6 +138,62 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			WorkflowConstants.STATUS_APPROVED);
 
 		Assert.assertNull(_getCacheTags(layout, false));
+	}
+
+	private FragmentEntryLink _addFragmentEntryLinkToLayout(
+			String editableValues, FragmentRenderer fragmentRenderer,
+			Layout layout)
+		throws Exception {
+
+		long segmentsExperienceId =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid());
+
+		if (fragmentRenderer == null) {
+			return ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				editableValues, layout, segmentsExperienceId);
+		}
+
+		return ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			editableValues, fragmentRenderer, layout, null, 0,
+			segmentsExperienceId);
+	}
+
+	private String _addPortletToLayout(
+			Layout layout, String portletId, Map<String, String[]> preferences)
+		throws Exception {
+
+		JSONObject addPortletJSONObject =
+			ContentLayoutTestUtil.addPortletToLayout(layout, portletId);
+
+		JSONObject fragmentEntryLinkJSONObject =
+			addPortletJSONObject.getJSONObject("fragmentEntryLink");
+
+		JSONObject editableValuesJSONObject =
+			fragmentEntryLinkJSONObject.getJSONObject("editableValues");
+
+		String encodedPortletId = PortletIdCodec.encode(
+			editableValuesJSONObject.getString("portletId"),
+			editableValuesJSONObject.getString("instanceId"));
+
+		PortletPreferences portletPreferences =
+			LayoutTestUtil.getPortletPreferences(layout, encodedPortletId);
+
+		for (Map.Entry<String, String[]> entry : preferences.entrySet()) {
+			portletPreferences.setValues(entry.getKey(), entry.getValue());
+		}
+
+		portletPreferences.store();
+
+		Portlet portlet = _portletLocalService.getPortletById(
+			layout.getCompanyId(), encodedPortletId);
+
+		PortletLayoutListener portletLayoutListener =
+			portlet.getPortletLayoutListenerInstance();
+
+		portletLayoutListener.onSetup(encodedPortletId, layout.getPlid());
+
+		return encodedPortletId;
 	}
 
 	private Set<String> _getCacheTags(Layout layout, boolean signedIn)
@@ -207,11 +275,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		JournalArticle journalArticle1 = JournalTestUtil.addArticle(
 			_group.getGroupId(), 0);
 
-		long segmentsExperienceId =
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-				draftLayout.getPlid());
-
-		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+		_addFragmentEntryLinkToLayout(
 			JSONUtil.put(
 				FragmentEntryProcessorConstants.
 					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
@@ -228,49 +292,21 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 							String.valueOf(journalArticle1.getResourcePrimKey())
 						)))
 			).toString(),
-			draftLayout, segmentsExperienceId);
-
-		JSONObject addPortletJSONObject =
-			ContentLayoutTestUtil.addPortletToLayout(
-				draftLayout, JournalContentPortletKeys.JOURNAL_CONTENT);
-
-		JSONObject editableValuesJSONObject =
-			addPortletJSONObject.getJSONObject(
-				"fragmentEntryLink"
-			).getJSONObject(
-				"editableValues"
-			);
-
-		String portletId = PortletIdCodec.encode(
-			editableValuesJSONObject.getString("portletId"),
-			editableValuesJSONObject.getString("instanceId"));
+			null, draftLayout);
 
 		JournalArticle journalArticle2 = JournalTestUtil.addArticle(
 			_group.getGroupId(), 0);
-		PortletPreferences portletPreferences =
-			LayoutTestUtil.getPortletPreferences(draftLayout, portletId);
 
-		portletPreferences.setValue(
-			"articleExternalReferenceCode",
-			journalArticle2.getExternalReferenceCode());
-		portletPreferences.setValue(
-			"articleId", journalArticle2.getArticleId());
-		portletPreferences.setValue(
-			"groupId", String.valueOf(_group.getGroupId()));
-
-		portletPreferences.store();
-
-		ServiceContextThreadLocal.pushServiceContext(
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		try {
-			_journalContentPortletLayoutListener.onSetup(
-				portletId, draftLayout.getPlid());
-		}
-		finally {
-			ServiceContextThreadLocal.popServiceContext();
-		}
+		_addPortletToLayout(
+			draftLayout, JournalContentPortletKeys.JOURNAL_CONTENT,
+			HashMapBuilder.put(
+				"articleExternalReferenceCode",
+				new String[] {journalArticle2.getExternalReferenceCode()}
+			).put(
+				"articleId", new String[] {journalArticle2.getArticleId()}
+			).put(
+				"groupId", new String[] {String.valueOf(_group.getGroupId())}
+			).build());
 
 		SiteNavigationMenu siteNavigationMenu1 =
 			_siteNavigationMenuLocalService.addSiteNavigationMenu(
@@ -281,7 +317,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 					_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_addFragmentEntryLinkToLayout(
-			draftLayout, _menuDisplayFragmentRenderer,
 			JSONUtil.put(
 				FragmentEntryProcessorConstants.
 					KEY_FREEMARKER_FRAGMENT_ENTRY_PROCESSOR,
@@ -291,7 +326,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 						"siteNavigationMenuId",
 						siteNavigationMenu1.getSiteNavigationMenuId()
 					).toString())
-			).toString());
+			).toString(),
+			_menuDisplayFragmentRenderer, draftLayout);
 
 		SiteNavigationMenu siteNavigationMenu2 =
 			_siteNavigationMenuLocalService.addSiteNavigationMenu(
@@ -427,11 +463,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	@Inject
 	private Http _http;
 
-	@Inject(
-		filter = "(&(component.name=com.liferay.journal.content.web.internal.JournalContentPortletLayoutListener))"
-	)
-	private PortletLayoutListener _journalContentPortletLayoutListener;
-
 	@Inject
 	private LayoutLocalService _layoutLocalService;
 
@@ -446,6 +477,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private PortletLocalService _portletLocalService;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
