@@ -97,6 +97,10 @@ public class LiferayPortlet extends GenericPortlet {
 		catch (PortletException portletException) {
 			Throwable throwable = portletException.getCause();
 
+			if (throwable == null) {
+				throw portletException;
+			}
+
 			if (throwable.getCause() instanceof CTRequiredModelException) {
 				throwable = throwable.getCause();
 
