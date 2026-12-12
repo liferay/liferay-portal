@@ -131,9 +131,9 @@ public class ManifestSummary implements Serializable {
 
 		manifestSummary._manifestSummaryKeys = new HashSet<>(
 			_manifestSummaryKeys);
-		manifestSummary._modelAdditionCounters = new HashMap<>(
+		manifestSummary._modelAdditionCounters = _copyCounters(
 			_modelAdditionCounters);
-		manifestSummary._modelDeletionCounters = new HashMap<>(
+		manifestSummary._modelDeletionCounters = _copyCounters(
 			_modelDeletionCounters);
 		manifestSummary._stagedModelAssetTitles = new HashMap<>(
 			_stagedModelAssetTitles);
@@ -418,6 +418,21 @@ public class ManifestSummary implements Serializable {
 		}
 
 		return modelDeletionCount;
+	}
+
+	private Map<String, LongWrapper> _copyCounters(
+		Map<String, LongWrapper> counters) {
+
+		Map<String, LongWrapper> copiedCounters = new HashMap<>();
+
+		for (Map.Entry<String, LongWrapper> entry : counters.entrySet()) {
+			LongWrapper value = entry.getValue();
+
+			copiedCounters.put(
+				entry.getKey(), new LongWrapper(value.getValue()));
+		}
+
+		return copiedCounters;
 	}
 
 	private Map<String, String[]> _configurationPortletOptions =
