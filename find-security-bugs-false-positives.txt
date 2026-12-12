@@ -10589,8 +10589,6 @@ com/liferay/portal/convert/ConvertProcess.getParameterNames()[Ljava/lang/String;
 com/liferay/portal/dao/orm/custom/sql/CustomSQL.appendCriteria(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;:0,1
 com/liferay/portal/dao/orm/custom/sql/CustomSQL.get(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/String;:SAFE
 com/liferay/portal/dao/orm/custom/sql/CustomSQL.replaceAndOperator(Ljava/lang/String;Z)Ljava/lang/String;:1
-com/liferay/portal/kernel/backgroundtask/BackgroundTaskConstants.getStatusCssClass(I)Ljava/lang/String;:SAFE
-com/liferay/portal/kernel/backgroundtask/BackgroundTaskConstants.getStatusLabel(I)Ljava/lang/String;:SAFE
 com/liferay/portal/kernel/dao/search/ResultRow.getRowId()Ljava/lang/String;:SAFE
 com/liferay/portal/kernel/exception/LocaleException.getSourceAvailableLocales()Ljava/util/Collection;:SAFE
 com/liferay/portal/kernel/exception/LocaleException.getTargetAvailableLocales()Ljava/util/Collection;:SAFE
