@@ -280,7 +280,7 @@ public class PortletRequestModel implements Serializable {
 			_initURLs();
 
 			if (_actionURL != null) {
-				portletRequestModelMap.put("action-url", "_actionURL");
+				portletRequestModelMap.put("action-url", _actionURL);
 			}
 
 			if (_renderURL != null) {
