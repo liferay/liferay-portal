@@ -330,4 +330,4 @@ public interface SXPElementLocalService
 	public SXPElement updateSXPElement(SXPElement sxpElement);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:232704931
+// LIFERAY-SERVICE-BUILDER-HASH:-2065401777
