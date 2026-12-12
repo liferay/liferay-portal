@@ -133,6 +133,15 @@ public class LimitedInputStreamTest {
 
 		Assert.assertEquals(3, limitedInputStream.read(buffer, 1, 4));
 		Assert.assertEquals(-1, limitedInputStream.read(buffer, 1, 4));
+
+		limitedInputStream = new LimitedInputStream(
+			new ByteArrayInputStream(new byte[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}),
+			5, 3);
+
+		buffer = new byte[6];
+
+		Assert.assertEquals(3, limitedInputStream.read(buffer, 1, 4));
+		Assert.assertArrayEquals(new byte[] {0, 5, 6, 7, 0, 0}, buffer);
 	}
 
 	@Test
