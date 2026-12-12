@@ -393,85 +393,87 @@ test(
 
 test(
 	'Can delete a library master only when no page template uses it',
-	{tag: ['@LPD-108816', '@LPD-108817']},
+	{tag: ['@LPD-108816', '@LPD-108817', '@LPD-119210']},
 	async ({apiHelpers, designLibrariesPage, page}) => {
-
-		// Add a master page and a page template that uses it
-
 		const designLibrary =
 			await apiHelpers.headlessAssetLibrary.createDesignLibrary();
 
 		const masterPageName = getRandomString();
-
-		const masterPage =
-			await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
-				{
-					groupId: String(designLibrary.siteId),
-					name: masterPageName,
-					type: 'master-layout',
-				}
-			);
-
-		const layoutPageTemplateCollection =
-			await apiHelpers.jsonWebServicesLayoutPageTemplateCollection.addLayoutPageTemplateCollection(
-				{
-					groupId: String(designLibrary.siteId),
-					name: getRandomString(),
-				}
-			);
-
-		const layoutPageTemplateEntry =
-			await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
-				{
-					groupId: String(designLibrary.siteId),
-					layoutPageTemplateCollectionId:
-						layoutPageTemplateCollection.layoutPageTemplateCollectionId,
-					masterLayoutPlid: String(masterPage.plid),
-					name: getRandomString(),
-				}
-			);
-
-		// Check the master page in use cannot be deleted
-
-		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
-
-		await designLibrariesPage.clickRowActionsMenuItem(
-			masterPageName,
-			'Delete'
-		);
-
-		await waitForAlert(
-			page,
-			'Error:You cannot delete master pages that are used by a page, a page template, or a display page template.',
-			{type: 'danger'}
-		);
 
 		const masterPageLink = page.getByRole('link', {
 			exact: true,
 			name: masterPageName,
 		});
 
-		await expect(masterPageLink).toBeVisible();
+		let layoutPageTemplateEntryId: string;
 
-		// Delete the page template and then the master page
+		await test.step('Add a master page and a page template that uses it', async () => {
+			const masterPage =
+				await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
+					{
+						groupId: String(designLibrary.siteId),
+						name: masterPageName,
+						type: 'master-layout',
+					}
+				);
 
-		await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.deleteLayoutPageTemplateEntry(
-			{
-				layoutPageTemplateEntryId: String(
-					layoutPageTemplateEntry.layoutPageTemplateEntryId
-				),
-			}
-		);
+			const layoutPageTemplateCollection =
+				await apiHelpers.jsonWebServicesLayoutPageTemplateCollection.addLayoutPageTemplateCollection(
+					{
+						groupId: String(designLibrary.siteId),
+						name: getRandomString(),
+					}
+				);
 
-		await page.reload();
+			const layoutPageTemplateEntry =
+				await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
+					{
+						groupId: String(designLibrary.siteId),
+						layoutPageTemplateCollectionId:
+							layoutPageTemplateCollection.layoutPageTemplateCollectionId,
+						masterLayoutPlid: String(masterPage.plid),
+						name: getRandomString(),
+					}
+				);
 
-		await designLibrariesPage.clickRowActionsMenuItem(
-			masterPageName,
-			'Delete'
-		);
+			layoutPageTemplateEntryId = String(
+				layoutPageTemplateEntry.layoutPageTemplateEntryId
+			);
+		});
 
-		await waitForAlert(page);
+		await test.step('Check the master page in use cannot be deleted', async () => {
+			await designLibrariesPage.goToDesignLibrary(designLibrary.name);
 
-		await expect(masterPageLink).toBeHidden();
+			await designLibrariesPage.clickRowActionsMenuItem(
+				masterPageName,
+				'Delete'
+			);
+
+			await page
+				.getByRole('alert')
+				.filter({hasText: `Delete design asset "${masterPageName}"?`})
+				.getByRole('button', {name: 'Delete'})
+				.click();
+
+			await waitForAlert(
+				page,
+				'Error:You cannot delete master pages that are used by a page, a page template, or a display page template.',
+				{type: 'danger'}
+			);
+
+			await expect(masterPageLink).toBeVisible();
+		});
+
+		await test.step('Delete the page template and then the master page', async () => {
+			await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.deleteLayoutPageTemplateEntry(
+				{layoutPageTemplateEntryId}
+			);
+
+			await page.reload();
+
+			await designLibrariesPage.delete(masterPageName);
+
+			await expect(masterPageLink).toBeHidden();
+		});
 	}
 );

@@ -211,6 +211,57 @@ test(
 );
 
 test(
+	'Design Library style book row delete action asks for confirmation',
+	{tag: '@LPD-119210'},
+	async ({apiHelpers, designLibrariesPage, page}) => {
+		const designLibrary =
+			await apiHelpers.headlessAssetLibrary.createDesignLibrary();
+
+		const styleBookName = getRandomString();
+
+		const styleBookLink = designLibrariesPage.resourcesTable.getByRole(
+			'link',
+			{exact: true, name: styleBookName}
+		);
+
+		await test.step('Add a style book', async () => {
+			await designLibrariesPage.createStyleBook(
+				designLibrary.name,
+				styleBookName
+			);
+
+			await expect(styleBookLink).toBeVisible();
+		});
+
+		await test.step('Cancel the confirmation and check the style book stays', async () => {
+			await designLibrariesPage.clickRowActionsMenuItem(
+				styleBookName,
+				'Delete'
+			);
+
+			const confirmationDialog = page
+				.getByRole('alert')
+				.filter({hasText: `Delete design asset "${styleBookName}"?`});
+
+			await expect(confirmationDialog).toBeVisible();
+
+			await confirmationDialog
+				.getByRole('button', {name: 'Cancel'})
+				.click();
+
+			await expect(confirmationDialog).toBeHidden();
+			await expect(styleBookLink).toBeVisible();
+		});
+
+		await test.step('Confirm the deletion and check the style book is gone', async () => {
+			await designLibrariesPage.delete(styleBookName);
+
+			await expect(styleBookLink).toBeHidden();
+		});
+	}
+);
+
+test(
 	'Editing a Design Library style book opens the editor with Design-Library-aware experience',
 	{tag: '@LPD-74829'},
 	async ({apiHelpers, designLibrariesPage, page}) => {
