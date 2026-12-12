@@ -105,8 +105,6 @@ public final class AllowedIPAddressesValidatorFactory {
 			return true;
 		}
 
-		protected abstract byte[] getEmptyNetmask();
-
 		protected boolean isSameProtocol(byte[] ipAddressBytes) {
 			if (_allowedIpAddressBytes.length == ipAddressBytes.length) {
 				return true;
@@ -144,7 +142,7 @@ public final class AllowedIPAddressesValidatorFactory {
 
 			int netmaskBytes = cidr / 8;
 
-			byte[] bytesNetmask = getEmptyNetmask();
+			byte[] bytesNetmask = new byte[_allowedIpAddressBytes.length];
 
 			for (int i = 0; i < netmaskBytes; i++) {
 				bytesNetmask[i] = (byte)_BYTE[8];
@@ -183,11 +181,6 @@ public final class AllowedIPAddressesValidatorFactory {
 	private static class V4AllowedIPAddressesValidator
 		extends BaseAllowedIPAddressesValidator {
 
-		@Override
-		public byte[] getEmptyNetmask() {
-			return new byte[4];
-		}
-
 		private V4AllowedIPAddressesValidator(
 				InetAddress inetAddress, String[] ipAddressAndNetmask)
 			throws UnknownHostException {
@@ -199,11 +192,6 @@ public final class AllowedIPAddressesValidatorFactory {
 
 	private static class V6AllowedIPAddressesValidator
 		extends BaseAllowedIPAddressesValidator {
-
-		@Override
-		public byte[] getEmptyNetmask() {
-			return new byte[16];
-		}
 
 		private V6AllowedIPAddressesValidator(
 				InetAddress inetAddress, String[] ipAddressAndNetmask)
