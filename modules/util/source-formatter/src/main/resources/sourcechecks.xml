@@ -949,6 +949,10 @@
 			<category name="Styling" />
 			<description name="Applies rules to enforce consistency in code style." />
 		</check>
+		<check name="JavaScreenNavigationEntryKeyCheck">
+			<category name="Miscellaneous" />
+			<description name="Finds unnecessary `getEntryKey` overrides in screen navigation entries." />
+		</check>
 		<check name="JavaServiceHopCheck">
 			<category name="Performance" />
 			<description name="Flags a service method that delegates to a passthrough service method in the same bundle, so it can call persistence directly and skip the AOP proxy hop." />
