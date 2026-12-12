@@ -783,7 +783,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 							_objectDefinitionLocalService,
 							_resourceActionLocalService,
 							_resourcePermissionLocalService, _roleLocalService,
-							_sortParserProvider, _userLocalService),
+							_sortParserProvider),
 						HashMapDictionaryBuilder.<String, Object>put(
 							"resource.locator.key",
 							_getResourceLocatorKey(objectDefinition)
@@ -797,7 +797,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 							_expressionConvert, _filterParserProvider,
 							_groupLocalService, _resourceActionLocalService,
 							_resourcePermissionLocalService, _roleLocalService,
-							_sortParserProvider, _userLocalService),
+							_sortParserProvider),
 						HashMapDictionaryBuilder.<String, Object>put(
 							"resource.locator.key",
 							_getResourceLocatorKey(objectDefinition)
@@ -878,7 +878,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 								null, restContextPath),
 							_resourceActionLocalService,
 							_resourcePermissionLocalService, _roleLocalService,
-							_sortParserProvider, _userLocalService),
+							_sortParserProvider),
 						HashMapDictionaryBuilder.<String, Object>put(
 							"resource.locator.key",
 							_getResourceLocatorKey(objectDefinition)

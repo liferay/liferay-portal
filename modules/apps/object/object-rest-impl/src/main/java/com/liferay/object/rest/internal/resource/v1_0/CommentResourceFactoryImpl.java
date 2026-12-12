@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -58,8 +57,7 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		ResourceActionLocalService resourceActionLocalService,
 		ResourcePermissionLocalService resourcePermissionLocalService,
 		RoleLocalService roleLocalService,
-		SortParserProvider sortParserProvider,
-		UserLocalService userLocalService) {
+		SortParserProvider sortParserProvider) {
 
 		_companyLocalService = companyLocalService;
 		_commentResourceImplSupplier = commentResourceImplSupplier;
@@ -71,7 +69,6 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		_resourcePermissionLocalService = resourcePermissionLocalService;
 		_roleLocalService = roleLocalService;
 		_sortParserProvider = sortParserProvider;
-		_userLocalService = userLocalService;
 	}
 
 	@Override
@@ -254,7 +251,6 @@ public class CommentResourceFactoryImpl implements CommentResource.Factory {
 		_resourcePermissionLocalService;
 	private final RoleLocalService _roleLocalService;
 	private final SortParserProvider _sortParserProvider;
-	private final UserLocalService _userLocalService;
 
 	private static class ResourceProxyProviderFunctionHolder {
 
