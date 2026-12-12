@@ -19,6 +19,7 @@ JavaDuplicateVariableCheck | .java | Finds variables where a variable with the s
 [JavaElseStatementCheck](check/java_else_statement_check.md#javaelsestatementcheck) | .java | Finds unnecessary `else` statements (when the `if` statement ends with a `return` statement). |
 JavaEmptyLineAfterSuperCallCheck | .java | Finds missing empty line after a `super` call. |
 [JavaPanelAppPortletIdCheck](check/java_panel_app_portlet_id_check.md#javapanelappportletidcheck) | .java | Finds unnecessary `getPortletId` overrides in panel apps. |
+[JavaScreenNavigationEntryKeyCheck](check/java_screen_navigation_entry_key_check.md#javascreennavigationentrykeycheck) | .java | Finds unnecessary `getEntryKey` overrides in screen navigation entries. |
 [JavaUnusedSourceFormatterChecksCheck](check/java_unused_source_formatter_checks_check.md#javaunusedsourceformattercheckscheck) | .java | Finds `*Check` classes that are not configured. |
 [MapBuilderCheck](check/builder_check.md#buildercheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `ConcurrentHashMapBuilder`, `HashMapBuilder`, `LinkedHashMapBuilder` or `TreeMapBuilder` is used when possible. |
 [PortletURLBuilderCheck](check/builder_check.md#buildercheck) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `PortletURLBuilder` is used when possible. |
