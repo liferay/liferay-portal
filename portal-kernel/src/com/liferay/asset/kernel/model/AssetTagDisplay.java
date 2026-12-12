@@ -31,7 +31,7 @@ public class AssetTagDisplay implements Serializable {
 	}
 
 	public int getPage() {
-		if ((_end > 0) && (_start >= 0)) {
+		if ((_start >= 0) && (_end > _start)) {
 			return _end / (_end - _start);
 		}
 
