@@ -116,7 +116,7 @@ public class EditResultsRankingsMVCRenderCommandTest
 		).createResourceURL();
 	}
 
-	private EditResultsRankingsMVCRenderCommand
+	private final EditResultsRankingsMVCRenderCommand
 		_editResultsRankingsMVCRenderCommand =
 			new EditResultsRankingsMVCRenderCommand();
 	private final MockedStatic<GroupLocalServiceUtil>
