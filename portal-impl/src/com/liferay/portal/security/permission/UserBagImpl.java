@@ -104,11 +104,6 @@ public class UserBagImpl implements UserBag {
 	}
 
 	@Override
-	public long[] getUserOrgGroupIds() {
-		return _userOrgGroupIds.clone();
-	}
-
-	@Override
 	public List<Group> getUserOrgGroups() throws PortalException {
 		return GroupLocalServiceUtil.getGroups(_userOrgGroupIds);
 	}

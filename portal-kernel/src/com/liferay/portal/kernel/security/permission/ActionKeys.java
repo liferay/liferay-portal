@@ -30,21 +30,15 @@ public class ActionKeys {
 
 	public static final String ADD_COUNTRY = "ADD_COUNTRY";
 
-	public static final String ADD_COUPON = "ADD_COUPON";
-
 	public static final String ADD_DEFINITION = "ADD_DEFINITION";
 
 	public static final String ADD_DISCUSSION = "ADD_DISCUSSION";
-
-	public static final String ADD_DISPLAY_STYLE = "ADD_DISPLAY_STYLE";
 
 	public static final String ADD_DOCUMENT = "ADD_DOCUMENT";
 
 	public static final String ADD_DOCUMENT_TYPE = "ADD_DOCUMENT_TYPE";
 
 	public static final String ADD_ENTRY = "ADD_ENTRY";
-
-	public static final String ADD_EVENT = "ADD_EVENT";
 
 	public static final String ADD_EXPANDO = "ADD_EXPANDO";
 
@@ -54,16 +48,10 @@ public class ActionKeys {
 
 	public static final String ADD_FOLDER = "ADD_FOLDER";
 
-	public static final String ADD_FRAMEWORK_VERSION = "ADD_FRAMEWORK_VERSION";
-
 	public static final String ADD_GENERAL_ANNOUNCEMENTS =
 		"ADD_GENERAL_ANNOUNCEMENTS";
 
-	public static final String ADD_IMAGE = "ADD_IMAGE";
-
 	public static final String ADD_INSTANCE = "ADD_INSTANCE";
-
-	public static final String ADD_ITEM = "ADD_ITEM";
 
 	public static final String ADD_LAYOUT = "ADD_LAYOUT";
 
@@ -75,8 +63,6 @@ public class ActionKeys {
 
 	public static final String ADD_LAYOUT_SET_PROTOTYPE =
 		"ADD_LAYOUT_SET_PROTOTYPE";
-
-	public static final String ADD_LICENSE = "ADD_LICENSE";
 
 	public static final String ADD_MESSAGE = "ADD_MESSAGE";
 
@@ -91,20 +77,9 @@ public class ActionKeys {
 	public static final String ADD_PORTLET_DISPLAY_TEMPLATE =
 		"ADD_PORTLET_DISPLAY_TEMPLATE";
 
-	public static final String ADD_PRODUCT_ENTRY = "ADD_PRODUCT_ENTRY";
-
-	public static final String ADD_PRODUCT_VERSION = "ADD_PRODUCT_VERSION";
-
-	public static final String ADD_QUESTION = "ADD_QUESTION";
-
 	public static final String ADD_REPOSITORY = "ADD_REPOSITORY";
 
 	public static final String ADD_ROLE = "ADD_ROLE";
-
-	public static final String ADD_RULE_GROUP = "ADD_RULE_GROUP";
-
-	public static final String ADD_RULE_GROUP_INSTANCE =
-		"ADD_RULE_GROUP_INSTANCE";
 
 	public static final String ADD_SHORTCUT = "ADD_SHORTCUT";
 
@@ -112,19 +87,13 @@ public class ActionKeys {
 
 	public static final String ADD_SUBFOLDER = "ADD_SUBFOLDER";
 
-	public static final String ADD_TAG = "ADD_TAG";
-
 	public static final String ADD_TO_PAGE = "ADD_TO_PAGE";
-
-	public static final String ADD_TOPIC = "ADD_TOPIC";
 
 	public static final String ADD_USER = "ADD_USER";
 
 	public static final String ADD_USER_GROUP = "ADD_USER_GROUP";
 
 	public static final String ADD_VOCABULARY = "ADD_VOCABULARY";
-
-	public static final String ADD_VOTE = "ADD_VOTE";
 
 	public static final String ADVANCED_UPDATE = "ADVANCED_UPDATE";
 
@@ -144,21 +113,13 @@ public class ActionKeys {
 
 	public static final String DEFINE_PERMISSIONS = "DEFINE_PERMISSIONS";
 
-	public static final String DELEGATE = "DELEGATE";
-
 	public static final String DELETE = "DELETE";
 
 	public static final String DELETE_DISCUSSION = "DELETE_DISCUSSION";
 
-	public static final String DELETE_LAYOUT_BRANCH = "DELETE_LAYOUT_BRANCH";
-
-	public static final String DELETE_USER = "DELETE_USER";
-
 	public static final String DOWNLOAD = "DOWNLOAD";
 
 	public static final String EXPIRE = "EXPIRE";
-
-	public static final String EXPORT_ALL_EVENTS = "EXPORT_ALL_EVENTS";
 
 	public static final String EXPORT_IMPORT_LAYOUTS = "EXPORT_IMPORT_LAYOUTS";
 
@@ -186,11 +147,7 @@ public class ActionKeys {
 	public static final String MANAGE_ARCHIVED_SETUPS =
 		"MANAGE_ARCHIVED_SETUPS";
 
-	public static final String MANAGE_COUPONS = "MANAGE_COUPONS";
-
 	public static final String MANAGE_LAYOUTS = "MANAGE_LAYOUTS";
-
-	public static final String MANAGE_ORDERS = "MANAGE_ORDERS";
 
 	public static final String MANAGE_STAGING = "MANAGE_STAGING";
 
@@ -216,8 +173,6 @@ public class ActionKeys {
 
 	public static final String PERMISSIONS = "PERMISSIONS";
 
-	public static final String PERMISSIONS_USER = "PERMISSIONS_USER";
-
 	public static final String PREFERENCES = "PREFERENCES";
 
 	public static final String PREVIEW_DRAFT = "PREVIEW_DRAFT";
@@ -231,8 +186,6 @@ public class ActionKeys {
 	public static final String PUBLISH_STAGING = "PUBLISH_STAGING";
 
 	public static final String REPLY_TO_MESSAGE = "REPLY_TO_MESSAGE";
-
-	public static final String SIGNAL = "SIGNAL";
 
 	public static final String SUBMIT = "SUBMIT";
 
@@ -272,9 +225,5 @@ public class ActionKeys {
 		"VIEW_SITE_ADMINISTRATION";
 
 	public static final String VIEW_STAGING = "VIEW_STAGING";
-
-	public static final String VIEW_TREE = "VIEW_TREE";
-
-	public static final String VIEW_USER = "VIEW_USER";
 
 }

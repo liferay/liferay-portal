@@ -37,8 +37,6 @@ public interface UserBag extends Serializable {
 
 	public long getUserMVCCVersion();
 
-	public long[] getUserOrgGroupIds();
-
 	public Collection<Group> getUserOrgGroups() throws PortalException;
 
 	public long[] getUserOrgIds();
