@@ -10,6 +10,8 @@ import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.exportimport.kernel.service.StagingLocalService;
+import com.liferay.exportimport.kernel.staging.LayoutStagingUtil;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
@@ -149,9 +151,11 @@ public class LayoutLocalServiceTest {
 		_testAddLayoutWithTypePortletAndExternalReferenceCode();
 	}
 
+	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo({"LPD-64609", "LPD-72013"})
+	@TestInfo({"LPD-64609", "LPD-72013", "LPD-109973"})
 	public void testConvertEmptyLayout() throws Exception {
+		_testConvertEmptyLayoutWithBranchingAndDesignLibraryMasterLayout();
 		_testConvertEmptyLayoutWithTypeContent();
 		_testConvertEmptyLayoutWithTypePortlet();
 	}
@@ -1075,6 +1079,58 @@ public class LayoutLocalServiceTest {
 			externalReferenceCode, layout.getExternalReferenceCode());
 	}
 
+	private void _testConvertEmptyLayoutWithBranchingAndDesignLibraryMasterLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			group.getCompanyId(), true, "LPD-57283");
+
+		ServiceContext serviceContext = _getServiceContext(group);
+
+		_stagingLocalService.enableLocalStaging(
+			TestPropsValues.getUserId(), group, true, false, serviceContext);
+
+		serviceContext.setSignedIn(true);
+
+		Group stagingGroup = group.getStagingGroup();
+
+		Layout layout = null;
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			layout = _layoutLocalService.getOrAddEmptyLayout(
+				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+				stagingGroup.getGroupId(), false);
+		}
+
+		Assert.assertTrue(LayoutStagingUtil.isBranchingLayout(layout));
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			stagingGroup.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layoutLocalService.convertEmptyLayout(
+			TestPropsValues.getUserId(), layout.getPlid(),
+			RandomTestUtil.randomLocaleStringMap(),
+			LayoutConstants.TYPE_PORTLET, 0, 0,
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), serviceContext);
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(layout.getPlid()),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+	}
+
 	private void _testConvertEmptyLayoutWithTypeContent() throws Exception {
 		Layout layout = _addEmptyLayout();
 
@@ -1840,6 +1896,9 @@ public class LayoutLocalServiceTest {
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	private ServiceContext _serviceContext;
+
+	@Inject
+	private StagingLocalService _stagingLocalService;
 
 	@Inject
 	private SystemEventLocalService _systemEventLocalService;

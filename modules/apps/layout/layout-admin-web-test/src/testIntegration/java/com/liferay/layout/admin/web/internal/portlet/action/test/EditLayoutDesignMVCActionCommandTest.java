@@ -14,9 +14,10 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
-import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
+import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.LayoutNameException;
@@ -40,6 +41,7 @@ import com.liferay.portal.kernel.test.portlet.MockActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockActionResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -58,6 +60,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -135,28 +138,12 @@ public class EditLayoutDesignMVCActionCommandTest {
 
 		Assert.assertTrue(Validator.isNull(layout.getThemeId()));
 
-		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
-			new MockMultipartHttpServletRequest();
-
-		mockMultipartHttpServletRequest.setContentType(
-			"multipart/form-data;boundary=" + System.currentTimeMillis());
-
 		MockActionRequest mockActionRequest = _getMockActionRequest(
 			draftLayout);
 
 		mockActionRequest.setParameter("regularThemeId", "cms_WAR_cmstheme");
 
-		ReflectionTestUtil.invoke(
-			_mvcActionCommand, "_updateLayout",
-			new Class<?>[] {
-				ActionRequest.class, ActionResponse.class,
-				UploadPortletRequest.class
-			},
-			mockActionRequest, new MockActionResponse(),
-			UploadTestUtil.createUploadPortletRequest(
-				UploadTestUtil.createUploadServletRequest(
-					mockMultipartHttpServletRequest, null, null),
-				null, RandomTestUtil.randomString()));
+		_updateLayout(mockActionRequest, new MockMultipartHttpServletRequest());
 
 		Assert.assertTrue(SessionErrors.isEmpty(mockActionRequest));
 
@@ -184,22 +171,19 @@ public class EditLayoutDesignMVCActionCommandTest {
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
-
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, null,
-				RandomTestUtil.randomString(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
-				WorkflowConstants.STATUS_APPROVED, serviceContext);
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
 
 		StyleBookEntry styleBookEntry =
 			_styleBookEntryLocalService.addStyleBookEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), false,
 				StringPool.BLANK, StringPool.BLANK,
 				RandomTestUtil.randomString(), StringPool.BLANK,
-				RandomTestUtil.randomString(), serviceContext);
+				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		_testEditLayoutDesignDoesntChangeWithNotEditedValues(
 			draftLayout,
@@ -225,12 +209,6 @@ public class EditLayoutDesignMVCActionCommandTest {
 			MapUtil.toString(draftLayout.getNameMap()),
 			MapUtil.isEmpty(draftLayout.getNameMap()));
 
-		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
-			new MockMultipartHttpServletRequest();
-
-		mockMultipartHttpServletRequest.setContentType(
-			"multipart/form-data;boundary=" + System.currentTimeMillis());
-
 		MockActionRequest mockActionRequest = _getMockActionRequest(
 			draftLayout);
 
@@ -239,17 +217,8 @@ public class EditLayoutDesignMVCActionCommandTest {
 					"EditLayoutDesignMVCActionCommand",
 				LoggerTestUtil.DEBUG)) {
 
-			ReflectionTestUtil.invoke(
-				_mvcActionCommand, "_updateLayout",
-				new Class<?>[] {
-					ActionRequest.class, ActionResponse.class,
-					UploadPortletRequest.class
-				},
-				mockActionRequest, new MockActionResponse(),
-				UploadTestUtil.createUploadPortletRequest(
-					UploadTestUtil.createUploadServletRequest(
-						mockMultipartHttpServletRequest, null, null),
-					null, RandomTestUtil.randomString()));
+			_updateLayout(
+				mockActionRequest, new MockMultipartHttpServletRequest());
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
@@ -279,12 +248,10 @@ public class EditLayoutDesignMVCActionCommandTest {
 		throws Exception {
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, null,
-				RandomTestUtil.randomString(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
-				WorkflowConstants.STATUS_APPROVED,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
 
 		Layout layout = _layoutLocalService.getLayout(
 			layoutPageTemplateEntry.getPlid());
@@ -299,26 +266,10 @@ public class EditLayoutDesignMVCActionCommandTest {
 			MapUtil.toString(draftLayout.getNameMap()),
 			MapUtil.isEmpty(draftLayout.getNameMap()));
 
-		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
-			new MockMultipartHttpServletRequest();
-
-		mockMultipartHttpServletRequest.setContentType(
-			"multipart/form-data;boundary=" + System.currentTimeMillis());
-
 		MockActionRequest mockActionRequest = _getMockActionRequest(
 			draftLayout);
 
-		ReflectionTestUtil.invoke(
-			_mvcActionCommand, "_updateLayout",
-			new Class<?>[] {
-				ActionRequest.class, ActionResponse.class,
-				UploadPortletRequest.class
-			},
-			mockActionRequest, new MockActionResponse(),
-			UploadTestUtil.createUploadPortletRequest(
-				UploadTestUtil.createUploadServletRequest(
-					mockMultipartHttpServletRequest, null, null),
-				null, RandomTestUtil.randomString()));
+		_updateLayout(mockActionRequest, new MockMultipartHttpServletRequest());
 
 		Assert.assertTrue(SessionErrors.isEmpty(mockActionRequest));
 
@@ -337,6 +288,91 @@ public class EditLayoutDesignMVCActionCommandTest {
 				draftLayout.getTypeSettingsProperty(
 					LayoutTypeSettingsConstants.
 						KEY_DESIGN_CONFIGURATION_MODIFIED)));
+	}
+
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-109973")
+	public void testUpdateLayoutWithDesignLibraryMasterLayout()
+		throws Exception {
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_updateLayout(
+			_getMockActionRequest(draftLayout),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode());
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(draftLayout.getPlid()),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+
+		_updateLayout(draftLayout, new MockMultipartHttpServletRequest());
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(draftLayout.getPlid()),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), false);
+
+		LayoutPageTemplateEntry disconnectedMasterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				disconnectedDesignLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		MockActionRequest mockActionRequest = _getMockActionRequest(
+			draftLayout);
+
+		_updateLayout(
+			mockActionRequest,
+			disconnectedMasterLayoutPageTemplateEntry.
+				getExternalReferenceCode(),
+			disconnectedDesignLibraryGroup.getExternalReferenceCode());
+
+		Assert.assertTrue(SessionErrors.isEmpty(mockActionRequest));
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(draftLayout.getPlid()),
+			disconnectedMasterLayoutPageTemplateEntry.
+				getExternalReferenceCode(),
+			disconnectedDesignLibraryGroup.getExternalReferenceCode(), 0);
+
+		LayoutPageTemplateEntry siteMasterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_updateLayout(
+			_getMockActionRequest(draftLayout),
+			siteMasterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			StringPool.BLANK);
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(draftLayout.getPlid()),
+			siteMasterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			StringPool.BLANK, siteMasterLayoutPageTemplateEntry.getPlid());
 	}
 
 	@Test
@@ -366,8 +402,6 @@ public class EditLayoutDesignMVCActionCommandTest {
 
 		mockMultipartHttpServletRequest.addParameter(
 			"fileEntryId", String.valueOf(fileEntry.getFileEntryId()));
-		mockMultipartHttpServletRequest.setContentType(
-			"multipart/form-data;boundary=" + System.currentTimeMillis());
 
 		User user = UserTestUtil.addGroupAdminUser(_group);
 
@@ -376,18 +410,8 @@ public class EditLayoutDesignMVCActionCommandTest {
 
 			Assert.assertThrows(
 				PrincipalException.class,
-				() -> ReflectionTestUtil.invoke(
-					_mvcActionCommand, "_updateLayout",
-					new Class<?>[] {
-						ActionRequest.class, ActionResponse.class,
-						UploadPortletRequest.class
-					},
-					_getMockActionRequest(draftLayout),
-					new MockActionResponse(),
-					UploadTestUtil.createUploadPortletRequest(
-						UploadTestUtil.createUploadServletRequest(
-							mockMultipartHttpServletRequest, null, null),
-						null, RandomTestUtil.randomString())));
+				() -> _updateLayout(
+					draftLayout, mockMultipartHttpServletRequest));
 		}
 	}
 
@@ -454,23 +478,7 @@ public class EditLayoutDesignMVCActionCommandTest {
 			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
-			new MockMultipartHttpServletRequest();
-
-		mockMultipartHttpServletRequest.setContentType(
-			"multipart/form-data;boundary=" + System.currentTimeMillis());
-
-		ReflectionTestUtil.invoke(
-			_mvcActionCommand, "_updateLayout",
-			new Class<?>[] {
-				ActionRequest.class, ActionResponse.class,
-				UploadPortletRequest.class
-			},
-			_getMockActionRequest(draftLayout), new MockActionResponse(),
-			UploadTestUtil.createUploadPortletRequest(
-				UploadTestUtil.createUploadServletRequest(
-					mockMultipartHttpServletRequest, null, null),
-				null, RandomTestUtil.randomString()));
+		_updateLayout(draftLayout, new MockMultipartHttpServletRequest());
 
 		Layout updatedDraftLayout = _layoutLocalService.fetchLayout(
 			draftLayout.getPlid());
@@ -499,6 +507,55 @@ public class EditLayoutDesignMVCActionCommandTest {
 			updatedDraftLayout.getStyleBookEntryERC());
 	}
 
+	private void _updateLayout(
+			Layout layout,
+			MockMultipartHttpServletRequest mockMultipartHttpServletRequest)
+		throws Exception {
+
+		_updateLayout(
+			_getMockActionRequest(layout), mockMultipartHttpServletRequest);
+	}
+
+	private void _updateLayout(
+			MockActionRequest mockActionRequest,
+			MockMultipartHttpServletRequest mockMultipartHttpServletRequest)
+		throws Exception {
+
+		mockMultipartHttpServletRequest.setContentType(
+			"multipart/form-data;boundary=" + System.currentTimeMillis());
+
+		ReflectionTestUtil.invoke(
+			_mvcActionCommand, "_updateLayout",
+			new Class<?>[] {
+				ActionRequest.class, ActionResponse.class,
+				UploadPortletRequest.class
+			},
+			mockActionRequest, new MockActionResponse(),
+			UploadTestUtil.createUploadPortletRequest(
+				UploadTestUtil.createUploadServletRequest(
+					mockMultipartHttpServletRequest, null, null),
+				null, RandomTestUtil.randomString()));
+	}
+
+	private void _updateLayout(
+			MockActionRequest mockActionRequest,
+			String masterLayoutPageTemplateEntryERC,
+			String masterLayoutPageTemplateEntryScopeERC)
+		throws Exception {
+
+		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
+			new MockMultipartHttpServletRequest();
+
+		mockMultipartHttpServletRequest.addParameter(
+			"masterLayoutPageTemplateEntryERC",
+			masterLayoutPageTemplateEntryERC);
+		mockMultipartHttpServletRequest.addParameter(
+			"masterLayoutPageTemplateEntryScopeERC",
+			masterLayoutPageTemplateEntryScopeERC);
+
+		_updateLayout(mockActionRequest, mockMultipartHttpServletRequest);
+	}
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -515,10 +572,6 @@ public class EditLayoutDesignMVCActionCommandTest {
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
-
-	@Inject
-	private LayoutPageTemplateEntryLocalService
-		_layoutPageTemplateEntryLocalService;
 
 	@Inject(filter = "mvc.command.name=/layout_admin/edit_layout_design")
 	private MVCActionCommand _mvcActionCommand;
