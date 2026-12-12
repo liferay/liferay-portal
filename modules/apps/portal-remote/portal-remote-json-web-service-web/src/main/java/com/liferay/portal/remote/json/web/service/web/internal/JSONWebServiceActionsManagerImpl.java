@@ -791,10 +791,6 @@ public class JSONWebServiceActionsManagerImpl
 		@Override
 		public void modifiedService(
 			ServiceReference<Object> serviceReference, Object service) {
-
-			removedService(serviceReference, service);
-
-			addingService(serviceReference);
 		}
 
 		@Override
