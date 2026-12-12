@@ -816,31 +816,16 @@ public class ObjectRelationshipLocalServiceImpl
 			long objectDefinitionId, String name)
 		throws PortalException {
 
-		List<ObjectRelationship> objectRelationships = dslQuery(
-			DSLQueryFactoryUtil.select(
-			).from(
-				ObjectRelationshipTable.INSTANCE
-			).where(
-				Predicate.withParentheses(
-					ObjectRelationshipTable.INSTANCE.objectDefinitionId1.eq(
-						objectDefinitionId
-					).or(
-						ObjectRelationshipTable.INSTANCE.objectDefinitionId2.eq(
-							objectDefinitionId)
-					)
-				).and(
-					ObjectRelationshipTable.INSTANCE.name.eq(name)
-				).and(
-					ObjectRelationshipTable.INSTANCE.reverse.eq(false)
-				)
-			));
+		ObjectRelationship objectRelationship =
+			fetchObjectRelationshipByObjectDefinitionId(
+				objectDefinitionId, name);
 
-		if (objectRelationships.isEmpty()) {
+		if (objectRelationship == null) {
 			throw new NoSuchObjectRelationshipException(
 				"No object relationship exists with the name " + name);
 		}
 
-		return objectRelationships.get(0);
+		return objectRelationship;
 	}
 
 	@Override
