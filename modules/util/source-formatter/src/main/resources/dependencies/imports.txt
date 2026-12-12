@@ -274,7 +274,6 @@ com.liferay.layout.display.page.LayoutDisplayPageProviderTracker=com.liferay.lay
 com.liferay.layout.internal.util.SitemapImpl=com.liferay.site.internal.manager.SitemapManagerImpl
 com.liferay.layout.page.template.LayoutPageTemplateEntryTypeConstants=com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants
 com.liferay.mail.model.FileAttachment=com.liferay.mail.kernel.model.FileAttachment
-com.liferay.mail.model.Filter=com.liferay.mail.kernel.model.Filter
 com.liferay.mail.service.MailService=com.liferay.mail.kernel.service.MailService
 com.liferay.mail.service.MailServiceUtil=com.liferay.mail.kernel.service.MailServiceUtil
 com.liferay.message.boards.MBConstants=com.liferay.message.boards.constants.MBConstants

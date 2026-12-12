@@ -49,10 +49,6 @@ public class MailMessage implements Serializable {
 		this(from, null, subject, body, htmlFormat);
 	}
 
-	public void addFileAttachment(InputStream inputStream) {
-		addFileAttachment(null, inputStream);
-	}
-
 	public void addFileAttachment(String fileName, InputStream inputStream) {
 		if (inputStream == null) {
 			return;
@@ -88,10 +84,6 @@ public class MailMessage implements Serializable {
 		return _from;
 	}
 
-	public boolean getHTMLFormat() {
-		return _htmlFormat;
-	}
-
 	public String getInReplyTo() {
 		return _inReplyTo;
 	}
@@ -124,10 +116,6 @@ public class MailMessage implements Serializable {
 		return _htmlFormat;
 	}
 
-	public void setBCC(InternetAddress bcc) {
-		_bcc = new InternetAddress[] {bcc};
-	}
-
 	public void setBCC(InternetAddress[] bcc) {
 		_bcc = bcc;
 	}
@@ -140,20 +128,12 @@ public class MailMessage implements Serializable {
 		_bulkAddresses = bulkAddresses;
 	}
 
-	public void setCC(InternetAddress cc) {
-		_cc = new InternetAddress[] {cc};
-	}
-
 	public void setCC(InternetAddress[] cc) {
 		_cc = cc;
 	}
 
 	public void setFrom(InternetAddress from) {
 		_from = from;
-	}
-
-	public void setHTMLFormat(boolean htmlFormat) {
-		_htmlFormat = htmlFormat;
 	}
 
 	public void setInReplyTo(String inReplyTo) {
@@ -178,10 +158,6 @@ public class MailMessage implements Serializable {
 
 	public void setSubject(String subject) {
 		_subject = subject;
-	}
-
-	public void setTo(InternetAddress to) {
-		_to = new InternetAddress[] {to};
 	}
 
 	public void setTo(InternetAddress[] to) {
