@@ -66,7 +66,7 @@ public class ListLastElementCheck extends BaseCheck {
 		log(detailAST, _MSG_USE_LIST_LAST_ELEMENT, variableName, methodName);
 	}
 
-	private boolean _containsIndexOutOfBoundsException(DetailAST detailAST) {
+	private boolean _hasIndexOutOfBoundsException(DetailAST detailAST) {
 		if (detailAST == null) {
 			return false;
 		}
@@ -142,10 +142,10 @@ public class ListLastElementCheck extends BaseCheck {
 					parentDetailAST, TokenTypes.CTOR_DEF,
 					TokenTypes.METHOD_DEF)) {
 
-				if (_containsIndexOutOfBoundsException(
+				if (_hasIndexOutOfBoundsException(
 						parentDetailAST.findFirstToken(
 							TokenTypes.LITERAL_THROWS)) ||
-					_containsIndexOutOfBoundsException(
+					_hasIndexOutOfBoundsException(
 						parentDetailAST.findFirstToken(TokenTypes.MODIFIERS))) {
 
 					return true;
@@ -160,7 +160,7 @@ public class ListLastElementCheck extends BaseCheck {
 						getAllChildTokens(
 							parentDetailAST, false, TokenTypes.LITERAL_CATCH)) {
 
-					if (_containsIndexOutOfBoundsException(
+					if (_hasIndexOutOfBoundsException(
 							literalCatchDetailAST.findFirstToken(
 								TokenTypes.PARAMETER_DEF))) {
 
@@ -171,7 +171,7 @@ public class ListLastElementCheck extends BaseCheck {
 			else if ((parentDetailAST.getType() == TokenTypes.METHOD_CALL) &&
 					 (childDetailAST.getType() == TokenTypes.ELIST)) {
 
-				if (_containsIndexOutOfBoundsException(childDetailAST)) {
+				if (_hasIndexOutOfBoundsException(childDetailAST)) {
 					return true;
 				}
 			}

@@ -308,7 +308,7 @@
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CollectionsReverseCallCheck">
 			<property name="category" value="Styling" />
-			<property name="description" value="Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the for-each loop that follows (iterate over `list.reversed()` instead)." />
+			<property name="description" value="Finds a list that is reversed in place by `Collections.reverse` only to be iterated by the enhanced `for` loop that follows (iterate over `list.reversed()` instead)." />
 			<message key="reversed.use" value="Iterate over &quot;{0}.reversed()&quot; instead of reversing &quot;{0}&quot; in place" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CompanyIterationCheck">

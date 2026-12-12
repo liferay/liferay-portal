@@ -83,10 +83,9 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 			return;
 		}
 
-		String variableName = identDetailAST.getText();
-
 		DetailAST iterableIdentDetailAST = _getIdentDetailAST(
 			forEachClauseDetailAST.getLastChild());
+		String variableName = identDetailAST.getText();
 
 		if ((iterableIdentDetailAST == null) ||
 			!variableName.equals(iterableIdentDetailAST.getText()) ||
@@ -98,20 +97,6 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 		}
 
 		log(detailAST, _MSG_USE_REVERSED, variableName);
-	}
-
-	private boolean _contains(
-		DetailAST ancestorDetailAST, DetailAST detailAST) {
-
-		while (detailAST != null) {
-			if (equals(detailAST, ancestorDetailAST)) {
-				return true;
-			}
-
-			detailAST = detailAST.getParent();
-		}
-
-		return false;
 	}
 
 	private DetailAST _getIdentDetailAST(DetailAST exprDetailAST) {
@@ -130,6 +115,18 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 		return firstChildDetailAST;
 	}
 
+	private boolean _hasParent(DetailAST detailAST, DetailAST parentDetailAST) {
+		while (detailAST != null) {
+			if (equals(detailAST, parentDetailAST)) {
+				return true;
+			}
+
+			detailAST = detailAST.getParent();
+		}
+
+		return false;
+	}
+
 	private boolean _isReferencedAfter(
 		DetailAST detailAST, DetailAST iterableIdentDetailAST,
 		String variableName) {
@@ -142,12 +139,14 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 			return true;
 		}
 
+		int endLineNumber = getEndLineNumber(detailAST);
+
 		for (DetailAST identDetailAST :
 				getAllChildTokens(
 					methodOrLambdaDetailAST, true, TokenTypes.IDENT)) {
 
 			if (!variableName.equals(identDetailAST.getText()) ||
-				(identDetailAST.getLineNo() <= getEndLineNumber(detailAST)) ||
+				(identDetailAST.getLineNo() <= endLineNumber) ||
 				equals(identDetailAST, iterableIdentDetailAST)) {
 
 				continue;
@@ -174,13 +173,12 @@ public class CollectionsReverseCallCheck extends BaseCheck {
 	}
 
 	private boolean _isReversedAgain(DetailAST detailAST, String variableName) {
+		DetailAST parentDetailAST = detailAST.getParent();
 		DetailAST variableDefinitionDetailAST = getVariableDefinitionDetailAST(
 			detailAST, variableName);
 
-		DetailAST parentDetailAST = detailAST.getParent();
-
 		while (parentDetailAST != null) {
-			if (_contains(parentDetailAST, variableDefinitionDetailAST)) {
+			if (_hasParent(variableDefinitionDetailAST, parentDetailAST)) {
 				parentDetailAST = variableDefinitionDetailAST.getParent();
 
 				if (parentDetailAST.getType() == TokenTypes.FOR_INIT) {
