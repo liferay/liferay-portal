@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import java.sql.Connection;
@@ -350,7 +351,12 @@ public class AutoBatchPreparedStatementUtil {
 				return doExecuteBatch();
 			}
 
-			return method.invoke(getPreparedStatement(), args);
+			try {
+				return method.invoke(getPreparedStatement(), args);
+			}
+			catch (InvocationTargetException invocationTargetException) {
+				throw invocationTargetException.getTargetException();
+			}
 		}
 
 		protected PreparedStatementInvocationHandler(
