@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.framework.service.IdentifiableOSGiServiceInvokerUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
@@ -158,24 +157,17 @@ public class ClusterableInvokerUtil {
 
 		if (Validator.isNotNull(principalName)) {
 			PrincipalThreadLocal.setName(principalName);
-		}
 
-		PermissionChecker permissionChecker = null;
-
-		if (Validator.isNotNull(principalName)) {
 			try {
 				User user = UserLocalServiceUtil.fetchUser(
 					PrincipalThreadLocal.getUserId());
 
-				permissionChecker = PermissionCheckerFactoryUtil.create(user);
+				PermissionThreadLocal.setPermissionChecker(
+					PermissionCheckerFactoryUtil.create(user));
 			}
 			catch (Exception exception) {
 				throw new RuntimeException(exception);
 			}
-		}
-
-		if (permissionChecker != null) {
-			PermissionThreadLocal.setPermissionChecker(permissionChecker);
 		}
 
 		String principalPassword = GetterUtil.getString(
