@@ -132,7 +132,7 @@ public class ResultRow
 
 	@Override
 	public void addDate(Date date, String href) {
-		addDate(_searchEntries.size(), date, null);
+		addDate(_searchEntries.size(), date, href);
 	}
 
 	@Override
