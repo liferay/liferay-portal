@@ -82,7 +82,7 @@ public class FileEntryWrapper implements FileEntry, ModelWrapper<FileEntry> {
 
 	@Override
 	public InputStream getContentStream(String version) throws PortalException {
-		return _fileEntry.getContentStream();
+		return _fileEntry.getContentStream(version);
 	}
 
 	@Override
@@ -137,7 +137,7 @@ public class FileEntryWrapper implements FileEntry, ModelWrapper<FileEntry> {
 
 	@Override
 	public FileVersion getFileVersion(String version) throws PortalException {
-		return _fileEntry.getFileVersion();
+		return _fileEntry.getFileVersion(version);
 	}
 
 	@Override
