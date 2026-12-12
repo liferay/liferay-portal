@@ -6,6 +6,7 @@
 package com.liferay.portal.search.elasticsearch9.internal.document;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.Refresh;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
 import co.elastic.clients.json.JsonData;
@@ -50,6 +51,7 @@ public class SingleFieldFixture {
 					_field, value
 				).build()));
 		indexRequestBuilder.index(_index);
+		indexRequestBuilder.refresh(Refresh.True);
 
 		try {
 			_elasticsearchClient.index(indexRequestBuilder.build());

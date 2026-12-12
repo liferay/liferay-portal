@@ -15,7 +15,6 @@ import co.elastic.clients.elasticsearch.core.search.HitsMetadata;
 import co.elastic.clients.json.JsonData;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 
 import jakarta.json.JsonArray;
 import jakarta.json.JsonString;
@@ -29,7 +28,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import org.junit.Assert;
@@ -77,11 +75,9 @@ public class SearchAssert {
 			String... expectedValues)
 		throws Exception {
 
-		IdempotentRetryAssert.retryAssert(
-			10, TimeUnit.SECONDS,
-			() -> Assert.assertEquals(
-				_sort(Arrays.asList(expectedValues)),
-				_sort(getValues(supplier.get(), field))));
+		Assert.assertEquals(
+			_sort(Arrays.asList(expectedValues)),
+			_sort(getValues(supplier.get(), field)));
 	}
 
 	protected static List<String> getValues(

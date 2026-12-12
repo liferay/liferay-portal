@@ -6,6 +6,7 @@
 package com.liferay.portal.search.elasticsearch9.internal.index;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.Refresh;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
 import co.elastic.clients.json.JsonData;
 
@@ -70,6 +71,8 @@ public class LiferayIndexFixture {
 						JsonData.of(map)
 					).index(
 						_indexName.getName()
+					).refresh(
+						Refresh.True
 					)));
 		}
 		catch (IOException ioException) {
