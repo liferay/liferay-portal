@@ -59,7 +59,7 @@ public class RepositoryModelTitleComparator<T> extends OrderByComparator<T> {
 			if ((t1 instanceof DLFolder || t1 instanceof Folder) &&
 				(t2 instanceof DLFolder || t2 instanceof Folder)) {
 
-				name1.compareToIgnoreCase(name2);
+				value = name1.compareToIgnoreCase(name2);
 			}
 			else if (t1 instanceof DLFolder || t1 instanceof Folder) {
 				value = -1;
@@ -68,7 +68,7 @@ public class RepositoryModelTitleComparator<T> extends OrderByComparator<T> {
 				value = 1;
 			}
 			else {
-				name1.compareToIgnoreCase(name2);
+				value = name1.compareToIgnoreCase(name2);
 			}
 		}
 		else {
