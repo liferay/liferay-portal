@@ -27,7 +27,9 @@ public class LayoutUtilityPageEntryViewRendererRegistryUtil {
 			_layoutUtilityPageEntryViewRenderersServiceTrackerMap.getService(
 				type);
 
-		if (layoutUtilityPageEntryViewRenderer.isEnabled()) {
+		if ((layoutUtilityPageEntryViewRenderer != null) &&
+			layoutUtilityPageEntryViewRenderer.isEnabled()) {
+
 			return layoutUtilityPageEntryViewRenderer;
 		}
 
