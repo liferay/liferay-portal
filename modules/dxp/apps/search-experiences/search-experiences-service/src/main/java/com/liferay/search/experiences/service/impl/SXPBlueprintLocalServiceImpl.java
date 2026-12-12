@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
@@ -40,7 +41,6 @@ import com.liferay.search.experiences.rest.dto.v1_0.Configuration;
 import com.liferay.search.experiences.rest.dto.v1_0.GeneralConfiguration;
 import com.liferay.search.experiences.rest.dto.v1_0.util.ConfigurationUtil;
 import com.liferay.search.experiences.service.base.SXPBlueprintLocalServiceBaseImpl;
-import com.liferay.search.experiences.validator.SXPBlueprintValidator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -342,9 +342,10 @@ public class SXPBlueprintLocalServiceImpl
 				serviceContext.getAttribute(
 					SXPBlueprintLocalServiceImpl.class.getName() +
 						"#_validate"),
-				true)) {
+				true) &&
+			MapUtil.isEmpty(titleMap)) {
 
-			_sxpBlueprintValidator.validate(titleMap);
+			throw new SXPBlueprintTitleException("Title is empty");
 		}
 	}
 
@@ -361,9 +362,6 @@ public class SXPBlueprintLocalServiceImpl
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;
-
-	@Reference
-	private SXPBlueprintValidator _sxpBlueprintValidator;
 
 	@Reference
 	private UserLocalService _userLocalService;
