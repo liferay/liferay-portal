@@ -54,6 +54,10 @@ import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+import com.liferay.site.navigation.constants.SiteNavigationConstants;
+import com.liferay.site.navigation.constants.SiteNavigationMenuPortletKeys;
+import com.liferay.site.navigation.model.SiteNavigationMenu;
+import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 
 import jakarta.portlet.PortletPreferences;
 
@@ -105,7 +109,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-115489", "LPD-120869"})
+	@TestInfo({"LPD-115489", "LPD-120869", "LPD-120955"})
 	public void testContribute() throws Exception {
 		_testContributeAssetDisplayLayout();
 		_testContributeContentLayout();
@@ -268,6 +272,42 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			ServiceContextThreadLocal.popServiceContext();
 		}
 
+		SiteNavigationMenu siteNavigationMenu1 =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_PRIMARY,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_addFragmentEntryLinkToLayout(
+			draftLayout, _menuDisplayFragmentRenderer,
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_FREEMARKER_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					"source",
+					JSONUtil.put(
+						"siteNavigationMenuId",
+						siteNavigationMenu1.getSiteNavigationMenuId()
+					).toString())
+			).toString());
+
+		SiteNavigationMenu siteNavigationMenu2 =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_PRIMARY,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_addPortletToLayout(
+			draftLayout, SiteNavigationMenuPortletKeys.SITE_NAVIGATION_MENU,
+			HashMapBuilder.put(
+				"siteNavigationMenuExternalReferenceCode",
+				new String[] {siteNavigationMenu2.getExternalReferenceCode()}
+			).build());
+
 		Assert.assertNull(_getCacheTags(layout, false));
 		Assert.assertNull(_getCacheTags(draftLayout, false));
 
@@ -281,7 +321,11 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				"lfr-group" + _group.getGroupId(),
 				"lfr-journal-article" + journalArticle1.getResourcePrimKey(),
 				"lfr-journal-article" + journalArticle2.getResourcePrimKey(),
-				"lfr-layout" + layout.getPlid()),
+				"lfr-layout" + layout.getPlid(),
+				"lfr-site-navigation-menu" +
+					siteNavigationMenu1.getSiteNavigationMenuId(),
+				"lfr-site-navigation-menu" +
+					siteNavigationMenu2.getSiteNavigationMenuId()),
 			_getCacheTags(layout, false));
 
 		try (CompanyConfigurationTemporarySwapper
@@ -367,10 +411,18 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private LayoutUtilityPageEntryLocalService
 		_layoutUtilityPageEntryLocalService;
 
+	@Inject(
+		filter = "(&(component.name=com.liferay.fragment.renderer.menu.display.internal.MenuDisplayFragmentRenderer))"
+	)
+	private FragmentRenderer _menuDisplayFragmentRenderer;
+
 	@Inject
 	private Portal _portal;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
+
+	@Inject
+	private SiteNavigationMenuLocalService _siteNavigationMenuLocalService;
 
 }
