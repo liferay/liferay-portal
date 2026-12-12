@@ -184,10 +184,14 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry = Mockito.mock(
 			MFATimeBasedOTPEntry.class);
 
+		long retryTimeout = RandomTestUtil.randomInt();
+
+		long elapsedTime = RandomTestUtil.randomInt(0, (int)retryTimeout - 1);
+
 		Mockito.when(
 			mfaTimeBasedOTPEntry.getLastFailDate()
 		).thenReturn(
-			new Date()
+			new Date(System.currentTimeMillis() - (elapsedTime * Time.SECOND))
 		);
 
 		int failedAttemptsAllowed = RandomTestUtil.randomInt();
@@ -212,8 +216,6 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 		).thenReturn(
 			failedAttemptsAllowed
 		);
-
-		long retryTimeout = RandomTestUtil.randomInt();
 
 		Mockito.when(
 			_mfaTimeBasedOTPConfiguration.retryTimeout()
@@ -254,7 +256,7 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 			mockHttpServletRequest, new MockHttpServletResponse(), userId);
 
 		Assert.assertEquals(
-			retryTimeout,
+			retryTimeout - elapsedTime,
 			mockHttpServletRequest.getAttribute(
 				MFATimeBasedOTPWebKeys.
 					MFA_TIME_BASED_OTP_FAILED_ATTEMPTS_RETRY_TIMEOUT));
