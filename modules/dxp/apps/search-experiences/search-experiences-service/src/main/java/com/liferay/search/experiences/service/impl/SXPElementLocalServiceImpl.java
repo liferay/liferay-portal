@@ -18,13 +18,13 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.search.experiences.exception.SXPElementTitleException;
 import com.liferay.search.experiences.internal.util.RangeQueryUpgradeUtil;
 import com.liferay.search.experiences.model.SXPElement;
 import com.liferay.search.experiences.service.base.SXPElementLocalServiceBaseImpl;
-import com.liferay.search.experiences.validator.SXPElementValidator;
 
 import java.util.List;
 import java.util.Locale;
@@ -61,7 +61,7 @@ public class SXPElementLocalServiceImpl extends SXPElementLocalServiceBaseImpl {
 			fallbackTitle = titleMap.get(LocaleUtil.getDefault());
 		}
 
-		_validate(titleMap, type, serviceContext);
+		_validate(titleMap, serviceContext);
 
 		SXPElement sxpElement = createSXPElement(
 			counterLocalService.increment(SXPElement.class.getName()));
@@ -149,7 +149,7 @@ public class SXPElementLocalServiceImpl extends SXPElementLocalServiceBaseImpl {
 
 		SXPElement sxpElement = getSXPElement(sxpElementId);
 
-		_validate(titleMap, sxpElement.getType(), serviceContext);
+		_validate(titleMap, serviceContext);
 
 		sxpElement.setExternalReferenceCode(externalReferenceCode);
 		sxpElement.setDescriptionMap(descriptionMap);
@@ -184,24 +184,21 @@ public class SXPElementLocalServiceImpl extends SXPElementLocalServiceBaseImpl {
 	}
 
 	private void _validate(
-			Map<Locale, String> titleMap, int type,
-			ServiceContext serviceContext)
+			Map<Locale, String> titleMap, ServiceContext serviceContext)
 		throws SXPElementTitleException {
 
 		if (GetterUtil.getBoolean(
 				serviceContext.getAttribute(
 					SXPElementLocalServiceImpl.class.getName() + "#_validate"),
-				true)) {
+				true) &&
+			MapUtil.isEmpty(titleMap)) {
 
-			_sxpElementValidator.validate(titleMap, type);
+			throw new SXPElementTitleException("Title is empty");
 		}
 	}
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;
-
-	@Reference
-	private SXPElementValidator _sxpElementValidator;
 
 	@Reference
 	private UserLocalService _userLocalService;
