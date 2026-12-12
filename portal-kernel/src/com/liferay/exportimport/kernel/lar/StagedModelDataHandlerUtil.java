@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.kernel.zip.ZipReader;
 
+import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.Collections;
@@ -38,7 +39,6 @@ import java.util.Objects;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
-import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
 /**
@@ -553,10 +553,11 @@ public class StagedModelDataHandlerUtil {
 		XMLInputFactory xmlInputFactory =
 			SecureXMLFactoryProviderUtil.newXMLInputFactory();
 
-		try {
+		try (InputStream inputStream =
+				portletDataContext.getZipEntryAsInputStream(path)) {
+
 			XMLStreamReader xmlStreamReader =
-				xmlInputFactory.createXMLStreamReader(
-					portletDataContext.getZipEntryAsInputStream(path));
+				xmlInputFactory.createXMLStreamReader(inputStream);
 
 			Class<?> modelClass = stagedModel.getModelClass();
 
@@ -576,9 +577,9 @@ public class StagedModelDataHandlerUtil {
 				}
 			}
 		}
-		catch (XMLStreamException xmlStreamException) {
+		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(xmlStreamException);
+				_log.debug(exception);
 			}
 		}
 
