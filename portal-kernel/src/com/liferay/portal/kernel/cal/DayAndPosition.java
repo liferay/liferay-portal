@@ -119,12 +119,7 @@ public class DayAndPosition implements Cloneable, Serializable {
 	@Override
 	public Object clone() {
 		try {
-			DayAndPosition other = (DayAndPosition)super.clone();
-
-			other._day = _day;
-			other._position = _position;
-
-			return other;
+			return super.clone();
 		}
 		catch (CloneNotSupportedException cloneNotSupportedException) {
 			throw new InternalError();
@@ -140,10 +135,6 @@ public class DayAndPosition implements Cloneable, Serializable {
 	 */
 	@Override
 	public boolean equals(Object object) {
-		if (object == null) {
-			return false;
-		}
-
 		if (this == object) {
 			return true;
 		}

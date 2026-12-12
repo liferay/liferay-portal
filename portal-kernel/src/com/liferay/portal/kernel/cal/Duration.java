@@ -96,15 +96,7 @@ public class Duration implements Cloneable, Serializable {
 	@Override
 	public Object clone() {
 		try {
-			Duration other = (Duration)super.clone();
-
-			other._weeks = _weeks;
-			other._days = _days;
-			other._hours = _hours;
-			other._minutes = _minutes;
-			other._seconds = _seconds;
-
-			return other;
+			return super.clone();
 		}
 		catch (CloneNotSupportedException cloneNotSupportedException) {
 			throw new InternalError();
