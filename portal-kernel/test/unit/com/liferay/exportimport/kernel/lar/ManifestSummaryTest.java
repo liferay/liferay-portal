@@ -98,6 +98,18 @@ public class ManifestSummaryTest {
 			modelDeletionCount,
 			clonedManifestSummary.getModelDeletionCount(
 				deletionManifestSummaryKey));
+
+		clonedManifestSummary.addModelAdditionCount(
+			additionManifestSummaryKey, RandomTestUtil.randomLong());
+		clonedManifestSummary.addModelDeletionCount(
+			deletionManifestSummaryKey, RandomTestUtil.randomLong());
+
+		Assert.assertEquals(
+			modelAdditionCount,
+			manifestSummary.getModelAdditionCount(additionManifestSummaryKey));
+		Assert.assertEquals(
+			modelDeletionCount,
+			manifestSummary.getModelDeletionCount(deletionManifestSummaryKey));
 	}
 
 	private Portlet _createPortlet(String rootPortletId) {
