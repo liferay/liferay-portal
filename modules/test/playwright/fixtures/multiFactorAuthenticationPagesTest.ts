@@ -5,13 +5,18 @@
 
 import {test} from '@playwright/test';
 
+import {EmailOneTimePasswordConfigurationPage} from '../pages/multi-factor-authentication/EmailOneTimePasswordConfigurationPage';
 import {MultiFactorAuthenticationConfigurationPage} from '../pages/multi-factor-authentication/MultiFactorAuthenticationConfigurationPage';
 import {TimeBasedOneTimePasswordConfigurationPage} from '../pages/multi-factor-authentication/TimeBasedOneTimePasswordConfigurationPage';
 
 const multiFactorAuthenticationPagesTest = test.extend<{
+	emailOneTimePasswordConfigurationPage: EmailOneTimePasswordConfigurationPage;
 	multiFactorAuthenticationConfigurationPage: MultiFactorAuthenticationConfigurationPage;
 	timeBasedOneTimePasswordConfigurationPage: TimeBasedOneTimePasswordConfigurationPage;
 }>({
+	emailOneTimePasswordConfigurationPage: async ({page}, use) => {
+		await use(new EmailOneTimePasswordConfigurationPage(page));
+	},
 	multiFactorAuthenticationConfigurationPage: async ({page}, use) => {
 		await use(new MultiFactorAuthenticationConfigurationPage(page));
 	},

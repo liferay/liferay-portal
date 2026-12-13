@@ -11,43 +11,19 @@ import {InstanceSettingsPage} from '../configuration-admin-web/InstanceSettingsP
 export class MultiFactorAuthenticationConfigurationPage {
 	readonly actions: Locator;
 	readonly enabledCheckBox: Locator;
-	readonly failedAttemptsAllowed: Locator;
 	readonly instanceSettingsPage: InstanceSettingsPage;
-	readonly oneTimePasswordLength: Locator;
 	readonly page: Page;
-	readonly resendEmailTimeout: Locator;
 	readonly resetDefaultValues: Locator;
-	readonly retryTimeout: Locator;
-	readonly saveButton: Locator;
-	readonly updateButton: Locator;
 
 	constructor(page: Page) {
 		this.actions = page.getByRole('button', {name: 'Actions'});
 		this.enabledCheckBox = page.getByLabel('Enabled');
-		this.failedAttemptsAllowed = page.getByLabel(
-			'Set the number of allowed failed attempts'
-		);
 		this.instanceSettingsPage = new InstanceSettingsPage(page);
-		this.oneTimePasswordLength = page.getByLabel(
-			'One-Time Password Length'
-		);
 		this.page = page;
-		this.resendEmailTimeout = page.getByLabel('Resend Email Timeout');
 		this.resetDefaultValues = page.getByText('Reset Default Values');
-		this.retryTimeout = page.getByLabel('Retry Timeout');
-		this.saveButton = page.getByRole('button', {name: 'Save'});
-		this.updateButton = page.getByRole('button', {name: 'Update'});
 	}
 
-	async enable({
-		failedAttemptsAllowed,
-		resendEmailTimeout,
-		retryTimeout,
-	}: {
-		failedAttemptsAllowed?: number;
-		resendEmailTimeout?: number;
-		retryTimeout?: number;
-	} = {}) {
+	async enable() {
 		await expect(this.enabledCheckBox).toBeVisible();
 
 		await expect(async () => {
@@ -56,30 +32,16 @@ export class MultiFactorAuthenticationConfigurationPage {
 			await expect(this.enabledCheckBox).toBeChecked();
 		}).toPass();
 
-		if (failedAttemptsAllowed !== undefined) {
-			await this.failedAttemptsAllowed.fill(
-				String(failedAttemptsAllowed)
-			);
-		}
-
-		if (resendEmailTimeout !== undefined) {
-			await this.resendEmailTimeout.fill(String(resendEmailTimeout));
-		}
-
-		if (retryTimeout !== undefined) {
-			await this.retryTimeout.fill(String(retryTimeout));
-		}
-
 		await this.instanceSettingsPage.saveAndWaitForAlert();
 	}
 
 	async goto() {
 		await this.instanceSettingsPage.goToInstanceSetting(
 			'Multi-Factor Authentication',
-			'Multi-Factor Authentication and Email One-Time Password Configuration'
+			'Multi-Factor Authentication Configuration'
 		);
 
-		await expect(this.oneTimePasswordLength).toBeVisible();
+		await expect(this.enabledCheckBox).toBeVisible();
 	}
 
 	async resetConfiguration() {
@@ -94,18 +56,5 @@ export class MultiFactorAuthenticationConfigurationPage {
 				.getByText('Success:Your request completed successfully.')
 				.waitFor();
 		}
-	}
-
-	async saveConfiguration() {
-		if (await this.page.isVisible('button:has-text("Update")')) {
-			await this.updateButton.click();
-		}
-		else {
-			await this.saveButton.click();
-		}
-
-		await this.page
-			.getByText('Success:Your request completed successfully.')
-			.waitFor();
 	}
 }

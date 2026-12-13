@@ -24,12 +24,17 @@ test(
 	async ({
 		apiHelpers,
 		browser,
+		emailOneTimePasswordConfigurationPage,
 		multiFactorAuthenticationConfigurationPage,
 	}) => {
 		await multiFactorAuthenticationConfigurationPage.goto();
 
 		try {
-			await multiFactorAuthenticationConfigurationPage.enable({
+			await multiFactorAuthenticationConfigurationPage.enable();
+
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.enable({
 				failedAttemptsAllowed: 1,
 				retryTimeout: 10,
 			});
@@ -83,6 +88,10 @@ test(
 			}
 		}
 		finally {
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.resetConfiguration();
+
 			await multiFactorAuthenticationConfigurationPage.goto();
 
 			await multiFactorAuthenticationConfigurationPage.resetConfiguration();
@@ -96,12 +105,17 @@ test(
 	async ({
 		apiHelpers,
 		browser,
+		emailOneTimePasswordConfigurationPage,
 		multiFactorAuthenticationConfigurationPage,
 	}) => {
 		await multiFactorAuthenticationConfigurationPage.goto();
 
 		try {
 			await multiFactorAuthenticationConfigurationPage.enable();
+
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.enable();
 
 			const user = await apiHelpers.headlessAdminUser.postUserAccount();
 
@@ -141,6 +155,10 @@ test(
 			}
 		}
 		finally {
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.resetConfiguration();
+
 			await multiFactorAuthenticationConfigurationPage.goto();
 
 			await multiFactorAuthenticationConfigurationPage.resetConfiguration();

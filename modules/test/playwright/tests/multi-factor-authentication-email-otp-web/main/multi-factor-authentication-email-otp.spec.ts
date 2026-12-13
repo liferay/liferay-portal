@@ -24,6 +24,7 @@ test(
 	async ({
 		apiHelpers,
 		browser,
+		emailOneTimePasswordConfigurationPage,
 		multiFactorAuthenticationConfigurationPage,
 	}) => {
 
@@ -33,6 +34,10 @@ test(
 		await multiFactorAuthenticationConfigurationPage.goto();
 
 		await multiFactorAuthenticationConfigurationPage.enable();
+
+		await emailOneTimePasswordConfigurationPage.goto();
+
+		await emailOneTimePasswordConfigurationPage.enable();
 
 		// Create a user that will be challenged with email OTP when signing in
 
@@ -88,6 +93,10 @@ test(
 		finally {
 			await userContext.close();
 
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.resetConfiguration();
+
 			await multiFactorAuthenticationConfigurationPage.goto();
 
 			await multiFactorAuthenticationConfigurationPage.resetConfiguration();
@@ -101,6 +110,7 @@ test(
 	async ({
 		apiHelpers,
 		browser,
+		emailOneTimePasswordConfigurationPage,
 		multiFactorAuthenticationConfigurationPage,
 	}) => {
 		test.setTimeout(60000);
@@ -112,7 +122,11 @@ test(
 
 		await multiFactorAuthenticationConfigurationPage.goto();
 
-		await multiFactorAuthenticationConfigurationPage.enable({
+		await multiFactorAuthenticationConfigurationPage.enable();
+
+		await emailOneTimePasswordConfigurationPage.goto();
+
+		await emailOneTimePasswordConfigurationPage.enable({
 			failedAttemptsAllowed: 1,
 			resendEmailTimeout: 12,
 			retryTimeout: 4,
@@ -193,6 +207,10 @@ test(
 		finally {
 			await userContext.close();
 
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.resetConfiguration();
+
 			await multiFactorAuthenticationConfigurationPage.goto();
 
 			await multiFactorAuthenticationConfigurationPage.resetConfiguration();
@@ -206,6 +224,7 @@ test(
 	async ({
 		apiHelpers,
 		browser,
+		emailOneTimePasswordConfigurationPage,
 		multiFactorAuthenticationConfigurationPage,
 	}) => {
 
@@ -215,7 +234,11 @@ test(
 
 		await multiFactorAuthenticationConfigurationPage.goto();
 
-		await multiFactorAuthenticationConfigurationPage.enable({
+		await multiFactorAuthenticationConfigurationPage.enable();
+
+		await emailOneTimePasswordConfigurationPage.goto();
+
+		await emailOneTimePasswordConfigurationPage.enable({
 			failedAttemptsAllowed: 1,
 			resendEmailTimeout: 2,
 			retryTimeout: 30,
@@ -286,6 +309,10 @@ test(
 		finally {
 			await userContext.close();
 
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.resetConfiguration();
+
 			await multiFactorAuthenticationConfigurationPage.goto();
 
 			await multiFactorAuthenticationConfigurationPage.resetConfiguration();
@@ -299,6 +326,7 @@ test(
 	async ({
 		apiHelpers,
 		browser,
+		emailOneTimePasswordConfigurationPage,
 		multiFactorAuthenticationConfigurationPage,
 	}) => {
 		test.setTimeout(60000);
@@ -308,7 +336,11 @@ test(
 
 		await multiFactorAuthenticationConfigurationPage.goto();
 
-		await multiFactorAuthenticationConfigurationPage.enable({
+		await multiFactorAuthenticationConfigurationPage.enable();
+
+		await emailOneTimePasswordConfigurationPage.goto();
+
+		await emailOneTimePasswordConfigurationPage.enable({
 			resendEmailTimeout: 5,
 		});
 
@@ -349,6 +381,10 @@ test(
 		}
 		finally {
 			await userContext.close();
+
+			await emailOneTimePasswordConfigurationPage.goto();
+
+			await emailOneTimePasswordConfigurationPage.resetConfiguration();
 
 			await multiFactorAuthenticationConfigurationPage.goto();
 
