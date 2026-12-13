@@ -198,7 +198,10 @@ public class AddPortletMVCActionCommand
 					portletItemId);
 			}
 
-			if (portletItem != null) {
+			if ((portletItem != null) &&
+				(portletItem.getGroupId() == themeDisplay.getSiteGroupId()) &&
+				portletId.equals(portletItem.getPortletId())) {
+
 				PortletPreferences portletPreferences =
 					_portletPreferencesLocalService.getPreferences(
 						themeDisplay.getCompanyId(), portletItemId,
