@@ -73,6 +73,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.test.rule.PersistenceTestRule;
 import com.liferay.portal.test.rule.TransactionalTestRule;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.sites.kernel.util.Sites;
 
 import java.util.List;
@@ -136,6 +137,33 @@ public class LayoutPageTemplateEntryServiceTest {
 		_testCopyLayoutPageTemplateEntryWithPermissions();
 		_testCopyLayoutPageTemplateEntryWithPreviewFileEntry();
 		_testCopyLayoutPageTemplateEntryWithoutPermissions();
+	}
+
+	@Test
+	public void testCreateLayoutPageTemplateEntryFromLayout() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group1);
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), ActionKeys.VIEW);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_addUser())) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() ->
+					_layoutPageTemplateEntryService.
+						createLayoutPageTemplateEntryFromLayout(
+							_segmentsExperienceLocalService.
+								fetchDefaultSegmentsExperienceId(
+									layout.getPlid()),
+							layout, RandomTestUtil.randomString(),
+							_layoutPageTemplateCollection.
+								getLayoutPageTemplateCollectionId(),
+							_serviceContext));
+		}
 	}
 
 	@Test
@@ -1575,6 +1603,9 @@ public class LayoutPageTemplateEntryServiceTest {
 
 	@Inject
 	private RoleLocalService _roleLocalService;
+
+	@Inject
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	private ServiceContext _serviceContext;
 
