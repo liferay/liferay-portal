@@ -27,7 +27,7 @@
 			/>
 		</c:when>
 		<c:otherwise>
-			<ul class="list-unstyled <%= displayStyle %>">
+			<ul class="list-unstyled <%= HtmlUtil.escapeAttribute(displayStyle) %>">
 
 				<%
 				for (int i = 0; i < Math.min(types.length, maxInlineItems); i++) {
