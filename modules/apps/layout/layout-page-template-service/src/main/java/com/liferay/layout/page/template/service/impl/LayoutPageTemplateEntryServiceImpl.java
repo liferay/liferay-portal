@@ -210,7 +210,7 @@ public class LayoutPageTemplateEntryServiceImpl
 
 		Layout targetLayout = layout.fetchDraftLayout();
 
-		_layoutLocalService.copyLayoutContent(
+		_layoutService.copyLayoutContent(
 			segmentsExperienceId, sourceLayout,
 			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
 				targetLayout.getPlid()),
