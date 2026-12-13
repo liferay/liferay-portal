@@ -7,6 +7,7 @@ package com.liferay.commerce.channel.web.internal.portlet.action.test;
 
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.commerce.constants.CommerceConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
@@ -21,6 +22,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -28,6 +30,10 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
+import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
+import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
@@ -49,6 +55,8 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.nio.charset.StandardCharsets;
+
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -86,23 +94,25 @@ public class EditCommerceChannelMVCActionCommandTest {
 			commerceCurrency.getCode(),
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
 		_resourcePermissionLocalService.setResourcePermissions(
-			role.getCompanyId(), CommerceChannel.class.getName(),
+			_role.getCompanyId(), CommerceChannel.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(_commerceChannel.getCommerceChannelId()),
-			role.getRoleId(),
+			_role.getRoleId(),
 			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
 
 		_user = UserTestUtil.addUser();
 
-		_roleLocalService.addUserRole(_user.getUserId(), role.getRoleId());
+		_roleLocalService.addUserRole(_user.getUserId(), _role.getRoleId());
 	}
 
 	@Test
-	@TestInfo("LPD-116071")
+	@TestInfo({"LPD-116071", "LPD-120069"})
 	public void testProcessAction() throws Exception {
+		String accountCartMaxAllowed = String.valueOf(
+			RandomTestUtil.randomInt());
 		FileEntry fileEntry = _addFileEntry(
 			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
 			RandomTestUtil.randomString() + ".txt");
@@ -111,7 +121,8 @@ public class EditCommerceChannelMVCActionCommandTest {
 				_user)) {
 
 			_mvcActionCommand.processAction(
-				_getMockLiferayPortletActionRequest(fileEntry.getFileEntryId()),
+				_getMockLiferayPortletActionRequest(
+					accountCartMaxAllowed, fileEntry.getFileEntryId()),
 				new MockLiferayPortletActionResponse());
 		}
 
@@ -131,7 +142,8 @@ public class EditCommerceChannelMVCActionCommandTest {
 				_user)) {
 
 			_mvcActionCommand.processAction(
-				_getMockLiferayPortletActionRequest(fileEntry.getFileEntryId()),
+				_getMockLiferayPortletActionRequest(
+					accountCartMaxAllowed, fileEntry.getFileEntryId()),
 				new MockLiferayPortletActionResponse());
 		}
 
@@ -151,7 +163,8 @@ public class EditCommerceChannelMVCActionCommandTest {
 				_user)) {
 
 			_mvcActionCommand.processAction(
-				_getMockLiferayPortletActionRequest(fileEntry.getFileEntryId()),
+				_getMockLiferayPortletActionRequest(
+					accountCartMaxAllowed, fileEntry.getFileEntryId()),
 				new MockLiferayPortletActionResponse());
 		}
 
@@ -160,6 +173,34 @@ public class EditCommerceChannelMVCActionCommandTest {
 				_commerceChannel.getGroupId(), "ORDER_PRINT_TEMPLATE"));
 		Assert.assertNotNull(
 			_dlAppLocalService.fetchFileEntry(fileEntry.getFileEntryId()));
+
+		_assertSettings(accountCartMaxAllowed);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_role.getCompanyId(), CommerceChannel.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_commerceChannel.getCommerceChannelId()),
+			_role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+				_getMockLiferayPortletActionRequest(
+					String.valueOf(RandomTestUtil.randomInt()),
+					fileEntry.getFileEntryId());
+
+			_mvcActionCommand.processAction(
+				mockLiferayPortletActionRequest,
+				new MockLiferayPortletActionResponse());
+
+			Assert.assertTrue(
+				SessionErrors.contains(
+					mockLiferayPortletActionRequest,
+					PrincipalException.MustHavePermission.class));
+		}
+
+		_assertSettings(accountCartMaxAllowed);
 	}
 
 	private FileEntry _addFileEntry(
@@ -180,12 +221,34 @@ public class EditCommerceChannelMVCActionCommandTest {
 			serviceContext);
 	}
 
+	private void _assertSettings(String accountCartMaxAllowed)
+		throws Exception {
+
+		Settings settings = FallbackKeysSettingsUtil.getSettings(
+			new GroupServiceSettingsLocator(
+				_commerceChannel.getGroupId(),
+				CommerceConstants.SERVICE_NAME_COMMERCE_ORDER_FIELDS));
+
+		Assert.assertEquals(
+			accountCartMaxAllowed,
+			settings.getValue("accountCartMaxAllowed", null));
+	}
+
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			long fileEntryId)
+			String accountCartMaxAllowed, long fileEntryId)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			new MockLiferayPortletActionRequest();
+			new MockLiferayPortletActionRequest() {
+
+				@Override
+				public String[] getParameterValues(String name) {
+					Map<String, String[]> parameterMap = getParameterMap();
+
+					return parameterMap.get(name);
+				}
+
+			};
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
@@ -209,6 +272,8 @@ public class EditCommerceChannelMVCActionCommandTest {
 			"fileEntryId", String.valueOf(fileEntryId));
 		mockLiferayPortletActionRequest.setParameter(
 			"name", _commerceChannel.getName());
+		mockLiferayPortletActionRequest.setParameter(
+			"orderSettings--accountCartMaxAllowed--", accountCartMaxAllowed);
 		mockLiferayPortletActionRequest.setPortletSession(
 			new MockPortletSession());
 
@@ -236,6 +301,8 @@ public class EditCommerceChannelMVCActionCommandTest {
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	private Role _role;
 
 	@Inject
 	private RoleLocalService _roleLocalService;
