@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.PortletLocalService;
+import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -158,6 +159,9 @@ public class AddFragmentEntryLinksMVCActionCommand
 
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
+			LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
+				themeDisplay.getPermissionChecker(), themeDisplay.getLayout());
 
 			long segmentsExperienceId = ParamUtil.getLong(
 				actionRequest, "segmentsExperienceId");
