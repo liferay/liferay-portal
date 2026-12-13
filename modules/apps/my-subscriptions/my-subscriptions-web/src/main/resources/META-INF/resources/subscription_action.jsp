@@ -55,7 +55,7 @@ AssetRenderer<?> assetRenderer = MySubscriptionsUtil.getAssetRenderer(subscripti
 			sb.append("javascript:");
 			sb.append(liferayPortletResponse.getNamespace());
 			sb.append("displayPopup('");
-			sb.append(displayPopupURL);
+			sb.append(HtmlUtil.escapeJS(displayPopupURL));
 			sb.append("', '");
 			sb.append(UnicodeLanguageUtil.get(request, "my-subscription"));
 			sb.append("');");
