@@ -40,11 +40,6 @@ definition {
 	test EditReferenceOfSeparator {
 		property portal.acceptance = "false";
 
-		DMDocumentType.add(
-			dmDocumentTypeDescription = "Document Type Description",
-			dmDocumentTypeFieldNames = "Separator",
-			dmDocumentTypeName = "Document Type Name");
-
 		DMNavigator.gotoEditDocumentType(dmDocumentTypeName = "Document Type Name");
 
 		var assertFieldReference = "Myreference123";
@@ -75,11 +70,6 @@ definition {
 		var fieldReferenceWithInvalidChars = "Myreference@#$%¨&*";
 
 		DMNavigator.gotoDocumentType();
-
-		DMDocumentType.add(
-			dmDocumentTypeDescription = "Document Type Description",
-			dmDocumentTypeFieldNames = "Separator",
-			dmDocumentTypeName = "Document Type Name");
 
 		DMNavigator.gotoEditDocumentType(dmDocumentTypeName = "Document Type Name");
 
