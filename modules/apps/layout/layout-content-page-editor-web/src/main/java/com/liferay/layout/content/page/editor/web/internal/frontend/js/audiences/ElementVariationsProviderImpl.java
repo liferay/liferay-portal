@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -80,6 +81,10 @@ public class ElementVariationsProviderImpl
 		}
 
 		if (layout.isDraftLayout()) {
+			if (!_hasPreviewDraftPermission(layout)) {
+				return null;
+			}
+
 			return _getElementVariations(layout, segmentsExperience);
 		}
 
@@ -246,6 +251,25 @@ public class ElementVariationsProviderImpl
 				getSegmentsExperienceAudienceEntryRels(
 					groupId, segmentsExperienceERC),
 			SegmentsExperienceAudienceEntryRel::getAudienceEntryERC);
+	}
+
+	private boolean _hasPreviewDraftPermission(Layout layout) {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (permissionChecker == null) {
+			return false;
+		}
+
+		try {
+			return LayoutPermissionUtil.containsLayoutPreviewDraftPermission(
+				permissionChecker, layout.getClassPK());
+		}
+		catch (PortalException portalException) {
+			_log.error(portalException);
+
+			return false;
+		}
 	}
 
 	private boolean _hasViewPermission(Layout layout) {
