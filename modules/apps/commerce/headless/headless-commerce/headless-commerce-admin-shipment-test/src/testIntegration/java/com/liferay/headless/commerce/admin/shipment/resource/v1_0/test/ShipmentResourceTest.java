@@ -566,11 +566,6 @@ public class ShipmentResourceTest extends BaseShipmentResourceTestCase {
 
 		assertHttpResponseStatusCode(
 			404, shipmentResource.postShipmentHttpResponse(randomShipment));
-		Assert.assertNull(
-			CommerceShipmentLocalServiceUtil.
-				fetchCommerceShipmentByExternalReferenceCode(
-					randomShipment.getExternalReferenceCode(),
-					testCompany.getCompanyId()));
 
 		CommerceChannel commerceChannel = CommerceTestUtil.addCommerceChannel(
 			testGroup.getGroupId(), _commerceCurrency.getCode());

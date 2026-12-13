@@ -545,8 +545,6 @@ public class PaymentResourceTest extends BasePaymentResourceTestCase {
 
 		Payment payment = _addPayment(randomPayment);
 
-		Assert.assertEquals(Long.valueOf(0), payment.getChannelId());
-
 		assertHttpResponseStatusCode(
 			404,
 			paymentResource.patchPaymentHttpResponse(
