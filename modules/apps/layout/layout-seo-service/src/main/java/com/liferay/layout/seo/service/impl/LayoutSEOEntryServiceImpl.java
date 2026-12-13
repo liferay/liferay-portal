@@ -41,7 +41,7 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		LayoutPermissionUtil.checkLayoutUpdatePermission(
+		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(),
 			_layoutLocalService.getLayout(groupId, privateLayout, layoutId));
 
@@ -64,7 +64,7 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		LayoutPermissionUtil.checkLayoutUpdatePermission(
+		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(),
 			_layoutLocalService.getLayout(groupId, privateLayout, layoutId));
 
@@ -89,7 +89,7 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		LayoutPermissionUtil.checkLayoutUpdatePermission(
+		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(),
 			_layoutLocalService.getLayout(groupId, privateLayout, layoutId));
 
@@ -108,7 +108,7 @@ public class LayoutSEOEntryServiceImpl extends LayoutSEOEntryServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		LayoutPermissionUtil.checkLayoutUpdatePermission(
+		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(),
 			_layoutLocalService.getLayout(groupId, privateLayout, layoutId));
 
