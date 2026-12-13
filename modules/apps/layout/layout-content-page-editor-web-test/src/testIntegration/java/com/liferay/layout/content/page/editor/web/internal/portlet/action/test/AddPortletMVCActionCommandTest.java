@@ -15,15 +15,20 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
+import com.liferay.portal.kernel.model.PortletItem;
+import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.PortletItemLocalService;
+import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
@@ -35,6 +40,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -72,6 +78,9 @@ public class AddPortletMVCActionCommandTest {
 		_testProcessAddPortlet();
 		_testProcessAddPortletWithInvalidPortletId();
 		_testProcessAddPortletWithParentItemId();
+		_testProcessAddPortletWithPortletItem();
+		_testProcessAddPortletWithPortletItemFromDifferentGroup();
+		_testProcessAddPortletWithPortletItemFromDifferentPortlet();
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
@@ -272,6 +281,83 @@ public class AddPortletMVCActionCommandTest {
 			rootLayoutStructureItem.getChildrenItemId(0));
 	}
 
+	private void _testProcessAddPortletWithPortletItem() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		_testProcessAddPortletWithPortletItem(
+			true, LayoutTestUtil.addTypeContentLayout(group), group,
+			JournalPortletKeys.JOURNAL);
+	}
+
+	private void _testProcessAddPortletWithPortletItem(
+			boolean expectedPortletPreferencesCopied, Layout layout,
+			Group portletItemGroup, String portletItemPortletId)
+		throws Exception {
+
+		PortletItem portletItem = _portletItemLocalService.updatePortletItem(
+			TestPropsValues.getUserId(), portletItemGroup.getGroupId(),
+			RandomTestUtil.randomString(), portletItemPortletId,
+			PortletPreferences.class.getName());
+
+		String name = RandomTestUtil.randomString();
+		String value = RandomTestUtil.randomString();
+
+		_portletPreferencesLocalService.updatePreferences(
+			portletItem.getPortletItemId(),
+			PortletKeys.PREFS_OWNER_TYPE_ARCHIVED, 0,
+			JournalPortletKeys.JOURNAL,
+			StringBundler.concat(
+				"<portlet-preferences><preference><name>", name,
+				"</name><value>", value,
+				"</value></preference></portlet-preferences>"));
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest(layout);
+
+		mockLiferayPortletActionRequest.addParameter(
+			"portletId", JournalPortletKeys.JOURNAL);
+		mockLiferayPortletActionRequest.addParameter(
+			"portletItemId", String.valueOf(portletItem.getPortletItemId()));
+
+		ReflectionTestUtil.invoke(
+			_mvcActionCommand, "_processAddPortlet",
+			new Class<?>[] {ActionRequest.class, ActionResponse.class},
+			mockLiferayPortletActionRequest,
+			new MockLiferayPortletActionResponse());
+
+		jakarta.portlet.PortletPreferences portletPreferences =
+			_portletPreferencesLocalService.getPreferences(
+				layout.getCompanyId(), PortletKeys.PREFS_OWNER_ID_DEFAULT,
+				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, layout.getPlid(),
+				JournalPortletKeys.JOURNAL);
+
+		if (expectedPortletPreferencesCopied) {
+			Assert.assertEquals(value, portletPreferences.getValue(name, null));
+		}
+		else {
+			Assert.assertNull(portletPreferences.getValue(name, null));
+		}
+	}
+
+	private void _testProcessAddPortletWithPortletItemFromDifferentGroup()
+		throws Exception {
+
+		_testProcessAddPortletWithPortletItem(
+			false,
+			LayoutTestUtil.addTypeContentLayout(GroupTestUtil.addGroup()),
+			GroupTestUtil.addGroup(), JournalPortletKeys.JOURNAL);
+	}
+
+	private void _testProcessAddPortletWithPortletItemFromDifferentPortlet()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		_testProcessAddPortletWithPortletItem(
+			false, LayoutTestUtil.addTypeContentLayout(group), group,
+			RandomTestUtil.randomString());
+	}
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -283,6 +369,12 @@ public class AddPortletMVCActionCommandTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private PortletItemLocalService _portletItemLocalService;
+
+	@Inject
+	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
