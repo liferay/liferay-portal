@@ -70,8 +70,38 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
 	public void testBlankPropertyToString() throws Exception {
-		test("BlankPropertyToString.testjava");
-		test("BlankPropertyToStringPetra.testjava");
+		test(
+			SourceProcessorTestParameters.create(
+				"BlankPropertyToString.testjava"
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				22
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				26
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				30
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ArrayUtil.toString with a " +
+					"blank property",
+				35
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				39
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ArrayUtil.toString with a " +
+					"blank property",
+				45
+			).addExpectedMessage(
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
+					"blank property",
+				49
+			));
 		test("ListUtilTest.testjava");
 	}
 
