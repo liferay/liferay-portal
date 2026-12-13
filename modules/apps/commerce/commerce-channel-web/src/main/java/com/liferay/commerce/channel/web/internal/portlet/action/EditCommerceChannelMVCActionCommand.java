@@ -249,6 +249,13 @@ public class EditCommerceChannelMVCActionCommand
 		CommerceChannel commerceChannel =
 			_commerceChannelService.getCommerceChannel(commerceChannelId);
 
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		_commerceChannelPermission.check(
+			themeDisplay.getPermissionChecker(), commerceChannel,
+			ActionKeys.UPDATE);
+
 		_updateAccountCartMaxAllowed(actionRequest, commerceChannel);
 		_updateAccountEntryValidationSettings(actionRequest, commerceChannel);
 		_updatePurchaseOrderNumber(actionRequest, commerceChannel);
@@ -374,13 +381,6 @@ public class EditCommerceChannelMVCActionCommand
 	private void _updateWorkflowDefinitionLinks(
 			ActionRequest actionRequest, CommerceChannel commerceChannel)
 		throws Exception {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		_commerceChannelPermission.check(
-			themeDisplay.getPermissionChecker(), commerceChannel,
-			ActionKeys.UPDATE);
 
 		List<ObjectValuePair<Long, String>> workflowDefinitionOVPs =
 			new ArrayList<>(2);
