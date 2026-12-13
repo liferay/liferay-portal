@@ -75,6 +75,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.springframework.mock.web.MockHttpServletRequest;
+
 /**
  * @author Danny Situ
  */
@@ -208,6 +210,48 @@ public class UserServiceTest {
 				organization.getOrganizationId());
 
 			Assert.assertEquals(user2.getUserId(), userIds[0]);
+		}
+	}
+
+	@Test
+	public void testAddUser() throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_userLocalService.getGuestUser(TestPropsValues.getCompanyId()));
+			SafeCloseable safeCloseable =
+				PrefsPropsTestUtil.swapWithSafeCloseable(
+					TestPropsValues.getCompanyId(),
+					PropsKeys.COMPANY_SECURITY_STRANGERS,
+					Boolean.FALSE.toString())) {
+
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setAttribute("anonymousUser", Boolean.TRUE);
+
+			try {
+				_addUser(serviceContext);
+
+				Assert.fail();
+			}
+			catch (PrincipalException.MustHavePermission principalException) {
+				Assert.assertArrayEquals(
+					new String[] {
+						ActionKeys.ADD_USER, ActionKeys.ASSIGN_MEMBERS
+					},
+					principalException.actionId);
+			}
+
+			serviceContext = new ServiceContext();
+
+			MockHttpServletRequest mockHttpServletRequest =
+				new MockHttpServletRequest();
+
+			mockHttpServletRequest.setAttribute("anonymousUser", Boolean.TRUE);
+
+			serviceContext.setRequest(mockHttpServletRequest);
+
+			User user = _addUser(serviceContext);
+
+			Assert.assertNotNull(_userLocalService.fetchUser(user.getUserId()));
 		}
 	}
 
@@ -519,6 +563,17 @@ public class UserServiceTest {
 				_userLocalService.hasOrganizationUser(
 					organization.getOrganizationId(), user2.getUserId()));
 		}
+	}
+
+	private User _addUser(ServiceContext serviceContext) throws Exception {
+		return _userService.addUser(
+			TestPropsValues.getCompanyId(), true, StringPool.BLANK,
+			StringPool.BLANK, true, StringPool.BLANK,
+			RandomTestUtil.randomString() + "@example.com",
+			LocaleUtil.getDefault(), RandomTestUtil.randomString(),
+			StringPool.BLANK, RandomTestUtil.randomString(), 0, 0, true,
+			Calendar.JANUARY, 1, 1970, StringPool.BLANK, null, null, null, null,
+			false, serviceContext);
 	}
 
 	private User _updateUser(
