@@ -11,9 +11,15 @@ import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.Settings;
@@ -24,6 +30,7 @@ import com.liferay.portal.kernel.test.portlet.MockPortletSession;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -98,6 +105,46 @@ public class
 		}
 
 		_assertSettings(commerceChannel, merchantId, secretKey);
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			role.getCompanyId(), CommerceChannel.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(commerceChannel.getCommerceChannelId()),
+			role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		user = UserTestUtil.addUser();
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		try {
+			_processAction(
+				commerceChannel, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), user);
+
+			Assert.fail();
+		}
+		catch (PortletException portletException) {
+			Assert.assertTrue(
+				portletException.getCause() instanceof PrincipalException);
+		}
+
+		_assertSettings(commerceChannel, merchantId, secretKey);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			role.getCompanyId(), CommerceChannel.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(commerceChannel.getCommerceChannelId()),
+			role.getRoleId(),
+			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
+
+		merchantId = RandomTestUtil.randomString();
+		secretKey = RandomTestUtil.randomString();
+
+		_processAction(commerceChannel, merchantId, secretKey, user);
+
+		_assertSettings(commerceChannel, merchantId, secretKey);
 	}
 
 	private void _assertSettings(
@@ -154,5 +201,11 @@ public class
 		type = MVCActionCommand.class
 	)
 	private MVCActionCommand _mvcActionCommand;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 }
