@@ -29,7 +29,16 @@ CommerceReturn commerceReturn = commerceReturnContentDisplayContext.getCommerceR
 		).put(
 			"fieldName", "note"
 		).put(
-			"redirectURL", ParamUtil.getString(request, "redirect", currentURL)
+			"redirectURL",
+			() -> {
+				String redirectURL = PortalUtil.escapeRedirect(ParamUtil.getString(request, "redirect"));
+
+				if (Validator.isNotNull(redirectURL)) {
+					return redirectURL;
+				}
+
+				return PortalUtil.getCurrentURL(request);
+			}
 		).build()
 	%>'
 	module="{editCommerceReturn} from commerce-order-content-web"
