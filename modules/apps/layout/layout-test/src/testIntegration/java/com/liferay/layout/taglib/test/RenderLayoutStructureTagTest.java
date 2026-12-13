@@ -305,6 +305,7 @@ public class RenderLayoutStructureTagTest {
 		_testRenderCommonStylesClassesGeneratedInOuterDivForFragmentEntryWithoutStylingAttribute();
 		_testRenderContainerWithBackgroundImageAndCustomPathContext();
 		_testRenderContainerWithBackgroundImageMappedByExternalReferenceCode();
+		_testRenderContainerWithBackgroundImageURLWithQuote();
 		_testRenderContainerWithBackgroundImageWhereInfoItemObjectIsNull();
 		_testRenderContainerWithLinkToURL();
 		_testRenderContainerWithManualLink();
@@ -2807,6 +2808,37 @@ public class RenderLayoutStructureTagTest {
 			content, 1, StringUtil.count(content, depotFileEntry.getTitle()));
 		Assert.assertEquals(
 			content, 1, StringUtil.count(content, fileEntry.getTitle()));
+	}
+
+	private void _testRenderContainerWithBackgroundImageURLWithQuote()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		String url = StringBundler.concat(
+			StringPool.SLASH, RandomTestUtil.randomString(), StringPool.QUOTE,
+			RandomTestUtil.randomString());
+
+		ContentLayoutTestUtil.addItemToLayout(
+			JSONUtil.put(
+				"styles",
+				JSONUtil.put("backgroundImage", JSONUtil.put("url", url))
+			).toString(),
+			LayoutDataItemTypeConstants.TYPE_CONTAINER, draftLayout,
+			_layoutStructureProvider,
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid()));
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		String content = _getRenderLayoutHTML(group, layout);
+
+		Assert.assertFalse(content.contains(url));
+		Assert.assertTrue(content.contains(HtmlUtil.escapeAttribute(url)));
 	}
 
 	private void _testRenderContainerWithBackgroundImageWhereInfoItemObjectIsNull()
