@@ -7,9 +7,15 @@ package com.liferay.layout.admin.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
+import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
+import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -21,6 +27,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -58,10 +65,11 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 	@TestInfo("LPD-107148")
 	public void testDoProcessAction() throws Exception {
 		_testDoProcessActionWhenFileEntryNotViewable();
+		_testDoProcessActionWithoutPermissions();
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			long fileEntryId, User user)
+			long fileEntryId, long layoutUtilityPageEntryId, User user)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -81,6 +89,9 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 
 		mockLiferayPortletActionRequest.addParameter(
 			"fileEntryId", String.valueOf(fileEntryId));
+		mockLiferayPortletActionRequest.addParameter(
+			"layoutUtilityPageEntryId",
+			String.valueOf(layoutUtilityPageEntryId));
 
 		return mockLiferayPortletActionRequest;
 	}
@@ -114,9 +125,66 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 					"doProcessAction",
 					new Class<?>[] {ActionRequest.class, ActionResponse.class},
 					_getMockLiferayPortletActionRequest(
-						fileEntry.getFileEntryId(), user),
+						fileEntry.getFileEntryId(), 0, user),
 					null));
 		}
+	}
+
+	private void _testDoProcessActionWithoutPermissions() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		FileEntry previewFileEntry = _portletFileRepository.addPortletFileEntry(
+			group.getGroupId(), TestPropsValues.getUserId(), null, 0,
+			LayoutAdminPortletKeys.GROUP_PAGES, 0, new byte[0],
+			RandomTestUtil.randomString() + ".png", ContentTypes.IMAGE_PNG,
+			false);
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
+				null, TestPropsValues.getUserId(), group.getGroupId(), 0,
+				previewFileEntry.getFileEntryId(), false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null,
+				ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), TestPropsValues.getGroupId(), 0,
+			RandomTestUtil.randomString() + ".png", ContentTypes.IMAGE_PNG,
+			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
+			StringPool.BLANK, RandomTestUtil.randomBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId()));
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+				_getMockLiferayPortletActionRequest(
+					fileEntry.getFileEntryId(),
+					layoutUtilityPageEntry.getLayoutUtilityPageEntryId(), user);
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ReflectionTestUtil.invoke(
+					_updateLayoutUtilityPageEntryPreviewMVCActionCommand,
+					"doProcessAction",
+					new Class<?>[] {ActionRequest.class, ActionResponse.class},
+					mockLiferayPortletActionRequest, null));
+		}
+
+		Assert.assertNotNull(
+			_dlFileEntryLocalService.fetchDLFileEntry(
+				previewFileEntry.getFileEntryId()));
+
+		layoutUtilityPageEntry =
+			_layoutUtilityPageEntryLocalService.getLayoutUtilityPageEntry(
+				layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
+
+		Assert.assertEquals(
+			previewFileEntry.getFileEntryId(),
+			layoutUtilityPageEntry.getPreviewFileEntryId());
 	}
 
 	@Inject
@@ -124,6 +192,16 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
+	private DLFileEntryLocalService _dlFileEntryLocalService;
+
+	@Inject
+	private LayoutUtilityPageEntryLocalService
+		_layoutUtilityPageEntryLocalService;
+
+	@Inject
+	private PortletFileRepository _portletFileRepository;
 
 	@Inject(
 		filter = "mvc.command.name=/layout_admin/update_layout_utility_page_entry_preview"
