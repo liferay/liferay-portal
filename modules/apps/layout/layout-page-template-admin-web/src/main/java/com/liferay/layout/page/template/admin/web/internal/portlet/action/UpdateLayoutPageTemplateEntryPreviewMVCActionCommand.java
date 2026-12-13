@@ -15,6 +15,8 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -54,6 +56,10 @@ public class UpdateLayoutPageTemplateEntryPreviewMVCActionCommand
 		long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
 
 		FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
+
+		_fileEntryModelResourcePermission.check(
+			themeDisplay.getPermissionChecker(), fileEntry,
+			ActionKeys.DOWNLOAD);
 
 		FileEntry tempFileEntry = fileEntry;
 
@@ -100,6 +106,12 @@ public class UpdateLayoutPageTemplateEntryPreviewMVCActionCommand
 
 	@Reference
 	private DLAppService _dlAppService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
