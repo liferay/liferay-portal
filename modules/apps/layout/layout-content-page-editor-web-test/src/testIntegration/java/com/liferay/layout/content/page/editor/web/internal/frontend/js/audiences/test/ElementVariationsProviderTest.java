@@ -152,6 +152,18 @@ public class ElementVariationsProviderTest {
 
 		Assert.assertTrue(content, content.contains(targetElement1));
 		Assert.assertTrue(content, content.contains(targetElement2));
+
+		User guestUser = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				guestUser, PermissionCheckerFactoryUtil.create(guestUser))) {
+
+			Assert.assertNull(
+				_elementVariationsProvider.getElementVariations(
+					draftLayout.getPlid(),
+					segmentsExperience.getSegmentsExperienceId()));
+		}
 	}
 
 	@Inject
