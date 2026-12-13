@@ -378,6 +378,10 @@ public class ObjectDefinitionServiceImpl
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException {
 
+		if (workflowDefinitionLinks == null) {
+			return;
+		}
+
 		Map<Long, String> workflowDefinitionNames = new HashMap<>();
 
 		if (objectDefinition != null) {
