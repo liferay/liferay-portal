@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -55,9 +54,7 @@ import java.net.URL;
 import java.util.Enumeration;
 import java.util.Locale;
 
-import org.junit.After;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -79,190 +76,23 @@ public class ImportMVCResourceCommandTest {
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
 
-	@Before
-	public void setUp() throws Exception {
-		_bundle = FrameworkUtil.getBundle(getClass());
+	@Test
+	@TestInfo({"LPD-69818", "LPS-182022"})
+	public void testImportFile() throws Exception {
+		ServiceContextThreadLocal.pushServiceContext(
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId()));
 
-		_group = GroupTestUtil.addGroup();
+		_testImportFileWithDoNotImportStrategyAndWithExistingLayoutPageTemplateCollection();
+		_testImportFileWithDoNotImportStrategyAndWithExistingLayoutPageTemplateEntry();
+		_testImportFileWithDoNotOverwriteStrategy();
+		_testImportFileWithKeepBothStrategyAndWithExistingLayoutPageTemplateCollection();
+		_testImportFileWithKeepBothStrategyAndWithExistingLayoutPageTemplateEntry();
+		_testImportFileWithOverwriteStrategy();
+		_testImportFileWithOverwriteStrategyAndWithExistingLayoutPageTemplateEntry();
+		_testImportFileWithOverwriteStrategyAndWithExistingLockedLayoutPageTemplateEntry();
 
-		_serviceContext = ServiceContextTestUtil.getServiceContext(
-			_group.getGroupId());
-
-		ServiceContextThreadLocal.pushServiceContext(_serviceContext);
-	}
-
-	@After
-	public void tearDown() {
 		ServiceContextThreadLocal.popServiceContext();
-	}
-
-	@Test
-	public void testImportFileWithDoNotImportStrategyAndWithExistingLayoutPageTemplateCollection()
-		throws Exception {
-
-		_layoutPageTemplateCollectionLocalService.
-			addLayoutPageTemplateCollection(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				LayoutPageTemplateConstants.
-					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
-				null, "imported", StringPool.BLANK,
-				LayoutPageTemplateCollectionTypeConstants.BASIC,
-				_serviceContext);
-
-		_assertImportResultsJSONObject(
-			1, 3, _importFile(LayoutsImportStrategy.DO_NOT_IMPORT));
-
-		Assert.assertNull(
-			_layoutPageTemplateCollectionLocalService.
-				fetchLayoutPageTemplateCollection(
-					_group.getGroupId(), "imported-(1)",
-					LayoutPageTemplateEntryTypeConstants.BASIC));
-	}
-
-	@Test
-	public void testImportFileWithDoNotImportStrategyAndWithExistingLayoutPageTemplateEntry()
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_createLayoutPageTemplateEntry();
-
-		Layout expectedLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_assertImportResultsJSONObject(
-			1, 2, _importFile(LayoutsImportStrategy.DO_NOT_IMPORT));
-
-		Layout actualLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		Assert.assertEquals(
-			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
-	}
-
-	@Test
-	public void testImportFileWithDoNotOverwriteStrategy() throws Exception {
-		_createLayoutPageTemplateEntry();
-
-		_assertImportResultsJSONObject(
-			1, 2, 1, _importFile(LayoutsImportStrategy.DO_NOT_OVERWRITE));
-	}
-
-	@Test
-	public void testImportFileWithKeepBothStrategyAndWithExistingLayoutPageTemplateCollection()
-		throws Exception {
-
-		_layoutPageTemplateCollectionLocalService.
-			addLayoutPageTemplateCollection(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				LayoutPageTemplateConstants.
-					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
-				null, "imported", StringPool.BLANK,
-				LayoutPageTemplateCollectionTypeConstants.BASIC,
-				_serviceContext);
-
-		_assertImportResultsJSONObject(
-			1, 3, _importFile(LayoutsImportStrategy.KEEP_BOTH));
-
-		Assert.assertNotNull(
-			_layoutPageTemplateCollectionLocalService.
-				fetchLayoutPageTemplateCollection(
-					_group.getGroupId(), "imported-(copy)",
-					LayoutPageTemplateEntryTypeConstants.BASIC));
-	}
-
-	@Test
-	public void testImportFileWithKeepBothStrategyAndWithExistingLayoutPageTemplateEntry()
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_createLayoutPageTemplateEntry();
-
-		Layout expectedLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_assertImportResultsJSONObject(
-			1, 3, _importFile(LayoutsImportStrategy.KEEP_BOTH));
-
-		Layout actualLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		Assert.assertEquals(
-			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
-
-		Assert.assertNotNull(
-			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
-				_group.getGroupId(), "existing-master-page-(1)"));
-	}
-
-	@Test
-	public void testImportFileWithOverwriteStrategy() throws Exception {
-		_assertImportResultsJSONObject(
-			1, 3, _importFile(LayoutsImportStrategy.OVERWRITE));
-	}
-
-	@Test
-	@TestInfo("LPD-69818")
-	public void testImportFileWithOverwriteStrategyAndWithExistingLayoutPageTemplateEntry()
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_createLayoutPageTemplateEntry();
-
-		Layout expectedLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		_assertImportResultsJSONObject(
-			1, 3, _importFile(LayoutsImportStrategy.OVERWRITE));
-
-		Layout actualLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		Assert.assertNotEquals(
-			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
-	}
-
-	@Test
-	@TestInfo("LPS-182022")
-	public void testImportFileWithOverwriteStrategyAndWithExistingLockedLayoutPageTemplateEntry()
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_createLayoutPageTemplateEntry();
-
-		Layout expectedLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		Layout draftLayout = expectedLayout.fetchDraftLayout();
-
-		Assert.assertNotNull(draftLayout);
-
-		User user = UserTestUtil.addCompanyAdminUser(
-			_companyLocalService.getCompany(_group.getCompanyId()));
-
-		_layoutLockManager.getLock(draftLayout, user.getUserId());
-
-		Assert.assertTrue(
-			draftLayout.isUnlocked(Constants.EDIT, user.getUserId()));
-
-		Assert.assertFalse(
-			draftLayout.isUnlocked(
-				Constants.EDIT, TestPropsValues.getUserId()));
-
-		_assertImportResultsJSONObject(
-			1, 3, _importFile(LayoutsImportStrategy.OVERWRITE));
-
-		Assert.assertTrue(
-			draftLayout.isUnlocked(Constants.EDIT, user.getUserId()));
-
-		Assert.assertTrue(
-			draftLayout.isUnlocked(
-				Constants.EDIT, TestPropsValues.getUserId()));
-
-		Layout actualLayout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		Assert.assertNotEquals(
-			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
 	}
 
 	private void _assertImportResultsJSONObject(
@@ -312,15 +142,15 @@ public class ImportMVCResourceCommandTest {
 			expectedIgnoredJSONArrayLength, ignoredJSONArray.length());
 	}
 
-	private LayoutPageTemplateEntry _createLayoutPageTemplateEntry()
+	private LayoutPageTemplateEntry _createLayoutPageTemplateEntry(Group group)
 		throws Exception {
 
 		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, null,
+				null, TestPropsValues.getUserId(), group.getGroupId(), 0, null,
 				"Existing Master Page",
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
 				WorkflowConstants.STATUS_APPROVED, serviceContext);
@@ -344,7 +174,9 @@ public class ImportMVCResourceCommandTest {
 	}
 
 	private File _getFile() throws Exception {
-		Enumeration<URL> enumeration = _bundle.findEntries(
+		Bundle bundle = FrameworkUtil.getBundle(getClass());
+
+		Enumeration<URL> enumeration = bundle.findEntries(
 			_RESOURCES_PATH, "*", true);
 
 		ZipWriter zipWriter = new ZipWriter();
@@ -368,7 +200,8 @@ public class ImportMVCResourceCommandTest {
 		return zipWriter.getFile();
 	}
 
-	private JSONObject _importFile(LayoutsImportStrategy layoutsImportStrategy)
+	private JSONObject _importFile(
+			Group group, LayoutsImportStrategy layoutsImportStrategy)
 		throws Exception {
 
 		return ReflectionTestUtil.invoke(
@@ -377,24 +210,195 @@ public class ImportMVCResourceCommandTest {
 				File.class, long.class, long.class, LayoutsImportStrategy.class,
 				Locale.class, long.class
 			},
-			_getFile(), _group.getGroupId(), 0, layoutsImportStrategy,
+			_getFile(), group.getGroupId(), 0, layoutsImportStrategy,
 			LocaleUtil.US, TestPropsValues.getUserId());
+	}
+
+	private void _testImportFileWithDoNotImportStrategyAndWithExistingLayoutPageTemplateCollection()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		_layoutPageTemplateCollectionLocalService.
+			addLayoutPageTemplateCollection(
+				null, TestPropsValues.getUserId(), group.getGroupId(),
+				LayoutPageTemplateConstants.
+					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+				null, "imported", StringPool.BLANK,
+				LayoutPageTemplateCollectionTypeConstants.BASIC,
+				ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		_assertImportResultsJSONObject(
+			1, 3, _importFile(group, LayoutsImportStrategy.DO_NOT_IMPORT));
+
+		Assert.assertNull(
+			_layoutPageTemplateCollectionLocalService.
+				fetchLayoutPageTemplateCollection(
+					group.getGroupId(), "imported-(1)",
+					LayoutPageTemplateEntryTypeConstants.BASIC));
+	}
+
+	private void _testImportFileWithDoNotImportStrategyAndWithExistingLayoutPageTemplateEntry()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_createLayoutPageTemplateEntry(group);
+
+		Layout expectedLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_assertImportResultsJSONObject(
+			1, 2, _importFile(group, LayoutsImportStrategy.DO_NOT_IMPORT));
+
+		Layout actualLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertEquals(
+			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
+	}
+
+	private void _testImportFileWithDoNotOverwriteStrategy() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		_createLayoutPageTemplateEntry(group);
+
+		_assertImportResultsJSONObject(
+			1, 2, 1,
+			_importFile(group, LayoutsImportStrategy.DO_NOT_OVERWRITE));
+	}
+
+	private void _testImportFileWithKeepBothStrategyAndWithExistingLayoutPageTemplateCollection()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		_layoutPageTemplateCollectionLocalService.
+			addLayoutPageTemplateCollection(
+				null, TestPropsValues.getUserId(), group.getGroupId(),
+				LayoutPageTemplateConstants.
+					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+				null, "imported", StringPool.BLANK,
+				LayoutPageTemplateCollectionTypeConstants.BASIC,
+				ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		_assertImportResultsJSONObject(
+			1, 3, _importFile(group, LayoutsImportStrategy.KEEP_BOTH));
+
+		Assert.assertNotNull(
+			_layoutPageTemplateCollectionLocalService.
+				fetchLayoutPageTemplateCollection(
+					group.getGroupId(), "imported-(copy)",
+					LayoutPageTemplateEntryTypeConstants.BASIC));
+	}
+
+	private void _testImportFileWithKeepBothStrategyAndWithExistingLayoutPageTemplateEntry()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_createLayoutPageTemplateEntry(group);
+
+		Layout expectedLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_assertImportResultsJSONObject(
+			1, 3, _importFile(group, LayoutsImportStrategy.KEEP_BOTH));
+
+		Layout actualLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertEquals(
+			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
+
+		Assert.assertNotNull(
+			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
+				group.getGroupId(), "existing-master-page-(1)"));
+	}
+
+	private void _testImportFileWithOverwriteStrategy() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		_assertImportResultsJSONObject(
+			1, 3, _importFile(group, LayoutsImportStrategy.OVERWRITE));
+	}
+
+	private void _testImportFileWithOverwriteStrategyAndWithExistingLayoutPageTemplateEntry()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_createLayoutPageTemplateEntry(group);
+
+		Layout expectedLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		_assertImportResultsJSONObject(
+			1, 3, _importFile(group, LayoutsImportStrategy.OVERWRITE));
+
+		Layout actualLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertNotEquals(
+			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
+	}
+
+	private void _testImportFileWithOverwriteStrategyAndWithExistingLockedLayoutPageTemplateEntry()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_createLayoutPageTemplateEntry(group);
+
+		Layout expectedLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Layout draftLayout = expectedLayout.fetchDraftLayout();
+
+		Assert.assertNotNull(draftLayout);
+
+		User user = UserTestUtil.addCompanyAdminUser(
+			_companyLocalService.getCompany(group.getCompanyId()));
+
+		_layoutLockManager.getLock(draftLayout, user.getUserId());
+
+		Assert.assertTrue(
+			draftLayout.isUnlocked(Constants.EDIT, user.getUserId()));
+
+		Assert.assertFalse(
+			draftLayout.isUnlocked(
+				Constants.EDIT, TestPropsValues.getUserId()));
+
+		_assertImportResultsJSONObject(
+			1, 3, _importFile(group, LayoutsImportStrategy.OVERWRITE));
+
+		Assert.assertTrue(
+			draftLayout.isUnlocked(Constants.EDIT, user.getUserId()));
+
+		Assert.assertTrue(
+			draftLayout.isUnlocked(
+				Constants.EDIT, TestPropsValues.getUserId()));
+
+		Layout actualLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertNotEquals(
+			expectedLayout.getTypeSettings(), actualLayout.getTypeSettings());
 	}
 
 	private static final String _RESOURCES_PATH =
 		"com/liferay/layout/page/template/admin/web/internal/portlet/action" +
 			"/test/dependencies/import";
 
-	private Bundle _bundle;
-
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
-
-	@DeleteAfterTestRun
-	private Group _group;
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
@@ -415,7 +419,5 @@ public class ImportMVCResourceCommandTest {
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
-
-	private ServiceContext _serviceContext;
 
 }
