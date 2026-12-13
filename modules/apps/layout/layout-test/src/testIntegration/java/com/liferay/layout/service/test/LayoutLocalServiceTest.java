@@ -340,14 +340,15 @@ public class LayoutLocalServiceTest {
 	@Test
 	@TestInfo("LPD-73455")
 	public void testGetNextLayoutId() throws Exception {
+
+		// A content layout is made up of 2 layouts
+
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group, true, true);
 
 		_counterLocalService.reset(
 			StringBundler.concat(
 				Layout.class.getName(), StringPool.POUND, _group.getGroupId(),
 				StringPool.POUND, true));
-
-		// A content layout is made up of 2 layouts
 
 		Assert.assertEquals(
 			layout.getLayoutId() + 2,
