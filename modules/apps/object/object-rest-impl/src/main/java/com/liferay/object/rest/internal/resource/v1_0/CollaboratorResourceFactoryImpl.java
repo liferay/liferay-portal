@@ -7,6 +7,7 @@ package com.liferay.object.rest.internal.resource.v1_0;
 
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.rest.internal.security.permission.LiberalPermissionChecker;
+import com.liferay.object.rest.internal.vulcan.accept.language.AcceptLanguageImpl;
 import com.liferay.object.rest.resource.v1_0.CollaboratorResource;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.kernel.model.Company;

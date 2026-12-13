@@ -6,6 +6,7 @@
 package com.liferay.object.rest.internal.resource.v1_0;
 
 import com.liferay.object.rest.internal.security.permission.LiberalPermissionChecker;
+import com.liferay.object.rest.internal.vulcan.accept.language.AcceptLanguageImpl;
 import com.liferay.object.rest.resource.v1_0.CommentResource;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.filter.Filter;
