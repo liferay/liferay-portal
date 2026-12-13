@@ -56,7 +56,38 @@ public class UpdateLayoutPageTemplateEntryPreviewMVCActionCommandTest {
 
 	@Test
 	@TestInfo("LPD-107148")
-	public void testDoProcessActionWhenFileEntryNotViewable() throws Exception {
+	public void testDoProcessAction() throws Exception {
+		_testDoProcessActionWhenFileEntryNotViewable();
+	}
+
+	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
+			long fileEntryId, User user)
+		throws Exception {
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setCompany(
+			_companyLocalService.fetchCompany(TestPropsValues.getCompanyId()));
+		themeDisplay.setPermissionChecker(
+			PermissionThreadLocal.getPermissionChecker());
+		themeDisplay.setScopeGroupId(TestPropsValues.getGroupId());
+		themeDisplay.setUser(user);
+
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockLiferayPortletActionRequest.addParameter(
+			"fileEntryId", String.valueOf(fileEntryId));
+
+		return mockLiferayPortletActionRequest;
+	}
+
+	private void _testDoProcessActionWhenFileEntryNotViewable()
+		throws Exception {
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				TestPropsValues.getGroupId());
@@ -86,31 +117,6 @@ public class UpdateLayoutPageTemplateEntryPreviewMVCActionCommandTest {
 						fileEntry.getFileEntryId(), user),
 					null));
 		}
-	}
-
-	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			long fileEntryId, User user)
-		throws Exception {
-
-		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			new MockLiferayPortletActionRequest();
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setCompany(
-			_companyLocalService.fetchCompany(TestPropsValues.getCompanyId()));
-		themeDisplay.setPermissionChecker(
-			PermissionThreadLocal.getPermissionChecker());
-		themeDisplay.setScopeGroupId(TestPropsValues.getGroupId());
-		themeDisplay.setUser(user);
-
-		mockLiferayPortletActionRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletActionRequest.addParameter(
-			"fileEntryId", String.valueOf(fileEntryId));
-
-		return mockLiferayPortletActionRequest;
 	}
 
 	@Inject
