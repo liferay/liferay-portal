@@ -73,6 +73,7 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.search.filter.TermFilter;
 import com.liferay.portal.kernel.security.auth.Authenticator;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.ldap.LDAPSettingsUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -1050,6 +1051,12 @@ public class UserAccountResourceImpl extends BaseUserAccountResourceImpl {
 		}
 
 		if (contextUser.isGuestUser()) {
+			if (!contextCompany.isStrangers()) {
+				throw new PrincipalException.MustBeEnabled(
+					contextCompany.getCompanyId(),
+					PropsKeys.COMPANY_SECURITY_STRANGERS);
+			}
+
 			if (_captchaSettings.isCreateAccountCaptchaEnabled()) {
 				try {
 					_captchaResource.setContextCompany(contextCompany);
