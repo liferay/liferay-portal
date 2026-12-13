@@ -236,11 +236,6 @@ public class CreateAnonymousAccountMVCActionCommand
 		long[] userGroupIds = null;
 		boolean sendEmail = false;
 
-		ServiceContext serviceContext = ServiceContextFactory.getInstance(
-			User.class.getName(), actionRequest);
-
-		serviceContext.setAttribute("anonymousUser", Boolean.TRUE);
-
 		CaptchaConfiguration captchaConfiguration = getCaptchaConfiguration(
 			actionRequest);
 
@@ -248,15 +243,27 @@ public class CreateAnonymousAccountMVCActionCommand
 			CaptchaUtil.check(actionRequest);
 		}
 
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			User.class.getName(), actionRequest);
+
 		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
 
-		User user = _userService.addUser(
-			themeDisplay.getCompanyId(), autoPassword, password1, password2,
-			autoScreenName, screenName, emailAddress, facebookId, openId,
-			themeDisplay.getLocale(), firstName, null, lastName,
-			prefixListTypeId, suffixListTypeId, male, birthdayMonth,
-			birthdayDay, birthdayYear, jobTitle, groupIds, organizationIds,
-			roleIds, userGroupIds, sendEmail, serviceContext);
+		User user = null;
+
+		httpServletRequest.setAttribute("anonymousUser", Boolean.TRUE);
+
+		try {
+			user = _userService.addUser(
+				themeDisplay.getCompanyId(), autoPassword, password1, password2,
+				autoScreenName, screenName, emailAddress, facebookId, openId,
+				themeDisplay.getLocale(), firstName, null, lastName,
+				prefixListTypeId, suffixListTypeId, male, birthdayMonth,
+				birthdayDay, birthdayYear, jobTitle, groupIds, organizationIds,
+				roleIds, userGroupIds, sendEmail, serviceContext);
+		}
+		finally {
+			httpServletRequest.removeAttribute("anonymousUser");
+		}
 
 		_userLocalService.updateStatus(
 			user, WorkflowConstants.STATUS_INCOMPLETE, new ServiceContext());
