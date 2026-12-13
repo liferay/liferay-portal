@@ -14,7 +14,9 @@ import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructureItemUtil;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
@@ -56,9 +58,19 @@ public class RenderFormRelationshipLayoutStructureItemStrutsAction
 			return null;
 		}
 
-		LayoutPermissionUtil.check(
-			PermissionThreadLocal.getPermissionChecker(), layout,
-			ActionKeys.VIEW);
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		LayoutPermissionUtil.check(permissionChecker, layout, ActionKeys.VIEW);
+
+		if (layout.isDraftLayout() &&
+			!LayoutPermissionUtil.containsLayoutPreviewDraftPermission(
+				permissionChecker, layout)) {
+
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, Layout.class.getName(), layout.getLayoutId(),
+				ActionKeys.UPDATE);
+		}
 
 		LayoutStructure layoutStructure =
 			_layoutStructureProvider.getLayoutStructure(
