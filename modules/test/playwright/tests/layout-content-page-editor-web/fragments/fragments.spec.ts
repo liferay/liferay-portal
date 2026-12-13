@@ -1356,6 +1356,70 @@ test.describe('Tabs Fragment', () => {
 		await checkAccessibility({page, selectors: ['.component-tabs']});
 	});
 
+	test(
+		'Shows the selected tab title as text in the dropdown button',
+		{tag: '@LPD-121349'},
+		async ({apiHelpers, page, site}) => {
+
+			// Create page with a Tabs fragment whose second title contains markup
+
+			const tabsDefinition = getFragmentDefinition({
+				fragmentConfig: {
+					numberOfTabs: 2,
+				},
+				fragmentFields: [
+					{
+						id: 'title1',
+						value: {},
+					},
+					{
+						id: 'title2',
+						value: {
+							text: {
+								value_i18n: {
+									en_US: '&lt;i class="tab-markup"&gt;Tab 2&lt;/i&gt;',
+								},
+							},
+						},
+					},
+				],
+				id: getRandomString(),
+				key: 'BASIC_COMPONENT-tabs',
+			});
+
+			const layout = await apiHelpers.headlessDelivery.createSitePage({
+				pageDefinition: getPageDefinition([tabsDefinition]),
+				siteId: site.id,
+				title: getRandomString(),
+			});
+
+			// Set small resolution, go to view mode and select the Tab 2
+
+			await page.setViewportSize({height: 600, width: 600});
+
+			await page.goto(
+				`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`
+			);
+
+			const dropdownButton = page.locator(
+				'.component-tabs .navbar-toggler'
+			);
+
+			await dropdownButton.press('Enter');
+
+			await page.keyboard.press('Tab');
+			await page.keyboard.press('Tab');
+			await page.keyboard.press('Enter');
+
+			// Check that the dropdown button shows the title as text
+
+			await expect(
+				dropdownButton.locator('.navbar-text-truncate')
+			).toHaveText('<i class="tab-markup">Tab 2</i>');
+			await expect(dropdownButton.locator('.tab-markup')).toHaveCount(0);
+		}
+	);
+
 	test('Check the Persist Selected Tab configuration', async ({
 		apiHelpers,
 		page,
