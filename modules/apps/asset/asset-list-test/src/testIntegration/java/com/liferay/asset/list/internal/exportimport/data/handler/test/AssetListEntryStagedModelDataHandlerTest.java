@@ -23,7 +23,6 @@ import com.liferay.asset.list.service.AssetListEntryAssetEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
-import com.liferay.asset.list.test.util.AssetListEntryAssetEntryRelTestUtil;
 import com.liferay.asset.list.test.util.AssetListTestUtil;
 import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.audiences.model.AudiencesEntry;
@@ -447,7 +446,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 
 		Assert.assertEquals(
 			1,
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					importedAssetListEntry.getAssetListEntryId()));
 

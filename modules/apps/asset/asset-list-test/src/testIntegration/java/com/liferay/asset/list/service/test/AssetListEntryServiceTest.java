@@ -16,7 +16,6 @@ import com.liferay.asset.list.model.AssetListEntryAssetEntryRel;
 import com.liferay.asset.list.service.AssetListEntryAssetEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryService;
-import com.liferay.asset.list.test.util.AssetListEntryAssetEntryRelTestUtil;
 import com.liferay.asset.list.test.util.AssetListTestUtil;
 import com.liferay.asset.list.util.comparator.AssetListEntryCreateDateComparator;
 import com.liferay.asset.list.util.comparator.AssetListEntryTitleComparator;
@@ -209,7 +208,7 @@ public class AssetListEntryServiceTest {
 
 	@Test
 	public void testAssetEntrySelectionAllowsSameAssetEntryForDifferentSegmentsEntries()
-		throws Exception {
+		throws PortalException {
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -242,14 +241,14 @@ public class AssetListEntryServiceTest {
 
 		Assert.assertEquals(
 			2,
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					assetListEntry.getAssetListEntryId()));
 	}
 
 	@Test
 	public void testAssetEntrySelectionDontAddAssetEntryRelIfExist()
-		throws Exception {
+		throws PortalException {
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -270,7 +269,7 @@ public class AssetListEntryServiceTest {
 			new long[] {assetEntry.getEntryId()}, 0, serviceContext);
 
 		int assetListEntriesAssetEntryRelsCount =
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					assetListEntry.getAssetListEntryId());
 
@@ -280,14 +279,14 @@ public class AssetListEntryServiceTest {
 
 		Assert.assertEquals(
 			assetListEntriesAssetEntryRelsCount,
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					assetListEntry.getAssetListEntryId()));
 	}
 
 	@Test
 	public void testAssetEntrySelectionDontDuplicateAssetEntryRel()
-		throws Exception {
+		throws PortalException {
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -310,7 +309,7 @@ public class AssetListEntryServiceTest {
 
 		Assert.assertEquals(
 			1,
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					assetListEntry.getAssetListEntryId()));
 	}

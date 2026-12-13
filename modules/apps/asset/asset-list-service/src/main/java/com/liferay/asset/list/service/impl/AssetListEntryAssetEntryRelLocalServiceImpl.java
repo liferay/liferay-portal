@@ -159,6 +159,16 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 	@Override
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public AssetListEntryAssetEntryRel deleteAssetListEntryAssetEntryRel(
+			long assetListEntryId, long segmentsEntryId, int position)
+		throws PortalException {
+
+		return deleteAssetListEntryAssetEntryRel(
+			assetListEntryId, StringPool.BLANK, segmentsEntryId, position);
+	}
+
+	@Override
+	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
+	public AssetListEntryAssetEntryRel deleteAssetListEntryAssetEntryRel(
 			long assetListEntryId, String audienceEntryERC,
 			long segmentsEntryId, int position)
 		throws PortalException {
@@ -250,11 +260,28 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 	}
 
 	@Override
+	public int getAssetListEntryAssetEntryRelsCount(long assetListEntryId) {
+		return assetListEntryAssetEntryRelPersistence.countByAssetListEntryId(
+			assetListEntryId);
+	}
+
+	@Override
 	public int getAssetListEntryAssetEntryRelsCount(
 		long assetListEntryId, String audienceEntryERC, long segmentsEntryId) {
 
 		return assetListEntryAssetEntryRelPersistence.countByA_AEERC_S(
 			assetListEntryId, audienceEntryERC, segmentsEntryId);
+	}
+
+	@Override
+	public AssetListEntryAssetEntryRel moveAssetListEntryAssetEntryRel(
+			long assetListEntryId, long segmentsEntryId, int position,
+			int newPosition)
+		throws PortalException {
+
+		return moveAssetListEntryAssetEntryRel(
+			assetListEntryId, StringPool.BLANK, segmentsEntryId, position,
+			newPosition);
 	}
 
 	@Override
@@ -306,6 +333,17 @@ public class AssetListEntryAssetEntryRelLocalServiceImpl
 
 		return assetListEntryAssetEntryRelPersistence.update(
 			assetListEntryAssetEntryRel);
+	}
+
+	@Override
+	public AssetListEntryAssetEntryRel updateAssetListEntryAssetEntryRel(
+			long assetListEntryAssetEntryRelId, long assetListEntryId,
+			long assetEntryId, long segmentsEntryId, int position)
+		throws PortalException {
+
+		return updateAssetListEntryAssetEntryRel(
+			assetListEntryAssetEntryRelId, assetListEntryId, assetEntryId,
+			StringPool.BLANK, segmentsEntryId, position);
 	}
 
 	@Override

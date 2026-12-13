@@ -13,7 +13,6 @@ import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntryAssetEntryRel;
 import com.liferay.asset.list.service.AssetListEntryAssetEntryRelLocalService;
 import com.liferay.asset.list.service.persistence.AssetListEntryAssetEntryRelUtil;
-import com.liferay.asset.list.test.util.AssetListEntryAssetEntryRelTestUtil;
 import com.liferay.asset.list.test.util.AssetListTestUtil;
 import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.asset.test.util.asset.renderer.factory.TestAssetRendererFactory;
@@ -250,7 +249,7 @@ public class AssetListEntryAssetEntryRelServiceTest {
 			_group.getGroupId());
 
 		int originalAssetListEntryAssetEntryRelsCount =
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					assetListEntry.getAssetListEntryId());
 
@@ -261,7 +260,7 @@ public class AssetListEntryAssetEntryRelServiceTest {
 			RandomTestUtil.nextLong());
 
 		int actualAssetListEntryAssetEntryRelsCount =
-			AssetListEntryAssetEntryRelTestUtil.
+			_assetListEntryAssetEntryRelLocalService.
 				getAssetListEntryAssetEntryRelsCount(
 					assetListEntry.getAssetListEntryId());
 
@@ -314,8 +313,7 @@ public class AssetListEntryAssetEntryRelServiceTest {
 
 		_assetListEntryAssetEntryRelLocalService.
 			deleteAssetListEntryAssetEntryRel(
-				assetListEntry.getAssetListEntryId(), StringPool.BLANK,
-				segmentsEntryId, 1);
+				assetListEntry.getAssetListEntryId(), segmentsEntryId, 1);
 
 		Assert.assertNull(
 			AssetListEntryAssetEntryRelUtil.fetchByUUID_G(
@@ -428,8 +426,8 @@ public class AssetListEntryAssetEntryRelServiceTest {
 		AssetListEntryAssetEntryRel assetListEntryRelNegativePosition =
 			_assetListEntryAssetEntryRelLocalService.
 				moveAssetListEntryAssetEntryRel(
-					assetListEntry.getAssetListEntryId(), StringPool.BLANK,
-					segmentsEntryId, currentPosition, -1);
+					assetListEntry.getAssetListEntryId(), segmentsEntryId,
+					currentPosition, -1);
 
 		Assert.assertEquals(
 			assetListEntryRel.getPosition(),
@@ -441,8 +439,8 @@ public class AssetListEntryAssetEntryRelServiceTest {
 		AssetListEntryAssetEntryRel assetListEntryRelHighIndexPosition =
 			_assetListEntryAssetEntryRelLocalService.
 				moveAssetListEntryAssetEntryRel(
-					assetListEntry.getAssetListEntryId(), StringPool.BLANK,
-					segmentsEntryId, currentPosition, highIndex);
+					assetListEntry.getAssetListEntryId(), segmentsEntryId,
+					currentPosition, highIndex);
 
 		Assert.assertEquals(
 			assetListEntryRel.getPosition(),
@@ -522,7 +520,7 @@ public class AssetListEntryAssetEntryRelServiceTest {
 			updateAssetListEntryAssetEntryRel(
 				assetListEntryRel.getAssetListEntryAssetEntryRelId(),
 				assetListEntry2.getAssetListEntryId(), assetEntry2.getEntryId(),
-				StringPool.BLANK, segmentsEntryId, position + 1);
+				segmentsEntryId, position + 1);
 
 		assetListEntryRel = AssetListEntryAssetEntryRelUtil.findByPrimaryKey(
 			assetListEntryRel.getAssetListEntryAssetEntryRelId());
