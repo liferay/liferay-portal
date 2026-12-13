@@ -15,7 +15,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -59,7 +60,7 @@ public class GetLayoutFriendlyURLMVCResourceCommand
 				JSONUtil.put(
 					"friendlyURL",
 					_portal.getLayoutRelativeURL(
-						_layoutLocalService.getLayout(
+						_layoutService.getLayout(
 							groupId, privateLayout, layoutId),
 						themeDisplay)));
 		}
@@ -70,7 +71,9 @@ public class GetLayoutFriendlyURLMVCResourceCommand
 
 			String errorMessage = "an-unexpected-error-occurred";
 
-			if (portalException instanceof NoSuchLayoutException) {
+			if (portalException instanceof NoSuchLayoutException ||
+				portalException instanceof PrincipalException) {
+
 				errorMessage = "the-page-could-not-be-found";
 			}
 
@@ -89,7 +92,7 @@ public class GetLayoutFriendlyURLMVCResourceCommand
 	private Language _language;
 
 	@Reference
-	private LayoutLocalService _layoutLocalService;
+	private LayoutService _layoutService;
 
 	@Reference
 	private Portal _portal;
