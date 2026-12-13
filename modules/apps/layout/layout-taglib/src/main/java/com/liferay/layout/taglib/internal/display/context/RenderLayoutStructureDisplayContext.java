@@ -650,7 +650,7 @@ public class RenderLayoutStructureDisplayContext {
 			sb.append("--lfr-background-image-");
 			sb.append(styledLayoutStructureItem.getItemId());
 			sb.append(": url(");
-			sb.append(backgroundImageURL);
+			sb.append(HtmlUtil.escapeAttribute(backgroundImageURL));
 			sb.append(");");
 		}
 
