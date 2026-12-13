@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.sharing.model.SharingEntry;
@@ -67,8 +68,8 @@ public class ViewSharingEntryAssetEntryDisplayContext {
 	}
 
 	public String getRedirect() {
-		String redirect = ParamUtil.getString(
-			_liferayPortletRequest, "redirect");
+		String redirect = PortalUtil.escapeRedirect(
+			ParamUtil.getString(_liferayPortletRequest, "redirect"));
 
 		if (Validator.isNull(redirect)) {
 			return String.valueOf(_liferayPortletResponse.createRenderURL());
