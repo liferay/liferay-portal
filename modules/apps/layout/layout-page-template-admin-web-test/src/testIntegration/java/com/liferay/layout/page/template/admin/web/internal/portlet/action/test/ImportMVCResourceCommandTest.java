@@ -24,14 +24,19 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
+import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -45,6 +50,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+
+import jakarta.portlet.PortletException;
 
 import java.io.File;
 import java.io.InputStream;
@@ -62,6 +69,8 @@ import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
+
+import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
  * @author Víctor Galán
@@ -93,6 +102,30 @@ public class ImportMVCResourceCommandTest {
 		_testImportFileWithOverwriteStrategyAndWithExistingLockedLayoutPageTemplateEntry();
 
 		ServiceContextThreadLocal.popServiceContext();
+	}
+
+	@Test
+	@TestInfo("LPD-121210")
+	public void testServeResource() throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		AuthTokenUtil.getToken(mockHttpServletRequest);
+
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			new MockLiferayResourceRequest(mockHttpServletRequest);
+
+		mockLiferayResourceRequest.setParameter(
+			"p_auth", RandomTestUtil.randomString());
+
+		PortletException portletException = Assert.assertThrows(
+			PortletException.class,
+			() -> _mvcResourceCommand.serveResource(
+				mockLiferayResourceRequest, new MockLiferayResourceResponse()));
+
+		Assert.assertTrue(
+			portletException.getCause() instanceof
+				PrincipalException.MustHaveValidCSRFToken);
 	}
 
 	private void _assertImportResultsJSONObject(
