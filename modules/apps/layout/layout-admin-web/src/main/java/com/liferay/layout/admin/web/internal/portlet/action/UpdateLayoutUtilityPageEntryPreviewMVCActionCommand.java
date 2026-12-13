@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -57,6 +59,14 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommand
 
 		FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.fetchLayoutUtilityPageEntry(
+				layoutUtilityPageEntryId);
+
+		_layoutUtilityPageEntryModelResourcePermission.check(
+			themeDisplay.getPermissionChecker(), layoutUtilityPageEntry,
+			ActionKeys.UPDATE);
+
 		Repository repository = _portletFileRepository.fetchPortletRepository(
 			themeDisplay.getScopeGroupId(), LayoutAdminPortletKeys.GROUP_PAGES);
 
@@ -70,10 +80,6 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommand
 				themeDisplay.getScopeGroupId(),
 				LayoutAdminPortletKeys.GROUP_PAGES, serviceContext);
 		}
-
-		LayoutUtilityPageEntry layoutUtilityPageEntry =
-			_layoutUtilityPageEntryService.fetchLayoutUtilityPageEntry(
-				layoutUtilityPageEntryId);
 
 		if (layoutUtilityPageEntry.getPreviewFileEntryId() > 0) {
 			DLFileEntry oldDLFileEntry =
@@ -111,6 +117,12 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommand
 
 	@Reference
 	private DLFileEntryLocalService _dlFileEntryLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.layout.utility.page.model.LayoutUtilityPageEntry)"
+	)
+	private ModelResourcePermission<LayoutUtilityPageEntry>
+		_layoutUtilityPageEntryModelResourcePermission;
 
 	@Reference
 	private LayoutUtilityPageEntryService _layoutUtilityPageEntryService;
