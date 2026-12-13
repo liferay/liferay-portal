@@ -25,7 +25,11 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 	protected String doProcess(
 		String fileName, String absolutePath, String content) {
 
-		if (!content.contains("Util.toString(")) {
+		if (fileName.endsWith("/ArrayUtilTest.java") ||
+			fileName.endsWith("/ListUtilTest.java") ||
+			(!content.contains("ArrayUtil.toString(") &&
+			 !content.contains("ListUtil.toString("))) {
+
 			return content;
 		}
 
@@ -41,8 +45,7 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 		Matcher matcher = _toStringPattern.matcher(content);
 
 		while (matcher.find()) {
-			if (fileName.endsWith("/" + matcher.group(1) + "Test.java") ||
-				(javaFile &&
+			if ((javaFile &&
 				 !_isKernelUtilClass(
 					 matcher.group(1), importNames, packageName)) ||
 				!isJavaSource(content, matcher.start(), true) ||
