@@ -69,11 +69,11 @@ public abstract class JAXRSBinding {
 	}
 
 	public void open() {
+		List<String> unsatisfiedFilterStrings = new ArrayList<>();
+
 		String[] filterStrings = _toStrings(
 			cachingServiceReference.getProperty(
 				JaxrsWhiteboardConstants.JAX_RS_EXTENSION_SELECT));
-
-		List<String> unsatisfiedFilterStrings = new ArrayList<>();
 
 		for (String filterString : filterStrings) {
 			if (_isSatisfied(filterString)) {
