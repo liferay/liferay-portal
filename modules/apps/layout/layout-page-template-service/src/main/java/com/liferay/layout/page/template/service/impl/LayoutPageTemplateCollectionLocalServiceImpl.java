@@ -142,8 +142,8 @@ public class LayoutPageTemplateCollectionLocalServiceImpl
 
 		LayoutPageTemplateCollection targetLayoutPageTemplateCollection =
 			addLayoutPageTemplateCollection(
-				null, userId, sourceLayoutPageTemplateCollection.getGroupId(),
-				layoutParentPageTemplateCollectionId, null,
+				null, userId, groupId, layoutParentPageTemplateCollectionId,
+				null,
 				getUniqueLayoutPageTemplateCollectionName(
 					groupId, layoutParentPageTemplateCollectionId,
 					sourceLayoutPageTemplateCollection.getName(),
