@@ -80,4 +80,13 @@ public class BlankPropertyToString {
 		return "ListUtil.toString(list, StringPool.BLANK)";
 	}
 
+	public String method13(List<String> list) {
+		return com.liferay.portal.kernel.util.ListUtil.toString(
+			list, StringPool.BLANK);
+	}
+
+	public String method14(List<String> list) {
+		return MyListUtil.toString(list, "");
+	}
+
 }

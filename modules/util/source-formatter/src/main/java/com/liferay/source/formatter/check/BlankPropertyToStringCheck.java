@@ -33,25 +33,23 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 			return content;
 		}
 
-		List<String> importNames = null;
-		boolean javaFile = fileName.endsWith(".java");
-		String packageName = null;
-
-		if (javaFile) {
-			importNames = JavaSourceUtil.getImportNames(content);
-			packageName = JavaSourceUtil.getPackageName(content);
-		}
-
 		Matcher matcher = _toStringPattern.matcher(content);
 
 		while (matcher.find()) {
-			if ((javaFile &&
-				 !_isKernelUtilClass(
-					 matcher.group(1), importNames, packageName)) ||
-				!isJavaSource(content, matcher.start(), true) ||
-				_isComment(content, matcher.start()) ||
-				(javaFile &&
-				 ToolsUtil.isInsideQuotes(content, matcher.start()))) {
+			if (!isJavaSource(content, matcher.start(), true) ||
+				_isComment(content, matcher.start())) {
+
+				continue;
+			}
+
+			if (fileName.endsWith(".java") &&
+				(ToolsUtil.isInsideQuotes(content, matcher.start()) ||
+				 ((matcher.group(1) == null) &&
+				  !content.contains(
+					  "import com.liferay.portal.kernel.util." +
+						  matcher.group(2) + ";") &&
+				  !content.contains(
+					  "package com.liferay.portal.kernel.util;")))) {
 
 				continue;
 			}
@@ -82,7 +80,7 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 			addMessage(
 				fileName,
 				StringBundler.concat(
-					"Use StringUtil.merge instead of ", matcher.group(1),
+					"Use StringUtil.merge instead of ", matcher.group(2),
 					".toString with a blank property"),
 				getLineNumber(content, matcher.start()));
 		}
@@ -105,25 +103,11 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 		return false;
 	}
 
-	private boolean _isKernelUtilClass(
-		String className, List<String> importNames, String packageName) {
-
-		if (packageName.equals(_PACKAGE_NAME_KERNEL_UTIL) ||
-			importNames.contains(_PACKAGE_NAME_KERNEL_UTIL + "." + className)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private static final String _PACKAGE_NAME_KERNEL_UTIL =
-		"com.liferay.portal.kernel.util";
-
 	private static final List<String> _blankProperties = Arrays.asList(
 		"\"\"", "(String)null", "StringPool.BLANK", "StringPool.NULL");
 	private static final Pattern _toStringPattern = Pattern.compile(
-		"(?<![\\w.])(ArrayUtil|ListUtil)\\.toString\\(");
+		"(?<![\\w.])(com\\.liferay\\.portal\\.kernel\\.util\\.)?" +
+			"(ArrayUtil|ListUtil)\\.toString\\(");
 	private static final Pattern _whitespacePattern = Pattern.compile("\\s+");
 
 }
