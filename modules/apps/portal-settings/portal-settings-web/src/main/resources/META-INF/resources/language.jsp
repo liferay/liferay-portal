@@ -25,9 +25,19 @@
 
 		<%
 		RequiredLocaleException rle = (RequiredLocaleException)errorException;
+
+		String[] messageArguments = rle.getMessageArguments();
+
+		if (messageArguments != null) {
+			messageArguments = messageArguments.clone();
+
+			for (int i = 0; i < messageArguments.length; i++) {
+				messageArguments[i] = HtmlUtil.escape(messageArguments[i]);
+			}
+		}
 		%>
 
-		<liferay-ui:message arguments="<%= rle.getMessageArguments() %>" key="<%= rle.getMessageKey() %>" translateArguments="<%= false %>" />
+		<liferay-ui:message arguments="<%= messageArguments %>" key="<%= rle.getMessageKey() %>" translateArguments="<%= false %>" />
 	</liferay-ui:error>
 
 	<aui:select label="default-language" name="languageId">
