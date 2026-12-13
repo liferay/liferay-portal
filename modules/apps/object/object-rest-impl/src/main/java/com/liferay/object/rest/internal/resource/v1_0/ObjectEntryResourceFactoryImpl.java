@@ -6,6 +6,7 @@
 package com.liferay.object.rest.internal.resource.v1_0;
 
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.rest.internal.resource.v1_0.util.ResourceProxyProviderFunctionUtil;
 import com.liferay.object.rest.internal.security.permission.LiberalPermissionChecker;
 import com.liferay.object.rest.internal.vulcan.accept.language.AcceptLanguageImpl;
 import com.liferay.object.rest.resource.v1_0.ObjectEntryResource;
