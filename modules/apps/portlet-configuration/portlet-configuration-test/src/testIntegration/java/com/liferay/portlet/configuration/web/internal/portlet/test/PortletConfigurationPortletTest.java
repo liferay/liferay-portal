@@ -245,9 +245,11 @@ public class PortletConfigurationPortletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121282")
 	public void testUpdateArchivedSetup() throws Exception {
 		_testUpdateArchivedSetupExistingName();
 		_testUpdateArchivedSetupNewName();
+		_testUpdateArchivedSetupWithoutPermissions();
 	}
 
 	@Test
@@ -602,10 +604,19 @@ public class PortletConfigurationPortletTest {
 			String... parameterValues)
 		throws Exception {
 
+		_invoke(
+			methodName, parameterName, _getThemeDisplay(layout),
+			parameterValues);
+	}
+
+	private void _invoke(
+			String methodName, String parameterName, ThemeDisplay themeDisplay,
+			String... parameterValues)
+		throws Exception {
+
 		MockActionRequest mockActionRequest = new MockActionRequest();
 
-		mockActionRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, _getThemeDisplay(layout));
+		mockActionRequest.setAttribute(WebKeys.THEME_DISPLAY, themeDisplay);
 		mockActionRequest.setParameter(parameterName, parameterValues);
 		mockActionRequest.setParameter(
 			"portletResource", _serviceBuilderPortlet.getPortletId());
@@ -836,6 +847,41 @@ public class PortletConfigurationPortletTest {
 
 		_assertPreferences(
 			preferenceMap, _getArchivedPortletPreferences(portletItem));
+	}
+
+	private void _testUpdateArchivedSetupWithoutPermissions() throws Exception {
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, _serviceBuilderPortlet.getRootPortletId(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(_company.getCompanyId()), ActionKeys.CONFIGURATION);
+
+		User user = _addUser();
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		String name = RandomTestUtil.randomString();
+
+		try {
+			Layout layout = _addLayout(
+				HashMapBuilder.put(
+					"key1", new String[] {RandomTestUtil.randomString()}
+				).build());
+
+			_invoke(
+				"updateArchivedSetup", "name", _getThemeDisplay(layout, user),
+				name);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertNotNull(principalException);
+		}
+
+		Set<String> portletItemNames = _getPortletItemNames();
+
+		Assert.assertFalse(portletItemNames.contains(name));
 	}
 
 	private void _testUpdateRolePermissions() throws Exception {
