@@ -286,6 +286,29 @@ public class LayoutPageTemplateCollectionLocalServiceTest {
 	}
 
 	@Test
+	public void testCopyLayoutPageTemplateCollection() throws Exception {
+		Group sourceGroup = GroupTestUtil.addGroup();
+
+		LayoutPageTemplateCollection sourceLayoutPageTemplateCollection =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
+				sourceGroup.getGroupId());
+
+		LayoutPageTemplateCollection targetLayoutPageTemplateCollection =
+			_layoutPageTemplateCollectionLocalService.
+				copyLayoutPageTemplateCollection(
+					TestPropsValues.getUserId(), _group.getGroupId(),
+					sourceLayoutPageTemplateCollection.
+						getLayoutPageTemplateCollectionId(),
+					LayoutPageTemplateConstants.
+						PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+					false, _serviceContext);
+
+		Assert.assertEquals(
+			_group.getGroupId(),
+			targetLayoutPageTemplateCollection.getGroupId());
+	}
+
+	@Test
 	@TestInfo("LPD-67157")
 	public void testDeleteLayoutPageTemplateCollectionByExternalReferenceCode()
 		throws Exception {
