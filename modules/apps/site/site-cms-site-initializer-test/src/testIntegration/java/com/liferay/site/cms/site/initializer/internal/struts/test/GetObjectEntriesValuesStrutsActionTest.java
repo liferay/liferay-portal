@@ -39,8 +39,10 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import com.liferay.portal.test.log.LogCapture;
@@ -49,6 +51,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.Serializable;
 
@@ -178,9 +182,10 @@ public class GetObjectEntriesValuesStrutsActionTest {
 
 		Assert.assertNotNull(fieldsJSONArray);
 
-		Assert.assertNull(_findField(fieldsJSONArray, booleanFieldName));
+		Assert.assertNull(
+			_getFieldJSONObject(fieldsJSONArray, booleanFieldName));
 
-		JSONObject localizedFieldJSONObject = _findField(
+		JSONObject localizedFieldJSONObject = _getFieldJSONObject(
 			fieldsJSONArray, localizedFieldName);
 
 		Assert.assertNotNull(localizedFieldJSONObject);
@@ -194,7 +199,7 @@ public class GetObjectEntriesValuesStrutsActionTest {
 			valueI18nJSONObject.getString(
 				LocaleUtil.toLanguageId(LocaleUtil.US)));
 
-		JSONObject textFieldJSONObject = _findField(
+		JSONObject textFieldJSONObject = _getFieldJSONObject(
 			fieldsJSONArray, textFieldName);
 
 		Assert.assertNotNull(textFieldJSONObject);
@@ -202,6 +207,8 @@ public class GetObjectEntriesValuesStrutsActionTest {
 			textFieldName, textFieldJSONObject.getString("label"));
 		Assert.assertEquals(
 			textFieldValue, textFieldJSONObject.getString("value"));
+
+		_testExecuteWithMarkupValue();
 	}
 
 	@Test
@@ -345,7 +352,7 @@ public class GetObjectEntriesValuesStrutsActionTest {
 		JSONArray childFieldsJSONArray =
 			childObjectEntryValuesJSONObject.getJSONArray("fields");
 
-		JSONObject childTextFieldJSONObject = _findField(
+		JSONObject childTextFieldJSONObject = _getFieldJSONObject(
 			childFieldsJSONArray, childTextFieldName);
 
 		Assert.assertNotNull(childTextFieldJSONObject);
@@ -452,7 +459,9 @@ public class GetObjectEntriesValuesStrutsActionTest {
 		}
 	}
 
-	private JSONObject _findField(JSONArray fieldsJSONArray, String fieldName) {
+	private JSONObject _getFieldJSONObject(
+		JSONArray fieldsJSONArray, String fieldName) {
+
 		for (int i = 0; i < fieldsJSONArray.length(); i++) {
 			JSONObject fieldJSONObject = fieldsJSONArray.getJSONObject(i);
 
@@ -481,6 +490,78 @@ public class GetObjectEntriesValuesStrutsActionTest {
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		return mockHttpServletRequest;
+	}
+
+	private void _testExecuteWithMarkupValue() throws Exception {
+		String textFieldName = "textField";
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.addCustomObjectDefinition(
+				Collections.singletonList(
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(textFieldName)
+					).name(
+						textFieldName
+					).build()));
+
+		objectDefinition =
+			ObjectDefinitionLocalServiceUtil.publishCustomObjectDefinition(
+				TestPropsValues.getUserId(),
+				objectDefinition.getObjectDefinitionId());
+
+		String textFieldValue = "<b>" + RandomTestUtil.randomString() + "</b>";
+
+		ObjectEntry objectEntry = ObjectEntryLocalServiceUtil.addObjectEntry(
+			0L, TestPropsValues.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
+			HashMapBuilder.<String, Serializable>put(
+				textFieldName, textFieldValue
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(TestPropsValues.getUser());
+
+		mockHttpServletRequest.setParameter(
+			"objectEntries",
+			JSONUtil.put(
+				JSONUtil.put(
+					"className", objectDefinition.getClassName()
+				).put(
+					"objectEntryId", objectEntry.getObjectEntryId()
+				)
+			).toString());
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_getObjectEntriesValuesStrutsAction.execute(
+			mockHttpServletRequest, mockHttpServletResponse);
+
+		Assert.assertTrue(
+			StringUtil.startsWith(
+				mockHttpServletResponse.getContentType(),
+				ContentTypes.APPLICATION_JSON));
+		Assert.assertEquals(
+			HttpServletResponse.SC_OK, mockHttpServletResponse.getStatus());
+
+		JSONArray resultJSONArray = _jsonFactory.createJSONArray(
+			mockHttpServletResponse.getContentAsString());
+
+		JSONObject objectEntryValuesJSONObject = resultJSONArray.getJSONObject(
+			0);
+
+		JSONArray fieldsJSONArray = objectEntryValuesJSONObject.getJSONArray(
+			"fields");
+
+		JSONObject textFieldJSONObject = _getFieldJSONObject(
+			fieldsJSONArray, textFieldName);
+
+		Assert.assertEquals(
+			textFieldValue, textFieldJSONObject.getString("value"));
 	}
 
 	@Inject
