@@ -77,6 +77,7 @@ public class FragmentEntryLinkServiceTest {
 		throws Exception {
 
 		_testGetFragmentEntryLinkByExternalReferenceCode();
+		_testGetFragmentEntryLinkByExternalReferenceCodeWithoutLayoutViewPermission();
 		_testGetFragmentEntryLinkByExternalReferenceCodeWithoutViewPermission();
 	}
 
@@ -313,6 +314,32 @@ public class FragmentEntryLinkServiceTest {
 		Assert.assertEquals(
 			fragmentEntryLink.getFragmentEntryLinkId(),
 			curFragmentEntryLink.getFragmentEntryLinkId());
+	}
+
+	private void _testGetFragmentEntryLinkByExternalReferenceCodeWithoutLayoutViewPermission()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		FragmentEntry fragmentEntry = _addFragmentEntry(group);
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(group, true, false);
+
+		FragmentEntryLink fragmentEntryLink =
+			FragmentTestUtil.addFragmentEntryLink(
+				fragmentEntry, group, layout.getPlid());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser())) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() ->
+					_fragmentEntryLinkService.
+						getFragmentEntryLinkByExternalReferenceCode(
+							fragmentEntryLink.getExternalReferenceCode(),
+							fragmentEntryLink.getGroupId()));
+		}
 	}
 
 	private void _testGetFragmentEntryLinkByExternalReferenceCodeWithoutViewPermission()
