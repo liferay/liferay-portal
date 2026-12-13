@@ -10,9 +10,14 @@ import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.portlet.LiferayWindowState;
+import com.liferay.portal.kernel.portlet.PortletURLFactory;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -29,10 +34,14 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.portlet.Portlet;
+import jakarta.portlet.PortletRequest;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
@@ -91,6 +100,64 @@ public class DisplayPortletTest {
 		_groupLocalService.deleteGroup(group);
 	}
 
+	@Test
+	@TestInfo("LPD-119846")
+	public void testRenderSocialBookmarksDisplayStyle() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		String displayStyle = "<b>" + RandomTestUtil.randomString() + "</b>";
+
+		KBArticle kbArticle = _kbArticleLocalService.addKBArticle(
+			null, TestPropsValues.getUserId(),
+			_classNameLocalService.getClassNameId(
+				KBFolderConstants.getClassName()),
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
+			StringPool.BLANK, RandomTestUtil.nextDate(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+
+		LayoutTestUtil.addPortletToLayout(
+			TestPropsValues.getUserId(), layout,
+			KBPortletKeys.KNOWLEDGE_BASE_DISPLAY, "column-1",
+			HashMapBuilder.put(
+				"resourceClassNameId",
+				new String[] {
+					String.valueOf(
+						_classNameLocalService.getClassNameId(
+							KBArticle.class.getName()))
+				}
+			).put(
+				"resourcePrimKey",
+				new String[] {String.valueOf(kbArticle.getResourcePrimKey())}
+			).put(
+				"socialBookmarksDisplayStyle", new String[] {displayStyle}
+			).build());
+
+		PortletContainerTestUtil.Response response =
+			PortletContainerTestUtil.request(
+				PortletURLBuilder.create(
+					_portletURLFactory.create(
+						PortletContainerTestUtil.getHttpServletRequest(
+							group, layout),
+						KBPortletKeys.KNOWLEDGE_BASE_DISPLAY, layout.getPlid(),
+						PortletRequest.RENDER_PHASE)
+				).setWindowState(
+					LiferayWindowState.EXCLUSIVE
+				).buildString());
+
+		String body = response.getBody();
+
+		Assert.assertEquals(body, 200, response.getCode());
+		Assert.assertTrue(
+			body.contains(HtmlUtil.escapeAttribute(displayStyle)));
+		Assert.assertFalse(body.contains(displayStyle));
+
+		_groupLocalService.deleteGroup(group);
+	}
+
 	private void _testDoRender(String mvcPath, long resourcePrimKey)
 		throws Exception {
 
@@ -126,5 +193,8 @@ public class DisplayPortletTest {
 		filter = "jakarta.portlet.name=" + KBPortletKeys.KNOWLEDGE_BASE_DISPLAY
 	)
 	private Portlet _portlet;
+
+	@Inject
+	private PortletURLFactory _portletURLFactory;
 
 }
