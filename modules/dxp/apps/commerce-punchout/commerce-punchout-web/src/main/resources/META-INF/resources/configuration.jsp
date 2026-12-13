@@ -26,6 +26,8 @@ CommercePunchOutDisplayContext commercePunchOutDisplayContext = (CommercePunchOu
 			>
 				<aui:input checked="<%= commercePunchOutDisplayContext.enabled() %>" label="enabled" labelOff="disabled" labelOn="enabled" name="settings--enabled--" type="toggle-switch" />
 
+				<liferay-ui:error key="invalidPunchOutStartURL" message="please-enter-a-valid-url" />
+
 				<aui:input label="punch-out-start-url" name="settings--punchOutStartURL--" value="<%= commercePunchOutDisplayContext.getPunchOutStartURL() %>" />
 			</commerce-ui:panel>
 		</div>
