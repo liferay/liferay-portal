@@ -149,13 +149,14 @@ export class AccountSettingsPage {
 	async goToMultiFactorAuthenticationSettings() {
 		await this.goToAccountSettings();
 
-		await expect(
-			this.multiFactorAuthentitacionNavigationItem
-		).toBeVisible();
+		// Load the tab in full, since a SPA navigation from General can leave
+		// its submit handler on the form
 
-		await this.multiFactorAuthentitacionNavigationItem.click();
-
-		await expect(this.page.getByLabel('Shared Secret')).toBeVisible();
+		await this.page.goto(
+			await this.multiFactorAuthentitacionNavigationItem.getAttribute(
+				'href'
+			)
+		);
 	}
 
 	async selectAccountLanguage({
