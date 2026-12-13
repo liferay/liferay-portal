@@ -55,11 +55,12 @@ public class RequestParameterAutoLoginSupport extends BaseAutoLogin {
 			return null;
 		}
 
+		int authResult = Authenticator.FAILURE;
+
 		Company company = _portal.getCompany(httpServletRequest);
 
 		String authType = company.getAuthType();
 
-		int authResult = Authenticator.FAILURE;
 		Map<String, Object> resultsMap = new HashMap<>();
 
 		if (authType.equals(CompanyConstants.AUTH_TYPE_EA)) {

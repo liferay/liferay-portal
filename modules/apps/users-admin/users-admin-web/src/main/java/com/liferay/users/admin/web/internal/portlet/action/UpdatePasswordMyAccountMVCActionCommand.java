@@ -102,6 +102,8 @@ public class UpdatePasswordMyAccountMVCActionCommand
 				throw new UserPasswordException.MustNotBeNull(user.getUserId());
 			}
 
+			int authResult = Authenticator.FAILURE;
+
 			Company company = _portal.getCompany(actionRequest);
 
 			String authType = company.getAuthType();
@@ -109,8 +111,6 @@ public class UpdatePasswordMyAccountMVCActionCommand
 			Map<String, String[]> headerMap = new HashMap<>();
 			Map<String, String[]> parameterMap = new HashMap<>();
 			Map<String, Object> resultsMap = new HashMap<>();
-
-			int authResult = Authenticator.FAILURE;
 
 			if (authType.equals(CompanyConstants.AUTH_TYPE_EA)) {
 				authResult = _userLocalService.authenticateByEmailAddress(
