@@ -25,6 +25,8 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -181,6 +183,10 @@ public class AddFragmentCompositionMVCActionCommand
 
 		FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
+		_fileEntryModelResourcePermission.check(
+			themeDisplay.getPermissionChecker(), fileEntry,
+			ActionKeys.DOWNLOAD);
+
 		Repository repository =
 			PortletFileRepositoryUtil.fetchPortletRepository(
 				themeDisplay.getScopeGroupId(), FragmentPortletKeys.FRAGMENT);
@@ -205,6 +211,12 @@ public class AddFragmentCompositionMVCActionCommand
 
 	@Reference
 	private DLAppService _dlAppService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private FragmentCollectionManager _fragmentCollectionManager;
