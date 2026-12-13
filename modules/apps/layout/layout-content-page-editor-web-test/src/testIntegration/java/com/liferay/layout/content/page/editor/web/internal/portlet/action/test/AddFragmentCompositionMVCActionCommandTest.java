@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.constants.FragmentConstants;
@@ -41,14 +42,20 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -61,6 +68,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -108,7 +116,9 @@ public class AddFragmentCompositionMVCActionCommandTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	@TestInfo({"LPD-53905", "LPD-61879", "LPD-77498", "LPD-107653"})
+	@TestInfo(
+		{"LPD-53905", "LPD-61879", "LPD-77498", "LPD-107653", "LPD-121604"}
+	)
 	public void testDoTransactionalCommand() throws Exception {
 		_company = _companyLocalService.getCompany(
 			TestPropsValues.getCompanyId());
@@ -135,6 +145,7 @@ public class AddFragmentCompositionMVCActionCommandTest {
 		_testDoTransactionalCommandWithNamespaceInEditableID();
 		_testDoTransactionalCommandWithSaveMappingConfigurationEditableLink();
 		_testDoTransactionalCommandWithThumbnail();
+		_testDoTransactionalCommandWithThumbnailWithoutDownloadPermission();
 		_testDoTransactionalCommandWithThumbnailWithoutPermissions();
 
 		ServiceContextThreadLocal.popServiceContext();
@@ -862,6 +873,73 @@ public class AddFragmentCompositionMVCActionCommandTest {
 		Assert.assertTrue(Validator.isNotNull(previewFileEntry.getExtension()));
 	}
 
+	private void _testDoTransactionalCommandWithThumbnailWithoutDownloadPermission()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId());
+
+		serviceContext.setAddGroupPermissions(false);
+		serviceContext.setAddGuestPermissions(false);
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			FileUtil.getBytes(getClass(), "dependencies/liferay.jpg"), null,
+			null, null, serviceContext);
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			fileEntry.getCompanyId(), DLFileEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		User user = UserTestUtil.addGroupAdminUser(_group);
+
+		_roleLocalService.addUserRole(user.getUserId(), role);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+				_getMockLiferayPortletActionRequest();
+
+			LayoutPageTemplateStructure layoutPageTemplateStructure =
+				_layoutPageTemplateStructureLocalService.
+					fetchLayoutPageTemplateStructure(
+						_group.getGroupId(), _layout.getPlid());
+
+			LayoutStructure layoutStructure = LayoutStructure.of(
+				layoutPageTemplateStructure.getDefaultSegmentsExperienceData());
+
+			mockLiferayPortletActionRequest.addParameter(
+				"fileEntryId", String.valueOf(fileEntry.getFileEntryId()));
+			mockLiferayPortletActionRequest.addParameter(
+				"itemId", layoutStructure.getMainItemId());
+			mockLiferayPortletActionRequest.addParameter(
+				"name", RandomTestUtil.randomString());
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> ReflectionTestUtil.invoke(
+						_mvcActionCommand, "doTransactionalCommand",
+						new Class<?>[] {
+							ActionRequest.class, ActionResponse.class
+						},
+						mockLiferayPortletActionRequest,
+						new MockLiferayPortletActionResponse()));
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.DOWNLOAD},
+				principalException.actionId);
+		}
+	}
+
 	private void _testDoTransactionalCommandWithThumbnailWithoutPermissions()
 		throws Exception {
 
@@ -874,8 +952,8 @@ public class AddFragmentCompositionMVCActionCommandTest {
 
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, "liferay.jpg",
-			ContentTypes.IMAGE_JPEG,
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
 			FileUtil.getBytes(getClass(), "dependencies/liferay.jpg"), null,
 			null, null, serviceContext);
 
@@ -959,6 +1037,12 @@ public class AddFragmentCompositionMVCActionCommandTest {
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
