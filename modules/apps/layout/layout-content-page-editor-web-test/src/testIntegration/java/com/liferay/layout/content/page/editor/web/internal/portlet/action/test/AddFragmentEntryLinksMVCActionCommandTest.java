@@ -47,19 +47,28 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -122,7 +131,10 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 
 	@Test
 	@TestInfo(
-		{"LPD-46069", "LPD-61879", "LPD-65377", "LPD-98690", "LPD-117585"}
+		{
+			"LPD-46069", "LPD-61879", "LPD-65377", "LPD-98690", "LPD-117585",
+			"LPD-120968"
+		}
 	)
 	public void testDoTransactionalCommand() throws Exception {
 		_group = GroupTestUtil.addGroup();
@@ -142,6 +154,7 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 		_testDoTransactionalCommandWithFragmentDropZoneLayoutStructureItem();
 		_testDoTransactionalCommandWithInputFragmentEntryLink();
 		_testDoTransactionalCommandWithNamespaceInEditableID();
+		_testDoTransactionalCommandWithoutPermissions();
 
 		ServiceContextThreadLocal.popServiceContext();
 	}
@@ -873,6 +886,56 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 		}
 	}
 
+	private void _testDoTransactionalCommandWithoutPermissions()
+		throws Exception {
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_company.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_layout.getClassPK()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE_LAYOUT_CONTENT, ActionKeys.VIEW});
+		_resourcePermissionLocalService.setResourcePermissions(
+			_company.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE_LAYOUT_CONTENT, ActionKeys.VIEW});
+
+		User user = UserTestUtil.addUser();
+
+		_roleLocalService.addUserRole(user.getUserId(), role);
+
+		FragmentComposition fragmentComposition = _addFragmentComposition(
+			StringPool.BLANK, RandomTestUtil.randomString(), 1);
+
+		List<FragmentEntryLink> originalFragmentEntryLinks =
+			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+				_group.getGroupId(), _layout.getPlid());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> ReflectionTestUtil.invoke(
+					_mvcActionCommand, "doTransactionalCommand",
+					new Class<?>[] {ActionRequest.class, ActionResponse.class},
+					_getMockLiferayPortletActionRequest(
+						fragmentComposition.getFragmentCompositionKey(), null,
+						user),
+					new MockLiferayPortletActionResponse()));
+		}
+
+		List<FragmentEntryLink> fragmentEntryLinks =
+			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+				_group.getGroupId(), _layout.getPlid());
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), originalFragmentEntryLinks.size(),
+			fragmentEntryLinks.size());
+	}
+
 	private Company _company;
 
 	@Inject
@@ -928,6 +991,12 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
