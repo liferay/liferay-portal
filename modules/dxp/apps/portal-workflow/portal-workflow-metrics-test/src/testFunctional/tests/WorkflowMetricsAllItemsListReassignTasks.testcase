@@ -584,7 +584,9 @@ definition {
 
 		Button.clickPublish();
 
-		Navigator.gotoBack();
+		Button.viewPresent(button = "Update");
+
+		Workflow.openWorkflowListView();
 
 		Navigator.gotoNavItem(navItem = "Configuration");
 

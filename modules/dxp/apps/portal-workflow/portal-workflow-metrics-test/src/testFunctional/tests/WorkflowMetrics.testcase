@@ -366,7 +366,9 @@ definition {
 
 		Button.clickPublish();
 
-		Navigator.gotoBack();
+		Button.viewPresent(button = "Update");
+
+		Workflow.openWorkflowListView();
 
 		ProductMenu.gotoPortlet(
 			category = "Configuration",
