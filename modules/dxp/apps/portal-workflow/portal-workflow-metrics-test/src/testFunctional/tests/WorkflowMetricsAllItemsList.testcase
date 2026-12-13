@@ -2417,15 +2417,10 @@ definition {
 	@priority = 3
 	test TaskReassignedToMultipleUsers {
 		property portal.upstream = "quarantine";
+		property test.liferay.virtual.instance = "false";
+		property test.run.type = "single";
 
 		task ("Given a primary user who creates a secondary Power user with a membership") {
-			property test.liferay.virtual.instance = "false";
-			property test.run.type = "single";
-
-			Site.openSiteSettingsAdmin(siteURLKey = "guest");
-
-			Site.manageMembershipOptions(allowManualMembershipManagement = "true");
-
 			WorkflowMetrics.executeIndexActions(actionDescription = "Workflow Indexes");
 
 			JSONUser.addUser(
@@ -2447,17 +2442,9 @@ definition {
 				roleTitle = "Power User",
 				userEmailAddress = "tester@liferay.com");
 
-			Navigator.openURL();
-
-			ProductMenu.gotoPortlet(
-				category = "People",
-				panel = "Site Administration",
-				portlet = "Memberships");
-
-			Site.assignUserAsMemberCP(
-				userFirstName = "tester",
-				userLastName = "tester",
-				userScreenName = "tester");
+			JSONUser.addUserToSite(
+				groupName = "Guest",
+				userEmailAddress = "tester@liferay.com");
 		}
 
 		task ("and Given a multi task process configured to an asset") {
@@ -2470,6 +2457,8 @@ definition {
 			ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
 
 			Button.clickPublish();
+
+			Button.viewPresent(button = "Update");
 
 			Workflow.openWorkflowListView();
 
