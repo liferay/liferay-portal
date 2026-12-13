@@ -230,6 +230,53 @@ test('Adds an image to a wiki page through the URL tab', async ({
 	await expect(page.locator(`img[src*="${fileName}"]`)).toBeVisible();
 });
 
+test(
+	'My Subscriptions shows a wiki page with an apostrophe in its title in a popup',
+	{tag: '@LPD-119843'},
+	async ({apiHelpers, page, site}) => {
+		const wikiNode = await apiHelpers.headlessDelivery.postWikiNode(
+			site.id
+		);
+
+		const wikiPage = await apiHelpers.headlessDelivery.postWikiPage(
+			wikiNode.id,
+			{headline: `${getRandomString()}'s page`}
+		);
+
+		await apiHelpers.put(
+			`${apiHelpers.baseUrl}headless-delivery/v1.0/wiki-pages/${wikiPage.id}/subscribe`,
+			{failOnStatusCode: true}
+		);
+
+		await test.step('Open the wiki page with View in Popup', async () => {
+			await page.goto(
+				'/group/control_panel/manage?p_p_id=com_liferay_mysubscriptions_web_portlet_MySubscriptionsPortlet'
+			);
+
+			const viewInPopupLink = page.getByRole('link', {
+				name: 'View in Popup',
+			});
+
+			await clickAndExpectToBeVisible({
+				target: viewInPopupLink,
+				trigger: page
+					.getByRole('row', {name: wikiPage.headline})
+					.getByRole('button', {name: 'Actions'}),
+			});
+
+			await viewInPopupLink.click();
+		});
+
+		await test.step('Ensure the popup shows the wiki page title', async () => {
+			await expect(
+				page
+					.frameLocator('iframe')
+					.getByRole('heading', {name: wikiPage.headline})
+			).toBeVisible();
+		});
+	}
+);
+
 pageMenuTest(
 	'The Page Menu widget shows wiki page entries as text',
 	{tag: '@LPD-118221'},
