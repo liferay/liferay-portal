@@ -91,7 +91,7 @@ public class SaveCompanyConfigurationMVCActionCommand
 
 		_sitemapConfigurationManager.saveSitemapCompanyConfiguration(
 			cachedGenerationEnabled, companyId,
-			_getCompanySitemapGroupIds(actionRequest),
+			_getCompanySitemapGroupIds(actionRequest, companyId),
 			_getCompanySitemapObjectDefinitionIds(actionRequest, companyId),
 			ParamUtil.getBoolean(actionRequest, "includeCategories"),
 			ParamUtil.getBoolean(actionRequest, "includeCommerceProducts"),
@@ -140,7 +140,9 @@ public class SaveCompanyConfigurationMVCActionCommand
 			deleteSiteSitemapRegenerationEntries(companyId);
 	}
 
-	private long[] _getCompanySitemapGroupIds(ActionRequest actionRequest) {
+	private long[] _getCompanySitemapGroupIds(
+		ActionRequest actionRequest, long companyId) {
+
 		return ArrayUtil.filter(
 			ArrayUtil.unique(
 				ParamUtil.getLongValues(
@@ -148,7 +150,8 @@ public class SaveCompanyConfigurationMVCActionCommand
 			groupId -> {
 				Group group = _groupLocalService.fetchGroup(groupId);
 
-				return (group != null) && !group.isGuest();
+				return (group != null) && (group.getCompanyId() == companyId) &&
+					   !group.isGuest();
 			});
 	}
 

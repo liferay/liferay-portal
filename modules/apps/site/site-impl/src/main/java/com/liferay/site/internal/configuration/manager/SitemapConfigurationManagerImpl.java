@@ -46,7 +46,17 @@ public class SitemapConfigurationManagerImpl
 
 		return TransformUtil.transform(
 			sitemapCompanyConfiguration.companySitemapGroupIds(),
-			GetterUtil::getLong, Long.class);
+			companySitemapGroupId -> {
+				Group group = _groupLocalService.fetchGroup(
+					GetterUtil.getLong(companySitemapGroupId));
+
+				if ((group == null) || (group.getCompanyId() != companyId)) {
+					return null;
+				}
+
+				return group.getGroupId();
+			},
+			Long.class);
 	}
 
 	@Override
