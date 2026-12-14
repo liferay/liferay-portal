@@ -7,6 +7,7 @@ package com.liferay.knowledge.base.internal.importer;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
 import com.liferay.document.library.helper.DLURLHelper;
+import com.liferay.knowledge.base.constants.KBActionKeys;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.exception.KBArticleImportException;
@@ -21,6 +22,10 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -82,7 +87,7 @@ public class KBArticleImporter {
 			long parentResourceClassNameId, long parentResourcePrimaryKey,
 			String markdown, String fileEntryName, ZipReader zipReader,
 			Map<String, String> metadata, ServiceContext serviceContext)
-		throws KBArticleImportException {
+		throws PortalException {
 
 		if (Validator.isNull(markdown)) {
 			throw new KBArticleImportException(
@@ -98,6 +103,20 @@ public class KBArticleImporter {
 
 		KBArticle kbArticle = _kbArticleLocalService.fetchKBArticleByUrlTitle(
 			groupId, parentKBFolderId, urlTitle);
+
+		if (kbArticle != null) {
+			PermissionChecker permissionChecker =
+				PermissionThreadLocal.getPermissionChecker();
+
+			if (permissionChecker != null) {
+				ModelResourcePermission<KBArticle> modelResourcePermission =
+					ModelResourcePermissionRegistryUtil.
+						getModelResourcePermission(KBArticle.class.getName());
+
+				modelResourcePermission.check(
+					permissionChecker, kbArticle, KBActionKeys.UPDATE);
+			}
+		}
 
 		try {
 			if (kbArticle == null) {
