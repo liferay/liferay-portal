@@ -361,12 +361,15 @@ test(
 		await clickAndExpectToBeVisible({
 			target: page.getByRole('dialog', {
 				exact: true,
-				name: 'Manage Deprecated Personalized Variation',
+				name: 'Manage Hidden Variations',
 			}),
 			trigger: page
 				.locator('.modal')
-				.filter({hasText: 'Hidden Variations'})
-				.getByRole('button', {exact: true, name: 'Assign Audiences'}),
+				.filter({hasText: 'Hidden Personalized Variations'})
+				.getByRole('button', {
+					exact: true,
+					name: 'Manage Hidden Variations',
+				}),
 		});
 
 		await replaceVariationSegment({audienceName, page, segmentName});
@@ -385,7 +388,7 @@ test(
 
 		await clickAndExpectToBeVisible({
 			target: page.getByRole('menuitem', {
-				name: 'Manage Deprecated Personalized Variations',
+				name: 'Manage Hidden Variations',
 			}),
 			trigger: page.getByRole('button', {name: 'Create Variation'}),
 		});
@@ -471,7 +474,7 @@ test(
 
 		const hiddenVariationsModal = page
 			.locator('.modal')
-			.filter({hasText: 'Hidden Variations'});
+			.filter({hasText: 'Hidden Personalized Variations'});
 
 		await expect(hiddenVariationsModal).toBeVisible();
 
@@ -496,7 +499,7 @@ test(
 
 		await clickAndExpectToBeVisible({
 			target: page.getByRole('menuitem', {
-				name: 'Manage Deprecated Personalized Variations',
+				name: 'Manage Hidden Variations',
 			}),
 			trigger: page.getByRole('button', {name: 'Create Variation'}),
 		});
@@ -504,10 +507,10 @@ test(
 		await clickAndExpectToBeVisible({
 			target: page.getByRole('dialog', {
 				exact: true,
-				name: 'Manage Deprecated Personalized Variation',
+				name: 'Manage Hidden Variations',
 			}),
 			trigger: page.getByRole('menuitem', {
-				name: 'Manage Deprecated Personalized Variations',
+				name: 'Manage Hidden Variations',
 			}),
 		});
 
@@ -528,7 +531,7 @@ test(
 
 		await clickAndExpectToBeVisible({
 			target: page.getByRole('menuitem', {
-				name: 'Manage Deprecated Personalized Variations',
+				name: 'Manage Hidden Variations',
 			}),
 			trigger: page.getByRole('button', {name: 'Create Variation'}),
 		});
@@ -778,7 +781,7 @@ async function replaceVariationSegment({
 }) {
 	const manageDeprecatedVariationsModal = page.getByRole('dialog', {
 		exact: true,
-		name: 'Manage Deprecated Personalized Variation',
+		name: 'Manage Hidden Variations',
 	});
 
 	await manageDeprecatedVariationsModal
@@ -794,8 +797,14 @@ async function replaceVariationSegment({
 	await page.getByRole('option', {exact: true, name: audienceName}).click();
 
 	await manageDeprecatedVariationsModal
-		.getByRole('button', {exact: true, name: 'Replace Segment'})
+		.getByRole('button', {
+			exact: true,
+			name: 'Create Personalized Variation',
+		})
 		.click();
 
-	await waitForAlert(page);
+	await waitForAlert(
+		page,
+		`The ${segmentName} variation now uses the ${audienceName} audience and is visible again.`
+	);
 }
