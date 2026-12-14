@@ -481,6 +481,101 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 	}
 
 	@Test
+	public void testGetSecretSection() throws Exception {
+		String connectURL = _setUpConnect();
+
+		String fieldLabel = RandomTestUtil.randomString();
+		String fieldValue1 = RandomTestUtil.randomString();
+		String fieldValue2 = RandomTestUtil.randomString();
+		String itemId = RandomTestUtil.randomString();
+		String itemTitle = RandomTestUtil.randomString();
+		String sectionId1 = RandomTestUtil.randomString();
+		String sectionId2 = RandomTestUtil.randomString();
+		String sectionLabel1 = RandomTestUtil.randomString();
+		String sectionLabel2 = RandomTestUtil.randomString();
+		String vaultName = RandomTestUtil.randomString();
+
+		JSONObject fieldJSONObject1 = _newFieldJSONObject(
+			RandomTestUtil.randomString(), fieldLabel, fieldValue1);
+
+		fieldJSONObject1.put(
+			"section",
+			new JSONObject(
+			).put(
+				"id", sectionId1
+			));
+
+		JSONObject fieldJSONObject2 = _newFieldJSONObject(
+			RandomTestUtil.randomString(), fieldLabel, fieldValue2);
+
+		fieldJSONObject2.put(
+			"section",
+			new JSONObject(
+			).put(
+				"id", sectionId2
+			).put(
+				"label", sectionLabel2
+			));
+
+		JSONObject itemJSONObject = _newItemJSONObject(
+			new JSONArray(
+			).put(
+				fieldJSONObject1
+			).put(
+				fieldJSONObject2
+			),
+			new JSONArray(), itemId, itemTitle);
+
+		itemJSONObject.put(
+			"sections",
+			new JSONArray(
+			).put(
+				new JSONObject(
+				).put(
+					"id", sectionId1
+				).put(
+					"label", sectionLabel1
+				)
+			));
+
+		_setVaultsOutput(
+			connectURL,
+			_newVaultJSONObject(
+				RandomTestUtil.randomString(), vaultName, itemJSONObject));
+
+		for (String itemReference : new String[] {itemId, itemTitle}) {
+			for (String sectionReference :
+					new String[] {sectionId1, sectionLabel1}) {
+
+				testEquals(
+					fieldValue1,
+					SecretsUtil.getSecret(
+						JenkinsResultsParserUtil.combine(
+							"op://", vaultName, "/", itemReference, "/",
+							sectionReference, "/", fieldLabel)));
+			}
+
+			for (String sectionReference :
+					new String[] {sectionId2, sectionLabel2}) {
+
+				testEquals(
+					fieldValue2,
+					SecretsUtil.getSecret(
+						JenkinsResultsParserUtil.combine(
+							"op://", vaultName, "/", itemReference, "/",
+							sectionReference, "/", fieldLabel)));
+			}
+
+			testEquals(
+				fieldValue1,
+				SecretsUtil.getSecret(
+					JenkinsResultsParserUtil.combine(
+						"op://", vaultName, "/", itemReference, "/",
+						fieldLabel)));
+		}
+	}
+
+	@Test
 	public void testGetSecretVaults() throws Exception {
 		String connectURL = _setUpConnect();
 
