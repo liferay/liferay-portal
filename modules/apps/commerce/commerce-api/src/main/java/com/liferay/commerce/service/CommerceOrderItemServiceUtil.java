@@ -149,15 +149,6 @@ public class CommerceOrderItemServiceUtil {
 		return getService().getCommerceOrderItems(commerceOrderId, start, end);
 	}
 
-	public static List<CommerceOrderItem> getCommerceOrderItems(
-			long groupId, long commerceAccountId, int[] orderStatuses,
-			int start, int end)
-		throws PortalException {
-
-		return getService().getCommerceOrderItems(
-			groupId, commerceAccountId, orderStatuses, start, end);
-	}
-
 	public static int getCommerceOrderItemsCount(long commerceOrderId)
 		throws PortalException {
 
@@ -170,14 +161,6 @@ public class CommerceOrderItemServiceUtil {
 
 		return getService().getCommerceOrderItemsCount(
 			commerceOrderId, cpInstanceId);
-	}
-
-	public static int getCommerceOrderItemsCount(
-			long groupId, long commerceAccountId, int[] orderStatuses)
-		throws PortalException {
-
-		return getService().getCommerceOrderItemsCount(
-			groupId, commerceAccountId, orderStatuses);
 	}
 
 	public static java.math.BigDecimal getCommerceOrderItemsQuantity(
@@ -471,4 +454,4 @@ public class CommerceOrderItemServiceUtil {
 			CommerceOrderItemServiceUtil.class, CommerceOrderItemService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1893933858
+// LIFERAY-SERVICE-BUILDER-HASH:961850334
