@@ -61,11 +61,11 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 		ReflectionTestUtil.setFieldValue(
 			_userBatchEngineTaskItemDelegate, "contextCompany", company);
 
-		_mostViewedContentRecommendationManager = _setManager(
+		_mostViewedContentRecommendationManager = _replaceManager(
 			_mostViewedBatchEngineTaskItemDelegate,
 			"_mostViewedContentRecommendationManager",
 			MostViewedContentRecommendationManager.class);
-		_userContentRecommendationManager = _setManager(
+		_userContentRecommendationManager = _replaceManager(
 			_userBatchEngineTaskItemDelegate,
 			"_userContentRecommendationManager",
 			UserContentRecommendationManager.class);
@@ -117,7 +117,7 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 			analyticsUserContentRecommendation);
 	}
 
-	private <T> T _setManager(
+	private <T> T _replaceManager(
 		Object batchEngineTaskItemDelegate, String fieldName,
 		Class<T> managerClass) {
 
