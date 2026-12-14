@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.summary;
 
+import com.liferay.portal.search.summary.Summary;
 import com.liferay.portal.search.summary.SummaryBuilder;
 import com.liferay.portal.search.summary.SummaryBuilderFactory;
 
@@ -18,7 +19,7 @@ public class SummaryBuilderFactoryImpl implements SummaryBuilderFactory {
 
 	@Override
 	public SummaryBuilder newInstance() {
-		return new SummaryImpl.Builder();
+		return new Summary.Builder();
 	}
 
 }
