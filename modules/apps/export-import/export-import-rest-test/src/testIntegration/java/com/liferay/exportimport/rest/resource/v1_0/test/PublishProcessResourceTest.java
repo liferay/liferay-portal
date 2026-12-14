@@ -220,7 +220,7 @@ public class PublishProcessResourceTest
 	@Test
 	public void testPostAssetLibraryPublishProcess() throws Exception {
 		assertHttpResponseStatusCode(
-			403,
+			404,
 			_publishProcessResource.postAssetLibraryPublishProcessHttpResponse(
 				testDepotEntryGroup.getExternalReferenceCode(), null,
 				new PublishProcessRequest() {
