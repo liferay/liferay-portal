@@ -95,7 +95,7 @@ const ManageDeprecatedVariationsModal = ({
 					<ClayForm.Group>
 						<label htmlFor={deprecatedVariationPickerId}>
 							{Liferay.Language.get(
-								'deprecated-personalized-variation'
+								'hidden-personalized-variation'
 							)}
 						</label>
 
