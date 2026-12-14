@@ -96,18 +96,6 @@ public class SegmentsEntryRelServiceImpl
 			groupId, classNameId, classPK);
 	}
 
-	@Override
-	public boolean hasSegmentsEntryRel(
-			long segmentsEntryId, long classNameId, long classPK)
-		throws PortalException {
-
-		_segmentsEntryResourcePermission.check(
-			getPermissionChecker(), segmentsEntryId, ActionKeys.VIEW);
-
-		return segmentsEntryRelLocalService.hasSegmentsEntryRel(
-			segmentsEntryId, classNameId, classPK);
-	}
-
 	@Reference(
 		target = "(resource.name=" + SegmentsConstants.RESOURCE_NAME + ")"
 	)
