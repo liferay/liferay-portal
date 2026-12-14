@@ -393,36 +393,17 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 				'Limit Result Count Accuracy'
 			);
 
-			await test.step('Verify the limit is enabled by default and has no threshold field', async () => {
-				await searchPage.openSearchPortletConfiguration(
-					'Search Results'
-				);
-
-				await expect(limitCheckbox).toBeChecked();
-				await expect(
-					searchPage.modalIFrame.getByRole('spinbutton', {
-						name: 'Result Count Accuracy Threshold',
-					})
-				).not.toBeAttached();
-			});
-
-			await test.step('Disable the limit and save', async () => {
-				await searchPage.selectPortletConfigurationsCheckbox([
-					{
-						label: 'Limit Result Count Accuracy',
-						value: false,
-					},
-				]);
-
-				await searchPage.savePortletConfiguration();
-			});
-
-			await test.step('Verify the limit stays disabled', async () => {
+			await test.step('Verify the limit is disabled by default and has no threshold field', async () => {
 				await searchPage.openSearchPortletConfiguration(
 					'Search Results'
 				);
 
 				await expect(limitCheckbox).not.toBeChecked();
+				await expect(
+					searchPage.modalIFrame.getByRole('spinbutton', {
+						name: 'Result Count Accuracy Threshold',
+					})
+				).not.toBeAttached();
 			});
 
 			await test.step('Enable the limit and save', async () => {
@@ -443,6 +424,25 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 
 				await expect(limitCheckbox).toBeChecked();
 			});
+
+			await test.step('Disable the limit and save', async () => {
+				await searchPage.selectPortletConfigurationsCheckbox([
+					{
+						label: 'Limit Result Count Accuracy',
+						value: false,
+					},
+				]);
+
+				await searchPage.savePortletConfiguration();
+			});
+
+			await test.step('Verify the limit stays disabled', async () => {
+				await searchPage.openSearchPortletConfiguration(
+					'Search Results'
+				);
+
+				await expect(limitCheckbox).not.toBeChecked();
+			});
 		}
 	);
 
@@ -451,7 +451,7 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 		{tag: '@LPD-100860'},
 		async ({apiHelpers, instanceSettingsPage, page, searchPage, site}) => {
 			try {
-				await test.step('Disable the limit in the instance settings', async () => {
+				await test.step('Enable the limit in the instance settings', async () => {
 					await instanceSettingsPage.goToInstanceSetting(
 						'Search',
 						'Search Results'
@@ -459,7 +459,7 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 
 					await instanceSettingsPage.checkOption(
 						'Limit Result Count Accuracy',
-						false
+						true
 					);
 
 					await instanceSettingsPage.saveAndWaitForAlert();
@@ -474,7 +474,7 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 					);
 				});
 
-				await test.step('Verify a new widget inherits the disabled limit', async () => {
+				await test.step('Verify a new widget inherits the enabled limit', async () => {
 					await searchPage.openSearchPortletConfiguration(
 						'Search Results'
 					);
@@ -483,7 +483,7 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 						searchPage.modalIFrame.getByLabel(
 							'Limit Result Count Accuracy'
 						)
-					).not.toBeChecked();
+					).toBeChecked();
 				});
 			}
 			finally {
@@ -573,24 +573,50 @@ approximateCountsDisabledTest.describe(
 					await searchPage.savePortletConfiguration();
 				});
 
-				await test.step('Verify the widget still inherits the limit once the feature flag is enabled', async () => {
-					await apiHelpers.featureFlag.updateFeatureFlag(
-						'LPD-98858',
-						true
-					);
+				try {
+					await test.step('Enable the feature flag and the limit in the instance settings', async () => {
+						await apiHelpers.featureFlag.updateFeatureFlag(
+							'LPD-98858',
+							true
+						);
 
-					await page.goto(layoutURL);
+						await instanceSettingsPage.goToInstanceSetting(
+							'Search',
+							'Search Results'
+						);
 
-					await searchPage.openSearchPortletConfiguration(
-						'Search Results'
-					);
+						await instanceSettingsPage.checkOption(
+							'Limit Result Count Accuracy',
+							true
+						);
 
-					await expect(
-						searchPage.modalIFrame.getByLabel(
-							'Limit Result Count Accuracy'
-						)
-					).toBeChecked();
-				});
+						await instanceSettingsPage.saveAndWaitForAlert();
+					});
+
+					await test.step('Verify the widget still inherits the limit', async () => {
+						await page.goto(layoutURL);
+
+						await searchPage.openSearchPortletConfiguration(
+							'Search Results'
+						);
+
+						await expect(
+							searchPage.modalIFrame.getByLabel(
+								'Limit Result Count Accuracy'
+							)
+						).toBeChecked();
+					});
+				}
+				finally {
+					await test.step('Reset the instance settings', async () => {
+						await instanceSettingsPage.goToInstanceSetting(
+							'Search',
+							'Search Results'
+						);
+
+						await instanceSettingsPage.resetInstanceSetting();
+					});
+				}
 			}
 		);
 	}
@@ -942,6 +968,25 @@ for (const reactPaginatorEnabled of [false, true]) {
 						searchPage.modalIFrame.getByRole('textbox', {
 							name: 'Pagination Start Parameter',
 						});
+
+					if (reactPaginatorEnabled) {
+						await test.step('Enable the limit result count accuracy', async () => {
+							await searchPage.openSearchPortletConfiguration(
+								'Search Results'
+							);
+
+							await searchPage.selectPortletConfigurationsCheckbox(
+								[
+									{
+										label: 'Limit Result Count Accuracy',
+										value: true,
+									},
+								]
+							);
+
+							await searchPage.savePortletConfiguration();
+						});
+					}
 
 					await test.step('Redirect a page beyond the maximum search depth to the last reachable page', async () => {
 						await configureSearchResults(
