@@ -490,7 +490,6 @@ public class BaseConfigurationFactoryTest {
 						_EXTERNAL_REFERENCE_CODE,
 						" is not a headless server application"),
 					logEntry.getMessage());
-
 				Assert.assertEquals(
 					logEntries.toString(), 1, logEntries.size());
 			}

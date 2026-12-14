@@ -62,21 +62,20 @@ public class OAuth2ProviderApplicationHeadlessServerConfigurationFactory
 				fetchOAuth2ApplicationByExternalReferenceCode(
 					externalReferenceCode, companyId);
 
-		if ((currentOAuth2Application != null) &&
-			(currentOAuth2Application.getClientProfile() !=
-				ClientProfile.HEADLESS_SERVER.id())) {
-
-			throw new DuplicateOAuth2ApplicationExternalReferenceCodeException(
-				StringBundler.concat(
-					"OAuth 2 application ",
-					currentOAuth2Application.getOAuth2ApplicationId(),
-					" with external reference code ", externalReferenceCode,
-					" is not a headless server application"));
-		}
-
 		List<String> currentScopeAliasesList = Collections.emptyList();
 
 		if (currentOAuth2Application != null) {
+			if (currentOAuth2Application.getClientProfile() !=
+					ClientProfile.HEADLESS_SERVER.id()) {
+
+				throw new DuplicateOAuth2ApplicationExternalReferenceCodeException(
+					StringBundler.concat(
+						"OAuth 2 application ",
+						currentOAuth2Application.getOAuth2ApplicationId(),
+						" with external reference code ", externalReferenceCode,
+						" is not a headless server application"));
+			}
+
 			currentScopeAliasesList =
 				oAuth2ApplicationScopeAliasesLocalService.getScopeAliasesList(
 					currentOAuth2Application.
