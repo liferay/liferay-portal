@@ -40,6 +40,19 @@ public class AssetListEntryAudienceEntryRelServiceImpl
 	}
 
 	@Override
+	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
+			long assetListEntryId, String audienceEntryERC, boolean active)
+		throws PortalException {
+
+		_assetListEntryModelResourcePermission.check(
+			getPermissionChecker(), assetListEntryId, ActionKeys.UPDATE);
+
+		return assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntryId, audienceEntryERC, active);
+	}
+
+	@Override
 	public void updatePriorities(long[] assetListEntryAudienceEntryRelIds)
 		throws PortalException {
 

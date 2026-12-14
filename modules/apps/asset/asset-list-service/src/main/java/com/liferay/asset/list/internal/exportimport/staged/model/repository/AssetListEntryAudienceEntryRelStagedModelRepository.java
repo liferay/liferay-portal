@@ -47,6 +47,7 @@ public class AssetListEntryAudienceEntryRelStagedModelRepository
 		return _assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
 				serviceContext.getUserId(), serviceContext.getScopeGroupId(),
+				assetListEntryAudienceEntryRel.isActive(),
 				assetListEntryAudienceEntryRel.getAssetListEntryId(),
 				assetListEntryAudienceEntryRel.getAudienceEntryERC(),
 				assetListEntryAudienceEntryRel.getPriority(),
@@ -140,15 +141,23 @@ public class AssetListEntryAudienceEntryRelStagedModelRepository
 			AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel)
 		throws PortalException {
 
-		if (assetListEntryAudienceEntryRel.getTypeSettings() == null) {
-			return assetListEntryAudienceEntryRel;
+		AssetListEntryAudienceEntryRel existingAssetListEntryAudienceEntryRel =
+			_assetListEntryAudienceEntryRelLocalService.
+				fetchAssetListEntryAudienceEntryRel(
+					assetListEntryAudienceEntryRel.getAssetListEntryId(),
+					assetListEntryAudienceEntryRel.getAudienceEntryERC());
+
+		existingAssetListEntryAudienceEntryRel.setActive(
+			assetListEntryAudienceEntryRel.isActive());
+
+		if (assetListEntryAudienceEntryRel.getTypeSettings() != null) {
+			existingAssetListEntryAudienceEntryRel.setTypeSettings(
+				assetListEntryAudienceEntryRel.getTypeSettings());
 		}
 
 		return _assetListEntryAudienceEntryRelLocalService.
-			updateAssetListEntryAudienceEntryRelTypeSettings(
-				assetListEntryAudienceEntryRel.getAssetListEntryId(),
-				assetListEntryAudienceEntryRel.getAudienceEntryERC(),
-				assetListEntryAudienceEntryRel.getTypeSettings());
+			updateAssetListEntryAudienceEntryRel(
+				existingAssetListEntryAudienceEntryRel);
 	}
 
 	@Reference

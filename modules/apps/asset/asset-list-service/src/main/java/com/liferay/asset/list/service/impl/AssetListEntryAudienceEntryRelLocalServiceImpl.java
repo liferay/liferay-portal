@@ -47,7 +47,7 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 
 	@Override
 	public AssetListEntryAudienceEntryRel addAssetListEntryAudienceEntryRel(
-			long userId, long groupId, long assetListEntryId,
+			long userId, long groupId, boolean active, long assetListEntryId,
 			String audienceEntryERC, int priority, String typeSettings,
 			ServiceContext serviceContext)
 		throws PortalException {
@@ -68,6 +68,7 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 		assetListEntryAudienceEntryRel.setCompanyId(user.getCompanyId());
 		assetListEntryAudienceEntryRel.setUserId(userId);
 		assetListEntryAudienceEntryRel.setUserName(user.getFullName());
+		assetListEntryAudienceEntryRel.setActive(active);
 		assetListEntryAudienceEntryRel.setAssetListEntryId(assetListEntryId);
 		assetListEntryAudienceEntryRel.setAudienceEntryERC(audienceEntryERC);
 		assetListEntryAudienceEntryRel.setPriority(priority);
@@ -86,7 +87,7 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 
 		return assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				userId, groupId, assetListEntryId, audienceEntryERC,
+				userId, groupId, true, assetListEntryId, audienceEntryERC,
 				assetListEntryAudienceEntryRelPersistence.
 					countByAssetListEntryId(assetListEntryId),
 				typeSettings, serviceContext);
@@ -165,8 +166,8 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 		}
 
 		List<AssetListEntryAudienceEntryRel> assetListEntryAudienceEntryRels =
-			assetListEntryAudienceEntryRelPersistence.findByA_AEERC_C(
-				assetListEntryId, audienceEntryERCs, 0, 1,
+			assetListEntryAudienceEntryRelPersistence.findByA_A_AEERC(
+				true, assetListEntryId, audienceEntryERCs, 0, 1,
 				AssetListEntryAudienceEntryRelPriorityComparator.getInstance(
 					true));
 
@@ -207,6 +208,23 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 
 		return assetListEntryAudienceEntryRelPersistence.countByC_AEERC(
 			companyId, audienceEntryERC);
+	}
+
+	@Override
+	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
+			long assetListEntryId, String audienceEntryERC, boolean active)
+		throws PortalException {
+
+		_updateAssetListEntryModifiedDate(assetListEntryId);
+
+		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
+			assetListEntryAudienceEntryRelPersistence.findByA_AEERC(
+				assetListEntryId, audienceEntryERC);
+
+		assetListEntryAudienceEntryRel.setActive(active);
+
+		return assetListEntryAudienceEntryRelPersistence.update(
+			assetListEntryAudienceEntryRel);
 	}
 
 	@Override
