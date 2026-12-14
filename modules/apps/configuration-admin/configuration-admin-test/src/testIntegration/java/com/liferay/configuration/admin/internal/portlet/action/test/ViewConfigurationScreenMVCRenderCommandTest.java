@@ -85,6 +85,8 @@ public class ViewConfigurationScreenMVCRenderCommandTest {
 					"accessible",
 				portletException.getMessage());
 		}
+
+		_testRenderWithVisibleScreenOfOtherScope();
 	}
 
 	private MockLiferayPortletRenderRequest
@@ -114,6 +116,28 @@ public class ViewConfigurationScreenMVCRenderCommandTest {
 		themeDisplay.setLocale(LocaleUtil.US);
 
 		return themeDisplay;
+	}
+
+	private void _testRenderWithVisibleScreenOfOtherScope() throws Exception {
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			_getMockLiferayPortletRenderRequest();
+
+		mockLiferayPortletRenderRequest.setParameter(
+			"configurationScreenKey", "visible-company-configuration-key");
+
+		MockLiferayPortletRenderResponse mockLiferayPortletRenderResponse =
+			new MockLiferayPortletRenderResponse();
+
+		PortletException portletException = Assert.assertThrows(
+			PortletException.class,
+			() -> _mvcRenderCommand.render(
+				mockLiferayPortletRenderRequest,
+				mockLiferayPortletRenderResponse));
+
+		Assert.assertEquals(
+			"The company configuration \"configuration-name\" is not " +
+				"accessible",
+			portletException.getMessage());
 	}
 
 	@Inject
