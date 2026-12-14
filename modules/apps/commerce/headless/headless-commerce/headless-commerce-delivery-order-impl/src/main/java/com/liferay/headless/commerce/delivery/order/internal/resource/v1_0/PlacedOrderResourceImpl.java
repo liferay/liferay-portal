@@ -90,6 +90,9 @@ public class PlacedOrderResourceImpl extends BasePlacedOrderResourceImpl {
 			Pagination pagination, Sort[] sorts)
 		throws Exception {
 
+		AccountEntry accountEntry = _accountEntryService.getAccountEntry(
+			accountId);
+
 		CommerceChannel commerceChannel =
 			_commerceChannelLocalService.getCommerceChannel(channelId);
 
@@ -102,7 +105,8 @@ public class PlacedOrderResourceImpl extends BasePlacedOrderResourceImpl {
 				Field.ENTRY_CLASS_PK),
 			searchContext -> {
 				searchContext.setAttribute(
-					"commerceAccountIds", new long[] {accountId});
+					"commerceAccountIds",
+					new long[] {accountEntry.getAccountEntryId()});
 				searchContext.setAttribute("negateOrderStatuses", Boolean.TRUE);
 				searchContext.setAttribute(
 					"orderStatuses",
