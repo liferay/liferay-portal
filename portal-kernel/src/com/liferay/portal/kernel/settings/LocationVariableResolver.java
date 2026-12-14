@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 import java.util.Locale;
 import java.util.Set;
@@ -104,8 +105,10 @@ public class LocationVariableResolver {
 					"file URIs starting with file:/// are supported"));
 		}
 
-		try {
-			return StringUtil.read(new FileInputStream(location.substring(2)));
+		try (FileInputStream fileInputStream = new FileInputStream(
+				location.substring(2))) {
+
+			return StringUtil.read(fileInputStream);
 		}
 		catch (IOException ioException) {
 			throw new SystemException(
@@ -136,8 +139,8 @@ public class LocationVariableResolver {
 		ResourceRetriever resourceRetriever =
 			_resourceManager.getResourceRetriever(location);
 
-		try {
-			return StringUtil.read(resourceRetriever.getInputStream());
+		try (InputStream inputStream = resourceRetriever.getInputStream()) {
+			return StringUtil.read(inputStream);
 		}
 		catch (IOException ioException) {
 			throw new SystemException(
