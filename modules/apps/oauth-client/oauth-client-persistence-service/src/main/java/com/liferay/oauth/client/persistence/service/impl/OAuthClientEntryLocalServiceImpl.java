@@ -239,11 +239,6 @@ public class OAuthClientEntryLocalServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId) {
-		return oAuthClientEntryPersistence.findByUserId(userId);
-	}
-
-	@Override
 	public OAuthClientEntry updateOAuthClientEntry(
 			long oAuthClientEntryId, String authRequestParametersJSON,
 			String authServerWellKnownURI, String customClaimsJSON,

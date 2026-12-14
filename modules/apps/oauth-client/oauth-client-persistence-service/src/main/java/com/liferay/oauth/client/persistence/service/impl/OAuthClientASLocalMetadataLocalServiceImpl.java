@@ -245,15 +245,6 @@ public class OAuthClientASLocalMetadataLocalServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(
-			long companyId, int start, int end) {
-
-		return oAuthClientASLocalMetadataPersistence.findByCompanyId(
-			companyId, start, end);
-	}
-
-	@Override
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
 			long companyId, String localWellKnownURI)
 		throws PortalException {
@@ -266,21 +257,6 @@ public class OAuthClientASLocalMetadataLocalServiceImpl
 	public int getOAuthClientASLocalMetadatasCount(long companyId) {
 		return oAuthClientASLocalMetadataPersistence.countByCompanyId(
 			companyId);
-	}
-
-	@Override
-	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId) {
-
-		return oAuthClientASLocalMetadataPersistence.findByUserId(userId);
-	}
-
-	@Override
-	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId, int start, int end) {
-
-		return oAuthClientASLocalMetadataPersistence.findByUserId(
-			userId, start, end);
 	}
 
 	@Override

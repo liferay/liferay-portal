@@ -145,18 +145,6 @@ public class OAuthClientPRLocalMetadataLocalServiceImpl
 
 	@Override
 	public OAuthClientPRLocalMetadata deleteOAuthClientPRLocalMetadata(
-			long companyId, String localWellKnownURI)
-		throws PortalException {
-
-		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
-			oAuthClientPRLocalMetadataPersistence.findByC_LWKURI(
-				companyId, localWellKnownURI);
-
-		return deleteOAuthClientPRLocalMetadata(oAuthClientPRLocalMetadata);
-	}
-
-	@Override
-	public OAuthClientPRLocalMetadata deleteOAuthClientPRLocalMetadata(
 			OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata)
 		throws PortalException {
 
@@ -207,33 +195,9 @@ public class OAuthClientPRLocalMetadataLocalServiceImpl
 	}
 
 	@Override
-	public List<OAuthClientPRLocalMetadata>
-		getCompanyOAuthClientPRLocalMetadata(
-			long companyId, int start, int end) {
-
-		return oAuthClientPRLocalMetadataPersistence.findByCompanyId(
-			companyId, start, end);
-	}
-
-	@Override
 	public int getOAuthClientPRLocalMetadatasCount(long companyId) {
 		return oAuthClientPRLocalMetadataPersistence.countByCompanyId(
 			companyId);
-	}
-
-	@Override
-	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-		long userId) {
-
-		return oAuthClientPRLocalMetadataPersistence.findByUserId(userId);
-	}
-
-	@Override
-	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-		long userId, int start, int end) {
-
-		return oAuthClientPRLocalMetadataPersistence.findByUserId(
-			userId, start, end);
 	}
 
 	@Override
