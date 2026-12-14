@@ -80,12 +80,12 @@ public class AssetEntryModelListenerTest {
 	@Test
 	@TestInfo("LPD-119617")
 	public void testOnAfterUpdate() throws Exception {
-		_testOnAfterUpdateDLFileEntry();
+		_testOnAfterUpdateFileEntry();
 		_testOnAfterUpdateJournalArticle();
 		_testOnAfterUpdateObjectEntry();
 	}
 
-	private void _testOnAfterUpdateDLFileEntry() throws Exception {
+	private void _testOnAfterUpdateFileEntry() throws Exception {
 		FileEntry fileEntry = DLAppTestUtil.addFileEntry(_group.getGroupId());
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
