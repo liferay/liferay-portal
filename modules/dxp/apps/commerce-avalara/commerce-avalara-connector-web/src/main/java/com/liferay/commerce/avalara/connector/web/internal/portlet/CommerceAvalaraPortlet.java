@@ -9,11 +9,14 @@ import com.liferay.commerce.avalara.connector.configuration.CommerceAvalaraConne
 import com.liferay.commerce.avalara.connector.web.internal.constants.CommerceAvalaraPortletKeys;
 import com.liferay.commerce.avalara.connector.web.internal.display.context.CommerceAvalaraDisplayContext;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.ParameterMapSettingsLocator;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -60,15 +63,25 @@ public class CommerceAvalaraPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
+		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		try {
+			PortletPermissionUtil.check(
+				themeDisplay.getPermissionChecker(),
+				CommerceAvalaraPortletKeys.COMMERCE_AVALARA,
+				ActionKeys.ACCESS_IN_CONTROL_PANEL);
+		}
+		catch (PortalException portalException) {
+			throw new PortletException(portalException);
+		}
+
 		CommerceAvalaraDisplayContext commerceAvalaraDisplayContext =
 			new CommerceAvalaraDisplayContext(
 				_language, renderRequest, renderResponse);
 
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, commerceAvalaraDisplayContext);
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
 
 		try {
 			CommerceAvalaraConnectorConfiguration
