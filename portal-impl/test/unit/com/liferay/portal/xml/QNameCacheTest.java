@@ -43,8 +43,6 @@ public class QNameCacheTest {
 			PortalCacheManagerNames.SINGLE_VM, QNameCache.class.getName());
 
 		_portalCache.removeAll();
-
-		_qNameCache = new QNameCache(DocumentFactory.getInstance());
 	}
 
 	@Test
@@ -190,6 +188,7 @@ public class QNameCacheTest {
 	}
 
 	private PortalCache<?, ?> _portalCache;
-	private QNameCache _qNameCache;
+	private final QNameCache _qNameCache = new QNameCache(
+		DocumentFactory.getInstance());
 
 }
