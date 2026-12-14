@@ -28,9 +28,9 @@ import org.opensearch.client.opensearch.core.SearchRequest;
  * @author Michael C. Han
  * @author Petteri Karttunen
  */
-public class StatsTranslator {
+public class StatsTranslatorUtil {
 
-	public void populateRequest(
+	public static void populateRequest(
 		SearchRequest.Builder searchRequestBuilder, StatsRequest statsRequest) {
 
 		String field = statsRequest.getField();
@@ -118,7 +118,7 @@ public class StatsTranslator {
 		}
 	}
 
-	public StatsResponse translateResponse(
+	public static StatsResponse translateResponse(
 		Map<String, Aggregate> aggregateMap, StatsRequest statsRequest) {
 
 		StatsResponseBuilder statsResponseBuilder = new StatsResponseBuilder();

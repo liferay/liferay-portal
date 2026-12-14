@@ -21,7 +21,7 @@ import com.liferay.portal.search.opensearch2.internal.highlight.HighlightQueryUt
 import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslator;
 import com.liferay.portal.search.opensearch2.internal.legacy.sort.SortTranslator;
 import com.liferay.portal.search.opensearch2.internal.sort.OpenSearchSortFieldTranslator;
-import com.liferay.portal.search.opensearch2.internal.stats.StatsTranslator;
+import com.liferay.portal.search.opensearch2.internal.stats.StatsTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.SetterUtil;
 import com.liferay.portal.search.sort.Sort;
 import com.liferay.portal.search.sort.SortFieldTranslator;
@@ -272,7 +272,7 @@ public class SearchSearchRequestAssembler {
 
 		if (MapUtil.isNotEmpty(statsMap)) {
 			statsMap.forEach(
-				(key, stats) -> _statsTranslator.populateRequest(
+				(key, stats) -> StatsTranslatorUtil.populateRequest(
 					searchRequestBuilder, translate(stats)));
 		}
 	}
@@ -326,6 +326,5 @@ public class SearchSearchRequestAssembler {
 	private final SortFieldTranslator<SortOptions> _sortFieldTranslator =
 		new OpenSearchSortFieldTranslator();
 	private final SortTranslator _sortTranslator = new SortTranslator();
-	private final StatsTranslator _statsTranslator = new StatsTranslator();
 
 }

@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.search.engine.adapter.search.BaseSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.BaseSearchResponse;
-import com.liferay.portal.search.opensearch2.internal.stats.StatsTranslator;
+import com.liferay.portal.search.opensearch2.internal.stats.StatsTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.JsonpUtil;
 import com.liferay.portal.search.opensearch2.internal.util.SetterUtil;
 import com.liferay.portal.search.stats.StatsRequest;
@@ -135,13 +135,12 @@ public class CommonSearchResponseAssembler {
 
 		for (StatsRequest statsRequest : statsRequests) {
 			baseSearchResponse.addStatsResponse(
-				_statsTranslator.translateResponse(aggregations, statsRequest));
+				StatsTranslatorUtil.translateResponse(
+					aggregations, statsRequest));
 		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommonSearchResponseAssembler.class);
-
-	private final StatsTranslator _statsTranslator = new StatsTranslator();
 
 }
