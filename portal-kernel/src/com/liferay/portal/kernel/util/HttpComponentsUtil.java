@@ -600,7 +600,7 @@ public class HttpComponentsUtil {
 			String curUriPart = URLCodec.decodeURL(uriPart);
 
 			if (curUriPart.equals(StringPool.DOUBLE_PERIOD)) {
-				if ((prevUriPart != null) &&
+				if (!parts.isEmpty() &&
 					!prevUriPart.equals(StringPool.PERIOD)) {
 
 					parts.removeLast();
