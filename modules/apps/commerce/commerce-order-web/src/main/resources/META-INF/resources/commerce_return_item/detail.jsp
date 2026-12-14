@@ -28,7 +28,7 @@ CommerceReturnItem commerceReturnItem = commerceReturnEditDisplayContext.getComm
 					elementClasses="py-3"
 					title='<%= LanguageUtil.get(request, "unit-of-measure") %>'
 				>
-					<p class="mb-0" data-qa-id="commerceReturnUnitOfMeasure"><%= commerceOrderItem.getUnitOfMeasureKey() %></p>
+					<p class="mb-0" data-qa-id="commerceReturnUnitOfMeasure"><%= HtmlUtil.escape(commerceOrderItem.getUnitOfMeasureKey()) %></p>
 				</commerce-ui:info-box>
 			</div>
 
