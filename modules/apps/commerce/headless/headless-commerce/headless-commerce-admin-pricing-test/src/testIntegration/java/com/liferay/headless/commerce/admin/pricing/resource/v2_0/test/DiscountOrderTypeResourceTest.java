@@ -9,10 +9,10 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.discount.constants.CommerceDiscountConstants;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.model.CommerceDiscountOrderTypeRel;
-import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountOrderTypeRelLocalService;
 import com.liferay.commerce.model.CommerceOrderType;
 import com.liferay.commerce.service.CommerceOrderTypeLocalService;
+import com.liferay.commerce.test.util.CommerceDiscountTestUtil;
 import com.liferay.headless.commerce.admin.pricing.client.dto.v2_0.DiscountOrderType;
 import com.liferay.headless.commerce.core.util.DateConfig;
 import com.liferay.portal.kernel.model.User;
@@ -56,7 +56,7 @@ public class DiscountOrderTypeResourceTest
 			_user.getTimeZone());
 
 		_commerceDiscount =
-			_commerceDiscountLocalService.addOrUpdateCommerceDiscount(
+			CommerceDiscountTestUtil.addOrUpdateCommerceDiscount(
 				RandomTestUtil.randomString(), _user.getUserId(), 0,
 				RandomTestUtil.randomString(),
 				CommerceDiscountConstants.TARGET_PRODUCTS, false, null, false,
@@ -223,9 +223,6 @@ public class DiscountOrderTypeResourceTest
 	}
 
 	private CommerceDiscount _commerceDiscount;
-
-	@Inject
-	private CommerceDiscountLocalService _commerceDiscountLocalService;
 
 	@Inject
 	private CommerceDiscountOrderTypeRelLocalService
