@@ -6,6 +6,7 @@
 import {
 	LocationInput as ObjectLocationInput,
 	MAP_PROVIDER,
+	parseLocationValue,
 	stringifyLocationValue,
 } from '@liferay/object-js-components-web';
 import classNames from 'classnames';
@@ -28,6 +29,7 @@ type Props = {
 	availableLanguageIds?: string[];
 	defaultLanguageId: Liferay.Language.Locale;
 	disabled?: boolean;
+	displayAddress?: boolean;
 	editMode?: boolean;
 	focus?: boolean;
 	googleMapsAPIKey?: string;
@@ -57,6 +59,7 @@ export function LocationInput({
 	availableLanguageIds,
 	defaultLanguageId,
 	disabled,
+	displayAddress = false,
 	editMode,
 	focus = false,
 	googleMapsAPIKey,
@@ -252,42 +255,52 @@ export function LocationInput({
 
 	const locked = faded || editMode || readOnly || unlocalized;
 
+	const address = parseLocationValue(serializedValue)?.address;
+
 	return (
-		<div
-			className={classNames(
-				'd-flex flex-column flex-grow-1 location-input-content',
-				{
-					'location-input--disabled': faded,
-					'location-input--inert': faded || editMode,
-					'location-input--locked': locked,
-				}
-			)}
-		>
-			<ObjectLocationInput
-				disabled={locked}
-				googleMapsAPIKey={googleMapsAPIKey}
-				id={id}
-				mapProviderKey={mapProviderKey}
-				onLocationChange={handleLocationChange}
-				placeholder={placeholder}
-				serializedValue={serializedValue}
-			>
-				{tooltip && (
-					<div
-						className={classNames(
-							'input-group-item input-group-item-shrink pr-3',
-							{
-								'align-self-center':
-									mapProviderKey === MAP_PROVIDER.googleMaps,
-								'd-none': !unlocalized,
-								'mt-1':
-									mapProviderKey !== MAP_PROVIDER.googleMaps,
-							}
-						)}
-						ref={tooltipSlotRef}
-					/>
+		<>
+			<div
+				className={classNames(
+					'd-flex flex-column flex-grow-1 location-input-content',
+					{
+						'location-input--disabled': faded,
+						'location-input--inert': faded || editMode,
+						'location-input--locked': locked,
+					}
 				)}
-			</ObjectLocationInput>
-		</div>
+			>
+				<ObjectLocationInput
+					disabled={locked}
+					googleMapsAPIKey={googleMapsAPIKey}
+					id={id}
+					mapProviderKey={mapProviderKey}
+					onLocationChange={handleLocationChange}
+					placeholder={placeholder}
+					serializedValue={serializedValue}
+				>
+					{tooltip && (
+						<div
+							className={classNames(
+								'input-group-item input-group-item-shrink pr-3',
+								{
+									'align-self-center':
+										mapProviderKey ===
+										MAP_PROVIDER.googleMaps,
+									'd-none': !unlocalized,
+									'mt-1':
+										mapProviderKey !==
+										MAP_PROVIDER.googleMaps,
+								}
+							)}
+							ref={tooltipSlotRef}
+						/>
+					)}
+				</ObjectLocationInput>
+			</div>
+
+			{displayAddress && address && (
+				<p className="mb-0 mt-2 text-secondary">{address}</p>
+			)}
+		</>
 	);
 }

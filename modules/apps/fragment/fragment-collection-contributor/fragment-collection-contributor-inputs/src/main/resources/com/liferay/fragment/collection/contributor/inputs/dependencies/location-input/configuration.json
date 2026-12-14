@@ -9,6 +9,15 @@
 					"localizable": true,
 					"name": "placeholder",
 					"type": "text"
+				},
+				{
+					"defaultValue": true,
+					"label": "display-address",
+					"name": "displayAddress",
+					"type": "checkbox",
+					"typeOptions": {
+						"displayType": "toggle"
+					}
 				}
 			]
 		}

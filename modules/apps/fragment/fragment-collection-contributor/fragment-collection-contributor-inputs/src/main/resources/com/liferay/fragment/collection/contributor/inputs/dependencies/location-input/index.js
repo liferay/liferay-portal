@@ -48,6 +48,7 @@ if (container) {
 				availableLanguageIds: input.attributes.availableLanguageIds,
 				defaultLanguageId: input.attributes.defaultLanguageId,
 				disabled: input.attributes.disabled === true,
+				displayAddress: configuration.displayAddress,
 				editMode: layoutMode === 'edit',
 				focus: formGroup.classList.contains('has-error'),
 				googleMapsAPIKey: input.attributes.googleMapsAPIKey,
