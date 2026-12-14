@@ -6,6 +6,8 @@
 package com.liferay.commerce.product.service.impl;
 
 import com.liferay.commerce.product.model.CPConfigurationEntry;
+import com.liferay.commerce.product.model.CPConfigurationList;
+import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPConfigurationEntryServiceBaseImpl;
@@ -13,7 +15,9 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 
 import java.math.BigDecimal;
 
@@ -50,6 +54,18 @@ public class CPConfigurationEntryServiceImpl
 		throws PortalException {
 
 		_checkCommerceCatalog(groupId, ActionKeys.UPDATE);
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		_cpConfigurationListModelResourcePermission.check(
+			permissionChecker, cpConfigurationListId, ActionKeys.UPDATE);
+
+		if (classNameId == _classNameLocalService.getClassNameId(
+				CPDefinition.class)) {
+
+			_cpDefinitionModelResourcePermission.check(
+				permissionChecker, classPK, ActionKeys.UPDATE);
+		}
 
 		return cpConfigurationEntryLocalService.addCPConfigurationEntry(
 			externalReferenceCode, getUserId(), groupId, classNameId, classPK,
@@ -169,6 +185,9 @@ public class CPConfigurationEntryServiceImpl
 	}
 
 	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
+	@Reference
 	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
 	@Reference(
@@ -176,5 +195,17 @@ public class CPConfigurationEntryServiceImpl
 	)
 	private ModelResourcePermission<CommerceCatalog>
 		_commerceCatalogModelResourcePermission;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.commerce.product.model.CPConfigurationList)"
+	)
+	private ModelResourcePermission<CPConfigurationList>
+		_cpConfigurationListModelResourcePermission;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.commerce.product.model.CPDefinition)"
+	)
+	private ModelResourcePermission<CPDefinition>
+		_cpDefinitionModelResourcePermission;
 
 }

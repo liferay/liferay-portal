@@ -7,6 +7,7 @@ package com.liferay.commerce.product.service.impl;
 
 import com.liferay.commerce.product.constants.CPConfigurationEntrySettingConstants;
 import com.liferay.commerce.product.exception.CPConfigurationEntryAllowedOrderQuantitiesException;
+import com.liferay.commerce.product.exception.CPConfigurationEntryClassPKException;
 import com.liferay.commerce.product.exception.RequiredCPConfigurationEntryException;
 import com.liferay.commerce.product.model.CPConfigurationEntry;
 import com.liferay.commerce.product.model.CPConfigurationEntrySetting;
@@ -72,6 +73,7 @@ public class CPConfigurationEntryLocalServiceImpl
 		throws PortalException {
 
 		_validateAllowedOrderQuantities(allowedOrderQuantities);
+		_validateClassPK(classNameId, classPK, cpConfigurationListId);
 
 		User user = _userLocalService.getUser(userId);
 
@@ -460,6 +462,18 @@ public class CPConfigurationEntryLocalServiceImpl
 
 		if (!matcher.matches()) {
 			throw new CPConfigurationEntryAllowedOrderQuantitiesException();
+		}
+	}
+
+	private void _validateClassPK(
+			long classNameId, long classPK, long cpConfigurationListId)
+		throws PortalException {
+
+		if ((classNameId == _classNameLocalService.getClassNameId(
+				CPConfigurationList.class)) &&
+			(classPK != cpConfigurationListId)) {
+
+			throw new CPConfigurationEntryClassPKException();
 		}
 	}
 
