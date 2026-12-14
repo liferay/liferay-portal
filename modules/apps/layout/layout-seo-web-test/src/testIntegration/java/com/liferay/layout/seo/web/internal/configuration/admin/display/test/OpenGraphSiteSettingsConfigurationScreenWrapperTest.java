@@ -20,12 +20,17 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
@@ -97,6 +102,7 @@ public class OpenGraphSiteSettingsConfigurationScreenWrapperTest {
 
 	@Test
 	public void testImportProperties() throws Exception {
+		_testImportPropertiesWithFileEntryFromDifferentGroup();
 		_testImportPropertiesWithMissingFileEntry();
 		_testImportPropertiesWithoutFileEntry();
 	}
@@ -262,6 +268,55 @@ public class OpenGraphSiteSettingsConfigurationScreenWrapperTest {
 			configurationScreen.exportProperties(group.getGroupId());
 
 		Assert.assertTrue(properties.isEmpty());
+	}
+
+	private void _testImportPropertiesWithFileEntryFromDifferentGroup()
+		throws Exception {
+
+		Group group1 = GroupTestUtil.addGroup();
+
+		Group group2 = GroupTestUtil.addGroup();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group2.getGroupId());
+
+		serviceContext.setAddGroupPermissions(false);
+		serviceContext.setAddGuestPermissions(false);
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			group2.getGroupId(), DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomBytes(), null, null, null, serviceContext);
+
+		User user = UserTestUtil.addGroupAdminUser(group1);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			ConfigurationScreen configurationScreen =
+				_serviceTrackerMap.getService("site-configuration-open-graph");
+
+			configurationScreen.importProperties(
+				HashMapDictionaryBuilder.<String, Object>put(
+					"openGraphImageFileEntryERC",
+					fileEntry.getExternalReferenceCode()
+				).put(
+					"openGraphImageFileEntryScopeERC",
+					group2.getExternalReferenceCode()
+				).build(),
+				group1.getGroupId());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+		}
+
+		LayoutSEOSite layoutSEOSite =
+			_layoutSEOSiteLocalService.fetchLayoutSEOSiteByGroupId(
+				group1.getGroupId());
+
+		Assert.assertNull(layoutSEOSite);
 	}
 
 	private void _testImportPropertiesWithMissingFileEntry() throws Exception {
