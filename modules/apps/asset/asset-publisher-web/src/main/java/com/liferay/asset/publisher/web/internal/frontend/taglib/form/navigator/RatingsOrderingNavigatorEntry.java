@@ -16,8 +16,6 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
@@ -41,11 +39,6 @@ public class RatingsOrderingNavigatorEntry
 	@Override
 	public String getKey() {
 		return "ordering";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -76,10 +69,5 @@ public class RatingsOrderingNavigatorEntry
 
 	@Reference
 	private PortletLocalService _portletLocalService;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.asset.publisher.web)"
-	)
-	private ServletContext _servletContext;
 
 }

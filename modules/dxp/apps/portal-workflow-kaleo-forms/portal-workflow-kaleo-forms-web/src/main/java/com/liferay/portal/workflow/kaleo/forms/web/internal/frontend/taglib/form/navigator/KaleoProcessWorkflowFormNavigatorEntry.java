@@ -7,10 +7,7 @@ package com.liferay.portal.workflow.kaleo.forms.web.internal.frontend.taglib.for
 
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Rafael Praxedes
@@ -28,18 +25,8 @@ public class KaleoProcessWorkflowFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	protected String getJspPath() {
 		return "/admin/process/workflow.jsp";
 	}
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.portal.workflow.kaleo.forms.web)"
-	)
-	private ServletContext _servletContext;
 
 }

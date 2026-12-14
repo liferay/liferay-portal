@@ -11,10 +11,7 @@ import com.liferay.layout.admin.web.internal.constants.LayoutAdminFormNavigatorC
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Sergio González
@@ -43,11 +40,6 @@ public class LayoutSetSitemapFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	public boolean isVisible(User user, LayoutSet layoutSet) {
 		if (layoutSet.isPrivateLayout()) {
 			return false;
@@ -60,8 +52,5 @@ public class LayoutSetSitemapFormNavigatorEntry
 	protected String getJspPath() {
 		return "/layout_set/sitemap.jsp";
 	}
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.layout.admin.web)")
-	private ServletContext _servletContext;
 
 }

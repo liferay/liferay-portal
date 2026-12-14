@@ -11,8 +11,6 @@ import com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.portal.kernel.language.Language;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -51,21 +49,11 @@ public class CategoryCPAttachmentScheduleFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	protected String getJspPath() {
 		return "/image/schedule.jsp";
 	}
 
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.asset.categories.web)"
-	)
-	private ServletContext _servletContext;
 
 }

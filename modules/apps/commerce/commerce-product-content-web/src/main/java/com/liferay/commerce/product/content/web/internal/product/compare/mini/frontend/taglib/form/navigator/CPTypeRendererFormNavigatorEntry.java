@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -58,11 +56,6 @@ public class CPTypeRendererFormNavigatorEntry
 			"content.Language", locale, getClass());
 
 		return _language.get(resourceBundle, getKey());
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -109,10 +102,5 @@ public class CPTypeRendererFormNavigatorEntry
 
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.content.web)"
-	)
-	private ServletContext _servletContext;
 
 }

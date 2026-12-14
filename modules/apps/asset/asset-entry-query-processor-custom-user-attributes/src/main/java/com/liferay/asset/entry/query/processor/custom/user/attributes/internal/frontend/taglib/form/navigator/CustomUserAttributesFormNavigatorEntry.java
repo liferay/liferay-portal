@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 
 import jakarta.portlet.PortletPreferences;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 import java.util.Objects;
 
@@ -55,11 +53,6 @@ public class CustomUserAttributesFormNavigatorEntry
 	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(locale, "custom-user-attributes");
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -108,10 +101,5 @@ public class CustomUserAttributesFormNavigatorEntry
 
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.asset.entry.query.processor.custom.user.attributes)"
-	)
-	private ServletContext _servletContext;
 
 }

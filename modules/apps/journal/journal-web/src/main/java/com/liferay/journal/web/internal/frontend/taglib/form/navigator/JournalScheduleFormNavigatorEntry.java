@@ -10,10 +10,7 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.util.PropsValues;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
@@ -31,11 +28,6 @@ public class JournalScheduleFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	public boolean isVisible(User user, JournalArticle article) {
 		return PropsValues.SCHEDULER_ENABLED;
 	}
@@ -44,8 +36,5 @@ public class JournalScheduleFormNavigatorEntry
 	protected String getJspPath() {
 		return "/article/schedule.jsp";
 	}
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.journal.web)")
-	private ServletContext _servletContext;
 
 }

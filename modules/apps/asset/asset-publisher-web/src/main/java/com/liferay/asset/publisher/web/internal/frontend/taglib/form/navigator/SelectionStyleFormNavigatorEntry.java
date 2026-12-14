@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Map;
@@ -50,11 +49,6 @@ public class SelectionStyleFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return "asset-selection";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -106,10 +100,5 @@ public class SelectionStyleFormNavigatorEntry
 
 	@Reference
 	private PortletLocalService _portletLocalService;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.asset.publisher.web)"
-	)
-	private ServletContext _servletContext;
 
 }

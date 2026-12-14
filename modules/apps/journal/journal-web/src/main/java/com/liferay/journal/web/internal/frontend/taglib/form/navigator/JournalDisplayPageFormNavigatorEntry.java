@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletRequest;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Objects;
@@ -41,11 +40,6 @@ public class JournalDisplayPageFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return "display-page";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -130,8 +124,5 @@ public class JournalDisplayPageFormNavigatorEntry
 
 	@Reference
 	private Portal _portal;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.journal.web)")
-	private ServletContext _servletContext;
 
 }

@@ -13,7 +13,6 @@ import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -35,11 +34,6 @@ public class AssetListScopeFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return AssetListFormConstants.ENTRY_KEY_SCOPE;
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -76,8 +70,5 @@ public class AssetListScopeFormNavigatorEntry
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.asset.list.web)")
-	private ServletContext _servletContext;
 
 }

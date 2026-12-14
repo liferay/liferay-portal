@@ -11,12 +11,9 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pavel Savinov
@@ -44,11 +41,6 @@ public class CreateAssetListFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	public boolean isVisible(User user, Object object) {
 		if (!FeatureFlagManagerUtil.isEnabled("LPD-39304")) {
 			return false;
@@ -65,10 +57,5 @@ public class CreateAssetListFormNavigatorEntry
 	protected String getJspPath() {
 		return "/configuration/create_asset_list.jsp";
 	}
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.asset.publisher.web)"
-	)
-	private ServletContext _servletContext;
 
 }

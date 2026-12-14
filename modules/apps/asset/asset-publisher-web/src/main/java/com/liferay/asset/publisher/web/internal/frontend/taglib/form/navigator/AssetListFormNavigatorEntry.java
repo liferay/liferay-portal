@@ -11,12 +11,9 @@ import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
@@ -36,11 +33,6 @@ public class AssetListFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return "select-collection";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -68,10 +60,5 @@ public class AssetListFormNavigatorEntry
 			getSelectionStyle(),
 			AssetPublisherSelectionStyleConstants.TYPE_ASSET_LIST_PROVIDER);
 	}
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.asset.publisher.web)"
-	)
-	private ServletContext _servletContext;
 
 }

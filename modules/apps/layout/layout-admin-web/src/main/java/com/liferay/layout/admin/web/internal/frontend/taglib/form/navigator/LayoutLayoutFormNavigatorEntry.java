@@ -11,10 +11,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.util.Validator;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
@@ -37,11 +34,6 @@ public class LayoutLayoutFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	public boolean isVisible(User user, Layout layout) {
 		if ((!layout.isTypeAssetDisplay() && !layout.isTypeContent()) ||
 			Validator.isNotNull(
@@ -57,8 +49,5 @@ public class LayoutLayoutFormNavigatorEntry
 	protected String getJspPath() {
 		return "/layout/layout.jsp";
 	}
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.layout.admin.web)")
-	private ServletContext _servletContext;
 
 }

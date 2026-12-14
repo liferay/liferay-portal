@@ -11,8 +11,6 @@ import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -53,21 +51,11 @@ public class PaginationRendererFormNavigatorEntry
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	protected String getJspPath() {
 		return "/search_results/configuration/pagination.jsp";
 	}
 
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.content.search.web)"
-	)
-	private ServletContext _servletContext;
 
 }

@@ -11,10 +11,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutType;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
@@ -33,11 +30,6 @@ public class LayoutURLFormNavigatorEntry extends BaseLayoutFormNavigatorEntry {
 	@Override
 	public String getKey() {
 		return "url";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -67,8 +59,5 @@ public class LayoutURLFormNavigatorEntry extends BaseLayoutFormNavigatorEntry {
 	protected String getJspPath() {
 		return "/layout/url.jsp";
 	}
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.layout.admin.web)")
-	private ServletContext _servletContext;
 
 }

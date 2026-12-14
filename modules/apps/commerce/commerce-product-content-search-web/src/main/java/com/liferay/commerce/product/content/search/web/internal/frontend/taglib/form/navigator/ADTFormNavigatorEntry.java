@@ -18,8 +18,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -52,11 +50,6 @@ public class ADTFormNavigatorEntry extends BaseJSPFormNavigatorEntry<Void> {
 	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(locale, "display-template");
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -102,10 +95,5 @@ public class ADTFormNavigatorEntry extends BaseJSPFormNavigatorEntry<Void> {
 
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.content.search.web)"
-	)
-	private ServletContext _servletContext;
 
 }

@@ -14,10 +14,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Sergio González
@@ -37,11 +34,6 @@ public class LayoutSetAdvancedFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return "advanced";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -67,8 +59,5 @@ public class LayoutSetAdvancedFormNavigatorEntry
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutSetAdvancedFormNavigatorEntry.class);
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.layout.admin.web)")
-	private ServletContext _servletContext;
 
 }

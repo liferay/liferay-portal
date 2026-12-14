@@ -18,8 +18,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 
 import jakarta.portlet.PortletPreferences;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
@@ -55,11 +53,6 @@ public class ADTFormNavigatorEntry extends BaseJSPFormNavigatorEntry<Void> {
 	}
 
 	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
-
-	@Override
 	public boolean isVisible(User user, Void object) {
 		return _isSelectionStyleADT();
 	}
@@ -89,10 +82,5 @@ public class ADTFormNavigatorEntry extends BaseJSPFormNavigatorEntry<Void> {
 
 	@Reference
 	private Language _language;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.product.content.web)"
-	)
-	private ServletContext _servletContext;
 
 }

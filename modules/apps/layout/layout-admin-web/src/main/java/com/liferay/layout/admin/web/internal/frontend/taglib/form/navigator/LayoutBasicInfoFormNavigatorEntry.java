@@ -11,10 +11,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pei-Jung Lan
@@ -34,11 +31,6 @@ public class LayoutBasicInfoFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return "basic-info";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -65,8 +57,5 @@ public class LayoutBasicInfoFormNavigatorEntry
 	protected String getJspPath() {
 		return "/layout/basic_info.jsp";
 	}
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.layout.admin.web)")
-	private ServletContext _servletContext;
 
 }

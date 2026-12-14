@@ -11,10 +11,7 @@ import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.portal.kernel.model.User;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eduardo García
@@ -29,11 +26,6 @@ public class AssetListSourceFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return AssetListFormConstants.ENTRY_KEY_SOURCE;
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -55,8 +47,5 @@ public class AssetListSourceFormNavigatorEntry
 	protected String getJspPath() {
 		return "/asset_list/source.jsp";
 	}
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.asset.list.web)")
-	private ServletContext _servletContext;
 
 }

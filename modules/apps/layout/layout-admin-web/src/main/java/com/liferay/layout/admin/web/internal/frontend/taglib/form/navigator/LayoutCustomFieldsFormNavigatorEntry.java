@@ -16,10 +16,7 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.taglib.util.CustomAttributesUtil;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pei-Jung Lan
@@ -44,11 +41,6 @@ public class LayoutCustomFieldsFormNavigatorEntry
 	@Override
 	public String getKey() {
 		return "custom-fields";
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -88,8 +80,5 @@ public class LayoutCustomFieldsFormNavigatorEntry
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutCustomFieldsFormNavigatorEntry.class);
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.layout.admin.web)")
-	private ServletContext _servletContext;
 
 }
