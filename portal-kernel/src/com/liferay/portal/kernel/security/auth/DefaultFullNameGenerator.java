@@ -168,7 +168,7 @@ public class DefaultFullNameGenerator implements FullNameGenerator {
 		if (prefixListTypeId != 0) {
 			try {
 				ListType listType = ListTypeServiceUtil.getListType(
-					suffixListTypeId);
+					prefixListTypeId);
 
 				String prefix = listType.getName();
 
