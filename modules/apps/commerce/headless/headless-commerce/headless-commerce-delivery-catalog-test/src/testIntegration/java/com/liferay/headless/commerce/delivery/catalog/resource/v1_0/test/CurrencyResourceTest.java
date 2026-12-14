@@ -29,6 +29,7 @@ import com.liferay.portal.test.rule.Inject;
 
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -46,6 +47,10 @@ public class CurrencyResourceTest extends BaseCurrencyResourceTestCase {
 	public void setUp() throws Exception {
 		super.setUp();
 
+		_primaryCommerceCurrency =
+			_commerceCurrencyLocalService.fetchPrimaryCommerceCurrency(
+				testCompany.getCompanyId());
+
 		_commerceChannel = CommerceTestUtil.addCommerceChannel(
 			testGroup.getGroupId(), RandomTestUtil.randomString());
 
@@ -56,6 +61,17 @@ public class CurrencyResourceTest extends BaseCurrencyResourceTestCase {
 			user.getUserId());
 
 		_addCurrency(_commerceChannel, randomCurrency());
+	}
+
+	@After
+	@Override
+	public void tearDown() throws Exception {
+		super.tearDown();
+
+		if (_primaryCommerceCurrency != null) {
+			_commerceCurrencyLocalService.setPrimary(
+				_primaryCommerceCurrency.getCommerceCurrencyId(), true);
+		}
 	}
 
 	@Override
@@ -223,6 +239,7 @@ public class CurrencyResourceTest extends BaseCurrencyResourceTestCase {
 	@Inject
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
 
+	private CommerceCurrency _primaryCommerceCurrency;
 	private ServiceContext _serviceContext;
 
 }

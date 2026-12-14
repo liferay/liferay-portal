@@ -33,7 +33,9 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -42,6 +44,27 @@ import org.junit.runner.RunWith;
  */
 @RunWith(Arquillian.class)
 public class CurrencyResourceTest extends BaseCurrencyResourceTestCase {
+
+	@Before
+	@Override
+	public void setUp() throws Exception {
+		super.setUp();
+
+		_primaryCommerceCurrency =
+			_commerceCurrencyLocalService.fetchPrimaryCommerceCurrency(
+				testCompany.getCompanyId());
+	}
+
+	@After
+	@Override
+	public void tearDown() throws Exception {
+		super.tearDown();
+
+		if (_primaryCommerceCurrency != null) {
+			_commerceCurrencyLocalService.setPrimary(
+				_primaryCommerceCurrency.getCommerceCurrencyId(), true);
+		}
+	}
 
 	@Override
 	@Test
@@ -364,6 +387,8 @@ public class CurrencyResourceTest extends BaseCurrencyResourceTestCase {
 
 	@Inject
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
+
+	private CommerceCurrency _primaryCommerceCurrency;
 
 	@Inject
 	private UserLocalService _userLocalService;
