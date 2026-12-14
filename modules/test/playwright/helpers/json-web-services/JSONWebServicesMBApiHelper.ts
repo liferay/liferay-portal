@@ -76,6 +76,21 @@ export class JSONWebServicesMBApiHelper {
 		);
 	}
 
+	async moveCategoryToTrash(categoryId: number | string): Promise<void> {
+		const urlSearchParams = new URLSearchParams();
+
+		urlSearchParams.append('categoryId', String(categoryId));
+
+		return this.apiHelpers.post(
+			`${liferayConfig.environment.baseUrl}/api/jsonws/mb.mbcategory/move-category-to-trash`,
+			{
+				data: urlSearchParams.toString(),
+				failOnStatusCode: true,
+				headers: await this.apiHelpers.getJSONWebServicesHeaders(),
+			}
+		);
+	}
+
 	async moveMessageAttachmentToTrash(
 		messageId: number | string,
 		fileName: string

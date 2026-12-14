@@ -9,6 +9,8 @@ import {clickAndExpectToBeVisible} from '../../utils/clickAndExpectToBeVisible';
 import {PORTLET_URLS} from '../../utils/portletUrls';
 import {waitForAlert} from '../../utils/waitForAlert';
 
+const SELECT_RESTORE_FOLDER_FRAME = 'iframe[title="Select Restore Folder"]';
+
 export class RecycleBinPage {
 	readonly page: Page;
 
@@ -84,6 +86,30 @@ export class RecycleBinPage {
 		);
 	}
 
+	async openSelectRestoreFolder(folderName: string, documentName: string) {
+		await this._row(folderName)
+			.first()
+			.getByRole('link', {name: folderName})
+			.click();
+
+		const documentRow = this.page
+			.getByRole('row')
+			.filter({hasText: documentName});
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: this.page
+				.locator('.dropdown-menu.show')
+				.getByText('Restore', {exact: true}),
+			trigger: documentRow.getByRole('button', {name: 'Show Actions'}),
+		});
+
+		// The original folder no longer exists, so a dialog prompts for a new
+		// restore location
+
+		return this.page.frameLocator(SELECT_RESTORE_FOLDER_FRAME);
+	}
+
 	async restore(assetName: string) {
 		await this._openRowAction(assetName, 'Restore');
 	}
@@ -133,31 +159,9 @@ export class RecycleBinPage {
 		documentName: string,
 		targetFolderName?: string
 	) {
-		await this._row(folderName)
-			.first()
-			.getByRole('link', {name: folderName})
-			.click();
-
-		const documentRow = this.page
-			.getByRole('row')
-			.filter({hasText: documentName});
-
-		await clickAndExpectToBeVisible({
-			autoClick: true,
-			target: this.page
-				.locator('.dropdown-menu.show')
-				.getByText('Restore', {exact: true}),
-			trigger: documentRow.getByRole('button', {name: 'Show Actions'}),
-		});
-
-		// The original folder no longer exists, so a dialog prompts for a new
-		// restore location
-
-		const selectRestoreFolderFrame =
-			'iframe[title="Select Restore Folder"]';
-
-		const selectRestoreFolder = this.page.frameLocator(
-			selectRestoreFolderFrame
+		const selectRestoreFolder = await this.openSelectRestoreFolder(
+			folderName,
+			documentName
 		);
 
 		if (targetFolderName) {
@@ -175,9 +179,9 @@ export class RecycleBinPage {
 
 		// Restoring reloads the page and detaches the dialog once it completes
 
-		await expect(this.page.locator(selectRestoreFolderFrame)).toHaveCount(
-			0
-		);
+		await expect(
+			this.page.locator(SELECT_RESTORE_FOLDER_FRAME)
+		).toHaveCount(0);
 	}
 
 	_row(assetName: string): Locator {
