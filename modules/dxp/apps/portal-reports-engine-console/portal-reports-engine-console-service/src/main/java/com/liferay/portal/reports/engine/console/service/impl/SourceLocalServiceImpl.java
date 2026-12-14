@@ -30,6 +30,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -140,7 +141,9 @@ public class SourceLocalServiceImpl extends SourceLocalServiceBaseImpl {
 
 		Source source = sourcePersistence.findByPrimaryKey(sourceId);
 
-		if (Validator.isNull(driverPassword)) {
+		if (Validator.isNull(driverPassword) &&
+			Objects.equals(driverUrl, source.getDriverUrl())) {
+
 			driverPassword = source.getDriverPassword();
 		}
 
