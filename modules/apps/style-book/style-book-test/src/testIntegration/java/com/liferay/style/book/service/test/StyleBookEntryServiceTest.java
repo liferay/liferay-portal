@@ -205,6 +205,66 @@ public class StyleBookEntryServiceTest {
 	}
 
 	@Test
+	public void testDeleteStyleBookEntry() throws Exception {
+		StyleBookEntry styleBookEntry =
+			_styleBookEntryService.addStyleBookEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(),
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(), _serviceContext);
+
+		_irrelevantGroup = GroupTestUtil.addGroup();
+
+		StyleBookEntry irrelevantStyleBookEntry =
+			_styleBookEntryService.addStyleBookEntry(
+				RandomTestUtil.randomString(), _irrelevantGroup.getGroupId(),
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					_irrelevantGroup, TestPropsValues.getUserId()));
+
+		StyleBookEntry forgedStyleBookEntry =
+			(StyleBookEntry)irrelevantStyleBookEntry.clone();
+
+		forgedStyleBookEntry.setGroupId(_group.getGroupId());
+
+		User user = UserTestUtil.addGroupUser(
+			_group, RoleConstants.SITE_ADMINISTRATOR);
+
+		try {
+			UserTestUtil.setUser(user);
+
+			_styleBookEntryService.deleteStyleBookEntry(forgedStyleBookEntry);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {StyleBookActionKeys.MANAGE_STYLE_BOOK_ENTRIES},
+				principalException.actionId);
+		}
+		finally {
+			UserTestUtil.setUser(TestPropsValues.getUser());
+		}
+
+		Assert.assertNotNull(
+			_styleBookEntryLocalService.fetchStyleBookEntry(
+				irrelevantStyleBookEntry.getStyleBookEntryId()));
+
+		try {
+			UserTestUtil.setUser(user);
+
+			_styleBookEntryService.deleteStyleBookEntry(styleBookEntry);
+		}
+		finally {
+			UserTestUtil.setUser(TestPropsValues.getUser());
+		}
+
+		Assert.assertNull(
+			_styleBookEntryLocalService.fetchStyleBookEntry(
+				styleBookEntry.getStyleBookEntryId()));
+	}
+
+	@Test
 	public void testDeleteStyleBookEntryByExternalReferenceCode()
 		throws Exception {
 
