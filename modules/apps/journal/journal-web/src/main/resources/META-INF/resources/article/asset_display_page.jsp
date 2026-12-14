@@ -34,7 +34,7 @@ JournalEditArticleDisplayContext journalEditArticleDisplayContext = (JournalEdit
 <c:if test="<%= Validator.isNotNull(layoutUuid) && (articleLayout == null) %>">
 	<clay:alert
 		displayType="warning"
-		message='<%= LanguageUtil.format(request, "this-article-is-configured-to-use-a-display-page-that-does-not-exist-on-the-current-site", layoutUuid) %>'
+		message='<%= LanguageUtil.format(request, "this-article-is-configured-to-use-a-display-page-that-does-not-exist-on-the-current-site", HtmlUtil.escape(layoutUuid)) %>'
 	/>
 </c:if>
 
