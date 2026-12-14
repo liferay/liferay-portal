@@ -252,7 +252,8 @@ export async function commerceReturnSetUp(
 	received?: number,
 	quantity?: number,
 	returnStatus?: string,
-	currencyCode?: string
+	currencyCode?: string,
+	unitOfMeasureKey?: string
 ) {
 	const {
 		account,
@@ -264,7 +265,12 @@ export async function commerceReturnSetUp(
 		payment,
 		site,
 		sku,
-	} = await completedVirtualOrderItemSetUp(apiHelpers, 1, currencyCode);
+	} = await completedVirtualOrderItemSetUp(
+		apiHelpers,
+		1,
+		currencyCode,
+		unitOfMeasureKey
+	);
 
 	amount = amount || 10;
 	authorized = authorized || 1;
@@ -699,7 +705,8 @@ export async function selectCurrentAccount(
 export async function completedVirtualOrderItemSetUp(
 	apiHelpers: DataApiHelpers,
 	orderItemQuantity: number,
-	currencyCode = 'USD'
+	currencyCode = 'USD',
+	unitOfMeasureKey?: string
 ) {
 	const site = await apiHelpers.headlessAdminSite.postSite({
 		name: getRandomString(),
@@ -725,6 +732,13 @@ export async function completedVirtualOrderItemSetUp(
 		});
 
 	const sku = productSkus[0];
+
+	if (unitOfMeasureKey) {
+		await apiHelpers.headlessCommerceAdminCatalog.postSkuUnitOfMeasure(
+			sku.id,
+			{key: unitOfMeasureKey, primary: true, rate: 1}
+		);
+	}
 
 	const account = await apiHelpers.headlessAdminUser.postAccount({
 		name: getRandomString(),
@@ -752,6 +766,7 @@ export async function completedVirtualOrderItemSetUp(
 			{
 				quantity: orderItemQuantity,
 				skuId: sku.id,
+				unitOfMeasureKey,
 			},
 		],
 		shippingAddressId: address.id,

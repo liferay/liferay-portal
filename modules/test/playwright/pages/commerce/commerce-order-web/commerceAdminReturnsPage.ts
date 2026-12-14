@@ -16,6 +16,7 @@ export class CommerceAdminReturnsPage extends CommerceDNDTablePage {
 	readonly returnItemsCommentInput: Locator;
 	readonly returnItemsCommentTitle: Locator;
 	readonly returnItemsSubmitButton: Locator;
+	readonly returnItemUnitOfMeasure: Locator;
 
 	constructor(page: Page) {
 		super(
@@ -39,6 +40,9 @@ export class CommerceAdminReturnsPage extends CommerceDNDTablePage {
 		this.returnItemsSubmitButton = this.editReturnItemFrame.getByRole(
 			'button',
 			{name: 'Save'}
+		);
+		this.returnItemUnitOfMeasure = this.editReturnItemFrame.locator(
+			'[data-qa-id="commerceReturnUnitOfMeasure"]'
 		);
 	}
 
