@@ -44,8 +44,8 @@ public class CreatorUtil {
 		User user = UserLocalServiceUtil.fetchUser(userId);
 
 		if (user != null) {
-			return toCreator(
-				PortalUtil.getPortal(), () -> false, user, () -> false);
+			return _toCreator(
+				true, PortalUtil.getPortal(), () -> false, user, () -> false);
 		}
 
 		if (Validator.isNull(userName)) {
@@ -63,7 +63,74 @@ public class CreatorUtil {
 		Portal portal, BooleanSupplier profileURLBooleanSupplier, User user,
 		BooleanSupplier userGroupBriefsBooleanSupplier) {
 
-		if ((user == null) || user.isGuestUser()) {
+		return _toCreator(
+			false, portal, profileURLBooleanSupplier, user,
+			userGroupBriefsBooleanSupplier);
+	}
+
+	public static Creator toCreator(Portal portal, UriInfo uriInfo, User user) {
+		return toCreator(
+			portal, () -> _hasNestedFieldsValue(uriInfo), user, () -> false);
+	}
+
+	public static Creator toCreator(Portal portal, User user) {
+		return toCreator(portal, () -> true, user, () -> false);
+	}
+
+	private static boolean _hasNestedFieldsValue(
+		DTOConverterContext dtoConverterContext, String value) {
+
+		if ((dtoConverterContext == null) ||
+			!dtoConverterContext.containsNestedFieldsValue(value)) {
+
+			return false;
+		}
+
+		return true;
+	}
+
+	private static boolean _hasNestedFieldsValue(UriInfo uriInfo) {
+		if (uriInfo == null) {
+			return false;
+		}
+
+		MultivaluedMap<String, String> queryParameters =
+			uriInfo.getQueryParameters();
+
+		String nestedFields = queryParameters.getFirst("nestedFields");
+
+		if ((nestedFields == null) || !nestedFields.contains("profileURL")) {
+			return false;
+		}
+
+		return true;
+	}
+
+	private static boolean _isUserGroupBriefs(
+		long companyId, DTOConverterContext dtoConverterContext) {
+
+		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPS-185892") ||
+			(dtoConverterContext == null)) {
+
+			return false;
+		}
+
+		if (GetterUtil.getBoolean(
+				dtoConverterContext.getAttribute("userGroupBriefs")) ||
+			dtoConverterContext.containsNestedFieldsValue("userGroupBriefs")) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private static Creator _toCreator(
+		boolean allowGuestUser, Portal portal,
+		BooleanSupplier profileURLBooleanSupplier, User user,
+		BooleanSupplier userGroupBriefsBooleanSupplier) {
+
+		if ((user == null) || (!allowGuestUser && user.isGuestUser())) {
 			return null;
 		}
 
@@ -125,63 +192,6 @@ public class CreatorUtil {
 					});
 			}
 		};
-	}
-
-	public static Creator toCreator(Portal portal, UriInfo uriInfo, User user) {
-		return toCreator(
-			portal, () -> _hasNestedFieldsValue(uriInfo), user, () -> false);
-	}
-
-	public static Creator toCreator(Portal portal, User user) {
-		return toCreator(portal, () -> true, user, () -> false);
-	}
-
-	private static boolean _hasNestedFieldsValue(
-		DTOConverterContext dtoConverterContext, String value) {
-
-		if ((dtoConverterContext == null) ||
-			!dtoConverterContext.containsNestedFieldsValue(value)) {
-
-			return false;
-		}
-
-		return true;
-	}
-
-	private static boolean _hasNestedFieldsValue(UriInfo uriInfo) {
-		if (uriInfo == null) {
-			return false;
-		}
-
-		MultivaluedMap<String, String> queryParameters =
-			uriInfo.getQueryParameters();
-
-		String nestedFields = queryParameters.getFirst("nestedFields");
-
-		if ((nestedFields == null) || !nestedFields.contains("profileURL")) {
-			return false;
-		}
-
-		return true;
-	}
-
-	private static boolean _isUserGroupBriefs(
-		long companyId, DTOConverterContext dtoConverterContext) {
-
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPS-185892") ||
-			(dtoConverterContext == null)) {
-
-			return false;
-		}
-
-		if (GetterUtil.getBoolean(
-				dtoConverterContext.getAttribute("userGroupBriefs")) ||
-			dtoConverterContext.containsNestedFieldsValue("userGroupBriefs")) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 }
