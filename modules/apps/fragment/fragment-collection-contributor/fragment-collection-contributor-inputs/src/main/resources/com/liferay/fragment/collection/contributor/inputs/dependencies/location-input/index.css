@@ -3,13 +3,13 @@
 	min-height: 0;
 }
 
-.location-input-content > .input-group:first-child {
+.location-input-content > .input-group:last-child {
 	flex: 1 1 300px;
 	min-height: 150px;
 }
 
 .location-input-content
-	> .input-group:first-child
+	> .input-group:last-child
 	> .input-group-item:first-child {
 	align-self: stretch;
 	display: flex;
