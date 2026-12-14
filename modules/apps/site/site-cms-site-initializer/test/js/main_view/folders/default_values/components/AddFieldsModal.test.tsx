@@ -7,7 +7,7 @@ import '@testing-library/jest-dom';
 
 // eslint-disable-next-line @liferay/portal/no-cross-module-deep-import
 import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
-import {render, screen} from '@testing-library/react';
+import {act, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -38,6 +38,18 @@ const AVAILABLE_FIELDS: AvailableField[] = [
 	},
 ];
 
+const search = async (text: string) => {
+	const searchInput = screen.getByRole('textbox', {name: 'search-fields'});
+
+	await userEvent.clear(searchInput);
+
+	if (text) {
+		await userEvent.type(searchInput, text);
+	}
+
+	await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+};
+
 describe('AddFieldsModal', () => {
 	const renderComponent = async ({
 		addedKeys = new Set<string>(),
@@ -63,10 +75,7 @@ describe('AddFieldsModal', () => {
 	it('filters the fields by their label', async () => {
 		const {baseElement} = await renderComponent();
 
-		await userEvent.type(
-			screen.getByRole('searchbox', {name: 'search'}),
-			' TIT '
-		);
+		await search(' TIT ');
 
 		expect(
 			screen.getByRole('checkbox', {name: 'Title'})
@@ -81,13 +90,24 @@ describe('AddFieldsModal', () => {
 		await checkAccessibility({bestPractices: true, context: baseElement});
 	});
 
+	it('keeps the modal open when pressing Enter in the search', async () => {
+		const onAdd = jest.fn();
+
+		await renderComponent({onAdd});
+
+		await search('title{Enter}');
+
+		expect(screen.getByText('add-fields')).toBeInTheDocument();
+		expect(
+			screen.getByRole('checkbox', {name: 'Title'})
+		).toBeInTheDocument();
+		expect(onAdd).not.toHaveBeenCalled();
+	});
+
 	it('says that no field matches the search', async () => {
 		await renderComponent();
 
-		await userEvent.type(
-			screen.getByRole('searchbox', {name: 'search'}),
-			'missing'
-		);
+		await search('missing');
 
 		expect(screen.getByText('no-results-found')).toBeInTheDocument();
 		expect(
@@ -102,16 +122,13 @@ describe('AddFieldsModal', () => {
 
 		await userEvent.click(screen.getByRole('checkbox', {name: 'Code'}));
 
-		await userEvent.type(
-			screen.getByRole('searchbox', {name: 'search'}),
-			't'
-		);
+		await search('t');
 
 		await userEvent.click(
 			screen.getByRole('checkbox', {name: 'select-all'})
 		);
 
-		await userEvent.clear(screen.getByRole('searchbox', {name: 'search'}));
+		await search('');
 
 		expect(screen.getByRole('checkbox', {name: 'Code'})).toBeChecked();
 		expect(
@@ -133,16 +150,13 @@ describe('AddFieldsModal', () => {
 			screen.getByRole('checkbox', {name: 'select-all'})
 		);
 
-		await userEvent.type(
-			screen.getByRole('searchbox', {name: 'search'}),
-			'title'
-		);
+		await search('title');
 
 		await userEvent.click(
 			screen.getByRole('checkbox', {name: 'select-all'})
 		);
 
-		await userEvent.clear(screen.getByRole('searchbox', {name: 'search'}));
+		await search('');
 
 		expect(screen.getByRole('checkbox', {name: 'Code'})).toBeChecked();
 		expect(
