@@ -47,6 +47,7 @@ import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Creator;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.OrderItem;
 import com.liferay.headless.commerce.admin.order.client.dto.v1_0.ShippingAddress;
+import com.liferay.headless.commerce.admin.order.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.order.client.pagination.Page;
 import com.liferay.headless.commerce.admin.order.client.pagination.Pagination;
 import com.liferay.headless.commerce.admin.order.client.problem.Problem;
@@ -57,6 +58,8 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -84,6 +87,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.CountryTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -361,6 +365,7 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 
 		_testPatchOrderWithInvalidCommerceAddressIds();
 		_testPatchOrderWithManageCommerceOrderPaymentPermissions();
+		_testPatchOrderWithManageCommerceOrderPricesPermission();
 		_testPatchOrderWithMoreExternalReferenceCodes();
 	}
 
@@ -573,6 +578,18 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		Assert.assertEquals(expectedStatus, problem.getStatus());
 	}
 
+	private void _assertTotal(long commerceOrderId, BigDecimal expectedTotal)
+		throws Exception {
+
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.getCommerceOrder(commerceOrderId);
+
+		BigDecimal total = commerceOrder.getTotal();
+
+		Assert.assertEquals(
+			expectedTotal.doubleValue(), total.doubleValue(), 0);
+	}
+
 	private OrderResource _getOrderResource() throws Exception {
 		User user = UserTestUtil.addUser(testCompany, _PASSWORD);
 
@@ -593,6 +610,10 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 				AccountRoleConstants.ROLE_NAME_ORDER_ADMINISTRATOR
 			).getRoleId());
 
+		return _getOrderResource(user);
+	}
+
+	private OrderResource _getOrderResource(User user) {
 		return OrderResource.builder(
 		).authentication(
 			user.getEmailAddress(), _PASSWORD
@@ -912,6 +933,47 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 			getOrder.getShippingAddressExternalReferenceCode());
 	}
 
+	private void _testPatchOrderWithGraphQL(
+			CommerceOrder commerceOrder, boolean errors, BigDecimal total,
+			User user)
+		throws Exception {
+
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		JSONObject jsonObject = JSONUtil.put(
+			"query",
+			StringBundler.concat(
+				"mutation {patchOrder(id: ", commerceOrder.getCommerceOrderId(),
+				", order: {channelId: ",
+				_commerceChannel.getCommerceChannelId(), ", currencyCode: \"",
+				commerceOrder.getCommerceCurrencyCode(), "\", total: ", total,
+				"}) {id}}"));
+
+		httpInvoker.body(jsonObject.toString(), "application/json");
+
+		httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+		httpInvoker.path(
+			StringBundler.concat(
+				"http://", testCompany.getVirtualHostname(), ":",
+				PortalUtil.getPortalServerPort(false), "/o/graphql"));
+		httpInvoker.userNameAndPassword(
+			user.getEmailAddress() + ":" + _PASSWORD);
+
+		HttpInvoker.HttpResponse httpResponse = httpInvoker.invoke();
+
+		jsonObject = _jsonFactory.createJSONObject(httpResponse.getContent());
+
+		Assert.assertEquals(errors, jsonObject.has("errors"));
+
+		if (errors) {
+			_assertTotal(
+				commerceOrder.getCommerceOrderId(), commerceOrder.getTotal());
+		}
+		else {
+			_assertTotal(commerceOrder.getCommerceOrderId(), total);
+		}
+	}
+
 	private void _testPatchOrderWithInvalidCommerceAddressIds()
 		throws Exception {
 
@@ -1125,6 +1187,74 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 			order.getPaymentMethod(), patchOrder.getPaymentMethod());
 		Assert.assertEquals(
 			order.getPaymentStatus(), patchOrder.getPaymentStatus());
+	}
+
+	private void _testPatchOrderWithManageCommerceOrderPricesPermission()
+		throws Exception {
+
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.addCommerceOrder(
+				_user.getUserId(), _commerceChannel.getGroupId(),
+				_accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0);
+
+		User user = UserTestUtil.addUser(testCompany, _PASSWORD);
+
+		_accountEntryUserRelLocalService.addAccountEntryUserRel(
+			_accountEntry.getAccountEntryId(), user.getUserId());
+
+		Role role1 = _roleLocalService.getRole(
+			testCompany.getCompanyId(),
+			AccountRoleConstants.ROLE_NAME_ACCOUNT_BUYER);
+
+		_userGroupRoleLocalService.addUserGroupRole(
+			user.getUserId(), _accountEntry.getAccountEntryGroupId(),
+			role1.getRoleId());
+
+		OrderResource orderResource = _getOrderResource(user);
+
+		_assertProblemException(
+			"FORBIDDEN",
+			new Order() {
+				{
+					total = BigDecimal.valueOf(RandomTestUtil.randomDouble());
+				}
+			},
+			patchOrder -> orderResource.patchOrder(
+				commerceOrder.getCommerceOrderId(), patchOrder));
+
+		_assertTotal(
+			commerceOrder.getCommerceOrderId(), commerceOrder.getTotal());
+
+		_testPatchOrderWithGraphQL(
+			commerceOrder, true,
+			BigDecimal.valueOf(RandomTestUtil.randomDouble()), user);
+
+		Role role2 = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role2, CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()),
+			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PRICES);
+
+		_roleLocalService.addUserRole(user.getUserId(), role2.getRoleId());
+
+		BigDecimal total1 = BigDecimal.valueOf(RandomTestUtil.randomInt());
+
+		orderResource.patchOrder(
+			commerceOrder.getCommerceOrderId(),
+			new Order() {
+				{
+					total = total1;
+				}
+			});
+
+		_assertTotal(commerceOrder.getCommerceOrderId(), total1);
+
+		_testPatchOrderWithGraphQL(
+			commerceOrder, false,
+			BigDecimal.valueOf(RandomTestUtil.randomInt()), user);
 	}
 
 	private void _testPatchOrderWithMoreExternalReferenceCodes()

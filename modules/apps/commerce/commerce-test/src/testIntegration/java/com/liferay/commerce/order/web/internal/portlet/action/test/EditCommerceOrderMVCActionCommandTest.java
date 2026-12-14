@@ -56,9 +56,13 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -114,9 +118,10 @@ public class EditCommerceOrderMVCActionCommandTest {
 	}
 
 	@Test
-	@TestInfo("LPD-111712")
+	@TestInfo({"LPD-111712", "LPD-120076"})
 	public void testProcessAction() throws Exception {
 		_testProcessActionWithManageCommerceOrderPaymentPermissions();
+		_testProcessActionWithManageCommerceOrderPricesPermission();
 		_testProcessActionWithRecalculateOrderSummary();
 	}
 
@@ -135,6 +140,13 @@ public class EditCommerceOrderMVCActionCommandTest {
 			mockLiferayPortletActionRequest.setParameter(
 				entry.getKey(), entry.getValue());
 		}
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setLocale(LocaleUtil.getDefault());
+
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		mockLiferayPortletActionRequest.setPortletSession(
 			new MockPortletSession());
@@ -276,6 +288,99 @@ public class EditCommerceOrderMVCActionCommandTest {
 		Assert.assertEquals(
 			CommerceOrderPaymentConstants.STATUS_COMPLETED,
 			commerceOrder2.getPaymentStatus());
+	}
+
+	private void _testProcessActionWithManageCommerceOrderPricesPermission()
+		throws Exception {
+
+		CommerceOrder commerceOrder1 = CommerceTestUtil.addB2BCommerceOrder(
+			_group.getGroupId(), _user.getUserId(),
+			_accountEntry.getAccountEntryId(),
+			_commerceCurrency.getCommerceCurrencyId());
+		Map<String, String> parameters = HashMapBuilder.put(
+			"shippingPrice", String.valueOf(RandomTestUtil.randomInt())
+		).put(
+			"subtotal", String.valueOf(RandomTestUtil.randomInt())
+		).put(
+			"total", String.valueOf(RandomTestUtil.randomInt())
+		).build();
+
+		Role role = _roleLocalService.addRole(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(), null, 0,
+			RandomTestUtil.randomString(), null, null,
+			RoleConstants.TYPE_REGULAR, null, _serviceContext);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			commerceOrder1.getCompanyId(), CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_GROUP,
+			String.valueOf(_accountEntry.getAccountEntryGroupId()),
+			role.getRoleId(),
+			new String[] {CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS});
+
+		User user = UserTestUtil.addUser();
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			Assert.assertTrue(
+				SessionErrors.contains(
+					_processAction(
+						"totals", commerceOrder1.getCommerceOrderId(),
+						parameters),
+					PrincipalException.MustHavePermission.class));
+		}
+
+		CommerceOrder commerceOrder2 =
+			_commerceOrderLocalService.getCommerceOrder(
+				commerceOrder1.getCommerceOrderId());
+
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				commerceOrder1.getShippingAmount(),
+				commerceOrder2.getShippingAmount()));
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				commerceOrder1.getSubtotal(), commerceOrder2.getSubtotal()));
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				commerceOrder1.getTotal(), commerceOrder2.getTotal()));
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			commerceOrder1.getCompanyId(), CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_GROUP,
+			String.valueOf(commerceOrder1.getGroupId()), role.getRoleId(),
+			new String[] {
+				CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PRICES
+			});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			Assert.assertTrue(
+				SessionErrors.isEmpty(
+					_processAction(
+						"totals", commerceOrder1.getCommerceOrderId(),
+						parameters)));
+		}
+
+		commerceOrder2 = _commerceOrderLocalService.getCommerceOrder(
+			commerceOrder1.getCommerceOrderId());
+
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				BigDecimal.valueOf(
+					MapUtil.getInteger(parameters, "shippingPrice")),
+				commerceOrder2.getShippingAmount()));
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				BigDecimal.valueOf(MapUtil.getInteger(parameters, "subtotal")),
+				commerceOrder2.getSubtotal()));
+		Assert.assertTrue(
+			BigDecimalUtil.eq(
+				BigDecimal.valueOf(MapUtil.getInteger(parameters, "total")),
+				commerceOrder2.getTotal()));
 	}
 
 	private void _testProcessActionWithRecalculateOrderSummary()
