@@ -296,6 +296,21 @@ public class UserLocalServiceTest {
 	}
 
 	@Test
+	public void testAddUserWithAutoPassword() throws Exception {
+		User user = _addUser(LocaleUtil.US);
+
+		List<Ticket> tickets = _ticketLocalService.getTickets(
+			user.getCompanyId(), User.class.getName(), user.getUserId());
+
+		Ticket ticket = tickets.get(0);
+
+		Assert.assertNotNull(ticket.getExpirationDate());
+		Assert.assertEquals(TicketConstants.TYPE_PASSWORD, ticket.getType());
+
+		Assert.assertEquals(tickets.toString(), 1, tickets.size());
+	}
+
+	@Test
 	@TestInfo("LPS-104643")
 	public void testAddUserWithDuplicateEmailAddress() throws Exception {
 		User user = UserTestUtil.addUser();
