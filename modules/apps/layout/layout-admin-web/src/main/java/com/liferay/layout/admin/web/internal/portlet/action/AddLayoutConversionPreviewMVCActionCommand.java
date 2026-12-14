@@ -48,10 +48,10 @@ public class AddLayoutConversionPreviewMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long plid = ParamUtil.getLong(actionRequest, "selPlid");
-
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+
+		long plid = ParamUtil.getLong(actionRequest, "selPlid");
 
 		LayoutPermissionUtil.checkLayoutUpdatePermission(
 			themeDisplay.getPermissionChecker(), plid);
