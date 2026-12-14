@@ -123,18 +123,6 @@ public class CommerceDiscountAccountRelLocalServiceImpl
 		}
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	@Override
-	public void deleteCommerceDiscountAccountRelsBycommerceAccountId(
-		long commerceAccountId) {
-
-		commerceDiscountAccountRelPersistence.removeByCommerceAccountId(
-			commerceAccountId);
-	}
-
 	@Override
 	public List<CommerceDiscountAccountRel> getCommerceDiscountAccountRels(
 		long commerceDiscountId, int start, int end,

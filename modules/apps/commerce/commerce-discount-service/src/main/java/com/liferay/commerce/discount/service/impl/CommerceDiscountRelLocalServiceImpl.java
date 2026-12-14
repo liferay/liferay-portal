@@ -46,7 +46,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -340,17 +339,6 @@ public class CommerceDiscountRelLocalServiceImpl
 		return commerceDiscountRelPersistence.findByCD_CN(
 			commerceDiscountId,
 			_classNameLocalService.getClassNameId(className));
-	}
-
-	@Override
-	public List<CommerceDiscountRel> getCommerceDiscountRels(
-		long commerceDiscountId, String className, int start, int end,
-		OrderByComparator<CommerceDiscountRel> orderByComparator) {
-
-		return commerceDiscountRelPersistence.findByCD_CN(
-			commerceDiscountId,
-			_classNameLocalService.getClassNameId(className), start, end,
-			orderByComparator);
 	}
 
 	@Override
