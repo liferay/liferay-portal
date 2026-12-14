@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.exception.SendPasswordException;
 import com.liferay.portal.kernel.exception.UserActiveException;
 import com.liferay.portal.kernel.exception.UserEmailAddressException;
 import com.liferay.portal.kernel.exception.UserReminderQueryException;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -360,40 +359,17 @@ public class ForgotPasswordMVCActionCommand extends BaseMVCActionCommand {
 			return;
 		}
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		Company company = themeDisplay.getCompany();
-
 		PortletPreferences portletPreferences = actionRequest.getPreferences();
-
-		String languageId = _language.getLanguageId(actionRequest);
 
 		String emailFromName = portletPreferences.getValue(
 			"emailFromName", null);
 		String emailFromAddress = portletPreferences.getValue(
 			"emailFromAddress", null);
+
 		String emailToAddress = user.getEmailAddress();
 
-		String emailParam = "emailPasswordSent";
-
-		PasswordPolicy passwordPolicy = user.getPasswordPolicy();
-
-		if ((passwordPolicy == null) || !passwordPolicy.isChangeable()) {
-			emailParam = "emailPasswordUnchangeable";
-		}
-		else if (company.isSendPasswordResetLink()) {
-			emailParam = "emailPasswordReset";
-		}
-
-		String subject = portletPreferences.getValue(
-			emailParam + "Subject_" + languageId, null);
-		String body = portletPreferences.getValue(
-			emailParam + "Body_" + languageId, null);
-
 		LoginUtil.sendPassword(
-			actionRequest, emailFromName, emailFromAddress, emailToAddress,
-			subject, body);
+			actionRequest, emailFromName, emailFromAddress, emailToAddress);
 
 		SessionMessages.add(
 			_portal.getHttpServletRequest(actionRequest), "forgotPasswordSent");
@@ -406,9 +382,6 @@ public class ForgotPasswordMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private Language _language;
 
 	@Reference
 	private Portal _portal;
