@@ -15,9 +15,12 @@ import java.util.Comparator;
 public class SortedArrayList<E> extends ArrayList<E> {
 
 	public SortedArrayList() {
+		this((Comparator<E>)null);
 	}
 
 	public SortedArrayList(Collection<? extends E> c) {
+		this((Comparator<E>)null);
+
 		addAll(c);
 	}
 
@@ -97,6 +100,6 @@ public class SortedArrayList<E> extends ArrayList<E> {
 		return low;
 	}
 
-	private Comparator<E> _comparator;
+	private final Comparator<E> _comparator;
 
 }

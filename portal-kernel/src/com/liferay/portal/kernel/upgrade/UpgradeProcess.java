@@ -54,7 +54,7 @@ public abstract class UpgradeProcess
 	extends BaseDBProcess implements UpgradeStep {
 
 	public UpgradeProcess() {
-		_sourceStackTraceElement = _getSourceStackTraceElement();
+		this(null);
 	}
 
 	public UpgradeProcess(String upgradeInfo) {
@@ -450,6 +450,6 @@ public abstract class UpgradeProcess
 			_portalIndexesSQL = new HashMap<>();
 
 	private final StackTraceElement _sourceStackTraceElement;
-	private String _upgradeInfo;
+	private final String _upgradeInfo;
 
 }

@@ -24,10 +24,7 @@ public class ClassTypeField {
 	public ClassTypeField(
 		String label, String name, String type, long classTypeId) {
 
-		_label = label;
-		_name = name;
-		_type = type;
-		_classTypeId = classTypeId;
+		this(classTypeId, null, label, name, type);
 	}
 
 	public long getClassTypeId() {
@@ -51,7 +48,7 @@ public class ClassTypeField {
 	}
 
 	private final long _classTypeId;
-	private String _fieldReference;
+	private final String _fieldReference;
 	private final String _label;
 	private final String _name;
 	private final String _type;

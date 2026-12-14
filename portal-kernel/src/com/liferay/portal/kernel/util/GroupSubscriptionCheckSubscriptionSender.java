@@ -22,6 +22,7 @@ public class GroupSubscriptionCheckSubscriptionSender
 	extends SubscriptionSender {
 
 	public GroupSubscriptionCheckSubscriptionSender() {
+		this(null);
 	}
 
 	public GroupSubscriptionCheckSubscriptionSender(String resourceName) {
@@ -53,6 +54,6 @@ public class GroupSubscriptionCheckSubscriptionSender
 		return super.hasSubscribePermission(permissionChecker, subscription);
 	}
 
-	private String _resourceName;
+	private final String _resourceName;
 
 }

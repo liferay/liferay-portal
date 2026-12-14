@@ -14,26 +14,21 @@ import com.liferay.portal.kernel.dao.orm.Type;
 public class ProjectionImpl implements Projection {
 
 	public ProjectionImpl(Projection projection) {
-		_projection = projection;
+		this(null, null, null, projection, null, null, null, null);
 	}
 
 	public ProjectionImpl(ProjectionType projectionType, String propertyName) {
-		_projectionType = projectionType;
-		_propertyName = propertyName;
+		this(null, null, null, null, projectionType, propertyName, null, null);
 	}
 
 	public ProjectionImpl(String alias, Projection projection) {
-		_alias = alias;
-		_projection = projection;
+		this(alias, null, null, projection, null, null, null, null);
 	}
 
 	public ProjectionImpl(
 		String[] columnAliases, String groupBy, String sql, Type[] types) {
 
-		_columnAliases = columnAliases;
-		_groupBy = groupBy;
-		_sql = sql;
-		_types = types;
+		this(null, columnAliases, groupBy, null, null, null, sql, types);
 	}
 
 	public String getAlias() {
@@ -107,13 +102,28 @@ public class ProjectionImpl implements Projection {
 		return "{projectionType=" + _projectionType + "}";
 	}
 
-	private String _alias;
-	private String[] _columnAliases;
-	private String _groupBy;
-	private Projection _projection;
-	private ProjectionType _projectionType;
-	private String _propertyName;
-	private String _sql;
-	private Type[] _types;
+	private ProjectionImpl(
+		String alias, String[] columnAliases, String groupBy,
+		Projection projection, ProjectionType projectionType,
+		String propertyName, String sql, Type[] types) {
+
+		_alias = alias;
+		_columnAliases = columnAliases;
+		_groupBy = groupBy;
+		_projection = projection;
+		_projectionType = projectionType;
+		_propertyName = propertyName;
+		_sql = sql;
+		_types = types;
+	}
+
+	private final String _alias;
+	private final String[] _columnAliases;
+	private final String _groupBy;
+	private final Projection _projection;
+	private final ProjectionType _projectionType;
+	private final String _propertyName;
+	private final String _sql;
+	private final Type[] _types;
 
 }

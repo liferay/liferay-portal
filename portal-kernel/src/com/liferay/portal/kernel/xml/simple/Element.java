@@ -22,16 +22,13 @@ public class Element {
 	}
 
 	public Element(Element parentElement, String name, String text) {
+		this(
+			parentElement._elementStack, name, parentElement, parentElement._sb,
+			text);
+
 		if (parentElement._elementClosed) {
 			throw new IllegalArgumentException("Parent element is closed");
 		}
-
-		_parentElement = parentElement;
-		_name = name;
-		_text = _formatText(text);
-
-		_elementStack = parentElement._elementStack;
-		_sb = parentElement._sb;
 
 		_appendChildElement();
 	}
@@ -49,13 +46,7 @@ public class Element {
 	}
 
 	public Element(String name, String text, boolean addHeader) {
-		_name = name;
-
-		_text = _formatText(text);
-
-		_elementStack = new LinkedList<>();
-
-		_sb = new StringBundler();
+		this(new LinkedList<>(), name, null, new StringBundler(), text);
 
 		if (addHeader) {
 			_sb.append(_XML_HEADER);
@@ -147,6 +138,18 @@ public class Element {
 		return _xmlString;
 	}
 
+	private Element(
+		LinkedList<Element> elementStack, String name, Element parentElement,
+		StringBundler sb, String text) {
+
+		_elementStack = elementStack;
+		_name = name;
+		_parentElement = parentElement;
+		_sb = sb;
+
+		_text = _formatText(text);
+	}
+
 	private void _appendChildElement() {
 		Element topElement = _elementStack.getLast();
 
@@ -231,7 +234,7 @@ public class Element {
 	private final LinkedList<Element> _elementStack;
 	private final String _name;
 	private boolean _openTagClosed;
-	private Element _parentElement;
+	private final Element _parentElement;
 	private final StringBundler _sb;
 	private final String _text;
 	private String _xmlString;

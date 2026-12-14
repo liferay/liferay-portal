@@ -36,13 +36,11 @@ import java.util.zip.ZipFile;
 public class ZipReader implements AutoCloseable {
 
 	public ZipReader(File file) {
-		_file = file;
+		this(false, file);
 	}
 
 	public ZipReader(InputStream inputStream) throws IOException {
-		this(FileUtil.createTempFile(inputStream));
-
-		_tempFile = _file;
+		this(true, FileUtil.createTempFile(inputStream));
 	}
 
 	@Override
@@ -56,8 +54,8 @@ public class ZipReader implements AutoCloseable {
 			_log.error(ioException);
 		}
 		finally {
-			if (_tempFile != null) {
-				_deleteFile(_tempFile);
+			if (_deleteOnClose) {
+				_deleteFile(_file);
 			}
 		}
 	}
@@ -190,6 +188,11 @@ public class ZipReader implements AutoCloseable {
 		}
 	}
 
+	private ZipReader(boolean deleteOnClose, File file) {
+		_deleteOnClose = deleteOnClose;
+		_file = file;
+	}
+
 	private void _deleteFile(File file) {
 		if (!file.delete() && _log.isWarnEnabled()) {
 			_log.warn("Unable to delete file " + file.getAbsolutePath());
@@ -218,8 +221,8 @@ public class ZipReader implements AutoCloseable {
 
 	private static final Log _log = LogFactoryUtil.getLog(ZipReader.class);
 
+	private final boolean _deleteOnClose;
 	private final File _file;
-	private File _tempFile;
 	private ZipFile _zipFile;
 
 }

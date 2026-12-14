@@ -31,18 +31,15 @@ public class DBColumnSizeUpgradeProcess extends UpgradeProcess {
 		DBType dbType, String oldTypeName, int oldSize, int oldDecimalDigits,
 		String newColumnType) {
 
-		this(dbType, oldTypeName, oldSize, newColumnType);
-
-		_oldDecimalDigits = oldDecimalDigits;
+		this(
+			dbType, newColumnType, Integer.valueOf(oldDecimalDigits), oldSize,
+			oldTypeName);
 	}
 
 	public DBColumnSizeUpgradeProcess(
 		DBType dbType, String oldTypeName, int oldSize, String newColumnType) {
 
-		_dbType = dbType;
-		_oldTypeName = oldTypeName;
-		_oldSize = oldSize;
-		_newColumnType = newColumnType;
+		this(dbType, newColumnType, null, oldSize, oldTypeName);
 	}
 
 	@Override
@@ -50,6 +47,17 @@ public class DBColumnSizeUpgradeProcess extends UpgradeProcess {
 		if (DBManagerUtil.getDBType() == _dbType) {
 			_upgradeTables();
 		}
+	}
+
+	private DBColumnSizeUpgradeProcess(
+		DBType dbType, String newColumnType, Integer oldDecimalDigits,
+		int oldSize, String oldTypeName) {
+
+		_dbType = dbType;
+		_newColumnType = newColumnType;
+		_oldDecimalDigits = oldDecimalDigits;
+		_oldSize = oldSize;
+		_oldTypeName = oldTypeName;
 	}
 
 	private void _upgradeTables() throws Exception {
@@ -119,7 +127,7 @@ public class DBColumnSizeUpgradeProcess extends UpgradeProcess {
 
 	private final DBType _dbType;
 	private final String _newColumnType;
-	private Integer _oldDecimalDigits;
+	private final Integer _oldDecimalDigits;
 	private final int _oldSize;
 	private final String _oldTypeName;
 

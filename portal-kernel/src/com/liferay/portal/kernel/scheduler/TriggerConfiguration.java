@@ -17,13 +17,27 @@ public class TriggerConfiguration {
 	public static TriggerConfiguration createTriggerConfiguration(
 		int interval, TimeUnit timeUnit) {
 
-		return new TriggerConfiguration(interval, timeUnit);
+		if (interval <= 0) {
+			throw new IllegalArgumentException(
+				"Interval is either equal or less than 0");
+		}
+
+		if (timeUnit == null) {
+			throw new IllegalArgumentException("Time unit is null");
+		}
+
+		return new TriggerConfiguration(null, interval, timeUnit);
 	}
 
 	public static TriggerConfiguration createTriggerConfiguration(
 		String cronExpression) {
 
-		return new TriggerConfiguration(cronExpression);
+		if (Validator.isNull(cronExpression)) {
+			throw new IllegalArgumentException(
+				"Cron expression is null or empty");
+		}
+
+		return new TriggerConfiguration(cronExpression, 0, null);
 	}
 
 	public String getCronExpression() {
@@ -46,32 +60,17 @@ public class TriggerConfiguration {
 		_startDate = startDate;
 	}
 
-	private TriggerConfiguration(int interval, TimeUnit timeUnit) {
-		if (interval <= 0) {
-			throw new IllegalArgumentException(
-				"Interval is either equal or less than 0");
-		}
+	private TriggerConfiguration(
+		String cronExpression, int interval, TimeUnit timeUnit) {
 
-		if (timeUnit == null) {
-			throw new IllegalArgumentException("Time unit is null");
-		}
-
+		_cronExpression = cronExpression;
 		_interval = interval;
 		_timeUnit = timeUnit;
 	}
 
-	private TriggerConfiguration(String cronExpression) {
-		if (Validator.isNull(cronExpression)) {
-			throw new IllegalArgumentException(
-				"Cron expression is null or empty");
-		}
-
-		_cronExpression = cronExpression;
-	}
-
-	private String _cronExpression;
-	private int _interval;
+	private final String _cronExpression;
+	private final int _interval;
 	private Date _startDate;
-	private TimeUnit _timeUnit;
+	private final TimeUnit _timeUnit;
 
 }
