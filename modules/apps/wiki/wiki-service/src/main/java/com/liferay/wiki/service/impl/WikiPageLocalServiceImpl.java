@@ -509,11 +509,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 		_populateServiceContext(serviceContext, page);
 
-		ExpandoBridge expandoBridge = page.getExpandoBridge();
-
-		serviceContext.setExpandoBridgeAttributes(
-			expandoBridge.getAttributes());
-
 		serviceContext.setCommand(Constants.CHANGE_PARENT);
 
 		return updatePage(
@@ -1777,11 +1772,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		}
 
 		_populateServiceContext(serviceContext, page);
-
-		ExpandoBridge expandoBridge = page.getExpandoBridge();
-
-		serviceContext.setExpandoBridgeAttributes(
-			expandoBridge.getAttributes());
 
 		serviceContext.setCommand(Constants.RENAME);
 
