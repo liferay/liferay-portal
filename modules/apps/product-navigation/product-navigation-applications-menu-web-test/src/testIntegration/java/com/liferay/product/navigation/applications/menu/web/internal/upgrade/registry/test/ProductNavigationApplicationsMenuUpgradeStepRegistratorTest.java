@@ -50,10 +50,10 @@ public class ProductNavigationApplicationsMenuUpgradeStepRegistratorTest {
 
 	@Test
 	public void testUpgrade() throws Exception {
-		for (String name : _HOME_PORTLET_IDS) {
-			_addResourcePermission(name, ActionKeys.ACCESS_IN_CONTROL_PANEL);
-			_addResourcePermission(name, ActionKeys.VIEW);
-		}
+		_addResourcePermissions(ApplicationsMenuPortletKeys.APPLICATIONS_HOME);
+		_addResourcePermissions(ApplicationsMenuPortletKeys.COMMERCE_HOME);
+		_addResourcePermissions(
+			ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME);
 
 		List<UpgradeStep> upgradeSteps = new ArrayList<>();
 
@@ -85,12 +85,12 @@ public class ProductNavigationApplicationsMenuUpgradeStepRegistratorTest {
 
 		_multiVMPool.clear();
 
-		for (String name : _HOME_PORTLET_IDS) {
-			Assert.assertFalse(
-				_hasResourcePermission(
-					name, ActionKeys.ACCESS_IN_CONTROL_PANEL));
-			Assert.assertFalse(_hasResourcePermission(name, ActionKeys.VIEW));
-		}
+		_assertResourcePermissionsRemoved(
+			ApplicationsMenuPortletKeys.APPLICATIONS_HOME);
+		_assertResourcePermissionsRemoved(
+			ApplicationsMenuPortletKeys.COMMERCE_HOME);
+		_assertResourcePermissionsRemoved(
+			ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME);
 	}
 
 	private void _addResourcePermission(String name, String actionId)
@@ -99,6 +99,19 @@ public class ProductNavigationApplicationsMenuUpgradeStepRegistratorTest {
 		RoleTestUtil.addResourcePermission(
 			_role, name, ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(TestPropsValues.getCompanyId()), actionId);
+	}
+
+	private void _addResourcePermissions(String name) throws Exception {
+		_addResourcePermission(name, ActionKeys.ACCESS_IN_CONTROL_PANEL);
+		_addResourcePermission(name, ActionKeys.VIEW);
+	}
+
+	private void _assertResourcePermissionsRemoved(String name)
+		throws Exception {
+
+		Assert.assertFalse(
+			_hasResourcePermission(name, ActionKeys.ACCESS_IN_CONTROL_PANEL));
+		Assert.assertFalse(_hasResourcePermission(name, ActionKeys.VIEW));
 	}
 
 	private boolean _hasResourcePermission(String name, String actionId)
@@ -110,12 +123,6 @@ public class ProductNavigationApplicationsMenuUpgradeStepRegistratorTest {
 			String.valueOf(TestPropsValues.getCompanyId()), _role.getRoleId(),
 			actionId);
 	}
-
-	private static final String[] _HOME_PORTLET_IDS = {
-		ApplicationsMenuPortletKeys.APPLICATIONS_HOME,
-		ApplicationsMenuPortletKeys.COMMERCE_HOME,
-		ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME
-	};
 
 	@Inject
 	private MultiVMPool _multiVMPool;
