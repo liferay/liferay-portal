@@ -547,36 +547,64 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 			_newVaultJSONObject(
 				RandomTestUtil.randomString(), vaultName, itemJSONObject));
 
-		for (String itemReference : new String[] {itemId, itemTitle}) {
-			for (String sectionReference :
-					new String[] {sectionId1, sectionLabel1}) {
-
-				testEquals(
-					fieldValue1,
-					SecretsUtil.getSecret(
-						JenkinsResultsParserUtil.combine(
-							"op://", vaultName, "/", itemReference, "/",
-							sectionReference, "/", fieldLabel)));
-			}
-
-			for (String sectionReference :
-					new String[] {sectionId2, sectionLabel2}) {
-
-				testEquals(
-					fieldValue2,
-					SecretsUtil.getSecret(
-						JenkinsResultsParserUtil.combine(
-							"op://", vaultName, "/", itemReference, "/",
-							sectionReference, "/", fieldLabel)));
-			}
-
-			testEquals(
-				fieldValue1,
-				SecretsUtil.getSecret(
-					JenkinsResultsParserUtil.combine(
-						"op://", vaultName, "/", itemReference, "/",
-						fieldLabel)));
-		}
+		testEquals(
+			fieldValue1,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemId, "/", fieldLabel)));
+		testEquals(
+			fieldValue1,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemId, "/", sectionId1, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue1,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemId, "/", sectionLabel1, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue1,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemTitle, "/", fieldLabel)));
+		testEquals(
+			fieldValue1,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemTitle, "/", sectionId1, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue1,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemTitle, "/", sectionLabel1, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue2,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemId, "/", sectionId2, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue2,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemId, "/", sectionLabel2, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue2,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemTitle, "/", sectionId2, "/",
+					fieldLabel)));
+		testEquals(
+			fieldValue2,
+			SecretsUtil.getSecret(
+				JenkinsResultsParserUtil.combine(
+					"op://", vaultName, "/", itemTitle, "/", sectionLabel2, "/",
+					fieldLabel)));
 	}
 
 	@Test
