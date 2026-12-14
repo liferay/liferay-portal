@@ -577,16 +577,6 @@ public class OAuth2ApplicationLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public OAuth2Application updateExternalReferenceCode(
-			long oAuth2ApplicationId, String externalReferenceCode)
-		throws PortalException {
-
-		return updateExternalReferenceCode(
-			getOAuth2Application(oAuth2ApplicationId), externalReferenceCode);
-	}
-
-	@Indexable(type = IndexableType.REINDEX)
-	@Override
-	public OAuth2Application updateExternalReferenceCode(
 			OAuth2Application oAuth2Application, String externalReferenceCode)
 		throws PortalException {
 
