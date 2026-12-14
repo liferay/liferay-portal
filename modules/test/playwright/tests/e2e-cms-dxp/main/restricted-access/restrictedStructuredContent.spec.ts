@@ -181,7 +181,9 @@ test(
 					await memberPage.goto(displayUrl);
 
 					await expect(
-						memberPage.getByText(titleValue, {exact: true})
+						memberPage
+							.locator('#main-content')
+							.getByText(titleValue, {exact: true})
 					).toBeVisible({timeout: 2000});
 				}).toPass({timeout: 10000});
 			}

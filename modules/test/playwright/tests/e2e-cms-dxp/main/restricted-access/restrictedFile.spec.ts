@@ -172,7 +172,9 @@ test(
 					await memberPage.goto(displayUrl);
 
 					await expect(
-						memberPage.getByText(fileTitle, {exact: true})
+						memberPage
+							.locator('#main-content')
+							.getByText(fileTitle, {exact: true})
 					).toBeVisible({timeout: 2000});
 				}).toPass({timeout: 10000});
 

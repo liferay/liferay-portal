@@ -164,7 +164,9 @@ test(
 					await userPage.goto(displayUrl);
 
 					await expect(
-						userPage.getByText(contentTitle, {exact: true})
+						userPage
+							.locator('#main-content')
+							.getByText(contentTitle, {exact: true})
 					).toBeVisible({timeout: 2000});
 				}).toPass({timeout: 5000});
 			}
