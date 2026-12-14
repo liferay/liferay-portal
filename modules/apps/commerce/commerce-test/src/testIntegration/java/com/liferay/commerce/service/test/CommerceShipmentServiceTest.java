@@ -11,6 +11,7 @@ import com.liferay.commerce.constants.CommerceActionKeys;
 import com.liferay.commerce.constants.CommerceConstants;
 import com.liferay.commerce.constants.CommerceOrderActionKeys;
 import com.liferay.commerce.constants.CommerceOrderConstants;
+import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.exception.NoSuchShipmentException;
@@ -29,22 +30,28 @@ import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.commerce.service.CommerceShipmentService;
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -57,11 +64,14 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.math.BigDecimal;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -80,6 +90,16 @@ public class CommerceShipmentServiceTest {
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
+
+	@BeforeClass
+	public static void setUpClass() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+	}
+
+	@AfterClass
+	public static void tearDownClass() throws Exception {
+		_companyLocalService.deleteCompany(_company);
+	}
 
 	@Before
 	public void setUp() throws Exception {
@@ -265,6 +285,48 @@ public class CommerceShipmentServiceTest {
 			_commerceShipmentService.getCommerceShipments(
 				_commerceShipment.getCompanyId(), 0, 0, null);
 		}
+
+		CommerceShipment commerceShipment = _addCommerceShipment(_company);
+
+		long[] groupIds = {commerceShipment.getGroupId()};
+
+		Assert.assertEquals(
+			Collections.singletonList(commerceShipment),
+			_commerceShipmentLocalService.getCommerceShipments(
+				_company.getCompanyId(), groupIds, null, null, null, false,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_commerceShipmentService.getCommerceShipments(
+					_company.getCompanyId(),
+					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_commerceShipmentService.getCommerceShipments(
+					_company.getCompanyId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_commerceShipmentService.getCommerceShipments(
+					_company.getCompanyId(),
+					commerceShipment.getCommerceAddressId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_commerceShipmentService.getCommerceShipments(
+					_company.getCompanyId(), groupIds, null, null, null, false,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_commerceShipmentService.getCommerceShipments(
+					_company.getCompanyId(), null, null, null, null, false,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+		}
 	}
 
 	@Test
@@ -295,6 +357,43 @@ public class CommerceShipmentServiceTest {
 			_commerceShipmentService.getCommerceShipmentsCount(
 				_commerceShipment.getCompanyId());
 		}
+
+		CommerceShipment commerceShipment = _addCommerceShipment(_company);
+
+		long[] groupIds = {commerceShipment.getGroupId()};
+
+		Assert.assertEquals(
+			1,
+			_commerceShipmentLocalService.getCommerceShipmentsCount(
+				_company.getCompanyId(), groupIds, null, null, null, false));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			Assert.assertEquals(
+				0,
+				_commerceShipmentService.getCommerceShipmentsCount(
+					_company.getCompanyId()));
+			Assert.assertEquals(
+				0,
+				_commerceShipmentService.getCommerceShipmentsCount(
+					_company.getCompanyId(),
+					CommerceShipmentConstants.SHIPMENT_STATUS_PROCESSING));
+			Assert.assertEquals(
+				0,
+				_commerceShipmentService.getCommerceShipmentsCount(
+					_company.getCompanyId(),
+					commerceShipment.getCommerceAddressId()));
+			Assert.assertEquals(
+				0,
+				_commerceShipmentService.getCommerceShipmentsCount(
+					_company.getCompanyId(), groupIds, null, null, null,
+					false));
+			Assert.assertEquals(
+				0,
+				_commerceShipmentService.getCommerceShipmentsCount(
+					_company.getCompanyId(), null, null, null, null, false));
+		}
 	}
 
 	@Test
@@ -323,6 +422,42 @@ public class CommerceShipmentServiceTest {
 
 			_commerceShipmentService.updateStatus(
 				_commerceShipment.getCommerceShipmentId(), 1);
+		}
+	}
+
+	private CommerceShipment _addCommerceShipment(Company company)
+		throws Exception {
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					company.getCompanyId())) {
+
+			CommerceCurrency commerceCurrency =
+				CommerceCurrencyTestUtil.addCommerceCurrency(
+					company.getCompanyId());
+
+			User user = UserTestUtil.getAdminUser(company.getCompanyId());
+
+			Group group = GroupTestUtil.addGroup(
+				company.getCompanyId(), user.getUserId(),
+				GroupConstants.DEFAULT_PARENT_GROUP_ID);
+
+			ServiceContext serviceContext =
+				ServiceContextTestUtil.getServiceContext(
+					company.getCompanyId(), group.getGroupId(),
+					user.getUserId());
+
+			CommerceChannel commerceChannel =
+				_commerceChannelLocalService.addCommerceChannel(
+					null, AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT,
+					group.getGroupId(), RandomTestUtil.randomString(),
+					CommerceChannelConstants.CHANNEL_TYPE_SITE, null,
+					commerceCurrency.getCode(), serviceContext);
+
+			return _commerceShipmentLocalService.addCommerceShipment(
+				null, commerceChannel.getGroupId(),
+				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT, 0, 0, null,
+				serviceContext);
 		}
 	}
 
@@ -496,6 +631,11 @@ public class CommerceShipmentServiceTest {
 			Assert.assertNotNull(noSuchShipmentException);
 		}
 	}
+
+	private static Company _company;
+
+	@Inject
+	private static CompanyLocalService _companyLocalService;
 
 	@DeleteAfterTestRun
 	private CommerceChannel _commerceChannel;
