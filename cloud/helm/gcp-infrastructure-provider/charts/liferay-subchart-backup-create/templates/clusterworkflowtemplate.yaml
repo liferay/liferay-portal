@@ -13,8 +13,6 @@ spec:
         -   inputs:
                 parameters:
                     -   name: environment-id
-                    -   name: liferay-infrastructure-name
-                    -   name: liferay-infrastructure-uid
                     -   name: project-id
             name: create-backup
             outputs:
@@ -30,12 +28,6 @@ spec:
                     metadata:
                         generateName: "liferay-{{ "{{" }}inputs.parameters.project-id}}-{{ "{{" }}inputs.parameters.environment-id}}-"
                         namespace: {{ "{{" }}workflow.namespace}}
-                        ownerReferences:
-                            -   apiVersion: liferay.com/v1alpha1
-                                blockOwnerDeletion: true
-                                kind: LiferayInfrastructure
-                                name: {{ "{{" }}inputs.parameters.liferay-infrastructure-name}}
-                                uid: {{ "{{" }}inputs.parameters.liferay-infrastructure-uid}}
                     spec:
                         databaseSnapshot:
                             databaseInstanceLookup:
@@ -80,6 +72,9 @@ spec:
                     -   name: project-id
                         valueFrom:
                             path: /tmp/project-id.txt
+                    -   name: retain-data
+                        valueFrom:
+                            path: /tmp/retain-data.txt
             script:
                 command:
                     -   sh
@@ -96,10 +91,6 @@ spec:
                             parameters:
                                 -   name: environment-id
                                     value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.environment-id}}"
-                                -   name: liferay-infrastructure-name
-                                    value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.liferay-infrastructure-name}}"
-                                -   name: liferay-infrastructure-uid
-                                    value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.liferay-infrastructure-uid}}"
                                 -   name: project-id
                                     value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.project-id}}"
                         name: create-backup
@@ -108,8 +99,40 @@ spec:
                             parameters:
                                 -   name: backup-name
                                     value: "{{ "{{" }}steps.create-backup.outputs.parameters.backup-name}}"
+                                -   name: liferay-infrastructure-name
+                                    value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.liferay-infrastructure-name}}"
+                                -   name: liferay-infrastructure-uid
+                                    value: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.liferay-infrastructure-uid}}"
+                        name: set-owner-reference
+                        template: set-owner-reference
+                        when: "{{ "{{" }}steps.get-liferay-infrastructure.outputs.parameters.retain-data}} == false"
+                -   -   arguments:
+                            parameters:
+                                -   name: backup-name
+                                    value: "{{ "{{" }}steps.create-backup.outputs.parameters.backup-name}}"
                         name: wait-for-backup
                         template: wait-for-backup
+        -   inputs:
+                parameters:
+                    -   name: backup-name
+                    -   name: liferay-infrastructure-name
+                    -   name: liferay-infrastructure-uid
+            name: set-owner-reference
+            resource:
+                action: patch
+                manifest: |-
+                    apiVersion: backup.liferay.cloud/v1alpha1
+                    kind: LiferayBackup
+                    metadata:
+                        name: {{ "{{" }}inputs.parameters.backup-name}}
+                        namespace: {{ "{{" }}workflow.namespace}}
+                        ownerReferences:
+                            -   apiVersion: liferay.com/v1alpha1
+                                blockOwnerDeletion: true
+                                kind: LiferayInfrastructure
+                                name: {{ "{{" }}inputs.parameters.liferay-infrastructure-name}}
+                                uid: {{ "{{" }}inputs.parameters.liferay-infrastructure-uid}}
+                mergeStrategy: merge
         -   inputs:
                 parameters:
                     -   name: backup-name
