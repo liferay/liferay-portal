@@ -452,6 +452,21 @@ describe('openCMSFileSelectorModal', () => {
 					});
 				}
 
+				if (url.toString().includes('/headless-asset-library/')) {
+					return Promise.resolve({
+						json: () =>
+							Promise.resolve({
+								items: [
+									{
+										name: 'Asset Library A',
+										siteId: 789,
+									},
+								],
+							}),
+						ok: true,
+					});
+				}
+
 				return jsonResponse([fileItem]);
 			});
 		});
@@ -541,6 +556,38 @@ describe('openCMSFileSelectorModal', () => {
 
 				expect(breadcrumbWrapper).toHaveTextContent('Site A');
 				expect(breadcrumbWrapper).not.toHaveTextContent('files');
+			});
+		});
+
+		describe('asset libraries', () => {
+			it('shows asset libraries in the sidebar', async () => {
+				openModal({groupId: 123, onSelect: jest.fn()});
+
+				await screen.findByRole('dialog');
+
+				expect(
+					await screen.findByText('Asset Library A')
+				).toBeInTheDocument();
+			});
+
+			it('switches to DL search API when clicking an asset library', async () => {
+				const user = userEvent.setup();
+
+				openModal({groupId: 123, onSelect: jest.fn()});
+
+				await screen.findByRole('dialog');
+
+				await user.click(await screen.findByText('Asset Library A'));
+
+				await waitFor(() => {
+					expect(
+						getDecodedSearchURLs().some(
+							(url) =>
+								url.includes('scopeGroupId eq 789') &&
+								url.includes('folderId eq 0')
+						)
+					).toBe(true);
+				});
 			});
 		});
 
