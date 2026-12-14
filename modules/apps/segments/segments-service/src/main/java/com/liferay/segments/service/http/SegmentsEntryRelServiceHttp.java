@@ -253,47 +253,6 @@ public class SegmentsEntryRelServiceHttp {
 		}
 	}
 
-	public static boolean hasSegmentsEntryRel(
-			HttpPrincipal httpPrincipal, long segmentsEntryId, long classNameId,
-			long classPK)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		try {
-			MethodKey methodKey = new MethodKey(
-				SegmentsEntryRelServiceUtil.class, "hasSegmentsEntryRel",
-				_hasSegmentsEntryRelParameterTypes5);
-
-			MethodHandler methodHandler = new MethodHandler(
-				methodKey, segmentsEntryId, classNameId, classPK);
-
-			Object returnObj = null;
-
-			try {
-				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
-			}
-			catch (Exception exception) {
-				if (exception instanceof
-						com.liferay.portal.kernel.exception.PortalException) {
-
-					throw (com.liferay.portal.kernel.exception.PortalException)
-						exception;
-				}
-
-				throw new com.liferay.portal.kernel.exception.SystemException(
-					exception);
-			}
-
-			return ((Boolean)returnObj).booleanValue();
-		}
-		catch (com.liferay.portal.kernel.exception.SystemException
-					systemException) {
-
-			_log.error(systemException, systemException);
-
-			throw systemException;
-		}
-	}
-
 	private static Log _log = LogFactoryUtil.getLog(
 		SegmentsEntryRelServiceHttp.class);
 
@@ -310,8 +269,6 @@ public class SegmentsEntryRelServiceHttp {
 		new Class[] {long.class};
 	private static final Class<?>[] _getSegmentsEntryRelsCountParameterTypes4 =
 		new Class[] {long.class, long.class, long.class};
-	private static final Class<?>[] _hasSegmentsEntryRelParameterTypes5 =
-		new Class[] {long.class, long.class, long.class};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:720837179
+// LIFERAY-SERVICE-BUILDER-HASH:550031886

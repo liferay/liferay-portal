@@ -85,15 +85,6 @@ public class SegmentsEntryRelServiceWrapper
 	}
 
 	@Override
-	public boolean hasSegmentsEntryRel(
-			long segmentsEntryId, long classNameId, long classPK)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _segmentsEntryRelService.hasSegmentsEntryRel(
-			segmentsEntryId, classNameId, classPK);
-	}
-
-	@Override
 	public SegmentsEntryRelService getWrappedService() {
 		return _segmentsEntryRelService;
 	}
@@ -108,4 +99,4 @@ public class SegmentsEntryRelServiceWrapper
 	private SegmentsEntryRelService _segmentsEntryRelService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1883958711
+// LIFERAY-SERVICE-BUILDER-HASH:1417995717
