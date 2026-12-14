@@ -39,6 +39,8 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.log.LogCapture;
@@ -124,6 +126,32 @@ public class MBMessageServiceTest {
 			outEmailAddress, outCustom, outServerName, outServerPort, outUseSSL,
 			outUserName, outPassword, allowAnonymous, mailingListActive,
 			serviceContext);
+	}
+
+	@Test
+	public void testAddMessageAttachment() throws Exception {
+		MBMessage message = _addMessage();
+		User user = _users[0];
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> MBMessageServiceUtil.addMessageAttachment(
+						message.getMessageId(),
+						RandomTestUtil.randomString() + ".txt",
+						FileUtil.createTempFile(RandomTestUtil.randomBytes()),
+						ContentTypes.TEXT_PLAIN));
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.UPDATE}, mustHavePermission.actionId);
+			Assert.assertEquals(
+				message.getMessageId(), mustHavePermission.resourceId);
+			Assert.assertEquals(
+				MBMessage.class.getName(), mustHavePermission.resourceName);
+		}
 	}
 
 	@Test
@@ -519,6 +547,40 @@ public class MBMessageServiceTest {
 
 			Assert.assertArrayEquals(
 				new String[] {ActionKeys.VIEW}, mustHavePermission.actionId);
+			Assert.assertEquals(
+				message.getMessageId(), mustHavePermission.resourceId);
+			Assert.assertEquals(
+				MBMessage.class.getName(), mustHavePermission.resourceName);
+		}
+	}
+
+	@Test
+	public void testRestoreMessageAttachmentFromTrash() throws Exception {
+		String fileName = RandomTestUtil.randomString() + ".txt";
+		MBMessage message = _addMessage();
+
+		MBMessageLocalServiceUtil.addMessageAttachment(
+			TestPropsValues.getUserId(), message.getMessageId(), fileName,
+			FileUtil.createTempFile(RandomTestUtil.randomBytes()),
+			ContentTypes.TEXT_PLAIN);
+
+		MBMessageLocalServiceUtil.moveMessageAttachmentToTrash(
+			TestPropsValues.getUserId(), message.getMessageId(), fileName);
+
+		User user = _users[0];
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						MBMessageServiceUtil.restoreMessageAttachmentFromTrash(
+							message.getMessageId(), fileName));
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.UPDATE}, mustHavePermission.actionId);
 			Assert.assertEquals(
 				message.getMessageId(), mustHavePermission.resourceId);
 			Assert.assertEquals(
