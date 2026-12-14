@@ -564,17 +564,17 @@ public class ConfigurationFactoryTest {
 		throws Exception {
 
 		Mockito.when(
-			_oAuth2Application.getClientProfile()
-		).thenReturn(
-			ClientProfile.WEB_APPLICATION.id()
-		);
-
-		Mockito.when(
 			_oAuth2ApplicationLocalService.
 				fetchOAuth2ApplicationByExternalReferenceCode(
 					_externalReferenceCode, _companyId)
 		).thenReturn(
 			_oAuth2Application
+		);
+
+		Mockito.when(
+			_oAuth2Application.getClientProfile()
+		).thenReturn(
+			ClientProfile.WEB_APPLICATION.id()
 		);
 
 		Mockito.clearInvocations(_oAuth2ApplicationLocalService);
@@ -598,6 +598,7 @@ public class ConfigurationFactoryTest {
 					" with external reference code ", _externalReferenceCode,
 					" is not a headless server application"),
 				logEntry.getMessage());
+
 			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
