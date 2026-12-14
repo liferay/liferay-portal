@@ -181,8 +181,7 @@ public class StartupHelperUtil {
 			}
 
 			Version currentSchemaVersion =
-				PortalUpgradeProcess.getCurrentSchemaVersion(
-					DataAccess.getConnection());
+				PortalUpgradeProcess.getCurrentSchemaVersion(connection);
 
 			Version requiredSchemaVersion =
 				PortalUpgradeProcess.getRequiredSchemaVersion();
