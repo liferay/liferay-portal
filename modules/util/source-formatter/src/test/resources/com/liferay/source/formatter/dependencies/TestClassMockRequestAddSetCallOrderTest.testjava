@@ -1,0 +1,113 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.WebKeys;
+
+import java.util.Map;
+
+import junit.framework.TestCase;
+
+import org.springframework.mock.web.MockHttpServletRequest;
+
+/**
+ * @author Alan Huang
+ */
+public class TestClassMockRequestAddSetCallOrderTest extends TestCase {
+
+	public void method1(long fileEntryId, long groupId) {
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setScopeGroupId(groupId);
+
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockLiferayPortletActionRequest.addParameter(
+			"fileEntryId", String.valueOf(fileEntryId));
+	}
+
+	public void method2(
+		MockHttpServletRequest mockHttpServletRequest,
+		ThemeDisplay themeDisplay) {
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+		mockHttpServletRequest.setMethod("GET");
+		mockHttpServletRequest.addHeader("name", "value");
+		mockHttpServletRequest.addParameter("name", "value");
+	}
+
+	public void method3(
+		MockHttpServletRequest mockHttpServletRequest,
+		ThemeDisplay themeDisplay) {
+
+		mockHttpServletRequest.addParameter("name", "value");
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+	}
+
+	public void method4(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setParameter("name", "value1");
+		mockHttpServletRequest.addParameter("name", "value2");
+	}
+
+	public void method5(
+		MockHttpServletRequest mockHttpServletRequest,
+		Map<String, String[]> parameters) {
+
+		mockHttpServletRequest.setParameters(parameters);
+		mockHttpServletRequest.addParameter("name", "value");
+	}
+
+	public void method6(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setMethod("GET");
+
+		assertEquals("GET", mockHttpServletRequest.getMethod());
+
+		mockHttpServletRequest.addParameter("name", "value");
+	}
+
+	public void method7(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setMethod("GET");
+
+		String value = "value";
+
+		mockHttpServletRequest.addParameter("name", value);
+	}
+
+	public void method8(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setParameter("name1", "value1");
+		mockHttpServletRequest.addParameter("name2", "value2");
+	}
+
+	public void method9(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setContentType("text/html");
+		mockHttpServletRequest.addHeader("Content-Type", "application/json");
+	}
+
+	public void method10(long groupId) {
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setRequest(
+			mockLiferayPortletActionRequest.getHttpServletRequest());
+		themeDisplay.setScopeGroupId(groupId);
+
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockLiferayPortletActionRequest.addParameter("name", "value");
+	}
+
+}

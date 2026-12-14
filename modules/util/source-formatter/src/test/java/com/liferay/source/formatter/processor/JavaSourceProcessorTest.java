@@ -1702,6 +1702,34 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testTestClassMockRequestAddSetCallOrder() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"TestClassMockRequestAddSetCallOrderTest.testjava"
+			).addExpectedMessage(
+				"Move the call to \"mockLiferayPortletActionRequest." +
+					"addParameter\" at line \"34\" below the definition of " +
+						"\"mockLiferayPortletActionRequest\" at line \"24\"",
+				34
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"46\" before the setter calls starting at line " +
+						"\"42\"",
+				46
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"89\" before the setter calls starting at line " +
+						"\"88\"",
+				89
+			).addExpectedMessage(
+				"Move the call to \"mockLiferayPortletActionRequest." +
+					"addParameter\" at line \"110\" before the setter calls " +
+						"starting at line \"107\"",
+				110
+			));
+	}
+
+	@Test
 	public void testTestClassStaticInitializer() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
