@@ -22,14 +22,14 @@ import org.osgi.service.component.annotations.Reference;
  * @author Jan Brychta
  */
 @Component(
-	property = "jakarta.portlet.name=" + ObjectPortletKeys.COMMENT_REPLY,
+	property = "jakarta.portlet.name=" + ObjectPortletKeys.CMS_OBJECT_ENTRY,
 	service = UserNotificationHandler.class
 )
 public class CommentReplyUserNotificationHandler
 	extends BaseUserNotificationHandler {
 
 	public CommentReplyUserNotificationHandler() {
-		setPortletId(ObjectPortletKeys.COMMENT_REPLY);
+		setPortletId(ObjectPortletKeys.CMS_OBJECT_ENTRY);
 	}
 
 	@Override

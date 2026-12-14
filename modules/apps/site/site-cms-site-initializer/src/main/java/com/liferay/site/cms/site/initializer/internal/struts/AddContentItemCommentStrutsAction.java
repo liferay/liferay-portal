@@ -183,7 +183,7 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 			comment.getCommentId());
 		subscriptionSender.setNotificationType(
 			UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY);
-		subscriptionSender.setPortletId(ObjectPortletKeys.COMMENT_REPLY);
+		subscriptionSender.setPortletId(ObjectPortletKeys.CMS_OBJECT_ENTRY);
 		subscriptionSender.setUniqueMailId(false);
 
 		subscriptionSender.addPersistedSubscribers(

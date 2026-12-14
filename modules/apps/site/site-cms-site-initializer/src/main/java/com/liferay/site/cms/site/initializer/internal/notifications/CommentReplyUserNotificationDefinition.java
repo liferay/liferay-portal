@@ -16,7 +16,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Jan Brychta
  */
 @Component(
-	property = "jakarta.portlet.name=" + ObjectPortletKeys.COMMENT_REPLY,
+	property = "jakarta.portlet.name=" + ObjectPortletKeys.CMS_OBJECT_ENTRY,
 	service = UserNotificationDefinition.class
 )
 public class CommentReplyUserNotificationDefinition
@@ -24,7 +24,7 @@ public class CommentReplyUserNotificationDefinition
 
 	public CommentReplyUserNotificationDefinition() {
 		super(
-			ObjectPortletKeys.COMMENT_REPLY, 0,
+			ObjectPortletKeys.CMS_OBJECT_ENTRY, 0,
 			UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY,
 			"receive-a-notification-when-someone-replies-to-a-comment-you-" +
 				"are-subscribed-to");
