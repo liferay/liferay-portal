@@ -6,25 +6,6 @@
 import {openConfirmModal} from 'frontend-js-components-web';
 import {delegate, unescapeHTML} from 'frontend-js-web';
 
-const TPL_TAG_FORM =
-	'<div class="c-mb-4 row {key}" >' +
-	'<div class="col-md-4">' +
-	'<input class="form-control c-mr-4" type="text" disabled="disabled" value="{parameterKey}" />' +
-	'</div>' +
-	'<div class="col-md-4">' +
-	'<input class="form-control c-mr-4" type="text" disabled="disabled" value="{parameterValue}" />' +
-	'</div>' +
-	'<div class="col-md-4">' +
-	'<button class="btn btn-monospaced btn-secondary remove-{key}-parameter"' +
-	' data-parameterKey="{parameterKey}"' +
-	' data-parameterValue="{parameterValue}"' +
-	' data-parameterType="{parameterType}"' +
-	' type="button">' +
-	Liferay.Util.getLexiconIconTpl('times') +
-	'</button>' +
-	'</div>' +
-	'</div>';
-
 export function reportParameters({namespace, parameters}) {
 	const portletMessageContainer = document.querySelector('.report-message');
 
@@ -176,20 +157,46 @@ export function reportParameters({namespace, parameters}) {
 			('report-tag-' + parameterKey).replace(/ /g, 'BLANK')
 		);
 
-		const templateFormParameters = {
-			key,
-			parameterKey,
-			parameterType,
-			parameterValue,
-		};
+		const tagElement = document.createElement('div');
 
-		let tagForm = TPL_TAG_FORM;
+		tagElement.className = `c-mb-4 row ${key}`;
 
-		Object.entries(templateFormParameters).forEach(([key, value]) => {
-			tagForm = tagForm.replaceAll(`{${key}}`, value);
+		[parameterKey, parameterValue].forEach((value) => {
+			const columnElement = document.createElement('div');
+
+			columnElement.className = 'col-md-4';
+
+			const inputElement = document.createElement('input');
+
+			inputElement.className = 'form-control c-mr-4';
+			inputElement.disabled = true;
+			inputElement.type = 'text';
+			inputElement.value = value;
+
+			columnElement.appendChild(inputElement);
+
+			tagElement.appendChild(columnElement);
 		});
 
-		tagsContainer.innerHTML += tagForm;
+		const buttonColumnElement = document.createElement('div');
+
+		buttonColumnElement.className = 'col-md-4';
+
+		const buttonElement = document.createElement('button');
+
+		buttonElement.className = `btn btn-monospaced btn-secondary remove-${key}-parameter`;
+		buttonElement.setAttribute('data-parameterKey', parameterKey);
+		buttonElement.setAttribute('data-parameterType', parameterType);
+		buttonElement.setAttribute('data-parameterValue', parameterValue);
+		buttonElement.type = 'button';
+
+		buttonElement.innerHTML = Liferay.Util.getLexiconIconTpl('times');
+
+		buttonColumnElement.appendChild(buttonElement);
+
+		tagElement.appendChild(buttonColumnElement);
+
+		tagsContainer.appendChild(tagElement);
 
 		createRemoveParameterEvent(key, tagsContainer);
 	}
