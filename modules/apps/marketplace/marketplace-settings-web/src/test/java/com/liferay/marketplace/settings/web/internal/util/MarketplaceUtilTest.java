@@ -78,36 +78,45 @@ public class MarketplaceUtilTest {
 
 	@Test
 	public void testDeleteTokens() throws Exception {
-		String accessToken = KeyReferenceUtil.toKeyReferenceString(
-			new KeyReference(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				KeyReference.Type.SECRET));
+		String accessTokenKeyReferenceString =
+			KeyReferenceUtil.toKeyReferenceString(
+				new KeyReference(
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), KeyReference.Type.SECRET));
 		long companyId = RandomTestUtil.randomLong();
 
-		_mockPreference(companyId, "marketplaceAccessToken", accessToken);
+		_mockPreference(
+			companyId, "marketplaceAccessToken", accessTokenKeyReferenceString);
 		_mockPreference(
 			companyId, "marketplaceRefreshToken",
 			RandomTestUtil.randomString());
 
 		MarketplaceUtil.deleteTokens(companyId);
 
-		_verifyDelete(companyId, "marketplaceAccessToken", accessToken);
+		_verifyDelete(
+			companyId, "marketplaceAccessToken", accessTokenKeyReferenceString);
 
 		Mockito.verifyNoMoreInteractions(_secretResolver);
 
 		Mockito.clearInvocations(_secretResolver);
 
-		String refreshToken = KeyReferenceUtil.toKeyReferenceString(
-			new KeyReference(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				KeyReference.Type.SECRET));
+		String refreshTokenKeyReferenceString =
+			KeyReferenceUtil.toKeyReferenceString(
+				new KeyReference(
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), KeyReference.Type.SECRET));
 
-		_mockPreference(companyId, "marketplaceRefreshToken", refreshToken);
+		_mockPreference(
+			companyId, "marketplaceRefreshToken",
+			refreshTokenKeyReferenceString);
 
 		MarketplaceUtil.deleteTokens(companyId);
 
-		_verifyDelete(companyId, "marketplaceAccessToken", accessToken);
-		_verifyDelete(companyId, "marketplaceRefreshToken", refreshToken);
+		_verifyDelete(
+			companyId, "marketplaceAccessToken", accessTokenKeyReferenceString);
+		_verifyDelete(
+			companyId, "marketplaceRefreshToken",
+			refreshTokenKeyReferenceString);
 
 		Mockito.clearInvocations(_secretResolver);
 
@@ -123,7 +132,7 @@ public class MarketplaceUtilTest {
 				(SecretContext secretContext) ->
 					_isPortalPreferencesSecretContext(
 						companyId, "marketplaceAccessToken", secretContext)),
-			Mockito.eq(accessToken)
+			Mockito.eq(accessTokenKeyReferenceString)
 		);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
@@ -163,7 +172,9 @@ public class MarketplaceUtilTest {
 			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
-		_verifyDelete(companyId, "marketplaceRefreshToken", refreshToken);
+		_verifyDelete(
+			companyId, "marketplaceRefreshToken",
+			refreshTokenKeyReferenceString);
 	}
 
 	@Test
