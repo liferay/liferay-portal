@@ -45,11 +45,13 @@ public abstract class TranslatedList<E, F> extends ListWrapper<E> {
 
 	@Override
 	public boolean addAll(int index, Collection<? extends E> c) {
+		int i = index;
+
 		for (E o : c) {
-			_oldList.add(index++, toOldObject(o));
+			_oldList.add(i++, toOldObject(o));
 		}
 
-		return super.addAll(c);
+		return super.addAll(index, c);
 	}
 
 	@Override
