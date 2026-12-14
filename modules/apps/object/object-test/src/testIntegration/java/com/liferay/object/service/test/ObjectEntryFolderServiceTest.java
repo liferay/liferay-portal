@@ -16,19 +16,26 @@ import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryFolderService;
 import com.liferay.object.test.util.ObjectEntryFolderTestUtil;
+import com.liferay.petra.function.UnsafeBiConsumer;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -136,6 +143,18 @@ public class ObjectEntryFolderServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121555")
+	public void testCopyObjectEntryFolder() throws Exception {
+		_testReplaceObjectEntryFolder(
+			(objectEntryFolder, parentObjectEntryFolder) ->
+				_objectEntryFolderService.copyObjectEntryFolder(
+					objectEntryFolder.getObjectEntryFolderId(),
+					parentObjectEntryFolder.getObjectEntryFolderId(), true,
+					ServiceContextTestUtil.getServiceContext(
+						_group.getGroupId())));
+	}
+
+	@Test
 	public void testGetOrAddEmptyObjectEntryFolder() throws Exception {
 
 		// Lazy referencing disabled
@@ -202,6 +221,18 @@ public class ObjectEntryFolderServiceTest {
 					_objectEntryFolder.getCompanyId(),
 					ServiceContextTestUtil.getServiceContext()));
 		}
+	}
+
+	@Test
+	@TestInfo("LPD-121555")
+	public void testMoveObjectEntryFolder() throws Exception {
+		_testReplaceObjectEntryFolder(
+			(objectEntryFolder, parentObjectEntryFolder) ->
+				_objectEntryFolderService.moveObjectEntryFolder(
+					objectEntryFolder.getObjectEntryFolderId(),
+					parentObjectEntryFolder.getObjectEntryFolderId(), true,
+					ServiceContextTestUtil.getServiceContext(
+						_group.getGroupId())));
 	}
 
 	@Test
@@ -280,6 +311,77 @@ public class ObjectEntryFolderServiceTest {
 			objectEntryFolder, ServiceContextTestUtil.getServiceContext());
 	}
 
+	private void _testReplaceObjectEntryFolder(
+			UnsafeBiConsumer<ObjectEntryFolder, ObjectEntryFolder, Exception>
+				unsafeBiConsumer)
+		throws Exception {
+
+		ObjectEntryFolder parentObjectEntryFolder =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_group.getGroupId(), _adminUser.getUserId(),
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT);
+
+		String name = RandomTestUtil.randomString();
+
+		ObjectEntryFolder objectEntryFolder1 =
+			_objectEntryFolderLocalService.addObjectEntryFolder(
+				null, _group.getGroupId(), _adminUser.getUserId(),
+				parentObjectEntryFolder.getObjectEntryFolderId(),
+				RandomTestUtil.randomString(),
+				HashMapBuilder.put(
+					LocaleUtil.getDefault(), name
+				).build(),
+				name, ServiceContextTestUtil.getServiceContext());
+		ObjectEntryFolder objectEntryFolder2 =
+			_objectEntryFolderLocalService.addObjectEntryFolder(
+				null, _group.getGroupId(), _user.getUserId(),
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+				RandomTestUtil.randomString(),
+				HashMapBuilder.put(
+					LocaleUtil.getDefault(), name
+				).build(),
+				name, ServiceContextTestUtil.getServiceContext());
+
+		Role role = _roleLocalService.getRole(
+			_group.getCompanyId(), RoleConstants.USER);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_group.getCompanyId(), ObjectEntryFolder.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(parentObjectEntryFolder.getObjectEntryFolderId()),
+			role.getRoleId(), new String[] {ActionKeys.UPDATE});
+
+		_setUser(_user);
+
+		try {
+			unsafeBiConsumer.accept(
+				objectEntryFolder2, parentObjectEntryFolder);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertTrue(
+				StringUtil.startsWith(
+					principalException.getMessage(),
+					"User " + _user.getUserId() +
+						" must have DELETE permission for"));
+		}
+
+		Assert.assertNotNull(
+			_objectEntryFolderLocalService.fetchObjectEntryFolder(
+				objectEntryFolder1.getObjectEntryFolderId()));
+
+		_setUser(_adminUser);
+
+		unsafeBiConsumer.accept(objectEntryFolder2, parentObjectEntryFolder);
+
+		Assert.assertNull(
+			_objectEntryFolderLocalService.fetchObjectEntryFolder(
+				objectEntryFolder1.getObjectEntryFolderId()));
+	}
+
 	private void _testRestoreObjectEntryFolderFromTrash(
 			User ownerUser, User user)
 		throws Exception {
@@ -322,6 +424,12 @@ public class ObjectEntryFolderServiceTest {
 
 	@Inject
 	private ObjectEntryFolderService _objectEntryFolderService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	private User _user;
 
