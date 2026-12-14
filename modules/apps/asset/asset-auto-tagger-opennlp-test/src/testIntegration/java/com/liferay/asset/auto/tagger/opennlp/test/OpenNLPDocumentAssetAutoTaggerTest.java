@@ -123,7 +123,7 @@ public class OpenNLPDocumentAssetAutoTaggerTest
 
 	@Override
 	protected String getClassName() {
-		return _className;
+		return _CLASS_NAME;
 	}
 
 	private void _registerAssetRendererFactory(
@@ -149,8 +149,9 @@ public class OpenNLPDocumentAssetAutoTaggerTest
 			TextExtractor.class, textExtractor, null);
 	}
 
+	private static final String _CLASS_NAME = RandomTestUtil.randomString();
+
 	private ServiceRegistration<?> _assetRendererFactoryServiceRegistration;
-	private String _className = RandomTestUtil.randomString();
 	private ServiceRegistration<?> _textExtractorServiceRegistration;
 
 	private class TestAssetRendererFactory
