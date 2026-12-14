@@ -41,6 +41,7 @@ import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.entry.util.ObjectEntryThreadLocal;
+import com.liferay.object.exception.NoSuchObjectEntryFolderException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
@@ -52,6 +53,7 @@ import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectEntryVersionLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -72,7 +74,10 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.TermQuery;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.search.filter.QueryFilter;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -930,6 +935,15 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 			_objectEntryFolderLocalService.getObjectEntryFolder(
 				objectObjectEntryFolderId);
 
+		if (!_objectEntryFolderModelResourcePermission.contains(
+				PermissionThreadLocal.getPermissionChecker(), objectEntryFolder,
+				ActionKeys.VIEW)) {
+
+			throw new NoSuchObjectEntryFolderException(
+				"No ObjectEntryFolder exists with the primary key " +
+					objectObjectEntryFolderId);
+		}
+
 		List<BulkActionItem> bulkActionItems = transform(
 			_objectEntryLocalService.getObjectEntryFolderObjectEntries(
 				objectEntryFolder.getGroupId(), objectObjectEntryFolderId,
@@ -1152,7 +1166,9 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 			});
 	}
 
-	private BulkActionItem _toBulkActionItem(long classPK) {
+	private BulkActionItem _toBulkActionItem(long classPK)
+		throws PortalException {
+
 		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
 			classPK);
 
@@ -1170,7 +1186,20 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 		return _toBulkActionItem(objectEntryFolder);
 	}
 
-	private BulkActionItem _toBulkActionItem(ObjectEntry objectEntry) {
+	private BulkActionItem _toBulkActionItem(ObjectEntry objectEntry)
+		throws PortalException {
+
+		ModelResourcePermission<ObjectEntry> modelResourcePermission =
+			_objectEntryService.getModelResourcePermission(
+				objectEntry.getObjectDefinitionId());
+
+		if (!modelResourcePermission.contains(
+				PermissionThreadLocal.getPermissionChecker(), objectEntry,
+				ActionKeys.VIEW)) {
+
+			return null;
+		}
+
 		BulkActionItem bulkActionItem = new BulkActionItem();
 
 		bulkActionItem.setClassPK(objectEntry::getObjectEntryId);
@@ -1207,7 +1236,15 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 	}
 
 	private BulkActionItem _toBulkActionItem(
-		ObjectEntryFolder objectEntryFolder) {
+			ObjectEntryFolder objectEntryFolder)
+		throws PortalException {
+
+		if (!_objectEntryFolderModelResourcePermission.contains(
+				PermissionThreadLocal.getPermissionChecker(), objectEntryFolder,
+				ActionKeys.VIEW)) {
+
+			return null;
+		}
 
 		BulkActionItem bulkActionItem = new BulkActionItem();
 
@@ -1364,8 +1401,17 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 	@Reference
 	private ObjectEntryFolderLocalService _objectEntryFolderLocalService;
 
+	@Reference(
+		target = "(model.class.name=com.liferay.object.model.ObjectEntryFolder)"
+	)
+	private ModelResourcePermission<ObjectEntryFolder>
+		_objectEntryFolderModelResourcePermission;
+
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
+	private ObjectEntryService _objectEntryService;
 
 	@Reference
 	private ObjectEntryVersionLocalService _objectEntryVersionLocalService;
