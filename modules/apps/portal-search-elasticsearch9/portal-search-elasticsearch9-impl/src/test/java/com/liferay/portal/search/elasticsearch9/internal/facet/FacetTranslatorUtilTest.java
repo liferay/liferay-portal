@@ -29,7 +29,7 @@ import org.junit.Test;
 /**
  * @author Joshua Cords
  */
-public class FacetTranslatorTest {
+public class FacetTranslatorUtilTest {
 
 	@ClassRule
 	@Rule
@@ -206,8 +206,7 @@ public class FacetTranslatorTest {
 		SearchRequest.Builder searchRequestBuilder =
 			new SearchRequest.Builder();
 
-		new FacetTranslator(
-		).translate(
+		FacetTranslatorUtil.translate(
 			basicFacetSelection, facetSampleSize,
 			HashMapBuilder.
 				<String, com.liferay.portal.kernel.search.facet.Facet>put(
@@ -218,8 +217,7 @@ public class FacetTranslatorTest {
 					_FIELD_NAME_TAG,
 					_createFacet(_FIELD_NAME_TAG, tagSelections)
 				).build(),
-			null, searchRequestBuilder
-		);
+			null, searchRequestBuilder);
 
 		SearchRequest searchRequest = searchRequestBuilder.build();
 
