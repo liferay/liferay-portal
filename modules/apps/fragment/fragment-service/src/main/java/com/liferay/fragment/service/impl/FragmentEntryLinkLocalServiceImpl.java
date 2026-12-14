@@ -297,6 +297,12 @@ public class FragmentEntryLinkLocalServiceImpl
 			group.getExternalReferenceCode(), deleted);
 
 		for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {
+			if (fragmentEntryLink.getCompanyId() !=
+					fragmentEntry.getCompanyId()) {
+
+				continue;
+			}
+
 			fragmentEntryLinkLocalService.deleteFragmentEntryLink(
 				fragmentEntryLink);
 		}
