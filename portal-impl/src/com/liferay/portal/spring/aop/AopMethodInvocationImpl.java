@@ -5,12 +5,15 @@
 
 package com.liferay.portal.spring.aop;
 
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.aop.AopMethodInvocation;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
 
-import java.lang.reflect.InvocationTargetException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 
 /**
@@ -37,12 +40,7 @@ public class AopMethodInvocationImpl implements AopMethodInvocation {
 	@Override
 	public Object proceed(Object[] arguments) throws Throwable {
 		if (_nextChainableMethodAdvice == null) {
-			try {
-				return _method.invoke(_target, arguments);
-			}
-			catch (InvocationTargetException invocationTargetException) {
-				throw invocationTargetException.getTargetException();
-			}
+			return _targetMethodHandle.invokeExact(arguments);
 		}
 
 		return _nextChainableMethodAdvice.invoke(
@@ -96,14 +94,38 @@ public class AopMethodInvocationImpl implements AopMethodInvocation {
 		AopMethodInvocation nextAopMethodInvocation) {
 
 		_target = target;
-
 		_method = method;
-
-		_method.setAccessible(true);
-
 		_adviceMethodContext = adviceMethodContext;
 		_nextChainableMethodAdvice = nextChainableMethodAdvice;
 		_nextAopMethodInvocation = nextAopMethodInvocation;
+
+		if (nextChainableMethodAdvice == null) {
+			_targetMethodHandle = _createTargetMethodHandle(target, method);
+		}
+		else {
+			_targetMethodHandle = null;
+		}
+	}
+
+	private MethodHandle _createTargetMethodHandle(
+		Object target, Method method) {
+
+		try {
+			MethodHandles.Lookup lookup = ReflectionUtil.getImplLookup();
+
+			MethodHandle methodHandle = lookup.unreflect(method);
+
+			methodHandle = methodHandle.bindTo(target);
+
+			methodHandle = methodHandle.asSpreader(
+				Object[].class, method.getParameterCount());
+
+			return methodHandle.asType(
+				MethodType.methodType(Object.class, Object[].class));
+		}
+		catch (IllegalAccessException illegalAccessException) {
+			return ReflectionUtil.throwException(illegalAccessException);
+		}
 	}
 
 	private final Object _adviceMethodContext;
@@ -111,6 +133,7 @@ public class AopMethodInvocationImpl implements AopMethodInvocation {
 	private final AopMethodInvocation _nextAopMethodInvocation;
 	private final ChainableMethodAdvice _nextChainableMethodAdvice;
 	private final Object _target;
+	private final MethodHandle _targetMethodHandle;
 	private String _toString;
 
 }
