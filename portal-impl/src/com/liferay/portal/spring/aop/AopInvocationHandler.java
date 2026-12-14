@@ -43,7 +43,7 @@ public class AopInvocationHandler implements InvocationHandler {
 	public synchronized void setTarget(Object target) {
 		_target = target;
 
-		_aopMethodInvocations.clear();
+		_aopMethodInvocations = new ConcurrentHashMap<>();
 	}
 
 	protected AopInvocationHandler(
@@ -58,7 +58,7 @@ public class AopInvocationHandler implements InvocationHandler {
 	}
 
 	protected synchronized void reset() {
-		_aopMethodInvocations.clear();
+		_aopMethodInvocations = new ConcurrentHashMap<>();
 	}
 
 	protected synchronized void setChainableMethodAdvices(
@@ -66,7 +66,7 @@ public class AopInvocationHandler implements InvocationHandler {
 
 		_chainableMethodAdvices = chainableMethodAdvices;
 
-		_aopMethodInvocations.clear();
+		_aopMethodInvocations = new ConcurrentHashMap<>();
 	}
 
 	private AopMethodInvocation _createAopMethodInvocation(
@@ -120,19 +120,22 @@ public class AopInvocationHandler implements InvocationHandler {
 
 	private AopMethodInvocation _getAopMethodInvocation(Method method) {
 		if (TransactionsUtil.isEnabled()) {
-			AopMethodInvocation aopMethodInvocation = _aopMethodInvocations.get(
+			Map<Method, AopMethodInvocation> aopMethodInvocations =
+				_aopMethodInvocations;
+
+			AopMethodInvocation aopMethodInvocation = aopMethodInvocations.get(
 				method);
 
 			if (aopMethodInvocation == null) {
 				synchronized (method) {
-					aopMethodInvocation = _aopMethodInvocations.get(method);
+					aopMethodInvocation = aopMethodInvocations.get(method);
 
 					if (aopMethodInvocation == null) {
 						aopMethodInvocation = _createAopMethodInvocation(
 							_target, method, _chainableMethodAdvices,
 							_transactionInterceptor);
 
-						_aopMethodInvocations.put(method, aopMethodInvocation);
+						aopMethodInvocations.put(method, aopMethodInvocation);
 					}
 				}
 			}
@@ -143,9 +146,9 @@ public class AopInvocationHandler implements InvocationHandler {
 		return new AopMethodInvocationImpl(_target, method, null, null, null);
 	}
 
-	private final Map<Method, AopMethodInvocation> _aopMethodInvocations =
+	private volatile Map<Method, AopMethodInvocation> _aopMethodInvocations =
 		new ConcurrentHashMap<>();
-	private ChainableMethodAdvice[] _chainableMethodAdvices;
+	private volatile ChainableMethodAdvice[] _chainableMethodAdvices;
 	private volatile Object _target;
 	private final TransactionInterceptor _transactionInterceptor;
 
