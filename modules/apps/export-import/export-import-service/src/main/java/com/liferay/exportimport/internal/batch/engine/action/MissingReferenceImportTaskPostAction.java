@@ -15,9 +15,13 @@ import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
-import com.liferay.portal.kernel.bean.BeanProperties;
+import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.staging.StagingGroupHelper;
+
+import java.lang.reflect.Method;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -55,8 +59,7 @@ public class MissingReferenceImportTaskPostAction
 			return;
 		}
 
-		String externalReferenceCode = _beanProperties.getStringSilent(
-			persistedItem, "externalReferenceCode");
+		String externalReferenceCode = _getExternalReferenceCode(persistedItem);
 
 		if (Validator.isNull(externalReferenceCode)) {
 			return;
@@ -75,8 +78,28 @@ public class MissingReferenceImportTaskPostAction
 			portletDataContext.getCompanyId(), externalReferenceCode, groupId);
 	}
 
-	@Reference
-	private BeanProperties _beanProperties;
+	private String _getExternalReferenceCode(Object persistedItem) {
+		Method method = ReflectionUtil.fetchMethod(
+			persistedItem.getClass(), "getExternalReferenceCode");
+
+		if (method == null) {
+			return null;
+		}
+
+		try {
+			return (String)method.invoke(persistedItem);
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+		}
+
+		return null;
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		MissingReferenceImportTaskPostAction.class);
 
 	@Reference
 	private EmptyModelManager _emptyModelManager;

@@ -12,7 +12,6 @@ import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.petra.lang.SafeCloseable;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -39,9 +38,6 @@ public class MissingReferenceImportTaskPostActionTest {
 
 	@Before
 	public void setUp() {
-		ReflectionTestUtil.setFieldValue(
-			_missingReferenceImportTaskPostAction, "_beanProperties",
-			_beanProperties);
 		ReflectionTestUtil.setFieldValue(
 			_missingReferenceImportTaskPostAction, "_emptyModelManager",
 			_emptyModelManager);
@@ -118,17 +114,6 @@ public class MissingReferenceImportTaskPostActionTest {
 			true
 		);
 
-		Object persistedItem = new Object();
-
-		String externalReferenceCode = RandomTestUtil.randomString();
-
-		Mockito.when(
-			_beanProperties.getStringSilent(
-				persistedItem, "externalReferenceCode")
-		).thenReturn(
-			externalReferenceCode
-		);
-
 		ExportImportVulcanBatchEngineTaskItemDelegate.ExportImportDescriptor<?>
 			exportImportDescriptor = Mockito.mock(
 				ExportImportVulcanBatchEngineTaskItemDelegate.
@@ -173,6 +158,8 @@ public class MissingReferenceImportTaskPostActionTest {
 			groupId = scopeGroupId;
 		}
 
+		String externalReferenceCode = RandomTestUtil.randomString();
+
 		try (SafeCloseable safeCloseable1 =
 				ExportImportDescriptorThreadLocal.
 					setExportImportDescriptorWithSafeCloseable(
@@ -183,7 +170,14 @@ public class MissingReferenceImportTaskPostActionTest {
 						portletDataContext)) {
 
 			_missingReferenceImportTaskPostAction.run(
-				null, null, null, new Object(), persistedItem);
+				null, null, null, new Object(),
+				new Object() {
+
+					public String getExternalReferenceCode() {
+						return externalReferenceCode;
+					}
+
+				});
 		}
 
 		Mockito.verify(
@@ -193,8 +187,6 @@ public class MissingReferenceImportTaskPostActionTest {
 		);
 	}
 
-	private final BeanProperties _beanProperties = Mockito.mock(
-		BeanProperties.class);
 	private final EmptyModelManager _emptyModelManager = Mockito.mock(
 		EmptyModelManager.class);
 	private final MockedStatic<ExportImportThreadLocal>
