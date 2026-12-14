@@ -14,6 +14,7 @@ import com.liferay.commerce.constants.CommerceOrderActionKeys;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
+import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderNote;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
@@ -58,12 +59,15 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -129,12 +133,17 @@ public class EditCommerceOrderMVCActionCommandTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118947")
+	@TestInfo({"LPD-118947", "LPD-119358"})
 	public void testProcessAction() throws Exception {
 		Assert.assertTrue(
 			SessionErrors.contains(
 				_processAction(
-					RandomTestUtil.randomString(),
+					"requestQuote",
+					HashMapBuilder.put(
+						"content", RandomTestUtil.randomString()
+					).put(
+						"restricted", Boolean.TRUE.toString()
+					).build(),
 					_userLocalService.getGuestUser(_group.getCompanyId())),
 				PrincipalException.MustHavePermission.class));
 
@@ -146,7 +155,14 @@ public class EditCommerceOrderMVCActionCommandTest {
 
 		Assert.assertTrue(
 			SessionErrors.contains(
-				_processAction(RandomTestUtil.randomString(), _user),
+				_processAction(
+					"requestQuote",
+					HashMapBuilder.put(
+						"content", RandomTestUtil.randomString()
+					).put(
+						"restricted", Boolean.TRUE.toString()
+					).build(),
+					_user),
 				PrincipalException.MustHavePermission.class));
 
 		commerceOrderNotes =
@@ -175,7 +191,15 @@ public class EditCommerceOrderMVCActionCommandTest {
 		String content = RandomTestUtil.randomString();
 
 		Assert.assertTrue(
-			SessionErrors.isEmpty(_processAction(content, _user)));
+			SessionErrors.isEmpty(
+				_processAction(
+					"requestQuote",
+					HashMapBuilder.put(
+						"content", content
+					).put(
+						"restricted", Boolean.TRUE.toString()
+					).build(),
+					_user)));
 
 		commerceOrderNotes =
 			_commerceOrderNoteLocalService.getCommerceOrderNotes(
@@ -195,10 +219,12 @@ public class EditCommerceOrderMVCActionCommandTest {
 		Assert.assertEquals(
 			CommerceOrderConstants.ORDER_STATUS_QUOTE_REQUESTED,
 			commerceOrder.getOrderStatus());
+
+		_testProcessActionWithTransition();
 	}
 
 	private MockLiferayPortletActionRequest _processAction(
-			String content, User user)
+			String cmd, Map<String, String> parameters, User user)
 		throws Exception {
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
@@ -222,14 +248,16 @@ public class EditCommerceOrderMVCActionCommandTest {
 			mockLiferayPortletActionRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
 
-			mockLiferayPortletActionRequest.setParameter(
-				Constants.CMD, "requestQuote");
+			mockLiferayPortletActionRequest.setParameter(Constants.CMD, cmd);
 			mockLiferayPortletActionRequest.setParameter(
 				"commerceOrderId",
 				String.valueOf(_commerceOrder.getCommerceOrderId()));
-			mockLiferayPortletActionRequest.setParameter("content", content);
-			mockLiferayPortletActionRequest.setParameter(
-				"restricted", Boolean.TRUE.toString());
+
+			for (Map.Entry<String, String> entry : parameters.entrySet()) {
+				mockLiferayPortletActionRequest.setParameter(
+					entry.getKey(), entry.getValue());
+			}
+
 			mockLiferayPortletActionRequest.setPortletSession(
 				new MockPortletSession());
 
@@ -239,6 +267,57 @@ public class EditCommerceOrderMVCActionCommandTest {
 
 			return mockLiferayPortletActionRequest;
 		}
+	}
+
+	private void _testProcessActionWithTransition() throws Exception {
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.getCommerceOrder(
+				_commerceOrder.getCommerceOrderId());
+
+		commerceOrder.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS);
+
+		_commerceOrderLocalService.updateCommerceOrder(commerceOrder);
+
+		Assert.assertTrue(
+			SessionErrors.contains(
+				_processAction(
+					"transition",
+					Collections.singletonMap(
+						"transitionName",
+						String.valueOf(
+							CommerceOrderConstants.ORDER_STATUS_PENDING)),
+					_user),
+				CommerceOrderStatusException.class));
+
+		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
+			_commerceOrder.getCommerceOrderId());
+
+		Assert.assertEquals(
+			CommerceOrderConstants.ORDER_STATUS_IN_PROGRESS,
+			commerceOrder.getOrderStatus());
+
+		commerceOrder.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_OPEN);
+
+		_commerceOrderLocalService.updateCommerceOrder(commerceOrder);
+
+		Assert.assertTrue(
+			SessionErrors.isEmpty(
+				_processAction(
+					"transition",
+					Collections.singletonMap(
+						"transitionName",
+						String.valueOf(
+							CommerceOrderConstants.
+								ORDER_STATUS_QUOTE_REQUESTED)),
+					_user)));
+
+		commerceOrder = _commerceOrderLocalService.getCommerceOrder(
+			_commerceOrder.getCommerceOrderId());
+
+		Assert.assertEquals(
+			CommerceOrderConstants.ORDER_STATUS_QUOTE_REQUESTED,
+			commerceOrder.getOrderStatus());
 	}
 
 	private AccountEntry _accountEntry;
