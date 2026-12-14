@@ -9,9 +9,12 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
+import org.osgi.annotation.versioning.ProviderType;
+
 /**
  * @author Cristina González
  */
+@ProviderType
 public interface AnalyticsReportsInfoItemObjectProvider<T> {
 
 	public T getAnalyticsReportsInfoItemObject(
