@@ -2031,7 +2031,7 @@ public class ObjectDefinitionLocalServiceImpl
 				"display-date", "displayDate", objectDefinition,
 				new DateTimeObjectFieldBuilder(
 				).objectFieldSettings(
-					_getUTCObjectFieldSettings()
+					_getObjectFieldSettings()
 				),
 				userId);
 			_addSystemObjectField(
@@ -2039,7 +2039,7 @@ public class ObjectDefinitionLocalServiceImpl
 				"expiration-date", "expirationDate", objectDefinition,
 				new DateTimeObjectFieldBuilder(
 				).objectFieldSettings(
-					_getUTCObjectFieldSettings()
+					_getObjectFieldSettings()
 				),
 				userId);
 			_addSystemObjectField(
@@ -2047,7 +2047,7 @@ public class ObjectDefinitionLocalServiceImpl
 				"review-date", "reviewDate", objectDefinition,
 				new DateTimeObjectFieldBuilder(
 				).objectFieldSettings(
-					_getUTCObjectFieldSettings()
+					_getObjectFieldSettings()
 				),
 				userId);
 		}
@@ -2340,7 +2340,7 @@ public class ObjectDefinitionLocalServiceImpl
 		return "c_" + pkObjectFieldName;
 	}
 
-	private List<ObjectFieldSetting> _getUTCObjectFieldSettings() {
+	private List<ObjectFieldSetting> _getObjectFieldSettings() {
 		return Collections.singletonList(
 			new ObjectFieldSettingBuilder(
 			).name(
