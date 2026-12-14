@@ -1612,7 +1612,7 @@
     "@ckeditor/ckeditor5-utils" "49.0.0"
     es-toolkit "1.52.0"
 
-"@ckeditor/ckeditor5-word-count@*", "@ckeditor/ckeditor5-word-count@49.0.0":
+"@ckeditor/ckeditor5-word-count@49.0.0":
   version "49.0.0"
   resolved "https://registry.yarnpkg.com/@ckeditor/ckeditor5-word-count/-/ckeditor5-word-count-49.0.0.tgz#b21fbf5523a50b2f599e87c2a5fd547d0c7ded49"
   integrity sha512-wEppaWZuaribfuMHt417Sx6adEL3pmC0T3UvxFW8vlnzSFwBwUVRSYXn267feIUkF1abAFpSVjHgLt1zC6dg5A==
@@ -2461,12 +2461,10 @@
   resolved "https://registry.yarnpkg.com/@liferay/amd-loader/-/amd-loader-5.4.4.tgz#b9ccdf383168d732c448ee606934b1613d98e6b4"
   integrity sha512-SPV8ANh3t3+QeE1urkInGMixbTxIt40THLgX3x08XIJJzqwK5K0McEvae5QM10uMBLpqUZxqH7WokJaoLJFaWQ==
 
-"@liferay/js-api@0.10.0":
-  version "0.10.0"
-  resolved "https://registry.yarnpkg.com/@liferay/js-api/-/js-api-0.10.0.tgz#6e6ae2caa194011e437024f3ba416d85c3920986"
-  integrity sha512-vcWELF4VpZahHossWhwluseL5iGmucb1bjHVeAJIjBukwwVsPQA9CiVPa7hkcSGZbF0hJLRKLmVa1GoUyqOlVw==
-  dependencies:
-    "@ckeditor/ckeditor5-word-count" "*"
+"@liferay/js-api@1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@liferay/js-api/-/js-api-1.1.0.tgz#3c7f339c2733ff82b4f33c79b8fee2eba0be88f5"
+  integrity sha512-bOLzhatOpa9mg/arWzNKAelvP/4joHJVrjYnFi70EfGnmLNKbqM6+YGeMAhzaZoYFAjmo4k5j8iZ2MmEbJR6Dw==
 
 "@lit-labs/ssr-dom-shim@^1.5.0":
   version "1.6.0"
