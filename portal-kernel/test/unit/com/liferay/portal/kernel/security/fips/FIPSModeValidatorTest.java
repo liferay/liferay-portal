@@ -703,6 +703,39 @@ public class FIPSModeValidatorTest {
 	}
 
 	@Test
+	public void testValidateObjectEncryptionAlgorithm() {
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, "AES");
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, "aes");
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, (Object)null);
+		ReflectionTestUtil.invoke(
+			FIPSModeValidator.class, "_validateObjectEncryptionAlgorithm",
+			new Class<?>[] {String.class}, StringPool.BLANK);
+
+		_assertSecurityException(
+			StringBundler.concat(
+				"FIPS mode requires the property \"",
+				PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+				"\" to be \"AES\" and encrypted object field values to be ",
+				"reencrypted with AES"),
+			"_validateObjectEncryptionAlgorithm", new Class<?>[] {String.class},
+			"AES/ECB/PKCS5Padding");
+		_assertSecurityException(
+			StringBundler.concat(
+				"FIPS mode requires the property \"",
+				PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+				"\" to be \"AES\" and encrypted object field values to be ",
+				"reencrypted with AES"),
+			"_validateObjectEncryptionAlgorithm", new Class<?>[] {String.class},
+			"Blowfish");
+	}
+
+	@Test
 	public void testValidatePassword() {
 		String password = RandomTestUtil.randomString(13);
 
@@ -873,6 +906,22 @@ public class FIPSModeValidatorTest {
 							"FIPS mode requires the property \"" +
 								PropsKeys.DEFAULT_ADMIN_PASSWORD +
 									"\" to be at least 14 bytes")),
+					_getPortalPropertiesValidationErrorMessages());
+			}
+
+			try (SafeCloseable safeCloseable7 =
+					PropsValuesTestUtil.swapWithSafeCloseable(
+						"OBJECT_ENCRYPTION_ALGORITHM", "Blowfish")) {
+
+				Assert.assertEquals(
+					Arrays.asList(
+						_getValidationErrorMessage(
+							"Encryption Algorithms",
+							StringBundler.concat(
+								"FIPS mode requires the property \"",
+								PropsKeys.OBJECT_ENCRYPTION_ALGORITHM,
+								"\" to be \"AES\" and encrypted object field ",
+								"values to be reencrypted with AES"))),
 					_getPortalPropertiesValidationErrorMessages());
 			}
 
