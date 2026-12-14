@@ -17,7 +17,6 @@ import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectFolderLocalService;
-import com.liferay.object.web.internal.display.context.helper.ObjectRequestHelper;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -59,8 +58,6 @@ public class ObjectDefinitionsDetailsDisplayContext
 		_configurationProvider = configurationProvider;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
 		_objectScopeProviderRegistry = objectScopeProviderRegistry;
-
-		_objectRequestHelper = new ObjectRequestHelper(httpServletRequest);
 	}
 
 	public String getEditObjectDefinitionURL() throws Exception {
@@ -106,7 +103,7 @@ public class ObjectDefinitionsDetailsDisplayContext
 	}
 
 	public String getPermissionsURL(String modelResource) throws Exception {
-		return _objectRequestHelper.getPermissionsURL(modelResource);
+		return objectRequestHelper.getPermissionsURL(modelResource);
 	}
 
 	public String getScope() {
@@ -169,11 +166,11 @@ public class ObjectDefinitionsDetailsDisplayContext
 	public JSONArray getStorageTypesJSONArray() throws Exception {
 		return JSONUtil.toJSONArray(
 			_objectEntryManagerRegistry.getObjectEntryManagers(
-				_objectRequestHelper.getCompanyId()),
+				objectRequestHelper.getCompanyId()),
 			objectEntryManager -> JSONUtil.put(
 				"label",
 				objectEntryManager.getStorageLabel(
-					_objectRequestHelper.getLocale())
+					objectRequestHelper.getLocale())
 			).put(
 				"value", objectEntryManager.getStorageType()
 			));
@@ -193,14 +190,13 @@ public class ObjectDefinitionsDetailsDisplayContext
 		CTSettingsConfiguration ctSettingsConfiguration =
 			_configurationProvider.getCompanyConfiguration(
 				CTSettingsConfiguration.class,
-				_objectRequestHelper.getCompanyId());
+				objectRequestHelper.getCompanyId());
 
 		return ctSettingsConfiguration.enabled();
 	}
 
 	private final ConfigurationProvider _configurationProvider;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
-	private final ObjectRequestHelper _objectRequestHelper;
 	private final ObjectScopeProviderRegistry _objectScopeProviderRegistry;
 
 }
