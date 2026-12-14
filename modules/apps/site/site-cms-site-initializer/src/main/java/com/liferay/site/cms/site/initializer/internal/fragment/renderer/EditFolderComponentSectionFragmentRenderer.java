@@ -233,7 +233,8 @@ public class EditFolderComponentSectionFragmentRenderer
 		String rootObjectEntryFolderExternalReferenceCode =
 			rootObjectEntryFolder.getExternalReferenceCode();
 
-		Set<String> excludedObjectFieldNames = Collections.emptySet();
+		Set<String> defaultValueExcludedObjectFieldNames =
+			Collections.emptySet();
 		String objectFolderExternalReferenceCode = null;
 
 		if (Objects.equals(
@@ -261,7 +262,7 @@ public class EditFolderComponentSectionFragmentRenderer
 						cmsStructureObjectFolderContributor.
 							getObjectEntryFolderExternalReferenceCode())) {
 
-					excludedObjectFieldNames =
+					defaultValueExcludedObjectFieldNames =
 						cmsStructureObjectFolderContributor.
 							getDefaultValueExcludedObjectFieldNames();
 					objectFolderExternalReferenceCode =
@@ -317,7 +318,8 @@ public class EditFolderComponentSectionFragmentRenderer
 					listTypeDefinitionExternalReferenceCode,
 					objectField.getName(), objectField.getBusinessType());
 
-				if (excludedObjectFieldNames.contains(objectField.getName()) ||
+				if (defaultValueExcludedObjectFieldNames.contains(
+						objectField.getName()) ||
 					!CMSDefaultValueUtil.isAvailableObjectField(objectField)) {
 
 					excludedObjectFieldKeys.add(objectFieldKey);
