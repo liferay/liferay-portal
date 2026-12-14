@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
@@ -122,6 +123,7 @@ public class GetDataMVCResourceCommandTest {
 	public void testGetContext() throws Exception {
 		_testGetContext();
 		_testGetContextWithClassNameClassPKInfoItemIdentifier();
+		_testGetContextWithoutViewPermission();
 	}
 
 	@Test
@@ -521,6 +523,52 @@ public class GetDataMVCResourceCommandTest {
 
 				Assert.assertEquals(
 					String.valueOf(jsonArray), 1, jsonArray.length());
+			});
+	}
+
+	private void _testGetContextWithoutViewPermission() throws Exception {
+		MockContextUtil.testWithMockContext(
+			MockContextUtil.MockContext.builder(
+			).viewPermission(
+				false
+			).build(),
+			() -> {
+				MockLiferayResourceRequest mockLiferayResourceRequest =
+					_getMockLiferayResourceRequest(
+						new InfoItemReference(MockObject.class.getName(), 0L));
+
+				mockLiferayResourceRequest.setAttribute(
+					JavaConstants.JAKARTA_PORTLET_CONFIG, null);
+
+				ServiceContext serviceContext = new ServiceContext();
+
+				serviceContext.setRequest(
+					mockLiferayResourceRequest.getHttpServletRequest());
+
+				ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+				try {
+					MockLiferayResourceResponse mockLiferayResourceResponse =
+						new MockLiferayResourceResponse();
+
+					_mvcResourceCommand.serveResource(
+						mockLiferayResourceRequest,
+						mockLiferayResourceResponse);
+
+					ByteArrayOutputStream byteArrayOutputStream =
+						(ByteArrayOutputStream)
+							mockLiferayResourceResponse.
+								getPortletOutputStream();
+
+					JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+						byteArrayOutputStream.toString());
+
+					Assert.assertNull(jsonObject.getJSONObject("context"));
+					Assert.assertTrue(jsonObject.has("error"));
+				}
+				finally {
+					ServiceContextThreadLocal.popServiceContext();
+				}
 			});
 	}
 

@@ -13,6 +13,7 @@ import com.liferay.analytics.reports.test.analytics.reports.info.item.MockObject
 import com.liferay.analytics.reports.test.analytics.reports.info.item.MockSuperClassObjectAnalyticsReportsInfoItem;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,14 @@ public class MockContextUtil {
 							return MockObject.class.getName();
 						}
 
+						@Override
+						public boolean hasPermission(
+							PermissionChecker permissionChecker,
+							MockObject mockObject, String actionId) {
+
+							return mockContext.hasViewPermission();
+						}
+
 					},
 					null));
 			serviceRegistrations.add(
@@ -79,6 +88,15 @@ public class MockContextUtil {
 						@Override
 						public String getClassName() {
 							return MockSuperClassObject.class.getName();
+						}
+
+						@Override
+						public boolean hasPermission(
+							PermissionChecker permissionChecker,
+							MockSuperClassObject mockSuperClassObject,
+							String actionId) {
+
+							return mockContext.hasViewPermission();
 						}
 
 					},
@@ -119,12 +137,17 @@ public class MockContextUtil {
 			return _mockSuperClassObjectAnalyticsReportsInfoItem;
 		}
 
+		public boolean hasViewPermission() {
+			return _viewPermission;
+		}
+
 		public static class Builder {
 
 			public MockContext build() {
 				return new MockContext(
 					_mockObjectAnalyticsReportsInfoItem,
-					_mockSuperClassObjectAnalyticsReportsInfoItem);
+					_mockSuperClassObjectAnalyticsReportsInfoItem,
+					_viewPermission);
 			}
 
 			public Builder mockObjectAnalyticsReportsInfoItem(
@@ -147,10 +170,17 @@ public class MockContextUtil {
 				return this;
 			}
 
+			public Builder viewPermission(boolean viewPermission) {
+				_viewPermission = viewPermission;
+
+				return this;
+			}
+
 			private AnalyticsReportsInfoItem<MockObject>
 				_mockObjectAnalyticsReportsInfoItem;
 			private AnalyticsReportsInfoItem<MockSuperClassObject>
 				_mockSuperClassObjectAnalyticsReportsInfoItem;
+			private boolean _viewPermission = true;
 
 		}
 
@@ -158,7 +188,8 @@ public class MockContextUtil {
 			AnalyticsReportsInfoItem<MockObject>
 				mockObjectAnalyticsReportsInfoItem,
 			AnalyticsReportsInfoItem<MockSuperClassObject>
-				mockSuperClassObjectAnalyticsReportsInfoItem) {
+				mockSuperClassObjectAnalyticsReportsInfoItem,
+			boolean viewPermission) {
 
 			if (mockObjectAnalyticsReportsInfoItem == null) {
 				_mockObjectAnalyticsReportsInfoItem =
@@ -179,12 +210,15 @@ public class MockContextUtil {
 				_mockSuperClassObjectAnalyticsReportsInfoItem =
 					mockSuperClassObjectAnalyticsReportsInfoItem;
 			}
+
+			_viewPermission = viewPermission;
 		}
 
 		private final AnalyticsReportsInfoItem<MockObject>
 			_mockObjectAnalyticsReportsInfoItem;
 		private final AnalyticsReportsInfoItem<MockSuperClassObject>
 			_mockSuperClassObjectAnalyticsReportsInfoItem;
+		private final boolean _viewPermission;
 
 	}
 
