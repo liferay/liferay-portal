@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
+import com.liferay.portal.kernel.exception.CompanyHomeURLException;
 import com.liferay.portal.kernel.exception.CompanyMaxUsersException;
 import com.liferay.portal.kernel.exception.CompanyMxException;
 import com.liferay.portal.kernel.exception.CompanyNameException;
@@ -1125,6 +1126,8 @@ public class CompanyLocalServiceTest {
 
 	@Test
 	public void testUpdateCompany() throws Exception {
+		_testUpdateCompanyHomeURL("/WEB-INF/web.xml", false);
+		_testUpdateCompanyHomeURL("/web/guest/home", true);
 		_testUpdateCompanyMaxUsers(-1);
 		_testUpdateCompanyMaxUsers(-100);
 		_testUpdateCompanyMaxUsers(0);
@@ -1589,6 +1592,32 @@ public class CompanyLocalServiceTest {
 		portalPreferences.resetValues(null);
 
 		LanguageUtil.resetAvailableLocales(companyId);
+	}
+
+	private void _testUpdateCompanyHomeURL(String homeURL, boolean valid)
+		throws Exception {
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId())) {
+
+			_company = _companyLocalService.updateCompany(
+				_company.getCompanyId(), _company.getVirtualHostname(),
+				_company.getMx(), homeURL, true, null, _company.getName(),
+				_company.getLegalName(), _company.getLegalId(),
+				_company.getLegalType(), _company.getSicCode(),
+				_company.getTickerSymbol(), _company.getIndustry(),
+				_company.getType(), _company.getSize());
+
+			Assert.assertTrue(valid);
+
+			_company = _companyLocalService.getCompany(_company.getCompanyId());
+
+			Assert.assertEquals(homeURL, _company.getHomeURL());
+		}
+		catch (CompanyHomeURLException companyHomeURLException) {
+			Assert.assertFalse(valid);
+		}
 	}
 
 	private void _testUpdateCompanyMaxUsers(int maxUsers) throws Exception {
