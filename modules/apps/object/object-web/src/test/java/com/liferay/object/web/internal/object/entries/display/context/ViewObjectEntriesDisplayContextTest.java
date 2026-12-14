@@ -46,6 +46,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -245,9 +246,10 @@ public class ViewObjectEntriesDisplayContextTest {
 		ObjectField objectField = Mockito.mock(ObjectField.class);
 
 		Mockito.when(
-			objectField.getBusinessType()
-		).thenReturn(
-			businessType
+			objectField.compareBusinessType(Mockito.anyString())
+		).thenAnswer(
+			invocationOnMock -> Objects.equals(
+				businessType, invocationOnMock.getArgument(0))
 		);
 
 		Mockito.when(

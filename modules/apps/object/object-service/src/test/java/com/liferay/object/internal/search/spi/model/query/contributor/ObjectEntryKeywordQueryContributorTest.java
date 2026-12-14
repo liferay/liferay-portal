@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 import org.junit.Assert;
@@ -277,6 +278,13 @@ public class ObjectEntryKeywordQueryContributorTest {
 		String businessType, String dbType, String name) {
 
 		ObjectField objectField = Mockito.mock(ObjectField.class);
+
+		Mockito.when(
+			objectField.compareBusinessType(Mockito.anyString())
+		).thenAnswer(
+			invocationOnMock -> Objects.equals(
+				businessType, invocationOnMock.getArgument(0))
+		);
 
 		Mockito.when(
 			objectField.getBusinessType()

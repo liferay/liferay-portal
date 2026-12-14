@@ -237,9 +237,10 @@ public class ObjectEntryDisplayContextImplTest {
 		ObjectField objectField = Mockito.mock(ObjectField.class);
 
 		Mockito.when(
-			objectField.getBusinessType()
+			objectField.compareBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_DATE)
 		).thenReturn(
-			ObjectFieldConstants.BUSINESS_TYPE_DATE
+			true
 		);
 
 		Mockito.when(
