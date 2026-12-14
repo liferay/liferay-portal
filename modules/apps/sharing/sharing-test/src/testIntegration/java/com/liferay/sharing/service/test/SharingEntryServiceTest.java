@@ -666,6 +666,7 @@ public class SharingEntryServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121052")
 	public void testGetSharingEntries() throws Exception {
 		_registerSharingPermissionChecker(SharingEntryAction.VIEW);
 
@@ -701,6 +702,26 @@ public class SharingEntryServiceTest {
 
 		Assert.assertEquals(
 			Arrays.asList(sharingEntry2, sharingEntry1), sharingEntries);
+
+		// Group administrator of another group
+
+		Group group = GroupTestUtil.addGroup();
+
+		User user3 = UserTestUtil.addGroupAdminUser(group);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user3)) {
+
+			AssertUtils.assertFailure(
+				PrincipalException.class,
+				StringBundler.concat(
+					"User ", user3.getUserId(),
+					" does not have permission to share ", _classNameId, " ",
+					_group.getGroupId()),
+				() -> _sharingEntryService.getSharingEntries(
+					_classNameId, _group.getGroupId(), group.getGroupId(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+		}
 	}
 
 	@Test
