@@ -52,8 +52,7 @@ public class ProductNavigationApplicationsMenuUpgradeStepRegistratorTest {
 	public void testUpgrade() throws Exception {
 		_addResourcePermissions(ApplicationsMenuPortletKeys.APPLICATIONS_HOME);
 		_addResourcePermissions(ApplicationsMenuPortletKeys.COMMERCE_HOME);
-		_addResourcePermissions(
-			ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME);
+		_addResourcePermissions(ApplicationsMenuPortletKeys.CONTROL_PANEL_HOME);
 
 		List<UpgradeStep> upgradeSteps = new ArrayList<>();
 
