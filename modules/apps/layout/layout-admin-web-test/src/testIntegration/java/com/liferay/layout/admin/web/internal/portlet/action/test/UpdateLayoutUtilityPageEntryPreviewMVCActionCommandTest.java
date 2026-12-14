@@ -75,6 +75,12 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
+		mockLiferayPortletActionRequest.addParameter(
+			"fileEntryId", String.valueOf(fileEntryId));
+		mockLiferayPortletActionRequest.addParameter(
+			"layoutUtilityPageEntryId",
+			String.valueOf(layoutUtilityPageEntryId));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -86,12 +92,6 @@ public class UpdateLayoutUtilityPageEntryPreviewMVCActionCommandTest {
 
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletActionRequest.addParameter(
-			"fileEntryId", String.valueOf(fileEntryId));
-		mockLiferayPortletActionRequest.addParameter(
-			"layoutUtilityPageEntryId",
-			String.valueOf(layoutUtilityPageEntryId));
 
 		return mockLiferayPortletActionRequest;
 	}
