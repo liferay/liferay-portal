@@ -249,7 +249,7 @@ test.describe('Selection Persistence', () => {
 					'Folder'
 				);
 			typeDocumentFacetCheckbox = await searchPage.getSearchFacetCheckbox(
-				/Document\s/,
+				/^Document(\s\(\d+\))?$/,
 				'Type'
 			);
 			userTestTestFacetCheckbox = await searchPage.getSearchFacetCheckbox(
