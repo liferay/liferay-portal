@@ -708,6 +708,7 @@ test(
 
 			await productFolderPage.expectRowActions(productTitle, [
 				'Edit',
+				'Generate Variants',
 				'Permissions',
 				'Delete',
 			]);
