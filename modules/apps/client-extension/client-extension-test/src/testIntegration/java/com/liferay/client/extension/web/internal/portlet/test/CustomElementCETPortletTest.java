@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -74,7 +73,6 @@ public class CustomElementCETPortletTest {
 	}
 
 	@Test
-	@TestInfo("LPD-119646")
 	public void testRender() throws Exception {
 		_clientExtensionEntry =
 			_clientExtensionEntryLocalService.addClientExtensionEntry(
@@ -141,7 +139,7 @@ public class CustomElementCETPortletTest {
 
 		Assert.assertTrue(
 			renderLayoutHTML.contains(" valid-name=\"" + value + "\""));
-		Assert.assertFalse(renderLayoutHTML.contains("name&lt;"));
+		Assert.assertFalse(renderLayoutHTML.contains("<b>name</b>"));
 		Assert.assertFalse(renderLayoutHTML.contains("onfocus"));
 		Assert.assertFalse(renderLayoutHTML.contains("x/y"));
 	}
