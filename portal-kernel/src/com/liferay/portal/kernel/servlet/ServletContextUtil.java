@@ -11,6 +11,8 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.internal.util.ContextResourcePathsUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.PortletBag;
 import com.liferay.portal.kernel.portlet.PortletBagPool;
@@ -36,6 +38,9 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
+
+import org.osgi.framework.Bundle;
+import org.osgi.framework.FrameworkUtil;
 
 /**
  * @author Brian Wing Shun Chan
@@ -150,6 +155,17 @@ public class ServletContextUtil {
 		}
 
 		return rootURI;
+	}
+
+	public static ServletContext getServletContext(Class<?> clazz) {
+		Snapshot<ServletContext> servletContextSnapshot =
+			_servletContextSnapshotClassValue.get(clazz);
+
+		if (servletContextSnapshot == null) {
+			return null;
+		}
+
+		return servletContextSnapshot.get();
 	}
 
 	public static ServletContext getServletContext(
@@ -334,5 +350,26 @@ public class ServletContextUtil {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ServletContextUtil.class);
+
+	private static final ClassValue<Snapshot<ServletContext>>
+		_servletContextSnapshotClassValue = new ClassValue<>() {
+
+			@Override
+			protected Snapshot<ServletContext> computeValue(Class<?> clazz) {
+				Bundle bundle = FrameworkUtil.getBundle(clazz);
+
+				if (bundle == null) {
+					return null;
+				}
+
+				String symbolicName = SystemBundleUtil.escapeFilterValue(
+					bundle.getSymbolicName());
+
+				return new Snapshot<>(
+					clazz, ServletContext.class,
+					"(osgi.web.symbolicname=" + symbolicName + ")");
+			}
+
+		};
 
 }

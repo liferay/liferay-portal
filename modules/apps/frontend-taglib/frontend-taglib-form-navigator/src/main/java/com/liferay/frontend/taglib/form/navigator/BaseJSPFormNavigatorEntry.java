@@ -21,6 +21,11 @@ public abstract class BaseJSPFormNavigatorEntry<T>
 	extends BaseFormNavigatorEntry<T> implements FormNavigatorEntry<T> {
 
 	@Override
+	public ServletContext getServletContext() {
+		return ServletContextUtil.getServletContext(getClass());
+	}
+
+	@Override
 	public void include(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)
