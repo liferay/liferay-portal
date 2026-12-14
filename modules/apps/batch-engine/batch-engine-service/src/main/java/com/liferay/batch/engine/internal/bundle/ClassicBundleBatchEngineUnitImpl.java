@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.liferay.batch.engine.unit.BatchEngineUnitConfiguration;
 import com.liferay.batch.engine.unit.BatchEngineUnitMetaInfo;
-import com.liferay.batch.engine.unit.BundleBatchEngineUnit;
 
 import java.io.IOException;
 import java.io.InputStream;

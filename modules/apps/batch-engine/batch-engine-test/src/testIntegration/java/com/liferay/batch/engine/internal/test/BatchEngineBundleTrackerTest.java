@@ -13,10 +13,9 @@ import com.liferay.batch.engine.BatchEngineTaskItemDelegateRegistry;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegateRegistry.BatchEngineTaskItemDelegateSafeCloseable;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
+import com.liferay.batch.engine.unit.BatchEngineUnit;
 import com.liferay.batch.engine.unit.BatchEngineUnitConfiguration;
-import com.liferay.batch.engine.unit.BatchEngineUnitMetaInfo;
 import com.liferay.batch.engine.unit.BatchEngineUnitReader;
-import com.liferay.batch.engine.unit.BundleBatchEngineUnit;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -40,6 +39,7 @@ import com.liferay.portal.kernel.test.util.ZipFileTestUtil;
 import com.liferay.portal.kernel.upgrade.util.UpgradeProcessUtil;
 import com.liferay.portal.kernel.util.ClassUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.zip.ZipWriter;
@@ -47,14 +47,16 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.tools.DBUpgrader;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serializable;
+
+import java.lang.reflect.InvocationTargetException;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -237,6 +239,31 @@ public class BatchEngineBundleTrackerTest {
 			batchEngineImportTask, batchEngineTaskItemDelegate);
 	}
 
+	private BatchEngineUnitConfiguration _getBatchEngineUnitConfiguration(
+			BatchEngineUnit batchEngineUnit, String dirName)
+		throws Exception {
+
+		BatchEngineUnitConfiguration batchEngineUnitConfiguration =
+			batchEngineUnit.getBatchEngineUnitConfiguration();
+
+		if (!StringUtil.startsWith(batchEngineUnit.getFileName(), dirName)) {
+			return batchEngineUnitConfiguration;
+		}
+
+		Map<String, Serializable> parameters =
+			batchEngineUnitConfiguration.getParameters();
+
+		if (parameters == null) {
+			parameters = new HashMap<>();
+		}
+
+		parameters.put("dataFileName", batchEngineUnit.getDataFileName());
+
+		batchEngineUnitConfiguration.setParameters(parameters);
+
+		return batchEngineUnitConfiguration;
+	}
+
 	private String _getDataFileName(
 		BatchEngineImportTask batchEngineImportTask) {
 
@@ -357,15 +384,7 @@ public class BatchEngineBundleTrackerTest {
 				BatchEngineUnitReader.class,
 				bundle -> TransformUtil.transform(
 					_batchEngineUnitReader.getBatchEngineUnits(bundle),
-					batchEngineUnit -> {
-						if (batchEngineUnit instanceof BundleBatchEngineUnit) {
-							return new BundleBatchEngineUnitWrapper(
-								(BundleBatchEngineUnit)batchEngineUnit,
-								dirName);
-						}
-
-						return batchEngineUnit;
-					}),
+					batchEngineUnit -> _wrap(batchEngineUnit, dirName)),
 				null);
 
 		_refreshBatchEngineBundleTracker();
@@ -420,6 +439,30 @@ public class BatchEngineBundleTrackerTest {
 			basePath, _bundle, new ZipWriter());
 	}
 
+	private BatchEngineUnit _wrap(
+		BatchEngineUnit batchEngineUnit, String dirName) {
+
+		Class<?> clazz = batchEngineUnit.getClass();
+
+		return (BatchEngineUnit)ProxyUtil.newProxyInstance(
+			clazz.getClassLoader(), clazz.getInterfaces(),
+			(proxy, method, args) -> {
+				if (Objects.equals(
+						method.getName(), "getBatchEngineUnitConfiguration")) {
+
+					return _getBatchEngineUnitConfiguration(
+						batchEngineUnit, dirName);
+				}
+
+				try {
+					return method.invoke(batchEngineUnit, args);
+				}
+				catch (InvocationTargetException invocationTargetException) {
+					throw invocationTargetException.getCause();
+				}
+			});
+	}
+
 	private static StopWatch _originalStopWatch;
 
 	@Inject
@@ -453,85 +496,5 @@ public class BatchEngineBundleTrackerTest {
 
 	@Inject
 	private UserLocalService _userLocalService;
-
-	private class BundleBatchEngineUnitWrapper
-		implements BundleBatchEngineUnit {
-
-		public BundleBatchEngineUnitWrapper(
-			BundleBatchEngineUnit bundleBatchEngineUnit, String dirName) {
-
-			_bundleBatchEngineUnit = bundleBatchEngineUnit;
-			_dirName = dirName;
-		}
-
-		@Override
-		public BatchEngineUnitConfiguration getBatchEngineUnitConfiguration()
-			throws IOException {
-
-			BatchEngineUnitConfiguration batchEngineUnitConfiguration =
-				_bundleBatchEngineUnit.getBatchEngineUnitConfiguration();
-
-			if (!StringUtil.startsWith(
-					_bundleBatchEngineUnit.getFileName(), _dirName)) {
-
-				return batchEngineUnitConfiguration;
-			}
-
-			Map<String, Serializable> parameters =
-				batchEngineUnitConfiguration.getParameters();
-
-			if (parameters == null) {
-				parameters = new HashMap<>();
-			}
-
-			parameters.put(
-				"dataFileName", _bundleBatchEngineUnit.getDataFileName());
-
-			batchEngineUnitConfiguration.setParameters(parameters);
-
-			return batchEngineUnitConfiguration;
-		}
-
-		@Override
-		public BatchEngineUnitMetaInfo getBatchEngineUnitMetaInfo()
-			throws IOException {
-
-			return _bundleBatchEngineUnit.getBatchEngineUnitMetaInfo();
-		}
-
-		@Override
-		public Bundle getBundle() {
-			return _bundleBatchEngineUnit.getBundle();
-		}
-
-		@Override
-		public InputStream getConfigurationInputStream() throws IOException {
-			return _bundleBatchEngineUnit.getConfigurationInputStream();
-		}
-
-		@Override
-		public String getDataFileName() {
-			return _bundleBatchEngineUnit.getDataFileName();
-		}
-
-		@Override
-		public InputStream getDataInputStream() throws IOException {
-			return _bundleBatchEngineUnit.getDataInputStream();
-		}
-
-		@Override
-		public String getFileName() {
-			return _bundleBatchEngineUnit.getFileName();
-		}
-
-		@Override
-		public boolean isValid() {
-			return _bundleBatchEngineUnit.isValid();
-		}
-
-		private final BundleBatchEngineUnit _bundleBatchEngineUnit;
-		private final String _dirName;
-
-	}
 
 }
