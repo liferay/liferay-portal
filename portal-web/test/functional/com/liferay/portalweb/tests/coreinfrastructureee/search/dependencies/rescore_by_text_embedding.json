@@ -1,0 +1,175 @@
+{
+	"description_i18n": {
+		"en_US": "rescore-by-text-embedding-description"
+	},
+	"elementDefinition": {
+		"category": "semantic search",
+		"configuration": {
+			"queryConfiguration": {
+				"queryEntries": [
+					{
+						"condition": {
+							"exists": {
+								"parameterName": "keywords"
+							}
+						},
+						"rescores": [
+							{
+								"query": {
+									"script_score": {
+										"boost": "${configuration.boost}",
+										"min_score": "${configuration.min_score}",
+										"query": {
+											"bool": {
+												"filter": [
+													{
+														"exists": {
+															"field": "text_embedding_${ml.text_embeddings.vector_dimensions}_${context.language_id}"
+														}
+													}
+												],
+												"must": [
+													{
+														"match_all": {
+														}
+													}
+												]
+											}
+										},
+										"script": {
+											"params": {
+												"query_vector": "${ml.text_embeddings.keywords_embedding}"
+											},
+											"source": "${configuration.vector_field_function}(params.query_vector, 'text_embedding_${ml.text_embeddings.vector_dimensions}_${context.language_id}') %2B 1"
+										}
+									}
+								},
+								"queryWeight": "${configuration.query_weight}",
+								"rescoreQueryWeight": "${configuration.rescore_query_weight}",
+								"scoreMode": "${configuration.score_mode}",
+								"windowSize": "${configuration.window_size}"
+							}
+						]
+					}
+				]
+			}
+		},
+		"icon": "custom-field",
+		"uiConfiguration": {
+			"fieldSets": [
+				{
+					"fields": [
+						{
+							"defaultValue": 10,
+							"label": "boost",
+							"name": "boost",
+							"type": "number",
+							"typeOptions": {
+								"min": 0
+							}
+						},
+						{
+							"defaultValue": "cosineSimilarity",
+							"helpText": "vector-field-function-field-help",
+							"label": "vector-field-function",
+							"name": "vector_field_function",
+							"type": "select",
+							"typeOptions": {
+								"nullable": false,
+								"options": [
+									{
+										"label": "Cosine Similarity",
+										"value": "cosineSimilarity"
+									},
+									{
+										"label": "Dot Product",
+										"value": "dotProduct"
+									}
+								]
+							}
+						},
+						{
+							"defaultValue": 1,
+							"helpText": "min-score-field-help",
+							"label": "min-score",
+							"name": "min_score",
+							"type": "number",
+							"typeOptions": {
+								"min": 0
+							}
+						},
+						{
+							"defaultValue": 0.01,
+							"helpText": "query-weight-field-help",
+							"label": "query-weight",
+							"name": "query_weight",
+							"type": "slider",
+							"typeOptions": {
+								"min": 0.01,
+								"step": 0.1
+							}
+						},
+						{
+							"defaultValue": 10,
+							"helpText": "rescore-query-weight-field-help",
+							"label": "rescore-query-weight",
+							"name": "rescore_query_weight",
+							"type": "slider",
+							"typeOptions": {
+								"min": 0.01,
+								"step": 0.1
+							}
+						},
+						{
+							"defaultValue": "avg",
+							"helpText": "score-mode-field-help",
+							"label": "score-mode",
+							"name": "score_mode",
+							"type": "select",
+							"typeOptions": {
+								"nullable": false,
+								"options": [
+									{
+										"label": "Average",
+										"value": "avg"
+									},
+									{
+										"label": "Max",
+										"value": "max"
+									},
+									{
+										"label": "Min",
+										"value": "min"
+									},
+									{
+										"label": "Multiply",
+										"value": "multiply"
+									},
+									{
+										"label": "Total",
+										"value": "total"
+									}
+								]
+							}
+						},
+						{
+							"defaultValue": 50,
+							"helpText": "rescore-window-size-field-help",
+							"label": "rescore-window-size",
+							"name": "window_size",
+							"type": "number",
+							"typeOptions": {
+								"min": 1
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"externalReferenceCode": "RESCORE_BY_TEXT_EMBEDDING",
+	"title_i18n": {
+		"en_US": "rescore-by-text-embedding"
+	},
+	"type": 0
+}

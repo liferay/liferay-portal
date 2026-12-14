@@ -247,8 +247,9 @@ definition {
 	@priority = 3
 	test AssertSearchUsingTxtaiWithTextEmbeddingElementHasNoError {
 		property custom.properties = "feature.flag.LPD-35013=true${line.separator}feature.flag.LPS-122920=true";
-		property custom.system.properties = "liferay.mode=test";
 		property txtai.enabled = "true";
+
+		Blueprints.createElementViaAPI(fileName = "rescore_by_text_embedding.json");
 
 		JSONWebcontent.addWebContent(
 			content = "",
@@ -328,8 +329,9 @@ definition {
 	@priority = 3
 	test AssertTxtaiWithTextEmbeddingElementAffectsBlueprintPreview {
 		property custom.properties = "feature.flag.LPD-35013=true${line.separator}feature.flag.LPS-122920=true";
-		property custom.system.properties = "liferay.mode=test";
 		property txtai.enabled = "true";
+
+		Blueprints.createElementViaAPI(fileName = "rescore_by_text_embedding.json");
 
 		JSONWebcontent.addWebContent(
 			content = "",

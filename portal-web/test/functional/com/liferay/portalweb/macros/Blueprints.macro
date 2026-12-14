@@ -134,6 +134,24 @@ definition {
 	}
 
 	@summary = "Default summary"
+	macro createElementViaAPI(fileName = null) {
+		Variables.assertDefined(parameterList = ${fileName});
+
+		var filePath = TestCase.getDependenciesDirPath(fileName = ${fileName});
+		var portalURL = JSONCompany.getPortalURL();
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${portalURL}/o/search-experiences-rest/v1.0/sxp-elements \
+				-H 'Content-Type: application/json' \
+				-u ${userLoginInfo} \
+				-d @${filePath}
+		''';
+
+		JSONCurlUtil.post(${curl});
+	}
+
+	@summary = "Default summary"
 	macro deleteEntry(title = null) {
 		Blueprints.gotoEntryMenuItem(
 			menuItem = "Delete",
