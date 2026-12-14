@@ -75,9 +75,6 @@ public class CMSSidebarUtil {
 					layout.getMasterLayoutPlid());
 
 		if (layoutPageTemplateEntry == null) {
-
-			// The page editor opens a draft of the master page itself.
-
 			layoutPageTemplateEntry =
 				layoutPageTemplateEntryLocalService.
 					fetchLayoutPageTemplateEntryByPlid(
