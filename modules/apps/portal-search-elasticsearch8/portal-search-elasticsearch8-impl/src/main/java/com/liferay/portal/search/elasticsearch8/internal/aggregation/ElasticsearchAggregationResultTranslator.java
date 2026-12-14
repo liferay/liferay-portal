@@ -129,7 +129,7 @@ import com.liferay.portal.search.aggregation.metrics.ValueCountAggregationResult
 import com.liferay.portal.search.aggregation.metrics.WeightedAvgAggregation;
 import com.liferay.portal.search.aggregation.metrics.WeightedAvgAggregationResult;
 import com.liferay.portal.search.aggregation.pipeline.PipelineAggregationResultTranslator;
-import com.liferay.portal.search.elasticsearch8.internal.hits.HitsMetadataTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.hits.HitsMetadataTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.util.ElasticsearchStringUtil;
 import com.liferay.portal.search.geolocation.GeoBuilders;
 import com.liferay.portal.search.geolocation.GeoLocationPoint;
@@ -144,19 +144,15 @@ public class ElasticsearchAggregationResultTranslator
 	implements AggregationResultTranslator, AggregationResultTranslatorFactory,
 			   PipelineAggregationResultTranslatorFactory {
 
-	public ElasticsearchAggregationResultTranslator(
-		Aggregate aggregate, HitsMetadataTranslator hitsMetadataTranslator) {
-
+	public ElasticsearchAggregationResultTranslator(Aggregate aggregate) {
 		_aggregate = aggregate;
-		_hitsMetadataTranslator = hitsMetadataTranslator;
 	}
 
 	@Override
 	public AggregationResultTranslator createAggregationResultTranslator(
 		Aggregate aggregate) {
 
-		return new ElasticsearchAggregationResultTranslator(
-			aggregate, _hitsMetadataTranslator);
+		return new ElasticsearchAggregationResultTranslator(aggregate);
 	}
 
 	@Override
@@ -730,7 +726,7 @@ public class ElasticsearchAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.topHits(
 			topHitsAggregation.getName(),
-			_hitsMetadataTranslator.translate(topHitsAggregate.hits()));
+			HitsMetadataTranslatorUtil.translate(topHitsAggregate.hits()));
 	}
 
 	@Override
@@ -885,6 +881,5 @@ public class ElasticsearchAggregationResultTranslator
 	}
 
 	private final Aggregate _aggregate;
-	private final HitsMetadataTranslator _hitsMetadataTranslator;
 
 }
