@@ -25,11 +25,8 @@ import com.liferay.object.internal.layout.tab.screen.navigation.entry.ObjectLayo
 import com.liferay.object.internal.notification.handler.ObjectDefinitionNotificationHandler;
 import com.liferay.object.internal.notification.term.contributor.ObjectDefinitionNotificationTermEvaluator;
 import com.liferay.object.internal.related.models.ObjectEntry1to1ObjectRelatedModelsPredicateProviderImpl;
-import com.liferay.object.internal.related.models.ObjectEntry1to1ObjectRelatedModelsProviderImpl;
 import com.liferay.object.internal.related.models.ObjectEntry1toMObjectRelatedModelsPredicateProviderImpl;
-import com.liferay.object.internal.related.models.ObjectEntry1toMObjectRelatedModelsProviderImpl;
 import com.liferay.object.internal.related.models.ObjectEntryMtoMObjectRelatedModelsPredicateProviderImpl;
-import com.liferay.object.internal.related.models.ObjectEntryMtoMObjectRelatedModelsProviderImpl;
 import com.liferay.object.internal.rest.context.path.RESTContextPathResolverImpl;
 import com.liferay.object.internal.search.spi.model.index.contributor.ObjectEntryModelDocumentContributor;
 import com.liferay.object.internal.search.spi.model.index.contributor.ObjectEntryModelIndexerWriterContributor;
@@ -51,7 +48,6 @@ import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectLayout;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.related.models.ObjectRelatedModelsPredicateProvider;
-import com.liferay.object.related.models.ObjectRelatedModelsProviderRegistryUtil;
 import com.liferay.object.rest.context.path.RESTContextPathResolver;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectActionLocalService;
@@ -441,23 +437,12 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 				UADExporter.class,
 				new ObjectEntryUADExporter(
 					objectDefinition, _objectEntryLocalService),
-				null),
-			ObjectRelatedModelsProviderRegistryUtil.register(
-				_bundleContext, objectDefinition,
-				new ObjectEntryMtoMObjectRelatedModelsProviderImpl(
-					objectDefinition, _objectEntryService,
-					_objectRelationshipLocalService)),
-			ObjectRelatedModelsProviderRegistryUtil.register(
-				_bundleContext, objectDefinition,
-				new ObjectEntry1toMObjectRelatedModelsProviderImpl(
-					objectDefinition, _objectEntryService,
-					_objectFieldLocalService, _objectRelationshipLocalService)),
-			ObjectRelatedModelsProviderRegistryUtil.register(
-				_bundleContext, objectDefinition,
-				new ObjectEntry1to1ObjectRelatedModelsProviderImpl(
-					objectDefinition, _objectEntryService,
-					_objectFieldLocalService,
-					_objectRelationshipLocalService)));
+				null));
+
+		serviceRegistrations.addAll(
+			InactiveObjectDefinitionDeployerUtil.deploy(
+				_bundleContext, _objectEntryService, _objectFieldLocalService,
+				_objectRelationshipLocalService, objectDefinition));
 
 		ConsumerSupplier<ModelResourcePermissionLogic<ObjectEntry>>
 			consumerSupplier = new ConsumerSupplier<>();
