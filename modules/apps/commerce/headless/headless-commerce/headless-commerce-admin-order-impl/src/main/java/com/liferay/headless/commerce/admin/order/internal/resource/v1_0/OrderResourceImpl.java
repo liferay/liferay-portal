@@ -837,6 +837,14 @@ public class OrderResourceImpl
 	private CommerceOrder _updateOrder(CommerceOrder commerceOrder, Order order)
 		throws Exception {
 
+		_commerceOrderModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(), commerceOrder,
+			ActionKeys.UPDATE);
+
+		_checkPortletResourcePermission(
+			commerceOrder,
+			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PRICES);
+
 		long billingAddressId = GetterUtil.getLong(order.getBillingAddressId());
 
 		if (billingAddressId == 0) {
