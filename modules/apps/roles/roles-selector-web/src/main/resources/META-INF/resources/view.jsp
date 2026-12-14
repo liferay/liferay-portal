@@ -24,18 +24,6 @@ if (group != null) {
 
 String groupDescriptiveName = group.getDescriptiveName(locale);
 
-long roleId = ParamUtil.getLong(request, "roleId");
-
-Role role = RoleLocalServiceUtil.fetchRole(roleId);
-
-if (role != null) {
-	String roleName = role.getName();
-
-	if (roleName.equals(RoleConstants.SITE_MEMBER)) {
-		throw new NoSuchRoleException();
-	}
-}
-
 int roleType = ParamUtil.getInteger(request, "roleType", RoleConstants.TYPE_SITE);
 
 Organization organization = null;
@@ -44,6 +32,14 @@ if (group.isOrganization()) {
 	roleType = RoleConstants.TYPE_ORGANIZATION;
 
 	organization = OrganizationLocalServiceUtil.getOrganization(group.getClassPK());
+}
+
+long roleId = ParamUtil.getLong(request, "roleId");
+
+Role role = RoleLocalServiceUtil.fetchRole(roleId);
+
+if ((role != null) && ((company.getCompanyId() != group.getCompanyId()) || (company.getCompanyId() != role.getCompanyId()) || (role.getType() != roleType) || ListUtil.isEmpty(UsersAdminUtil.filterGroupRoles(permissionChecker, group.getGroupId(), ListUtil.fromArray(role))))) {
+	throw new PrincipalException.MustHavePermission(permissionChecker, Role.class.getName(), roleId, ActionKeys.ASSIGN_MEMBERS);
 }
 
 String className = ParamUtil.getString(request, "className", User.class.getName());
