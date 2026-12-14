@@ -11,6 +11,7 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
 import com.liferay.frontend.data.set.renderer.FDSRenderer;
+import com.liferay.frontend.data.set.url.FDSAPIURLUtil;
 import com.liferay.info.constants.InfoDisplayWebKeys;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
@@ -183,7 +184,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 					fdsAPIURL, apiURLTokenMappingsJSONObject,
 					autoResolvedFDSAPIURL, httpServletRequest);
 
-			boolean tokensPresent = _hasTokens(fdsAPIURL);
+			boolean tokensPresent = FDSAPIURLUtil.hasTokens(fdsAPIURL);
 
 			String componentId = externalReferenceCode;
 
@@ -498,7 +499,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 
 			String value = entry.getValue();
 
-			if (!_hasTokens(value)) {
+			if (!FDSAPIURLUtil.hasTokens(value)) {
 				continue;
 			}
 
@@ -691,12 +692,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 
 		return !Objects.equals(
 			mappingJSONObject.getString("mappingMode"), "autoResolved");
-	}
-
-	private boolean _hasTokens(String apiURL) {
-		Matcher matcher = _pattern.matcher(apiURL);
-
-		return matcher.find();
 	}
 
 	private void _writeAutoResolvedTokenNames(
