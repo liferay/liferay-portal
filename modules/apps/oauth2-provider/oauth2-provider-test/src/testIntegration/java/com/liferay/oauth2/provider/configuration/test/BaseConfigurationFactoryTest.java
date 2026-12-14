@@ -438,7 +438,7 @@ public class BaseConfigurationFactoryTest {
 
 		User user = TestPropsValues.getUser();
 
-		OAuth2Application oAuth2Application =
+		_oAuth2Application =
 			_oAuth2ApplicationLocalService.addOrUpdateOAuth2Application(
 				_EXTERNAL_REFERENCE_CODE, user.getUserId(), user.getFullName(),
 				ListUtil.fromArray(GrantType.AUTHORIZATION_CODE),
@@ -469,13 +469,13 @@ public class BaseConfigurationFactoryTest {
 			try {
 				OAuth2Application currentOAuth2Application =
 					_oAuth2ApplicationLocalService.getOAuth2Application(
-						oAuth2Application.getOAuth2ApplicationId());
+						_oAuth2Application.getOAuth2ApplicationId());
 
 				Assert.assertEquals(
-					oAuth2Application.getAllowedGrantTypesList(),
+					_oAuth2Application.getAllowedGrantTypesList(),
 					currentOAuth2Application.getAllowedGrantTypesList());
 				Assert.assertEquals(
-					oAuth2Application.getClientProfile(),
+					_oAuth2Application.getClientProfile(),
 					currentOAuth2Application.getClientProfile());
 
 				List<LogEntry> logEntries = logCapture.getLogEntries();
@@ -485,7 +485,7 @@ public class BaseConfigurationFactoryTest {
 				Assert.assertEquals(
 					StringBundler.concat(
 						"OAuth 2 application ",
-						oAuth2Application.getOAuth2ApplicationId(),
+						_oAuth2Application.getOAuth2ApplicationId(),
 						" with external reference code ",
 						_EXTERNAL_REFERENCE_CODE,
 						" is not a headless server application"),
@@ -498,9 +498,6 @@ public class BaseConfigurationFactoryTest {
 				ConfigurationTestUtil.deleteConfiguration(configuration);
 			}
 		}
-
-		_oAuth2ApplicationLocalService.deleteOAuth2Application(
-			oAuth2Application.getOAuth2ApplicationId());
 	}
 
 	private void _testGetFactoryConfiguration(
@@ -549,6 +546,9 @@ public class BaseConfigurationFactoryTest {
 
 	@Inject
 	private LogReaderService _logReaderService;
+
+	@DeleteAfterTestRun
+	private OAuth2Application _oAuth2Application;
 
 	@Inject
 	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
