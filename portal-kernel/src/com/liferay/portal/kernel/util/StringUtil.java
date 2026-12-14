@@ -4128,7 +4128,7 @@ public class StringUtil {
 		int x = s.lastIndexOf(StringPool.OPEN_PARENTHESIS);
 		int y = s.lastIndexOf(StringPool.CLOSE_PARENTHESIS);
 
-		if ((x == -1) || (y == -1) || (x > y) ||
+		if ((x <= 0) || (y == -1) || (x > y) ||
 			!s.endsWith(StringPool.CLOSE_PARENTHESIS) ||
 			(s.charAt(x - 1) != CharPool.SPACE)) {
 
