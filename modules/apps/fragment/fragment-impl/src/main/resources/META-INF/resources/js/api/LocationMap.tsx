@@ -10,10 +10,11 @@ import React from 'react';
 import './LocationMap.scss';
 
 type Props = React.ComponentProps<typeof ObjectLocationMap> & {
+	displayAddress: boolean;
 	editMode: boolean;
 };
 
-export function LocationMap({editMode, ...props}: Props) {
+export function LocationMap({displayAddress, editMode, ...props}: Props) {
 	return (
 		<div className="d-flex flex-column h-100 location-map">
 			<div
@@ -27,7 +28,7 @@ export function LocationMap({editMode, ...props}: Props) {
 				<ObjectLocationMap {...props} />
 			</div>
 
-			{props.value.address && (
+			{displayAddress && props.value.address && (
 				<p className="mb-0 mt-2 text-secondary">
 					{props.value.address}
 				</p>

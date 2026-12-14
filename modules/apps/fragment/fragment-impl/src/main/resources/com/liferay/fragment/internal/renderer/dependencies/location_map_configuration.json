@@ -21,6 +21,15 @@
 		{
 			"fields": [
 				{
+					"defaultValue": true,
+					"label": "display-address",
+					"name": "displayAddress",
+					"type": "checkbox",
+					"typeOptions": {
+						"displayType": "toggle"
+					}
+				},
+				{
 					"defaultValue": false,
 					"label": "display-popover-on-hover",
 					"name": "displayPopoverOnHover",

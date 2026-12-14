@@ -223,6 +223,9 @@ public class LocationMapFragmentRenderer implements FragmentRenderer {
 					httpServletRequest, httpServletResponse));
 			componentTag.setProps(
 				HashMapBuilder.<String, Object>put(
+					"displayAddress",
+					configurationValuesJSONObject.getBoolean("displayAddress")
+				).put(
 					"editMode", fragmentRendererContext.isEditMode()
 				).put(
 					"googleMapsAPIKey",
