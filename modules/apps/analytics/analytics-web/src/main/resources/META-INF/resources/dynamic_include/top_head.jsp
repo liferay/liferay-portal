@@ -15,13 +15,13 @@
 	};
 
 	var analyticsClientChannelId =
-		'<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CHANNEL_ID) %>';
+		'<%= HtmlUtil.escapeJS((String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CHANNEL_ID)) %>';
 	var analyticsClientGroupIds =
 		<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_GROUP_IDS) %>;
 	var analyticsCookiesConsentMode =
 		<%= (boolean)request.getAttribute(AnalyticsWebKeys.ANALYTICS_COOKIES_EXPLICIT_CONSENT_MODE) %>;
 	var analyticsExternalReferenceCode =
-		'<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_EXTERNAL_REFERENCE_CODE) %>';
+		'<%= HtmlUtil.escapeJS((String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_EXTERNAL_REFERENCE_CODE)) %>';
 
 	// Snapshot the page title in the same script block that publishes
 	// themeDisplay, so both are refreshed at the same point of a SPA
