@@ -131,19 +131,6 @@ public class CommerceDiscountAccountRelLocalServiceWrapper
 			deleteCommerceDiscountAccountRel(commerceDiscountAccountRelId);
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	@Override
-	public void deleteCommerceDiscountAccountRelsBycommerceAccountId(
-		long commerceAccountId) {
-
-		_commerceDiscountAccountRelLocalService.
-			deleteCommerceDiscountAccountRelsBycommerceAccountId(
-				commerceAccountId);
-	}
-
 	@Override
 	public void deleteCommerceDiscountAccountRelsByCommerceDiscountId(
 			long commerceDiscountId)
@@ -466,4 +453,4 @@ public class CommerceDiscountAccountRelLocalServiceWrapper
 		_commerceDiscountAccountRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1771352188
+// LIFERAY-SERVICE-BUILDER-HASH:814159265

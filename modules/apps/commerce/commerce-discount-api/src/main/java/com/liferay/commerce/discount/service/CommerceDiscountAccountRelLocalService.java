@@ -126,13 +126,6 @@ public interface CommerceDiscountAccountRelLocalService
 			long commerceDiscountAccountRelId)
 		throws PortalException;
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public void deleteCommerceDiscountAccountRelsBycommerceAccountId(
-		long commerceAccountId);
-
 	public void deleteCommerceDiscountAccountRelsByCommerceDiscountId(
 			long commerceDiscountId)
 		throws PortalException;
@@ -326,4 +319,4 @@ public interface CommerceDiscountAccountRelLocalService
 		CommerceDiscountAccountRel commerceDiscountAccountRel);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1729810963
+// LIFERAY-SERVICE-BUILDER-HASH:1617106567

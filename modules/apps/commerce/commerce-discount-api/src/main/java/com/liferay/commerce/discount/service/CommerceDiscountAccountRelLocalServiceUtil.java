@@ -124,17 +124,6 @@ public class CommerceDiscountAccountRelLocalServiceUtil {
 			commerceDiscountAccountRelId);
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static void deleteCommerceDiscountAccountRelsBycommerceAccountId(
-		long commerceAccountId) {
-
-		getService().deleteCommerceDiscountAccountRelsBycommerceAccountId(
-			commerceAccountId);
-	}
-
 	public static void deleteCommerceDiscountAccountRelsByCommerceDiscountId(
 			long commerceDiscountId)
 		throws PortalException {
@@ -393,4 +382,4 @@ public class CommerceDiscountAccountRelLocalServiceUtil {
 			CommerceDiscountAccountRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2071525454
+// LIFERAY-SERVICE-BUILDER-HASH:557423353

@@ -325,14 +325,6 @@ public class CommerceDiscountRelLocalServiceUtil {
 	}
 
 	public static List<CommerceDiscountRel> getCommerceDiscountRels(
-		long commerceDiscountId, String className, int start, int end,
-		OrderByComparator<CommerceDiscountRel> orderByComparator) {
-
-		return getService().getCommerceDiscountRels(
-			commerceDiscountId, className, start, end, orderByComparator);
-	}
-
-	public static List<CommerceDiscountRel> getCommerceDiscountRels(
 		long commerceDiscountId, String className, long classPK) {
 
 		return getService().getCommerceDiscountRels(
@@ -454,4 +446,4 @@ public class CommerceDiscountRelLocalServiceUtil {
 			CommerceDiscountRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-439583391
+// LIFERAY-SERVICE-BUILDER-HASH:-294985345

@@ -383,19 +383,6 @@ public class CommerceDiscountRelLocalServiceWrapper
 	public java.util.List
 		<com.liferay.commerce.discount.model.CommerceDiscountRel>
 			getCommerceDiscountRels(
-				long commerceDiscountId, String className, int start, int end,
-				com.liferay.portal.kernel.util.OrderByComparator
-					<com.liferay.commerce.discount.model.CommerceDiscountRel>
-						orderByComparator) {
-
-		return _commerceDiscountRelLocalService.getCommerceDiscountRels(
-			commerceDiscountId, className, start, end, orderByComparator);
-	}
-
-	@Override
-	public java.util.List
-		<com.liferay.commerce.discount.model.CommerceDiscountRel>
-			getCommerceDiscountRels(
 				long commerceDiscountId, String className, long classPK) {
 
 		return _commerceDiscountRelLocalService.getCommerceDiscountRels(
@@ -554,4 +541,4 @@ public class CommerceDiscountRelLocalServiceWrapper
 	private CommerceDiscountRelLocalService _commerceDiscountRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1558458645
+// LIFERAY-SERVICE-BUILDER-HASH:2129504084
