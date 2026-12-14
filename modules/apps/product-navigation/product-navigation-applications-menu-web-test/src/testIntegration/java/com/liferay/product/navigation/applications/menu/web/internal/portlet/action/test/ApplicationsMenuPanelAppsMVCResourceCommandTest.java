@@ -119,6 +119,19 @@ public class ApplicationsMenuPanelAppsMVCResourceCommandTest {
 	}
 
 	@Test
+	public void testGetCMSJSONObject() throws Exception {
+		_setCompanyAdmin();
+
+		JSONObject jsonObject = ReflectionTestUtil.invoke(
+			_mvcResourceCommand, "_getCMSJSONObject",
+			new Class<?>[] {HttpServletRequest.class, ThemeDisplay.class},
+			_mockHttpServletRequest, _themeDisplay);
+
+		Assert.assertEquals("cms", jsonObject.getString("key"));
+		Assert.assertEquals("Content Hub", jsonObject.getString("label"));
+	}
+
+	@Test
 	public void testGetPanelCategoriesJSONArray() throws Exception {
 		_setCompanyAdmin();
 

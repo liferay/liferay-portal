@@ -247,7 +247,7 @@ public class ApplicationsMenuPanelAppsMVCResourceCommand
 		).put(
 			"key", "cms"
 		).put(
-			"label", LanguageUtil.get(httpServletRequest, "cms")
+			"label", LanguageUtil.get(httpServletRequest, "content-hub")
 		).put(
 			"logoURL",
 			StringBundler.concat(
