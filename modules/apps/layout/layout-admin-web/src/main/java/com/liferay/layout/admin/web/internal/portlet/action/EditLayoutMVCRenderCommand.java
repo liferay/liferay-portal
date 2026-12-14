@@ -9,7 +9,7 @@ import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 
@@ -40,7 +40,7 @@ public class EditLayoutMVCRenderCommand implements MVCRenderCommand {
 		try {
 			long selPlid = ParamUtil.getLong(renderRequest, "selPlid");
 
-			_layoutLocalService.getLayout(selPlid);
+			_layoutService.getLayout(selPlid);
 		}
 		catch (Exception exception) {
 			if (exception instanceof NoSuchLayoutException ||
@@ -58,6 +58,6 @@ public class EditLayoutMVCRenderCommand implements MVCRenderCommand {
 	}
 
 	@Reference
-	private LayoutLocalService _layoutLocalService;
+	private LayoutService _layoutService;
 
 }
