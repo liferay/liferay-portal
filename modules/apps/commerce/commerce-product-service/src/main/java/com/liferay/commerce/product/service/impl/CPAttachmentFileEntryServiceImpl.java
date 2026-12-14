@@ -412,10 +412,11 @@ public class CPAttachmentFileEntryServiceImpl
 			long classNameId, long classPK, String actionId)
 		throws PortalException {
 
-		long cpDefinitionClassNameId = _portal.getClassNameId(
-			CPDefinition.class);
-
-		if (classNameId == cpDefinitionClassNameId) {
+		if (classNameId == _portal.getClassNameId(AssetCategory.class)) {
+			AssetCategoryPermission.check(
+				getPermissionChecker(), classPK, actionId);
+		}
+		else if (classNameId == _portal.getClassNameId(CPDefinition.class)) {
 			_checkCommerceCatalog(classPK, actionId);
 		}
 	}
