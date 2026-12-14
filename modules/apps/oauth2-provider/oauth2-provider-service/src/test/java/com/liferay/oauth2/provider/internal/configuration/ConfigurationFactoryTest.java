@@ -304,53 +304,7 @@ public class ConfigurationFactoryTest {
 		Assert.assertTrue(_featuresList.contains("upstream.token.forwarding"));
 
 		_testActivateHeadlessServerConfigurationFactoryScopes();
-
-		Mockito.when(
-			_oAuth2Application.getClientProfile()
-		).thenReturn(
-			ClientProfile.WEB_APPLICATION.id()
-		);
-
-		Mockito.when(
-			_oAuth2ApplicationLocalService.
-				fetchOAuth2ApplicationByExternalReferenceCode(
-					_externalReferenceCode, _companyId)
-		).thenReturn(
-			_oAuth2Application
-		);
-
-		Mockito.clearInvocations(_oAuth2ApplicationLocalService);
-
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				OAuth2ProviderApplicationHeadlessServerConfigurationFactory.
-					class.getName(),
-				LoggerTestUtil.ERROR)) {
-
-			_activateHeadlessServerConfigurationFactory(
-				false, _scopeLocator, new String[0]);
-
-			List<LogEntry> logEntries = logCapture.getLogEntries();
-
-			LogEntry logEntry = logEntries.get(0);
-
-			Assert.assertEquals(
-				StringBundler.concat(
-					"OAuth 2 application ",
-					_oAuth2Application.getOAuth2ApplicationId(),
-					" with external reference code ", _externalReferenceCode,
-					" is not a headless server application"),
-				logEntry.getMessage());
-
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-		}
-
-		Mockito.verify(
-			_oAuth2ApplicationLocalService
-		).fetchOAuth2ApplicationByExternalReferenceCode(
-			_externalReferenceCode, _companyId
-		);
-
-		Mockito.verifyNoMoreInteractions(_oAuth2ApplicationLocalService);
+		_testActivateHeadlessServerConfigurationFactoryWithWebApplicationClientProfile();
 	}
 
 	@Test
@@ -604,6 +558,57 @@ public class ConfigurationFactoryTest {
 		).updateScopeAliases(
 			1, "UserName", 1, Arrays.asList(scopeAlias)
 		);
+	}
+
+	private void _testActivateHeadlessServerConfigurationFactoryWithWebApplicationClientProfile()
+		throws Exception {
+
+		Mockito.when(
+			_oAuth2Application.getClientProfile()
+		).thenReturn(
+			ClientProfile.WEB_APPLICATION.id()
+		);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.
+				fetchOAuth2ApplicationByExternalReferenceCode(
+					_externalReferenceCode, _companyId)
+		).thenReturn(
+			_oAuth2Application
+		);
+
+		Mockito.clearInvocations(_oAuth2ApplicationLocalService);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				OAuth2ProviderApplicationHeadlessServerConfigurationFactory.
+					class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_activateHeadlessServerConfigurationFactory(
+				false, _scopeLocator, new String[0]);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"OAuth 2 application ",
+					_oAuth2Application.getOAuth2ApplicationId(),
+					" with external reference code ", _externalReferenceCode,
+					" is not a headless server application"),
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Mockito.verify(
+			_oAuth2ApplicationLocalService
+		).fetchOAuth2ApplicationByExternalReferenceCode(
+			_externalReferenceCode, _companyId
+		);
+
+		Mockito.verifyNoMoreInteractions(_oAuth2ApplicationLocalService);
 	}
 
 	private Company _company;
