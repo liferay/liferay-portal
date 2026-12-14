@@ -6,11 +6,18 @@
 package com.liferay.object.web.internal.object.entries.scheduler.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.object.configuration.ObjectEntryScheduleConfiguration;
 import com.liferay.object.configuration.ObjectEntryVersionConfiguration;
 import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.exception.ObjectEntryExpirationDateException;
+import com.liferay.object.field.builder.AttachmentObjectFieldBuilder;
 import com.liferay.object.field.builder.TextObjectFieldBuilder;
+import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryVersion;
@@ -18,19 +25,24 @@ import com.liferay.object.related.models.test.util.ObjectEntryTestUtil;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryVersionLocalService;
+import com.liferay.object.service.test.util.ObjectFieldTestUtil;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.UserNotificationEvent;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
 import com.liferay.portal.kernel.scheduler.TimeUnit;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -229,27 +241,61 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 	public void testCheckObjectEntryDisplayDateWithObjectEntryVersioning()
 		throws Exception {
 
+		AssetVocabulary assetVocabulary = AssetTestUtil.addVocabulary(
+			TestPropsValues.getGroupId());
+
+		AssetCategory assetCategory = AssetTestUtil.addCategory(
+			TestPropsValues.getGroupId(), assetVocabulary.getVocabularyId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		serviceContext.setAssetCategoryIds(
+			new long[] {assetCategory.getCategoryId()});
+
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
 				false, false, true,
 				List.of(
-					new TextObjectFieldBuilder(
-					).userId(
-						TestPropsValues.getUserId()
+					new AttachmentObjectFieldBuilder(
 					).labelMap(
 						LocalizedMapUtil.getLocalizedMap(
 							RandomTestUtil.randomString())
 					).name(
-						_OBJECT_FIELD_NAME
+						_ATTACHMENT_OBJECT_FIELD_NAME
+					).objectFieldSettings(
+						List.of(
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.
+									NAME_ACCEPTED_FILE_EXTENSIONS
+							).value(
+								"txt"
+							).build(),
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.NAME_FILE_SOURCE
+							).value(
+								ObjectFieldSettingConstants.
+									VALUE_USER_COMPUTER_TO_DOCS_AND_MEDIA
+							).build(),
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE
+							).value(
+								"100"
+							).build())
 					).build()),
 				ObjectDefinitionConstants.SCOPE_COMPANY);
 
 		Date date = new Date();
+		FileEntry fileEntry = ObjectFieldTestUtil.addTempFileEntry(
+			RandomTestUtil.randomString() + ".txt", objectDefinition);
 
 		ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
-			0, objectDefinition.getObjectDefinitionId(),
+			0, objectDefinition.getObjectDefinitionId(), serviceContext,
 			HashMapBuilder.<String, Serializable>put(
-				_OBJECT_FIELD_NAME, RandomTestUtil.randomString()
+				_ATTACHMENT_OBJECT_FIELD_NAME, fileEntry.getFileEntryId()
 			).put(
 				"displayDate",
 				new Date(date.getTime() + TimeUnit.DAY.toMillis(1))
@@ -272,7 +318,13 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 		_updateDisplayDate(
 			new Date(date.getTime() - TimeUnit.DAY.toMillis(1)), objectEntry);
 
-		_jobExecutorUnsafeRunnable.run();
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser(), null)) {
+
+			_jobExecutorUnsafeRunnable.run();
+
+			Assert.assertNull(PermissionThreadLocal.getPermissionChecker());
+		}
 
 		objectEntry = _objectEntryLocalService.getObjectEntry(
 			objectEntry.getObjectEntryId());
@@ -289,10 +341,43 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 			WorkflowConstants.STATUS_APPROVED, objectEntryVersion.getStatus());
 		Assert.assertEquals(1, objectEntryVersion.getVersion());
 
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			objectEntryVersion.getContent());
+
+		JSONObject propertiesJSONObject = jsonObject.getJSONObject(
+			"properties");
+
+		JSONObject attachmentJSONObject = propertiesJSONObject.getJSONObject(
+			_ATTACHMENT_OBJECT_FIELD_NAME);
+
+		JSONObject linkJSONObject = attachmentJSONObject.getJSONObject("link");
+
+		String href = linkJSONObject.getString("href");
+
+		Assert.assertTrue(
+			href.contains(
+				"objectEntryExternalReferenceCode=" +
+					objectEntry.getExternalReferenceCode()));
+
+		JSONArray taxonomyCategoryBriefsJSONArray = jsonObject.getJSONArray(
+			"taxonomyCategoryBriefs");
+
+		JSONObject taxonomyCategoryBriefJSONObject =
+			taxonomyCategoryBriefsJSONArray.getJSONObject(0);
+
+		Assert.assertEquals(
+			assetCategory.getCategoryId(),
+			taxonomyCategoryBriefJSONObject.getLong("taxonomyCategoryId"));
+
+		Assert.assertEquals(
+			taxonomyCategoryBriefsJSONArray.toString(), 1,
+			taxonomyCategoryBriefsJSONArray.length());
+
 		Assert.assertEquals(
 			objectEntryVersions.toString(), 1, objectEntryVersions.size());
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+		_assetVocabularyLocalService.deleteVocabulary(assetVocabulary);
 	}
 
 	@Test
@@ -439,6 +524,54 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 			Assert.assertTrue(objectEntry1.isExpired());
 			Assert.assertTrue(objectEntry2.isExpired());
 		}
+	}
+
+	@Test
+	public void testCheckObjectEntryExpirationDateWithObjectEntryVersioning()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, true,
+				List.of(
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						_OBJECT_FIELD_NAME
+					).build()),
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
+			0, objectDefinition.getObjectDefinitionId(),
+			Collections.emptyMap());
+
+		Assert.assertTrue(objectEntry.isApproved());
+
+		_updateExpirationDate(new Date(), objectEntry);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser(), null)) {
+
+			_jobExecutorUnsafeRunnable.run();
+
+			Assert.assertNull(PermissionThreadLocal.getPermissionChecker());
+		}
+
+		objectEntry = _objectEntryLocalService.getObjectEntry(
+			objectEntry.getObjectEntryId());
+
+		Assert.assertTrue(objectEntry.isExpired());
+
+		ObjectEntryVersion objectEntryVersion =
+			_objectEntryVersionLocalService.getObjectEntryVersion(
+				objectEntry.getObjectEntryId(), objectEntry.getVersion());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_EXPIRED, objectEntryVersion.getStatus());
+
+		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
 	@Test
@@ -765,6 +898,9 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 			objectEntryVersion);
 	}
 
+	private static final String _ATTACHMENT_OBJECT_FIELD_NAME =
+		"a" + RandomTestUtil.randomString();
+
 	private static final String _OBJECT_FIELD_NAME =
 		"a" + RandomTestUtil.randomString();
 
@@ -778,6 +914,9 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 		filter = "component.name=com.liferay.object.web.internal.scheduler.CheckObjectEntrySchedulerJobConfiguration"
 	)
 	private static SchedulerJobConfiguration _schedulerJobConfiguration;
+
+	@Inject
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
