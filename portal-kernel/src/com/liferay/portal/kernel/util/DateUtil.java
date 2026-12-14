@@ -15,10 +15,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Brian Wing Shun Chan
@@ -281,6 +281,7 @@ public class DateUtil {
 		return dateFormat.parse(dateString);
 	}
 
-	private static final Map<Locale, Boolean> _formatAmPmMap = new HashMap<>();
+	private static final Map<Locale, Boolean> _formatAmPmMap =
+		new ConcurrentHashMap<>();
 
 }
