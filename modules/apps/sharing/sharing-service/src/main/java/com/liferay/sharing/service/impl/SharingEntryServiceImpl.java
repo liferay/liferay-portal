@@ -5,6 +5,8 @@
 
 package com.liferay.sharing.service.impl;
 
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -224,6 +226,13 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 			OrderByComparator<SharingEntry> orderByComparator)
 		throws PortalException {
 
+		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+			classNameId, classPK);
+
+		if (assetEntry != null) {
+			groupId = assetEntry.getGroupId();
+		}
+
 		sharingPermission.checkSharePermission(
 			getPermissionChecker(), classNameId, classPK, groupId);
 
@@ -321,5 +330,8 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 
 	@Reference
 	protected SharingPermission sharingPermission;
+
+	@Reference
+	private AssetEntryLocalService _assetEntryLocalService;
 
 }

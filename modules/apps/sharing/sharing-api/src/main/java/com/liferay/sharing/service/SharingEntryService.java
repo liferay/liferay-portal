@@ -181,4 +181,4 @@ public interface SharingEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-140366053
+// LIFERAY-SERVICE-BUILDER-HASH:-527446756
