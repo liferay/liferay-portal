@@ -4,11 +4,14 @@
  */
 
 import ClayButton from '@clayui/button';
-import {ClayCheckbox, ClayInput} from '@clayui/form';
-import ClayIcon from '@clayui/icon';
+import {ClayCheckbox} from '@clayui/form';
 import ClayLabel from '@clayui/label';
 import ClayModal, {useModal} from '@clayui/modal';
 import ClayTable from '@clayui/table';
+import {
+	SearchForm,
+	SearchResultsMessage,
+} from '@liferay/layout-js-components-web';
 import {sub} from 'frontend-js-web';
 import React, {useState} from 'react';
 
@@ -77,22 +80,16 @@ export default function AddFieldsModal({
 			</ClayModal.Header>
 
 			<ClayModal.Body>
-				<ClayInput.Group className="c-mb-3">
-					<ClayInput.GroupItem>
-						<ClayInput
-							aria-label={Liferay.Language.get('search')}
-							className="input-group-inset input-group-inset-after"
-							onChange={(event) => setSearch(event.target.value)}
-							placeholder={Liferay.Language.get('search')}
-							type="search"
-							value={search}
-						/>
+				<SearchForm
+					className="c-mb-3"
+					label={Liferay.Language.get('search-fields')}
+					onChange={setSearch}
+				/>
 
-						<ClayInput.GroupInsetItem after tag="span">
-							<ClayIcon symbol="search" />
-						</ClayInput.GroupInsetItem>
-					</ClayInput.GroupItem>
-				</ClayInput.Group>
+				<SearchResultsMessage
+					numberOfResults={filteredAvailableFields.length}
+					resultType={Liferay.Language.get('fields')}
+				/>
 
 				<ClayTable className="edit-folder-default-values-add-fields">
 					<ClayTable.Head>
