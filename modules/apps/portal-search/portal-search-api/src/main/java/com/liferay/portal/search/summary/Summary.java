@@ -75,10 +75,6 @@ public class Summary {
 			return this;
 		}
 
-		private String _buildContent() {
-			return _buildText(true, _content);
-		}
-
 		private String _buildText(boolean checkMaxLength, String text) {
 			if (Validator.isNull(text)) {
 				return StringPool.BLANK;
@@ -93,14 +89,11 @@ public class Summary {
 			}
 
 			if (_highlight) {
-				text = _highlight(text);
+				text = StringUtil.replace(
+					text, _HIGHLIGHT_TAGS, HighlightUtil.HIGHLIGHTS);
 			}
 
 			return text;
-		}
-
-		private String _buildTitle() {
-			return _buildText(false, _title);
 		}
 
 		private String _escape(String text) {
@@ -111,11 +104,6 @@ public class Summary {
 
 			return StringUtil.replace(
 				text, _ESCAPE_SAFE_HIGHLIGHTS, _HIGHLIGHT_TAGS);
-		}
-
-		private String _highlight(String text) {
-			return StringUtil.replace(
-				text, _HIGHLIGHT_TAGS, HighlightUtil.HIGHLIGHTS);
 		}
 
 		private String _shorten(int maxLength, String text) {
@@ -195,9 +183,9 @@ public class Summary {
 	}
 
 	private Summary(Builder builder) {
-		_content = builder._buildContent();
+		_content = builder._buildText(true, builder._content);
 		_locale = builder._locale;
-		_title = builder._buildTitle();
+		_title = builder._buildText(false, builder._title);
 	}
 
 	private final String _content;
