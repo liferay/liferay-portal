@@ -253,12 +253,10 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 						ObjectFieldValidationConstants.
 							BUSINESS_TYPE_LONG_VALUE_MAX + 1),
 					_createJSONObject(
-						"readOnlyText", "Text",
-						RandomTestUtil.randomString()),
+						"readOnlyText", "Text", RandomTestUtil.randomString()),
 					_createJSONObject("text", "Text", "Space text"),
 					_createJSONObject(
-						"uniqueText", "Text",
-						RandomTestUtil.randomString())),
+						"uniqueText", "Text", RandomTestUtil.randomString())),
 				_depotEntry, _filterFactory, TestPropsValues.getUserId());
 		}
 
