@@ -22,7 +22,7 @@ import com.liferay.portal.kernel.search.GeoDistanceSort;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.elasticsearch9.internal.geolocation.GeoTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.geolocation.GeoTranslatorUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -95,7 +95,7 @@ public class SortTranslator {
 		builder.location(
 			TransformUtil.transform(
 				geoDistanceSort.getGeoLocationPoints(),
-				_geoTranslator::translateGeoLocationPoint));
+				GeoTranslatorUtil::translateGeoLocationPoint));
 
 		if (geoDistanceSort.isReverse()) {
 			builder.order(SortOrder.Desc);
@@ -183,7 +183,5 @@ public class SortTranslator {
 	}
 
 	private static final String _SCORE_FIELD_NAME = "_score";
-
-	private final GeoTranslator _geoTranslator = new GeoTranslator();
 
 }

@@ -23,9 +23,9 @@ import com.liferay.portal.search.query.geolocation.GeoValidationMethod;
  * @author Michael C. Han
  * @author Petteri Karttunen
  */
-public class GeoTranslator {
+public class GeoTranslatorUtil {
 
-	public GeoBounds toGeoBounds(
+	public static GeoBounds toGeoBounds(
 		GeoLocationPoint topLeftGeoLocationPoint,
 		GeoLocationPoint bottomRightGeoLocationPoint) {
 
@@ -40,14 +40,14 @@ public class GeoTranslator {
 		return GeoBounds.of(geoBounds -> geoBounds.tlbr(tlbr));
 	}
 
-	public String toStringWithUnit(GeoDistance geoDistance) {
+	public static String toStringWithUnit(GeoDistance geoDistance) {
 		co.elastic.clients.elasticsearch._types.DistanceUnit distanceUnit =
 			translateDistanceUnit(geoDistance.getDistanceUnit());
 
 		return geoDistance.getDistance() + distanceUnit.jsonValue();
 	}
 
-	public co.elastic.clients.elasticsearch._types.DistanceUnit
+	public static co.elastic.clients.elasticsearch._types.DistanceUnit
 		translateDistanceUnit(DistanceUnit distanceUnit) {
 
 		if (distanceUnit == DistanceUnit.CENTIMETERS) {
@@ -82,7 +82,7 @@ public class GeoTranslator {
 			"Invalid distance unit: " + distanceUnit);
 	}
 
-	public co.elastic.clients.elasticsearch._types.GeoDistanceType
+	public static co.elastic.clients.elasticsearch._types.GeoDistanceType
 		translateGeoDistanceType(GeoDistanceType geoDistanceType) {
 
 		if (geoDistanceType == GeoDistanceType.ARC) {
@@ -97,7 +97,7 @@ public class GeoTranslator {
 			"Invalid geodistance type: " + geoDistanceType);
 	}
 
-	public GeoExecution translateGeoExecType(GeoExecType geoExecType) {
+	public static GeoExecution translateGeoExecType(GeoExecType geoExecType) {
 		if (geoExecType == GeoExecType.INDEXED) {
 			return GeoExecution.Indexed;
 		}
@@ -109,7 +109,7 @@ public class GeoTranslator {
 			"Invalid geoexec type " + geoExecType);
 	}
 
-	public GeoLocation translateGeoLocationPoint(
+	public static GeoLocation translateGeoLocationPoint(
 		com.liferay.portal.kernel.search.geolocation.GeoLocationPoint
 			geoLocationPoint) {
 
@@ -123,7 +123,7 @@ public class GeoTranslator {
 					))));
 	}
 
-	public GeoLocation translateGeoLocationPoint(
+	public static GeoLocation translateGeoLocationPoint(
 		GeoLocationPoint geoLocationPoint) {
 
 		if (geoLocationPoint.getGeoHash() != null) {
@@ -149,8 +149,10 @@ public class GeoTranslator {
 		throw new UnsupportedOperationException();
 	}
 
-	public co.elastic.clients.elasticsearch._types.query_dsl.GeoValidationMethod
-		translateGeoValidationMethod(GeoValidationMethod geoValidationMethod) {
+	public static
+		co.elastic.clients.elasticsearch._types.query_dsl.GeoValidationMethod
+			translateGeoValidationMethod(
+				GeoValidationMethod geoValidationMethod) {
 
 		if (geoValidationMethod == GeoValidationMethod.COERCE) {
 			return co.elastic.clients.elasticsearch._types.query_dsl.
