@@ -9,19 +9,26 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.exportimport.controller.PortletImportController;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataContextFactoryUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.PasswordPolicy;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.PasswordPolicyLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portlet.passwordpoliciesadmin.util.test.PasswordPolicyTestUtil;
 
 import jakarta.portlet.PortletPreferences;
 
@@ -53,10 +60,44 @@ public class PortletImportControllerTest {
 	}
 
 	@Test
+	public void testDeletePortletDataPortalLevel() throws Exception {
+		_passwordPolicy = PasswordPolicyTestUtil.addPasswordPolicy(
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		_deletePortletData(_group.getGroupId(), layout.getPlid());
+
+		Assert.assertNotNull(
+			_passwordPolicyLocalService.fetchPasswordPolicy(
+				_passwordPolicy.getPasswordPolicyId()));
+
+		Group companyGroup = _groupLocalService.getCompanyGroup(
+			_group.getCompanyId());
+
+		_deletePortletData(companyGroup.getGroupId(), layout.getPlid());
+
+		Assert.assertNull(
+			_passwordPolicyLocalService.fetchPasswordPolicy(
+				_passwordPolicy.getPasswordPolicyId()));
+	}
+
+	@Test
 	public void testImportServicePortletPreferences() throws Exception {
 		_testImportServicePortletPreferencesCompanyOwner();
 		_testImportServicePortletPreferencesGroupOwner();
 		_testImportServicePortletPreferencesUserOwner();
+	}
+
+	private void _deletePortletData(long groupId, long plid) throws Exception {
+		PortletDataContext portletDataContext =
+			PortletDataContextFactoryUtil.createPreparePortletDataContext(
+				_group.getCompanyId(), groupId, null, null);
+
+		portletDataContext.setPlid(plid);
+		portletDataContext.setPortletId(PortletKeys.PASSWORD_POLICIES_ADMIN);
+
+		_portletImportController.deletePortletData(portletDataContext);
 	}
 
 	private void _importServicePortletPreferences(
@@ -135,6 +176,15 @@ public class PortletImportControllerTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
+
+	@DeleteAfterTestRun
+	private PasswordPolicy _passwordPolicy;
+
+	@Inject
+	private PasswordPolicyLocalService _passwordPolicyLocalService;
 
 	private PortletDataContext _portletDataContext;
 

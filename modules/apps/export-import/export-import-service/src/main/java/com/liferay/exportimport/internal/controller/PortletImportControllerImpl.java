@@ -922,6 +922,19 @@ public class PortletImportControllerImpl implements PortletImportController {
 			return null;
 		}
 
+		if (portletDataHandler.isDataPortalLevel() && !group.isCompany()) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Do not delete portlet data for portlet ",
+						portletDataContext.getPortletId(),
+						" because the portlet data is portal level and the ",
+						"group is not the company group"));
+			}
+
+			return null;
+		}
+
 		if (_log.isDebugEnabled()) {
 			_log.debug(
 				"Deleting data for portlet " +
