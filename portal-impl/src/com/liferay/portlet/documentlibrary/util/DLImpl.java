@@ -763,6 +763,12 @@ public class DLImpl implements DL {
 
 	@Override
 	public boolean isValidVersion(String version) {
+		if ((version.indexOf(CharPool.BACK_SLASH) != -1) ||
+			(version.indexOf(CharPool.SLASH) != -1)) {
+
+			return false;
+		}
+
 		version = _stripVersionSuffix(version);
 
 		if (version.equals(DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION)) {

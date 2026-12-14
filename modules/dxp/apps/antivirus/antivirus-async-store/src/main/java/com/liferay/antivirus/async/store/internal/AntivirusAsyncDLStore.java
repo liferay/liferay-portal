@@ -349,6 +349,9 @@ public class AntivirusAsyncDLStore implements DLStore {
 			String fromVersionLabel, String toVersionLabel)
 		throws PortalException {
 
+		_validate(fileName, null, null, false, fromVersionLabel);
+		_validate(fileName, null, null, false, toVersionLabel);
+
 		InputStream inputStream = _store.getFileAsStream(
 			companyId, repositoryId, fileName, fromVersionLabel);
 
