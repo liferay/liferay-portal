@@ -1,8 +1,57 @@
-<svg fill="none" height="300" viewBox="0 0 200 150" width="400" xmlns="http://www.w3.org/2000/svg">
+<svg fill="none" height="150" viewBox="0 0 200 150" width="200" xmlns="http://www.w3.org/2000/svg">
 	<rect fill="white" height="150" width="200" />
-	<rect fill="#F1F2F5" height="66" rx="4" stroke="#CDCED9" width="107" x="46.5" y="30.5" />
-	<path d="M100 48C95.6 48 92 51.6 92 56C92 62 100 71 100 71C100 71 108 62 108 56C108 51.6 104.4 48 100 48Z" fill="#0B5FFF" />
-	<circle cx="100" cy="56" fill="white" r="3" />
-	<rect fill="white" height="17" rx="3.5" stroke="#0B5FFF" width="107" x="46.5" y="103.5" />
-	<rect fill="#CDCED9" height="4" rx="2" width="52" x="53" y="110" />
+	<g filter="url(#filter0_d_49_7088)">
+		<rect fill="#B3CDFF" height="66" rx="4" width="108" x="46" y="33" />
+		<rect height="69" rx="5.5" stroke="#0B5FFF" stroke-opacity="0.4" stroke-width="3" width="111" x="44.5" y="31.5" />
+	</g>
+	<mask height="66" id="mask0_49_7088" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="108" x="46" y="33">
+		<rect fill="#B3CDFF" height="66" rx="4" width="108" x="46" y="33" />
+	</mask>
+	<g mask="url(#mask0_49_7088)">
+		<rect fill="#F0F5FF" height="27.8729" rx="1" transform="rotate(-12.5498 71.6118 67.9077)" width="28.6693" x="71.6118" y="67.9077" />
+		<rect fill="#F0F5FF" height="27.8729" rx="1" transform="rotate(-12.5498 114 101.034)" width="27.77" x="114" y="101.034" />
+		<rect fill="#F0F5FF" height="27.8729" rx="1" transform="rotate(-12.5498 145 94.0337)" width="27.77" x="145" y="94.0337" />
+		<rect fill="#F0F5FF" height="27.8729" rx="1" transform="rotate(-12.5498 38.1861 75.3486)" width="31.2107" x="38.1861" y="75.3486" />
+		<rect fill="#F0F5FF" height="14.3346" rx="1" transform="rotate(-12.5498 101.489 40.8608)" width="56.5422" x="101.489" y="40.8608" />
+		<rect fill="#F0F5FF" height="14.3346" rx="1" transform="rotate(-12.5498 97.855 23.6489)" width="56.5422" x="97.855" y="23.6489" />
+		<path d="M90.66 26.1379C91.1989 26.0179 91.7332 26.3578 91.8534 26.8967L98.1674 55.261C98.2874 55.8001 97.9477 56.3344 97.4086 56.4544L37.9509 69.6901C37.4118 69.8101 36.8775 69.4703 36.7575 68.9312L34.0775 56.8919C33.9575 56.3529 34.2972 55.8186 34.8363 55.6986L67.2861 48.475L63.8694 33.1261C63.7496 32.5872 64.0892 32.0527 64.6282 31.9327L90.66 26.1379Z" fill="#F0F5FF" />
+		<rect fill="#B3CDFF" height="24.5245" rx="1" transform="rotate(-12.5498 32 31.7485)" width="31.0584" x="32" y="31.7485" />
+		<rect fill="#F0F5FF" height="6.37095" rx="1" transform="rotate(-12.5498 45 104.67)" width="62.9132" x="45" y="104.67" />
+		<rect fill="#F0F5FF" height="38.2257" rx="1" transform="rotate(-12.5498 105.815 60.2939)" width="16.7238" x="105.815" y="60.2939" />
+		<rect fill="#F0F5FF" height="38.2257" rx="1" transform="rotate(-12.5498 125.248 55.9683)" width="16.7238" x="125.248" y="55.9683" />
+		<rect fill="#F0F5FF" height="38.2257" rx="1" transform="rotate(-12.5498 144.682 51.6421)" width="16.7238" x="144.682" y="51.6421" />
+		<rect fill="#F0F5FF" height="24.5245" rx="1" transform="rotate(-12.5498 28.0122 29.6445)" width="31.0584" x="28.0122" y="29.6445" />
+	</g>
+	<mask height="17" id="mask1_49_7088" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="12" x="94" y="57">
+		<path d="M94 63.978C94 67.2999 97 70.9936 100 73.9999C103 70.9936 106 67.2999 106 63.978C106 55.9436 94 56.0686 94 63.978ZM97 63.978C97 60.0436 103 60.0811 103 63.978C103 67.853 97 67.953 97 63.978Z" fill="black" />
+	</mask>
+	<g mask="url(#mask1_49_7088)">
+		<rect fill="#5791FF" height="16" width="16" x="92" y="58" />
+	</g>
+	<circle cx="100" cy="64" fill="white" r="3" />
+	<g filter="url(#filter1_d_49_7088)">
+		<rect fill="white" height="18" rx="4" stroke="#0B5FFF" stroke-opacity="0.4" stroke-width="6" width="108" x="46" y="109" />
+	</g>
+	<rect fill="white" height="17" rx="3.5" stroke="#0B5FFF" width="107" x="46.5" y="109.5" />
+	<rect fill="#0B5FFF" height="3" width="36" x="46" y="22" />
+	<defs>
+		<filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="88" id="filter0_d_49_7088" width="130" x="35" y="26">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feColorMatrix in="SourceAlpha" result="hardAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
+			<feOffset dy="4" />
+			<feGaussianBlur stdDeviation="4" />
+			<feColorMatrix type="matrix" values="0 0 0 0 0.152941 0 0 0 0 0.156863 0 0 0 0 0.2 0 0 0 0.12 0" />
+			<feBlend in2="BackgroundImageFix" mode="normal" result="effect1_dropShadow_49_7088" />
+			<feBlend in="SourceGraphic" in2="effect1_dropShadow_49_7088" mode="normal" result="shape" />
+		</filter>
+		<filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="40" id="filter1_d_49_7088" width="130" x="35" y="102">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feColorMatrix in="SourceAlpha" result="hardAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
+			<feOffset dy="4" />
+			<feGaussianBlur stdDeviation="4" />
+			<feColorMatrix type="matrix" values="0 0 0 0 0.152941 0 0 0 0 0.156863 0 0 0 0 0.2 0 0 0 0.12 0" />
+			<feBlend in2="BackgroundImageFix" mode="normal" result="effect1_dropShadow_49_7088" />
+			<feBlend in="SourceGraphic" in2="effect1_dropShadow_49_7088" mode="normal" result="shape" />
+		</filter>
+	</defs>
 </svg>
