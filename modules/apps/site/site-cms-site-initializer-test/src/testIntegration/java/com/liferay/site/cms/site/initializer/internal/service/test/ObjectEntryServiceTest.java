@@ -13,15 +13,20 @@ import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.notification.model.NotificationQueueEntry;
 import com.liferay.notification.service.NotificationQueueEntryLocalService;
 import com.liferay.object.action.util.ObjectActionThreadLocal;
+import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.exception.ObjectEntryValuesException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
+import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -44,17 +49,20 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.site.cms.site.initializer.util.CMSDefaultPermissionUtil;
 import com.liferay.subscription.model.Subscription;
 import com.liferay.subscription.service.SubscriptionLocalService;
 
 import java.io.Serializable;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 import org.junit.runner.RunWith;
 
 /**
@@ -71,17 +79,101 @@ public class ObjectEntryServiceTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
+	@TestInfo("LPD-119797")
+	public void testAddOrUpdateObjectEntry() throws Exception {
+		DepotEntry depotEntry1 = _addDepotEntry();
+
+		ObjectEntry objectEntry = _getObjectEntry(depotEntry1);
+
+		_setUser(_addUser(depotEntry1));
+
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		_objectEntryService.addOrUpdateObjectEntry(
+			objectEntry.getExternalReferenceCode(), objectEntry.getGroupId(),
+			objectEntry.getObjectDefinitionId(),
+			objectEntry.getObjectEntryFolderId(), values,
+			ServiceContextTestUtil.getServiceContext());
+
+		DepotEntry depotEntry2 = _addDepotEntry();
+
+		Group group = depotEntry2.getGroup();
+
+		values.put(
+			"classExternalReferenceCode", group.getExternalReferenceCode());
+
+		_assertInvalidValue(
+			"classExternalReferenceCode",
+			() -> _objectEntryService.addOrUpdateObjectEntry(
+				objectEntry.getExternalReferenceCode(),
+				objectEntry.getGroupId(), objectEntry.getObjectDefinitionId(),
+				objectEntry.getObjectEntryFolderId(), values,
+				ServiceContextTestUtil.getServiceContext()));
+	}
+
+	@Test
+	@TestInfo("LPD-119797")
+	public void testPartialUpdateObjectEntry() throws Exception {
+		DepotEntry depotEntry1 = _addDepotEntry();
+
+		ObjectEntry objectEntry = _getObjectEntry(depotEntry1);
+
+		_setUser(_addUser(depotEntry1));
+
+		_objectEntryService.partialUpdateObjectEntry(
+			objectEntry.getObjectEntryId(),
+			objectEntry.getObjectEntryFolderId(),
+			HashMapBuilder.<String, Serializable>put(
+				"defaultPermissions",
+				() -> {
+					Map<String, Serializable> values = objectEntry.getValues();
+
+					return values.get("defaultPermissions");
+				}
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		_assertInvalidValue(
+			"className",
+			() -> _objectEntryService.partialUpdateObjectEntry(
+				objectEntry.getObjectEntryId(),
+				objectEntry.getObjectEntryFolderId(),
+				HashMapBuilder.<String, Serializable>put(
+					"className", ObjectEntryFolder.class.getName()
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+
+		DepotEntry depotEntry2 = _addDepotEntry();
+
+		_assertInvalidValue(
+			"classExternalReferenceCode",
+			() -> _objectEntryService.partialUpdateObjectEntry(
+				objectEntry.getObjectEntryId(),
+				objectEntry.getObjectEntryFolderId(),
+				HashMapBuilder.<String, Serializable>put(
+					"classExternalReferenceCode",
+					() -> {
+						Group group = depotEntry2.getGroup();
+
+						return group.getExternalReferenceCode();
+					}
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+		_assertInvalidValue(
+			"depotGroupId",
+			() -> _objectEntryService.partialUpdateObjectEntry(
+				objectEntry.getObjectEntryId(),
+				objectEntry.getObjectEntryFolderId(),
+				HashMapBuilder.<String, Serializable>put(
+					"depotGroupId", depotEntry2.getGroupId()
+				).build(),
+				ServiceContextTestUtil.getServiceContext()));
+	}
+
+	@Test
 	@TestInfo("LPD-118210")
 	public void testSubscribeObjectEntry() throws Exception {
-		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			HashMapBuilder.put(
-				LocaleUtil.getDefault(), RandomTestUtil.randomString()
-			).build(),
-			HashMapBuilder.put(
-				LocaleUtil.getDefault(), RandomTestUtil.randomString()
-			).build(),
-			DepotConstants.TYPE_SPACE,
-			ServiceContextTestUtil.getServiceContext());
+		DepotEntry depotEntry = _addDepotEntry();
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
@@ -200,6 +292,82 @@ public class ObjectEntryServiceTest {
 		Assert.assertEquals(user2.getUserId(), mustHavePermission.userId);
 	}
 
+	@Test
+	@TestInfo("LPD-119797")
+	public void testUpdateObjectEntry() throws Exception {
+		DepotEntry depotEntry1 = _addDepotEntry();
+
+		ObjectEntry objectEntry = _getObjectEntry(depotEntry1);
+
+		_setUser(_addUser(depotEntry1));
+
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		_objectEntryService.updateObjectEntry(
+			objectEntry.getObjectEntryId(),
+			objectEntry.getObjectEntryFolderId(), values,
+			ServiceContextTestUtil.getServiceContext());
+
+		DepotEntry depotEntry2 = _addDepotEntry();
+
+		values.put("depotGroupId", depotEntry2.getGroupId());
+
+		_assertInvalidValue(
+			"depotGroupId",
+			() -> _objectEntryService.updateObjectEntry(
+				objectEntry.getObjectEntryId(),
+				objectEntry.getObjectEntryFolderId(), values,
+				ServiceContextTestUtil.getServiceContext()));
+	}
+
+	private DepotEntry _addDepotEntry() throws Exception {
+		return _depotEntryLocalService.addDepotEntry(
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			DepotConstants.TYPE_SPACE,
+			ServiceContextTestUtil.getServiceContext());
+	}
+
+	private User _addUser(DepotEntry depotEntry) throws Exception {
+		User user = UserTestUtil.addUser();
+
+		Role role = _roleLocalService.getRole(
+			depotEntry.getCompanyId(),
+			DepotRolesConstants.ASSET_LIBRARY_ADMINISTRATOR);
+
+		_userGroupRoleLocalService.addUserGroupRoles(
+			user.getUserId(), depotEntry.getGroupId(),
+			new long[] {role.getRoleId()});
+
+		return user;
+	}
+
+	private void _assertInvalidValue(
+		String objectFieldName, ThrowingRunnable throwingRunnable) {
+
+		ObjectEntryValuesException.InvalidValue invalidValue =
+			Assert.assertThrows(
+				ObjectEntryValuesException.InvalidValue.class,
+				throwingRunnable);
+
+		Assert.assertEquals(objectFieldName, invalidValue.getObjectFieldName());
+	}
+
+	private ObjectEntry _getObjectEntry(DepotEntry depotEntry)
+		throws Exception {
+
+		Group group = depotEntry.getGroup();
+
+		return CMSDefaultPermissionUtil.fetchObjectEntry(
+			depotEntry.getCompanyId(), TestPropsValues.getUserId(),
+			group.getExternalReferenceCode(), DepotEntry.class.getName(),
+			_filterFactory);
+	}
+
 	private void _setUser(User user) throws Exception {
 		PermissionThreadLocal.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(user));
@@ -236,6 +404,11 @@ public class ObjectEntryServiceTest {
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject(
+		filter = "filter.factory.key=" + ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT
+	)
+	private FilterFactory<Predicate> _filterFactory;
 
 	@Inject
 	private NotificationQueueEntryLocalService
