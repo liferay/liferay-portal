@@ -64,6 +64,12 @@ tests:
             autoscaling.enabled: true
             licensing.enabled: true
     -   asserts:
+            -   notExists:
+                    path: metadata.annotations["licensing.liferay.com/online-activation-workflow-template"]
+        it: Names no workflow template unless the online activation workflow is enabled
+        set:
+            licensing.enabled: true
+    -   asserts:
             -   equal:
                     path: spec.dxpVersion
                     value: 2026.q3.0
@@ -91,6 +97,15 @@ tests:
             licensing.enabled: true
             licensing.offline: true
             licensing.offlineActivationBundle: activation-bundle.zip
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["licensing.liferay.com/online-activation-workflow-template"]
+                    value: custom-workflow-template
+        it: Names the workflow template DXP submits for online activation
+        set:
+            licensing.enabled: true
+            licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.workflowTemplateName: custom-workflow-template
     -   asserts:
             -   equal:
                     path: spec.desiredReplicas

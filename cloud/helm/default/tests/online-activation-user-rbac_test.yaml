@@ -75,6 +75,13 @@ tests:
     -   asserts:
             -   hasDocuments:
                     count: 0
+        it: Omits the login identity unless user access is enabled
+        set:
+            licensing.enabled: true
+            licensing.onlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
         it: Omits the login identity when licensing is disabled
         set:
             licensing.enabled: false

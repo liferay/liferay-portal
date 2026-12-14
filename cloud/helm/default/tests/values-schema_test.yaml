@@ -22,6 +22,7 @@ tests:
                     serviceAccountName: service-account
                     ttlSecondsAfterCompletion: 0
                     userAccess:
+                        enabled: true
                         roleName: user-role
                         serviceAccountName: user-service-account
                         tokenSecretName: user-token
@@ -48,6 +49,14 @@ tests:
         set:
             licensing.enabled: true
             licensing.onlineActivationWorkflow.enabled: "yes"
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: licensing.onlineActivationWorkflow.userAccess.enabled
+        it: Rejects a non-boolean user access switch
+        set:
+            licensing.enabled: true
+            licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: "yes"
     -   asserts:
             -   failedTemplate:
                     errorPattern: licensing.syncInterval
