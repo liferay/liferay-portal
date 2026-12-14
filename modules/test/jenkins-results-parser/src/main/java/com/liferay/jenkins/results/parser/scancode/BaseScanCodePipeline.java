@@ -215,9 +215,7 @@ public abstract class BaseScanCodePipeline implements ScanCodePipeline {
 			}
 		}
 
-		String tarGzName = _projectNameFromURL + ".tar.gz";
-
-		File resultsTarGzFile = new File(tarGzName);
+		File resultsTarGzFile = new File(_resolveResultsTarGzName());
 
 		JenkinsResultsParserUtil.tarGzip(
 			new File(scanCodeResultsDir), resultsTarGzFile);
@@ -325,6 +323,14 @@ public abstract class BaseScanCodePipeline implements ScanCodePipeline {
 			exception.printStackTrace();
 		}
 
+		return null;
+	}
+
+	public String getSBOMFileName() {
+		return null;
+	}
+
+	public String getSBOMType() {
 		return null;
 	}
 
@@ -453,8 +459,13 @@ public abstract class BaseScanCodePipeline implements ScanCodePipeline {
 			sb.append("https://scancode-results.liferay.com/inbox/" + fileName);
 
 			sb.append("|");
-			sb.append(_projectNameFromURL + ".tar.gz");
+			sb.append(fileName);
 			sb.append(">");
+		}
+
+		if (_sbomMessage != null) {
+			sb.append("\n*Release SBOM:* ");
+			sb.append(_sbomMessage);
 		}
 
 		NotificationUtil.sendSlackNotification(
@@ -629,6 +640,46 @@ public abstract class BaseScanCodePipeline implements ScanCodePipeline {
 		return false;
 	}
 
+	private String _resolveResultsTarGzName() {
+		String resultsTarGzName = _projectNameFromURL + ".tar.gz";
+
+		if (getSBOMType() == null) {
+			return resultsTarGzName;
+		}
+
+		if (hasFailedScan()) {
+			_sbomMessage = "SBOM was not published because the scan failed";
+
+			return resultsTarGzName;
+		}
+
+		if (_hasErrors()) {
+			_sbomMessage = "SBOM was not published because the scan has errors";
+
+			return resultsTarGzName;
+		}
+
+		try {
+			String sbomFileName = getSBOMFileName();
+
+			if (sbomFileName != null) {
+				return sbomFileName;
+			}
+
+			_sbomMessage =
+				"SBOM was not published because the version is not a " +
+					"supported release";
+		}
+		catch (Exception exception) {
+			exception.printStackTrace();
+
+			_sbomMessage =
+				"SBOM was not published because of an unexpected error";
+		}
+
+		return resultsTarGzName;
+	}
+
 	private static final String _API_KEY;
 
 	private static final String _API_URL =
@@ -672,6 +723,7 @@ public abstract class BaseScanCodePipeline implements ScanCodePipeline {
 	private final List<String> _projectStatuses = new ArrayList<>();
 	private String _projectURL;
 	private final String _releaseBuildURL;
+	private String _sbomMessage;
 	private final SimpleDateFormat _simpleDateFormat = new SimpleDateFormat(
 		"MMM d yy HH:mm:ss");
 

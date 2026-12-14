@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.json.JSONObject;
 
@@ -98,6 +100,27 @@ public class MapDevelopToDeployScanCodePipeline extends BaseScanCodePipeline {
 		return sb.toString();
 	}
 
+	@Override
+	public String getSBOMFileName() {
+		Matcher matcher = _tomcatProfilePattern.matcher(
+			JenkinsResultsParserUtil.getBuildParameter(
+				_buildURL, "TEST_PORTAL_RELEASE_TOMCAT_URL"));
+
+		if (!matcher.find()) {
+			return null;
+		}
+
+		return ScanCodeSBOMUtil.getSBOMFileName(
+			matcher.group("profile"), getSBOMType(),
+			JenkinsResultsParserUtil.getBuildParameter(
+				_buildURL, "TEST_PORTAL_RELEASE_VERSION"));
+	}
+
+	@Override
+	public String getSBOMType() {
+		return "bundle";
+	}
+
 	public String getTomcatURL() {
 		String tomcatURL = JenkinsResultsParserUtil.getBuildParameter(
 			_buildURL, "TEST_PORTAL_RELEASE_TOMCAT_URL");
@@ -133,6 +156,9 @@ public class MapDevelopToDeployScanCodePipeline extends BaseScanCodePipeline {
 
 	private static final String _GCP_URL_REGEX =
 		"https:\\/\\/storage.(cloud\\.google\\.com|googleapis\\.com)\\/";
+
+	private static final Pattern _tomcatProfilePattern = Pattern.compile(
+		"/liferay-(?<profile>[^/-]+)-tomcat-[^/]+$");
 
 	private final String _buildURL;
 	private final String _pipelineName;

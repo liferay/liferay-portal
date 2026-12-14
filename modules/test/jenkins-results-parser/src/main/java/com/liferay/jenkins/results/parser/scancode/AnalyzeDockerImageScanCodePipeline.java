@@ -93,6 +93,24 @@ public class AnalyzeDockerImageScanCodePipeline extends BaseScanCodePipeline {
 		return jsonObject;
 	}
 
+	@Override
+	public String getSBOMFileName() {
+		int index = _dockerTag.indexOf(":");
+
+		if (index == -1) {
+			return null;
+		}
+
+		return ScanCodeSBOMUtil.getSBOMFileName(
+			_dockerTag.substring(0, index), getSBOMType(),
+			_dockerTag.substring(index + 1));
+	}
+
+	@Override
+	public String getSBOMType() {
+		return "docker";
+	}
+
 	protected AnalyzeDockerImageScanCodePipeline(
 		String buildURL, String pipelineName) {
 
