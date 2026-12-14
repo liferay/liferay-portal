@@ -5,8 +5,6 @@
 
 package com.liferay.antivirus.async.store.internal.jmx;
 
-import com.liferay.antivirus.async.store.event.AntivirusAsyncEvent;
-import com.liferay.antivirus.async.store.event.AntivirusAsyncEventListener;
 import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncConstants;
 import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncDestinationNames;
 import com.liferay.portal.kernel.log.Log;
@@ -22,36 +20,23 @@ import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-import javax.management.DynamicMBean;
 import javax.management.NotCompliantMBeanException;
 import javax.management.StandardMBean;
-
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.ConfigurationPolicy;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Raymond Augé
  */
-@Component(
-	configurationPid = "com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration",
-	configurationPolicy = ConfigurationPolicy.REQUIRE,
-	property = {
-		"jmx.objectname=com.liferay.antivirus:classification=antivirus_async,name=AntivirusAsyncStatistics",
-		"jmx.objectname.cache.key=AntivirusAsyncStatistics"
-	},
-	service = DynamicMBean.class
-)
 public class AntivirusAsyncStatisticsManager
 	extends StandardMBean implements AntivirusAsyncStatisticsManagerMBean {
 
-	@Activate
-	public AntivirusAsyncStatisticsManager() throws NotCompliantMBeanException {
+	public AntivirusAsyncStatisticsManager(
+			MessageBus messageBus, SchedulerEngineHelper schedulerEngineHelper)
+		throws NotCompliantMBeanException {
+
 		super(AntivirusAsyncStatisticsManagerMBean.class);
+
+		_messageBus = messageBus;
+		_schedulerEngineHelper = schedulerEngineHelper;
 	}
 
 	@Override
@@ -120,6 +105,22 @@ public class AntivirusAsyncStatisticsManager
 		return _virusFoundCounter.get();
 	}
 
+	public void incrementProcessingErrorCount() {
+		_processingErrorCounter.incrementAndGet();
+	}
+
+	public void incrementSizeExceededCount() {
+		_sizeExceededCounter.incrementAndGet();
+	}
+
+	public void incrementTotalScannedCount() {
+		_totalScannedCounter.incrementAndGet();
+	}
+
+	public void incrementVirusFoundCount() {
+		_virusFoundCounter.incrementAndGet();
+	}
+
 	@Override
 	public boolean isAutoRefresh() {
 		return _autoRefresh;
@@ -149,59 +150,15 @@ public class AntivirusAsyncStatisticsManager
 		_autoRefresh = autoRefresh;
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceRegistration = bundleContext.registerService(
-			AntivirusAsyncEventListener.class,
-			message -> {
-				AntivirusAsyncEvent antivirusAsyncEvent =
-					(AntivirusAsyncEvent)message.get("antivirusAsyncEvent");
-
-				if (antivirusAsyncEvent ==
-						AntivirusAsyncEvent.PROCESSING_ERROR) {
-
-					_processingErrorCounter.incrementAndGet();
-				}
-				else if (antivirusAsyncEvent ==
-							AntivirusAsyncEvent.SIZE_EXCEEDED) {
-
-					_sizeExceededCounter.incrementAndGet();
-				}
-				else if (antivirusAsyncEvent == AntivirusAsyncEvent.SUCCESS) {
-					_totalScannedCounter.incrementAndGet();
-				}
-				else if (antivirusAsyncEvent ==
-							AntivirusAsyncEvent.VIRUS_FOUND) {
-
-					_totalScannedCounter.incrementAndGet();
-					_virusFoundCounter.incrementAndGet();
-				}
-			},
-			null);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceRegistration.unregister();
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		AntivirusAsyncStatisticsManager.class);
 
 	private boolean _autoRefresh;
 	private volatile DestinationStatistics _destinationStatistics;
 	private long _lastRefresh;
-
-	@Reference
-	private MessageBus _messageBus;
-
+	private final MessageBus _messageBus;
 	private final AtomicLong _processingErrorCounter = new AtomicLong();
-
-	@Reference
-	private SchedulerEngineHelper _schedulerEngineHelper;
-
-	private ServiceRegistration<AntivirusAsyncEventListener>
-		_serviceRegistration;
+	private final SchedulerEngineHelper _schedulerEngineHelper;
 	private final AtomicLong _sizeExceededCounter = new AtomicLong();
 	private final AtomicLong _totalScannedCounter = new AtomicLong();
 	private final AtomicLong _virusFoundCounter = new AtomicLong();

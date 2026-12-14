@@ -11,6 +11,7 @@ import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncConsta
 import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncDestinationNames;
 import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncPortletKeys;
 import com.liferay.antivirus.async.store.internal.event.AntivirusAsyncEventListenerManager;
+import com.liferay.antivirus.async.store.internal.jmx.AntivirusAsyncStatisticsManager;
 import com.liferay.antivirus.async.store.internal.retry.AntivirusAsyncRetryScheduler;
 import com.liferay.antivirus.async.store.internal.util.AntivirusAsyncUtil;
 import com.liferay.document.library.kernel.antivirus.AntivirusScanner;
@@ -42,10 +43,12 @@ import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.messaging.MessageRunnable;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
+import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.File;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -55,6 +58,9 @@ import java.io.InputStream;
 
 import java.util.Map;
 import java.util.Objects;
+
+import javax.management.DynamicMBean;
+import javax.management.NotCompliantMBeanException;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -83,13 +89,16 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 			_antivirusAsyncEventListenerManager.onProcessingError(
 				message, exception);
 
+			_antivirusAsyncStatisticsManager.incrementProcessingErrorCount();
+
 			_antivirusAsyncRetryScheduler.schedule(message);
 		}
 	}
 
 	@Activate
 	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
+			BundleContext bundleContext, Map<String, Object> properties)
+		throws NotCompliantMBeanException {
 
 		AntivirusAsyncConfiguration antivirusAsyncConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -99,6 +108,20 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 			new AntivirusAsyncRetryScheduler(
 				bundleContext, this::receive,
 				antivirusAsyncConfiguration.retryCronExpression()));
+
+		_antivirusAsyncStatisticsManager = new AntivirusAsyncStatisticsManager(
+			_messageBus, _schedulerEngineHelper);
+
+		_activationScope.add(
+			bundleContext.registerService(
+				DynamicMBean.class, _antivirusAsyncStatisticsManager,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"jmx.objectname",
+					"com.liferay.antivirus:classification=antivirus_async," +
+						"name=AntivirusAsyncStatistics"
+				).put(
+					"jmx.objectname.cache.key", "AntivirusAsyncStatistics"
+				).build()));
 
 		DestinationConfiguration destinationConfiguration =
 			DestinationConfiguration.createSerialDestinationConfiguration(
@@ -222,6 +245,8 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 			}
 
 			_antivirusAsyncEventListenerManager.onSuccess(message);
+
+			_antivirusAsyncStatisticsManager.incrementTotalScannedCount();
 
 			_antivirusAsyncRetryScheduler.unschedule(message);
 		}
@@ -355,11 +380,16 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 					message, antivirusVirusFoundException,
 					antivirusVirusFoundException.getVirusName());
 
+				_antivirusAsyncStatisticsManager.incrementTotalScannedCount();
+				_antivirusAsyncStatisticsManager.incrementVirusFoundCount();
+
 				_antivirusAsyncRetryScheduler.unschedule(message);
 			}
 			else if (type == AntivirusScannerException.SIZE_LIMIT_EXCEEDED) {
 				_antivirusAsyncEventListenerManager.onSizeExceeded(
 					message, antivirusScannerException);
+
+				_antivirusAsyncStatisticsManager.incrementSizeExceededCount();
 
 				_antivirusAsyncRetryScheduler.unschedule(message);
 			}
@@ -379,6 +409,7 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 		_antivirusAsyncEventListenerManager;
 
 	private AntivirusAsyncRetryScheduler _antivirusAsyncRetryScheduler;
+	private AntivirusAsyncStatisticsManager _antivirusAsyncStatisticsManager;
 
 	@Reference
 	private AntivirusScanner _antivirusScanner;
@@ -406,6 +437,9 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 
 	@Reference
 	private MessageBus _messageBus;
+
+	@Reference
+	private SchedulerEngineHelper _schedulerEngineHelper;
 
 	@Reference(target = "(default=true)")
 	private Store _store;
