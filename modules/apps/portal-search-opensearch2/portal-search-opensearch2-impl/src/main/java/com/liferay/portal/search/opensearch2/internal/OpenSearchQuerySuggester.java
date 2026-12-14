@@ -33,17 +33,20 @@ import java.util.Map;
 
 import org.apache.commons.lang.time.StopWatch;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Michael C. Han
  * @author Petteri Karttunen
  */
-@Component(
-	property = "search.engine.impl=OpenSearch", service = QuerySuggester.class
-)
 public class OpenSearchQuerySuggester implements QuerySuggester {
+
+	public OpenSearchQuerySuggester(
+		IndexNameBuilder indexNameBuilder, Localization localization,
+		SearchEngineAdapter searchEngineAdapter) {
+
+		_indexNameBuilder = indexNameBuilder;
+		_localization = localization;
+		_searchEngineAdapter = searchEngineAdapter;
+	}
 
 	@Override
 	public String spellCheckKeywords(SearchContext searchContext) {
@@ -153,10 +156,6 @@ public class OpenSearchQuerySuggester implements QuerySuggester {
 			suggestSearchResult);
 
 		return keywordQueries.toArray(new String[0]);
-	}
-
-	protected void setLocalization(Localization localization) {
-		_localization = localization;
 	}
 
 	protected SuggesterResults translate(
@@ -322,13 +321,8 @@ public class OpenSearchQuerySuggester implements QuerySuggester {
 	private static final Log _log = LogFactoryUtil.getLog(
 		OpenSearchQuerySuggester.class);
 
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference
-	private Localization _localization;
-
-	@Reference(target = "(search.engine.impl=OpenSearch)")
-	private SearchEngineAdapter _searchEngineAdapter;
+	private final IndexNameBuilder _indexNameBuilder;
+	private final Localization _localization;
+	private final SearchEngineAdapter _searchEngineAdapter;
 
 }

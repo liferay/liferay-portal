@@ -8,9 +8,7 @@ package com.liferay.portal.search.opensearch2.internal.indexing;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.search.IndexSearcher;
 import com.liferay.portal.kernel.search.IndexWriter;
-import com.liferay.portal.kernel.search.suggest.QuerySuggester;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.PropsKeys;
@@ -203,27 +201,15 @@ public class OpenSearchIndexingFixture implements IndexingFixture {
 		TestOpenSearchConnectionManager openSearchFixture,
 		SearchEngineAdapter searchEngineAdapter) {
 
-		OpenSearchIndexSearcher openSearchIndexSearcher =
-			new OpenSearchIndexSearcher();
-
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_indexNameBuilder", indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_openSearchConfigurationWrapper",
-			createOpenSearchConfigurationWrapper(
-				openSearchFixture.getOpenSearchConfigurationProperties()));
-
 		_setUpIndexSearchLimit();
 
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_querySuggester",
-			_createOpenSearchQuerySuggester(
-				indexNameBuilder, localization, searchEngineAdapter));
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_searchEngineAdapter",
-			searchEngineAdapter);
-
-		return openSearchIndexSearcher;
+		return new OpenSearchIndexSearcher(
+			null, indexNameBuilder,
+			createOpenSearchConfigurationWrapper(
+				openSearchFixture.getOpenSearchConfigurationProperties()),
+			new OpenSearchQuerySuggester(
+				indexNameBuilder, localization, searchEngineAdapter),
+			searchEngineAdapter, null);
 	}
 
 	private IndexWriter _createIndexWriter(
@@ -231,26 +217,13 @@ public class OpenSearchIndexingFixture implements IndexingFixture {
 		TestOpenSearchConnectionManager openSearchFixture,
 		SearchEngineAdapter searchEngineAdapter) {
 
-		OpenSearchIndexWriter openSearchIndexWriter =
-			new OpenSearchIndexWriter();
-
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexWriter, "_companyLocalService",
-			Mockito.mock(CompanyLocalService.class));
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexWriter, "_indexNameBuilder", indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexWriter, "_openSearchConfigurationWrapper",
+		return new OpenSearchIndexWriter(
+			Mockito.mock(CompanyLocalService.class), indexNameBuilder,
 			createOpenSearchConfigurationWrapper(
-				openSearchFixture.getOpenSearchConfigurationProperties()));
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexWriter, "_searchEngineAdapter", searchEngineAdapter);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexWriter, "_spellCheckIndexWriter",
-			_createOpenSearchSpellCheckIndexWriter(
+				openSearchFixture.getOpenSearchConfigurationProperties()),
+			searchEngineAdapter,
+			new OpenSearchSpellCheckIndexWriter(
 				indexNameBuilder, localization, searchEngineAdapter));
-
-		return openSearchIndexWriter;
 	}
 
 	private OpenSearchEngineAdapterFixture
@@ -262,48 +235,6 @@ public class OpenSearchIndexingFixture implements IndexingFixture {
 				setOpenSearchConnectionManager(openSearchConnectionManager);
 			}
 		};
-	}
-
-	private QuerySuggester _createOpenSearchQuerySuggester(
-		IndexNameBuilder indexNameBuilder, Localization localization,
-		SearchEngineAdapter searchEngineAdapter) {
-
-		OpenSearchQuerySuggester openSearchQuerySuggester =
-			new OpenSearchQuerySuggester() {
-				{
-					setLocalization(localization);
-				}
-			};
-
-		ReflectionTestUtil.setFieldValue(
-			openSearchQuerySuggester, "_indexNameBuilder", indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			openSearchQuerySuggester, "_searchEngineAdapter",
-			searchEngineAdapter);
-
-		return openSearchQuerySuggester;
-	}
-
-	private OpenSearchSpellCheckIndexWriter
-		_createOpenSearchSpellCheckIndexWriter(
-			IndexNameBuilder indexNameBuilder, Localization localization,
-			SearchEngineAdapter searchEngineAdapter) {
-
-		OpenSearchSpellCheckIndexWriter openSearchSpellCheckIndexWriter =
-			new OpenSearchSpellCheckIndexWriter() {
-				{
-					setLocalization(localization);
-				}
-			};
-
-		ReflectionTestUtil.setFieldValue(
-			openSearchSpellCheckIndexWriter, "_indexNameBuilder",
-			indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			openSearchSpellCheckIndexWriter, "_searchEngineAdapter",
-			searchEngineAdapter);
-
-		return openSearchSpellCheckIndexWriter;
 	}
 
 	private SearchEngineInformation _createSearchEngineInformation() {

@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.search.HitsImpl;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchException;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
@@ -267,19 +266,9 @@ public class OpenSearchIndexSearcherTest {
 	private OpenSearchIndexSearcher _createOpenSearchIndexSearcher(
 		IndexNameBuilder indexNameBuilder) {
 
-		OpenSearchIndexSearcher openSearchIndexSearcher =
-			new OpenSearchIndexSearcher();
-
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_indexNameBuilder", indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_openSearchConfigurationWrapper",
-			_openSearchConfigurationWrapper);
-		ReflectionTestUtil.setFieldValue(
-			openSearchIndexSearcher, "_searchEngineAdapter",
-			_searchEngineAdapter);
-
-		return openSearchIndexSearcher;
+		return new OpenSearchIndexSearcher(
+			null, indexNameBuilder, _openSearchConfigurationWrapper, null,
+			_searchEngineAdapter, null);
 	}
 
 	private SearchSearchResponse _createSearchSearchResponse(

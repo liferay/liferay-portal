@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.TermFilter;
-import com.liferay.portal.kernel.search.suggest.SpellCheckIndexWriter;
 import com.liferay.portal.kernel.search.suggest.SuggestionConstants;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
@@ -26,18 +25,20 @@ import com.liferay.portal.search.suggest.BaseGenericSpellCheckIndexWriter;
 
 import java.util.Collection;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Michael C. Han
  */
-@Component(
-	property = "search.engine.impl=OpenSearch",
-	service = SpellCheckIndexWriter.class
-)
 public class OpenSearchSpellCheckIndexWriter
 	extends BaseGenericSpellCheckIndexWriter {
+
+	public OpenSearchSpellCheckIndexWriter(
+		IndexNameBuilder indexNameBuilder, Localization localization,
+		SearchEngineAdapter searchEngineAdapter) {
+
+		_indexNameBuilder = indexNameBuilder;
+		_localization = localization;
+		_searchEngineAdapter = searchEngineAdapter;
+	}
 
 	@Override
 	public void clearQuerySuggestionDictionaryIndexes(
@@ -146,17 +147,8 @@ public class OpenSearchSpellCheckIndexWriter
 		_searchEngineAdapter.execute(deleteByQueryDocumentRequest);
 	}
 
-	protected void setLocalization(Localization localization) {
-		_localization = localization;
-	}
-
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference
-	private Localization _localization;
-
-	@Reference(target = "(search.engine.impl=OpenSearch)")
-	private SearchEngineAdapter _searchEngineAdapter;
+	private final IndexNameBuilder _indexNameBuilder;
+	private final Localization _localization;
+	private final SearchEngineAdapter _searchEngineAdapter;
 
 }

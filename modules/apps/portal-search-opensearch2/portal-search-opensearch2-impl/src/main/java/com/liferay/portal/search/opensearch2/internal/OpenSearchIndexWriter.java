@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.MatchAllQuery;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
@@ -38,18 +37,26 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Michael C. Han
  * @author Milen Dyankov
  * @author Petteri Karttunen
  */
-@Component(
-	property = "search.engine.impl=OpenSearch", service = IndexWriter.class
-)
 public class OpenSearchIndexWriter extends BaseIndexWriter {
+
+	public OpenSearchIndexWriter(
+		CompanyLocalService companyLocalService,
+		IndexNameBuilder indexNameBuilder,
+		OpenSearchConfigurationWrapper openSearchConfigurationWrapper,
+		SearchEngineAdapter searchEngineAdapter,
+		SpellCheckIndexWriter spellCheckIndexWriter) {
+
+		_companyLocalService = companyLocalService;
+		_indexNameBuilder = indexNameBuilder;
+		_openSearchConfigurationWrapper = openSearchConfigurationWrapper;
+		_searchEngineAdapter = searchEngineAdapter;
+		_spellCheckIndexWriter = spellCheckIndexWriter;
+	}
 
 	@Override
 	public void addDocument(SearchContext searchContext, Document document) {
@@ -359,19 +366,11 @@ public class OpenSearchIndexWriter extends BaseIndexWriter {
 	private static final Log _log = LogFactoryUtil.getLog(
 		OpenSearchIndexWriter.class);
 
-	@Reference
-	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference
-	private OpenSearchConfigurationWrapper _openSearchConfigurationWrapper;
-
-	@Reference(target = "(search.engine.impl=OpenSearch)")
-	private SearchEngineAdapter _searchEngineAdapter;
-
-	@Reference(target = "(search.engine.impl=OpenSearch)")
-	private SpellCheckIndexWriter _spellCheckIndexWriter;
+	private final CompanyLocalService _companyLocalService;
+	private final IndexNameBuilder _indexNameBuilder;
+	private final OpenSearchConfigurationWrapper
+		_openSearchConfigurationWrapper;
+	private final SearchEngineAdapter _searchEngineAdapter;
+	private final SpellCheckIndexWriter _spellCheckIndexWriter;
 
 }

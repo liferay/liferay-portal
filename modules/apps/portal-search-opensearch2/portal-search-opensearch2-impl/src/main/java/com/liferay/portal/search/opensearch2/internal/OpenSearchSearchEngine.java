@@ -10,6 +10,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -23,6 +24,7 @@ import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.version.Version;
@@ -53,6 +55,7 @@ import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConne
 import com.liferay.portal.search.opensearch2.internal.index.CompanyConcurrentReindexManager;
 import com.liferay.portal.search.opensearch2.internal.index.CompanyIndexHelper;
 import com.liferay.portal.search.opensearch2.internal.index.IndexFactory;
+import com.liferay.portal.search.sort.Sorts;
 
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -324,6 +327,18 @@ public class OpenSearchSearchEngine
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
+		_indexSearcher = new OpenSearchIndexSearcher(
+			_configurationProvider, _indexNameBuilder,
+			_openSearchConfigurationWrapper,
+			new OpenSearchQuerySuggester(
+				_indexNameBuilder, _localization, _searchEngineAdapter),
+			_searchEngineAdapter, _sorts);
+		_indexWriter = new OpenSearchIndexWriter(
+			_companyLocalService, _indexNameBuilder,
+			_openSearchConfigurationWrapper, _searchEngineAdapter,
+			new OpenSearchSpellCheckIndexWriter(
+				_indexNameBuilder, _localization, _searchEngineAdapter));
+
 		_companyIndexHelper = new CompanyIndexHelper(
 			_activationScope, bundleContext, _companyLocalService,
 			_indexNameBuilder, _jsonFactory, _openSearchConfigurationWrapper,
@@ -653,19 +668,22 @@ public class OpenSearchSearchEngine
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
+	@Reference
+	private ConfigurationProvider _configurationProvider;
+
 	private IndexFactory _indexFactory;
 
 	@Reference
 	private IndexNameBuilder _indexNameBuilder;
 
-	@Reference(target = "(search.engine.impl=OpenSearch)")
 	private IndexSearcher _indexSearcher;
-
-	@Reference(target = "(search.engine.impl=OpenSearch)")
 	private IndexWriter _indexWriter;
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private Localization _localization;
 
 	@Reference
 	private OpenSearchConfigurationWrapper _openSearchConfigurationWrapper;
@@ -678,5 +696,8 @@ public class OpenSearchSearchEngine
 
 	@Reference
 	private SearchEngineInformation _searchEngineInformation;
+
+	@Reference
+	private Sorts _sorts;
 
 }
