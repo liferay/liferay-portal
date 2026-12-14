@@ -9,7 +9,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.DocumentBuilder;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
-import com.liferay.portal.search.opensearch2.internal.hits.FieldsTranslator;
+import com.liferay.portal.search.opensearch2.internal.hits.FieldsTranslatorUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
@@ -37,8 +37,6 @@ public class DocumentFieldsTranslatorTest {
 
 	@Test
 	public void testDocumentSourceMapWithMultiValueField() {
-		FieldsTranslator fieldsTranslator = new FieldsTranslator();
-
 		DocumentBuilder documentBuilder = new DocumentBuilder();
 
 		String fieldName = RandomTestUtil.randomString();
@@ -46,7 +44,7 @@ public class DocumentFieldsTranslatorTest {
 		List<String> list1 = Arrays.asList(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
-		fieldsTranslator.translateFields(
+		FieldsTranslatorUtil.translateFields(
 			documentBuilder,
 			Collections.singletonMap(fieldName, JsonData.of(list1)));
 

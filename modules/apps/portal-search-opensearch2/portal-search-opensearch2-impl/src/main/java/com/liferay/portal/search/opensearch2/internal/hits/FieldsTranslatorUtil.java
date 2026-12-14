@@ -34,9 +34,9 @@ import org.opensearch.client.json.JsonData;
  * @author Bryan Engler
  * @author Petteri Karttunen
  */
-public class FieldsTranslator {
+public class FieldsTranslatorUtil {
 
-	public void populateAlternateUID(
+	public static void populateAlternateUID(
 		String alternateUidFieldName, DocumentBuilder documentBuilder,
 		Map<String, JsonData> jsonDatas) {
 
@@ -57,7 +57,7 @@ public class FieldsTranslator {
 		}
 	}
 
-	public void translateFields(
+	public static void translateFields(
 		DocumentBuilder documentBuilder, Map<String, JsonData> jsonDatas) {
 
 		if (MapUtil.isEmpty(jsonDatas)) {
@@ -65,11 +65,11 @@ public class FieldsTranslator {
 		}
 
 		jsonDatas.forEach(
-			(fieldName, jsonData) -> translateField(
+			(fieldName, jsonData) -> _translateField(
 				documentBuilder, fieldName, jsonData, jsonDatas));
 	}
 
-	public void translateSource(
+	public static void translateSource(
 		DocumentBuilder documentBuilder, JsonData jsonData) {
 
 		if (jsonData == null) {
@@ -81,55 +81,11 @@ public class FieldsTranslator {
 		JsonObject jsonObject = jsonValue.asJsonObject();
 
 		jsonObject.forEach(
-			(fieldName, value) -> translateSourceField(
+			(fieldName, value) -> _translateSourceField(
 				documentBuilder, fieldName, value));
 	}
 
-	protected void translateField(
-		DocumentBuilder documentBuilder, String fieldName, JsonData jsonData,
-		Map<String, JsonData> jsonDatas) {
-
-		if (fieldName.endsWith(_GEOPOINT_SUFFIX)) {
-			return;
-		}
-
-		if (jsonDatas.get(fieldName.concat(_GEOPOINT_SUFFIX)) != null) {
-			_translateGeoPoint(
-				documentBuilder, fieldName, jsonDatas.get(fieldName));
-		}
-		else {
-			documentBuilder.setValues(
-				fieldName,
-				_toCollectionValue(
-					jsonData.toJson(JsonpUtil.getJsonpMapper())));
-		}
-	}
-
-	protected void translateSourceField(
-		DocumentBuilder documentBuilder, String fieldName,
-		JsonValue jsonValue) {
-
-		if (fieldName.endsWith(_GEOPOINT_SUFFIX)) {
-			documentBuilder.setGeoLocationPoint(
-				fieldName,
-				GeoBuilders.INSTANCE.geoLocationPoint(jsonValue.toString()));
-		}
-		else {
-			JsonValue.ValueType valueType = jsonValue.getValueType();
-
-			if ((valueType == JsonValue.ValueType.ARRAY) ||
-				(valueType == JsonValue.ValueType.OBJECT)) {
-
-				documentBuilder.setValues(
-					fieldName, _toCollectionValue(jsonValue));
-			}
-			else {
-				documentBuilder.setValue(fieldName, _toSingleValue(jsonValue));
-			}
-		}
-	}
-
-	private GeoLocationPoint _getGeoLocationPoint(JsonValue jsonValue) {
+	private static GeoLocationPoint _getGeoLocationPoint(JsonValue jsonValue) {
 		JsonValue.ValueType valueType = jsonValue.getValueType();
 
 		if (valueType == JsonValue.ValueType.OBJECT) {
@@ -154,7 +110,7 @@ public class FieldsTranslator {
 			Double.valueOf(coordinatesParts[1]));
 	}
 
-	private Collection<Object> _toCollectionValue(JsonValue jsonValue) {
+	private static Collection<Object> _toCollectionValue(JsonValue jsonValue) {
 		List<Object> values = new ArrayList<>();
 
 		JsonValue.ValueType valueType = jsonValue.getValueType();
@@ -171,7 +127,7 @@ public class FieldsTranslator {
 		return values;
 	}
 
-	private Map<String, Object> _toMap(JsonObject jsonObject) {
+	private static Map<String, Object> _toMap(JsonObject jsonObject) {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
 
@@ -186,7 +142,7 @@ public class FieldsTranslator {
 		}
 	}
 
-	private Object _toSingleValue(JsonValue jsonValue) {
+	private static Object _toSingleValue(JsonValue jsonValue) {
 		JsonValue.ValueType valueType = jsonValue.getValueType();
 
 		if ((valueType == JsonValue.ValueType.FALSE) ||
@@ -214,7 +170,27 @@ public class FieldsTranslator {
 		return jsonValue.toString();
 	}
 
-	private void _translateGeoPoint(
+	private static void _translateField(
+		DocumentBuilder documentBuilder, String fieldName, JsonData jsonData,
+		Map<String, JsonData> jsonDatas) {
+
+		if (fieldName.endsWith(_GEOPOINT_SUFFIX)) {
+			return;
+		}
+
+		if (jsonDatas.get(fieldName.concat(_GEOPOINT_SUFFIX)) != null) {
+			_translateGeoPoint(
+				documentBuilder, fieldName, jsonDatas.get(fieldName));
+		}
+		else {
+			documentBuilder.setValues(
+				fieldName,
+				_toCollectionValue(
+					jsonData.toJson(JsonpUtil.getJsonpMapper())));
+		}
+	}
+
+	private static void _translateGeoPoint(
 		DocumentBuilder documentBuilder, String fieldName, JsonData jsonData) {
 
 		JsonValue jsonValue = jsonData.toJson();
@@ -223,6 +199,30 @@ public class FieldsTranslator {
 
 		documentBuilder.setGeoLocationPoint(
 			fieldName, _getGeoLocationPoint(jsonArray.get(0)));
+	}
+
+	private static void _translateSourceField(
+		DocumentBuilder documentBuilder, String fieldName,
+		JsonValue jsonValue) {
+
+		if (fieldName.endsWith(_GEOPOINT_SUFFIX)) {
+			documentBuilder.setGeoLocationPoint(
+				fieldName,
+				GeoBuilders.INSTANCE.geoLocationPoint(jsonValue.toString()));
+		}
+		else {
+			JsonValue.ValueType valueType = jsonValue.getValueType();
+
+			if ((valueType == JsonValue.ValueType.ARRAY) ||
+				(valueType == JsonValue.ValueType.OBJECT)) {
+
+				documentBuilder.setValues(
+					fieldName, _toCollectionValue(jsonValue));
+			}
+			else {
+				documentBuilder.setValue(fieldName, _toSingleValue(jsonValue));
+			}
+		}
 	}
 
 	private static final String _GEOPOINT_SUFFIX = ".geopoint";

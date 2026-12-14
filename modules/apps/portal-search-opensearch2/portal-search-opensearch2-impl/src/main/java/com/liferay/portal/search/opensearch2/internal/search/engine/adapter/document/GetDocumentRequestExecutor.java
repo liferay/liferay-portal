@@ -10,7 +10,7 @@ import com.liferay.portal.search.document.DocumentBuilderFactory;
 import com.liferay.portal.search.engine.adapter.document.GetDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.GetDocumentResponse;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
-import com.liferay.portal.search.opensearch2.internal.hits.FieldsTranslator;
+import com.liferay.portal.search.opensearch2.internal.hits.FieldsTranslatorUtil;
 
 import java.io.IOException;
 
@@ -47,9 +47,7 @@ public class GetDocumentRequestExecutor {
 
 		JsonData jsonData = getResponse.source();
 
-		FieldsTranslator fieldsTranslator = new FieldsTranslator();
-
-		fieldsTranslator.translateSource(documentBuilder, jsonData);
+		FieldsTranslatorUtil.translateSource(documentBuilder, jsonData);
 
 		getDocumentResponse.setDocument(documentBuilder.build());
 		getDocumentResponse.setSource(jsonData.toString());

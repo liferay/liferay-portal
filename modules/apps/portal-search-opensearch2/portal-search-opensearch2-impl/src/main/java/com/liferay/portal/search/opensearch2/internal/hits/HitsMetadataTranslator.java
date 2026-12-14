@@ -169,15 +169,13 @@ public class HitsMetadataTranslator {
 
 		DocumentBuilder documentBuilder = DocumentBuilderFactory.builder();
 
-		FieldsTranslator fieldsTranslator = new FieldsTranslator();
-
-		fieldsTranslator.translateSource(documentBuilder, hit.source());
+		FieldsTranslatorUtil.translateSource(documentBuilder, hit.source());
 
 		Map<String, JsonData> jsonDatas = hit.fields();
 
-		fieldsTranslator.translateFields(documentBuilder, jsonDatas);
+		FieldsTranslatorUtil.translateFields(documentBuilder, jsonDatas);
 
-		fieldsTranslator.populateAlternateUID(
+		FieldsTranslatorUtil.populateAlternateUID(
 			alternateUidFieldName, documentBuilder, jsonDatas);
 
 		return documentBuilder.build();
