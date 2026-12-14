@@ -184,7 +184,7 @@ public class ProjectUsageHelperTest {
 			faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
-				new FaroSubscriptionDisplay(
+				FaroSubscriptionDisplay.create(
 					OSBAccountEntryBuilder.setName(
 						RandomTestUtil.randomString()
 					).setOfferingEntries(

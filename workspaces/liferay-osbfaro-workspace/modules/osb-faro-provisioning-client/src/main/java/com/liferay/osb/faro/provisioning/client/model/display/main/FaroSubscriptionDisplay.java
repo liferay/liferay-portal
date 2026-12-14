@@ -34,54 +34,35 @@ import org.apache.commons.lang3.time.DateUtils;
 @SuppressWarnings({"FieldCanBeLocal", "UnusedDeclaration"})
 public class FaroSubscriptionDisplay {
 
-	public FaroSubscriptionDisplay() {
-	}
+	public static FaroSubscriptionDisplay create(
+		OSBAccountEntry osbAccountEntry) {
 
-	public FaroSubscriptionDisplay(OSBAccountEntry osbAccountEntry) {
 		OSBOfferingEntry baseOSBOfferingEntry = _getBaseOSBOfferingEntry(
 			osbAccountEntry.getOfferingEntries());
 
 		if (baseOSBOfferingEntry == null) {
-			return;
-		}
-
-		if (baseOSBOfferingEntry.getStatus() ==
-				ProductConstants.OSB_OFFERING_ENTRY_STATUS_ACTIVE) {
-
-			_active = true;
-		}
-		else {
-			_active = false;
-		}
-
-		_endDate = baseOSBOfferingEntry.getSupportEndDate();
-		_name = ProductConstants.getProductName(
-			baseOSBOfferingEntry.getProductEntryId());
-		_productEntryId = baseOSBOfferingEntry.getProductEntryId();
-
-		_startDate = baseOSBOfferingEntry.getStartDate();
-
-		if (_startDate != null) {
-			_lastAnniversaryDate = _getLastAnniversaryDate(
-				_isBasicSubscription(_name), _startDate);
+			return new FaroSubscriptionDisplay();
 		}
 
 		FaroSubscriptionPlan baseFaroSubscriptionPlan =
 			FaroSubscriptionConstants.getFaroSubscriptionPlanByProductEntryId(
 				baseOSBOfferingEntry.getProductEntryId());
 
-		_apiActivationDailyLimit =
+		List<AddOn> addOns = new ArrayList<>();
+		long apiActivationDailyLimit =
 			baseFaroSubscriptionPlan.getApiActivationDailyLimit();
-		_apiActivationMonthlyLimit =
+		long apiActivationMonthlyLimit =
 			baseFaroSubscriptionPlan.getApiActivationMonthlyLimit();
-		_batchSegmentsLimit = baseFaroSubscriptionPlan.getBatchSegmentsLimit();
-		_billableEventsMonthlyLimit =
+		long batchSegmentsLimit =
+			baseFaroSubscriptionPlan.getBatchSegmentsLimit();
+		long billableEventsMonthlyLimit =
 			baseFaroSubscriptionPlan.getBillableEventsMonthlyLimit();
-		_connectorsLimit = baseFaroSubscriptionPlan.getConnectorsLimit();
-		_eventAnalysisLimit = baseFaroSubscriptionPlan.getEventAnalysisLimit();
-		_individualsLimit = baseFaroSubscriptionPlan.getIndividualsLimit();
-		_pageViewsLimit = baseFaroSubscriptionPlan.getPageViewsLimit();
-		_realTimeSegmentsLimit =
+		long connectorsLimit = baseFaroSubscriptionPlan.getConnectorsLimit();
+		long eventAnalysisLimit =
+			baseFaroSubscriptionPlan.getEventAnalysisLimit();
+		long individualsLimit = baseFaroSubscriptionPlan.getIndividualsLimit();
+		long pageViewsLimit = baseFaroSubscriptionPlan.getPageViewsLimit();
+		long realTimeSegmentsLimit =
 			baseFaroSubscriptionPlan.getRealTimeSegmentsLimit();
 
 		for (OSBOfferingEntry osbOfferingEntry :
@@ -100,36 +81,63 @@ public class FaroSubscriptionDisplay {
 				continue;
 			}
 
-			_addOns.add(new AddOn(osbOfferingEntry));
+			addOns.add(new AddOn(osbOfferingEntry));
 
-			_apiActivationDailyLimit = _computeLimit(
+			apiActivationDailyLimit = _computeLimit(
 				faroSubscriptionPlan.getApiActivationDailyLimit(),
-				_apiActivationDailyLimit, osbOfferingEntry.getQuantity());
-			_apiActivationMonthlyLimit = _computeLimit(
+				apiActivationDailyLimit, osbOfferingEntry.getQuantity());
+			apiActivationMonthlyLimit = _computeLimit(
 				faroSubscriptionPlan.getApiActivationMonthlyLimit(),
-				_apiActivationMonthlyLimit, osbOfferingEntry.getQuantity());
-			_batchSegmentsLimit = _computeLimit(
+				apiActivationMonthlyLimit, osbOfferingEntry.getQuantity());
+			batchSegmentsLimit = _computeLimit(
 				faroSubscriptionPlan.getBatchSegmentsLimit(),
-				_batchSegmentsLimit, osbOfferingEntry.getQuantity());
-			_billableEventsMonthlyLimit = _computeLimit(
+				batchSegmentsLimit, osbOfferingEntry.getQuantity());
+			billableEventsMonthlyLimit = _computeLimit(
 				faroSubscriptionPlan.getBillableEventsMonthlyLimit(),
-				_billableEventsMonthlyLimit, osbOfferingEntry.getQuantity());
-			_connectorsLimit = _computeLimit(
-				faroSubscriptionPlan.getConnectorsLimit(), _connectorsLimit,
+				billableEventsMonthlyLimit, osbOfferingEntry.getQuantity());
+			connectorsLimit = _computeLimit(
+				faroSubscriptionPlan.getConnectorsLimit(), connectorsLimit,
 				osbOfferingEntry.getQuantity());
-			_eventAnalysisLimit = _computeLimit(
+			eventAnalysisLimit = _computeLimit(
 				faroSubscriptionPlan.getEventAnalysisLimit(),
-				_eventAnalysisLimit, osbOfferingEntry.getQuantity());
-			_individualsLimit = _computeLimit(
-				faroSubscriptionPlan.getIndividualsLimit(), _individualsLimit,
+				eventAnalysisLimit, osbOfferingEntry.getQuantity());
+			individualsLimit = _computeLimit(
+				faroSubscriptionPlan.getIndividualsLimit(), individualsLimit,
 				osbOfferingEntry.getQuantity());
-			_pageViewsLimit = _computeLimit(
-				faroSubscriptionPlan.getPageViewsLimit(), _pageViewsLimit,
+			pageViewsLimit = _computeLimit(
+				faroSubscriptionPlan.getPageViewsLimit(), pageViewsLimit,
 				osbOfferingEntry.getQuantity());
-			_realTimeSegmentsLimit = _computeLimit(
+			realTimeSegmentsLimit = _computeLimit(
 				faroSubscriptionPlan.getRealTimeSegmentsLimit(),
-				_realTimeSegmentsLimit, osbOfferingEntry.getQuantity());
+				realTimeSegmentsLimit, osbOfferingEntry.getQuantity());
 		}
+
+		String name = ProductConstants.getProductName(
+			baseOSBOfferingEntry.getProductEntryId());
+		Date startDate = baseOSBOfferingEntry.getStartDate();
+
+		Date lastAnniversaryDate = null;
+
+		if (startDate != null) {
+			lastAnniversaryDate = _getLastAnniversaryDate(
+				_isBasicSubscription(name), startDate);
+		}
+
+		return new FaroSubscriptionDisplay(
+			baseOSBOfferingEntry.getStatus() ==
+				ProductConstants.OSB_OFFERING_ENTRY_STATUS_ACTIVE,
+			addOns, apiActivationDailyLimit, apiActivationMonthlyLimit,
+			batchSegmentsLimit, billableEventsMonthlyLimit, connectorsLimit,
+			baseOSBOfferingEntry.getSupportEndDate(), eventAnalysisLimit,
+			individualsLimit, lastAnniversaryDate, name, pageViewsLimit,
+			baseOSBOfferingEntry.getProductEntryId(), realTimeSegmentsLimit,
+			startDate);
+	}
+
+	public FaroSubscriptionDisplay() {
+		this(
+			false, new ArrayList<>(), 0, 0, 0, 0, 0, null, 0, 0, null, null, 0,
+			null, 0, null);
 	}
 
 	public long getApiActivationDailyLimit() {
@@ -353,7 +361,7 @@ public class FaroSubscriptionDisplay {
 		return FaroSubscriptionConstants.STATUS_OK;
 	}
 
-	private long _computeLimit(
+	private static long _computeLimit(
 		long addOnLimit, long currentLimit, long quantity) {
 
 		if (currentLimit < 0) {
@@ -363,7 +371,7 @@ public class FaroSubscriptionDisplay {
 		return currentLimit + (addOnLimit * quantity);
 	}
 
-	private OSBOfferingEntry _getBaseOSBOfferingEntry(
+	private static OSBOfferingEntry _getBaseOSBOfferingEntry(
 		List<OSBOfferingEntry> osbOfferingEntries) {
 
 		OSBOfferingEntry baseOSBOfferingEntry = null;
@@ -396,7 +404,7 @@ public class FaroSubscriptionDisplay {
 		return baseOSBOfferingEntry;
 	}
 
-	private Date _getLastAnniversaryDate(
+	private static Date _getLastAnniversaryDate(
 		boolean basicSubscription, Date startDate) {
 
 		if (basicSubscription) {
@@ -414,7 +422,7 @@ public class FaroSubscriptionDisplay {
 		return new Date(lastAnniversaryDate.getTime() / Time.DAY * Time.DAY);
 	}
 
-	private boolean _isAfter(
+	private static boolean _isAfter(
 		OSBOfferingEntry baseOSBOfferingEntry,
 		OSBOfferingEntry osbOfferingEntry) {
 
@@ -436,16 +444,9 @@ public class FaroSubscriptionDisplay {
 		return false;
 	}
 
-	private boolean _isBasicSubscription(FaroProject faroProject)
-		throws Exception {
+	private static boolean _isBasicSubscription(
+		String subscriptionProductName) {
 
-		JSONObject subscriptionJSONObject = JSONFactoryUtil.createJSONObject(
-			faroProject.getSubscription());
-
-		return _isBasicSubscription(subscriptionJSONObject.getString("name"));
-	}
-
-	private boolean _isBasicSubscription(String subscriptionProductName) {
 		if (StringUtil.equals(
 				subscriptionProductName,
 				ProductConstants.PRODUCT_ENTRY_NAME_BASIC) ||
@@ -463,24 +464,59 @@ public class FaroSubscriptionDisplay {
 		return false;
 	}
 
-	private boolean _active;
-	private final List<AddOn> _addOns = new ArrayList<>();
-	private long _apiActivationDailyLimit;
-	private long _apiActivationMonthlyLimit;
+	private FaroSubscriptionDisplay(
+		boolean active, List<AddOn> addOns, long apiActivationDailyLimit,
+		long apiActivationMonthlyLimit, long batchSegmentsLimit,
+		long billableEventsMonthlyLimit, long connectorsLimit, Date endDate,
+		long eventAnalysisLimit, long individualsLimit,
+		Date lastAnniversaryDate, String name, long pageViewsLimit,
+		String productEntryId, long realTimeSegmentsLimit, Date startDate) {
+
+		_active = active;
+		_addOns = addOns;
+		_apiActivationDailyLimit = apiActivationDailyLimit;
+		_apiActivationMonthlyLimit = apiActivationMonthlyLimit;
+		_batchSegmentsLimit = batchSegmentsLimit;
+		_billableEventsMonthlyLimit = billableEventsMonthlyLimit;
+		_connectorsLimit = connectorsLimit;
+		_endDate = endDate;
+		_eventAnalysisLimit = eventAnalysisLimit;
+		_individualsLimit = individualsLimit;
+		_lastAnniversaryDate = lastAnniversaryDate;
+		_name = name;
+		_pageViewsLimit = pageViewsLimit;
+		_productEntryId = productEntryId;
+		_realTimeSegmentsLimit = realTimeSegmentsLimit;
+		_startDate = startDate;
+	}
+
+	private boolean _isBasicSubscription(FaroProject faroProject)
+		throws Exception {
+
+		JSONObject subscriptionJSONObject = JSONFactoryUtil.createJSONObject(
+			faroProject.getSubscription());
+
+		return _isBasicSubscription(subscriptionJSONObject.getString("name"));
+	}
+
+	private final boolean _active;
+	private final List<AddOn> _addOns;
+	private final long _apiActivationDailyLimit;
+	private final long _apiActivationMonthlyLimit;
 	private long _batchSegmentsLimit;
-	private long _billableEventsMonthlyLimit;
-	private long _connectorsLimit;
-	private Date _endDate;
+	private final long _billableEventsMonthlyLimit;
+	private final long _connectorsLimit;
+	private final Date _endDate;
 	private long _eventAnalysisLimit;
 	private long _individualsCountSinceLastAnniversary;
-	private long _individualsLimit;
+	private final long _individualsLimit;
 	private int _individualsStatus;
 	private Date _lastAnniversaryDate;
-	private String _name;
+	private final String _name;
 	private long _pageViewsCountSinceLastAnniversary;
-	private long _pageViewsLimit;
+	private final long _pageViewsLimit;
 	private int _pageViewsStatus;
-	private String _productEntryId;
+	private final String _productEntryId;
 	private long _realTimeSegmentsLimit;
 	private Date _startDate;
 	private long _syncedIndividualsCount;

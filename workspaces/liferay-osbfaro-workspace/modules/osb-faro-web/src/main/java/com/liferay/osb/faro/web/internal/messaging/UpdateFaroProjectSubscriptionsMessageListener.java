@@ -136,7 +136,7 @@ public class UpdateFaroProjectSubscriptionsMessageListener
 					faroProject, osbAccountEntry.getSalesforceAccountId());
 
 				FaroSubscriptionDisplay faroSubscriptionDisplay =
-					new FaroSubscriptionDisplay(osbAccountEntry);
+					FaroSubscriptionDisplay.create(osbAccountEntry);
 
 				if (Objects.equals(
 						faroProject.getState(),

@@ -171,7 +171,7 @@ public abstract class DemoCreatorService {
 		}
 
 		FaroSubscriptionDisplay faroSubscriptionDisplay =
-			new FaroSubscriptionDisplay(osbAccountEntry);
+			FaroSubscriptionDisplay.create(osbAccountEntry);
 
 		faroSubscriptionDisplay.setBatchSegmentsLimit(100);
 		faroSubscriptionDisplay.setEventAnalysisLimit(100);

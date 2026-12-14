@@ -104,7 +104,8 @@ public class ProjectDisplay {
 		_corpProjectName = osbAccountEntry.getName();
 		_corpProjectUuid = osbAccountEntry.getCorpProjectUuid();
 
-		_faroSubscriptionDisplay = new FaroSubscriptionDisplay(osbAccountEntry);
+		_faroSubscriptionDisplay = FaroSubscriptionDisplay.create(
+			osbAccountEntry);
 
 		_ldpEnabled = FaroNavigationUtil.isLDPEnabled(_faroSubscriptionDisplay);
 

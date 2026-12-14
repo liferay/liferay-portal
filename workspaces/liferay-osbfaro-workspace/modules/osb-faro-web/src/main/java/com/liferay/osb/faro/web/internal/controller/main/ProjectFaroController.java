@@ -667,7 +667,7 @@ public class ProjectFaroController extends BaseFaroController {
 			faroProject.setModifiedTime(now);
 
 			FaroSubscriptionDisplay faroSubscriptionDisplay =
-				new FaroSubscriptionDisplay(getOSBAccountEntry(faroProject));
+				FaroSubscriptionDisplay.create(getOSBAccountEntry(faroProject));
 
 			if (_isSubscriptionPlanChanged(
 					faroProject, faroSubscriptionDisplay.getName())) {
@@ -1285,7 +1285,7 @@ public class ProjectFaroController extends BaseFaroController {
 		}
 
 		FaroSubscriptionDisplay faroSubscriptionDisplay =
-			new FaroSubscriptionDisplay(osbAccountEntry);
+			FaroSubscriptionDisplay.create(osbAccountEntry);
 
 		if (Validator.isNull(salesforceAccountId)) {
 			salesforceAccountId = osbAccountEntry.getSalesforceAccountId();
@@ -1357,7 +1357,7 @@ public class ProjectFaroController extends BaseFaroController {
 		_validateTimeZoneId(timeZoneId);
 
 		FaroSubscriptionDisplay faroSubscriptionDisplay =
-			new FaroSubscriptionDisplay(createOSBAccountEntry(trial));
+			FaroSubscriptionDisplay.create(createOSBAccountEntry(trial));
 
 		FaroProject faroProject = null;
 
@@ -2001,7 +2001,7 @@ public class ProjectFaroController extends BaseFaroController {
 		osbAccountEntry.setOfferingEntries(offeringEntries);
 
 		FaroSubscriptionDisplay faroSubscriptionDisplay =
-			new FaroSubscriptionDisplay(osbAccountEntry);
+			FaroSubscriptionDisplay.create(osbAccountEntry);
 
 		if (_isSubscriptionPlanChanged(
 				faroProject, faroSubscriptionDisplay.getName())) {

@@ -35,7 +35,7 @@ public class FaroSubscriptionDisplayTest {
 			Collections.singletonList(osbOfferingEntry));
 
 		FaroSubscriptionDisplay faroSubscriptionDisplay =
-			new FaroSubscriptionDisplay(osbAccountEntry);
+			FaroSubscriptionDisplay.create(osbAccountEntry);
 
 		Assert.assertEquals(
 			ProductConstants.getProductName(

@@ -99,7 +99,7 @@ public class OSBAccountEntryUtilTest {
 			faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
-				new FaroSubscriptionDisplay(pushedOSBAccountEntry))
+				FaroSubscriptionDisplay.create(pushedOSBAccountEntry))
 		);
 
 		OSBAccountEntry osbAccountEntry = OSBAccountEntryUtil.build(
@@ -155,7 +155,7 @@ public class OSBAccountEntryUtilTest {
 			faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
-				new FaroSubscriptionDisplay(koroneikiOSBAccountEntry))
+				FaroSubscriptionDisplay.create(koroneikiOSBAccountEntry))
 		);
 
 		ReflectionTestUtil.setFieldValue(
