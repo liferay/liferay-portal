@@ -41,7 +41,7 @@ import org.junit.rules.ExpectedException;
 /**
  * @author Bryan Engler
  */
-public class HighlightTranslatorTest {
+public class HighlightTranslatorUtilTest {
 
 	@ClassRule
 	@Rule
@@ -514,7 +514,8 @@ public class HighlightTranslatorTest {
 		Highlight highlight = _buildHighlight(highlightPrototype);
 
 		co.elastic.clients.elasticsearch.core.search.Highlight
-			elasticsearchHighlight = _highlightTranslator.translate(highlight);
+			elasticsearchHighlight = HighlightTranslatorUtil.translate(
+				highlight);
 
 		_assertHighlightBuilder(elasticsearchHighlight, highlight);
 	}
@@ -768,14 +769,12 @@ public class HighlightTranslatorTest {
 				defaultHighlightQuery) {
 
 		co.elastic.clients.elasticsearch.core.search.Highlight highlight =
-			_highlightTranslator.translate(
+			HighlightTranslatorUtil.translate(
 				defaultHighlightQuery, _buildHighlight(highlightPrototype));
 
 		return highlight.highlightQuery();
 	}
 
 	private HighlightPrototype _highlightPrototype;
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 
 }

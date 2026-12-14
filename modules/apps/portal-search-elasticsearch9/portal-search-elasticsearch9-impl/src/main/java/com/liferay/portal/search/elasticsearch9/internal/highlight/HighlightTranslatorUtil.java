@@ -24,16 +24,16 @@ import com.liferay.portal.search.highlight.Highlight;
 /**
  * @author Michael C. Han
  */
-public class HighlightTranslator {
+public class HighlightTranslatorUtil {
 
-	public co.elastic.clients.elasticsearch.core.search.Highlight translate(
-		Highlight highlight) {
+	public static co.elastic.clients.elasticsearch.core.search.Highlight
+		translate(Highlight highlight) {
 
 		return translate(null, highlight);
 	}
 
-	public co.elastic.clients.elasticsearch.core.search.Highlight translate(
-		Query defaultHighlightQuery, Highlight highlight) {
+	public static co.elastic.clients.elasticsearch.core.search.Highlight
+		translate(Query defaultHighlightQuery, Highlight highlight) {
 
 		co.elastic.clients.elasticsearch.core.search.Highlight.Builder builder =
 			new co.elastic.clients.elasticsearch.core.search.Highlight.
@@ -111,19 +111,21 @@ public class HighlightTranslator {
 		return builder.build();
 	}
 
-	public co.elastic.clients.elasticsearch.core.search.Highlight translate(
-		String[] highlightFieldNames, int highlightFragmentSize,
-		boolean highlightRequireFieldMatch, int numberOfFragments) {
+	public static co.elastic.clients.elasticsearch.core.search.Highlight
+		translate(
+			String[] highlightFieldNames, int highlightFragmentSize,
+			boolean highlightRequireFieldMatch, int numberOfFragments) {
 
 		return translate(
 			highlightFieldNames, highlightFragmentSize, null,
 			highlightRequireFieldMatch, numberOfFragments);
 	}
 
-	public co.elastic.clients.elasticsearch.core.search.Highlight translate(
-		String[] highlightFieldNames, int highlightFragmentSize,
-		Query highlightQuery, boolean highlightRequireFieldMatch,
-		int numberOfFragments) {
+	public static co.elastic.clients.elasticsearch.core.search.Highlight
+		translate(
+			String[] highlightFieldNames, int highlightFragmentSize,
+			Query highlightQuery, boolean highlightRequireFieldMatch,
+			int numberOfFragments) {
 
 		if (ArrayUtil.isEmpty(highlightFieldNames)) {
 			return null;
@@ -156,7 +158,7 @@ public class HighlightTranslator {
 		return builder.build();
 	}
 
-	private BoundaryScanner _translateBoundaryScannerType(
+	private static BoundaryScanner _translateBoundaryScannerType(
 		String boundaryScannerType) {
 
 		if (boundaryScannerType.equals("chars")) {
@@ -173,7 +175,7 @@ public class HighlightTranslator {
 			"Invalid boundary scanner type " + boundaryScannerType);
 	}
 
-	private HighlighterEncoder _translateEncoder(String encoder) {
+	private static HighlighterEncoder _translateEncoder(String encoder) {
 		if (encoder.equals("default")) {
 			return HighlighterEncoder.Default;
 		}
@@ -185,7 +187,9 @@ public class HighlightTranslator {
 			"Invalid highlight encoder scanner for " + encoder);
 	}
 
-	private HighlightField _translateFieldConfigs(FieldConfig fieldConfig) {
+	private static HighlightField _translateFieldConfigs(
+		FieldConfig fieldConfig) {
+
 		HighlightField.Builder builder = new HighlightField.Builder();
 
 		if (ArrayUtil.isNotEmpty(fieldConfig.getBoundaryChars())) {
@@ -254,7 +258,9 @@ public class HighlightTranslator {
 		return builder.build();
 	}
 
-	private HighlighterFragmenter _translateFragmenter(String fragmenter) {
+	private static HighlighterFragmenter _translateFragmenter(
+		String fragmenter) {
+
 		if (fragmenter.equals("simple")) {
 			return HighlighterFragmenter.Simple;
 		}
@@ -266,7 +272,9 @@ public class HighlightTranslator {
 			"No available highlight fragmenter for " + fragmenter);
 	}
 
-	private HighlighterType _translateHighlighterType(String highlighterType) {
+	private static HighlighterType _translateHighlighterType(
+		String highlighterType) {
+
 		if (highlighterType.equals("FastVector")) {
 			return HighlighterType.FastVector;
 		}
@@ -281,7 +289,7 @@ public class HighlightTranslator {
 			"Invalid highlighter type " + highlighterType);
 	}
 
-	private HighlighterOrder _translateOrder(String order) {
+	private static HighlighterOrder _translateOrder(String order) {
 		if (order.equals("score")) {
 			return HighlighterOrder.Score;
 		}
@@ -290,7 +298,9 @@ public class HighlightTranslator {
 			"Invalid highlighter order " + order);
 	}
 
-	private HighlighterTagsSchema _translateTagsSchema(String tagsSchema) {
+	private static HighlighterTagsSchema _translateTagsSchema(
+		String tagsSchema) {
+
 		if (tagsSchema.equals("styled")) {
 			return HighlighterTagsSchema.Styled;
 		}

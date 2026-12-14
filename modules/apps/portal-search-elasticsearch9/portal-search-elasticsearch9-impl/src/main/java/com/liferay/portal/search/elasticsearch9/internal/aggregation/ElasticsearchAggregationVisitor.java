@@ -87,7 +87,7 @@ import com.liferay.portal.search.aggregation.metrics.ValueCountAggregation;
 import com.liferay.portal.search.aggregation.metrics.WeightedAvgAggregation;
 import com.liferay.portal.search.aggregation.pipeline.PipelineAggregation;
 import com.liferay.portal.search.elasticsearch9.internal.geolocation.GeoTranslatorUtil;
-import com.liferay.portal.search.elasticsearch9.internal.highlight.HighlightTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.highlight.HighlightTranslatorUtil;
 import com.liferay.portal.search.elasticsearch9.internal.query.ElasticsearchQueryVisitor;
 import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.elasticsearch9.internal.sort.ElasticsearchSortFieldTranslator;
@@ -1372,7 +1372,7 @@ public class ElasticsearchAggregationVisitor
 
 		if (topHitsAggregation.getHighlight() != null) {
 			topHitsAggregationBuilder.highlight(
-				_highlightTranslator.translate(
+				HighlightTranslatorUtil.translate(
 					topHitsAggregation.getHighlight()));
 		}
 
@@ -1787,8 +1787,6 @@ public class ElasticsearchAggregationVisitor
 			"1y", CalendarInterval.Year
 		).build();
 
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 	private final SortFieldTranslator<SortOptions> _sortFieldTranslator =
 		new ElasticsearchSortFieldTranslator();
 

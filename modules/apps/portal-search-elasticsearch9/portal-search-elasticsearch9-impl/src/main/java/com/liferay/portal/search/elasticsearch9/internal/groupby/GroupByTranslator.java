@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.search.elasticsearch9.internal.highlight.HighlightTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.highlight.HighlightTranslatorUtil;
 import com.liferay.portal.search.elasticsearch9.internal.legacy.sort.SortTranslator;
 import com.liferay.portal.search.groupby.GroupByRequest;
 
@@ -177,7 +177,7 @@ public class GroupByTranslator {
 
 		if (highlightEnabled) {
 			builder.highlight(
-				_highlightTranslator.translate(
+				HighlightTranslatorUtil.translate(
 					highlightFieldNames, highlightFragmentSize,
 					highlightRequireFieldMatch, highlightSnippetSize));
 		}
@@ -198,8 +198,6 @@ public class GroupByTranslator {
 		return new Aggregation(builder.build());
 	}
 
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 	private final SortTranslator _sortTranslator = new SortTranslator();
 
 }
