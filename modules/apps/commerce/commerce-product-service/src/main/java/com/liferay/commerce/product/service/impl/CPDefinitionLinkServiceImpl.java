@@ -13,6 +13,7 @@ import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.base.CPDefinitionLinkServiceBaseImpl;
 import com.liferay.commerce.product.service.persistence.CPDefinitionPersistence;
+import com.liferay.commerce.product.service.persistence.CProductPersistence;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -52,6 +53,11 @@ public class CPDefinitionLinkServiceImpl
 		throws PortalException {
 
 		_checkCommerceCatalog(cpDefinitionId, ActionKeys.UPDATE);
+
+		CProduct cProduct = _cProductPersistence.findByPrimaryKey(cProductId);
+
+		_checkCommerceCatalog(
+			cProduct.getPublishedCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionLinkLocalService.addCPDefinitionLinkByCProductId(
 			cpDefinitionId, cProductId, displayDateMonth, displayDateDay,
@@ -304,6 +310,9 @@ public class CPDefinitionLinkServiceImpl
 			CPDefinition cpDefinition =
 				_cpDefinitionPersistence.findByPrimaryKey(cpDefinitionIds2[i]);
 
+			_checkCommerceCatalog(
+				cpDefinition.getCPDefinitionId(), ActionKeys.UPDATE);
+
 			cProductIds[i] = cpDefinition.getCProductId();
 		}
 
@@ -332,6 +341,9 @@ public class CPDefinitionLinkServiceImpl
 		_commerceCatalogModelResourcePermission.check(
 			getPermissionChecker(), commerceCatalog, actionId);
 	}
+
+	@Reference
+	private CProductPersistence _cProductPersistence;
 
 	@Reference
 	private CommerceCatalogLocalService _commerceCatalogLocalService;
