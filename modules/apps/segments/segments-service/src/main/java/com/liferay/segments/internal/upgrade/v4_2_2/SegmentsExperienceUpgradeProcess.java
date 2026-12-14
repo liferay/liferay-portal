@@ -12,6 +12,8 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateStructureRel;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -226,34 +228,25 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 			try (ResultSet resultSet = preparedStatement.executeQuery()) {
 				while (resultSet.next()) {
-					CTEntry ctEntry = _ctEntryLocalService.createCTEntry(
-						increment(CTEntry.class.getName()));
-
-					ctEntry.setCompanyId(resultSet.getLong("companyId"));
-					ctEntry.setUserId(resultSet.getLong("userId"));
-					ctEntry.setCtCollectionId(
-						resultSet.getLong("ctCollectionId"));
-					ctEntry.setModelClassNameId(segmentsExperienceClassNameId);
-					ctEntry.setModelClassPK(
-						resultSet.getLong("segmentsExperienceId"));
+					int changeType = CTConstants.CT_CHANGE_TYPE_ADDITION;
+					long modelMvccVersion = resultSet.getLong("mvccVersion");
 
 					long productionSegmentsExperienceId = resultSet.getLong(
 						"productionSegmentsExperienceId");
 
 					if (productionSegmentsExperienceId > 0) {
-						ctEntry.setModelMvccVersion(
-							resultSet.getLong("productionMvccVersion"));
-						ctEntry.setChangeType(
-							CTConstants.CT_CHANGE_TYPE_MODIFICATION);
-					}
-					else {
-						ctEntry.setModelMvccVersion(
-							resultSet.getLong("mvccVersion"));
-						ctEntry.setChangeType(
-							CTConstants.CT_CHANGE_TYPE_ADDITION);
+						changeType = CTConstants.CT_CHANGE_TYPE_MODIFICATION;
+						modelMvccVersion = resultSet.getLong(
+							"productionMvccVersion");
 					}
 
-					_ctEntryLocalService.addCTEntry(ctEntry);
+					_ctEntryLocalService.addCTEntry(
+						_createCTEntry(
+							changeType, resultSet.getLong("companyId"),
+							resultSet.getLong("ctCollectionId"),
+							segmentsExperienceClassNameId,
+							resultSet.getLong("segmentsExperienceId"),
+							modelMvccVersion, resultSet.getLong("userId")));
 				}
 			}
 		}
@@ -313,17 +306,7 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 					"productionSegmentsExperience.segmentsExperienceId)"));
 			PreparedStatement preparedStatement2 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
-					connection,
-					StringBundler.concat(
-						"insert into SegmentsExperience (mvccVersion, ",
-						"ctCollectionId, uuid_, externalReferenceCode, ",
-						"segmentsExperienceId, groupId, companyId, userId, ",
-						"userName, createDate, modifiedDate, ",
-						"segmentsEntryERC, segmentsEntryScopeERC, ",
-						"segmentsExperienceKey, plid, name, priority, ",
-						"active_, typeSettings, lastPublishDate) values (?, ",
-						"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ",
-						"?, ?)"));
+					connection, _getInsertSegmentsExperienceSQL());
 			PreparedStatement preparedStatement3 = connection.prepareStatement(
 				"select priority from SegmentsExperience where " +
 					"ctCollectionId = ? and groupId = ? and plid = ?")) {
@@ -359,25 +342,10 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 						prioritiesMap.put(key, priorities);
 					}
 
-					int priority = resultSet.getInt("priority");
-
-					if (priorities.contains(priority)) {
-						Set<Integer> productionPriorities = _getPriorities(
-							0, groupId, plid, preparedStatement3);
-
-						productionPriorities.addAll(priorities);
-
-						if (priority > 0) {
-							priority =
-								Collections.max(productionPriorities) + 1;
-						}
-						else {
-							priority =
-								Collections.min(productionPriorities) - 1;
-						}
-					}
-
-					priorities.add(priority);
+					int priority = _getPriority(
+						ctCollectionId, groupId, plid, preparedStatement3,
+						priorities, resultSet.getInt("priority"),
+						resultSet.getLong("segmentsExperienceId"));
 
 					preparedStatement2.setLong(
 						1, resultSet.getLong("mvccVersion"));
@@ -421,6 +389,26 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 			preparedStatement2.executeBatch();
 		}
+	}
+
+	private CTEntry _createCTEntry(
+			int changeType, long companyId, long ctCollectionId,
+			long modelClassNameId, long modelClassPK, long modelMvccVersion,
+			long userId)
+		throws Exception {
+
+		CTEntry ctEntry = _ctEntryLocalService.createCTEntry(
+			increment(CTEntry.class.getName()));
+
+		ctEntry.setCompanyId(companyId);
+		ctEntry.setUserId(userId);
+		ctEntry.setCtCollectionId(ctCollectionId);
+		ctEntry.setModelClassNameId(modelClassNameId);
+		ctEntry.setModelClassPK(modelClassPK);
+		ctEntry.setModelMvccVersion(modelMvccVersion);
+		ctEntry.setChangeType(changeType);
+
+		return ctEntry;
 	}
 
 	private void _deleteDuplicateSegmentsExperiences(
@@ -518,6 +506,17 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		}
 	}
 
+	private String _getInsertSegmentsExperienceSQL() {
+		return StringBundler.concat(
+			"insert into SegmentsExperience (mvccVersion, ctCollectionId, ",
+			"uuid_, externalReferenceCode, segmentsExperienceId, groupId, ",
+			"companyId, userId, userName, createDate, modifiedDate, ",
+			"segmentsEntryERC, segmentsEntryScopeERC, segmentsExperienceKey, ",
+			"plid, name, priority, active_, typeSettings, lastPublishDate) ",
+			"values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ",
+			"?)");
+	}
+
 	private Set<Integer> _getPriorities(
 			long ctCollectionId, long groupId, long plid,
 			PreparedStatement preparedStatement)
@@ -536,6 +535,41 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		}
 
 		return priorities;
+	}
+
+	private int _getPriority(
+			long ctCollectionId, long groupId, long plid,
+			PreparedStatement preparedStatement, Set<Integer> priorities,
+			int priority, long segmentsExperienceId)
+		throws Exception {
+
+		if (priorities.contains(priority)) {
+			Set<Integer> productionPriorities = _getPriorities(
+				0, groupId, plid, preparedStatement);
+
+			productionPriorities.addAll(priorities);
+
+			int newPriority = Collections.min(productionPriorities) - 1;
+
+			if (priority > 0) {
+				newPriority = Collections.max(productionPriorities) + 1;
+			}
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Priority of segments experience ",
+						segmentsExperienceId, " for PLID ", plid,
+						" in CT collection ", ctCollectionId, " changed from ",
+						priority, " to ", newPriority));
+			}
+
+			priority = newPriority;
+		}
+
+		priorities.add(priority);
+
+		return priority;
 	}
 
 	private String _getProductionSegmentsExperienceSQL(String tableName) {
@@ -779,6 +813,9 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		preparedStatement.setInt(4, WorkflowConstants.STATUS_PENDING);
 		preparedStatement.setInt(5, WorkflowConstants.STATUS_SCHEDULED);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		SegmentsExperienceUpgradeProcess.class);
 
 	private final CTEntryLocalService _ctEntryLocalService;
 
