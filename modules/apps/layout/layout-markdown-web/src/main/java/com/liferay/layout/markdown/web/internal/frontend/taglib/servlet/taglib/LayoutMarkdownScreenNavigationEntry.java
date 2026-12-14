@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PrefsProps;
+import com.liferay.staging.StagingGroupHelper;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
@@ -95,7 +96,8 @@ public class LayoutMarkdownScreenNavigationEntry
 		Group group = layout.getGroup();
 
 		if (group.isLayoutPrototype() || group.isLayoutSetPrototype() ||
-			group.isStagingGroup() || layout.isPrivateLayout()) {
+			layout.isPrivateLayout() ||
+			_stagingGroupHelper.isLiveGroup(group)) {
 
 			return false;
 		}
@@ -120,12 +122,12 @@ public class LayoutMarkdownScreenNavigationEntry
 				_language,
 				_layoutLocalService.fetchLayout(
 					ParamUtil.getLong(liferayPortletRequest, "selPlid")),
-				_layoutPermission, liferayPortletRequest,
+				_layoutLocalService, _layoutPermission, liferayPortletRequest,
 				_portal.getLiferayPortletResponse(
 					(PortletResponse)httpServletRequest.getAttribute(
 						JavaConstants.JAKARTA_PORTLET_RESPONSE)),
 				_permissionCheckerFactory, _portal, _prefsProps,
-				_userLocalService));
+				_stagingGroupHelper, _userLocalService));
 
 		_jspRenderer.renderJSP(
 			_servletContext, httpServletRequest, httpServletResponse,
@@ -159,6 +161,9 @@ public class LayoutMarkdownScreenNavigationEntry
 		target = "(osgi.web.symbolicname=com.liferay.layout.markdown.web)"
 	)
 	private ServletContext _servletContext;
+
+	@Reference
+	private StagingGroupHelper _stagingGroupHelper;
 
 	@Reference
 	private UserLocalService _userLocalService;
