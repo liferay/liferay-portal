@@ -46,7 +46,7 @@ public class AuthenticateUserMVCResourceCommand extends BaseMVCResourceCommand {
 		try {
 			int authResult = _userLocalService.authenticateByUserId(
 				_portal.getCompanyId(resourceRequest),
-				ParamUtil.getLong(resourceRequest, "userId"),
+				_portal.getUserId(resourceRequest),
 				ParamUtil.getString(resourceRequest, "password"),
 				new HashMap<>(), new HashMap<>(), new HashMap<>());
 
