@@ -231,13 +231,14 @@ public class CommerceOrderItemSelectorView
 						JavaConstants.JAKARTA_PORTLET_REQUEST),
 					_portletURL, null, "no-entries-were-found");
 
+			SearchContext searchContext = new SearchContext();
+
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)_httpServletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
-			SearchContext searchContext = new SearchContext();
-
 			searchContext.setCompanyId(themeDisplay.getCompanyId());
+
 			searchContext.setEnd(entriesSearchContainer.getEnd());
 			searchContext.setGroupIds(
 				TransformUtil.transformToLongArray(
