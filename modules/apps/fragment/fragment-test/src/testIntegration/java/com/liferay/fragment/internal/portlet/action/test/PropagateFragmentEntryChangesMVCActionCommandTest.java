@@ -25,16 +25,19 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -52,6 +55,7 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletException;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -78,6 +82,7 @@ public class PropagateFragmentEntryChangesMVCActionCommandTest {
 		Group group = _groupLocalService.fetchGroup(
 			TestPropsValues.getGroupId());
 
+		_testProcessActionWithFragmentEntryFromAnotherGroup(group);
 		_testProcessActionWithLockedContentLayout(
 			_groupLocalService.getCompanyGroup(group.getCompanyId()), group);
 		_testProcessActionWithLockedContentLayout(group, group);
@@ -133,6 +138,71 @@ public class PropagateFragmentEntryChangesMVCActionCommandTest {
 		themeDisplay.setUser(TestPropsValues.getUser());
 
 		return themeDisplay;
+	}
+
+	private void _testProcessActionWithFragmentEntryFromAnotherGroup(
+			Group group)
+		throws Exception {
+
+		Group anotherGroup = GroupTestUtil.addGroup();
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(anotherGroup.getGroupId());
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			anotherGroup, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId());
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.addFragmentEntryLink(
+				null, TestPropsValues.getUserId(), anotherGroup.getGroupId(),
+				null, fragmentEntry.getExternalReferenceCode(), null,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(layout.getPlid()),
+				layout.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				"{fieldSets: []}", StringPool.BLANK, StringPool.BLANK, 0, null,
+				fragmentEntry.getType(),
+				ServiceContextTestUtil.getServiceContext(
+					anotherGroup, TestPropsValues.getUserId()));
+
+		fragmentEntry.setHtml(RandomTestUtil.randomString());
+
+		_fragmentEntryLocalService.updateFragmentEntry(fragmentEntry);
+
+		User user = UserTestUtil.addGroupAdminUser(group);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_mvcActionCommand.processAction(
+				_getMockLiferayPortletActionRequest(
+					group,
+					new String[] {
+						String.valueOf(
+							fragmentEntryLink.getFragmentEntryLinkId())
+					}),
+				new MockLiferayPortletActionResponse());
+
+			Assert.fail();
+		}
+		catch (PortletException portletException) {
+			PrincipalException.MustHavePermission mustHavePermission =
+				(PrincipalException.MustHavePermission)
+					portletException.getCause();
+
+			Assert.assertEquals(
+				anotherGroup.getGroupId(), mustHavePermission.resourceId);
+		}
+
+		FragmentEntryLink persistedFragmentEntryLink =
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				fragmentEntryLink.getFragmentEntryLinkId());
+
+		Assert.assertEquals(
+			fragmentEntryLink.getHtml(), persistedFragmentEntryLink.getHtml());
 	}
 
 	private void _testProcessActionWithLockedContentLayout(
