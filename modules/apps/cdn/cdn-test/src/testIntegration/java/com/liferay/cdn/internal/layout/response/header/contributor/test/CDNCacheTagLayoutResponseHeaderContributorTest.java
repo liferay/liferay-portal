@@ -308,6 +308,32 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				new String[] {siteNavigationMenu2.getExternalReferenceCode()}
 			).build());
 
+		_addPortletToLayout(
+			draftLayout, SiteNavigationMenuPortletKeys.SITE_NAVIGATION_MENU,
+			HashMapBuilder.put(
+				"siteNavigationMenuType", new String[] {"-1"}
+			).build());
+
+		Group group = GroupTestUtil.addGroup();
+
+		SiteNavigationMenu siteNavigationMenu3 =
+			_siteNavigationMenuLocalService.addSiteNavigationMenu(
+				null, TestPropsValues.getUserId(), group.getGroupId(),
+				RandomTestUtil.randomString(),
+				SiteNavigationConstants.TYPE_PRIMARY,
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), TestPropsValues.getUserId()));
+
+		_addPortletToLayout(
+			draftLayout, SiteNavigationMenuPortletKeys.SITE_NAVIGATION_MENU,
+			HashMapBuilder.put(
+				"siteNavigationMenuExternalReferenceCode",
+				new String[] {siteNavigationMenu3.getExternalReferenceCode()}
+			).put(
+				"siteNavigationMenuGroupExternalReferenceCode",
+				new String[] {group.getExternalReferenceCode()}
+			).build());
+
 		Assert.assertNull(_getCacheTags(layout, false));
 		Assert.assertNull(_getCacheTags(draftLayout, false));
 
@@ -325,7 +351,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				"lfr-site-navigation-menu" +
 					siteNavigationMenu1.getSiteNavigationMenuId(),
 				"lfr-site-navigation-menu" +
-					siteNavigationMenu2.getSiteNavigationMenuId()),
+					siteNavigationMenu2.getSiteNavigationMenuId(),
+				"lfr-site-navigation-menu" +
+					siteNavigationMenu3.getSiteNavigationMenuId()),
 			_getCacheTags(layout, false));
 
 		try (CompanyConfigurationTemporarySwapper
