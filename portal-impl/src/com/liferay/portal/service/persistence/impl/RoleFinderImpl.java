@@ -901,7 +901,7 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 
 		Predicate wherePredicate = RoleTable.INSTANCE.companyId.eq(companyId);
 
-		if (inlineSQLHelper && InlineSQLHelperUtil.isEnabled()) {
+		if (inlineSQLHelper && InlineSQLHelperUtil.isEnabled(companyId, 0)) {
 			wherePredicate = Predicate.withParentheses(
 				wherePredicate.and(
 					InlineSQLHelperUtil.getPermissionWherePredicate(
@@ -1015,8 +1015,11 @@ public class RoleFinderImpl extends RoleFinderBaseImpl implements RoleFinder {
 			teamsSubqueryPredicate
 		);
 
-		Predicate teamsWherePredicate = RoleTable.INSTANCE.classNameId.eq(
-			ClassNameLocalServiceUtil.getClassNameId(Team.class)
+		Predicate teamsWherePredicate = RoleTable.INSTANCE.companyId.eq(
+			companyId
+		).and(
+			RoleTable.INSTANCE.classNameId.eq(
+				ClassNameLocalServiceUtil.getClassNameId(Team.class))
 		).and(
 			RoleTable.INSTANCE.roleId.neq(excludedTeamRoleId)
 		).and(

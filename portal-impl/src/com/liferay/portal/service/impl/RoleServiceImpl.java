@@ -8,6 +8,8 @@ package com.liferay.portal.service.impl;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -16,6 +18,7 @@ import com.liferay.portal.kernel.security.membershippolicy.OrganizationMembershi
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.service.permission.RolePermissionUtil;
 import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
@@ -26,6 +29,7 @@ import com.liferay.portal.service.base.RoleServiceBaseImpl;
 
 import java.io.Serializable;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -179,9 +183,13 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 		String description, int[] types, String subtype,
 		long excludedTeamRoleId, long teamGroupId, int start, int end) {
 
+		if (!_isValidCompany(companyId)) {
+			return Collections.emptyList();
+		}
+
 		return roleFinder.filterFindByGroupRoleAndTeamRole(
 			companyId, name, excludedNames, title, description, types, subtype,
-			excludedTeamRoleId, teamGroupId, start, end);
+			excludedTeamRoleId, _getTeamGroupId(teamGroupId), start, end);
 	}
 
 	@Override
@@ -190,9 +198,13 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 		String description, int[] types, String subtype,
 		long excludedTeamRoleId, long teamGroupId) {
 
+		if (!_isValidCompany(companyId)) {
+			return 0;
+		}
+
 		return roleFinder.filterCountByGroupRoleAndTeamRole(
 			companyId, name, excludedNames, title, description, types, subtype,
-			excludedTeamRoleId, teamGroupId);
+			excludedTeamRoleId, _getTeamGroupId(teamGroupId));
 	}
 
 	public Role getOrAddEmptyRole(
@@ -541,5 +553,46 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 				return null;
 			});
 	}
+
+	private long _getTeamGroupId(long teamGroupId) {
+		if (teamGroupId <= 0) {
+			return teamGroupId;
+		}
+
+		try {
+			if (GroupPermissionUtil.contains(
+					getPermissionChecker(), teamGroupId, ActionKeys.VIEW)) {
+
+				return teamGroupId;
+			}
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+		}
+
+		return 0;
+	}
+
+	private boolean _isValidCompany(long companyId) {
+		try {
+			PermissionChecker permissionChecker = getPermissionChecker();
+
+			if (companyId == permissionChecker.getCompanyId()) {
+				return true;
+			}
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+		}
+
+		return false;
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		RoleServiceImpl.class);
 
 }
