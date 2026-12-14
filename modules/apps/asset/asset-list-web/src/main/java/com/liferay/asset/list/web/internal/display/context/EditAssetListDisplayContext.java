@@ -1331,6 +1331,8 @@ public class EditAssetListDisplayContext {
 				_getEditAssetListEntryAudienceEntryRelURL(
 					assetListEntryAudienceEntryRel.getAudienceEntryERC())
 			).put(
+				"enabled", assetListEntryAudienceEntryRel.isActive()
+			).put(
 				"id",
 				assetListEntryAudienceEntryRel.
 					getAssetListEntryAudienceEntryRelId()
@@ -1338,6 +1340,10 @@ public class EditAssetListDisplayContext {
 				"name",
 				_getAudiencesEntryName(
 					assetListEntryAudienceEntryRel.getAudienceEntryERC())
+			).put(
+				"updateAssetListEntryAudienceEntryRelURL",
+				_getUpdateAssetListEntryAudienceEntryRelURL(
+					liferayPortletResponse, assetListEntryAudienceEntryRel)
 			),
 			_log);
 	}
@@ -1660,6 +1666,27 @@ public class EditAssetListDisplayContext {
 		}
 
 		return typeSettings;
+	}
+
+	private String _getUpdateAssetListEntryAudienceEntryRelURL(
+		LiferayPortletResponse liferayPortletResponse,
+		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel) {
+
+		if (isLiveGroup()) {
+			return StringPool.BLANK;
+		}
+
+		return PortletURLBuilder.createActionURL(
+			liferayPortletResponse
+		).setActionName(
+			"/asset_list/update_asset_list_entry_audience_entry_rel"
+		).setParameter(
+			"assetListEntryId",
+			assetListEntryAudienceEntryRel.getAssetListEntryId()
+		).setParameter(
+			"audienceEntryERC",
+			assetListEntryAudienceEntryRel.getAudienceEntryERC()
+		).buildString();
 	}
 
 	private boolean _isAssetListEntryValid() {

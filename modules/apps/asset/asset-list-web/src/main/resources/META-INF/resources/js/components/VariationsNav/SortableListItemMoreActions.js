@@ -15,8 +15,10 @@ import DropDownItem from './DropDownItem';
 const SortableListItemMoreActions = ({
 	index,
 	itemIsDeleteable,
+	itemIsEnabled,
 	onDeleteVariation,
 	onReorder,
+	onToggleEnabled,
 	sortableListItemName,
 	totalItems,
 }) => {
@@ -37,6 +39,15 @@ const SortableListItemMoreActions = ({
 			icon: 'angle-down',
 			text: Liferay.Language.get('deprioritize'),
 		},
+		onToggleEnabled && {
+			cssClasses: 'border-top pl-3 py-1',
+			disabled: false,
+			icon: 'check-circle',
+			text: itemIsEnabled
+				? Liferay.Language.get('disable')
+				: Liferay.Language.get('enable'),
+			toggleEnabledAction: true,
+		},
 		{
 			cssClasses: 'border-top pl-3 py-1',
 			deleteAction: true,
@@ -44,7 +55,7 @@ const SortableListItemMoreActions = ({
 			icon: 'trash',
 			text: Liferay.Language.get('delete'),
 		},
-	];
+	].filter(Boolean);
 
 	const handleClick = ({deleteAction, direction, index}) => {
 		if (deleteAction) {
@@ -84,6 +95,7 @@ const SortableListItemMoreActions = ({
 						disabled,
 						icon,
 						text,
+						toggleEnabledAction,
 					}) => (
 						<DropDownItem
 							cssClasses={cssClasses}
@@ -93,7 +105,11 @@ const SortableListItemMoreActions = ({
 							icon={icon}
 							index={index}
 							key={text}
-							onClick={handleClick}
+							onClick={
+								toggleEnabledAction
+									? onToggleEnabled
+									: handleClick
+							}
 							text={text}
 						/>
 					)
@@ -106,8 +122,10 @@ const SortableListItemMoreActions = ({
 SortableListItemMoreActions.propTypes = {
 	index: PropTypes.number.isRequired,
 	itemIsDeleteable: PropTypes.bool.isRequired,
+	itemIsEnabled: PropTypes.bool,
 	onDeleteVariation: PropTypes.func.isRequired,
 	onReorder: PropTypes.func.isRequired,
+	onToggleEnabled: PropTypes.func,
 	sortableListItemName: PropTypes.string.isRequired,
 	totalItems: PropTypes.number.isRequired,
 };

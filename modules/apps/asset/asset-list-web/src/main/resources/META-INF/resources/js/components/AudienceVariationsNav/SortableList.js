@@ -5,7 +5,7 @@
 
 import ClayList from '@clayui/list';
 import {openConfirmModal, openToast} from 'frontend-js-components-web';
-import {escapeHTML, sub} from 'frontend-js-web';
+import {escapeHTML, fetch, sub} from 'frontend-js-web';
 import PropTypes from 'prop-types';
 import React, {useState} from 'react';
 import {DndProvider} from 'react-dnd';
@@ -79,6 +79,35 @@ const SortableList = ({defaultItem, items, namespace, savePriorityURL}) => {
 		});
 	};
 
+	const handleItemToggleEnabled = async ({index}) => {
+		const item = listItems[index];
+
+		try {
+			const {ok, status} = await fetch(
+				`${item.updateAssetListEntryAudienceEntryRelURL}&${namespace}active=${!item.enabled}`,
+				{method: 'POST'}
+			);
+
+			if (!ok || status !== 200) {
+				throw new Error();
+			}
+
+			setListItems((previousListItems) =>
+				previousListItems.map((listItem) =>
+					listItem.id === item.id
+						? {...listItem, enabled: !item.enabled}
+						: listItem
+				)
+			);
+		}
+		catch (error) {
+			openToast({
+				message: Liferay.Language.get('an-unexpected-error-occurred'),
+				type: 'danger',
+			});
+		}
+	};
+
 	const handleItemDelete = ({deleteURL}) => {
 		if (!deleteURL) {
 			return;
@@ -104,6 +133,7 @@ const SortableList = ({defaultItem, items, namespace, savePriorityURL}) => {
 						<SortableListItem
 							handleItemDelete={handleItemDelete}
 							handleItemMove={handleItemMove}
+							handleItemToggleEnabled={handleItemToggleEnabled}
 							handleSavePriority={handleSavePriority}
 							id={`sortableListItem-id-${item.id}`}
 							index={index}
@@ -118,6 +148,7 @@ const SortableList = ({defaultItem, items, namespace, savePriorityURL}) => {
 						<SortableListItem
 							handleItemDelete={handleItemDelete}
 							handleItemMove={handleItemMove}
+							handleItemToggleEnabled={handleItemToggleEnabled}
 							handleSavePriority={handleSavePriority}
 							id={`sortableListItem-id-${defaultItem.id}`}
 							index={listItems.length}

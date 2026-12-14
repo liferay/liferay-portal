@@ -4,6 +4,7 @@
  */
 
 import ClayIcon from '@clayui/icon';
+import ClayLabel from '@clayui/label';
 import ClayLink from '@clayui/link';
 import ClayList from '@clayui/list';
 import PropTypes from 'prop-types';
@@ -20,6 +21,7 @@ const ItemTypes = {
 const SortableListItem = ({
 	handleItemDelete,
 	handleItemMove,
+	handleItemToggleEnabled,
 	handleSavePriority,
 	id,
 	index,
@@ -108,13 +110,19 @@ const SortableListItem = ({
 			</ClayList.ItemField>
 
 			<ClayList.ItemField className="sortable-list-item__label">
-				<ClayList.ItemTitle className="align-items-stretch">
+				<ClayList.ItemTitle className="align-items-center d-flex">
 					<ClayLink
-						className="align-items-center d-flex w-100"
+						className="align-items-center d-flex"
 						href={sortableListItem.editAssetListEntryURL}
 					>
 						{sortableListItem.name}
 					</ClayLink>
+
+					{sortable && !sortableListItem.enabled && (
+						<ClayLabel className="ml-2" displayType="danger">
+							{Liferay.Language.get('disabled')}
+						</ClayLabel>
+					)}
 				</ClayList.ItemTitle>
 			</ClayList.ItemField>
 
@@ -125,6 +133,7 @@ const SortableListItem = ({
 						itemIsDeleteable={
 							!!sortableListItem.deleteAssetListEntryVariationURL
 						}
+						itemIsEnabled={sortableListItem.enabled}
 						onDeleteVariation={() =>
 							handleItemDelete({
 								deleteURL:
@@ -132,6 +141,14 @@ const SortableListItem = ({
 							})
 						}
 						onReorder={handleReorder}
+						onToggleEnabled={
+							sortableListItem.updateAssetListEntryAudienceEntryRelURL
+								? () =>
+										handleItemToggleEnabled({
+											index,
+										})
+								: null
+						}
 						sortableListItemName={sortableListItem.name}
 						totalItems={totalItems}
 					/>
@@ -144,6 +161,7 @@ const SortableListItem = ({
 SortableListItem.propTypes = {
 	handleItemDelete: PropTypes.func.isRequired,
 	handleItemMove: PropTypes.func.isRequired,
+	handleItemToggleEnabled: PropTypes.func.isRequired,
 	handleSavePriority: PropTypes.func.isRequired,
 	id: PropTypes.string.isRequired,
 	index: PropTypes.number.isRequired,
