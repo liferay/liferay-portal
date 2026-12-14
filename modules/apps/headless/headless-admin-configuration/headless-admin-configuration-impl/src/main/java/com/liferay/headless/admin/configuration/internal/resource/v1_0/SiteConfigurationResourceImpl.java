@@ -111,8 +111,20 @@ public class SiteConfigurationResourceImpl
 
 			@Override
 			public boolean isActive(PortletDataContext portletDataContext) {
-				return FeatureFlagManagerUtil.isEnabled(
-					portletDataContext.getCompanyId(), "LPD-65399");
+				PermissionChecker permissionChecker =
+					PermissionThreadLocal.getPermissionChecker();
+
+				if (FeatureFlagManagerUtil.isEnabled(
+						portletDataContext.getCompanyId(), "LPD-65399") &&
+					(permissionChecker.isCompanyAdmin() ||
+					 permissionChecker.isGroupAdmin(
+						 portletDataContext.getGroupId()) ||
+					 permissionChecker.isOmniadmin())) {
+
+					return true;
+				}
+
+				return false;
 			}
 
 		};
