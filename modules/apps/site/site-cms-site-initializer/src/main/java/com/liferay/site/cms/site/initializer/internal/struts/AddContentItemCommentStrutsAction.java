@@ -182,7 +182,7 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 			"[$REPLIER_USER_NAME$]", user.getFullName());
 		subscriptionSender.setCurrentUserId(user.getUserId());
 		subscriptionSender.setEntryTitle(
-			objectEntry.getTitleValue(themeDisplay.getLanguageId()));
+			objectEntry.getTitleValue(objectEntry.getDefaultLanguageId()));
 		subscriptionSender.setEntryURL(
 			CommentUtil.getContentURL(classPK, themeDisplay));
 		subscriptionSender.setGroupId(themeDisplay.getScopeGroupId());
