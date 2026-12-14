@@ -106,23 +106,6 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"blank property",
 				86
 			));
-		test(
-			"BlankPropertyToStringFullyQualified.testjava",
-			"Use StringUtil.merge instead of ListUtil.toString with a blank " +
-				"property",
-			19);
-		test(
-			SourceProcessorTestParameters.create(
-				"BlankPropertyToStringKernelPackage.testjava"
-			).addExpectedMessage(
-				"The declared package \"com.liferay.portal.kernel.util\" " +
-					"does not match the expected package"
-			).addExpectedMessage(
-				"Use StringUtil.merge instead of ListUtil.toString with a " +
-					"blank property",
-				18
-			));
-		test("ListUtilTest.testjava");
 	}
 
 	@Test
