@@ -4517,6 +4517,12 @@
 					"title": "JWKS URI",
 					"type": "string"
 				},
+				"matchUnverifiedEmailAddresses": {
+					"default": false,
+					"description": "When enabled, a user whose email address the OpenID Connect provider reports as not verified can sign in to the existing user account with that email address. Enable this only for a provider that you trust to manage its users' email addresses.",
+					"title": "Match Unverified Email Addresses",
+					"type": "boolean"
+				},
 				"matcherField": {
 					"default": "email",
 					"description": "The \"sub\" claim is the primary user matcher. If matching fails, the configured matcher field is used as a fallback.",
