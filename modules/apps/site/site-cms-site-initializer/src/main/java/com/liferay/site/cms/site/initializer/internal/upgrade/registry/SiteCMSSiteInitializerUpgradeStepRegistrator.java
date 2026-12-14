@@ -5,6 +5,7 @@
 
 package com.liferay.site.cms.site.initializer.internal.upgrade.registry;
 
+import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -20,6 +21,7 @@ import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -39,6 +41,7 @@ import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_10.CMSObjectE
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_11.CMSObjectEntrySubscribePermissionUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_12.CMSPageBarEscapeRedirectUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_13.CMSSidebarFragmentUpgradeProcess;
+import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_14.CMSPageBarContentHubUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_2.CMSAdministratorRoleUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_3.CMSFileTypeDisplayPageUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_4.CMSFileTypeFriendlyURLUpgradeProcess;
@@ -180,6 +183,13 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 				_layoutPageTemplateEntryLocalService,
 				_layoutPageTemplateStructureLocalService,
 				_segmentsExperienceLocalService));
+
+		registry.register(
+			"3.0.13", "3.0.14",
+			new CMSPageBarContentHubUpgradeProcess(
+				_companyLocalService, _fragmentCollectionLocalService,
+				_fragmentEntryLinkLocalService, _fragmentEntryLocalService,
+				_groupLocalService, _portletFileRepository));
 	}
 
 	@Reference
@@ -192,6 +202,9 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 		target = "(filter.factory.key=" + ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT + ")"
 	)
 	private FilterFactory<Predicate> _filterFactory;
+
+	@Reference
+	private FragmentCollectionLocalService _fragmentCollectionLocalService;
 
 	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
@@ -236,6 +249,9 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 
 	@Reference
 	private ObjectRelationshipLocalService _objectRelationshipLocalService;
+
+	@Reference
+	private PortletFileRepository _portletFileRepository;
 
 	@Reference
 	private ResourceActionLocalService _resourceActionLocalService;
