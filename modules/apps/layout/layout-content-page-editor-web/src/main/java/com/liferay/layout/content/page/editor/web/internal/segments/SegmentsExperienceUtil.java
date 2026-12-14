@@ -11,8 +11,10 @@ import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkLocalServiceUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalServiceUtil;
+import com.liferay.layout.util.structure.FragmentDropZoneLayoutStructureItem;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
+import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -479,6 +481,26 @@ public class SegmentsExperienceUtil {
 
 			fragmentStyledLayoutStructureItem.setFragmentEntryLinkId(
 				newFragmentEntryLink.getFragmentEntryLinkId());
+
+			for (LayoutStructureItem layoutStructureItem :
+					layoutStructure.getLayoutStructureItems()) {
+
+				if (!(layoutStructureItem instanceof
+						FragmentDropZoneLayoutStructureItem
+							fragmentDropZoneLayoutStructureItem) ||
+					!Objects.equals(
+						fragmentDropZoneLayoutStructureItem.getParentItemId(),
+						fragmentStyledLayoutStructureItem.getItemId())) {
+
+					continue;
+				}
+
+				fragmentDropZoneLayoutStructureItem.setFragmentDropZoneId(
+					StringUtil.replace(
+						fragmentDropZoneLayoutStructureItem.
+							getFragmentDropZoneId(),
+						fragmentEntryLink.getNamespace(), newNamespace));
+			}
 
 			commentManager.copyDiscussion(
 				userId, groupId, FragmentEntryLink.class.getName(),
