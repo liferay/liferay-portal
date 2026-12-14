@@ -370,11 +370,6 @@ public interface OAuth2ApplicationLocalService
 
 	@Indexable(type = IndexableType.REINDEX)
 	public OAuth2Application updateExternalReferenceCode(
-			long oAuth2ApplicationId, String externalReferenceCode)
-		throws PortalException;
-
-	@Indexable(type = IndexableType.REINDEX)
-	public OAuth2Application updateExternalReferenceCode(
 			OAuth2Application oAuth2Application, String externalReferenceCode)
 		throws PortalException;
 
@@ -417,4 +412,4 @@ public interface OAuth2ApplicationLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:632700145
+// LIFERAY-SERVICE-BUILDER-HASH:-1151097813

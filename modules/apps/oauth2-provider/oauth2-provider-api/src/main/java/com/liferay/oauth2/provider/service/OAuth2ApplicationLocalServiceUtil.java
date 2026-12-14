@@ -479,14 +479,6 @@ public class OAuth2ApplicationLocalServiceUtil {
 	}
 
 	public static OAuth2Application updateExternalReferenceCode(
-			long oAuth2ApplicationId, String externalReferenceCode)
-		throws PortalException {
-
-		return getService().updateExternalReferenceCode(
-			oAuth2ApplicationId, externalReferenceCode);
-	}
-
-	public static OAuth2Application updateExternalReferenceCode(
 			OAuth2Application oAuth2Application, String externalReferenceCode)
 		throws PortalException {
 
@@ -565,4 +557,4 @@ public class OAuth2ApplicationLocalServiceUtil {
 			OAuth2ApplicationLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1535568498
+// LIFERAY-SERVICE-BUILDER-HASH:112316492

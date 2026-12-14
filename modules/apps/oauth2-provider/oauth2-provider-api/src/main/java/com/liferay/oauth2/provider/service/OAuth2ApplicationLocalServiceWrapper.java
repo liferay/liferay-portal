@@ -552,16 +552,6 @@ public class OAuth2ApplicationLocalServiceWrapper
 	@Override
 	public com.liferay.oauth2.provider.model.OAuth2Application
 			updateExternalReferenceCode(
-				long oAuth2ApplicationId, String externalReferenceCode)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _oAuth2ApplicationLocalService.updateExternalReferenceCode(
-			oAuth2ApplicationId, externalReferenceCode);
-	}
-
-	@Override
-	public com.liferay.oauth2.provider.model.OAuth2Application
-			updateExternalReferenceCode(
 				com.liferay.oauth2.provider.model.OAuth2Application
 					oAuth2Application,
 				String externalReferenceCode)
@@ -664,4 +654,4 @@ public class OAuth2ApplicationLocalServiceWrapper
 	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1128459309
+// LIFERAY-SERVICE-BUILDER-HASH:-1185424440
