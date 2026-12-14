@@ -684,7 +684,7 @@ public class ServletResponseUtil {
 			long end = GetterUtil.getLong(rangeField.substring(index + 1), -1);
 
 			if (start == -1) {
-				start = length - end;
+				start = Math.max(0, length - end);
 				end = length - 1;
 			}
 			else if ((end == -1) || (end > (length - 1))) {
