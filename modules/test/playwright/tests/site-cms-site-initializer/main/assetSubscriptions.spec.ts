@@ -42,6 +42,45 @@ async function toggleSubscription(page: Page, title: string) {
 }
 
 test(
+	'Can subscribe to and unsubscribe from a content in the actions menu',
+	{tag: '@LPD-120942'},
+	async ({apiHelpers, assetsPage, page}) => {
+		const title = `Content ${getRandomString()}`;
+
+		await apiHelpers.objectEntry.postObjectEntry(
+			{
+				objectEntryFolderExternalReferenceCode: 'L_CONTENTS',
+				title,
+			},
+			'cms/basic-web-contents',
+			'Default'
+		);
+
+		await assetsPage.gotoContents();
+
+		await assetsPage.execItemAction({
+			action: 'Subscribe',
+			filter: title,
+		});
+
+		await waitForAlert(
+			page,
+			`Success:You have successfully subscribed to ${title}.`
+		);
+
+		await assetsPage.execItemAction({
+			action: 'Unsubscribe',
+			filter: title,
+		});
+
+		await waitForAlert(
+			page,
+			`Success:You have successfully unsubscribed from ${title}.`
+		);
+	}
+);
+
+test(
 	'Can subscribe to and unsubscribe from a content in the info panel',
 	{tag: '@LPD-120619'},
 	async ({apiHelpers, assetsPage, page}) => {

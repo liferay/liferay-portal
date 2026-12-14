@@ -30,6 +30,8 @@ interface ExecItemActionArgs {
 		| 'Move To'
 		| 'Share'
 		| 'Show Details'
+		| 'Subscribe'
+		| 'Unsubscribe'
 		| 'View'
 		| 'View History';
 	filter: string;
