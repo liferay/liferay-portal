@@ -44,7 +44,7 @@ import com.liferay.portal.kernel.search.geolocation.DistanceUnit;
 import com.liferay.portal.kernel.search.geolocation.GeoDistance;
 import com.liferay.portal.kernel.search.geolocation.GeoLocationPoint;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
-import com.liferay.portal.search.elasticsearch8.internal.geolocation.GeoTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.geolocation.GeoTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.legacy.query.ElasticsearchQueryVisitor;
 import com.liferay.portal.search.elasticsearch8.internal.util.QueryUtil;
 import com.liferay.portal.search.elasticsearch8.internal.util.SetterUtil;
@@ -159,10 +159,10 @@ public class ElasticsearchFilterVisitor implements FilterVisitor<QueryVariant> {
 		TopLeftBottomRightGeoBounds tlbr = TopLeftBottomRightGeoBounds.of(
 			topLeftBottomRightGeoBounds ->
 				topLeftBottomRightGeoBounds.bottomRight(
-					_geoTranslator.translateGeoLocationPoint(
+					GeoTranslatorUtil.translateGeoLocationPoint(
 						geoBoundingBoxFilter.getBottomRightGeoLocationPoint())
 				).topLeft(
-					_geoTranslator.translateGeoLocationPoint(
+					GeoTranslatorUtil.translateGeoLocationPoint(
 						geoBoundingBoxFilter.getTopLeftGeoLocationPoint())
 				));
 
@@ -182,7 +182,7 @@ public class ElasticsearchFilterVisitor implements FilterVisitor<QueryVariant> {
 			).field(
 				geoDistanceFilter.getField()
 			).location(
-				_geoTranslator.translateGeoLocationPoint(
+				GeoTranslatorUtil.translateGeoLocationPoint(
 					geoDistanceFilter.getPinGeoLocationPoint())
 			));
 	}
@@ -201,7 +201,7 @@ public class ElasticsearchFilterVisitor implements FilterVisitor<QueryVariant> {
 
 		builder.field(geoDistanceRangeFilter.getField());
 		builder.location(
-			_geoTranslator.translateGeoLocationPoint(
+			GeoTranslatorUtil.translateGeoLocationPoint(
 				geoDistanceRangeFilter.getPinGeoLocationPoint()));
 
 		return builder.build();
@@ -215,7 +215,7 @@ public class ElasticsearchFilterVisitor implements FilterVisitor<QueryVariant> {
 				geoPolygonFilter.getGeoLocationPoints()) {
 
 			builder.points(
-				_geoTranslator.translateGeoLocationPoint(geoLocationPoint));
+				GeoTranslatorUtil.translateGeoLocationPoint(geoLocationPoint));
 		}
 
 		return GeoPolygonQuery.of(
@@ -338,7 +338,5 @@ public class ElasticsearchFilterVisitor implements FilterVisitor<QueryVariant> {
 
 	private ElasticsearchFilterVisitor() {
 	}
-
-	private final GeoTranslator _geoTranslator = new GeoTranslator();
 
 }

@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.Field;
-import com.liferay.portal.search.elasticsearch8.internal.geolocation.GeoTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.geolocation.GeoTranslatorUtil;
 import com.liferay.portal.search.geolocation.GeoLocationPoint;
 
 import java.io.IOException;
@@ -294,11 +294,11 @@ public class ElasticsearchDocumentFactoryUtil {
 		GeoLocation geoLocation;
 
 		if (value instanceof GeoLocationPoint) {
-			geoLocation = _geoTranslator.translateGeoLocationPoint(
+			geoLocation = GeoTranslatorUtil.translateGeoLocationPoint(
 				(GeoLocationPoint)value);
 		}
 		else {
-			geoLocation = _geoTranslator.translateGeoLocationPoint(
+			geoLocation = GeoTranslatorUtil.translateGeoLocationPoint(
 				(com.liferay.portal.kernel.search.geolocation.GeoLocationPoint)
 					value);
 		}
@@ -360,7 +360,5 @@ public class ElasticsearchDocumentFactoryUtil {
 
 		return value;
 	}
-
-	private static final GeoTranslator _geoTranslator = new GeoTranslator();
 
 }
