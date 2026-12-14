@@ -30,7 +30,7 @@ import com.liferay.portal.search.elasticsearch8.internal.highlight.HighlightQuer
 import com.liferay.portal.search.elasticsearch8.internal.highlight.HighlightTranslator;
 import com.liferay.portal.search.elasticsearch8.internal.legacy.sort.SortTranslator;
 import com.liferay.portal.search.elasticsearch8.internal.sort.ElasticsearchSortFieldTranslator;
-import com.liferay.portal.search.elasticsearch8.internal.stats.StatsTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.stats.StatsTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.util.SetterUtil;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.groupby.GroupByRequest;
@@ -329,7 +329,7 @@ public class SearchSearchRequestAssembler {
 
 		if (MapUtil.isNotEmpty(statsMap)) {
 			statsMap.forEach(
-				(key, stats) -> _statsTranslator.populateRequest(
+				(key, stats) -> StatsTranslatorUtil.populateRequest(
 					searchRequestBuilder, translate(stats)));
 		}
 	}
@@ -383,6 +383,5 @@ public class SearchSearchRequestAssembler {
 	private final SortFieldTranslator<SortOptions> _sortFieldTranslator =
 		new ElasticsearchSortFieldTranslator();
 	private final SortTranslator _sortTranslator = new SortTranslator();
-	private final StatsTranslator _statsTranslator = new StatsTranslator();
 
 }

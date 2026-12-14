@@ -38,7 +38,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.elasticsearch8.internal.facet.FacetCollectorFactory;
 import com.liferay.portal.search.elasticsearch8.internal.facet.FacetUtil;
 import com.liferay.portal.search.elasticsearch8.internal.groupby.GroupByTranslator;
-import com.liferay.portal.search.elasticsearch8.internal.stats.StatsTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.stats.StatsTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.util.ConversionUtil;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
@@ -94,7 +94,8 @@ public class SearchResponseTranslator {
 		Map<String, Aggregate> aggregates, Stats stats) {
 
 		return StatsResultsTranslator.INSTANCE.translate(
-			_statsTranslator.translateResponse(aggregates, _translate(stats)));
+			StatsTranslatorUtil.translateResponse(
+				aggregates, _translate(stats)));
 	}
 
 	private void _addInnerHitsSnippets(
@@ -373,7 +374,5 @@ public class SearchResponseTranslator {
 			hits.addStatsResults(getStatsResults(aggregations, stats));
 		}
 	}
-
-	private final StatsTranslator _statsTranslator = new StatsTranslator();
 
 }
