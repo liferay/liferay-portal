@@ -19,6 +19,10 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -102,6 +106,10 @@ public class DepotEntryGroupRelStagedModelDataHandler
 				}
 			}
 
+			if (!_hasUpdatePermission(depotEntry.getDepotEntryId())) {
+				return;
+			}
+
 			importedDepotEntryGroupRel.setDepotEntryId(
 				depotEntry.getDepotEntryId());
 
@@ -109,6 +117,12 @@ public class DepotEntryGroupRelStagedModelDataHandler
 				portletDataContext, importedDepotEntryGroupRel);
 		}
 		else {
+			if (!_hasUpdatePermission(
+					existingDepotEntryGroupRel.getDepotEntryId())) {
+
+				return;
+			}
+
 			existingDepotEntryGroupRel.setDdmStructuresAvailable(
 				importedDepotEntryGroupRel.isDdmStructuresAvailable());
 			existingDepotEntryGroupRel.setSearchable(
@@ -160,6 +174,28 @@ public class DepotEntryGroupRelStagedModelDataHandler
 		}
 
 		return depotEntry;
+	}
+
+	private boolean _hasUpdatePermission(long depotEntryId) throws Exception {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if ((permissionChecker != null) &&
+			_depotEntryModelResourcePermission.contains(
+				permissionChecker, depotEntryId, ActionKeys.UPDATE)) {
+
+			return true;
+		}
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to import \"DepotEntryGroupRel\" for ",
+					"\"DepotEntry\" ", depotEntryId,
+					" without \"UPDATE\" permission"));
+		}
+
+		return false;
 	}
 
 	private void _populateDepotEntryGroupRelElement(
@@ -216,6 +252,10 @@ public class DepotEntryGroupRelStagedModelDataHandler
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Reference(target = "(model.class.name=com.liferay.depot.model.DepotEntry)")
+	private ModelResourcePermission<DepotEntry>
+		_depotEntryModelResourcePermission;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
