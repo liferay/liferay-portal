@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionOptionRel;
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
+import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPOption;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalService;
@@ -16,6 +17,7 @@ import com.liferay.commerce.product.service.CPDefinitionOptionValueRelService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -75,55 +77,23 @@ public class CPDefinitionOptionValueRelServiceTest {
 			cpOption.getCPOptionId());
 
 		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-		_user = UserTestUtil.addUser();
-
-		_userLocalService.addRoleUser(_role.getRoleId(), _user);
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			TestPropsValues.getCompanyId(), CommerceCatalog.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(_commerceCatalog.getCommerceCatalogId()),
 			_role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		_user = UserTestUtil.addUser();
+
+		_userLocalService.addRoleUser(_role.getRoleId(), _user);
 	}
 
 	@Test
-	@TestInfo("LPD-119787")
+	@TestInfo({"LPD-119787", "LPD-121201"})
 	public void testAddCPDefinitionOptionValueRel() throws Exception {
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user)) {
-
-			PrincipalException.MustHavePermission principalException =
-				Assert.assertThrows(
-					PrincipalException.MustHavePermission.class,
-					() ->
-						_cpDefinitionOptionValueRelService.
-							addCPDefinitionOptionValueRel(
-								null,
-								_cpDefinitionOptionRel.
-									getCPDefinitionOptionRelId(),
-								RandomTestUtil.randomString(),
-								RandomTestUtil.randomLocaleStringMap(),
-								RandomTestUtil.randomDouble(),
-								_serviceContext));
-
-			Assert.assertArrayEquals(
-				new String[] {ActionKeys.UPDATE}, principalException.actionId);
-		}
-
-		_setResourcePermissions(ActionKeys.UPDATE);
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user)) {
-
-			Assert.assertNotNull(
-				_cpDefinitionOptionValueRelService.
-					addCPDefinitionOptionValueRel(
-						null,
-						_cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
-						RandomTestUtil.randomString(),
-						RandomTestUtil.randomLocaleStringMap(),
-						RandomTestUtil.randomDouble(), _serviceContext));
-		}
+		_testAddCPDefinitionOptionValueRel();
+		_testAddCPDefinitionOptionValueRelWithCPInstance();
 	}
 
 	@Test
@@ -210,12 +180,110 @@ public class CPDefinitionOptionValueRelServiceTest {
 				RandomTestUtil.randomDouble(), _serviceContext);
 	}
 
+	private CPDefinitionOptionValueRel _addCPDefinitionOptionValueRel(
+			CPDefinitionOptionRel cpDefinitionOptionRel, CPInstance cpInstance)
+		throws Exception {
+
+		return _cpDefinitionOptionValueRelService.addCPDefinitionOptionValueRel(
+			null, cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+			cpInstance.getCPInstanceId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomLocaleStringMap(), false, null,
+			RandomTestUtil.randomDouble(), null, StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(
+				cpDefinitionOptionRel.getGroupId()));
+	}
+
 	private void _setResourcePermissions(String actionId) throws Exception {
 		_resourcePermissionLocalService.setResourcePermissions(
 			TestPropsValues.getCompanyId(), CommerceCatalog.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(_commerceCatalog.getCommerceCatalogId()),
 			_role.getRoleId(), new String[] {ActionKeys.VIEW, actionId});
+	}
+
+	private void _testAddCPDefinitionOptionValueRel() throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						_cpDefinitionOptionValueRelService.
+							addCPDefinitionOptionValueRel(
+								null,
+								_cpDefinitionOptionRel.
+									getCPDefinitionOptionRelId(),
+								RandomTestUtil.randomString(),
+								RandomTestUtil.randomLocaleStringMap(),
+								RandomTestUtil.randomDouble(),
+								_serviceContext));
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.UPDATE}, principalException.actionId);
+		}
+
+		_setResourcePermissions(ActionKeys.UPDATE);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			Assert.assertNotNull(
+				_cpDefinitionOptionValueRelService.
+					addCPDefinitionOptionValueRel(
+						null,
+						_cpDefinitionOptionRel.getCPDefinitionOptionRelId(),
+						RandomTestUtil.randomString(),
+						RandomTestUtil.randomLocaleStringMap(),
+						RandomTestUtil.randomDouble(), _serviceContext));
+		}
+	}
+
+	private void _testAddCPDefinitionOptionValueRelWithCPInstance()
+		throws Exception {
+
+		_setResourcePermissions(ActionKeys.UPDATE);
+
+		CPDefinition cpDefinition = CPTestUtil.addCPDefinition(
+			_commerceCatalog.getGroupId());
+
+		CPDefinitionOptionRel cpDefinitionOptionRel =
+			CPTestUtil.addCPDefinitionOptionRel(
+				_commerceCatalog.getGroupId(), cpDefinition.getCPDefinitionId(),
+				false, 0);
+
+		CPInstance cpInstance1 = CPTestUtil.addCPInstanceFromCatalog(
+			_commerceCatalog.getGroupId());
+
+		CommerceCatalog commerceCatalog =
+			_commerceCatalogLocalService.addCommerceCatalog(
+				null, RandomTestUtil.randomString(), null,
+				LocaleUtil.US.getDisplayLanguage(), _serviceContext);
+
+		CPInstance cpInstance2 = CPTestUtil.addCPInstanceFromCatalog(
+			commerceCatalog.getGroupId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			CPDefinitionOptionValueRel cpDefinitionOptionValueRel =
+				_addCPDefinitionOptionValueRel(
+					cpDefinitionOptionRel, cpInstance1);
+
+			Assert.assertEquals(
+				cpInstance1.getCPInstanceUuid(),
+				cpDefinitionOptionValueRel.getCPInstanceUuid());
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _addCPDefinitionOptionValueRel(
+						cpDefinitionOptionRel, cpInstance2));
+
+			Assert.assertEquals(
+				commerceCatalog.getCommerceCatalogId(),
+				principalException.resourceId);
+		}
 	}
 
 	private CommerceCatalog _commerceCatalog;
