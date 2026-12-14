@@ -10,7 +10,7 @@
  */
 
 module.exports = {
-	hash: 'b11c674335bafbf10eff5984d5671e444da46b89c6eea896932789ef184f54ad',
+	hash: '352e2a8c0d6bb57561c2d12bba2639518c9f63e47a7151144ffe43964f3cb6c0',
 	imports: {
 		'@liferay/accessibility-menu-web': [],
 		'@liferay/accessibility-settings-state-web': [],
@@ -439,6 +439,7 @@ module.exports = {
 		'knowledge-base-web': [],
 		'layout-admin-web': [],
 		'layout-dynamic-data-mapping-form-field-type': [],
+		'layout-markdown-web': [],
 		'layout-reports-web': [],
 		'layout-seo-web': [],
 		'layout-set-prototype-web': [],
