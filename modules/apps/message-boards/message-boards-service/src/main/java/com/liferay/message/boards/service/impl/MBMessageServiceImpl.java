@@ -282,6 +282,9 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			long messageId, String fileName, File file, String mimeType)
 		throws PortalException {
 
+		_messageModelResourcePermission.check(
+			getPermissionChecker(), messageId, ActionKeys.UPDATE);
+
 		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
 
 		if (_lockManager.isLocked(
@@ -867,11 +870,8 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			long messageId, String fileName)
 		throws PortalException {
 
-		MBMessage message = mbMessagePersistence.findByPrimaryKey(messageId);
-
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(),
-			message.getGroupId(), message.getCategoryId(), ActionKeys.ADD_FILE);
+		_messageModelResourcePermission.check(
+			getPermissionChecker(), messageId, ActionKeys.UPDATE);
 
 		mbMessageLocalService.restoreMessageAttachmentFromTrash(
 			getUserId(), messageId, fileName);
