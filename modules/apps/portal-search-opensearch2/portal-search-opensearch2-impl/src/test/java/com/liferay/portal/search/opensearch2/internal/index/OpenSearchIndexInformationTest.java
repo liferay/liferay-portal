@@ -12,11 +12,11 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.opensearch2.internal.BaseOpenSearchTestCase;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
-import com.liferay.portal.search.opensearch2.internal.util.ResourceUtil;
 import com.liferay.portal.search.test.util.AssertUtils;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -199,7 +199,7 @@ public class OpenSearchIndexInformationTest extends BaseOpenSearchTestCase {
 	}
 
 	private JSONObject _loadJSONObject(String suffix) throws Exception {
-		String json = ResourceUtil.getResourceAsString(
+		String json = StringUtil.read(
 			getClass(), "OpenSearchIndexInformationTest-" + suffix + ".json");
 
 		return _jsonFactory.createJSONObject(json);

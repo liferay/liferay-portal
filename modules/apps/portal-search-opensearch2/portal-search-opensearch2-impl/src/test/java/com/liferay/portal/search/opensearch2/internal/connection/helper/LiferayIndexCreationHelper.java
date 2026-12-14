@@ -6,12 +6,12 @@
 package com.liferay.portal.search.opensearch2.internal.connection.helper;
 
 import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 import com.liferay.portal.search.opensearch2.internal.index.MappingsHelper;
 import com.liferay.portal.search.opensearch2.internal.index.constants.IndexSettingsConstants;
 import com.liferay.portal.search.opensearch2.internal.settings.SettingsHelper;
-import com.liferay.portal.search.opensearch2.internal.util.ResourceUtil;
 
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch.indices.CreateIndexRequest;
@@ -46,7 +46,7 @@ public class LiferayIndexCreationHelper implements IndexCreationHelper {
 	@Override
 	public void contributeIndexSettings(SettingsHelper settingsHelper) {
 		settingsHelper.loadFromSource(
-			ResourceUtil.getResourceAsString(
+			StringUtil.read(
 				getClass(), IndexSettingsConstants.INDEX_SETTINGS_FILE_NAME));
 	}
 

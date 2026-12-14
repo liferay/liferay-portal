@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.opensearch2.internal.synonym;
 
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.engine.adapter.index.CreateIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.CreateIndexResponse;
 import com.liferay.portal.search.engine.adapter.index.DeleteIndexRequest;
@@ -15,7 +16,6 @@ import com.liferay.portal.search.opensearch2.internal.connection.IndexName;
 import com.liferay.portal.search.opensearch2.internal.document.SingleFieldFixture;
 import com.liferay.portal.search.opensearch2.internal.query.QueryFactories;
 import com.liferay.portal.search.opensearch2.internal.query.SearchAssert;
-import com.liferay.portal.search.opensearch2.internal.util.ResourceUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.After;
@@ -207,7 +207,7 @@ public class SynonymFiltersTest extends BaseOpenSearchTestCase {
 	}
 
 	private String _getSource(String suffix) {
-		return ResourceUtil.getResourceAsString(
+		return StringUtil.read(
 			getClass(),
 			"dependencies/synonym-filters-test-synonym-" + suffix + ".json");
 	}
