@@ -22,6 +22,9 @@ import com.liferay.journal.service.JournalArticleService;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -52,6 +55,10 @@ public class JournalArticleContentDashboardItemFactory
 				"Unable to find an asset entry for journal article class PK " +
 					classPK);
 		}
+
+		_journalArticleModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(), classPK,
+			ActionKeys.VIEW);
 
 		JournalArticle journalArticle =
 			_journalArticleLocalService.fetchJournalArticle(classPK);
@@ -123,6 +130,12 @@ public class JournalArticleContentDashboardItemFactory
 
 	@Reference
 	private JournalArticleLocalService _journalArticleLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.journal.model.JournalArticle)"
+	)
+	private ModelResourcePermission<JournalArticle>
+		_journalArticleModelResourcePermission;
 
 	@Reference
 	private JournalArticleService _journalArticleService;

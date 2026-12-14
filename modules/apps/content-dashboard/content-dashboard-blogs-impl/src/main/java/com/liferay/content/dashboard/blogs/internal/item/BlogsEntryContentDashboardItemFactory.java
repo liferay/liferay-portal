@@ -8,7 +8,7 @@ package com.liferay.content.dashboard.blogs.internal.item;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.blogs.model.BlogsEntry;
-import com.liferay.blogs.service.BlogsEntryLocalService;
+import com.liferay.blogs.service.BlogsEntryService;
 import com.liferay.content.dashboard.item.ContentDashboardItem;
 import com.liferay.content.dashboard.item.ContentDashboardItemFactory;
 import com.liferay.content.dashboard.item.action.ContentDashboardItemActionProviderRegistry;
@@ -34,7 +34,7 @@ public class BlogsEntryContentDashboardItemFactory
 	public ContentDashboardItem<BlogsEntry> create(long classPK)
 		throws PortalException {
 
-		BlogsEntry blogsEntry = _blogsEntryLocalService.getBlogsEntry(classPK);
+		BlogsEntry blogsEntry = _blogsEntryService.getEntry(classPK);
 
 		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
 			BlogsEntry.class.getName(), blogsEntry.getEntryId());
@@ -64,7 +64,7 @@ public class BlogsEntryContentDashboardItemFactory
 	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Reference
-	private BlogsEntryLocalService _blogsEntryLocalService;
+	private BlogsEntryService _blogsEntryService;
 
 	@Reference
 	private ContentDashboardItemActionProviderRegistry
