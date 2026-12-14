@@ -147,12 +147,11 @@ public class PublicationInviteUserNotificationHandler
 			return null;
 		}
 
-		String userName = jsonObject.getString("userName");
-
 		return _language.format(
 			serviceContext.getLocale(), "x-has-invited-you-to-work-on-x-as-a-x",
 			new Object[] {
-				userName, HtmlUtil.escape(ctCollection.getName()),
+				HtmlUtil.escape(jsonObject.getString("userName")),
+				HtmlUtil.escape(ctCollection.getName()),
 				_language.get(
 					serviceContext.getLocale(), _getRoleLabel(roleValue))
 			},
