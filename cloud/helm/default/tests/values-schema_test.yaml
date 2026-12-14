@@ -51,14 +51,6 @@ tests:
             licensing.onlineActivationWorkflow.enabled: "yes"
     -   asserts:
             -   failedTemplate:
-                    errorPattern: licensing.onlineActivationWorkflow.userAccess.enabled
-        it: Rejects a non-boolean user access switch
-        set:
-            licensing.enabled: true
-            licensing.onlineActivationWorkflow.enabled: true
-            licensing.onlineActivationWorkflow.userAccess.enabled: "yes"
-    -   asserts:
-            -   failedTemplate:
                     errorPattern: licensing.syncInterval
         it: Rejects a non-integer sync interval
         set:
@@ -86,6 +78,14 @@ tests:
         set:
             licensing.enabled: true
             licensing.syncInterval: 0
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: licensing.onlineActivationWorkflow.userAccess.enabled
+        it: Rejects a user access switch that is not a boolean
+        set:
+            licensing.enabled: true
+            licensing.onlineActivationWorkflow.enabled: true
+            licensing.onlineActivationWorkflow.userAccess.enabled: "yes"
     -   asserts:
             -   failedTemplate:
                     errorPattern: workflowTemplateNamee
