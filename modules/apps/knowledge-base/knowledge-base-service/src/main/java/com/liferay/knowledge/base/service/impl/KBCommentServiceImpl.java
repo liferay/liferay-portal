@@ -123,7 +123,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBComments(
 				className, classPK, status, start, end);
@@ -139,7 +139,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBComments(
 				className, classPK, status, start, end, orderByComparator);
@@ -155,7 +155,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBComments(
 				className, classPK, start, end, orderByComparator);
@@ -195,7 +195,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBCommentsCount(className, classPK);
 		}
@@ -209,7 +209,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
-				getPermissionChecker(), groupId, className, classPK)) {
+				getPermissionChecker(), className, classPK)) {
 
 			return kbCommentLocalService.getKBCommentsCount(
 				className, classPK, status);
@@ -258,8 +258,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	private boolean _containsViewSuggestionPermission(
-			PermissionChecker permissionChecker, long groupId, String className,
-			long classPK)
+			PermissionChecker permissionChecker, String className, long classPK)
 		throws PortalException {
 
 		if (!className.equals(KBArticleConstants.getClassName())) {
@@ -279,7 +278,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 		}
 
 		if (_portletResourcePermission.contains(
-				permissionChecker, groupId, KBActionKeys.VIEW_SUGGESTIONS) ||
+				permissionChecker, kbArticle.getGroupId(),
+				KBActionKeys.VIEW_SUGGESTIONS) ||
 			_kbArticleModelResourcePermission.contains(
 				permissionChecker, kbArticle, KBActionKeys.UPDATE)) {
 
