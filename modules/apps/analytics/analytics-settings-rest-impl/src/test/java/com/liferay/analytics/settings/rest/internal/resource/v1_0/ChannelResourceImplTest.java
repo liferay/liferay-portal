@@ -29,11 +29,11 @@ public class ChannelResourceImplTest {
 	@Test
 	@TestInfo("LPD-121757")
 	public void testPatchChannel() throws Exception {
-		_assertPatchChannelValidationException(null);
 		_assertPatchChannelValidationException("");
 		_assertPatchChannelValidationException(
 			"66001#';alert(document.domain);//");
 		_assertPatchChannelValidationException("abc");
+		_assertPatchChannelValidationException(null);
 	}
 
 	private void _assertPatchChannelValidationException(String channelId)

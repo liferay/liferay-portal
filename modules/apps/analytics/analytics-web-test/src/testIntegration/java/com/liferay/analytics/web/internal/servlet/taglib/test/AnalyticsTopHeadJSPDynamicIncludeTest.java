@@ -93,12 +93,12 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 	}
 
 	private void _testIncludeWithAnalyticsChannelId() throws Exception {
+		String analyticsChannelId = "1';alert(document.domain);//";
+
 		Group group = _groupLocalService.getGroup(
 			TestPropsValues.getCompanyId(), GroupConstants.GUEST);
 
 		String typeSettings = group.getTypeSettings();
-
-		String analyticsChannelId = "1';alert(document.domain);//";
 
 		_groupLocalService.updateGroup(
 			group.getGroupId(),
