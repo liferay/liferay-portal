@@ -83,10 +83,7 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 		_serviceContext = ServiceContextTestUtil.getServiceContext(
 			_group.getGroupId(), TestPropsValues.getUserId());
 
-		_assetListEntry = _assetListEntryLocalService.addAssetListEntry(
-			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			RandomTestUtil.randomString(),
-			AssetListEntryTypeConstants.TYPE_MANUAL, _serviceContext);
+		_assetListEntry = _addAssetListEntry();
 	}
 
 	@FeatureFlags(
@@ -96,41 +93,9 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 		}
 	)
 	@Test
-	public void testDoServeResourceWithAudienceVariations() throws Exception {
-		AudiencesEntry audiencesEntry1 = _addAudiencesEntry();
-
-		AudiencesEntry audiencesEntry2 = _addAudiencesEntry();
-
-		_addAssetListEntryAudienceEntryRel(
-			audiencesEntry2.getExternalReferenceCode(), 1);
-
-		_addAssetListEntryAudienceEntryRel(
-			audiencesEntry1.getExternalReferenceCode(), 0);
-
-		AudiencesEntry audiencesEntry3 = _addAudiencesEntry();
-
-		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
-			_addAssetListEntryAudienceEntryRel(
-				audiencesEntry3.getExternalReferenceCode(), 2);
-
-		String audienceEntryERC = RandomTestUtil.randomString();
-
-		assetListEntryAudienceEntryRel.setAudienceEntryERC(audienceEntryERC);
-
-		_assetListEntryAudienceEntryRelLocalService.
-			updateAssetListEntryAudienceEntryRel(
-				assetListEntryAudienceEntryRel);
-
-		JSONArray jsonArray = _getCollectionVariationsJSONArray();
-
-		Assert.assertEquals(audiencesEntry1.getName(), jsonArray.getString(0));
-		Assert.assertEquals(audiencesEntry2.getName(), jsonArray.getString(1));
-		Assert.assertEquals(audienceEntryERC, jsonArray.getString(2));
-		Assert.assertEquals(
-			SegmentsEntryConstants.getDefaultSegmentsEntryName(LocaleUtil.US),
-			jsonArray.getString(3));
-
-		Assert.assertEquals(4, jsonArray.length());
+	public void testDoServeResource() throws Exception {
+		_testDoServeResourceWithAudienceVariations();
+		_testDoServeResourceWithoutAudienceVariations();
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-109242")
@@ -179,23 +144,6 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 		Assert.assertEquals(2, jsonArray.length());
 	}
 
-	@FeatureFlags(
-		featureFlags = {
-			@FeatureFlag("LPD-109242"),
-			@FeatureFlag(enable = false, value = "LPD-78863")
-		}
-	)
-	@Test
-	public void testDoServeResourceWithoutAudienceVariations()
-		throws Exception {
-
-		_addAssetListEntrySegmentsEntryRel();
-
-		JSONArray jsonArray = _getCollectionVariationsJSONArray();
-
-		Assert.assertEquals(0, jsonArray.length());
-	}
-
 	@Test
 	@TestInfo("LPD-117790")
 	public void testDoServeResourceWithoutViewPermission() throws Exception {
@@ -220,6 +168,13 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 
 			Assert.assertEquals(0, jsonArray.length());
 		}
+	}
+
+	private AssetListEntry _addAssetListEntry() throws Exception {
+		return _assetListEntryLocalService.addAssetListEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			RandomTestUtil.randomString(),
+			AssetListEntryTypeConstants.TYPE_MANUAL, _serviceContext);
 	}
 
 	private AssetListEntryAudienceEntryRel _addAssetListEntryAudienceEntryRel(
@@ -301,6 +256,55 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 				String.valueOf(assetListEntry.getAssetListEntryId()),
 				role.getRoleId(), ActionKeys.VIEW);
 		}
+	}
+
+	private void _testDoServeResourceWithAudienceVariations() throws Exception {
+		AudiencesEntry audiencesEntry1 = _addAudiencesEntry();
+
+		AudiencesEntry audiencesEntry2 = _addAudiencesEntry();
+
+		_addAssetListEntryAudienceEntryRel(
+			audiencesEntry2.getExternalReferenceCode(), 1);
+
+		_addAssetListEntryAudienceEntryRel(
+			audiencesEntry1.getExternalReferenceCode(), 0);
+
+		AudiencesEntry audiencesEntry3 = _addAudiencesEntry();
+
+		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
+			_addAssetListEntryAudienceEntryRel(
+				audiencesEntry3.getExternalReferenceCode(), 2);
+
+		String audienceEntryERC = RandomTestUtil.randomString();
+
+		assetListEntryAudienceEntryRel.setAudienceEntryERC(audienceEntryERC);
+
+		_assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntryAudienceEntryRel);
+
+		JSONArray jsonArray = _getCollectionVariationsJSONArray();
+
+		Assert.assertEquals(audiencesEntry1.getName(), jsonArray.getString(0));
+		Assert.assertEquals(audiencesEntry2.getName(), jsonArray.getString(1));
+		Assert.assertEquals(audienceEntryERC, jsonArray.getString(2));
+		Assert.assertEquals(
+			SegmentsEntryConstants.getDefaultSegmentsEntryName(LocaleUtil.US),
+			jsonArray.getString(3));
+
+		Assert.assertEquals(4, jsonArray.length());
+	}
+
+	private void _testDoServeResourceWithoutAudienceVariations()
+		throws Exception {
+
+		_assetListEntry = _addAssetListEntry();
+
+		_addAssetListEntrySegmentsEntryRel();
+
+		JSONArray jsonArray = _getCollectionVariationsJSONArray();
+
+		Assert.assertEquals(0, jsonArray.length());
 	}
 
 	private AssetListEntry _assetListEntry;
