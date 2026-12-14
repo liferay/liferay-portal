@@ -150,6 +150,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.service.RepositoryLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
@@ -162,6 +163,7 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.custom.field.CustomField;
 import com.liferay.portal.vulcan.custom.field.CustomFieldsUtil;
@@ -1136,9 +1138,16 @@ public class ProductResourceImpl
 			(serviceContext.getWorkflowAction() ==
 				WorkflowConstants.ACTION_SAVE_DRAFT)) {
 
-			return _cpDefinitionService.copyCPDefinition(
-				cpDefinition.getCPDefinitionId(), cpDefinition.getGroupId(),
-				WorkflowConstants.STATUS_DRAFT);
+			ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+			try {
+				return _cpDefinitionService.copyCPDefinition(
+					cpDefinition.getCPDefinitionId(), cpDefinition.getGroupId(),
+					WorkflowConstants.STATUS_DRAFT);
+			}
+			finally {
+				ServiceContextThreadLocal.popServiceContext();
+			}
 		}
 
 		return cpDefinition;
@@ -2151,14 +2160,13 @@ public class ProductResourceImpl
 				workflowContext);
 		}
 		else if (publish && (productStatus != WorkflowConstants.STATUS_DRAFT)) {
-			Map<String, Serializable> workflowContext = new HashMap<>();
-
 			serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);
 
-			cpDefinition = _cpDefinitionService.updateStatus(
-				cpDefinition.getCPDefinitionId(),
-				WorkflowConstants.STATUS_APPROVED, serviceContext,
-				workflowContext);
+			cpDefinition = WorkflowHandlerRegistryUtil.startWorkflowInstance(
+				cpDefinition.getCompanyId(), cpDefinition.getGroupId(),
+				contextUser.getUserId(), CPDefinition.class.getName(),
+				cpDefinition.getCPDefinitionId(), cpDefinition, serviceContext,
+				new HashMap<>());
 		}
 
 		return cpDefinition;

@@ -17,6 +17,7 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
+import com.liferay.commerce.product.configuration.CProductVersionConfiguration;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.product.model.CPDefinition;
@@ -30,6 +31,7 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPAttachmentFileEntryLocalService;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalServiceUtil;
+import com.liferay.commerce.product.test.util.CPDefinitionTestUtil;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeConstants;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
@@ -428,6 +430,7 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 		_testPatchProductWithNegativeValue("weight");
 		_testPatchProductWithNegativeValue("width");
 		_testPatchProductWithObjectField();
+		_testPatchProductWithProductVersioning();
 	}
 
 	@Override
@@ -1542,6 +1545,63 @@ public class ProductResourceTest extends BaseProductResourceTestCase {
 			null, endpoint, Http.Method.GET);
 
 		Assert.assertEquals(value, jsonObject.getString(objectField.getName()));
+	}
+
+	private void _testPatchProductWithProductVersioning() throws Exception {
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						testCompany.getCompanyId(),
+						CProductVersionConfiguration.class.getName(),
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).build())) {
+
+			Product postProduct = productResource.postProduct(randomProduct());
+
+			productResource.patchProduct(
+				postProduct.getProductId(), randomProduct());
+
+			CPDefinition cpDefinition =
+				_cpDefinitionLocalService.getCPDefinition(postProduct.getId());
+
+			CProduct cProduct = cpDefinition.getCProduct();
+
+			long publishedCPDefinitionId =
+				cProduct.getPublishedCPDefinitionId();
+
+			Assert.assertNotEquals(
+				(long)postProduct.getId(), publishedCPDefinitionId);
+
+			_workflowDefinitionLinkLocalService.updateWorkflowDefinitionLink(
+				TestPropsValues.getUserId(), testCompany.getCompanyId(),
+				_commerceCatalog.getGroupId(), CPDefinition.class.getName(), 0,
+				0, "Single Approver@1");
+
+			try {
+				productResource.patchProduct(
+					postProduct.getProductId(), randomProduct());
+
+				cProduct = cpDefinition.getCProduct();
+
+				Assert.assertEquals(
+					publishedCPDefinitionId,
+					cProduct.getPublishedCPDefinitionId());
+
+				Assert.assertEquals(
+					1,
+					CPDefinitionTestUtil.getCProductCPDefinitionsCount(
+						postProduct.getProductId(),
+						WorkflowConstants.STATUS_PENDING));
+			}
+			finally {
+				_workflowDefinitionLinkLocalService.
+					updateWorkflowDefinitionLink(
+						TestPropsValues.getUserId(), testCompany.getCompanyId(),
+						_commerceCatalog.getGroupId(),
+						CPDefinition.class.getName(), 0, 0, StringPool.BLANK);
+			}
+		}
 	}
 
 	private void _testPostProductAttachmentWithLazyReferencingEnabled()

@@ -10,6 +10,7 @@ import com.liferay.commerce.product.configuration.CProductVersionConfiguration;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
+import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
@@ -25,6 +26,8 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -36,6 +39,8 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.util.HashMap;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -190,6 +195,76 @@ public class CPDefinitionServiceTest {
 		}
 	}
 
+	@Test
+	@TestInfo("LPD-121281")
+	public void testUpdateStatus() throws Exception {
+		CommerceCatalog commerceCatalog = _addCommerceCatalog();
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			commerceCatalog.getCompanyId(), CommerceCatalog.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(commerceCatalog.getCommerceCatalogId()),
+			_role.getRoleId(),
+			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
+
+		CPDefinition cpDefinition = CPTestUtil.addCPDefinitionFromCatalog(
+			commerceCatalog.getGroupId(), SimpleCPTypeConstants.NAME, false,
+			false);
+
+		long cpDefinitionId = cpDefinition.getCPDefinitionId();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				commerceCatalog.getGroupId(), _user.getUserId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			cpDefinition = _cpDefinitionService.updateStatus(
+				cpDefinitionId, WorkflowConstants.STATUS_APPROVED,
+				serviceContext, new HashMap<>());
+		}
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, cpDefinition.getStatus());
+
+		_workflowDefinitionLinkLocalService.addWorkflowDefinitionLink(
+			null, TestPropsValues.getUserId(), TestPropsValues.getCompanyId(),
+			commerceCatalog.getGroupId(), CPDefinition.class.getName(), 0, 0,
+			"Single Approver", 1);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_cpDefinitionService.updateStatus(
+				cpDefinitionId, WorkflowConstants.STATUS_INACTIVE,
+				serviceContext, new HashMap<>());
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _cpDefinitionService.updateStatus(
+					cpDefinitionId, WorkflowConstants.STATUS_APPROVED,
+					serviceContext, new HashMap<>()));
+		}
+
+		cpDefinition = _cpDefinitionLocalService.getCPDefinition(
+			cpDefinitionId);
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_INACTIVE, cpDefinition.getStatus());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			cpDefinition = _cpDefinitionService.updateStatus(
+				cpDefinitionId, WorkflowConstants.STATUS_DRAFT, serviceContext,
+				new HashMap<>());
+		}
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_DRAFT, cpDefinition.getStatus());
+	}
+
 	private CommerceCatalog _addCommerceCatalog() throws Exception {
 		return _commerceCatalogLocalService.addCommerceCatalog(
 			null, RandomTestUtil.randomString(), RandomTestUtil.randomString(),
@@ -202,6 +277,9 @@ public class CPDefinitionServiceTest {
 	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
 	@Inject
+	private CPDefinitionLocalService _cpDefinitionLocalService;
+
+	@Inject
 	private CPDefinitionService _cpDefinitionService;
 
 	@Inject
@@ -212,5 +290,9 @@ public class CPDefinitionServiceTest {
 
 	@Inject
 	private UserLocalService _userLocalService;
+
+	@Inject
+	private WorkflowDefinitionLinkLocalService
+		_workflowDefinitionLinkLocalService;
 
 }
