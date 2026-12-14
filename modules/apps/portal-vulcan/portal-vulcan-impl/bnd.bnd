@@ -10,6 +10,8 @@ Import-Package:\
 	\
 	!com.thoughtworks.paranamer.*,\
 	\
+	!io.github.classgraph.*,\
+	\
 	!javafx.beans.*,\
 	\
 	!javax.annotation.*,\

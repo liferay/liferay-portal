@@ -19,7 +19,6 @@ dependencies {
 	compileInclude group: "com.liferay", name: "com.graphql.java.kickstart", version: "14.0.0.JAKARTA-LIFERAY-PATCHED-1"
 	compileInclude group: "com.liferay", name: "com.graphql.java.servlet", version: "14.0.0.JAKARTA-LIFERAY-PATCHED-1"
 	compileInclude group: "com.liferay", name: "org.hibernate.validator", version: "6.2.5.Final.JAKARTA-LIFERAY-PATCHED-1"
-	compileInclude group: "io.github.classgraph", name: "classgraph", version: "4.8.201"
 	compileInclude group: "io.github.graphql-java", name: "graphql-java-annotations", version: "9.1"
 	compileInclude group: "io.swagger.core.v3", name: "swagger-core-jakarta", version: "2.2.28"
 	compileInclude group: "io.swagger.core.v3", name: "swagger-integration-jakarta", version: "2.2.28"
