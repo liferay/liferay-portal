@@ -1115,6 +1115,10 @@ definition {
 		task ("Search for the Web Contents and configure the widget to use the 'Vocabulary Layout'") {
 			SearchPage.searchEmbedded(searchTerm = "test");
 
+			SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+			Refresh();
+
 			SearchFacets.updateFacetConfiguration(
 				displayTemplate = "Vocabulary Layout",
 				portletName = "Category Facet");
@@ -1198,6 +1202,10 @@ definition {
 
 		SearchPage.searchEmbedded(searchTerm = "test");
 
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
+
 		SearchFacets.viewFacetTermsSpecificOrder(
 			facetName = "Category Facet",
 			termList = "2022,2021,Engineering,Product");
@@ -1262,6 +1270,10 @@ definition {
 		SearchPage.addWidgets(searchPortletList = "Custom Facet");
 
 		SearchPage.searchEmbedded(searchTerm = "test");
+
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
 
 		SearchFacets.configureCustomFacet(aggregationField = "extension");
 
@@ -1344,6 +1356,10 @@ definition {
 
 		SearchPage.searchEmbedded(searchTerm = "test");
 
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
+
 		task ("Assert that the Folder facet sorts by term frequency descending by default") {
 			SearchFacets.viewFacetTermsSpecificOrder(
 				facetName = "Folder Facet",
@@ -1390,6 +1406,10 @@ definition {
 	@priority = 3
 	test CanOrderModifiedFacetRanges {
 		SearchPage.searchEmbedded(searchTerm = "test");
+
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
 
 		task ("Add and enable a new modified facet label to have no assets") {
 			Portlet.gotoPortletOptions(
@@ -1478,6 +1498,10 @@ definition {
 
 		SearchPage.searchEmbedded(searchTerm = "test");
 
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
+
 		task ("Assert the order of tag facet by term frequency descending by default") {
 			SearchFacets.viewFacetTermsSpecificOrder(
 				facetName = "Tag Facet",
@@ -1550,6 +1574,10 @@ definition {
 		}
 
 		SearchPage.searchEmbedded(searchTerm = "test");
+
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
 
 		task ("Assert that the Type facet sorts by term frequency descending by default") {
 			SearchFacets.viewFacetTermsSpecificOrder(
@@ -1649,6 +1677,10 @@ definition {
 
 		SearchPage.openSearchPage(searchTerm = "test");
 
+		SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+		Refresh();
+
 		SearchFacets.viewFacetTermsSpecificOrder(
 			facetName = "User Facet",
 			termList = "Test Test,john adams,carter braxton,jonathan franklin");
@@ -1719,6 +1751,10 @@ definition {
 			SearchPage.addWidgets(searchPortletList = "Custom Facet");
 
 			SearchPage.openSearchPage();
+
+			SearchResults.configureSearchResults(disableLimitResultCountAccuracy = "true");
+
+			Refresh();
 
 			SearchFacets.configureCustomFacet(aggregationField = "entryClassName");
 

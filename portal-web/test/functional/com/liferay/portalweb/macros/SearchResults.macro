@@ -1,7 +1,7 @@
 definition {
 
 	@summary = "Default summary"
-	macro configureSearchResults(disableHighlighting = null, displayDocumentForm = null, federatedSearchKey = null, fieldsToDisplay = null, customEmptyResultMessage = null, displayTemplate = null, paginationDelta = null, index = null, customPagination = null, disableDisplaySelectedResultInContext = null) {
+	macro configureSearchResults(disableHighlighting = null, displayDocumentForm = null, federatedSearchKey = null, fieldsToDisplay = null, customEmptyResultMessage = null, displayTemplate = null, paginationDelta = null, index = null, customPagination = null, disableDisplaySelectedResultInContext = null, disableLimitResultCountAccuracy = null) {
 		if (isSet(index)) {
 			SearchResults.gotoWidgetOptionsSpecific(
 				index = ${index},
@@ -36,6 +36,12 @@ definition {
 		if (${disableDisplaySelectedResultInContext} == "true") {
 			Uncheck(
 				checkboxName = "Display Selected Result in Context",
+				locator1 = "Checkbox#ANY_CHECKBOX");
+		}
+
+		if (${disableLimitResultCountAccuracy} == "true") {
+			Uncheck(
+				checkboxName = "Limit Result Count Accuracy",
 				locator1 = "Checkbox#ANY_CHECKBOX");
 		}
 
