@@ -122,16 +122,6 @@ public class OAuthClientPRLocalMetadataLocalServiceWrapper
 			deleteOAuthClientPRLocalMetadata(oAuthClientPRLocalMetadataId);
 	}
 
-	@Override
-	public com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata
-			deleteOAuthClientPRLocalMetadata(
-				long companyId, String localWellKnownURI)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _oAuthClientPRLocalMetadataLocalService.
-			deleteOAuthClientPRLocalMetadata(companyId, localWellKnownURI);
-	}
-
 	/**
 	 * Deletes the o auth client pr local metadata from the database. Also notifies the appropriate model listeners.
 	 *
@@ -355,16 +345,6 @@ public class OAuthClientPRLocalMetadataLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getCompanyOAuthClientPRLocalMetadata(
-				long companyId, int start, int end) {
-
-		return _oAuthClientPRLocalMetadataLocalService.
-			getCompanyOAuthClientPRLocalMetadata(companyId, start, end);
-	}
-
-	@Override
 	public com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -488,24 +468,6 @@ public class OAuthClientPRLocalMetadataLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getUserOAuthClientPRLocalMetadata(long userId) {
-
-		return _oAuthClientPRLocalMetadataLocalService.
-			getUserOAuthClientPRLocalMetadata(userId);
-	}
-
-	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata>
-			getUserOAuthClientPRLocalMetadata(long userId, int start, int end) {
-
-		return _oAuthClientPRLocalMetadataLocalService.
-			getUserOAuthClientPRLocalMetadata(userId, start, end);
-	}
-
-	@Override
 	public com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata
 			updateOAuthClientPRLocalMetadata(
 				long oAuthClientPRLocalMetadataId, String metadataJSON)
@@ -575,4 +537,4 @@ public class OAuthClientPRLocalMetadataLocalServiceWrapper
 		_oAuthClientPRLocalMetadataLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2047105985
+// LIFERAY-SERVICE-BUILDER-HASH:-212376846

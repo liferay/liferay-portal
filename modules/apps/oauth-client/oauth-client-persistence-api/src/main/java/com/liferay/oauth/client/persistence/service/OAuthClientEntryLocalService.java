@@ -320,9 +320,6 @@ public interface OAuthClientEntryLocalService
 	public PersistedModel getPersistedModel(Serializable primaryKeyObj)
 		throws PortalException;
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientEntry> getUserOAuthClientEntries(long userId);
-
 	public OAuthClientEntry updateOAuthClientEntry(
 			long oAuthClientEntryId, String authRequestParametersJSON,
 			String authServerWellKnownURI, String customClaimsJSON,
@@ -346,4 +343,4 @@ public interface OAuthClientEntryLocalService
 		OAuthClientEntry oAuthClientEntry);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1692744336
+// LIFERAY-SERVICE-BUILDER-HASH:-286148482

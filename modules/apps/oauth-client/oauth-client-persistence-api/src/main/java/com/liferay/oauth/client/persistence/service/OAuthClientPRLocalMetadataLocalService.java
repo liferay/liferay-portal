@@ -111,10 +111,6 @@ public interface OAuthClientPRLocalMetadataLocalService
 			long oAuthClientPRLocalMetadataId)
 		throws PortalException;
 
-	public OAuthClientPRLocalMetadata deleteOAuthClientPRLocalMetadata(
-			long companyId, String localWellKnownURI)
-		throws PortalException;
-
 	/**
 	 * Deletes the o auth client pr local metadata from the database. Also notifies the appropriate model listeners.
 	 *
@@ -253,11 +249,6 @@ public interface OAuthClientPRLocalMetadataLocalService
 		getCompanyOAuthClientPRLocalMetadata(long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientPRLocalMetadata>
-		getCompanyOAuthClientPRLocalMetadata(
-			long companyId, int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext);
 
@@ -337,14 +328,6 @@ public interface OAuthClientPRLocalMetadataLocalService
 	public PersistedModel getPersistedModel(Serializable primaryKeyObj)
 		throws PortalException;
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-		long userId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientPRLocalMetadata> getUserOAuthClientPRLocalMetadata(
-		long userId, int start, int end);
-
 	public OAuthClientPRLocalMetadata updateOAuthClientPRLocalMetadata(
 			long oAuthClientPRLocalMetadataId, String metadataJSON)
 		throws PortalException;
@@ -371,4 +354,4 @@ public interface OAuthClientPRLocalMetadataLocalService
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-785377467
+// LIFERAY-SERVICE-BUILDER-HASH:-2147113047

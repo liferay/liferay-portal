@@ -306,14 +306,6 @@ public class OAuthClientASLocalMetadataLocalServiceUtil {
 		return getService().getCompanyOAuthClientASLocalMetadata(companyId);
 	}
 
-	public static List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(
-			long companyId, int start, int end) {
-
-		return getService().getCompanyOAuthClientASLocalMetadata(
-			companyId, start, end);
-	}
-
 	public static com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -427,19 +419,6 @@ public class OAuthClientASLocalMetadataLocalServiceUtil {
 		return getService().getPersistedModel(primaryKeyObj);
 	}
 
-	public static List<OAuthClientASLocalMetadata>
-		getUserOAuthClientASLocalMetadata(long userId) {
-
-		return getService().getUserOAuthClientASLocalMetadata(userId);
-	}
-
-	public static List<OAuthClientASLocalMetadata>
-		getUserOAuthClientASLocalMetadata(long userId, int start, int end) {
-
-		return getService().getUserOAuthClientASLocalMetadata(
-			userId, start, end);
-	}
-
 	public static OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
 			long oAuthClientASLocalMetadataId, String metadataJSON,
 			String wellKnownURISuffix)
@@ -491,4 +470,4 @@ public class OAuthClientASLocalMetadataLocalServiceUtil {
 			OAuthClientASLocalMetadataLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2017895800
+// LIFERAY-SERVICE-BUILDER-HASH:348922575

@@ -387,12 +387,6 @@ public class OAuthClientEntryLocalServiceUtil {
 		return getService().getPersistedModel(primaryKeyObj);
 	}
 
-	public static List<OAuthClientEntry> getUserOAuthClientEntries(
-		long userId) {
-
-		return getService().getUserOAuthClientEntries(userId);
-	}
-
 	public static OAuthClientEntry updateOAuthClientEntry(
 			long oAuthClientEntryId, String authRequestParametersJSON,
 			String authServerWellKnownURI, String customClaimsJSON,
@@ -434,4 +428,4 @@ public class OAuthClientEntryLocalServiceUtil {
 			OAuthClientEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1618291231
+// LIFERAY-SERVICE-BUILDER-HASH:197762162

@@ -451,14 +451,6 @@ public class OAuthClientEntryLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientEntry>
-			getUserOAuthClientEntries(long userId) {
-
-		return _oAuthClientEntryLocalService.getUserOAuthClientEntries(userId);
-	}
-
-	@Override
 	public com.liferay.oauth.client.persistence.model.OAuthClientEntry
 			updateOAuthClientEntry(
 				long oAuthClientEntryId, String authRequestParametersJSON,
@@ -515,4 +507,4 @@ public class OAuthClientEntryLocalServiceWrapper
 	private OAuthClientEntryLocalService _oAuthClientEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-872505482
+// LIFERAY-SERVICE-BUILDER-HASH:1267552531

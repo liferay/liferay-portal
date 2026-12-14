@@ -115,14 +115,6 @@ public class OAuthClientPRLocalMetadataLocalServiceUtil {
 			oAuthClientPRLocalMetadataId);
 	}
 
-	public static OAuthClientPRLocalMetadata deleteOAuthClientPRLocalMetadata(
-			long companyId, String localWellKnownURI)
-		throws PortalException {
-
-		return getService().deleteOAuthClientPRLocalMetadata(
-			companyId, localWellKnownURI);
-	}
-
 	/**
 	 * Deletes the o auth client pr local metadata from the database. Also notifies the appropriate model listeners.
 	 *
@@ -303,14 +295,6 @@ public class OAuthClientPRLocalMetadataLocalServiceUtil {
 		return getService().getCompanyOAuthClientPRLocalMetadata(companyId);
 	}
 
-	public static List<OAuthClientPRLocalMetadata>
-		getCompanyOAuthClientPRLocalMetadata(
-			long companyId, int start, int end) {
-
-		return getService().getCompanyOAuthClientPRLocalMetadata(
-			companyId, start, end);
-	}
-
 	public static com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -416,19 +400,6 @@ public class OAuthClientPRLocalMetadataLocalServiceUtil {
 		return getService().getPersistedModel(primaryKeyObj);
 	}
 
-	public static List<OAuthClientPRLocalMetadata>
-		getUserOAuthClientPRLocalMetadata(long userId) {
-
-		return getService().getUserOAuthClientPRLocalMetadata(userId);
-	}
-
-	public static List<OAuthClientPRLocalMetadata>
-		getUserOAuthClientPRLocalMetadata(long userId, int start, int end) {
-
-		return getService().getUserOAuthClientPRLocalMetadata(
-			userId, start, end);
-	}
-
 	public static OAuthClientPRLocalMetadata updateOAuthClientPRLocalMetadata(
 			long oAuthClientPRLocalMetadataId, String metadataJSON)
 		throws PortalException {
@@ -477,4 +448,4 @@ public class OAuthClientPRLocalMetadataLocalServiceUtil {
 			OAuthClientPRLocalMetadataLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1529773338
+// LIFERAY-SERVICE-BUILDER-HASH:-47221895

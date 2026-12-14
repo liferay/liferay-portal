@@ -359,16 +359,6 @@ public class OAuthClientASLocalMetadataLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata>
-			getCompanyOAuthClientASLocalMetadata(
-				long companyId, int start, int end) {
-
-		return _oAuthClientASLocalMetadataLocalService.
-			getCompanyOAuthClientASLocalMetadata(companyId, start, end);
-	}
-
-	@Override
 	public com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -502,24 +492,6 @@ public class OAuthClientASLocalMetadataLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata>
-			getUserOAuthClientASLocalMetadata(long userId) {
-
-		return _oAuthClientASLocalMetadataLocalService.
-			getUserOAuthClientASLocalMetadata(userId);
-	}
-
-	@Override
-	public java.util.List
-		<com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata>
-			getUserOAuthClientASLocalMetadata(long userId, int start, int end) {
-
-		return _oAuthClientASLocalMetadataLocalService.
-			getUserOAuthClientASLocalMetadata(userId, start, end);
-	}
-
-	@Override
 	public com.liferay.oauth.client.persistence.model.OAuthClientASLocalMetadata
 			updateOAuthClientASLocalMetadata(
 				long oAuthClientASLocalMetadataId, String metadataJSON,
@@ -592,4 +564,4 @@ public class OAuthClientASLocalMetadataLocalServiceWrapper
 		_oAuthClientASLocalMetadataLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:748946427
+// LIFERAY-SERVICE-BUILDER-HASH:1407233342

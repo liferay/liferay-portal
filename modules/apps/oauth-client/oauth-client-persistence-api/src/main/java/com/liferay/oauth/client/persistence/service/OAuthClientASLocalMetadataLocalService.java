@@ -258,11 +258,6 @@ public interface OAuthClientASLocalMetadataLocalService
 		getCompanyOAuthClientASLocalMetadata(long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(
-			long companyId, int start, int end);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext);
 
@@ -347,14 +342,6 @@ public interface OAuthClientASLocalMetadataLocalService
 	public PersistedModel getPersistedModel(Serializable primaryKeyObj)
 		throws PortalException;
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId, int start, int end);
-
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
 			long oAuthClientASLocalMetadataId, String metadataJSON,
 			String wellKnownURISuffix)
@@ -383,4 +370,4 @@ public interface OAuthClientASLocalMetadataLocalService
 		OAuthClientASLocalMetadata oAuthClientASLocalMetadata);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1193239788
+// LIFERAY-SERVICE-BUILDER-HASH:-316117890
