@@ -356,12 +356,8 @@
 		<exception>AssetTagName</exception>
 		<exception>AssetVocabularyGroupRelGroupId</exception>
 		<exception>CategoryExternalReferenceCode</exception>
-		<exception>CategoryName</exception>
-		<exception>CategoryPropertyKey</exception>
-		<exception>CategoryPropertyValue</exception>
 		<exception>DuplicateCategory</exception>
 		<exception>DuplicateCategoryExternalReferenceCode</exception>
-		<exception>DuplicateCategoryProperty</exception>
 		<exception>DuplicateQueryRule</exception>
 		<exception>DuplicateTag</exception>
 		<exception>DuplicateVocabulary</exception>
