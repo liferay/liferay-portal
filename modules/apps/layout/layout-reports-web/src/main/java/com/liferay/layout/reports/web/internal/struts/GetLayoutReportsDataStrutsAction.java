@@ -5,6 +5,9 @@
 
 package com.liferay.layout.reports.web.internal.struts;
 
+import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.journal.model.JournalArticle;
 import com.liferay.layout.reports.web.internal.configuration.provider.LayoutReportsGooglePageSpeedConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -15,6 +18,10 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -63,6 +70,26 @@ public class GetLayoutReportsDataStrutsAction implements StrutsAction {
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
 		Layout layout = themeDisplay.getLayout();
+
+		PermissionChecker permissionChecker =
+			themeDisplay.getPermissionChecker();
+
+		if (!permissionChecker.hasPermission(
+				layout.getGroupId(), BlogsEntry.class.getName(),
+				BlogsEntry.class.getName(), ActionKeys.UPDATE) &&
+			!permissionChecker.hasPermission(
+				layout.getGroupId(), DLFileEntry.class.getName(),
+				DLFileEntry.class.getName(), ActionKeys.UPDATE) &&
+			!permissionChecker.hasPermission(
+				layout.getGroupId(), JournalArticle.class.getName(),
+				JournalArticle.class.getName(), ActionKeys.UPDATE) &&
+			!LayoutPermissionUtil.containsLayoutRestrictedUpdatePermission(
+				permissionChecker, layout)) {
+
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, Layout.class.getName(), layout.getPlid(),
+				ActionKeys.UPDATE);
+		}
 
 		if (layout.isTypeContent() || layout.isTypeAssetDisplay()) {
 			jsonArray.put(
