@@ -231,7 +231,7 @@ function SourceSidebar({
 			label: Liferay.Language.get('spaces'),
 		},
 		...sites.map((site) => ({
-			icon: 'sites',
+			icon: site.kind === 'assetLibrary' ? 'organizations' : 'sites',
 			key: `dm-${site.id}` as ActiveKey,
 			label: site.name,
 		})),

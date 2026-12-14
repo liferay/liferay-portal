@@ -5,7 +5,7 @@
 
 import {fetch} from 'frontend-js-web';
 
-import {Site, SiteResponse} from '../item_selector/types';
+import {AssetLibraryResponse, Site, SiteResponse} from '../item_selector/types';
 
 let sitesPromise: Promise<Site[]> | null = null;
 
@@ -33,15 +33,28 @@ async function doFetchSites(): Promise<Site[]> {
 			).getCompanyGroupId()
 		);
 
-		const response = await fetch(
-			'/o/headless-admin-user/v1.0/my-user-account/sites?pageSize=200'
-		);
+		const [sitesResponse, assetLibrariesResponse] = await Promise.all([
+			fetch(
+				'/o/headless-admin-user/v1.0/my-user-account/sites?pageSize=200'
+			),
+			fetch(
+				"/o/headless-asset-library/v1.0/asset-libraries?filter=type eq 'AssetLibrary'&pageSize=200"
+			),
+		]);
 
-		const data: Record<string, unknown> | null = response.ok
-			? await response.json()
+		const sitesData: Record<string, unknown> | null = sitesResponse.ok
+			? await sitesResponse.json()
 			: null;
 
-		const sites = (data?.items ?? []) as SiteResponse[];
+		const assetLibrariesData: Record<string, unknown> | null =
+			assetLibrariesResponse.ok
+				? await assetLibrariesResponse.json()
+				: null;
+
+		const sites = (sitesData?.items ?? []) as SiteResponse[];
+
+		const assetLibraries = (assetLibrariesData?.items ??
+			[]) as AssetLibraryResponse[];
 
 		return [
 			...sites
@@ -56,6 +69,11 @@ async function doFetchSites(): Promise<Site[]> {
 				kind: 'global' as const,
 				name: Liferay.Language.get('global'),
 			},
+			...assetLibraries.map(({name, siteId}) => ({
+				id: siteId,
+				kind: 'assetLibrary' as const,
+				name,
+			})),
 		];
 	}
 	catch {

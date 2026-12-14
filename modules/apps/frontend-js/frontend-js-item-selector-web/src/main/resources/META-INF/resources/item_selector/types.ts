@@ -100,9 +100,15 @@ export type AnyFileItem = {
 	title: string;
 };
 
-export type Site = {id: number; kind: 'global' | 'site'; name: string};
+export type Site = {
+	id: number;
+	kind: 'assetLibrary' | 'global' | 'site';
+	name: string;
+};
 
 export type SiteResponse = {descriptiveName?: string; id: number; name: string};
+
+export type AssetLibraryResponse = {name: string; siteId: number};
 
 export type ActiveKey = 'cms' | 'url' | `dm-${number}`;
 
