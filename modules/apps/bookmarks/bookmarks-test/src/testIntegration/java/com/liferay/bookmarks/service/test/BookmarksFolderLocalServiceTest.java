@@ -10,7 +10,6 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
 import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.model.BookmarksFolder;
-import com.liferay.bookmarks.service.BookmarksFolderLocalService;
 import com.liferay.bookmarks.service.BookmarksFolderLocalServiceUtil;
 import com.liferay.bookmarks.test.util.BookmarksTestUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -162,7 +161,7 @@ public class BookmarksFolderLocalServiceTest {
 		BookmarksFolder destinationFolder = BookmarksTestUtil.addFolder(
 			_group.getGroupId(), RandomTestUtil.randomString());
 
-		folder = _bookmarksFolderLocalService.moveFolder(
+		folder = BookmarksFolderLocalServiceUtil.moveFolder(
 			folder.getFolderId(), destinationFolder.getFolderId());
 
 		Assert.assertNotEquals(
@@ -175,7 +174,7 @@ public class BookmarksFolderLocalServiceTest {
 		folder = BookmarksTestUtil.addFolder(
 			_group.getGroupId(), RandomTestUtil.randomString());
 
-		folder = _bookmarksFolderLocalService.moveFolder(
+		folder = BookmarksFolderLocalServiceUtil.moveFolder(
 			folder.getFolderId(), folder.getFolderId());
 
 		Assert.assertEquals(
@@ -191,14 +190,14 @@ public class BookmarksFolderLocalServiceTest {
 			_group.getGroupId(), folder.getFolderId(),
 			RandomTestUtil.randomString());
 
-		folder = _bookmarksFolderLocalService.moveFolder(
+		folder = BookmarksFolderLocalServiceUtil.moveFolder(
 			folder.getFolderId(), subfolder.getFolderId());
 
 		Assert.assertEquals(
 			BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID,
 			folder.getParentFolderId());
 
-		subfolder = _bookmarksFolderLocalService.getFolder(
+		subfolder = BookmarksFolderLocalServiceUtil.getFolder(
 			subfolder.getFolderId());
 
 		Assert.assertEquals(
@@ -306,9 +305,6 @@ public class BookmarksFolderLocalServiceTest {
 				(subscription.getClassPK() == expectedSubscriptionClassPK));
 		}
 	}
-
-	@Inject
-	private BookmarksFolderLocalService _bookmarksFolderLocalService;
 
 	@Inject(
 		filter = "model.class.name=com.liferay.bookmarks.model.BookmarksFolder"
