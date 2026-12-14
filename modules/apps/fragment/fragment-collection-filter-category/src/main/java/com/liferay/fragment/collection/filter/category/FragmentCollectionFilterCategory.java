@@ -6,11 +6,12 @@
 package com.liferay.fragment.collection.filter.category;
 
 import com.liferay.asset.kernel.model.AssetCategory;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.fragment.collection.filter.FragmentCollectionFilter;
 import com.liferay.fragment.collection.filter.category.display.context.FragmentCollectionFilterCategoryDisplayContext;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.fragment.util.configuration.FragmentEntryConfigurationParser;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -70,9 +71,17 @@ public class FragmentCollectionFilterCategory
 
 	@Override
 	public String getFilterValueLabel(String filterValue, Locale locale) {
-		AssetCategory assetCategory =
-			_assetCategoryLocalService.fetchAssetCategory(
+		AssetCategory assetCategory = null;
+
+		try {
+			assetCategory = _assetCategoryService.fetchCategory(
 				GetterUtil.getLong(filterValue));
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+		}
 
 		if (assetCategory == null) {
 			return filterValue;
@@ -115,7 +124,7 @@ public class FragmentCollectionFilterCategory
 		FragmentCollectionFilterCategory.class);
 
 	@Reference
-	private AssetCategoryLocalService _assetCategoryLocalService;
+	private AssetCategoryService _assetCategoryService;
 
 	@Reference
 	private FragmentEntryConfigurationParser _fragmentEntryConfigurationParser;
