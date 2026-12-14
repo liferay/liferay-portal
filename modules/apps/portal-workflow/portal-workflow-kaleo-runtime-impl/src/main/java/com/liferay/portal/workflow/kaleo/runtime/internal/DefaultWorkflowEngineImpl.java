@@ -528,19 +528,8 @@ public class DefaultWorkflowEngineImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		KaleoDefinition kaleoDefinition = null;
-
-		if (Validator.isNotNull(externalReferenceCode)) {
-			kaleoDefinition =
-				kaleoDefinitionLocalService.
-					fetchKaleoDefinitionByExternalReferenceCode(
-						externalReferenceCode, serviceContext.getCompanyId());
-		}
-
-		if (kaleoDefinition == null) {
-			kaleoDefinition = kaleoDefinitionLocalService.fetchKaleoDefinition(
-				name, serviceContext);
-		}
+		KaleoDefinition kaleoDefinition = _fetchKaleoDefinition(
+			externalReferenceCode, name, serviceContext);
 
 		if (kaleoDefinition == null) {
 			return _kaleoDefinitionService.addKaleoDefinition(
