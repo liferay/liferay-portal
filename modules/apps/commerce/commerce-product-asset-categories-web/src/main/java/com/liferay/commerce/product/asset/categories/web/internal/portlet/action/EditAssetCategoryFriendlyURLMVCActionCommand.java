@@ -13,13 +13,17 @@ import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -53,6 +57,13 @@ public class EditAssetCategoryFriendlyURLMVCActionCommand
 
 		AssetCategory assetCategory = _assetCategoryService.getCategory(
 			categoryId);
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		_assetCategoryModelResourcePermission.check(
+			themeDisplay.getPermissionChecker(), assetCategory,
+			ActionKeys.UPDATE);
 
 		Map<Locale, String> urlTitleMap = _localization.getLocalizationMap(
 			actionRequest, "urlTitleMapAsXML");
@@ -108,6 +119,12 @@ public class EditAssetCategoryFriendlyURLMVCActionCommand
 
 		return newUrlTitleMap;
 	}
+
+	@Reference(
+		target = "(model.class.name=com.liferay.asset.kernel.model.AssetCategory)"
+	)
+	private ModelResourcePermission<AssetCategory>
+		_assetCategoryModelResourcePermission;
 
 	@Reference
 	private AssetCategoryService _assetCategoryService;
