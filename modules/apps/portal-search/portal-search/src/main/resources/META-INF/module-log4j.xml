@@ -7,6 +7,7 @@
 		<Logger level="INFO" name="com.liferay.portal.search.internal.background.task.ReindexIndexReindexerBackgroundTaskExecutor" />
 		<Logger level="INFO" name="com.liferay.portal.search.internal.background.task.ReindexPortalBackgroundTaskExecutor" />
 		<Logger level="INFO" name="com.liferay.portal.search.internal.background.task.ReindexSingleIndexerBackgroundTaskExecutor" />
+		<Logger level="ERROR" name="com.liferay.portal.search.internal.index.SyncReindexManagerImpl" />
 		<Logger level="WARN" name="com.liferay.portal.search.internal.indexer.IndexerWriterImpl" />
 	</Loggers>
 </Configuration>
