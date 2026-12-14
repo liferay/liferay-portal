@@ -128,11 +128,16 @@ public class StyleBookEntryServiceImpl extends StyleBookEntryServiceBaseImpl {
 	public StyleBookEntry deleteStyleBookEntry(StyleBookEntry styleBookEntry)
 		throws PortalException {
 
+		StyleBookEntry persistedStyleBookEntry =
+			styleBookEntryPersistence.findByPrimaryKey(
+				styleBookEntry.getStyleBookEntryId());
+
 		_portletResourcePermission.check(
-			getPermissionChecker(), styleBookEntry.getGroupId(),
+			getPermissionChecker(), persistedStyleBookEntry.getGroupId(),
 			StyleBookActionKeys.MANAGE_STYLE_BOOK_ENTRIES);
 
-		return styleBookEntryLocalService.deleteStyleBookEntry(styleBookEntry);
+		return styleBookEntryLocalService.deleteStyleBookEntry(
+			persistedStyleBookEntry);
 	}
 
 	@Override
