@@ -36,7 +36,9 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.process.local.LocalProcessLauncher;
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cache.PortalCache;
+import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCacheManager;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
@@ -51,6 +53,9 @@ import com.liferay.portal.kernel.cluster.ClusterRequest;
 import com.liferay.portal.kernel.cluster.ClusterableInvokerUtil;
 import com.liferay.portal.kernel.cluster.FutureClusterResponses;
 import com.liferay.portal.kernel.dao.orm.EntityCache;
+import com.liferay.portal.kernel.dao.orm.FinderCache;
+import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
+import com.liferay.portal.kernel.dao.orm.FinderPath;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagListener;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -94,6 +99,7 @@ import com.liferay.portal.kernel.util.MethodHandler;
 import com.liferay.portal.kernel.util.MethodKey;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.language.LanguageResources;
 import com.liferay.portal.language.override.model.PLOEntry;
 import com.liferay.portal.language.override.service.PLOEntryLocalServiceUtil;
 import com.liferay.portal.model.impl.CompanyImpl;
@@ -113,8 +119,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.logging.log4j.core.LoggerContext;
 
@@ -402,6 +411,13 @@ public class ClusterGeneralTest implements Serializable {
 
 		String value = RandomTestUtil.randomString();
 
+		_tomcatNode2.syncExecute(
+			() -> {
+				TestPLOEntryPortalCacheListener.register(companyId);
+
+				return null;
+			});
+
 		long ploEntryId = _tomcatNode1.syncExecute(
 			() -> {
 				try (SafeCloseable safeCloseable =
@@ -425,9 +441,18 @@ public class ClusterGeneralTest implements Serializable {
 							CompanyThreadLocal.setCompanyIdWithSafeCloseable(
 								companyId)) {
 
+						TestPLOEntryPortalCacheListener.await();
+
 						return LanguageUtil.get(locale, key);
 					}
 				}));
+
+		_tomcatNode2.syncExecute(
+			() -> {
+				TestPLOEntryPortalCacheListener.register(companyId);
+
+				return null;
+			});
 
 		Assert.assertEquals(
 			key,
@@ -449,6 +474,8 @@ public class ClusterGeneralTest implements Serializable {
 					try (SafeCloseable safeCloseable =
 							CompanyThreadLocal.setCompanyIdWithSafeCloseable(
 								companyId)) {
+
+						TestPLOEntryPortalCacheListener.await();
 
 						return LanguageUtil.get(locale, key);
 					}
@@ -1408,6 +1435,144 @@ public class ClusterGeneralTest implements Serializable {
 		private final long _companyId;
 		private final CountDownLatch _countDownLatch = new CountDownLatch(2);
 		private ServiceRegistration<?> _serviceRegistration;
+
+	}
+
+	private static class TestPLOEntryPortalCacheListener
+		implements PortalCacheListener<Serializable, Serializable> {
+
+		public static void await() throws Exception {
+			Map<String, Object> attributes =
+				LocalProcessLauncher.ProcessContext.getAttributes();
+
+			AutoCloseable autoCloseable = (AutoCloseable)attributes.remove(
+				TestPLOEntryPortalCacheListener.class.getName());
+
+			autoCloseable.close();
+		}
+
+		public static void register(long companyId) {
+			String cacheName =
+				"com.liferay.portal.language.override.model.impl." +
+					"PLOEntryImpl.List2";
+
+			PortalCache<Serializable, Serializable> portalCache =
+				PortalCacheHelperUtil.getPortalCache(
+					PortalCacheManagerNames.MULTI_VM,
+					FinderCache.class.getName() + StringPool.PERIOD +
+						cacheName);
+
+			TestPLOEntryPortalCacheListener testPLOEntryPortalCacheListener =
+				new TestPLOEntryPortalCacheListener(
+					ReflectionTestUtil.invoke(
+						FinderCacheUtil.getFinderCache(), "_encodeCacheKey",
+						new Class<?>[] {FinderPath.class, Object[].class},
+						new FinderPath(
+							cacheName, "findByCompanyId",
+							new String[] {Long.class.getName()},
+							new String[] {"companyId"}, true),
+						new Object[] {companyId}));
+
+			portalCache.registerPortalCacheListener(
+				testPLOEntryPortalCacheListener);
+
+			CountDownLatch clearCacheCountDownLatch = new CountDownLatch(1);
+
+			Map<Locale, ResourceBundle> resourceBundles =
+				ReflectionTestUtil.getAndSetFieldValue(
+					LanguageResources.class, "_resourceBundles",
+					new ConcurrentHashMap<Locale, ResourceBundle>() {
+
+						@Override
+						public void clear() {
+							super.clear();
+
+							clearCacheCountDownLatch.countDown();
+						}
+
+					});
+
+			CountDownLatch finderCacheCountDownLatch =
+				testPLOEntryPortalCacheListener._countDownLatch;
+
+			Map<String, Object> attributes =
+				LocalProcessLauncher.ProcessContext.getAttributes();
+
+			attributes.put(
+				TestPLOEntryPortalCacheListener.class.getName(),
+				(AutoCloseable)() -> {
+					try {
+						Assert.assertTrue(
+							clearCacheCountDownLatch.await(
+								1, TimeUnit.MINUTES));
+						Assert.assertTrue(
+							finderCacheCountDownLatch.await(
+								1, TimeUnit.MINUTES));
+					}
+					finally {
+						portalCache.unregisterPortalCacheListener(
+							testPLOEntryPortalCacheListener);
+
+						ReflectionTestUtil.setFieldValue(
+							LanguageResources.class, "_resourceBundles",
+							resourceBundles);
+
+						resourceBundles.clear();
+					}
+				});
+		}
+
+		@Override
+		public void dispose() {
+		}
+
+		@Override
+		public void notifyEntryEvicted(
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
+		}
+
+		@Override
+		public void notifyEntryExpired(
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
+		}
+
+		@Override
+		public void notifyEntryPut(
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
+		}
+
+		@Override
+		public void notifyEntryRemoved(
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
+
+			if (_cacheKey.equals(key)) {
+				_countDownLatch.countDown();
+			}
+		}
+
+		@Override
+		public void notifyEntryUpdated(
+			PortalCache<Serializable, Serializable> portalCache,
+			Serializable key, Serializable value, int timeToLive) {
+		}
+
+		@Override
+		public void notifyRemoveAll(
+			PortalCache<Serializable, Serializable> portalCache) {
+
+			_countDownLatch.countDown();
+		}
+
+		private TestPLOEntryPortalCacheListener(Serializable cacheKey) {
+			_cacheKey = cacheKey;
+		}
+
+		private final Serializable _cacheKey;
+		private final CountDownLatch _countDownLatch = new CountDownLatch(1);
 
 	}
 
