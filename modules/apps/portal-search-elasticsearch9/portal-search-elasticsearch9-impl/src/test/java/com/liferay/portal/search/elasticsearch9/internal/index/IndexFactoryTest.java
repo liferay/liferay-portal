@@ -28,12 +28,12 @@ import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch9.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchFixture;
 import com.liferay.portal.search.elasticsearch9.internal.connection.IndexName;
 import com.liferay.portal.search.elasticsearch9.internal.document.SingleFieldFixture;
 import com.liferay.portal.search.elasticsearch9.internal.query.QueryFactories;
-import com.liferay.portal.search.elasticsearch9.internal.util.ResourceUtil;
 import com.liferay.portal.search.spi.index.configuration.contributor.CompanyIndexMappingsContributor;
 import com.liferay.portal.search.spi.index.configuration.contributor.CompanyIndexSettingsContributor;
 import com.liferay.portal.search.spi.index.listener.CompanyIndexListener;
@@ -973,7 +973,7 @@ public class IndexFactoryTest {
 
 	private String _getAdditionalTypeMappings() {
 		try {
-			return ResourceUtil.getResourceAsString(
+			return StringUtil.read(
 				getClass(), "IndexFactoryTest-additionalTypeMappings.json");
 		}
 		catch (Exception exception) {
@@ -994,7 +994,7 @@ public class IndexFactoryTest {
 
 	private String _getLegacyAdditionalTypeMappings() {
 		try {
-			return ResourceUtil.getResourceAsString(
+			return StringUtil.read(
 				getClass(),
 				"IndexFactoryTest-legacyAdditionalTypeMappings.json");
 		}
@@ -1005,7 +1005,7 @@ public class IndexFactoryTest {
 
 	private String _getLegacyOverrideTypeMappings() {
 		try {
-			return ResourceUtil.getResourceAsString(
+			return StringUtil.read(
 				getClass(), "IndexFactoryTest-legacyOverrideTypeMappings.json");
 		}
 		catch (Exception exception) {
@@ -1015,7 +1015,7 @@ public class IndexFactoryTest {
 
 	private String _getOverrideTypeMappings() {
 		try {
-			return ResourceUtil.getResourceAsString(
+			return StringUtil.read(
 				getClass(), "IndexFactoryTest-overrideTypeMappings.json");
 		}
 		catch (Exception exception) {

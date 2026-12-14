@@ -19,13 +19,13 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.OSDetector;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.elasticsearch9.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch9.internal.settings.SettingsHelper;
 import com.liferay.portal.search.elasticsearch9.internal.sidecar.activator.SearchElasticsearch9ImplBundleActivator;
 import com.liferay.portal.search.elasticsearch9.internal.sidecar.constants.SidecarConstants;
-import com.liferay.portal.search.elasticsearch9.internal.util.ResourceUtil;
 import com.liferay.portal.search.elasticsearch9.sidecar.agent.SidecarAgent;
 
 import java.io.File;
@@ -113,7 +113,7 @@ public class Sidecar {
 					"bootstrapchecks.name=org.elasticsearch.bootstrap.",
 					"BootstrapChecks\nlogger.deprecation.level=error\nlogger.",
 					"deprecation.name=org.elasticsearch.deprecation\n",
-					ResourceUtil.getResourceAsString(
+					StringUtil.read(
 						Sidecar.class, "dependencies/log4j2.properties")),
 				_getSettings()));
 
@@ -442,7 +442,7 @@ public class Sidecar {
 	private String _getSettings() {
 		SettingsHelper settingsHelper = new SettingsHelper();
 
-		String defaultConfigurations = ResourceUtil.getResourceAsString(
+		String defaultConfigurations = StringUtil.read(
 			getClass(),
 			SidecarConstants.ELASTICSEARCH_OPTIONAL_DEFAULTS_FILE_NAME);
 
@@ -536,7 +536,7 @@ public class Sidecar {
 	}
 
 	private String _getSidecarVersion() {
-		return ResourceUtil.getResourceAsString(
+		return StringUtil.read(
 			getClass(), SidecarConstants.SIDECAR_VERSION_FILE_NAME);
 	}
 

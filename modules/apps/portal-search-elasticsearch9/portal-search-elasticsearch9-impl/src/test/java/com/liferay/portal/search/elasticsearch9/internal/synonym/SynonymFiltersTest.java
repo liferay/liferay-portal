@@ -9,6 +9,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.MatchPhraseQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchFixture;
 import com.liferay.portal.search.elasticsearch9.internal.connection.IndexName;
@@ -17,7 +18,6 @@ import com.liferay.portal.search.elasticsearch9.internal.query.QueryFactories;
 import com.liferay.portal.search.elasticsearch9.internal.query.SearchAssert;
 import com.liferay.portal.search.elasticsearch9.internal.search.engine.adapter.ElasticsearchSearchEngineAdapterImpl;
 import com.liferay.portal.search.elasticsearch9.internal.search.engine.adapter.ElasticsearchSearchEngineAdapterIndexRequestTest;
-import com.liferay.portal.search.elasticsearch9.internal.util.ResourceUtil;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.index.CreateIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.CreateIndexResponse;
@@ -242,7 +242,7 @@ public class SynonymFiltersTest {
 	}
 
 	private String _getSource(String suffix) {
-		return ResourceUtil.getResourceAsString(
+		return StringUtil.read(
 			getClass(),
 			"dependencies/synonym-filters-test-" + suffix + ".json");
 	}

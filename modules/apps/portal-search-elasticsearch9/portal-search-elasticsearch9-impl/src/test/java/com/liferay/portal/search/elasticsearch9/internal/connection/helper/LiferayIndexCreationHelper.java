@@ -9,11 +9,11 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
 
 import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.elasticsearch9.internal.index.MappingsHelper;
 import com.liferay.portal.search.elasticsearch9.internal.index.constants.IndexSettingsConstants;
 import com.liferay.portal.search.elasticsearch9.internal.settings.SettingsHelper;
-import com.liferay.portal.search.elasticsearch9.internal.util.ResourceUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 
 /**
@@ -45,7 +45,7 @@ public class LiferayIndexCreationHelper implements IndexCreationHelper {
 	@Override
 	public void contributeIndexSettings(SettingsHelper settingsHelper) {
 		settingsHelper.loadFromSource(
-			ResourceUtil.getResourceAsString(
+			StringUtil.read(
 				getClass(), IndexSettingsConstants.INDEX_SETTINGS_FILE_NAME));
 	}
 

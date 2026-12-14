@@ -15,9 +15,9 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchConnectionFixture;
-import com.liferay.portal.search.elasticsearch9.internal.util.ResourceUtil;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.test.util.AssertUtils;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -214,7 +214,7 @@ public class ElasticsearchIndexInformationTest {
 	}
 
 	private JSONObject _loadJSONObject(String suffix) throws Exception {
-		String json = ResourceUtil.getResourceAsString(
+		String json = StringUtil.read(
 			getClass(),
 			"ElasticsearchIndexInformationTest-" + suffix + ".json");
 
