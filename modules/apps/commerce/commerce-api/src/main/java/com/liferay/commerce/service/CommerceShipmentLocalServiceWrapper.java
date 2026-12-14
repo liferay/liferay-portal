@@ -607,15 +607,6 @@ public class CommerceShipmentLocalServiceWrapper
 	}
 
 	@Override
-	public long searchCommerceShipmentsCount(
-			com.liferay.portal.kernel.search.SearchContext searchContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _commerceShipmentLocalService.searchCommerceShipmentsCount(
-			searchContext);
-	}
-
-	@Override
 	public com.liferay.commerce.model.CommerceShipment updateAddress(
 			String externalReferenceCode, long commerceShipmentId, String name,
 			String description, String street1, String street2, String street3,
@@ -763,4 +754,4 @@ public class CommerceShipmentLocalServiceWrapper
 	private CommerceShipmentLocalService _commerceShipmentLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1178024873
+// LIFERAY-SERVICE-BUILDER-HASH:-2084139261

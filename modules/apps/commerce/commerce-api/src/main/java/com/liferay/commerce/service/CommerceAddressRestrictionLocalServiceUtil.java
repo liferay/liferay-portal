@@ -64,19 +64,6 @@ public class CommerceAddressRestrictionLocalServiceUtil {
 	}
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static CommerceAddressRestriction addCommerceAddressRestriction(
-			String className, long classPK, long countryId,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws PortalException {
-
-		return getService().addCommerceAddressRestriction(
-			className, classPK, countryId, serviceContext);
-	}
-
-	/**
 	 * Creates a new commerce address restriction with the primary key. Does not add the commerce address restriction to the database.
 	 *
 	 * @param commerceAddressRestrictionId the primary key for the new commerce address restriction
@@ -372,4 +359,4 @@ public class CommerceAddressRestrictionLocalServiceUtil {
 			CommerceAddressRestrictionLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-587380377
+// LIFERAY-SERVICE-BUILDER-HASH:2109691339

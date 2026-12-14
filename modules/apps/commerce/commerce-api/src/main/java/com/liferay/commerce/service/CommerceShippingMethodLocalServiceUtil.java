@@ -48,20 +48,6 @@ public class CommerceShippingMethodLocalServiceUtil {
 	}
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static com.liferay.commerce.model.CommerceAddressRestriction
-			addCommerceAddressRestriction(
-				long commerceShippingMethodId, long countryId,
-				com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws PortalException {
-
-		return getService().addCommerceAddressRestriction(
-			commerceShippingMethodId, countryId, serviceContext);
-	}
-
-	/**
 	 * Adds the commerce shipping method to the database. Also notifies the appropriate model listeners.
 	 *
 	 * <p>
@@ -435,4 +421,4 @@ public class CommerceShippingMethodLocalServiceUtil {
 			CommerceShippingMethodLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2030541338
+// LIFERAY-SERVICE-BUILDER-HASH:946678101

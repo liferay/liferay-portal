@@ -308,14 +308,6 @@ public interface CommerceShipmentItemLocalService
 	public List<CommerceShipmentItem> getCommerceShipmentItems(
 		int start, int end);
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceShipmentItem> getCommerceShipmentItems(
-		long commerceOrderItemId);
-
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceShipmentItem> getCommerceShipmentItems(
 		long commerceShipmentId, int start, int end,
@@ -411,4 +403,4 @@ public interface CommerceShipmentItemLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:495712851
+// LIFERAY-SERVICE-BUILDER-HASH:-715230303

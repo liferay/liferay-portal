@@ -406,10 +406,6 @@ public interface CommerceShipmentLocalService
 			SearchContext searchContext)
 		throws PortalException;
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public long searchCommerceShipmentsCount(SearchContext searchContext)
-		throws PortalException;
-
 	@Indexable(type = IndexableType.REINDEX)
 	public CommerceShipment updateAddress(
 			String externalReferenceCode, long commerceShipmentId, String name,
@@ -482,4 +478,4 @@ public interface CommerceShipmentLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-528090386
+// LIFERAY-SERVICE-BUILDER-HASH:-372575603

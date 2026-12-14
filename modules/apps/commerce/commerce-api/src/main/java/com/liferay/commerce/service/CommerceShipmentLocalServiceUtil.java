@@ -513,13 +513,6 @@ public class CommerceShipmentLocalServiceUtil {
 		return getService().searchCommerceShipments(searchContext);
 	}
 
-	public static long searchCommerceShipmentsCount(
-			com.liferay.portal.kernel.search.SearchContext searchContext)
-		throws PortalException {
-
-		return getService().searchCommerceShipmentsCount(searchContext);
-	}
-
 	public static CommerceShipment updateAddress(
 			String externalReferenceCode, long commerceShipmentId, String name,
 			String description, String street1, String street2, String street3,
@@ -646,4 +639,4 @@ public class CommerceShipmentLocalServiceUtil {
 			CommerceShipmentLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:634455956
+// LIFERAY-SERVICE-BUILDER-HASH:2034811909

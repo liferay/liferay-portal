@@ -366,16 +366,6 @@ public class CommerceShipmentItemLocalServiceUtil {
 		return getService().getCommerceShipmentItems(start, end);
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public static List<CommerceShipmentItem> getCommerceShipmentItems(
-		long commerceOrderItemId) {
-
-		return getService().getCommerceShipmentItems(commerceOrderItemId);
-	}
-
 	public static List<CommerceShipmentItem> getCommerceShipmentItems(
 		long commerceShipmentId, int start, int end,
 		OrderByComparator<CommerceShipmentItem> orderByComparator) {
@@ -515,4 +505,4 @@ public class CommerceShipmentItemLocalServiceUtil {
 			CommerceShipmentItemLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1866782898
+// LIFERAY-SERVICE-BUILDER-HASH:-649206561
