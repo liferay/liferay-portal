@@ -1,6 +1,6 @@
 # Servlet Context Reference
 
-Flags a `getServletContext()` override and its `ServletContext` field that the branch adds to a subclass of a base class that finds the servlet context of the subclass's own bundle. Such a base class looks up the servlet context registered under the `Bundle-SymbolicName` of the bundle that holds the subclass, so a subclass that overrides `getServletContext()` only to return a field bound with `@Reference(target = "(osgi.web.symbolicname=<its own Bundle-SymbolicName>)")` repeats what the base class already does. Drop the override and the field.
+Flags a `getServletContext()` override and its `ServletContext` field that the branch adds to a subclass. The subclass's base class already finds the servlet context of the subclass's own bundle. Such a base class looks up the servlet context registered under the `Bundle-SymbolicName` of the bundle that holds the subclass, so a subclass that overrides `getServletContext()` only to return a field bound with `@Reference(target = "(osgi.web.symbolicname=<its own Bundle-SymbolicName>)")` repeats what the base class already does. Drop the override and the field.
 
 The base classes are listed in `BASE_CLASS_NAMES` in the command below:
 
@@ -85,7 +85,7 @@ SCAN='
 	}
 '
 
-function derives_from_base_class {
+function _derives_from_base_class {
 	local depth=${2}
 	local file=${1}
 
@@ -119,11 +119,11 @@ function derives_from_base_class {
 
 	if [[ ${extended_class_name} != *.* ]]
 	then
-		full_class_name=$(sed -n -e "s/^import \([[:alnum:]_.]*\.${extended_class_name}\);$/\1/p" "${file}" | head --lines=1)
+		full_class_name=$(sed -e "s/^import \([[:alnum:]_.]*\.${extended_class_name}\);$/\1/p" -n "${file}" | head --lines=1)
 
 		if [[ -z ${full_class_name} ]]
 		then
-			full_class_name="$(sed -n -e 's/^package \([[:alnum:]_.]*\);$/\1/p' "${file}" | head --lines=1).${extended_class_name}"
+			full_class_name="$(sed -e 's/^package \([[:alnum:]_.]*\);$/\1/p' -n "${file}" | head --lines=1).${extended_class_name}"
 		fi
 	fi
 
@@ -146,7 +146,7 @@ function derives_from_base_class {
 		return 1
 	fi
 
-	derives_from_base_class "${extended_file}" $((depth + 1))
+	_derives_from_base_class "${extended_file}" $((depth + 1))
 }
 
 FINDINGS=$(
@@ -169,7 +169,7 @@ FINDINGS=$(
 
 		[[ ! -z ${SHAPES} ]] || continue
 
-		derives_from_base_class "${FILE}" 0 || continue
+		_derives_from_base_class "${FILE}" 0 || continue
 
 		ADDED=$(
 			git diff --unified=0 "${MERGE_BASE}...HEAD" -- "${FILE}" \
@@ -186,7 +186,7 @@ FINDINGS=$(
 				'
 		)
 
-		BUNDLE_SYMBOLIC_NAME=$(sed -n -e 's/^Bundle-SymbolicName:[[:space:]]*\([^[:space:]]*\).*$/\1/p' "${BND_DIR}/bnd.bnd" | head --lines=1)
+		BUNDLE_SYMBOLIC_NAME=$(sed -e 's/^Bundle-SymbolicName:[[:space:]]*\([^[:space:]]*\).*$/\1/p' -n "${BND_DIR}/bnd.bnd" | head --lines=1)
 
 		while IFS=$'\t' read -r LINE SHAPE FIELD NAME
 		do
