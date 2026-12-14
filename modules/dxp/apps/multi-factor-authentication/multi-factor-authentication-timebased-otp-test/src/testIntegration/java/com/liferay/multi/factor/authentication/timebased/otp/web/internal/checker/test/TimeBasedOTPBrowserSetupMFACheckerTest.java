@@ -124,18 +124,9 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 		mockHttpServletRequest.setParameter(
 			"mfaTimeBasedOTP", RandomTestUtil.randomString());
 
-		for (int i = 1; i <= _FAILED_ATTEMPTS_ALLOWED; i++) {
-			Assert.assertFalse(
-				_browserMFAChecker.verifyBrowserRequest(
-					mockHttpServletRequest, new MockHttpServletResponse(),
-					_user.getUserId()));
-
-			MFATimeBasedOTPEntry mfaTimeBasedOTPEntry =
-				_mfaTimeBasedOTPEntryLocalService.
-					fetchMFATimeBasedOTPEntryByUserId(_user.getUserId());
-
-			Assert.assertEquals(i, mfaTimeBasedOTPEntry.getFailedAttempts());
-		}
+		_assertVerifyBrowserRequestFails(mockHttpServletRequest, 1);
+		_assertVerifyBrowserRequestFails(mockHttpServletRequest, 2);
+		_assertVerifyBrowserRequestFails(mockHttpServletRequest, 3);
 
 		mockHttpServletRequest.setParameter(
 			"mfaTimeBasedOTP", _getTimeBasedOTP(sharedSecret));
@@ -187,6 +178,24 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 				_user.getUserId());
 
 		Assert.assertEquals(0, mfaTimeBasedOTPEntry.getFailedAttempts());
+	}
+
+	private void _assertVerifyBrowserRequestFails(
+			MockHttpServletRequest mockHttpServletRequest,
+			int expectedFailedAttempts)
+		throws Exception {
+
+		Assert.assertFalse(
+			_browserMFAChecker.verifyBrowserRequest(
+				mockHttpServletRequest, new MockHttpServletResponse(),
+				_user.getUserId()));
+
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry =
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				_user.getUserId());
+
+		Assert.assertEquals(
+			expectedFailedAttempts, mfaTimeBasedOTPEntry.getFailedAttempts());
 	}
 
 	private String _getTimeBasedOTP(byte[] sharedSecret) throws Exception {
