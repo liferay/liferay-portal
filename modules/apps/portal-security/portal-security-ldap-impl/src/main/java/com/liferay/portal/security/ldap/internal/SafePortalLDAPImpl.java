@@ -435,17 +435,17 @@ public class SafePortalLDAPImpl implements SafePortalLDAP {
 
 		FIPSModeValidator.validateURL(providerURL);
 
-		SystemLDAPConfiguration systemLDAPConfiguration =
-			_systemLDAPConfigurationProvider.getConfiguration(companyId);
-
 		Properties environmentProperties = new Properties();
 
 		environmentProperties.put(
 			Context.INITIAL_CONTEXT_FACTORY,
-			systemLDAPConfiguration.factoryInitial());
+			"com.sun.jndi.ldap.LdapCtxFactory");
 		environmentProperties.put(Context.PROVIDER_URL, providerURL);
 		environmentProperties.put(Context.SECURITY_CREDENTIALS, credentials);
 		environmentProperties.put(Context.SECURITY_PRINCIPAL, principal);
+
+		SystemLDAPConfiguration systemLDAPConfiguration =
+			_systemLDAPConfigurationProvider.getConfiguration(companyId);
 
 		String[] connectionProperties =
 			systemLDAPConfiguration.connectionProperties();
@@ -462,6 +462,16 @@ public class SafePortalLDAPImpl implements SafePortalLDAP {
 
 					continue;
 				}
+			}
+
+			if (!_isAllowedConnectionProperty(connectionProperty[0])) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						"Unsupported LDAP connection property " +
+							connectionProperty[0]);
+				}
+
+				continue;
 			}
 
 			environmentProperties.put(
@@ -1093,6 +1103,17 @@ public class SafePortalLDAPImpl implements SafePortalLDAP {
 
 		return StringBundler.concat(
 			originalAttributeId, ";range=", start, StringPool.DASH, end);
+	}
+
+	private boolean _isAllowedConnectionProperty(String name) {
+		if (name.startsWith("java.naming.factory.") ||
+			name.equals("java.naming.ldap.factory.socket") ||
+			name.equals(Context.PROVIDER_URL)) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
