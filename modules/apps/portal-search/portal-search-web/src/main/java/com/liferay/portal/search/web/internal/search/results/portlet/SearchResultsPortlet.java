@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchResponse;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.constants.SearchResultsPortletKeys;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactory;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactoryImpl;
@@ -204,9 +203,6 @@ public class SearchResultsPortlet extends MVCPortlet {
 
 	@Reference
 	protected ResourceActions resourceActions;
-
-	@Reference
-	protected SummaryBuilderFactory summaryBuilderFactory;
 
 	@Reference
 	protected UserLocalService userLocalService;
@@ -399,8 +395,6 @@ public class SearchResultsPortlet extends MVCPortlet {
 			_searchResultContributors
 		).setSearchResultPreferences(
 			searchResultPreferences
-		).setSummaryBuilderFactory(
-			summaryBuilderFactory
 		).setThemeDisplay(
 			themeDisplay
 		).setUserLocalService(

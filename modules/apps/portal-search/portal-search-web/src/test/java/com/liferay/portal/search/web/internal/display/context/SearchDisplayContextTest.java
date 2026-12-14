@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.constants.SearchPortletParameterNames;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portlet.portletconfiguration.util.ConfigurationRenderRequest;
@@ -238,7 +237,7 @@ public class SearchDisplayContextTest {
 		return new SearchDisplayContext(
 			renderRequest, portletPreferences, _createPortal(renderRequest),
 			Mockito.mock(Language.class), searcher, portletURLFactory,
-			Mockito.mock(SummaryBuilderFactory.class), _createJSONFactory());
+			_createJSONFactory());
 	}
 
 	private ThemeDisplay _createThemeDisplay() throws Exception {

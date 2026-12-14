@@ -68,7 +68,6 @@ Hits hits = searchDisplayContext.getHits();
 				searchResultSummaryDisplayContextBuilder.setRequest(request);
 				searchResultSummaryDisplayContextBuilder.setResourceActions(com.liferay.portal.kernel.security.permission.ResourceActionsUtil.getResourceActions());
 				searchResultSummaryDisplayContextBuilder.setSearchResultPreferences(searchDisplayContext.getSearchResultPreferences());
-				searchResultSummaryDisplayContextBuilder.setSummaryBuilderFactory(searchDisplayContext.getSummaryBuilderFactory());
 				searchResultSummaryDisplayContextBuilder.setThemeDisplay(themeDisplay);
 				searchResultSummaryDisplayContextBuilder.setUserLocalService(com.liferay.portal.kernel.service.UserLocalServiceUtil.getService());
 

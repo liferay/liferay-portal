@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.searcher.Searcher;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletPreferences;
@@ -35,7 +34,7 @@ public class SearchDisplayContextFactoryImpl
 		return new SearchDisplayContext(
 			renderRequest, portletPreferences, portal, language, searcher,
 			new ClassicPortletURLFactoryImpl(renderRequest, renderResponse),
-			summaryBuilderFactory, _jsonFactory);
+			_jsonFactory);
 	}
 
 	@Reference
@@ -46,9 +45,6 @@ public class SearchDisplayContextFactoryImpl
 
 	@Reference
 	protected Searcher searcher;
-
-	@Reference
-	protected SummaryBuilderFactory summaryBuilderFactory;
 
 	@Reference
 	private JSONFactory _jsonFactory;

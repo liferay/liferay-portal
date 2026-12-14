@@ -35,7 +35,6 @@ import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.constants.SearchPortletParameterNames;
 import com.liferay.portal.search.web.facet.SearchFacet;
 import com.liferay.portal.search.web.internal.facet.AssetEntriesSearchFacet;
@@ -68,15 +67,12 @@ public class SearchDisplayContext {
 	public SearchDisplayContext(
 			RenderRequest renderRequest, PortletPreferences portletPreferences,
 			Portal portal, Language language, Searcher searcher,
-			PortletURLFactory portletURLFactory,
-			SummaryBuilderFactory summaryBuilderFactory,
-			JSONFactory jsonFactory)
+			PortletURLFactory portletURLFactory, JSONFactory jsonFactory)
 		throws PortletException {
 
 		_renderRequest = renderRequest;
 		_portletPreferences = portletPreferences;
 		_portletURLFactory = portletURLFactory;
-		_summaryBuilderFactory = summaryBuilderFactory;
 
 		ThemeDisplaySupplier themeDisplaySupplier =
 			new PortletRequestThemeDisplaySupplier(renderRequest);
@@ -359,10 +355,6 @@ public class SearchDisplayContext {
 			"searchScope", StringPool.BLANK);
 
 		return _searchScopePreferenceString;
-	}
-
-	public SummaryBuilderFactory getSummaryBuilderFactory() {
-		return _summaryBuilderFactory;
 	}
 
 	public boolean isCollatedSpellCheckResultEnabled() {
@@ -690,7 +682,6 @@ public class SearchDisplayContext {
 	private final SearchContext _searchContext;
 	private final SearchResultPreferences _searchResultPreferences;
 	private String _searchScopePreferenceString;
-	private final SummaryBuilderFactory _summaryBuilderFactory;
 	private final ThemeDisplaySupplier _themeDisplaySupplier;
 	private Boolean _useAdvancedSearchSyntax;
 

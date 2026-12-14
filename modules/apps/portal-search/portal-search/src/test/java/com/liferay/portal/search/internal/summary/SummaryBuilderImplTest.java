@@ -9,7 +9,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.search.highlight.HighlightUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.summary.Summary;
-import com.liferay.portal.search.summary.SummaryBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -31,23 +30,23 @@ public class SummaryBuilderImplTest {
 	public void testContent() {
 		String content = RandomTestUtil.randomString();
 
-		_summaryBuilder.setContent(content);
+		_builder.content(content);
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(content, summary.getContent());
 	}
 
 	@Test
 	public void testContentHighlight() {
-		_summaryBuilder.setContent(
+		_builder.content(
 			StringBundler.concat(
 				"AAA<strong>BBB</strong>CCC", HighlightUtil.HIGHLIGHT_TAG_OPEN,
 				"DDD<strong>EEE</strong>FFF", HighlightUtil.HIGHLIGHT_TAG_CLOSE,
 				"GGG<strong>HHH</strong>III"));
-		_summaryBuilder.setHighlight(true);
+		_builder.highlight(true);
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -61,15 +60,15 @@ public class SummaryBuilderImplTest {
 
 	@Test
 	public void testContentHighlightUnescaped() {
-		_summaryBuilder.setContent(
+		_builder.content(
 			StringBundler.concat(
 				"AAA<strong>BBB</strong>CCC", HighlightUtil.HIGHLIGHT_TAG_OPEN,
 				"DDD<strong>EEE</strong>FFF", HighlightUtil.HIGHLIGHT_TAG_CLOSE,
 				"GGG<strong>HHH</strong>III"));
-		_summaryBuilder.setEscape(false);
-		_summaryBuilder.setHighlight(true);
+		_builder.escape(false);
+		_builder.highlight(true);
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -97,11 +96,11 @@ public class SummaryBuilderImplTest {
 	public void testMaxContentLengthIgnoredForTitle() {
 		String title = RandomTestUtil.randomString(8);
 
-		_summaryBuilder.setTitle(title);
+		_builder.title(title);
 
-		_summaryBuilder.setMaxContentLength(1);
+		_builder.maxContentLength(1);
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(title, summary.getTitle());
 	}
@@ -148,23 +147,23 @@ public class SummaryBuilderImplTest {
 	public void testTitle() {
 		String title = RandomTestUtil.randomString();
 
-		_summaryBuilder.setTitle(title);
+		_builder.title(title);
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(title, summary.getTitle());
 	}
 
 	@Test
 	public void testTitleHighlight() {
-		_summaryBuilder.setHighlight(true);
-		_summaryBuilder.setTitle(
+		_builder.highlight(true);
+		_builder.title(
 			StringBundler.concat(
 				"AAA<strong>BBB</strong>CCC", HighlightUtil.HIGHLIGHT_TAG_OPEN,
 				"DDD<strong>EEE</strong>FFF", HighlightUtil.HIGHLIGHT_TAG_CLOSE,
 				"GGG<strong>HHH</strong>III"));
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -178,15 +177,15 @@ public class SummaryBuilderImplTest {
 
 	@Test
 	public void testTitleHighlightUnescaped() {
-		_summaryBuilder.setEscape(false);
-		_summaryBuilder.setHighlight(true);
-		_summaryBuilder.setTitle(
+		_builder.escape(false);
+		_builder.highlight(true);
+		_builder.title(
 			StringBundler.concat(
 				"AAA<strong>BBB</strong>CCC", HighlightUtil.HIGHLIGHT_TAG_OPEN,
 				"DDD<strong>EEE</strong>FFF", HighlightUtil.HIGHLIGHT_TAG_CLOSE,
 				"GGG<strong>HHH</strong>III"));
 
-		Summary summary = _summaryBuilder.build();
+		Summary summary = _builder.build();
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -200,13 +199,13 @@ public class SummaryBuilderImplTest {
 		String content, int maxContentLength, boolean highlight,
 		String expected) {
 
-		SummaryBuilder summaryBuilder = new Summary.Builder();
+		Summary.Builder builder = new Summary.Builder();
 
-		summaryBuilder.setContent(content);
-		summaryBuilder.setHighlight(highlight);
-		summaryBuilder.setMaxContentLength(maxContentLength);
+		builder.content(content);
+		builder.highlight(highlight);
+		builder.maxContentLength(maxContentLength);
 
-		Summary summary = summaryBuilder.build();
+		Summary summary = builder.build();
 
 		Assert.assertEquals(expected, summary.getContent());
 	}
@@ -217,6 +216,6 @@ public class SummaryBuilderImplTest {
 		testMaxContentLength(content, maxContentLength, false, expected);
 	}
 
-	private final SummaryBuilder _summaryBuilder = new Summary.Builder();
+	private final Summary.Builder _builder = new Summary.Builder();
 
 }

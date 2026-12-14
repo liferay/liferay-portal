@@ -48,8 +48,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.legacy.document.DocumentBuilderFactory;
 import com.liferay.portal.search.summary.Summary;
-import com.liferay.portal.search.summary.SummaryBuilder;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactory;
 import com.liferay.portal.search.web.internal.display.context.SearchResultPreferences;
 import com.liferay.portal.search.web.internal.result.display.context.SearchResultFieldDisplayContext;
@@ -289,14 +287,6 @@ public class SearchResultSummaryDisplayContextBuilder {
 		return this;
 	}
 
-	public SearchResultSummaryDisplayContextBuilder setSummaryBuilderFactory(
-		SummaryBuilderFactory summaryBuilderFactory) {
-
-		_summaryBuilderFactory = summaryBuilderFactory;
-
-		return this;
-	}
-
 	public SearchResultSummaryDisplayContextBuilder setThemeDisplay(
 		ThemeDisplay themeDisplay) {
 
@@ -462,9 +452,9 @@ public class SearchResultSummaryDisplayContextBuilder {
 			String className, AssetRenderer<?> assetRenderer)
 		throws SearchException {
 
-		SummaryBuilder summaryBuilder = _summaryBuilderFactory.newInstance();
+		Summary.Builder builder = new Summary.Builder();
 
-		summaryBuilder.setHighlight(_highlightEnabled);
+		builder.highlight(_highlightEnabled);
 
 		Indexer<?> indexer = getIndexer(className);
 
@@ -476,30 +466,29 @@ public class SearchResultSummaryDisplayContextBuilder {
 					_legacyDocument, snippet, _renderRequest, _renderResponse);
 
 			if (summary != null) {
-				summaryBuilder.setContent(summary.getContent());
-				summaryBuilder.setLocale(summary.getLocale());
-				summaryBuilder.setMaxContentLength(
-					summary.getMaxContentLength());
+				builder.content(summary.getContent());
+				builder.locale(summary.getLocale());
+				builder.maxContentLength(summary.getMaxContentLength());
 
 				if (assetRenderer != null) {
-					summaryBuilder.setTitle(
+					builder.title(
 						_appendStagingLabel(summary.getTitle(), assetRenderer));
 				}
 				else {
-					summaryBuilder.setTitle(summary.getTitle());
+					builder.title(summary.getTitle());
 				}
 
-				return summaryBuilder.build();
+				return builder.build();
 			}
 		}
 		else if (assetRenderer != null) {
-			summaryBuilder.setContent(assetRenderer.getSearchSummary(_locale));
-			summaryBuilder.setLocale(_locale);
-			summaryBuilder.setTitle(
+			builder.content(assetRenderer.getSearchSummary(_locale));
+			builder.locale(_locale);
+			builder.title(
 				_appendStagingLabel(
 					assetRenderer.getTitle(_locale), assetRenderer));
 
-			return summaryBuilder.build();
+			return builder.build();
 		}
 
 		return null;
@@ -681,17 +670,16 @@ public class SearchResultSummaryDisplayContextBuilder {
 		searchResultSummaryDisplayContext.setContentVisible(contentVisible);
 		searchResultSummaryDisplayContext.setFieldsVisible(fieldsVisible);
 
-		SummaryBuilder summaryBuilder = _summaryBuilderFactory.newInstance();
+		Summary.Builder builder = new Summary.Builder();
 
 		if (contentFieldName != null) {
-			summaryBuilder.setContent(
-				_getHighlightedValuesToString(contentFieldName));
+			builder.content(_getHighlightedValuesToString(contentFieldName));
 		}
 
-		summaryBuilder.setHighlight(_highlightEnabled);
-		summaryBuilder.setTitle(_getHighlightedValuesToString(titleFieldName));
+		builder.highlight(_highlightEnabled);
+		builder.title(_getHighlightedValuesToString(titleFieldName));
 
-		Summary summary = summaryBuilder.build();
+		Summary summary = builder.build();
 
 		if (contentVisible) {
 			searchResultSummaryDisplayContext.setContent(summary.getContent());
@@ -994,12 +982,12 @@ public class SearchResultSummaryDisplayContextBuilder {
 	}
 
 	private String _getHighlightedFieldValue(String fieldName) {
-		SummaryBuilder summaryBuilder = _summaryBuilderFactory.newInstance();
+		Summary.Builder builder = new Summary.Builder();
 
-		summaryBuilder.setContent(_getHighlightedValuesToString(fieldName));
-		summaryBuilder.setHighlight(_highlightEnabled);
+		builder.content(_getHighlightedValuesToString(fieldName));
+		builder.highlight(_highlightEnabled);
 
-		Summary summary = summaryBuilder.build();
+		Summary summary = builder.build();
 
 		return summary.getContent();
 	}
@@ -1130,7 +1118,6 @@ public class SearchResultSummaryDisplayContextBuilder {
 		_searchResultContributors;
 	private SearchResultPreferences _searchResultPreferences;
 	private SearchResultViewURLSupplier _searchResultViewURLSupplier;
-	private SummaryBuilderFactory _summaryBuilderFactory;
 	private ThemeDisplay _themeDisplay;
 	private UserLocalService _userLocalService;
 

@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactory;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.search.internal.summary.SummaryBuilderFactoryImpl;
 import com.liferay.portal.search.web.internal.display.context.PortletURLFactory;
 import com.liferay.portal.search.web.internal.display.context.SearchResultPreferences;
 import com.liferay.portal.search.web.internal.result.display.context.SearchResultSummaryDisplayContext;
@@ -516,8 +515,6 @@ public class SearchResultSummaryDisplayContextBuilderTest {
 				Collections.singletonList(_searchResultContributor)));
 		searchResultSummaryDisplayContextBuilder.setSearchResultPreferences(
 			Mockito.mock(SearchResultPreferences.class));
-		searchResultSummaryDisplayContextBuilder.setSummaryBuilderFactory(
-			new SummaryBuilderFactoryImpl());
 		searchResultSummaryDisplayContextBuilder.setThemeDisplay(_themeDisplay);
 		searchResultSummaryDisplayContextBuilder.setUserLocalService(
 			_userLocalService);

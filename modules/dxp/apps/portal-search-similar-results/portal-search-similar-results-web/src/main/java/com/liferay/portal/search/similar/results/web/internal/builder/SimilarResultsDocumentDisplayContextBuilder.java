@@ -41,8 +41,6 @@ import com.liferay.portal.search.similar.results.web.internal.portlet.SimilarRes
 import com.liferay.portal.search.similar.results.web.internal.util.SearchStringUtil;
 import com.liferay.portal.search.similar.results.web.spi.contributor.helper.DestinationHelper;
 import com.liferay.portal.search.summary.Summary;
-import com.liferay.portal.search.summary.SummaryBuilder;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
@@ -180,14 +178,6 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 		return this;
 	}
 
-	public SimilarResultsDocumentDisplayContextBuilder setSummaryBuilderFactory(
-		SummaryBuilderFactory summaryBuilderFactory) {
-
-		_summaryBuilderFactory = summaryBuilderFactory;
-
-		return this;
-	}
-
 	public SimilarResultsDocumentDisplayContextBuilder setThemeDisplay(
 		ThemeDisplay themeDisplay) {
 
@@ -221,10 +211,9 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 		Summary summary = _getSummary(className, assetRenderer);
 
 		if (summary == null) {
-			SummaryBuilder summaryBuilder =
-				_summaryBuilderFactory.newInstance();
+			Summary.Builder builder = new Summary.Builder();
 
-			summary = summaryBuilder.build();
+			summary = builder.build();
 		}
 
 		return build(summary, className, classPK, assetRenderer);
@@ -539,9 +528,9 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 			String className, AssetRenderer<?> assetRenderer)
 		throws Exception {
 
-		SummaryBuilder summaryBuilder = _summaryBuilderFactory.newInstance();
+		Summary.Builder builder = new Summary.Builder();
 
-		summaryBuilder.setHighlight(_highlightEnabled);
+		builder.highlight(_highlightEnabled);
 
 		Indexer<?> indexer = _getIndexer(className);
 
@@ -553,29 +542,27 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 					_legacyDocument, snippet, _renderRequest, _renderResponse);
 
 			if (summary != null) {
-				summaryBuilder.setContent(summary.getContent());
-				summaryBuilder.setLocale(summary.getLocale());
-				summaryBuilder.setMaxContentLength(
-					summary.getMaxContentLength());
-				summaryBuilder.setTitle(summary.getTitle());
+				builder.content(summary.getContent());
+				builder.locale(summary.getLocale());
+				builder.maxContentLength(summary.getMaxContentLength());
+				builder.title(summary.getTitle());
 
-				return summaryBuilder.build();
+				return builder.build();
 			}
 			else if (assetRenderer != null) {
-				summaryBuilder.setContent(
-					assetRenderer.getSearchSummary(_locale));
-				summaryBuilder.setLocale(_locale);
-				summaryBuilder.setTitle(assetRenderer.getTitle(_locale));
+				builder.content(assetRenderer.getSearchSummary(_locale));
+				builder.locale(_locale);
+				builder.title(assetRenderer.getTitle(_locale));
 
-				return summaryBuilder.build();
+				return builder.build();
 			}
 		}
 		else if (assetRenderer != null) {
-			summaryBuilder.setContent(assetRenderer.getSearchSummary(_locale));
-			summaryBuilder.setLocale(_locale);
-			summaryBuilder.setTitle(assetRenderer.getTitle(_locale));
+			builder.content(assetRenderer.getSearchSummary(_locale));
+			builder.locale(_locale);
+			builder.title(assetRenderer.getTitle(_locale));
 
-			return summaryBuilder.build();
+			return builder.build();
 		}
 
 		return null;
@@ -697,7 +684,6 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 	private RenderResponse _renderResponse;
 	private ResourceActions _resourceActions;
 	private final SimilarResultsRoute _similarResultsRoute;
-	private SummaryBuilderFactory _summaryBuilderFactory;
 	private ThemeDisplay _themeDisplay;
 
 }

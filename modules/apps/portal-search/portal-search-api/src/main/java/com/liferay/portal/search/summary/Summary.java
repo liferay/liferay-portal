@@ -33,41 +33,46 @@ public class Summary {
 		return _title;
 	}
 
-	public static class Builder implements SummaryBuilder {
+	public static class Builder {
 
-		@Override
 		public Summary build() {
 			return new Summary(this);
 		}
 
-		@Override
-		public void setContent(String content) {
+		public Builder content(String content) {
 			_content = content;
+
+			return this;
 		}
 
-		@Override
-		public void setEscape(boolean escape) {
+		public Builder escape(boolean escape) {
 			_escape = escape;
+
+			return this;
 		}
 
-		@Override
-		public void setHighlight(boolean highlight) {
+		public Builder highlight(boolean highlight) {
 			_highlight = highlight;
+
+			return this;
 		}
 
-		@Override
-		public void setLocale(Locale locale) {
+		public Builder locale(Locale locale) {
 			_locale = locale;
+
+			return this;
 		}
 
-		@Override
-		public void setMaxContentLength(int maxContentLength) {
+		public Builder maxContentLength(int maxContentLength) {
 			_maxContentLength = maxContentLength;
+
+			return this;
 		}
 
-		@Override
-		public void setTitle(String title) {
+		public Builder title(String title) {
 			_title = title;
+
+			return this;
 		}
 
 		private String _buildContent() {

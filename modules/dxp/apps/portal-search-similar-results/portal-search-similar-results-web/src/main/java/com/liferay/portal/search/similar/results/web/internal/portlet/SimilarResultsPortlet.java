@@ -34,7 +34,6 @@ import com.liferay.portal.search.similar.results.web.internal.builder.SimilarRes
 import com.liferay.portal.search.similar.results.web.internal.constants.SimilarResultsPortletKeys;
 import com.liferay.portal.search.similar.results.web.internal.display.context.SimilarResultsDisplayContext;
 import com.liferay.portal.search.similar.results.web.internal.display.context.SimilarResultsDocumentDisplayContext;
-import com.liferay.portal.search.summary.SummaryBuilderFactory;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchRequest;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchResponse;
 import com.liferay.wiki.service.WikiNodeLocalService;
@@ -206,8 +205,6 @@ public class SimilarResultsPortlet extends MVCPortlet {
 			renderResponse
 		).setResourceActions(
 			_resourceActions
-		).setSummaryBuilderFactory(
-			_summaryBuilderFactory
 		).setThemeDisplay(
 			themeDisplay
 		);
@@ -325,9 +322,6 @@ public class SimilarResultsPortlet extends MVCPortlet {
 
 	private SimilarResultsContributorsRegistry
 		_similarResultsContributorsRegistry;
-
-	@Reference
-	private SummaryBuilderFactory _summaryBuilderFactory;
 
 	@Reference
 	private UIDFactory _uidFactory;
