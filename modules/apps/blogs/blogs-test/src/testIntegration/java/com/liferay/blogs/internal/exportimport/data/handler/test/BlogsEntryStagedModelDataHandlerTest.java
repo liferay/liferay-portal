@@ -15,6 +15,7 @@ import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalServiceUtil;
 import com.liferay.blogs.test.util.BlogsTestUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.test.util.lar.BaseWorkflowedStagedModelDataHandlerTestCase;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
@@ -221,6 +222,41 @@ public class BlogsEntryStagedModelDataHandlerTest
 	}
 
 	@Test
+	@TestInfo("LPD-98186")
+	public void testImportedFriendlyURLEntriesAfterAdd() throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId(), TestPropsValues.getUserId());
+
+		BlogsEntry blogsEntry = _addBlogsEntry(
+			null, new ImageSelector(StringUtil.randomString()), serviceContext);
+
+		FriendlyURLEntry oldFriendlyURLEntry =
+			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
+				_portal.getClassNameId(BlogsEntry.class.getName()),
+				blogsEntry.getEntryId());
+
+		_exportImportBlogsEntry(blogsEntry);
+
+		FriendlyURLEntry friendlyURLEntry =
+			_friendlyURLEntryLocalService.addFriendlyURLEntry(
+				stagingGroup.getGroupId(),
+				_portal.getClassNameId(BlogsEntry.class.getName()),
+				blogsEntry.getEntryId(),
+				StringUtil.toLowerCase(RandomTestUtil.randomString()),
+				serviceContext);
+
+		blogsEntry.setUrlTitle(friendlyURLEntry.getUrlTitle());
+
+		blogsEntry = BlogsEntryLocalServiceUtil.updateBlogsEntry(blogsEntry);
+
+		_exportImportBlogsEntry(blogsEntry);
+
+		_assertImportedFriendlyURLEntries(
+			blogsEntry, friendlyURLEntry, oldFriendlyURLEntry);
+	}
+
+	@Test
 	@TestInfo("LPD-107693")
 	public void testImportedFriendlyURLEntriesAfterDelete() throws Exception {
 		initExport();
@@ -296,6 +332,48 @@ public class BlogsEntryStagedModelDataHandlerTest
 				BlogsEntryLocalServiceUtil.fetchEntry(
 					liveGroup.getGroupId(), oldFriendlyURLEntry.getUrlTitle()));
 		}
+	}
+
+	@Test
+	@TestInfo("LPD-98186")
+	public void testImportedFriendlyURLEntriesAfterRestore() throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId(), TestPropsValues.getUserId());
+
+		BlogsEntry blogsEntry = _addBlogsEntry(
+			null, new ImageSelector(StringUtil.randomString()), serviceContext);
+
+		FriendlyURLEntry oldFriendlyURLEntry =
+			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
+				_portal.getClassNameId(BlogsEntry.class.getName()),
+				blogsEntry.getEntryId());
+
+		FriendlyURLEntry friendlyURLEntry =
+			_friendlyURLEntryLocalService.addFriendlyURLEntry(
+				stagingGroup.getGroupId(),
+				_portal.getClassNameId(BlogsEntry.class.getName()),
+				blogsEntry.getEntryId(),
+				StringUtil.toLowerCase(RandomTestUtil.randomString()),
+				serviceContext);
+
+		blogsEntry.setUrlTitle(friendlyURLEntry.getUrlTitle());
+
+		blogsEntry = BlogsEntryLocalServiceUtil.updateBlogsEntry(blogsEntry);
+
+		_exportImportBlogsEntry(blogsEntry);
+
+		_friendlyURLEntryLocalService.setMainFriendlyURLEntry(
+			oldFriendlyURLEntry);
+
+		blogsEntry.setUrlTitle(oldFriendlyURLEntry.getUrlTitle());
+
+		blogsEntry = BlogsEntryLocalServiceUtil.updateBlogsEntry(blogsEntry);
+
+		_exportImportBlogsEntry(blogsEntry);
+
+		_assertImportedFriendlyURLEntries(
+			blogsEntry, oldFriendlyURLEntry, friendlyURLEntry);
 	}
 
 	@Test
@@ -598,6 +676,55 @@ public class BlogsEntryStagedModelDataHandlerTest
 			StringPool.BLANK);
 
 		return _addBlogsEntry(null, imageSelector, serviceContext);
+	}
+
+	private void _assertImportedFriendlyURLEntries(
+			BlogsEntry blogsEntry, FriendlyURLEntry mainFriendlyURLEntry,
+			FriendlyURLEntry oldFriendlyURLEntry)
+		throws Exception {
+
+		BlogsEntry importedBlogsEntry = (BlogsEntry)getStagedModel(
+			blogsEntry.getUuid(), liveGroup);
+
+		Assert.assertEquals(
+			mainFriendlyURLEntry.getUrlTitle(),
+			importedBlogsEntry.getUrlTitle());
+
+		FriendlyURLEntry importedFriendlyURLEntry =
+			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
+				_portal.getClassNameId(BlogsEntry.class.getName()),
+				importedBlogsEntry.getEntryId());
+
+		Assert.assertEquals(
+			mainFriendlyURLEntry.getUuid(), importedFriendlyURLEntry.getUuid());
+
+		Assert.assertEquals(
+			importedBlogsEntry,
+			BlogsEntryLocalServiceUtil.fetchEntry(
+				liveGroup.getGroupId(), mainFriendlyURLEntry.getUrlTitle()));
+		Assert.assertEquals(
+			importedBlogsEntry,
+			BlogsEntryLocalServiceUtil.fetchEntry(
+				liveGroup.getGroupId(), oldFriendlyURLEntry.getUrlTitle()));
+	}
+
+	private void _exportImportBlogsEntry(BlogsEntry blogsEntry)
+		throws Exception {
+
+		exportStagedModel(blogsEntry);
+
+		boolean portletImportInProcess =
+			ExportImportThreadLocal.isPortletImportInProcess();
+
+		ExportImportThreadLocal.setPortletImportInProcess(true);
+
+		try {
+			importStagedModel(blogsEntry);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletImportInProcess(
+				portletImportInProcess);
+		}
 	}
 
 	private InputStream _getInputStream() {
