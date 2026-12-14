@@ -8,12 +8,15 @@ package com.liferay.site.cms.site.initializer.internal.instance.lifecycle.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -40,7 +43,7 @@ public class CMSAdministratorRolePortalInstanceLifecycleListenerTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	@TestInfo("LPD-114551")
+	@TestInfo({"LPD-114551", "LPD-121063"})
 	public void testPortalInstanceRegistered() throws Exception {
 		Company company = _companyLocalService.getCompany(
 			TestPropsValues.getCompanyId());
@@ -59,6 +62,13 @@ public class CMSAdministratorRolePortalInstanceLifecycleListenerTest {
 			String.valueOf(company.getCompanyId()), role.getRoleId(),
 			ActionKeys.VIEW);
 
+		_addCompanyGroupResourcePermission(
+			company, role, ActionKeys.EXPORT_IMPORT_LAYOUTS);
+		_addCompanyGroupResourcePermission(
+			company, role, ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+		_addCompanyGroupResourcePermission(
+			company, role, ActionKeys.MANAGE_STAGING);
+
 		Assert.assertTrue(
 			_hasUserResourcePermission(company, role, ActionKeys.UPDATE));
 		Assert.assertTrue(
@@ -70,6 +80,44 @@ public class CMSAdministratorRolePortalInstanceLifecycleListenerTest {
 			_hasUserResourcePermission(company, role, ActionKeys.UPDATE));
 		Assert.assertTrue(
 			_hasUserResourcePermission(company, role, ActionKeys.VIEW));
+
+		Group group = _groupLocalService.getGroup(
+			company.getCompanyId(), GroupConstants.CMS);
+
+		_assertGroupResourcePermission(
+			company, group, role, ActionKeys.EXPORT_IMPORT_LAYOUTS);
+		_assertGroupResourcePermission(
+			company, group, role, ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+		_assertGroupResourcePermission(
+			company, group, role, ActionKeys.MANAGE_STAGING);
+	}
+
+	private void _addCompanyGroupResourcePermission(
+			Company company, Role role, String actionId)
+		throws Exception {
+
+		_resourcePermissionLocalService.addResourcePermission(
+			company.getCompanyId(), Group.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(company.getCompanyId()), role.getRoleId(), actionId);
+	}
+
+	private void _assertGroupResourcePermission(
+			Company company, Group group, Role role, String actionId)
+		throws Exception {
+
+		Assert.assertFalse(
+			_resourcePermissionLocalService.hasResourcePermission(
+				company.getCompanyId(), Group.class.getName(),
+				ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(company.getCompanyId()), role.getRoleId(),
+				actionId));
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				company.getCompanyId(), Group.class.getName(),
+				ResourceConstants.SCOPE_GROUP,
+				String.valueOf(group.getGroupId()), role.getRoleId(),
+				actionId));
 	}
 
 	private boolean _hasUserResourcePermission(
@@ -84,6 +132,9 @@ public class CMSAdministratorRolePortalInstanceLifecycleListenerTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 	@Inject(
 		filter = "component.name=com.liferay.site.cms.site.initializer.internal.instance.lifecycle.CMSAdministratorRolePortalInstanceLifecycleListener"
