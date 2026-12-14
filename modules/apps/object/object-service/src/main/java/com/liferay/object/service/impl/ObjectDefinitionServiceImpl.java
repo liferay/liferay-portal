@@ -79,7 +79,7 @@ public class ObjectDefinitionServiceImpl
 			getPermissionChecker(), objectFolderId,
 			ObjectActionKeys.ADD_OBJECT_DEFINITION);
 
-		_checkWorkflowDefinitionLinkPermissions(null, workflowDefinitionLinks);
+		_checkWorkflowDefinitionLinksPermissions(null, workflowDefinitionLinks);
 
 		return objectDefinitionLocalService.addCustomObjectDefinition(
 			externalReferenceCode, getUserId(), objectFolderId, className,
@@ -105,7 +105,7 @@ public class ObjectDefinitionServiceImpl
 		ObjectDefinition objectDefinition =
 			objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId);
 
-		_checkWorkflowDefinitionLinkPermissions(
+		_checkWorkflowDefinitionLinksPermissions(
 			objectDefinition, workflowDefinitionLinks);
 
 		objectDefinitionLocalService.addOrUpdateWorkflowDefinitionLinks(
@@ -138,7 +138,7 @@ public class ObjectDefinitionServiceImpl
 			getPermissionChecker(), objectFolderId,
 			ObjectActionKeys.ADD_OBJECT_DEFINITION);
 
-		_checkWorkflowDefinitionLinkPermissions(null, workflowDefinitionLinks);
+		_checkWorkflowDefinitionLinksPermissions(null, workflowDefinitionLinks);
 
 		return objectDefinitionLocalService.addSystemObjectDefinition(
 			externalReferenceCode, userId, objectFolderId, className, null,
@@ -305,7 +305,7 @@ public class ObjectDefinitionServiceImpl
 			getPermissionChecker(), objectFolderId,
 			ObjectActionKeys.ADD_OBJECT_DEFINITION);
 
-		_checkWorkflowDefinitionLinkPermissions(
+		_checkWorkflowDefinitionLinksPermissions(
 			objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId),
 			workflowDefinitionLinks);
 
@@ -351,7 +351,7 @@ public class ObjectDefinitionServiceImpl
 			getPermissionChecker(), objectFolderId,
 			ObjectActionKeys.ADD_OBJECT_DEFINITION);
 
-		_checkWorkflowDefinitionLinkPermissions(
+		_checkWorkflowDefinitionLinksPermissions(
 			objectDefinitionPersistence.findByPrimaryKey(objectDefinitionId),
 			workflowDefinitionLinks);
 
@@ -373,7 +373,7 @@ public class ObjectDefinitionServiceImpl
 			objectDefinitionId, titleObjectFieldId);
 	}
 
-	private void _checkWorkflowDefinitionLinkPermissions(
+	private void _checkWorkflowDefinitionLinksPermissions(
 			ObjectDefinition objectDefinition,
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException {
