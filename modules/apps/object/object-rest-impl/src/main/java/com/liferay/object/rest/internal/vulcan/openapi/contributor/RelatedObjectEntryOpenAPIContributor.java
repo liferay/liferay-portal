@@ -191,13 +191,15 @@ public class RelatedObjectEntryOpenAPIContributor
 			new PathItem() {
 				{
 					delete(
-						_getDeleteOperation(
-							finalIdSchema, systemObjectRelationship,
-							relatedSchemaName, schemaName));
+						_getOperation(
+							null, finalIdSchema, "delete",
+							systemObjectRelationship, relatedSchemaName,
+							schemaName));
 					put(
-						_getPutOperation(
-							finalIdSchema, systemObjectRelationship,
-							relatedSchemaName, schemaName));
+						_getOperation(
+							relatedSchemaName, finalIdSchema, "put",
+							systemObjectRelationship, relatedSchemaName,
+							schemaName));
 				}
 			});
 	}
@@ -219,50 +221,6 @@ public class RelatedObjectEntryOpenAPIContributor
 		content.addMediaType("application/xml", mediaType);
 
 		return content;
-	}
-
-	private Operation _getDeleteOperation(
-		Schema idSchema, ObjectRelationship objectRelationship,
-		String relatedSchemaName, String schemaName) {
-
-		return new Operation() {
-			{
-				operationId(
-					_getOperationId(
-						"delete", objectRelationship.getName(), schemaName));
-				parameters(
-					Arrays.asList(
-						new Parameter() {
-							{
-								in("path");
-								name(_getIdParameterName(schemaName));
-								required(true);
-								schema(idSchema);
-							}
-						},
-						new Parameter() {
-							{
-								in("path");
-								name(_getIdParameterName(relatedSchemaName));
-								required(true);
-								schema(idSchema);
-							}
-						}));
-				responses(
-					new ApiResponses() {
-						{
-							setDefault(
-								new ApiResponse() {
-									{
-										setContent(_getContent(null));
-										setDescription("default response");
-									}
-								});
-						}
-					});
-				tags(Arrays.asList(schemaName));
-			}
-		};
 	}
 
 	private Operation _getGetOperation(
@@ -316,30 +274,16 @@ public class RelatedObjectEntryOpenAPIContributor
 			StringPool.CLOSE_CURLY_BRACE;
 	}
 
-	private String _getOperationId(
-		String method, String objectRelationshipName,
-		String systemObjectDefinitionName) {
-
-		String sufix = "";
-
-		if (StringUtil.equals(method, "get")) {
-			sufix = "Page";
-		}
-
-		return StringBundler.concat(
-			method, systemObjectDefinitionName,
-			StringUtil.upperCaseFirstLetter(objectRelationshipName), sufix);
-	}
-
-	private Operation _getPutOperation(
-		Schema idSchema, ObjectRelationship objectRelationship,
-		String relatedSchemaName, String schemaName) {
+	private Operation _getOperation(
+		String contentSchemaName, Schema idSchema, String method,
+		ObjectRelationship objectRelationship, String relatedSchemaName,
+		String schemaName) {
 
 		return new Operation() {
 			{
 				operationId(
 					_getOperationId(
-						"put", objectRelationship.getName(), schemaName));
+						method, objectRelationship.getName(), schemaName));
 				parameters(
 					Arrays.asList(
 						new Parameter() {
@@ -365,7 +309,7 @@ public class RelatedObjectEntryOpenAPIContributor
 								new ApiResponse() {
 									{
 										setContent(
-											_getContent(relatedSchemaName));
+											_getContent(contentSchemaName));
 										setDescription("default response");
 									}
 								});
@@ -374,6 +318,21 @@ public class RelatedObjectEntryOpenAPIContributor
 				tags(Arrays.asList(schemaName));
 			}
 		};
+	}
+
+	private String _getOperationId(
+		String method, String objectRelationshipName,
+		String systemObjectDefinitionName) {
+
+		String sufix = "";
+
+		if (StringUtil.equals(method, "get")) {
+			sufix = "Page";
+		}
+
+		return StringBundler.concat(
+			method, systemObjectDefinitionName,
+			StringUtil.upperCaseFirstLetter(objectRelationshipName), sufix);
 	}
 
 	@Reference
