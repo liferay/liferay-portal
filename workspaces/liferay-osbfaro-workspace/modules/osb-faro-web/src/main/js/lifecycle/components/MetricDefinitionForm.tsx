@@ -10,7 +10,6 @@ import React, {useEffect, useState} from 'react';
 import {getLocale} from 'shared/util/locale';
 import {getFieldErrorMessage} from 'lifecycle/utils/lifecycleValidation';
 import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
-import type {IOverviewMetricsPage} from 'shared/api/overview-metrics';
 import {ICriteria} from 'lifecycle/utils/stageConfiguration';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
@@ -29,7 +28,6 @@ import {noop} from 'lodash';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
-import {useDebounce} from 'shared/hooks/useDebounce';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {useRequest} from 'shared/hooks/useRequest';
 
@@ -46,37 +44,7 @@ const {ListFormat} = Intl as unknown as {
 const joinNames = (names: string[]) =>
 	new ListFormat(getLocale(), {type: 'conjunction'}).format(names);
 
-const NAME_CHECK_DEBOUNCE_DELAY = 300;
-
-const NAME_CHECK_PAGE_SIZE = 100;
-
 const normalize = (value: string) => value.trim().toLowerCase();
-
-const fetchMatchingMetrics = ({
-	channelId,
-	groupId,
-	name,
-}: {
-	channelId: string;
-	groupId: string;
-	name: string;
-}) =>
-	(name
-		? API.overviewMetrics.fetchOverviewMetricsPage({
-				channelId,
-				groupId,
-				page: 1,
-				pageSize: NAME_CHECK_PAGE_SIZE,
-				search: name,
-			})
-		: Promise.resolve<IOverviewMetricsPage>({
-				items: [],
-				lastPage: 1,
-				page: 1,
-				pageSize: NAME_CHECK_PAGE_SIZE,
-				totalCount: 0,
-			})
-	).then((page) => ({name, page}));
 
 interface IMetricDefinitionFormProps {
 	isFieldErrorVisible?: (id: string) => boolean;
@@ -122,25 +90,17 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 		setCriteriaState({criteria, identity});
 	}
 
-	const debouncedName = useDebounce(
-		metric.name.trim(),
-		NAME_CHECK_DEBOUNCE_DELAY
-	);
-
-	const {data: matchingMetrics} = useRequest({
-		dataSourceFn: fetchMatchingMetrics,
-		variables: {
-			channelId: channelId!,
-			groupId: groupId!,
-			name: debouncedName,
-		},
+	const {data: metrics} = useRequest({
+		dataSourceFn: API.overviewMetrics.fetchOverviewMetrics,
+		variables: {channelId: channelId!, groupId: groupId!},
 	});
 
-	const nameIsChecked = matchingMetrics?.name === metric.name.trim();
+	const nameIsChecked = !!metrics;
 
 	const nameIsTaken =
-		nameIsChecked &&
-		!!matchingMetrics?.page.items.some(
+		!!metrics &&
+		!!metric.name.trim() &&
+		metrics.some(
 			(item) =>
 				item.id !== metric.id &&
 				normalize(getOverviewMetricName(item)) ===
@@ -195,9 +155,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 								onChange(
 									saveAsNewMetric(
 										metric,
-										matchingMetrics?.page.items.map(
-											getOverviewMetricName
-										)
+										metrics?.map(getOverviewMetricName)
 									)
 								)
 							}

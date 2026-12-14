@@ -75,11 +75,8 @@ const toNameError = (error: Error): never => {
 	throw error;
 };
 
-// The engine returns every metric of the property at once, so the frontend
-// searches, sorts and paginates them. It cannot be done by the server because
-// the suggested metrics are translated here.
-
-const OVERVIEW_METRICS_PAGE_SIZE = 200;
+// The engine returns every metric of the property at once. The frontend
+// searches and sorts them, because the suggested metrics are translated here.
 
 export const fetchOverviewMetrics = async ({
 	channelId,
@@ -89,13 +86,11 @@ export const fetchOverviewMetrics = async ({
 		return mock.fetchAll();
 	}
 
-	return (
-		await sendRequest({
-			data: {channelId, page: 1, pageSize: OVERVIEW_METRICS_PAGE_SIZE},
-			method: 'GET',
-			path: getPath(groupId),
-		})
-	).items;
+	return sendRequest({
+		data: {channelId},
+		method: 'GET',
+		path: getPath(groupId),
+	}).then(({items}) => items);
 };
 
 export const createOverviewMetric = (

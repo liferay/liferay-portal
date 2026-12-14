@@ -18,8 +18,6 @@ import {sub} from 'shared/util/lang';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {useRequest} from 'shared/hooks/useRequest';
 
-const REPLACEMENT_PAGE_SIZE = 100;
-
 const fetchReplacementMetrics = ({
 	channelId,
 	groupId,
@@ -27,21 +25,16 @@ const fetchReplacementMetrics = ({
 	channelId: string;
 	groupId: string;
 }) =>
-	Promise.all(
-		[OverviewMetricSource.Suggested, OverviewMetricSource.Custom].map(
-			(source) =>
-				API.overviewMetrics.fetchOverviewMetricsPage({
-					channelId,
-					groupId,
-					page: 1,
-					pageSize: REPLACEMENT_PAGE_SIZE,
-					source,
-				})
-		)
-	).then(([suggested, custom]) => ({
-		custom: custom.items,
-		suggested: suggested.items,
-	}));
+	API.overviewMetrics
+		.fetchOverviewMetrics({channelId, groupId})
+		.then((metrics) => ({
+			custom: metrics.filter(
+				({source}) => source === OverviewMetricSource.Custom
+			),
+			suggested: metrics.filter(
+				({source}) => source === OverviewMetricSource.Suggested
+			),
+		}));
 
 interface IDeleteMetricModalContentProps {
 	metric: IOverviewMetricDefinition;

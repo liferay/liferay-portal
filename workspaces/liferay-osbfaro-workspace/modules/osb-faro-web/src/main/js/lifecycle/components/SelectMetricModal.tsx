@@ -200,18 +200,30 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 		setPageState({filterKey, page: nextPage});
 
 	const {data, error, loading, refetch} = useRequest({
-		dataSourceFn: API.overviewMetrics.fetchOverviewMetricsPage,
-		variables: {
-			channelId: channelId!,
-			groupId: groupId!,
-			page,
-			pageSize: SELECT_METRIC_PAGE_SIZE,
-			search: debouncedSearch,
-			source,
-		},
+		dataSourceFn: API.overviewMetrics.fetchOverviewMetrics,
+		variables: {channelId: channelId!, groupId: groupId!},
 	});
 
-	const items = data?.items ?? [];
+	const term = debouncedSearch.trim().toLowerCase();
+
+	const filteredMetrics = (data ?? [])
+		.filter((metric) => metric.source === source)
+		.filter(
+			(metric) =>
+				!term ||
+				getOverviewMetricName(metric).toLowerCase().includes(term) ||
+				(metric.authorName ?? '').toLowerCase().includes(term)
+		)
+		.sort((metricA, metricB) =>
+			getOverviewMetricName(metricA).localeCompare(
+				getOverviewMetricName(metricB)
+			)
+		);
+
+	const items = filteredMetrics.slice(
+		(page - 1) * SELECT_METRIC_PAGE_SIZE,
+		page * SELECT_METRIC_PAGE_SIZE
+	);
 
 	const handleDeleted = (
 		deletedId: string,
@@ -295,7 +307,7 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 					{renderList()}
 				</div>
 
-				{!!data && data.totalCount > SELECT_METRIC_PAGE_SIZE && (
+				{filteredMetrics.length > SELECT_METRIC_PAGE_SIZE && (
 					<ClayPaginationBarWithBasicItems
 						active={page}
 						activeDelta={SELECT_METRIC_PAGE_SIZE}
@@ -310,7 +322,7 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 						}}
 						onActiveChange={setPage}
 						showDeltasDropDown={false}
-						totalItems={data.totalCount}
+						totalItems={filteredMetrics.length}
 					/>
 				)}
 			</ClayModal.Body>
