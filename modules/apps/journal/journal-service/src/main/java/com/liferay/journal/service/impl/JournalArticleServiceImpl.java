@@ -179,6 +179,11 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			_journalFolderModelResourcePermission, getPermissionChecker(),
 			groupId, folderId, ActionKeys.ADD_ARTICLE);
 
+		if (classNameId == _portal.getClassNameId(DDMStructure.class)) {
+			_ddmStructureModelResourcePermission.check(
+				getPermissionChecker(), classPK, ActionKeys.UPDATE);
+		}
+
 		return journalArticleLocalService.addArticle(
 			externalReferenceCode, getUserId(), groupId, folderId, classNameId,
 			classPK, articleId, autoArticleId,
