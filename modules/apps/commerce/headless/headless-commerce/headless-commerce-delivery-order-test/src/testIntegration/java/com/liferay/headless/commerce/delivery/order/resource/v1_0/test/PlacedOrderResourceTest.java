@@ -6,8 +6,11 @@
 package com.liferay.headless.commerce.delivery.order.resource.v1_0.test;
 
 import com.liferay.account.constants.AccountConstants;
+import com.liferay.account.constants.AccountRoleConstants;
 import com.liferay.account.model.AccountEntry;
+import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountEntryLocalService;
+import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
 import com.liferay.commerce.constants.CommerceOrderConstants;
@@ -30,6 +33,7 @@ import com.liferay.headless.commerce.delivery.order.client.dto.v1_0.PlacedOrder;
 import com.liferay.headless.commerce.delivery.order.client.dto.v1_0.PlacedOrderAddress;
 import com.liferay.headless.commerce.delivery.order.client.pagination.Page;
 import com.liferay.headless.commerce.delivery.order.client.pagination.Pagination;
+import com.liferay.headless.commerce.delivery.order.client.problem.Problem;
 import com.liferay.headless.commerce.delivery.order.client.resource.v1_0.PlacedOrderResource;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -37,11 +41,13 @@ import com.liferay.portal.kernel.encryptor.Encryptor;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.RegionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -139,6 +145,7 @@ public class PlacedOrderResourceTest extends BasePlacedOrderResourceTestCase {
 	public void testGetChannelAccountPlacedOrdersPage() throws Exception {
 		super.testGetChannelAccountPlacedOrdersPage();
 
+		_testGetChannelAccountPlacedOrdersPageWithAccountEntryUserRel();
 		_testGetChannelAccountPlacedOrdersPageWithSearchByPurchaseOrderNumber();
 	}
 
@@ -446,49 +453,7 @@ public class PlacedOrderResourceTest extends BasePlacedOrderResourceTestCase {
 
 		_commerceOrders.add(commerceOrder);
 
-		return _addPlacedOrder(commerceOrder);
-	}
-
-	private PlacedOrder _addPlacedOrder(CommerceOrder commerceOrder)
-		throws Exception {
-
-		CommerceOrderType commerceOrderType =
-			_commerceOrderTypeLocalService.getCommerceOrderType(
-				commerceOrder.getCommerceOrderTypeId());
-
-		return new PlacedOrder() {
-			{
-				accountId = commerceOrder.getCommerceAccountId();
-				authorId = _user.getUserId();
-				channelId = _commerceChannel.getCommerceChannelId();
-				couponCode = commerceOrder.getCouponCode();
-				createDate = commerceOrder.getCreateDate();
-				currencyCode = _commerceCurrency.getCode();
-				externalReferenceCode =
-					commerceOrder.getExternalReferenceCode();
-				id = commerceOrder.getCommerceOrderId();
-				lastPriceUpdateDate = commerceOrder.getLastPriceUpdateDate();
-				modifiedDate = commerceOrder.getModifiedDate();
-				name = commerceOrder.getName();
-				orderTypeExternalReferenceCode =
-					commerceOrderType.getExternalReferenceCode();
-				orderTypeId = commerceOrder.getCommerceOrderTypeId();
-				orderUUID = commerceOrder.getUuid();
-				paymentMethod = commerceOrder.getCommercePaymentMethodKey();
-				paymentStatus = commerceOrder.getPaymentStatus();
-				placedOrderBillingAddressId =
-					commerceOrder.getBillingAddressId();
-				placedOrderShippingAddressId =
-					commerceOrder.getShippingAddressId();
-				printedNote = commerceOrder.getPrintedNote();
-				purchaseOrderNumber = commerceOrder.getPurchaseOrderNumber();
-				requestedDeliveryDate =
-					commerceOrder.getRequestedDeliveryDate();
-				shippingOption = commerceOrder.getShippingOptionName();
-				status = commerceOrder.getAdvanceStatus();
-				valid = true;
-			}
-		};
+		return _toPlacedOrder(commerceOrder);
 	}
 
 	private PlacedOrder _addPlacedOrder(
@@ -530,7 +495,7 @@ public class PlacedOrderResourceTest extends BasePlacedOrderResourceTestCase {
 
 		_commerceOrders.add(commerceOrder);
 
-		return _addPlacedOrder(commerceOrder);
+		return _toPlacedOrder(commerceOrder);
 	}
 
 	private PlacedOrderAddress _addPlacedOrderAddress() throws Exception {
@@ -571,6 +536,85 @@ public class PlacedOrderResourceTest extends BasePlacedOrderResourceTestCase {
 				zip = address.getZip();
 			}
 		};
+	}
+
+	private void _testGetChannelAccountPlacedOrdersPageWithAccountEntryUserRel()
+		throws Exception {
+
+		User user = UserTestUtil.addUser(testCompany);
+
+		AccountEntry accountEntry =
+			CommerceAccountTestUtil.addBusinessAccountEntry(
+				_user.getUserId(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString() + "@liferay.com", null,
+				new long[] {user.getUserId()}, null, _serviceContext);
+
+		Role role = _roleLocalService.getRole(
+			testCompany.getCompanyId(),
+			AccountRoleConstants.ROLE_NAME_ACCOUNT_BUYER);
+
+		AccountRole accountRole =
+			_accountRoleLocalService.getAccountRoleByRoleId(role.getRoleId());
+
+		_accountRoleLocalService.associateUser(
+			accountEntry.getAccountEntryId(), accountRole.getAccountRoleId(),
+			user.getUserId());
+
+		String password = RandomTestUtil.randomString();
+
+		_userLocalService.updatePassword(
+			user.getUserId(), password, password, false, true);
+
+		PlacedOrderResource placedOrderResource = PlacedOrderResource.builder(
+		).authentication(
+			user.getEmailAddress(), password
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+
+		PlacedOrder placedOrder = _addCommerceOrder(randomPlacedOrder());
+
+		try {
+			placedOrderResource.getChannelAccountPlacedOrdersPage(
+				_accountEntry.getAccountEntryId(),
+				_commerceChannel.getCommerceChannelId(), null,
+				String.format(
+					"(purchaseOrderNumber eq '%s')",
+					placedOrder.getPurchaseOrderNumber()),
+				Pagination.of(100, 1), null);
+
+			Assert.fail();
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			Assert.assertEquals("NOT_FOUND", problem.getStatus());
+		}
+
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.getCommerceOrder(placedOrder.getId());
+
+		commerceOrder.setCommerceAccountId(accountEntry.getAccountEntryId());
+
+		commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
+			commerceOrder);
+
+		Page<PlacedOrder> page =
+			placedOrderResource.getChannelAccountPlacedOrdersPage(
+				accountEntry.getAccountEntryId(),
+				_commerceChannel.getCommerceChannelId(), null,
+				String.format(
+					"(purchaseOrderNumber eq '%s')",
+					placedOrder.getPurchaseOrderNumber()),
+				Pagination.of(1, 10), null);
+
+		assertEquals(
+			Collections.singletonList(_toPlacedOrder(commerceOrder)),
+			(List<PlacedOrder>)page.getItems());
+		Assert.assertEquals(1, page.getTotalCount());
 	}
 
 	private void _testGetChannelAccountPlacedOrdersPageWithSearchByPurchaseOrderNumber()
@@ -787,11 +831,56 @@ public class PlacedOrderResourceTest extends BasePlacedOrderResourceTestCase {
 			getPlacedOrderBillingAddress.getId(), placedOrderAddress.getId());
 	}
 
+	private PlacedOrder _toPlacedOrder(CommerceOrder commerceOrder)
+		throws Exception {
+
+		CommerceOrderType commerceOrderType =
+			_commerceOrderTypeLocalService.getCommerceOrderType(
+				commerceOrder.getCommerceOrderTypeId());
+
+		return new PlacedOrder() {
+			{
+				accountId = commerceOrder.getCommerceAccountId();
+				authorId = _user.getUserId();
+				channelId = _commerceChannel.getCommerceChannelId();
+				couponCode = commerceOrder.getCouponCode();
+				createDate = commerceOrder.getCreateDate();
+				currencyCode = _commerceCurrency.getCode();
+				externalReferenceCode =
+					commerceOrder.getExternalReferenceCode();
+				id = commerceOrder.getCommerceOrderId();
+				lastPriceUpdateDate = commerceOrder.getLastPriceUpdateDate();
+				modifiedDate = commerceOrder.getModifiedDate();
+				name = commerceOrder.getName();
+				orderTypeExternalReferenceCode =
+					commerceOrderType.getExternalReferenceCode();
+				orderTypeId = commerceOrder.getCommerceOrderTypeId();
+				orderUUID = commerceOrder.getUuid();
+				paymentMethod = commerceOrder.getCommercePaymentMethodKey();
+				paymentStatus = commerceOrder.getPaymentStatus();
+				placedOrderBillingAddressId =
+					commerceOrder.getBillingAddressId();
+				placedOrderShippingAddressId =
+					commerceOrder.getShippingAddressId();
+				printedNote = commerceOrder.getPrintedNote();
+				purchaseOrderNumber = commerceOrder.getPurchaseOrderNumber();
+				requestedDeliveryDate =
+					commerceOrder.getRequestedDeliveryDate();
+				shippingOption = commerceOrder.getShippingOptionName();
+				status = commerceOrder.getAdvanceStatus();
+				valid = true;
+			}
+		};
+	}
+
 	@DeleteAfterTestRun
 	private AccountEntry _accountEntry;
 
 	@Inject
 	private AccountEntryLocalService _accountEntryLocalService;
+
+	@Inject
+	private AccountRoleLocalService _accountRoleLocalService;
 
 	@Inject
 	private AddressLocalService _addressLocalService;
@@ -843,6 +932,9 @@ public class PlacedOrderResourceTest extends BasePlacedOrderResourceTestCase {
 
 	@Inject
 	private RegionLocalService _regionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	private ServiceContext _serviceContext;
 
