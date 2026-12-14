@@ -482,21 +482,13 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 
 	@Test
 	public void testGetSecretSection() throws Exception {
-		String connectURL = _setUpConnect();
-
 		String fieldLabel = RandomTestUtil.randomString();
 		String fieldValue1 = RandomTestUtil.randomString();
-		String fieldValue2 = RandomTestUtil.randomString();
-		String itemId = RandomTestUtil.randomString();
-		String itemTitle = RandomTestUtil.randomString();
-		String sectionId1 = RandomTestUtil.randomString();
-		String sectionId2 = RandomTestUtil.randomString();
-		String sectionLabel1 = RandomTestUtil.randomString();
-		String sectionLabel2 = RandomTestUtil.randomString();
-		String vaultName = RandomTestUtil.randomString();
 
 		JSONObject fieldJSONObject1 = _newFieldJSONObject(
 			RandomTestUtil.randomString(), fieldLabel, fieldValue1);
+
+		String sectionId1 = RandomTestUtil.randomString();
 
 		fieldJSONObject1.put(
 			"section",
@@ -505,8 +497,13 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 				"id", sectionId1
 			));
 
+		String fieldValue2 = RandomTestUtil.randomString();
+
 		JSONObject fieldJSONObject2 = _newFieldJSONObject(
 			RandomTestUtil.randomString(), fieldLabel, fieldValue2);
+
+		String sectionId2 = RandomTestUtil.randomString();
+		String sectionLabel2 = RandomTestUtil.randomString();
 
 		fieldJSONObject2.put(
 			"section",
@@ -517,6 +514,9 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 				"label", sectionLabel2
 			));
 
+		String itemId = RandomTestUtil.randomString();
+		String itemTitle = RandomTestUtil.randomString();
+
 		JSONObject itemJSONObject = _newItemJSONObject(
 			new JSONArray(
 			).put(
@@ -525,6 +525,8 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 				fieldJSONObject2
 			),
 			new JSONArray(), itemId, itemTitle);
+
+		String sectionLabel1 = RandomTestUtil.randomString();
 
 		itemJSONObject.put(
 			"sections",
@@ -538,8 +540,10 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 				)
 			));
 
+		String vaultName = RandomTestUtil.randomString();
+
 		_setVaultsOutput(
-			connectURL,
+			_setUpConnect(),
 			_newVaultJSONObject(
 				RandomTestUtil.randomString(), vaultName, itemJSONObject));
 
