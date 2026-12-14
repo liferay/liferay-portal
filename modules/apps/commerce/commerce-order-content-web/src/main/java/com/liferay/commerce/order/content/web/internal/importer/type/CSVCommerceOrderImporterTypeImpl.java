@@ -45,7 +45,6 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -170,11 +169,11 @@ public class CSVCommerceOrderImporterTypeImpl
 	public int getCommerceOrderImporterItemsCount(Object object)
 		throws Exception {
 
-		CSVParser csvParser = _getCSVParser((FileEntry)object);
+		try (CSVParser csvParser = _getCSVParser((FileEntry)object)) {
+			List<CSVRecord> csvRecords = csvParser.getRecords();
 
-		List<CSVRecord> csvRecords = csvParser.getRecords();
-
-		return csvRecords.size();
+			return csvRecords.size();
+		}
 	}
 
 	@Override
@@ -251,8 +250,8 @@ public class CSVCommerceOrderImporterTypeImpl
 
 		try {
 			return CSVParser.parse(
-				_file.createTempFile(fileEntry.getContentStream()),
-				Charset.defaultCharset(), csvFormat);
+				fileEntry.getContentStream(), Charset.defaultCharset(),
+				csvFormat);
 		}
 		catch (IOException ioException) {
 			if (_log.isDebugEnabled()) {
@@ -268,14 +267,14 @@ public class CSVCommerceOrderImporterTypeImpl
 			long commerceOrderTypeId, FileEntry fileEntry)
 		throws Exception {
 
-		CSVParser csvParser = _getCSVParser(fileEntry);
-
-		return TransformUtil.transformToArray(
-			csvParser.getRecords(),
-			csvRecord -> _toCommerceOrderImporterItemImpl(
-				companyId, accountEntryId, commerceChannelGroupId,
-				commerceOrderTypeId, csvRecord),
-			CommerceOrderImporterItemImpl.class);
+		try (CSVParser csvParser = _getCSVParser(fileEntry)) {
+			return TransformUtil.transformToArray(
+				csvParser.getRecords(),
+				csvRecord -> _toCommerceOrderImporterItemImpl(
+					companyId, accountEntryId, commerceChannelGroupId,
+					commerceOrderTypeId, csvRecord),
+				CommerceOrderImporterItemImpl.class);
+		}
 	}
 
 	private CommerceOrderImporterItemImpl _toCommerceOrderImporterItemImpl(
@@ -407,9 +406,6 @@ public class CSVCommerceOrderImporterTypeImpl
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
-
-	@Reference
-	private File _file;
 
 	@Reference
 	private JSPRenderer _jspRenderer;

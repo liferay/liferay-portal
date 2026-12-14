@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -87,17 +86,21 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			FileEntry fileEntry = _addFileEntry(actionRequest);
 
-			CSVParser csvParser = _getCSVParser(fileEntry.getFileEntryId());
+			try (CSVParser csvParser = _getCSVParser(
+					fileEntry.getFileEntryId())) {
 
-			List<String> headerNames = csvParser.getHeaderNames();
+				List<String> headerNames = csvParser.getHeaderNames();
 
-			if (!headerNames.containsAll(ListUtil.fromArray(_HEADER_NAMES))) {
-				throw new CommerceOrderImporterTypeException();
-			}
+				if (!headerNames.containsAll(
+						ListUtil.fromArray(_HEADER_NAMES))) {
 
-			for (CSVRecord csvRecord : csvParser.getRecords()) {
-				if (csvRecord.size() < 2) {
 					throw new CommerceOrderImporterTypeException();
+				}
+
+				for (CSVRecord csvRecord : csvParser.getRecords()) {
+					if (csvRecord.size() < 2) {
+						throw new CommerceOrderImporterTypeException();
+					}
 				}
 			}
 
@@ -197,8 +200,8 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 			FileEntry fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
 
 			return CSVParser.parse(
-				_file.createTempFile(fileEntry.getContentStream()),
-				Charset.defaultCharset(), csvFormat);
+				fileEntry.getContentStream(), Charset.defaultCharset(),
+				csvFormat);
 		}
 		catch (IOException ioException) {
 			if (_log.isDebugEnabled()) {
@@ -249,9 +252,6 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
-
-	@Reference
-	private File _file;
 
 	@Reference
 	private Portal _portal;
