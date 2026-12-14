@@ -10,6 +10,9 @@ import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalService;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -38,7 +41,23 @@ public class JournalArticleAnalyticsReportsInfoItemObjectProvider
 		return JournalArticle.class.getName();
 	}
 
+	@Override
+	public boolean hasPermission(
+			PermissionChecker permissionChecker, JournalArticle journalArticle,
+			String actionId)
+		throws PortalException {
+
+		return _journalArticleModelResourcePermission.contains(
+			permissionChecker, journalArticle, actionId);
+	}
+
 	@Reference
 	private JournalArticleLocalService _journalArticleLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.journal.model.JournalArticle)"
+	)
+	private ModelResourcePermission<JournalArticle>
+		_journalArticleModelResourcePermission;
 
 }

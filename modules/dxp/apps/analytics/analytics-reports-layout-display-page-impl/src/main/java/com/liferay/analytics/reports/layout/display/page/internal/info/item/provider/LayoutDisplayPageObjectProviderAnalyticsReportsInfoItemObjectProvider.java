@@ -8,10 +8,14 @@ package com.liferay.analytics.reports.layout.display.page.internal.info.item.pro
 import com.liferay.analytics.reports.info.item.ClassNameClassPKInfoItemIdentifier;
 import com.liferay.analytics.reports.info.item.provider.AnalyticsReportsInfoItemObjectProvider;
 import com.liferay.info.item.InfoItemReference;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -56,6 +60,30 @@ public class
 	public String getClassName() {
 		return LayoutDisplayPageObjectProvider.class.getName();
 	}
+
+	@Override
+	public boolean hasPermission(
+			PermissionChecker permissionChecker,
+			LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider,
+			String actionId)
+		throws PortalException {
+
+		InfoItemPermissionProvider<Object> infoItemPermissionProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemPermissionProvider.class,
+				layoutDisplayPageObjectProvider.getClassName());
+
+		if (infoItemPermissionProvider == null) {
+			return false;
+		}
+
+		return infoItemPermissionProvider.hasPermission(
+			permissionChecker,
+			layoutDisplayPageObjectProvider.getDisplayObject(), actionId);
+	}
+
+	@Reference
+	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
 	@Reference
 	private LayoutDisplayPageProviderRegistry

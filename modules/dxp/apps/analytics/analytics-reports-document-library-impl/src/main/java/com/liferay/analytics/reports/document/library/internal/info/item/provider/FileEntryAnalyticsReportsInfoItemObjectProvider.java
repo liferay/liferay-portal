@@ -11,9 +11,12 @@ import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -54,8 +57,24 @@ public class FileEntryAnalyticsReportsInfoItemObjectProvider
 		return FileEntry.class.getName();
 	}
 
+	@Override
+	public boolean hasPermission(
+			PermissionChecker permissionChecker, FileEntry fileEntry,
+			String actionId)
+		throws PortalException {
+
+		return _fileEntryModelResourcePermission.contains(
+			permissionChecker, fileEntry, actionId);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		FileEntryAnalyticsReportsInfoItemObjectProvider.class);
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;

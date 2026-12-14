@@ -9,8 +9,11 @@ import com.liferay.analytics.reports.info.item.provider.AnalyticsReportsInfoItem
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.permission.LayoutPermission;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -46,7 +49,18 @@ public class LayoutAnalyticsReportsInfoItemObjectProvider
 		return Layout.class.getName();
 	}
 
+	@Override
+	public boolean hasPermission(
+			PermissionChecker permissionChecker, Layout layout, String actionId)
+		throws PortalException {
+
+		return _layoutPermission.contains(permissionChecker, layout, actionId);
+	}
+
 	@Reference
 	private LayoutLocalService _layoutLocalService;
+
+	@Reference
+	private LayoutPermission _layoutPermission;
 
 }
