@@ -282,8 +282,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	public void deletePageAttachments(long nodeId, String title)
 		throws PortalException {
 
-		WikiPage page = wikiPagePersistence.findByN_T_First(
-			nodeId, title, null);
+		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
+			nodeId, title, true, null);
 
 		if (page == null) {
 			return;
@@ -313,8 +313,12 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	public void deleteTrashPageAttachments(long nodeId, String title)
 		throws PortalException {
 
-		WikiPage page = wikiPagePersistence.findByN_T_First(
-			nodeId, title, null);
+		WikiPage page = wikiPagePersistence.fetchByN_T_H_First(
+			nodeId, title, true, null);
+
+		if (page == null) {
+			return;
+		}
 
 		_wikiPageModelResourcePermission.check(
 			getPermissionChecker(), page, ActionKeys.DELETE);
@@ -779,10 +783,17 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	public WikiPage movePageToTrash(long nodeId, String title, double version)
 		throws PortalException {
 
-		WikiPage page = wikiPagePersistence.findByN_T_V(nodeId, title, version);
+		WikiPage headPage = wikiPagePersistence.fetchByN_T_H_First(
+			nodeId, title, true, null);
+
+		if (headPage == null) {
+			return null;
+		}
 
 		_wikiPageModelResourcePermission.check(
-			getPermissionChecker(), page, ActionKeys.DELETE);
+			getPermissionChecker(), headPage, ActionKeys.DELETE);
+
+		WikiPage page = wikiPagePersistence.findByN_T_V(nodeId, title, version);
 
 		return wikiPageLocalService.movePageToTrash(getUserId(), page);
 	}
