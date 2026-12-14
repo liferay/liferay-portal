@@ -1,4 +1,3 @@
-import * as API from 'shared/api';
 import ClayAlert from '@clayui/alert';
 import ClayButton from '@clayui/button';
 import {ClayInput} from '@clayui/form';
@@ -28,8 +27,7 @@ import {noop} from 'lodash';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
-import {usePageConfig} from 'shared/context/pageConfig';
-import {useRequest} from 'shared/hooks/useRequest';
+import {useOverviewMetrics} from 'lifecycle/hooks/useOverviewMetrics';
 
 // `Intl.ListFormat` is missing from the TypeScript lib this module compiles
 // against.
@@ -71,8 +69,6 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 	onCompletenessChange = noop,
 	onFieldBlur = noop,
 }) => {
-	const {channelId, groupId} = usePageConfig();
-
 	const {catalogFields} = useAccountCatalogFields();
 
 	const identity = getMetricIdentity(metric);
@@ -90,15 +86,12 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 		setCriteriaState({criteria, identity});
 	}
 
-	const {data: metrics} = useRequest({
-		dataSourceFn: API.overviewMetrics.fetchOverviewMetrics,
-		variables: {channelId: channelId!, groupId: groupId!},
-	});
+	const {error, loading, metrics} = useOverviewMetrics();
 
-	const nameIsChecked = !!metrics;
+	const nameIsChecked = !loading && !error;
 
 	const nameIsTaken =
-		!!metrics &&
+		nameIsChecked &&
 		!!metric.name.trim() &&
 		metrics.some(
 			(item) =>
@@ -155,7 +148,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 								onChange(
 									saveAsNewMetric(
 										metric,
-										metrics?.map(getOverviewMetricName)
+										metrics.map(getOverviewMetricName)
 									)
 								)
 							}

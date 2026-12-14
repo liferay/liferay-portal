@@ -1,4 +1,3 @@
-import * as API from 'shared/api';
 import ClayList from '@clayui/list';
 import ClayModal from '@clayui/modal';
 import DeleteMetricModal from 'lifecycle/components/DeleteMetricModal';
@@ -7,12 +6,14 @@ import Label from '@clayui/label';
 import Loading from 'shared/components/Loading';
 import MountedModal from 'shared/components/MountedModal';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
-import React, {useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import RowActions from 'shared/components/RowActions';
 import SearchInput from 'shared/components/SearchInput';
 import {
 	getOverviewMetricDescription,
 	getOverviewMetricName,
+	matchesOverviewMetricName,
+	sortOverviewMetricsByName,
 } from 'lifecycle/utils/lifecycleLabels';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
@@ -20,11 +21,38 @@ import {formatDateToTimeZone, SHORT_DATE_TIME_FORMAT} from 'shared/util/date';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useDebounce} from 'shared/hooks/useDebounce';
-import {usePageConfig} from 'shared/context/pageConfig';
-import {useRequest} from 'shared/hooks/useRequest';
+import {useOverviewMetrics} from 'lifecycle/hooks/useOverviewMetrics';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 
 const SEARCH_DEBOUNCE_DELAY = 300;
+
+interface IMetricSearchProps {
+	onChange: (term: string) => void;
+}
+
+// Keeps the typed value here, so a keystroke re-renders only the input and the
+// list updates once the debounced term settles.
+
+const MetricSearch: React.FC<IMetricSearchProps> = ({onChange}) => {
+	const [search, setSearch] = useState('');
+
+	const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_DELAY);
+
+	useEffect(() => {
+		onChange(debouncedSearch);
+	}, [debouncedSearch, onChange]);
+
+	return (
+		<SearchInput
+			aria-label={Liferay.Language.get('search')}
+			autoFocus
+			className="mb-3"
+			onChange={setSearch}
+			placeholder={Liferay.Language.get('search')}
+			value={search}
+		/>
+	);
+};
 
 interface IMetricOptionProps {
 	current: boolean;
@@ -60,6 +88,12 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 
 	const description = getOverviewMetricDescription(metric);
 	const name = getOverviewMetricName(metric);
+
+	const nameText = (
+		<Text size={4} weight="semi-bold">
+			<span style={{textDecoration: 'underline'}}>{name}</span>
+		</Text>
+	);
 
 	const focusSibling = (
 		event: React.KeyboardEvent<HTMLElement>,
@@ -101,15 +135,15 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 		>
 			<ClayList.ItemField expand>
 				<div className="align-items-center d-flex">
-					<Text size={4} weight="semi-bold">
-						<span style={{textDecoration: 'underline'}}>
-							{name}
-						</span>
-					</Text>
+					{nameText}
 
-					{metric.source === OverviewMetricSource.Custom && (
-						<Label className="ml-2" displayType="warning">
+					{metric.source === OverviewMetricSource.Custom ? (
+						<Label className="ml-2" displayType="info">
 							{Liferay.Language.get('custom')}
+						</Label>
+					) : (
+						<Label className="ml-2" displayType="secondary">
+							{Liferay.Language.get('default')}
 						</Label>
 					)}
 				</div>
@@ -173,34 +207,36 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 	onMetricDeleted,
 	onSelect,
 }) => {
-	const {channelId, groupId} = usePageConfig();
-
 	const [metricToDelete, setMetricToDelete] =
 		useState<IOverviewMetricDefinition>();
 
-	const [search, setSearch] = useState('');
+	const [term, setTerm] = useState('');
 
-	const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_DELAY);
+	const {error, loading, metrics, refetch} = useOverviewMetrics();
 
-	const {data, error, loading, refetch} = useRequest({
-		dataSourceFn: API.overviewMetrics.fetchOverviewMetrics,
-		variables: {channelId: channelId!, groupId: groupId!},
-	});
+	const sortedMetrics = useMemo(() => {
+		const sorted = sortOverviewMetricsByName(metrics);
 
-	const term = debouncedSearch.trim().toLowerCase();
+		return [
+			...sorted.filter(
+				({source}) => source !== OverviewMetricSource.Custom
+			),
+			...sorted.filter(
+				({source}) => source === OverviewMetricSource.Custom
+			),
+		];
+	}, [metrics]);
 
-	const items = (data ?? [])
-		.filter(
+	const items = useMemo(() => {
+		const normalizedTerm = term.trim().toLowerCase();
+
+		return sortedMetrics.filter(
 			(metric) =>
-				!term ||
-				getOverviewMetricName(metric).toLowerCase().includes(term) ||
-				(metric.authorName ?? '').toLowerCase().includes(term)
-		)
-		.sort((metricA, metricB) =>
-			getOverviewMetricName(metricA).localeCompare(
-				getOverviewMetricName(metricB)
-			)
+				!normalizedTerm ||
+				matchesOverviewMetricName(metric, normalizedTerm) ||
+				(metric.authorName ?? '').toLowerCase().includes(normalizedTerm)
 		);
+	}, [sortedMetrics, term]);
 
 	const handleDeleted = (
 		deletedId: string,
@@ -257,7 +293,11 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 	};
 
 	return (
-		<ClayModal observer={observer} size="lg">
+		<ClayModal
+			className="select-metric-modal"
+			observer={observer}
+			size="lg"
+		>
 			<ClayModal.Header>
 				{sub(
 					Liferay.Language.get('select-a-metric-for-metric-card-x'),
@@ -266,22 +306,14 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 			</ClayModal.Header>
 
 			<ClayModal.Body>
-				<SearchInput
-					aria-label={Liferay.Language.get('search')}
-					autoFocus
-					className="mb-3"
-					onChange={setSearch}
-					placeholder={Liferay.Language.get('search')}
-					value={search}
-				/>
+				<MetricSearch onChange={setTerm} />
 
-				<div style={{maxHeight: 340, overflowY: 'auto'}}>
-					{renderList()}
-				</div>
+				<div className="select-metric-list">{renderList()}</div>
 			</ClayModal.Body>
 
 			{metricToDelete && (
 				<DeleteMetricModal
+					allMetrics={metrics}
 					metric={metricToDelete}
 					onClose={() => setMetricToDelete(undefined)}
 					onDeleted={handleDeleted}

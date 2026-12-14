@@ -22,3 +22,15 @@
 		right: 0.5rem;
 	}
 }
+
+.select-metric-modal {
+	.modal-body {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.select-metric-list {
+		min-height: 0;
+		overflow-y: auto;
+	}
+}

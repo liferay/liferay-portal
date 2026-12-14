@@ -60,3 +60,19 @@ export const getOverviewMetricDescription = ({
 	key,
 }: OverviewMetricText) =>
 	(key && OVERVIEW_METRIC_TEXT[key]?.().description) || description;
+
+export const matchesOverviewMetricName = (
+	metric: OverviewMetricText,
+	term: string
+) =>
+	getOverviewMetricName(metric)
+		.toLowerCase()
+		.includes(term.trim().toLowerCase());
+
+export const sortOverviewMetricsByName = <T extends OverviewMetricText>(
+	metrics: T[]
+) =>
+	metrics
+		.map((metric) => ({metric, name: getOverviewMetricName(metric)}))
+		.sort((metricA, metricB) => metricA.name.localeCompare(metricB.name))
+		.map(({metric}) => metric);

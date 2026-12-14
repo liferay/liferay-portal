@@ -3,9 +3,7 @@ import ClayButton from '@clayui/button';
 import ClayDropDown from '@clayui/drop-down';
 import ClayForm from '@clayui/form';
 import ClayModal from '@clayui/modal';
-import ErrorDisplay from 'shared/components/ErrorDisplay';
 import Label from 'shared/components/form/Label';
-import Loading from 'shared/components/Loading';
 import MountedModal from 'shared/components/MountedModal';
 import React, {useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
@@ -13,31 +11,16 @@ import {Alert} from 'shared/types';
 import {Icon} from '@clayui/core';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
-import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
+import {
+	getOverviewMetricName,
+	matchesOverviewMetricName,
+} from 'lifecycle/utils/lifecycleLabels';
 import {sub} from 'shared/util/lang';
 import {usePageConfig} from 'shared/context/pageConfig';
-import {useRequest} from 'shared/hooks/useRequest';
-
-const fetchReplacementMetrics = ({
-	channelId,
-	groupId,
-}: {
-	channelId: string;
-	groupId: string;
-}) =>
-	API.overviewMetrics
-		.fetchOverviewMetrics({channelId, groupId})
-		.then((metrics) => ({
-			custom: metrics.filter(
-				({source}) => source === OverviewMetricSource.Custom
-			),
-			suggested: metrics.filter(
-				({source}) => source === OverviewMetricSource.Suggested
-			),
-		}));
 
 interface IDeleteMetricModalContentProps {
 	metric: IOverviewMetricDefinition;
+	allMetrics: IOverviewMetricDefinition[];
 	observer: React.ComponentProps<typeof ClayModal>['observer'];
 	onClose: () => void;
 	onDeleted: (
@@ -47,27 +30,27 @@ interface IDeleteMetricModalContentProps {
 }
 
 const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
+	allMetrics,
 	metric,
 	observer,
 	onClose,
 	onDeleted,
 }) => {
-	const {channelId, groupId} = usePageConfig();
+	const {groupId} = usePageConfig();
 
 	const [open, setOpen] = useState(false);
 	const [replacementId, setReplacementId] = useState('');
 	const [search, setSearch] = useState('');
 	const [submitting, setSubmitting] = useState(false);
 
-	const {data, error, loading, refetch} = useRequest({
-		dataSourceFn: fetchReplacementMetrics,
-		variables: {channelId: channelId!, groupId: groupId!},
-	});
-
-	const suggested = (data?.suggested ?? []).filter(
-		({id}) => id !== metric.id
+	const suggested = allMetrics.filter(
+		({id, source}) =>
+			id !== metric.id && source === OverviewMetricSource.Suggested
 	);
-	const custom = (data?.custom ?? []).filter(({id}) => id !== metric.id);
+	const custom = allMetrics.filter(
+		({id, source}) =>
+			id !== metric.id && source === OverviewMetricSource.Custom
+	);
 
 	const selectedId = replacementId || [...suggested, ...custom][0]?.id || '';
 
@@ -119,10 +102,8 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 			);
 	};
 
-	const term = search.trim().toLowerCase();
-
 	const matches = (option: IOverviewMetricDefinition) =>
-		getOverviewMetricName(option).toLowerCase().includes(term);
+		matchesOverviewMetricName(option, search);
 
 	const groups = [
 		{
@@ -134,97 +115,6 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 			items: custom.filter(matches),
 		},
 	].filter(({items}) => items.length);
-
-	const renderBody = () => {
-		if (error) {
-			return <ErrorDisplay onReload={refetch} spacer />;
-		}
-
-		if (loading) {
-			return <Loading />;
-		}
-
-		return (
-			<ClayForm.Group className="form-root mb-0">
-				<Label htmlFor="delete-metric-replacement" required>
-					{Liferay.Language.get('replacement-metric')}
-				</Label>
-
-				<ClayDropDown
-					active={open}
-					onActiveChange={(active) => {
-						setOpen(active);
-
-						if (!active) {
-							setSearch('');
-						}
-					}}
-					trigger={
-						<ClayButton
-							className="align-items-center d-flex justify-content-between w-100"
-							displayType="secondary"
-							id="delete-metric-replacement"
-						>
-							<span className="text-truncate">
-								{replacement
-									? getOverviewMetricName(replacement)
-									: ''}
-							</span>
-
-							<Icon
-								className="inline-item inline-item-after"
-								symbol="caret-double"
-							/>
-						</ClayButton>
-					}
-				>
-					<ClayDropDown.Search
-						aria-label={Liferay.Language.get('search')}
-						onChange={setSearch}
-						placeholder={Liferay.Language.get('search')}
-						value={search}
-					/>
-
-					{groups.length ? (
-						<ClayDropDown.ItemList>
-							{groups.map(({header, items}) => (
-								<ClayDropDown.Group
-									header={header}
-									items={items}
-									key={header}
-								>
-									{(option: IOverviewMetricDefinition) => (
-										<ClayDropDown.Item
-											active={option.id === selectedId}
-											key={option.id}
-											onClick={() => {
-												setReplacementId(option.id);
-
-												setOpen(false);
-
-												setSearch('');
-											}}
-											symbolRight={
-												option.id === selectedId
-													? 'check'
-													: undefined
-											}
-										>
-											{getOverviewMetricName(option)}
-										</ClayDropDown.Item>
-									)}
-								</ClayDropDown.Group>
-							))}
-						</ClayDropDown.ItemList>
-					) : (
-						<ClayDropDown.Caption>
-							{Liferay.Language.get('no-results-were-found')}
-						</ClayDropDown.Caption>
-					)}
-				</ClayDropDown>
-			</ClayForm.Group>
-		);
-	};
 
 	return (
 		<ClayModal observer={observer} status="danger">
@@ -241,7 +131,88 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 					)}
 				</p>
 
-				{renderBody()}
+				<ClayForm.Group className="form-root mb-0">
+					<Label htmlFor="delete-metric-replacement" required>
+						{Liferay.Language.get('replacement-metric')}
+					</Label>
+
+					<ClayDropDown
+						active={open}
+						onActiveChange={(active) => {
+							setOpen(active);
+
+							if (!active) {
+								setSearch('');
+							}
+						}}
+						trigger={
+							<ClayButton
+								className="align-items-center d-flex justify-content-between w-100"
+								displayType="secondary"
+								id="delete-metric-replacement"
+							>
+								<span className="text-truncate">
+									{replacement
+										? getOverviewMetricName(replacement)
+										: ''}
+								</span>
+
+								<Icon
+									className="inline-item inline-item-after"
+									symbol="caret-double"
+								/>
+							</ClayButton>
+						}
+					>
+						<ClayDropDown.Search
+							aria-label={Liferay.Language.get('search')}
+							onChange={setSearch}
+							placeholder={Liferay.Language.get('search')}
+							value={search}
+						/>
+
+						{groups.length ? (
+							<ClayDropDown.ItemList>
+								{groups.map(({header, items}) => (
+									<ClayDropDown.Group
+										header={header}
+										items={items}
+										key={header}
+									>
+										{(
+											option: IOverviewMetricDefinition
+										) => (
+											<ClayDropDown.Item
+												active={
+													option.id === selectedId
+												}
+												key={option.id}
+												onClick={() => {
+													setReplacementId(option.id);
+
+													setOpen(false);
+
+													setSearch('');
+												}}
+												symbolRight={
+													option.id === selectedId
+														? 'check'
+														: undefined
+												}
+											>
+												{getOverviewMetricName(option)}
+											</ClayDropDown.Item>
+										)}
+									</ClayDropDown.Group>
+								))}
+							</ClayDropDown.ItemList>
+						) : (
+							<ClayDropDown.Caption>
+								{Liferay.Language.get('no-results-were-found')}
+							</ClayDropDown.Caption>
+						)}
+					</ClayDropDown>
+				</ClayForm.Group>
 			</ClayModal.Body>
 
 			<ClayModal.Footer
@@ -271,6 +242,7 @@ const DeleteMetricModalContent: React.FC<IDeleteMetricModalContentProps> = ({
 
 interface IDeleteMetricModalProps {
 	metric: IOverviewMetricDefinition;
+	allMetrics: IOverviewMetricDefinition[];
 	onClose: () => void;
 	onDeleted: (
 		deletedId: string,
@@ -279,6 +251,7 @@ interface IDeleteMetricModalProps {
 }
 
 const DeleteMetricModal: React.FC<IDeleteMetricModalProps> = ({
+	allMetrics,
 	metric,
 	onClose,
 	onDeleted,
@@ -286,6 +259,7 @@ const DeleteMetricModal: React.FC<IDeleteMetricModalProps> = ({
 	<MountedModal onClose={onClose}>
 		{(observer, close) => (
 			<DeleteMetricModalContent
+				allMetrics={allMetrics}
 				metric={metric}
 				observer={observer}
 				onClose={close}
