@@ -10,13 +10,16 @@ import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTComment;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTCommentLocalService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -97,6 +100,8 @@ public class DeleteCTCommentMVCResourceCommandTest {
 
 		Assert.assertNull(
 			_ctCommentLocalService.fetchCTComment(ctComment.getCtCommentId()));
+
+		_testServeResourceWithoutCSRFToken();
 	}
 
 	private MockLiferayResourceRequest _getMockLiferayResourceRequest(
@@ -116,13 +121,37 @@ public class DeleteCTCommentMVCResourceCommandTest {
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
+		mockLiferayResourceRequest.setMethod(HttpMethods.POST);
 		mockLiferayResourceRequest.setParameter(
 			"ctCollectionId",
 			String.valueOf(_ctCollection.getCtCollectionId()));
 		mockLiferayResourceRequest.setParameter(
 			"ctCommentId", String.valueOf(ctCommentId));
+		mockLiferayResourceRequest.setParameter(
+			"p_auth",
+			AuthTokenUtil.getToken(
+				mockLiferayResourceRequest.getHttpServletRequest()));
 
 		return mockLiferayResourceRequest;
+	}
+
+	private void _testServeResourceWithoutCSRFToken() throws Exception {
+		CTComment ctComment = _ctCommentLocalService.addCTComment(
+			TestPropsValues.getUserId(), _ctCollection.getCtCollectionId(), 0,
+			RandomTestUtil.randomString());
+
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			_getMockLiferayResourceRequest(
+				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
+				ctComment.getCtCommentId());
+
+		mockLiferayResourceRequest.setParameter("p_auth", StringPool.BLANK);
+
+		_mvcResourceCommand.serveResource(
+			mockLiferayResourceRequest, new MockLiferayResourceResponse());
+
+		Assert.assertNotNull(
+			_ctCommentLocalService.fetchCTComment(ctComment.getCtCommentId()));
 	}
 
 	@Inject
