@@ -6,9 +6,8 @@
 package com.liferay.saml.opensaml.integration.internal.resolver;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.model.impl.UserImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.saml.opensaml.integration.internal.BaseSamlTestCase;
 import com.liferay.saml.opensaml.integration.internal.util.OpenSamlUtil;
@@ -42,11 +41,6 @@ public class DefaultNameIdResolverTest extends BaseSamlTestCase {
 	public void setUp() throws Exception {
 		super.setUp();
 
-		_beanProperties = Mockito.mock(BeanProperties.class);
-
-		ReflectionTestUtil.setFieldValue(
-			_defaultNameIdResolver, "_beanProperties", _beanProperties);
-
 		_user = Mockito.mock(User.class);
 
 		_expandoBridge = Mockito.mock(ExpandoBridge.class);
@@ -60,17 +54,14 @@ public class DefaultNameIdResolverTest extends BaseSamlTestCase {
 
 	@Test
 	public void testResolveEmailAddressNameId() throws Exception {
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("emailAddress"))
-		).thenReturn(
-			"test@liferay.com"
-		);
+		User user = new UserImpl();
+
+		user.setEmailAddress("test@liferay.com");
 
 		_nameIdAttributeNameAtomicReference.set("emailAddress");
 
 		String nameId = _defaultNameIdResolver.resolve(
-			_user, SP_ENTITY_ID, null, null, false, null);
+			user, SP_ENTITY_ID, null, null, false, null);
 
 		Assert.assertNotNull(nameId);
 		Assert.assertEquals("test@liferay.com", nameId);
@@ -95,12 +86,9 @@ public class DefaultNameIdResolverTest extends BaseSamlTestCase {
 
 	@Test
 	public void testResolveNameIdWithPolicy() throws Exception {
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("screenName"))
-		).thenReturn(
-			"test"
-		);
+		User user = new UserImpl();
+
+		user.setScreenName("test");
 
 		_nameIdAttributeNameAtomicReference.set("screenName");
 
@@ -110,7 +98,7 @@ public class DefaultNameIdResolverTest extends BaseSamlTestCase {
 		nameIDPolicy.setSPNameQualifier("urn:liferay");
 
 		String nameId = _defaultNameIdResolver.resolve(
-			_user, SP_ENTITY_ID, NameID.ENTITY, null, false, null);
+			user, SP_ENTITY_ID, NameID.ENTITY, null, false, null);
 
 		Assert.assertNotNull(nameId);
 		Assert.assertEquals("test", nameId);
@@ -118,17 +106,14 @@ public class DefaultNameIdResolverTest extends BaseSamlTestCase {
 
 	@Test
 	public void testResolveScreenNameNameId() throws Exception {
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("screenName"))
-		).thenReturn(
-			"test"
-		);
+		User user = new UserImpl();
+
+		user.setScreenName("test");
 
 		_nameIdAttributeNameAtomicReference.set("screenName");
 
 		String nameId = _defaultNameIdResolver.resolve(
-			_user, SP_ENTITY_ID, null, null, false, null);
+			user, SP_ENTITY_ID, null, null, false, null);
 
 		Assert.assertNotNull(nameId);
 		Assert.assertEquals("test", nameId);
@@ -144,8 +129,6 @@ public class DefaultNameIdResolverTest extends BaseSamlTestCase {
 		Assert.assertNotNull(nameId);
 		Assert.assertEquals("test@liferay.com", nameId);
 	}
-
-	private BeanProperties _beanProperties;
 
 	private final DefaultNameIdResolver _defaultNameIdResolver =
 		new DefaultNameIdResolver() {

@@ -7,12 +7,12 @@ package com.liferay.saml.opensaml.integration.internal.resolver;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.saml.opensaml.integration.internal.util.SamlUserAttributeUtil;
 import com.liferay.saml.opensaml.integration.resolver.NameIdResolver;
 import com.liferay.saml.persistence.model.SamlIdpSpConnection;
 import com.liferay.saml.persistence.service.SamlIdpSpConnectionLocalService;
@@ -82,7 +82,8 @@ public class DefaultNameIdResolver implements NameIdResolver {
 			return nameIdAttributeName.substring(7);
 		}
 
-		return _toString(_beanProperties.getObject(user, nameIdAttributeName));
+		return _toString(
+			SamlUserAttributeUtil.getAttributeValue(user, nameIdAttributeName));
 	}
 
 	private String _toString(Object object) {
@@ -95,9 +96,6 @@ public class DefaultNameIdResolver implements NameIdResolver {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultNameIdResolver.class);
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	@Reference
 	private SamlIdpSpConnectionLocalService _samlIdpSpConnectionLocalService;
