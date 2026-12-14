@@ -316,7 +316,7 @@ definition {
 
 		Click(locator1 = "Pagination#NEXT_LINK");
 
-		AssertElementPresent(locator1 = "Pagination#CURRENT_PAGE_SELECT");
+		AssertElementPresent(locator1 = "Pagination#RESULTS");
 
 		var currentURL = selenium.getCurrentUrl();
 
@@ -328,7 +328,7 @@ definition {
 
 		Click(locator1 = "Pagination#NEXT_LINK");
 
-		AssertElementPresent(locator1 = "Pagination#CURRENT_PAGE_SELECT");
+		AssertElementPresent(locator1 = "Pagination#RESULTS");
 
 		var currentURL = selenium.getCurrentUrl();
 
@@ -350,7 +350,7 @@ definition {
 
 		Click(locator1 = "Pagination#NEXT_LINK");
 
-		AssertElementPresent(locator1 = "Pagination#CURRENT_PAGE_SELECT");
+		AssertElementPresent(locator1 = "Pagination#RESULTS");
 
 		var currentURL = selenium.getCurrentUrl();
 
@@ -362,7 +362,7 @@ definition {
 
 		Click(locator1 = "Pagination#PREVIOUS_LINK");
 
-		AssertElementPresent(locator1 = "Pagination#CURRENT_PAGE_SELECT");
+		AssertElementPresent(locator1 = "Pagination#RESULTS");
 
 		var currentURL = selenium.getCurrentUrl();
 
