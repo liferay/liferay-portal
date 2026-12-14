@@ -17,9 +17,6 @@ import java.util.Date;
 @SuppressWarnings({"FieldCanBeLocal", "UnusedDeclaration"})
 public class ActivityDisplay extends EntityDisplay {
 
-	public ActivityDisplay() {
-	}
-
 	public ActivityDisplay(Activity activity) {
 		setId(activity.getId());
 
@@ -39,16 +36,16 @@ public class ActivityDisplay extends EntityDisplay {
 		_url = actionObject.getUrl();
 	}
 
-	private int _action;
-	private String _activityKey;
-	private String _assetType;
-	private String _canonicalUrl;
-	private String _dataSourceAssetPK;
-	private Date _day;
-	private String _eventId;
-	private String _groupName;
-	private String _name;
-	private Date _startTime;
-	private String _url;
+	private final int _action;
+	private final String _activityKey;
+	private final String _assetType;
+	private final String _canonicalUrl;
+	private final String _dataSourceAssetPK;
+	private final Date _day;
+	private final String _eventId;
+	private final String _groupName;
+	private final String _name;
+	private final Date _startTime;
+	private final String _url;
 
 }

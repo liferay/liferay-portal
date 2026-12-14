@@ -29,9 +29,6 @@ import java.util.Map;
 @SuppressWarnings({"FieldCanBeLocal", "UnusedDeclaration"})
 public class DataSourceDisplay implements FaroEntityDisplay {
 
-	public DataSourceDisplay() {
-	}
-
 	public DataSourceDisplay(long groupId, DataSource dataSource) {
 		_authScheme = dataSource.getAuthScheme();
 
@@ -43,17 +40,25 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 
 		_createDate = dataSource.getCreateDate();
 
+		Boolean contactsSelected = null;
+
 		if (dataSource.getContactsSyncDetails() != null) {
 			DataSource.Details details = dataSource.getContactsSyncDetails();
 
-			_contactsSelected = details.isSelected();
+			contactsSelected = details.isSelected();
 		}
+
+		_contactsSelected = contactsSelected;
+
+		Boolean sitesSelected = null;
 
 		if (dataSource.getSitesSyncDetails() != null) {
 			DataSource.Details details = dataSource.getSitesSyncDetails();
 
-			_sitesSelected = details.isSelected();
+			sitesSelected = details.isSelected();
 		}
+
+		_sitesSelected = sitesSelected;
 
 		_disabled = false;
 		_event = dataSource.getSubjectOf();
@@ -64,14 +69,18 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 
 		_providerType = _provider.getType();
 
+		String fileName = null;
+
 		if (_providerType.equals(CSVProvider.TYPE)) {
 			DLFileEntry dlFileEntry =
 				DLFileEntryLocalServiceUtil.fetchFileEntry(groupId, 0, _id);
 
 			if (dlFileEntry != null) {
-				_fileName = dlFileEntry.getDescription();
+				fileName = dlFileEntry.getDescription();
 			}
 		}
+
+		_fileName = fileName;
 
 		_state = dataSource.getState();
 		_status = dataSource.getStatus();
@@ -110,21 +119,21 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 			containers, container -> GetterUtil.getLong(container.getId()));
 	}
 
-	private String _authScheme;
-	private Boolean _contactsSelected;
-	private Date _createDate;
-	private Credentials _credentials;
-	private boolean _disabled;
-	private Event _event;
-	private String _fileName;
-	private String _id;
-	private String _name;
-	private Provider _provider;
-	private String _providerType;
-	private Boolean _sitesSelected;
-	private String _state;
-	private String _status;
-	private int _type;
-	private String _url;
+	private final String _authScheme;
+	private final Boolean _contactsSelected;
+	private final Date _createDate;
+	private final Credentials _credentials;
+	private final boolean _disabled;
+	private final Event _event;
+	private final String _fileName;
+	private final String _id;
+	private final String _name;
+	private final Provider _provider;
+	private final String _providerType;
+	private final Boolean _sitesSelected;
+	private final String _state;
+	private final String _status;
+	private final int _type;
+	private final String _url;
 
 }
