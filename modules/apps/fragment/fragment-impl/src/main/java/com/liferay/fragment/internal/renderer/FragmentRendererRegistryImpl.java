@@ -15,7 +15,6 @@ import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.fragment.validator.FragmentEntryValidator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -52,19 +51,6 @@ public class FragmentRendererRegistryImpl implements FragmentRendererRegistry {
 	@Override
 	public List<FragmentRenderer> getFragmentRenderers() {
 		return new ArrayList<>(_serviceTrackerMap.values());
-	}
-
-	@Override
-	public List<FragmentRenderer> getFragmentRenderers(int type) {
-		return TransformUtil.transform(
-			_serviceTrackerMap.values(),
-			fragmentRenderer -> {
-				if (type != fragmentRenderer.getType()) {
-					return null;
-				}
-
-				return fragmentRenderer;
-			});
 	}
 
 	@Activate

@@ -9,8 +9,6 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererRegistry;
 import com.liferay.portal.kernel.module.service.Snapshot;
 
-import java.util.List;
-
 /**
  * @author Lourdes Fernández Besada
  */
@@ -21,24 +19,6 @@ public class FragmentRendererRegistryUtil {
 			_fragmentRendererRegistrySnapshot.get();
 
 		return fragmentRendererRegistry.getFragmentRenderer(key);
-	}
-
-	public static FragmentRendererRegistry getFragmentRendererRegistry() {
-		return _fragmentRendererRegistrySnapshot.get();
-	}
-
-	public static List<FragmentRenderer> getFragmentRenderers() {
-		FragmentRendererRegistry fragmentRendererRegistry =
-			_fragmentRendererRegistrySnapshot.get();
-
-		return fragmentRendererRegistry.getFragmentRenderers();
-	}
-
-	public static List<FragmentRenderer> getFragmentRenderers(int type) {
-		FragmentRendererRegistry fragmentRendererRegistry =
-			_fragmentRendererRegistrySnapshot.get();
-
-		return fragmentRendererRegistry.getFragmentRenderers(type);
 	}
 
 	private static final Snapshot<FragmentRendererRegistry>

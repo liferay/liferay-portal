@@ -19,6 +19,4 @@ public interface FragmentRendererRegistry {
 
 	public List<FragmentRenderer> getFragmentRenderers();
 
-	public List<FragmentRenderer> getFragmentRenderers(int type);
-
 }
