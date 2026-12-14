@@ -277,6 +277,55 @@ test(
 	}
 );
 
+test(
+	'Shows the Wiki configuration heading as text',
+	{tag: '@LPD-119849'},
+	async ({page, site, wikiPage}) => {
+		const randomString = getRandomString();
+
+		const navigation = `<b>${randomString}</b>`;
+
+		await test.step('Open the configuration with the navigation value', async () => {
+			await wikiPage.goto(site.friendlyUrlPath);
+
+			const configurationMenuItem = page.getByRole('menuitem', {
+				name: 'Configuration',
+			});
+
+			await clickAndExpectToBeVisible({
+				target: configurationMenuItem,
+				trigger: page.getByRole('button', {name: 'Options'}),
+			});
+
+			await configurationMenuItem.click();
+
+			await page.getByRole('menuitem', {name: 'Email From'}).click();
+
+			await expect(page).toHaveURL(/_navigation=email-from/);
+
+			const url = new URL(page.url());
+
+			for (const key of [...url.searchParams.keys()]) {
+				if (key.endsWith('_navigation')) {
+					url.searchParams.set(key, navigation);
+				}
+			}
+
+			await page.goto(url.toString());
+		});
+
+		await test.step('Ensure the configuration heading is shown as text', async () => {
+			await expect(
+				page.locator('h2', {hasText: randomString})
+			).toHaveText(navigation);
+
+			await expect(
+				page.locator('b', {hasText: randomString})
+			).toHaveCount(0);
+		});
+	}
+);
+
 pageMenuTest(
 	'The Page Menu widget shows wiki page entries as text',
 	{tag: '@LPD-118221'},
