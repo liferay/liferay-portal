@@ -13,7 +13,7 @@ import co.elastic.clients.json.JsonData;
 import com.liferay.portal.search.document.DocumentBuilder;
 import com.liferay.portal.search.document.DocumentBuilderFactory;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
-import com.liferay.portal.search.elasticsearch8.internal.document.FieldsTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.document.FieldsTranslatorUtil;
 import com.liferay.portal.search.engine.adapter.document.GetDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.GetDocumentResponse;
 
@@ -47,9 +47,7 @@ public class GetDocumentRequestExecutor {
 
 		JsonData jsonData = getResponse.source();
 
-		FieldsTranslator fieldsTranslator = new FieldsTranslator();
-
-		fieldsTranslator.translateSource(documentBuilder, jsonData);
+		FieldsTranslatorUtil.translateSource(documentBuilder, jsonData);
 
 		getDocumentResponse.setDocument(documentBuilder.build());
 		getDocumentResponse.setSource(jsonData.toString());

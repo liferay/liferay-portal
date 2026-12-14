@@ -24,7 +24,7 @@ import org.junit.Test;
 /**
  * @author André de Oliveira
  */
-public class FieldsTranslatorTest {
+public class FieldsTranslatorUtilTest {
 
 	@ClassRule
 	@Rule
@@ -33,8 +33,6 @@ public class FieldsTranslatorTest {
 
 	@Test
 	public void testDocumentSourceMapWithMultiValueField() {
-		FieldsTranslator fieldsTranslator = new FieldsTranslator();
-
 		DocumentBuilder documentBuilder = new DocumentBuilder();
 
 		String fieldName = RandomTestUtil.randomString();
@@ -42,7 +40,7 @@ public class FieldsTranslatorTest {
 		List<String> list1 = Arrays.asList(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
-		fieldsTranslator.translateFields(
+		FieldsTranslatorUtil.translateFields(
 			documentBuilder,
 			Collections.singletonMap(fieldName, JsonData.of(list1)));
 
