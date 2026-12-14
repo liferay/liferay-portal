@@ -155,8 +155,7 @@ public class CPDefinitionGroupedEntryServiceImpl
 
 		if (cpDefinitionGroupedEntry != null) {
 			_checkCommerceCatalog(
-				cpDefinitionGroupedEntry.getEntryCPDefinitionId(),
-				ActionKeys.VIEW);
+				cpDefinitionGroupedEntry.getCPDefinitionId(), ActionKeys.VIEW);
 		}
 
 		return cpDefinitionGroupedEntry;
@@ -202,8 +201,7 @@ public class CPDefinitionGroupedEntryServiceImpl
 				cpDefinitionGroupedEntryId);
 
 		_checkCommerceCatalog(
-			cpDefinitionGroupedEntry.getEntryCPDefinitionId(),
-			ActionKeys.UPDATE);
+			cpDefinitionGroupedEntry.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionGroupedEntryLocalService.
 			updateCPDefinitionGroupedEntry(
