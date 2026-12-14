@@ -10,13 +10,20 @@ import com.liferay.change.tracking.constants.PublicationRoleConstants;
 import com.liferay.change.tracking.model.CTComment;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ResourceRequest;
@@ -43,6 +50,10 @@ public class DeleteCTCommentMVCResourceCommand
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
+		if (!StringUtil.equals(resourceRequest.getMethod(), HttpMethods.POST)) {
+			return;
+		}
+
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
@@ -50,7 +61,8 @@ public class DeleteCTCommentMVCResourceCommand
 
 		CTComment ctComment = ctCommentLocalService.getCTComment(ctCommentId);
 
-		if ((ctComment.getCompanyId() != themeDisplay.getCompanyId()) ||
+		if (!_isValidCSRFToken(resourceRequest) ||
+			(ctComment.getCompanyId() != themeDisplay.getCompanyId()) ||
 			(!_hasAdminRole(themeDisplay.getPermissionChecker()) &&
 			 (ctComment.getUserId() != themeDisplay.getUserId()))) {
 
@@ -92,8 +104,31 @@ public class DeleteCTCommentMVCResourceCommand
 		return false;
 	}
 
+	private boolean _isValidCSRFToken(ResourceRequest resourceRequest) {
+		try {
+			AuthTokenUtil.checkCSRFToken(
+				_portal.getHttpServletRequest(resourceRequest),
+				DeleteCTCommentMVCResourceCommand.class.getName());
+
+			return true;
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(principalException);
+			}
+
+			return false;
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		DeleteCTCommentMVCResourceCommand.class);
+
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private RoleLocalService _roleLocalService;
