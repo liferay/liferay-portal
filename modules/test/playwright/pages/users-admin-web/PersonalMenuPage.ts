@@ -89,9 +89,11 @@ export class PersonalMenuPage {
 			name: 'My Dashboard',
 		});
 		this.myDashboardText = page.getByText('My Dashboard');
-		this.myOrganizationsHeading = page.getByRole('heading', {
-			name: 'My Organizations',
-		});
+		this.myOrganizationsHeading = page
+			.locator(
+				'#portlet_com_liferay_users_admin_web_portlet_MyOrganizationsPortlet'
+			)
+			.getByRole('heading', {name: 'My Organizations'});
 		this.myOrganizationsMenuItem = page.getByRole('menuitem', {
 			exact: true,
 			name: 'My Organizations',
