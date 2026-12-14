@@ -8,12 +8,18 @@ package com.liferay.analytics.web.internal.servlet.taglib.test;
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -35,6 +41,7 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
+	@TestInfo("LPD-121757")
 	public void testInclude() throws Exception {
 		_assertInclude(false);
 
@@ -54,15 +61,15 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 						).build())) {
 
 			_assertInclude(true);
+
+			_testIncludeWithAnalyticsChannelId();
 		}
 	}
 
 	private void _assertInclude(boolean analyticsTrackingEnabled)
 		throws Exception {
 
-		String content = _http.URLtoString(
-			"http://localhost:" + _portal.getPortalServerPort(false) +
-				"/web/guest");
+		String content = _getContent();
 
 		Assert.assertEquals(
 			analyticsTrackingEnabled,
@@ -78,6 +85,43 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 				eventId, analyticsTrackingEnabled, content.contains(eventId));
 		}
 	}
+
+	private String _getContent() throws Exception {
+		return _http.URLtoString(
+			"http://localhost:" + _portal.getPortalServerPort(false) +
+				"/web/guest");
+	}
+
+	private void _testIncludeWithAnalyticsChannelId() throws Exception {
+		Group group = _groupLocalService.getGroup(
+			TestPropsValues.getCompanyId(), GroupConstants.GUEST);
+
+		String typeSettings = group.getTypeSettings();
+
+		String analyticsChannelId = "1';alert(document.domain);//";
+
+		_groupLocalService.updateGroup(
+			group.getGroupId(),
+			UnicodePropertiesBuilder.load(
+				typeSettings
+			).put(
+				"analyticsChannelId", analyticsChannelId
+			).buildString());
+
+		try {
+			String content = _getContent();
+
+			Assert.assertTrue(
+				content.contains(
+					"'" + HtmlUtil.escapeJS(analyticsChannelId) + "'"));
+		}
+		finally {
+			_groupLocalService.updateGroup(group.getGroupId(), typeSettings);
+		}
+	}
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 	@Inject
 	private Http _http;
