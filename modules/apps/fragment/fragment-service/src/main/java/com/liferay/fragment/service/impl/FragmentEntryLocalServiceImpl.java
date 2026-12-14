@@ -306,6 +306,10 @@ public class FragmentEntryLocalServiceImpl
 				draftFragmentEntry.getTypeOptions());
 
 			updateDraft(targetDraftFragmentEntry);
+
+			_copyFragmentEntryResources(
+				draftFragmentEntry, originalFragmentCollectionId,
+				fragmentCollectionId);
 		}
 
 		if (copyPublishedFragmentEntry != null) {
