@@ -602,27 +602,11 @@ public class ObjectDefinitionLocalServiceWrapper
 	}
 
 	@Override
-	public int getObjectDefinitionsCount(long companyId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _objectDefinitionLocalService.getObjectDefinitionsCount(
-			companyId);
-	}
-
-	@Override
 	public java.util.List<com.liferay.object.model.ObjectDefinition>
 		getObjectFolderObjectDefinitions(long objectFolderId) {
 
 		return _objectDefinitionLocalService.getObjectFolderObjectDefinitions(
 			objectFolderId);
-	}
-
-	@Override
-	public int getObjectFolderObjectDefinitionsCount(long objectFolderId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _objectDefinitionLocalService.
-			getObjectFolderObjectDefinitionsCount(objectFolderId);
 	}
 
 	@Override
@@ -855,4 +839,4 @@ public class ObjectDefinitionLocalServiceWrapper
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1032785225
+// LIFERAY-SERVICE-BUILDER-HASH:-1164829515

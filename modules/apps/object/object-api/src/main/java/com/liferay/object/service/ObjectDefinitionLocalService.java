@@ -404,15 +404,8 @@ public interface ObjectDefinitionLocalService
 	public int getObjectDefinitionsCount();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getObjectDefinitionsCount(long companyId) throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectDefinition> getObjectFolderObjectDefinitions(
 		long objectFolderId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getObjectFolderObjectDefinitionsCount(long objectFolderId)
-		throws PortalException;
 
 	@Indexable(type = IndexableType.REINDEX)
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -528,4 +521,4 @@ public interface ObjectDefinitionLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:27220998
+// LIFERAY-SERVICE-BUILDER-HASH:-2085231753

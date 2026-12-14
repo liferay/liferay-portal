@@ -508,14 +508,6 @@ public class ObjectEntryLocalServiceUtil {
 		return getService().getObjectEntriesCount(objectDefinitionId);
 	}
 
-	public static long getObjectEntriesCount(
-			long userId, java.util.Date createDate, long objectDefinitionId)
-		throws PortalException {
-
-		return getService().getObjectEntriesCount(
-			userId, createDate, objectDefinitionId);
-	}
-
 	public static int getObjectEntriesCount(
 		long groupId, long objectDefinitionId) {
 
@@ -939,4 +931,4 @@ public class ObjectEntryLocalServiceUtil {
 			ObjectEntryLocalServiceUtil.class, ObjectEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:48910181
+// LIFERAY-SERVICE-BUILDER-HASH:-2029831039

@@ -521,23 +521,10 @@ public class ObjectDefinitionLocalServiceUtil {
 		return getService().getObjectDefinitionsCount();
 	}
 
-	public static int getObjectDefinitionsCount(long companyId)
-		throws PortalException {
-
-		return getService().getObjectDefinitionsCount(companyId);
-	}
-
 	public static List<ObjectDefinition> getObjectFolderObjectDefinitions(
 		long objectFolderId) {
 
 		return getService().getObjectFolderObjectDefinitions(objectFolderId);
-	}
-
-	public static int getObjectFolderObjectDefinitionsCount(long objectFolderId)
-		throws PortalException {
-
-		return getService().getObjectFolderObjectDefinitionsCount(
-			objectFolderId);
 	}
 
 	public static ObjectDefinition getOrAddEmptyObjectDefinition(
@@ -723,4 +710,4 @@ public class ObjectDefinitionLocalServiceUtil {
 			ObjectDefinitionLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-592277036
+// LIFERAY-SERVICE-BUILDER-HASH:485926550

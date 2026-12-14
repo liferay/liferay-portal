@@ -581,15 +581,6 @@ public class ObjectEntryLocalServiceWrapper
 	}
 
 	@Override
-	public long getObjectEntriesCount(
-			long userId, java.util.Date createDate, long objectDefinitionId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _objectEntryLocalService.getObjectEntriesCount(
-			userId, createDate, objectDefinitionId);
-	}
-
-	@Override
 	public int getObjectEntriesCount(long groupId, long objectDefinitionId) {
 		return _objectEntryLocalService.getObjectEntriesCount(
 			groupId, objectDefinitionId);
@@ -1081,4 +1072,4 @@ public class ObjectEntryLocalServiceWrapper
 	private ObjectEntryLocalService _objectEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-997769672
+// LIFERAY-SERVICE-BUILDER-HASH:577511417
