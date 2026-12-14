@@ -9,7 +9,6 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -53,6 +52,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -130,20 +131,33 @@ public class ExportUsersMVCResourceCommand extends BaseMVCResourceCommand {
 					sb.append(StringPool.BLANK);
 				}
 			}
-			else if (field.contains("Date")) {
-				Date date = (Date)_beanProperties.getObject(user, field);
-
-				if (date instanceof Timestamp) {
-					date = new Date(date.getTime());
-				}
-
-				sb.append(CSVUtil.encode(String.valueOf(date)));
-			}
 			else if (field.equals("fullName")) {
 				sb.append(_encode(user.getFullName()));
 			}
 			else {
-				sb.append(_encode(_beanProperties.getString(user, field)));
+				Map<String, Function<User, Object>> attributeGetterFunctions =
+					user.getAttributeGetterFunctions();
+
+				Function<User, Object> attributeGetterFunction =
+					attributeGetterFunctions.get(field);
+
+				if (attributeGetterFunction == null) {
+					_log.error("Unsupported user field " + field);
+				}
+				else if (field.contains("Date")) {
+					Date date = (Date)attributeGetterFunction.apply(user);
+
+					if (date instanceof Timestamp) {
+						date = new Date(date.getTime());
+					}
+
+					sb.append(CSVUtil.encode(String.valueOf(date)));
+				}
+				else {
+					Object value = attributeGetterFunction.apply(user);
+
+					sb.append(_encode(String.valueOf(value)));
+				}
 			}
 
 			if ((i + 1) >= PropsValues.USERS_EXPORT_CSV_FIELDS.length) {
@@ -288,9 +302,6 @@ public class ExportUsersMVCResourceCommand extends BaseMVCResourceCommand {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ExportUsersMVCResourceCommand.class);
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	@Reference
 	private Portal _portal;
