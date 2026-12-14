@@ -74,16 +74,13 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		PermissionChecker permissionChecker = getPermissionChecker();
-
 		PortalPermissionUtil.check(
-			permissionChecker, AccountActionKeys.ADD_ACCOUNT_ENTRY);
+			getPermissionChecker(), AccountActionKeys.ADD_ACCOUNT_ENTRY);
 
 		return accountEntryLocalService.addAccountEntry(
-			externalReferenceCode, permissionChecker.getUserId(),
-			parentAccountEntryId, name, description,
-			_getManageableDomains(0L, domains), email, logoBytes, taxIdNumber,
-			type, status, serviceContext);
+			externalReferenceCode, getUserId(), parentAccountEntryId, name,
+			description, _getManageableDomains(0L, domains), email, logoBytes,
+			taxIdNumber, type, status, serviceContext);
 	}
 
 	@Override
@@ -114,10 +111,9 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 		}
 
 		return accountEntryLocalService.addOrUpdateAccountEntry(
-			externalReferenceCode, permissionChecker.getUserId(),
-			parentAccountEntryId, name, description,
-			_getManageableDomains(accountEntryId, domains), emailAddress,
-			logoBytes, taxIdNumber, type, status, serviceContext);
+			externalReferenceCode, getUserId(), parentAccountEntryId, name,
+			description, _getManageableDomains(accountEntryId, domains),
+			emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
 	}
 
 	@Override

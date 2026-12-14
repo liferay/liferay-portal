@@ -47,14 +47,12 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 			String name, ServiceContext serviceContext)
 		throws PortalException {
 
-		PermissionChecker permissionChecker = getPermissionChecker();
-
 		PortalPermissionUtil.check(
-			permissionChecker, AccountActionKeys.ADD_ACCOUNT_GROUP);
+			getPermissionChecker(), AccountActionKeys.ADD_ACCOUNT_GROUP);
 
 		return accountGroupLocalService.addAccountGroup(
-			externalReferenceCode, permissionChecker.getUserId(), description,
-			name, serviceContext);
+			externalReferenceCode, getUserId(), description, name,
+			serviceContext);
 	}
 
 	@Override
