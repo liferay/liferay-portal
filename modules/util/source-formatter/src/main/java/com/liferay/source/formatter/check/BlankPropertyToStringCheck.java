@@ -9,7 +9,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.tools.ToolsUtil;
 import com.liferay.source.formatter.check.util.JavaSourceUtil;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -64,10 +63,13 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 				continue;
 			}
 
-			Matcher whitespaceMatcher = _whitespacePattern.matcher(
-				parameters.get(1));
+			String parameter = parameters.get(1);
 
-			if (!_blankProperties.contains(whitespaceMatcher.replaceAll(""))) {
+			if (!parameter.equals("\"\"") &&
+				!parameter.equals("(String)null") &&
+				!parameter.equals("StringPool.BLANK") &&
+				!parameter.equals("StringPool.NULL")) {
+
 				continue;
 			}
 
@@ -82,11 +84,8 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 		return content;
 	}
 
-	private static final List<String> _blankProperties = Arrays.asList(
-		"\"\"", "(String)null", "StringPool.BLANK", "StringPool.NULL");
 	private static final Pattern _toStringPattern = Pattern.compile(
 		"(?<![\\w.])(com\\.liferay\\.portal\\.kernel\\.util\\.)?" +
 			"(ArrayUtil|ListUtil)\\.toString\\(");
-	private static final Pattern _whitespacePattern = Pattern.compile("\\s+");
 
 }
