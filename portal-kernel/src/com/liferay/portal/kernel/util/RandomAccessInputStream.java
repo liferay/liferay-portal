@@ -30,9 +30,14 @@ public class RandomAccessInputStream extends InputStream {
 	public void close() throws IOException {
 		super.close();
 
-		_randomAccessFileCache.close();
+		try {
+			_randomAccessFileCache.close();
+		}
+		finally {
+			FileUtil.delete(_file);
 
-		FileUtil.delete(_file);
+			_inputStream.close();
+		}
 	}
 
 	@Override
