@@ -33,7 +33,7 @@ public class WorkflowLogCreateDateComparator
 
 		int value = createDate1.compareTo(createDate2);
 
-		if (value != 0) {
+		if (value == 0) {
 			Long workflowLogId1 = workflowLog1.getWorkflowLogId();
 			Long workflowLogId2 = workflowLog2.getWorkflowLogId();
 
