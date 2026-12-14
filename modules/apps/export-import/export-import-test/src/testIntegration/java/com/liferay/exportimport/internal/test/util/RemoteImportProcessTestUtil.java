@@ -61,8 +61,9 @@ public class RemoteImportProcessTestUtil {
 		throws Exception {
 
 		ObjectDefinition objectDefinition =
-			ObjectDefinitionLocalServiceUtil.getObjectDefinition(
-				TestPropsValues.getCompanyId(), "RemoteImportProcess");
+			ObjectDefinitionLocalServiceUtil.
+				getObjectDefinitionByExternalReferenceCode(
+					"L_REMOTE_IMPORT_PROCESS", TestPropsValues.getCompanyId());
 
 		ObjectEntry objectEntry = ObjectEntryLocalServiceUtil.addObjectEntry(
 			0, userId, objectDefinition.getObjectDefinitionId(), 0, null,
@@ -98,8 +99,9 @@ public class RemoteImportProcessTestUtil {
 			});
 
 		ObjectDefinition objectDefinition =
-			ObjectDefinitionLocalServiceUtil.getObjectDefinition(
-				TestPropsValues.getCompanyId(), "RemoteInstance");
+			ObjectDefinitionLocalServiceUtil.
+				getObjectDefinitionByExternalReferenceCode(
+					"L_REMOTE_INSTANCE", TestPropsValues.getCompanyId());
 
 		return ObjectEntryLocalServiceUtil.addObjectEntry(
 			0, TestPropsValues.getUserId(),
