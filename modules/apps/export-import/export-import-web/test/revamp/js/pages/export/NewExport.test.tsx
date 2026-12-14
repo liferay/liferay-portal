@@ -34,13 +34,15 @@ const expandSection = async (label: string) => {
 	await userEvent.click(button);
 };
 
-const fillNameAndClearSections = async () => {
+const fillNameAndClearSections = async (
+	sectionNames = ['Design', 'Site Builder', 'Content & Data']
+) => {
 	await userEvent.type(
 		await screen.findByRole('textbox', {name: /^name/i}),
 		'test-file'
 	);
 
-	for (const name of ['Design', 'Site Builder', 'Content & Data']) {
+	for (const name of sectionNames) {
 		await userEvent.click(screen.getByRole('checkbox', {name}));
 	}
 };
@@ -296,6 +298,55 @@ describe('NewExport', () => {
 			).not.toBeInTheDocument();
 		});
 		expect(dataSelectionGroup).not.toHaveAttribute('aria-invalid');
+	});
+
+	it('disables the export when every content type is unselected with comments and ratings enabled', async () => {
+		renderComponent({
+			commentsAndRatingsEnabled: true,
+			exportPreview: mockPreview,
+		});
+
+		await expandSection('Content & Data');
+
+		await fillNameAndClearSections([
+			'Design',
+			'Site Builder',
+			'Documents and Media',
+			'Web Content',
+		]);
+
+		expect(
+			await screen.findByText(
+				'please-select-at-least-one-entity-type-to-continue'
+			)
+		).toBeInTheDocument();
+		expect(screen.getByRole('button', {name: /^export$/i})).toBeDisabled();
+	});
+
+	it('keeps the export enabled while a content type is still selected with comments and ratings enabled', async () => {
+		renderComponent({
+			commentsAndRatingsEnabled: true,
+			exportPreview: mockPreview,
+		});
+
+		await expandSection('Content & Data');
+
+		await fillNameAndClearSections([
+			'Design',
+			'Site Builder',
+			'Documents and Media',
+		]);
+
+		await waitFor(() => {
+			expect(
+				screen.getByRole('button', {name: /^export$/i})
+			).toBeEnabled();
+		});
+		expect(
+			screen.queryByText(
+				'please-select-at-least-one-entity-type-to-continue'
+			)
+		).not.toBeInTheDocument();
 	});
 
 	it.each([
