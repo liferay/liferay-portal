@@ -34,6 +34,7 @@ import {getDataSourceDisplayObject} from 'shared/util/data-sources';
 import {sub} from 'shared/util/lang';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {useRequest} from 'shared/hooks/useRequest';
+import {useConnectors} from 'settings/data-sources/connectors/hooks';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
@@ -229,6 +230,7 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 			type: AlertTypes;
 		}[]
 	>([]);
+	const {connectors} = useConnectors({groupId});
 	const {timeZoneId} = useTimeZone();
 
 	const {delta, orderIOMap, page, query} = useQueryPagination({
@@ -307,8 +309,32 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 		},
 	}));
 
+	const apiConnectorItems = (connectors ?? [])
+		.filter(
+			({providerType}) =>
+				!getConnectorConfig(providerType) &&
+				!STANDALONE_DATA_SOURCES.some(({type}) => type === providerType)
+		)
+		.map(({name, providerType}) => ({
+			label: name,
+			onClick: () => {
+				Liferay.Util.navigate(
+					setUriQueryValues(
+						{id: providerType},
+						dataSourceOnboardingURL
+					)
+				);
+			},
+		}));
+
 	const renderAddDataSourceNav = () => (
-		<AddDataSourceNav items={[...dataSourceItems, ...connectorItems]} />
+		<AddDataSourceNav
+			items={[
+				...dataSourceItems,
+				...connectorItems,
+				...apiConnectorItems,
+			]}
+		/>
 	);
 
 	const renderNoResults = () => {

@@ -1,3 +1,7 @@
+jest.mock('settings/data-sources/connectors/queries', () => ({
+	fetchConnectors: jest.fn(() => Promise.resolve([]))
+}));
+
 import * as API from 'shared/api';
 import * as data from 'test/data';
 import DataSourceList, {
@@ -10,6 +14,7 @@ import DataSourceList, {
 import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import {DataSourceStates, DataSourceTypes} from 'shared/util/constants';
+import {fetchConnectors} from 'settings/data-sources/connectors/queries';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {TimeZone} from 'shared/util/records';
@@ -280,5 +285,46 @@ describe('DataSourceList', () => {
 		);
 
 		expect(await screen.findByText('Jun 9, 2026')).toBeInTheDocument();
+	});
+
+	it('lists backend connectors by name, except those with their own form', async () => {
+		API.dataSource.search.mockResolvedValue({
+			items: [data.mockCSVDataSource(1)],
+			total: 1
+		});
+
+		fetchConnectors.mockResolvedValue([
+			{
+				authSchemes: [],
+				fieldSelectionEnabled: true,
+				name: 'Salesforce',
+				providerType: DataSourceTypes.Salesforce
+			},
+			{
+				authSchemes: [],
+				fieldSelectionEnabled: true,
+				name: 'Zoho CRM',
+				providerType: 'ZOHO_CRM'
+			}
+		]);
+
+		render(
+			<Provider store={mockStore(mockStoreData)}>
+				<WorkspacePage friendlyURL='/data-sources' ldpEnabled>
+					<DataSourceList />
+				</WorkspacePage>
+			</Provider>
+		);
+
+		fireEvent.click(
+			await screen.findByRole('button', {name: /add data source/i})
+		);
+
+		expect(
+			await screen.findByRole('menuitem', {name: 'Zoho CRM'})
+		).toBeInTheDocument();
+		expect(
+			screen.getAllByRole('menuitem', {name: 'Salesforce'})
+		).toHaveLength(1);
 	});
 });
