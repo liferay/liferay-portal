@@ -122,8 +122,10 @@ public class SiteConfigurationSiteBatchEnginePortletDataHandlerTest
 				Assert.assertEquals(
 					1, ArrayUtil.getLength(targetConfigurations));
 
+				Configuration targetConfiguration = targetConfigurations[0];
+
 				Dictionary<String, Object> properties =
-					targetConfigurations[0].getProperties();
+					targetConfiguration.getProperties();
 
 				Assert.assertArrayEquals(
 					arrayKey, (String[])properties.get("arrayKey"));
