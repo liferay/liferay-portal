@@ -76,28 +76,7 @@ public class UserContentRecommendationInfoItemCollectionProviderTest {
 
 	@Test
 	public void testGetCollectionInfoPage() throws Exception {
-		try (AnalyticsCompanyConfigurationTemporarySwapper
-				analyticsCompanyConfigurationTemporarySwapper =
-					new AnalyticsCompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId())) {
-
-			InfoCollectionProvider<AssetEntry> infoCollectionProvider =
-				_infoItemServiceRegistry.getInfoItemService(
-					InfoCollectionProvider.class,
-					StringBundler.concat(
-						"com.liferay.analytics.machine.learning.internal.",
-						"recommendation.info.collection.provider.",
-						"UserContentRecommendationInfoItemCollectionProvider"));
-
-			Assert.assertNotNull(infoCollectionProvider);
-
-			InfoPage<AssetEntry> infoPage =
-				infoCollectionProvider.getCollectionInfoPage(
-					new CollectionQuery());
-
-			Assert.assertEquals(
-				_initialTotalCount + _ENTRIES_COUNT, infoPage.getTotalCount());
-		}
+		_testGetCollectionInfoPage();
 	}
 
 	private void _addUserContentRecommendations() throws Exception {
@@ -135,6 +114,31 @@ public class UserContentRecommendationInfoItemCollectionProviderTest {
 		userContentRecommendation.setScore(score);
 
 		return userContentRecommendation;
+	}
+
+	private void _testGetCollectionInfoPage() throws Exception {
+		try (AnalyticsCompanyConfigurationTemporarySwapper
+				analyticsCompanyConfigurationTemporarySwapper =
+					new AnalyticsCompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId())) {
+
+			InfoCollectionProvider<AssetEntry> infoCollectionProvider =
+				_infoItemServiceRegistry.getInfoItemService(
+					InfoCollectionProvider.class,
+					StringBundler.concat(
+						"com.liferay.analytics.machine.learning.internal.",
+						"recommendation.info.collection.provider.",
+						"UserContentRecommendationInfoItemCollectionProvider"));
+
+			Assert.assertNotNull(infoCollectionProvider);
+
+			InfoPage<AssetEntry> infoPage =
+				infoCollectionProvider.getCollectionInfoPage(
+					new CollectionQuery());
+
+			Assert.assertEquals(
+				_initialTotalCount + _ENTRIES_COUNT, infoPage.getTotalCount());
+		}
 	}
 
 	private static final int _ENTRIES_COUNT = 3;
