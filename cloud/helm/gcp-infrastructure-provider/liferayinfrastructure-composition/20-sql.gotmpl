@@ -157,6 +157,7 @@ metadata:
 spec:
     forProvider:
         databaseVersion: {{ $databaseVersion }}
+        deletionProtection: false
         {{- if $cmkEnabled }}
         encryptionKeyName: {{ $cmkKeyId }}
         {{- end }}
