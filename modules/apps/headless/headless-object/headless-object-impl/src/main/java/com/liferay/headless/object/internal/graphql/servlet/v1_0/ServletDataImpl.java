@@ -259,6 +259,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							ObjectEntryFolderResourceImpl.class,
 							"getObjectEntryFolder"));
+					put(
+						"query#ParentObjectEntryFolderBrief.parentParentObjectEntryFolderBrief",
+						new ObjectValuePair<>(
+							ObjectEntryFolderResourceImpl.class,
+							"getObjectEntryFolder"));
 				}
 			};
 
@@ -271,4 +276,4 @@ public class ServletDataImpl implements ServletData {
 		_objectEntryFolderResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:203081908
+// LIFERAY-REST-BUILDER-HASH:456407295

@@ -495,6 +495,53 @@ public class ObjectEntryFolder implements Cloneable, Serializable {
 
 	protected Status status;
 
+	public Boolean getSubscribed() {
+		return subscribed;
+	}
+
+	public void setSubscribed(Boolean subscribed) {
+		this.subscribed = subscribed;
+	}
+
+	public void setSubscribed(
+		UnsafeSupplier<Boolean, Exception> subscribedUnsafeSupplier) {
+
+		try {
+			subscribed = subscribedUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected Boolean subscribed;
+
+	public ParentObjectEntryFolderBrief getSubscribedObjectEntryFolderBrief() {
+		return subscribedObjectEntryFolderBrief;
+	}
+
+	public void setSubscribedObjectEntryFolderBrief(
+		ParentObjectEntryFolderBrief subscribedObjectEntryFolderBrief) {
+
+		this.subscribedObjectEntryFolderBrief =
+			subscribedObjectEntryFolderBrief;
+	}
+
+	public void setSubscribedObjectEntryFolderBrief(
+		UnsafeSupplier<ParentObjectEntryFolderBrief, Exception>
+			subscribedObjectEntryFolderBriefUnsafeSupplier) {
+
+		try {
+			subscribedObjectEntryFolderBrief =
+				subscribedObjectEntryFolderBriefUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected ParentObjectEntryFolderBrief subscribedObjectEntryFolderBrief;
+
 	public SystemProperties getSystemProperties() {
 		return systemProperties;
 	}
@@ -632,4 +679,4 @@ public class ObjectEntryFolder implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2138765215
+// LIFERAY-REST-BUILDER-HASH:2081350892

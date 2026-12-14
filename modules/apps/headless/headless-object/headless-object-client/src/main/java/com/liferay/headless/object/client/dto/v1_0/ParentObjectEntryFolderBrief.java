@@ -109,6 +109,29 @@ public class ParentObjectEntryFolderBrief implements Cloneable, Serializable {
 
 	protected Map<String, String> label_i18n;
 
+	public Long getParentObjectEntryFolderId() {
+		return parentObjectEntryFolderId;
+	}
+
+	public void setParentObjectEntryFolderId(Long parentObjectEntryFolderId) {
+		this.parentObjectEntryFolderId = parentObjectEntryFolderId;
+	}
+
+	public void setParentObjectEntryFolderId(
+		UnsafeSupplier<Long, Exception>
+			parentObjectEntryFolderIdUnsafeSupplier) {
+
+		try {
+			parentObjectEntryFolderId =
+				parentObjectEntryFolderIdUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected Long parentObjectEntryFolderId;
+
 	public String getTitle() {
 		return title;
 	}
@@ -166,4 +189,4 @@ public class ParentObjectEntryFolderBrief implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1779988485
+// LIFERAY-REST-BUILDER-HASH:1390137142

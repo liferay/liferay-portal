@@ -320,6 +320,28 @@ public class ObjectEntryFolderSerDes {
 			sb.append(String.valueOf(objectEntryFolder.getStatus()));
 		}
 
+		if (objectEntryFolder.getSubscribed() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"subscribed\": ");
+
+			sb.append(objectEntryFolder.getSubscribed());
+		}
+
+		if (objectEntryFolder.getSubscribedObjectEntryFolderBrief() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"subscribedObjectEntryFolderBrief\": ");
+
+			sb.append(
+				String.valueOf(
+					objectEntryFolder.getSubscribedObjectEntryFolderBrief()));
+		}
+
 		if (objectEntryFolder.getSystemProperties() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -563,6 +585,25 @@ public class ObjectEntryFolderSerDes {
 			map.put("status", String.valueOf(objectEntryFolder.getStatus()));
 		}
 
+		if (objectEntryFolder.getSubscribed() == null) {
+			map.put("subscribed", null);
+		}
+		else {
+			map.put(
+				"subscribed",
+				String.valueOf(objectEntryFolder.getSubscribed()));
+		}
+
+		if (objectEntryFolder.getSubscribedObjectEntryFolderBrief() == null) {
+			map.put("subscribedObjectEntryFolderBrief", null);
+		}
+		else {
+			map.put(
+				"subscribedObjectEntryFolderBrief",
+				String.valueOf(
+					objectEntryFolder.getSubscribedObjectEntryFolderBrief()));
+		}
+
 		if (objectEntryFolder.getSystemProperties() == null) {
 			map.put("systemProperties", null);
 		}
@@ -680,6 +721,15 @@ public class ObjectEntryFolderSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "status")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "subscribed")) {
+				return false;
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"subscribedObjectEntryFolderBrief")) {
+
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "systemProperties")) {
@@ -854,6 +904,22 @@ public class ObjectEntryFolderSerDes {
 						StatusSerDes.toDTO((String)jsonParserFieldValue));
 				}
 			}
+			else if (Objects.equals(jsonParserFieldName, "subscribed")) {
+				if (jsonParserFieldValue != null) {
+					objectEntryFolder.setSubscribed(
+						(Boolean)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName,
+						"subscribedObjectEntryFolderBrief")) {
+
+				if (jsonParserFieldValue != null) {
+					objectEntryFolder.setSubscribedObjectEntryFolderBrief(
+						ParentObjectEntryFolderBriefSerDes.toDTO(
+							(String)jsonParserFieldValue));
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "systemProperties")) {
 				if (jsonParserFieldValue != null) {
 					objectEntryFolder.setSystemProperties(
@@ -960,4 +1026,4 @@ public class ObjectEntryFolderSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-603353424
+// LIFERAY-REST-BUILDER-HASH:-1320242191

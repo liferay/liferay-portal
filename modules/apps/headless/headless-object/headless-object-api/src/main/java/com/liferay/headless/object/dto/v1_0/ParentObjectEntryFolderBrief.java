@@ -236,6 +236,53 @@ public class ParentObjectEntryFolderBrief implements Serializable {
 	private Supplier<Map<String, String>> _label_i18nSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "The ID of the parent object entry folder's parent, if it exists."
+	)
+	public Long getParentObjectEntryFolderId() {
+		if (_parentObjectEntryFolderIdSupplier != null) {
+			parentObjectEntryFolderId =
+				_parentObjectEntryFolderIdSupplier.get();
+
+			_parentObjectEntryFolderIdSupplier = null;
+		}
+
+		return parentObjectEntryFolderId;
+	}
+
+	public void setParentObjectEntryFolderId(Long parentObjectEntryFolderId) {
+		this.parentObjectEntryFolderId = parentObjectEntryFolderId;
+
+		_parentObjectEntryFolderIdSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setParentObjectEntryFolderId(
+		UnsafeSupplier<Long, Exception>
+			parentObjectEntryFolderIdUnsafeSupplier) {
+
+		_parentObjectEntryFolderIdSupplier = () -> {
+			try {
+				return parentObjectEntryFolderIdUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "The ID of the parent object entry folder's parent, if it exists."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected Long parentObjectEntryFolderId;
+
+	@JsonIgnore
+	private Supplier<Long> _parentObjectEntryFolderIdSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "The parent object entry folder's main title/name."
 	)
 	public String getTitle() {
@@ -363,6 +410,18 @@ public class ParentObjectEntryFolderBrief implements Serializable {
 			sb.append("\"label_i18n\": ");
 
 			sb.append(_toJSON(label_i18n));
+		}
+
+		Long parentObjectEntryFolderId = getParentObjectEntryFolderId();
+
+		if (parentObjectEntryFolderId != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"parentObjectEntryFolderId\": ");
+
+			sb.append(parentObjectEntryFolderId);
 		}
 
 		String title = getTitle();
@@ -503,4 +562,4 @@ public class ParentObjectEntryFolderBrief implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-438292143
+// LIFERAY-REST-BUILDER-HASH:700242825

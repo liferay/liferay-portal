@@ -1007,6 +1007,103 @@ public class ObjectEntryFolder implements Serializable {
 	@JsonIgnore
 	private Supplier<Status> _statusSupplier;
 
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "Whether the object entry folder is subscribed to, directly or through an ancestor folder."
+	)
+	public Boolean getSubscribed() {
+		if (_subscribedSupplier != null) {
+			subscribed = _subscribedSupplier.get();
+
+			_subscribedSupplier = null;
+		}
+
+		return subscribed;
+	}
+
+	public void setSubscribed(Boolean subscribed) {
+		this.subscribed = subscribed;
+
+		_subscribedSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setSubscribed(
+		UnsafeSupplier<Boolean, Exception> subscribedUnsafeSupplier) {
+
+		_subscribedSupplier = () -> {
+			try {
+				return subscribedUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "Whether the object entry folder is subscribed to, directly or through an ancestor folder."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	protected Boolean subscribed;
+
+	@JsonIgnore
+	private Supplier<Boolean> _subscribedSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "The ancestor object entry folder this folder's subscription is inherited from, if any."
+	)
+	@Valid
+	public ParentObjectEntryFolderBrief getSubscribedObjectEntryFolderBrief() {
+		if (_subscribedObjectEntryFolderBriefSupplier != null) {
+			subscribedObjectEntryFolderBrief =
+				_subscribedObjectEntryFolderBriefSupplier.get();
+
+			_subscribedObjectEntryFolderBriefSupplier = null;
+		}
+
+		return subscribedObjectEntryFolderBrief;
+	}
+
+	public void setSubscribedObjectEntryFolderBrief(
+		ParentObjectEntryFolderBrief subscribedObjectEntryFolderBrief) {
+
+		this.subscribedObjectEntryFolderBrief =
+			subscribedObjectEntryFolderBrief;
+
+		_subscribedObjectEntryFolderBriefSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setSubscribedObjectEntryFolderBrief(
+		UnsafeSupplier<ParentObjectEntryFolderBrief, Exception>
+			subscribedObjectEntryFolderBriefUnsafeSupplier) {
+
+		_subscribedObjectEntryFolderBriefSupplier = () -> {
+			try {
+				return subscribedObjectEntryFolderBriefUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "The ancestor object entry folder this folder's subscription is inherited from, if any."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	protected ParentObjectEntryFolderBrief subscribedObjectEntryFolderBrief;
+
+	@JsonIgnore
+	private Supplier<ParentObjectEntryFolderBrief>
+		_subscribedObjectEntryFolderBriefSupplier;
+
 	@io.swagger.v3.oas.annotations.media.Schema
 	@Valid
 	public SystemProperties getSystemProperties() {
@@ -1479,6 +1576,31 @@ public class ObjectEntryFolder implements Serializable {
 			sb.append(String.valueOf(status));
 		}
 
+		Boolean subscribed = getSubscribed();
+
+		if (subscribed != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"subscribed\": ");
+
+			sb.append(subscribed);
+		}
+
+		ParentObjectEntryFolderBrief subscribedObjectEntryFolderBrief =
+			getSubscribedObjectEntryFolderBrief();
+
+		if (subscribedObjectEntryFolderBrief != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"subscribedObjectEntryFolderBrief\": ");
+
+			sb.append(String.valueOf(subscribedObjectEntryFolderBrief));
+		}
+
 		SystemProperties systemProperties = getSystemProperties();
 
 		if (systemProperties != null) {
@@ -1681,4 +1803,4 @@ public class ObjectEntryFolder implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1847715161
+// LIFERAY-REST-BUILDER-HASH:-659105378

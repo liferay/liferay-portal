@@ -101,6 +101,19 @@ public class ParentObjectEntryFolderBriefSerDes {
 			sb.append(_toJSON(parentObjectEntryFolderBrief.getLabel_i18n()));
 		}
 
+		if (parentObjectEntryFolderBrief.getParentObjectEntryFolderId() !=
+				null) {
+
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"parentObjectEntryFolderId\": ");
+
+			sb.append(
+				parentObjectEntryFolderBrief.getParentObjectEntryFolderId());
+		}
+
 		if (parentObjectEntryFolderBrief.getTitle() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -172,6 +185,19 @@ public class ParentObjectEntryFolderBriefSerDes {
 				String.valueOf(parentObjectEntryFolderBrief.getLabel_i18n()));
 		}
 
+		if (parentObjectEntryFolderBrief.getParentObjectEntryFolderId() ==
+				null) {
+
+			map.put("parentObjectEntryFolderId", null);
+		}
+		else {
+			map.put(
+				"parentObjectEntryFolderId",
+				String.valueOf(
+					parentObjectEntryFolderBrief.
+						getParentObjectEntryFolderId()));
+		}
+
 		if (parentObjectEntryFolderBrief.getTitle() == null) {
 			map.put("title", null);
 		}
@@ -211,6 +237,11 @@ public class ParentObjectEntryFolderBriefSerDes {
 			else if (Objects.equals(jsonParserFieldName, "label_i18n")) {
 				return true;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "parentObjectEntryFolderId")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "title")) {
 				return false;
 			}
@@ -245,6 +276,14 @@ public class ParentObjectEntryFolderBriefSerDes {
 				if (jsonParserFieldValue != null) {
 					parentObjectEntryFolderBrief.setLabel_i18n(
 						(Map<String, String>)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName, "parentObjectEntryFolderId")) {
+
+				if (jsonParserFieldValue != null) {
+					parentObjectEntryFolderBrief.setParentObjectEntryFolderId(
+						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "title")) {
@@ -340,4 +379,4 @@ public class ParentObjectEntryFolderBriefSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:76908405
+// LIFERAY-REST-BUILDER-HASH:-468917117
