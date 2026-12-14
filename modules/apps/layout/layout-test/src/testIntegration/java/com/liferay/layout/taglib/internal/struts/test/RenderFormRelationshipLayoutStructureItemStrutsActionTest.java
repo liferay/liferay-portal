@@ -44,9 +44,7 @@ public class RenderFormRelationshipLayoutStructureItemStrutsActionTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	public void testExecuteWithDraftLayoutWithoutPermissions()
-		throws Exception {
-
+	public void testExecute() throws Exception {
 		Group group = GroupTestUtil.addGroup();
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
