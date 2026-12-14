@@ -1049,7 +1049,7 @@ public class WikiPageLocalServiceTest {
 
 		Assert.assertNotNull(renamedPage);
 
-		checkPopulatedServiceContext(serviceContext, renamedPage, false);
+		checkPopulatedServiceContext(serviceContext, renamedPage);
 	}
 
 	@Test
@@ -1156,7 +1156,14 @@ public class WikiPageLocalServiceTest {
 
 		Assert.assertNotNull(renamedPage);
 
-		checkPopulatedServiceContext(serviceContext, renamedPage, true);
+		checkPopulatedServiceContext(serviceContext, renamedPage);
+
+		ExpandoBridge expandoBridge = page.getExpandoBridge();
+		ExpandoBridge renamedExpandoBridge = renamedPage.getExpandoBridge();
+
+		AssertUtils.assertEquals(
+			expandoBridge.getAttributes(),
+			renamedExpandoBridge.getAttributes());
 	}
 
 	@Test
@@ -1285,8 +1292,7 @@ public class WikiPageLocalServiceTest {
 	}
 
 	protected void checkPopulatedServiceContext(
-			ServiceContext serviceContext, WikiPage page,
-			boolean hasExpandoValues)
+			ServiceContext serviceContext, WikiPage page)
 		throws Exception {
 
 		long[] assetCategoryIds = AssetCategoryLocalServiceUtil.getCategoryIds(
@@ -1311,14 +1317,6 @@ public class WikiPageLocalServiceTest {
 			WikiPage.class.getName(), page.getResourcePrimKey());
 
 		_assertArrayEquals(serviceContext.getAssetTagNames(), assetTagNames);
-
-		if (hasExpandoValues) {
-			ExpandoBridge expandoBridge = page.getExpandoBridge();
-
-			AssertUtils.assertEquals(
-				expandoBridge.getAttributes(),
-				serviceContext.getExpandoBridgeAttributes());
-		}
 	}
 
 	protected AssetVocabulary getRequiredAssetVocabulary()
@@ -1360,8 +1358,17 @@ public class WikiPageLocalServiceTest {
 		WikiPage retrievedPage = WikiPageLocalServiceUtil.getPage(
 			page.getResourcePrimKey());
 
-		checkPopulatedServiceContext(
-			serviceContext, retrievedPage, hasExpandoValues);
+		checkPopulatedServiceContext(serviceContext, retrievedPage);
+
+		if (hasExpandoValues) {
+			ExpandoBridge expandoBridge = page.getExpandoBridge();
+			ExpandoBridge retrievedExpandoBridge =
+				retrievedPage.getExpandoBridge();
+
+			AssertUtils.assertEquals(
+				expandoBridge.getAttributes(),
+				retrievedExpandoBridge.getAttributes());
+		}
 	}
 
 	protected void testRestorePageFromTrash(boolean hasExpandoValues)
@@ -1430,8 +1437,17 @@ public class WikiPageLocalServiceTest {
 
 		Assert.assertEquals(revertedPage.getContent(), originalContent);
 
-		checkPopulatedServiceContext(
-			serviceContext, revertedPage, hasExpandoValues);
+		checkPopulatedServiceContext(serviceContext, revertedPage);
+
+		if (hasExpandoValues) {
+			ExpandoBridge expandoBridge = originalPage.getExpandoBridge();
+			ExpandoBridge revertedExpandoBridge =
+				revertedPage.getExpandoBridge();
+
+			AssertUtils.assertEquals(
+				expandoBridge.getAttributes(),
+				revertedExpandoBridge.getAttributes());
+		}
 	}
 
 	private void _assertArrayEquals(long[] expectedArray, long[] actualArray) {
