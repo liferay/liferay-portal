@@ -42,9 +42,14 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.security.ldap.test.util.configuration.LDAPAuthConfigurationProviderTemporarySwapper;
+import com.liferay.portal.test.mail.MailMessage;
+import com.liferay.portal.test.mail.MailServiceTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.SynchronousMailTestRule;
 import com.liferay.portlet.passwordpoliciesadmin.util.test.PasswordPolicyTestUtil;
+
+import jakarta.portlet.PortletPreferences;
 
 import java.util.Date;
 import java.util.List;
@@ -71,7 +76,8 @@ public class ForgotPasswordMVCActionCommandTest {
 	@ClassRule
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
-		new LiferayIntegrationTestRule();
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(), SynchronousMailTestRule.INSTANCE);
 
 	@Test
 	public void testEqualPasswordHashCount() throws Exception {
@@ -133,6 +139,56 @@ public class ForgotPasswordMVCActionCommandTest {
 
 			Assert.assertEquals(tickets.toString(), 1, tickets.size());
 		}
+	}
+
+	@Test
+	public void testProcessAction() throws Exception {
+		_createUser(false, false);
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest();
+
+		String languageId = LocaleUtil.toLanguageId(LocaleUtil.getDefault());
+		PortletPreferences portletPreferences =
+			mockLiferayPortletActionRequest.getPreferences();
+
+		portletPreferences.setValue(
+			"emailPasswordResetSubject_" + languageId,
+			RandomTestUtil.randomString());
+		portletPreferences.setValue(
+			"emailPasswordResetBody_" + languageId,
+			RandomTestUtil.randomString());
+
+		String body = RandomTestUtil.randomString();
+		String subject = RandomTestUtil.randomString();
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.captcha.configuration.CaptchaConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"sendPasswordCaptchaEnabled", false
+					).build());
+			SafeCloseable safeCloseable =
+				PrefsPropsTestUtil.swapWithSafeCloseable(
+					_user.getCompanyId(),
+					"adminEmailPasswordResetBody_" + languageId, body,
+					"adminEmailPasswordResetSubject_" + languageId, subject,
+					PropsKeys.USERS_REMINDER_QUERIES_ENABLED,
+					Boolean.FALSE.toString())) {
+
+			_mvcActionCommand.processAction(
+				mockLiferayPortletActionRequest,
+				new MockLiferayPortletActionResponse());
+		}
+
+		MailMessage mailMessage = MailServiceTestUtil.getLastMailMessage();
+
+		Assert.assertEquals(
+			subject, mailMessage.getFirstHeaderValue("Subject"));
+
+		String mailMessageBody = mailMessage.getBody();
+
+		Assert.assertTrue(mailMessageBody.contains(body));
 	}
 
 	@Test
