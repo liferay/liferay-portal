@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
@@ -109,13 +110,13 @@ public class SegmentsExperimentAnalyticsTopHeadDynamicInclude
 		}
 
 		return HashMapBuilder.put(
-			"experienceId", segmentsExperienceKey
+			"experienceId", HtmlUtil.escapeJS(segmentsExperienceKey)
 		).put(
-			"experienceName", segmentsExperienceName
+			"experienceName", HtmlUtil.escapeJS(segmentsExperienceName)
 		).put(
-			"experimentId", segmentsExperimentId
+			"experimentId", HtmlUtil.escapeJS(segmentsExperimentId)
 		).put(
-			"variantId", segmentsVariantId
+			"variantId", HtmlUtil.escapeJS(segmentsVariantId)
 		).build();
 	}
 
