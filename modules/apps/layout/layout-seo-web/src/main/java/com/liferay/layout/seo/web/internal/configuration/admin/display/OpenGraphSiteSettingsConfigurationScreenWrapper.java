@@ -307,8 +307,8 @@ public class OpenGraphSiteSettingsConfigurationScreenWrapper
 
 			if (groupId != null) {
 				FileEntry fileEntry =
-					_dlAppLocalService.fetchFileEntryByExternalReferenceCode(
-						groupId, externalReferenceCode);
+					_dlAppService.fetchFileEntryByExternalReferenceCode(
+						externalReferenceCode, groupId);
 
 				if ((fileEntry != null) && !fileEntry.isInTrash()) {
 					return fileEntry;

@@ -6,10 +6,13 @@
 package com.liferay.layout.seo.web.internal.portlet.action;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Localization;
@@ -44,6 +47,20 @@ public class EditOpenGraphSiteSettingsMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
+		long openGraphImageFileEntryId = ParamUtil.getLong(
+			actionRequest, "openGraphImageFileEntryId");
+
+		if (openGraphImageFileEntryId > 0) {
+			FileEntry fileEntry = _dlAppService.fetchFileEntry(
+				openGraphImageFileEntryId);
+
+			if (fileEntry == null) {
+				throw new NoSuchFileEntryException(
+					"No file entry exists with file entry ID " +
+						openGraphImageFileEntryId);
+			}
+		}
+
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
@@ -52,8 +69,6 @@ public class EditOpenGraphSiteSettingsMVCActionCommand
 		Map<Locale, String> openGraphImageAltMap =
 			_localization.getLocalizationMap(
 				actionRequest, "openGraphImageAlt");
-		long openGraphImageFileEntryId = ParamUtil.getLong(
-			actionRequest, "openGraphImageFileEntryId");
 
 		_layoutSEOSiteLocalService.updateLayoutSEOSite(
 			_portal.getUserId(actionRequest), themeDisplay.getScopeGroupId(),
@@ -61,6 +76,9 @@ public class EditOpenGraphSiteSettingsMVCActionCommand
 			ServiceContextFactory.getInstance(
 				Group.class.getName(), actionRequest));
 	}
+
+	@Reference
+	private DLAppService _dlAppService;
 
 	@Reference
 	private LayoutSEOSiteLocalService _layoutSEOSiteLocalService;
