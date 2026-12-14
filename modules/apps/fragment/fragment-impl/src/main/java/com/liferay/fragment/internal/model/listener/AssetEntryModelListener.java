@@ -29,10 +29,6 @@ public class AssetEntryModelListener extends BaseModelListener<AssetEntry> {
 	public void onAfterUpdate(
 		AssetEntry originalAssetEntry, AssetEntry assetEntry) {
 
-		_removeFragmentEntryLinkCaches(assetEntry);
-	}
-
-	private void _removeFragmentEntryLinkCaches(AssetEntry assetEntry) {
 		long classNameId = _portal.getClassNameId(
 			_infoSearchClassMapperRegistry.getClassName(
 				assetEntry.getClassName()));
