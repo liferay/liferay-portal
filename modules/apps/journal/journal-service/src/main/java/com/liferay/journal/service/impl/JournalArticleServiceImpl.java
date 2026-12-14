@@ -2422,7 +2422,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	private boolean _isViewable(JournalArticle journalArticle) {
-		if (!journalArticle.isDraft() && !journalArticle.isScheduled()) {
+		if (!journalArticle.isDraft() && !journalArticle.isPending() &&
+			!journalArticle.isScheduled()) {
+
 			return true;
 		}
 

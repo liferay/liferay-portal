@@ -124,14 +124,16 @@ public class JournalArticleViewableStatusUtil {
 
 		return StringBundler.concat(
 			"((", tableName, ".status NOT IN (", WorkflowConstants.STATUS_DRAFT,
-			", ", WorkflowConstants.STATUS_SCHEDULED, ")) OR (", tableName,
+			", ", WorkflowConstants.STATUS_PENDING, ", ",
+			WorkflowConstants.STATUS_SCHEDULED, ")) OR (", tableName,
 			".userId = ", viewerUserId, "))");
 	}
 
 	private static boolean _isViewable(
 		JournalArticle journalArticle, long viewerUserId) {
 
-		if ((!journalArticle.isDraft() && !journalArticle.isScheduled()) ||
+		if ((!journalArticle.isDraft() && !journalArticle.isPending() &&
+			 !journalArticle.isScheduled()) ||
 			(journalArticle.getUserId() == viewerUserId)) {
 
 			return true;
