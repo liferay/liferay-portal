@@ -34,7 +34,7 @@ String lastElementBreadcrumbTitle = StringUtil.upperCaseFirstLetter(trashDisplay
 	/>
 
 	<liferay-ui:search-container
-		emptyResultsMessage='<%= LanguageUtil.format(request, "no-folders-were-found-in-x", lastElementBreadcrumbTitle) %>'
+		emptyResultsMessage='<%= LanguageUtil.format(request, "no-folders-were-found-in-x", HtmlUtil.escape(lastElementBreadcrumbTitle)) %>'
 		searchContainer="<%= trashContainerModelDisplayContext.getSearchContainer() %>"
 		total="<%= trashContainerModelDisplayContext.getContainerModelsCount() %>"
 	>
@@ -72,7 +72,7 @@ String lastElementBreadcrumbTitle = StringUtil.upperCaseFirstLetter(trashDisplay
 						/>
 					</c:when>
 					<c:otherwise>
-						<%= curContainerModel.getContainerModelName() %>
+						<%= HtmlUtil.escape(curContainerModel.getContainerModelName()) %>
 					</c:otherwise>
 				</c:choose>
 			</liferay-ui:search-container-column-text>
