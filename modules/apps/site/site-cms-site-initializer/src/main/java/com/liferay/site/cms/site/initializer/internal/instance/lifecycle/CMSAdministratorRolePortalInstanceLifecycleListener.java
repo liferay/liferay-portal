@@ -9,11 +9,14 @@ import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 
@@ -43,7 +46,48 @@ public class CMSAdministratorRolePortalInstanceLifecycleListener
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(company.getCompanyId()), role.getRoleId(),
 			ActionKeys.UPDATE);
+
+		Group group = _groupLocalService.fetchGroup(
+			company.getCompanyId(), GroupConstants.CMS);
+
+		if (group == null) {
+			return;
+		}
+
+		_updateGroupResourcePermission(
+			company, group, role, ActionKeys.EXPORT_IMPORT_LAYOUTS);
+		_updateGroupResourcePermission(
+			company, group, role, ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+		_updateGroupResourcePermission(
+			company, group, role, ActionKeys.MANAGE_STAGING);
 	}
+
+	private void _updateGroupResourcePermission(
+			Company company, Group group, Role role, String actionId)
+		throws PortalException {
+
+		if (!_resourcePermissionLocalService.hasResourcePermission(
+				company.getCompanyId(), Group.class.getName(),
+				ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(company.getCompanyId()), role.getRoleId(),
+				actionId)) {
+
+			return;
+		}
+
+		_resourcePermissionLocalService.removeResourcePermission(
+			company.getCompanyId(), Group.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(company.getCompanyId()), role.getRoleId(), actionId);
+
+		_resourcePermissionLocalService.addResourcePermission(
+			company.getCompanyId(), Group.class.getName(),
+			ResourceConstants.SCOPE_GROUP, String.valueOf(group.getGroupId()),
+			role.getRoleId(), actionId);
+	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
