@@ -10,13 +10,13 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationObserver;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnection;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
 import com.liferay.portal.search.elasticsearch8.internal.connection.constants.ConnectionConstants;
 import com.liferay.portal.search.elasticsearch8.internal.sidecar.constants.SidecarConstants;
-import com.liferay.portal.search.elasticsearch8.internal.util.ResourceUtil;
 
 import java.io.File;
 
@@ -153,7 +153,7 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 		String sidecarHome = elasticsearchConfigurationWrapper.sidecarHome();
 
 		if (sidecarHome.equals("elasticsearch-sidecar")) {
-			String versionNumber = ResourceUtil.getResourceAsString(
+			String versionNumber = StringUtil.read(
 				getClass(), SidecarConstants.SIDECAR_VERSION_FILE_NAME);
 
 			sidecarHome = sidecarHome + "/" + versionNumber;

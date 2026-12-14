@@ -26,10 +26,10 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.elasticsearch8.internal.index.constants.IndexMappingsConstants;
 import com.liferay.portal.search.elasticsearch8.internal.util.JsonpUtil;
-import com.liferay.portal.search.elasticsearch8.internal.util.ResourceUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 
 import jakarta.json.spi.JsonProvider;
@@ -161,7 +161,7 @@ public class MappingsHelper {
 		}
 
 		JSONObject defaultMappingsJSONObject = _createJSONObject(
-			ResourceUtil.getResourceAsString(
+			StringUtil.read(
 				getClass(), IndexMappingsConstants.INDEX_MAPPINGS_FILE_NAME));
 
 		_addTextEmbeddingDynamicTemplates(defaultMappingsJSONObject);
