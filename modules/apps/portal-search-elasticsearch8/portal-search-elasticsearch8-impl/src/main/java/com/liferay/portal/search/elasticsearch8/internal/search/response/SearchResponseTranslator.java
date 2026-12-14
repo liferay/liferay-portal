@@ -35,7 +35,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.elasticsearch8.internal.facet.FacetCollectorFactory;
+import com.liferay.portal.search.elasticsearch8.internal.facet.FacetCollectorFactoryUtil;
 import com.liferay.portal.search.elasticsearch8.internal.facet.FacetUtil;
 import com.liferay.portal.search.elasticsearch8.internal.groupby.GroupByTranslator;
 import com.liferay.portal.search.elasticsearch8.internal.stats.StatsTranslatorUtil;
@@ -178,10 +178,7 @@ public class SearchResponseTranslator {
 	private FacetCollector _getFacetCollector(
 		Map<String, Aggregate> aggregations, Facet facet) {
 
-		FacetCollectorFactory facetCollectorFactory =
-			new FacetCollectorFactory();
-
-		return facetCollectorFactory.getFacetCollector(
+		return FacetCollectorFactoryUtil.getFacetCollector(
 			aggregations.get(FacetUtil.getAggregationName(facet)),
 			FacetUtil.getAggregationName(facet));
 	}
