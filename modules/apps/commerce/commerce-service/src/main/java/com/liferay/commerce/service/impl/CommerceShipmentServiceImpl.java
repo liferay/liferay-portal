@@ -17,6 +17,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -207,6 +208,12 @@ public class CommerceShipmentServiceImpl
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
 
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if (companyId != permissionChecker.getCompanyId()) {
+			return Collections.emptyList();
+		}
+
 		return commerceShipmentLocalService.getCommerceShipments(
 			companyId, groupIds, commerceAccountIds, keywords, shipmentStatuses,
 			excludeShipmentStatus, start, end);
@@ -295,6 +302,12 @@ public class CommerceShipmentServiceImpl
 
 		_checkPortletResourcePermission(
 			CommerceActionKeys.VIEW_COMMERCE_SHIPMENTS);
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if (companyId != permissionChecker.getCompanyId()) {
+			return 0;
+		}
 
 		return commerceShipmentLocalService.getCommerceShipmentsCount(
 			companyId, groupIds, commerceAccountIds, keywords, shipmentStatuses,
