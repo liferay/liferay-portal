@@ -14,6 +14,7 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {searchPageTest} from '../../../fixtures/searchPageTest';
+import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {hoverAndExpectToBeVisible} from '../../../utils/hoverAndExpectToBeVisible';
 import {reloadUntilVisible} from '../../../utils/reloadUntilVisible';
@@ -887,15 +888,21 @@ approximateCountsTest.describe('Search Paginator', () => {
 			});
 
 			await test.step('Verify search results are available but pagination link has null href', async () => {
-				await expect(searchPage.searchResults).toBeVisible();
-
-				await searchPage.searchResultsPaginationItemsPerPageToggle.click();
-
 				await expect(
-					searchPage.searchResultsPaginationItemsPerPageDropdown
-						.locator('a.dropdown-item')
-						.first()
-				).toHaveAttribute('href', /null/);
+					searchPage.searchResultsItems.first()
+				).toBeVisible();
+
+				await clickAndExpectToBeVisible({
+					target: page.getByRole('option').first(),
+					timeout: 2000,
+					trigger:
+						searchPage.searchResultsPaginationItemsPerPageToggle,
+				});
+
+				await expect(page.getByRole('option').first()).toHaveAttribute(
+					'href',
+					/null/
+				);
 			});
 		}
 	);
