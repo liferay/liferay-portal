@@ -5,6 +5,7 @@
 
 import {
 	LocationInput as ObjectLocationInput,
+	MAP_PROVIDER,
 	stringifyLocationValue,
 } from '@liferay/object-js-components-web';
 import classNames from 'classnames';
@@ -273,7 +274,16 @@ export function LocationInput({
 			>
 				{tooltip && (
 					<div
-						className="input-group-item input-group-item-shrink pr-3"
+						className={classNames(
+							'input-group-item input-group-item-shrink pr-3',
+							{
+								'align-self-center':
+									mapProviderKey === MAP_PROVIDER.googleMaps,
+								'd-none': !unlocalized,
+								'mt-1':
+									mapProviderKey !== MAP_PROVIDER.googleMaps,
+							}
+						)}
 						ref={tooltipSlotRef}
 					/>
 				)}
