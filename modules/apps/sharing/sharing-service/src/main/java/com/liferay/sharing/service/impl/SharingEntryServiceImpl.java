@@ -309,6 +309,11 @@ public class SharingEntryServiceImpl extends SharingEntryServiceBaseImpl {
 			getPermissionChecker(), sharingEntry.getClassNameId(),
 			sharingEntry.getClassPK(), sharingEntry.getGroupId());
 
+		sharingPermission.check(
+			getPermissionChecker(), sharingEntry.getClassNameId(),
+			sharingEntry.getClassPK(), sharingEntry.getGroupId(),
+			sharingEntryActions);
+
 		return sharingEntryLocalService.updateSharingEntry(
 			getUserId(), sharingEntryId, sharingEntryActions, shareable,
 			expirationDate, serviceContext);
