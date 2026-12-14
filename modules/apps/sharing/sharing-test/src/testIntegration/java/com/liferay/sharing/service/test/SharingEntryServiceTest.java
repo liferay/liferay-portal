@@ -604,25 +604,25 @@ public class SharingEntryServiceTest {
 	public void testDeleteSharingEntryWithSharingEntryFromAnotherGroup()
 		throws Exception {
 
-		Group group2 = GroupTestUtil.addGroup();
+		Group group1 = GroupTestUtil.addGroup();
 
 		SharingEntry sharingEntry1 = _sharingEntryLocalService.addSharingEntry(
 			null, _fromUser.getUserId(), 0, 0, _toUser.getUserId(),
-			_classNameId, group2.getGroupId(), group2.getGroupId(), false,
+			_classNameId, group1.getGroupId(), group1.getGroupId(), false,
 			Collections.singletonList(SharingEntryAction.VIEW), null,
 			_serviceContext);
 
-		Group group1 = GroupTestUtil.addGroup();
+		Group group2 = GroupTestUtil.addGroup();
 
 		SharingEntry sharingEntry2 =
 			_sharingEntryLocalService.createSharingEntry(
 				sharingEntry1.getSharingEntryId());
 
-		sharingEntry2.setGroupId(group1.getGroupId());
+		sharingEntry2.setGroupId(group2.getGroupId());
 		sharingEntry2.setClassNameId(_classNameId);
-		sharingEntry2.setClassPK(group1.getGroupId());
+		sharingEntry2.setClassPK(group2.getGroupId());
 
-		User user = UserTestUtil.addGroupAdminUser(group1);
+		User user = UserTestUtil.addGroupAdminUser(group2);
 
 		UserTestUtil.setUser(user);
 
@@ -635,7 +635,7 @@ public class SharingEntryServiceTest {
 				"User ", user.getUserId(),
 				" does not have permission to manage collaborators of entry ",
 				"with class name ", _classNameId, " and class PK ",
-				group2.getGroupId()),
+				group1.getGroupId()),
 			principalException.getMessage());
 
 		Assert.assertNotNull(
