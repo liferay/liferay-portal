@@ -20,6 +20,7 @@ import com.liferay.object.rest.dto.v1_0.TranslationResponse;
 import com.liferay.object.rest.dto.v1_0.ValidationError;
 import com.liferay.object.rest.dto.v1_0.ValidationRequest;
 import com.liferay.object.rest.dto.v1_0.ValidationResponse;
+import com.liferay.object.rest.internal.util.ThemeDisplayUtil;
 import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
@@ -39,8 +40,6 @@ import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.events.ServicePreAction;
-import com.liferay.portal.events.ThemeServicePreAction;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -54,8 +53,6 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -63,7 +60,6 @@ import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -78,8 +74,6 @@ import com.liferay.portal.vulcan.util.GroupUtil;
 import com.liferay.portal.vulcan.util.NestedFieldsContextUtil;
 import com.liferay.translation.manager.Translation;
 import com.liferay.translation.manager.TranslationManager;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotSupportedException;
@@ -932,7 +926,9 @@ public class ObjectEntryResourceImpl
 		List<Map<String, String>> failureMessages = new LinkedList<>();
 		List<String> successMessages = new ArrayList<>();
 
-		_initThemeDisplay(serviceBuilderObjectEntry);
+		ThemeDisplayUtil.initThemeDisplay(
+			contextCompany, serviceBuilderObjectEntry.getGroupId(),
+			contextHttpServletRequest, contextUser);
 
 		_translationManager.processXLIFFTranslation(
 			serviceBuilderObjectEntry.getGroupId(),
@@ -1596,40 +1592,6 @@ public class ObjectEntryResourceImpl
 		}
 
 		return null;
-	}
-
-	private void _initThemeDisplay(
-			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry)
-		throws Exception {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)contextHttpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (themeDisplay != null) {
-			return;
-		}
-
-		ServicePreAction servicePreAction = new ServicePreAction();
-
-		HttpServletResponse httpServletResponse =
-			new DummyHttpServletResponse();
-
-		servicePreAction.servicePre(
-			contextHttpServletRequest, httpServletResponse, false);
-
-		ThemeServicePreAction themeServicePreAction =
-			new ThemeServicePreAction();
-
-		themeServicePreAction.run(
-			contextHttpServletRequest, httpServletResponse);
-
-		themeDisplay = (ThemeDisplay)contextHttpServletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		themeDisplay.setCompany(contextCompany);
-		themeDisplay.setScopeGroupId(serviceBuilderObjectEntry.getGroupId());
-		themeDisplay.setUser(contextUser);
 	}
 
 	private TranslationResponse _toTranslationResponse(

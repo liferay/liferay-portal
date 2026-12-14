@@ -9,18 +9,14 @@ import com.liferay.headless.object.dto.v1_0.Collaborator;
 import com.liferay.headless.object.util.v1_0.CollaboratorUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.rest.internal.util.ThemeDisplayUtil;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.events.ServicePreAction;
-import com.liferay.portal.events.ThemeServicePreAction;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.TicketLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -28,8 +24,6 @@ import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.sharing.model.SharingEntry;
 import com.liferay.sharing.service.SharingEntryLocalService;
 import com.liferay.sharing.service.SharingEntryService;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.core.Context;
 
@@ -245,7 +239,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			ObjectEntry objectEntry, String type)
 		throws Exception {
 
-		_initThemeDisplay(objectEntry.getGroupId());
+		ThemeDisplayUtil.initThemeDisplay(
+			contextCompany, objectEntry.getGroupId(), contextHttpServletRequest,
+			contextUser);
 
 		return CollaboratorUtil.addOrUpdateCollaborator(
 			contextAcceptLanguage, objectEntry.getModelClassName(),
@@ -264,7 +260,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			ObjectEntry objectEntry)
 		throws Exception {
 
-		_initThemeDisplay(objectEntry.getGroupId());
+		ThemeDisplayUtil.initThemeDisplay(
+			contextCompany, objectEntry.getGroupId(), contextHttpServletRequest,
+			contextUser);
 
 		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
 			contextAcceptLanguage, objectEntry.getModelClassName(),
@@ -282,7 +280,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Collaborator[] collaborators, ObjectEntry objectEntry)
 		throws Exception {
 
-		_initThemeDisplay(objectEntry.getGroupId());
+		ThemeDisplayUtil.initThemeDisplay(
+			contextCompany, objectEntry.getGroupId(), contextHttpServletRequest,
+			contextUser);
 
 		return CollaboratorUtil.addOrUpdateCollaborators(
 			contextAcceptLanguage, objectEntry.getModelClassName(),
@@ -371,37 +371,6 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			CollaboratorUtil.getGroupId(
 				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
 			_objectDefinition.getObjectDefinitionId());
-	}
-
-	private void _initThemeDisplay(long groupId) throws Exception {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)contextHttpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (themeDisplay != null) {
-			return;
-		}
-
-		ServicePreAction servicePreAction = new ServicePreAction();
-
-		HttpServletResponse httpServletResponse =
-			new DummyHttpServletResponse();
-
-		servicePreAction.servicePre(
-			contextHttpServletRequest, httpServletResponse, false);
-
-		ThemeServicePreAction themeServicePreAction =
-			new ThemeServicePreAction();
-
-		themeServicePreAction.run(
-			contextHttpServletRequest, httpServletResponse);
-
-		themeDisplay = (ThemeDisplay)contextHttpServletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		themeDisplay.setCompany(contextCompany);
-		themeDisplay.setScopeGroupId(groupId);
-		themeDisplay.setUser(contextUser);
 	}
 
 	private final ClassNameLocalService _classNameLocalService;
