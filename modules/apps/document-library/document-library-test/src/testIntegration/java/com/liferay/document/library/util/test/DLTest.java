@@ -104,6 +104,10 @@ public class DLTest {
 	public void testIsValidVersion() {
 		Assert.assertTrue(DLUtil.isValidVersion("1.1"));
 		Assert.assertTrue(DLUtil.isValidVersion("1.1~" + UUID.randomUUID()));
+		Assert.assertFalse(
+			DLUtil.isValidVersion("1.1~../" + UUID.randomUUID()));
+		Assert.assertFalse(
+			DLUtil.isValidVersion("1.1~..\\" + UUID.randomUUID()));
 		Assert.assertTrue(
 			DLUtil.isValidVersion(
 				DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION +

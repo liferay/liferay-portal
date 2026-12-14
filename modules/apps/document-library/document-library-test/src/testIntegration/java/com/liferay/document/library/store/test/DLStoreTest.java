@@ -8,6 +8,7 @@ package com.liferay.document.library.store.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.document.library.kernel.exception.InvalidFileVersionException;
 import com.liferay.document.library.kernel.store.DLStoreRequest;
 import com.liferay.document.library.kernel.store.DLStoreUtil;
 import com.liferay.document.library.kernel.store.Store;
@@ -91,6 +92,28 @@ public class DLStoreTest {
 					TestPropsValues.getCompanyId(), repositoryId, fileName,
 					Store.VERSION_DEFAULT));
 		}
+	}
+
+	@Test
+	public void testUpdateFileVersion() throws Exception {
+		String fileName = RandomTestUtil.randomString();
+		long repositoryId = RandomTestUtil.nextLong();
+
+		DLStoreUtil.addFile(
+			DLStoreRequest.builder(
+				TestPropsValues.getCompanyId(), repositoryId, fileName
+			).build(),
+			new byte[0]);
+
+		Assert.assertThrows(
+			InvalidFileVersionException.class,
+			() -> DLStoreUtil.updateFileVersion(
+				TestPropsValues.getCompanyId(), repositoryId, fileName,
+				Store.VERSION_DEFAULT, "../" + RandomTestUtil.randomString()));
+		Assert.assertTrue(
+			DLStoreUtil.hasFile(
+				TestPropsValues.getCompanyId(), repositoryId, fileName,
+				Store.VERSION_DEFAULT));
 	}
 
 	@DeleteAfterTestRun
