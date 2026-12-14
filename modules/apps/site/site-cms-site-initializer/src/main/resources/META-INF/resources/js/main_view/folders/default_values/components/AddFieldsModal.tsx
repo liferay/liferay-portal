@@ -4,7 +4,8 @@
  */
 
 import ClayButton from '@clayui/button';
-import {ClayCheckbox} from '@clayui/form';
+import {ClayCheckbox, ClayInput} from '@clayui/form';
+import ClayIcon from '@clayui/icon';
 import ClayLabel from '@clayui/label';
 import ClayModal, {useModal} from '@clayui/modal';
 import ClayTable from '@clayui/table';
@@ -26,14 +27,35 @@ export default function AddFieldsModal({
 	onCloseModal: () => void;
 }) {
 	const {observer, onClose} = useModal({onClose: onCloseModal});
+	const [search, setSearch] = useState('');
 	const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
-	const selectableKeys = availableFields
+	const filteredAvailableFields = availableFields.filter((availableField) =>
+		availableField.label.toLowerCase().includes(search.trim().toLowerCase())
+	);
+
+	const selectableKeys = filteredAvailableFields
 		.map((availableField) => getDefaultValueKey(availableField))
 		.filter((key) => !addedKeys.has(key));
 
 	const allSelected =
-		!!selectableKeys.length && selectedKeys.size === selectableKeys.length;
+		!!selectableKeys.length &&
+		selectableKeys.every((key) => selectedKeys.has(key));
+
+	const toggleAll = () => {
+		const nextSelectedKeys = new Set(selectedKeys);
+
+		for (const key of selectableKeys) {
+			if (allSelected) {
+				nextSelectedKeys.delete(key);
+			}
+			else {
+				nextSelectedKeys.add(key);
+			}
+		}
+
+		setSelectedKeys(nextSelectedKeys);
+	};
 
 	const toggleKey = (key: string) => {
 		const nextSelectedKeys = new Set(selectedKeys);
@@ -55,6 +77,23 @@ export default function AddFieldsModal({
 			</ClayModal.Header>
 
 			<ClayModal.Body>
+				<ClayInput.Group className="c-mb-3">
+					<ClayInput.GroupItem>
+						<ClayInput
+							aria-label={Liferay.Language.get('search')}
+							className="input-group-inset input-group-inset-after"
+							onChange={(event) => setSearch(event.target.value)}
+							placeholder={Liferay.Language.get('search')}
+							type="search"
+							value={search}
+						/>
+
+						<ClayInput.GroupInsetItem after tag="span">
+							<ClayIcon symbol="search" />
+						</ClayInput.GroupInsetItem>
+					</ClayInput.GroupItem>
+				</ClayInput.Group>
+
 				<ClayTable className="edit-folder-default-values-add-fields">
 					<ClayTable.Head>
 						<ClayTable.Row>
@@ -66,15 +105,12 @@ export default function AddFieldsModal({
 									checked={allSelected}
 									disabled={!selectableKeys.length}
 									indeterminate={
-										!!selectedKeys.size && !allSelected
-									}
-									onChange={() =>
-										setSelectedKeys(
-											allSelected
-												? new Set()
-												: new Set(selectableKeys)
+										!allSelected &&
+										selectableKeys.some((key) =>
+											selectedKeys.has(key)
 										)
 									}
+									onChange={toggleAll}
 									title={Liferay.Language.get('select-all')}
 								/>
 							</ClayTable.Cell>
@@ -90,7 +126,18 @@ export default function AddFieldsModal({
 					</ClayTable.Head>
 
 					<ClayTable.Body>
-						{availableFields.map((availableField) => {
+						{!filteredAvailableFields.length && (
+							<ClayTable.Row>
+								<ClayTable.Cell
+									className="text-center text-secondary"
+									colSpan={3}
+								>
+									{Liferay.Language.get('no-results-found')}
+								</ClayTable.Cell>
+							</ClayTable.Row>
+						)}
+
+						{filteredAvailableFields.map((availableField) => {
 							const key = getDefaultValueKey(availableField);
 
 							const added = addedKeys.has(key);
