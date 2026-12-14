@@ -68,9 +68,9 @@ public class AssetListEntryAudienceEntryRelModelImpl
 		{"groupId", Types.BIGINT}, {"companyId", Types.BIGINT},
 		{"userId", Types.BIGINT}, {"userName", Types.VARCHAR},
 		{"createDate", Types.TIMESTAMP}, {"modifiedDate", Types.TIMESTAMP},
-		{"assetListEntryId", Types.BIGINT}, {"audienceEntryERC", Types.VARCHAR},
-		{"priority", Types.INTEGER}, {"typeSettings", Types.CLOB},
-		{"lastPublishDate", Types.TIMESTAMP}
+		{"active_", Types.BOOLEAN}, {"assetListEntryId", Types.BIGINT},
+		{"audienceEntryERC", Types.VARCHAR}, {"priority", Types.INTEGER},
+		{"typeSettings", Types.CLOB}, {"lastPublishDate", Types.TIMESTAMP}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -87,6 +87,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 		TABLE_COLUMNS_MAP.put("userName", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("createDate", Types.TIMESTAMP);
 		TABLE_COLUMNS_MAP.put("modifiedDate", Types.TIMESTAMP);
+		TABLE_COLUMNS_MAP.put("active_", Types.BOOLEAN);
 		TABLE_COLUMNS_MAP.put("assetListEntryId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("audienceEntryERC", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("priority", Types.INTEGER);
@@ -95,7 +96,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table AssetListEntryAudienceEntryRel (mvccVersion LONG default 0 not null,ctCollectionId LONG default 0 not null,uuid_ VARCHAR(75) null,alEntryAudienceEntryRelId LONG not null,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,assetListEntryId LONG,audienceEntryERC VARCHAR(75) null,priority INTEGER,typeSettings TEXT null,lastPublishDate DATE null,primary key (alEntryAudienceEntryRelId, ctCollectionId))";
+		"create table AssetListEntryAudienceEntryRel (mvccVersion LONG default 0 not null,ctCollectionId LONG default 0 not null,uuid_ VARCHAR(75) null,alEntryAudienceEntryRelId LONG not null,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,active_ BOOLEAN,assetListEntryId LONG,audienceEntryERC VARCHAR(75) null,priority INTEGER,typeSettings TEXT null,lastPublishDate DATE null,primary key (alEntryAudienceEntryRelId, ctCollectionId))";
 
 	public static final String TABLE_SQL_DROP =
 		"drop table AssetListEntryAudienceEntryRel";
@@ -118,31 +119,37 @@ public class AssetListEntryAudienceEntryRelModelImpl
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long ASSETLISTENTRYID_COLUMN_BITMASK = 1L;
+	public static final long ACTIVE_COLUMN_BITMASK = 1L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long AUDIENCEENTRYERC_COLUMN_BITMASK = 2L;
+	public static final long ASSETLISTENTRYID_COLUMN_BITMASK = 2L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long COMPANYID_COLUMN_BITMASK = 4L;
+	public static final long AUDIENCEENTRYERC_COLUMN_BITMASK = 4L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long GROUPID_COLUMN_BITMASK = 8L;
+	public static final long COMPANYID_COLUMN_BITMASK = 8L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long UUID_COLUMN_BITMASK = 16L;
+	public static final long GROUPID_COLUMN_BITMASK = 16L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long UUID_COLUMN_BITMASK = 32L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
@@ -150,7 +157,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 	 */
 	@Deprecated
 	public static final long ASSETLISTENTRYAUDIENCEENTRYRELID_COLUMN_BITMASK =
-		32L;
+		64L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
@@ -291,6 +298,8 @@ public class AssetListEntryAudienceEntryRelModelImpl
 				"modifiedDate",
 				AssetListEntryAudienceEntryRel::getModifiedDate);
 			attributeGetterFunctions.put(
+				"active", AssetListEntryAudienceEntryRel::getActive);
+			attributeGetterFunctions.put(
 				"assetListEntryId",
 				AssetListEntryAudienceEntryRel::getAssetListEntryId);
 			attributeGetterFunctions.put(
@@ -365,6 +374,10 @@ public class AssetListEntryAudienceEntryRelModelImpl
 				"modifiedDate",
 				(BiConsumer<AssetListEntryAudienceEntryRel, Date>)
 					AssetListEntryAudienceEntryRel::setModifiedDate);
+			attributeSetterBiConsumers.put(
+				"active",
+				(BiConsumer<AssetListEntryAudienceEntryRel, Boolean>)
+					AssetListEntryAudienceEntryRel::setActive);
 			attributeSetterBiConsumers.put(
 				"assetListEntryId",
 				(BiConsumer<AssetListEntryAudienceEntryRel, Long>)
@@ -595,6 +608,35 @@ public class AssetListEntryAudienceEntryRelModelImpl
 	}
 
 	@Override
+	public boolean getActive() {
+		return _active;
+	}
+
+	@Override
+	public boolean isActive() {
+		return _active;
+	}
+
+	@Override
+	public void setActive(boolean active) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_active = active;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public boolean getOriginalActive() {
+		return GetterUtil.getBoolean(
+			this.<Boolean>getColumnOriginalValue("active_"));
+	}
+
+	@Override
 	public long getAssetListEntryId() {
 		return _assetListEntryId;
 	}
@@ -770,6 +812,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 		assetListEntryAudienceEntryRelImpl.setUserName(getUserName());
 		assetListEntryAudienceEntryRelImpl.setCreateDate(getCreateDate());
 		assetListEntryAudienceEntryRelImpl.setModifiedDate(getModifiedDate());
+		assetListEntryAudienceEntryRelImpl.setActive(isActive());
 		assetListEntryAudienceEntryRelImpl.setAssetListEntryId(
 			getAssetListEntryId());
 		assetListEntryAudienceEntryRelImpl.setAudienceEntryERC(
@@ -809,6 +852,8 @@ public class AssetListEntryAudienceEntryRelModelImpl
 			this.<Date>getColumnOriginalValue("createDate"));
 		assetListEntryAudienceEntryRelImpl.setModifiedDate(
 			this.<Date>getColumnOriginalValue("modifiedDate"));
+		assetListEntryAudienceEntryRelImpl.setActive(
+			this.<Boolean>getColumnOriginalValue("active_"));
 		assetListEntryAudienceEntryRelImpl.setAssetListEntryId(
 			this.<Long>getColumnOriginalValue("assetListEntryId"));
 		assetListEntryAudienceEntryRelImpl.setAudienceEntryERC(
@@ -954,6 +999,8 @@ public class AssetListEntryAudienceEntryRelModelImpl
 				Long.MIN_VALUE;
 		}
 
+		assetListEntryAudienceEntryRelCacheModel.active = isActive();
+
 		assetListEntryAudienceEntryRelCacheModel.assetListEntryId =
 			getAssetListEntryId();
 
@@ -1065,6 +1112,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 	private Date _createDate;
 	private Date _modifiedDate;
 	private boolean _setModifiedDate;
+	private boolean _active;
 	private long _assetListEntryId;
 	private String _audienceEntryERC;
 	private int _priority;
@@ -1112,6 +1160,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 		_columnOriginalValues.put("userName", _userName);
 		_columnOriginalValues.put("createDate", _createDate);
 		_columnOriginalValues.put("modifiedDate", _modifiedDate);
+		_columnOriginalValues.put("active_", _active);
 		_columnOriginalValues.put("assetListEntryId", _assetListEntryId);
 		_columnOriginalValues.put("audienceEntryERC", _audienceEntryERC);
 		_columnOriginalValues.put("priority", _priority);
@@ -1127,6 +1176,7 @@ public class AssetListEntryAudienceEntryRelModelImpl
 		attributeNames.put("uuid_", "uuid");
 		attributeNames.put(
 			"alEntryAudienceEntryRelId", "assetListEntryAudienceEntryRelId");
+		attributeNames.put("active_", "active");
 
 		_attributeNames = Collections.unmodifiableMap(attributeNames);
 	}
@@ -1162,15 +1212,17 @@ public class AssetListEntryAudienceEntryRelModelImpl
 
 		columnBitmasks.put("modifiedDate", 512L);
 
-		columnBitmasks.put("assetListEntryId", 1024L);
+		columnBitmasks.put("active_", 1024L);
 
-		columnBitmasks.put("audienceEntryERC", 2048L);
+		columnBitmasks.put("assetListEntryId", 2048L);
 
-		columnBitmasks.put("priority", 4096L);
+		columnBitmasks.put("audienceEntryERC", 4096L);
 
-		columnBitmasks.put("typeSettings", 8192L);
+		columnBitmasks.put("priority", 8192L);
 
-		columnBitmasks.put("lastPublishDate", 16384L);
+		columnBitmasks.put("typeSettings", 16384L);
+
+		columnBitmasks.put("lastPublishDate", 32768L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
@@ -1179,4 +1231,4 @@ public class AssetListEntryAudienceEntryRelModelImpl
 	private AssetListEntryAudienceEntryRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:665841897
+// LIFERAY-SERVICE-BUILDER-HASH:2071455861

@@ -79,6 +79,50 @@ public class AssetListEntryAudienceEntryRelServiceHttp {
 		}
 	}
 
+	public static com.liferay.asset.list.model.AssetListEntryAudienceEntryRel
+			updateAssetListEntryAudienceEntryRel(
+				HttpPrincipal httpPrincipal, long assetListEntryId,
+				String audienceEntryERC, boolean active)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				AssetListEntryAudienceEntryRelServiceUtil.class,
+				"updateAssetListEntryAudienceEntryRel",
+				_updateAssetListEntryAudienceEntryRelParameterTypes1);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, assetListEntryId, audienceEntryERC, active);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.asset.list.model.AssetListEntryAudienceEntryRel)
+				returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static void updatePriorities(
 			HttpPrincipal httpPrincipal,
 			long[] assetListEntryAudienceEntryRelIds)
@@ -87,7 +131,7 @@ public class AssetListEntryAudienceEntryRelServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				AssetListEntryAudienceEntryRelServiceUtil.class,
-				"updatePriorities", _updatePrioritiesParameterTypes1);
+				"updatePriorities", _updatePrioritiesParameterTypes2);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, assetListEntryAudienceEntryRelIds);
@@ -123,8 +167,12 @@ public class AssetListEntryAudienceEntryRelServiceHttp {
 		_deleteAssetListEntryAudienceEntryRelParameterTypes0 = new Class[] {
 			long.class, String.class
 		};
-	private static final Class<?>[] _updatePrioritiesParameterTypes1 =
+	private static final Class<?>[]
+		_updateAssetListEntryAudienceEntryRelParameterTypes1 = new Class[] {
+			long.class, String.class, boolean.class
+		};
+	private static final Class<?>[] _updatePrioritiesParameterTypes2 =
 		new Class[] {long[].class};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-262052591
+// LIFERAY-SERVICE-BUILDER-HASH:-1183628313

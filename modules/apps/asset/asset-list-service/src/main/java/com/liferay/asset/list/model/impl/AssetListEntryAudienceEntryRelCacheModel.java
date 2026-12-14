@@ -73,7 +73,7 @@ public class AssetListEntryAudienceEntryRelCacheModel
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(31);
+		StringBundler sb = new StringBundler(33);
 
 		sb.append("{mvccVersion=");
 		sb.append(mvccVersion);
@@ -95,6 +95,8 @@ public class AssetListEntryAudienceEntryRelCacheModel
 		sb.append(createDate);
 		sb.append(", modifiedDate=");
 		sb.append(modifiedDate);
+		sb.append(", active=");
+		sb.append(active);
 		sb.append(", assetListEntryId=");
 		sb.append(assetListEntryId);
 		sb.append(", audienceEntryERC=");
@@ -154,6 +156,7 @@ public class AssetListEntryAudienceEntryRelCacheModel
 				new Date(modifiedDate));
 		}
 
+		assetListEntryAudienceEntryRelImpl.setActive(active);
 		assetListEntryAudienceEntryRelImpl.setAssetListEntryId(
 			assetListEntryId);
 
@@ -207,6 +210,8 @@ public class AssetListEntryAudienceEntryRelCacheModel
 		createDate = objectInput.readLong();
 		modifiedDate = objectInput.readLong();
 
+		active = objectInput.readBoolean();
+
 		assetListEntryId = objectInput.readLong();
 		audienceEntryERC = objectInput.readUTF();
 
@@ -246,6 +251,8 @@ public class AssetListEntryAudienceEntryRelCacheModel
 		objectOutput.writeLong(createDate);
 		objectOutput.writeLong(modifiedDate);
 
+		objectOutput.writeBoolean(active);
+
 		objectOutput.writeLong(assetListEntryId);
 
 		if (audienceEntryERC == null) {
@@ -277,6 +284,7 @@ public class AssetListEntryAudienceEntryRelCacheModel
 	public String userName;
 	public long createDate;
 	public long modifiedDate;
+	public boolean active;
 	public long assetListEntryId;
 	public String audienceEntryERC;
 	public int priority;
@@ -284,4 +292,4 @@ public class AssetListEntryAudienceEntryRelCacheModel
 	public long lastPublishDate;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1382772633
+// LIFERAY-SERVICE-BUILDER-HASH:-1444905356

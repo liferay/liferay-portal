@@ -51,6 +51,7 @@ public class AssetListEntryAudienceEntryRelWrapper
 		attributes.put("userName", getUserName());
 		attributes.put("createDate", getCreateDate());
 		attributes.put("modifiedDate", getModifiedDate());
+		attributes.put("active", isActive());
 		attributes.put("assetListEntryId", getAssetListEntryId());
 		attributes.put("audienceEntryERC", getAudienceEntryERC());
 		attributes.put("priority", getPriority());
@@ -124,6 +125,12 @@ public class AssetListEntryAudienceEntryRelWrapper
 			setModifiedDate(modifiedDate);
 		}
 
+		Boolean active = (Boolean)attributes.get("active");
+
+		if (active != null) {
+			setActive(active);
+		}
+
 		Long assetListEntryId = (Long)attributes.get("assetListEntryId");
 
 		if (assetListEntryId != null) {
@@ -158,6 +165,16 @@ public class AssetListEntryAudienceEntryRelWrapper
 	@Override
 	public AssetListEntryAudienceEntryRel cloneWithOriginalValues() {
 		return wrap(model.cloneWithOriginalValues());
+	}
+
+	/**
+	 * Returns the active of this asset list entry audience entry rel.
+	 *
+	 * @return the active of this asset list entry audience entry rel
+	 */
+	@Override
+	public boolean getActive() {
+		return model.getActive();
 	}
 
 	/**
@@ -330,9 +347,29 @@ public class AssetListEntryAudienceEntryRelWrapper
 		return model.getUuid();
 	}
 
+	/**
+	 * Returns <code>true</code> if this asset list entry audience entry rel is active.
+	 *
+	 * @return <code>true</code> if this asset list entry audience entry rel is active; <code>false</code> otherwise
+	 */
+	@Override
+	public boolean isActive() {
+		return model.isActive();
+	}
+
 	@Override
 	public void persist() {
 		model.persist();
+	}
+
+	/**
+	 * Sets whether this asset list entry audience entry rel is active.
+	 *
+	 * @param active the active of this asset list entry audience entry rel
+	 */
+	@Override
+	public void setActive(boolean active) {
+		model.setActive(active);
 	}
 
 	/**
@@ -541,4 +578,4 @@ public class AssetListEntryAudienceEntryRelWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:473625510
+// LIFERAY-SERVICE-BUILDER-HASH:-899967069

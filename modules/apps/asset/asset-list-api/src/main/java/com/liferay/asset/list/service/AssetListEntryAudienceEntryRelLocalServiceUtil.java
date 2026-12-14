@@ -57,14 +57,15 @@ public class AssetListEntryAudienceEntryRelLocalServiceUtil {
 
 	public static AssetListEntryAudienceEntryRel
 			addAssetListEntryAudienceEntryRel(
-				long userId, long groupId, long assetListEntryId,
-				String audienceEntryERC, int priority, String typeSettings,
+				long userId, long groupId, boolean active,
+				long assetListEntryId, String audienceEntryERC, int priority,
+				String typeSettings,
 				com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addAssetListEntryAudienceEntryRel(
-			userId, groupId, assetListEntryId, audienceEntryERC, priority,
-			typeSettings, serviceContext);
+			userId, groupId, active, assetListEntryId, audienceEntryERC,
+			priority, typeSettings, serviceContext);
 	}
 
 	public static AssetListEntryAudienceEntryRel
@@ -483,6 +484,15 @@ public class AssetListEntryAudienceEntryRelLocalServiceUtil {
 	}
 
 	public static AssetListEntryAudienceEntryRel
+			updateAssetListEntryAudienceEntryRel(
+				long assetListEntryId, String audienceEntryERC, boolean active)
+		throws PortalException {
+
+		return getService().updateAssetListEntryAudienceEntryRel(
+			assetListEntryId, audienceEntryERC, active);
+	}
+
+	public static AssetListEntryAudienceEntryRel
 			updateAssetListEntryAudienceEntryRelTypeSettings(
 				long assetListEntryId, String audienceEntryERC,
 				String typeSettings)
@@ -509,4 +519,4 @@ public class AssetListEntryAudienceEntryRelLocalServiceUtil {
 			AssetListEntryAudienceEntryRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1812072791
+// LIFERAY-SERVICE-BUILDER-HASH:1007104275

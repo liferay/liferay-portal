@@ -565,12 +565,13 @@ public class AssetListEntryAudienceEntryRelUtil {
 	}
 
 	/**
-	 * Returns an ordered range of all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns an ordered range of all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.asset.list.model.impl.AssetListEntryAudienceEntryRelModelImpl</code>.
 	 * </p>
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @param start the lower bound of the range of asset list entry audience entry rels
@@ -579,58 +580,62 @@ public class AssetListEntryAudienceEntryRelUtil {
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the ordered range of matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String audienceEntryERC, int start, int end,
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String audienceEntryERC,
+		int start, int end,
 		OrderByComparator<AssetListEntryAudienceEntryRel> orderByComparator,
 		boolean useFinderCache) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERC, start, end, orderByComparator,
-			useFinderCache);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERC, start, end,
+			orderByComparator, useFinderCache);
 	}
 
 	/**
-	 * Returns the first asset list entry audience entry rel in the ordered set where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns the first asset list entry audience entry rel in the ordered set where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching asset list entry audience entry rel
 	 * @throws NoSuchEntryAudienceEntryRelException if a matching asset list entry audience entry rel could not be found
 	 */
-	public static AssetListEntryAudienceEntryRel findByA_AEERC_C_First(
-			long assetListEntryId, String audienceEntryERC,
+	public static AssetListEntryAudienceEntryRel findByA_A_AEERC_First(
+			boolean active, long assetListEntryId, String audienceEntryERC,
 			OrderByComparator<AssetListEntryAudienceEntryRel> orderByComparator)
 		throws com.liferay.asset.list.exception.
 			NoSuchEntryAudienceEntryRelException {
 
-		return getPersistence().findByA_AEERC_C_First(
-			assetListEntryId, audienceEntryERC, orderByComparator);
+		return getPersistence().findByA_A_AEERC_First(
+			active, assetListEntryId, audienceEntryERC, orderByComparator);
 	}
 
 	/**
-	 * Returns the first asset list entry audience entry rel in the ordered set where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns the first asset list entry audience entry rel in the ordered set where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching asset list entry audience entry rel, or <code>null</code> if a matching asset list entry audience entry rel could not be found
 	 */
-	public static AssetListEntryAudienceEntryRel fetchByA_AEERC_C_First(
-		long assetListEntryId, String audienceEntryERC,
+	public static AssetListEntryAudienceEntryRel fetchByA_A_AEERC_First(
+		boolean active, long assetListEntryId, String audienceEntryERC,
 		OrderByComparator<AssetListEntryAudienceEntryRel> orderByComparator) {
 
-		return getPersistence().fetchByA_AEERC_C_First(
-			assetListEntryId, audienceEntryERC, orderByComparator);
+		return getPersistence().fetchByA_A_AEERC_First(
+			active, assetListEntryId, audienceEntryERC, orderByComparator);
 	}
 
 	/**
-	 * Returns an ordered range of all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63;, optionally using the finder cache.
+	 * Returns an ordered range of all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;, optionally using the finder cache.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.asset.list.model.impl.AssetListEntryAudienceEntryRelModelImpl</code>.
 	 * </p>
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERCs the audience entry ercs
 	 * @param start the lower bound of the range of asset list entry audience entry rels
@@ -639,54 +644,59 @@ public class AssetListEntryAudienceEntryRelUtil {
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the ordered range of matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String[] audienceEntryERCs, int start, int end,
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String[] audienceEntryERCs,
+		int start, int end,
 		OrderByComparator<AssetListEntryAudienceEntryRel> orderByComparator,
 		boolean useFinderCache) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERCs, start, end, orderByComparator,
-			useFinderCache);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERCs, start, end,
+			orderByComparator, useFinderCache);
 	}
 
 	/**
-	 * Removes all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63; from the database.
+	 * Removes all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63; from the database.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 */
-	public static void removeByA_AEERC_C(
-		long assetListEntryId, String audienceEntryERC) {
+	public static void removeByA_A_AEERC(
+		boolean active, long assetListEntryId, String audienceEntryERC) {
 
-		getPersistence().removeByA_AEERC_C(assetListEntryId, audienceEntryERC);
+		getPersistence().removeByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERC);
 	}
 
 	/**
-	 * Returns the number of asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns the number of asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @return the number of matching asset list entry audience entry rels
 	 */
-	public static int countByA_AEERC_C(
-		long assetListEntryId, String audienceEntryERC) {
+	public static int countByA_A_AEERC(
+		boolean active, long assetListEntryId, String audienceEntryERC) {
 
-		return getPersistence().countByA_AEERC_C(
-			assetListEntryId, audienceEntryERC);
+		return getPersistence().countByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERC);
 	}
 
 	/**
-	 * Returns the number of asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = any &#63;.
+	 * Returns the number of asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = any &#63;.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERCs the audience entry ercs
 	 * @return the number of matching asset list entry audience entry rels
 	 */
-	public static int countByA_AEERC_C(
-		long assetListEntryId, String[] audienceEntryERCs) {
+	public static int countByA_A_AEERC(
+		boolean active, long assetListEntryId, String[] audienceEntryERCs) {
 
-		return getPersistence().countByA_AEERC_C(
-			assetListEntryId, audienceEntryERCs);
+		return getPersistence().countByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERCs);
 	}
 
 	/**
@@ -988,46 +998,50 @@ public class AssetListEntryAudienceEntryRelUtil {
 	}
 
 	/**
-	 * Returns all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @return the matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String audienceEntryERC) {
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String audienceEntryERC) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERC);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERC);
 	}
 
 	/**
-	 * Returns a range of all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns a range of all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.asset.list.model.impl.AssetListEntryAudienceEntryRelModelImpl</code>.
 	 * </p>
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @param start the lower bound of the range of asset list entry audience entry rels
 	 * @param end the upper bound of the range of asset list entry audience entry rels (not inclusive)
 	 * @return the range of matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String audienceEntryERC, int start, int end) {
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String audienceEntryERC,
+		int start, int end) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERC, start, end);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERC, start, end);
 	}
 
 	/**
-	 * Returns an ordered range of all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = &#63;.
+	 * Returns an ordered range of all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.asset.list.model.impl.AssetListEntryAudienceEntryRelModelImpl</code>.
 	 * </p>
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERC the audience entry erc
 	 * @param start the lower bound of the range of asset list entry audience entry rels
@@ -1035,55 +1049,61 @@ public class AssetListEntryAudienceEntryRelUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String audienceEntryERC, int start, int end,
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String audienceEntryERC,
+		int start, int end,
 		OrderByComparator<AssetListEntryAudienceEntryRel> orderByComparator) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERC, start, end, orderByComparator);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERC, start, end,
+			orderByComparator);
 	}
 
 	/**
-	 * Returns all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = any &#63;.
+	 * Returns all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = any &#63;.
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERCs the audience entry ercs
 	 * @return the matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String[] audienceEntryERCs) {
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String[] audienceEntryERCs) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERCs);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERCs);
 	}
 
 	/**
-	 * Returns a range of all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = any &#63;.
+	 * Returns a range of all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = any &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.asset.list.model.impl.AssetListEntryAudienceEntryRelModelImpl</code>.
 	 * </p>
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERCs the audience entry ercs
 	 * @param start the lower bound of the range of asset list entry audience entry rels
 	 * @param end the upper bound of the range of asset list entry audience entry rels (not inclusive)
 	 * @return the range of matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String[] audienceEntryERCs, int start, int end) {
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String[] audienceEntryERCs,
+		int start, int end) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERCs, start, end);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERCs, start, end);
 	}
 
 	/**
-	 * Returns an ordered range of all the asset list entry audience entry rels where assetListEntryId = &#63; and audienceEntryERC = any &#63;.
+	 * Returns an ordered range of all the asset list entry audience entry rels where active = &#63; and assetListEntryId = &#63; and audienceEntryERC = any &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.asset.list.model.impl.AssetListEntryAudienceEntryRelModelImpl</code>.
 	 * </p>
 	 *
+	 * @param active the active
 	 * @param assetListEntryId the asset list entry ID
 	 * @param audienceEntryERCs the audience entry ercs
 	 * @param start the lower bound of the range of asset list entry audience entry rels
@@ -1091,12 +1111,14 @@ public class AssetListEntryAudienceEntryRelUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching asset list entry audience entry rels
 	 */
-	public static List<AssetListEntryAudienceEntryRel> findByA_AEERC_C(
-		long assetListEntryId, String[] audienceEntryERCs, int start, int end,
+	public static List<AssetListEntryAudienceEntryRel> findByA_A_AEERC(
+		boolean active, long assetListEntryId, String[] audienceEntryERCs,
+		int start, int end,
 		OrderByComparator<AssetListEntryAudienceEntryRel> orderByComparator) {
 
-		return getPersistence().findByA_AEERC_C(
-			assetListEntryId, audienceEntryERCs, start, end, orderByComparator);
+		return getPersistence().findByA_A_AEERC(
+			active, assetListEntryId, audienceEntryERCs, start, end,
+			orderByComparator);
 	}
 
 	public static AssetListEntryAudienceEntryRelPersistence getPersistence() {
@@ -1113,4 +1135,4 @@ public class AssetListEntryAudienceEntryRelUtil {
 		_persistence;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1008470553
+// LIFERAY-SERVICE-BUILDER-HASH:-1759570857

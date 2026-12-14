@@ -5,6 +5,7 @@
 
 package com.liferay.asset.list.service;
 
+import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 
@@ -44,6 +45,15 @@ public class AssetListEntryAudienceEntryRelServiceUtil {
 		return getService().getOSGiServiceIdentifier();
 	}
 
+	public static AssetListEntryAudienceEntryRel
+			updateAssetListEntryAudienceEntryRel(
+				long assetListEntryId, String audienceEntryERC, boolean active)
+		throws PortalException {
+
+		return getService().updateAssetListEntryAudienceEntryRel(
+			assetListEntryId, audienceEntryERC, active);
+	}
+
 	public static void updatePriorities(
 			long[] assetListEntryAudienceEntryRelIds)
 		throws PortalException {
@@ -61,4 +71,4 @@ public class AssetListEntryAudienceEntryRelServiceUtil {
 			AssetListEntryAudienceEntryRelService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-901801813
+// LIFERAY-SERVICE-BUILDER-HASH:548081509

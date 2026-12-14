@@ -54,6 +54,9 @@ public class AssetListEntryAudienceEntryRelTable
 	public final Column<AssetListEntryAudienceEntryRelTable, Date>
 		modifiedDate = createColumn(
 			"modifiedDate", Date.class, Types.TIMESTAMP, Column.FLAG_DEFAULT);
+	public final Column<AssetListEntryAudienceEntryRelTable, Boolean> active =
+		createColumn(
+			"active_", Boolean.class, Types.BOOLEAN, Column.FLAG_DEFAULT);
 	public final Column<AssetListEntryAudienceEntryRelTable, Long>
 		assetListEntryId = createColumn(
 			"assetListEntryId", Long.class, Types.BIGINT, Column.FLAG_DEFAULT);
@@ -79,4 +82,4 @@ public class AssetListEntryAudienceEntryRelTable
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1530587752
+// LIFERAY-SERVICE-BUILDER-HASH:-522995597

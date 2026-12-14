@@ -140,6 +140,9 @@ public class AssetListEntryAudienceEntryRelPersistenceTest {
 		newAssetListEntryAudienceEntryRel.setModifiedDate(
 			RandomTestUtil.nextDate());
 
+		newAssetListEntryAudienceEntryRel.setActive(
+			RandomTestUtil.randomBoolean());
+
 		newAssetListEntryAudienceEntryRel.setAssetListEntryId(
 			RandomTestUtil.nextLong());
 
@@ -199,6 +202,9 @@ public class AssetListEntryAudienceEntryRelPersistenceTest {
 				existingAssetListEntryAudienceEntryRel.getModifiedDate()),
 			Time.getShortTimestamp(
 				newAssetListEntryAudienceEntryRel.getModifiedDate()));
+		Assert.assertEquals(
+			existingAssetListEntryAudienceEntryRel.isActive(),
+			newAssetListEntryAudienceEntryRel.isActive());
 		Assert.assertEquals(
 			existingAssetListEntryAudienceEntryRel.getAssetListEntryId(),
 			newAssetListEntryAudienceEntryRel.getAssetListEntryId());
@@ -271,18 +277,21 @@ public class AssetListEntryAudienceEntryRelPersistenceTest {
 	}
 
 	@Test
-	public void testCountByA_AEERC_C() throws Exception {
-		_persistence.countByA_AEERC_C(RandomTestUtil.nextLong(), "");
+	public void testCountByA_A_AEERC() throws Exception {
+		_persistence.countByA_A_AEERC(
+			RandomTestUtil.randomBoolean(), RandomTestUtil.nextLong(), "");
 
-		_persistence.countByA_AEERC_C(0L, "null");
+		_persistence.countByA_A_AEERC(
+			RandomTestUtil.randomBoolean(), 0L, "null");
 
-		_persistence.countByA_AEERC_C(0L, (String)null);
+		_persistence.countByA_A_AEERC(
+			RandomTestUtil.randomBoolean(), 0L, (String)null);
 	}
 
 	@Test
-	public void testCountByA_AEERC_CArrayable() throws Exception {
-		_persistence.countByA_AEERC_C(
-			RandomTestUtil.nextLong(),
+	public void testCountByA_A_AEERCArrayable() throws Exception {
+		_persistence.countByA_A_AEERC(
+			RandomTestUtil.randomBoolean(), RandomTestUtil.nextLong(),
 			new String[] {
 				RandomTestUtil.randomString(), "", "null", null, null
 			});
@@ -323,8 +332,8 @@ public class AssetListEntryAudienceEntryRelPersistenceTest {
 			"ctCollectionId", true, "uuid", true,
 			"assetListEntryAudienceEntryRelId", true, "groupId", true,
 			"companyId", true, "userId", true, "userName", true, "createDate",
-			true, "modifiedDate", true, "assetListEntryId", true,
-			"audienceEntryERC", true, "priority", true, "lastPublishDate",
+			true, "modifiedDate", true, "active", true, "assetListEntryId",
+			true, "audienceEntryERC", true, "priority", true, "lastPublishDate",
 			true);
 	}
 
@@ -685,6 +694,9 @@ public class AssetListEntryAudienceEntryRelPersistenceTest {
 		assetListEntryAudienceEntryRel.setModifiedDate(
 			RandomTestUtil.nextDate());
 
+		assetListEntryAudienceEntryRel.setActive(
+			RandomTestUtil.randomBoolean());
+
 		assetListEntryAudienceEntryRel.setAssetListEntryId(
 			RandomTestUtil.nextLong());
 
@@ -712,4 +724,4 @@ public class AssetListEntryAudienceEntryRelPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1431954237
+// LIFERAY-SERVICE-BUILDER-HASH:-335780473

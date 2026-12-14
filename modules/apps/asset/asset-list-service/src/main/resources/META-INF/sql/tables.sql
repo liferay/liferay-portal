@@ -50,6 +50,7 @@ create table AssetListEntryAudienceEntryRel (
 	userName VARCHAR(75) null,
 	createDate DATE null,
 	modifiedDate DATE null,
+	active_ BOOLEAN,
 	assetListEntryId LONG,
 	audienceEntryERC VARCHAR(75) null,
 	priority INTEGER,

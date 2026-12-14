@@ -233,6 +233,27 @@ public interface AssetListEntryAudienceEntryRelModel
 	public void setModifiedDate(Date modifiedDate);
 
 	/**
+	 * Returns the active of this asset list entry audience entry rel.
+	 *
+	 * @return the active of this asset list entry audience entry rel
+	 */
+	public boolean getActive();
+
+	/**
+	 * Returns <code>true</code> if this asset list entry audience entry rel is active.
+	 *
+	 * @return <code>true</code> if this asset list entry audience entry rel is active; <code>false</code> otherwise
+	 */
+	public boolean isActive();
+
+	/**
+	 * Sets whether this asset list entry audience entry rel is active.
+	 *
+	 * @param active the active of this asset list entry audience entry rel
+	 */
+	public void setActive(boolean active);
+
+	/**
 	 * Returns the asset list entry ID of this asset list entry audience entry rel.
 	 *
 	 * @return the asset list entry ID of this asset list entry audience entry rel
@@ -314,4 +335,4 @@ public interface AssetListEntryAudienceEntryRelModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-255438501
+// LIFERAY-SERVICE-BUILDER-HASH:1744363060

@@ -10,6 +10,7 @@ create index IX_622F04CA on AssetListEntryAssetEntryRel (assetEntryId);
 create unique index IX_4EDB5470 on AssetListEntryAssetEntryRel (assetListEntryId, audienceEntryERC[$COLUMN_LENGTH:75$], segmentsEntryId, position, ctCollectionId);
 create unique index IX_1FDDE58D on AssetListEntryAssetEntryRel (uuid_[$COLUMN_LENGTH:75$], groupId, ctCollectionId);
 
+create index IX_ED60EC5 on AssetListEntryAudienceEntryRel (assetListEntryId, audienceEntryERC[$COLUMN_LENGTH:75$], active_);
 create unique index IX_B9304B22 on AssetListEntryAudienceEntryRel (assetListEntryId, audienceEntryERC[$COLUMN_LENGTH:75$], ctCollectionId);
 create index IX_94BE4797 on AssetListEntryAudienceEntryRel (audienceEntryERC[$COLUMN_LENGTH:75$], companyId);
 create unique index IX_26116269 on AssetListEntryAudienceEntryRel (uuid_[$COLUMN_LENGTH:75$], groupId, ctCollectionId);

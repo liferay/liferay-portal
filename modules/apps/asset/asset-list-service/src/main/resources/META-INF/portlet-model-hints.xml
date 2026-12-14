@@ -53,6 +53,7 @@
 		<field name="userName" type="String" />
 		<field name="createDate" type="Date" />
 		<field name="modifiedDate" type="Date" />
+		<field name="active" type="boolean" />
 		<field name="assetListEntryId" type="long" />
 		<field name="audienceEntryERC" type="String" />
 		<field name="priority" type="int" />

@@ -79,7 +79,7 @@ public interface AssetListEntryAudienceEntryRelLocalService
 		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel);
 
 	public AssetListEntryAudienceEntryRel addAssetListEntryAudienceEntryRel(
-			long userId, long groupId, long assetListEntryId,
+			long userId, long groupId, boolean active, long assetListEntryId,
 			String audienceEntryERC, int priority, String typeSettings,
 			ServiceContext serviceContext)
 		throws PortalException;
@@ -384,6 +384,10 @@ public interface AssetListEntryAudienceEntryRelLocalService
 	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
 		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel);
 
+	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
+			long assetListEntryId, String audienceEntryERC, boolean active)
+		throws PortalException;
+
 	public AssetListEntryAudienceEntryRel
 			updateAssetListEntryAudienceEntryRelTypeSettings(
 				long assetListEntryId, String audienceEntryERC,
@@ -409,4 +413,4 @@ public interface AssetListEntryAudienceEntryRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1511716220
+// LIFERAY-SERVICE-BUILDER-HASH:1990509762

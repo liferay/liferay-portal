@@ -5,6 +5,7 @@
 
 package com.liferay.asset.list.service;
 
+import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.portal.kernel.service.ServiceWrapper;
 
 /**
@@ -52,6 +53,16 @@ public class AssetListEntryAudienceEntryRelServiceWrapper
 	}
 
 	@Override
+	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
+			long assetListEntryId, String audienceEntryERC, boolean active)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _assetListEntryAudienceEntryRelService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntryId, audienceEntryERC, active);
+	}
+
+	@Override
 	public void updatePriorities(long[] assetListEntryAudienceEntryRelIds)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -77,4 +88,4 @@ public class AssetListEntryAudienceEntryRelServiceWrapper
 		_assetListEntryAudienceEntryRelService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1614755991
+// LIFERAY-SERVICE-BUILDER-HASH:253750181

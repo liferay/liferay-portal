@@ -54,15 +54,15 @@ public class AssetListEntryAudienceEntryRelLocalServiceWrapper
 
 	@Override
 	public AssetListEntryAudienceEntryRel addAssetListEntryAudienceEntryRel(
-			long userId, long groupId, long assetListEntryId,
+			long userId, long groupId, boolean active, long assetListEntryId,
 			String audienceEntryERC, int priority, String typeSettings,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				userId, groupId, assetListEntryId, audienceEntryERC, priority,
-				typeSettings, serviceContext);
+				userId, groupId, active, assetListEntryId, audienceEntryERC,
+				priority, typeSettings, serviceContext);
 	}
 
 	@Override
@@ -540,6 +540,16 @@ public class AssetListEntryAudienceEntryRelLocalServiceWrapper
 	}
 
 	@Override
+	public AssetListEntryAudienceEntryRel updateAssetListEntryAudienceEntryRel(
+			long assetListEntryId, String audienceEntryERC, boolean active)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntryId, audienceEntryERC, active);
+	}
+
+	@Override
 	public AssetListEntryAudienceEntryRel
 			updateAssetListEntryAudienceEntryRelTypeSettings(
 				long assetListEntryId, String audienceEntryERC,
@@ -602,4 +612,4 @@ public class AssetListEntryAudienceEntryRelLocalServiceWrapper
 		_assetListEntryAudienceEntryRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1798812728
+// LIFERAY-SERVICE-BUILDER-HASH:1512628587
