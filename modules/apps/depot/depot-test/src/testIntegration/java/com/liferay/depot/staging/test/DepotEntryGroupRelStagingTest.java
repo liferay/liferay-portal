@@ -13,18 +13,37 @@ import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.depot.test.util.DepotStagingTestUtil;
 import com.liferay.depot.test.util.DepotTestUtil;
+import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationParameterMapFactoryUtil;
+import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
+import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
+import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
+import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
+import com.liferay.exportimport.kernel.service.ExportImportLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.RoleConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import java.io.File;
+
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -88,6 +107,9 @@ public class DepotEntryGroupRelStagingTest {
 	@Test
 	public void testDepotEntryGroupRelAfterPublishingConnectedSite()
 		throws Exception {
+
+		_testDepotEntryGroupRelAfterPublishingConnectedSiteWithoutPermissionChecker();
+		_testDepotEntryGroupRelAfterPublishingConnectedSiteWithoutUpdatePermission();
 
 		DepotTestUtil.withLocalStagingEnabled(
 			_liveDepotEntry,
@@ -194,6 +216,8 @@ public class DepotEntryGroupRelStagingTest {
 	@Test
 	public void testDepotEntryGroupRelAfterPublishingModifiedConnection()
 		throws Exception {
+
+		_testDepotEntryGroupRelAfterPublishingModifiedConnectionWithoutUpdatePermission();
 
 		DepotTestUtil.withLocalStagingEnabled(
 			_liveDepotEntry,
@@ -388,16 +412,178 @@ public class DepotEntryGroupRelStagingTest {
 			ServiceContextTestUtil.getServiceContext());
 	}
 
+	private void _testDepotEntryGroupRelAfterPublishingConnectedSiteWithoutPermissionChecker()
+		throws Exception {
+
+		DepotTestUtil.withLocalStagingEnabled(
+			_liveGroup,
+			stagingGroup -> {
+				DepotEntryGroupRel stagingDepotEntryGroupRel =
+					_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+						_liveDepotEntry.getDepotEntryId(),
+						stagingGroup.getGroupId());
+
+				User user = TestPropsValues.getUser();
+
+				ExportImportConfiguration exportImportConfiguration =
+					_exportImportConfigurationLocalService.
+						addDraftExportImportConfiguration(
+							user.getUserId(),
+							ExportImportConfigurationConstants.
+								TYPE_PUBLISH_LAYOUT_LOCAL,
+							ExportImportConfigurationSettingsMapFactoryUtil.
+								buildPublishLayoutLocalSettingsMap(
+									user, stagingGroup.getGroupId(),
+									_liveGroup.getGroupId(), false, new long[0],
+									ExportImportConfigurationParameterMapFactoryUtil.
+										buildFullPublishParameterMap()));
+
+				File file = _exportImportLocalService.exportLayoutsAsFile(
+					exportImportConfiguration);
+
+				try (ContextUserReplace contextUserReplace =
+						new ContextUserReplace(user, null);
+					LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+						"com.liferay.depot.internal.exportimport.data." +
+							"handler.DepotEntryGroupRelStagedModelDataHandler",
+						LoggerTestUtil.WARN)) {
+
+					_exportImportLocalService.importLayouts(
+						exportImportConfiguration, file);
+
+					Assert.assertNull(
+						_depotEntryGroupRelLocalService.
+							fetchDepotEntryGroupRelByUuidAndGroupId(
+								stagingDepotEntryGroupRel.getUuid(),
+								_liveGroup.getGroupId()));
+
+					List<LogEntry> logEntries = logCapture.getLogEntries();
+
+					LogEntry logEntry = logEntries.get(0);
+
+					Assert.assertEquals(
+						StringBundler.concat(
+							"Unable to import \"DepotEntryGroupRel\" for ",
+							"\"DepotEntry\" ",
+							_liveDepotEntry.getDepotEntryId(),
+							" without \"UPDATE\" permission"),
+						logEntry.getMessage());
+
+					Assert.assertEquals(
+						logEntries.toString(), 1, logEntries.size());
+				}
+			});
+	}
+
+	private void _testDepotEntryGroupRelAfterPublishingConnectedSiteWithoutUpdatePermission()
+		throws Exception {
+
+		DepotTestUtil.withLocalStagingEnabled(
+			_liveGroup,
+			stagingGroup -> {
+				DepotEntryGroupRel stagingDepotEntryGroupRel =
+					_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+						_liveDepotEntry.getDepotEntryId(),
+						stagingGroup.getGroupId());
+
+				User user = UserTestUtil.addUser();
+
+				UserTestUtil.addUserGroupRole(
+					user.getUserId(), _liveGroup.getGroupId(),
+					RoleConstants.SITE_ADMINISTRATOR);
+				UserTestUtil.addUserGroupRole(
+					user.getUserId(), stagingGroup.getGroupId(),
+					RoleConstants.SITE_ADMINISTRATOR);
+
+				try (ContextUserReplace contextUserReplace =
+						new ContextUserReplace(user)) {
+
+					DepotStagingTestUtil.publishLayouts(
+						stagingGroup, _liveGroup);
+				}
+
+				Assert.assertNull(
+					_depotEntryGroupRelLocalService.
+						fetchDepotEntryGroupRelByUuidAndGroupId(
+							stagingDepotEntryGroupRel.getUuid(),
+							_liveGroup.getGroupId()));
+
+				DepotStagingTestUtil.publishLayouts(stagingGroup, _liveGroup);
+
+				Assert.assertNotNull(
+					_depotEntryGroupRelLocalService.
+						fetchDepotEntryGroupRelByUuidAndGroupId(
+							stagingDepotEntryGroupRel.getUuid(),
+							_liveGroup.getGroupId()));
+
+				_userLocalService.deleteUser(user);
+			});
+	}
+
+	private void _testDepotEntryGroupRelAfterPublishingModifiedConnectionWithoutUpdatePermission()
+		throws Exception {
+
+		DepotTestUtil.withLocalStagingEnabled(
+			_liveGroup,
+			stagingGroup -> {
+				DepotEntryGroupRel stagingDepotEntryGroupRel =
+					_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+						_liveDepotEntry.getDepotEntryId(),
+						stagingGroup.getGroupId());
+
+				DepotStagingTestUtil.publishLayouts(stagingGroup, _liveGroup);
+
+				_depotEntryGroupRelLocalService.updateSearchable(
+					stagingDepotEntryGroupRel.getDepotEntryGroupRelId(), false);
+
+				User user = UserTestUtil.addUser();
+
+				UserTestUtil.addUserGroupRole(
+					user.getUserId(), _liveGroup.getGroupId(),
+					RoleConstants.SITE_ADMINISTRATOR);
+				UserTestUtil.addUserGroupRole(
+					user.getUserId(), stagingGroup.getGroupId(),
+					RoleConstants.SITE_ADMINISTRATOR);
+
+				try (ContextUserReplace contextUserReplace =
+						new ContextUserReplace(user)) {
+
+					DepotStagingTestUtil.publishLayouts(
+						stagingGroup, _liveGroup);
+				}
+
+				DepotEntryGroupRel liveDepotEntryGroupRel =
+					_depotEntryGroupRelLocalService.
+						getDepotEntryGroupRelByUuidAndGroupId(
+							stagingDepotEntryGroupRel.getUuid(),
+							_liveGroup.getGroupId());
+
+				Assert.assertTrue(liveDepotEntryGroupRel.isSearchable());
+
+				_userLocalService.deleteUser(user);
+			});
+	}
+
 	@Inject
 	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
 
+	@Inject
+	private ExportImportConfigurationLocalService
+		_exportImportConfigurationLocalService;
+
+	@Inject
+	private ExportImportLocalService _exportImportLocalService;
+
 	@DeleteAfterTestRun
 	private DepotEntry _liveDepotEntry;
 
 	@DeleteAfterTestRun
 	private Group _liveGroup;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
