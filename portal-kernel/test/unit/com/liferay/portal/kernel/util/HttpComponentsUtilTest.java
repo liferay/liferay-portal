@@ -43,8 +43,8 @@ public class HttpComponentsUtilTest {
 
 	@Test
 	public void testNormalizePath() {
-		Assert.assertEquals("/a", HttpComponentsUtil.normalizePath("/../a"));
 		Assert.assertEquals("/", HttpComponentsUtil.normalizePath("/x/../.."));
+		Assert.assertEquals("/a", HttpComponentsUtil.normalizePath("/../a"));
 		Assert.assertEquals(
 			"/a", HttpComponentsUtil.normalizePath("/x/../../a"));
 		Assert.assertEquals(
