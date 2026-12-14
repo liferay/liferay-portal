@@ -4,6 +4,9 @@ kind: LiferayEnvironment
 metadata:
     annotations:
         argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+        {{- if .Values.licensing.onlineActivationWorkflow.enabled }}
+        licensing.liferay.com/online-activation-workflow-template: {{ .Values.licensing.onlineActivationWorkflow.workflowTemplateName }}
+        {{- end }}
     labels:
         app: {{ include "liferay.name" . }}
         {{- include "liferay.labels" . | nindent 8 }}
