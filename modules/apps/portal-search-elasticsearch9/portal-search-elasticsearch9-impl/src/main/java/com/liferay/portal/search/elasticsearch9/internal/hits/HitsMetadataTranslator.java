@@ -25,7 +25,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.DocumentBuilder;
 import com.liferay.portal.search.document.DocumentBuilderFactory;
-import com.liferay.portal.search.elasticsearch9.internal.document.FieldsTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.document.FieldsTranslatorUtil;
 import com.liferay.portal.search.elasticsearch9.internal.util.ConversionUtil;
 import com.liferay.portal.search.elasticsearch9.internal.util.JsonpUtil;
 import com.liferay.portal.search.highlight.HighlightField;
@@ -172,15 +172,13 @@ public class HitsMetadataTranslator {
 
 		DocumentBuilder documentBuilder = DocumentBuilderFactory.builder();
 
-		FieldsTranslator fieldsTranslator = new FieldsTranslator();
-
-		fieldsTranslator.translateSource(documentBuilder, hit.source());
+		FieldsTranslatorUtil.translateSource(documentBuilder, hit.source());
 
 		Map<String, JsonData> jsonDatas = hit.fields();
 
-		fieldsTranslator.translateFields(documentBuilder, jsonDatas);
+		FieldsTranslatorUtil.translateFields(documentBuilder, jsonDatas);
 
-		fieldsTranslator.populateAlternateUID(
+		FieldsTranslatorUtil.populateAlternateUID(
 			alternateUidFieldName, documentBuilder, jsonDatas);
 
 		return documentBuilder.build();
