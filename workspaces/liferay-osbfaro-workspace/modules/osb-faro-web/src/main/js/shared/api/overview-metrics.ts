@@ -1,6 +1,4 @@
-import * as mock from 'shared/api/overview-metrics-mock';
 import sendRequest from 'shared/util/request';
-import {ENABLE_LIFECYCLE_METRICS_MOCK_DATA} from 'shared/util/feature-flags';
 import {OverviewMetricKey, OverviewMetricSource} from 'lifecycle/utils/types';
 
 export interface IOverviewMetricLifecycle {
@@ -80,64 +78,44 @@ const getOverviewMetricsPath = (groupId: string) =>
 // The engine returns every metric of the property at once. The frontend
 // searches and sorts them, because the suggested metrics are translated here.
 
-export const fetchOverviewMetrics = async ({
+export const fetchOverviewMetrics = ({
 	channelId,
 	groupId,
-}: IFetchOverviewMetrics): Promise<IOverviewMetricDefinition[]> => {
-	if (ENABLE_LIFECYCLE_METRICS_MOCK_DATA) {
-		return mock.fetchAll();
-	}
-
-	return sendRequest({
+}: IFetchOverviewMetrics): Promise<IOverviewMetricDefinition[]> =>
+	sendRequest({
 		data: {channelId},
 		method: 'GET',
 		path: getOverviewMetricsPath(groupId),
 	}).then(({items}) => items);
-};
 
 export const createOverviewMetric = ({
 	channelId,
 	draft,
 	groupId,
-}: ICreateOverviewMetric): Promise<IOverviewMetricDefinition> => {
-	if (ENABLE_LIFECYCLE_METRICS_MOCK_DATA) {
-		return mock.create(draft);
-	}
-
-	return sendRequest({
+}: ICreateOverviewMetric): Promise<IOverviewMetricDefinition> =>
+	sendRequest({
 		data: {accountLifecycleMetric: buildOverviewMetricPayload(draft)},
 		method: 'POST',
 		path: `${getOverviewMetricsPath(groupId)}?channelId=${channelId}`,
 	});
-};
 
 export const updateOverviewMetric = ({
 	draft,
 	groupId,
-}: IUpdateOverviewMetric): Promise<IOverviewMetricDefinition> => {
-	if (ENABLE_LIFECYCLE_METRICS_MOCK_DATA) {
-		return mock.update(draft);
-	}
-
-	return sendRequest({
+}: IUpdateOverviewMetric): Promise<IOverviewMetricDefinition> =>
+	sendRequest({
 		data: {accountLifecycleMetric: buildOverviewMetricPayload(draft)},
 		method: 'PUT',
 		path: `${getOverviewMetricsPath(groupId)}/${draft.id}`,
 	});
-};
 
 export const deleteOverviewMetric = ({
 	groupId,
 	metricId,
 	replacementMetricId,
-}: IDeleteOverviewMetric): Promise<unknown> => {
-	if (ENABLE_LIFECYCLE_METRICS_MOCK_DATA) {
-		return mock.remove(metricId, replacementMetricId);
-	}
-
-	return sendRequest({
+}: IDeleteOverviewMetric): Promise<unknown> =>
+	sendRequest({
 		data: {replacementMetricId},
 		method: 'DELETE',
 		path: `${getOverviewMetricsPath(groupId)}/${metricId}`,
 	});
-};
