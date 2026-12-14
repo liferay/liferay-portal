@@ -27,6 +27,8 @@ public class Cart {
 	}
 
 	public Cart(String[] errorMessages) {
+		this(null, 0, null, null, false, null);
+
 		_errorMessages = errorMessages;
 
 		_success = false;
@@ -72,13 +74,13 @@ public class Cart {
 		_success = success;
 	}
 
-	private String _detailsUrl;
+	private final String _detailsUrl;
 	private String[] _errorMessages;
-	private long _orderId;
-	private OrderStatusInfo _orderStatusInfo;
-	private List<Product> _products;
+	private final long _orderId;
+	private final OrderStatusInfo _orderStatusInfo;
+	private final List<Product> _products;
 	private boolean _success;
-	private Summary _summary;
-	private boolean _valid;
+	private final Summary _summary;
+	private final boolean _valid;
 
 }

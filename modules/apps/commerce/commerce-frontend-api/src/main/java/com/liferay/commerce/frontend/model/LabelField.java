@@ -11,7 +11,7 @@ package com.liferay.commerce.frontend.model;
 public class LabelField {
 
 	public LabelField(String label) {
-		_label = label;
+		this(null, label);
 	}
 
 	public LabelField(String displayStyle, String label) {
@@ -27,7 +27,7 @@ public class LabelField {
 		return _label;
 	}
 
-	private String _displayStyle;
+	private final String _displayStyle;
 	private final String _label;
 
 }

@@ -17,6 +17,8 @@ public class Coupon {
 	}
 
 	public Coupon(String[] errorMessages) {
+		this((String)null);
+
 		_errorMessages = errorMessages;
 
 		_success = false;
@@ -42,7 +44,7 @@ public class Coupon {
 		_success = success;
 	}
 
-	private String _couponCode;
+	private final String _couponCode;
 	private String[] _errorMessages;
 	private boolean _success;
 

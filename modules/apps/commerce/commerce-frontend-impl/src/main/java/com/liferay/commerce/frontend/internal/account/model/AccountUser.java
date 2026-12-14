@@ -22,6 +22,8 @@ public class AccountUser {
 	}
 
 	public AccountUser(String[] errorMessages) {
+		this(0, null, null, null);
+
 		_errorMessages = errorMessages;
 
 		_success = false;
@@ -59,11 +61,11 @@ public class AccountUser {
 		_success = success;
 	}
 
-	private String _email;
+	private final String _email;
 	private String[] _errorMessages;
-	private String _name;
+	private final String _name;
 	private boolean _success;
-	private String _thumbnail;
-	private long _userId;
+	private final String _thumbnail;
+	private final long _userId;
 
 }

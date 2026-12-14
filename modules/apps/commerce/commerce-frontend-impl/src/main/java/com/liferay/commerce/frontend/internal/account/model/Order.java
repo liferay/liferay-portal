@@ -14,18 +14,17 @@ public class Order {
 		long id, long accountId, String accountName, String purchaseOrderNumber,
 		String lastEdit, String status, String addOrderLink) {
 
-		_id = id;
-		_accountId = accountId;
+		this(
+			accountId, addOrderLink, id, lastEdit, purchaseOrderNumber, status);
+
 		_accountName = accountName;
-		_purchaseOrderNumber = purchaseOrderNumber;
-		_lastEdit = lastEdit;
-		_status = status;
-		_addOrderLink = addOrderLink;
 
 		_success = true;
 	}
 
 	public Order(String[] errorMessages) {
+		this(0, null, 0, null, null, null);
+
 		_errorMessages = errorMessages;
 
 		_success = false;
@@ -79,14 +78,26 @@ public class Order {
 		_success = success;
 	}
 
-	private long _accountId;
+	private Order(
+		long accountId, String addOrderLink, long id, String lastEdit,
+		String purchaseOrderNumber, String status) {
+
+		_accountId = accountId;
+		_addOrderLink = addOrderLink;
+		_id = id;
+		_lastEdit = lastEdit;
+		_purchaseOrderNumber = purchaseOrderNumber;
+		_status = status;
+	}
+
+	private final long _accountId;
 	private String _accountName;
-	private String _addOrderLink;
+	private final String _addOrderLink;
 	private String[] _errorMessages;
-	private long _id;
-	private String _lastEdit;
-	private String _purchaseOrderNumber;
-	private String _status;
+	private final long _id;
+	private final String _lastEdit;
+	private final String _purchaseOrderNumber;
+	private final String _status;
 	private boolean _success;
 
 }

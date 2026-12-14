@@ -18,7 +18,7 @@ import java.util.Date;
 public class CPSkuImpl implements CPSku {
 
 	public CPSkuImpl(CPInstance cpInstance) {
-		_cpInstance = cpInstance;
+		this(cpInstance, null, null);
 	}
 
 	public CPSkuImpl(
@@ -108,7 +108,7 @@ public class CPSkuImpl implements CPSku {
 	}
 
 	private final CPInstance _cpInstance;
-	private BigDecimal _price;
-	private BigDecimal _promoPrice;
+	private final BigDecimal _price;
+	private final BigDecimal _promoPrice;
 
 }

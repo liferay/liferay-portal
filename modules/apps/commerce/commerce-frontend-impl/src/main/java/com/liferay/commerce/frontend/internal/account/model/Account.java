@@ -19,6 +19,8 @@ public class Account {
 	}
 
 	public Account(String[] errorMessages) {
+		this(null, null, null);
+
 		_errorMessages = errorMessages;
 
 		_success = false;
@@ -52,10 +54,10 @@ public class Account {
 		_success = success;
 	}
 
-	private String _accountId;
+	private final String _accountId;
 	private String[] _errorMessages;
-	private String _name;
+	private final String _name;
 	private boolean _success;
-	private String _thumbnail;
+	private final String _thumbnail;
 
 }

@@ -22,20 +22,14 @@ public class ProductDTOConverterContext extends DefaultDTOConverterContext {
 		CommerceContext commerceContext, CPCatalogEntry cpCatalogEntry,
 		Object id, Locale locale) {
 
-		super(false, new HashMap<>(), null, id, locale, null, null);
-
-		_commerceContext = commerceContext;
-		_cpCatalogEntry = cpCatalogEntry;
+		this(commerceContext, cpCatalogEntry, null, id, locale);
 	}
 
 	public ProductDTOConverterContext(
 		CommerceContext commerceContext, CPDefinition cpDefinition, Object id,
 		Locale locale) {
 
-		super(false, new HashMap<>(), null, id, locale, null, null);
-
-		_commerceContext = commerceContext;
-		_cpDefinition = cpDefinition;
+		this(commerceContext, null, cpDefinition, id, locale);
 	}
 
 	public CPCatalogEntry getCPCatalogEntry() {
@@ -50,8 +44,19 @@ public class ProductDTOConverterContext extends DefaultDTOConverterContext {
 		return _commerceContext;
 	}
 
+	private ProductDTOConverterContext(
+		CommerceContext commerceContext, CPCatalogEntry cpCatalogEntry,
+		CPDefinition cpDefinition, Object id, Locale locale) {
+
+		super(false, new HashMap<>(), null, id, locale, null, null);
+
+		_commerceContext = commerceContext;
+		_cpCatalogEntry = cpCatalogEntry;
+		_cpDefinition = cpDefinition;
+	}
+
 	private final CommerceContext _commerceContext;
-	private CPCatalogEntry _cpCatalogEntry;
-	private CPDefinition _cpDefinition;
+	private final CPCatalogEntry _cpCatalogEntry;
+	private final CPDefinition _cpDefinition;
 
 }
