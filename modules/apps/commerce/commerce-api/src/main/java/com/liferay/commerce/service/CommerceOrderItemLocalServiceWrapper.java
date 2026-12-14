@@ -660,15 +660,6 @@ public class CommerceOrderItemLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List<com.liferay.commerce.model.CommerceOrderItem>
-		getSupplierCommerceOrderItems(
-			long customerCommerceOrderItemId, int start, int end) {
-
-		return _commerceOrderItemLocalService.getSupplierCommerceOrderItems(
-			customerCommerceOrderItemId, start, end);
-	}
-
-	@Override
 	public com.liferay.commerce.model.CommerceOrderItem importCommerceOrderItem(
 			long userId, String externalReferenceCode, long commerceOrderItemId,
 			long commerceOrderId, long cpInstanceId,
@@ -999,4 +990,4 @@ public class CommerceOrderItemLocalServiceWrapper
 	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:636676997
+// LIFERAY-SERVICE-BUILDER-HASH:-1522028368

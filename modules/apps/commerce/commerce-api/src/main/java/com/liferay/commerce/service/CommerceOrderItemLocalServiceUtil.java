@@ -559,13 +559,6 @@ public class CommerceOrderItemLocalServiceUtil {
 		return getService().getSupplierCommerceOrderIdsCount(commerceOrderId);
 	}
 
-	public static List<CommerceOrderItem> getSupplierCommerceOrderItems(
-		long customerCommerceOrderItemId, int start, int end) {
-
-		return getService().getSupplierCommerceOrderItems(
-			customerCommerceOrderItemId, start, end);
-	}
-
 	public static CommerceOrderItem importCommerceOrderItem(
 			long userId, String externalReferenceCode, long commerceOrderItemId,
 			long commerceOrderId, long cpInstanceId,
@@ -850,4 +843,4 @@ public class CommerceOrderItemLocalServiceUtil {
 			CommerceOrderItemLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1754747544
+// LIFERAY-SERVICE-BUILDER-HASH:1016757843

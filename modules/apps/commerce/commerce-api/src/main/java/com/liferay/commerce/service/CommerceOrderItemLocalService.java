@@ -433,10 +433,6 @@ public interface CommerceOrderItemLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getSupplierCommerceOrderIdsCount(long commerceOrderId);
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceOrderItem> getSupplierCommerceOrderItems(
-		long customerCommerceOrderItemId, int start, int end);
-
 	@Indexable(type = IndexableType.REINDEX)
 	public CommerceOrderItem importCommerceOrderItem(
 			long userId, String externalReferenceCode, long commerceOrderItemId,
@@ -597,4 +593,4 @@ public interface CommerceOrderItemLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:913909076
+// LIFERAY-SERVICE-BUILDER-HASH:-706101780
