@@ -803,6 +803,7 @@ public class StringUtilTest {
 
 	@Test
 	public void testStripParentheticalSuffixInteger() {
+		Assert.assertEquals("(2)", StringUtil.stripParentheticalSuffix("(2)"));
 		Assert.assertEquals(
 			"Hello World",
 			StringUtil.stripParentheticalSuffix("Hello World (2)"));
@@ -819,6 +820,8 @@ public class StringUtilTest {
 
 	@Test
 	public void testStripParentheticalSuffixString() {
+		Assert.assertEquals(
+			"(World)", StringUtil.stripParentheticalSuffix("(World)"));
 		Assert.assertEquals(
 			"Hello", StringUtil.stripParentheticalSuffix("Hello (World)"));
 		Assert.assertEquals(
