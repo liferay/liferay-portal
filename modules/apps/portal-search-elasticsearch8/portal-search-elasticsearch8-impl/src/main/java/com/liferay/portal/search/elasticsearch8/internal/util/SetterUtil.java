@@ -11,7 +11,7 @@ import co.elastic.clients.json.JsonData;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.script.Script;
 
 import java.util.Arrays;
@@ -152,7 +152,7 @@ public class SetterUtil {
 		Script script) {
 
 		if (script != null) {
-			consumer.accept(scriptTranslator.translate(script));
+			consumer.accept(ScriptTranslatorUtil.translate(script));
 		}
 	}
 
@@ -163,8 +163,5 @@ public class SetterUtil {
 			consumer.accept(String.valueOf(value));
 		}
 	}
-
-	protected static final ScriptTranslator scriptTranslator =
-		new ScriptTranslator();
 
 }

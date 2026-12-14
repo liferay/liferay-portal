@@ -14,7 +14,7 @@ import co.elastic.clients.elasticsearch.core.UpdateByQueryResponse;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.elasticsearch8.internal.legacy.query.ElasticsearchQueryVisitor;
-import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.engine.adapter.document.UpdateByQueryDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.UpdateByQueryDocumentResponse;
 import com.liferay.portal.search.script.Script;
@@ -84,7 +84,7 @@ public class UpdateByQueryDocumentRequestExecutor {
 		Script script = _getScript(updateByQueryDocumentRequest);
 
 		if (script != null) {
-			builder.script(_scriptTranslator.translate(script));
+			builder.script(ScriptTranslatorUtil.translate(script));
 		}
 
 		return builder.build();
@@ -149,6 +149,5 @@ public class UpdateByQueryDocumentRequestExecutor {
 	}
 
 	private final ElasticsearchClientResolver _elasticsearchClientResolver;
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }

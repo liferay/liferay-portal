@@ -13,7 +13,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.FunctionScore.Builder.C
 import co.elastic.clients.elasticsearch._types.query_dsl.FunctionScoreBuilders;
 import co.elastic.clients.elasticsearch._types.query_dsl.UntypedDecayFunction;
 
-import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.util.SetterUtil;
 import com.liferay.portal.search.query.MultiValueMode;
 import com.liferay.portal.search.query.function.score.ExponentialDecayScoreFunction;
@@ -249,7 +249,7 @@ public class ElasticsearchScoreFunctionTranslator
 				FunctionScoreBuilders.scriptScore();
 
 		scriptScoreFunctionBuilder.script(
-			_scriptTranslator.translate(scriptScoreFunction.getScript()));
+			ScriptTranslatorUtil.translate(scriptScoreFunction.getScript()));
 
 		SetterUtil.setNotNullFloatAsDouble(
 			functionScoreBuilder::weight, scriptScoreFunction.getWeight());
@@ -329,7 +329,5 @@ public class ElasticsearchScoreFunctionTranslator
 		throw new IllegalArgumentException(
 			"Invalid multi value mode " + multiValueMode);
 	}
-
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }

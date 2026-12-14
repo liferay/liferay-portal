@@ -89,7 +89,7 @@ import com.liferay.portal.search.aggregation.pipeline.PipelineAggregation;
 import com.liferay.portal.search.elasticsearch8.internal.geolocation.GeoTranslator;
 import com.liferay.portal.search.elasticsearch8.internal.highlight.HighlightTranslator;
 import com.liferay.portal.search.elasticsearch8.internal.query.ElasticsearchQueryVisitor;
-import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.sort.ElasticsearchSortFieldTranslator;
 import com.liferay.portal.search.elasticsearch8.internal.util.ConversionUtil;
 import com.liferay.portal.search.elasticsearch8.internal.util.ElasticsearchStringUtil;
@@ -1385,7 +1385,8 @@ public class ElasticsearchAggregationVisitor
 						elasticsearchScriptField.ignoreFailure(
 							scriptField.isIgnoreFailure()
 						).script(
-							scriptTranslator.translate(scriptField.getScript())
+							ScriptTranslatorUtil.translate(
+								scriptField.getScript())
 						))));
 
 		SetterUtil.setNotNullInteger(
@@ -1589,8 +1590,6 @@ public class ElasticsearchAggregationVisitor
 		throw new IllegalArgumentException("Invalid value type " + valueType);
 	}
 
-	protected final ScriptTranslator scriptTranslator = new ScriptTranslator();
-
 	private ElasticsearchAggregationVisitor() {
 	}
 
@@ -1627,7 +1626,7 @@ public class ElasticsearchAggregationVisitor
 		}
 
 		if (script != null) {
-			builder.script(scriptTranslator.translate(script));
+			builder.script(ScriptTranslatorUtil.translate(script));
 		}
 
 		return builder.build();
@@ -1773,7 +1772,7 @@ public class ElasticsearchAggregationVisitor
 
 		return ScriptedHeuristic.of(
 			scriptedHeuristic -> scriptedHeuristic.script(
-				scriptTranslator.translate(
+				ScriptTranslatorUtil.translate(
 					scriptSignificanceHeuristic.getScript())));
 	}
 
