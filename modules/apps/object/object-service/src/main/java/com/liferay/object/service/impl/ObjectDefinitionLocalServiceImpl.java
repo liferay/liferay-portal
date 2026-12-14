@@ -2250,6 +2250,16 @@ public class ObjectDefinitionLocalServiceImpl
 		return atomicInteger.get();
 	}
 
+	private List<ObjectFieldSetting> _getObjectFieldSettings() {
+		return Collections.singletonList(
+			new ObjectFieldSettingBuilder(
+			).name(
+				ObjectFieldSettingConstants.NAME_TIME_STORAGE
+			).value(
+				ObjectFieldSettingConstants.VALUE_CONVERT_TO_UTC
+			).build());
+	}
+
 	private long _getObjectFolderId(long companyId, long objectFolderId)
 		throws PortalException {
 
@@ -2304,16 +2314,6 @@ public class ObjectDefinitionLocalServiceImpl
 		}
 
 		return "c_" + pkObjectFieldName;
-	}
-
-	private List<ObjectFieldSetting> _getObjectFieldSettings() {
-		return Collections.singletonList(
-			new ObjectFieldSettingBuilder(
-			).name(
-				ObjectFieldSettingConstants.NAME_TIME_STORAGE
-			).value(
-				ObjectFieldSettingConstants.VALUE_CONVERT_TO_UTC
-			).build());
 	}
 
 	private String _getUniqueClassName(
