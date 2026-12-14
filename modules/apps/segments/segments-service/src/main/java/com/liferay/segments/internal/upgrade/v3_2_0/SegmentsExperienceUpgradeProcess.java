@@ -8,8 +8,8 @@ package com.liferay.segments.internal.upgrade.v3_2_0;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.sql.PreparedStatement;
@@ -24,12 +24,6 @@ import java.util.Map;
  * @author Eudaldo Alonso
  */
 public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
-
-	public SegmentsExperienceUpgradeProcess(
-		LayoutLocalService layoutLocalService) {
-
-		_layoutLocalService = layoutLocalService;
-	}
 
 	@Override
 	protected void doUpgrade() throws Exception {
@@ -62,14 +56,15 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			Map<Long, Long> draftLayoutSegmentsExperienceIds = new HashMap<>();
 
 			while (resultSet.next()) {
-				Layout draftLayout = _fetchDraftLayout(
-					resultSet.getLong("plid"));
+				long ctCollectionId = resultSet.getLong("ctCollectionId");
 
-				if (draftLayout == null) {
+				long draftLayoutPlid = _getDraftLayoutPlid(
+					ctCollectionId, resultSet.getLong("plid"));
+
+				if (draftLayoutPlid == 0) {
 					continue;
 				}
 
-				long ctCollectionId = resultSet.getLong("ctCollectionId");
 				long groupId = resultSet.getLong("groupId");
 				long segmentsExperienceId = resultSet.getLong(
 					"segmentsExperienceId");
@@ -79,7 +74,7 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 				long draftLayoutSegmentsExperienceId =
 					_getDraftLayoutSegmentsExperienceId(
 						ctCollectionId, groupId, segmentsExperienceKey,
-						draftLayout.getPlid());
+						draftLayoutPlid);
 
 				if (draftLayoutSegmentsExperienceId == 0) {
 					draftLayoutSegmentsExperienceId =
@@ -114,7 +109,7 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 					preparedStatement2.setLong(
 						12, resultSet.getLong("segmentsEntryId"));
 					preparedStatement2.setString(13, segmentsExperienceKey);
-					preparedStatement2.setLong(14, draftLayout.getPlid());
+					preparedStatement2.setLong(14, draftLayoutPlid);
 					preparedStatement2.setString(
 						15, resultSet.getString("name"));
 					preparedStatement2.setLong(
@@ -137,7 +132,7 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 				segmentsExperienceIdsList.add(
 					new long[] {
 						ctCollectionId, groupId, segmentsExperienceId,
-						draftLayoutSegmentsExperienceId, draftLayout.getPlid()
+						draftLayoutSegmentsExperienceId, draftLayoutPlid
 					});
 			}
 
@@ -147,14 +142,28 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		return segmentsExperienceIdsList;
 	}
 
-	private Layout _fetchDraftLayout(long plid) {
-		Layout layout = _layoutLocalService.fetchLayout(plid);
+	private long _getDraftLayoutPlid(long ctCollectionId, long plid)
+		throws Exception {
 
-		if (layout == null) {
-			return null;
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				StringBundler.concat(
+					"select plid from Layout where (ctCollectionId = 0 or ",
+					"ctCollectionId = ?) and classNameId = ? and classPK = ",
+					"?"))) {
+
+			preparedStatement.setLong(1, ctCollectionId);
+			preparedStatement.setLong(
+				2, PortalUtil.getClassNameId(Layout.class));
+			preparedStatement.setLong(3, plid);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				if (resultSet.next()) {
+					return resultSet.getLong("plid");
+				}
+
+				return 0;
+			}
 		}
-
-		return layout.fetchDraftLayout();
 	}
 
 	private long _getDraftLayoutSegmentsExperienceId(
@@ -361,7 +370,5 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			preparedStatement4.executeBatch();
 		}
 	}
-
-	private final LayoutLocalService _layoutLocalService;
 
 }
