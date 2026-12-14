@@ -6,8 +6,8 @@
 package com.liferay.antivirus.async.store.internal.scheduler;
 
 import com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncConstants;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationNames;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncConstants;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncDestinationNames;
 import com.liferay.antivirus.async.store.internal.event.AntivirusAsyncEventListenerManager;
 import com.liferay.antivirus.async.store.internal.util.AntivirusAsyncUtil;
 import com.liferay.document.library.kernel.antivirus.AntivirusScannerUtil;

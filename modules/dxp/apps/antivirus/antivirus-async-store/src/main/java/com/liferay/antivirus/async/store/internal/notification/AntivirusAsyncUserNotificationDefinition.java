@@ -5,7 +5,7 @@
 
 package com.liferay.antivirus.async.store.internal.notification;
 
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncPortletKeys;
 import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationDeliveryType;

@@ -5,7 +5,7 @@
 
 package com.liferay.antivirus.async.store.internal.notification;
 
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncPortletKeys;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;

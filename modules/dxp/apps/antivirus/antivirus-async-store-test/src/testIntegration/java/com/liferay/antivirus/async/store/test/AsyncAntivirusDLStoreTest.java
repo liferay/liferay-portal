@@ -6,7 +6,6 @@
 package com.liferay.antivirus.async.store.test;
 
 import com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationNames;
 import com.liferay.antivirus.async.store.event.AntivirusAsyncEvent;
 import com.liferay.antivirus.async.store.event.AntivirusAsyncEventListener;
 import com.liferay.antivirus.async.store.jmx.AntivirusAsyncStatisticsManagerMBean;
@@ -159,7 +158,7 @@ public class AsyncAntivirusDLStoreTest {
 			"0 0/1 * * * ?", 1, true,
 			() -> {
 				_messageBus.sendMessage(
-					AntivirusAsyncDestinationNames.ANTIVIRUS,
+					"liferay/antivirus",
 					new Message() {
 						{
 							put("companyId", 0);
@@ -771,7 +770,7 @@ public class AsyncAntivirusDLStoreTest {
 
 	private SafeCloseable _sync() {
 		Destination destination = MessageBusUtil.getDestination(
-			AntivirusAsyncDestinationNames.ANTIVIRUS);
+			"liferay/antivirus");
 
 		Object originalNoticeableThreadPoolExecutor =
 			ReflectionTestUtil.getAndSetFieldValue(

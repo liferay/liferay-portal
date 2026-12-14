@@ -5,7 +5,7 @@
 
 package com.liferay.antivirus.async.store.internal.upgrade.v1_0_0;
 
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncConstants;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncConstants;
 import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
 import com.liferay.portal.kernel.scheduler.StorageType;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;

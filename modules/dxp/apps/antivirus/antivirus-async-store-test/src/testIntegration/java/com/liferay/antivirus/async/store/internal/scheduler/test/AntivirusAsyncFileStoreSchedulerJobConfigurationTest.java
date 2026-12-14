@@ -6,7 +6,6 @@
 package com.liferay.antivirus.async.store.internal.scheduler.test;
 
 import com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationNames;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.antivirus.AntivirusScanner;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -211,7 +210,7 @@ public class AntivirusAsyncFileStoreSchedulerJobConfigurationTest {
 			_bundleContext.registerService(
 				MessageListener.class, testMessageListener,
 				HashMapDictionaryBuilder.<String, Object>put(
-					"destination.name", AntivirusAsyncDestinationNames.ANTIVIRUS
+					"destination.name", "liferay/antivirus"
 				).put(
 					"service.ranking", Integer.MAX_VALUE
 				).build());

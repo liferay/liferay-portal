@@ -6,10 +6,10 @@
 package com.liferay.antivirus.async.store.internal.messaging;
 
 import com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncConstants;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationNames;
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
 import com.liferay.antivirus.async.store.internal.AntivirusAsyncDLStore;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncConstants;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncDestinationNames;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncPortletKeys;
 import com.liferay.antivirus.async.store.internal.event.AntivirusAsyncEventListenerManager;
 import com.liferay.antivirus.async.store.internal.retry.AntivirusAsyncRetryScheduler;
 import com.liferay.antivirus.async.store.internal.util.AntivirusAsyncUtil;

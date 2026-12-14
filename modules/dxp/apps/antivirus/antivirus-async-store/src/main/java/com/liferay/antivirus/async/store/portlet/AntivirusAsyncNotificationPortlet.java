@@ -5,7 +5,7 @@
 
 package com.liferay.antivirus.async.store.portlet;
 
-import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
+import com.liferay.antivirus.async.store.internal.constants.AntivirusAsyncPortletKeys;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 
 import jakarta.portlet.Portlet;
