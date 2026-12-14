@@ -54,8 +54,7 @@ public class PicklistObjectFieldFilterStrategy
 				_objectField.getListTypeDefinitionId());
 
 		return new ListTypeEntrySelectionFDSFilter(
-			StringUtil.equals(
-				_objectField.getBusinessType(),
+			_objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST),
 			_objectField.getName(), listTypeDefinition.getName(locale),
 			_objectField.getListTypeDefinitionId(), parse());

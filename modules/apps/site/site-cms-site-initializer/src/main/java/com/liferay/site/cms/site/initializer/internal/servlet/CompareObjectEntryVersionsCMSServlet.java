@@ -208,8 +208,8 @@ public class CompareObjectEntryVersionsCMSServlet extends BaseCMSServlet {
 			return false;
 		}
 
-		if (ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT.equals(
-				objectField.getBusinessType())) {
+		if (objectField.compareBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			return Validator.isNotNull(displayValue);
 		}

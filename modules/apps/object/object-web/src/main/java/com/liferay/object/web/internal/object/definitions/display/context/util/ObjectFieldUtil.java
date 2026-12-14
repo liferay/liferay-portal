@@ -12,7 +12,6 @@ import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.model.ObjectField;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 
 /**
  * @author Feliphe Marinho
@@ -49,8 +48,7 @@ public class ObjectFieldUtil {
 		).put(
 			"listTypeDefinitionExternalReferenceCode",
 			() -> {
-				if (!StringUtil.equals(
-						objectField.getBusinessType(),
+				if (!objectField.compareBusinessType(
 						ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 					return null;

@@ -61,8 +61,7 @@ public class CMSFileTypeUtil {
 			objectDefinition.getObjectDefinitionId(), "file");
 
 		if ((objectField != null) && objectField.isSystem() &&
-			Objects.equals(
-				objectField.getBusinessType(),
+			objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			return true;

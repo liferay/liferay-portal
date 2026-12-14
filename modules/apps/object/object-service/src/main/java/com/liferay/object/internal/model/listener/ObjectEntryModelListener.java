@@ -379,8 +379,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 			return null;
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE)) {
 
 			ObjectFieldBusinessType assigneeObjectFieldBusinessType =
@@ -404,8 +403,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 				}
 			}
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			long dlFileEntryId = GetterUtil.getLong(value);
@@ -428,8 +426,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 				}
 			}
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LOCATION)) {
 
 			ObjectFieldBusinessType locationObjectFieldBusinessType =
@@ -453,8 +450,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 				}
 			}
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 			String key = GetterUtil.getString(value);
@@ -476,8 +472,7 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 				}
 			}
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			long objectEntryId = GetterUtil.getLong(value);

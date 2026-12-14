@@ -25,105 +25,86 @@ import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.model.ObjectField;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 
-import java.util.Objects;
-
 /**
  * @author Eudaldo Alonso
  */
 public class ObjectFieldInfoFieldTypeUtil {
 
 	public static InfoFieldType getInfoFieldType(ObjectField objectField) {
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE)) {
 
 			return AssigneeInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			return FileInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_BOOLEAN)) {
 
 			return BooleanInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_DATE)) {
 
 			return DateInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_DATE_TIME)) {
 
 			return DateTimeInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_DECIMAL) ||
-				 Objects.equals(
-					 objectField.getBusinessType(),
+				 objectField.compareBusinessType(
 					 ObjectFieldConstants.BUSINESS_TYPE_INTEGER) ||
-				 Objects.equals(
-					 objectField.getBusinessType(),
+				 objectField.compareBusinessType(
 					 ObjectFieldConstants.BUSINESS_TYPE_LONG_INTEGER) ||
-				 Objects.equals(
-					 objectField.getBusinessType(),
+				 objectField.compareBusinessType(
 					 ObjectFieldConstants.BUSINESS_TYPE_PRECISION_DECIMAL)) {
 
 			return NumberInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_EMAIL_ADDRESS)) {
 
 			return EmailInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LOCATION) &&
 				 FeatureFlagManagerUtil.isEnabled(
 					 objectField.getCompanyId(), "LPD-70668")) {
 
 			return LocationInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT)) {
 
 			return LongTextInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
 
 			return PicklistMultiselectInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PHONE_NUMBER)) {
 
 			return PhoneNumberInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 			return PicklistSelectInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			return RelationshipInfoFieldType.INSTANCE;
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT)) {
 
 			return HTMLInfoFieldType.INSTANCE;

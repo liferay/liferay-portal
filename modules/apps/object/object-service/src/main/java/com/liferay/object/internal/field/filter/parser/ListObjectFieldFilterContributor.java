@@ -95,12 +95,10 @@ public class ListObjectFieldFilterContributor
 		ObjectField objectField = _objectFieldLocalService.fetchObjectField(
 			objectDefinitionId, objectViewFilterColumn.getObjectFieldName());
 
-		if (Objects.equals(
-				ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST,
-				objectField.getBusinessType()) ||
-			Objects.equals(
-				ObjectFieldConstants.BUSINESS_TYPE_PICKLIST,
-				objectField.getBusinessType())) {
+		if (objectField.compareBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST) ||
+			objectField.compareBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 			return new PicklistObjectFieldFilterStrategy(
 				locale, objectField.getListTypeDefinitionId(),

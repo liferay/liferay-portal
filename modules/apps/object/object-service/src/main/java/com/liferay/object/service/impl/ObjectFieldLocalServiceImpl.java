@@ -749,8 +749,7 @@ public class ObjectFieldLocalServiceImpl
 		ObjectField objectField = objectFieldPersistence.findByPrimaryKey(
 			objectFieldId);
 
-		if (StringUtil.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			_validateObjectRelationshipDeletionType(objectFieldId, required);
@@ -1301,8 +1300,7 @@ public class ObjectFieldLocalServiceImpl
 					objectDefinition.getShortName(), objectField.getName());
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			if (objectDefinition.isApproved()) {
@@ -1503,8 +1501,7 @@ public class ObjectFieldLocalServiceImpl
 		long objectDefinitionId, String relationshipIdName) {
 
 		for (ObjectField objectField : getObjectFields(objectDefinitionId)) {
-			if (StringUtil.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP) &&
 				StringUtil.endsWith(
 					objectField.getName(),

@@ -56,16 +56,14 @@ public class ColumnDescriptorProviderImpl implements ColumnDescriptorProvider {
 		ObjectField objectField = _objectFieldLocalService.getObjectField(
 			objectDefinition.getObjectDefinitionId(), fieldName);
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			return _getAttachmentColumnDescriptors(
 				fieldName, index, propertiesObjectValuePair);
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
 
 			return _getMultiselectPicklistColumnDescriptors(
@@ -73,8 +71,7 @@ public class ColumnDescriptorProviderImpl implements ColumnDescriptorProvider {
 				propertiesObjectValuePair);
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 			return _getPicklistColumnDescriptors(

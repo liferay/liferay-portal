@@ -48,7 +48,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Marco Leo
@@ -88,8 +87,7 @@ public class ObjectDefinitionsFieldsDisplayContext
 
 	public List<Map<String, String>> getCountries(ObjectField objectField) {
 		if ((objectField == null) ||
-			!Objects.equals(
-				objectField.getBusinessType(),
+			!objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_PHONE_NUMBER)) {
 
 			return Collections.emptyList();

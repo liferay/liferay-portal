@@ -241,8 +241,7 @@ public class ObjectEntryModelDocumentContributor
 			return;
 		}
 
-		if (StringUtil.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE) &&
 			(fieldValue instanceof Map)) {
 
@@ -274,8 +273,7 @@ public class ObjectEntryModelDocumentContributor
 				}
 			}
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			long fileEntryId = GetterUtil.getLong(fieldValue);
@@ -297,8 +295,7 @@ public class ObjectEntryModelDocumentContributor
 
 			fieldValue = _getFileName(fileEntryId, objectDefinition);
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LOCATION) &&
 				 (fieldValue instanceof Map)) {
 
@@ -318,15 +315,13 @@ public class ObjectEntryModelDocumentContributor
 
 			fieldValue = address;
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT)) {
 
 			fieldValue = HtmlParserUtil.extractText(
 				GetterUtil.getString(fieldValue));
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
 
 			String valueString = null;
@@ -352,8 +347,7 @@ public class ObjectEntryModelDocumentContributor
 
 			fieldValue = valueString;
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST) &&
 				 (fieldValue instanceof ListEntry)) {
 
@@ -361,8 +355,7 @@ public class ObjectEntryModelDocumentContributor
 
 			fieldValue = listEntry.getKey();
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PRECISION_DECIMAL)) {
 
 			fieldValue = BigDecimalUtil.stripTrailingZeros(
@@ -524,8 +517,7 @@ public class ObjectEntryModelDocumentContributor
 			values = objectEntry.getIndexedValues();
 
 			for (ObjectField objectField : nestedIndexedObjectFields) {
-				if (StringUtil.equals(
-						objectField.getBusinessType(),
+				if (objectField.compareBusinessType(
 						ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 					long fileEntryId = GetterUtil.getLong(

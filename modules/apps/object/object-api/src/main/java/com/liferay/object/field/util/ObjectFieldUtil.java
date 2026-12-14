@@ -407,8 +407,7 @@ public class ObjectFieldUtil {
 
 				objectFieldsMap.remove(objectField.getName());
 			}
-			else if (Objects.equals(
-						objectField.getBusinessType(),
+			else if (objectField.compareBusinessType(
 						ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				String objectRelationshipERCObjectFieldName =
@@ -494,8 +493,7 @@ public class ObjectFieldUtil {
 			return;
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) &&
 			Objects.equals(
 				_getFileEntryId(value), GetterUtil.getLong(existingValue))) {
@@ -514,8 +512,7 @@ public class ObjectFieldUtil {
 			Objects.equals(
 				objectField.getDBType(), ObjectFieldConstants.DB_TYPE_LONG)) {
 
-			if (Objects.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				if (Objects.equals(existingValue, value) ||
@@ -546,8 +543,7 @@ public class ObjectFieldUtil {
 					 objectField.getDBType(),
 					 ObjectFieldConstants.DB_TYPE_STRING)) {
 
-			if (Objects.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST) &&
 				Objects.equals(
 					JSONFactoryUtil.createJSONObject(

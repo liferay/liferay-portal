@@ -20,8 +20,6 @@ import com.liferay.portal.kernel.util.Validator;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-import java.util.Objects;
-
 /**
  * @author Larissa Ribeiro
  */
@@ -63,8 +61,7 @@ public class CMPDescriptionObjectFieldUpgradeProcess extends UpgradeProcess {
 			objectDefinition.getObjectDefinitionId(), "description");
 
 		if ((objectField == null) ||
-			Objects.equals(
-				objectField.getBusinessType(),
+			objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT)) {
 
 			return;

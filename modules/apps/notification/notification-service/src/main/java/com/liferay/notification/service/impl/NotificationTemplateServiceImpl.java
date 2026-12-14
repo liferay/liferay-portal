@@ -163,8 +163,7 @@ public class NotificationTemplateServiceImpl
 				attachmentObjectFieldId);
 
 			if ((objectField == null) ||
-				!Objects.equals(
-					objectField.getBusinessType(),
+				!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) ||
 				!Objects.equals(
 					objectField.getObjectDefinitionId(),

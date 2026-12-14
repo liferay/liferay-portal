@@ -886,8 +886,7 @@ public class ObjectDefinitionResourceImpl
 		for (com.liferay.object.model.ObjectField serviceBuilderObjectField :
 				serviceBuilderObjectFields) {
 
-			if (Objects.equals(
-					serviceBuilderObjectField.getBusinessType(),
+			if (serviceBuilderObjectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				continue;

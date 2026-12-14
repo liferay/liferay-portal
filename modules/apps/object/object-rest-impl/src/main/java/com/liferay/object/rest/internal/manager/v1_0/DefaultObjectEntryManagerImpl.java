@@ -3936,8 +3936,7 @@ public class DefaultObjectEntryManagerImpl
 			_objectFieldLocalService.getCustomObjectFields(objectDefinitionId);
 
 		for (ObjectField objectField : objectFields) {
-			if (!Objects.equals(
-					objectField.getBusinessType(),
+			if (!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 				continue;
@@ -3992,8 +3991,7 @@ public class DefaultObjectEntryManagerImpl
 		throws Exception {
 
 		if ((objectField == null) ||
-			!Objects.equals(
-				objectField.getBusinessType(),
+			!objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_TEXT)) {
 
 			return;
@@ -4369,8 +4367,7 @@ public class DefaultObjectEntryManagerImpl
 				continue;
 			}
 
-			if (Objects.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 				_processAttachment(

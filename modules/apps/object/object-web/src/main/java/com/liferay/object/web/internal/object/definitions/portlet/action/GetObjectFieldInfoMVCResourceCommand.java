@@ -132,8 +132,7 @@ public class GetObjectFieldInfoMVCResourceCommand
 			).put(
 				"objectRelationshipId",
 				() -> {
-					if (!StringUtil.equals(
-							objectField.getBusinessType(),
+					if (!objectField.compareBusinessType(
 							ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 						return null;
@@ -159,8 +158,7 @@ public class GetObjectFieldInfoMVCResourceCommand
 			).put(
 				"sidebarElements",
 				() -> {
-					if (StringUtil.equals(
-							objectField.getBusinessType(),
+					if (objectField.compareBusinessType(
 							ObjectFieldConstants.BUSINESS_TYPE_FORMULA)) {
 
 						return ObjectCodeEditorUtil.getCodeEditorElements(

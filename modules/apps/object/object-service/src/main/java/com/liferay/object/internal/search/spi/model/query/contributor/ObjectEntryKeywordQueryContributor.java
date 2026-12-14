@@ -416,8 +416,7 @@ public class ObjectEntryKeywordQueryContributor
 
 			highlightFieldNames = new String[] {fieldName};
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE)) {
 
 			BooleanQuery assigneeBooleanQuery = new BooleanQuery();
@@ -440,8 +439,7 @@ public class ObjectEntryKeywordQueryContributor
 
 			queryConfig.addHighlightFieldNames(keywordFieldName, textFieldName);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) ||
 				 Objects.equals(
 					 objectField.getDBType(),
@@ -716,8 +714,7 @@ public class ObjectEntryKeywordQueryContributor
 			return false;
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) ||
 			Objects.equals(
 				objectField.getDBType(), ObjectFieldConstants.DB_TYPE_CLOB) ||

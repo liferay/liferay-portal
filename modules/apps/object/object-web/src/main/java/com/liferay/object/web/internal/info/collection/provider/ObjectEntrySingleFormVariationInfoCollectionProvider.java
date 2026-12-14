@@ -610,8 +610,7 @@ public class ObjectEntrySingleFormVariationInfoCollectionProvider
 			sb.append(entry.getKey());
 			sb.append(" eq ");
 
-			if (Objects.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_BOOLEAN)) {
 
 				sb.append(entry.getValue()[0]);

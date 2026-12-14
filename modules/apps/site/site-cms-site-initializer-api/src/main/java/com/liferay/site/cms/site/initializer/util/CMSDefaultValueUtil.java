@@ -637,8 +637,7 @@ public class CMSDefaultValueUtil {
 	private static Serializable _getValue(
 		ObjectField objectField, Object value) {
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 			String key = String.valueOf(value);

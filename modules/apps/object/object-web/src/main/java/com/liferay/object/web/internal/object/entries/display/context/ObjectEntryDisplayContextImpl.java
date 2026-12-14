@@ -1457,8 +1457,7 @@ public class ObjectEntryDisplayContextImpl
 				ddmFormField.setProperty("visible", false);
 			}
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) &&
 				 (objectEntry != null)) {
 
@@ -1472,8 +1471,7 @@ public class ObjectEntryDisplayContextImpl
 
 			ddmFormField.setProperty("objectEntryId", objectEntry.getId());
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LOCATION)) {
 
 			ddmFormField.setProperty("groupId", _getGroupId());
@@ -1736,8 +1734,7 @@ public class ObjectEntryDisplayContextImpl
 	private ObjectFieldBusinessType _getObjectFieldBusinessType(
 		ObjectField objectField) {
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_DATE) &&
 			objectField.isMetadata()) {
 

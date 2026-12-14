@@ -3335,8 +3335,7 @@ public class ObjectEntryLocalServiceImpl
 		List<ObjectField> objectFields, Map<String, Serializable> values) {
 
 		for (ObjectField objectField : objectFields) {
-			if (!Objects.equals(
-					objectField.getBusinessType(),
+			if (!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				continue;
@@ -3410,8 +3409,7 @@ public class ObjectEntryLocalServiceImpl
 			new HashMap<>();
 
 		for (ObjectField objectField : objectFields) {
-			if (!Objects.equals(
-					objectField.getBusinessType(),
+			if (!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				continue;
@@ -4199,8 +4197,7 @@ public class ObjectEntryLocalServiceImpl
 
 		for (ObjectField objectField : objectFieldBag.getObjectFields()) {
 			if (objectField.isSystem() ||
-				!Objects.equals(
-					objectField.getBusinessType(),
+				!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 				continue;
@@ -5061,17 +5058,13 @@ public class ObjectEntryLocalServiceImpl
 				objectDefinition.getObjectDefinitionId());
 
 		for (ObjectField objectField : objectFields) {
-			if (Objects.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_AGGREGATION) ||
-				Objects.equals(
-					objectField.getBusinessType(),
+				objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT) ||
-				Objects.equals(
-					objectField.getBusinessType(),
+				objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_FORMULA) ||
-				Objects.equals(
-					objectField.getBusinessType(),
+				objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT)) {
 
 				continue;
@@ -5921,8 +5914,7 @@ public class ObjectEntryLocalServiceImpl
 			return null;
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			return _getRelationshipObjectFieldPredicate(
@@ -8735,8 +8727,7 @@ public class ObjectEntryLocalServiceImpl
 				insertedValues.remove(objectField.getI18nObjectFieldName());
 				insertedValues.remove(objectField.getName());
 			}
-			else if (Objects.equals(
-						objectField.getBusinessType(),
+			else if (objectField.compareBusinessType(
 						ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				insertedValues.remove(
@@ -9714,8 +9705,7 @@ public class ObjectEntryLocalServiceImpl
 		if (objectField.hasMultipleDBColumns()) {
 			return;
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
@@ -9763,16 +9753,14 @@ public class ObjectEntryLocalServiceImpl
 			_validateTextMaxLength280(
 				objectField, validationErrors, GetterUtil.getString(value));
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT)) {
 
 			_validateTextMaxLength(
 				65000, GetterUtil.getString(value), objectField,
 				validationErrors);
 		}
-		else if (StringUtil.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			if (StringUtil.equals(

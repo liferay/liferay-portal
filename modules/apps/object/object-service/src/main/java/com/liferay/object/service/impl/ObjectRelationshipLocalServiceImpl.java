@@ -2293,8 +2293,7 @@ public class ObjectRelationshipLocalServiceImpl
 						objectDefinition2.getName()));
 			}
 
-			if (!Objects.equals(
-					objectField.getBusinessType(),
+			if (!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				throw new ObjectRelationshipParameterObjectFieldIdException(

@@ -125,16 +125,14 @@ public class ObjectDefinitionGraphQLDTOContributor
 				continue;
 			}
 
-			if (Objects.equals(
-					objectField.getBusinessType(),
+			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 				graphQLDTOProperties.add(
 					GraphQLDTOProperty.of(
 						objectField.getName(), FileEntry.class));
 			}
-			else if (Objects.equals(
-						objectField.getBusinessType(),
+			else if (objectField.compareBusinessType(
 						ObjectFieldConstants.
 							BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
 
@@ -142,8 +140,7 @@ public class ObjectDefinitionGraphQLDTOContributor
 					GraphQLDTOProperty.of(
 						objectField.getName(), ListEntry[].class));
 			}
-			else if (Objects.equals(
-						objectField.getBusinessType(),
+			else if (objectField.compareBusinessType(
 						ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				String objectFieldName = objectField.getName();

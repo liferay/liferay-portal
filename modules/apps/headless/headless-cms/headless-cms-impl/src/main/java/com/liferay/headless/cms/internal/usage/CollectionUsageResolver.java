@@ -479,8 +479,7 @@ public class CollectionUsageResolver {
 							fieldName, "value_keyword",
 							StringUtil.lowerCase(fieldValue)));
 				}
-				else if (Objects.equals(
-							objectField.getBusinessType(),
+				else if (objectField.compareBusinessType(
 							ObjectFieldConstants.BUSINESS_TYPE_BOOLEAN)) {
 
 					booleanQuery.addFilterQueryClauses(
@@ -488,8 +487,7 @@ public class CollectionUsageResolver {
 							fieldName, "value_boolean",
 							GetterUtil.getBoolean(fieldValue)));
 				}
-				else if (Objects.equals(
-							objectField.getBusinessType(),
+				else if (objectField.compareBusinessType(
 							ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 					booleanQuery.addFilterQueryClauses(

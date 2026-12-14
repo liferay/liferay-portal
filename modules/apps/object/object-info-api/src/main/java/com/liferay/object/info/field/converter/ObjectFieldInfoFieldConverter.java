@@ -164,8 +164,7 @@ public class ObjectFieldInfoFieldConverter {
 	private InfoField<?> _addAttributes(
 		InfoField.FinalStep finalStep, ObjectField objectField) {
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
 
 			finalStep.attribute(
@@ -178,14 +177,12 @@ public class ObjectFieldInfoFieldConverter {
 				_getMaximumFileSize(objectField)
 			);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_DATE)) {
 
 			finalStep.attribute(DateInfoFieldType.TIME_ZONE_INDEPENDENT, true);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_DECIMAL)) {
 
 			finalStep.attribute(
@@ -194,16 +191,14 @@ public class ObjectFieldInfoFieldConverter {
 				NumberInfoFieldType.DECIMAL_PART_MAX_LENGTH, 16
 			);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_EMAIL_ADDRESS)) {
 
 			finalStep.attribute(
 				EmailInfoFieldType.PREFERRED_DOMAINS,
 				_getPreferredDomains(objectField));
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_INTEGER)) {
 
 			finalStep.attribute(
@@ -218,8 +213,7 @@ public class ObjectFieldInfoFieldConverter {
 						BUSINESS_TYPE_INTEGER_VALUE_MIN)
 			);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LONG_INTEGER)) {
 
 			finalStep.attribute(
@@ -232,16 +226,14 @@ public class ObjectFieldInfoFieldConverter {
 					ObjectFieldValidationConstants.BUSINESS_TYPE_LONG_VALUE_MIN)
 			);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT)) {
 
 			finalStep.attribute(
 				LongTextInfoFieldType.MAX_LENGTH,
 				_getMaxLength(objectField, 65000));
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
 
 			finalStep.attribute(
@@ -258,8 +250,7 @@ public class ObjectFieldInfoFieldConverter {
 							listTypeEntry::getName),
 						listTypeEntry.getKey())));
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PHONE_NUMBER)) {
 
 			finalStep.attribute(
@@ -273,8 +264,7 @@ public class ObjectFieldInfoFieldConverter {
 					objectField)
 			);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
 
 			ObjectEntry objectEntry = _getObjectEntry(
@@ -285,8 +275,7 @@ public class ObjectFieldInfoFieldConverter {
 				new LazyList(
 					() -> _getOptionInfoFieldTypes(objectEntry, objectField)));
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PRECISION_DECIMAL)) {
 
 			finalStep.attribute(
@@ -305,8 +294,7 @@ public class ObjectFieldInfoFieldConverter {
 						BUSINESS_TYPE_PRECISION_DECIMAL_VALUE_MIN)
 			);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			ObjectRelationship objectRelationship =
@@ -317,8 +305,7 @@ public class ObjectFieldInfoFieldConverter {
 			return addRelationshipInfoFieldAttributes(
 				finalStep, objectRelationship);
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_TEXT)) {
 
 			finalStep.attribute(

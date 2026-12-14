@@ -93,16 +93,14 @@ public class ObjectEntryEntityModel implements EntityModel {
 			return null;
 		}
 
-		if (Objects.equals(
-				objectField.getBusinessType(),
+		if (objectField.compareBusinessType(
 				ObjectFieldConstants.BUSINESS_TYPE_DATE_TIME)) {
 
 			return new DateTimeEntityField(
 				objectField.getName(), locale -> objectField.getName(),
 				locale -> objectField.getName());
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
 
 			return new CollectionEntityField(
@@ -265,8 +263,7 @@ public class ObjectEntryEntityModel implements EntityModel {
 				continue;
 			}
 
-			if (!Objects.equals(
-					objectField.getBusinessType(),
+			if (!objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 				EntityField entityField = _getEntityField(objectField);

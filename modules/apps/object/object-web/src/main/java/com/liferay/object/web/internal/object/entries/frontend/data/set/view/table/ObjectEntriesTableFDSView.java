@@ -399,8 +399,7 @@ public class ObjectEntriesTableFDSView extends BaseTableFDSView {
 				_getFieldName(objectField), label, false,
 				objectField.getObjectFieldSettings(), objectField.isIndexed());
 		}
-		else if (Objects.equals(
-					objectField.getBusinessType(),
+		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
 
 			ObjectRelationship objectRelationship =
