@@ -172,20 +172,6 @@ public class EditFolderComponentSectionFragmentRendererTest {
 		_objectDefinition1 = _addObjectDefinition(
 			Collections.emptyList(),
 			Arrays.asList(
-				new BooleanObjectFieldBuilder(
-				).labelMap(
-					LocalizedMapUtil.getLocalizedMap("Featured")
-				).name(
-					"featured"
-				).build(),
-				new PicklistObjectFieldBuilder(
-				).labelMap(
-					LocalizedMapUtil.getLocalizedMap("Kind")
-				).listTypeDefinitionId(
-					_listTypeDefinition.getListTypeDefinitionId()
-				).name(
-					"kind"
-				).build(),
 				new TextObjectFieldBuilder(
 				).labelMap(
 					LocalizedMapUtil.getLocalizedMap(
@@ -200,6 +186,20 @@ public class EditFolderComponentSectionFragmentRendererTest {
 						).value(
 							StringPool.TRUE
 						).build())
+				).build(),
+				new BooleanObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Featured")
+				).name(
+					"featured"
+				).build(),
+				new PicklistObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap("Kind")
+				).listTypeDefinitionId(
+					_listTypeDefinition.getListTypeDefinitionId()
+				).name(
+					"kind"
 				).build(),
 				new TextObjectFieldBuilder(
 				).labelMap(
