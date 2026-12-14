@@ -38,7 +38,9 @@ async function doFetchSites(): Promise<Site[]> {
 				'/o/headless-admin-user/v1.0/my-user-account/sites?pageSize=200'
 			),
 			fetch(
-				"/o/headless-asset-library/v1.0/asset-libraries?filter=type eq 'AssetLibrary'&pageSize=200"
+				`/o/headless-asset-library/v1.0/asset-libraries?${new URLSearchParams(
+					{filter: "type eq 'AssetLibrary'", pageSize: '200'}
+				)}`
 			),
 		]);
 
