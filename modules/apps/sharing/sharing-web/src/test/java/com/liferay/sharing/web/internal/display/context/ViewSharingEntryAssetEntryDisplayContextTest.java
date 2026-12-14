@@ -56,14 +56,14 @@ public class ViewSharingEntryAssetEntryDisplayContextTest {
 
 		PortalUtil portalUtil = new PortalUtil();
 
-		String localRedirect = RandomTestUtil.randomString();
+		String redirect = RandomTestUtil.randomString();
 
 		Portal portal = Mockito.mock(Portal.class);
 
 		Mockito.when(
-			portal.escapeRedirect(localRedirect)
+			portal.escapeRedirect(redirect)
 		).thenReturn(
-			localRedirect
+			redirect
 		);
 
 		portalUtil.setPortal(portal);
@@ -71,7 +71,7 @@ public class ViewSharingEntryAssetEntryDisplayContextTest {
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 			new MockLiferayPortletRenderRequest();
 
-		mockLiferayPortletRenderRequest.setParameter("redirect", localRedirect);
+		mockLiferayPortletRenderRequest.setParameter("redirect", redirect);
 
 		ViewSharingEntryAssetEntryDisplayContext
 			viewSharingEntryAssetEntryDisplayContext =
@@ -80,8 +80,7 @@ public class ViewSharingEntryAssetEntryDisplayContextTest {
 					liferayPortletResponse, null, null);
 
 		Assert.assertEquals(
-			localRedirect,
-			viewSharingEntryAssetEntryDisplayContext.getRedirect());
+			redirect, viewSharingEntryAssetEntryDisplayContext.getRedirect());
 
 		mockLiferayPortletRenderRequest.setParameter(
 			"redirect", RandomTestUtil.randomString());
