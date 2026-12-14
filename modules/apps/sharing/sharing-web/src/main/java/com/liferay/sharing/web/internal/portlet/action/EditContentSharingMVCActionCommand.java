@@ -51,44 +51,51 @@ public class EditContentSharingMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		int contentSharingWithChildrenEnabled = ParamUtil.getInteger(
-			actionRequest, "contentSharingWithChildrenEnabled",
-			GetterUtil.getInteger(
-				typeSettingsUnicodeProperties.getProperty(
-					"contentSharingWithChildrenEnabled"),
-				Sites.CONTENT_SHARING_WITH_CHILDREN_DEFAULT_VALUE));
+			int contentSharingWithChildrenEnabled = ParamUtil.getInteger(
+				actionRequest, "contentSharingWithChildrenEnabled",
+				GetterUtil.getInteger(
+					typeSettingsUnicodeProperties.getProperty(
+						"contentSharingWithChildrenEnabled"),
+					Sites.CONTENT_SHARING_WITH_CHILDREN_DEFAULT_VALUE));
 
-		typeSettingsUnicodeProperties.setProperty(
-			"contentSharingWithChildrenEnabled",
-			String.valueOf(contentSharingWithChildrenEnabled));
+			typeSettingsUnicodeProperties.setProperty(
+				"contentSharingWithChildrenEnabled",
+				String.valueOf(contentSharingWithChildrenEnabled));
 
-		UnicodeProperties formTypeSettingsUnicodeProperties =
-			PropertiesParamUtil.getProperties(
-				actionRequest, "TypeSettingsProperties--");
+			UnicodeProperties formTypeSettingsUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "TypeSettingsProperties--");
 
-		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
-
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
-
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
-
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
+			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
-		}
+			if (liveGroup.hasStagingGroup()) {
+				Group stagingGroup = liveGroup.getStagingGroup();
 
-		_groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
+					stagingGroup.getTypeSettingsProperties();
+
+				stagedGroupTypeSettingsUnicodeProperties.putAll(
+					formTypeSettingsUnicodeProperties);
+
+				_groupService.updateGroup(
+					stagingGroup.getGroupId(),
+					stagedGroupTypeSettingsUnicodeProperties.toString());
+			}
+
+			_groupService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Reference
