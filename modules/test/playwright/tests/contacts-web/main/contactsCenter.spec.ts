@@ -12,6 +12,7 @@ import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {getRandomInt} from '../../../utils/getRandomInt';
+import {performLoginViaApi, userData} from '../../../utils/performLogin';
 
 export const test = mergeTests(
 	apiHelpersTest,
@@ -22,6 +23,61 @@ export const test = mergeTests(
 	}),
 	isolatedSiteTest,
 	loginTest()
+);
+
+test(
+	'Connection request shows the sender name as text',
+	{tag: '@LPD-119982'},
+	async ({apiHelpers, contactsCenterPage, page, site}) => {
+		await contactsCenterPage.createPage(apiHelpers, site.id, {
+			title: 'contacts-center',
+		});
+
+		const givenName = `<i class="lpd-119982">${getRandomInt()}</i>`;
+
+		const userAccount = await apiHelpers.headlessAdminUser.postUserAccount({
+			givenName,
+		});
+
+		userData[userAccount.alternateName] = {
+			name: givenName,
+			password: 'test',
+			surname: userAccount.familyName,
+		};
+
+		await test.step('Send a connection request to the administrator', async () => {
+			try {
+				await performLoginViaApi({
+					page,
+					screenName: userAccount.alternateName,
+				});
+
+				await page.goto(`/web/${site.name}/contacts-center`);
+
+				await contactsCenterPage.contactListItem('Test, Test').click();
+				await Promise.all([
+					page.waitForResponse((response) =>
+						response.url().includes('requestSocialRelation')
+					),
+					contactsCenterPage.connectButton.click(),
+				]);
+			}
+			finally {
+				await performLoginViaApi({page, screenName: 'test'});
+			}
+		});
+
+		await test.step('Check the request list as the administrator', async () => {
+			await contactsCenterPage.goToConnectionRequests(site.name);
+
+			await expect(
+				contactsCenterPage.connectionRequestTitle
+			).toContainText(givenName);
+			await expect(
+				contactsCenterPage.connectionRequestTitle.locator('.lpd-119982')
+			).toHaveCount(0);
+		});
+	}
 );
 
 test(

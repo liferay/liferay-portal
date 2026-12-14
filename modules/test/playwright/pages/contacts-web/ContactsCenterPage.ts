@@ -13,6 +13,8 @@ import getRandomString from '../../utils/getRandomString';
 export class ContactsCenterPage {
 	readonly addContactButton: Locator;
 	readonly allUsersCount: Locator;
+	readonly connectButton: Locator;
+	readonly connectionRequestTitle: Locator;
 	readonly connectionsCount: Locator;
 	readonly contactContainer: Locator;
 	readonly contactList: Locator;
@@ -34,6 +36,11 @@ export class ContactsCenterPage {
 			name: 'Add Contact',
 		});
 		this.allUsersCount = page.getByText(/View (all \d+ users|one user)/);
+		this.connectButton = page.getByRole('button', {
+			exact: true,
+			name: 'Connect',
+		});
+		this.connectionRequestTitle = page.locator('.lfr-user-data-title');
 		this.connectionsCount = page.getByText(/You have \d+ connections?\./);
 		this.contactContainer = page.locator('.contacts-container');
 		this.contactList = page.locator('.contacts-list');
@@ -92,5 +99,11 @@ export class ContactsCenterPage {
 			siteId: String(siteId),
 			title: options.title,
 		});
+	}
+
+	async goToConnectionRequests(siteName: string) {
+		await this.page.goto(
+			`/web/${siteName}/contacts-center?p_p_id=com_liferay_contacts_web_portlet_ContactsCenterPortlet&_com_liferay_contacts_web_portlet_ContactsCenterPortlet_mvcPath=/view_requests.jsp`
+		);
 	}
 }
