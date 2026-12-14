@@ -6,8 +6,8 @@
 package com.liferay.object.internal.validation.rule;
 
 import com.liferay.object.exception.ObjectValidationRuleEngineException;
+import com.liferay.object.internal.scope.util.ScopeUtil;
 import com.liferay.object.scope.CompanyScoped;
-import com.liferay.object.scope.ObjectDefinitionScoped;
 import com.liferay.object.validation.rule.ObjectValidationRuleEngine;
 import com.liferay.object.validation.rule.ObjectValidationRuleEngineRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -61,34 +61,8 @@ public class ObjectValidationRuleEngineRegistryImpl
 
 		return ListUtil.filter(
 			ListUtil.fromCollection(objectValidationRuleEnginesCollection),
-			objectValidationRuleEngine -> {
-				boolean companyAllowed = true;
-
-				if (objectValidationRuleEngine instanceof CompanyScoped) {
-					CompanyScoped objectValidationRuleEngineCompanyScoped =
-						(CompanyScoped)objectValidationRuleEngine;
-
-					companyAllowed =
-						objectValidationRuleEngineCompanyScoped.
-							isAllowedCompany(companyId);
-				}
-
-				boolean objectDefinitionAllowed = true;
-
-				if (objectValidationRuleEngine instanceof
-						ObjectDefinitionScoped) {
-
-					ObjectDefinitionScoped
-						objectValidationRuleEngineObjectDefinitionScoped =
-							(ObjectDefinitionScoped)objectValidationRuleEngine;
-
-					objectDefinitionAllowed =
-						objectValidationRuleEngineObjectDefinitionScoped.
-							isAllowedObjectDefinition(objectDefinitionName);
-				}
-
-				return companyAllowed && objectDefinitionAllowed;
-			});
+			objectValidationRuleEngine -> ScopeUtil.isAllowed(
+				companyId, objectValidationRuleEngine, objectDefinitionName));
 	}
 
 	@Override

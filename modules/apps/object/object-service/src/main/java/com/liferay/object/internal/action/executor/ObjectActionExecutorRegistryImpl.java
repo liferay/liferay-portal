@@ -7,8 +7,8 @@ package com.liferay.object.internal.action.executor;
 
 import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutorRegistry;
+import com.liferay.object.internal.scope.util.ScopeUtil;
 import com.liferay.object.scope.CompanyScoped;
-import com.liferay.object.scope.ObjectDefinitionScoped;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringBundler;
@@ -73,35 +73,8 @@ public class ObjectActionExecutorRegistryImpl
 		List<ObjectActionExecutor> filteredObjectActionExecutors =
 			ListUtil.filter(
 				ListUtil.fromCollection(objectActionExecutors),
-				objectActionExecutor -> {
-					if (objectActionExecutor instanceof CompanyScoped) {
-						CompanyScoped objectActionExecutorCompanyScoped =
-							(CompanyScoped)objectActionExecutor;
-
-						if (!objectActionExecutorCompanyScoped.isAllowedCompany(
-								companyId)) {
-
-							return false;
-						}
-					}
-
-					if (objectActionExecutor instanceof
-							ObjectDefinitionScoped) {
-
-						ObjectDefinitionScoped
-							objectActionExecutorObjectDefinitionScoped =
-								(ObjectDefinitionScoped)objectActionExecutor;
-
-						if (!objectActionExecutorObjectDefinitionScoped.
-								isAllowedObjectDefinition(
-									objectDefinitionName)) {
-
-							return false;
-						}
-					}
-
-					return true;
-				});
+				objectActionExecutor -> ScopeUtil.isAllowed(
+					companyId, objectActionExecutor, objectDefinitionName));
 
 		ListUtil.sort(
 			filteredObjectActionExecutors,

@@ -10,7 +10,6 @@ import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.notification.constants.NotificationConstants;
 import com.liferay.notification.model.NotificationTemplate;
 import com.liferay.notification.service.NotificationTemplateLocalService;
-import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.action.executor.ObjectActionExecutorRegistry;
 import com.liferay.object.constants.ObjectActionConstants;
 import com.liferay.object.constants.ObjectActionExecutorConstants;
@@ -29,13 +28,12 @@ import com.liferay.object.exception.ObjectActionParametersException;
 import com.liferay.object.exception.ObjectActionSystemException;
 import com.liferay.object.exception.ObjectActionTriggerKeyException;
 import com.liferay.object.internal.action.trigger.util.ObjectActionTriggerUtil;
+import com.liferay.object.internal.action.util.ObjectActionExecutorUtil;
 import com.liferay.object.internal.definition.security.permission.resource.util.ObjectDefinitionResourcePermissionUtil;
 import com.liferay.object.model.ObjectAction;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectFolder;
-import com.liferay.object.scope.CompanyScoped;
-import com.liferay.object.scope.ObjectDefinitionScoped;
 import com.liferay.object.scripting.exception.ObjectScriptingException;
 import com.liferay.object.scripting.validator.ObjectScriptingValidator;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
@@ -752,41 +750,10 @@ public class ObjectActionLocalServiceImpl
 				"Groovy script based object actions are not allowed");
 		}
 
-		ObjectActionExecutor objectActionExecutor =
+		ObjectActionExecutorUtil.validateObjectActionExecutor(
 			_objectActionExecutorRegistry.getObjectActionExecutor(
-				objectDefinition.getCompanyId(), objectActionExecutorKey);
-
-		if (objectActionExecutor instanceof CompanyScoped) {
-			CompanyScoped objectActionExecutorCompanyScoped =
-				(CompanyScoped)objectActionExecutor;
-
-			if (!objectActionExecutorCompanyScoped.isAllowedCompany(
-					objectDefinition.getCompanyId())) {
-
-				throw new ObjectActionExecutorKeyException(
-					StringBundler.concat(
-						"The object action executor key ",
-						objectActionExecutor.getKey(),
-						" is not allowed for company ",
-						objectDefinition.getCompanyId()));
-			}
-		}
-
-		if (objectActionExecutor instanceof ObjectDefinitionScoped) {
-			ObjectDefinitionScoped objectActionExecutorObjectDefinitionScoped =
-				(ObjectDefinitionScoped)objectActionExecutor;
-
-			if (!objectActionExecutorObjectDefinitionScoped.
-					isAllowedObjectDefinition(objectDefinition.getName())) {
-
-				throw new ObjectActionExecutorKeyException(
-					StringBundler.concat(
-						"The object action executor key ",
-						objectActionExecutor.getKey(),
-						" is not allowed for object definition ",
-						objectDefinition.getName()));
-			}
-		}
+				objectDefinition.getCompanyId(), objectActionExecutorKey),
+			objectDefinition);
 	}
 
 	private void _validateObjectActionTriggerKey(
