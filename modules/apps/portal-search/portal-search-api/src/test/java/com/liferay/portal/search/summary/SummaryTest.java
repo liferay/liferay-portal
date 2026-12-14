@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.search.internal.summary;
+package com.liferay.portal.search.summary;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.search.highlight.HighlightUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.search.summary.Summary;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -19,7 +18,7 @@ import org.junit.Test;
 /**
  * @author André de Oliveira
  */
-public class SummaryBuilderImplTest {
+public class SummaryTest {
 
 	@ClassRule
 	@Rule
