@@ -201,27 +201,30 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 					zipFile, groupId, orphanFragmentCompositions,
 					orphanFragmentEntries);
 
-			for (Map.Entry<String, FragmentCollectionFolder>
-					fragmentCollectionFolder :
-						fragmentCollectionFolderMap.entrySet()) {
+			for (Map.Entry<String, FragmentCollectionFolder> entry :
+					fragmentCollectionFolderMap.entrySet()) {
 
 				FragmentCollection fragmentCollection =
 					_fragmentCollectionLocalService.fetchFragmentCollection(
-						groupId, fragmentCollectionFolder.getKey());
+						groupId, entry.getKey());
 
 				if (fragmentCollection != null) {
 					return false;
 				}
 
+				FragmentCollectionFolder fragmentCollectionFolder =
+					entry.getValue();
+
 				boolean valid = _validateFragmentCompositions(
-					groupId, orphanFragmentCompositions);
+					groupId,
+					fragmentCollectionFolder.getFragmentCompositions());
 
 				if (!valid) {
 					return false;
 				}
 
 				valid = _validateFragmentEntries(
-					groupId, orphanFragmentEntries);
+					groupId, fragmentCollectionFolder.getFragmentEntries());
 
 				if (!valid) {
 					return false;
