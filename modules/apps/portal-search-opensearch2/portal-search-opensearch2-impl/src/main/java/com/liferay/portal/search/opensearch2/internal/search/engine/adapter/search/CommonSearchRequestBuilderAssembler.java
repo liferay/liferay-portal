@@ -15,7 +15,7 @@ import com.liferay.portal.search.filter.ComplexQueryBuilder;
 import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.opensearch2.internal.aggregation.OpenSearchAggregationVisitor;
 import com.liferay.portal.search.opensearch2.internal.aggregation.OpenSearchPipelineAggregationVisitor;
-import com.liferay.portal.search.opensearch2.internal.facet.FacetTranslator;
+import com.liferay.portal.search.opensearch2.internal.facet.FacetTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.filter.OpenSearchFilterVisitor;
 import com.liferay.portal.search.opensearch2.internal.legacy.query.OpenSearchQueryVisitor;
 import com.liferay.portal.search.opensearch2.internal.stats.StatsTranslator;
@@ -331,7 +331,7 @@ public class CommonSearchRequestBuilderAssembler {
 		BaseSearchRequest baseSearchRequest,
 		SearchRequest.Builder searchRequestBuilder) {
 
-		_facetTranslator.translate(
+		FacetTranslatorUtil.translate(
 			baseSearchRequest.isBasicFacetSelection(),
 			baseSearchRequest.getFacetSampleSize(),
 			baseSearchRequest.getFacets(), baseSearchRequest.getQuery71(),
@@ -614,7 +614,6 @@ public class CommonSearchRequestBuilderAssembler {
 				OpenSearchQueryVisitor.INSTANCE.translate(query));
 	}
 
-	private final FacetTranslator _facetTranslator = new FacetTranslator();
 	private final StatsTranslator _statsTranslator = new StatsTranslator();
 
 }

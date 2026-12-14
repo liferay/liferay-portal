@@ -39,9 +39,9 @@ import org.opensearch.client.opensearch.core.SearchRequest;
  * @author Michael C. Han
  * @author Petteri Karttunen
  */
-public class FacetTranslator {
+public class FacetTranslatorUtil {
 
-	public void translate(
+	public static void translate(
 		boolean basicFacetSelection, Integer facetSampleSize,
 		Map<String, Facet> facetsMap, Query query,
 		SearchRequest.Builder searchRequestBuilder) {
@@ -111,7 +111,7 @@ public class FacetTranslator {
 			}
 
 			Aggregation.Builder.ContainerBuilder postProcessContainerBuilder =
-				postProcessAggregation(
+				_postProcessAggregation(
 					containerBuilder, facetProcessorContext, facetName);
 
 			if (postProcessContainerBuilder == null) {
@@ -124,7 +124,7 @@ public class FacetTranslator {
 
 		if (MapUtil.isNotEmpty(sharedSamplerAggregations)) {
 			Aggregation.Builder.ContainerBuilder containerBuilder =
-				postProcessAggregation(
+				_postProcessAggregation(
 					_getSamplerContainerBuilder(
 						sharedSamplerAggregations, facetSampleSize),
 					facetProcessorContext, FacetUtil.SAMPLER_AGGREGATION_NAME);
@@ -139,19 +139,7 @@ public class FacetTranslator {
 		}
 	}
 
-	protected Aggregation.Builder.ContainerBuilder postProcessAggregation(
-		Aggregation.Builder.ContainerBuilder containerBuilder,
-		FacetProcessorContext facetProcessorContext, String facetName) {
-
-		if (facetProcessorContext != null) {
-			return facetProcessorContext.postProcessAggregationBuilder(
-				containerBuilder, facetName);
-		}
-
-		return containerBuilder;
-	}
-
-	private FacetProcessorContext _getFacetProcessorContext(
+	private static FacetProcessorContext _getFacetProcessorContext(
 		Collection<Facet> facets, boolean basicFacetSelection) {
 
 		if (basicFacetSelection) {
@@ -161,7 +149,7 @@ public class FacetTranslator {
 		return AggregationFilteringFacetProcessorContext.newInstance(facets);
 	}
 
-	private org.opensearch.client.opensearch._types.query_dsl.Query
+	private static org.opensearch.client.opensearch._types.query_dsl.Query
 		_getPostFilterQuery(BooleanClause<Filter> booleanClause) {
 
 		BooleanFilter booleanFilter = new BooleanFilter();
@@ -173,7 +161,7 @@ public class FacetTranslator {
 			booleanFilter.accept(OpenSearchFilterVisitor.INSTANCE));
 	}
 
-	private org.opensearch.client.opensearch._types.query_dsl.Query
+	private static org.opensearch.client.opensearch._types.query_dsl.Query
 		_getPostFilterQuery(
 			List<org.opensearch.client.opensearch._types.query_dsl.Query>
 				queries) {
@@ -194,8 +182,9 @@ public class FacetTranslator {
 			builder.build());
 	}
 
-	private Aggregation.Builder.ContainerBuilder _getSamplerContainerBuilder(
-		Map<String, Aggregation> aggregations, int facetSampleSize) {
+	private static Aggregation.Builder.ContainerBuilder
+		_getSamplerContainerBuilder(
+			Map<String, Aggregation> aggregations, int facetSampleSize) {
 
 		return new Aggregation.Builder(
 		).sampler(
@@ -205,7 +194,7 @@ public class FacetTranslator {
 		);
 	}
 
-	private boolean _hasSeparateSampler(
+	private static boolean _hasSeparateSampler(
 		Facet facet, FacetProcessorContext facetProcessorContext) {
 
 		if ((facetProcessorContext == null) ||
@@ -220,7 +209,21 @@ public class FacetTranslator {
 		return ArrayUtil.isNotEmpty(searchFacet.getSelections());
 	}
 
-	private Aggregation.Builder.ContainerBuilder _processFacet(Facet facet) {
+	private static Aggregation.Builder.ContainerBuilder _postProcessAggregation(
+		Aggregation.Builder.ContainerBuilder containerBuilder,
+		FacetProcessorContext facetProcessorContext, String facetName) {
+
+		if (facetProcessorContext != null) {
+			return facetProcessorContext.postProcessAggregationBuilder(
+				containerBuilder, facetName);
+		}
+
+		return containerBuilder;
+	}
+
+	private static Aggregation.Builder.ContainerBuilder _processFacet(
+		Facet facet) {
+
 		Class<?> clazz = facet.getClass();
 
 		FacetProcessor<SearchRequest.Builder> facetProcessor =

@@ -32,14 +32,14 @@ public class ClassicModifiedFacetTest extends BaseClassicModifiedFacetTestCase {
 	@BeforeClass
 	public static void setUpClass() {
 		_defaultFacetProcessor = ReflectionTestUtil.getAndSetFieldValue(
-			FacetTranslator.class, "_defaultFacetProcessor",
+			FacetTranslatorUtil.class, "_defaultFacetProcessor",
 			RangeFacetProcessor.INSTANCE);
 	}
 
 	@AfterClass
 	public static void tearDownClass() {
 		ReflectionTestUtil.setFieldValue(
-			FacetTranslator.class, "_defaultFacetProcessor",
+			FacetTranslatorUtil.class, "_defaultFacetProcessor",
 			_defaultFacetProcessor);
 	}
 
