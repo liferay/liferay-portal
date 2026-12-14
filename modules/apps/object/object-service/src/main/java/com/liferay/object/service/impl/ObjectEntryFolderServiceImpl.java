@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.List;
 import java.util.Locale;
@@ -68,6 +69,11 @@ public class ObjectEntryFolderServiceImpl
 		_modelResourcePermission.check(
 			getPermissionChecker(), parentObjectEntryFolderId,
 			ActionKeys.UPDATE);
+
+		if (replace) {
+			_checkReplaceObjectEntryFolder(
+				objectEntryFolderId, parentObjectEntryFolderId);
+		}
 
 		return objectEntryFolderLocalService.copyObjectEntryFolder(
 			getUserId(), objectEntryFolderId, parentObjectEntryFolderId,
@@ -229,6 +235,11 @@ public class ObjectEntryFolderServiceImpl
 			getPermissionChecker(), parentObjectEntryFolderId,
 			ActionKeys.UPDATE);
 
+		if (replace) {
+			_checkReplaceObjectEntryFolder(
+				objectEntryFolderId, parentObjectEntryFolderId);
+		}
+
 		return objectEntryFolderLocalService.moveObjectEntryFolder(
 			getUserId(), objectEntryFolderId, parentObjectEntryFolderId,
 			replace, serviceContext);
@@ -299,6 +310,37 @@ public class ObjectEntryFolderServiceImpl
 		return objectEntryFolderLocalService.updateObjectEntryFolder(
 			getUserId(), objectEntryFolderId, parentObjectEntryFolderId,
 			description, labelMap, name, serviceContext);
+	}
+
+	private void _checkReplaceObjectEntryFolder(
+			long objectEntryFolderId, long parentObjectEntryFolderId)
+		throws PortalException {
+
+		ObjectEntryFolder objectEntryFolder =
+			objectEntryFolderPersistence.findByPrimaryKey(objectEntryFolderId);
+
+		if (objectEntryFolder.getParentObjectEntryFolderId() ==
+				parentObjectEntryFolderId) {
+
+			return;
+		}
+
+		ObjectEntryFolder parentObjectEntryFolder =
+			objectEntryFolderPersistence.findByPrimaryKey(
+				parentObjectEntryFolderId);
+
+		ObjectEntryFolder duplicateObjectEntryFolder =
+			objectEntryFolderPersistence.fetchByG_C_P_N_NotS_First(
+				parentObjectEntryFolder.getGroupId(),
+				parentObjectEntryFolder.getCompanyId(),
+				parentObjectEntryFolderId, objectEntryFolder.getName(),
+				WorkflowConstants.STATUS_IN_TRASH, null);
+
+		if (duplicateObjectEntryFolder != null) {
+			_modelResourcePermission.check(
+				getPermissionChecker(), duplicateObjectEntryFolder,
+				ActionKeys.DELETE);
+		}
 	}
 
 	@Reference(
