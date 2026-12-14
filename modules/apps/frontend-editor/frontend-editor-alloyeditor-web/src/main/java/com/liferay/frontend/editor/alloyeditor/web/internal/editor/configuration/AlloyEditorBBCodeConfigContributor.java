@@ -44,11 +44,7 @@ public class AlloyEditorBBCodeConfigContributor
 			jsonObject, inputEditorTaglibAttributes, themeDisplay,
 			requestBackedPortletURLFactory);
 
-		jsonObject.put(
-			"allowedContent", Boolean.TRUE
-		).put(
-			"enterMode", 2
-		);
+		jsonObject.put("enterMode", 2);
 
 		String extraPlugins = jsonObject.getString("extraPlugins");
 
@@ -70,10 +66,9 @@ public class AlloyEditorBBCodeConfigContributor
 			"removePlugins",
 			StringBundler.concat(
 				removePlugins, ",",
-				StringBundler.concat(
-					"bidi,div,font,forms,indentblock,keystrokes,maximize,",
-					"newpage,pagebreak,preview,print,save,showblocks,smiley,",
-					"stylescombo,templates,video"))
+				"bidi,div,font,forms,indentblock,keystrokes,maximize,",
+				"newpage,pagebreak,preview,print,save,showblocks,smiley,",
+				"stylescombo,templates,video")
 		).put(
 			"smiley_images",
 			toJSONArray(BBCodeTranslatorUtil.getEmoticonFiles())

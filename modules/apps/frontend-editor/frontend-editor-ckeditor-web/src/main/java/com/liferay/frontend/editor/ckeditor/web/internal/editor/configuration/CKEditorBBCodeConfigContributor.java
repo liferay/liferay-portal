@@ -41,8 +41,6 @@ public class CKEditorBBCodeConfigContributor
 			requestBackedPortletURLFactory);
 
 		jsonObject.put(
-			"allowedContent", Boolean.TRUE
-		).put(
 			"enterMode", 2
 		).put(
 			"extraPlugins",
