@@ -435,7 +435,7 @@ public class AddContentItemCommentStrutsActionTest {
 			Comment.class.getName(), rootCommentId);
 
 		_userNotificationDeliveryLocalService.addUserNotificationDelivery(
-			subscriber.getUserId(), ObjectPortletKeys.COMMENT_REPLY, 0,
+			subscriber.getUserId(), ObjectPortletKeys.CMS_OBJECT_ENTRY, 0,
 			UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY,
 			UserNotificationDeliveryConstants.TYPE_WEBSITE, false);
 
