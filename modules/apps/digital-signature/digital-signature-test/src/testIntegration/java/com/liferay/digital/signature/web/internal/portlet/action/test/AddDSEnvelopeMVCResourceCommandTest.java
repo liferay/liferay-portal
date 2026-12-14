@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -105,6 +106,10 @@ public class AddDSEnvelopeMVCResourceCommandTest {
 		mockLiferayResourceRequest.setParameter(
 			"expireAfter", String.valueOf(days));
 
+		mockLiferayResourceRequest.setParameter(
+			"p_auth",
+			AuthTokenUtil.getToken(
+				mockLiferayResourceRequest.getHttpServletRequest()));
 		mockLiferayResourceRequest.setParameter("recipients", "[]");
 
 		try (CompanyConfigurationTemporarySwapper
@@ -184,6 +189,7 @@ public class AddDSEnvelopeMVCResourceCommandTest {
 		}
 
 		_testDoTransactionalCommandWithFeatureFlagDisabled();
+		_testDoTransactionalCommandWithInvalidCSRFToken();
 		_testDoTransactionalCommandWithoutFileEntryPermission();
 	}
 
@@ -215,6 +221,10 @@ public class AddDSEnvelopeMVCResourceCommandTest {
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		mockLiferayResourceRequest.setParameter("expireAfter", "5");
+		mockLiferayResourceRequest.setParameter(
+			"p_auth",
+			AuthTokenUtil.getToken(
+				mockLiferayResourceRequest.getHttpServletRequest()));
 		mockLiferayResourceRequest.setParameter("recipients", "[]");
 
 		String dsEnvelopeId = RandomTestUtil.randomString();
@@ -268,6 +278,35 @@ public class AddDSEnvelopeMVCResourceCommandTest {
 		Assert.assertEquals(dsEnvelopeId, jsonObject.getString("dsEnvelopeId"));
 	}
 
+	private void _testDoTransactionalCommandWithInvalidCSRFToken()
+		throws Exception {
+
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			new MockLiferayResourceRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setCompany(
+			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
+		themeDisplay.setSiteGroupId(TestPropsValues.getGroupId());
+		themeDisplay.setUser(TestPropsValues.getUser());
+
+		mockLiferayResourceRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		AuthTokenUtil.getToken(
+			mockLiferayResourceRequest.getHttpServletRequest());
+
+		mockLiferayResourceRequest.setParameter(
+			"p_auth", RandomTestUtil.randomString());
+		mockLiferayResourceRequest.setParameter("recipients", "[]");
+
+		Assert.assertThrows(
+			PrincipalException.MustHaveValidCSRFToken.class,
+			() -> _invokeTransactionalCommand(
+				mockLiferayResourceRequest, new MockLiferayResourceResponse()));
+	}
+
 	private void _testDoTransactionalCommandWithoutFileEntryPermission()
 		throws Exception {
 
@@ -306,6 +345,10 @@ public class AddDSEnvelopeMVCResourceCommandTest {
 		mockLiferayResourceRequest.setParameter(
 			"fileEntryIds", String.valueOf(fileEntry.getFileEntryId()));
 
+		mockLiferayResourceRequest.setParameter(
+			"p_auth",
+			AuthTokenUtil.getToken(
+				mockLiferayResourceRequest.getHttpServletRequest()));
 		mockLiferayResourceRequest.setParameter("recipients", "[]");
 
 		try (CompanyConfigurationTemporarySwapper
