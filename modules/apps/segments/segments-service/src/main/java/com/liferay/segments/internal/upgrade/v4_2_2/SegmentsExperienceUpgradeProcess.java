@@ -23,9 +23,11 @@ import com.liferay.segments.model.SegmentsExperience;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -443,16 +445,11 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			PreparedStatement preparedStatement2 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
 					connection,
-					"delete from SegmentsExperience where ctCollectionId = ? " +
-						"and segmentsExperienceId = ?");
-			PreparedStatement preparedStatement3 =
-				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
-					connection,
 					StringBundler.concat(
 						"update FragmentEntryLink set segmentsExperienceId = ",
 						"? where groupId = ? and ", fragmentEntryLinkColumnName,
 						" = ? and segmentsExperienceId = ?"));
-			PreparedStatement preparedStatement4 =
+			PreparedStatement preparedStatement3 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
 					connection,
 					StringBundler.concat(
@@ -465,35 +462,36 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			preparedStatement1.setLong(
 				6, PortalUtil.getClassNameId(SegmentsExperience.class));
 
+			List<long[]> segmentsExperienceIdsList = new ArrayList<>();
+
 			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
 				while (resultSet.next()) {
 					long oldSegmentsExperienceId = resultSet.getLong(
 						"oldSegmentsExperienceId");
-
-					preparedStatement2.setLong(
-						1, resultSet.getLong("ctCollectionId"));
-					preparedStatement2.setLong(2, oldSegmentsExperienceId);
-
-					preparedStatement2.addBatch();
-
 					long newSegmentsExperienceId = resultSet.getLong(
 						"newSegmentsExperienceId");
 
 					if (hasFragmentEntryLinkSegmentsExperienceId) {
-						preparedStatement3.setLong(1, newSegmentsExperienceId);
-						preparedStatement3.setLong(
+						preparedStatement2.setLong(1, newSegmentsExperienceId);
+						preparedStatement2.setLong(
 							2, resultSet.getLong("groupId"));
-						preparedStatement3.setLong(
+						preparedStatement2.setLong(
 							3, resultSet.getLong("plid"));
-						preparedStatement3.setLong(4, oldSegmentsExperienceId);
+						preparedStatement2.setLong(4, oldSegmentsExperienceId);
 
-						preparedStatement3.addBatch();
+						preparedStatement2.addBatch();
 					}
 
-					preparedStatement4.setLong(1, newSegmentsExperienceId);
-					preparedStatement4.setLong(2, oldSegmentsExperienceId);
+					preparedStatement3.setLong(1, newSegmentsExperienceId);
+					preparedStatement3.setLong(2, oldSegmentsExperienceId);
 
-					preparedStatement4.addBatch();
+					preparedStatement3.addBatch();
+
+					segmentsExperienceIdsList.add(
+						new long[] {
+							resultSet.getLong("ctCollectionId"),
+							oldSegmentsExperienceId
+						});
 				}
 			}
 
@@ -501,7 +499,21 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 			preparedStatement3.executeBatch();
 
-			preparedStatement4.executeBatch();
+			try (PreparedStatement preparedStatement4 =
+					AutoBatchPreparedStatementUtil.concurrentAutoBatch(
+						connection,
+						"delete from SegmentsExperience where ctCollectionId " +
+							"= ? and segmentsExperienceId = ?")) {
+
+				for (long[] segmentsExperienceIds : segmentsExperienceIdsList) {
+					preparedStatement4.setLong(1, segmentsExperienceIds[0]);
+					preparedStatement4.setLong(2, segmentsExperienceIds[1]);
+
+					preparedStatement4.addBatch();
+				}
+
+				preparedStatement4.executeBatch();
+			}
 		}
 	}
 
