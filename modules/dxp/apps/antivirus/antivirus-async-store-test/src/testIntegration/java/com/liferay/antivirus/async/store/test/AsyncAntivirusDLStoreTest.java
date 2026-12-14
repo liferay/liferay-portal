@@ -8,7 +8,6 @@ package com.liferay.antivirus.async.store.test;
 import com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration;
 import com.liferay.antivirus.async.store.event.AntivirusAsyncEvent;
 import com.liferay.antivirus.async.store.event.AntivirusAsyncEventListener;
-import com.liferay.antivirus.async.store.jmx.AntivirusAsyncStatisticsManagerMBean;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.antivirus.AntivirusScanner;
 import com.liferay.document.library.kernel.antivirus.AntivirusScannerException;
@@ -631,18 +630,13 @@ public class AsyncAntivirusDLStoreTest {
 				ServiceReference<?>[] serviceReferences =
 					_bundleContext.getServiceReferences(
 						DynamicMBean.class.getName(),
-						"(component.name=" +
-							"com.liferay.antivirus.async.store.jmx." +
-								"AntivirusAsyncStatisticsManager)");
+						"(jmx.objectname.cache.key=AntivirusAsyncStatistics)");
 
-				AntivirusAsyncStatisticsManagerMBean
-					antivirusAsyncStatisticsManagerMBean =
-						(AntivirusAsyncStatisticsManagerMBean)
-							_bundleContext.getService(serviceReferences[0]);
+				DynamicMBean dynamicMBean =
+					(DynamicMBean)_bundleContext.getService(
+						serviceReferences[0]);
 
-				Assert.assertNotNull(antivirusAsyncStatisticsManagerMBean);
-
-				antivirusAsyncStatisticsManagerMBean.refresh();
+				dynamicMBean.invoke("refresh", new Object[0], new String[0]);
 
 				int count = 100;
 
@@ -654,20 +648,18 @@ public class AsyncAntivirusDLStoreTest {
 
 				Assert.assertEquals(count, firedEventPrepare.get());
 				Assert.assertEquals(
-					firedEventProcessingError.get(),
-					antivirusAsyncStatisticsManagerMBean.
-						getProcessingErrorCount());
+					Long.valueOf(firedEventProcessingError.get()),
+					dynamicMBean.getAttribute("ProcessingErrorCount"));
 				Assert.assertEquals(
-					firedEventSizeExceeded.get(),
-					antivirusAsyncStatisticsManagerMBean.
-						getSizeExceededCount());
+					Long.valueOf(firedEventSizeExceeded.get()),
+					dynamicMBean.getAttribute("SizeExceededCount"));
 				Assert.assertEquals(
-					firedEventSuccess.get() + firedEventVirusFound.get(),
-					antivirusAsyncStatisticsManagerMBean.
-						getTotalScannedCount());
+					Long.valueOf(
+						firedEventSuccess.get() + firedEventVirusFound.get()),
+					dynamicMBean.getAttribute("TotalScannedCount"));
 				Assert.assertEquals(
-					firedEventVirusFound.get(),
-					antivirusAsyncStatisticsManagerMBean.getVirusFoundCount());
+					Long.valueOf(firedEventVirusFound.get()),
+					dynamicMBean.getAttribute("VirusFoundCount"));
 			});
 	}
 
