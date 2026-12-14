@@ -8,6 +8,7 @@ package com.liferay.portal.security.audit.event.generators.internal.security.aut
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +20,10 @@ public class AuditHeaderMapUtil {
 
 	public static Map<String, String[]> filterHeaderMap(
 		Map<String, String[]> headerMap) {
+
+		if (headerMap == null) {
+			return Collections.emptyMap();
+		}
 
 		Map<String, String[]> filteredHeaderMap = new HashMap<>();
 
