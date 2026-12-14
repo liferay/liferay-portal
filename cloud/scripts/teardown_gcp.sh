@@ -84,16 +84,27 @@ function _delete_deployment_tfstate {
 	local project_id="${2}"
 	local tfstate_prefix="${3}"
 
+	local tfstate_object_urls
+
+	tfstate_object_urls=$( \
+		gcloud storage objects list \
+			"gs://${bucket_name}" \
+			--format json \
+			--project "${project_id}" \
+			| jq \
+				--arg bucket_name "${bucket_name}" \
+				--arg tfstate_prefix "${tfstate_prefix}" \
+				--raw-output \
+				'.[] | select((.name | startswith($tfstate_prefix)) and .noncurrent_time == null) | "gs://\($bucket_name)/\(.name)"')
+
+	if [[ -z ${tfstate_object_urls} ]]
+	then
+		return
+	fi
+
 	echo "Deleting the Terraform state of this deployment from bucket ${bucket_name}."
 
-	gcloud storage objects list \
-		"gs://${bucket_name}/${tfstate_prefix}**" \
-		--format json \
-		--project "${project_id}" \
-		| jq \
-			--arg bucket_name "${bucket_name}" \
-			--raw-output \
-			'.[] | select(.noncurrent_time == null) | "gs://\($bucket_name)/\(.name)"' \
+	echo "${tfstate_object_urls}" \
 		| gcloud storage rm \
 			--project "${project_id}" \
 			--read-paths-from-stdin
