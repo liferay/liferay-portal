@@ -32,7 +32,7 @@
 	<!--<BARRIER />-->
 	<ASYM_ENCRYPT
 		asym_algorithm="RSA"
-		asym_keylength="512"
+		asym_keylength="3072"
 		change_key_on_coord_leave="false"
 		change_key_on_leave="false"
 		sym_algorithm="AES/CBC/PKCS5Padding"
