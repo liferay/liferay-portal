@@ -8,16 +8,7 @@ package com.liferay.analytics.machine.learning.internal.batch.engine.v1_0;
 import com.liferay.analytics.dxp.entity.rest.dto.v1_0.AnalyticsMostViewedContentRecommendation;
 import com.liferay.analytics.machine.learning.content.MostViewedContentRecommendation;
 import com.liferay.analytics.machine.learning.content.MostViewedContentRecommendationManager;
-import com.liferay.batch.engine.BaseBatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
-import com.liferay.batch.engine.pagination.Page;
-import com.liferay.batch.engine.pagination.Pagination;
-import com.liferay.portal.kernel.search.Sort;
-import com.liferay.portal.kernel.search.filter.Filter;
-
-import java.io.Serializable;
-
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -30,14 +21,18 @@ import org.osgi.service.component.annotations.ServiceScope;
 	scope = ServiceScope.PROTOTYPE, service = BatchEngineTaskItemDelegate.class
 )
 public class AnalyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate
-	extends BaseBatchEngineTaskItemDelegate
+	extends BaseRecommendationBatchEngineTaskItemDelegate
 		<AnalyticsMostViewedContentRecommendation> {
 
 	@Override
-	public AnalyticsMostViewedContentRecommendation createItem(
+	public Class<AnalyticsMostViewedContentRecommendation> getItemClass() {
+		return AnalyticsMostViewedContentRecommendation.class;
+	}
+
+	@Override
+	protected void doCreateItem(
 			AnalyticsMostViewedContentRecommendation
-				analyticsMostViewedContentRecommendation,
-			Map<String, Serializable> parameters)
+				analyticsMostViewedContentRecommendation)
 		throws Exception {
 
 		MostViewedContentRecommendation mostViewedContentRecommendation =
@@ -59,22 +54,6 @@ public class AnalyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate
 
 		_mostViewedContentRecommendationManager.
 			addMostViewedContentRecommendation(mostViewedContentRecommendation);
-
-		return null;
-	}
-
-	@Override
-	public Class<AnalyticsMostViewedContentRecommendation> getItemClass() {
-		return AnalyticsMostViewedContentRecommendation.class;
-	}
-
-	@Override
-	public Page<AnalyticsMostViewedContentRecommendation> read(
-			Filter filter, Pagination pagination, Sort[] sorts,
-			Map<String, Serializable> parameters, String search)
-		throws Exception {
-
-		return null;
 	}
 
 	@Reference
