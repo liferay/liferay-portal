@@ -111,6 +111,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Useless Volatile](validations/branch/useless-volatile.md) (static)
 
+1. [Final Fields Private Constructor](validations/branch/final-fields-private-constructor.md) (static)
+
 1. [Workspace Source Format](validations/workspaces/source-format.md)
 
 1. [Go Source Format](validations/portal/go-source-format.md)
