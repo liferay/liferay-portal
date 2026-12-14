@@ -5,10 +5,7 @@
 
 package com.liferay.commerce.service.impl;
 
-import com.liferay.account.model.AccountEntry;
-import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.constants.CommerceActionKeys;
-import com.liferay.commerce.constants.CommerceOrderActionKeys;
 import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.model.CommerceOrder;
@@ -265,20 +262,6 @@ public class CommerceOrderItemServiceImpl
 	}
 
 	@Override
-	public List<CommerceOrderItem> getCommerceOrderItems(
-			long groupId, long commerceAccountId, int[] orderStatuses,
-			int start, int end)
-		throws PortalException {
-
-		_checkAccountOrder(
-			groupId, commerceAccountId,
-			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS);
-
-		return commerceOrderItemLocalService.getCommerceOrderItems(
-			groupId, commerceAccountId, orderStatuses, start, end);
-	}
-
-	@Override
 	public int getCommerceOrderItemsCount(long commerceOrderId)
 		throws PortalException {
 
@@ -299,19 +282,6 @@ public class CommerceOrderItemServiceImpl
 
 		return commerceOrderItemPersistence.countByC_CPI(
 			commerceOrderId, cpInstanceId);
-	}
-
-	@Override
-	public int getCommerceOrderItemsCount(
-			long groupId, long commerceAccountId, int[] orderStatuses)
-		throws PortalException {
-
-		_checkAccountOrder(
-			groupId, commerceAccountId,
-			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDERS);
-
-		return commerceOrderItemLocalService.getCommerceOrderItemsCount(
-			groupId, commerceAccountId, orderStatuses);
 	}
 
 	@Override
@@ -765,40 +735,6 @@ public class CommerceOrderItemServiceImpl
 
 	@Reference
 	protected CPInstanceLocalService cpInstanceLocalService;
-
-	private void _checkAccountOrder(
-			long groupId, long accountEntryId, String action)
-		throws PortalException {
-
-		AccountEntry accountEntry = _accountEntryLocalService.fetchAccountEntry(
-			accountEntryId);
-
-		if (accountEntry == null) {
-			_portletResourcePermission.check(
-				getPermissionChecker(), groupId, action);
-		}
-		else if (accountEntry.isBusinessAccount()) {
-			_portletResourcePermission.check(
-				getPermissionChecker(), accountEntry.getAccountEntryGroup(),
-				action);
-		}
-		else if (!_portletResourcePermission.contains(
-					getPermissionChecker(), groupId,
-					CommerceOrderActionKeys.MANAGE_ALL_ACCOUNTS)) {
-
-			_accountEntryModelResourcePermission.check(
-				getPermissionChecker(), accountEntryId, ActionKeys.VIEW);
-		}
-	}
-
-	@Reference
-	private AccountEntryLocalService _accountEntryLocalService;
-
-	@Reference(
-		target = "(model.class.name=com.liferay.account.model.AccountEntry)"
-	)
-	private ModelResourcePermission<AccountEntry>
-		_accountEntryModelResourcePermission;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"
