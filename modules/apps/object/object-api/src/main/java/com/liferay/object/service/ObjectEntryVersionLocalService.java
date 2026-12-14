@@ -351,4 +351,4 @@ public interface ObjectEntryVersionLocalService
 		ObjectEntryVersion objectEntryVersion);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:138158682
+// LIFERAY-SERVICE-BUILDER-HASH:-1171238451
