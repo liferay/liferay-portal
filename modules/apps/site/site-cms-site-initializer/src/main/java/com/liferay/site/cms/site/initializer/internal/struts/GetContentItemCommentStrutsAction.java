@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -59,6 +60,8 @@ public class GetContentItemCommentStrutsAction implements StrutsAction {
 		}
 
 		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
+
+		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
 		if (!_commentManager.hasDiscussion(className1, classPK)) {
 			ServletResponseUtil.write(
