@@ -46,6 +46,7 @@ import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalService;
+import com.liferay.commerce.service.persistence.CommerceOrderItemUtil;
 import com.liferay.commerce.shipment.test.util.CommerceShipmentTestUtil;
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceShipmentItemTestUtil;
@@ -75,6 +76,7 @@ import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TransactionTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -727,10 +729,15 @@ public class CommerceOrderSplitTest {
 		commerceOrderItem = _getCommerceOrderItem(
 			ListUtil.fromArray(commerceOrder1), _cpInstance1, 2);
 
-		commerceOrderItems =
-			_commerceOrderItemLocalService.getSupplierCommerceOrderItems(
-				commerceOrderItem.getCommerceOrderItemId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS);
+		long customerCommerceOrderItemId =
+			commerceOrderItem.getCommerceOrderItemId();
+
+		commerceOrderItems = TransactionTestUtil.invoke(
+			CommerceOrderItemUtil.getPersistence(),
+			commerceOrderItemPersistence ->
+				commerceOrderItemPersistence.findByCustomerCommerceOrderItemId(
+					customerCommerceOrderItemId, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS));
 
 		commerceOrderItem = commerceOrderItems.get(0);
 
