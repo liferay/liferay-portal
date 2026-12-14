@@ -32,35 +32,31 @@ public class DynamicIncludeKeyUtil {
 
 			String mediaRangeString = mediaRangeStrings.get(i);
 
-			mediaRangeString = mediaRangeString.trim();
-
 			int index = mediaRangeString.indexOf(CharPool.SEMICOLON);
 
-			if ((index != -1) &&
-				(mediaRangeString.charAt(index + 2) == CharPool.EQUAL)) {
+			if (index != -1) {
+				for (String parameter :
+						StringUtil.split(
+							mediaRangeString.substring(index + 1),
+							CharPool.SEMICOLON)) {
 
-				char c = mediaRangeString.charAt(index + 1);
+					parameter = parameter.trim();
 
-				if ((c == CharPool.LOWER_CASE_Q) ||
-					(c == CharPool.UPPER_CASE_Q)) {
+					if ((parameter.length() < 3) ||
+						(parameter.charAt(1) != CharPool.EQUAL) ||
+						((parameter.charAt(0) != CharPool.LOWER_CASE_Q) &&
+						 (parameter.charAt(0) != CharPool.UPPER_CASE_Q))) {
 
-					int start = index + 3;
-
-					int end = mediaRangeString.indexOf(
-						CharPool.SEMICOLON, start);
-
-					if (end == -1) {
-						end = mediaRangeString.length();
+						continue;
 					}
 
-					weight = GetterUtil.getDouble(
-						mediaRangeString.substring(start, end), 1);
+					weight = GetterUtil.getDouble(parameter.substring(2), 1);
 				}
 
 				mediaRangeString = mediaRangeString.substring(0, index);
-
-				mediaRangeString = mediaRangeString.trim();
 			}
+
+			mediaRangeString = mediaRangeString.trim();
 
 			entries.add(
 				new AbstractMap.SimpleImmutableEntry<>(
