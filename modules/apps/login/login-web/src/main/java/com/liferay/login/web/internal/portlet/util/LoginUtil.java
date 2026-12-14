@@ -7,12 +7,8 @@ package com.liferay.login.web.internal.portlet.util;
 
 import com.liferay.login.web.constants.LoginPortletKeys;
 import com.liferay.petra.string.StringPool;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
-import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.User;
@@ -22,15 +18,9 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
-import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.PrefsPropsUtil;
-import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -48,68 +38,11 @@ import jakarta.portlet.WindowStateException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.IOException;
-
-import java.util.Map;
-
 /**
  * @author Brian Wing Shun Chan
  * @author Scott Lee
  */
 public class LoginUtil {
-
-	public static Map<String, String> getEmailDefinitionTerms(
-		PortletRequest portletRequest, String emailFromAddress,
-		String emailFromName, boolean showPasswordTerms) {
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
-		return LinkedHashMapBuilder.put(
-			"[$FROM_ADDRESS$]", HtmlUtil.escape(emailFromAddress)
-		).put(
-			"[$FROM_NAME$]", HtmlUtil.escape(emailFromName)
-		).put(
-			"[$PASSWORD_RESET_URL$]",
-			() -> {
-				if (!showPasswordTerms) {
-					return null;
-				}
-
-				return LanguageUtil.get(
-					themeDisplay.getLocale(), "the-password-reset-url");
-			}
-		).put(
-			"[$PORTAL_URL$]",
-			() -> {
-				Company company = themeDisplay.getCompany();
-
-				return company.getVirtualHostname();
-			}
-		).put(
-			"[$REMOTE_ADDRESS$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-browser's-remote-address")
-		).put(
-			"[$REMOTE_HOST$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-browser's-remote-host")
-		).put(
-			"[$TO_ADDRESS$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-address-of-the-email-recipient")
-		).put(
-			"[$TO_NAME$]",
-			LanguageUtil.get(
-				themeDisplay.getLocale(), "the-name-of-the-email-recipient")
-		).put(
-			"[$USER_ID$]",
-			LanguageUtil.get(themeDisplay.getLocale(), "the-user-id")
-		).put(
-			"[$USER_SCREENNAME$]",
-			LanguageUtil.get(themeDisplay.getLocale(), "the-user-screen-name")
-		).build();
-	}
 
 	public static String getEmailFromAddress(
 		PortletPreferences portletPreferences, long companyId) {
@@ -124,43 +57,6 @@ public class LoginUtil {
 
 		return PortalUtil.getEmailFromName(
 			portletPreferences, companyId, PropsValues.LOGIN_EMAIL_FROM_NAME);
-	}
-
-	public static String getEmailTemplateXML(
-		PortletPreferences portletPreferences, PortletRequest portletRequest,
-		long companyId, String portletPreferencesTemplateKey,
-		String companyPortletPreferencesTemplateKey,
-		String portalPropertiesTemplateKey) {
-
-		String xml = LocalizationUtil.getLocalizationXmlFromPreferences(
-			portletPreferences, portletRequest, portletPreferencesTemplateKey,
-			"preferences", null);
-
-		if (xml == null) {
-			PortletPreferences companyPortletPreferences =
-				PrefsPropsUtil.getPreferences(companyId);
-
-			String defaultContent = null;
-
-			try {
-				defaultContent = StringUtil.read(
-					PortalClassLoaderUtil.getClassLoader(),
-					PropsUtil.get(portalPropertiesTemplateKey));
-			}
-			catch (IOException ioException) {
-				_log.error(
-					"Unable to read the content for " +
-						PropsUtil.get(portalPropertiesTemplateKey),
-					ioException);
-			}
-
-			xml = LocalizationUtil.getLocalizationXmlFromPreferences(
-				companyPortletPreferences, portletRequest,
-				companyPortletPreferencesTemplateKey, "settings",
-				defaultContent);
-		}
-
-		return xml;
 	}
 
 	public static String getLogin(
@@ -313,7 +209,5 @@ public class LoginUtil {
 			company.getCompanyId(), toAddress, fromName, fromAddress, subject,
 			body, serviceContext);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(LoginUtil.class);
 
 }

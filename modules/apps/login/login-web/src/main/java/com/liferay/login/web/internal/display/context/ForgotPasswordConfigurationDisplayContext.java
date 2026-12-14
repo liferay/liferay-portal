@@ -61,10 +61,23 @@ public class ForgotPasswordConfigurationDisplayContext {
 						_httpServletRequest, "password-changed-notification")));
 		}
 
-		tabsItemList.add(
-			tabsItem -> tabsItem.setLabel(
-				LanguageUtil.get(
-					_httpServletRequest, "password-reset-notification")));
+		String emailPasswordResetSubject =
+			LocalizationUtil.getLocalizationXmlFromPreferences(
+				_portletPreferences, _renderRequest,
+				"emailPasswordResetSubject", "preferences", StringPool.BLANK);
+		String emailPasswordResetBody =
+			LocalizationUtil.getLocalizationXmlFromPreferences(
+				_portletPreferences, _renderRequest, "emailPasswordResetBody",
+				"preferences", StringPool.BLANK);
+
+		if (Validator.isNotNull(emailPasswordResetSubject) ||
+			Validator.isNotNull(emailPasswordResetBody)) {
+
+			tabsItemList.add(
+				tabsItem -> tabsItem.setLabel(
+					LanguageUtil.get(
+						_httpServletRequest, "password-reset-notification")));
+		}
 
 		return tabsItemList;
 	}

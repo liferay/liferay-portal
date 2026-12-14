@@ -11,8 +11,8 @@
 String emailFromName = ParamUtil.getString(request, "preferences--emailFromName--", LoginUtil.getEmailFromName(portletPreferences, company.getCompanyId()));
 String emailFromAddress = ParamUtil.getString(request, "preferences--emailFromAddress--", LoginUtil.getEmailFromAddress(portletPreferences, company.getCompanyId()));
 
-String emailPasswordResetSubject = LoginUtil.getEmailTemplateXML(portletPreferences, renderRequest, company.getCompanyId(), "emailPasswordResetSubject", "adminEmailPasswordResetSubject", PropsKeys.ADMIN_EMAIL_PASSWORD_RESET_SUBJECT);
-String emailPasswordResetBody = LoginUtil.getEmailTemplateXML(portletPreferences, renderRequest, company.getCompanyId(), "emailPasswordResetBody", "adminEmailPasswordResetBody", PropsKeys.ADMIN_EMAIL_PASSWORD_RESET_BODY);
+String emailPasswordResetSubject = LocalizationUtil.getLocalizationXmlFromPreferences(portletPreferences, renderRequest, "emailPasswordResetSubject", "preferences", StringPool.BLANK);
+String emailPasswordResetBody = LocalizationUtil.getLocalizationXmlFromPreferences(portletPreferences, renderRequest, "emailPasswordResetBody", "preferences", StringPool.BLANK);
 String emailPasswordSentSubject = LocalizationUtil.getLocalizationXmlFromPreferences(portletPreferences, renderRequest, "emailPasswordSentSubject", "preferences", StringPool.BLANK);
 String emailPasswordSentBody = LocalizationUtil.getLocalizationXmlFromPreferences(portletPreferences, renderRequest, "emailPasswordSentBody", "preferences", StringPool.BLANK);
 
@@ -88,21 +88,47 @@ ForgotPasswordConfigurationDisplayContext forgotPasswordConfigurationDisplayCont
 				</clay:tabs-panel>
 			</c:if>
 
-			<clay:tabs-panel>
-				<div class="alert alert-info">
-					<liferay-ui:message key="enter-custom-values-or-leave-it-blank-to-use-the-default-portal-settings" />
-				</div>
+			<c:if test="<%= Validator.isNotNull(emailPasswordResetSubject) || Validator.isNotNull(emailPasswordResetBody) %>">
+				<clay:tabs-panel>
+					<liferay-frontend:fieldset
+						collapsed="<%= true %>"
+						collapsible="<%= true %>"
+						label="legacy-template-no-longer-used"
+						markupView="lexicon"
+					>
+						<aui:input checked="<%= false %>" id="discardLegacyEmailPasswordResetKey" label="discard" name="discardLegacyKey" type="checkbox" value="emailPasswordResetSubject,emailPasswordResetBody" />
 
-				<liferay-frontend:fieldset>
-					<liferay-frontend:email-notification-settings
-						emailBody="<%= emailPasswordResetBody %>"
-						emailDefinitionTerms="<%= LoginUtil.getEmailDefinitionTerms(renderRequest, emailFromAddress, emailFromName, true) %>"
-						emailParam="emailPasswordReset"
-						emailSubject="<%= emailPasswordResetSubject %>"
-						showEmailEnabled="<%= false %>"
-					/>
-				</liferay-frontend:fieldset>
-			</clay:tabs-panel>
+						<div class="alert alert-info">
+							<liferay-ui:message key="password-reset-emails-use-the-template-from-instance-settings-the-template-below-is-not-used-and-can-be-discarded" />
+						</div>
+
+						<c:if test="<%= Validator.isNotNull(emailPasswordResetSubject) %>">
+							<aui:field-wrapper label="subject">
+								<liferay-ui:input-localized
+									fieldPrefix="settings"
+									fieldPrefixSeparator="--"
+									name="emailPasswordResetSubject"
+									readonly="<%= true %>"
+									xml="<%= emailPasswordResetSubject %>"
+								/>
+							</aui:field-wrapper>
+						</c:if>
+
+						<c:if test="<%= Validator.isNotNull(emailPasswordResetBody) %>">
+							<aui:field-wrapper label="body">
+								<liferay-ui:input-localized
+									fieldPrefix="settings"
+									fieldPrefixSeparator="--"
+									name="emailPasswordResetBody"
+									readonly="<%= true %>"
+									type="textarea"
+									xml="<%= emailPasswordResetBody %>"
+								/>
+							</aui:field-wrapper>
+						</c:if>
+					</liferay-frontend:fieldset>
+				</clay:tabs-panel>
+			</c:if>
 		</clay:tabs>
 	</liferay-frontend:edit-form-body>
 

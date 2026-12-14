@@ -7,17 +7,13 @@ package com.liferay.login.web.internal.portlet.action;
 
 import com.liferay.login.web.constants.LoginPortletKeys;
 import com.liferay.login.web.internal.display.context.ForgotPasswordConfigurationDisplayContext;
+import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.SystemException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
 import com.liferay.portal.kernel.portlet.DefaultConfigurationAction;
 import com.liferay.portal.kernel.util.JavaConstants;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -31,9 +27,8 @@ import jakarta.portlet.RenderRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.IOException;
-
 import java.util.Enumeration;
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -71,41 +66,10 @@ public class ForgotPasswordConfigurationActionImpl
 		long companyId, PortletRequest portletRequest,
 		PortletPreferences portletPreferences) {
 
-		String languageId = LocaleUtil.toLanguageId(
-			LocaleUtil.getSiteDefault());
-
-		try {
-			removeDefaultValue(
-				portletRequest, portletPreferences,
-				"emailPasswordResetBody_" + languageId,
-				StringUtil.read(
-					PortalClassLoaderUtil.getClassLoader(),
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_BODY));
-		}
-		catch (IOException ioException) {
-			_log.error(
-				"Unable to read the content for " +
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_BODY,
-				ioException);
-		}
-
-		try {
-			removeDefaultValue(
-				portletRequest, portletPreferences,
-				"emailPasswordResetSubject_" + languageId,
-				StringUtil.read(
-					PortalClassLoaderUtil.getClassLoader(),
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_SUBJECT));
-		}
-		catch (IOException ioException) {
-			_log.error(
-				"Unable to read the content for " +
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_SUBJECT,
-				ioException);
-		}
-
-		String[] discardLegacyKeys = ParamUtil.getStringValues(
-			portletRequest, "discardLegacyKey");
+		List<String> discardLegacyKeys = StringUtil.split(
+			StringUtil.merge(
+				ParamUtil.getStringValues(portletRequest, "discardLegacyKey"),
+				StringPool.COMMA));
 
 		Enumeration<String> enumeration = portletPreferences.getNames();
 
@@ -137,8 +101,5 @@ public class ForgotPasswordConfigurationActionImpl
 
 		super.processAction(portletConfig, actionRequest, actionResponse);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ForgotPasswordConfigurationActionImpl.class);
 
 }

@@ -6,16 +6,10 @@
 package com.liferay.login.web.internal.portlet.action;
 
 import com.liferay.login.web.constants.LoginPortletKeys;
-import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.exception.SystemException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.ConfigurationAction;
 import com.liferay.portal.kernel.portlet.DefaultConfigurationAction;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
-import com.liferay.portal.kernel.util.PropsValues;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -23,8 +17,6 @@ import jakarta.portlet.PortletConfig;
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.ReadOnlyException;
-
-import java.io.IOException;
 
 import java.util.Enumeration;
 
@@ -47,39 +39,6 @@ public class LoginConfigurationActionImpl extends DefaultConfigurationAction {
 	public void postProcess(
 		long companyId, PortletRequest portletRequest,
 		PortletPreferences portletPreferences) {
-
-		String languageId = LocaleUtil.toLanguageId(
-			LocaleUtil.getSiteDefault());
-
-		try {
-			removeDefaultValue(
-				portletRequest, portletPreferences,
-				"emailPasswordResetBody_" + languageId,
-				StringUtil.read(
-					PortalClassLoaderUtil.getClassLoader(),
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_BODY));
-		}
-		catch (IOException ioException) {
-			_log.error(
-				"Unable to read the content for " +
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_BODY,
-				ioException);
-		}
-
-		try {
-			removeDefaultValue(
-				portletRequest, portletPreferences,
-				"emailPasswordResetSubject_" + languageId,
-				StringUtil.read(
-					PortalClassLoaderUtil.getClassLoader(),
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_SUBJECT));
-		}
-		catch (IOException ioException) {
-			_log.error(
-				"Unable to read the content for " +
-					PropsValues.ADMIN_EMAIL_PASSWORD_RESET_SUBJECT,
-				ioException);
-		}
 
 		String[] discardLegacyKeys = ParamUtil.getStringValues(
 			portletRequest, "discardLegacyKey");
@@ -114,8 +73,5 @@ public class LoginConfigurationActionImpl extends DefaultConfigurationAction {
 
 		super.processAction(portletConfig, actionRequest, actionResponse);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		LoginConfigurationActionImpl.class);
 
 }
