@@ -649,6 +649,20 @@ public class JournalArticleServiceTest {
 		updateArticleStatus(
 			approvedJournalArticle, WorkflowConstants.STATUS_DRAFT);
 
+		JournalArticle pendingVersionJournalArticle =
+			JournalTestUtil.addArticle(
+				_group.getGroupId(),
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		_journalArticleLocalService.updateStatus(
+			TestPropsValues.getUserId(),
+			updateArticleStatus(
+				pendingVersionJournalArticle, WorkflowConstants.STATUS_DRAFT),
+			WorkflowConstants.STATUS_PENDING, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()),
+			new HashMap<>());
+
 		User user = UserTestUtil.addUser();
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
@@ -666,6 +680,19 @@ public class JournalArticleServiceTest {
 					WorkflowConstants.STATUS_DRAFT, QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, null));
 			Assert.assertEquals(
+				Arrays.asList(pendingVersionJournalArticle),
+				_journalArticleService.getArticlesByArticleId(
+					_group.getGroupId(),
+					pendingVersionJournalArticle.getArticleId(),
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_journalArticleService.getArticlesByArticleId(
+					_group.getGroupId(),
+					pendingVersionJournalArticle.getArticleId(),
+					WorkflowConstants.STATUS_PENDING, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
+			Assert.assertEquals(
 				1,
 				_journalArticleService.getArticlesCountByArticleId(
 					_group.getGroupId(),
@@ -675,6 +702,17 @@ public class JournalArticleServiceTest {
 				_journalArticleService.getArticlesCountByArticleId(
 					_group.getGroupId(), approvedJournalArticle.getArticleId(),
 					WorkflowConstants.STATUS_DRAFT));
+			Assert.assertEquals(
+				1,
+				_journalArticleService.getArticlesCountByArticleId(
+					_group.getGroupId(),
+					pendingVersionJournalArticle.getArticleId()));
+			Assert.assertEquals(
+				0,
+				_journalArticleService.getArticlesCountByArticleId(
+					_group.getGroupId(),
+					pendingVersionJournalArticle.getArticleId(),
+					WorkflowConstants.STATUS_PENDING));
 		}
 
 		_userLocalService.deleteUser(user);
@@ -936,6 +974,19 @@ public class JournalArticleServiceTest {
 
 		_addScheduledJournalArticle(ddmStructure, ddmTemplate, journalFolder);
 
+		JournalArticle pendingJournalArticle =
+			JournalTestUtil.addArticleWithXMLContent(
+				journalFolder.getFolderId(),
+				JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
+				DDMStructureTestUtil.getSampleStructuredContent(),
+				ddmStructure.getStructureKey(), ddmTemplate.getTemplateKey(),
+				LocaleUtil.getSiteDefault(), serviceContext);
+
+		_journalArticleLocalService.updateStatus(
+			TestPropsValues.getUserId(), pendingJournalArticle,
+			WorkflowConstants.STATUS_PENDING, null, serviceContext,
+			new HashMap<>());
+
 		User user = UserTestUtil.addUser();
 
 		ServiceContext userServiceContext =
@@ -988,6 +1039,13 @@ public class JournalArticleServiceTest {
 					JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
 					ddmStructure.getStructureId(),
 					WorkflowConstants.STATUS_DRAFT));
+			Assert.assertEquals(
+				0,
+				_journalArticleService.getArticlesCountByStructureId(
+					_group.getGroupId(), journalFolder.getFolderId(),
+					JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
+					ddmStructure.getStructureId(),
+					WorkflowConstants.STATUS_PENDING));
 		}
 
 		_userLocalService.deleteUser(user);
@@ -1857,6 +1915,15 @@ public class JournalArticleServiceTest {
 
 		_updateLayoutUuid(
 			_addDraftJournalArticle(journalFolder, TestPropsValues.getUserId()),
+			RandomTestUtil.randomString());
+		_updateLayoutUuid(
+			_journalArticleLocalService.updateStatus(
+				TestPropsValues.getUserId(),
+				_addDraftJournalArticle(
+					journalFolder, TestPropsValues.getUserId()),
+				WorkflowConstants.STATUS_PENDING, null,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()),
+				new HashMap<>()),
 			RandomTestUtil.randomString());
 		_updateLayoutUuid(
 			_addScheduledJournalArticle(journalFolder),
