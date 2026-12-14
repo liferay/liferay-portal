@@ -509,6 +509,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 		_populateServiceContext(serviceContext, page);
 
+		ExpandoBridge expandoBridge = page.getExpandoBridge();
+
+		serviceContext.setExpandoBridgeAttributes(
+			expandoBridge.getAttributes());
+
 		serviceContext.setCommand(Constants.CHANGE_PARENT);
 
 		return updatePage(
@@ -1773,6 +1778,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 		_populateServiceContext(serviceContext, page);
 
+		ExpandoBridge expandoBridge = page.getExpandoBridge();
+
+		serviceContext.setExpandoBridgeAttributes(
+			expandoBridge.getAttributes());
+
 		serviceContext.setCommand(Constants.RENAME);
 
 		WikiPageRenameContentProcessor wikiPageRenameContentProcessor =
@@ -1871,6 +1881,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		WikiPage oldPage = getPage(nodeId, title, version);
 
 		_populateServiceContext(serviceContext, oldPage);
+
+		ExpandoBridge expandoBridge = oldPage.getExpandoBridge();
+
+		serviceContext.setExpandoBridgeAttributes(
+			expandoBridge.getAttributes());
 
 		return updatePage(
 			userId, nodeId, title, 0, oldPage.getContent(),
@@ -3068,11 +3083,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		serviceContext.setAssetTagNames(
 			_assetTagLocalService.getTagNames(
 				WikiPage.class.getName(), page.getResourcePrimKey()));
-
-		ExpandoBridge expandoBridge = page.getExpandoBridge();
-
-		serviceContext.setExpandoBridgeAttributes(
-			expandoBridge.getAttributes());
 	}
 
 	private WikiPage _renamePage(
@@ -3136,6 +3146,11 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		serviceContext.setAddGuestPermissions(true);
 
 		_populateServiceContext(serviceContext, page);
+
+		ExpandoBridge expandoBridge = page.getExpandoBridge();
+
+		serviceContext.setExpandoBridgeAttributes(
+			expandoBridge.getAttributes());
 
 		boolean workflowEnabled = WorkflowThreadLocal.isEnabled();
 
