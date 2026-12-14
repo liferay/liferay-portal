@@ -626,7 +626,7 @@ public class LocaleUtil {
 			sb.append("\",");
 		}
 
-		sb.setIndex(sb.length() - 1);
+		sb.setIndex(sb.index() - 1);
 
 		sb.append("\"]");
 	}
