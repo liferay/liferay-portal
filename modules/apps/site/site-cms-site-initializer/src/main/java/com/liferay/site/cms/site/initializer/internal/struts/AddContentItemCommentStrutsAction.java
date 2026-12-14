@@ -8,10 +8,12 @@ package com.liferay.site.cms.site.initializer.internal.struts;
 import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
+import com.liferay.portal.kernel.exception.NoSuchClassNameException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
@@ -26,6 +28,7 @@ import com.liferay.subscription.service.SubscriptionLocalService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.List;
 import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
@@ -57,6 +60,14 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 				classNameId);
 
 			className1 = className2.getClassName();
+		}
+
+		List<String> modelResourceActions =
+			_resourceActions.getModelResourceActions(className1);
+
+		if (modelResourceActions.isEmpty()) {
+			throw new NoSuchClassNameException(
+				"No model resource exists for class name " + className1);
 		}
 
 		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
@@ -147,6 +158,9 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 
 	@Reference
 	private DiscussionPermission _discussionPermission;
+
+	@Reference
+	private ResourceActions _resourceActions;
 
 	@Reference
 	private SubscriptionLocalService _subscriptionLocalService;
