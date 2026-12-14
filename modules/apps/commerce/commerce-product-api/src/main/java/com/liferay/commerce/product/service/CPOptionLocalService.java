@@ -298,9 +298,6 @@ public interface CPOptionLocalService
 	public int getCPOptionsCount();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCPOptionsCount(long companyId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext);
 
@@ -375,4 +372,4 @@ public interface CPOptionLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1309877527
+// LIFERAY-SERVICE-BUILDER-HASH:-1465811030

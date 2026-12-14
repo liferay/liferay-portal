@@ -369,11 +369,6 @@ public class CPOptionLocalServiceWrapper
 	}
 
 	@Override
-	public int getCPOptionsCount(long companyId) {
-		return _cpOptionLocalService.getCPOptionsCount(companyId);
-	}
-
-	@Override
 	public com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -509,4 +504,4 @@ public class CPOptionLocalServiceWrapper
 	private CPOptionLocalService _cpOptionLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1371829991
+// LIFERAY-SERVICE-BUILDER-HASH:2021316844
