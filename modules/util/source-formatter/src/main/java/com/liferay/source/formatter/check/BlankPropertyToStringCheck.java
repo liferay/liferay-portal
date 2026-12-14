@@ -5,9 +5,7 @@
 
 package com.liferay.source.formatter.check;
 
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.tools.ToolsUtil;
 import com.liferay.source.formatter.check.util.JavaSourceUtil;
 
@@ -36,9 +34,7 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 		Matcher matcher = _toStringPattern.matcher(content);
 
 		while (matcher.find()) {
-			if (!isJavaSource(content, matcher.start(), true) ||
-				_isComment(content, matcher.start())) {
-
+			if (!isJavaSource(content, matcher.start(), true)) {
 				continue;
 			}
 
@@ -57,9 +53,7 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 			String methodCall = JavaSourceUtil.getMethodCall(
 				content.substring(matcher.start()), 0);
 
-			if (methodCall.isEmpty() || methodCall.contains("\"\"\"") ||
-				methodCall.contains("//") || methodCall.contains("/*")) {
-
+			if (methodCall.isEmpty()) {
 				continue;
 			}
 
@@ -86,21 +80,6 @@ public class BlankPropertyToStringCheck extends BaseFileCheck {
 		}
 
 		return content;
-	}
-
-	private boolean _isComment(String content, int position) {
-		int index = content.lastIndexOf(CharPool.NEW_LINE, position);
-
-		String linePrefix = StringUtil.trim(
-			content.substring(index + 1, position));
-
-		if (linePrefix.startsWith("*") || linePrefix.startsWith("/*") ||
-			linePrefix.contains("//")) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private static final List<String> _blankProperties = Arrays.asList(

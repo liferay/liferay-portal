@@ -41,11 +41,7 @@ public class BlankPropertyToString {
 			StringPool.COMMA_AND_SPACE);
 	}
 
-	public String method6(Long[] array) {
-		return ArrayUtil.toString(array, (String) null);
-	}
-
-	public String method7(List<Integer> list) {
+	public String method6(List<Integer> list) {
 		return ListUtil.toString(
 			TransformUtil.transform(
 				list,
@@ -59,34 +55,35 @@ public class BlankPropertyToString {
 			StringPool.BLANK);
 	}
 
-	public String method8(List<Object> list) {
+	public String method7(List<Object> list) {
 		return ListUtil.toString(list, "descriptiveName");
 	}
 
-	public String method9(List<Object> list) {
-		return ListUtil.toString(list, "descriptiveName", StringPool.SEMICOLON);
-	}
-
-	public String method10(List<String> list) {
+	public String method8(List<String> list) {
 		return ListUtil.toString(list, String::trim, StringPool.COMMA);
 	}
 
-	public String method11(Object[] array, Locale locale) {
+	public String method9(Object[] array, Locale locale) {
 		return ArrayUtil.toString(
 			array, StringPool.BLANK, StringPool.COMMA, locale);
 	}
 
-	public String method12() {
+	public String method10() {
 		return "ListUtil.toString(list, StringPool.BLANK)";
 	}
 
-	public String method13(List<String> list) {
-		return com.liferay.portal.kernel.util.ListUtil.toString(
-			list, StringPool.BLANK);
+	public String method11(List<String> list) {
+		return MyListUtil.toString(list, "");
 	}
 
-	public String method14(List<String> list) {
-		return MyListUtil.toString(list, "");
+	public String method12(List<String> list) {
+		String s = "s"; // ListUtil.toString(list, StringPool.BLANK)
+
+		return s;
+	}
+
+	public String method13(List<String> list) {
+		return ListUtil.toString(list, StringPool.BLANK, "//");
 	}
 
 }

@@ -22,6 +22,9 @@ Calls with a real property name, such as `"descriptiveName"`, are not reported,
 and neither are the calls in `ArrayUtilTest` and `ListUtilTest`, which test
 `toString` itself.
 
+Calls in comments are reported too, so commented out code and examples do not
+keep the old form.
+
 ### Example
 
 Instead of:

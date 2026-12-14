@@ -94,18 +94,23 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"blank property",
 				39
 			).addExpectedMessage(
-				"Use StringUtil.merge instead of ArrayUtil.toString with a " +
+				"Use StringUtil.merge instead of ListUtil.toString with a " +
 					"blank property",
 				45
 			).addExpectedMessage(
 				"Use StringUtil.merge instead of ListUtil.toString with a " +
 					"blank property",
-				49
+				80
 			).addExpectedMessage(
 				"Use StringUtil.merge instead of ListUtil.toString with a " +
 					"blank property",
-				84
+				86
 			));
+		test(
+			"BlankPropertyToStringFullyQualified.testjava",
+			"Use StringUtil.merge instead of ListUtil.toString with a blank " +
+				"property",
+			19);
 		test(
 			SourceProcessorTestParameters.create(
 				"BlankPropertyToStringKernelPackage.testjava"
