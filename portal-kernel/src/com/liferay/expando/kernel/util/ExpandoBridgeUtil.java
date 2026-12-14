@@ -8,10 +8,6 @@ package com.liferay.expando.kernel.util;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.portal.kernel.service.ServiceContext;
 
-import java.io.Serializable;
-
-import java.util.Map;
-
 /**
  * @author Brian Wing Shun Chan
  * @author Zsigmond Rab
@@ -29,13 +25,9 @@ public class ExpandoBridgeUtil {
 		ExpandoBridge oldExpandoBridge, ExpandoBridge newExpandoBridge,
 		ServiceContext serviceContext) {
 
-		Map<String, Serializable> expandoBridgeAttributes =
-			oldExpandoBridge.getAttributes(false);
+		copyExpandoBridgeAttributes(oldExpandoBridge, newExpandoBridge);
 
-		expandoBridgeAttributes.putAll(
-			serviceContext.getExpandoBridgeAttributes());
-
-		newExpandoBridge.setAttributes(expandoBridgeAttributes, false);
+		newExpandoBridge.setAttributes(serviceContext);
 	}
 
 }
