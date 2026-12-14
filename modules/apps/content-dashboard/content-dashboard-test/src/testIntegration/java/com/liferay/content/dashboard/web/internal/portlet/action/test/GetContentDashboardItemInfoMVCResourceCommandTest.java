@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.PortletServlet;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
@@ -117,6 +118,9 @@ public class GetContentDashboardItemInfoMVCResourceCommandTest {
 
 		_serviceContext = ServiceContextTestUtil.getServiceContext(
 			_group.getGroupId());
+
+		_serviceContext.setAddGroupPermissions(false);
+		_serviceContext.setAddGuestPermissions(false);
 
 		_initCategoryAndVocabulary();
 	}
@@ -266,6 +270,19 @@ public class GetContentDashboardItemInfoMVCResourceCommandTest {
 
 		_assertContentDashboardItemLatestVersions(
 			contentDashboardItem, jsonObject);
+
+		_testServeResourceWithoutViewPermission(contentDashboardItem);
+
+		ContentDashboardItem<?> blogContentDashboardItem =
+			_createContentDashboardBlogItem();
+
+		_testServeResourceWithoutViewPermission(blogContentDashboardItem);
+
+		ContentDashboardItem<?> journalArticleContentDashboardItem =
+			_createContentDashboardJournalArticleItem();
+
+		_testServeResourceWithoutViewPermission(
+			journalArticleContentDashboardItem);
 	}
 
 	@Test
@@ -463,7 +480,7 @@ public class GetContentDashboardItemInfoMVCResourceCommandTest {
 
 		JournalArticle journalArticle = JournalTestUtil.addArticle(
 			_group.getGroupId(),
-			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID, _serviceContext);
 
 		return _contentDashboardJournalItemFactory.create(
 			journalArticle.getResourcePrimKey());
@@ -552,6 +569,29 @@ public class GetContentDashboardItemInfoMVCResourceCommandTest {
 
 		return JSONFactoryUtil.createJSONObject(
 			byteArrayOutputStream.toString());
+	}
+
+	private void _testServeResourceWithoutViewPermission(
+			ContentDashboardItem<?> contentDashboardItem)
+		throws Exception {
+
+		JSONObject jsonObject = _serveResource(contentDashboardItem);
+
+		Assert.assertFalse(jsonObject.has("error"));
+		Assert.assertTrue(jsonObject.has("title"));
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			jsonObject = _serveResource(contentDashboardItem);
+
+			Assert.assertTrue(jsonObject.has("error"));
+			Assert.assertFalse(jsonObject.has("title"));
+		}
+
+		_userLocalService.deleteUser(user);
 	}
 
 	@Inject
