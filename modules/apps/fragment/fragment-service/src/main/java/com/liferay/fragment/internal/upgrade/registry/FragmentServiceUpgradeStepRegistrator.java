@@ -15,6 +15,7 @@ import com.liferay.fragment.internal.upgrade.v2_4_0.FragmentEntryLinkUpgradeProc
 import com.liferay.fragment.internal.upgrade.v3_0_1.BrowserSnifferFragmentEntryTemplateUpgradeProcess;
 import com.liferay.fragment.internal.upgrade.v4_0_0.FragmentEntryVersionUpgradeProcess;
 import com.liferay.fragment.internal.upgrade.v4_1_0.FragmentEntryLinkConfigurationUpgradeProcess;
+import com.liferay.fragment.internal.upgrade.v4_1_2.FragmentEntryLinkCardTitleUpgradeProcess;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -305,6 +306,10 @@ public class FragmentServiceUpgradeStepRegistrator
 					WorkflowConstants.STATUS_APPROVED,
 					" where head = [$TRUE$] and status != ",
 					WorkflowConstants.STATUS_APPROVED)));
+
+		registry.register(
+			"4.1.1", "4.1.2",
+			new FragmentEntryLinkCardTitleUpgradeProcess(_jsonFactory));
 	}
 
 	@Reference
