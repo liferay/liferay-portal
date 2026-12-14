@@ -158,4 +158,4 @@ public interface CPDefinitionOptionValueRelService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-443504072
+// LIFERAY-SERVICE-BUILDER-HASH:643114712
