@@ -98,7 +98,11 @@ public class SegmentsEntryRelServiceImpl
 
 	@Override
 	public boolean hasSegmentsEntryRel(
-		long segmentsEntryId, long classNameId, long classPK) {
+			long segmentsEntryId, long classNameId, long classPK)
+		throws PortalException {
+
+		_segmentsEntryResourcePermission.check(
+			getPermissionChecker(), segmentsEntryId, ActionKeys.VIEW);
 
 		return segmentsEntryRelLocalService.hasSegmentsEntryRel(
 			segmentsEntryId, classNameId, classPK);
