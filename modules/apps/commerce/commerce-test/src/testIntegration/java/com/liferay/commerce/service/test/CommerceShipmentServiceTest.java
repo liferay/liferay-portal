@@ -432,15 +432,15 @@ public class CommerceShipmentServiceTest {
 				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
 					company.getCompanyId())) {
 
-			CommerceCurrency commerceCurrency =
-				CommerceCurrencyTestUtil.addCommerceCurrency(
-					company.getCompanyId());
-
 			User user = UserTestUtil.getAdminUser(company.getCompanyId());
 
 			Group group = GroupTestUtil.addGroup(
 				company.getCompanyId(), user.getUserId(),
 				GroupConstants.DEFAULT_PARENT_GROUP_ID);
+
+			CommerceCurrency commerceCurrency =
+				CommerceCurrencyTestUtil.addCommerceCurrency(
+					company.getCompanyId());
 
 			ServiceContext serviceContext =
 				ServiceContextTestUtil.getServiceContext(
