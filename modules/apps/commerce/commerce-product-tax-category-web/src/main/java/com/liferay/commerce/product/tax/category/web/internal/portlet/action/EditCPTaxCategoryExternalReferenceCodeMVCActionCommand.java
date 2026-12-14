@@ -9,7 +9,7 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.DuplicateCPTaxCategoryException;
 import com.liferay.commerce.product.exception.NoSuchCPTaxCategoryException;
 import com.liferay.commerce.product.model.CPTaxCategory;
-import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
+import com.liferay.commerce.product.service.CPTaxCategoryService;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -80,10 +80,10 @@ public class EditCPTaxCategoryExternalReferenceCodeMVCActionCommand
 		long cpTaxCategoryId = ParamUtil.getLong(
 			actionRequest, "cpTaxCategoryId");
 
-		CPTaxCategory cpTaxCategory =
-			_cpTaxCategoryLocalService.getCPTaxCategory(cpTaxCategoryId);
+		CPTaxCategory cpTaxCategory = _cpTaxCategoryService.getCPTaxCategory(
+			cpTaxCategoryId);
 
-		_cpTaxCategoryLocalService.updateCPTaxCategory(
+		_cpTaxCategoryService.updateCPTaxCategory(
 			externalReferenceCode, cpTaxCategoryId, cpTaxCategory.getNameMap(),
 			cpTaxCategory.getDescriptionMap());
 	}
@@ -92,6 +92,6 @@ public class EditCPTaxCategoryExternalReferenceCodeMVCActionCommand
 		EditCPTaxCategoryExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
-	private CPTaxCategoryLocalService _cpTaxCategoryLocalService;
+	private CPTaxCategoryService _cpTaxCategoryService;
 
 }
