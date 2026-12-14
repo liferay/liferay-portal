@@ -14,12 +14,16 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.struts.StrutsAction;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -66,6 +70,7 @@ public class GetLayoutReportsDataStrutsActionTest {
 		_testExecuteWithContentLayoutAndSomeExperiences();
 		_testExecuteWithPortletLayout();
 		_testExecuteWithPortletLayoutAndGooglePageSpeedDisabled();
+		_testExecuteWithoutPermissions();
 	}
 
 	private void _assertGooglePageSpeedInsightsTabJSONObject(
@@ -137,6 +142,8 @@ public class GetLayoutReportsDataStrutsActionTest {
 		themeDisplay.setLayoutSet(layout.getLayoutSet());
 		themeDisplay.setLocale(
 			LocaleUtil.fromLanguageId(_group.getDefaultLanguageId()));
+		themeDisplay.setPermissionChecker(
+			PermissionThreadLocal.getPermissionChecker());
 		themeDisplay.setPlid(layout.getPlid());
 		themeDisplay.setPortalURL(
 			"http://localhost:" + PortalUtil.getPortalServerPort(false));
@@ -320,6 +327,18 @@ public class GetLayoutReportsDataStrutsActionTest {
 					Assert.assertNotNull(tabsDataJSONArray);
 					Assert.assertEquals(0, tabsDataJSONArray.length());
 				});
+	}
+
+	private void _testExecuteWithoutPermissions() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser())) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _serveResource(layout));
+		}
 	}
 
 	@Inject(
