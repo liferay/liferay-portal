@@ -222,42 +222,6 @@ public class FragmentEntryProcessorHelperImpl
 	}
 
 	@Override
-	public long getFileEntryId(
-		long classNameId, long classPK, String fieldName, Locale locale) {
-
-		if ((classNameId == 0) || Validator.isNull(fieldName)) {
-			return 0;
-		}
-
-		String className = _portal.fetchClassName(classNameId);
-		InfoItemIdentifier infoItemIdentifier = new ClassPKInfoItemIdentifier(
-			classPK);
-
-		InfoItemObjectProvider<Object> infoItemObjectProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemObjectProvider.class, className,
-				infoItemIdentifier.getInfoItemServiceFilter());
-
-		if (infoItemObjectProvider == null) {
-			return 0;
-		}
-
-		try {
-			return _getFileEntryId(
-				className,
-				infoItemObjectProvider.getInfoItem(infoItemIdentifier),
-				fieldName, 0, locale);
-		}
-		catch (NoSuchInfoItemException noSuchInfoItemException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchInfoItemException);
-			}
-		}
-
-		return 0;
-	}
-
-	@Override
 	public long getFileEntryId(String className, long classPK) {
 		if (!Objects.equals(className, FileEntry.class.getName())) {
 			return 0;
