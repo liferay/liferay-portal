@@ -37,6 +37,8 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -102,11 +104,12 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 			InfoItemReference infoItemReference = _getInfoItemReference(
 				httpServletRequest);
 
-			AnalyticsReportsInfoItemObjectProvider<?>
+			AnalyticsReportsInfoItemObjectProvider<Object>
 				analyticsReportsInfoItemObjectProvider =
-					AnalyticsReportsInfoItemObjectProviderRegistryUtil.
-						getAnalyticsReportsInfoItemObjectProvider(
-							infoItemReference.getClassName());
+					(AnalyticsReportsInfoItemObjectProvider<Object>)
+						AnalyticsReportsInfoItemObjectProviderRegistryUtil.
+							getAnalyticsReportsInfoItemObjectProvider(
+								infoItemReference.getClassName());
 
 			if (analyticsReportsInfoItemObjectProvider == null) {
 				throw new NoSuchModelException(
@@ -124,15 +127,25 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 						"for " + infoItemReference);
 			}
 
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)resourceRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			if (!analyticsReportsInfoItemObjectProvider.hasPermission(
+					themeDisplay.getPermissionChecker(),
+					analyticsReportsInfoItemObject, ActionKeys.VIEW)) {
+
+				throw new PrincipalException.MustHavePermission(
+					themeDisplay.getPermissionChecker(),
+					infoItemReference.getClassName(),
+					_getClassPK(httpServletRequest), ActionKeys.VIEW);
+			}
+
 			AnalyticsReportsInfoItem<Object> analyticsReportsInfoItem =
 				(AnalyticsReportsInfoItem<Object>)
 					_analyticsReportsInfoItemRegistry.
 						getAnalyticsReportsInfoItem(
 							infoItemReference.getClassName());
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)resourceRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
 
 			JSONPortletResponseUtil.writeJSON(
 				resourceRequest, resourceResponse,
