@@ -18,11 +18,13 @@ import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.model.MBDiscussion;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
+import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.message.boards.service.MBThreadLocalServiceUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
+import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -163,6 +165,11 @@ public class MySubscriptionsUtil {
 		throws PortalException {
 
 		if (Validator.isNotNull(title)) {
+			if (className.equals(Comment.class.getName())) {
+				return LanguageUtil.format(
+					locale, "comment-thread-on-x", title);
+			}
+
 			return title;
 		}
 
@@ -248,7 +255,13 @@ public class MySubscriptionsUtil {
 			String className, long classPK)
 		throws Exception {
 
-		if (className.equals(Folder.class.getName())) {
+		if (className.equals(Comment.class.getName())) {
+			MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(classPK);
+
+			className = mbMessage.getClassName();
+			classPK = mbMessage.getClassPK();
+		}
+		else if (className.equals(Folder.class.getName())) {
 			className = DLFolder.class.getName();
 		}
 		else if (className.equals(MBThread.class.getName())) {
