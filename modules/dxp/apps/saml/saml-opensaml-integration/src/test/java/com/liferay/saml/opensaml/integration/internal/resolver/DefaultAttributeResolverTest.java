@@ -18,11 +18,16 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.model.impl.UserImpl;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.saml.opensaml.integration.internal.BaseSamlTestCase;
+import com.liferay.saml.opensaml.integration.internal.util.SamlUserAttributeUtil;
 import com.liferay.saml.opensaml.integration.internal.util.SamlUtil;
 
 import java.util.ArrayList;
@@ -163,6 +168,51 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 		assertEquals(
 			attributePublisherImpl.getAttributes(), "groups",
 			new String[] {"Test 1", "Test 2"});
+	}
+
+	@Test
+	public void testResolveMapAttributes() throws Exception {
+		User user = new UserImpl() {
+
+			@Override
+			public String getFullName() {
+				return "Test Test";
+			}
+
+		};
+
+		user.setEmailAddress("test@liferay.com");
+
+		int status = RandomTestUtil.randomInt();
+
+		user.setStatus(status);
+
+		_attributeNamesAtomicReference.set(
+			new String[] {
+				"map:mail=emailAddress", "map:name=fullName",
+				"map:status=status", "map:unknown=unknown"
+			});
+
+		AttributePublisherImpl attributePublisherImpl =
+			new AttributePublisherImpl();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				SamlUserAttributeUtil.class.getName(), LoggerTestUtil.ERROR)) {
+
+			_defaultAttributeResolver.resolve(
+				user, new AttributeResolverSAMLContextImpl(_messageContext),
+				attributePublisherImpl);
+
+			_assertLogEntries(logCapture);
+		}
+
+		List<Attribute> attributes = attributePublisherImpl.getAttributes();
+
+		assertEquals(attributes, "mail", "test@liferay.com");
+		assertEquals(attributes, "name", "Test Test");
+		assertEquals(attributes, "status", String.valueOf(status));
+
+		Assert.assertEquals(attributes.toString(), 3, attributes.size());
 	}
 
 	@Test
@@ -555,7 +605,14 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 
 	@Test
 	public void testResolveUserAttributes() throws Exception {
-		User user = new UserImpl();
+		User user = new UserImpl() {
+
+			@Override
+			public String getFullName() {
+				return "Test Test";
+			}
+
+		};
 
 		user.setUuid("xxxx-xxxx-xxx-xxxx");
 		user.setScreenName("test");
@@ -565,23 +622,38 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 
 		_attributeNamesAtomicReference.set(
 			new String[] {
-				"emailAddress", "firstName", "lastName", "screenName", "uuid"
+				"createDate", "emailAddress", "firstName", "fullName",
+				"lastName", "screenName", "unknown", "uuid"
 			});
 
 		AttributePublisherImpl attributePublisherImpl =
 			new AttributePublisherImpl();
 
-		_defaultAttributeResolver.resolve(
-			user, new AttributeResolverSAMLContextImpl(_messageContext),
-			attributePublisherImpl);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				SamlUserAttributeUtil.class.getName(), LoggerTestUtil.ERROR)) {
+
+			_defaultAttributeResolver.resolve(
+				user, new AttributeResolverSAMLContextImpl(_messageContext),
+				attributePublisherImpl);
+
+			_assertLogEntries(logCapture);
+		}
 
 		List<Attribute> attributes = attributePublisherImpl.getAttributes();
 
+		Attribute attribute = SamlUtil.getAttribute(attributes, "createDate");
+
+		Assert.assertNotNull(attribute);
+		Assert.assertNull(SamlUtil.getValueAsString(attribute));
+
 		assertEquals(attributes, "emailAddress", "test@liferay.com");
 		assertEquals(attributes, "firstName", "Test");
+		assertEquals(attributes, "fullName", "Test Test");
 		assertEquals(attributes, "lastName", "Test");
 		assertEquals(attributes, "screenName", "test");
 		assertEquals(attributes, "uuid", "xxxx-xxxx-xxx-xxxx");
+
+		Assert.assertEquals(attributes.toString(), 7, attributes.size());
 	}
 
 	@Test
@@ -772,6 +844,19 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 			Assert.assertTrue(
 				ArrayUtil.contains(attributeValues, attributeValue));
 		}
+	}
+
+	private void _assertLogEntries(LogCapture logCapture) {
+		List<LogEntry> logEntries = logCapture.getLogEntries();
+
+		LogEntry logEntry = logEntries.get(0);
+
+		Assert.assertEquals(
+			"Unsupported user attribute unknown", logEntry.getMessage());
+		Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+		Assert.assertNull(logEntry.getThrowable());
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 	}
 
 	private final AtomicReference<String[]> _attributeNamesAtomicReference =
