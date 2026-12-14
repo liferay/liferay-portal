@@ -5,6 +5,7 @@
 
 import {CommerceServiceProvider} from 'commerce-frontend-js';
 import {openModal, openToast} from 'frontend-js-components-web';
+import {escapeHTML} from 'frontend-js-web';
 
 const DeliveryOrderAPI = CommerceServiceProvider.DeliveryOrderAPI('v1');
 const DeliveryCartAPI = CommerceServiceProvider.DeliveryCartAPI('v1');
@@ -27,7 +28,7 @@ export function openOrderNameModal({dataSetId, isOpen, orderId, orderName}) {
 					maxlength="30"
 					placeholder="${Liferay.Language.get('name')}" 
 					type="text" 
-					value="${orderName}"
+					value="${escapeHTML(orderName ?? '')}"
 				/>
 			</div>
 		`,
