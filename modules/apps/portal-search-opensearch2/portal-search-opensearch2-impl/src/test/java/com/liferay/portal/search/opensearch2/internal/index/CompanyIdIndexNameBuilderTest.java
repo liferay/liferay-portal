@@ -92,28 +92,11 @@ public class CompanyIdIndexNameBuilderTest extends BaseOpenSearchTestCase {
 	}
 
 	@Test
-	public void testActivate() throws Exception {
-		OpenSearchConfigurationWrapper openSearchConfigurationWrapperMock =
-			Mockito.mock(OpenSearchConfigurationWrapperImpl.class);
+	public void testGetIndexName() throws Exception {
+		IndexNameBuilder indexNameBuilder = _createIndexNameBuilder(
+			"UPPERCASE");
 
-		Mockito.when(
-			openSearchConfigurationWrapperMock.indexNamePrefix()
-		).thenReturn(
-			"UPPERCASE"
-		);
-
-		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
-			new CompanyIdIndexNameBuilder() {
-				{
-					openSearchConfigurationWrapper =
-						openSearchConfigurationWrapperMock;
-				}
-			};
-
-		companyIdIndexNameBuilder.activate();
-
-		Assert.assertEquals(
-			"uppercase0", companyIdIndexNameBuilder.getIndexName(0));
+		Assert.assertEquals("uppercase0", indexNameBuilder.getIndexName(0));
 	}
 
 	@Test
@@ -165,18 +148,21 @@ public class CompanyIdIndexNameBuilderTest extends BaseOpenSearchTestCase {
 	private IndexNameBuilder _createIndexNameBuilder(String indexNamePrefix) {
 		return new CompanyIdIndexNameBuilder() {
 			{
-				setIndexNamePrefix(indexNamePrefix);
+				openSearchConfigurationWrapper =
+					new OpenSearchConfigurationWrapperImpl() {
+
+						@Override
+						public String indexNamePrefix() {
+							return indexNamePrefix;
+						}
+
+					};
 			}
 		};
 	}
 
 	private void _createIndices(long companyId, String indexNamePrefix)
 		throws Exception {
-
-		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
-			new CompanyIdIndexNameBuilder();
-
-		companyIdIndexNameBuilder.setIndexNamePrefix(indexNamePrefix);
 
 		OpenSearchConfigurationWrapper openSearchConfigurationWrapper =
 			_createOpenSearchConfigurationWrapper();
