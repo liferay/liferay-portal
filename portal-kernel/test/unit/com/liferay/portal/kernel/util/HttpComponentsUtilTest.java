@@ -41,4 +41,14 @@ public class HttpComponentsUtilTest {
 		Assert.assertFalse(HttpComponentsUtil.hasHTTPProtocol(null));
 	}
 
+	@Test
+	public void testNormalizePath() {
+		Assert.assertEquals("/a", HttpComponentsUtil.normalizePath("/../a"));
+		Assert.assertEquals("/", HttpComponentsUtil.normalizePath("/x/../.."));
+		Assert.assertEquals(
+			"/a", HttpComponentsUtil.normalizePath("/x/../../a"));
+		Assert.assertEquals(
+			"/a?b=c", HttpComponentsUtil.normalizePath("/x/y/../../../a?b=c"));
+	}
+
 }
