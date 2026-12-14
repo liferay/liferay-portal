@@ -7,6 +7,12 @@
 	border-color: var(--danger-l1);
 }
 
+.leaflet-tooltip.object-field__location-tooltip {
+	max-width: 14.5rem;
+	white-space: normal;
+	width: max-content;
+}
+
 .object-field__location-map {
 	border: $input-border-width solid var(--secondary-l3);
 	border-radius: $input-border-radius;

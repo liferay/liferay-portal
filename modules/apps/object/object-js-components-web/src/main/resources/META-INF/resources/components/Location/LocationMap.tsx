@@ -100,6 +100,7 @@ export function LocationMap({
 		const {iconAnchor, tooltipAnchor} = nativeMarker.options.icon.options;
 
 		nativeMarker.bindTooltip(content, {
+			className: 'object-field__location-tooltip',
 			direction: 'top',
 			offset: [-tooltipAnchor[0], -(iconAnchor[1] + tooltipAnchor[1])],
 			permanent: popover !== 'hover',
