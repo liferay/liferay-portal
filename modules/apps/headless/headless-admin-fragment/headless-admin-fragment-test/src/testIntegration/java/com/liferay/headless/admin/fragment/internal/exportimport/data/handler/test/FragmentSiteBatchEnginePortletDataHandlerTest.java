@@ -100,9 +100,26 @@ public class FragmentSiteBatchEnginePortletDataHandlerTest
 			_addFragmentCollection(group.getGroupId()),
 			RandomTestUtil.randomString());
 
+		FragmentEntry draftFragmentEntry = _fragmentEntryLocalService.getDraft(
+			fragmentEntry.getFragmentEntryId());
+
+		draftFragmentEntry.setHtml("<div>Draft</div>");
+
+		_fragmentEntryLocalService.updateDraft(draftFragmentEntry);
+
 		super.testExportImportData();
 
+		FragmentCollection fragmentCollection =
+			_fragmentCollectionLocalService.getFragmentCollection(
+				fragmentEntry.getFragmentCollectionId());
+
 		Group targetGroup = getTargetGroup();
+
+		FragmentCollection targetFragmentCollection =
+			_fragmentCollectionLocalService.
+				getFragmentCollectionByExternalReferenceCode(
+					fragmentCollection.getExternalReferenceCode(),
+					targetGroup.getGroupId());
 
 		FragmentEntry targetFragmentEntry = _getFragmentEntry(
 			fragmentEntry.getExternalReferenceCode(), targetGroup.getGroupId());
@@ -112,8 +129,23 @@ public class FragmentSiteBatchEnginePortletDataHandlerTest
 		Assert.assertEquals(
 			fragmentEntry.getCss(), targetFragmentEntry.getCss());
 		Assert.assertEquals(
+			targetFragmentCollection.getFragmentCollectionId(),
+			targetFragmentEntry.getFragmentCollectionId());
+		Assert.assertEquals(
+			fragmentEntry.getFragmentEntryKey(),
+			targetFragmentEntry.getFragmentEntryKey());
+		Assert.assertEquals(
 			fragmentEntry.getHtml(), targetFragmentEntry.getHtml());
 		Assert.assertEquals(fragmentEntry.getJs(), targetFragmentEntry.getJs());
+		Assert.assertEquals(
+			fragmentEntry.getName(), targetFragmentEntry.getName());
+
+		FragmentEntry targetDraftFragmentEntry =
+			_fragmentEntryLocalService.fetchDraft(
+				targetFragmentEntry.getFragmentEntryId());
+
+		Assert.assertEquals(
+			"<div>Draft</div>", targetDraftFragmentEntry.getHtml());
 	}
 
 	@Test
