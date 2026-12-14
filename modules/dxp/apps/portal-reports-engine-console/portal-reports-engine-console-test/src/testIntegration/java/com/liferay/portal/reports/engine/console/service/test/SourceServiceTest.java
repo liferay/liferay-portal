@@ -112,6 +112,12 @@ public class SourceServiceTest {
 		Assert.assertEquals(sources.toString(), 5, sources.size());
 	}
 
+	@Test
+	public void testUpdateSource() throws Exception {
+		_testUpdateSourceWithDifferentDriverURL();
+		_testUpdateSourceWithSameDriverURL();
+	}
+
 	protected List<Source> getSources(
 			PermissionChecker permissionChecker, int start, int end)
 		throws Exception {
@@ -190,6 +196,50 @@ public class SourceServiceTest {
 					serviceContext);
 			}
 		}
+	}
+
+	private Source _addSource(String driverPassword, String driverURL)
+		throws Exception {
+
+		return SourceLocalServiceUtil.addSource(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			HashMapBuilder.put(
+				LocaleUtil.US, RandomTestUtil.randomString()
+			).build(),
+			_DRIVER_CLASS_NAME, driverURL, _USER_NAME, driverPassword,
+			ServiceContextTestUtil.getServiceContext());
+	}
+
+	private String _getDriverURL() {
+		return "jdbc:hsqldb:mem:" + RandomTestUtil.randomString(8) +
+			";shutdown=true";
+	}
+
+	private void _testUpdateSourceWithDifferentDriverURL() throws Exception {
+		String driverPassword = RandomTestUtil.randomString(8);
+
+		Source source = _addSource(driverPassword, _getDriverURL());
+
+		source = SourceLocalServiceUtil.updateSource(
+			source.getSourceId(), source.getNameMap(), _DRIVER_CLASS_NAME,
+			_getDriverURL(), _USER_NAME, StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertEquals(StringPool.BLANK, source.getDriverPassword());
+	}
+
+	private void _testUpdateSourceWithSameDriverURL() throws Exception {
+		String driverPassword = RandomTestUtil.randomString(8);
+		String driverURL = _getDriverURL();
+
+		Source source = _addSource(driverPassword, driverURL);
+
+		source = SourceLocalServiceUtil.updateSource(
+			source.getSourceId(), source.getNameMap(), _DRIVER_CLASS_NAME,
+			driverURL, _USER_NAME, StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertEquals(driverPassword, source.getDriverPassword());
 	}
 
 	private static final String _DRIVER_CLASS_NAME =
