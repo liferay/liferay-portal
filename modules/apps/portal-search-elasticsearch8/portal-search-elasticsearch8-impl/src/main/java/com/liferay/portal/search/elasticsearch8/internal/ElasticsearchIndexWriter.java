@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.MatchAllQuery;
 import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
 import com.liferay.portal.kernel.search.SearchContext;
@@ -40,17 +39,25 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Michael C. Han
  * @author Milen Dyankov
  */
-@Component(
-	property = "search.engine.impl=Elasticsearch", service = IndexWriter.class
-)
 public class ElasticsearchIndexWriter extends BaseIndexWriter {
+
+	public ElasticsearchIndexWriter(
+		CompanyLocalService companyLocalService,
+		ElasticsearchConfigurationWrapper elasticsearchConfigurationWrapper,
+		IndexNameBuilder indexNameBuilder,
+		SearchEngineAdapter searchEngineAdapter,
+		SpellCheckIndexWriter spellCheckIndexWriter) {
+
+		_companyLocalService = companyLocalService;
+		_elasticsearchConfigurationWrapper = elasticsearchConfigurationWrapper;
+		_indexNameBuilder = indexNameBuilder;
+		_searchEngineAdapter = searchEngineAdapter;
+		_spellCheckIndexWriter = spellCheckIndexWriter;
+	}
 
 	@Override
 	public void addDocument(SearchContext searchContext, Document document) {
@@ -413,20 +420,11 @@ public class ElasticsearchIndexWriter extends BaseIndexWriter {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ElasticsearchIndexWriter.class);
 
-	@Reference
-	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private ElasticsearchConfigurationWrapper
+	private final CompanyLocalService _companyLocalService;
+	private final ElasticsearchConfigurationWrapper
 		_elasticsearchConfigurationWrapper;
-
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference(target = "(search.engine.impl=Elasticsearch)")
-	private SearchEngineAdapter _searchEngineAdapter;
-
-	@Reference(target = "(search.engine.impl=Elasticsearch)")
-	private SpellCheckIndexWriter _spellCheckIndexWriter;
+	private final IndexNameBuilder _indexNameBuilder;
+	private final SearchEngineAdapter _searchEngineAdapter;
+	private final SpellCheckIndexWriter _spellCheckIndexWriter;
 
 }
