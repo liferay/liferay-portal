@@ -63,7 +63,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -721,15 +720,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 	}
 
 	@Override
-	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels(
-		long cpDefinitionId, int start, int end,
-		OrderByComparator<CPDefinitionOptionRel> orderByComparator) {
-
-		return cpDefinitionOptionRelPersistence.findByCPDefinitionId(
-			cpDefinitionId, start, end, orderByComparator);
-	}
-
-	@Override
 	public int getCPDefinitionOptionRelsCount(long cpDefinitionId) {
 		return cpDefinitionOptionRelPersistence.countByCPDefinitionId(
 			cpDefinitionId);
@@ -741,13 +731,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 
 		return cpDefinitionOptionRelPersistence.countByC_SC(
 			cpDefinitionId, skuContributor);
-	}
-
-	@Override
-	public List<CPDefinitionOptionRel> getCPOptionCPDefinitionOptionRels(
-		long cpOptionId) {
-
-		return cpDefinitionOptionRelPersistence.findByCPOptionId(cpOptionId);
 	}
 
 	@Override
@@ -779,29 +762,6 @@ public class CPDefinitionOptionRelLocalServiceImpl
 			this::fetchCPDefinitionOptionRelByExternalReferenceCode,
 			this::getCPDefinitionOptionRelByExternalReferenceCode,
 			CPDefinitionOptionRel.class.getName());
-	}
-
-	@Override
-	public boolean hasCPDefinitionPriceContributorCPDefinitionOptionRels(
-		long cpDefinitionId) {
-
-		List<CPDefinitionOptionRel> cpDefinitionOptionRels =
-			cpDefinitionOptionRelPersistence.findByCPDefinitionId(
-				cpDefinitionId);
-
-		if (cpDefinitionOptionRels.isEmpty()) {
-			return false;
-		}
-
-		for (CPDefinitionOptionRel cpDefinitionOptionRel :
-				cpDefinitionOptionRels) {
-
-			if (cpDefinitionOptionRel.isPriceContributor()) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	@Override

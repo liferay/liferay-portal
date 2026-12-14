@@ -25,15 +25,10 @@ import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalS
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.product.service.base.CommerceChannelLocalServiceBaseImpl;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
-import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
-import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
-import com.liferay.petra.sql.dsl.query.GroupByStep;
-import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
-import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -358,42 +353,10 @@ public class CommerceChannelLocalServiceImpl
 	}
 
 	@Override
-	public List<CommerceChannel> getCommerceChannels(
-			long companyId, String keywords, int start, int end)
-		throws PortalException {
-
-		return dslQuery(
-			_getGroupByStep(
-				DSLQueryFactoryUtil.selectDistinct(
-					CommerceChannelTable.INSTANCE
-				).from(
-					CommerceChannelTable.INSTANCE
-				),
-				companyId, keywords, CommerceChannelTable.INSTANCE.name
-			).limit(
-				start, end
-			));
-	}
-
-	@Override
 	public List<CommerceChannel> getCommerceChannelsByAccountEntryId(
 		long accountEntryId) {
 
 		return commerceChannelPersistence.findByAccountEntryId(accountEntryId);
-	}
-
-	@Override
-	public int getCommerceChannelsCount(long companyId, String keywords)
-		throws PortalException {
-
-		return dslQueryCount(
-			_getGroupByStep(
-				DSLQueryFactoryUtil.countDistinct(
-					CommerceChannelTable.INSTANCE.commerceChannelId
-				).from(
-					CommerceChannelTable.INSTANCE
-				),
-				companyId, keywords, CommerceChannelTable.INSTANCE.name));
 	}
 
 	@Override
@@ -625,29 +588,6 @@ public class CommerceChannelLocalServiceImpl
 		return commerceChannels;
 	}
 
-	private GroupByStep _getGroupByStep(
-			JoinStep joinStep, Long companyId, String keywords,
-			Expression<String> keywordsPredicateExpression)
-		throws PortalException {
-
-		return joinStep.where(
-			CommerceChannelTable.INSTANCE.companyId.eq(
-				companyId
-			).and(
-				() -> {
-					if (Validator.isNull(keywords)) {
-						return null;
-					}
-
-					return Predicate.withParentheses(
-						_customSQL.getKeywordsPredicate(
-							DSLFunctionFactoryUtil.lower(
-								keywordsPredicateExpression),
-							_customSQL.keywords(keywords, true)));
-				}
-			));
-	}
-
 	private String _getGroupTypeSettings(Group group, long siteGroupId) {
 		UnicodeProperties unicodeProperties = new UnicodeProperties(true);
 
@@ -781,9 +721,6 @@ public class CommerceChannelLocalServiceImpl
 
 	@Reference
 	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
-
-	@Reference
-	private CustomSQL _customSQL;
 
 	@Reference
 	private EmptyModelManager _emptyModelManager;

@@ -40,7 +40,6 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.info.pagination.Pagination;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
@@ -400,24 +399,6 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 	}
 
 	@Override
-	public void deleteCPDefinitionOptionValueRels(long cpDefinitionOptionRelId)
-		throws PortalException {
-
-		List<CPDefinitionOptionValueRel> cpDefinitionOptionValueRels =
-			cpDefinitionOptionValueRelLocalService.
-				getCPDefinitionOptionValueRels(
-					cpDefinitionOptionRelId, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS);
-
-		for (CPDefinitionOptionValueRel cpDefinitionOptionValueRel :
-				cpDefinitionOptionValueRels) {
-
-			cpDefinitionOptionValueRelLocalService.
-				deleteCPDefinitionOptionValueRel(cpDefinitionOptionValueRel);
-		}
-	}
-
-	@Override
 	public CPDefinitionOptionValueRel fetchCPDefinitionOptionValueRel(
 		long cpDefinitionOptionRelId, long cpInstanceId) {
 
@@ -482,35 +463,6 @@ public class CPDefinitionOptionValueRelLocalServiceImpl
 		}
 
 		return preselectedCPDefinitionOptionValueRels.get(0);
-	}
-
-	@Override
-	public List<CPDefinitionOptionValueRel> filterByCPInstanceOptionValueRels(
-		List<CPDefinitionOptionValueRel> cpDefinitionOptionValueRels,
-		List<CPInstanceOptionValueRel> cpInstanceOptionValueRels) {
-
-		return TransformUtil.transform(
-			cpDefinitionOptionValueRels,
-			cpDefinitionOptionValueRel -> {
-				for (CPInstanceOptionValueRel cpInstanceOptionValueRel :
-						cpInstanceOptionValueRels) {
-
-					long cpDefinitionOptionValueRelId1 =
-						cpDefinitionOptionValueRel.
-							getCPDefinitionOptionValueRelId();
-					long cpDefinitionOptionValueRelId2 =
-						cpInstanceOptionValueRel.
-							getCPDefinitionOptionValueRelId();
-
-					if (cpDefinitionOptionValueRelId1 ==
-							cpDefinitionOptionValueRelId2) {
-
-						return cpDefinitionOptionValueRel;
-					}
-				}
-
-				return null;
-			});
 	}
 
 	@Override
