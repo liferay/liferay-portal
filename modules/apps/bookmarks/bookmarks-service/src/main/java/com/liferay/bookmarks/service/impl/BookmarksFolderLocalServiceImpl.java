@@ -356,6 +356,8 @@ public class BookmarksFolderLocalServiceImpl
 		BookmarksFolder folder = bookmarksFolderPersistence.findByPrimaryKey(
 			folderId);
 
+		parentFolderId = _getParentFolderId(folder, parentFolderId);
+
 		if (folder.getParentFolderId() == parentFolderId) {
 			return folder;
 		}
