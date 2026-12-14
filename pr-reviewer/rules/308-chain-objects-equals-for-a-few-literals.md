@@ -6,7 +6,7 @@ To test a value against a small fixed set of literals, chain `Objects.equals` ca
 
 A violation is `ArrayUtil.contains`, `Arrays.asList(...).contains`, `List.of(...).contains`, or `Set.of(...).contains` whose collection is written inline from a few literals or constants only for that one check. Do not flag a check against an array or collection that is stored in a field, a constant, or a variable used elsewhere, and do not flag a set too large to read as a chain, such as more than five values.
 
-**Example:** commit `97ba0a0` (LPD-118197) replaced an inline array in `SearchIteratorTag.getPage` with a chain of `Objects.equals` calls.
+**Example:** commit `97ba0a0` (`LPD-118197`) replaced an inline array in `SearchIteratorTag.getPage` with a chain of `Objects.equals` calls.
 
 ```diff
 -if (!ArrayUtil.contains(new String[] {"a", "b", "c"}, foo)) {

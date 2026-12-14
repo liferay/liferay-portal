@@ -141,4 +141,4 @@ const test = mergeTests(
 );
 ```
 
-Declare every flag the test needs this way, and set every widget configuration it depends on, such as an Asset Publisher's selection style, instead of relying on the defaults of the bundle it was written on. A local bundle often has extra flags in `portal-ext.properties` and data from earlier runs, so a spec that passes there can still fail in CI. Before sending, run new specs once against a fresh database with only the default flags.
+Declare every flag the test needs this way, and set every widget configuration it depends on, such as an Asset Publisher's selection style, instead of relying on the defaults of the bundle it was written on. A local bundle often has extra flags in `portal-ext.properties` and data from earlier runs, so a spec that passes there can still fail in CI. Run each new spec once against a fresh database with only the default flags before sending it for review.

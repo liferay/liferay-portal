@@ -6,7 +6,7 @@ When a test asserts that something is missing or denied, first set up the state 
 
 A violation is an assertion that a permission, entry, value, or access is absent or denied, in a test that never establishes, through setup or an earlier assertion, that it would otherwise be present or allowed for the same subject. A change that removes a grant or a positive assertion from a test is a violation when the test still asserts, anywhere later in the method, that the same thing is absent, so read past the changed lines for that assertion. Do not flag an absence that the test itself creates the opposite of, or an assertion on a freshly created subject whose default is what the test checks.
 
-**Example:** https://github.com/liferay-content-management/liferay-portal/pull/9526 (commit f746d20b4) granted Guest `DOWNLOAD` and asserted it before the test checked that the update removed it.
+**Example:** https://github.com/liferay-content-management/liferay-portal/pull/9526 (commit `f746d20b4`) granted Guest `DOWNLOAD` and asserted it before the test checked that the update removed it.
 
 ```diff
  _updatePermissions(

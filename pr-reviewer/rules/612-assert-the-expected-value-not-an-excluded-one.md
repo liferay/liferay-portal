@@ -6,7 +6,7 @@ In a test, assert the exact outcome the code should produce rather than one outc
 
 A violation is an `assertNotEquals`, or an `assertFalse` over an equality check, that compares a status code, result code, or other value from a small known set against the one value it should not be, when the test can state the value it should be. Do not flag an `assertNotEquals` whose point is that two values differ, such as a regenerated key against the old one, where no single expected value exists.
 
-**Example:** https://github.com/liferay-content-management/liferay-portal/pull/9525 (commit b2a888aeb) replaced the check that a denied request was not `SC_OK` with a check that it was `SC_UNAUTHORIZED`.
+**Example:** https://github.com/liferay-content-management/liferay-portal/pull/9525 (commit `b2a888aeb`) replaced the check that a denied request was not `SC_OK` with a check that it was `SC_UNAUTHORIZED`.
 
 ```diff
 -Assert.assertNotEquals(
