@@ -23,6 +23,7 @@ import com.liferay.portal.search.elasticsearch8.internal.connection.Elasticsearc
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchFixture;
 import com.liferay.portal.search.engine.SearchEngineInformation;
+import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Collections;
@@ -98,29 +99,11 @@ public class CompanyIdIndexNameBuilderTest {
 	}
 
 	@Test
-	public void testActivate() throws Exception {
-		ElasticsearchConfigurationWrapper
-			elasticsearchConfigurationWrapperMock = Mockito.mock(
-				ElasticsearchConfigurationWrapper.class);
+	public void testGetIndexName() throws Exception {
+		IndexNameBuilder indexNameBuilder = _createIndexNameBuilder(
+			"UPPERCASE");
 
-		Mockito.when(
-			elasticsearchConfigurationWrapperMock.indexNamePrefix()
-		).thenReturn(
-			"UPPERCASE"
-		);
-
-		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
-			new CompanyIdIndexNameBuilder() {
-				{
-					elasticsearchConfigurationWrapper =
-						elasticsearchConfigurationWrapperMock;
-				}
-			};
-
-		companyIdIndexNameBuilder.activate();
-
-		Assert.assertEquals(
-			"uppercase0", companyIdIndexNameBuilder.getIndexName(0));
+		Assert.assertEquals("uppercase0", indexNameBuilder.getIndexName(0));
 	}
 
 	@Test
@@ -196,19 +179,31 @@ public class CompanyIdIndexNameBuilderTest {
 		Assert.assertTrue(getIndexResponse.get(expectedIndexName) != null);
 	}
 
+	private IndexNameBuilder _createIndexNameBuilder(String indexNamePrefix) {
+		return new CompanyIdIndexNameBuilder() {
+			{
+				elasticsearchConfigurationWrapper =
+					new ElasticsearchConfigurationWrapper() {
+
+						@Override
+						public String indexNamePrefix() {
+							return indexNamePrefix;
+						}
+
+					};
+			}
+		};
+	}
+
 	private void _createIndices(long companyId, String indexNamePrefix)
 		throws Exception {
-
-		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
-			new CompanyIdIndexNameBuilder();
-
-		companyIdIndexNameBuilder.setIndexNamePrefix(indexNamePrefix);
 
 		_companyIndexHelper = new CompanyIndexHelper(
 			_activationScope, SystemBundleUtil.getBundleContext(), null,
 			createElasticsearchConfigurationWrapper(),
-			createElasticsearchConnectionManager(), companyIdIndexNameBuilder,
-			new JSONFactoryImpl(), _createSearchEngineInformation());
+			createElasticsearchConnectionManager(),
+			_createIndexNameBuilder(indexNamePrefix), new JSONFactoryImpl(),
+			_createSearchEngineInformation());
 
 		_indexFactory = new IndexFactory(
 			_companyIndexHelper, createElasticsearchConfigurationWrapper(),
