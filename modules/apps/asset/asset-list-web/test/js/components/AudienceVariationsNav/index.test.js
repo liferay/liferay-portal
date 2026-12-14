@@ -212,7 +212,7 @@ describe('AudienceVariationsNav', () => {
 		advanceTimers();
 
 		expect(
-			screen.getByText('deprecated-personalized-variation')
+			screen.getByText('hidden-personalized-variation')
 		).toBeInTheDocument();
 		expect(
 			screen.queryByText('hidden-personalized-variations')
@@ -245,7 +245,7 @@ describe('AudienceVariationsNav', () => {
 		advanceTimers();
 
 		await user.click(
-			screen.getByLabelText('deprecated-personalized-variation')
+			screen.getByLabelText('hidden-personalized-variation')
 		);
 		await user.click(screen.getByRole('option', {name: 'Segment 1'}));
 

@@ -782,7 +782,7 @@ async function replaceVariationSegment({
 	});
 
 	await manageDeprecatedVariationsModal
-		.getByRole('combobox', {name: 'Deprecated Personalized Variation'})
+		.getByRole('combobox', {name: 'Hidden Personalized Variation'})
 		.click();
 
 	await page.getByRole('option', {exact: true, name: segmentName}).click();
