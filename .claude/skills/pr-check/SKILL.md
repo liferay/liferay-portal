@@ -177,6 +177,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Locale Of](validations/branch/locale-of.md) (static)
 
+1. [Object Field Compare Business Type](validations/branch/object-field-compare-business-type.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
