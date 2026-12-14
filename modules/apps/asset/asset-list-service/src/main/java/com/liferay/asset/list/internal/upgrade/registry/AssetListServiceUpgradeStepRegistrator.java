@@ -124,6 +124,14 @@ public class AssetListServiceUpgradeStepRegistrator
 				"AssetListEntryAssetEntryRel",
 				"audienceEntryERC VARCHAR(75) null"),
 			AssetListEntryAudienceEntryRelTable.create());
+
+		registry.register(
+			"3.2.0", "3.3.0",
+			UpgradeProcessFactory.addColumns(
+				"AssetListEntryAudienceEntryRel", "active_ BOOLEAN"),
+			UpgradeProcessFactory.runSQL(
+				"update AssetListEntryAudienceEntryRel set active_ = " +
+					"[$TRUE$]"));
 	}
 
 	@Reference
