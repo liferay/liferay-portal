@@ -41,8 +41,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 
 	@Override
 	public MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
-			String name, String description, ServiceContext serviceContext)
+			String externalReferenceCode, long parentCategoryId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		ModelResourcePermissionUtil.check(
@@ -51,8 +51,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 			ActionKeys.ADD_CATEGORY);
 
 		return mbCategoryLocalService.addCategory(
-			externalReferenceCode, userId, parentCategoryId, name, description,
-			serviceContext);
+			externalReferenceCode, getUserId(), parentCategoryId, name,
+			description, serviceContext);
 	}
 
 	@Override

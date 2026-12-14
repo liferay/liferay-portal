@@ -273,7 +273,7 @@ public class MessageBoardSectionResourceImpl
 
 		return _toMessageBoardSection(
 			_mbCategoryService.addCategory(
-				null, contextUser.getUserId(), parentMessageBoardSectionId,
+				null, parentMessageBoardSectionId,
 				messageBoardSection.getTitle(),
 				messageBoardSection.getDescription(),
 				_createServiceContext(
