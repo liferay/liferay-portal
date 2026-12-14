@@ -164,6 +164,8 @@ public class WikiPageServiceTest {
 		Assert.assertNotNull(
 			_wikiPageLocalService.fetchPage(
 				_node.getNodeId(), parentPage.getTitle()));
+
+		_testDeletePageAttachments();
 	}
 
 	@Test
@@ -214,6 +216,57 @@ public class WikiPageServiceTest {
 
 			Assert.assertFalse(rss.contains(draftPageContent));
 		}
+	}
+
+	@Test
+	public void testMovePageToTrash() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		_userLocalService.addGroupUser(_group.getGroupId(), _user);
+
+		WikiPage ownPage = WikiTestUtil.addPage(
+			_user.getUserId(), _node.getNodeId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), true,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		WikiPage trashedPage = _movePageToTrash(ownPage);
+
+		Assert.assertTrue(trashedPage.isInTrash());
+
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		WikiPage draftPage = _updateDraftPage(page);
+
+		PrincipalException.MustHavePermission mustHavePermission =
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _movePageToTrash(draftPage));
+
+		Assert.assertArrayEquals(
+			new String[] {ActionKeys.DELETE}, mustHavePermission.actionId);
+		Assert.assertEquals(
+			page.getResourcePrimKey(), mustHavePermission.resourceId);
+		Assert.assertEquals(
+			WikiPage.class.getName(), mustHavePermission.resourceName);
+
+		WikiPage currentPage = _wikiPageLocalService.getPage(
+			_node.getNodeId(), page.getTitle());
+
+		Assert.assertFalse(currentPage.isInTrash());
+
+		WikiPage unapprovedPage = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), false);
+
+		WikiPage unapprovedDraftPage = _updateDraftPage(unapprovedPage);
+
+		Assert.assertNull(_movePageToTrash(unapprovedDraftPage));
+
+		currentPage = _wikiPageLocalService.getPage(
+			_node.getNodeId(), unapprovedPage.getTitle(),
+			unapprovedDraftPage.getVersion());
+
+		Assert.assertFalse(currentPage.isInTrash());
 	}
 
 	@Test
@@ -292,12 +345,97 @@ public class WikiPageServiceTest {
 		}
 	}
 
+	private void _deletePageAttachments(WikiPage page) throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_wikiPageService.deletePageAttachments(
+				page.getNodeId(), page.getTitle());
+		}
+	}
+
+	private void _deleteTrashPageAttachments(WikiPage page) throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_wikiPageService.deleteTrashPageAttachments(
+				page.getNodeId(), page.getTitle());
+		}
+	}
+
 	private String _getPagesRSS(String title) throws Exception {
 		return _wikiPageService.getPagesRSS(
 			_node.getNodeId(), title, 20, RSSUtil.RSS, RSSUtil.VERSION_DEFAULT,
 			RSSUtil.DISPLAY_STYLE_FULL_CONTENT, RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), StringPool.BLANK,
 			LocaleUtil.getDefault());
+	}
+
+	private WikiPage _movePageToTrash(WikiPage page) throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			return _wikiPageService.movePageToTrash(
+				page.getNodeId(), page.getTitle(), page.getVersion());
+		}
+	}
+
+	private void _testDeletePageAttachments() throws Exception {
+		String fileName = RandomTestUtil.randomString() + ".docx";
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		WikiTestUtil.addPageAttachment(
+			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+			fileName, getClass());
+
+		_updateDraftPage(page);
+
+		PrincipalException.MustHavePermission mustHavePermission =
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _deletePageAttachments(page));
+
+		Assert.assertArrayEquals(
+			new String[] {ActionKeys.DELETE}, mustHavePermission.actionId);
+		Assert.assertEquals(
+			page.getResourcePrimKey(), mustHavePermission.resourceId);
+		Assert.assertEquals(
+			WikiPage.class.getName(), mustHavePermission.resourceName);
+
+		Assert.assertEquals(1, page.getAttachmentsFileEntriesCount());
+
+		_wikiPageLocalService.movePageAttachmentToTrash(
+			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+			fileName);
+
+		mustHavePermission = Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _deleteTrashPageAttachments(page));
+
+		Assert.assertArrayEquals(
+			new String[] {ActionKeys.DELETE}, mustHavePermission.actionId);
+		Assert.assertEquals(
+			page.getResourcePrimKey(), mustHavePermission.resourceId);
+		Assert.assertEquals(
+			WikiPage.class.getName(), mustHavePermission.resourceName);
+
+		Assert.assertEquals(1, page.getDeletedAttachmentsFileEntriesCount());
+
+		WikiPage unapprovedPage = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), false);
+
+		_updateDraftPage(unapprovedPage);
+
+		_deletePageAttachments(unapprovedPage);
+		_deleteTrashPageAttachments(unapprovedPage);
+	}
+
+	private WikiPage _updateDraftPage(WikiPage page) throws Exception {
+		return WikiTestUtil.updatePage(
+			page, _user.getUserId(), page.getTitle(),
+			RandomTestUtil.randomString(), false,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
 	private WikiPage _updatePage(String title) throws Exception {
