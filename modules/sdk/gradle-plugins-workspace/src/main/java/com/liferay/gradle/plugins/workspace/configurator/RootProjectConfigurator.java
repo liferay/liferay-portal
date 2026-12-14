@@ -210,12 +210,16 @@ public class RootProjectConfigurator implements Plugin<Project> {
 	 */
 	@Deprecated
 	public RootProjectConfigurator() {
+		this((String)null);
 	}
 
 	public RootProjectConfigurator(Settings settings) {
-		_bundleCheckSumSHA512 = GradleUtil.getProperty(
-			settings,
-			WorkspacePlugin.PROPERTY_PREFIX + "bundle.checksum.sha512", null);
+		this(
+			GradleUtil.getProperty(
+				settings,
+				WorkspacePlugin.PROPERTY_PREFIX + "bundle.checksum.sha512",
+				null));
+
 		_defaultRepositoryEnabled = GradleUtil.getProperty(
 			settings,
 			WorkspacePlugin.PROPERTY_PREFIX + "default.repository.enabled",
@@ -305,6 +309,10 @@ public class RootProjectConfigurator implements Plugin<Project> {
 
 	public void setDefaultRepositoryEnabled(boolean defaultRepositoryEnabled) {
 		_defaultRepositoryEnabled = defaultRepositoryEnabled;
+	}
+
+	private RootProjectConfigurator(String bundleCheckSumSHA512) {
+		_bundleCheckSumSHA512 = bundleCheckSumSHA512;
 	}
 
 	private Configuration _addConfigurationBundleSupport(
@@ -2155,7 +2163,7 @@ public class RootProjectConfigurator implements Plugin<Project> {
 
 		};
 
-	private String _bundleCheckSumSHA512;
+	private final String _bundleCheckSumSHA512;
 	private boolean _defaultRepositoryEnabled;
 
 }

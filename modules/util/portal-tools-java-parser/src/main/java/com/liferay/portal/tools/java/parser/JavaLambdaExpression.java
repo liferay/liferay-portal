@@ -7,7 +7,7 @@ package com.liferay.portal.tools.java.parser;
 
 import com.liferay.petra.string.StringBundler;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -22,7 +22,7 @@ public class JavaLambdaExpression extends BaseJavaExpression {
 	}
 
 	public JavaLambdaExpression(String parameterName) {
-		_javaLambdaParameters.add(new JavaLambdaParameter(parameterName));
+		this(Collections.singletonList(new JavaLambdaParameter(parameterName)));
 	}
 
 	public void setLambdaActionJavaExpression(
@@ -85,7 +85,7 @@ public class JavaLambdaExpression extends BaseJavaExpression {
 	protected static final String NESTED_CODE_BLOCK =
 		"${JAVA_LAMBDA_EXPRESSION_NESTED_CODE_BLOCK}";
 
-	private List<JavaLambdaParameter> _javaLambdaParameters = new ArrayList<>();
+	private final List<JavaLambdaParameter> _javaLambdaParameters;
 	private JavaExpression _lambdaActionJavaExpression;
 
 }

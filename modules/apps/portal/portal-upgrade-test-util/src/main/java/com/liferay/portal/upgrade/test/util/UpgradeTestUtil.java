@@ -44,11 +44,11 @@ public class UpgradeTestUtil {
 		implements UpgradeStepRegistrator.Registry {
 
 		public SearchRegistry(String upgradeStepClassName) {
-			_upgradeStepClassName = upgradeStepClassName;
+			this(null, upgradeStepClassName);
 		}
 
 		public SearchRegistry(Version toSchemaVersion) {
-			_toSchemaVersion = toSchemaVersion;
+			this(toSchemaVersion, null);
 		}
 
 		public UpgradeProcess[] getUpgradeSteps() {
@@ -84,8 +84,15 @@ public class UpgradeTestUtil {
 			}
 		}
 
-		private Version _toSchemaVersion;
-		private String _upgradeStepClassName;
+		private SearchRegistry(
+			Version toSchemaVersion, String upgradeStepClassName) {
+
+			_toSchemaVersion = toSchemaVersion;
+			_upgradeStepClassName = upgradeStepClassName;
+		}
+
+		private final Version _toSchemaVersion;
+		private final String _upgradeStepClassName;
 		private UpgradeProcess[] _upgradeSteps = new UpgradeProcess[0];
 
 	}

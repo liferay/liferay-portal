@@ -102,26 +102,24 @@ public abstract class AmazonVM extends VM {
 	protected AmazonVM(
 		String awsAccessKeyId, String awsSecretAccessKey, String instanceId) {
 
-		_instanceId = instanceId;
-
-		BasicAWSCredentials basicAWSCredentials = new BasicAWSCredentials(
-			awsAccessKeyId, awsSecretAccessKey);
-
-		AmazonEC2ClientBuilder amazonEC2ClientBuilder =
-			AmazonEC2ClientBuilder.standard();
-
-		amazonEC2ClientBuilder.withCredentials(
-			new AWSStaticCredentialsProvider(basicAWSCredentials));
-		amazonEC2ClientBuilder.withRegion(Regions.US_WEST_1);
-
-		_amazonEC2 = amazonEC2ClientBuilder.build();
+		this(awsAccessKeyId, awsSecretAccessKey, null, instanceId, null, null);
 	}
 
 	protected AmazonVM(
 		String awsAccessKeyId, String awsSecretAccessKey, String imageId,
 		String instanceType, String keyName) {
 
+		this(
+			awsAccessKeyId, awsSecretAccessKey, imageId, null, instanceType,
+			keyName);
+	}
+
+	private AmazonVM(
+		String awsAccessKeyId, String awsSecretAccessKey, String imageId,
+		String instanceId, String instanceType, String keyName) {
+
 		_imageId = imageId;
+		_instanceId = instanceId;
 		_instanceType = instanceType;
 		_keyName = keyName;
 
@@ -242,9 +240,9 @@ public abstract class AmazonVM extends VM {
 	}
 
 	private final AmazonEC2 _amazonEC2;
-	private String _imageId;
+	private final String _imageId;
 	private String _instanceId;
-	private String _instanceType;
-	private String _keyName;
+	private final String _instanceType;
+	private final String _keyName;
 
 }

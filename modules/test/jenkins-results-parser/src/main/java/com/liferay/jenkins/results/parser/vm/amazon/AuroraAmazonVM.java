@@ -162,6 +162,11 @@ public abstract class AuroraAmazonVM extends VM {
 		_amazonRDS = amazonRDSClientBuilder.build();
 
 		_dbClusterId = _getDbClusterId();
+		_dbEngine = null;
+		_dbEngineVersion = null;
+		_dbInstanceClass = null;
+		_dbPassword = null;
+		_dbUsername = null;
 	}
 
 	protected AuroraAmazonVM(
@@ -236,11 +241,11 @@ public abstract class AuroraAmazonVM extends VM {
 
 	private final AmazonRDS _amazonRDS;
 	private final String _dbClusterId;
-	private String _dbEngine;
-	private String _dbEngineVersion;
-	private String _dbInstanceClass;
+	private final String _dbEngine;
+	private final String _dbEngineVersion;
+	private final String _dbInstanceClass;
 	private final String _dbInstanceId;
-	private String _dbPassword;
-	private String _dbUsername;
+	private final String _dbPassword;
+	private final String _dbUsername;
 
 }

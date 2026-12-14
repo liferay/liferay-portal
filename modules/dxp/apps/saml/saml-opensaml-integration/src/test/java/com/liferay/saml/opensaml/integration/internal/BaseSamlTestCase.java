@@ -336,6 +336,7 @@ public abstract class BaseSamlTestCase {
 	protected class MockMetadataResolver extends AbstractMetadataResolver {
 
 		public MockMetadataResolver() {
+			this(true);
 		}
 
 		public MockMetadataResolver(boolean idpNeedsSignature) {
@@ -422,7 +423,7 @@ public abstract class BaseSamlTestCase {
 			return null;
 		}
 
-		private boolean _idpNeedsSignature = true;
+		private final boolean _idpNeedsSignature;
 
 	}
 

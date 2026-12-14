@@ -42,14 +42,11 @@ public abstract class BaseTestrayFactor implements TestrayFactor {
 	protected BaseTestrayFactor(
 		JSONObject jsonObject, TestrayServer testrayServer) {
 
-		_jsonObject = jsonObject;
-		_testrayServer = testrayServer;
-
-		JSONObject categoryJSONObject = jsonObject.getJSONObject(
-			"factorCategoryToFactors");
-
-		_category = TestrayFactory.newTestrayFactorCategory(
-			categoryJSONObject, _testrayServer);
+		this(
+			TestrayFactory.newTestrayFactorCategory(
+				jsonObject.getJSONObject("factorCategoryToFactors"),
+				testrayServer),
+			jsonObject, testrayServer);
 
 		JSONObject optionJSONObject = jsonObject.optJSONObject(
 			"factorOptionToFactors");
@@ -64,11 +61,19 @@ public abstract class BaseTestrayFactor implements TestrayFactor {
 	}
 
 	protected BaseTestrayFactor(TestrayServer testrayServer) {
+		this(null, null, testrayServer);
+	}
+
+	private BaseTestrayFactor(
+		Category category, JSONObject jsonObject, TestrayServer testrayServer) {
+
+		_category = category;
+		_jsonObject = jsonObject;
 		_testrayServer = testrayServer;
 	}
 
-	private Category _category;
-	private JSONObject _jsonObject;
+	private final Category _category;
+	private final JSONObject _jsonObject;
 	private Option _option;
 	private final TestrayServer _testrayServer;
 

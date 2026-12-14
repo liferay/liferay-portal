@@ -190,11 +190,11 @@ public class VulcanCRUDItemDelegateTest {
 		implements VulcanCRUDItemDelegate<Object> {
 
 		public TestVulcanCRUDItemDelegate(Exception exception) {
-			_exception = exception;
+			this(exception, null);
 		}
 
 		public TestVulcanCRUDItemDelegate(Object item) {
-			_item = item;
+			this(null, item);
 		}
 
 		@Override
@@ -206,8 +206,13 @@ public class VulcanCRUDItemDelegateTest {
 			return _item;
 		}
 
-		private Exception _exception;
-		private Object _item;
+		private TestVulcanCRUDItemDelegate(Exception exception, Object item) {
+			_exception = exception;
+			_item = item;
+		}
+
+		private final Exception _exception;
+		private final Object _item;
 
 	}
 
