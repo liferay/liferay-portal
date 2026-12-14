@@ -68,9 +68,11 @@ public class GetCollectionVariationsMVCResourceCommand
 		long assetListEntryId, ThemeDisplay themeDisplay) {
 
 		List<AssetListEntryAudienceEntryRel> assetListEntryAudienceEntryRels =
-			_assetListEntryAudienceEntryRelLocalService.
-				getAssetListEntryAudienceEntryRels(
-					assetListEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+			ListUtil.filter(
+				_assetListEntryAudienceEntryRelLocalService.
+					getAssetListEntryAudienceEntryRels(
+						assetListEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+				AssetListEntryAudienceEntryRel::isActive);
 
 		if (assetListEntryAudienceEntryRels.isEmpty()) {
 			return _jsonFactory.createJSONArray();
