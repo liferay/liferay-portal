@@ -41,9 +41,9 @@ import java.lang.reflect.Type;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -699,6 +699,7 @@ public class JSONServiceAction extends JSONAction {
 
 	private final Set<String> _invalidClassNames;
 	private final Set<String> _invalidMethodNames;
-	private final Map<String, Object[]> _methodCache = new HashMap<>();
+	private final Map<String, Object[]> _methodCache =
+		new ConcurrentHashMap<>();
 
 }
