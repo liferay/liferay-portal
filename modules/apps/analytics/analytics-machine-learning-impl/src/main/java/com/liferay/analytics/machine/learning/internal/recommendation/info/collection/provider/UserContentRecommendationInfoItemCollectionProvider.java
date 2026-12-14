@@ -23,9 +23,12 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portlet.asset.service.permission.AssetEntryPermission;
 
 import java.util.Collections;
 import java.util.List;
@@ -83,10 +86,33 @@ public class UserContentRecommendationInfoItemCollectionProvider
 							assetCategoryIds, serviceContext.getCompanyId(),
 							serviceContext.getUserId(), pagination.getStart(),
 							pagination.getEnd()),
-					userContentRecommendation ->
-						_assetEntryLocalService.fetchEntry(
-							userContentRecommendation.
-								getRecommendedEntryClassPK())),
+					userContentRecommendation -> {
+						AssetEntry assetEntry =
+							_assetEntryLocalService.fetchEntry(
+								userContentRecommendation.
+									getRecommendedEntryClassPK());
+
+						if (assetEntry == null) {
+							return null;
+						}
+
+						try {
+							if (AssetEntryPermission.contains(
+									PermissionThreadLocal.
+										getPermissionChecker(),
+									assetEntry, ActionKeys.VIEW)) {
+
+								return assetEntry;
+							}
+						}
+						catch (Exception exception) {
+							if (_log.isDebugEnabled()) {
+								_log.debug(exception);
+							}
+						}
+
+						return null;
+					}),
 				collectionQuery.getPagination(), (int)count);
 		}
 		catch (PortalException portalException) {
