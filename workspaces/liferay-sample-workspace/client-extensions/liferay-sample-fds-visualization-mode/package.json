@@ -1,6 +1,6 @@
 {
 	"dependencies": {
-		"@liferay/js-api": "0.10.0"
+		"@liferay/js-api": "1.1.0"
 	},
 	"description": "Liferay Sample Frontend Data Set Visualization Mode",
 	"devDependencies": {

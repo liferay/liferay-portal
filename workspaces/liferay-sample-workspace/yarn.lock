@@ -2283,6 +2283,11 @@
   dependencies:
     "@ckeditor/ckeditor5-word-count" "*"
 
+"@liferay/js-api@1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@liferay/js-api/-/js-api-1.1.0.tgz#3c7f339c2733ff82b4f33c79b8fee2eba0be88f5"
+  integrity sha512-bOLzhatOpa9mg/arWzNKAelvP/4joHJVrjYnFi70EfGnmLNKbqM6+YGeMAhzaZoYFAjmo4k5j8iZ2MmEbJR6Dw==
+
 "@liferay/prettier-plugin@1.1.5":
   version "1.1.5"
   resolved "https://registry.yarnpkg.com/@liferay/prettier-plugin/-/prettier-plugin-1.1.5.tgz#896d8030e7c47ee9baf725f6e9fa873f96e69a1b"
