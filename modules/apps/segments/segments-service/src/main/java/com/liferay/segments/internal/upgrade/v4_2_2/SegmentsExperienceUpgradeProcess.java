@@ -418,29 +418,28 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
 				StringBundler.concat(
-					"select SegmentsExperience.ctCollectionId, ",
-					"SegmentsExperience.segmentsExperienceId as ",
-					"oldSegmentsExperienceId, productionSegmentsExperience.",
+					"select oldSegmentsExperience.ctCollectionId, ",
+					"oldSegmentsExperience.segmentsExperienceId as ",
+					"oldSegmentsExperienceId, newSegmentsExperience.",
 					"segmentsExperienceId as newSegmentsExperienceId, ",
-					"SegmentsExperience.groupId, SegmentsExperience.plid from ",
-					"SegmentsExperience inner join CTCollection on ",
-					"CTCollection.ctCollectionId = ",
-					"SegmentsExperience.ctCollectionId inner join ",
-					"SegmentsExperience productionSegmentsExperience on ",
-					"productionSegmentsExperience.ctCollectionId = 0 and ",
-					"productionSegmentsExperience.segmentsExperienceId != ",
-					"SegmentsExperience.segmentsExperienceId and ",
-					"productionSegmentsExperience.groupId = ",
-					"SegmentsExperience.groupId and ",
-					"productionSegmentsExperience.segmentsExperienceKey = ",
-					"SegmentsExperience.segmentsExperienceKey and ",
-					"productionSegmentsExperience.plid = ",
-					"SegmentsExperience.plid where CTCollection.status in (?, ",
-					"?, ?, ?, ?) and not exists (select 1 from CTEntry where ",
-					"CTEntry.ctCollectionId = ",
-					"SegmentsExperience.ctCollectionId and ",
-					"CTEntry.modelClassNameId = ? and CTEntry.modelClassPK = ",
-					"SegmentsExperience.segmentsExperienceId)"));
+					"oldSegmentsExperience.groupId, oldSegmentsExperience.",
+					"plid from SegmentsExperience oldSegmentsExperience inner ",
+					"join CTCollection on CTCollection.ctCollectionId = ",
+					"oldSegmentsExperience.ctCollectionId inner join ",
+					"SegmentsExperience newSegmentsExperience on ",
+					"newSegmentsExperience.ctCollectionId = 0 and ",
+					"newSegmentsExperience.segmentsExperienceId != ",
+					"oldSegmentsExperience.segmentsExperienceId and ",
+					"newSegmentsExperience.groupId = oldSegmentsExperience.",
+					"groupId and newSegmentsExperience.segmentsExperienceKey ",
+					"= oldSegmentsExperience.segmentsExperienceKey and ",
+					"newSegmentsExperience.plid = oldSegmentsExperience.plid ",
+					"where CTCollection.status in (?, ?, ?, ?, ?) and not ",
+					"exists (select 1 from CTEntry where CTEntry.",
+					"ctCollectionId = oldSegmentsExperience.ctCollectionId ",
+					"and CTEntry.modelClassNameId = ? and CTEntry.",
+					"modelClassPK = oldSegmentsExperience.",
+					"segmentsExperienceId)"));
 			PreparedStatement preparedStatement2 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
 					connection,
@@ -586,47 +585,45 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		boolean hasFragmentEntryLinkSegmentsExperienceId,
 		String layoutPageTemplateStructureColumnName) {
 
-		StringBundler sb = new StringBundler(49);
+		StringBundler sb = new StringBundler(47);
 
-		sb.append("select publishedSegmentsExperience.ctCollectionId, ");
-		sb.append("publishedSegmentsExperience.segmentsExperienceId as ");
-		sb.append("oldSegmentsExperienceId, draftSegmentsExperience.");
+		sb.append("select oldSegmentsExperience.ctCollectionId, ");
+		sb.append("oldSegmentsExperience.segmentsExperienceId as ");
+		sb.append("oldSegmentsExperienceId, newSegmentsExperience.");
 		sb.append("segmentsExperienceId as newSegmentsExperienceId, ");
-		sb.append("draftSegmentsExperience.groupId, ");
-		sb.append("draftSegmentsExperience.plid from SegmentsExperience ");
-		sb.append("draftSegmentsExperience inner join Layout on ");
-		sb.append("(Layout.ctCollectionId = 0 or Layout.ctCollectionId = ");
-		sb.append("draftSegmentsExperience.ctCollectionId) and Layout.plid = ");
-		sb.append("draftSegmentsExperience.plid inner join ");
-		sb.append("SegmentsExperience publishedSegmentsExperience on ");
-		sb.append("publishedSegmentsExperience.groupId = ");
-		sb.append("draftSegmentsExperience.groupId and ");
-		sb.append("publishedSegmentsExperience.segmentsExperienceKey = ");
-		sb.append("draftSegmentsExperience.segmentsExperienceKey and ");
-		sb.append("publishedSegmentsExperience.plid = Layout.classPK and ");
-		sb.append("(publishedSegmentsExperience.ctCollectionId = ");
-		sb.append("draftSegmentsExperience.ctCollectionId or ");
-		sb.append("(draftSegmentsExperience.ctCollectionId = 0 and not ");
-		sb.append("exists (select 1 from SegmentsExperience ");
+		sb.append("newSegmentsExperience.groupId, newSegmentsExperience.plid ");
+		sb.append("from SegmentsExperience newSegmentsExperience inner join ");
+		sb.append("Layout on (Layout.ctCollectionId = 0 or Layout.");
+		sb.append("ctCollectionId = newSegmentsExperience.ctCollectionId) ");
+		sb.append("and Layout.plid = newSegmentsExperience.plid inner join ");
+		sb.append("SegmentsExperience oldSegmentsExperience on ");
+		sb.append("oldSegmentsExperience.groupId = newSegmentsExperience.");
+		sb.append("groupId and oldSegmentsExperience.segmentsExperienceKey = ");
+		sb.append("newSegmentsExperience.segmentsExperienceKey and ");
+		sb.append("oldSegmentsExperience.plid = Layout.classPK and ");
+		sb.append("(oldSegmentsExperience.ctCollectionId = ");
+		sb.append("newSegmentsExperience.ctCollectionId or ");
+		sb.append("(newSegmentsExperience.ctCollectionId = 0 and not exists ");
+		sb.append("(select 1 from SegmentsExperience ");
 		sb.append("ctCollectionSegmentsExperience where ");
 		sb.append("ctCollectionSegmentsExperience.ctCollectionId = ");
-		sb.append("publishedSegmentsExperience.ctCollectionId and ");
+		sb.append("oldSegmentsExperience.ctCollectionId and ");
 		sb.append("ctCollectionSegmentsExperience.groupId = ");
-		sb.append("draftSegmentsExperience.groupId and ");
+		sb.append("newSegmentsExperience.groupId and ");
 		sb.append("ctCollectionSegmentsExperience.segmentsExperienceKey = ");
-		sb.append("draftSegmentsExperience.segmentsExperienceKey and ");
+		sb.append("newSegmentsExperience.segmentsExperienceKey and ");
 		sb.append("ctCollectionSegmentsExperience.plid = ");
-		sb.append("draftSegmentsExperience.plid))) where Layout.classNameId ");
-		sb.append("= ? and (");
+		sb.append("newSegmentsExperience.plid))) where Layout.classNameId = ");
+		sb.append("? and (");
 
 		if (hasFragmentEntryLinkSegmentsExperienceId) {
 			sb.append("exists (select 1 from FragmentEntryLink where ");
-			sb.append("FragmentEntryLink.groupId = ");
-			sb.append("draftSegmentsExperience.groupId and FragmentEntryLink.");
+			sb.append("FragmentEntryLink.groupId = newSegmentsExperience.");
+			sb.append("groupId and FragmentEntryLink.");
 			sb.append(fragmentEntryLinkColumnName);
-			sb.append(" = draftSegmentsExperience.plid and ");
-			sb.append("FragmentEntryLink.segmentsExperienceId = ");
-			sb.append("publishedSegmentsExperience.segmentsExperienceId) or ");
+			sb.append(" = newSegmentsExperience.plid and FragmentEntryLink.");
+			sb.append("segmentsExperienceId = oldSegmentsExperience.");
+			sb.append("segmentsExperienceId) or ");
 		}
 
 		sb.append("exists (select 1 from LayoutPageTemplateStructureRel ");
@@ -635,12 +632,12 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		sb.append("= LayoutPageTemplateStructureRel.");
 		sb.append("layoutPageTemplateStructureId where ");
 		sb.append("LayoutPageTemplateStructure.groupId = ");
-		sb.append("draftSegmentsExperience.groupId and ");
+		sb.append("newSegmentsExperience.groupId and ");
 		sb.append("LayoutPageTemplateStructure.");
 		sb.append(layoutPageTemplateStructureColumnName);
-		sb.append(" = draftSegmentsExperience.plid and ");
+		sb.append(" = newSegmentsExperience.plid and ");
 		sb.append("LayoutPageTemplateStructureRel.segmentsExperienceId = ");
-		sb.append("publishedSegmentsExperience.segmentsExperienceId))");
+		sb.append("oldSegmentsExperience.segmentsExperienceId))");
 
 		return sb.toString();
 	}
