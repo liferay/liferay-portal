@@ -28,7 +28,7 @@ import com.liferay.portal.search.filter.DateRangeFilter;
 import com.liferay.portal.search.filter.FilterVisitor;
 import com.liferay.portal.search.filter.RangeFilter;
 import com.liferay.portal.search.filter.TermsSetFilter;
-import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslator;
+import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.legacy.query.OpenSearchQueryVisitor;
 import com.liferay.portal.search.opensearch2.internal.util.QueryUtil;
 import com.liferay.portal.search.opensearch2.internal.util.SetterUtil;
@@ -144,10 +144,10 @@ public class OpenSearchFilterVisitor implements FilterVisitor<QueryVariant> {
 		TopLeftBottomRightGeoBounds tlbr = TopLeftBottomRightGeoBounds.of(
 			topLeftBottomRightGeoBounds ->
 				topLeftBottomRightGeoBounds.bottomRight(
-					_geoTranslator.translateGeoLocationPoint(
+					GeoTranslatorUtil.translateGeoLocationPoint(
 						geoBoundingBoxFilter.getBottomRightGeoLocationPoint())
 				).topLeft(
-					_geoTranslator.translateGeoLocationPoint(
+					GeoTranslatorUtil.translateGeoLocationPoint(
 						geoBoundingBoxFilter.getTopLeftGeoLocationPoint())
 				));
 
@@ -167,7 +167,7 @@ public class OpenSearchFilterVisitor implements FilterVisitor<QueryVariant> {
 			).field(
 				geoDistanceFilter.getField()
 			).location(
-				_geoTranslator.translateGeoLocationPoint(
+				GeoTranslatorUtil.translateGeoLocationPoint(
 					geoDistanceFilter.getPinGeoLocationPoint())
 			));
 	}
@@ -186,7 +186,7 @@ public class OpenSearchFilterVisitor implements FilterVisitor<QueryVariant> {
 
 		builder.field(geoDistanceRangeFilter.getField());
 		builder.location(
-			_geoTranslator.translateGeoLocationPoint(
+			GeoTranslatorUtil.translateGeoLocationPoint(
 				geoDistanceRangeFilter.getPinGeoLocationPoint()));
 
 		return builder.build();
@@ -200,7 +200,7 @@ public class OpenSearchFilterVisitor implements FilterVisitor<QueryVariant> {
 				geoPolygonFilter.getGeoLocationPoints()) {
 
 			builder.points(
-				_geoTranslator.translateGeoLocationPoint(geoLocationPoint));
+				GeoTranslatorUtil.translateGeoLocationPoint(geoLocationPoint));
 		}
 
 		return GeoPolygonQuery.of(
@@ -311,7 +311,5 @@ public class OpenSearchFilterVisitor implements FilterVisitor<QueryVariant> {
 
 	private OpenSearchFilterVisitor() {
 	}
-
-	private final GeoTranslator _geoTranslator = new GeoTranslator();
 
 }

@@ -6,7 +6,7 @@
 package com.liferay.portal.search.opensearch2.internal.sort;
 
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslator;
+import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.query.OpenSearchQueryVisitor;
 import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.ConversionUtil;
@@ -74,7 +74,7 @@ public class OpenSearchSortFieldTranslator
 
 		if (geoDistanceSort.getGeoDistanceType() != null) {
 			builder.distanceType(
-				_geoTranslator.translateGeoDistanceType(
+				GeoTranslatorUtil.translateGeoDistanceType(
 					geoDistanceSort.getGeoDistanceType()));
 		}
 
@@ -82,7 +82,7 @@ public class OpenSearchSortFieldTranslator
 		builder.location(
 			TransformUtil.transform(
 				geoDistanceSort.getGeoLocationPoints(),
-				_geoTranslator::translateGeoLocationPoint));
+				GeoTranslatorUtil::translateGeoLocationPoint));
 
 		if (geoDistanceSort.getSortMode() != null) {
 			builder.mode(translateSortMode(geoDistanceSort.getSortMode()));
@@ -94,7 +94,7 @@ public class OpenSearchSortFieldTranslator
 
 		if (geoDistanceSort.getDistanceUnit() != null) {
 			builder.unit(
-				_geoTranslator.translateDistanceUnit(
+				GeoTranslatorUtil.translateDistanceUnit(
 					geoDistanceSort.getDistanceUnit()));
 		}
 
@@ -196,7 +196,5 @@ public class OpenSearchSortFieldTranslator
 
 		return org.opensearch.client.opensearch._types.SortOrder.Desc;
 	}
-
-	private final GeoTranslator _geoTranslator = new GeoTranslator();
 
 }

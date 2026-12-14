@@ -50,7 +50,7 @@ import com.liferay.portal.search.aggregation.metrics.TopHitsAggregation;
 import com.liferay.portal.search.aggregation.metrics.ValueCountAggregation;
 import com.liferay.portal.search.aggregation.metrics.WeightedAvgAggregation;
 import com.liferay.portal.search.aggregation.pipeline.PipelineAggregation;
-import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslator;
+import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslator;
 import com.liferay.portal.search.opensearch2.internal.query.OpenSearchQueryVisitor;
 import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
@@ -498,19 +498,19 @@ public class OpenSearchAggregationVisitor
 
 		if (geoDistanceAggregation.getGeoDistanceType() != null) {
 			geoDistanceAggregationBuilder.distanceType(
-				_geoTranslator.translateGeoDistanceType(
+				GeoTranslatorUtil.translateGeoDistanceType(
 					geoDistanceAggregation.getGeoDistanceType()));
 		}
 
 		geoDistanceAggregationBuilder.field(geoDistanceAggregation.getField());
 
 		geoDistanceAggregationBuilder.origin(
-			_geoTranslator.translateGeoLocationPoint(
+			GeoTranslatorUtil.translateGeoLocationPoint(
 				geoDistanceAggregation.getGeoLocationPoint()));
 
 		if (geoDistanceAggregation.getDistanceUnit() != null) {
 			geoDistanceAggregationBuilder.unit(
-				_geoTranslator.translateDistanceUnit(
+				GeoTranslatorUtil.translateDistanceUnit(
 					geoDistanceAggregation.getDistanceUnit()));
 		}
 
@@ -1764,7 +1764,6 @@ public class OpenSearchAggregationVisitor
 					scriptSignificanceHeuristic.getScript())));
 	}
 
-	private final GeoTranslator _geoTranslator = new GeoTranslator();
 	private final HighlightTranslator _highlightTranslator =
 		new HighlightTranslator();
 	private final SortFieldTranslator<SortOptions> _sortFieldTranslator =
