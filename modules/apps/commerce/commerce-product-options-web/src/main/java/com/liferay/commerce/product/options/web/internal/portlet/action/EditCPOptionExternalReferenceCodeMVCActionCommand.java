@@ -9,7 +9,7 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.exception.DuplicateCPOptionExternalReferenceCodeException;
 import com.liferay.commerce.product.exception.NoSuchCPOptionException;
 import com.liferay.commerce.product.model.CPOption;
-import com.liferay.commerce.product.service.CPOptionLocalService;
+import com.liferay.commerce.product.service.CPOptionService;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -70,14 +70,13 @@ public class EditCPOptionExternalReferenceCodeMVCActionCommand
 			ActionRequest actionRequest)
 		throws Exception {
 
-		long cpOptionId = ParamUtil.getLong(actionRequest, "cpOptionId");
-
-		CPOption cpOption = _cpOptionLocalService.getCPOption(cpOptionId);
+		CPOption cpOption = _cpOptionService.getCPOption(
+			ParamUtil.getLong(actionRequest, "cpOptionId"));
 
 		String externalReferenceCode = ParamUtil.getString(
 			actionRequest, "externalReferenceCode");
 
-		_cpOptionLocalService.updateCPOptionExternalReferenceCode(
+		_cpOptionService.updateCPOptionExternalReferenceCode(
 			externalReferenceCode, cpOption.getCPOptionId());
 	}
 
@@ -85,6 +84,6 @@ public class EditCPOptionExternalReferenceCodeMVCActionCommand
 		EditCPOptionExternalReferenceCodeMVCActionCommand.class);
 
 	@Reference
-	private CPOptionLocalService _cpOptionLocalService;
+	private CPOptionService _cpOptionService;
 
 }
