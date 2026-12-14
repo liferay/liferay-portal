@@ -112,7 +112,7 @@ public class WikiPageLocalServiceTest {
 
 	@Test
 	public void testAddFrontPageWithoutRequiredCategory() throws Exception {
-		AssetVocabulary assetVocabulary = getRequiredAssetVocabulary();
+		AssetVocabulary assetVocabulary = _getRequiredAssetVocabulary();
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
@@ -203,7 +203,7 @@ public class WikiPageLocalServiceTest {
 
 	@Test
 	public void testAddPageWithRequiredCategory() throws Exception {
-		AssetVocabulary assetVocabulary = getRequiredAssetVocabulary();
+		AssetVocabulary assetVocabulary = _getRequiredAssetVocabulary();
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
@@ -253,7 +253,7 @@ public class WikiPageLocalServiceTest {
 
 	@Test(expected = AssetCategoryTestException.class)
 	public void testAddPageWithoutRequiredCategory() throws Exception {
-		AssetVocabulary assetVocabulary = getRequiredAssetVocabulary();
+		AssetVocabulary assetVocabulary = _getRequiredAssetVocabulary();
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
@@ -279,7 +279,7 @@ public class WikiPageLocalServiceTest {
 
 	@Test
 	public void testChangeParent() throws Exception {
-		testChangeParent(false);
+		_testChangeParent(false);
 	}
 
 	@Test
@@ -321,7 +321,7 @@ public class WikiPageLocalServiceTest {
 
 	@Test
 	public void testChangeParentWithExpando() throws Exception {
-		testChangeParent(true);
+		_testChangeParent(true);
 	}
 
 	@Test
@@ -1049,7 +1049,7 @@ public class WikiPageLocalServiceTest {
 
 		Assert.assertNotNull(renamedPage);
 
-		checkPopulatedServiceContext(serviceContext, renamedPage);
+		_checkPopulatedServiceContext(serviceContext, renamedPage);
 	}
 
 	@Test
@@ -1142,7 +1142,7 @@ public class WikiPageLocalServiceTest {
 		WikiPage page = WikiTestUtil.addPage(
 			_group.getGroupId(), _node.getNodeId(), true);
 
-		addExpandoValueToPage(page);
+		_addExpandoValueToPage(page);
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
@@ -1156,7 +1156,7 @@ public class WikiPageLocalServiceTest {
 
 		Assert.assertNotNull(renamedPage);
 
-		checkPopulatedServiceContext(serviceContext, renamedPage);
+		_checkPopulatedServiceContext(serviceContext, renamedPage);
 
 		ExpandoBridge expandoBridge = page.getExpandoBridge();
 		ExpandoBridge renamedExpandoBridge = renamedPage.getExpandoBridge();
@@ -1215,17 +1215,17 @@ public class WikiPageLocalServiceTest {
 
 	@Test
 	public void testRestorePageFromTrash() throws Exception {
-		testRestorePageFromTrash(false);
+		_testRestorePageFromTrash(false);
 	}
 
 	@Test
 	public void testRestorePageFromTrashWithExpando() throws Exception {
-		testRestorePageFromTrash(true);
+		_testRestorePageFromTrash(true);
 	}
 
 	@Test
 	public void testRevertPage() throws Exception {
-		testRevertPage(false);
+		_testRevertPage(false);
 	}
 
 	@Test
@@ -1260,7 +1260,7 @@ public class WikiPageLocalServiceTest {
 
 	@Test
 	public void testRevertPageWithExpando() throws Exception {
-		testRevertPage(true);
+		_testRevertPage(true);
 	}
 
 	@Test
@@ -1278,7 +1278,7 @@ public class WikiPageLocalServiceTest {
 		Assert.assertEquals(page.getUserId(), updatedPage.getUserId());
 	}
 
-	protected void addExpandoValueToPage(WikiPage page) throws Exception {
+	private void _addExpandoValueToPage(WikiPage page) throws Exception {
 		ExpandoValue value = ExpandoTestUtil.addValue(
 			PortalUtil.getClassNameId(WikiPage.class), page.getPrimaryKey(),
 			RandomTestUtil.randomString());
@@ -1291,7 +1291,23 @@ public class WikiPageLocalServiceTest {
 			column.getName(), ExpandoColumnConstants.STRING, value.getString());
 	}
 
-	protected void checkPopulatedServiceContext(
+	private void _assertArrayEquals(long[] expectedArray, long[] actualArray) {
+		Arrays.sort(expectedArray);
+		Arrays.sort(actualArray);
+
+		Assert.assertArrayEquals(expectedArray, actualArray);
+	}
+
+	private void _assertArrayEquals(
+		String[] expectedArray, String[] actualArray) {
+
+		Arrays.sort(expectedArray);
+		Arrays.sort(actualArray);
+
+		Assert.assertArrayEquals(expectedArray, actualArray);
+	}
+
+	private void _checkPopulatedServiceContext(
 			ServiceContext serviceContext, WikiPage page)
 		throws Exception {
 
@@ -1317,153 +1333,6 @@ public class WikiPageLocalServiceTest {
 			WikiPage.class.getName(), page.getResourcePrimKey());
 
 		_assertArrayEquals(serviceContext.getAssetTagNames(), assetTagNames);
-	}
-
-	protected AssetVocabulary getRequiredAssetVocabulary()
-		throws PortalException {
-
-		AssetVocabulary assetVocabulary =
-			AssetVocabularyLocalServiceUtil.addDefaultVocabulary(
-				_group.getGroupId());
-
-		long classNameId = PortalUtil.getClassNameId(WikiPage.class.getName());
-
-		assetVocabulary.setSettings(
-			StringBundler.concat(
-				"multiValued=true\nrequiredClassNameIds=", classNameId,
-				":-1\nselectedClassNameIds=", classNameId, ":-1"));
-
-		return AssetVocabularyLocalServiceUtil.updateAssetVocabulary(
-			assetVocabulary);
-	}
-
-	protected void testChangeParent(boolean hasExpandoValues) throws Exception {
-		WikiPage page = WikiTestUtil.addPage(
-			_group.getGroupId(), _node.getNodeId(), true);
-
-		if (hasExpandoValues) {
-			addExpandoValueToPage(page);
-		}
-
-		WikiPage parentPage = WikiTestUtil.addPage(
-			_group.getGroupId(), _node.getNodeId(), true);
-
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
-
-		WikiPageLocalServiceUtil.changeParent(
-			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
-			parentPage.getTitle(), serviceContext);
-
-		WikiPage retrievedPage = WikiPageLocalServiceUtil.getPage(
-			page.getResourcePrimKey());
-
-		checkPopulatedServiceContext(serviceContext, retrievedPage);
-
-		if (hasExpandoValues) {
-			ExpandoBridge expandoBridge = page.getExpandoBridge();
-			ExpandoBridge retrievedExpandoBridge =
-				retrievedPage.getExpandoBridge();
-
-			AssertUtils.assertEquals(
-				expandoBridge.getAttributes(),
-				retrievedExpandoBridge.getAttributes());
-		}
-	}
-
-	protected void testRestorePageFromTrash(boolean hasExpandoValues)
-		throws Exception {
-
-		WikiPage page = WikiTestUtil.addPage(
-			_group.getGroupId(), _node.getNodeId(), true);
-
-		if (hasExpandoValues) {
-			addExpandoValueToPage(page);
-		}
-
-		page = WikiPageLocalServiceUtil.movePageToTrash(
-			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle());
-
-		WikiPageLocalServiceUtil.restorePageFromTrash(
-			TestPropsValues.getUserId(), page);
-
-		WikiPage restoredPage = WikiPageLocalServiceUtil.getPage(
-			page.getResourcePrimKey());
-
-		Assert.assertNotNull(restoredPage);
-
-		if (hasExpandoValues) {
-			ExpandoBridge expandoBridge = page.getExpandoBridge();
-
-			ExpandoBridge restoredExpandoBridge =
-				restoredPage.getExpandoBridge();
-
-			AssertUtils.assertEquals(
-				restoredExpandoBridge.getAttributes(),
-				expandoBridge.getAttributes());
-		}
-	}
-
-	protected void testRevertPage(boolean hasExpandoValues) throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
-
-		String originalContent = RandomTestUtil.randomString();
-
-		WikiPage originalPage = WikiTestUtil.addPage(
-			TestPropsValues.getUserId(), _node.getNodeId(),
-			RandomTestUtil.randomString(), originalContent, true,
-			serviceContext);
-
-		if (hasExpandoValues) {
-			addExpandoValueToPage(originalPage);
-		}
-
-		WikiPage updatedPage1 = WikiTestUtil.updatePage(
-			originalPage, TestPropsValues.getUserId(),
-			originalContent + "\nAdded second line.", serviceContext);
-
-		Assert.assertNotEquals(originalContent, updatedPage1.getContent());
-
-		WikiPage updatedPage2 = WikiTestUtil.updatePage(
-			updatedPage1, TestPropsValues.getUserId(),
-			updatedPage1.getContent() + "\nAdded third line.", serviceContext);
-
-		Assert.assertNotEquals(originalContent, updatedPage2.getContent());
-
-		WikiPage revertedPage = WikiPageLocalServiceUtil.revertPage(
-			TestPropsValues.getUserId(), _node.getNodeId(),
-			updatedPage2.getTitle(), originalPage.getVersion(), serviceContext);
-
-		Assert.assertEquals(revertedPage.getContent(), originalContent);
-
-		checkPopulatedServiceContext(serviceContext, revertedPage);
-
-		if (hasExpandoValues) {
-			ExpandoBridge expandoBridge = originalPage.getExpandoBridge();
-			ExpandoBridge revertedExpandoBridge =
-				revertedPage.getExpandoBridge();
-
-			AssertUtils.assertEquals(
-				expandoBridge.getAttributes(),
-				revertedExpandoBridge.getAttributes());
-		}
-	}
-
-	private void _assertArrayEquals(long[] expectedArray, long[] actualArray) {
-		Arrays.sort(expectedArray);
-		Arrays.sort(actualArray);
-
-		Assert.assertArrayEquals(expectedArray, actualArray);
-	}
-
-	private void _assertArrayEquals(
-		String[] expectedArray, String[] actualArray) {
-
-		Arrays.sort(expectedArray);
-		Arrays.sort(actualArray);
-
-		Assert.assertArrayEquals(expectedArray, actualArray);
 	}
 
 	private WikiPage _createPageWithDraftAttachments() throws Exception {
@@ -1493,6 +1362,136 @@ public class WikiPageLocalServiceTest {
 			approvedPage.getContent(), false, serviceContext);
 
 		return approvedPage;
+	}
+
+	private AssetVocabulary _getRequiredAssetVocabulary() throws Exception {
+		AssetVocabulary assetVocabulary =
+			AssetVocabularyLocalServiceUtil.addDefaultVocabulary(
+				_group.getGroupId());
+
+		long classNameId = PortalUtil.getClassNameId(WikiPage.class.getName());
+
+		assetVocabulary.setSettings(
+			StringBundler.concat(
+				"multiValued=true\nrequiredClassNameIds=", classNameId,
+				":-1\nselectedClassNameIds=", classNameId, ":-1"));
+
+		return AssetVocabularyLocalServiceUtil.updateAssetVocabulary(
+			assetVocabulary);
+	}
+
+	private void _testChangeParent(boolean hasExpandoValues) throws Exception {
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		if (hasExpandoValues) {
+			_addExpandoValueToPage(page);
+		}
+
+		WikiPage parentPage = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		WikiPageLocalServiceUtil.changeParent(
+			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle(),
+			parentPage.getTitle(), serviceContext);
+
+		WikiPage retrievedPage = WikiPageLocalServiceUtil.getPage(
+			page.getResourcePrimKey());
+
+		_checkPopulatedServiceContext(serviceContext, retrievedPage);
+
+		if (hasExpandoValues) {
+			ExpandoBridge expandoBridge = page.getExpandoBridge();
+			ExpandoBridge retrievedExpandoBridge =
+				retrievedPage.getExpandoBridge();
+
+			AssertUtils.assertEquals(
+				expandoBridge.getAttributes(),
+				retrievedExpandoBridge.getAttributes());
+		}
+	}
+
+	private void _testRestorePageFromTrash(boolean hasExpandoValues)
+		throws Exception {
+
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), _node.getNodeId(), true);
+
+		if (hasExpandoValues) {
+			_addExpandoValueToPage(page);
+		}
+
+		page = WikiPageLocalServiceUtil.movePageToTrash(
+			TestPropsValues.getUserId(), _node.getNodeId(), page.getTitle());
+
+		WikiPageLocalServiceUtil.restorePageFromTrash(
+			TestPropsValues.getUserId(), page);
+
+		WikiPage restoredPage = WikiPageLocalServiceUtil.getPage(
+			page.getResourcePrimKey());
+
+		Assert.assertNotNull(restoredPage);
+
+		if (hasExpandoValues) {
+			ExpandoBridge expandoBridge = page.getExpandoBridge();
+
+			ExpandoBridge restoredExpandoBridge =
+				restoredPage.getExpandoBridge();
+
+			AssertUtils.assertEquals(
+				restoredExpandoBridge.getAttributes(),
+				expandoBridge.getAttributes());
+		}
+	}
+
+	private void _testRevertPage(boolean hasExpandoValues) throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		String originalContent = RandomTestUtil.randomString();
+
+		WikiPage originalPage = WikiTestUtil.addPage(
+			TestPropsValues.getUserId(), _node.getNodeId(),
+			RandomTestUtil.randomString(), originalContent, true,
+			serviceContext);
+
+		if (hasExpandoValues) {
+			_addExpandoValueToPage(originalPage);
+		}
+
+		WikiPage updatedPage1 = WikiTestUtil.updatePage(
+			originalPage, TestPropsValues.getUserId(),
+			originalContent + "\nAdded second line.", serviceContext);
+
+		Assert.assertNotEquals(originalContent, updatedPage1.getContent());
+
+		WikiPage updatedPage2 = WikiTestUtil.updatePage(
+			updatedPage1, TestPropsValues.getUserId(),
+			updatedPage1.getContent() + "\nAdded third line.", serviceContext);
+
+		Assert.assertNotEquals(originalContent, updatedPage2.getContent());
+
+		WikiPage revertedPage = WikiPageLocalServiceUtil.revertPage(
+			TestPropsValues.getUserId(), _node.getNodeId(),
+			updatedPage2.getTitle(), originalPage.getVersion(), serviceContext);
+
+		Assert.assertEquals(revertedPage.getContent(), originalContent);
+
+		_checkPopulatedServiceContext(serviceContext, revertedPage);
+
+		if (hasExpandoValues) {
+			ExpandoBridge originalExpandoBridge =
+				originalPage.getExpandoBridge();
+			ExpandoBridge revertedExpandoBridge =
+				revertedPage.getExpandoBridge();
+
+			AssertUtils.assertEquals(
+				originalExpandoBridge.getAttributes(),
+				revertedExpandoBridge.getAttributes());
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
