@@ -488,10 +488,6 @@
 			<category name="Performance" />
 			<description name="Checks if performance can be improved by using different methods that can be used by collections." />
 		</check>
-		<check name="BlankPropertyToStringCheck">
-			<category name="Styling" />
-			<description name="Checks that `StringUtil.merge` is used instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name." />
-		</check>
 		<check name="BouncyCastleFIPSCheck">
 			<category name="Bug Prevention" />
 			<description name="Finds imports of non-FIPS BouncyCastle packages." />
@@ -784,6 +780,10 @@
 
 		<!-- Liferay Source Checks -->
 
+		<check name="BlankPropertyToStringCheck">
+			<category name="Styling" />
+			<description name="Finds cases where `StringUtil.merge` should be used (instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name)." />
+		</check>
 		<check name="CopyrightCheck">
 			<category name="Styling" />
 			<description name="Validates `copyright` header." />
@@ -1290,10 +1290,6 @@
 			<category name="Performance" />
 			<description name="Checks if performance can be improved by using different methods that can be used by collections." />
 		</check>
-		<check name="BlankPropertyToStringCheck">
-			<category name="Styling" />
-			<description name="Checks that `StringUtil.merge` is used instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name." />
-		</check>
 		<check name="EmptyCollectionCheck">
 			<category name="Styling" />
 			<description name="Checks that there are no calls to `Collections.EMPTY_LIST`, `Collections.EMPTY_MAP` or `Collections.EMPTY_SET`." />
@@ -1461,6 +1457,10 @@
 
 		<!-- Liferay Source Checks -->
 
+		<check name="BlankPropertyToStringCheck">
+			<category name="Styling" />
+			<description name="Finds cases where `StringUtil.merge` should be used (instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name)." />
+		</check>
 		<check name="CopyrightCheck">
 			<category name="Styling" />
 			<description name="Validates `copyright` header." />
