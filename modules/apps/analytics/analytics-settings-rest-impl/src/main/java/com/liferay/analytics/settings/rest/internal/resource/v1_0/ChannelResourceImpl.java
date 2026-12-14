@@ -23,10 +23,13 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+
+import jakarta.validation.ValidationException;
 
 import java.util.Objects;
 
@@ -75,6 +78,10 @@ public class ChannelResourceImpl extends BaseChannelResourceImpl {
 
 	@Override
 	public Channel patchChannel(Channel channel) throws Exception {
+		if (!Validator.isNumber(channel.getChannelId())) {
+			throw new ValidationException("Invalid channel ID");
+		}
+
 		AnalyticsConfiguration analyticsConfiguration =
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId());
