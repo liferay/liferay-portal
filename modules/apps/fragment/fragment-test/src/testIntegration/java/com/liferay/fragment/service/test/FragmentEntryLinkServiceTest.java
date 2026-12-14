@@ -86,7 +86,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		FragmentEntryLink fragmentEntryLink =
@@ -117,7 +116,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		ServiceContext serviceContext =
@@ -184,7 +182,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
@@ -207,7 +204,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		FragmentEntryLink fragmentEntryLink =
@@ -228,7 +224,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		FragmentEntryLink fragmentEntryLink =
@@ -258,7 +253,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		FragmentEntryLink fragmentEntryLink =
@@ -290,7 +284,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		FragmentEntryLink fragmentEntryLink =
@@ -322,7 +315,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group, true, false);
 
 		FragmentEntryLink fragmentEntryLink =
@@ -348,7 +340,6 @@ public class FragmentEntryLinkServiceTest {
 		Group group = GroupTestUtil.addGroup();
 
 		FragmentEntry fragmentEntry = _addFragmentEntry(group);
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
 
 		ServiceContext serviceContext =
