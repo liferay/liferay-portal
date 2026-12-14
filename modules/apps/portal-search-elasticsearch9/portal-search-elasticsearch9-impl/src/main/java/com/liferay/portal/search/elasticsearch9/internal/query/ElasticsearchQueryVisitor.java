@@ -43,7 +43,7 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch9.internal.geolocation.GeoTranslator;
 import com.liferay.portal.search.elasticsearch9.internal.query.function.score.ElasticsearchScoreFunctionTranslator;
-import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.elasticsearch9.internal.util.ConversionUtil;
 import com.liferay.portal.search.elasticsearch9.internal.util.QueryUtil;
 import com.liferay.portal.search.elasticsearch9.internal.util.SetterUtil;
@@ -865,7 +865,7 @@ public class ElasticsearchQueryVisitor implements QueryVisitor<QueryVariant> {
 
 		SetterUtil.setNotNullFloat(builder::boost, scriptQuery.getBoost());
 
-		builder.script(_scriptTranslator.translate(scriptQuery.getScript()));
+		builder.script(ScriptTranslatorUtil.translate(scriptQuery.getScript()));
 
 		return builder.build();
 	}
@@ -1387,6 +1387,5 @@ public class ElasticsearchQueryVisitor implements QueryVisitor<QueryVariant> {
 		_elasticsearchScoreFunctionTranslator =
 			new ElasticsearchScoreFunctionTranslator();
 	private final GeoTranslator _geoTranslator = new GeoTranslator();
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }

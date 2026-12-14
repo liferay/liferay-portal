@@ -11,7 +11,7 @@ import co.elastic.clients.elasticsearch.core.bulk.UpdateAction;
 import co.elastic.clients.elasticsearch.core.bulk.UpdateOperation;
 import co.elastic.clients.json.JsonData;
 
-import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.engine.adapter.document.DeleteDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.UpdateDocumentRequest;
@@ -63,7 +63,8 @@ public class ElasticsearchBulkableDocumentRequestTranslatorUtil {
 
 		if (updateDocumentRequest.getScript() != null) {
 			updateActionBuilder.script(
-				_scriptTranslator.translate(updateDocumentRequest.getScript()));
+				ScriptTranslatorUtil.translate(
+					updateDocumentRequest.getScript()));
 		}
 		else {
 			updateActionBuilder.doc(
@@ -82,8 +83,5 @@ public class ElasticsearchBulkableDocumentRequestTranslatorUtil {
 
 		return builder.build();
 	}
-
-	private static final ScriptTranslator _scriptTranslator =
-		new ScriptTranslator();
 
 }

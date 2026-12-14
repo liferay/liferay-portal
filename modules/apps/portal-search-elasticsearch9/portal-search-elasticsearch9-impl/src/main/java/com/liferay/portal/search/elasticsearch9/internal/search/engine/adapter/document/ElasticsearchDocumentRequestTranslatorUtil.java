@@ -13,7 +13,7 @@ import co.elastic.clients.elasticsearch.core.UpdateRequest;
 import co.elastic.clients.json.JsonData;
 
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.engine.adapter.document.DeleteDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.GetDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
@@ -97,7 +97,8 @@ public class ElasticsearchDocumentRequestTranslatorUtil {
 
 		if (updateDocumentRequest.getScript() != null) {
 			builder.script(
-				_scriptTranslator.translate(updateDocumentRequest.getScript()));
+				ScriptTranslatorUtil.translate(
+					updateDocumentRequest.getScript()));
 		}
 		else {
 			builder.doc(
@@ -113,8 +114,5 @@ public class ElasticsearchDocumentRequestTranslatorUtil {
 
 		return builder.build();
 	}
-
-	private static final ScriptTranslator _scriptTranslator =
-		new ScriptTranslator();
 
 }

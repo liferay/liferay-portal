@@ -17,9 +17,9 @@ import java.util.Map;
 /**
  * @author Michael C. Han
  */
-public class ScriptTranslator {
+public class ScriptTranslatorUtil {
 
-	public co.elastic.clients.elasticsearch._types.Script translate(
+	public static co.elastic.clients.elasticsearch._types.Script translate(
 		Script script) {
 
 		ScriptType scriptType = script.getScriptType();
@@ -55,7 +55,9 @@ public class ScriptTranslator {
 		throw new IllegalArgumentException("Invalid script type " + scriptType);
 	}
 
-	private Map<String, JsonData> _translateParams(Map<String, Object> params) {
+	private static Map<String, JsonData> _translateParams(
+		Map<String, Object> params) {
+
 		Map<String, JsonData> jsonDatas = new HashMap<>();
 
 		MapUtil.isNotEmptyForEach(
