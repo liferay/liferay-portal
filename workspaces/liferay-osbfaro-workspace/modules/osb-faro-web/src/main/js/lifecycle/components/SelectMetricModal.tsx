@@ -1,8 +1,6 @@
 import * as API from 'shared/api';
 import ClayList from '@clayui/list';
 import ClayModal from '@clayui/modal';
-import {ClayPaginationBarWithBasicItems} from '@clayui/pagination-bar';
-import ClayTabs from '@clayui/tabs';
 import DeleteMetricModal from 'lifecycle/components/DeleteMetricModal';
 import ErrorDisplay from 'shared/components/ErrorDisplay';
 import Label from '@clayui/label';
@@ -26,20 +24,7 @@ import {usePageConfig} from 'shared/context/pageConfig';
 import {useRequest} from 'shared/hooks/useRequest';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 
-export const SELECT_METRIC_PAGE_SIZE = 20;
-
 const SEARCH_DEBOUNCE_DELAY = 300;
-
-const TABS: {label: () => string; source: OverviewMetricSource}[] = [
-	{
-		label: () => Liferay.Language.get('suggested'),
-		source: OverviewMetricSource.Suggested,
-	},
-	{
-		label: () => Liferay.Language.get('custom-metrics'),
-		source: OverviewMetricSource.Custom,
-	},
-];
 
 interface IMetricOptionProps {
 	current: boolean;
@@ -115,9 +100,19 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 			tabIndex={0}
 		>
 			<ClayList.ItemField expand>
-				<Text size={4} weight="semi-bold">
-					<span style={{textDecoration: 'underline'}}>{name}</span>
-				</Text>
+				<div className="align-items-center d-flex">
+					<Text size={4} weight="semi-bold">
+						<span style={{textDecoration: 'underline'}}>
+							{name}
+						</span>
+					</Text>
+
+					{metric.source === OverviewMetricSource.Custom && (
+						<Label className="ml-2" displayType="warning">
+							{Liferay.Language.get('custom')}
+						</Label>
+					)}
+				</div>
 
 				{description && (
 					<span className="text-secondary">{description}</span>
@@ -183,21 +178,9 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 	const [metricToDelete, setMetricToDelete] =
 		useState<IOverviewMetricDefinition>();
 
-	const [activeTab, setActiveTab] = useState(0);
 	const [search, setSearch] = useState('');
 
 	const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_DELAY);
-
-	const {source} = TABS[activeTab];
-
-	const filterKey = `${source}|${debouncedSearch}`;
-
-	const [pageState, setPageState] = useState({filterKey, page: 1});
-
-	const page = pageState.filterKey === filterKey ? pageState.page : 1;
-
-	const setPage = (nextPage: number) =>
-		setPageState({filterKey, page: nextPage});
 
 	const {data, error, loading, refetch} = useRequest({
 		dataSourceFn: API.overviewMetrics.fetchOverviewMetrics,
@@ -206,8 +189,7 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 
 	const term = debouncedSearch.trim().toLowerCase();
 
-	const filteredMetrics = (data ?? [])
-		.filter((metric) => metric.source === source)
+	const items = (data ?? [])
 		.filter(
 			(metric) =>
 				!term ||
@@ -219,11 +201,6 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 				getOverviewMetricName(metricB)
 			)
 		);
-
-	const items = filteredMetrics.slice(
-		(page - 1) * SELECT_METRIC_PAGE_SIZE,
-		page * SELECT_METRIC_PAGE_SIZE
-	);
 
 	const handleDeleted = (
 		deletedId: string,
@@ -262,7 +239,10 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 		}
 
 		return (
-			<ClayList aria-label={TABS[activeTab].label()} role="listbox">
+			<ClayList
+				aria-label={Liferay.Language.get('metric')}
+				role="listbox"
+			>
 				{items.map((metric) => (
 					<MetricOption
 						current={metric.id === currentMetricId}
@@ -286,45 +266,18 @@ const SelectMetricModalContent: React.FC<ISelectMetricModalContentProps> = ({
 			</ClayModal.Header>
 
 			<ClayModal.Body>
-				<ClayTabs active={activeTab} onActiveChange={setActiveTab}>
-					{TABS.map(({label, source: tabSource}) => (
-						<ClayTabs.Item key={tabSource}>{label()}</ClayTabs.Item>
-					))}
-				</ClayTabs>
-
-				<div className="pt-3">
-					<SearchInput
-						aria-label={Liferay.Language.get('search')}
-						autoFocus
-						className="mb-3"
-						onChange={setSearch}
-						placeholder={Liferay.Language.get('search')}
-						value={search}
-					/>
-				</div>
+				<SearchInput
+					aria-label={Liferay.Language.get('search')}
+					autoFocus
+					className="mb-3"
+					onChange={setSearch}
+					placeholder={Liferay.Language.get('search')}
+					value={search}
+				/>
 
 				<div style={{maxHeight: 340, overflowY: 'auto'}}>
 					{renderList()}
 				</div>
-
-				{filteredMetrics.length > SELECT_METRIC_PAGE_SIZE && (
-					<ClayPaginationBarWithBasicItems
-						active={page}
-						activeDelta={SELECT_METRIC_PAGE_SIZE}
-						className="flex-column justify-content-center px-4 py-3"
-						deltas={[{label: SELECT_METRIC_PAGE_SIZE}]}
-						labels={{
-							paginationResults: Liferay.Language.get(
-								'showing-x-to-x-of-x-entries'
-							),
-							perPageItems: Liferay.Language.get('x-items'),
-							selectPerPageItems: Liferay.Language.get('x-items'),
-						}}
-						onActiveChange={setPage}
-						showDeltasDropDown={false}
-						totalItems={filteredMetrics.length}
-					/>
-				)}
 			</ClayModal.Body>
 
 			{metricToDelete && (
