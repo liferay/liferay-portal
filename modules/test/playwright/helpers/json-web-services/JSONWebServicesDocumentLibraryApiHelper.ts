@@ -40,6 +40,42 @@ export class JSONWebServicesDocumentLibraryApiHelper {
 		this.baseFileVersionPath = '/api/jsonws/dlfileversion';
 	}
 
+	async addFileEntry({
+		repositoryId,
+		title,
+		uuid,
+	}: {
+		repositoryId: number | string;
+		title: string;
+		uuid: string;
+	}): Promise<TDLFileEntry> {
+		const urlSearchParams = new URLSearchParams();
+
+		urlSearchParams.append('-externalReferenceCode', '');
+		urlSearchParams.append('repositoryId', String(repositoryId));
+		urlSearchParams.append('folderId', '0');
+		urlSearchParams.append('sourceFileName', `${title}.txt`);
+		urlSearchParams.append('mimeType', 'text/plain');
+		urlSearchParams.append('title', title);
+		urlSearchParams.append('urlTitle', '');
+		urlSearchParams.append('description', '');
+		urlSearchParams.append('changeLog', '');
+		urlSearchParams.append('bytes', '[104,105]');
+		urlSearchParams.append('-displayDate', '');
+		urlSearchParams.append('-expirationDate', '');
+		urlSearchParams.append('-reviewDate', '');
+		urlSearchParams.append('serviceContext', JSON.stringify({uuid}));
+
+		return this.apiHelpers.post(
+			`${liferayConfig.environment.baseUrl}${this.baseAppPath}/add-file-entry`,
+			{
+				data: urlSearchParams.toString(),
+				failOnStatusCode: true,
+				headers: await this.apiHelpers.getJSONWebServicesHeaders(),
+			}
+		);
+	}
+
 	async getLastestFileVersion(fileEntryId: string): Promise<TDLFileVersion> {
 		const urlSearchParams = new URLSearchParams();
 

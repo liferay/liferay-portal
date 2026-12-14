@@ -1955,3 +1955,28 @@ test(
 		).toBeVisible();
 	}
 );
+
+test(
+	'Download button keeps the external reference code of a document',
+	{tag: '@LPD-121010'},
+	async ({apiHelpers, documentLibraryPage, page, site}) => {
+		const title = getRandomString();
+		const uuid = `${getRandomString()}"${getRandomString()}`;
+
+		await apiHelpers.jsonWebServicesDocumentLibrary.addFileEntry({
+			repositoryId: site.id,
+			title,
+			uuid,
+		});
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await page.getByRole('link', {name: title}).click();
+
+		await expect(
+			page.locator(
+				'div.btn-group-item[data-analytics-external-reference-code]'
+			)
+		).toHaveAttribute('data-analytics-external-reference-code', uuid);
+	}
+);
