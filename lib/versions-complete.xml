@@ -5101,18 +5101,6 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.vulcan.impl.jar!classgraph.jar</file-name>
-				<version>4.8.201</version>
-				<project-name>ClassGraph</project-name>
-				<project-url>https://github.com/classgraph/classgraph</project-url>
-				<licenses>
-					<license>
-						<license-name>The MIT License (MIT)</license-name>
-						<license-url>http://opensource.org/licenses/MIT</license-url>
-					</license>
-				</licenses>
-			</library>
-			<library>
 				<file-name>com.liferay.portal.vulcan.impl.jar!com.graphql.java.dataloader.jar</file-name>
 				<version>3.2.0.JAKARTA-LIFERAY-PATCHED-1</version>
 				<project-name>java-dataloader Jakarta</project-name>
