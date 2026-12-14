@@ -612,11 +612,11 @@ public class SharingEntryServiceTest {
 			Collections.singletonList(SharingEntryAction.VIEW), null,
 			_serviceContext);
 
-		Group group2 = GroupTestUtil.addGroup();
-
 		SharingEntry sharingEntry2 =
 			_sharingEntryLocalService.createSharingEntry(
 				sharingEntry1.getSharingEntryId());
+
+		Group group2 = GroupTestUtil.addGroup();
 
 		sharingEntry2.setGroupId(group2.getGroupId());
 		sharingEntry2.setClassNameId(_classNameId);
