@@ -228,9 +228,7 @@ public class FragmentEntryLocalServiceImpl
 			uniqueValue -> {
 				FragmentEntry existingFragmentEntry =
 					fragmentEntryPersistence.fetchByG_FCI_LikeN_First(
-						sourceFragmentEntry.getGroupId(),
-						sourceFragmentEntry.getFragmentCollectionId(),
-						uniqueValue, null);
+						groupId, fragmentCollectionId, uniqueValue, null);
 
 				if (existingFragmentEntry == null) {
 					return true;
