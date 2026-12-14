@@ -12,7 +12,7 @@ import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
 import com.liferay.antivirus.async.store.internal.AntivirusAsyncDLStore;
 import com.liferay.antivirus.async.store.internal.event.AntivirusAsyncEventListenerManager;
 import com.liferay.antivirus.async.store.internal.retry.AntivirusAsyncRetryScheduler;
-import com.liferay.antivirus.async.store.util.AntivirusAsyncUtil;
+import com.liferay.antivirus.async.store.internal.util.AntivirusAsyncUtil;
 import com.liferay.document.library.kernel.antivirus.AntivirusScanner;
 import com.liferay.document.library.kernel.antivirus.AntivirusScannerException;
 import com.liferay.document.library.kernel.antivirus.AntivirusVirusFoundException;
