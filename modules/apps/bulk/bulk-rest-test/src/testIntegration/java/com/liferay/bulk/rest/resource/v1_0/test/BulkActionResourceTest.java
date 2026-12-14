@@ -31,6 +31,7 @@ import com.liferay.bulk.rest.client.dto.v1_0.SelectionScope;
 import com.liferay.bulk.rest.client.pagination.Page;
 import com.liferay.bulk.rest.client.pagination.Pagination;
 import com.liferay.bulk.rest.client.problem.Problem;
+import com.liferay.bulk.rest.client.resource.v1_0.BulkActionResource;
 import com.liferay.bulk.selection.constants.BulkSelectionActionStatusConstants;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
@@ -97,6 +98,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -196,6 +198,7 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 		_testPostBulkActionItemPreviewPage(_depotEntry2, "PERMANENT_DELETION");
 		_testPostBulkActionItemPreviewPageWithNonexistentClassPK();
 		_testPostBulkActionItemPreviewPageWithTrashedItems();
+		_testPostBulkActionItemPreviewPageWithoutViewPermission();
 	}
 
 	private DepotEntry _addDepotEntry(boolean trashEnabled) throws Exception {
@@ -297,6 +300,20 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 		}
 	}
 
+	private BulkActionResource _getBulkActionResource(
+		String password, User user) {
+
+		return BulkActionResource.builder(
+		).authentication(
+			user.getEmailAddress(), password
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+	}
+
 	private JSONObject _getDefaultPermissionsJSONObject(
 			ObjectDefinition objectDefinition,
 			ObjectEntryFolder objectEntryFolder)
@@ -387,6 +404,20 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 			GetterUtil.getInteger(values.get("numberOfItems")));
 
 		return bulkActionTask;
+	}
+
+	private void _setResourcePermissions(
+			String className, long classPK, String roleName,
+			String... actionIds)
+		throws Exception {
+
+		Role role = _roleLocalService.getRole(
+			testCompany.getCompanyId(), roleName);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			testCompany.getCompanyId(), className,
+			ResourceConstants.SCOPE_INDIVIDUAL, String.valueOf(classPK),
+			role.getRoleId(), actionIds);
 	}
 
 	private BulkAction _testBulkDeleteFilterValidation(BulkAction.Type type)
@@ -752,6 +783,114 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 			"ASSET", 1L);
 
 		Assert.assertEquals(items.toString(), 2, items.size());
+	}
+
+	private void _testPostBulkActionItemPreviewPageWithoutViewPermission()
+		throws Exception {
+
+		ObjectEntryFolder contentObjectEntryFolder =
+			_objectEntryFolderLocalService.
+				getObjectEntryFolderByExternalReferenceCode(
+					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+					_depotEntry1.getGroupId(), testCompany.getCompanyId());
+
+		ObjectEntryFolder objectEntryFolder1 = _addObjectEntryFolder(
+			_depotEntry1.getGroupId(),
+			contentObjectEntryFolder.getObjectEntryFolderId());
+
+		_setResourcePermissions(
+			objectEntryFolder1.getModelClassName(),
+			objectEntryFolder1.getObjectEntryFolderId(), RoleConstants.USER,
+			ActionKeys.VIEW);
+
+		_serviceContext.setAttribute(
+			"friendlyUrlMap", new HashMap<String, String>());
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			_depotEntry1.getGroupId(),
+			objectEntryFolder1.getObjectEntryFolderId());
+
+		_setResourcePermissions(
+			objectEntry.getModelClassName(), objectEntry.getObjectEntryId(),
+			RoleConstants.GUEST);
+		_setResourcePermissions(
+			objectEntry.getModelClassName(), objectEntry.getObjectEntryId(),
+			RoleConstants.USER);
+
+		ObjectEntryFolder objectEntryFolder2 = _addObjectEntryFolder(
+			_depotEntry1.getGroupId(),
+			objectEntryFolder1.getObjectEntryFolderId());
+
+		_setResourcePermissions(
+			objectEntryFolder2.getModelClassName(),
+			objectEntryFolder2.getObjectEntryFolderId(), RoleConstants.GUEST);
+		_setResourcePermissions(
+			objectEntryFolder2.getModelClassName(),
+			objectEntryFolder2.getObjectEntryFolderId(), RoleConstants.USER);
+
+		String password = RandomTestUtil.randomString();
+
+		BulkActionResource bulkActionResource = _getBulkActionResource(
+			password, UserTestUtil.addUser(testCompany, password));
+
+		BulkAction bulkAction = new DeleteObjectBulkSelectionAction();
+
+		bulkAction.setBulkActionItems(
+			new BulkActionItem[] {
+				_toBulkActionItem(
+					_cmsBasicWebContentObjectDefinition.getClassName(),
+					objectEntry),
+				_toBulkActionItem(objectEntryFolder2)
+			});
+
+		SelectionScope selectionScope = new SelectionScope();
+
+		selectionScope.setSelectAll(false);
+
+		bulkAction.setSelectionScope(selectionScope);
+
+		bulkAction.setType(BulkAction.Type.DELETE_OBJECT_BULK_SELECTION_ACTION);
+
+		Page<BulkActionItem> page1 =
+			bulkActionResource.postBulkActionItemPreviewPage(
+				false, null, null, Pagination.of(1, 10), "name:desc",
+				bulkAction);
+
+		List<BulkActionItem> items1 = ListUtil.fromCollection(page1.getItems());
+
+		Assert.assertEquals(items1.toString(), 0, items1.size());
+
+		Assert.assertEquals(0, page1.getTotalCount());
+
+		bulkAction.setBulkActionItems(
+			new BulkActionItem[] {_toBulkActionItem(objectEntryFolder1)});
+
+		Page<BulkActionItem> page2 =
+			bulkActionResource.postBulkActionItemPreviewPage(
+				true, null, null, Pagination.of(1, 10), "name:desc",
+				bulkAction);
+
+		List<BulkActionItem> items2 = ListUtil.fromCollection(page2.getItems());
+
+		Assert.assertEquals(items2.toString(), 0, items2.size());
+
+		Assert.assertEquals(0, page2.getTotalCount());
+
+		bulkAction.setBulkActionItems(
+			new BulkActionItem[] {_toBulkActionItem(objectEntryFolder2)});
+
+		try {
+			bulkActionResource.postBulkActionItemPreviewPage(
+				true, null, null, Pagination.of(1, 10), "name:desc",
+				bulkAction);
+
+			Assert.fail();
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			Assert.assertEquals("NOT_FOUND", problem.getStatus());
+		}
 	}
 
 	private void _testPostBulkActionWithTypeApplyDefaultValues()
