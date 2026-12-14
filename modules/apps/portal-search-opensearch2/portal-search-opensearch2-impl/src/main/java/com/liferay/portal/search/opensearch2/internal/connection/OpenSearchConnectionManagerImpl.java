@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.ccr.CrossClusterReplicationConfigurationHelper;
-import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationObserver;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
 
 import java.net.InetAddress;
@@ -26,9 +25,7 @@ import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.jackson.JacksonJsonpMapper;
 import org.opensearch.client.opensearch.OpenSearchClient;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -37,7 +34,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = OpenSearchConnectionManager.class)
 public class OpenSearchConnectionManagerImpl
-	implements OpenSearchConfigurationObserver, OpenSearchConnectionManager {
+	implements OpenSearchConnectionManager {
 
 	@Override
 	public void addOpenSearchConnection(
@@ -45,14 +42,6 @@ public class OpenSearchConnectionManagerImpl
 
 		openSearchConnectionsHolder.addOpenSearchConnection(
 			openSearchConnection);
-	}
-
-	@Override
-	public int compareTo(
-		OpenSearchConfigurationObserver openSearchConfigurationObserver) {
-
-		return openSearchConfigurationWrapper.compare(
-			this, openSearchConfigurationObserver);
 	}
 
 	@Override
@@ -190,11 +179,6 @@ public class OpenSearchConnectionManagerImpl
 	}
 
 	@Override
-	public int getPriority() {
-		return 2;
-	}
-
-	@Override
 	public boolean isCrossClusterReplicationEnabled() {
 		CrossClusterReplicationConfigurationHelper
 			currentCrossClusterReplicationConfigurationHelper =
@@ -209,22 +193,8 @@ public class OpenSearchConnectionManagerImpl
 	}
 
 	@Override
-	public void onOpenSearchConfigurationUpdate() {
-	}
-
-	@Override
 	public void removeOpenSearchConnection(String connectionId) {
 		openSearchConnectionsHolder.removeOpenSearchConnection(connectionId);
-	}
-
-	@Activate
-	protected void activate() {
-		openSearchConfigurationWrapper.register(this);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		openSearchConfigurationWrapper.unregister(this);
 	}
 
 	protected OpenSearchConnection getOpenSearchConnection(

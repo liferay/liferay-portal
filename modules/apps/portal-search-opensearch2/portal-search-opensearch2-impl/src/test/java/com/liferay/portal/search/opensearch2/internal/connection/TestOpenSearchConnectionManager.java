@@ -53,8 +53,6 @@ public class TestOpenSearchConnectionManager
 		super.openSearchConfigurationWrapper =
 			_createOpenSearchConfigurationWrapper();
 
-		activate();
-
 		super.openSearchConnectionsHolder =
 			new OpenSearchConnectionsHolderImpl();
 
