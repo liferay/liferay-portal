@@ -74,12 +74,8 @@ public class ClusterableAdvice extends ChainableMethodAdvice {
 				aopMethodInvocation.getMethod(), arguments);
 		}
 
-		Method method = aopMethodInvocation.getMethod();
-
-		Class<?> returnType = method.getReturnType();
-
-		if (returnType == void.class) {
-			result = nullResult;
+		if (result == null) {
+			return nullResult;
 		}
 
 		return result;
