@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.notifications.BaseUserNotificationHandler;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletRequest;
@@ -59,7 +60,7 @@ public class PublicationChangeSizeClassificationUserNotificationHandler
 		return _language.format(
 			locale, "the-size-of-publication-x-has-changed-from-x-to-x",
 			new Object[] {
-				ctCollection.getName(),
+				HtmlUtil.escape(ctCollection.getName()),
 				_language.get(
 					locale, jsonObject.getString("originalSizeClassification")),
 				_language.get(
