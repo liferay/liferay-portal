@@ -15,6 +15,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.content.security.policy.ContentSecurityPolicyNonceProviderUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -44,6 +45,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.template.react.renderer.ComponentDescriptor;
 import com.liferay.portal.template.react.renderer.ReactRenderer;
 import com.liferay.site.provider.GroupURLProvider;
+import com.liferay.staging.constants.StagingProcessesPortletKeys;
 import com.liferay.taglib.util.HtmlTopTag;
 
 import jakarta.portlet.PortletException;
@@ -204,6 +206,35 @@ public class StagingIndicatorDynamicInclude extends BaseDynamicInclude {
 				ActionKeys.PUBLISH_STAGING)) {
 
 			return null;
+		}
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				stagingGroupId.getCompanyId(), "LPD-96689")) {
+
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			return JSONUtil.put(
+				"href",
+				PortletURLBuilder.create(
+					_portal.getControlPanelPortletURL(
+						httpServletRequest, stagingGroupId,
+						StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
+						PortletRequest.RENDER_PHASE)
+				).setMVCRenderCommandName(
+					"/staging_processes/view_new_publish"
+				).setBackURL(
+					themeDisplay.getURLCurrent()
+				).setParameter(
+					"groupId",
+					_staging.getLiveGroupId(stagingGroupId.getGroupId())
+				).buildString()
+			).put(
+				"label", _language.get(httpServletRequest, "publish-to-live")
+			).put(
+				"symbolLeft", "cards2"
+			);
 		}
 
 		return JSONUtil.put(
