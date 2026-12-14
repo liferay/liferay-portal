@@ -5070,22 +5070,21 @@ public class BatchEnginePortletDataHandlerTest {
 							TestPropsValues.getUser(), group.getGroupId(),
 							false, new long[0], parameterMap)));
 
-		JSONArray externalReferenceCodesJSONArray =
-			_getExternalReferenceCodesJSONArray(
-				StringBundler.concat(
-					LayoutPageTemplateEntry.class.getName(), "-",
-					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
-					_FILE_NAME_SUFFIX_DELETIONS),
-				file, group.getGroupId());
-
 		JSONAssert.assertEquals(
 			JSONUtil.putAll(
 				layoutPageTemplateEntry.getExternalReferenceCode()
 			).toString(),
-			externalReferenceCodesJSONArray.toString(), JSONCompareMode.STRICT);
+			String.valueOf(
+				_getExternalReferenceCodesJSONArray(
+					StringBundler.concat(
+						LayoutPageTemplateEntry.class.getName(), "-",
+						LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+						_FILE_NAME_SUFFIX_DELETIONS),
+					file, group.getGroupId())),
+			JSONCompareMode.STRICT);
 
 		Assert.assertEquals(
-			String.valueOf(externalReferenceCodesJSONArray.length()),
+			"1",
 			_getModelDeletionCount(
 				file, LayoutPageTemplateEntry.class.getName()));
 	}
@@ -5214,21 +5213,19 @@ public class BatchEnginePortletDataHandlerTest {
 			objectDefinition
 		).executeExport();
 
-		JSONArray externalReferenceCodesJSONArray =
-			_getExternalReferenceCodesJSONArray(
-				objectDefinition.getExternalReferenceCode() +
-					_FILE_NAME_SUFFIX_DELETIONS,
-				file, group.getGroupId());
-
 		JSONAssert.assertEquals(
 			JSONUtil.putAll(
 				objectEntries[0].getExternalReferenceCode()
 			).toString(),
-			externalReferenceCodesJSONArray.toString(), JSONCompareMode.STRICT);
+			String.valueOf(
+				_getExternalReferenceCodesJSONArray(
+					objectDefinition.getExternalReferenceCode() +
+						_FILE_NAME_SUFFIX_DELETIONS,
+					file, group.getGroupId())),
+			JSONCompareMode.STRICT);
 
 		Assert.assertEquals(
-			String.valueOf(externalReferenceCodesJSONArray.length()),
-			_getModelDeletionCount(file, objectDefinition.getClassName()));
+			"1", _getModelDeletionCount(file, objectDefinition.getClassName()));
 	}
 
 	@Test
