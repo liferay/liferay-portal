@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ImageLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -66,21 +65,6 @@ public class CommerceShippingMethodLocalServiceImpl
 			addCommerceAddressRestriction(
 				userId, groupId, CommerceShippingMethod.class.getName(),
 				commerceShippingMethodId, countryId);
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	@Override
-	public CommerceAddressRestriction addCommerceAddressRestriction(
-			long commerceShippingMethodId, long countryId,
-			ServiceContext serviceContext)
-		throws PortalException {
-
-		return commerceShippingMethodLocalService.addCommerceAddressRestriction(
-			serviceContext.getUserId(), serviceContext.getScopeGroupId(),
-			commerceShippingMethodId, countryId);
 	}
 
 	@Override

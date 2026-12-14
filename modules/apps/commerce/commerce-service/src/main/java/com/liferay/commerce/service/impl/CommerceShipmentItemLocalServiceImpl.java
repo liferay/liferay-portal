@@ -293,18 +293,6 @@ public class CommerceShipmentItemLocalServiceImpl
 			commerceInventoryWarehouseId);
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	@Override
-	public List<CommerceShipmentItem> getCommerceShipmentItems(
-		long commerceOrderItemId) {
-
-		return commerceShipmentItemPersistence.findByCommerceOrderItemId(
-			commerceOrderItemId);
-	}
-
 	@Override
 	public List<CommerceShipmentItem> getCommerceShipmentItems(
 		long commerceShipmentId, int start, int end,

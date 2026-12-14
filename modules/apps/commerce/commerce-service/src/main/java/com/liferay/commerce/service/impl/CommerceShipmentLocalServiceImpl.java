@@ -447,16 +447,6 @@ public class CommerceShipmentLocalServiceImpl
 			"Unable to fix the search index after 10 attempts");
 	}
 
-	@Override
-	public long searchCommerceShipmentsCount(SearchContext searchContext)
-		throws PortalException {
-
-		Indexer<CommerceShipment> indexer = _indexerRegistry.nullSafeGetIndexer(
-			CommerceShipment.class.getName());
-
-		return indexer.searchCount(searchContext);
-	}
-
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public CommerceShipment updateAddress(

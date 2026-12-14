@@ -394,20 +394,6 @@ public class CommerceOrderItemLocalServiceImpl
 	}
 
 	@Override
-	public void deleteCommerceOrderItemsByCPInstanceId(
-			long userId, long cpInstanceId)
-		throws PortalException {
-
-		List<CommerceOrderItem> commerceOrderItems =
-			commerceOrderItemPersistence.findByCPInstanceId(cpInstanceId);
-
-		for (CommerceOrderItem commerceOrderItem : commerceOrderItems) {
-			commerceOrderItemLocalService.deleteCommerceOrderItem(
-				userId, commerceOrderItem);
-		}
-	}
-
-	@Override
 	public void deleteMissingCommerceOrderItems(
 			long userId, long commerceOrderId, Long[] commerceOrderItemIds,
 			String[] externalReferenceCodes)
@@ -617,24 +603,6 @@ public class CommerceOrderItemLocalServiceImpl
 				commerceOrderId,
 				DSLQueryFactoryUtil.countDistinct(
 					CommerceOrderItemTable.INSTANCE.commerceOrderItemId)));
-	}
-
-	@Override
-	public List<CommerceOrderItem> getParentCommerceOrderItems(
-		long commerceOrderId, long parentCommerceOrderItemId, int start,
-		int end, OrderByComparator<CommerceOrderItem> orderByComparator) {
-
-		return commerceOrderItemPersistence.findByC_PCOI(
-			commerceOrderId, parentCommerceOrderItemId, start, end,
-			orderByComparator);
-	}
-
-	@Override
-	public int getParentCommerceOrderItemsCount(
-		long commerceOrderId, long parentCommerceOrderItemId) {
-
-		return commerceOrderItemPersistence.countByC_PCOI(
-			commerceOrderId, parentCommerceOrderItemId);
 	}
 
 	@Override
@@ -1015,25 +983,6 @@ public class CommerceOrderItemLocalServiceImpl
 		commerceOrderItem.setRequestedDeliveryDate(requestedDeliveryDate);
 
 		return commerceOrderItemPersistence.update(commerceOrderItem);
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	@Override
-	public CommerceOrderItem updateCommerceOrderItemInfo(
-			long commerceOrderItemId, String deliveryGroupName,
-			long shippingAddressId, String printedNote,
-			int requestedDeliveryDateMonth, int requestedDeliveryDateDay,
-			int requestedDeliveryDateYear, int requestedDeliveryDateHour,
-			int requestedDeliveryDateMinute, ServiceContext serviceContext)
-		throws PortalException {
-
-		return commerceOrderItemLocalService.updateCommerceOrderItemInfo(
-			commerceOrderItemId, shippingAddressId, deliveryGroupName,
-			printedNote, requestedDeliveryDateMonth, requestedDeliveryDateDay,
-			requestedDeliveryDateYear);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
