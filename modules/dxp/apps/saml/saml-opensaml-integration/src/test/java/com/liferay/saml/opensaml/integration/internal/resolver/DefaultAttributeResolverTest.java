@@ -6,7 +6,6 @@
 package com.liferay.saml.opensaml.integration.internal.resolver;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Role;
@@ -20,6 +19,7 @@ import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.model.impl.UserImpl;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.saml.opensaml.integration.internal.BaseSamlTestCase;
@@ -58,11 +58,6 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 	@Override
 	public void setUp() throws Exception {
 		super.setUp();
-
-		_beanProperties = Mockito.mock(BeanProperties.class);
-
-		ReflectionTestUtil.setFieldValue(
-			_defaultAttributeResolver, "_beanProperties", _beanProperties);
 
 		ReflectionTestUtil.setFieldValue(
 			_defaultAttributeResolver, "_groupLocalService", groupLocalService);
@@ -560,40 +555,13 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 
 	@Test
 	public void testResolveUserAttributes() throws Exception {
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("emailAddress"))
-		).thenReturn(
-			"test@liferay.com"
-		);
+		User user = new UserImpl();
 
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("firstName"))
-		).thenReturn(
-			"Test"
-		);
-
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("lastName"))
-		).thenReturn(
-			"Test"
-		);
-
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("screenName"))
-		).thenReturn(
-			"test"
-		);
-
-		Mockito.when(
-			_beanProperties.getObject(
-				Mockito.any(User.class), Mockito.eq("uuid"))
-		).thenReturn(
-			"xxxx-xxxx-xxx-xxxx"
-		);
+		user.setUuid("xxxx-xxxx-xxx-xxxx");
+		user.setScreenName("test");
+		user.setEmailAddress("test@liferay.com");
+		user.setFirstName("Test");
+		user.setLastName("Test");
 
 		_attributeNamesAtomicReference.set(
 			new String[] {
@@ -604,7 +572,7 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 			new AttributePublisherImpl();
 
 		_defaultAttributeResolver.resolve(
-			_user, new AttributeResolverSAMLContextImpl(_messageContext),
+			user, new AttributeResolverSAMLContextImpl(_messageContext),
 			attributePublisherImpl);
 
 		List<Attribute> attributes = attributePublisherImpl.getAttributes();
@@ -808,7 +776,6 @@ public class DefaultAttributeResolverTest extends BaseSamlTestCase {
 
 	private final AtomicReference<String[]> _attributeNamesAtomicReference =
 		new AtomicReference<>();
-	private BeanProperties _beanProperties;
 
 	private final DefaultAttributeResolver _defaultAttributeResolver =
 		new DefaultAttributeResolver() {

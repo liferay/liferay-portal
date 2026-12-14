@@ -9,7 +9,6 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.configuration.Filter;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -30,6 +29,7 @@ import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.saml.opensaml.integration.internal.util.SamlUserAttributeUtil;
 import com.liferay.saml.opensaml.integration.resolver.AttributeResolver;
 import com.liferay.saml.persistence.model.SamlIdpSpConnection;
 import com.liferay.saml.persistence.service.SamlIdpSpConnectionLocalService;
@@ -224,7 +224,12 @@ public class DefaultAttributeResolver implements AttributeResolver {
 			return;
 		}
 
-		String attributeValue = _beanProperties.getString(user, values[1]);
+		String attributeValue = SamlUserAttributeUtil.getAttributeValue(
+			user, values[1]);
+
+		if (attributeValue == null) {
+			return;
+		}
 
 		if (namespaceEnabled) {
 			attributePublisher.publish(
@@ -584,17 +589,21 @@ public class DefaultAttributeResolver implements AttributeResolver {
 		User user, AttributePublisher attributePublisher, String attributeName,
 		boolean namespaceEnabled) {
 
-		Serializable value = (Serializable)_beanProperties.getObject(
+		String attributeValue = SamlUserAttributeUtil.getAttributeValue(
 			user, attributeName);
+
+		if (attributeValue == null) {
+			return;
+		}
 
 		if (!namespaceEnabled) {
 			attributePublisher.publish(
-				attributeName, Attribute.UNSPECIFIED, value.toString());
+				attributeName, Attribute.UNSPECIFIED, attributeValue);
 		}
 		else {
 			attributePublisher.publish(
 				"urn:liferay:user:" + attributeName, Attribute.URI_REFERENCE,
-				value.toString());
+				attributeValue);
 		}
 	}
 
@@ -694,9 +703,6 @@ public class DefaultAttributeResolver implements AttributeResolver {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultAttributeResolver.class);
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
