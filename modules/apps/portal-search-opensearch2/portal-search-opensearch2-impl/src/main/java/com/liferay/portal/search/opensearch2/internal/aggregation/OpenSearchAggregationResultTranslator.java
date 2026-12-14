@@ -82,7 +82,7 @@ import com.liferay.portal.search.aggregation.metrics.WeightedAvgAggregationResul
 import com.liferay.portal.search.aggregation.pipeline.PipelineAggregationResultTranslator;
 import com.liferay.portal.search.geolocation.GeoBuilders;
 import com.liferay.portal.search.geolocation.GeoLocationPoint;
-import com.liferay.portal.search.opensearch2.internal.hits.HitsMetadataTranslator;
+import com.liferay.portal.search.opensearch2.internal.hits.HitsMetadataTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.OpenSearchStringUtil;
 
 import java.util.List;
@@ -144,19 +144,15 @@ public class OpenSearchAggregationResultTranslator
 	implements AggregationResultTranslator, AggregationResultTranslatorFactory,
 			   PipelineAggregationResultTranslatorFactory {
 
-	public OpenSearchAggregationResultTranslator(
-		Aggregate aggregate, HitsMetadataTranslator hitsMetadataTranslator) {
-
+	public OpenSearchAggregationResultTranslator(Aggregate aggregate) {
 		_aggregate = aggregate;
-		_hitsMetadataTranslator = hitsMetadataTranslator;
 	}
 
 	@Override
 	public AggregationResultTranslator createAggregationResultTranslator(
 		Aggregate aggregate) {
 
-		return new OpenSearchAggregationResultTranslator(
-			aggregate, _hitsMetadataTranslator);
+		return new OpenSearchAggregationResultTranslator(aggregate);
 	}
 
 	@Override
@@ -730,7 +726,7 @@ public class OpenSearchAggregationResultTranslator
 
 		return AggregationResults.INSTANCE.topHits(
 			topHitsAggregation.getName(),
-			_hitsMetadataTranslator.translate(topHitsAggregate.hits()));
+			HitsMetadataTranslatorUtil.translate(topHitsAggregate.hits()));
 	}
 
 	@Override
@@ -880,6 +876,5 @@ public class OpenSearchAggregationResultTranslator
 	}
 
 	private final Aggregate _aggregate;
-	private final HitsMetadataTranslator _hitsMetadataTranslator;
 
 }

@@ -24,7 +24,7 @@ import org.opensearch.client.opensearch.core.search.TotalHits;
 /**
  * @author Rodrigo Guedes de Souza
  */
-public class HitsMetadataTranslatorTest {
+public class HitsMetadataTranslatorUtilTest {
 
 	@ClassRule
 	@Rule
@@ -60,15 +60,12 @@ public class HitsMetadataTranslatorTest {
 					totalHits
 				)));
 
-		SearchHits searchHits = _hitsMetadataTranslator.translate(
+		SearchHits searchHits = HitsMetadataTranslatorUtil.translate(
 			builder.build());
 
 		Assert.assertEquals(totalHits, searchHits.getTotalHits());
 		Assert.assertEquals(
 			expectedTotalHitsRelation, searchHits.getTotalHitsRelation());
 	}
-
-	private final HitsMetadataTranslator _hitsMetadataTranslator =
-		new HitsMetadataTranslator();
 
 }

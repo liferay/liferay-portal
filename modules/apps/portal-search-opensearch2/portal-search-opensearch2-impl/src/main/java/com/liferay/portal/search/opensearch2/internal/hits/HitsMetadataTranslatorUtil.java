@@ -44,13 +44,13 @@ import org.opensearch.client.opensearch.core.search.TotalHits;
  * @author Michael C. Han
  * @author Petteri Karttunen
  */
-public class HitsMetadataTranslator {
+public class HitsMetadataTranslatorUtil {
 
-	public SearchHits translate(HitsMetadata<JsonData> hitsMetadata) {
+	public static SearchHits translate(HitsMetadata<JsonData> hitsMetadata) {
 		return translate(null, hitsMetadata);
 	}
 
-	public SearchHits translate(
+	public static SearchHits translate(
 		String alternateUidFieldName, HitsMetadata<JsonData> hitsMetadata) {
 
 		SearchHitsBuilder searchHitsBuilder = new SearchHitsBuilder();
@@ -60,7 +60,7 @@ public class HitsMetadataTranslator {
 		List<SearchHit> searchHits = new ArrayList<>(hits.size());
 
 		for (Hit<JsonData> hit : hits) {
-			searchHits.add(translate(alternateUidFieldName, hit));
+			searchHits.add(_translate(alternateUidFieldName, hit));
 		}
 
 		TotalHits totalHits = hitsMetadata.total();
@@ -76,33 +76,7 @@ public class HitsMetadataTranslator {
 		).build();
 	}
 
-	protected SearchHit translate(
-		String alternateUidFieldName, Hit<JsonData> hit) {
-
-		SearchHitBuilder searchHitBuilder = new SearchHitBuilder();
-
-		return searchHitBuilder.addHighlightFields(
-			_translateHighlightFields(hit)
-		).addSources(
-			_translateSource(hit.source())
-		).document(
-			_translateDocument(alternateUidFieldName, hit)
-		).explanation(
-			_getExplanationString(hit)
-		).id(
-			hit.id()
-		).matchedQueries(
-			ArrayUtil.toStringArray(hit.matchedQueries())
-		).score(
-			ConversionUtil.toFloat(hit.score(), 0.0F)
-		).sortValues(
-			ArrayUtil.toStringArray(hit.sort())
-		).version(
-			GetterUtil.getLong(hit.version())
-		).build();
-	}
-
-	private String _getExplanationString(Hit<JsonData> hit) {
+	private static String _getExplanationString(Hit<JsonData> hit) {
 		Explanation explanation = hit.explanation();
 
 		if (explanation != null) {
@@ -112,7 +86,7 @@ public class HitsMetadataTranslator {
 		return StringPool.BLANK;
 	}
 
-	private void _populateHighlightFields(
+	private static void _populateHighlightFields(
 		List<HighlightField> highlightFields, Hit<JsonData> hit) {
 
 		Map<String, List<String>> highlight = hit.highlight();
@@ -150,7 +124,33 @@ public class HitsMetadataTranslator {
 		}
 	}
 
-	private TotalHitsRelation _translate(
+	private static SearchHit _translate(
+		String alternateUidFieldName, Hit<JsonData> hit) {
+
+		SearchHitBuilder searchHitBuilder = new SearchHitBuilder();
+
+		return searchHitBuilder.addHighlightFields(
+			_translateHighlightFields(hit)
+		).addSources(
+			_translateSource(hit.source())
+		).document(
+			_translateDocument(alternateUidFieldName, hit)
+		).explanation(
+			_getExplanationString(hit)
+		).id(
+			hit.id()
+		).matchedQueries(
+			ArrayUtil.toStringArray(hit.matchedQueries())
+		).score(
+			ConversionUtil.toFloat(hit.score(), 0.0F)
+		).sortValues(
+			ArrayUtil.toStringArray(hit.sort())
+		).version(
+			GetterUtil.getLong(hit.version())
+		).build();
+	}
+
+	private static TotalHitsRelation _translate(
 		org.opensearch.client.opensearch.core.search.TotalHitsRelation
 			totalHitsRelation) {
 
@@ -164,7 +164,7 @@ public class HitsMetadataTranslator {
 		return TotalHitsRelation.EQ;
 	}
 
-	private Document _translateDocument(
+	private static Document _translateDocument(
 		String alternateUidFieldName, Hit<JsonData> hit) {
 
 		DocumentBuilder documentBuilder = DocumentBuilderFactory.builder();
@@ -181,7 +181,9 @@ public class HitsMetadataTranslator {
 		return documentBuilder.build();
 	}
 
-	private List<HighlightField> _translateHighlightFields(Hit<JsonData> hit) {
+	private static List<HighlightField> _translateHighlightFields(
+		Hit<JsonData> hit) {
+
 		List<HighlightField> highlightFields = new ArrayList<>();
 
 		_populateHighlightFields(highlightFields, hit);
@@ -189,7 +191,7 @@ public class HitsMetadataTranslator {
 		return highlightFields;
 	}
 
-	private Map<String, Object> _translateSource(JsonData jsonData) {
+	private static Map<String, Object> _translateSource(JsonData jsonData) {
 		if (jsonData == null) {
 			return Collections.emptyMap();
 		}
