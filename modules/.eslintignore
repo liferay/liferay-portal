@@ -45,7 +45,8 @@
     apps/frontend-js/frontend-js-clay-web/clay/clay-css/src/js/svg4everybody.js
     apps/frontend-js/frontend-js-svg4everybody-web/src/main/resources/META-INF/resources/svg4everybody.js
     apps/commerce/google-copyright.js
-    dxp/apps/ai-hub/ai-hub-site-initializer/src/main/resources/site-initializer/documents/company/chatbot/
+    ../workspaces/liferay-aihub-workspace/modules/dxp/apps/ai-hub/ai-hub-site-initializer/src/main/resources/site-initializer/documents/company/chatbot/index.css
+    ../workspaces/liferay-aihub-workspace/modules/dxp/apps/ai-hub/ai-hub-site-initializer/src/main/resources/site-initializer/documents/company/chatbot/index.js
 
 ##
 ## Other
