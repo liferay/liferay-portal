@@ -171,12 +171,12 @@ public class AssetUsageResourceTest extends BaseAssetUsageResourceTestCase {
 		String name = assetUsage1.getName();
 
 		if (name.compareTo(assetUsage2.getName()) < 0) {
-			equals(assetUsage1, items.get(0));
-			equals(assetUsage2, items.get(1));
+			Assert.assertTrue(equals(assetUsage1, items.get(0)));
+			Assert.assertTrue(equals(assetUsage2, items.get(1)));
 		}
 		else {
-			equals(assetUsage1, items.get(1));
-			equals(assetUsage2, items.get(0));
+			Assert.assertTrue(equals(assetUsage1, items.get(1)));
+			Assert.assertTrue(equals(assetUsage2, items.get(0)));
 		}
 
 		page = assetUsageResource.getAssetUsagesAssetPage(
