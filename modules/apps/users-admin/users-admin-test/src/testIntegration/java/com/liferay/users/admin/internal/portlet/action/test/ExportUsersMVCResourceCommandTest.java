@@ -27,8 +27,14 @@ import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.CSVUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.util.Date;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -132,6 +138,42 @@ public class ExportUsersMVCResourceCommandTest {
 						StringPool.BLANK, StringPool.NEW_LINE),
 					_getUserCSV(user2));
 			}
+		}
+	}
+
+	@Test
+	public void testGetUserCSVWithUnknownField() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"USERS_EXPORT_CSV_FIELDS",
+					new String[] {"createDate", "unknown", "status"});
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.users.admin.web.internal.portlet.action." +
+					"ExportUsersMVCResourceCommand",
+				LoggerTestUtil.ERROR)) {
+
+			Date createDate = user.getCreateDate();
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					CSVUtil.encode(
+						String.valueOf(new Date(createDate.getTime()))),
+					StringPool.COMMA, StringPool.BLANK, StringPool.COMMA,
+					user.getStatus(), StringPool.NEW_LINE),
+				_getUserCSV(user));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unsupported user field unknown", logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
