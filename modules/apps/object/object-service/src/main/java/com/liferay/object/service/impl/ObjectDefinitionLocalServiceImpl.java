@@ -87,6 +87,7 @@ import com.liferay.object.model.ObjectDefinitionSetting;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryTable;
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectFieldSetting;
 import com.liferay.object.model.ObjectFolder;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.model.ObjectValidationRuleSetting;
@@ -1966,10 +1967,28 @@ public class ObjectDefinitionLocalServiceImpl
 		}
 	}
 
-	private ObjectField _addSystemObjectField(ObjectField objectField)
+	private void _addSystemObjectField(
+			String dbColumnName, String dbTableName, String labelKey,
+			String name, ObjectDefinition objectDefinition,
+			ObjectFieldBuilder objectFieldBuilder, long userId)
 		throws PortalException {
 
-		return _objectFieldLocalService.addSystemObjectField(
+		ObjectField objectField = objectFieldBuilder.dbColumnName(
+			dbColumnName
+		).dbTableName(
+			dbTableName
+		).labelMap(
+			LocalizedMapUtil.getLocalizedMap(
+				_language.get(LocaleUtil.getDefault(), labelKey))
+		).name(
+			name
+		).objectDefinitionId(
+			objectDefinition.getObjectDefinitionId()
+		).userId(
+			userId
+		).build();
+
+		_objectFieldLocalService.addSystemObjectField(
 			objectField.getExternalReferenceCode(), objectField.getUserId(),
 			objectField.getListTypeDefinitionId(),
 			objectField.getObjectDefinitionId(), objectField.getBusinessType(),
@@ -1990,56 +2009,16 @@ public class ObjectDefinitionLocalServiceImpl
 		throws PortalException {
 
 		_addSystemObjectField(
-			new TextObjectFieldBuilder(
-			).dbColumnName(
-				ObjectEntryTable.INSTANCE.userName.getName()
-			).dbTableName(
-				dbTableName
-			).labelMap(
-				LocalizedMapUtil.getLocalizedMap(
-					_language.get(LocaleUtil.getDefault(), "author"))
-			).name(
-				"creator"
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
-			).userId(
-				userId
-			).build());
-
+			ObjectEntryTable.INSTANCE.userName.getName(), dbTableName, "author",
+			"creator", objectDefinition, new TextObjectFieldBuilder(), userId);
 		_addSystemObjectField(
-			new DateObjectFieldBuilder(
-			).dbColumnName(
-				ObjectEntryTable.INSTANCE.createDate.getName()
-			).dbTableName(
-				dbTableName
-			).labelMap(
-				LocalizedMapUtil.getLocalizedMap(
-					_language.get(LocaleUtil.getDefault(), "create-date"))
-			).name(
-				"createDate"
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
-			).userId(
-				userId
-			).build());
-
+			ObjectEntryTable.INSTANCE.createDate.getName(), dbTableName,
+			"create-date", "createDate", objectDefinition,
+			new DateObjectFieldBuilder(), userId);
 		_addSystemObjectField(
-			new TextObjectFieldBuilder(
-			).dbColumnName(
-				ObjectEntryTable.INSTANCE.externalReferenceCode.getName()
-			).dbTableName(
-				dbTableName
-			).labelMap(
-				LocalizedMapUtil.getLocalizedMap(
-					_language.get(
-						LocaleUtil.getDefault(), "external-reference-code"))
-			).name(
-				"externalReferenceCode"
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
-			).userId(
-				userId
-			).build());
+			ObjectEntryTable.INSTANCE.externalReferenceCode.getName(),
+			dbTableName, "external-reference-code", "externalReferenceCode",
+			objectDefinition, new TextObjectFieldBuilder(), userId);
 
 		String dbColumnName = ObjectEntryTable.INSTANCE.objectEntryId.getName();
 
@@ -2048,136 +2027,54 @@ public class ObjectDefinitionLocalServiceImpl
 		}
 		else {
 			_addSystemObjectField(
+				ObjectEntryTable.INSTANCE.displayDate.getName(), dbTableName,
+				"display-date", "displayDate", objectDefinition,
 				new DateTimeObjectFieldBuilder(
-				).dbColumnName(
-					ObjectEntryTable.INSTANCE.displayDate.getName()
-				).dbTableName(
-					dbTableName
-				).labelMap(
-					LocalizedMapUtil.getLocalizedMap(
-						_language.get(LocaleUtil.getDefault(), "display-date"))
-				).name(
-					"displayDate"
-				).objectDefinitionId(
-					objectDefinition.getObjectDefinitionId()
 				).objectFieldSettings(
-					Collections.singletonList(
-						new ObjectFieldSettingBuilder(
-						).name(
-							ObjectFieldSettingConstants.NAME_TIME_STORAGE
-						).value(
-							ObjectFieldSettingConstants.VALUE_CONVERT_TO_UTC
-						).build())
-				).userId(
-					userId
-				).build());
+					_getUTCObjectFieldSettings()
+				),
+				userId);
 			_addSystemObjectField(
+				ObjectEntryTable.INSTANCE.expirationDate.getName(), dbTableName,
+				"expiration-date", "expirationDate", objectDefinition,
 				new DateTimeObjectFieldBuilder(
-				).dbColumnName(
-					ObjectEntryTable.INSTANCE.expirationDate.getName()
-				).dbTableName(
-					dbTableName
-				).labelMap(
-					LocalizedMapUtil.getLocalizedMap(
-						_language.get(
-							LocaleUtil.getDefault(), "expiration-date"))
-				).name(
-					"expirationDate"
-				).objectDefinitionId(
-					objectDefinition.getObjectDefinitionId()
 				).objectFieldSettings(
-					Collections.singletonList(
-						new ObjectFieldSettingBuilder(
-						).name(
-							ObjectFieldSettingConstants.NAME_TIME_STORAGE
-						).value(
-							ObjectFieldSettingConstants.VALUE_CONVERT_TO_UTC
-						).build())
-				).userId(
-					userId
-				).build());
+					_getUTCObjectFieldSettings()
+				),
+				userId);
 			_addSystemObjectField(
+				ObjectEntryTable.INSTANCE.reviewDate.getName(), dbTableName,
+				"review-date", "reviewDate", objectDefinition,
 				new DateTimeObjectFieldBuilder(
-				).dbColumnName(
-					ObjectEntryTable.INSTANCE.reviewDate.getName()
-				).dbTableName(
-					dbTableName
-				).labelMap(
-					LocalizedMapUtil.getLocalizedMap(
-						_language.get(LocaleUtil.getDefault(), "review-date"))
-				).name(
-					"reviewDate"
-				).objectDefinitionId(
-					objectDefinition.getObjectDefinitionId()
 				).objectFieldSettings(
-					Collections.singletonList(
-						new ObjectFieldSettingBuilder(
-						).name(
-							ObjectFieldSettingConstants.NAME_TIME_STORAGE
-						).value(
-							ObjectFieldSettingConstants.VALUE_CONVERT_TO_UTC
-						).build())
-				).userId(
-					userId
-				).build());
+					_getUTCObjectFieldSettings()
+				),
+				userId);
 		}
 
 		_addSystemObjectField(
+			dbColumnName, dbTableName, "id", "id", objectDefinition,
 			new LongIntegerObjectFieldBuilder(
-			).dbColumnName(
-				dbColumnName
-			).dbTableName(
-				dbTableName
 			).indexed(
 				true
 			).indexedAsKeyword(
 				true
-			).labelMap(
-				LocalizedMapUtil.getLocalizedMap(
-					_language.get(LocaleUtil.getDefault(), "id"))
-			).name(
-				"id"
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
-			).userId(
-				userId
-			).build());
+			),
+			userId);
 		_addSystemObjectField(
-			new DateObjectFieldBuilder(
-			).dbColumnName(
-				ObjectEntryTable.INSTANCE.modifiedDate.getName()
-			).dbTableName(
-				dbTableName
-			).labelMap(
-				LocalizedMapUtil.getLocalizedMap(
-					_language.get(LocaleUtil.getDefault(), "modified-date"))
-			).name(
-				"modifiedDate"
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
-			).userId(
-				userId
-			).build());
+			ObjectEntryTable.INSTANCE.modifiedDate.getName(), dbTableName,
+			"modified-date", "modifiedDate", objectDefinition,
+			new DateObjectFieldBuilder(), userId);
 		_addSystemObjectField(
+			ObjectEntryTable.INSTANCE.status.getName(), dbTableName, "status",
+			"status", objectDefinition,
 			new ObjectFieldBuilder(
 			).businessType(
 				ObjectFieldConstants.BUSINESS_TYPE_TEXT
-			).dbColumnName(
-				ObjectEntryTable.INSTANCE.status.getName()
-			).dbTableName(
-				dbTableName
 			).dbType(
 				ObjectFieldConstants.DB_TYPE_INTEGER
-			).labelMap(
-				LocalizedMapUtil.getLocalizedMap(
-					_language.get(LocaleUtil.getDefault(), "status"))
-			).name(
-				"status"
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
-			).userId(
-				userId
-			).build());
+			),
+			userId);
 	}
 
 	private void _createLocalizationTable(
@@ -2441,6 +2338,16 @@ public class ObjectDefinitionLocalServiceImpl
 		}
 
 		return "c_" + pkObjectFieldName;
+	}
+
+	private List<ObjectFieldSetting> _getUTCObjectFieldSettings() {
+		return Collections.singletonList(
+			new ObjectFieldSettingBuilder(
+			).name(
+				ObjectFieldSettingConstants.NAME_TIME_STORAGE
+			).value(
+				ObjectFieldSettingConstants.VALUE_CONVERT_TO_UTC
+			).build());
 	}
 
 	private String _getUniqueClassName(
