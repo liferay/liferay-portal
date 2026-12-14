@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.db.partition.DBPartition;
 import com.liferay.portal.kernel.encryptor.CompanyKeyResolverUtil;
 import com.liferay.portal.kernel.encryptor.EncryptorException;
+import com.liferay.portal.kernel.exception.CompanyHomeURLException;
 import com.liferay.portal.kernel.exception.CompanyMaxUsersException;
 import com.liferay.portal.kernel.exception.CompanyMxException;
 import com.liferay.portal.kernel.exception.CompanyNameException;
@@ -141,6 +142,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.liveusers.LiveUsers;
 import com.liferay.portal.security.auth.EmailAddressValidatorFactory;
 import com.liferay.portal.service.base.CompanyLocalServiceBaseImpl;
+import com.liferay.portal.util.CompanyHomeURLUtil;
 import com.liferay.portal.util.PortalInstances;
 
 import jakarta.portlet.PortletException;
@@ -1190,6 +1192,10 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 		validateVirtualHost(company.getWebId(), virtualHostname);
 
 		validateName(companyId, name);
+
+		if (!CompanyHomeURLUtil.isValidHomeURL(homeURL)) {
+			throw new CompanyHomeURLException("Invalid home URL " + homeURL);
+		}
 
 		if (PropsValues.COMPANY_MX_UPDATE &&
 			!DBPartition.isCurrentCompanyRestricted()) {

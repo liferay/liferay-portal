@@ -51,6 +51,8 @@ CompanyInfo companyInfo = company.getCompanyInfo();
 	<clay:col
 		md="6"
 	>
+		<liferay-ui:error exception="<%= CompanyHomeURLException.class %>" message="please-enter-a-valid-home-url" />
+
 		<aui:input bean="<%= companyInfo %>" helpMessage="home-url-help" label="home-url" model="<%= CompanyInfo.class %>" name="homeURL" />
 
 		<aui:input helpMessage="default-landing-page-help" label="default-landing-page" name='<%= "settings--" + PropsKeys.DEFAULT_LANDING_PAGE_PATH + "--" %>' type="text" value="<%= PrefsPropsUtil.getString(company.getCompanyId(), PropsKeys.DEFAULT_LANDING_PAGE_PATH, PropsValues.DEFAULT_LANDING_PAGE_PATH) %>" />

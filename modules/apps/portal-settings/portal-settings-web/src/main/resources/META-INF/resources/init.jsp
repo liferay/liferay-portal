@@ -23,6 +23,7 @@ page import="com.liferay.portal.kernel.db.partition.DBPartition" %><%@
 page import="com.liferay.portal.kernel.exception.AddressCityException" %><%@
 page import="com.liferay.portal.kernel.exception.AddressStreetException" %><%@
 page import="com.liferay.portal.kernel.exception.AddressZipException" %><%@
+page import="com.liferay.portal.kernel.exception.CompanyHomeURLException" %><%@
 page import="com.liferay.portal.kernel.exception.CompanyMxException" %><%@
 page import="com.liferay.portal.kernel.exception.CompanyNameException" %><%@
 page import="com.liferay.portal.kernel.exception.CompanyVirtualHostException" %><%@

@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.AddressCityException;
 import com.liferay.portal.kernel.exception.AddressStreetException;
 import com.liferay.portal.kernel.exception.AddressZipException;
+import com.liferay.portal.kernel.exception.CompanyHomeURLException;
 import com.liferay.portal.kernel.exception.CompanyMxException;
 import com.liferay.portal.kernel.exception.CompanyNameException;
 import com.liferay.portal.kernel.exception.CompanyVirtualHostException;
@@ -130,6 +131,7 @@ public class EditCompanyMVCActionCommand extends BaseFormMVCActionCommand {
 			else if (exception instanceof AddressCityException ||
 					 exception instanceof AddressStreetException ||
 					 exception instanceof AddressZipException ||
+					 exception instanceof CompanyHomeURLException ||
 					 exception instanceof CompanyMxException ||
 					 exception instanceof CompanyNameException ||
 					 exception instanceof CompanyVirtualHostException ||

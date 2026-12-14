@@ -4322,7 +4322,9 @@ public class PortalImpl implements Portal {
 
 		String homeURL = company.getHomeURL();
 
-		if (Validator.isNull(homeURL)) {
+		if (Validator.isNull(homeURL) ||
+			!CompanyHomeURLUtil.isValidHomeURL(homeURL)) {
+
 			homeURL = PropsValues.COMPANY_DEFAULT_HOME_URL;
 		}
 
