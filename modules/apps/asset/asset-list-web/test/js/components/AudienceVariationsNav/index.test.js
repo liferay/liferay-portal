@@ -444,4 +444,50 @@ describe('AudienceVariationsNav', () => {
 			1
 		);
 	});
+
+	it('disables and enables a variation from its actions dropdown', async () => {
+		fetch.mockResolvedValue({
+			...mockAvailableAudiences(DEFAULT_PROPS.audiences),
+			ok: true,
+			status: 200,
+		});
+
+		await renderAudienceVariationsNav({
+			variations: [
+				{
+					active: false,
+					editAssetListEntryURL: 'editAssetListEntryURL',
+					enabled: true,
+					id: 'audience-1',
+					name: 'Audience 1',
+					updateAssetListEntryAudienceEntryRelURL:
+						'updateAssetListEntryAudienceEntryRelURL',
+				},
+			],
+		});
+
+		expect(screen.queryByText('disabled')).not.toBeInTheDocument();
+		expect(screen.queryByText('enable')).not.toBeInTheDocument();
+
+		await act(async () => {
+			fireEvent.click(screen.getByText('disable'));
+		});
+
+		expect(fetch).toHaveBeenCalledWith(
+			'updateAssetListEntryAudienceEntryRelURL&_portletNamespace_active=false',
+			{method: 'POST'}
+		);
+		expect(screen.getByText('disabled')).toBeInTheDocument();
+		expect(screen.queryByText('disable')).not.toBeInTheDocument();
+
+		await act(async () => {
+			fireEvent.click(screen.getByText('enable'));
+		});
+
+		expect(fetch).toHaveBeenCalledWith(
+			'updateAssetListEntryAudienceEntryRelURL&_portletNamespace_active=true',
+			{method: 'POST'}
+		);
+		expect(screen.queryByText('disabled')).not.toBeInTheDocument();
+	});
 });

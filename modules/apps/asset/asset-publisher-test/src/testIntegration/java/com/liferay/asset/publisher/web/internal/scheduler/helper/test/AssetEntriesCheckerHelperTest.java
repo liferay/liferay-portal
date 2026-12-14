@@ -383,7 +383,7 @@ public class AssetEntriesCheckerHelperTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC, 0, null,
 				serviceContext);
 

@@ -563,7 +563,7 @@ public class AssetListAssetEntryProviderTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC1, 0,
 				_getTypeSettings(keyword2), _serviceContext);
 
@@ -573,7 +573,7 @@ public class AssetListAssetEntryProviderTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC2, 1,
 				_getTypeSettings(RandomTestUtil.randomString()),
 				_serviceContext);
@@ -1399,7 +1399,7 @@ public class AssetListAssetEntryProviderTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC1, 0,
 				_getTypeSettings(
 					AssetListTestUtil.getFilterJSONObject(
@@ -1413,7 +1413,7 @@ public class AssetListAssetEntryProviderTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC2, 1,
 				_getTypeSettings(
 					AssetListTestUtil.getFilterJSONObject(
@@ -2131,7 +2131,7 @@ public class AssetListAssetEntryProviderTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC1, 0,
 				null, _serviceContext);
 
@@ -2151,7 +2151,7 @@ public class AssetListAssetEntryProviderTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC2, 1,
 				null, _serviceContext);
 

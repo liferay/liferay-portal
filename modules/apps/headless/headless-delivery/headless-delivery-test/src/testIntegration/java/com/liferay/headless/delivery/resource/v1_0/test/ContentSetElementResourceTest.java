@@ -101,7 +101,7 @@ public class ContentSetElementResourceTest
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), testGroup.getGroupId(),
+				TestPropsValues.getUserId(), testGroup.getGroupId(), true,
 				_manualAssetListEntry.getAssetListEntryId(), _audienceEntryERC1,
 				0, null, _serviceContext);
 
@@ -116,7 +116,7 @@ public class ContentSetElementResourceTest
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), testGroup.getGroupId(),
+				TestPropsValues.getUserId(), testGroup.getGroupId(), true,
 				_manualAssetListEntry.getAssetListEntryId(), _audienceEntryERC2,
 				1, null, _serviceContext);
 
@@ -382,7 +382,7 @@ public class ContentSetElementResourceTest
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), testDepotEntry.getGroupId(),
+				TestPropsValues.getUserId(), testDepotEntry.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC, 0, null,
 				_serviceContext);
 

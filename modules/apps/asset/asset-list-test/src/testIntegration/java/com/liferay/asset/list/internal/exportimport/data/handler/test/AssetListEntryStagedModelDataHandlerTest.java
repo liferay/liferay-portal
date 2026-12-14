@@ -220,7 +220,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 	}
 
 	private void _assertAssetListEntryAudienceEntryRel(
-		String anyAssetType, AssetListEntry assetListEntry,
+		boolean active, String anyAssetType, AssetListEntry assetListEntry,
 		String audienceEntryERC, int priority) {
 
 		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
@@ -228,6 +228,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 				fetchAssetListEntryAudienceEntryRel(
 					assetListEntry.getAssetListEntryId(), audienceEntryERC);
 
+		Assert.assertEquals(active, assetListEntryAudienceEntryRel.isActive());
 		Assert.assertEquals(
 			liveGroup.getGroupId(),
 			assetListEntryAudienceEntryRel.getGroupId());
@@ -491,7 +492,8 @@ public class AssetListEntryStagedModelDataHandlerTest
 			_assetListEntryAudienceEntryRelLocalService.
 				addAssetListEntryAudienceEntryRel(
 					TestPropsValues.getUserId(), stagingGroup.getGroupId(),
-					assetListEntry.getAssetListEntryId(), audienceEntryERC1, 0,
+					true, assetListEntry.getAssetListEntryId(),
+					audienceEntryERC1, 0,
 					UnicodePropertiesBuilder.put(
 						"anyAssetType", Boolean.FALSE.toString()
 					).buildString(),
@@ -508,12 +510,17 @@ public class AssetListEntryStagedModelDataHandlerTest
 			_assetListEntryAudienceEntryRelLocalService.
 				addAssetListEntryAudienceEntryRel(
 					TestPropsValues.getUserId(), stagingGroup.getGroupId(),
-					assetListEntry.getAssetListEntryId(), audienceEntryERC2, 1,
+					true, assetListEntry.getAssetListEntryId(),
+					audienceEntryERC2, 1,
 					UnicodePropertiesBuilder.put(
 						"anyAssetType",
 						String.valueOf(journalArticleClassNameId)
 					).buildString(),
 					serviceContext);
+
+		_assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntry.getAssetListEntryId(), audienceEntryERC1, false);
 
 		exportImportStagedModel(assetListEntry);
 
@@ -521,11 +528,11 @@ public class AssetListEntryStagedModelDataHandlerTest
 			assetListEntry.getUuid(), liveGroup);
 
 		_assertAssetListEntryAudienceEntryRel(
-			Boolean.FALSE.toString(), importedAssetListEntry, audienceEntryERC1,
-			0);
+			false, Boolean.FALSE.toString(), importedAssetListEntry,
+			audienceEntryERC1, 0);
 		_assertAssetListEntryAudienceEntryRel(
-			String.valueOf(journalArticleClassNameId), importedAssetListEntry,
-			audienceEntryERC2, 1);
+			true, String.valueOf(journalArticleClassNameId),
+			importedAssetListEntry, audienceEntryERC2, 1);
 
 		_assetListEntryAudienceEntryRelLocalService.updatePriorities(
 			new long[] {
@@ -534,6 +541,12 @@ public class AssetListEntryStagedModelDataHandlerTest
 				assetListEntryAudienceEntryRel1.
 					getAssetListEntryAudienceEntryRelId()
 			});
+		_assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntry.getAssetListEntryId(), audienceEntryERC1, true);
+		_assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				assetListEntry.getAssetListEntryId(), audienceEntryERC2, false);
 
 		exportImportStagedModel(assetListEntry);
 
@@ -544,11 +557,11 @@ public class AssetListEntryStagedModelDataHandlerTest
 					importedAssetListEntry.getAssetListEntryId()));
 
 		_assertAssetListEntryAudienceEntryRel(
-			Boolean.FALSE.toString(), importedAssetListEntry, audienceEntryERC1,
-			1);
+			false, String.valueOf(journalArticleClassNameId),
+			importedAssetListEntry, audienceEntryERC2, 0);
 		_assertAssetListEntryAudienceEntryRel(
-			String.valueOf(journalArticleClassNameId), importedAssetListEntry,
-			audienceEntryERC2, 0);
+			true, Boolean.FALSE.toString(), importedAssetListEntry,
+			audienceEntryERC1, 1);
 	}
 
 	private void _testExportImportAssetListEntryWithLegacyQueryRules()

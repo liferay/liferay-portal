@@ -183,7 +183,7 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 
 		return _assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+				TestPropsValues.getUserId(), _group.getGroupId(), true,
 				_assetListEntry.getAssetListEntryId(), audienceEntryERC,
 				priority, StringPool.BLANK, _serviceContext);
 	}
@@ -282,6 +282,16 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 		_assetListEntryAudienceEntryRelLocalService.
 			updateAssetListEntryAudienceEntryRel(
 				assetListEntryAudienceEntryRel);
+
+		AudiencesEntry audiencesEntry4 = _addAudiencesEntry();
+
+		_addAssetListEntryAudienceEntryRel(
+			audiencesEntry4.getExternalReferenceCode(), 3);
+
+		_assetListEntryAudienceEntryRelLocalService.
+			updateAssetListEntryAudienceEntryRel(
+				_assetListEntry.getAssetListEntryId(),
+				audiencesEntry4.getExternalReferenceCode(), false);
 
 		JSONArray jsonArray = _getCollectionVariationsJSONArray();
 

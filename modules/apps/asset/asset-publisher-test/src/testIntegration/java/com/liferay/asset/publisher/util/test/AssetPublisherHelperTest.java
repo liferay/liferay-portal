@@ -998,7 +998,7 @@ public class AssetPublisherHelperTest {
 
 		_assetListEntryAudienceEntryRelLocalService.
 			addAssetListEntryAudienceEntryRel(
-				TestPropsValues.getUserId(), _group1.getGroupId(),
+				TestPropsValues.getUserId(), _group1.getGroupId(), true,
 				assetListEntry.getAssetListEntryId(), audienceEntryERC, 0, null,
 				serviceContext);
 
