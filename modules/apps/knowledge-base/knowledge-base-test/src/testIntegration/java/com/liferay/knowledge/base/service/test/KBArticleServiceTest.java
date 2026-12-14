@@ -126,6 +126,7 @@ public class KBArticleServiceTest {
 		_testAddKBArticle(KBPortletKeys.KNOWLEDGE_BASE_ADMIN);
 		_testAddKBArticle(KBPortletKeys.KNOWLEDGE_BASE_DISPLAY);
 		_testAddKBArticleWithInvalidPortletId();
+		_testAddKBArticlesMarkdownWithoutUpdatePermission();
 	}
 
 	@Test
@@ -745,6 +746,45 @@ public class KBArticleServiceTest {
 			Assert.assertEquals(
 				_group1.getGroupId(), mustHavePermission.resourceId);
 			Assert.assertEquals(resourceName, mustHavePermission.resourceName);
+		}
+	}
+
+	private void _testAddKBArticlesMarkdownWithoutUpdatePermission()
+		throws Exception {
+
+		Class<?> clazz = getClass();
+
+		ClassLoader classLoader = clazz.getClassLoader();
+
+		_kbArticleLocalService.addKBArticlesMarkdown(
+			TestPropsValues.getUserId(), _group1.getGroupId(),
+			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), false,
+			classLoader.getResourceAsStream("markdown-articles.zip"),
+			_serviceContext);
+
+		RoleTestUtil.addResourcePermission(
+			_role, KBConstants.RESOURCE_NAME_ADMIN,
+			ResourceConstants.SCOPE_GROUP, String.valueOf(_group1.getGroupId()),
+			KBActionKeys.IMPORT_KB_ARTICLES);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_siteMemberUser)) {
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _kbArticleService.addKBArticlesMarkdown(
+						_group1.getGroupId(),
+						KBFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+						RandomTestUtil.randomString(), false,
+						classLoader.getResourceAsStream(
+							"markdown-articles.zip"),
+						_serviceContext));
+
+			Assert.assertArrayEquals(
+				new String[] {KBActionKeys.UPDATE},
+				mustHavePermission.actionId);
 		}
 	}
 
