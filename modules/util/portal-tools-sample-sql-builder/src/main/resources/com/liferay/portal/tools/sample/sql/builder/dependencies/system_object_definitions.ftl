@@ -13,9 +13,7 @@
 		 ${dataFactory.toInsertSQL(dataFactory.newObjectActionModel(objectDefinitionModel.objectDefinitionId, notificationTemplateModel.notificationTemplateId))}
 	</#if>
 
-	<#if objectDefinitionModel.getDBTableName() == "User_">
-		${dataFactory.getExtensionDynamicObjectDefinitionTableCreateSQL(objectDefinitionModel)}
-	</#if>
+	${dataFactory.getExtensionDynamicObjectDefinitionTableCreateSQL(objectDefinitionModel)}
 
 	<#list dataFactory.newResourcePermissionModels(objectDefinitionModel) as resourcePermissionModel>
 		${dataFactory.toInsertSQL(resourcePermissionModel)}
