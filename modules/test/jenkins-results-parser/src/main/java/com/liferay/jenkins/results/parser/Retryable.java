@@ -79,8 +79,8 @@ public abstract class Retryable<T> {
 
 	protected int maxRetries;
 
-	private boolean _exceptionOnFail;
-	private int _retryPeriod;
-	private boolean _verbose;
+	private final boolean _exceptionOnFail;
+	private final int _retryPeriod;
+	private final boolean _verbose;
 
 }

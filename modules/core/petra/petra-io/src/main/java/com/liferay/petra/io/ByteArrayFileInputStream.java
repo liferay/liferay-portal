@@ -206,12 +206,12 @@ public class ByteArrayFileInputStream extends InputStream {
 	}
 
 	private byte[] _data;
-	private boolean _deleteOnClose;
+	private final boolean _deleteOnClose;
 	private File _file;
 	private FileInputStream _fileInputStream;
-	private long _fileSize;
+	private final long _fileSize;
 	private int _index;
 	private int _markIndex;
-	private int _threshold;
+	private final int _threshold;
 
 }

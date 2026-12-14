@@ -125,7 +125,7 @@ public interface PersistentResource {
 			_key = key;
 		}
 
-		private static Map<String, Type> _types = new HashMap<>();
+		private static final Map<String, Type> _types = new HashMap<>();
 
 		static {
 			for (Type type : values()) {

@@ -802,7 +802,7 @@ public class GraphQLServletTest {
 		@com.liferay.portal.vulcan.graphql.annotation.GraphQLField
 		protected String string;
 
-		private String _extendedString;
+		private final String _extendedString;
 
 	}
 

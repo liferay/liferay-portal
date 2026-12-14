@@ -61,7 +61,7 @@ public class NestedFieldsHttpServletRequestWrapperTest {
 			return _parameters.get(name);
 		}
 
-		private Map<String, String> _parameters = new HashMap<>();
+		private final Map<String, String> _parameters = new HashMap<>();
 
 	}
 

@@ -159,7 +159,7 @@ public class UnsyncBufferedWriter extends Writer {
 
 	private char[] _buffer;
 	private int _count;
-	private int _size;
+	private final int _size;
 	private Writer _writer;
 
 }

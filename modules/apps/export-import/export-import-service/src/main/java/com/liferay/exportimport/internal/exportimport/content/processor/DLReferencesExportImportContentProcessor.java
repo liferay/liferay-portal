@@ -806,7 +806,7 @@ public class DLReferencesExportImportContentProcessor
 		private final String _fileEntryFriendlyURL;
 		private final String _groupFriendlyURL;
 		private final long _groupId;
-		private String _referenceString;
+		private final String _referenceString;
 		private final String _uuid;
 
 	}

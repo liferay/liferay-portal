@@ -4632,7 +4632,7 @@ public class PortletImpl extends PortletBaseImpl {
 	/**
 	 * The client-side dependencies associated with the portlet.
 	 */
-	private List<PortletDependency> _portletDependencies;
+	private final List<PortletDependency> _portletDependencies;
 
 	/**
 	 * <code>True</code> if the CSS resource dependencies specified in

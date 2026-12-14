@@ -193,7 +193,7 @@ public class CommerceOrderItemSelectorView
 		}
 
 		private final CommerceOrder _commerceOrder;
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 
 	}
 
@@ -259,7 +259,7 @@ public class CommerceOrderItemSelectorView
 			return _infoItemItemSelectorCriterion.isMultiSelection();
 		}
 
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final InfoItemItemSelectorCriterion
 			_infoItemItemSelectorCriterion;
 		private final PortletURL _portletURL;

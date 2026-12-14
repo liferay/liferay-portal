@@ -885,8 +885,8 @@ public class BatchBuildTestrayCaseResult
 		"https?://.+/(?<key>jstacks/(?<fileName>[^/]+.log).txt.gz)");
 
 	private final AxisTestClassGroup _axisTestClassGroup;
-	private A _testClass;
-	private B _testClassMethod;
+	private final A _testClass;
+	private final B _testClassMethod;
 	private TestReport _testReport;
 	private boolean _testReportComputed;
 	private TopLevelStandaloneBuildTestrayCaseResult

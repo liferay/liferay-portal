@@ -170,7 +170,7 @@ public class RestClientTransportFactory {
 
 		private boolean _authenticationEnabled;
 		private boolean _compressionEnabled;
-		private HttpHost[] _httpHosts;
+		private final HttpHost[] _httpHosts;
 		private boolean _httpSSLEnabled;
 		private int _maxConnections;
 		private int _maxConnectionsPerRoute;

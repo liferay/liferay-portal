@@ -603,7 +603,7 @@ public class Sidecar {
 	private final ProcessExecutor _processExecutor;
 	private FutureListener<Serializable> _restartFutureListener;
 	private final Path _sidecarHomePath;
-	private SidecarManager _sidecarManager;
+	private final SidecarManager _sidecarManager;
 	private final File _sidecarProcessFile;
 	private final Path _sidecarTempPath;
 	private final Path _sidecarWorkPath;
@@ -636,7 +636,7 @@ public class Sidecar {
 			}
 		}
 
-		private SidecarManager _sidecarManager;
+		private final SidecarManager _sidecarManager;
 
 	}
 

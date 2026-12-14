@@ -447,7 +447,7 @@ public class SelectAssetDisplayPageDisplayContext {
 	private AssetDisplayPageEntry _assetDisplayPageEntry;
 	private Long _assetDisplayPageId;
 	private final Long _classNameId;
-	private Long _classPK;
+	private final Long _classPK;
 	private final Long _classTypeId;
 	private LayoutPageTemplateEntry _defaultLayoutPageTemplateEntry;
 	private Integer _displayPageType;

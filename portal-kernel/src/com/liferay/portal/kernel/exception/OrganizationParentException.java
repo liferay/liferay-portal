@@ -41,7 +41,7 @@ public class OrganizationParentException extends PortalException {
 			return _type;
 		}
 
-		private String _type;
+		private final String _type;
 
 	}
 
@@ -86,7 +86,7 @@ public class OrganizationParentException extends PortalException {
 			return _type;
 		}
 
-		private String _type;
+		private final String _type;
 
 	}
 

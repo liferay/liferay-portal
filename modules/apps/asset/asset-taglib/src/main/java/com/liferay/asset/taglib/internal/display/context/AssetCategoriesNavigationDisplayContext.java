@@ -264,6 +264,6 @@ public class AssetCategoriesNavigationDisplayContext {
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;
 	private JSONArray _vocabulariesJSONArray;
-	private long[] _vocabularyIds;
+	private final long[] _vocabularyIds;
 
 }

@@ -148,6 +148,6 @@ public class TemplateVariableDefinition {
 	private final String _label;
 	private final String _name;
 	private final boolean _repeatable;
-	private TemplateVariableCodeHandler _templateVariableCodeHandler;
+	private final TemplateVariableCodeHandler _templateVariableCodeHandler;
 
 }

@@ -163,9 +163,9 @@ public class CodeEditorUtil {
 			_key = key;
 		}
 
-		private String _content;
-		private String _helpTextKey;
-		private String _key;
+		private final String _content;
+		private final String _helpTextKey;
+		private final String _key;
 
 	}
 

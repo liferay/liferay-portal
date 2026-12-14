@@ -156,7 +156,7 @@ public abstract class BasePortletParametersImpl
 			_namespace = namespace;
 		}
 
-		private String _namespace;
+		private final String _namespace;
 
 	}
 

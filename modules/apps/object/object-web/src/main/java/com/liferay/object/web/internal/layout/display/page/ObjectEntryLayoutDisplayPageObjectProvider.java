@@ -213,6 +213,6 @@ public class ObjectEntryLayoutDisplayPageObjectProvider
 	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectRelationshipLocalService
 		_objectRelationshipLocalService;
-	private String _parentExternalReferenceCode;
+	private final String _parentExternalReferenceCode;
 
 }

@@ -1778,7 +1778,7 @@ public class PortletURLImpl
 
 	private boolean _anchor = true;
 	private String _cacheability = ResourceURL.PAGE;
-	private MimeResponse.Copy _copy;
+	private final MimeResponse.Copy _copy;
 	private boolean _copyCurrentRenderParameters;
 	private long _doAsGroupId;
 	private long _doAsUserId;

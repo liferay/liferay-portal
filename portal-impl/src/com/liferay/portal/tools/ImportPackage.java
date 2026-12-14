@@ -127,7 +127,7 @@ public class ImportPackage implements Comparable<ImportPackage> {
 	}
 
 	private final String _importString;
-	private boolean _isStatic;
+	private final boolean _isStatic;
 	private final String _line;
 
 }

@@ -184,7 +184,7 @@ public class GroupItemSelectorProviderRegistryUtilTest {
 			return _active;
 		}
 
-		private boolean _active;
+		private final boolean _active;
 
 	}
 

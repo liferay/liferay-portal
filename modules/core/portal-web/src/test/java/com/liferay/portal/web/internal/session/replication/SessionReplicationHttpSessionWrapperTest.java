@@ -234,7 +234,7 @@ public class SessionReplicationHttpSessionWrapperTest {
 			super(ProxyFactory.newDummyInstance(HttpSession.class));
 		}
 
-		private Map<String, Object> _attributes = new HashMap<>();
+		private final Map<String, Object> _attributes = new HashMap<>();
 
 	}
 

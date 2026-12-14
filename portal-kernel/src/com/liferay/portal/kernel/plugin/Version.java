@@ -407,7 +407,7 @@ public class Version implements Comparable<Version>, Serializable {
 
 	private String _bugFix;
 	private final String _buildNumber;
-	private String _major;
+	private final String _major;
 	private String _minor;
 	private String _qualifier;
 

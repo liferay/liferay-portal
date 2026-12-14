@@ -106,10 +106,10 @@ public enum JavaOperator {
 		_hasRightHandExpression = hasRightHandExpression;
 	}
 
-	private Category _category;
-	private boolean _hasLeftHandExpression;
-	private boolean _hasRightHandExpression;
-	private int _type;
-	private String _value;
+	private final Category _category;
+	private final boolean _hasLeftHandExpression;
+	private final boolean _hasRightHandExpression;
+	private final int _type;
+	private final String _value;
 
 }

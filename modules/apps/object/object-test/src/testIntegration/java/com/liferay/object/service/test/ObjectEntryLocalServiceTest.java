@@ -15671,7 +15671,7 @@ public class ObjectEntryLocalServiceTest {
 			_fileEntryIds.add(dlFileEntry.getFileEntryId());
 		}
 
-		private List<Long> _fileEntryIds = new ArrayList<>();
+		private final List<Long> _fileEntryIds = new ArrayList<>();
 
 	}
 

@@ -469,7 +469,7 @@ public class GetContentDashboardItemsXlsMVCResourceCommand
 		private Row _row;
 		private short _rowIndex;
 		private final Sheet _sheet;
-		private Workbook _workbook = new HSSFWorkbook();
+		private final Workbook _workbook = new HSSFWorkbook();
 
 	}
 

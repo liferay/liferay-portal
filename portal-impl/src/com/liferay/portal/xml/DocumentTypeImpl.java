@@ -79,6 +79,6 @@ public class DocumentTypeImpl implements DocumentType {
 		return _documentType.toString();
 	}
 
-	private org.dom4j.DocumentType _documentType;
+	private final org.dom4j.DocumentType _documentType;
 
 }

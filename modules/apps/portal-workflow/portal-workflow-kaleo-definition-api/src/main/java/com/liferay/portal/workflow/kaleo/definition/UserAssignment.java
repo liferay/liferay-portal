@@ -95,6 +95,6 @@ public class UserAssignment extends Assignment {
 	private final String _emailAddress;
 	private final String _externalReferenceCode;
 	private final String _screenName;
-	private long _userId;
+	private final long _userId;
 
 }

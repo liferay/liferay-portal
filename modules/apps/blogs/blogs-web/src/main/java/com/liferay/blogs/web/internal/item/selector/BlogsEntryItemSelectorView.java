@@ -243,7 +243,7 @@ public class BlogsEntryItemSelectorView
 		}
 
 		private final BlogsEntry _blogsEntry;
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final ResourceBundle _resourceBundle;
 
 	}
@@ -351,7 +351,7 @@ public class BlogsEntryItemSelectorView
 		}
 
 		private Long _groupId;
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final InfoItemItemSelectorCriterion
 			_infoItemItemSelectorCriterion;
 		private String _orderByCol;

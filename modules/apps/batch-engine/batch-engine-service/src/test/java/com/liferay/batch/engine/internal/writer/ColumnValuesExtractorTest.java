@@ -277,7 +277,7 @@ public class ColumnValuesExtractorTest {
 
 		private final long _id;
 		private final String _name;
-		private Map<String, Object> _properties = new HashMap<>();
+		private final Map<String, Object> _properties = new HashMap<>();
 
 	}
 

@@ -658,7 +658,7 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 	private boolean _parentContainerModel;
 	private final String _pluralName;
 	private final boolean _primary;
-	private ServiceBuilder _serviceBuilder;
+	private final ServiceBuilder _serviceBuilder;
 	private final String _type;
 	private final String _uadAnonymizeFieldName;
 	private final boolean _uadNonanonymizable;

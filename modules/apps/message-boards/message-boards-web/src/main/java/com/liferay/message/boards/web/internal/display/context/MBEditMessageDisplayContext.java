@@ -104,7 +104,7 @@ public class MBEditMessageDisplayContext {
 
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
-	private MBMessage _message;
+	private final MBMessage _message;
 	private final ThemeDisplay _themeDisplay;
 	private final TrashHelper _trashHelper;
 

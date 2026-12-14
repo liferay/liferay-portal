@@ -278,6 +278,6 @@ public class DDMFormValuesToPropertiesConverter {
 	private final Locale _defaultLocale;
 	private final JSONFactory _jsonFactory;
 	private final Locale _locale;
-	private LocationVariableResolver _locationVariableResolver;
+	private final LocationVariableResolver _locationVariableResolver;
 
 }

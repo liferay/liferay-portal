@@ -68,7 +68,7 @@ public class ServletExceptionAdapter implements Servlet {
 	}
 
 	private Exception _exception;
-	private ModifiableServletContext _modifiableServletContext;
+	private final ModifiableServletContext _modifiableServletContext;
 	private final Servlet _servlet;
 
 	private static class ServletConfigWrapper implements ServletConfig {
@@ -97,7 +97,7 @@ public class ServletExceptionAdapter implements Servlet {
 			return _wrappedServletConfig.getServletName();
 		}
 
-		private ModifiableServletContext _modifiableServletContext;
+		private final ModifiableServletContext _modifiableServletContext;
 		private final ServletConfig _wrappedServletConfig;
 
 	}

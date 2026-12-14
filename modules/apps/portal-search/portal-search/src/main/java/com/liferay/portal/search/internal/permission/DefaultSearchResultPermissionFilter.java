@@ -835,7 +835,7 @@ public class DefaultSearchResultPermissionFilter
 				return _facets;
 			}
 
-			private Map<String, Facet> _facets = new HashMap<>();
+			private final Map<String, Facet> _facets = new HashMap<>();
 
 		}
 

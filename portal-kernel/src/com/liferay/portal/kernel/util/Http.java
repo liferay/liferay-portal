@@ -147,7 +147,7 @@ public interface Http {
 
 		private final String _charset;
 		private final String _content;
-		private String _contentType;
+		private final String _contentType;
 
 	}
 
@@ -191,7 +191,7 @@ public interface Http {
 		}
 
 		private final String _charSet;
-		private String _contentType;
+		private final String _contentType;
 		private final String _fileName;
 		private final String _name;
 		private final byte[] _value;

@@ -65,7 +65,7 @@ public abstract class BaseUpgradeColumnImpl implements UpgradeColumn {
 
 	private final String _name;
 	private Object _newValue;
-	private Integer _oldColumnType;
+	private final Integer _oldColumnType;
 	private Object _oldValue;
 
 }

@@ -83,7 +83,7 @@ public class UnsyncBufferedOutputStream extends UnsyncFilterOutputStream {
 
 	private static final int _DEFAULT_BUFFER_SIZE = 8192;
 
-	private byte[] _buffer;
+	private final byte[] _buffer;
 	private int _count;
 
 }

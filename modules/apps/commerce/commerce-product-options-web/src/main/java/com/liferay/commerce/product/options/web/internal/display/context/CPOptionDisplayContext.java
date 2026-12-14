@@ -246,6 +246,6 @@ public class CPOptionDisplayContext {
 
 	private final CommerceOptionTypeRegistry _commerceOptionTypeRegistry;
 	private final ConfigurationProvider _configurationProvider;
-	private CPOption _cpOption;
+	private final CPOption _cpOption;
 
 }

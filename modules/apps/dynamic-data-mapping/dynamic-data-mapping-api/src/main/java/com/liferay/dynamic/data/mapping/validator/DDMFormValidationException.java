@@ -156,7 +156,7 @@ public class DDMFormValidationException extends PortalException {
 			return _fieldName;
 		}
 
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -200,7 +200,7 @@ public class DDMFormValidationException extends PortalException {
 		}
 
 		private String _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -228,8 +228,8 @@ public class DDMFormValidationException extends PortalException {
 			return _property;
 		}
 
-		private String _fieldName;
-		private String _property;
+		private final String _fieldName;
+		private final String _property;
 
 	}
 
@@ -248,7 +248,7 @@ public class DDMFormValidationException extends PortalException {
 			return _fieldName;
 		}
 
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -295,8 +295,8 @@ public class DDMFormValidationException extends PortalException {
 			return _property;
 		}
 
-		private String _fieldName;
-		private String _property;
+		private final String _fieldName;
+		private final String _property;
 
 	}
 
@@ -338,7 +338,7 @@ public class DDMFormValidationException extends PortalException {
 			return _fieldName;
 		}
 
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 

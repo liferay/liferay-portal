@@ -776,7 +776,7 @@ public class DLReferencesReverseIterator
 
 	private final String _content;
 	private int _endPos;
-	private FileEntryFriendlyURLResolver _fileEntryFriendlyURLResolver;
+	private final FileEntryFriendlyURLResolver _fileEntryFriendlyURLResolver;
 	private final long _groupId;
 	private Boolean _hasNext;
 	private DLReference _nextDLReference;

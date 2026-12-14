@@ -282,7 +282,7 @@ public class CentralizedThreadLocal<T> extends ThreadLocal<T> {
 			_next = next;
 		}
 
-		private CentralizedThreadLocal<?> _key;
+		private final CentralizedThreadLocal<?> _key;
 		private Entry _next;
 		private Object _value;
 

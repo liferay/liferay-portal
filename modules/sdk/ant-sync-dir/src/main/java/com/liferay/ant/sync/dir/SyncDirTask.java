@@ -184,7 +184,7 @@ public class SyncDirTask extends Task {
 		}
 
 		private final File _file;
-		private boolean _symbolic;
+		private final boolean _symbolic;
 		private final File _toFile;
 
 	}

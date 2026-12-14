@@ -666,7 +666,7 @@ public class PortalGitWorkingDirectory extends GitWorkingDirectory {
 			_priority = priority;
 		}
 
-		private static Map<Integer, String[]> _markerFileNames =
+		private static final Map<Integer, String[]> _markerFileNames =
 			new HashMap<Integer, String[]>() {
 				{
 					put(0, new String[] {".lfrbuild-release-src", ".gitrepo"});

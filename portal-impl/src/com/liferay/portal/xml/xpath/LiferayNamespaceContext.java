@@ -27,6 +27,6 @@ public class LiferayNamespaceContext implements NamespaceContext {
 		return _namespaceContextMap.get(prefix);
 	}
 
-	private Map<String, String> _namespaceContextMap;
+	private final Map<String, String> _namespaceContextMap;
 
 }

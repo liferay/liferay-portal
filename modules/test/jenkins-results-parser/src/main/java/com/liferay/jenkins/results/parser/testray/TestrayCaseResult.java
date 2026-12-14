@@ -496,7 +496,7 @@ public class TestrayCaseResult {
 			_name = name;
 		}
 
-		private static Map<Integer, Status> _statuses = new HashMap<>();
+		private static final Map<Integer, Status> _statuses = new HashMap<>();
 
 		static {
 			for (Status status : values()) {

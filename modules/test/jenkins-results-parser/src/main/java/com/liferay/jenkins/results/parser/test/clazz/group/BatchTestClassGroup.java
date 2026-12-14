@@ -1226,7 +1226,7 @@ public abstract class BatchTestClassGroup extends BaseTestClassGroup {
 
 		}
 
-		private List<Row> _csvReportRows = new ArrayList<>();
+		private final List<Row> _csvReportRows = new ArrayList<>();
 
 	}
 

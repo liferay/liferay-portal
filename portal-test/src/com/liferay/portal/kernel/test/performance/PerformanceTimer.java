@@ -146,6 +146,6 @@ public class PerformanceTimer implements Closeable {
 	private static final Log _log = LogFactoryUtil.getLog(
 		PerformanceTimer.class);
 
-	private Path _logFilePath;
+	private final Path _logFilePath;
 
 }

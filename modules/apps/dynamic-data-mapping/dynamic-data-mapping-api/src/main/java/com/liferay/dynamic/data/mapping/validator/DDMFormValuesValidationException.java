@@ -66,7 +66,7 @@ public class DDMFormValuesValidationException extends StorageException {
 		}
 
 		private final LocalizedValue _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -106,7 +106,7 @@ public class DDMFormValuesValidationException extends StorageException {
 		}
 
 		private final LocalizedValue _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -145,7 +145,7 @@ public class DDMFormValuesValidationException extends StorageException {
 		}
 
 		private final LocalizedValue _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -182,7 +182,7 @@ public class DDMFormValuesValidationException extends StorageException {
 		}
 
 		private final LocalizedValue _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -227,7 +227,7 @@ public class DDMFormValuesValidationException extends StorageException {
 		}
 
 		private LocalizedValue _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 
@@ -267,7 +267,7 @@ public class DDMFormValuesValidationException extends StorageException {
 		}
 
 		private final LocalizedValue _fieldLabel;
-		private String _fieldName;
+		private final String _fieldName;
 
 	}
 

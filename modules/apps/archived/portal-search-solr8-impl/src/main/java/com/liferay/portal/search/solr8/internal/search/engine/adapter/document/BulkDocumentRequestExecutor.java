@@ -355,11 +355,11 @@ public class BulkDocumentRequestExecutor {
 			}
 		}
 
-		private List<DeleteDocumentRequest> _deleteDocumentRequests =
+		private final List<DeleteDocumentRequest> _deleteDocumentRequests =
 			new ArrayList<>();
-		private List<IndexDocumentRequest> _indexDocumentRequests =
+		private final List<IndexDocumentRequest> _indexDocumentRequests =
 			new ArrayList<>();
-		private List<UpdateDocumentRequest> _updateDocumentRequests =
+		private final List<UpdateDocumentRequest> _updateDocumentRequests =
 			new ArrayList<>();
 
 	}

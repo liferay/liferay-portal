@@ -654,7 +654,7 @@ public class DLAppServiceWhenAddingAFileEntryTest extends BaseDLAppTestCase {
 			}
 		}
 
-		private int _index;
+		private final int _index;
 		private boolean _success;
 
 	}
@@ -695,7 +695,7 @@ public class DLAppServiceWhenAddingAFileEntryTest extends BaseDLAppTestCase {
 			}
 		}
 
-		private int _index;
+		private final int _index;
 		private boolean _success;
 
 	}

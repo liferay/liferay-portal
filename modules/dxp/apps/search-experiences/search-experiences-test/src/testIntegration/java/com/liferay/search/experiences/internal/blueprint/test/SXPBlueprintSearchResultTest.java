@@ -2820,7 +2820,7 @@ public class SXPBlueprintSearchResultTest {
 		private JournalFolder _journalFolder;
 		private double _latitude;
 		private double _longitude;
-		private ServiceContext _serviceContext;
+		private final ServiceContext _serviceContext;
 		private String _title;
 		private Map<Locale, String> _titleMap;
 		private boolean _workflowEnabled;

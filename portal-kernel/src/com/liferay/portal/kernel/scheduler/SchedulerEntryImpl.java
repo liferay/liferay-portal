@@ -51,8 +51,8 @@ public class SchedulerEntryImpl implements SchedulerEntry {
 			_triggerConfiguration, "}");
 	}
 
-	private String _description;
-	private String _eventListenerClass;
-	private TriggerConfiguration _triggerConfiguration;
+	private final String _description;
+	private final String _eventListenerClass;
+	private final TriggerConfiguration _triggerConfiguration;
 
 }

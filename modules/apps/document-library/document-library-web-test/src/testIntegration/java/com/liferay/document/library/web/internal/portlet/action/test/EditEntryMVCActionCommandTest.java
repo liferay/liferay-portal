@@ -450,7 +450,7 @@ public class EditEntryMVCActionCommandTest {
 		}
 
 		private final Company _company;
-		private Group _group;
+		private final Group _group;
 		private final Map<String, String[]> _parameters;
 
 	}

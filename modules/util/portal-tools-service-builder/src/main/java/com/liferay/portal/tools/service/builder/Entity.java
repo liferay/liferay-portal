@@ -1337,9 +1337,9 @@ public class Entity implements Comparable<Entity> {
 
 	private final String _alias;
 	private String _apiPackagePath;
-	private List<EntityColumn> _blobEntityColumns;
+	private final List<EntityColumn> _blobEntityColumns;
 	private final boolean _cacheEnabled;
-	private boolean _changeTrackingEnabled;
+	private final boolean _changeTrackingEnabled;
 	private final List<EntityColumn> _collectionEntityColumns;
 	private final boolean _containerModel;
 	private final String _dataSource;
@@ -1373,7 +1373,7 @@ public class Entity implements Comparable<Entity> {
 	private final List<EntityColumn> _regularEntityColumns;
 	private final boolean _remoteService;
 	private final boolean _resourceActionModel;
-	private ServiceBuilder _serviceBuilder;
+	private final ServiceBuilder _serviceBuilder;
 	private final String _sessionFactory;
 	private final String _table;
 	private List<String> _transients;

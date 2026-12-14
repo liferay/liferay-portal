@@ -43,7 +43,7 @@ public @interface CETProperty {
 			_url = url;
 		}
 
-		private boolean _url;
+		private final boolean _url;
 
 	}
 

@@ -176,7 +176,7 @@ public class ObjectEntryAssetEntryTitleUpgradeProcess extends UpgradeProcess {
 
 		private final String _className;
 		private final String _defaultLanguageId;
-		private Map<Locale, String> _titleMap = new HashMap<>();
+		private final Map<Locale, String> _titleMap = new HashMap<>();
 
 	}
 

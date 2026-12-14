@@ -247,25 +247,25 @@ public class HighlightTranslatorUtilTest {
 			_requireFieldMatch = requireFieldMatch;
 		}
 
-		private char[] _boundaryChars;
-		private Integer _boundaryMaxScan;
-		private String _boundaryScannerLocale;
+		private final char[] _boundaryChars;
+		private final Integer _boundaryMaxScan;
+		private final String _boundaryScannerLocale;
 		private String _boundaryScannerType;
 		private final String _fieldName;
-		private Boolean _forceSource;
-		private Integer _fragmentSize;
-		private String _fragmenter;
-		private Boolean _highlightFilter;
+		private final Boolean _forceSource;
+		private final Integer _fragmentSize;
+		private final String _fragmenter;
+		private final Boolean _highlightFilter;
 		private Query _highlightQuery;
-		private String _highlighterType;
+		private final String _highlighterType;
 		private final String[] _matchedFields;
-		private Integer _noMatchSize;
+		private final Integer _noMatchSize;
 		private final Integer _numFragments;
 		private String _order;
-		private Integer _phraseLimit;
-		private String[] _postTags;
-		private String[] _preTags;
-		private Boolean _requireFieldMatch;
+		private final Integer _phraseLimit;
+		private final String[] _postTags;
+		private final String[] _preTags;
+		private final Boolean _requireFieldMatch;
 
 	}
 
@@ -304,25 +304,25 @@ public class HighlightTranslatorUtilTest {
 			_useExplicitFieldOrder = useExplicitFieldOrder;
 		}
 
-		private char[] _boundaryChars;
-		private Integer _boundaryMaxScan;
-		private String _boundaryScannerLocale;
+		private final char[] _boundaryChars;
+		private final Integer _boundaryMaxScan;
+		private final String _boundaryScannerLocale;
 		private String _boundaryScannerType;
 		private final String _encoder;
 		private List<FieldConfig> _fieldConfigs;
-		private Boolean _forceSource;
-		private Integer _fragmentSize;
-		private String _fragmenter;
-		private Boolean _highlightFilter;
+		private final Boolean _forceSource;
+		private final Integer _fragmentSize;
+		private final String _fragmenter;
+		private final Boolean _highlightFilter;
 		private Query _highlightQuery;
-		private String _highlighterType;
-		private Integer _noMatchSize;
+		private final String _highlighterType;
+		private final Integer _noMatchSize;
 		private final Integer _numOfFragments;
 		private String _order;
-		private Integer _phraseLimit;
-		private String[] _postTags;
-		private String[] _preTags;
-		private Boolean _requireFieldMatch;
+		private final Integer _phraseLimit;
+		private final String[] _postTags;
+		private final String[] _preTags;
+		private final Boolean _requireFieldMatch;
 		private String _tagsSchema;
 		private final Boolean _useExplicitFieldOrder;
 

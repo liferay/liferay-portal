@@ -452,7 +452,7 @@ public class ExportImportTaskResourcePerformanceTest {
 			_count = count;
 		}
 
-		private int _count;
+		private final int _count;
 
 	}
 

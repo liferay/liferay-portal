@@ -49,9 +49,9 @@ public class ObjectValidationRuleResult {
 		return _objectFieldName;
 	}
 
-	private String _errorMessage;
-	private String _externalReferenceCode;
-	private String _objectEntryExternalReferenceCode;
-	private String _objectFieldName;
+	private final String _errorMessage;
+	private final String _externalReferenceCode;
+	private final String _objectEntryExternalReferenceCode;
+	private final String _objectFieldName;
 
 }

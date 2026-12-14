@@ -182,8 +182,8 @@ public class DefaultTable implements Table {
 	private static final Pattern _rowPattern = Pattern.compile(
 		"\\|(?<row>.*\\|)(\\s*\\R)*");
 
-	private boolean _hasColumnNames;
-	private boolean _hasRowNames;
-	private List<List<String>> _rows;
+	private final boolean _hasColumnNames;
+	private final boolean _hasRowNames;
+	private final List<List<String>> _rows;
 
 }

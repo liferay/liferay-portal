@@ -2204,7 +2204,7 @@ public class HookHotDeployListener
 
 		private final Map<String, String[]> _pluginStringArrayMap =
 			new HashMap<>();
-		private String[] _portalStringArray;
+		private final String[] _portalStringArray;
 
 	}
 
@@ -2247,7 +2247,7 @@ public class HookHotDeployListener
 		}
 
 		private String[] _pluginStringArray;
-		private String[] _portalStringArray;
+		private final String[] _portalStringArray;
 		private String _servletContextName;
 
 	}

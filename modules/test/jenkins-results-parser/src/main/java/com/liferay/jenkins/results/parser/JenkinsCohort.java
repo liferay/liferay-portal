@@ -926,12 +926,12 @@ public class JenkinsCohort {
 		}
 
 		private final String _jenkinsCohortJobName;
-		private List<String> _otherBuildURLs = new ArrayList<>();
-		private Map<String, JSONObject> _queuedOtherBuildsJsonMap =
+		private final List<String> _otherBuildURLs = new ArrayList<>();
+		private final Map<String, JSONObject> _queuedOtherBuildsJsonMap =
 			new HashMap<>();
-		private Map<String, JSONObject> _queuedTopLevelBuildsJsonMap =
+		private final Map<String, JSONObject> _queuedTopLevelBuildsJsonMap =
 			new HashMap<>();
-		private List<String> _topLevelBuildURLs = new ArrayList<>();
+		private final List<String> _topLevelBuildURLs = new ArrayList<>();
 
 	}
 

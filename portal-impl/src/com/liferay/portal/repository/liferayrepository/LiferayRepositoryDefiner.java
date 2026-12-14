@@ -124,7 +124,7 @@ public class LiferayRepositoryDefiner extends BaseRepositoryDefiner {
 	}
 
 	private final PortalCapabilityLocator _portalCapabilityLocator;
-	private RepositoryFactory _repositoryFactory;
+	private final RepositoryFactory _repositoryFactory;
 
 	private static class LiferayRepositoryFactoryWrapper
 		implements RepositoryFactory {

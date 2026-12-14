@@ -72,7 +72,7 @@ public final class DDMDataProviderResponse implements Serializable {
 		private Builder() {
 		}
 
-		private DDMDataProviderResponse _ddmDataProviderResponse =
+		private final DDMDataProviderResponse _ddmDataProviderResponse =
 			new DDMDataProviderResponse();
 
 	}

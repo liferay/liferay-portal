@@ -184,12 +184,12 @@ public final class DLStoreRequest implements Serializable {
 
 		private String _className = StringPool.BLANK;
 		private long _classPK = -1;
-		private long _companyId;
+		private final long _companyId;
 		private String _entryURL = StringPool.BLANK;
 		private String _fileExtension;
-		private String _fileName;
+		private final String _fileName;
 		private long _newRepositoryId = -1;
-		private long _repositoryId;
+		private final long _repositoryId;
 		private long _size = -1;
 		private String _sourceFileName;
 		private boolean _validateFileExtension;

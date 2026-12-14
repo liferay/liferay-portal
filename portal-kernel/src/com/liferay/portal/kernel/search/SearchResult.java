@@ -96,7 +96,7 @@ public class SearchResult {
 	}
 
 	private final String _className;
-	private long _classPK;
+	private final long _classPK;
 	private final List<RelatedSearchResult<Comment>>
 		_commentRelatedSearchResults = new ArrayList<>();
 	private final List<RelatedSearchResult<FileEntry>>

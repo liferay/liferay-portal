@@ -6683,7 +6683,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 				key, siteNavigationMenuItemSetting);
 		}
 
-		private Map<String, SiteNavigationMenuItemSetting>
+		private final Map<String, SiteNavigationMenuItemSetting>
 			_siteNavigationMenuItemSettings = new HashMap<>();
 
 	}

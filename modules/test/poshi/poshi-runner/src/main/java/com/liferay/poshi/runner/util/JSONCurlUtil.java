@@ -317,16 +317,16 @@ public class JSONCurlUtil {
 			return tokens;
 		}
 
-		private static Pattern _escapePattern = Pattern.compile(
+		private static final Pattern _escapePattern = Pattern.compile(
 			"<CURL_DATA\\[([\\s\\S]*?)\\]CURL_DATA>");
-		private static Pattern _requestPattern = Pattern.compile(
+		private static final Pattern _requestPattern = Pattern.compile(
 			"(-[\\w#:\\.]|--[\\w#:\\.-]{2,}|(?:[\\s]|^)(?:file|https?)" +
 				":[^\\s]+)(\\s+|\\Z)");
 
-		private Map<String, String> _curlDataMap = new HashMap<>();
+		private final Map<String, String> _curlDataMap = new HashMap<>();
 		private final int _maxPrintLineLength = 2500;
 		private final String _requestMethod;
-		private List<RequestOption> _requestOptions = new ArrayList<>();
+		private final List<RequestOption> _requestOptions = new ArrayList<>();
 		private final String _requestURL;
 
 	}
@@ -422,7 +422,7 @@ public class JSONCurlUtil {
 			}
 		}
 
-		private static Map<String, String> _customOptionsMap =
+		private static final Map<String, String> _customOptionsMap =
 			new HashMap<String, String>() {
 				{
 					put("--json-data", "--data");

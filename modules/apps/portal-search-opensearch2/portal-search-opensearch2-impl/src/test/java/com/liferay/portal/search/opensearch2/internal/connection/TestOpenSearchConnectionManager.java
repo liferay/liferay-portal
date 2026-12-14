@@ -164,6 +164,6 @@ public class TestOpenSearchConnectionManager
 		}
 	}
 
-	private Map<String, Object> _configurationProperties;
+	private final Map<String, Object> _configurationProperties;
 
 }

@@ -86,8 +86,8 @@ public final class ESImport {
 		return Objects.hash(_module, _symbol);
 	}
 
-	private String _alias;
-	private String _module;
-	private String _symbol;
+	private final String _alias;
+	private final String _module;
+	private final String _symbol;
 
 }

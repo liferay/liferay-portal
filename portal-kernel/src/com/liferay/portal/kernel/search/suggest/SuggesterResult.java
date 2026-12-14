@@ -85,12 +85,12 @@ public class SuggesterResult {
 			private Integer _frequency;
 			private String _highlightedText;
 			private final float _score;
-			private String _text;
+			private final String _text;
 
 		}
 
 		private final List<Option> _options = new ArrayList<>();
-		private String _text;
+		private final String _text;
 
 	}
 

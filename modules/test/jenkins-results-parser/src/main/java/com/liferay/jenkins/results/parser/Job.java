@@ -156,7 +156,7 @@ public interface Job {
 			_string = string;
 		}
 
-		private static Map<String, BuildProfile> _buildProfiles =
+		private static final Map<String, BuildProfile> _buildProfiles =
 			new HashMap<>();
 
 		static {

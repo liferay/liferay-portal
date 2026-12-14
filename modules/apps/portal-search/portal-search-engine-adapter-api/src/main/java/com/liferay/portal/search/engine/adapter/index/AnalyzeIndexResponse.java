@@ -85,7 +85,8 @@ public class AnalyzeIndexResponse implements IndexResponse {
 			return _analyzerName;
 		}
 
-		private List<AnalysisIndexResponseToken> _analysisIndexResponseTokens;
+		private final List<AnalysisIndexResponseToken>
+			_analysisIndexResponseTokens;
 		private final String _analyzerName;
 
 	}
@@ -132,7 +133,8 @@ public class AnalyzeIndexResponse implements IndexResponse {
 			return _tokenFilterName;
 		}
 
-		private List<AnalysisIndexResponseToken> _analysisIndexResponseTokens;
+		private final List<AnalysisIndexResponseToken>
+			_analysisIndexResponseTokens;
 		private final String _tokenFilterName;
 
 	}
@@ -157,7 +159,8 @@ public class AnalyzeIndexResponse implements IndexResponse {
 			return _tokenizerName;
 		}
 
-		private List<AnalysisIndexResponseToken> _analysisIndexResponseTokens;
+		private final List<AnalysisIndexResponseToken>
+			_analysisIndexResponseTokens;
 		private final String _tokenizerName;
 
 	}

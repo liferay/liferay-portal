@@ -377,7 +377,7 @@ public class CommerceInventoryDisplayContext {
 		_commerceInventoryWarehouseService;
 	private final CommerceQuantityFormatter _commerceQuantityFormatter;
 	private final CPRequestHelper _cpRequestHelper;
-	private String _sku;
+	private final String _sku;
 	private final String _unitOfMeasureKey;
 
 }

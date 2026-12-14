@@ -244,7 +244,7 @@ public class SharedSession implements HttpSession {
 		};
 
 	private final HttpSession _portalHttpSession;
-	private HttpSession _portletHttpSession;
+	private final HttpSession _portletHttpSession;
 
 	private class NullSession implements HttpSession {
 

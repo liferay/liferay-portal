@@ -32,6 +32,6 @@ public class StringPrintStream extends PrintStream {
 		return new String(_byteArrayOutputStream.toByteArray());
 	}
 
-	private ByteArrayOutputStream _byteArrayOutputStream;
+	private final ByteArrayOutputStream _byteArrayOutputStream;
 
 }

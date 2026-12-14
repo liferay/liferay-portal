@@ -34,6 +34,6 @@ public class FaroGlobalPreferencesDisplay {
 		_preferences = globalPreferences;
 	}
 
-	private GlobalPreferences _preferences;
+	private final GlobalPreferences _preferences;
 
 }

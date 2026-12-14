@@ -2131,7 +2131,7 @@ public class DynamicDataMappingUpgradeProcess extends UpgradeProcess {
 			}
 		}
 
-		private long _companyId;
+		private final long _companyId;
 
 	}
 

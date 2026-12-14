@@ -215,7 +215,7 @@ public class KBArticleItemSelectorView
 			return _kbArticle.getUserName();
 		}
 
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final KBArticle _kbArticle;
 
 	}
@@ -269,7 +269,7 @@ public class KBArticleItemSelectorView
 			return entriesSearchContainer;
 		}
 
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final PortletURL _portletURL;
 
 	}

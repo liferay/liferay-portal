@@ -207,7 +207,7 @@ public class DepotGroupItemSelectorView
 		}
 
 		private final Group _group;
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final ResourceBundle _resourceBundle;
 
 	}
@@ -292,7 +292,7 @@ public class DepotGroupItemSelectorView
 
 		private final DepotGroupItemSelectorCriterion
 			_depotGroupItemSelectorCriterion;
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final PortletURL _portletURL;
 
 	}

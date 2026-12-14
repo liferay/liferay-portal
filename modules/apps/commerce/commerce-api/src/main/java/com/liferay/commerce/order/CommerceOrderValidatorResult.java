@@ -49,8 +49,8 @@ public class CommerceOrderValidatorResult implements Serializable {
 		return _valid;
 	}
 
-	private long _commerceOrderItemId;
-	private String _localizedMessage;
-	private boolean _valid;
+	private final long _commerceOrderItemId;
+	private final String _localizedMessage;
+	private final boolean _valid;
 
 }

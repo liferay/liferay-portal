@@ -235,7 +235,7 @@ public class PortalAcceptancePullRequestJob
 		return testSuiteName.equals("relevant");
 	}
 
-	private static List<PathMatcher> _restBuilderFilePathMatchers;
+	private static final List<PathMatcher> _restBuilderFilePathMatchers;
 
 	static {
 		FileSystem fs = FileSystems.getDefault();

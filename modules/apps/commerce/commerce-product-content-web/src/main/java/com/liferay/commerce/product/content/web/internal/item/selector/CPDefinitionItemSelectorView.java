@@ -227,7 +227,7 @@ public class CPDefinitionItemSelectorView
 		}
 
 		private final CPDefinition _cpDefinition;
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 
 	}
 
@@ -277,7 +277,7 @@ public class CPDefinitionItemSelectorView
 			return _infoItemItemSelectorCriterion.isMultiSelection();
 		}
 
-		private HttpServletRequest _httpServletRequest;
+		private final HttpServletRequest _httpServletRequest;
 		private final InfoItemItemSelectorCriterion
 			_infoItemItemSelectorCriterion;
 		private final PortletURL _portletURL;

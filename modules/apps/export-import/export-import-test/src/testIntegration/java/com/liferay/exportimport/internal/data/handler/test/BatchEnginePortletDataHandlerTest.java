@@ -8898,8 +8898,9 @@ public class BatchEnginePortletDataHandlerTest {
 		private boolean _includeWorkflowDefinitions;
 		private File _larFile;
 		private int _lastHours;
-		private List<Long> _layoutIds = new ArrayList<>();
-		private List<ObjectDefinition> _objectDefinitions = new ArrayList<>();
+		private final List<Long> _layoutIds = new ArrayList<>();
+		private final List<ObjectDefinition> _objectDefinitions =
+			new ArrayList<>();
 		private boolean _permissions;
 		private boolean _privateLayouts;
 		private Date _startDate;

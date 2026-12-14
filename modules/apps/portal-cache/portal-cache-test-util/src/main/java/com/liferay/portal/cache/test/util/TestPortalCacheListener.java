@@ -235,7 +235,7 @@ public class TestPortalCacheListener<K extends Serializable, V>
 
 		private final ActionType _actionType;
 		private final Object _key;
-		private int _timeToLive;
+		private final int _timeToLive;
 		private final Object _value;
 
 	}

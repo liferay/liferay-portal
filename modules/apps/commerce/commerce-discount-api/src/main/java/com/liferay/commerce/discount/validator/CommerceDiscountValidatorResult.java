@@ -47,8 +47,8 @@ public class CommerceDiscountValidatorResult implements Serializable {
 		return _valid;
 	}
 
-	private long _commerceDiscountId;
-	private String _message;
-	private boolean _valid;
+	private final long _commerceDiscountId;
+	private final String _message;
+	private final boolean _valid;
 
 }

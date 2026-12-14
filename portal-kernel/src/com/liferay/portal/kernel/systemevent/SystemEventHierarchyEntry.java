@@ -97,7 +97,7 @@ public class SystemEventHierarchyEntry {
 
 	private final int _action;
 	private long _classNameId;
-	private long _classPK;
+	private final long _classPK;
 	private JSONObject _extraDataJSONObject;
 	private final long _parentSystemEventId;
 	private final long _systemEventId;

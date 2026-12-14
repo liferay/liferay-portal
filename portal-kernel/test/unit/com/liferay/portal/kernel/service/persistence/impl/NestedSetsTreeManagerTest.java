@@ -473,7 +473,7 @@ public class NestedSetsTreeManagerTest {
 
 		private long _nestedSetsTreeNodeLeft;
 		private long _nestedSetsTreeNodeRight;
-		private long _primaryKey;
+		private final long _primaryKey;
 
 	}
 

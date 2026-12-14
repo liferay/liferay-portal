@@ -298,7 +298,7 @@ public class CheckboxFieldToCheckboxMultipleFieldUpgradeProcess
 			}
 		}
 
-		private JSONFactory _jsonFactory;
+		private final JSONFactory _jsonFactory;
 
 	}
 

@@ -51,7 +51,7 @@ public class PortletDataHandlerChoice extends PortletDataHandlerControl {
 
 	private static final String[] _DEFAULT_CHOICES = {"false", "true"};
 
-	private String[] _choices;
+	private final String[] _choices;
 	private final int _defaultChoice;
 
 }

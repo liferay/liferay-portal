@@ -182,7 +182,7 @@ public class ParallelExecutor<T> {
 			return _queueName;
 		}
 
-		private String _queueName;
+		private final String _queueName;
 
 	}
 
@@ -192,11 +192,11 @@ public class ParallelExecutor<T> {
 	private static Integer _nextId = 1;
 
 	private final Collection<Callable<T>> _callables;
-	private String _description;
+	private final String _description;
 	private final boolean _disposeExecutor;
-	private boolean _excludeNulls;
+	private final boolean _excludeNulls;
 	private ExecutorService _executorService;
-	private boolean _failOnError;
+	private final boolean _failOnError;
 	private int _id;
 	private TaskRunnable<T> _taskRunnable;
 	private Thread _thread;
@@ -621,13 +621,14 @@ public class ParallelExecutor<T> {
 		}
 
 		private boolean _aborted;
-		private List<Callable<T>> _callables;
+		private final List<Callable<T>> _callables;
 		private final Map<String, Collection<Callable<T>>> _callablesMap;
-		private List<Task<T>> _completedTasks = new ArrayList<>();
-		private ExecutorService _executorService;
+		private final List<Task<T>> _completedTasks = new ArrayList<>();
+		private final ExecutorService _executorService;
 		private final ParallelExecutor<T> _parallelExecutor;
 		private final SortedMap<Integer, T> _resultsSortedMap = new TreeMap<>();
-		private List<TaskRunnable.Task<T>> _runningTasks = new ArrayList<>();
+		private final List<TaskRunnable.Task<T>> _runningTasks =
+			new ArrayList<>();
 		private Long _startTimeMillis;
 		private final int _totalTaskCount;
 

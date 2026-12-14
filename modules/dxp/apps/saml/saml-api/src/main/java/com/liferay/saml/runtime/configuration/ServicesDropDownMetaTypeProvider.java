@@ -207,15 +207,15 @@ public class ServicesDropDownMetaTypeProvider
 		return serviceReferences;
 	}
 
-	private String _attributeDescription;
-	private String _attributeID;
-	private String _attributeName;
-	private Function<ServiceReference<?>, Object> _labelFunction;
-	private String _metatypeDescription;
-	private String _metatypeName;
-	private String _metatypePID;
+	private final String _attributeDescription;
+	private final String _attributeID;
+	private final String _attributeName;
+	private final Function<ServiceReference<?>, Object> _labelFunction;
+	private final String _metatypeDescription;
+	private final String _metatypeName;
+	private final String _metatypePID;
 	private final ServiceTracker<KeyStoreManager, KeyStoreManager>
 		_serviceTracker;
-	private Function<ServiceReference<?>, String> _valuesFunction;
+	private final Function<ServiceReference<?>, String> _valuesFunction;
 
 }

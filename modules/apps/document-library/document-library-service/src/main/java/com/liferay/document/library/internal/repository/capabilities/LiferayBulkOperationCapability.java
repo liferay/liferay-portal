@@ -118,7 +118,7 @@ public class LiferayBulkOperationCapability implements BulkOperationCapability {
 			fileEntry.execute(_repositoryModelOperation);
 		}
 
-		private RepositoryModelOperation _repositoryModelOperation;
+		private final RepositoryModelOperation _repositoryModelOperation;
 
 	}
 
@@ -207,7 +207,7 @@ public class LiferayBulkOperationCapability implements BulkOperationCapability {
 		}
 
 		private final Filter<?> _filter;
-		private boolean _folder;
+		private final boolean _folder;
 
 	}
 
