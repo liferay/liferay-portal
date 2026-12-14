@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.search.HitsImpl;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchException;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.elasticsearch9.constants.ElasticsearchSearchContextAttributes;
 import com.liferay.portal.search.elasticsearch9.internal.configuration.ElasticsearchConfigurationWrapper;
@@ -270,19 +269,9 @@ public class ElasticsearchIndexSearcherTest {
 	private ElasticsearchIndexSearcher _createElasticsearchIndexSearcher(
 		IndexNameBuilder indexNameBuilder) {
 
-		ElasticsearchIndexSearcher elasticsearchIndexSearcher =
-			new ElasticsearchIndexSearcher();
-
-		ReflectionTestUtil.setFieldValue(
-			elasticsearchIndexSearcher, "_elasticsearchConfigurationWrapper",
-			_elasticsearchConfigurationWrapper);
-		ReflectionTestUtil.setFieldValue(
-			elasticsearchIndexSearcher, "_indexNameBuilder", indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			elasticsearchIndexSearcher, "_searchEngineAdapter",
-			_searchEngineAdapter);
-
-		return elasticsearchIndexSearcher;
+		return new ElasticsearchIndexSearcher(
+			null, _elasticsearchConfigurationWrapper, indexNameBuilder, null,
+			_searchEngineAdapter, null);
 	}
 
 	private IndexNameBuilder _createIndexNameBuilder() {

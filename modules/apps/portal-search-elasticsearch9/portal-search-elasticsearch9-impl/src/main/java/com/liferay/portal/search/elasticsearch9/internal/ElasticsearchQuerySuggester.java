@@ -36,17 +36,19 @@ import java.util.Map;
 
 import org.apache.commons.lang.time.StopWatch;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Michael C. Han
  */
-@Component(
-	property = "search.engine.impl=Elasticsearch",
-	service = QuerySuggester.class
-)
 public class ElasticsearchQuerySuggester implements QuerySuggester {
+
+	public ElasticsearchQuerySuggester(
+		IndexNameBuilder indexNameBuilder, Localization localization,
+		SearchEngineAdapter searchEngineAdapter) {
+
+		_indexNameBuilder = indexNameBuilder;
+		_localization = localization;
+		_searchEngineAdapter = searchEngineAdapter;
+	}
 
 	@Override
 	public String spellCheckKeywords(SearchContext searchContext) {
@@ -158,10 +160,6 @@ public class ElasticsearchQuerySuggester implements QuerySuggester {
 			suggestSearchResult);
 
 		return keywordQueries.toArray(new String[0]);
-	}
-
-	protected void setLocalization(Localization localization) {
-		_localization = localization;
 	}
 
 	protected SuggesterResults translate(
@@ -352,13 +350,8 @@ public class ElasticsearchQuerySuggester implements QuerySuggester {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ElasticsearchQuerySuggester.class);
 
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference
-	private Localization _localization;
-
-	@Reference(target = "(search.engine.impl=Elasticsearch)")
-	private SearchEngineAdapter _searchEngineAdapter;
+	private final IndexNameBuilder _indexNameBuilder;
+	private final Localization _localization;
+	private final SearchEngineAdapter _searchEngineAdapter;
 
 }

@@ -23,6 +23,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -36,6 +37,7 @@ import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.version.Version;
@@ -66,6 +68,7 @@ import com.liferay.portal.search.engine.adapter.snapshot.SnapshotDetails;
 import com.liferay.portal.search.engine.adapter.snapshot.SnapshotState;
 import com.liferay.portal.search.index.ConcurrentReindexManager;
 import com.liferay.portal.search.index.IndexNameBuilder;
+import com.liferay.portal.search.sort.Sorts;
 
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
@@ -331,6 +334,18 @@ public class ElasticsearchSearchEngine
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
+		_indexSearcher = new ElasticsearchIndexSearcher(
+			_configurationProvider, _elasticsearchConfigurationWrapper,
+			_indexNameBuilder,
+			new ElasticsearchQuerySuggester(
+				_indexNameBuilder, _localization, _searchEngineAdapter),
+			_searchEngineAdapter, _sorts);
+		_indexWriter = new ElasticsearchIndexWriter(
+			_companyLocalService, _elasticsearchConfigurationWrapper,
+			_indexNameBuilder, _searchEngineAdapter,
+			new ElasticsearchSpellCheckIndexWriter(
+				_indexNameBuilder, _localization, _searchEngineAdapter));
+
 		_companyIndexHelper = new CompanyIndexHelper(
 			_activationScope, bundleContext, _companyLocalService,
 			_elasticsearchConfigurationWrapper, _elasticsearchConnectionManager,
@@ -695,6 +710,9 @@ public class ElasticsearchSearchEngine
 	private CompanyLocalService _companyLocalService;
 
 	@Reference
+	private ConfigurationProvider _configurationProvider;
+
+	@Reference
 	private ElasticsearchConfigurationWrapper
 		_elasticsearchConfigurationWrapper;
 
@@ -706,19 +724,22 @@ public class ElasticsearchSearchEngine
 	@Reference
 	private IndexNameBuilder _indexNameBuilder;
 
-	@Reference(target = "(search.engine.impl=Elasticsearch)")
 	private IndexSearcher _indexSearcher;
-
-	@Reference(target = "(search.engine.impl=Elasticsearch)")
 	private IndexWriter _indexWriter;
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private Localization _localization;
 
 	@Reference(target = "(search.engine.impl=Elasticsearch)")
 	private SearchEngineAdapter _searchEngineAdapter;
 
 	@Reference
 	private SearchEngineInformation _searchEngineInformation;
+
+	@Reference
+	private Sorts _sorts;
 
 }
