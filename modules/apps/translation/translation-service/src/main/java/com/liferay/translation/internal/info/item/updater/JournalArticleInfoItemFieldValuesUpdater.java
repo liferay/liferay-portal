@@ -15,7 +15,6 @@ import com.liferay.dynamic.data.mapping.storage.Fields;
 import com.liferay.dynamic.data.mapping.storage.constants.FieldConstants;
 import com.liferay.dynamic.data.mapping.util.DDM;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToFieldsConverter;
-import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.InfoItemFieldValues;
@@ -311,11 +310,6 @@ public class JournalArticleInfoItemFieldValuesUpdater
 
 		serviceContext.setAssetPriority(assetEntry.getPriority());
 		serviceContext.setAssetTagNames(assetEntry.getTagNames());
-
-		ExpandoBridge expandoBridge = journalArticle.getExpandoBridge();
-
-		serviceContext.setExpandoBridgeAttributes(
-			expandoBridge.getAttributes());
 
 		serviceContext.setScopeGroupId(journalArticle.getGroupId());
 
