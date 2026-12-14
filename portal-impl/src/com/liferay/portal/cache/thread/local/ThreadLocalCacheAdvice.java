@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.aop.AopMethodInvocation;
 import com.liferay.portal.kernel.aop.ChainableMethodAdvice;
+import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCachable;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCache;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
@@ -31,7 +32,14 @@ public class ThreadLocalCacheAdvice extends ChainableMethodAdvice {
 		Object target, Method method,
 		Map<Class<? extends Annotation>, Annotation> annotations) {
 
-		return annotations.get(ThreadLocalCachable.class);
+		ThreadLocalCachable threadLocalCachable =
+			(ThreadLocalCachable)annotations.get(ThreadLocalCachable.class);
+
+		if (threadLocalCachable == null) {
+			return null;
+		}
+
+		return threadLocalCachable.scope();
 	}
 
 	@Override
@@ -39,12 +47,11 @@ public class ThreadLocalCacheAdvice extends ChainableMethodAdvice {
 			AopMethodInvocation aopMethodInvocation, Object[] arguments)
 		throws Throwable {
 
-		ThreadLocalCachable threadLocalCachable =
-			aopMethodInvocation.getAdviceMethodContext();
+		Lifecycle lifecycle = aopMethodInvocation.getAdviceMethodContext();
 
 		ThreadLocalCache<Object> threadLocalCache =
 			ThreadLocalCacheManager.getThreadLocalCache(
-				threadLocalCachable.scope(), aopMethodInvocation.getMethod());
+				lifecycle, aopMethodInvocation.getMethod());
 
 		String cacheKey = _getCacheKey(arguments);
 
