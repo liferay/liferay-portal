@@ -143,6 +143,10 @@
 			"additionalProperties": false,
 			"description": "The environment's database.",
 			"properties": {
+				"deletionProtection": {
+					"description": "Makes the cloud refuse to delete the database, including when the environment is deleted. Set it to false and sync before deleting the environment.",
+					"type": "boolean"
+				},
 				"highAvailability": {
 					"description": "Runs a standby database instance.",
 					"type": "boolean"

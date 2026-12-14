@@ -68,11 +68,11 @@ tests:
                 -   My_Secret
     -   asserts:
             -   failedTemplate:
-                    errorPattern: database.*additional properties 'deletionProtection'
+                    errorPattern: database.*additional properties 'encrypted'
         it: Rejects a key the LiferayInfrastructure schema does not define in a pass through object
         set:
             database:
-                deletionProtection: true
+                encrypted: true
     -   asserts:
             -   failedTemplate:
                     errorPattern: license/externalSecretKey

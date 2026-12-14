@@ -89,6 +89,9 @@ spec:
                                 database:
                                     default: {}
                                     properties:
+                                        deletionProtection:
+                                            default: false
+                                            type: boolean
                                         highAvailability:
                                             default: false
                                             type: boolean

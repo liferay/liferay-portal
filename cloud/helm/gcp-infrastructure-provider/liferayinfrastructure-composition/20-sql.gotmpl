@@ -180,6 +180,7 @@ spec:
             databaseFlags:
                 -   name: {{ eq $env.databaseEngine "mysql" | ternary "cloudsql_iam_authentication" "cloudsql.iam_authentication" }}
                     value: "on"
+            deletionProtectionEnabled: {{ and $database.deletionProtection (eq $dataPlane $activeDataPlane) }}
             diskSize: {{ $database.storageGB }}
             diskType: PD_SSD
             edition: {{ hasPrefix "db-perf-optimized-" $instanceType | ternary "ENTERPRISE_PLUS" "ENTERPRISE" }}

@@ -10,6 +10,11 @@ mock_provider "azurerm" {
 			id="/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/liferay-test"
 		}
 	}
+	mock_resource "azurerm_policy_definition" {
+		defaults={
+			id="/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/policyDefinitions/liferay-test-deletion-protection"
+		}
+	}
 	mock_resource "azurerm_user_assigned_identity" {
 		defaults={
 			id="/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/liferay-test/providers/Microsoft.ManagedIdentity/userAssignedIdentities/liferay-test-identity"
