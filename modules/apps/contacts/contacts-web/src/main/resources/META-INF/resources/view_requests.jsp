@@ -44,7 +44,7 @@
 			</div>
 
 			<%
-			String taglibCreatorUserName = "<a href=\"" + rowURL.toString() + "\">" + user2.getFullName() + "</a>";
+			String taglibCreatorUserName = "<a href=\"" + rowURL.toString() + "\">" + HtmlUtil.escape(user2.getFullName()) + "</a>";
 			%>
 
 			<div class="lfr-user-data">
