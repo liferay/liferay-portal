@@ -1307,11 +1307,9 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 		for (Map.Entry<String, String> replacedResource :
 				replacedResourcesMap.entrySet()) {
 
-			String source = "\\[resources:" + replacedResource.getKey() + "\\]";
-			String target =
-				"\\[resources:" + replacedResource.getValue() + "\\]";
-
-			input = input.replaceAll(source, target);
+			input = StringUtil.replace(
+				input, "[resources:" + replacedResource.getKey() + "]",
+				"[resources:" + replacedResource.getValue() + "]");
 		}
 
 		return input;
