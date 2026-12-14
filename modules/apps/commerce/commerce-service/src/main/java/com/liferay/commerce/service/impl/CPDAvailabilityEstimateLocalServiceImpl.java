@@ -94,11 +94,13 @@ public class CPDAvailabilityEstimateLocalServiceImpl
 				cpdAvailabilityEstimatePersistence.findByPrimaryKey(
 					cpdAvailabilityEstimateId);
 
-			cpdAvailabilityEstimate.setCommerceAvailabilityEstimateId(
-				commerceAvailabilityEstimateId);
+			if (cpdAvailabilityEstimate.getCProductId() == cProductId) {
+				cpdAvailabilityEstimate.setCommerceAvailabilityEstimateId(
+					commerceAvailabilityEstimateId);
 
-			return cpdAvailabilityEstimatePersistence.update(
-				cpdAvailabilityEstimate);
+				return cpdAvailabilityEstimatePersistence.update(
+					cpdAvailabilityEstimate);
+			}
 		}
 
 		CPDAvailabilityEstimate cpdAvailabilityEstimate =

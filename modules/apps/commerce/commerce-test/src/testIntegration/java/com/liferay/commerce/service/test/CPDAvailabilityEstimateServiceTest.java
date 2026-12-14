@@ -126,12 +126,12 @@ public class CPDAvailabilityEstimateServiceTest {
 
 		_addResourcePermission(ActionKeys.UPDATE);
 
-		CPDAvailabilityEstimate cpdAvailabilityEstimate = null;
+		CPDAvailabilityEstimate cpdAvailabilityEstimate1 = null;
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
-			cpdAvailabilityEstimate =
+			cpdAvailabilityEstimate1 =
 				_cpdAvailabilityEstimateService.updateCPDAvailabilityEstimate(
 					_cpdAvailabilityEstimate.getCPDAvailabilityEstimateId(),
 					_cpDefinition.getCPDefinitionId(),
@@ -141,7 +141,42 @@ public class CPDAvailabilityEstimateServiceTest {
 
 		Assert.assertEquals(
 			commerceAvailabilityEstimate.getCommerceAvailabilityEstimateId(),
-			cpdAvailabilityEstimate.getCommerceAvailabilityEstimateId());
+			cpdAvailabilityEstimate1.getCommerceAvailabilityEstimateId());
+
+		CPDefinition cpDefinition2 = CPTestUtil.addCPDefinitionFromCatalog(
+			_cpDefinition.getGroupId(), SimpleCPTypeConstants.NAME, false,
+			false);
+
+		CPDAvailabilityEstimate cpdAvailabilityEstimate2 =
+			_cpdAvailabilityEstimateLocalService.
+				updateCPDAvailabilityEstimateByCProductId(
+					TestPropsValues.getUserId(), 0,
+					cpDefinition2.getCProductId(),
+					_cpdAvailabilityEstimate.
+						getCommerceAvailabilityEstimateId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			cpdAvailabilityEstimate1 =
+				_cpdAvailabilityEstimateService.updateCPDAvailabilityEstimate(
+					cpdAvailabilityEstimate2.getCPDAvailabilityEstimateId(),
+					_cpDefinition.getCPDefinitionId(),
+					_cpdAvailabilityEstimate.
+						getCommerceAvailabilityEstimateId());
+		}
+
+		Assert.assertEquals(
+			_cpdAvailabilityEstimate.getCPDAvailabilityEstimateId(),
+			cpdAvailabilityEstimate1.getCPDAvailabilityEstimateId());
+
+		cpdAvailabilityEstimate2 =
+			_cpdAvailabilityEstimateLocalService.getCPDAvailabilityEstimate(
+				cpdAvailabilityEstimate2.getCPDAvailabilityEstimateId());
+
+		Assert.assertEquals(
+			cpDefinition2.getCProductId(),
+			cpdAvailabilityEstimate2.getCProductId());
 	}
 
 	private void _addResourcePermission(String actionId) throws Exception {
