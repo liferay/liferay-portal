@@ -338,10 +338,10 @@ public class ObjectEntryFolderResourceTest
 			objectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
+		Assert.assertFalse(getObjectEntryFolder.getSubscribed());
+
 		Map<String, Map<String, String>> actions =
 			getObjectEntryFolder.getActions();
-
-		Assert.assertFalse(getObjectEntryFolder.getSubscribed());
 
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
 	}
@@ -1214,14 +1214,16 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		Map<String, Map<String, String>> actions =
-			getObjectEntryFolder.getActions();
+		Assert.assertFalse(getObjectEntryFolder.getSubscribed());
+
 		ParentObjectEntryFolderBrief subscribedObjectEntryFolderBrief =
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
 
-		Assert.assertFalse(getObjectEntryFolder.getSubscribed());
-
 		Assert.assertNull(subscribedObjectEntryFolderBrief);
+
+		Map<String, Map<String, String>> actions =
+			getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
 
@@ -1245,13 +1247,15 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
 		subscribedObjectEntryFolderBrief =
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
 
-		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
-
 		Assert.assertNull(subscribedObjectEntryFolderBrief);
+
+		actions = getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertTrue(actions.containsKey("unsubscribe"));
 
@@ -1264,9 +1268,9 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
-
 		Assert.assertFalse(getObjectEntryFolder.getSubscribed());
+
+		actions = getObjectEntryFolder.getActions();
 
 		Assert.assertTrue(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
@@ -1280,11 +1284,10 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
 		subscribedObjectEntryFolderBrief =
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
-
-		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
 
 		Assert.assertEquals(
 			parentObjectEntryFolder.getId(),
@@ -1292,6 +1295,9 @@ public class ObjectEntryFolderResourceTest
 		Assert.assertEquals(
 			parentObjectEntryFolder.getParentObjectEntryFolderId(),
 			subscribedObjectEntryFolderBrief.getParentObjectEntryFolderId());
+
+		actions = getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
 
@@ -1304,17 +1310,19 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
 		subscribedObjectEntryFolderBrief =
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
-
-		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
 
 		Assert.assertEquals(
 			grandparentObjectEntryFolder.getId(),
 			subscribedObjectEntryFolderBrief.getId());
 		Assert.assertNull(
 			subscribedObjectEntryFolderBrief.getParentObjectEntryFolderId());
+
+		actions = getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
 
@@ -1327,15 +1335,17 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
 		subscribedObjectEntryFolderBrief =
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
-
-		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
 
 		Assert.assertEquals(
 			grandparentObjectEntryFolder.getId(),
 			subscribedObjectEntryFolderBrief.getId());
+
+		actions = getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
 
@@ -1348,15 +1358,17 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
+		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
 		subscribedObjectEntryFolderBrief =
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief();
-
-		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
 
 		Assert.assertEquals(
 			parentObjectEntryFolder.getId(),
 			subscribedObjectEntryFolderBrief.getId());
+
+		actions = getObjectEntryFolder.getActions();
+
 		Assert.assertFalse(actions.containsKey("subscribe"));
 		Assert.assertFalse(actions.containsKey("unsubscribe"));
 
@@ -1369,9 +1381,9 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
-
 		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
+		actions = getObjectEntryFolder.getActions();
 
 		Assert.assertNull(
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief());
@@ -1393,9 +1405,9 @@ public class ObjectEntryFolderResourceTest
 			userObjectEntryFolderResource.getObjectEntryFolder(
 				objectEntryFolder.getId());
 
-		actions = getObjectEntryFolder.getActions();
-
 		Assert.assertTrue(getObjectEntryFolder.getSubscribed());
+
+		actions = getObjectEntryFolder.getActions();
 
 		Assert.assertNull(
 			getObjectEntryFolder.getSubscribedObjectEntryFolderBrief());
@@ -1418,15 +1430,18 @@ public class ObjectEntryFolderResourceTest
 				}
 			});
 
-		com.liferay.object.model.ObjectEntryFolder rootObjectEntryFolder =
-			_objectEntryFolderLocalService.
-				getObjectEntryFolderByExternalReferenceCode(
-					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
-					spaceDepotEntry.getGroupId(), testCompany.getCompanyId());
+		com.liferay.object.model.ObjectEntryFolder
+			serviceBuilderRootObjectEntryFolder =
+				_objectEntryFolderLocalService.
+					getObjectEntryFolderByExternalReferenceCode(
+						ObjectEntryFolderConstants.
+							EXTERNAL_REFERENCE_CODE_CONTENTS,
+						spaceDepotEntry.getGroupId(),
+						testCompany.getCompanyId());
 
 		ObjectEntryFolder getObjectEntryFolder =
 			objectEntryFolderResource.getObjectEntryFolder(
-				rootObjectEntryFolder.getObjectEntryFolderId());
+				serviceBuilderRootObjectEntryFolder.getObjectEntryFolderId());
 
 		Map<String, Map<String, String>> actions =
 			getObjectEntryFolder.getActions();
