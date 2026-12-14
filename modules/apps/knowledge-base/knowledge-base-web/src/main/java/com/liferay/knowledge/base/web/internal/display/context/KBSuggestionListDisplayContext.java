@@ -26,22 +26,13 @@ public class KBSuggestionListDisplayContext {
 	public KBSuggestionListDisplayContext(
 		HttpServletRequest httpServletRequest, KBArticle kbArticle) {
 
-		_httpServletRequest = httpServletRequest;
-		_kbArticle = kbArticle;
-
-		_groupId = kbArticle.getGroupId();
-		_navigation = ParamUtil.getString(
-			httpServletRequest, "navigation", "all");
+		this(kbArticle.getGroupId(), httpServletRequest, kbArticle);
 	}
 
 	public KBSuggestionListDisplayContext(
 		HttpServletRequest httpServletRequest, long groupId) {
 
-		_httpServletRequest = httpServletRequest;
-		_groupId = groupId;
-
-		_navigation = ParamUtil.getString(
-			httpServletRequest, "navigation", "all");
+		this(groupId, httpServletRequest, null);
 	}
 
 	public int getCompletedKBCommentsCount() throws PortalException {
@@ -150,6 +141,18 @@ public class KBSuggestionListDisplayContext {
 		}
 	}
 
+	private KBSuggestionListDisplayContext(
+		long groupId, HttpServletRequest httpServletRequest,
+		KBArticle kbArticle) {
+
+		_groupId = groupId;
+		_httpServletRequest = httpServletRequest;
+		_kbArticle = kbArticle;
+
+		_navigation = ParamUtil.getString(
+			httpServletRequest, "navigation", "all");
+	}
+
 	private int _getStatus() {
 		if (_navigation.equals("new")) {
 			return KBCommentConstants.STATUS_NEW;
@@ -168,7 +171,7 @@ public class KBSuggestionListDisplayContext {
 
 	private final long _groupId;
 	private final HttpServletRequest _httpServletRequest;
-	private KBArticle _kbArticle;
+	private final KBArticle _kbArticle;
 	private final String _navigation;
 
 }

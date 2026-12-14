@@ -31,7 +31,7 @@ public class SXPBlueprintTitleComparator
 	}
 
 	public SXPBlueprintTitleComparator(boolean ascending) {
-		_ascending = ascending;
+		this(ascending, null);
 	}
 
 	public SXPBlueprintTitleComparator(boolean ascending, Locale locale) {
@@ -77,6 +77,6 @@ public class SXPBlueprintTitleComparator
 	private static final long serialVersionUID = 1L;
 
 	private final boolean _ascending;
-	private Locale _locale;
+	private final Locale _locale;
 
 }

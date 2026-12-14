@@ -27,12 +27,11 @@ import java.util.Map;
 public class StagedExpandoTableImpl implements StagedExpandoTable {
 
 	public StagedExpandoTableImpl() {
+		this(null, null);
 	}
 
 	public StagedExpandoTableImpl(ExpandoTable expandoTable) {
-		_expandoTable = expandoTable;
-
-		_className = expandoTable.getClassName();
+		this(expandoTable.getClassName(), expandoTable);
 	}
 
 	@Override
@@ -295,7 +294,14 @@ public class StagedExpandoTableImpl implements StagedExpandoTable {
 		return _expandoTable.toUnescapedModel();
 	}
 
+	private StagedExpandoTableImpl(
+		String className, ExpandoTable expandoTable) {
+
+		_className = className;
+		_expandoTable = expandoTable;
+	}
+
 	private String _className;
-	private ExpandoTable _expandoTable;
+	private final ExpandoTable _expandoTable;
 
 }

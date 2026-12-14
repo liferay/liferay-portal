@@ -15,23 +15,11 @@ import java.util.Objects;
 public class RoleAssignment extends Assignment {
 
 	public RoleAssignment(long roleId) {
-		super(AssignmentType.ROLE);
-
-		_roleId = roleId;
-
-		_roleExternalReferenceCode = null;
-		_roleName = null;
-		_roleType = null;
+		this(null, roleId, null, null);
 	}
 
 	public RoleAssignment(long roleId, String roleName, String roleType) {
-		super(AssignmentType.ROLE);
-
-		_roleId = roleId;
-		_roleName = roleName;
-		_roleType = roleType;
-
-		_roleExternalReferenceCode = null;
+		this(null, roleId, roleName, roleType);
 	}
 
 	public RoleAssignment(
@@ -47,12 +35,7 @@ public class RoleAssignment extends Assignment {
 	}
 
 	public RoleAssignment(String roleName, String roleType) {
-		super(AssignmentType.ROLE);
-
-		_roleName = roleName;
-		_roleType = roleType;
-
-		_roleExternalReferenceCode = null;
+		this(null, 0, roleName, roleType);
 	}
 
 	@Override
@@ -112,7 +95,7 @@ public class RoleAssignment extends Assignment {
 
 	private boolean _autoCreate;
 	private final String _roleExternalReferenceCode;
-	private long _roleId;
+	private final long _roleId;
 	private final String _roleName;
 	private final String _roleType;
 

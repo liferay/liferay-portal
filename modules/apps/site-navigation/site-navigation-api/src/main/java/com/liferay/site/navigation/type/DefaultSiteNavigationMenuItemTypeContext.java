@@ -16,13 +16,11 @@ public class DefaultSiteNavigationMenuItemTypeContext
 	implements SiteNavigationMenuItemTypeContext {
 
 	public DefaultSiteNavigationMenuItemTypeContext(Company company) {
-		_company = company;
+		this(company, null);
 	}
 
 	public DefaultSiteNavigationMenuItemTypeContext(Group group) {
-		_group = group;
-
-		_company = CompanyLocalServiceUtil.fetchCompany(group.getCompanyId());
+		this(CompanyLocalServiceUtil.fetchCompany(group.getCompanyId()), group);
 	}
 
 	@Override
@@ -35,7 +33,14 @@ public class DefaultSiteNavigationMenuItemTypeContext
 		return _group;
 	}
 
+	private DefaultSiteNavigationMenuItemTypeContext(
+		Company company, Group group) {
+
+		_company = company;
+		_group = group;
+	}
+
 	private final Company _company;
-	private Group _group;
+	private final Group _group;
 
 }

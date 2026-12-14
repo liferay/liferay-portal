@@ -20,25 +20,19 @@ public class OmniSearchResult {
 	public OmniSearchResult(
 		String icon, List<OmniSearchResult> omniSearchResults, String title) {
 
-		_icon = icon;
-		_omniSearchResults = ListUtil.subList(
-			omniSearchResults, 0, OmniSearchConstants.MAX_ENTRIES_PER_SECTION);
-		_title = title;
-
-		_type = Type.SECTION;
+		this(
+			null, icon,
+			ListUtil.subList(
+				omniSearchResults, 0,
+				OmniSearchConstants.MAX_ENTRIES_PER_SECTION),
+			title, Type.SECTION, null);
 	}
 
 	public OmniSearchResult(
 		String description, String icon, String title, String url) {
 
-		_description = description;
-		_icon = icon;
-		_title = title;
-		_url = url;
-
-		_omniSearchResults = Collections.emptyList();
-
-		_type = Type.ENTRY;
+		this(
+			description, icon, Collections.emptyList(), title, Type.ENTRY, url);
 	}
 
 	public String getDescription() {
@@ -86,11 +80,24 @@ public class OmniSearchResult {
 
 	}
 
-	private String _description;
+	private OmniSearchResult(
+		String description, String icon,
+		List<OmniSearchResult> omniSearchResults, String title, Type type,
+		String url) {
+
+		_description = description;
+		_icon = icon;
+		_omniSearchResults = omniSearchResults;
+		_title = title;
+		_type = type;
+		_url = url;
+	}
+
+	private final String _description;
 	private final String _icon;
 	private final List<OmniSearchResult> _omniSearchResults;
 	private final String _title;
 	private final Type _type;
-	private String _url;
+	private final String _url;
 
 }

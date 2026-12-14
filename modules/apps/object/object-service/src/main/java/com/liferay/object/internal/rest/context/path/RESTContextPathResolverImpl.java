@@ -29,8 +29,7 @@ public class RESTContextPathResolverImpl implements RESTContextPathResolver {
 		String contextPath, ObjectScopeProvider objectScopeProvider,
 		boolean system) {
 
-		_objectScopeProvider = objectScopeProvider;
-		_system = system;
+		this((ObjectDefinition)null, objectScopeProvider, system);
 
 		_initContextPath(contextPath);
 	}
@@ -61,7 +60,7 @@ public class RESTContextPathResolverImpl implements RESTContextPathResolver {
 	}
 
 	private String _contextPath;
-	private ObjectDefinition _objectDefinition;
+	private final ObjectDefinition _objectDefinition;
 	private final ObjectScopeProvider _objectScopeProvider;
 	private final boolean _system;
 

@@ -107,15 +107,13 @@ public final class Criteria implements Serializable {
 	public static final class Criterion implements Serializable {
 
 		public Criterion() {
+			this((String)null, null, null);
 		}
 
 		public Criterion(
 			Type type, String filterString, Conjunction conjunction) {
 
-			_filterString = filterString;
-			_conjunction = conjunction.getValue();
-
-			_typeValue = type.getValue();
+			this(conjunction.getValue(), filterString, type.getValue());
 		}
 
 		public String getConjunction() {
@@ -130,9 +128,17 @@ public final class Criteria implements Serializable {
 			return _typeValue;
 		}
 
-		private String _conjunction;
-		private String _filterString;
-		private String _typeValue;
+		private Criterion(
+			String conjunction, String filterString, String typeValue) {
+
+			_conjunction = conjunction;
+			_filterString = filterString;
+			_typeValue = typeValue;
+		}
+
+		private final String _conjunction;
+		private final String _filterString;
+		private final String _typeValue;
 
 	}
 

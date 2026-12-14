@@ -15,21 +15,16 @@ import com.liferay.portal.kernel.util.SubscriptionSender;
 public class MBDiscussionSubscriptionSender extends SubscriptionSender {
 
 	public MBDiscussionSubscriptionSender() {
+		this(false);
 	}
 
 	public MBDiscussionSubscriptionSender(
 		CommentGroupServiceConfiguration commentGroupServiceConfiguration) {
 
-		boolean discussionEmailCommentsAddedEnabled = false;
-
-		if (commentGroupServiceConfiguration != null) {
-			discussionEmailCommentsAddedEnabled =
-				commentGroupServiceConfiguration.
-					discussionEmailCommentsAddedEnabled();
-		}
-
-		_discussionEmailCommentsAddedEnabled =
-			discussionEmailCommentsAddedEnabled;
+		this(
+			(commentGroupServiceConfiguration != null) &&
+			commentGroupServiceConfiguration.
+				discussionEmailCommentsAddedEnabled());
 	}
 
 	@Override
@@ -39,6 +34,13 @@ public class MBDiscussionSubscriptionSender extends SubscriptionSender {
 		}
 	}
 
-	private boolean _discussionEmailCommentsAddedEnabled;
+	private MBDiscussionSubscriptionSender(
+		boolean discussionEmailCommentsAddedEnabled) {
+
+		_discussionEmailCommentsAddedEnabled =
+			discussionEmailCommentsAddedEnabled;
+	}
+
+	private final boolean _discussionEmailCommentsAddedEnabled;
 
 }

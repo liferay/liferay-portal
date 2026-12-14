@@ -20,43 +20,31 @@ public class LayoutsImporterResultEntry {
 	public static final int TYPE_ENTRY = 1;
 
 	public LayoutsImporterResultEntry(String name, int type, Status status) {
-		_name = name;
-		_type = type;
-		_status = status;
+		this(null, name, status, type, null);
 	}
 
 	public LayoutsImporterResultEntry(
 		String name, int type, Status status, ErrorMessage errorMessage) {
 
-		_name = name;
-		_type = type;
-		_status = status;
-		_errorMessage = errorMessage;
+		this(errorMessage, name, status, type, null);
 	}
 
 	public LayoutsImporterResultEntry(
 		String name, int type, Status status, String[] warningMessages) {
 
-		_name = name;
-		_type = type;
-		_status = status;
-		_warningMessages = warningMessages;
+		this(null, name, status, type, warningMessages);
 	}
 
 	public LayoutsImporterResultEntry(
 		String name, Status status, ErrorMessage errorMessage) {
 
-		_name = name;
-		_status = status;
-		_errorMessage = errorMessage;
+		this(errorMessage, name, status, TYPE_ENTRY, null);
 	}
 
 	public LayoutsImporterResultEntry(
 		String name, Status status, String[] warningMessages) {
 
-		_name = name;
-		_status = status;
-		_warningMessages = warningMessages;
+		this(null, name, status, TYPE_ENTRY, warningMessages);
 	}
 
 	public String getErrorMessage(Locale locale) {
@@ -115,10 +103,21 @@ public class LayoutsImporterResultEntry {
 
 	}
 
-	private ErrorMessage _errorMessage;
+	private LayoutsImporterResultEntry(
+		ErrorMessage errorMessage, String name, Status status, int type,
+		String[] warningMessages) {
+
+		_errorMessage = errorMessage;
+		_name = name;
+		_status = status;
+		_type = type;
+		_warningMessages = warningMessages;
+	}
+
+	private final ErrorMessage _errorMessage;
 	private final String _name;
 	private final Status _status;
-	private int _type = TYPE_ENTRY;
-	private String[] _warningMessages;
+	private final int _type;
+	private final String[] _warningMessages;
 
 }

@@ -26,7 +26,9 @@ public class OAuth2ConnectedApplicationsPortletDisplayContext
 		OAuth2Authorization oAuth2Authorization,
 		PortletRequest portletRequest) {
 
-		this(dlURLHelper, oAuth2ApplicationService, portletRequest);
+		super(
+			dlURLHelper, oAuth2ApplicationService, portletRequest,
+			(ThemeDisplay)portletRequest.getAttribute(WebKeys.THEME_DISPLAY));
 
 		_assignableScopes = assignableScopes;
 		_oAuth2Authorization = oAuth2Authorization;
@@ -37,9 +39,7 @@ public class OAuth2ConnectedApplicationsPortletDisplayContext
 		OAuth2ApplicationService oAuth2ApplicationService,
 		PortletRequest portletRequest) {
 
-		super(
-			dlURLHelper, oAuth2ApplicationService, portletRequest,
-			(ThemeDisplay)portletRequest.getAttribute(WebKeys.THEME_DISPLAY));
+		this(null, dlURLHelper, oAuth2ApplicationService, null, portletRequest);
 	}
 
 	public AssignableScopes getAssignableScopes() {
@@ -50,7 +50,7 @@ public class OAuth2ConnectedApplicationsPortletDisplayContext
 		return _oAuth2Authorization;
 	}
 
-	private AssignableScopes _assignableScopes;
-	private OAuth2Authorization _oAuth2Authorization;
+	private final AssignableScopes _assignableScopes;
+	private final OAuth2Authorization _oAuth2Authorization;
 
 }

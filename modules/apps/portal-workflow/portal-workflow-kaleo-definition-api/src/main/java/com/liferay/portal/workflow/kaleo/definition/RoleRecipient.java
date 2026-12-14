@@ -15,13 +15,7 @@ import java.util.Objects;
 public class RoleRecipient extends Recipient {
 
 	public RoleRecipient(long roleId, String roleType) {
-		super(RecipientType.ROLE);
-
-		_roleId = roleId;
-		_roleType = roleType;
-
-		_roleExternalReferenceCode = null;
-		_roleName = null;
+		this(null, roleId, null, roleType);
 	}
 
 	public RoleRecipient(
@@ -37,12 +31,7 @@ public class RoleRecipient extends Recipient {
 	}
 
 	public RoleRecipient(String roleName, String roleType) {
-		super(RecipientType.ROLE);
-
-		_roleName = roleName;
-		_roleType = roleType;
-
-		_roleExternalReferenceCode = null;
+		this(null, 0, roleName, roleType);
 	}
 
 	@Override
@@ -107,7 +96,7 @@ public class RoleRecipient extends Recipient {
 
 	private boolean _autoCreate;
 	private final String _roleExternalReferenceCode;
-	private long _roleId;
+	private final long _roleId;
 	private final String _roleName;
 	private final String _roleType;
 

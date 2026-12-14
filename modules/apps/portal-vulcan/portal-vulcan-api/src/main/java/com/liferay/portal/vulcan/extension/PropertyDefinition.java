@@ -41,13 +41,10 @@ public class PropertyDefinition {
 		String propertyDescription, String propertyName,
 		PropertyType propertyType, boolean required) {
 
-		_propertyDescription = propertyDescription;
-		_propertyName = propertyName;
-		_propertyType = propertyType;
-		_required = required;
-
-		_propertyClasses = _propertyTypeClasses.get(propertyType);
-		_propertyValidator = new DefaultPropertyValidator();
+		this(
+			_propertyTypeClasses.get(propertyType), null, null,
+			propertyDescription, propertyName, propertyType,
+			new DefaultPropertyValidator(), required);
 	}
 
 	public PropertyDefinition(
@@ -55,13 +52,10 @@ public class PropertyDefinition {
 		PropertyType propertyType, PropertyValidator propertyValidator,
 		boolean required) {
 
-		_propertyDescription = propertyDescription;
-		_propertyName = propertyName;
-		_propertyType = propertyType;
-		_propertyValidator = propertyValidator;
-		_required = required;
-
-		_propertyClasses = _propertyTypeClasses.get(propertyType);
+		this(
+			_propertyTypeClasses.get(propertyType), null, null,
+			propertyDescription, propertyName, propertyType, propertyValidator,
+			required);
 	}
 
 	public String getPropertyClassDescription() {
@@ -136,8 +130,8 @@ public class PropertyDefinition {
 			PropertyType.TEXT, SetUtil.fromArray(String.class)
 		).build();
 
-	private String _propertyClassDescription;
-	private String _propertyClassName;
+	private final String _propertyClassDescription;
+	private final String _propertyClassName;
 	private final Set<Class<?>> _propertyClasses;
 	private List<PropertyDefinition> _propertyDefinitions;
 	private final String _propertyDescription;

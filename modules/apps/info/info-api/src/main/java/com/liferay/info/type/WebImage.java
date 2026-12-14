@@ -23,12 +23,11 @@ import java.util.Locale;
 public class WebImage {
 
 	public WebImage(String url) {
-		_url = url;
+		this(url, null);
 	}
 
 	public WebImage(String url, InfoItemReference infoItemReference) {
-		this(url);
-
+		_url = url;
 		_infoItemReference = infoItemReference;
 	}
 
@@ -113,7 +112,7 @@ public class WebImage {
 	}
 
 	private InfoLocalizedValue<String> _altInfoLocalizedValue;
-	private InfoItemReference _infoItemReference;
+	private final InfoItemReference _infoItemReference;
 	private final String _url;
 
 }

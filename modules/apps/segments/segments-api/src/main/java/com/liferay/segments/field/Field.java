@@ -23,6 +23,7 @@ import java.util.List;
 public final class Field implements Comparable<Field>, Serializable {
 
 	public Field() {
+		this(null, null, null, null, null, null, null);
 	}
 
 	public Field(String name, String label, String type) {
@@ -40,15 +41,9 @@ public final class Field implements Comparable<Field>, Serializable {
 		String icon, String name, String label, String type,
 		List<Option> options, SelectEntity selectEntity) {
 
-		_icon = icon;
-		_name = name;
-		_label = label;
-		_type = type;
-		_options = options;
-		_selectEntity = selectEntity;
-
-		_collator = CollatorUtil.getInstance(
-			LocaleThreadLocal.getThemeDisplayLocale());
+		this(
+			CollatorUtil.getInstance(LocaleThreadLocal.getThemeDisplayLocale()),
+			icon, label, name, options, selectEntity, type);
 	}
 
 	@Override
@@ -83,6 +78,7 @@ public final class Field implements Comparable<Field>, Serializable {
 	public static final class Option implements Serializable {
 
 		public Option() {
+			this(null, null);
 		}
 
 		public Option(String label, String value) {
@@ -98,14 +94,15 @@ public final class Field implements Comparable<Field>, Serializable {
 			return _value;
 		}
 
-		private String _label;
-		private String _value;
+		private final String _label;
+		private final String _value;
 
 	}
 
 	public static final class SelectEntity implements Serializable {
 
 		public SelectEntity() {
+			this(null, null, null, false);
 		}
 
 		public SelectEntity(
@@ -133,19 +130,32 @@ public final class Field implements Comparable<Field>, Serializable {
 			return _multiple;
 		}
 
-		private String _id;
-		private boolean _multiple;
-		private String _title;
-		private String _uri;
+		private final String _id;
+		private final boolean _multiple;
+		private final String _title;
+		private final String _uri;
 
 	}
 
-	private Collator _collator;
-	private String _icon;
-	private String _label;
-	private String _name;
-	private List<Option> _options;
-	private SelectEntity _selectEntity;
-	private String _type;
+	private Field(
+		Collator collator, String icon, String label, String name,
+		List<Option> options, SelectEntity selectEntity, String type) {
+
+		_collator = collator;
+		_icon = icon;
+		_label = label;
+		_name = name;
+		_options = options;
+		_selectEntity = selectEntity;
+		_type = type;
+	}
+
+	private final Collator _collator;
+	private final String _icon;
+	private final String _label;
+	private final String _name;
+	private final List<Option> _options;
+	private final SelectEntity _selectEntity;
+	private final String _type;
 
 }
