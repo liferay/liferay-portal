@@ -157,6 +157,9 @@ public class WorkflowInstancePortletTabTest {
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 			new MockLiferayPortletRenderRequest();
 
+		mockLiferayPortletRenderRequest.addParameter(
+			"workflowInstanceId", String.valueOf(workflowInstanceId));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -169,9 +172,6 @@ public class WorkflowInstancePortletTabTest {
 
 		mockLiferayPortletRenderRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletRenderRequest.addParameter(
-			"workflowInstanceId", String.valueOf(workflowInstanceId));
 
 		_workflowPortletTab.prepareRender(
 			mockLiferayPortletRenderRequest,

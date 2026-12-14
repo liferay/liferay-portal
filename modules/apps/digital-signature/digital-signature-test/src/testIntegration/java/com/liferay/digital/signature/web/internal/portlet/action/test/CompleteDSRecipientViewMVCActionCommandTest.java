@@ -221,6 +221,10 @@ public class CompleteDSRecipientViewMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
+		mockLiferayPortletActionRequest.addParameter("backURL", backURL);
+		mockLiferayPortletActionRequest.addParameter(
+			"dsRequestId", String.valueOf(dsRequestId));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -232,10 +236,6 @@ public class CompleteDSRecipientViewMVCActionCommandTest {
 
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletActionRequest.addParameter("backURL", backURL);
-		mockLiferayPortletActionRequest.addParameter(
-			"dsRequestId", String.valueOf(dsRequestId));
 
 		return mockLiferayPortletActionRequest;
 	}

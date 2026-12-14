@@ -68,12 +68,12 @@ public class UpdateDataEngineDefaultValuesMVCActionCommandTest {
 
 		MockActionRequest mockActionRequest = new MockActionRequest();
 
-		mockActionRequest.setAttribute(
-			PortletServlet.PORTLET_SERVLET_REQUEST,
-			new MockHttpServletRequest());
 		mockActionRequest.addParameter(
 			ActionRequest.ACTION_NAME,
 			"/journal/add_data_engine_default_values");
+		mockActionRequest.setAttribute(
+			PortletServlet.PORTLET_SERVLET_REQUEST,
+			new MockHttpServletRequest());
 
 		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
 			_group.getGroupId(), JournalArticle.class.getName());

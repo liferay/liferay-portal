@@ -306,6 +306,10 @@ public class ResendDSRequestMVCResourceCommandTest {
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest();
 
+		mockLiferayResourceRequest.addParameter(
+			"commerceOrderAttachmentId",
+			String.valueOf(commerceOrderAttachmentId));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -317,10 +321,6 @@ public class ResendDSRequestMVCResourceCommandTest {
 
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayResourceRequest.addParameter(
-			"commerceOrderAttachmentId",
-			String.valueOf(commerceOrderAttachmentId));
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();

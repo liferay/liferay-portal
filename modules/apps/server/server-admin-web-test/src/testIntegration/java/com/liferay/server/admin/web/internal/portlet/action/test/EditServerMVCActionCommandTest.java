@@ -552,6 +552,8 @@ public class EditServerMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
+		mockLiferayPortletActionRequest.addParameter(Constants.CMD, cmd);
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setLayout(
@@ -568,7 +570,6 @@ public class EditServerMVCActionCommandTest {
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
-		mockLiferayPortletActionRequest.addParameter(Constants.CMD, cmd);
 		mockLiferayPortletActionRequest.setMethod(HttpMethods.POST);
 
 		MockLiferayPortletActionResponse mockLiferayPortletActionResponse =

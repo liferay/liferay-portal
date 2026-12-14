@@ -207,12 +207,12 @@ public class GetFormReportDataMVCResourceCommandTest {
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest();
 
+		mockLiferayResourceRequest.addParameter(
+			"formInstanceId", String.valueOf(formInstanceId));
 		mockLiferayResourceRequest.setAttribute(
 			JavaConstants.JAKARTA_PORTLET_CONFIG, _getLiferayPortletConfig());
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _getThemeDisplay(signedIn));
-		mockLiferayResourceRequest.addParameter(
-			"formInstanceId", String.valueOf(formInstanceId));
 
 		return mockLiferayResourceRequest;
 	}

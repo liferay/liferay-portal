@@ -223,6 +223,9 @@ public class DeleteWorkflowInstanceMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
+		mockLiferayPortletActionRequest.addParameter(
+			"workflowInstanceId", String.valueOf(workflowInstanceId));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -237,9 +240,6 @@ public class DeleteWorkflowInstanceMVCActionCommandTest {
 				_portletLocalService.getPortletById(portletId), null));
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletActionRequest.addParameter(
-			"workflowInstanceId", String.valueOf(workflowInstanceId));
 
 		_mvcActionCommand.processAction(
 			mockLiferayPortletActionRequest,

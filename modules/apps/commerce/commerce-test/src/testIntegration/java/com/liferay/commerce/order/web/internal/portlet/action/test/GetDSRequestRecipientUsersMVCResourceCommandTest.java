@@ -200,6 +200,10 @@ public class GetDSRequestRecipientUsersMVCResourceCommandTest {
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest();
 
+		mockLiferayResourceRequest.addParameter(
+			"commerceOrderId", String.valueOf(commerceOrderId));
+		mockLiferayResourceRequest.addParameter("keywords", keywords);
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -211,10 +215,6 @@ public class GetDSRequestRecipientUsersMVCResourceCommandTest {
 
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayResourceRequest.addParameter(
-			"commerceOrderId", String.valueOf(commerceOrderId));
-		mockLiferayResourceRequest.addParameter("keywords", keywords);
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();

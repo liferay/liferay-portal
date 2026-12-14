@@ -436,6 +436,12 @@ public class AddDSRequestMVCResourceCommandTest {
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest();
 
+		mockLiferayResourceRequest.addParameter(
+			"commerceOrderAttachmentId",
+			String.valueOf(commerceOrderAttachmentId));
+		mockLiferayResourceRequest.addParameter(
+			"expireAfter", String.valueOf(expireAfter));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -447,12 +453,6 @@ public class AddDSRequestMVCResourceCommandTest {
 
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayResourceRequest.addParameter(
-			"commerceOrderAttachmentId",
-			String.valueOf(commerceOrderAttachmentId));
-		mockLiferayResourceRequest.addParameter(
-			"expireAfter", String.valueOf(expireAfter));
 
 		for (long recipientUserId : recipientUserIds) {
 			mockLiferayResourceRequest.addParameter(

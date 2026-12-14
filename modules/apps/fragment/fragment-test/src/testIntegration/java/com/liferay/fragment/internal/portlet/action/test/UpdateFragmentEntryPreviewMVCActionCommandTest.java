@@ -95,6 +95,9 @@ public class UpdateFragmentEntryPreviewMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
+		mockLiferayPortletActionRequest.addParameter(
+			"fileEntryId", String.valueOf(fileEntryId));
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -106,9 +109,6 @@ public class UpdateFragmentEntryPreviewMVCActionCommandTest {
 
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletActionRequest.addParameter(
-			"fileEntryId", String.valueOf(fileEntryId));
 
 		return mockLiferayPortletActionRequest;
 	}
