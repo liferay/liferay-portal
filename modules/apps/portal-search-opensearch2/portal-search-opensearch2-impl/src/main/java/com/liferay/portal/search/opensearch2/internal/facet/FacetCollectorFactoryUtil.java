@@ -20,9 +20,11 @@ import org.opensearch.client.util.TaggedUnionUtils;
  * @author André de Oliveira
  * @author Petteri Karttunen
  */
-public class FacetCollectorFactory {
+public class FacetCollectorFactoryUtil {
 
-	public FacetCollector getFacetCollector(Aggregate aggregate, String name) {
+	public static FacetCollector getFacetCollector(
+		Aggregate aggregate, String name) {
+
 		Object object = TaggedUnionUtils.get(aggregate, aggregate._kind());
 
 		if (object instanceof DateRangeAggregate) {

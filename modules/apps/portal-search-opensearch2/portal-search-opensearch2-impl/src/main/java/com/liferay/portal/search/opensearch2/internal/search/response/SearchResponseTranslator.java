@@ -26,7 +26,7 @@ import com.liferay.portal.search.groupby.GroupByRequest;
 import com.liferay.portal.search.groupby.GroupByResponse;
 import com.liferay.portal.search.legacy.stats.StatsRequestBuilderFactory;
 import com.liferay.portal.search.legacy.stats.StatsResultsTranslator;
-import com.liferay.portal.search.opensearch2.internal.facet.FacetCollectorFactory;
+import com.liferay.portal.search.opensearch2.internal.facet.FacetCollectorFactoryUtil;
 import com.liferay.portal.search.opensearch2.internal.facet.FacetUtil;
 import com.liferay.portal.search.opensearch2.internal.groupby.GroupByTranslator;
 import com.liferay.portal.search.opensearch2.internal.legacy.hits.HitDocumentTranslator;
@@ -175,10 +175,7 @@ public class SearchResponseTranslator {
 	private FacetCollector _getFacetCollector(
 		Map<String, Aggregate> aggregations, Facet facet) {
 
-		FacetCollectorFactory facetCollectorFactory =
-			new FacetCollectorFactory();
-
-		return facetCollectorFactory.getFacetCollector(
+		return FacetCollectorFactoryUtil.getFacetCollector(
 			aggregations.get(FacetUtil.getAggregationName(facet)),
 			FacetUtil.getAggregationName(facet));
 	}
