@@ -2524,17 +2524,6 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	@Override
-	public void updateAsset(
-			long userId, ObjectEntry objectEntry, long[] assetCategoryIds,
-			String[] assetTagNames, long[] assetLinkEntryIds, Double priority)
-		throws PortalException {
-
-		_updateAsset(
-			userId, objectEntry, assetCategoryIds, assetTagNames,
-			assetLinkEntryIds, priority, null);
-	}
-
-	@Override
 	public void updateLatestRootObjectEntryVersion(
 			long userId, long objectEntryId)
 		throws PortalException {
