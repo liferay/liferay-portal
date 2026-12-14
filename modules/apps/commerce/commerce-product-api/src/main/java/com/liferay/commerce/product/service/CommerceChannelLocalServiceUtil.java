@@ -375,14 +375,6 @@ public class CommerceChannelLocalServiceUtil {
 		return getService().getCommerceChannels(companyId);
 	}
 
-	public static List<CommerceChannel> getCommerceChannels(
-			long companyId, String keywords, int start, int end)
-		throws PortalException {
-
-		return getService().getCommerceChannels(
-			companyId, keywords, start, end);
-	}
-
 	public static List<CommerceChannel> getCommerceChannelsByAccountEntryId(
 		long accountEntryId) {
 
@@ -396,12 +388,6 @@ public class CommerceChannelLocalServiceUtil {
 	 */
 	public static int getCommerceChannelsCount() {
 		return getService().getCommerceChannelsCount();
-	}
-
-	public static int getCommerceChannelsCount(long companyId, String keywords)
-		throws PortalException {
-
-		return getService().getCommerceChannelsCount(companyId, keywords);
 	}
 
 	public static List<CommerceChannel> getEligibleCommerceChannels(
@@ -523,4 +509,4 @@ public class CommerceChannelLocalServiceUtil {
 			CommerceChannelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1363936458
+// LIFERAY-SERVICE-BUILDER-HASH:1022336291

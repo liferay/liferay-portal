@@ -318,11 +318,6 @@ public interface CommerceChannelLocalService
 	public List<CommerceChannel> getCommerceChannels(long companyId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CommerceChannel> getCommerceChannels(
-			long companyId, String keywords, int start, int end)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannel> getCommerceChannelsByAccountEntryId(
 		long accountEntryId);
 
@@ -333,10 +328,6 @@ public interface CommerceChannelLocalService
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCommerceChannelsCount();
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCommerceChannelsCount(long companyId, String keywords)
-		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<CommerceChannel> getEligibleCommerceChannels(
@@ -426,4 +417,4 @@ public interface CommerceChannelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:100986067
+// LIFERAY-SERVICE-BUILDER-HASH:-1881060100

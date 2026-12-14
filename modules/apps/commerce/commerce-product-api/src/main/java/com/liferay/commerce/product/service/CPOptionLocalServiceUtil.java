@@ -263,14 +263,6 @@ public class CPOptionLocalServiceUtil {
 		return getService().fetchCPOptionByUuidAndCompanyId(uuid, companyId);
 	}
 
-	public static List<CPOption> findCPOptionByCompanyId(
-		long companyId, int start, int end,
-		OrderByComparator<CPOption> orderByComparator) {
-
-		return getService().findCPOptionByCompanyId(
-			companyId, start, end, orderByComparator);
-	}
-
 	public static com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery
 		getActionableDynamicQuery() {
 
@@ -443,4 +435,4 @@ public class CPOptionLocalServiceUtil {
 			CPOptionLocalServiceUtil.class, CPOptionLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:512829781
+// LIFERAY-SERVICE-BUILDER-HASH:1954681548

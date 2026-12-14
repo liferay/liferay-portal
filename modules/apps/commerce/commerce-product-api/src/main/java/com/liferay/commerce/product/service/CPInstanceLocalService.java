@@ -487,12 +487,6 @@ public interface CPInstanceLocalService
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CPInstance> searchCPInstances(
-			long companyId, String keywords, int status, int start, int end,
-			Sort sort)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BaseModelSearchResult<CPInstance> searchCPInstances(
 			long companyId, String cpInstanceUuid, long cProductId,
 			String keywords, int status, int start, int end, Sort sort)
 		throws PortalException;
@@ -591,4 +585,4 @@ public interface CPInstanceLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:249422484
+// LIFERAY-SERVICE-BUILDER-HASH:-299914010

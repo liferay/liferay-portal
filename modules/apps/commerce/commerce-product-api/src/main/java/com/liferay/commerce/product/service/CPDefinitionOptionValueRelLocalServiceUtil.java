@@ -152,13 +152,6 @@ public class CPDefinitionOptionValueRelLocalServiceUtil {
 			CPDefinitionOptionValueRelId);
 	}
 
-	public static void deleteCPDefinitionOptionValueRels(
-			long cpDefinitionOptionRelId)
-		throws PortalException {
-
-		getService().deleteCPDefinitionOptionValueRels(cpDefinitionOptionRelId);
-	}
-
 	/**
 	 * @throws PortalException
 	 */
@@ -305,16 +298,6 @@ public class CPDefinitionOptionValueRelLocalServiceUtil {
 
 		return getService().fetchPreselectedCPDefinitionOptionValueRel(
 			cpDefinitionOptionRelId);
-	}
-
-	public static List<CPDefinitionOptionValueRel>
-		filterByCPInstanceOptionValueRels(
-			List<CPDefinitionOptionValueRel> cpDefinitionOptionValueRels,
-			List<com.liferay.commerce.product.model.CPInstanceOptionValueRel>
-				cpInstanceOptionValueRels) {
-
-		return getService().filterByCPInstanceOptionValueRels(
-			cpDefinitionOptionValueRels, cpInstanceOptionValueRels);
 	}
 
 	public static com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery
@@ -654,4 +637,4 @@ public class CPDefinitionOptionValueRelLocalServiceUtil {
 			CPDefinitionOptionValueRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-660542759
+// LIFERAY-SERVICE-BUILDER-HASH:1444717325

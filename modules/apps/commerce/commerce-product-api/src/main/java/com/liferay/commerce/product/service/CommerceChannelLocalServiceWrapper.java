@@ -420,15 +420,6 @@ public class CommerceChannelLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.List<CommerceChannel> getCommerceChannels(
-			long companyId, String keywords, int start, int end)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _commerceChannelLocalService.getCommerceChannels(
-			companyId, keywords, start, end);
-	}
-
-	@Override
 	public java.util.List<CommerceChannel> getCommerceChannelsByAccountEntryId(
 		long accountEntryId) {
 
@@ -444,14 +435,6 @@ public class CommerceChannelLocalServiceWrapper
 	@Override
 	public int getCommerceChannelsCount() {
 		return _commerceChannelLocalService.getCommerceChannelsCount();
-	}
-
-	@Override
-	public int getCommerceChannelsCount(long companyId, String keywords)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _commerceChannelLocalService.getCommerceChannelsCount(
-			companyId, keywords);
 	}
 
 	@Override
@@ -620,4 +603,4 @@ public class CommerceChannelLocalServiceWrapper
 	private CommerceChannelLocalService _commerceChannelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-992223687
+// LIFERAY-SERVICE-BUILDER-HASH:-1543272144

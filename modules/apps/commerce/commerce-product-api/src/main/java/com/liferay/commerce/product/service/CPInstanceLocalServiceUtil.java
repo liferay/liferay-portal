@@ -636,16 +636,6 @@ public class CPInstanceLocalServiceUtil {
 
 	public static com.liferay.portal.kernel.search.BaseModelSearchResult
 		<CPInstance> searchCPInstances(
-				long companyId, String keywords, int status, int start, int end,
-				com.liferay.portal.kernel.search.Sort sort)
-			throws PortalException {
-
-		return getService().searchCPInstances(
-			companyId, keywords, status, start, end, sort);
-	}
-
-	public static com.liferay.portal.kernel.search.BaseModelSearchResult
-		<CPInstance> searchCPInstances(
 				long companyId, String cpInstanceUuid, long cProductId,
 				String keywords, int status, int start, int end,
 				com.liferay.portal.kernel.search.Sort sort)
@@ -798,4 +788,4 @@ public class CPInstanceLocalServiceUtil {
 			CPInstanceLocalServiceUtil.class, CPInstanceLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-538107981
+// LIFERAY-SERVICE-BUILDER-HASH:829629392

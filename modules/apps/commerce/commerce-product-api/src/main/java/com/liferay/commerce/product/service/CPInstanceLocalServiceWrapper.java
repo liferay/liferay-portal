@@ -706,17 +706,6 @@ public class CPInstanceLocalServiceWrapper
 	@Override
 	public com.liferay.portal.kernel.search.BaseModelSearchResult<CPInstance>
 			searchCPInstances(
-				long companyId, String keywords, int status, int start, int end,
-				com.liferay.portal.kernel.search.Sort sort)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _cpInstanceLocalService.searchCPInstances(
-			companyId, keywords, status, start, end, sort);
-	}
-
-	@Override
-	public com.liferay.portal.kernel.search.BaseModelSearchResult<CPInstance>
-			searchCPInstances(
 				long companyId, String cpInstanceUuid, long cProductId,
 				String keywords, int status, int start, int end,
 				com.liferay.portal.kernel.search.Sort sort)
@@ -909,4 +898,4 @@ public class CPInstanceLocalServiceWrapper
 	private CPInstanceLocalService _cpInstanceLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:210732494
+// LIFERAY-SERVICE-BUILDER-HASH:537926267

@@ -367,11 +367,6 @@ public interface CPDefinitionOptionRelLocalService
 	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels(
 		long cpDefinitionId, int start, int end);
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CPDefinitionOptionRel> getCPDefinitionOptionRels(
-		long cpDefinitionId, int start, int end,
-		OrderByComparator<CPDefinitionOptionRel> orderByComparator);
-
 	/**
 	 * Returns all the cp definition option rels matching the UUID and company.
 	 *
@@ -416,10 +411,6 @@ public interface CPDefinitionOptionRelLocalService
 		long cpDefinitionId, boolean skuContributor);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<CPDefinitionOptionRel> getCPOptionCPDefinitionOptionRels(
-		long cpOptionId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext);
 
@@ -447,10 +438,6 @@ public interface CPDefinitionOptionRelLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public PersistedModel getPersistedModel(Serializable primaryKeyObj)
 		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public boolean hasCPDefinitionPriceContributorCPDefinitionOptionRels(
-		long cpDefinitionId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public boolean hasCPDefinitionRequiredCPDefinitionOptionRels(
@@ -527,4 +514,4 @@ public interface CPDefinitionOptionRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:755328144
+// LIFERAY-SERVICE-BUILDER-HASH:-176977264

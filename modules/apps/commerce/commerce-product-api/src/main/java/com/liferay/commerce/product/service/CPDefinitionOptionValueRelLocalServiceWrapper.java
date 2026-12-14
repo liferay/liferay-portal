@@ -162,14 +162,6 @@ public class CPDefinitionOptionValueRelLocalServiceWrapper
 			deleteCPDefinitionOptionValueRel(CPDefinitionOptionValueRelId);
 	}
 
-	@Override
-	public void deleteCPDefinitionOptionValueRels(long cpDefinitionOptionRelId)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_cpDefinitionOptionValueRelLocalService.
-			deleteCPDefinitionOptionValueRels(cpDefinitionOptionRelId);
-	}
-
 	/**
 	 * @throws PortalException
 	 */
@@ -345,20 +337,6 @@ public class CPDefinitionOptionValueRelLocalServiceWrapper
 
 		return _cpDefinitionOptionValueRelLocalService.
 			fetchPreselectedCPDefinitionOptionValueRel(cpDefinitionOptionRelId);
-	}
-
-	@Override
-	public java.util.List<CPDefinitionOptionValueRel>
-		filterByCPInstanceOptionValueRels(
-			java.util.List<CPDefinitionOptionValueRel>
-				cpDefinitionOptionValueRels,
-			java.util.List
-				<com.liferay.commerce.product.model.CPInstanceOptionValueRel>
-					cpInstanceOptionValueRels) {
-
-		return _cpDefinitionOptionValueRelLocalService.
-			filterByCPInstanceOptionValueRels(
-				cpDefinitionOptionValueRels, cpInstanceOptionValueRels);
 	}
 
 	@Override
@@ -783,4 +761,4 @@ public class CPDefinitionOptionValueRelLocalServiceWrapper
 		_cpDefinitionOptionValueRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1370981221
+// LIFERAY-SERVICE-BUILDER-HASH:905098565

@@ -6,7 +6,6 @@
 package com.liferay.commerce.product.service;
 
 import com.liferay.commerce.product.model.CPDefinitionOptionValueRel;
-import com.liferay.commerce.product.model.CPInstanceOptionValueRel;
 import com.liferay.commerce.product.model.CPOptionValue;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.petra.function.UnsafeFunction;
@@ -158,9 +157,6 @@ public interface CPDefinitionOptionValueRelLocalService
 			long CPDefinitionOptionValueRelId)
 		throws PortalException;
 
-	public void deleteCPDefinitionOptionValueRels(long cpDefinitionOptionRelId)
-		throws PortalException;
-
 	/**
 	 * @throws PortalException
 	 */
@@ -273,10 +269,6 @@ public interface CPDefinitionOptionValueRelLocalService
 	public CPDefinitionOptionValueRel
 		fetchPreselectedCPDefinitionOptionValueRel(
 			long cpDefinitionOptionRelId);
-
-	public List<CPDefinitionOptionValueRel> filterByCPInstanceOptionValueRels(
-		List<CPDefinitionOptionValueRel> cpDefinitionOptionValueRels,
-		List<CPInstanceOptionValueRel> cpInstanceOptionValueRels);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ActionableDynamicQuery getActionableDynamicQuery();
@@ -509,4 +501,4 @@ public interface CPDefinitionOptionValueRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1378980399
+// LIFERAY-SERVICE-BUILDER-HASH:-873651830
