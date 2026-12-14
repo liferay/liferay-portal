@@ -583,7 +583,9 @@ public class RolesAdminPortlet extends MVCPortlet {
 
 		String mvcPath = ParamUtil.getString(portletRequest, "mvcPath");
 
-		if (Objects.equals(mvcPath, "/edit_role_assignments.jsp")) {
+		if (Objects.equals(mvcPath, "/edit_role_assignments.jsp") ||
+			Objects.equals(mvcPath, "/select_assignees.jsp")) {
+
 			RolePermissionUtil.check(
 				themeDisplay.getPermissionChecker(), roleId,
 				ActionKeys.ASSIGN_MEMBERS);
