@@ -15,6 +15,7 @@ import com.liferay.portal.transaction.TransactionsUtil;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import java.util.Map;
@@ -34,10 +35,21 @@ public class AopInvocationHandler implements InvocationHandler {
 	public Object invoke(Object proxy, Method method, Object[] arguments)
 		throws Throwable {
 
-		AopMethodInvocation aopMethodInvocation = _getAopMethodInvocation(
-			method);
+		if (TransactionsUtil.isEnabled()) {
+			AopMethodInvocation aopMethodInvocation = _getAopMethodInvocation(
+				method);
 
-		return aopMethodInvocation.proceed(arguments);
+			return aopMethodInvocation.proceed(arguments);
+		}
+
+		method.setAccessible(true);
+
+		try {
+			return method.invoke(_target, arguments);
+		}
+		catch (InvocationTargetException invocationTargetException) {
+			throw invocationTargetException.getTargetException();
+		}
 	}
 
 	public synchronized void setTarget(Object target) {
@@ -119,31 +131,27 @@ public class AopInvocationHandler implements InvocationHandler {
 	}
 
 	private AopMethodInvocation _getAopMethodInvocation(Method method) {
-		if (TransactionsUtil.isEnabled()) {
-			Map<Method, AopMethodInvocation> aopMethodInvocations =
-				_aopMethodInvocations;
+		Map<Method, AopMethodInvocation> aopMethodInvocations =
+			_aopMethodInvocations;
 
-			AopMethodInvocation aopMethodInvocation = aopMethodInvocations.get(
-				method);
+		AopMethodInvocation aopMethodInvocation = aopMethodInvocations.get(
+			method);
 
-			if (aopMethodInvocation == null) {
-				synchronized (method) {
-					aopMethodInvocation = aopMethodInvocations.get(method);
+		if (aopMethodInvocation == null) {
+			synchronized (method) {
+				aopMethodInvocation = aopMethodInvocations.get(method);
 
-					if (aopMethodInvocation == null) {
-						aopMethodInvocation = _createAopMethodInvocation(
-							_target, method, _chainableMethodAdvices,
-							_transactionInterceptor);
+				if (aopMethodInvocation == null) {
+					aopMethodInvocation = _createAopMethodInvocation(
+						_target, method, _chainableMethodAdvices,
+						_transactionInterceptor);
 
-						aopMethodInvocations.put(method, aopMethodInvocation);
-					}
+					aopMethodInvocations.put(method, aopMethodInvocation);
 				}
 			}
-
-			return aopMethodInvocation;
 		}
 
-		return new AopMethodInvocationImpl(_target, method, null, null, null);
+		return aopMethodInvocation;
 	}
 
 	private volatile Map<Method, AopMethodInvocation> _aopMethodInvocations =
