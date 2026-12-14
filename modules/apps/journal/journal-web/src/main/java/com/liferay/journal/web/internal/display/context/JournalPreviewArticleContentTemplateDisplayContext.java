@@ -11,12 +11,14 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalArticleDisplay;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
+import com.liferay.journal.web.internal.security.permission.resource.JournalArticlePermission;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -50,8 +52,7 @@ public class JournalPreviewArticleContentTemplateDisplayContext {
 			return _articleDisplay;
 		}
 
-		JournalArticle article = JournalArticleLocalServiceUtil.fetchArticle(
-			getGroupId(), getArticleId(), getVersion());
+		JournalArticle article = _getArticle();
 
 		if (article == null) {
 			return _articleDisplay;
@@ -124,8 +125,7 @@ public class JournalPreviewArticleContentTemplateDisplayContext {
 	}
 
 	public List<DDMTemplate> getDDMTemplates() throws PortalException {
-		JournalArticle article = JournalArticleLocalServiceUtil.fetchArticle(
-			getGroupId(), getArticleId(), getVersion());
+		JournalArticle article = _getArticle();
 
 		if (article == null) {
 			return Collections.emptyList();
@@ -221,6 +221,21 @@ public class JournalPreviewArticleContentTemplateDisplayContext {
 		_version = ParamUtil.getDouble(_renderRequest, "version");
 
 		return _version;
+	}
+
+	private JournalArticle _getArticle() throws PortalException {
+		JournalArticle article = JournalArticleLocalServiceUtil.fetchArticle(
+			getGroupId(), getArticleId(), getVersion());
+
+		if ((article == null) ||
+			!JournalArticlePermission.contains(
+				_themeDisplay.getPermissionChecker(), article,
+				ActionKeys.VIEW)) {
+
+			return null;
+		}
+
+		return article;
 	}
 
 	private JournalArticleDisplay _articleDisplay;
