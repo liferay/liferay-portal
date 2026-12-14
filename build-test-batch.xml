@@ -3871,7 +3871,7 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 									<local name="playwright.test.command" />
 
-									<condition else="npx playwright test" property="playwright.test.command" value="./test.sh">
+									<condition else="npx playwright test" property="playwright.test.command" value="NODE_PATH=$PWD/node_modules npx playwright test">
 										<isset property="playwright.workspace.test" />
 									</condition>
 
