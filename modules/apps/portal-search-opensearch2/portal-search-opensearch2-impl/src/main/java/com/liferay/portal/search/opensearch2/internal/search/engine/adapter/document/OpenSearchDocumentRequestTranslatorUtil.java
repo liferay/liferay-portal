@@ -10,7 +10,7 @@ import com.liferay.portal.search.engine.adapter.document.DeleteDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.GetDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.UpdateDocumentRequest;
-import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslator;
+import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 
 import java.util.Collections;
 
@@ -97,7 +97,8 @@ public class OpenSearchDocumentRequestTranslatorUtil {
 
 		if (updateDocumentRequest.getScript() != null) {
 			builder.script(
-				_scriptTranslator.translate(updateDocumentRequest.getScript()));
+				ScriptTranslatorUtil.translate(
+					updateDocumentRequest.getScript()));
 		}
 		else {
 			builder.doc(
@@ -113,8 +114,5 @@ public class OpenSearchDocumentRequestTranslatorUtil {
 
 		return builder.build();
 	}
-
-	private static final ScriptTranslator _scriptTranslator =
-		new ScriptTranslator();
 
 }

@@ -10,7 +10,7 @@ import com.liferay.portal.search.engine.adapter.document.UpdateByQueryDocumentRe
 import com.liferay.portal.search.engine.adapter.document.UpdateByQueryDocumentResponse;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 import com.liferay.portal.search.opensearch2.internal.legacy.query.OpenSearchQueryVisitor;
-import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslator;
+import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.script.Script;
 import com.liferay.portal.search.script.ScriptBuilder;
 import com.liferay.portal.search.script.ScriptType;
@@ -84,7 +84,7 @@ public class UpdateByQueryDocumentRequestExecutor {
 		Script script = _getScript(updateByQueryDocumentRequest);
 
 		if (script != null) {
-			builder.script(_scriptTranslator.translate(script));
+			builder.script(ScriptTranslatorUtil.translate(script));
 		}
 
 		return builder.build();
@@ -149,6 +149,5 @@ public class UpdateByQueryDocumentRequestExecutor {
 	}
 
 	private final OpenSearchConnectionManager _openSearchConnectionManager;
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }

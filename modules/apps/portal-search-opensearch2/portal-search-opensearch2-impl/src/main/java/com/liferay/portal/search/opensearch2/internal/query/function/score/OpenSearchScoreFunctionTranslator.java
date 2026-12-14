@@ -5,7 +5,7 @@
 
 package com.liferay.portal.search.opensearch2.internal.query.function.score;
 
-import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslator;
+import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.SetterUtil;
 import com.liferay.portal.search.query.MultiValueMode;
 import com.liferay.portal.search.query.function.score.ExponentialDecayScoreFunction;
@@ -232,7 +232,7 @@ public class OpenSearchScoreFunctionTranslator
 				FunctionScoreBuilders.scriptScore();
 
 		scriptScoreFunctionBuilder.script(
-			_scriptTranslator.translate(scriptScoreFunction.getScript()));
+			ScriptTranslatorUtil.translate(scriptScoreFunction.getScript()));
 
 		SetterUtil.setNotNullFloatAsDouble(
 			scriptScoreFunctionBuilder::weight,
@@ -313,7 +313,5 @@ public class OpenSearchScoreFunctionTranslator
 		throw new IllegalArgumentException(
 			"Invalid multi value mode " + multiValueMode);
 	}
-
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }

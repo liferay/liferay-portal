@@ -20,9 +20,9 @@ import org.opensearch.client.opensearch._types.StoredScriptId;
  * @author Michael C. Han
  * @author Petteri Karttunen
  */
-public class ScriptTranslator {
+public class ScriptTranslatorUtil {
 
-	public org.opensearch.client.opensearch._types.Script translate(
+	public static org.opensearch.client.opensearch._types.Script translate(
 		Script script) {
 
 		ScriptType scriptType = script.getScriptType();
@@ -64,7 +64,9 @@ public class ScriptTranslator {
 		throw new IllegalArgumentException("Invalid script type " + scriptType);
 	}
 
-	private Map<String, JsonData> _translateParams(Map<String, Object> params) {
+	private static Map<String, JsonData> _translateParams(
+		Map<String, Object> params) {
+
 		Map<String, JsonData> jsonDatas = new HashMap<>();
 
 		MapUtil.isNotEmptyForEach(

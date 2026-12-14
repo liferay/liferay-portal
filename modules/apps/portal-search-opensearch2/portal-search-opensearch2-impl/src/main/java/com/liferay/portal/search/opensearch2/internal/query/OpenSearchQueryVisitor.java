@@ -19,7 +19,7 @@ import com.liferay.portal.search.geolocation.GeoDistance;
 import com.liferay.portal.search.geolocation.Shape;
 import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslator;
 import com.liferay.portal.search.opensearch2.internal.query.function.score.OpenSearchScoreFunctionTranslator;
-import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslator;
+import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.ConversionUtil;
 import com.liferay.portal.search.opensearch2.internal.util.QueryUtil;
 import com.liferay.portal.search.opensearch2.internal.util.SetterUtil;
@@ -847,7 +847,7 @@ public class OpenSearchQueryVisitor implements QueryVisitor<QueryVariant> {
 
 		SetterUtil.setNotNullFloat(builder::boost, scriptQuery.getBoost());
 
-		builder.script(_scriptTranslator.translate(scriptQuery.getScript()));
+		builder.script(ScriptTranslatorUtil.translate(scriptQuery.getScript()));
 
 		return builder.build();
 	}
@@ -1369,6 +1369,5 @@ public class OpenSearchQueryVisitor implements QueryVisitor<QueryVariant> {
 	private final OpenSearchScoreFunctionTranslator
 		_openSearchScoreFunctionTranslator =
 			new OpenSearchScoreFunctionTranslator();
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }

@@ -53,7 +53,7 @@ import com.liferay.portal.search.aggregation.pipeline.PipelineAggregation;
 import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslator;
 import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslator;
 import com.liferay.portal.search.opensearch2.internal.query.OpenSearchQueryVisitor;
-import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslator;
+import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.sort.OpenSearchSortFieldTranslator;
 import com.liferay.portal.search.opensearch2.internal.util.ConversionUtil;
 import com.liferay.portal.search.opensearch2.internal.util.OpenSearchStringUtil;
@@ -1365,7 +1365,8 @@ public class OpenSearchAggregationVisitor
 						openSearchScriptField.ignoreFailure(
 							scriptField.isIgnoreFailure()
 						).script(
-							scriptTranslator.translate(scriptField.getScript())
+							ScriptTranslatorUtil.translate(
+								scriptField.getScript())
 						))));
 
 		SetterUtil.setNotNullInteger(
@@ -1571,8 +1572,6 @@ public class OpenSearchAggregationVisitor
 		throw new IllegalArgumentException("Invalid value type " + valueType);
 	}
 
-	protected final ScriptTranslator scriptTranslator = new ScriptTranslator();
-
 	private OpenSearchAggregationVisitor() {
 	}
 
@@ -1609,7 +1608,7 @@ public class OpenSearchAggregationVisitor
 		}
 
 		if (script != null) {
-			builder.script(scriptTranslator.translate(script));
+			builder.script(ScriptTranslatorUtil.translate(script));
 		}
 
 		return builder.build();
@@ -1761,7 +1760,7 @@ public class OpenSearchAggregationVisitor
 
 		return ScriptedHeuristic.of(
 			scriptedHeuristic -> scriptedHeuristic.script(
-				scriptTranslator.translate(
+				ScriptTranslatorUtil.translate(
 					scriptSignificanceHeuristic.getScript())));
 	}
 

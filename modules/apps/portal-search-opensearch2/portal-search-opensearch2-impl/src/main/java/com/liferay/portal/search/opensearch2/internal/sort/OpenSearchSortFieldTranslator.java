@@ -8,7 +8,7 @@ package com.liferay.portal.search.opensearch2.internal.sort;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.search.opensearch2.internal.geolocation.GeoTranslator;
 import com.liferay.portal.search.opensearch2.internal.query.OpenSearchQueryVisitor;
-import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslator;
+import com.liferay.portal.search.opensearch2.internal.script.ScriptTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.ConversionUtil;
 import com.liferay.portal.search.sort.FieldSort;
 import com.liferay.portal.search.sort.GeoDistanceSort;
@@ -129,7 +129,7 @@ public class OpenSearchSortFieldTranslator
 		}
 
 		builder.order(translateSortOrder(scriptSort.getSortOrder()));
-		builder.script(_scriptTranslator.translate(scriptSort.getScript()));
+		builder.script(ScriptTranslatorUtil.translate(scriptSort.getScript()));
 
 		if (scriptSort.getScriptSortType() ==
 				ScriptSort.ScriptSortType.NUMBER) {
@@ -198,6 +198,5 @@ public class OpenSearchSortFieldTranslator
 	}
 
 	private final GeoTranslator _geoTranslator = new GeoTranslator();
-	private final ScriptTranslator _scriptTranslator = new ScriptTranslator();
 
 }
