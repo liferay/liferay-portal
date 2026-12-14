@@ -3513,6 +3513,39 @@ baseTest(
 );
 
 baseTest(
+	'Display Page warning shows a missing display page reference as text',
+	{
+		tag: '@LPD-119970',
+	},
+	async ({apiHelpers, journalEditArticlePage, journalPage, page, site}) => {
+		const articleTitle = getRandomString();
+		const layoutUuid = `<b>${getRandomString()}</b>`;
+
+		await apiHelpers.jsonWebServicesJournal.addWebContentDetailed({
+			ddmStructureId: await getBasicWebContentStructureId(apiHelpers),
+			groupId: site.id,
+			layoutUuid,
+			titleMap: {en_US: articleTitle},
+		});
+
+		await journalPage.goto(site.friendlyUrlPath);
+
+		await journalEditArticlePage.editArticle(articleTitle);
+
+		await journalEditArticlePage.openFieldSet(
+			'Display Page',
+			'displayPage'
+		);
+
+		await expect(
+			page
+				.getByRole('alert')
+				.filter({hasText: 'does not exist on the current site'})
+		).toContainText(`the page with UUID ${layoutUuid} must be imported`);
+	}
+);
+
+baseTest(
 	'Ensure selecting a web content notifies the opener with the given event name',
 	{
 		tag: '@LPD-119252',
