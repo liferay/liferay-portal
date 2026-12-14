@@ -22,7 +22,7 @@ import com.liferay.portal.search.elasticsearch9.internal.aggregation.Elasticsear
 import com.liferay.portal.search.elasticsearch9.internal.aggregation.ElasticsearchAggregationResultsTranslator;
 import com.liferay.portal.search.elasticsearch9.internal.aggregation.ElasticsearchPipelineAggregationResultTranslator;
 import com.liferay.portal.search.elasticsearch9.internal.aggregation.PipelineAggregationResultTranslatorFactory;
-import com.liferay.portal.search.elasticsearch9.internal.hits.HitsMetadataTranslator;
+import com.liferay.portal.search.elasticsearch9.internal.hits.HitsMetadataTranslatorUtil;
 import com.liferay.portal.search.elasticsearch9.internal.search.response.SearchResponseTranslator;
 import com.liferay.portal.search.elasticsearch9.internal.util.SetterUtil;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
@@ -67,8 +67,7 @@ public class SearchSearchResponseAssembler
 	public AggregationResultTranslator createAggregationResultTranslator(
 		Aggregate aggregate) {
 
-		return new ElasticsearchAggregationResultTranslator(
-			aggregate, new HitsMetadataTranslator());
+		return new ElasticsearchAggregationResultTranslator(aggregate);
 	}
 
 	@Override
@@ -137,11 +136,8 @@ public class SearchSearchResponseAssembler
 		ResponseBody responseBody, SearchSearchRequest searchSearchRequest,
 		SearchSearchResponse searchSearchResponse) {
 
-		HitsMetadataTranslator hitsMetadataTranslator =
-			new HitsMetadataTranslator();
-
 		searchSearchResponse.setSearchHits(
-			hitsMetadataTranslator.translate(
+			HitsMetadataTranslatorUtil.translate(
 				searchSearchRequest.getAlternateUidFieldName(),
 				responseBody.hits()));
 	}
