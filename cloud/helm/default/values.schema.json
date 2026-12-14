@@ -63,6 +63,10 @@
 							"additionalProperties": false,
 							"description": "Service account a user submits the workflow with.",
 							"properties": {
+								"enabled": {
+									"description": "Creates a service account, its role and a long-lived token for users who submit the workflow from the Argo UI or CLI.",
+									"type": "boolean"
+								},
 								"roleName": {
 									"description": "Role that allows submitting and watching the workflow.",
 									"type": "string"
@@ -79,7 +83,7 @@
 							"type": "object"
 						},
 						"workflowTemplateName": {
-							"description": "WorkflowTemplate a user submits.",
+							"description": "WorkflowTemplate that DXP and users submit.",
 							"type": "string"
 						}
 					},

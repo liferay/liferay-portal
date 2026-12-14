@@ -136,6 +136,7 @@ for environment_name, environment in ENVIRONMENTS.items():
 	        "licensing.dxpVersion=2026.q3.0",
 	        "licensing.enabled=true",
 	        "licensing.onlineActivationWorkflow.enabled=true",
+	        "licensing.onlineActivationWorkflow.userAccess.enabled=true",
 	        "livenessProbe=null",
 	        "readinessProbe=null",
 	        "replicaCount=" + str(environment["replica_count"]),

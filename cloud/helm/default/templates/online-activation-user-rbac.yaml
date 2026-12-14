@@ -1,4 +1,4 @@
-{{- if and .Values.licensing.enabled .Values.licensing.onlineActivationWorkflow.enabled -}}
+{{- if and .Values.licensing.enabled .Values.licensing.onlineActivationWorkflow.enabled .Values.licensing.onlineActivationWorkflow.userAccess.enabled -}}
 {{- $userAccess := .Values.licensing.onlineActivationWorkflow.userAccess -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
