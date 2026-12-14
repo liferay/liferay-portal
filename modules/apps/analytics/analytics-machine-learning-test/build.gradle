@@ -1,7 +1,9 @@
 dependencies {
 	testIntegrationImplementation group: "com.liferay.portal", name: "com.liferay.portal.test", version: "default"
+	testIntegrationImplementation project(":apps:analytics:analytics-dxp-entity-rest-api")
 	testIntegrationImplementation project(":apps:analytics:analytics-machine-learning-api")
 	testIntegrationImplementation project(":apps:analytics:analytics-test-util")
+	testIntegrationImplementation project(":apps:batch-engine:batch-engine-api")
 	testIntegrationImplementation project(":apps:info:info-api")
 	testIntegrationImplementation project(":apps:journal:journal-api")
 	testIntegrationImplementation project(":apps:journal:journal-test-util")
