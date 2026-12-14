@@ -39,11 +39,11 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + ConfigurationAdminPortletKeys.SITE_SETTINGS,
-		"mvc.command.name=/site_admin/edit_pages"
+		"mvc.command.name=/site_admin/edit_layouts"
 	},
 	service = MVCActionCommand.class
 )
-public class EditPagesMVCActionCommand
+public class EditLayoutsMVCActionCommand
 	extends BaseTransactionalMVCActionCommand {
 
 	@Activate

@@ -166,7 +166,7 @@ public class PagesSiteSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getSaveMVCActionCommandName() {
-			return "/site_admin/edit_pages";
+			return "/site_admin/edit_layouts";
 		}
 
 		@Override
