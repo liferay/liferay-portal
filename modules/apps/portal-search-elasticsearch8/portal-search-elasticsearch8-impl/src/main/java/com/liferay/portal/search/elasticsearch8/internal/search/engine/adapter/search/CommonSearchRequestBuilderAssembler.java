@@ -23,7 +23,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.elasticsearch8.internal.aggregation.ElasticsearchAggregationVisitor;
 import com.liferay.portal.search.elasticsearch8.internal.aggregation.ElasticsearchPipelineAggregationVisitor;
-import com.liferay.portal.search.elasticsearch8.internal.facet.FacetTranslator;
+import com.liferay.portal.search.elasticsearch8.internal.facet.FacetTranslatorUtil;
 import com.liferay.portal.search.elasticsearch8.internal.filter.ElasticsearchFilterVisitor;
 import com.liferay.portal.search.elasticsearch8.internal.legacy.query.ElasticsearchQueryVisitor;
 import com.liferay.portal.search.elasticsearch8.internal.stats.StatsTranslator;
@@ -332,7 +332,7 @@ public class CommonSearchRequestBuilderAssembler {
 		BaseSearchRequest baseSearchRequest,
 		SearchRequest.Builder searchRequestBuilder) {
 
-		_facetTranslator.translate(
+		FacetTranslatorUtil.translate(
 			baseSearchRequest.isBasicFacetSelection(),
 			baseSearchRequest.getFacetSampleSize(),
 			baseSearchRequest.getFacets(), baseSearchRequest.getQuery71(),
@@ -620,7 +620,6 @@ public class CommonSearchRequestBuilderAssembler {
 				ElasticsearchQueryVisitor.INSTANCE.translate(query));
 	}
 
-	private final FacetTranslator _facetTranslator = new FacetTranslator();
 	private final StatsTranslator _statsTranslator = new StatsTranslator();
 
 }
