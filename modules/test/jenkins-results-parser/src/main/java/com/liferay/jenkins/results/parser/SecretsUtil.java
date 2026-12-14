@@ -325,6 +325,20 @@ public abstract class SecretsUtil {
 
 			_itemFields = new ArrayList<>(fieldsJSONArray.length());
 
+			Map<String, String> sectionLabels = new HashMap<>();
+
+			JSONArray sectionsJSONArray = itemJSONObject.optJSONArray(
+				"sections", new JSONArray());
+
+			for (int i = 0; i < sectionsJSONArray.length(); i++) {
+				JSONObject sectionJSONObject = sectionsJSONArray.getJSONObject(
+					i);
+
+				sectionLabels.put(
+					sectionJSONObject.optString("id"),
+					sectionJSONObject.optString("label"));
+			}
+
 			for (int i = 0; i < fieldsJSONArray.length(); i++) {
 				JSONObject fieldJSONObject = fieldsJSONArray.getJSONObject(i);
 
@@ -350,11 +364,21 @@ public abstract class SecretsUtil {
 						continue;
 					}
 
+					String sectionId = null;
+					String sectionLabel = null;
+
+					if (sectionJSONObject != null) {
+						sectionId = sectionJSONObject.optString("id");
+
+						sectionLabel = sectionJSONObject.optString(
+							"label", sectionLabels.get(sectionId));
+					}
+
 					_itemFields.add(
 						new ItemField(
 							fieldJSONObject.getString("id"),
-							fieldJSONObject.getString("label"),
-							fieldJSONObject.getString("value")));
+							fieldJSONObject.getString("label"), sectionId,
+							sectionLabel, fieldJSONObject.getString("value")));
 				}
 				catch (JSONException jsonException) {
 					System.err.println(jsonException.toString());
@@ -433,13 +457,26 @@ public abstract class SecretsUtil {
 			return _label;
 		}
 
+		public String getSectionId() {
+			return _sectionId;
+		}
+
+		public String getSectionLabel() {
+			return _sectionLabel;
+		}
+
 		public String getValue() {
 			return _value;
 		}
 
-		private ItemField(String id, String label, String value) {
+		private ItemField(
+			String id, String label, String sectionId, String sectionLabel,
+			String value) {
+
 			_id = id;
 			_label = label;
+			_sectionId = sectionId;
+			_sectionLabel = sectionLabel;
 			_value = value;
 
 			if (!JenkinsResultsParserUtil.isNullOrEmpty(value)) {
@@ -449,6 +486,8 @@ public abstract class SecretsUtil {
 
 		private final String _id;
 		private final String _label;
+		private final String _sectionId;
+		private final String _sectionLabel;
 		private final String _value;
 
 		private static enum Type {
@@ -798,28 +837,49 @@ public abstract class SecretsUtil {
 		}
 
 		String itemFieldId = itemField.getId();
-		String itemId = item.getId();
-		String itemTitle = item.getTitle();
-		String vaultName = vault.getName();
+		String itemFieldSectionId = itemField.getSectionId();
+		String itemFieldSectionLabel = itemField.getSectionLabel();
 
 		if (!JenkinsResultsParserUtil.isNullOrEmpty(itemFieldId)) {
-			_connectSecrets.putIfAbsent(
-				_getSecretReference(itemFieldId, itemId, vaultName),
-				itemFieldValue);
-			_connectSecrets.putIfAbsent(
-				_getSecretReference(itemFieldId, itemTitle, vaultName),
-				itemFieldValue);
+			_putConnectSecret(itemFieldId, item, itemFieldValue, vault);
+
+			if (!JenkinsResultsParserUtil.isNullOrEmpty(itemFieldSectionId)) {
+				_putConnectSecret(
+					JenkinsResultsParserUtil.combine(
+						itemFieldSectionId, "/", itemFieldId),
+					item, itemFieldValue, vault);
+			}
+
+			if (!JenkinsResultsParserUtil.isNullOrEmpty(
+					itemFieldSectionLabel)) {
+
+				_putConnectSecret(
+					JenkinsResultsParserUtil.combine(
+						itemFieldSectionLabel, "/", itemFieldId),
+					item, itemFieldValue, vault);
+			}
 		}
 
 		String itemFieldLabel = itemField.getLabel();
 
 		if (!JenkinsResultsParserUtil.isNullOrEmpty(itemFieldLabel)) {
-			_connectSecrets.putIfAbsent(
-				_getSecretReference(itemFieldLabel, itemId, vaultName),
-				itemFieldValue);
-			_connectSecrets.putIfAbsent(
-				_getSecretReference(itemFieldLabel, itemTitle, vaultName),
-				itemFieldValue);
+			_putConnectSecret(itemFieldLabel, item, itemFieldValue, vault);
+
+			if (!JenkinsResultsParserUtil.isNullOrEmpty(itemFieldSectionId)) {
+				_putConnectSecret(
+					JenkinsResultsParserUtil.combine(
+						itemFieldSectionId, "/", itemFieldLabel),
+					item, itemFieldValue, vault);
+			}
+
+			if (!JenkinsResultsParserUtil.isNullOrEmpty(
+					itemFieldSectionLabel)) {
+
+				_putConnectSecret(
+					JenkinsResultsParserUtil.combine(
+						itemFieldSectionLabel, "/", itemFieldLabel),
+					item, itemFieldValue, vault);
+			}
 		}
 	}
 
@@ -843,6 +903,18 @@ public abstract class SecretsUtil {
 		_connectSecrets.putIfAbsent(
 			_getSecretReference(itemFileName, itemTitle, vaultName),
 			itemFieldValue);
+	}
+
+	private static void _putConnectSecret(
+		String fieldReference, Item item, String value, Vault vault) {
+
+		_connectSecrets.putIfAbsent(
+			_getSecretReference(fieldReference, item.getId(), vault.getName()),
+			value);
+		_connectSecrets.putIfAbsent(
+			_getSecretReference(
+				fieldReference, item.getTitle(), vault.getName()),
+			value);
 	}
 
 	private static String _toHexString(byte[] bytes) {
