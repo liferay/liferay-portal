@@ -47,12 +47,12 @@ import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalServi
 import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceOptionValueRelLocalService;
-import com.liferay.commerce.product.service.CPOptionLocalService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalServiceUtil;
 import com.liferay.commerce.product.service.CommerceChannelAccountEntryRelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.product.test.util.CPDefinitionTestUtil;
+import com.liferay.commerce.product.test.util.CPOptionTestUtil;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.commerce.product.util.comparator.CPDefinitionModifiedDateComparator;
@@ -269,8 +269,7 @@ public class CPDefinitionLocalServiceTest {
 
 		Assert.assertEquals(
 			cpOptionsCount,
-			_cpOptionLocalService.getCPOptionsCount(
-				TestPropsValues.getCompanyId()));
+			CPOptionTestUtil.getCPOptionsCount(TestPropsValues.getCompanyId()));
 
 		cpDefinition = _cpDefinitionLocalService.getCPDefinition(
 			cpDefinition.getCPDefinitionId());
@@ -336,8 +335,7 @@ public class CPDefinitionLocalServiceTest {
 
 		Assert.assertEquals(
 			cpOptionsCount,
-			_cpOptionLocalService.getCPOptionsCount(
-				TestPropsValues.getCompanyId()));
+			CPOptionTestUtil.getCPOptionsCount(TestPropsValues.getCompanyId()));
 
 		Assert.assertEquals(
 			cpOptionsCount,
@@ -3353,9 +3351,6 @@ public class CPDefinitionLocalServiceTest {
 	@Inject
 	private CPInstanceOptionValueRelLocalService
 		_cpInstanceOptionValueRelLocalService;
-
-	@Inject
-	private CPOptionLocalService _cpOptionLocalService;
 
 	@DeleteAfterTestRun
 	private final List<CPOption> _cpOptions = new ArrayList<>();

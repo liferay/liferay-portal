@@ -213,11 +213,6 @@ public class CPOptionLocalServiceImpl extends CPOptionLocalServiceBaseImpl {
 	}
 
 	@Override
-	public int getCPOptionsCount(long companyId) {
-		return cpOptionPersistence.countByCompanyId(companyId);
-	}
-
-	@Override
 	public CPOption getOrAddEmptyCPOption(
 			String externalReferenceCode, long companyId, long userId,
 			Map<Locale, String> nameMap, String commerceOptionTypeKey,

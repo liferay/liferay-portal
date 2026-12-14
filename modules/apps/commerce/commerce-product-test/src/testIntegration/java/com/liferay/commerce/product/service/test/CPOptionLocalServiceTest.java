@@ -19,6 +19,7 @@ import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalService;
 import com.liferay.commerce.product.service.CPOptionCategoryLocalService;
 import com.liferay.commerce.product.service.CPOptionLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
+import com.liferay.commerce.product.test.util.CPOptionTestUtil;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
@@ -116,8 +117,7 @@ public class CPOptionLocalServiceTest {
 
 		Assert.assertEquals(
 			"Options count", cpOptionFieldTypes.length,
-			_cpOptionLocalService.getCPOptionsCount(
-				_serviceContext.getCompanyId()));
+			CPOptionTestUtil.getCPOptionsCount(_serviceContext.getCompanyId()));
 	}
 
 	@Test(expected = CPOptionSKUContributorException.class)
@@ -190,8 +190,7 @@ public class CPOptionLocalServiceTest {
 		Assert.assertEquals(
 			"SKU contributor options count",
 			cpOptionSKUContributorFieldTypes.length,
-			_cpOptionLocalService.getCPOptionsCount(
-				_serviceContext.getCompanyId()));
+			CPOptionTestUtil.getCPOptionsCount(_serviceContext.getCompanyId()));
 	}
 
 	@Test(expected = CPOptionSKUContributorException.class)
