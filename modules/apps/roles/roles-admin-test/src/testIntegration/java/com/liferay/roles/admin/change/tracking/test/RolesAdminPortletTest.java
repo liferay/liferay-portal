@@ -156,26 +156,8 @@ public class RolesAdminPortletTest {
 	@Test
 	public void testRender() throws Exception {
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
-			new MockLiferayPortletRenderRequest();
-
-		mockLiferayPortletRenderRequest.setAttribute(
-			MVCRenderConstants.
-				PORTLET_CONTEXT_OVERRIDE_REQUEST_ATTIBUTE_NAME_PREFIX +
-					"/error.jsp",
-			new MockLiferayPortletContext("/error.jsp"));
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setPermissionChecker(
-			PermissionThreadLocal.getPermissionChecker());
-
-		mockLiferayPortletRenderRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		mockLiferayPortletRenderRequest.setParameter(
-			"mvcPath", "/edit_role.jsp");
-		mockLiferayPortletRenderRequest.setParameter(
-			"roleId", String.valueOf(RandomTestUtil.randomLong()));
+			_getMockLiferayPortletRenderRequest(
+				"/edit_role.jsp", RandomTestUtil.randomLong());
 
 		_portlet.render(
 			mockLiferayPortletRenderRequest,
@@ -185,6 +167,48 @@ public class RolesAdminPortletTest {
 			SessionErrors.contains(
 				mockLiferayPortletRenderRequest,
 				NoSuchRoleException.class.getName()));
+
+		mockLiferayPortletRenderRequest = _getMockLiferayPortletRenderRequest(
+			"/select_assignees.jsp", _role.getRoleId());
+
+		_portlet.render(
+			mockLiferayPortletRenderRequest,
+			new MockLiferayPortletRenderResponse());
+
+		Assert.assertTrue(
+			SessionErrors.isEmpty(mockLiferayPortletRenderRequest));
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			mockLiferayPortletRenderRequest =
+				_getMockLiferayPortletRenderRequest(
+					"/edit_role_assignments.jsp", _role.getRoleId());
+
+			_portlet.render(
+				mockLiferayPortletRenderRequest,
+				new MockLiferayPortletRenderResponse());
+
+			Assert.assertTrue(
+				SessionErrors.contains(
+					mockLiferayPortletRenderRequest,
+					PrincipalException.MustHavePermission.class.getName()));
+
+			mockLiferayPortletRenderRequest =
+				_getMockLiferayPortletRenderRequest(
+					"/select_assignees.jsp", _role.getRoleId());
+
+			_portlet.render(
+				mockLiferayPortletRenderRequest,
+				new MockLiferayPortletRenderResponse());
+
+			Assert.assertTrue(
+				SessionErrors.contains(
+					mockLiferayPortletRenderRequest,
+					PrincipalException.MustHavePermission.class.getName()));
+		}
 	}
 
 	private void _assertNoCTEntry() throws Exception {
@@ -291,6 +315,37 @@ public class RolesAdminPortletTest {
 			mockLiferayPortletActionRequest.getHttpServletRequest());
 
 		return liferayActionRequest;
+	}
+
+	private MockLiferayPortletRenderRequest _getMockLiferayPortletRenderRequest(
+		String mvcPath, long roleId) {
+
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			new MockLiferayPortletRenderRequest();
+
+		mockLiferayPortletRenderRequest.setAttribute(
+			MVCRenderConstants.
+				PORTLET_CONTEXT_OVERRIDE_REQUEST_ATTIBUTE_NAME_PREFIX +
+					"/error.jsp",
+			new MockLiferayPortletContext("/error.jsp"));
+		mockLiferayPortletRenderRequest.setAttribute(
+			MVCRenderConstants.
+				PORTLET_CONTEXT_OVERRIDE_REQUEST_ATTIBUTE_NAME_PREFIX + mvcPath,
+			new MockLiferayPortletContext(mvcPath));
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setPermissionChecker(
+			PermissionThreadLocal.getPermissionChecker());
+
+		mockLiferayPortletRenderRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockLiferayPortletRenderRequest.setParameter("mvcPath", mvcPath);
+		mockLiferayPortletRenderRequest.setParameter(
+			"roleId", String.valueOf(roleId));
+
+		return mockLiferayPortletRenderRequest;
 	}
 
 	private ThemeDisplay _getThemeDisplay() throws Exception {
