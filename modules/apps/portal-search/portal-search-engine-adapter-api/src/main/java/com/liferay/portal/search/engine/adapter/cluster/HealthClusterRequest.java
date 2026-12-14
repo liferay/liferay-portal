@@ -15,7 +15,7 @@ public class HealthClusterRequest
 	implements ClusterRequest<HealthClusterResponse> {
 
 	public HealthClusterRequest() {
-		setPreferLocalCluster(true);
+		this((String[])null);
 	}
 
 	public HealthClusterRequest(String... indexNames) {
@@ -54,7 +54,7 @@ public class HealthClusterRequest
 		_waitForClusterHealthStatus = waitForClusterHealthStatus;
 	}
 
-	private String[] _indexNames;
+	private final String[] _indexNames;
 	private long _timeout;
 	private ClusterHealthStatus _waitForClusterHealthStatus;
 

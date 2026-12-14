@@ -27,37 +27,19 @@ public class Range {
 	}
 
 	public Range(Double from, Double to) {
-		_from = from;
-		_to = to;
-
-		_fromAsString = null;
-		_toAsString = null;
+		this(from, null, null, to, null);
 	}
 
 	public Range(String key, Double from, Double to) {
-		_key = key;
-		_from = from;
-		_to = to;
-
-		_fromAsString = null;
-		_toAsString = null;
+		this(from, null, key, to, null);
 	}
 
 	public Range(String fromAsString, String toAsString) {
-		_fromAsString = fromAsString;
-		_toAsString = toAsString;
-
-		_from = null;
-		_to = null;
+		this(null, fromAsString, null, null, toAsString);
 	}
 
 	public Range(String key, String fromAsString, String toAsString) {
-		_key = key;
-		_fromAsString = fromAsString;
-		_toAsString = toAsString;
-
-		_from = null;
-		_to = null;
+		this(null, fromAsString, key, null, toAsString);
 	}
 
 	public Double getFrom() {
@@ -80,9 +62,20 @@ public class Range {
 		return _toAsString;
 	}
 
+	private Range(
+		Double from, String fromAsString, String key, Double to,
+		String toAsString) {
+
+		_from = from;
+		_fromAsString = fromAsString;
+		_key = key;
+		_to = to;
+		_toAsString = toAsString;
+	}
+
 	private final Double _from;
 	private final String _fromAsString;
-	private String _key;
+	private final String _key;
 	private final Double _to;
 	private final String _toAsString;
 

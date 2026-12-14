@@ -22,7 +22,7 @@ public class MultiMatchQuery extends Query {
 	}
 
 	public MultiMatchQuery(Object value, Set<String> fields) {
-		_value = value;
+		this(value, new HashMap<>());
 
 		for (String field : fields) {
 			_fieldsBoosts.put(field, null);
@@ -30,7 +30,7 @@ public class MultiMatchQuery extends Query {
 	}
 
 	public MultiMatchQuery(Object value, String... fields) {
-		_value = value;
+		this(value, new HashMap<>());
 
 		for (String field : fields) {
 			_fieldsBoosts.put(field, null);
@@ -230,7 +230,7 @@ public class MultiMatchQuery extends Query {
 
 	private String _analyzer;
 	private Float _cutOffFrequency;
-	private Map<String, Float> _fieldsBoosts = new HashMap<>();
+	private final Map<String, Float> _fieldsBoosts;
 	private String _fuzziness;
 	private MatchQuery.RewriteMethod _fuzzyRewriteMethod;
 	private Boolean _lenient;
