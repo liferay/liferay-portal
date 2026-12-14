@@ -737,6 +737,10 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
 
+		_checkPermission(
+			commerceOrder,
+			CommerceOrderActionKeys.MANAGE_COMMERCE_ORDER_PRICES);
+
 		CommerceContext commerceContext =
 			(CommerceContext)actionRequest.getAttribute(
 				CommerceWebKeys.COMMERCE_CONTEXT);
