@@ -185,6 +185,7 @@ describe('LocationMap', () => {
 		expect(content).toHaveTextContent('Gran Vía 1, Madrid');
 		expect(options).toEqual(
 			expect.objectContaining({
+				className: 'object-field__location-tooltip',
 				direction: 'top',
 				offset: [-16, -13],
 				permanent: false,

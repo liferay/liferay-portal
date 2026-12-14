@@ -22,6 +22,7 @@ const VALUE = {
 function renderLocationMap(props: Partial<Parameters<typeof LocationMap>[0]>) {
 	return render(
 		<LocationMap
+			displayAddress
 			editMode={false}
 			id="fragment-1-location-map"
 			value={VALUE}
@@ -57,6 +58,14 @@ describe('LocationMap', () => {
 			title: 'Madrid Office',
 			value: VALUE,
 		});
+	});
+
+	it('hides the address when it is not displayed', () => {
+		renderLocationMap({displayAddress: false});
+
+		expect(
+			screen.queryByText('Gran Vía 1, Madrid')
+		).not.toBeInTheDocument();
 	});
 
 	it('shows no address without one', () => {

@@ -54,6 +54,25 @@ describe('LocationInput', () => {
 		jest.clearAllMocks();
 	});
 
+	it('places the address input before the map in the focus order', () => {
+		(useLocationMap as jest.Mock).mockReturnValue({setPosition: jest.fn()});
+
+		const {container} = render(
+			<LocationInput
+				id="location"
+				mapProviderKey={MAP_PROVIDER.googleMaps}
+				onLocationChange={jest.fn()}
+			/>
+		);
+
+		const map = container.querySelector('.object-field__location-map')!;
+
+		expect(
+			screen.getByRole('combobox').compareDocumentPosition(map) &
+				Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+	});
+
 	it('selects the clicked suggestion on the first click', async () => {
 		const setPosition = jest.fn();
 

@@ -57,6 +57,11 @@ jest.mock('@liferay/object-js-components-web', () => ({
 			{children}
 		</div>
 	),
+	MAP_PROVIDER: {
+		googleMaps: 'GoogleMaps',
+		openStreetMap: 'OpenStreetMap',
+	},
+	parseLocationValue: (value?: string) => (value ? JSON.parse(value) : null),
 	stringifyLocationValue: (locationValue: object) =>
 		JSON.stringify(locationValue),
 }));
@@ -220,6 +225,22 @@ describe('LocationInput', () => {
 			);
 		});
 
+		it('shows the address below the map when it is displayed', async () => {
+			renderLocationInput({displayAddress: true, value: MADRID});
+
+			expect(screen.getByText('Madrid')).toBeInTheDocument();
+
+			await userEvent.click(getPicker());
+
+			expect(screen.getByText('Barcelona')).toBeInTheDocument();
+		});
+
+		it('shows no address below the map when it is not displayed', () => {
+			renderLocationInput({displayAddress: false, value: MADRID});
+
+			expect(screen.queryByText('Madrid')).not.toBeInTheDocument();
+		});
+
 		it('moves the unlocalized icon next to the address input', () => {
 			renderLocationInput();
 
@@ -287,6 +308,20 @@ describe('LocationInput', () => {
 				'location-input--inert',
 				'location-input--locked'
 			);
+		});
+
+		it('leaves no room for the unlocalized icon on the default language', () => {
+			renderLocationInput();
+
+			const slot = document.getElementById(
+				`${NAMESPACE}-unlocalized-info`
+			)!.parentElement;
+
+			expect(slot).toHaveClass('d-none');
+
+			fireLocalizationEvent('localeChanged', {languageId: 'es_ES'});
+
+			expect(slot).not.toHaveClass('d-none');
 		});
 
 		it('locks the picker without fading it on a read only language', () => {

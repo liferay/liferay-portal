@@ -215,6 +215,7 @@ public class LocationMapFragmentRendererTest {
 			layout, FragmentEntryLinkConstants.EDIT);
 
 		Assert.assertTrue(content.contains("\"address\":\"" + address + "\""));
+		Assert.assertTrue(content.contains("\"displayAddress\":true"));
 		Assert.assertTrue(content.contains("\"editMode\":true"));
 		Assert.assertTrue(content.contains("\"latitude\":" + latitude));
 		Assert.assertTrue(content.contains("\"longitude\":" + longitude));
