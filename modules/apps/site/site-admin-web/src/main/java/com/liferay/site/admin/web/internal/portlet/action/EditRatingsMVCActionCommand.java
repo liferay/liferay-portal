@@ -50,55 +50,64 @@ public class EditRatingsMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		UnicodeProperties formTypeSettingsUnicodeProperties =
-			PropertiesParamUtil.getProperties(
-				actionRequest, "TypeSettingsProperties--");
+			UnicodeProperties formTypeSettingsUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "TypeSettingsProperties--");
 
-		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
-
-		UnicodeProperties ratingsTypeUnicodeProperties =
-			PropertiesParamUtil.getProperties(actionRequest, "RatingsType--");
-
-		for (String propertyKey : ratingsTypeUnicodeProperties.keySet()) {
-			String newRatingsType = ratingsTypeUnicodeProperties.getProperty(
-				propertyKey);
-
-			String oldRatingsType = typeSettingsUnicodeProperties.getProperty(
-				propertyKey);
-
-			if (newRatingsType.equals(oldRatingsType)) {
-				continue;
-			}
-
-			if (RatingsType.isValid(newRatingsType)) {
-				typeSettingsUnicodeProperties.put(propertyKey, newRatingsType);
-			}
-			else {
-				typeSettingsUnicodeProperties.remove(propertyKey);
-			}
-		}
-
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
-
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
-
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
+			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
-		}
+			UnicodeProperties ratingsTypeUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "RatingsType--");
 
-		_groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+			for (String propertyKey : ratingsTypeUnicodeProperties.keySet()) {
+				String newRatingsType =
+					ratingsTypeUnicodeProperties.getProperty(propertyKey);
+
+				String oldRatingsType =
+					typeSettingsUnicodeProperties.getProperty(propertyKey);
+
+				if (newRatingsType.equals(oldRatingsType)) {
+					continue;
+				}
+
+				if (RatingsType.isValid(newRatingsType)) {
+					typeSettingsUnicodeProperties.put(
+						propertyKey, newRatingsType);
+				}
+				else {
+					typeSettingsUnicodeProperties.remove(propertyKey);
+				}
+			}
+
+			if (liveGroup.hasStagingGroup()) {
+				Group stagingGroup = liveGroup.getStagingGroup();
+
+				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
+					stagingGroup.getTypeSettingsProperties();
+
+				stagedGroupTypeSettingsUnicodeProperties.putAll(
+					formTypeSettingsUnicodeProperties);
+
+				_groupService.updateGroup(
+					stagingGroup.getGroupId(),
+					stagedGroupTypeSettingsUnicodeProperties.toString());
+			}
+
+			_groupService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Reference

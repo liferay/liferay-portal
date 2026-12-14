@@ -50,40 +50,47 @@ public class EditDefaultUserAssociationsMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		typeSettingsUnicodeProperties.setProperty(
-			"defaultSiteRoleIds",
-			StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
-		typeSettingsUnicodeProperties.setProperty(
-			"defaultTeamIds",
-			StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
+			typeSettingsUnicodeProperties.setProperty(
+				"defaultSiteRoleIds",
+				StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
+			typeSettingsUnicodeProperties.setProperty(
+				"defaultTeamIds",
+				StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
 
-		UnicodeProperties formTypeSettingsUnicodeProperties =
-			PropertiesParamUtil.getProperties(
-				actionRequest, "TypeSettingsProperties--");
+			UnicodeProperties formTypeSettingsUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "TypeSettingsProperties--");
 
-		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
-
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
-
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
-
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
+			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
-		}
+			if (liveGroup.hasStagingGroup()) {
+				Group stagingGroup = liveGroup.getStagingGroup();
 
-		_groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
+					stagingGroup.getTypeSettingsProperties();
+
+				stagedGroupTypeSettingsUnicodeProperties.putAll(
+					formTypeSettingsUnicodeProperties);
+
+				_groupService.updateGroup(
+					stagingGroup.getGroupId(),
+					stagedGroupTypeSettingsUnicodeProperties.toString());
+			}
+
+			_groupService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Reference

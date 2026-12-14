@@ -87,78 +87,90 @@ public class EditDetailsMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		Map<Locale, String> nameMap = _localization.getLocalizationMap(
-			actionRequest, "name", liveGroup.getNameMap());
-		Map<Locale, String> descriptionMap = _localization.getLocalizationMap(
-			actionRequest, "description", liveGroup.getDescriptionMap());
-		int type = ParamUtil.getInteger(
-			actionRequest, "type", liveGroup.getType());
-		boolean manualMembership = ParamUtil.getBoolean(
-			actionRequest, "manualMembership", liveGroup.isManualMembership());
-		boolean inheritContent = ParamUtil.getBoolean(
-			actionRequest, "inheritContent", liveGroup.isInheritContent());
+			Map<Locale, String> nameMap = _localization.getLocalizationMap(
+				actionRequest, "name", liveGroup.getNameMap());
+			Map<Locale, String> descriptionMap =
+				_localization.getLocalizationMap(
+					actionRequest, "description",
+					liveGroup.getDescriptionMap());
+			int type = ParamUtil.getInteger(
+				actionRequest, "type", liveGroup.getType());
+			boolean manualMembership = ParamUtil.getBoolean(
+				actionRequest, "manualMembership",
+				liveGroup.isManualMembership());
+			boolean inheritContent = ParamUtil.getBoolean(
+				actionRequest, "inheritContent", liveGroup.isInheritContent());
 
-		boolean active = ParamUtil.getBoolean(
-			actionRequest, "active", liveGroup.isActive());
+			boolean active = ParamUtil.getBoolean(
+				actionRequest, "active", liveGroup.isActive());
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				liveGroup.getCompanyId(), "LPD-82960")) {
+			if (FeatureFlagManagerUtil.isEnabled(
+					liveGroup.getCompanyId(), "LPD-82960")) {
 
-			boolean maintenanceMode = ParamUtil.getBoolean(
-				actionRequest, "maintenanceMode");
+				boolean maintenanceMode = ParamUtil.getBoolean(
+					actionRequest, "maintenanceMode");
 
-			if (maintenanceMode) {
-				typeSettingsUnicodeProperties.setProperty(
-					GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE,
-					Boolean.TRUE.toString());
+				if (maintenanceMode) {
+					typeSettingsUnicodeProperties.setProperty(
+						GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE,
+						Boolean.TRUE.toString());
+				}
+				else {
+					typeSettingsUnicodeProperties.remove(
+						GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE);
+				}
 			}
-			else {
-				typeSettingsUnicodeProperties.remove(
-					GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE);
+
+			if (!liveGroup.isGuest() && !liveGroup.isOrganization()) {
+				UnicodeProperties unicodeProperties =
+					PropertiesParamUtil.getProperties(
+						actionRequest, "TypeSettingsProperties--");
+
+				Locale defaultLocale = LocaleUtil.fromLanguageId(
+					unicodeProperties.getProperty("languageId"));
+
+				_validateDefaultLocaleGroupName(nameMap, defaultLocale);
+			}
+
+			_groupService.updateGroup(
+				liveGroupId, parentGroupId, nameMap, descriptionMap, type,
+				typeSettingsUnicodeProperties.toString(), manualMembership,
+				membershipRestriction, liveGroup.getFriendlyURL(),
+				inheritContent, active, serviceContext);
+
+			if (type == GroupConstants.TYPE_SITE_OPEN) {
+				ThemeDisplay themeDisplay =
+					(ThemeDisplay)actionRequest.getAttribute(
+						WebKeys.THEME_DISPLAY);
+
+				List<MembershipRequest> membershipRequests =
+					_membershipRequestLocalService.search(
+						liveGroupId, MembershipRequestConstants.STATUS_PENDING,
+						QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+				for (MembershipRequest membershipRequest : membershipRequests) {
+					_membershipRequestService.updateStatus(
+						membershipRequest.getMembershipRequestId(),
+						themeDisplay.translate(
+							"your-membership-has-been-approved"),
+						MembershipRequestConstants.STATUS_APPROVED,
+						serviceContext);
+
+					LiveUsers.joinGroup(
+						themeDisplay.getCompanyId(),
+						membershipRequest.getGroupId(),
+						new long[] {membershipRequest.getUserId()});
+				}
 			}
 		}
-
-		if (!liveGroup.isGuest() && !liveGroup.isOrganization()) {
-			UnicodeProperties unicodeProperties =
-				PropertiesParamUtil.getProperties(
-					actionRequest, "TypeSettingsProperties--");
-
-			Locale defaultLocale = LocaleUtil.fromLanguageId(
-				unicodeProperties.getProperty("languageId"));
-
-			_validateDefaultLocaleGroupName(nameMap, defaultLocale);
-		}
-
-		_groupService.updateGroup(
-			liveGroupId, parentGroupId, nameMap, descriptionMap, type,
-			typeSettingsUnicodeProperties.toString(), manualMembership,
-			membershipRestriction, liveGroup.getFriendlyURL(), inheritContent,
-			active, serviceContext);
-
-		if (type == GroupConstants.TYPE_SITE_OPEN) {
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-
-			List<MembershipRequest> membershipRequests =
-				_membershipRequestLocalService.search(
-					liveGroupId, MembershipRequestConstants.STATUS_PENDING,
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-
-			for (MembershipRequest membershipRequest : membershipRequests) {
-				_membershipRequestService.updateStatus(
-					membershipRequest.getMembershipRequestId(),
-					themeDisplay.translate("your-membership-has-been-approved"),
-					MembershipRequestConstants.STATUS_APPROVED, serviceContext);
-
-				LiveUsers.joinGroup(
-					themeDisplay.getCompanyId(), membershipRequest.getGroupId(),
-					new long[] {membershipRequest.getUserId()});
-			}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
 		}
 	}
 

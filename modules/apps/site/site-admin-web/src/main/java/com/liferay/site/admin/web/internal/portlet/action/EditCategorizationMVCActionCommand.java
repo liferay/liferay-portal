@@ -47,14 +47,20 @@ public class EditCategorizationMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		_groupService.updateGroup(
-			liveGroupId, liveGroup.getParentGroupId(), liveGroup.getNameMap(),
-			liveGroup.getDescriptionMap(), liveGroup.getType(), null,
-			liveGroup.isManualMembership(),
-			liveGroup.getMembershipRestriction(), liveGroup.getFriendlyURL(),
-			liveGroup.isInheritContent(), liveGroup.isActive(), serviceContext);
+			_groupService.updateGroup(
+				liveGroupId, liveGroup.getParentGroupId(),
+				liveGroup.getNameMap(), liveGroup.getDescriptionMap(),
+				liveGroup.getType(), null, liveGroup.isManualMembership(),
+				liveGroup.getMembershipRestriction(),
+				liveGroup.getFriendlyURL(), liveGroup.isInheritContent(),
+				liveGroup.isActive(), serviceContext);
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Reference

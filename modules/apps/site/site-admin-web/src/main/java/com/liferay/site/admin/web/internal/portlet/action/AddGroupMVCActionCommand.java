@@ -330,319 +330,342 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		String name = ParamUtil.getString(actionRequest, "name");
-		Map<Locale, String> nameMap = _localization.getLocalizationMap(
-			actionRequest, "name");
-		Map<Locale, String> descriptionMap = _localization.getLocalizationMap(
-			actionRequest, "description");
-		int type = ParamUtil.getInteger(
-			actionRequest, "type", GroupConstants.TYPE_SITE_RESTRICTED);
-		String friendlyURL = ParamUtil.getString(
-			actionRequest, "groupFriendlyURL");
-		boolean manualMembership = ParamUtil.getBoolean(
-			actionRequest, "manualMembership", true);
-		boolean inheritContent = ParamUtil.getBoolean(
-			actionRequest, "inheritContent");
-		boolean active = ParamUtil.getBoolean(actionRequest, "active", true);
-		long userId = _portal.getUserId(actionRequest);
+		try {
+			String name = ParamUtil.getString(actionRequest, "name");
+			Map<Locale, String> nameMap = _localization.getLocalizationMap(
+				actionRequest, "name");
+			Map<Locale, String> descriptionMap =
+				_localization.getLocalizationMap(actionRequest, "description");
+			int type = ParamUtil.getInteger(
+				actionRequest, "type", GroupConstants.TYPE_SITE_RESTRICTED);
+			String friendlyURL = ParamUtil.getString(
+				actionRequest, "groupFriendlyURL");
+			boolean manualMembership = ParamUtil.getBoolean(
+				actionRequest, "manualMembership", true);
+			boolean inheritContent = ParamUtil.getBoolean(
+				actionRequest, "inheritContent");
+			boolean active = ParamUtil.getBoolean(
+				actionRequest, "active", true);
+			long userId = _portal.getUserId(actionRequest);
 
-		if (Validator.isNotNull(name)) {
-			nameMap.put(LocaleUtil.getDefault(), name);
-		}
-
-		Group liveGroup = _groupService.addGroup(
-			StringPool.BLANK, parentGroupId,
-			GroupConstants.DEFAULT_LIVE_GROUP_ID, nameMap, descriptionMap, type,
-			null, manualMembership, membershipRestriction, friendlyURL, true,
-			inheritContent, active, serviceContext);
-
-		LiveUsers.joinGroup(
-			themeDisplay.getCompanyId(), liveGroup.getGroupId(), userId);
-
-		boolean openGraphEnabled = ParamUtil.getBoolean(
-			actionRequest, "openGraphEnabled", true);
-		Map<Locale, String> openGraphImageAltMap =
-			_localization.getLocalizationMap(
-				actionRequest, "openGraphImageAlt");
-		long openGraphImageFileEntryId = ParamUtil.getLong(
-			actionRequest, "openGraphImageFileEntryId");
-
-		_layoutSEOSiteLocalService.updateLayoutSEOSite(
-			_portal.getUserId(actionRequest), liveGroup.getGroupId(),
-			openGraphEnabled, openGraphImageAltMap, openGraphImageFileEntryId,
-			serviceContext);
-
-		// Settings
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
-
-		String customJspServletContextName = ParamUtil.getString(
-			actionRequest, "customJspServletContextName",
-			typeSettingsUnicodeProperties.getProperty(
-				"customJspServletContextName"));
-
-		typeSettingsUnicodeProperties.setProperty(
-			"customJspServletContextName", customJspServletContextName);
-
-		typeSettingsUnicodeProperties.setProperty(
-			"defaultSiteRoleIds",
-			StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
-		typeSettingsUnicodeProperties.setProperty(
-			"defaultTeamIds",
-			StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
-
-		String[] analyticsTypes = PrefsPropsUtil.getStringArray(
-			themeDisplay.getCompanyId(), PropsKeys.ADMIN_ANALYTICS_TYPES,
-			StringPool.NEW_LINE);
-
-		for (String analyticsType : analyticsTypes) {
-			if (StringUtil.equalsIgnoreCase(analyticsType, "google")) {
-				String googleAnalyticsCreateCustomConfiguration =
-					ParamUtil.getString(
-						actionRequest,
-						"googleAnalyticsCreateCustomConfiguration",
-						typeSettingsUnicodeProperties.getProperty(
-							"googleAnalyticsCreateCustomConfiguration"));
-
-				typeSettingsUnicodeProperties.setProperty(
-					"googleAnalyticsCreateCustomConfiguration",
-					googleAnalyticsCreateCustomConfiguration);
-
-				String googleAnalyticsCustomConfiguration = ParamUtil.getString(
-					actionRequest, "googleAnalyticsCustomConfiguration",
-					typeSettingsUnicodeProperties.getProperty(
-						"googleAnalyticsCustomConfiguration"));
-
-				typeSettingsUnicodeProperties.setProperty(
-					"googleAnalyticsCustomConfiguration",
-					googleAnalyticsCustomConfiguration);
-
-				String googleAnalyticsId = ParamUtil.getString(
-					actionRequest, "googleAnalyticsId",
-					typeSettingsUnicodeProperties.getProperty(
-						"googleAnalyticsId"));
-
-				typeSettingsUnicodeProperties.setProperty(
-					"googleAnalyticsId", googleAnalyticsId);
+			if (Validator.isNotNull(name)) {
+				nameMap.put(LocaleUtil.getDefault(), name);
 			}
-			else if (StringUtil.equalsIgnoreCase(
-						analyticsType, "googleAnalytics4")) {
 
-				String googleAnalytics4CustomConfiguration =
-					ParamUtil.getString(
-						actionRequest, "googleAnalytics4CustomConfiguration",
-						typeSettingsUnicodeProperties.getProperty(
-							"googleAnalytics4CustomConfiguration"));
+			Group liveGroup = _groupService.addGroup(
+				StringPool.BLANK, parentGroupId,
+				GroupConstants.DEFAULT_LIVE_GROUP_ID, nameMap, descriptionMap,
+				type, null, manualMembership, membershipRestriction,
+				friendlyURL, true, inheritContent, active, serviceContext);
 
-				typeSettingsUnicodeProperties.setProperty(
-					"googleAnalytics4CustomConfiguration",
-					googleAnalytics4CustomConfiguration);
+			LiveUsers.joinGroup(
+				themeDisplay.getCompanyId(), liveGroup.getGroupId(), userId);
 
-				String googleAnalytics4Id = ParamUtil.getString(
-					actionRequest, "googleAnalytics4Id",
-					typeSettingsUnicodeProperties.getProperty(
-						"googleAnalytics4Id"));
+			boolean openGraphEnabled = ParamUtil.getBoolean(
+				actionRequest, "openGraphEnabled", true);
+			Map<Locale, String> openGraphImageAltMap =
+				_localization.getLocalizationMap(
+					actionRequest, "openGraphImageAlt");
+			long openGraphImageFileEntryId = ParamUtil.getLong(
+				actionRequest, "openGraphImageFileEntryId");
 
-				typeSettingsUnicodeProperties.setProperty(
-					"googleAnalytics4Id", googleAnalytics4Id);
-			}
-			else {
-				String analyticsScript = ParamUtil.getString(
-					actionRequest, Sites.ANALYTICS_PREFIX + analyticsType,
-					typeSettingsUnicodeProperties.getProperty(analyticsType));
+			_layoutSEOSiteLocalService.updateLayoutSEOSite(
+				_portal.getUserId(actionRequest), liveGroup.getGroupId(),
+				openGraphEnabled, openGraphImageAltMap,
+				openGraphImageFileEntryId, serviceContext);
 
-				typeSettingsUnicodeProperties.setProperty(
-					Sites.ANALYTICS_PREFIX + analyticsType, analyticsScript);
-			}
-		}
+			// Settings
 
-		boolean trashEnabled = ParamUtil.getBoolean(
-			actionRequest, "trashEnabled",
-			GetterUtil.getBoolean(
-				typeSettingsUnicodeProperties.getProperty("trashEnabled"),
-				true));
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		typeSettingsUnicodeProperties.setProperty(
-			"trashEnabled", String.valueOf(trashEnabled));
-
-		int trashEntriesMaxAgeCompany = PrefsPropsUtil.getInteger(
-			themeDisplay.getCompanyId(), PropsKeys.TRASH_ENTRIES_MAX_AGE);
-
-		int trashEntriesMaxAgeGroup = ParamUtil.getInteger(
-			actionRequest, "trashEntriesMaxAge");
-
-		if (trashEntriesMaxAgeGroup <= 0) {
-			trashEntriesMaxAgeGroup = GetterUtil.getInteger(
-				typeSettingsUnicodeProperties.getProperty("trashEntriesMaxAge"),
-				trashEntriesMaxAgeCompany);
-		}
-
-		if (trashEntriesMaxAgeGroup != trashEntriesMaxAgeCompany) {
-			typeSettingsUnicodeProperties.setProperty(
-				"trashEntriesMaxAge",
-				String.valueOf(GetterUtil.getInteger(trashEntriesMaxAgeGroup)));
-		}
-		else {
-			typeSettingsUnicodeProperties.remove("trashEntriesMaxAge");
-		}
-
-		int contentSharingWithChildrenEnabled = ParamUtil.getInteger(
-			actionRequest, "contentSharingWithChildrenEnabled",
-			GetterUtil.getInteger(
+			String customJspServletContextName = ParamUtil.getString(
+				actionRequest, "customJspServletContextName",
 				typeSettingsUnicodeProperties.getProperty(
-					"contentSharingWithChildrenEnabled"),
-				Sites.CONTENT_SHARING_WITH_CHILDREN_DEFAULT_VALUE));
+					"customJspServletContextName"));
 
-		typeSettingsUnicodeProperties.setProperty(
-			"contentSharingWithChildrenEnabled",
-			String.valueOf(contentSharingWithChildrenEnabled));
+			typeSettingsUnicodeProperties.setProperty(
+				"customJspServletContextName", customJspServletContextName);
 
-		UnicodeProperties formTypeSettingsUnicodeProperties =
-			PropertiesParamUtil.getProperties(
-				actionRequest, "TypeSettingsProperties--");
+			typeSettingsUnicodeProperties.setProperty(
+				"defaultSiteRoleIds",
+				StringUtil.merge(ActionUtil.getRoleIds(actionRequest)));
+			typeSettingsUnicodeProperties.setProperty(
+				"defaultTeamIds",
+				StringUtil.merge(ActionUtil.getTeamIds(actionRequest)));
 
-		boolean inheritLocales = GetterUtil.getBoolean(
-			typeSettingsUnicodeProperties.getProperty("inheritLocales"));
+			String[] analyticsTypes = PrefsPropsUtil.getStringArray(
+				themeDisplay.getCompanyId(), PropsKeys.ADMIN_ANALYTICS_TYPES,
+				StringPool.NEW_LINE);
 
-		if (formTypeSettingsUnicodeProperties.containsKey("inheritLocales")) {
-			inheritLocales = GetterUtil.getBoolean(
-				formTypeSettingsUnicodeProperties.getProperty(
-					"inheritLocales"));
-		}
+			for (String analyticsType : analyticsTypes) {
+				if (StringUtil.equalsIgnoreCase(analyticsType, "google")) {
+					String googleAnalyticsCreateCustomConfiguration =
+						ParamUtil.getString(
+							actionRequest,
+							"googleAnalyticsCreateCustomConfiguration",
+							typeSettingsUnicodeProperties.getProperty(
+								"googleAnalyticsCreateCustomConfiguration"));
 
-		if (inheritLocales) {
-			formTypeSettingsUnicodeProperties.setProperty(
-				PropsKeys.LOCALES,
-				StringUtil.merge(
-					LocaleUtil.toLanguageIds(_language.getAvailableLocales())));
+					typeSettingsUnicodeProperties.setProperty(
+						"googleAnalyticsCreateCustomConfiguration",
+						googleAnalyticsCreateCustomConfiguration);
 
-			User user = themeDisplay.getGuestUser();
+					String googleAnalyticsCustomConfiguration =
+						ParamUtil.getString(
+							actionRequest, "googleAnalyticsCustomConfiguration",
+							typeSettingsUnicodeProperties.getProperty(
+								"googleAnalyticsCustomConfiguration"));
 
-			formTypeSettingsUnicodeProperties.setProperty(
-				"languageId", user.getLanguageId());
-		}
+					typeSettingsUnicodeProperties.setProperty(
+						"googleAnalyticsCustomConfiguration",
+						googleAnalyticsCustomConfiguration);
 
-		if (formTypeSettingsUnicodeProperties.containsKey(PropsKeys.LOCALES) &&
-			Validator.isNull(
-				formTypeSettingsUnicodeProperties.getProperty(
-					PropsKeys.LOCALES))) {
+					String googleAnalyticsId = ParamUtil.getString(
+						actionRequest, "googleAnalyticsId",
+						typeSettingsUnicodeProperties.getProperty(
+							"googleAnalyticsId"));
 
-			long liveGroupId = ParamUtil.getLong(actionRequest, "liveGroupId");
+					typeSettingsUnicodeProperties.setProperty(
+						"googleAnalyticsId", googleAnalyticsId);
+				}
+				else if (StringUtil.equalsIgnoreCase(
+							analyticsType, "googleAnalytics4")) {
 
-			throw new LocaleException(
-				LocaleException.TYPE_DEFAULT,
-				"Must have at least one valid locale for site " + liveGroupId);
-		}
+					String googleAnalytics4CustomConfiguration =
+						ParamUtil.getString(
+							actionRequest,
+							"googleAnalytics4CustomConfiguration",
+							typeSettingsUnicodeProperties.getProperty(
+								"googleAnalytics4CustomConfiguration"));
 
-		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
+					typeSettingsUnicodeProperties.setProperty(
+						"googleAnalytics4CustomConfiguration",
+						googleAnalytics4CustomConfiguration);
 
-		UnicodeProperties ratingsTypeUnicodeProperties =
-			PropertiesParamUtil.getProperties(actionRequest, "RatingsType--");
+					String googleAnalytics4Id = ParamUtil.getString(
+						actionRequest, "googleAnalytics4Id",
+						typeSettingsUnicodeProperties.getProperty(
+							"googleAnalytics4Id"));
 
-		for (String propertyKey : ratingsTypeUnicodeProperties.keySet()) {
-			String newRatingsType = ratingsTypeUnicodeProperties.getProperty(
-				propertyKey);
+					typeSettingsUnicodeProperties.setProperty(
+						"googleAnalytics4Id", googleAnalytics4Id);
+				}
+				else {
+					String analyticsScript = ParamUtil.getString(
+						actionRequest, Sites.ANALYTICS_PREFIX + analyticsType,
+						typeSettingsUnicodeProperties.getProperty(
+							analyticsType));
 
-			String oldRatingsType = typeSettingsUnicodeProperties.getProperty(
-				propertyKey);
-
-			if (newRatingsType.equals(oldRatingsType)) {
-				continue;
+					typeSettingsUnicodeProperties.setProperty(
+						Sites.ANALYTICS_PREFIX + analyticsType,
+						analyticsScript);
+				}
 			}
 
-			if (RatingsType.isValid(newRatingsType)) {
-				typeSettingsUnicodeProperties.put(propertyKey, newRatingsType);
+			boolean trashEnabled = ParamUtil.getBoolean(
+				actionRequest, "trashEnabled",
+				GetterUtil.getBoolean(
+					typeSettingsUnicodeProperties.getProperty("trashEnabled"),
+					true));
+
+			typeSettingsUnicodeProperties.setProperty(
+				"trashEnabled", String.valueOf(trashEnabled));
+
+			int trashEntriesMaxAgeCompany = PrefsPropsUtil.getInteger(
+				themeDisplay.getCompanyId(), PropsKeys.TRASH_ENTRIES_MAX_AGE);
+
+			int trashEntriesMaxAgeGroup = ParamUtil.getInteger(
+				actionRequest, "trashEntriesMaxAge");
+
+			if (trashEntriesMaxAgeGroup <= 0) {
+				trashEntriesMaxAgeGroup = GetterUtil.getInteger(
+					typeSettingsUnicodeProperties.getProperty(
+						"trashEntriesMaxAge"),
+					trashEntriesMaxAgeCompany);
+			}
+
+			if (trashEntriesMaxAgeGroup != trashEntriesMaxAgeCompany) {
+				typeSettingsUnicodeProperties.setProperty(
+					"trashEntriesMaxAge",
+					String.valueOf(
+						GetterUtil.getInteger(trashEntriesMaxAgeGroup)));
 			}
 			else {
-				typeSettingsUnicodeProperties.remove(propertyKey);
+				typeSettingsUnicodeProperties.remove("trashEntriesMaxAge");
 			}
-		}
 
-		// Virtual hosts
+			int contentSharingWithChildrenEnabled = ParamUtil.getInteger(
+				actionRequest, "contentSharingWithChildrenEnabled",
+				GetterUtil.getInteger(
+					typeSettingsUnicodeProperties.getProperty(
+						"contentSharingWithChildrenEnabled"),
+					Sites.CONTENT_SHARING_WITH_CHILDREN_DEFAULT_VALUE));
 
-		Set<Locale> availableLocales = _language.getAvailableLocales(
-			liveGroup.getGroupId());
+			typeSettingsUnicodeProperties.setProperty(
+				"contentSharingWithChildrenEnabled",
+				String.valueOf(contentSharingWithChildrenEnabled));
 
-		_layoutSetService.updateVirtualHosts(
-			liveGroup.getGroupId(), false,
-			ActionUtil.toTreeMap(
-				actionRequest, "publicVirtualHost", availableLocales));
+			UnicodeProperties formTypeSettingsUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "TypeSettingsProperties--");
 
-		_layoutSetService.updateVirtualHosts(
-			liveGroup.getGroupId(), true,
-			ActionUtil.toTreeMap(
-				actionRequest, "privateVirtualHost", availableLocales));
+			boolean inheritLocales = GetterUtil.getBoolean(
+				typeSettingsUnicodeProperties.getProperty("inheritLocales"));
 
-		// Staging
+			if (formTypeSettingsUnicodeProperties.containsKey(
+					"inheritLocales")) {
 
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
+				inheritLocales = GetterUtil.getBoolean(
+					formTypeSettingsUnicodeProperties.getProperty(
+						"inheritLocales"));
+			}
 
-			friendlyURL = ParamUtil.getString(
-				actionRequest, "stagingFriendlyURL",
-				stagingGroup.getFriendlyURL());
+			if (inheritLocales) {
+				formTypeSettingsUnicodeProperties.setProperty(
+					PropsKeys.LOCALES,
+					StringUtil.merge(
+						LocaleUtil.toLanguageIds(
+							_language.getAvailableLocales())));
 
-			_groupService.updateFriendlyURL(
-				stagingGroup.getGroupId(), friendlyURL);
+				User user = themeDisplay.getGuestUser();
 
-			_layoutSetService.updateVirtualHosts(
-				stagingGroup.getGroupId(), false,
-				ActionUtil.toTreeMap(
-					actionRequest, "stagingPublicVirtualHost",
-					availableLocales));
+				formTypeSettingsUnicodeProperties.setProperty(
+					"languageId", user.getLanguageId());
+			}
 
-			_layoutSetService.updateVirtualHosts(
-				stagingGroup.getGroupId(), true,
-				ActionUtil.toTreeMap(
-					actionRequest, "stagingPrivateVirtualHost",
-					availableLocales));
+			if (formTypeSettingsUnicodeProperties.containsKey(
+					PropsKeys.LOCALES) &&
+				Validator.isNull(
+					formTypeSettingsUnicodeProperties.getProperty(
+						PropsKeys.LOCALES))) {
 
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
+				long liveGroupId = ParamUtil.getLong(
+					actionRequest, "liveGroupId");
 
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
+				throw new LocaleException(
+					LocaleException.TYPE_DEFAULT,
+					"Must have at least one valid locale for site " +
+						liveGroupId);
+			}
+
+			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
-		}
+			UnicodeProperties ratingsTypeUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "RatingsType--");
 
-		liveGroup = _groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+			for (String propertyKey : ratingsTypeUnicodeProperties.keySet()) {
+				String newRatingsType =
+					ratingsTypeUnicodeProperties.getProperty(propertyKey);
 
-		String creationType = ParamUtil.getString(
-			actionRequest, "creationType");
+				String oldRatingsType =
+					typeSettingsUnicodeProperties.getProperty(propertyKey);
 
-		if (Validator.isNull(creationType) ||
-			creationType.equals(
-				SiteAdminConstants.CREATION_TYPE_SITE_TEMPLATE)) {
+				if (newRatingsType.equals(oldRatingsType)) {
+					continue;
+				}
 
-			_updateGroupFromSiteTemplate(actionRequest, liveGroup);
-		}
-		else if (creationType.equals(
-					SiteAdminConstants.CREATION_TYPE_INITIALIZER)) {
-
-			String siteInitializerKey = ParamUtil.getString(
-				actionRequest, "siteInitializerKey");
-
-			SiteInitializer siteInitializer =
-				_siteInitializerRegistry.getSiteInitializer(siteInitializerKey);
-
-			if (!liveGroup.isStaged() || liveGroup.isStagedRemotely()) {
-				siteInitializer.initialize(liveGroup.getGroupId());
+				if (RatingsType.isValid(newRatingsType)) {
+					typeSettingsUnicodeProperties.put(
+						propertyKey, newRatingsType);
+				}
+				else {
+					typeSettingsUnicodeProperties.remove(propertyKey);
+				}
 			}
-			else {
+
+			// Virtual hosts
+
+			Set<Locale> availableLocales = _language.getAvailableLocales(
+				liveGroup.getGroupId());
+
+			_layoutSetService.updateVirtualHosts(
+				liveGroup.getGroupId(), false,
+				ActionUtil.toTreeMap(
+					actionRequest, "publicVirtualHost", availableLocales));
+
+			_layoutSetService.updateVirtualHosts(
+				liveGroup.getGroupId(), true,
+				ActionUtil.toTreeMap(
+					actionRequest, "privateVirtualHost", availableLocales));
+
+			// Staging
+
+			if (liveGroup.hasStagingGroup()) {
 				Group stagingGroup = liveGroup.getStagingGroup();
 
-				siteInitializer.initialize(stagingGroup.getGroupId());
+				friendlyURL = ParamUtil.getString(
+					actionRequest, "stagingFriendlyURL",
+					stagingGroup.getFriendlyURL());
+
+				_groupService.updateFriendlyURL(
+					stagingGroup.getGroupId(), friendlyURL);
+
+				_layoutSetService.updateVirtualHosts(
+					stagingGroup.getGroupId(), false,
+					ActionUtil.toTreeMap(
+						actionRequest, "stagingPublicVirtualHost",
+						availableLocales));
+
+				_layoutSetService.updateVirtualHosts(
+					stagingGroup.getGroupId(), true,
+					ActionUtil.toTreeMap(
+						actionRequest, "stagingPrivateVirtualHost",
+						availableLocales));
+
+				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
+					stagingGroup.getTypeSettingsProperties();
+
+				stagedGroupTypeSettingsUnicodeProperties.putAll(
+					formTypeSettingsUnicodeProperties);
+
+				_groupService.updateGroup(
+					stagingGroup.getGroupId(),
+					stagedGroupTypeSettingsUnicodeProperties.toString());
 			}
+
+			liveGroup = _groupService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+
+			String creationType = ParamUtil.getString(
+				actionRequest, "creationType");
+
+			if (Validator.isNull(creationType) ||
+				creationType.equals(
+					SiteAdminConstants.CREATION_TYPE_SITE_TEMPLATE)) {
+
+				_updateGroupFromSiteTemplate(actionRequest, liveGroup);
+			}
+			else if (creationType.equals(
+						SiteAdminConstants.CREATION_TYPE_INITIALIZER)) {
+
+				String siteInitializerKey = ParamUtil.getString(
+					actionRequest, "siteInitializerKey");
+
+				SiteInitializer siteInitializer =
+					_siteInitializerRegistry.getSiteInitializer(
+						siteInitializerKey);
+
+				if (!liveGroup.isStaged() || liveGroup.isStagedRemotely()) {
+					siteInitializer.initialize(liveGroup.getGroupId());
+				}
+				else {
+					Group stagingGroup = liveGroup.getStagingGroup();
+
+					siteInitializer.initialize(stagingGroup.getGroupId());
+				}
+			}
+
+			themeDisplay.setSiteGroupId(liveGroup.getGroupId());
+
+			return liveGroup;
 		}
-
-		themeDisplay.setSiteGroupId(liveGroup.getGroupId());
-
-		return liveGroup;
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	private void _updateGroupFromSiteTemplate(

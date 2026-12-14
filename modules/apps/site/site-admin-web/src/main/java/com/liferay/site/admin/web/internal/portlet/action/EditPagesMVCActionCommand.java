@@ -50,44 +50,51 @@ public class EditPagesMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		String customJspServletContextName = ParamUtil.getString(
-			actionRequest, "customJspServletContextName",
-			typeSettingsUnicodeProperties.getProperty(
-				"customJspServletContextName"));
+			String customJspServletContextName = ParamUtil.getString(
+				actionRequest, "customJspServletContextName",
+				typeSettingsUnicodeProperties.getProperty(
+					"customJspServletContextName"));
 
-		typeSettingsUnicodeProperties.setProperty(
-			"customJspServletContextName", customJspServletContextName);
+			typeSettingsUnicodeProperties.setProperty(
+				"customJspServletContextName", customJspServletContextName);
 
-		UnicodeProperties formTypeSettingsUnicodeProperties =
-			PropertiesParamUtil.getProperties(
-				actionRequest, "TypeSettingsProperties--");
+			UnicodeProperties formTypeSettingsUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "TypeSettingsProperties--");
 
-		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
-
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
-
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
-
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
+			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
+			if (liveGroup.hasStagingGroup()) {
+				Group stagingGroup = liveGroup.getStagingGroup();
+
+				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
+					stagingGroup.getTypeSettingsProperties();
+
+				stagedGroupTypeSettingsUnicodeProperties.putAll(
+					formTypeSettingsUnicodeProperties);
+
+				_groupService.updateGroup(
+					stagingGroup.getGroupId(),
+					stagedGroupTypeSettingsUnicodeProperties.toString());
+			}
+
+			liveGroup = _groupService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+
+			ActionUtil.updateLayoutSetPrototypesLinks(
+				actionRequest, liveGroup, false, _sites);
 		}
-
-		liveGroup = _groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
-
-		ActionUtil.updateLayoutSetPrototypesLinks(
-			actionRequest, liveGroup, false, _sites);
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Reference

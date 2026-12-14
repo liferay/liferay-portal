@@ -57,63 +57,72 @@ public class EditRecycleBinMVCActionCommand
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
+		try {
+			Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			liveGroup.getTypeSettingsProperties();
+			UnicodeProperties typeSettingsUnicodeProperties =
+				liveGroup.getTypeSettingsProperties();
 
-		boolean trashEnabled = ParamUtil.getBoolean(
-			actionRequest, "trashEnabled",
-			GetterUtil.getBoolean(
-				typeSettingsUnicodeProperties.getProperty("trashEnabled"),
-				true));
+			boolean trashEnabled = ParamUtil.getBoolean(
+				actionRequest, "trashEnabled",
+				GetterUtil.getBoolean(
+					typeSettingsUnicodeProperties.getProperty("trashEnabled"),
+					true));
 
-		typeSettingsUnicodeProperties.setProperty(
-			"trashEnabled", String.valueOf(trashEnabled));
-
-		int trashEntriesMaxAgeCompany = PrefsPropsUtil.getInteger(
-			themeDisplay.getCompanyId(), PropsKeys.TRASH_ENTRIES_MAX_AGE);
-
-		int trashEntriesMaxAgeGroup = ParamUtil.getInteger(
-			actionRequest, "trashEntriesMaxAge");
-
-		if (trashEntriesMaxAgeGroup <= 0) {
-			trashEntriesMaxAgeGroup = GetterUtil.getInteger(
-				typeSettingsUnicodeProperties.getProperty("trashEntriesMaxAge"),
-				trashEntriesMaxAgeCompany);
-		}
-
-		if (trashEntriesMaxAgeGroup != trashEntriesMaxAgeCompany) {
 			typeSettingsUnicodeProperties.setProperty(
-				"trashEntriesMaxAge",
-				String.valueOf(GetterUtil.getInteger(trashEntriesMaxAgeGroup)));
-		}
-		else {
-			typeSettingsUnicodeProperties.remove("trashEntriesMaxAge");
-		}
+				"trashEnabled", String.valueOf(trashEnabled));
 
-		UnicodeProperties formTypeSettingsUnicodeProperties =
-			PropertiesParamUtil.getProperties(
-				actionRequest, "TypeSettingsProperties--");
+			int trashEntriesMaxAgeCompany = PrefsPropsUtil.getInteger(
+				themeDisplay.getCompanyId(), PropsKeys.TRASH_ENTRIES_MAX_AGE);
 
-		typeSettingsUnicodeProperties.putAll(formTypeSettingsUnicodeProperties);
+			int trashEntriesMaxAgeGroup = ParamUtil.getInteger(
+				actionRequest, "trashEntriesMaxAge");
 
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
+			if (trashEntriesMaxAgeGroup <= 0) {
+				trashEntriesMaxAgeGroup = GetterUtil.getInteger(
+					typeSettingsUnicodeProperties.getProperty(
+						"trashEntriesMaxAge"),
+					trashEntriesMaxAgeCompany);
+			}
 
-			UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-				stagingGroup.getTypeSettingsProperties();
+			if (trashEntriesMaxAgeGroup != trashEntriesMaxAgeCompany) {
+				typeSettingsUnicodeProperties.setProperty(
+					"trashEntriesMaxAge",
+					String.valueOf(
+						GetterUtil.getInteger(trashEntriesMaxAgeGroup)));
+			}
+			else {
+				typeSettingsUnicodeProperties.remove("trashEntriesMaxAge");
+			}
 
-			stagedGroupTypeSettingsUnicodeProperties.putAll(
+			UnicodeProperties formTypeSettingsUnicodeProperties =
+				PropertiesParamUtil.getProperties(
+					actionRequest, "TypeSettingsProperties--");
+
+			typeSettingsUnicodeProperties.putAll(
 				formTypeSettingsUnicodeProperties);
 
-			_groupService.updateGroup(
-				stagingGroup.getGroupId(),
-				stagedGroupTypeSettingsUnicodeProperties.toString());
-		}
+			if (liveGroup.hasStagingGroup()) {
+				Group stagingGroup = liveGroup.getStagingGroup();
 
-		_groupService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
+					stagingGroup.getTypeSettingsProperties();
+
+				stagedGroupTypeSettingsUnicodeProperties.putAll(
+					formTypeSettingsUnicodeProperties);
+
+				_groupService.updateGroup(
+					stagingGroup.getGroupId(),
+					stagedGroupTypeSettingsUnicodeProperties.toString());
+			}
+
+			_groupService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	@Reference
