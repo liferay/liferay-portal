@@ -53,7 +53,7 @@ function confirm_teardown {
 
 	echo "This will destroy the ${cluster_type} cluster and the Liferay platform."
 	echo ""
-	echo "Environments and overlay buckets keep their data after the teardown unless \"retainData\" is set to false. The kept data is billed until you delete it."
+	echo "The teardown deletes the data of every environment and overlay bucket, including backups. It stops before changing anything if any of them still has \"retainData\" or \"database.deletionProtection\" set to true."
 	echo ""
 
 	if ! is_confirmed "continue"
@@ -201,6 +201,8 @@ function tear_down {
 	then
 		_connect_to_cluster "$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")" "${cluster_terraform_stack}"
 
+		_check_no_data_kept
+
 		_uninstall_liferay_platform_base_config_chart
 
 		_delete_persistent_volumes
@@ -225,6 +227,34 @@ function tear_down {
 	run_terraform "${cloud}" "${cluster_terraform_stack}" destroy
 
 	echo "Kubernetes cluster teardown complete."
+}
+
+function _check_no_data_kept {
+	if [[ -z $(kubectl get customresourcedefinitions liferayinfrastructures.liferay.com --ignore-not-found --output name) ]]
+	then
+		return
+	fi
+
+	local kept_data_objects
+
+	kept_data_objects=$(
+		kubectl \
+			get \
+			liferayinfrastructures.liferay.com,liferayoverlays.liferay.com \
+			--all-namespaces \
+			--output json \
+			| jq --raw-output '.items[] | select(.spec.retainData != false or .spec.database.deletionProtection == true) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"')
+
+	if [[ -z ${kept_data_objects} ]]
+	then
+		return
+	fi
+
+	echo "The teardown stopped because these objects would keep or protect their data:" >&2
+	echo "${kept_data_objects}" >&2
+	echo "Set \"retainData\" and \"database.deletionProtection\" to false on each, sync, then run this script again." >&2
+
+	exit 1
 }
 
 function _connect_to_cluster {
