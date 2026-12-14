@@ -29,7 +29,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.opensearch2.internal.filter.OpenSearchFilterVisitor;
-import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslator;
+import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.util.QueryUtil;
 import com.liferay.portal.search.opensearch2.internal.util.SetterUtil;
 
@@ -343,7 +343,7 @@ public class OpenSearchQueryVisitor implements QueryVisitor<QueryVariant> {
 		if (nestedQuery.isInnerHitsEnabled()) {
 			QueryConfig queryConfig = nestedQuery.getQueryConfig();
 
-			Highlight highlight = _highlightTranslator.translate(
+			Highlight highlight = HighlightTranslatorUtil.translate(
 				queryConfig.getHighlightFieldNames(),
 				queryConfig.getHighlightFragmentSize(),
 				queryConfig.isHighlightRequireFieldMatch(),
@@ -690,8 +690,5 @@ public class OpenSearchQueryVisitor implements QueryVisitor<QueryVariant> {
 		throw new IllegalArgumentException(
 			"Invalid multi match query type " + type);
 	}
-
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 
 }

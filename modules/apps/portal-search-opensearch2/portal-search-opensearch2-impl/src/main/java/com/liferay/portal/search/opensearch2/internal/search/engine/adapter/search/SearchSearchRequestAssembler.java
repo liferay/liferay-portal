@@ -18,7 +18,7 @@ import com.liferay.portal.search.legacy.groupby.GroupByRequestFactory;
 import com.liferay.portal.search.legacy.stats.StatsRequestBuilderFactory;
 import com.liferay.portal.search.opensearch2.internal.groupby.GroupByTranslator;
 import com.liferay.portal.search.opensearch2.internal.highlight.HighlightQueryUtil;
-import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslator;
+import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.legacy.sort.SortTranslator;
 import com.liferay.portal.search.opensearch2.internal.sort.OpenSearchSortFieldTranslator;
 import com.liferay.portal.search.opensearch2.internal.stats.StatsTranslatorUtil;
@@ -191,12 +191,12 @@ public class SearchSearchRequestAssembler {
 
 		if (searchSearchRequest.getHighlight() != null) {
 			searchRequestBuilder.highlight(
-				_highlightTranslator.translate(
+				HighlightTranslatorUtil.translate(
 					highlightQuery, searchSearchRequest.getHighlight()));
 		}
 		else {
 			searchRequestBuilder.highlight(
-				_highlightTranslator.translate(
+				HighlightTranslatorUtil.translate(
 					searchSearchRequest.getHighlightFieldNames(),
 					searchSearchRequest.getHighlightFragmentSize(),
 					highlightQuery,
@@ -321,8 +321,6 @@ public class SearchSearchRequestAssembler {
 
 	private final GroupByTranslator _groupByTranslator =
 		new GroupByTranslator();
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 	private final SortFieldTranslator<SortOptions> _sortFieldTranslator =
 		new OpenSearchSortFieldTranslator();
 	private final SortTranslator _sortTranslator = new SortTranslator();

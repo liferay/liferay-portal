@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.groupby.GroupByRequest;
-import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslator;
+import com.liferay.portal.search.opensearch2.internal.highlight.HighlightTranslatorUtil;
 import com.liferay.portal.search.opensearch2.internal.legacy.sort.SortTranslator;
 
 import java.util.ArrayList;
@@ -181,7 +181,7 @@ public class GroupByTranslator {
 
 		if (highlightEnabled) {
 			builder.highlight(
-				_highlightTranslator.translate(
+				HighlightTranslatorUtil.translate(
 					highlightFieldNames, highlightFragmentSize,
 					highlightRequireFieldMatch, highlightSnippetSize));
 		}
@@ -202,8 +202,6 @@ public class GroupByTranslator {
 		return new Aggregation(builder.build());
 	}
 
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 	private final SortTranslator _sortTranslator = new SortTranslator();
 
 }

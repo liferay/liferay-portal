@@ -45,7 +45,7 @@ import org.opensearch.client.opensearch.core.search.HighlighterType;
  * @author Bryan Engler
  * @author Petteri Karttunen
  */
-public class HighlightTranslatorTest {
+public class HighlightTranslatorUtilTest {
 
 	@ClassRule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
@@ -523,7 +523,7 @@ public class HighlightTranslatorTest {
 		Highlight highlight = _buildHighlight(highlightPrototype);
 
 		org.opensearch.client.opensearch.core.search.Highlight
-			openSearchHighlight = _highlightTranslator.translate(highlight);
+			openSearchHighlight = HighlightTranslatorUtil.translate(highlight);
 
 		_assertHighlightBuilder(openSearchHighlight, highlight);
 	}
@@ -788,14 +788,12 @@ public class HighlightTranslatorTest {
 				defaultHighlightQuery) {
 
 		org.opensearch.client.opensearch.core.search.Highlight highlight =
-			_highlightTranslator.translate(
+			HighlightTranslatorUtil.translate(
 				defaultHighlightQuery, _buildHighlight(highlightPrototype));
 
 		return highlight.highlightQuery();
 	}
 
 	private HighlightPrototype _highlightPrototype;
-	private final HighlightTranslator _highlightTranslator =
-		new HighlightTranslator();
 
 }
