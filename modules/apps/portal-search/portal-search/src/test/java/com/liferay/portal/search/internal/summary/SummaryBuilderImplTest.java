@@ -200,7 +200,7 @@ public class SummaryBuilderImplTest {
 		String content, int maxContentLength, boolean highlight,
 		String expected) {
 
-		SummaryBuilder summaryBuilder = new SummaryBuilderImpl();
+		SummaryBuilder summaryBuilder = new SummaryImpl.Builder();
 
 		summaryBuilder.setContent(content);
 		summaryBuilder.setHighlight(highlight);
@@ -217,6 +217,6 @@ public class SummaryBuilderImplTest {
 		testMaxContentLength(content, maxContentLength, false, expected);
 	}
 
-	private final SummaryBuilder _summaryBuilder = new SummaryBuilderImpl();
+	private final SummaryBuilder _summaryBuilder = new SummaryImpl.Builder();
 
 }

@@ -18,7 +18,7 @@ public class SummaryBuilderFactoryImpl implements SummaryBuilderFactory {
 
 	@Override
 	public SummaryBuilder newInstance() {
-		return new SummaryBuilderImpl();
+		return new SummaryImpl.Builder();
 	}
 
 }
