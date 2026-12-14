@@ -45,6 +45,9 @@ public class CPSpecificationOptionListTypeDefinitionRelServiceImpl
 			getPermissionChecker(), null,
 			CPActionKeys.ADD_COMMERCE_PRODUCT_SPECIFICATION_OPTION);
 
+		_cpSpecificationOptionModelResourcePermission.check(
+			getPermissionChecker(), cpSpecificationOptionId, ActionKeys.UPDATE);
+
 		return cpSpecificationOptionListTypeDefinitionRelLocalService.
 			addCPSpecificationOptionListTypeDefinitionRel(
 				cpSpecificationOptionId, listTypeDefinitionId);
