@@ -5,10 +5,12 @@
 
 package com.liferay.oauth2.provider.internal.configuration;
 
+import com.liferay.oauth2.provider.constants.ClientProfile;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.scope.liferay.ScopeLocator;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.k8s.agent.PortalK8sConfigMapModifier;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
@@ -21,6 +23,9 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
@@ -96,6 +101,12 @@ public class ConfigurationFactoryTest {
 			_oAuth2Application.getClientId()
 		).thenReturn(
 			"ClientId"
+		);
+
+		Mockito.when(
+			_oAuth2Application.getClientProfile()
+		).thenReturn(
+			ClientProfile.HEADLESS_SERVER.id()
 		);
 
 		Mockito.when(
@@ -293,6 +304,53 @@ public class ConfigurationFactoryTest {
 		Assert.assertTrue(_featuresList.contains("upstream.token.forwarding"));
 
 		_testActivateHeadlessServerConfigurationFactoryScopes();
+
+		Mockito.when(
+			_oAuth2Application.getClientProfile()
+		).thenReturn(
+			ClientProfile.WEB_APPLICATION.id()
+		);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.
+				fetchOAuth2ApplicationByExternalReferenceCode(
+					_externalReferenceCode, _companyId)
+		).thenReturn(
+			_oAuth2Application
+		);
+
+		Mockito.clearInvocations(_oAuth2ApplicationLocalService);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				OAuth2ProviderApplicationHeadlessServerConfigurationFactory.
+					class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_activateHeadlessServerConfigurationFactory(
+				false, _scopeLocator, new String[0]);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"OAuth 2 application ",
+					_oAuth2Application.getOAuth2ApplicationId(),
+					" with external reference code ", _externalReferenceCode,
+					" is not a headless server application"),
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Mockito.verify(
+			_oAuth2ApplicationLocalService
+		).fetchOAuth2ApplicationByExternalReferenceCode(
+			_externalReferenceCode, _companyId
+		);
+
+		Mockito.verifyNoMoreInteractions(_oAuth2ApplicationLocalService);
 	}
 
 	@Test

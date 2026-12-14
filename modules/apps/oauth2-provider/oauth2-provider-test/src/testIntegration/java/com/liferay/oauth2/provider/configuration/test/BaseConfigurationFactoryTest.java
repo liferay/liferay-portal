@@ -8,11 +8,14 @@ package com.liferay.oauth2.provider.configuration.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.oauth2.provider.configuration.OAuth2ProviderApplicationHeadlessServerConfiguration;
 import com.liferay.oauth2.provider.configuration.OAuth2ProviderApplicationUserAgentConfiguration;
+import com.liferay.oauth2.provider.constants.ClientProfile;
+import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.scope.liferay.ScopeLocator;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.k8s.agent.PortalK8sConfigMapModifier;
@@ -21,6 +24,7 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -37,6 +41,7 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -88,6 +93,7 @@ public class BaseConfigurationFactoryTest {
 	public void testActivate() throws Exception {
 		_testActivateWithUnregisteredCompany();
 		_testActivateWithUnresolvedScopeAliases();
+		_testActivateWithWebApplicationClientProfile();
 	}
 
 	@Test
@@ -425,6 +431,76 @@ public class BaseConfigurationFactoryTest {
 		finally {
 			portalK8sConfigMapModifierServiceRegistration.unregister();
 		}
+	}
+
+	private void _testActivateWithWebApplicationClientProfile()
+		throws Exception {
+
+		User user = TestPropsValues.getUser();
+
+		OAuth2Application oAuth2Application =
+			_oAuth2ApplicationLocalService.addOrUpdateOAuth2Application(
+				_EXTERNAL_REFERENCE_CODE, user.getUserId(), user.getFullName(),
+				ListUtil.fromArray(GrantType.AUTHORIZATION_CODE),
+				"client_secret_post", user.getUserId(), null,
+				ClientProfile.WEB_APPLICATION.id(),
+				RandomTestUtil.randomString(14), null, null, null, 0, null,
+				RandomTestUtil.randomString(), null,
+				ListUtil.fromArray("https://" + RandomTestUtil.randomString()),
+				false, null, false, new ServiceContext());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.oauth2.provider.internal.configuration." +
+					"OAuth2ProviderApplicationHeadlessServerConfiguration" +
+						"Factory",
+				LoggerTestUtil.ERROR)) {
+
+			Configuration configuration = _createFactoryConfiguration(
+				OAuth2ProviderApplicationHeadlessServerConfiguration.class.
+					getName(),
+				HashMapDictionaryBuilder.<String, Object>put(
+					"_portalK8sConfigMapModifier.cardinality.minimum", 0
+				).put(
+					"baseURL", "http://foo.me"
+				).put(
+					"companyId", user.getCompanyId()
+				).build());
+
+			try {
+				OAuth2Application currentOAuth2Application =
+					_oAuth2ApplicationLocalService.getOAuth2Application(
+						oAuth2Application.getOAuth2ApplicationId());
+
+				Assert.assertEquals(
+					oAuth2Application.getAllowedGrantTypesList(),
+					currentOAuth2Application.getAllowedGrantTypesList());
+				Assert.assertEquals(
+					oAuth2Application.getClientProfile(),
+					currentOAuth2Application.getClientProfile());
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"OAuth 2 application ",
+						oAuth2Application.getOAuth2ApplicationId(),
+						" with external reference code ",
+						_EXTERNAL_REFERENCE_CODE,
+						" is not a headless server application"),
+					logEntry.getMessage());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
+			}
+			finally {
+				ConfigurationTestUtil.deleteConfiguration(configuration);
+			}
+		}
+
+		_oAuth2ApplicationLocalService.deleteOAuth2Application(
+			oAuth2Application.getOAuth2ApplicationId());
 	}
 
 	private void _testGetFactoryConfiguration(
