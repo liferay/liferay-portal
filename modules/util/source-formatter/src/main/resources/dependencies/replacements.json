@@ -6756,6 +6756,14 @@
 		"to": "StringUtil.merge(${list}, ${delimiter})"
 	},
 	{
+		"classNames": [
+			"ObjectEntryManagerRegistry"
+		],
+		"from": "getObjectEntryManager(String paramName)",
+		"hasMessage": true,
+		"issueKey": "LPD-121044"
+	},
+	{
 		"from": "regex:MultiVMPoolUtil\\s*.\\s*getPortalCache\\(\\s*(?<prefixMethodName>[\\s\\S]*?)\\)",
 		"issueKey": "LPS-153962",
 		"newImports": [
