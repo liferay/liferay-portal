@@ -12,6 +12,7 @@ import com.liferay.multi.factor.authentication.timebased.otp.service.MFATimeBase
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
@@ -80,7 +81,8 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 			bundleContext.createFilter(
 				StringBundler.concat(
 					"(&(objectClass=", BrowserMFAChecker.class.getName(),
-					")(service.pid=", _pid, "))")),
+					")(service.pid=", SystemBundleUtil.escapeFilterValue(_pid),
+					"))")),
 			null);
 
 		_serviceTracker.open();
