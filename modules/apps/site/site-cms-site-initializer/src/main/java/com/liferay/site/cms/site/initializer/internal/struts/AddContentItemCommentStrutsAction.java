@@ -14,6 +14,8 @@ import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.exception.NoSuchClassNameException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
@@ -120,8 +122,14 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 			Comment.class.getName(), rootComment.getCommentId());
 
 		if (parentCommentId != 0) {
-			_notifyCommentThreadSubscribers(
-				className1, classPK, comment, rootComment, user, themeDisplay);
+			try {
+				_notifyCommentThreadSubscribers(
+					className1, classPK, comment, rootComment, user,
+					themeDisplay);
+			}
+			catch (Exception exception) {
+				_log.error(exception);
+			}
 		}
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
@@ -191,6 +199,9 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 
 		subscriptionSender.flushNotificationsAsync();
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AddContentItemCommentStrutsAction.class);
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
