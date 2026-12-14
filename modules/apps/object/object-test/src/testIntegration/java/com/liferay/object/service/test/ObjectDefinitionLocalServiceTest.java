@@ -2762,7 +2762,7 @@ public class ObjectDefinitionLocalServiceTest {
 
 		AuditRouter auditRouter =
 			(AuditRouter)ReflectionTestUtil.getAndSetFieldValue(
-				_objectDefinitionModelListener, "_auditRouter",
+				_objectDefinitionModelListener, "auditRouter",
 				ProxyUtil.newProxyInstance(
 					AuditRouter.class.getClassLoader(),
 					new Class<?>[] {AuditRouter.class},
@@ -2835,7 +2835,7 @@ public class ObjectDefinitionLocalServiceTest {
 			JSONCompareMode.STRICT_ORDER);
 
 		ReflectionTestUtil.setFieldValue(
-			_objectDefinitionModelListener, "_auditRouter", auditRouter);
+			_objectDefinitionModelListener, "auditRouter", auditRouter);
 	}
 
 	@Test

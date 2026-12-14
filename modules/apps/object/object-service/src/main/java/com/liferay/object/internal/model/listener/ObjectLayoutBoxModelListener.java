@@ -6,106 +6,38 @@
 package com.liferay.object.internal.model.listener;
 
 import com.liferay.object.model.ObjectLayoutBox;
-import com.liferay.portal.kernel.audit.AuditMessage;
-import com.liferay.portal.kernel.audit.AuditRouter;
-import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
-import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
-import com.liferay.portal.security.audit.event.generators.util.Attribute;
-import com.liferay.portal.security.audit.event.generators.util.AttributesBuilder;
-import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marcela Cunha
  */
 @Component(service = ModelListener.class)
 public class ObjectLayoutBoxModelListener
-	extends BaseModelListener<ObjectLayoutBox> {
+	extends BaseAuditModelListener<ObjectLayoutBox> {
 
 	@Override
-	public void onBeforeCreate(ObjectLayoutBox objectLayoutBox)
-		throws ModelListenerException {
-
-		_route(EventTypes.ADD, objectLayoutBox);
-	}
-
-	@Override
-	public void onBeforeRemove(ObjectLayoutBox objectLayoutBox)
-		throws ModelListenerException {
-
-		_route(EventTypes.DELETE, objectLayoutBox);
+	protected String[] getAttributeNames() {
+		return new String[] {
+			"collapsable", "nameMap", "objectLayoutTabId", "priority"
+		};
 	}
 
 	@Override
-	public void onBeforeUpdate(
-			ObjectLayoutBox originalObjectLayoutBox,
-			ObjectLayoutBox objectLayoutBox)
-		throws ModelListenerException {
+	protected void putAdditionalInfo(
+		JSONObject additionalInfoJSONObject, ObjectLayoutBox objectLayoutBox) {
 
-		try {
-			_auditRouter.route(
-				AuditMessageBuilder.buildAuditMessage(
-					ObjectLayoutBox.class.getName(),
-					objectLayoutBox.getObjectLayoutBoxId(), EventTypes.UPDATE,
-					_getModifiedAttributes(
-						originalObjectLayoutBox, objectLayoutBox)));
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
+		additionalInfoJSONObject.put(
+			"collapsable", objectLayoutBox.isCollapsable()
+		).put(
+			"nameMap", objectLayoutBox.getNameMap()
+		).put(
+			"objectLayoutTabId", objectLayoutBox.getObjectLayoutTabId()
+		).put(
+			"priority", objectLayoutBox.getPriority()
+		);
 	}
-
-	private List<Attribute> _getModifiedAttributes(
-		ObjectLayoutBox originalObjectLayoutBox,
-		ObjectLayoutBox objectLayoutBox) {
-
-		AttributesBuilder attributesBuilder = new AttributesBuilder(
-			objectLayoutBox, originalObjectLayoutBox);
-
-		attributesBuilder.add("collapsable");
-		attributesBuilder.add("nameMap");
-		attributesBuilder.add("objectLayoutTabId");
-		attributesBuilder.add("priority");
-
-		return attributesBuilder.getAttributes();
-	}
-
-	private void _route(String eventType, ObjectLayoutBox objectLayoutBox)
-		throws ModelListenerException {
-
-		try {
-			AuditMessage auditMessage = AuditMessageBuilder.buildAuditMessage(
-				ObjectLayoutBox.class.getName(),
-				objectLayoutBox.getObjectLayoutBoxId(), eventType, null);
-
-			JSONObject additionalInfoJSONObject =
-				auditMessage.getAdditionalInfo();
-
-			additionalInfoJSONObject.put(
-				"collapsable", objectLayoutBox.isCollapsable()
-			).put(
-				"nameMap", objectLayoutBox.getNameMap()
-			).put(
-				"objectLayoutTabId", objectLayoutBox.getObjectLayoutTabId()
-			).put(
-				"priority", objectLayoutBox.getPriority()
-			);
-
-			_auditRouter.route(auditMessage);
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
-	}
-
-	@Reference
-	private AuditRouter _auditRouter;
 
 }

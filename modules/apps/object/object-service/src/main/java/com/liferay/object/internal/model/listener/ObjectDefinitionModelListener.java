@@ -11,21 +11,13 @@ import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.tree.Node;
 import com.liferay.object.tree.ObjectDefinitionTreeFactory;
 import com.liferay.object.tree.Tree;
-import com.liferay.portal.kernel.audit.AuditMessage;
-import com.liferay.portal.kernel.audit.AuditRouter;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
-import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
-import com.liferay.portal.security.audit.event.generators.util.Attribute;
-import com.liferay.portal.security.audit.event.generators.util.AttributesBuilder;
-import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
 
 import java.util.Iterator;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -35,7 +27,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = ModelListener.class)
 public class ObjectDefinitionModelListener
-	extends BaseModelListener<ObjectDefinition> {
+	extends BaseAuditModelListener<ObjectDefinition> {
 
 	@Override
 	public void onAfterUpdate(
@@ -75,89 +67,29 @@ public class ObjectDefinitionModelListener
 	}
 
 	@Override
-	public void onBeforeCreate(ObjectDefinition objectDefinition)
-		throws ModelListenerException {
-
-		_route(EventTypes.ADD, objectDefinition);
+	protected String[] getAttributeNames() {
+		return new String[] {
+			"active", "descriptionObjectFieldId", "labelMap", "name",
+			"panelAppOrder", "panelCategoryKey", "pluralLabelMap", "portlet",
+			"scope", "titleObjectFieldId"
+		};
 	}
 
 	@Override
-	public void onBeforeRemove(ObjectDefinition objectDefinition)
-		throws ModelListenerException {
-
-		_route(EventTypes.DELETE, objectDefinition);
-	}
-
-	@Override
-	public void onBeforeUpdate(
-			ObjectDefinition originalObjectDefinition,
-			ObjectDefinition objectDefinition)
-		throws ModelListenerException {
-
-		try {
-			_auditRouter.route(
-				AuditMessageBuilder.buildAuditMessage(
-					ObjectDefinition.class.getName(),
-					objectDefinition.getObjectDefinitionId(), EventTypes.UPDATE,
-					_getModifiedAttributes(
-						originalObjectDefinition, objectDefinition)));
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
-	}
-
-	private List<Attribute> _getModifiedAttributes(
-		ObjectDefinition originalObjectDefinition,
+	protected void putAdditionalInfo(
+		JSONObject additionalInfoJSONObject,
 		ObjectDefinition objectDefinition) {
 
-		AttributesBuilder attributesBuilder = new AttributesBuilder(
-			objectDefinition, originalObjectDefinition);
-
-		attributesBuilder.add("active");
-		attributesBuilder.add("descriptionObjectFieldId");
-		attributesBuilder.add("labelMap");
-		attributesBuilder.add("name");
-		attributesBuilder.add("panelAppOrder");
-		attributesBuilder.add("panelCategoryKey");
-		attributesBuilder.add("pluralLabelMap");
-		attributesBuilder.add("portlet");
-		attributesBuilder.add("scope");
-		attributesBuilder.add("titleObjectFieldId");
-
-		return attributesBuilder.getAttributes();
+		additionalInfoJSONObject.put(
+			"active", objectDefinition.isActive()
+		).put(
+			"labelMap", objectDefinition.getLabelMap()
+		).put(
+			"name", objectDefinition.getName()
+		).put(
+			"scope", objectDefinition.getScope()
+		);
 	}
-
-	private void _route(String eventType, ObjectDefinition objectDefinition)
-		throws ModelListenerException {
-
-		try {
-			AuditMessage auditMessage = AuditMessageBuilder.buildAuditMessage(
-				ObjectDefinition.class.getName(),
-				objectDefinition.getObjectDefinitionId(), eventType, null);
-
-			JSONObject additionalInfoJSONObject =
-				auditMessage.getAdditionalInfo();
-
-			additionalInfoJSONObject.put(
-				"active", objectDefinition.isActive()
-			).put(
-				"labelMap", objectDefinition.getLabelMap()
-			).put(
-				"name", objectDefinition.getName()
-			).put(
-				"scope", objectDefinition.getScope()
-			);
-
-			_auditRouter.route(auditMessage);
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
-	}
-
-	@Reference
-	private AuditRouter _auditRouter;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

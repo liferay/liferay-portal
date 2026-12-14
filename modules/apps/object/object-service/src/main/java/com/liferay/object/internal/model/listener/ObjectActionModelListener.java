@@ -6,102 +6,36 @@
 package com.liferay.object.internal.model.listener;
 
 import com.liferay.object.model.ObjectAction;
-import com.liferay.portal.kernel.audit.AuditMessage;
-import com.liferay.portal.kernel.audit.AuditRouter;
-import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
-import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
-import com.liferay.portal.security.audit.event.generators.util.Attribute;
-import com.liferay.portal.security.audit.event.generators.util.AttributesBuilder;
-import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Marcela Cunha
  */
 @Component(service = ModelListener.class)
-public class ObjectActionModelListener extends BaseModelListener<ObjectAction> {
+public class ObjectActionModelListener
+	extends BaseAuditModelListener<ObjectAction> {
 
 	@Override
-	public void onBeforeCreate(ObjectAction objectAction)
-		throws ModelListenerException {
-
-		_route(EventTypes.ADD, objectAction);
-	}
-
-	@Override
-	public void onBeforeRemove(ObjectAction objectAction)
-		throws ModelListenerException {
-
-		_route(EventTypes.DELETE, objectAction);
+	protected String[] getAttributeNames() {
+		return new String[] {"active", "name", "parameters"};
 	}
 
 	@Override
-	public void onBeforeUpdate(
-			ObjectAction originalObjectAction, ObjectAction objectAction)
-		throws ModelListenerException {
+	protected void putAdditionalInfo(
+		JSONObject additionalInfoJSONObject, ObjectAction objectAction) {
 
-		try {
-			_auditRouter.route(
-				AuditMessageBuilder.buildAuditMessage(
-					ObjectAction.class.getName(),
-					objectAction.getObjectActionId(), EventTypes.UPDATE,
-					_getModifiedAttributes(
-						originalObjectAction, objectAction)));
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
+		additionalInfoJSONObject.put(
+			"active", objectAction.isActive()
+		).put(
+			"conditionExpression", objectAction.getConditionExpression()
+		).put(
+			"name", objectAction.getName()
+		).put(
+			"parameters", objectAction.getParameters()
+		);
 	}
-
-	private List<Attribute> _getModifiedAttributes(
-		ObjectAction originalObjectAction, ObjectAction objectAction) {
-
-		AttributesBuilder attributesBuilder = new AttributesBuilder(
-			objectAction, originalObjectAction);
-
-		attributesBuilder.add("active");
-		attributesBuilder.add("name");
-		attributesBuilder.add("parameters");
-
-		return attributesBuilder.getAttributes();
-	}
-
-	private void _route(String eventType, ObjectAction objectAction)
-		throws ModelListenerException {
-
-		try {
-			AuditMessage auditMessage = AuditMessageBuilder.buildAuditMessage(
-				ObjectAction.class.getName(), objectAction.getObjectActionId(),
-				eventType, null);
-
-			JSONObject additionalInfoJSONObject =
-				auditMessage.getAdditionalInfo();
-
-			additionalInfoJSONObject.put(
-				"active", objectAction.isActive()
-			).put(
-				"conditionExpression", objectAction.getConditionExpression()
-			).put(
-				"name", objectAction.getName()
-			).put(
-				"parameters", objectAction.getParameters()
-			);
-
-			_auditRouter.route(auditMessage);
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
-	}
-
-	@Reference
-	private AuditRouter _auditRouter;
 
 }

@@ -20,24 +20,15 @@ import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.audit.AuditMessage;
-import com.liferay.portal.kernel.audit.AuditRouter;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
-import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
-import com.liferay.portal.security.audit.event.generators.util.Attribute;
-import com.liferay.portal.security.audit.event.generators.util.AttributesBuilder;
-import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
-
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -46,7 +37,8 @@ import org.osgi.service.component.annotations.Reference;
  * @author Marcela Cunha
  */
 @Component(service = ModelListener.class)
-public class ObjectFieldModelListener extends BaseModelListener<ObjectField> {
+public class ObjectFieldModelListener
+	extends BaseAuditModelListener<ObjectField> {
 
 	@Override
 	public void onAfterCreate(ObjectField objectField)
@@ -127,34 +119,39 @@ public class ObjectFieldModelListener extends BaseModelListener<ObjectField> {
 	}
 
 	@Override
-	public void onBeforeCreate(ObjectField objectField)
-		throws ModelListenerException {
-
-		_route(EventTypes.ADD, objectField);
+	protected String[] getAttributeNames() {
+		return new String[] {
+			"businessType", "DBColumnName", "DBType", "indexed",
+			"indexedAsKeyword", "indexedLanguageId", "labelMap",
+			"listTypeDefinitionId", "name", "required"
+		};
 	}
 
 	@Override
-	public void onBeforeRemove(ObjectField objectField)
-		throws ModelListenerException {
+	protected void putAdditionalInfo(
+		JSONObject additionalInfoJSONObject, ObjectField objectField) {
 
-		_route(EventTypes.DELETE, objectField);
-	}
-
-	@Override
-	public void onBeforeUpdate(
-			ObjectField originalObjectField, ObjectField objectField)
-		throws ModelListenerException {
-
-		try {
-			_auditRouter.route(
-				AuditMessageBuilder.buildAuditMessage(
-					ObjectField.class.getName(), objectField.getObjectFieldId(),
-					EventTypes.UPDATE,
-					_getModifiedAttributes(originalObjectField, objectField)));
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
+		additionalInfoJSONObject.put(
+			"businessType", objectField.getBusinessType()
+		).put(
+			"DBColumnName", objectField.getDBColumnName()
+		).put(
+			"DBType", objectField.getDBType()
+		).put(
+			"indexed", objectField.isIndexed()
+		).put(
+			"indexedAsKeyword", objectField.isIndexedAsKeyword()
+		).put(
+			"indexedLanguageId", objectField.getIndexedLanguageId()
+		).put(
+			"labelMap", objectField.getLabelMap()
+		).put(
+			"listTypeDefinitionId", objectField.getListTypeDefinitionId()
+		).put(
+			"name", objectField.getName()
+		).put(
+			"required", objectField.isRequired()
+		);
 	}
 
 	private void _addAssignToMeObjectAction(ObjectField objectField)
@@ -298,69 +295,6 @@ public class ObjectFieldModelListener extends BaseModelListener<ObjectField> {
 		return objectField.getExternalReferenceCode() +
 			"_ASSIGNEE_NOTIFICATION_TEMPLATE";
 	}
-
-	private List<Attribute> _getModifiedAttributes(
-		ObjectField originalObjectField, ObjectField objectField) {
-
-		AttributesBuilder attributesBuilder = new AttributesBuilder(
-			objectField, originalObjectField);
-
-		attributesBuilder.add("businessType");
-		attributesBuilder.add("DBColumnName");
-		attributesBuilder.add("DBType");
-		attributesBuilder.add("indexed");
-		attributesBuilder.add("indexedAsKeyword");
-		attributesBuilder.add("indexedLanguageId");
-		attributesBuilder.add("labelMap");
-		attributesBuilder.add("listTypeDefinitionId");
-		attributesBuilder.add("name");
-		attributesBuilder.add("required");
-
-		return attributesBuilder.getAttributes();
-	}
-
-	private void _route(String eventType, ObjectField objectField)
-		throws ModelListenerException {
-
-		try {
-			AuditMessage auditMessage = AuditMessageBuilder.buildAuditMessage(
-				ObjectField.class.getName(), objectField.getObjectFieldId(),
-				eventType, null);
-
-			JSONObject additionalInfoJSONObject =
-				auditMessage.getAdditionalInfo();
-
-			additionalInfoJSONObject.put(
-				"businessType", objectField.getBusinessType()
-			).put(
-				"DBColumnName", objectField.getDBColumnName()
-			).put(
-				"DBType", objectField.getDBType()
-			).put(
-				"indexed", objectField.isIndexed()
-			).put(
-				"indexedAsKeyword", objectField.isIndexedAsKeyword()
-			).put(
-				"indexedLanguageId", objectField.getIndexedLanguageId()
-			).put(
-				"labelMap", objectField.getLabelMap()
-			).put(
-				"listTypeDefinitionId", objectField.getListTypeDefinitionId()
-			).put(
-				"name", objectField.getName()
-			).put(
-				"required", objectField.isRequired()
-			);
-
-			_auditRouter.route(auditMessage);
-		}
-		catch (Exception exception) {
-			throw new ModelListenerException(exception);
-		}
-	}
-
-	@Reference
-	private AuditRouter _auditRouter;
 
 	@Reference
 	private Language _language;
