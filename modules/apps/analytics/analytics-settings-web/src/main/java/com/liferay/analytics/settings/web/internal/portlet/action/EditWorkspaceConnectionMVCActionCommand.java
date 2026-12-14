@@ -7,6 +7,7 @@ package com.liferay.analytics.settings.web.internal.portlet.action;
 
 import com.liferay.analytics.settings.web.internal.util.AnalyticsSettingsUtil;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -20,8 +21,13 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -108,6 +114,8 @@ public class EditWorkspaceConnectionMVCActionCommand
 	private String _connectDataSource(
 			ActionRequest actionRequest, JSONObject tokenJSONObject)
 		throws Exception {
+
+		_validateConnectionTokenURL(tokenJSONObject.getString("url"));
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
@@ -307,6 +315,24 @@ public class EditWorkspaceConnectionMVCActionCommand
 			String key = iterator.next();
 
 			configurationProperties.put(key, jsonObject.getString(key));
+		}
+	}
+
+	private void _validateConnectionTokenURL(String url) throws Exception {
+		String analyticsCloudDomainAllowed = PropsUtil.get(
+			PropsKeys.ANALYTICS_CLOUD_DOMAIN_ALLOWED);
+
+		if (StringUtil.equals(analyticsCloudDomainAllowed, StringPool.STAR)) {
+			return;
+		}
+
+		String domain = HttpComponentsUtil.getDomain(url);
+
+		if (InetAddressUtil.isLocalInetAddress(
+				InetAddressUtil.getInetAddressByName(domain)) ||
+			!StringUtil.endsWith(domain, analyticsCloudDomainAllowed)) {
+
+			throw new PortalException("Invalid URL domain");
 		}
 	}
 
