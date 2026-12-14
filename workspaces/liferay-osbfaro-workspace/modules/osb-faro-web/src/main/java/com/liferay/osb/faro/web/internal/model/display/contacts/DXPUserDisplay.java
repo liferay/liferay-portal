@@ -14,16 +14,21 @@ import com.liferay.osb.faro.engine.client.model.DXPUser;
 public class DXPUserDisplay {
 
 	public DXPUserDisplay() {
+		this(null, null, 0);
 	}
 
 	public DXPUserDisplay(DXPUser dxpUser) {
-		_id = dxpUser.getId();
-		_name = dxpUser.getName();
-		_userId = dxpUser.getUserId();
+		this(dxpUser.getId(), dxpUser.getName(), dxpUser.getUserId());
 	}
 
-	private String _id;
-	private String _name;
-	private long _userId;
+	private DXPUserDisplay(String id, String name, long userId) {
+		_id = id;
+		_name = name;
+		_userId = userId;
+	}
+
+	private final String _id;
+	private final String _name;
+	private final long _userId;
 
 }

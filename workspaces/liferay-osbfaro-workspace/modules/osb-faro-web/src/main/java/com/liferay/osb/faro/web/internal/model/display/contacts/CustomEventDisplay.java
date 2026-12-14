@@ -15,20 +15,29 @@ import com.liferay.osb.faro.web.internal.model.display.main.EntityDisplay;
 public class CustomEventDisplay extends EntityDisplay {
 
 	public CustomEventDisplay() {
+		this(false, null, false, null);
 	}
 
 	public CustomEventDisplay(CustomEvent customEvent) {
-		_blocked = customEvent.isBlocked();
-		_displayName = customEvent.getDisplayName();
-		_hidden = customEvent.isHidden();
-		_name = customEvent.getName();
+		this(
+			customEvent.isBlocked(), customEvent.getDisplayName(),
+			customEvent.isHidden(), customEvent.getName());
 
 		setId(customEvent.getName());
 	}
 
-	private boolean _blocked;
-	private String _displayName;
-	private boolean _hidden;
-	private String _name;
+	private CustomEventDisplay(
+		boolean blocked, String displayName, boolean hidden, String name) {
+
+		_blocked = blocked;
+		_displayName = displayName;
+		_hidden = hidden;
+		_name = name;
+	}
+
+	private final boolean _blocked;
+	private final String _displayName;
+	private final boolean _hidden;
+	private final String _name;
 
 }

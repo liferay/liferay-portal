@@ -12,6 +12,7 @@ package com.liferay.osb.faro.web.internal.model.display.contacts;
 public class DataSourceMetricsDisplay {
 
 	public DataSourceMetricsDisplay() {
+		this(0, 0, 0);
 	}
 
 	public DataSourceMetricsDisplay(
@@ -34,8 +35,8 @@ public class DataSourceMetricsDisplay {
 		return _individualsCount;
 	}
 
-	private long _channelsCount;
-	private long _groupsCount;
-	private long _individualsCount;
+	private final long _channelsCount;
+	private final long _groupsCount;
+	private final long _individualsCount;
 
 }

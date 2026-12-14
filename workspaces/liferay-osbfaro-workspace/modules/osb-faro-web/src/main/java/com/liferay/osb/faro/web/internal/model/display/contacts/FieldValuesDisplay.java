@@ -13,6 +13,7 @@ import java.util.List;
 public class FieldValuesDisplay {
 
 	public FieldValuesDisplay() {
+		this(null, null);
 	}
 
 	public FieldValuesDisplay(String name, List<String> values) {
@@ -28,7 +29,7 @@ public class FieldValuesDisplay {
 		return _values;
 	}
 
-	private String _name;
-	private List<String> _values;
+	private final String _name;
+	private final List<String> _values;
 
 }

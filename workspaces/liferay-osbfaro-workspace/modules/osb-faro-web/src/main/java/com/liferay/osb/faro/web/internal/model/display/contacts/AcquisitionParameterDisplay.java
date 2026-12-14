@@ -14,20 +14,29 @@ import com.liferay.osb.faro.engine.client.model.AcquisitionParameter;
 public class AcquisitionParameterDisplay {
 
 	public AcquisitionParameterDisplay() {
+		this(null, null, null, null);
 	}
 
 	public AcquisitionParameterDisplay(
 		AcquisitionParameter acquisitionParameter) {
 
-		_fieldName = acquisitionParameter.getFieldName();
-		_name = acquisitionParameter.getName();
-		_standard = acquisitionParameter.getStandard();
-		_type = acquisitionParameter.getType();
+		this(
+			acquisitionParameter.getFieldName(), acquisitionParameter.getName(),
+			acquisitionParameter.getStandard(), acquisitionParameter.getType());
 	}
 
-	private String _fieldName;
-	private String _name;
-	private Boolean _standard;
-	private String _type;
+	private AcquisitionParameterDisplay(
+		String fieldName, String name, Boolean standard, String type) {
+
+		_fieldName = fieldName;
+		_name = name;
+		_standard = standard;
+		_type = type;
+	}
+
+	private final String _fieldName;
+	private final String _name;
+	private final Boolean _standard;
+	private final String _type;
 
 }

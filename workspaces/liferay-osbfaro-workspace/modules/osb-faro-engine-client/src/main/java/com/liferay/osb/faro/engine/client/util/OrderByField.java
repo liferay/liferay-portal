@@ -15,17 +15,17 @@ import java.io.Serializable;
 public class OrderByField implements Serializable {
 
 	public OrderByField() {
+		this(null, (OrderBy)null, false);
 	}
 
 	public OrderByField(String fieldName, String orderBy) {
-		_fieldName = fieldName;
-		_orderBy = OrderBy.valueOf(StringUtil.toLowerCase(orderBy));
+		this(fieldName, orderBy, false);
 	}
 
 	public OrderByField(String fieldName, String orderBy, boolean system) {
-		_fieldName = fieldName;
-		_orderBy = OrderBy.valueOf(StringUtil.toLowerCase(orderBy));
-		_system = system;
+		this(
+			fieldName, OrderBy.valueOf(StringUtil.toLowerCase(orderBy)),
+			system);
 	}
 
 	public String getFieldName() {
@@ -46,8 +46,14 @@ public class OrderByField implements Serializable {
 
 	}
 
-	private String _fieldName;
-	private OrderBy _orderBy;
-	private boolean _system;
+	private OrderByField(String fieldName, OrderBy orderBy, boolean system) {
+		_fieldName = fieldName;
+		_orderBy = orderBy;
+		_system = system;
+	}
+
+	private final String _fieldName;
+	private final OrderBy _orderBy;
+	private final boolean _system;
 
 }

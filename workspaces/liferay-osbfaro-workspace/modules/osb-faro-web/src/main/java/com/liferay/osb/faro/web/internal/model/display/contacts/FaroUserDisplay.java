@@ -22,9 +22,14 @@ import java.util.Date;
 public class FaroUserDisplay {
 
 	public FaroUserDisplay() {
+		this(0, 0, 0, 0);
 	}
 
 	public FaroUserDisplay(FaroUser faroUser) {
+		this(
+			faroUser.getGroupId(), faroUser.getFaroUserId(),
+			faroUser.getStatus(), faroUser.getLiveUserId());
+
 		if (faroUser.getStatus() == FaroUserConstants.STATUS_APPROVED) {
 			User user = UserLocalServiceUtil.fetchUser(
 				faroUser.getLiveUserId());
@@ -42,36 +47,38 @@ public class FaroUserDisplay {
 			_emailAddress = faroUser.getEmailAddress();
 		}
 
-		_groupId = faroUser.getGroupId();
-		_id = faroUser.getFaroUserId();
-		_userId = faroUser.getLiveUserId();
-
 		Role role = RoleLocalServiceUtil.fetchRole(faroUser.getRoleId());
 
 		if (role != null) {
 			_roleName = role.getName();
 		}
-
-		_status = faroUser.getStatus();
 	}
 
 	public FaroUserDisplay(User user) {
+		this(0, 0, 0, user.getUserId());
+
 		_emailAddress = user.getEmailAddress();
 		_languageId = user.getLanguageId();
 		_name = user.getFullName();
 		_screenName = user.getScreenName();
-		_userId = user.getUserId();
+	}
+
+	private FaroUserDisplay(long groupId, long id, int status, long userId) {
+		_groupId = groupId;
+		_id = id;
+		_status = status;
+		_userId = userId;
 	}
 
 	private String _emailAddress;
-	private long _groupId;
-	private long _id;
+	private final long _groupId;
+	private final long _id;
 	private String _languageId;
 	private Date _lastLoginDate;
 	private String _name;
 	private String _roleName;
 	private String _screenName;
-	private int _status;
-	private long _userId;
+	private final int _status;
+	private final long _userId;
 
 }

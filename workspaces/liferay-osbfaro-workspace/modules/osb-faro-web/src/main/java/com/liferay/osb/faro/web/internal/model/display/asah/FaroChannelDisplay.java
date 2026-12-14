@@ -22,6 +22,7 @@ import java.util.Map;
 public class FaroChannelDisplay {
 
 	public FaroChannelDisplay() {
+		this(0, null, null, 0);
 	}
 
 	public FaroChannelDisplay(Channel channel, FaroChannel faroChannel) {
@@ -61,17 +62,25 @@ public class FaroChannelDisplay {
 	}
 
 	public FaroChannelDisplay(FaroChannel faroChannel) {
-		_createTime = faroChannel.getCreateTime();
-		_id = faroChannel.getChannelId();
-		_name = faroChannel.getName();
-		_permissionType = faroChannel.getPermissionType();
+		this(
+			faroChannel.getCreateTime(), faroChannel.getChannelId(),
+			faroChannel.getName(), faroChannel.getPermissionType());
 	}
 
-	private long _createTime;
+	private FaroChannelDisplay(
+		long createTime, String id, String name, int permissionType) {
+
+		_createTime = createTime;
+		_id = id;
+		_name = name;
+		_permissionType = permissionType;
+	}
+
+	private final long _createTime;
 	private int _groupsCount;
-	private String _id;
-	private String _name;
-	private int _permissionType;
+	private final String _id;
+	private final String _name;
+	private final int _permissionType;
 	private boolean _tokenAuth;
 
 }

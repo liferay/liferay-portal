@@ -15,26 +15,37 @@ import com.liferay.osb.faro.web.internal.model.display.main.EntityDisplay;
 public class AssetDisplay extends EntityDisplay {
 
 	public AssetDisplay() {
+		this(null, null, null, null, null, null, null);
 	}
 
 	public AssetDisplay(Asset asset) {
-		setId(asset.getId());
+		this(
+			asset.getCanonicalUrl(), asset.getDataSourceAssetPK(),
+			asset.getDataSourceId(), asset.getDescription(), asset.getName(),
+			asset.getAssetType(), asset.getUrl());
 
-		_canonicalUrl = asset.getCanonicalUrl();
-		_dataSourceAssetPK = asset.getDataSourceAssetPK();
-		_dataSourceId = asset.getDataSourceId();
-		_description = asset.getDescription();
-		_name = asset.getName();
-		_url = asset.getUrl();
-		_type = asset.getAssetType();
+		setId(asset.getId());
 	}
 
-	private String _canonicalUrl;
-	private String _dataSourceAssetPK;
-	private String _dataSourceId;
-	private String _description;
-	private String _name;
-	private String _type;
-	private String _url;
+	private AssetDisplay(
+		String canonicalUrl, String dataSourceAssetPK, String dataSourceId,
+		String description, String name, String type, String url) {
+
+		_canonicalUrl = canonicalUrl;
+		_dataSourceAssetPK = dataSourceAssetPK;
+		_dataSourceId = dataSourceId;
+		_description = description;
+		_name = name;
+		_type = type;
+		_url = url;
+	}
+
+	private final String _canonicalUrl;
+	private final String _dataSourceAssetPK;
+	private final String _dataSourceId;
+	private final String _description;
+	private final String _name;
+	private final String _type;
+	private final String _url;
 
 }

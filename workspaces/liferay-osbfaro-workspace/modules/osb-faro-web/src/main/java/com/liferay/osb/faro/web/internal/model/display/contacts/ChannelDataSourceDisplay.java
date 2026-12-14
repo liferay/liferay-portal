@@ -18,6 +18,7 @@ import java.util.Map;
 public class ChannelDataSourceDisplay {
 
 	public ChannelDataSourceDisplay() {
+		this(null, false, null);
 	}
 
 	public ChannelDataSourceDisplay(
@@ -42,15 +43,23 @@ public class ChannelDataSourceDisplay {
 	}
 
 	public ChannelDataSourceDisplay(ChannelDataSource channelDataSource) {
-		_channelId = channelDataSource.getChannelId();
-		_enabled = channelDataSource.isEnabled();
-		_name = channelDataSource.getName();
+		this(
+			channelDataSource.getChannelId(), channelDataSource.isEnabled(),
+			channelDataSource.getName());
 	}
 
-	private String _channelId;
-	private boolean _enabled;
+	private ChannelDataSourceDisplay(
+		String channelId, boolean enabled, String name) {
+
+		_channelId = channelId;
+		_enabled = enabled;
+		_name = name;
+	}
+
+	private final String _channelId;
+	private final boolean _enabled;
 	private int _groupsCount;
 	private int _individualDataSourcesCount;
-	private String _name;
+	private final String _name;
 
 }

@@ -17,16 +17,26 @@ import java.util.List;
 public class AttributesDisplay {
 
 	public AttributesDisplay() {
+		this(null, null, null);
 	}
 
 	public AttributesDisplay(FieldMapping fieldMapping) {
-		_dataSources = fieldMapping.getDataSources();
-		_dateModified = fieldMapping.getDateModified();
-		_fieldName = fieldMapping.getDisplayName();
+		this(
+			fieldMapping.getDataSources(), fieldMapping.getDateModified(),
+			fieldMapping.getDisplayName());
 	}
 
-	private List<FieldMapping.DataSourceFieldName> _dataSources;
-	private Date _dateModified;
-	private String _fieldName;
+	private AttributesDisplay(
+		List<FieldMapping.DataSourceFieldName> dataSources, Date dateModified,
+		String fieldName) {
+
+		_dataSources = dataSources;
+		_dateModified = dateModified;
+		_fieldName = fieldName;
+	}
+
+	private final List<FieldMapping.DataSourceFieldName> _dataSources;
+	private final Date _dateModified;
+	private final String _fieldName;
 
 }

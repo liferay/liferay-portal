@@ -19,20 +19,20 @@ import java.util.Map;
 public class FieldMappingDisplay extends EntityDisplay {
 
 	public FieldMappingDisplay() {
+		this(null, null, null, null, null, null, null, null);
 	}
 
 	public FieldMappingDisplay(FieldMapping fieldMapping) {
-		setId(fieldMapping.getFieldName());
+		this(
+			fieldMapping.getContext(), fieldMapping.getDataSourceFieldNames(),
+			FieldMappingUtil.getDisplayName(fieldMapping),
+			fieldMapping.getDisplayType(), fieldMapping.getDisplayName(),
+			fieldMapping.getOwnerType(),
+			SchemaOrgUtil.getRawType(
+				fieldMapping.getDisplayType(), fieldMapping.getFieldType()),
+			fieldMapping.getFieldType());
 
-		_context = fieldMapping.getContext();
-		_dataSourceFieldNames = fieldMapping.getDataSourceFieldNames();
-		_displayName = FieldMappingUtil.getDisplayName(fieldMapping);
-		_displayType = fieldMapping.getDisplayType();
-		_name = fieldMapping.getDisplayName();
-		_ownerType = fieldMapping.getOwnerType();
-		_rawType = SchemaOrgUtil.getRawType(
-			fieldMapping.getDisplayType(), fieldMapping.getFieldType());
-		_type = fieldMapping.getFieldType();
+		setId(fieldMapping.getFieldName());
 	}
 
 	public String getName() {
@@ -43,13 +43,28 @@ public class FieldMappingDisplay extends EntityDisplay {
 		return _type;
 	}
 
-	private String _context;
-	private Map<String, String> _dataSourceFieldNames;
-	private String _displayName;
-	private String _displayType;
-	private String _name;
-	private String _ownerType;
-	private String _rawType;
-	private String _type;
+	private FieldMappingDisplay(
+		String context, Map<String, String> dataSourceFieldNames,
+		String displayName, String displayType, String name, String ownerType,
+		String rawType, String type) {
+
+		_context = context;
+		_dataSourceFieldNames = dataSourceFieldNames;
+		_displayName = displayName;
+		_displayType = displayType;
+		_name = name;
+		_ownerType = ownerType;
+		_rawType = rawType;
+		_type = type;
+	}
+
+	private final String _context;
+	private final Map<String, String> _dataSourceFieldNames;
+	private final String _displayName;
+	private final String _displayType;
+	private final String _name;
+	private final String _ownerType;
+	private final String _rawType;
+	private final String _type;
 
 }

@@ -16,16 +16,18 @@ import java.util.Date;
 public class IndividualSegmentActivationDisplay {
 
 	public IndividualSegmentActivationDisplay() {
+		this(null, null, null, null, null);
 	}
 
 	public IndividualSegmentActivationDisplay(
 		SegmentActivation segmentActivation) {
 
-		_cronExpression = segmentActivation.getCronExpression();
-		_frequencyType = String.valueOf(segmentActivation.getFrequencyType());
-		_scheduleEndDate = segmentActivation.getScheduleEndDate();
-		_scheduleStartDate = segmentActivation.getScheduleStartDate();
-		_scheduleType = String.valueOf(segmentActivation.getScheduleType());
+		this(
+			segmentActivation.getCronExpression(),
+			String.valueOf(segmentActivation.getFrequencyType()),
+			segmentActivation.getScheduleEndDate(),
+			segmentActivation.getScheduleStartDate(),
+			String.valueOf(segmentActivation.getScheduleType()));
 	}
 
 	public String getCronExpression() {
@@ -56,10 +58,21 @@ public class IndividualSegmentActivationDisplay {
 		return _scheduleType;
 	}
 
-	private String _cronExpression;
-	private String _frequencyType;
-	private Date _scheduleEndDate;
-	private Date _scheduleStartDate;
-	private String _scheduleType;
+	private IndividualSegmentActivationDisplay(
+		String cronExpression, String frequencyType, Date scheduleEndDate,
+		Date scheduleStartDate, String scheduleType) {
+
+		_cronExpression = cronExpression;
+		_frequencyType = frequencyType;
+		_scheduleEndDate = scheduleEndDate;
+		_scheduleStartDate = scheduleStartDate;
+		_scheduleType = scheduleType;
+	}
+
+	private final String _cronExpression;
+	private final String _frequencyType;
+	private final Date _scheduleEndDate;
+	private final Date _scheduleStartDate;
+	private final String _scheduleType;
 
 }

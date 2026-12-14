@@ -14,16 +14,21 @@ import com.liferay.osb.faro.engine.client.model.DXPTeam;
 public class DXPTeamDisplay {
 
 	public DXPTeamDisplay() {
+		this(null, null, 0);
 	}
 
 	public DXPTeamDisplay(DXPTeam dxpTeam) {
-		_teamId = dxpTeam.getGroupId();
-		_id = dxpTeam.getId();
-		_name = dxpTeam.getName();
+		this(dxpTeam.getId(), dxpTeam.getName(), dxpTeam.getGroupId());
 	}
 
-	private String _id;
-	private String _name;
-	private long _teamId;
+	private DXPTeamDisplay(String id, String name, long teamId) {
+		_id = id;
+		_name = name;
+		_teamId = teamId;
+	}
+
+	private final String _id;
+	private final String _name;
+	private final long _teamId;
 
 }

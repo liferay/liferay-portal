@@ -14,18 +14,23 @@ import com.liferay.osb.faro.engine.client.model.Node;
 public class NodeDisplay {
 
 	public NodeDisplay() {
+		this(0, null, null, null);
 	}
 
 	public NodeDisplay(Node node) {
-		_count = node.getCount();
-		_name = node.getName();
-		_id = node.getId();
-		_parentId = node.getParentId();
+		this(node.getCount(), node.getId(), node.getName(), node.getParentId());
 	}
 
-	private int _count;
-	private String _id;
-	private String _name;
-	private String _parentId;
+	private NodeDisplay(int count, String id, String name, String parentId) {
+		_count = count;
+		_id = id;
+		_name = name;
+		_parentId = parentId;
+	}
+
+	private final int _count;
+	private final String _id;
+	private final String _name;
+	private final String _parentId;
 
 }

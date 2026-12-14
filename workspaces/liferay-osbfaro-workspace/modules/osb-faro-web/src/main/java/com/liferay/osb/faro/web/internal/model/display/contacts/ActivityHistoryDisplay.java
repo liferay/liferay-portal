@@ -16,6 +16,10 @@ import java.util.List;
 public class ActivityHistoryDisplay {
 
 	public ActivityHistoryDisplay() {
+		_activityAggregations = null;
+		_change = 0;
+		_count = 0;
+		_previousCount = 0;
 	}
 
 	public ActivityHistoryDisplay(
@@ -24,22 +28,28 @@ public class ActivityHistoryDisplay {
 
 		_activityAggregations = activityAggregations;
 
+		long count = 0;
+
 		for (ActivityAggregation activityAggregation : activityAggregations) {
-			_count += activityAggregation.getTotalElements();
+			count += activityAggregation.getTotalElements();
 		}
+
+		long previousCount = 0;
 
 		for (ActivityAggregation previousActivityAggregation :
 				previousActivityAggregations) {
 
-			_previousCount += previousActivityAggregation.getTotalElements();
+			previousCount += previousActivityAggregation.getTotalElements();
 		}
 
-		_change = (double)(_count - _previousCount) / _previousCount;
+		_change = (double)(count - previousCount) / previousCount;
+		_count = count;
+		_previousCount = previousCount;
 	}
 
-	private List<ActivityAggregation> _activityAggregations;
-	private double _change;
-	private long _count;
-	private long _previousCount;
+	private final List<ActivityAggregation> _activityAggregations;
+	private final double _change;
+	private final long _count;
+	private final long _previousCount;
 
 }

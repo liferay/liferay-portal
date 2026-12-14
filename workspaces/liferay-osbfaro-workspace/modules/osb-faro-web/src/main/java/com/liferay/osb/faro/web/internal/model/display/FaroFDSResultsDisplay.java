@@ -18,25 +18,20 @@ import java.util.function.Function;
 public class FaroFDSResultsDisplay<T> {
 
 	public FaroFDSResultsDisplay() {
+		this(Collections.emptyList(), 0, 0, 0);
 	}
 
 	public FaroFDSResultsDisplay(Results<?> results, int page, int pageSize) {
-		_page = page;
-		_pageSize = pageSize;
-
-		_items = results.getItems();
-		_totalCount = results.getTotal();
+		this(results.getItems(), page, pageSize, results.getTotal());
 	}
 
 	public FaroFDSResultsDisplay(
 		Results<T> results, Function<T, ?> function, int page, int pageSize) {
 
-		_page = page;
-		_pageSize = pageSize;
-
-		_items = TransformUtil.transform(
-			results.getItems(), item -> function.apply(item));
-		_totalCount = results.getTotal();
+		this(
+			TransformUtil.transform(
+				results.getItems(), item -> function.apply(item)),
+			page, pageSize, results.getTotal());
 	}
 
 	public List<?> getItems() {
@@ -63,9 +58,18 @@ public class FaroFDSResultsDisplay<T> {
 		return _totalCount;
 	}
 
-	private List<?> _items = Collections.emptyList();
-	private int _page;
-	private int _pageSize;
-	private int _totalCount;
+	private FaroFDSResultsDisplay(
+		List<?> items, int page, int pageSize, int totalCount) {
+
+		_items = items;
+		_page = page;
+		_pageSize = pageSize;
+		_totalCount = totalCount;
+	}
+
+	private final List<?> _items;
+	private final int _page;
+	private final int _pageSize;
+	private final int _totalCount;
 
 }

@@ -15,20 +15,30 @@ import com.liferay.portal.kernel.util.GetterUtil;
 public class DXPGroupDisplay {
 
 	public DXPGroupDisplay() {
+		this(null, 0, null, null);
 	}
 
 	public DXPGroupDisplay(DXPGroup dxpGroup) {
-		_friendlyURL = dxpGroup.getFriendlyURL();
-		_groupId = dxpGroup.getGroupId();
-		_id = GetterUtil.getString(
-			dxpGroup.getId(), String.valueOf(dxpGroup.getGroupId()));
-		_name = GetterUtil.getString(
-			dxpGroup.getDescriptiveName(), dxpGroup.getName());
+		this(
+			dxpGroup.getFriendlyURL(), dxpGroup.getGroupId(),
+			GetterUtil.getString(
+				dxpGroup.getId(), String.valueOf(dxpGroup.getGroupId())),
+			GetterUtil.getString(
+				dxpGroup.getDescriptiveName(), dxpGroup.getName()));
 	}
 
-	private String _friendlyURL;
-	private long _groupId;
-	private String _id;
-	private String _name;
+	private DXPGroupDisplay(
+		String friendlyURL, long groupId, String id, String name) {
+
+		_friendlyURL = friendlyURL;
+		_groupId = groupId;
+		_id = id;
+		_name = name;
+	}
+
+	private final String _friendlyURL;
+	private final long _groupId;
+	private final String _id;
+	private final String _name;
 
 }

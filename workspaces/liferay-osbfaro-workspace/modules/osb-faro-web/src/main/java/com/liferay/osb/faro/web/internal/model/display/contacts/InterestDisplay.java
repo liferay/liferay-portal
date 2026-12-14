@@ -14,19 +14,28 @@ import com.liferay.osb.faro.engine.client.model.Interest;
 public class InterestDisplay {
 
 	public InterestDisplay() {
+		this(null, 0, 0, 0);
 	}
 
 	@SuppressWarnings("unchecked")
 	public InterestDisplay(Interest interest) {
-		_name = interest.getName();
-		_pagesViewCount = interest.getViews();
-		_relatedPagesCount = interest.getRelatedPagesCount();
-		_score = interest.getScore();
+		this(
+			interest.getName(), interest.getViews(),
+			interest.getRelatedPagesCount(), interest.getScore());
 	}
 
-	private String _name;
-	private int _pagesViewCount;
-	private int _relatedPagesCount;
-	private double _score;
+	private InterestDisplay(
+		String name, int pagesViewCount, int relatedPagesCount, double score) {
+
+		_name = name;
+		_pagesViewCount = pagesViewCount;
+		_relatedPagesCount = relatedPagesCount;
+		_score = score;
+	}
+
+	private final String _name;
+	private final int _pagesViewCount;
+	private final int _relatedPagesCount;
+	private final double _score;
 
 }

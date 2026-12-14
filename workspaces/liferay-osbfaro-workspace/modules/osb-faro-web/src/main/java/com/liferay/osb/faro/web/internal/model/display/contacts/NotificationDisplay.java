@@ -14,18 +14,28 @@ import com.liferay.osb.faro.model.FaroNotification;
 public class NotificationDisplay {
 
 	public NotificationDisplay() {
+		this(0, 0, null, null);
 	}
 
 	public NotificationDisplay(FaroNotification faroNotification) {
-		_id = faroNotification.getFaroNotificationId();
-		_modifiedTime = faroNotification.getModifiedTime();
-		_subtype = faroNotification.getSubtype();
-		_type = faroNotification.getType();
+		this(
+			faroNotification.getFaroNotificationId(),
+			faroNotification.getModifiedTime(), faroNotification.getSubtype(),
+			faroNotification.getType());
 	}
 
-	private long _id;
-	private long _modifiedTime;
-	private String _subtype;
-	private String _type;
+	private NotificationDisplay(
+		long id, long modifiedTime, String subtype, String type) {
+
+		_id = id;
+		_modifiedTime = modifiedTime;
+		_subtype = subtype;
+		_type = type;
+	}
+
+	private final long _id;
+	private final long _modifiedTime;
+	private final String _subtype;
+	private final String _type;
 
 }

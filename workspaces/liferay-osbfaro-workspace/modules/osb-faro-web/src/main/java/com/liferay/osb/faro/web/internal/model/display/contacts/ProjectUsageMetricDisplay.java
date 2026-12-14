@@ -14,16 +14,16 @@ import java.util.List;
 public class ProjectUsageMetricDisplay {
 
 	public ProjectUsageMetricDisplay() {
+		this(
+			null, null, false, null, null, false, null, null, null, null, null);
 	}
 
 	public ProjectUsageMetricDisplay(
-			String corpProjectName, String corpProjectUuid,
-			boolean dataPlatform, String lastAccessDateString,
-			String lastAnniversaryDateString, boolean offline,
-			String productEntryId, String productName,
-			String salesforceAccountId, List<UsageMetric> usageMetrics,
-			String weDeployKey)
-		throws Exception {
+		String corpProjectName, String corpProjectUuid, boolean dataPlatform,
+		String lastAccessDateString, String lastAnniversaryDateString,
+		boolean offline, String productEntryId, String productName,
+		String salesforceAccountId, List<UsageMetric> usageMetrics,
+		String weDeployKey) {
 
 		_corpProjectName = corpProjectName;
 		_corpProjectUuid = corpProjectUuid;
@@ -86,16 +86,16 @@ public class ProjectUsageMetricDisplay {
 		return _offline;
 	}
 
-	private String _corpProjectName;
-	private String _corpProjectUuid;
-	private boolean _dataPlatform;
-	private String _lastAccessDateString;
-	private String _lastAnniversaryDateString;
-	private boolean _offline;
-	private String _productEntryId;
-	private String _productName;
-	private String _salesforceAccountId;
-	private List<UsageMetric> _usageMetrics;
-	private String _weDeployKey;
+	private final String _corpProjectName;
+	private final String _corpProjectUuid;
+	private final boolean _dataPlatform;
+	private final String _lastAccessDateString;
+	private final String _lastAnniversaryDateString;
+	private final boolean _offline;
+	private final String _productEntryId;
+	private final String _productName;
+	private final String _salesforceAccountId;
+	private final List<UsageMetric> _usageMetrics;
+	private final String _weDeployKey;
 
 }

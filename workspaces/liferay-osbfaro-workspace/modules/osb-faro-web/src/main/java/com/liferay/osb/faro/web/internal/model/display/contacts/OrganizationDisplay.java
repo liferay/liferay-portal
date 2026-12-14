@@ -14,20 +14,31 @@ import com.liferay.osb.faro.engine.client.model.Organization;
 public class OrganizationDisplay {
 
 	public OrganizationDisplay() {
+		this(null, null, 0, null, null);
 	}
 
 	public OrganizationDisplay(Organization organization) {
-		_id = organization.getId();
-		_name = organization.getName();
-		_organizationPK = organization.getOrganizationPK();
-		_parentName = organization.getParentName();
-		_type = organization.getType();
+		this(
+			organization.getId(), organization.getName(),
+			organization.getOrganizationPK(), organization.getParentName(),
+			organization.getType());
 	}
 
-	private String _id;
-	private String _name;
-	private long _organizationPK;
-	private String _parentName;
-	private String _type;
+	private OrganizationDisplay(
+		String id, String name, long organizationPK, String parentName,
+		String type) {
+
+		_id = id;
+		_name = name;
+		_organizationPK = organizationPK;
+		_parentName = parentName;
+		_type = type;
+	}
+
+	private final String _id;
+	private final String _name;
+	private final long _organizationPK;
+	private final String _parentName;
+	private final String _type;
 
 }

@@ -14,16 +14,21 @@ import com.liferay.osb.faro.engine.client.model.DXPRole;
 public class DXPRoleDisplay {
 
 	public DXPRoleDisplay() {
+		this(null, null, 0);
 	}
 
 	public DXPRoleDisplay(DXPRole dxpRole) {
-		_roleId = dxpRole.getRoleId();
-		_id = dxpRole.getId();
-		_name = dxpRole.getName();
+		this(dxpRole.getId(), dxpRole.getName(), dxpRole.getRoleId());
 	}
 
-	private String _id;
-	private String _name;
-	private long _roleId;
+	private DXPRoleDisplay(String id, String name, long roleId) {
+		_id = id;
+		_name = name;
+		_roleId = roleId;
+	}
+
+	private final String _id;
+	private final String _name;
+	private final long _roleId;
 
 }

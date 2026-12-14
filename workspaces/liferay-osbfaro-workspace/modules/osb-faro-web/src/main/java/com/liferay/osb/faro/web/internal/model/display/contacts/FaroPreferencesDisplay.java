@@ -16,6 +16,7 @@ import com.liferay.osb.faro.web.internal.util.JSONUtil;
 public class FaroPreferencesDisplay {
 
 	public FaroPreferencesDisplay() {
+		this(0, 0, null);
 	}
 
 	public FaroPreferencesDisplay(FaroPreferences faroPreferences)
@@ -31,20 +32,25 @@ public class FaroPreferencesDisplay {
 		FaroPreferences faroPreferences,
 		WorkspacePreferences workspacePreferences) {
 
-		_groupId = faroPreferences.getGroupId();
-		_ownerId = faroPreferences.getOwnerId();
-		_preferences = workspacePreferences;
+		this(
+			faroPreferences.getGroupId(), faroPreferences.getOwnerId(),
+			workspacePreferences);
 	}
 
 	public FaroPreferencesDisplay(long groupId, long ownerId) {
-		_groupId = groupId;
-		_ownerId = ownerId;
-
-		_preferences = new WorkspacePreferences();
+		this(groupId, ownerId, new WorkspacePreferences());
 	}
 
-	private long _groupId;
-	private long _ownerId;
-	private WorkspacePreferences _preferences;
+	private FaroPreferencesDisplay(
+		long groupId, long ownerId, WorkspacePreferences preferences) {
+
+		_groupId = groupId;
+		_ownerId = ownerId;
+		_preferences = preferences;
+	}
+
+	private final long _groupId;
+	private final long _ownerId;
+	private final WorkspacePreferences _preferences;
 
 }

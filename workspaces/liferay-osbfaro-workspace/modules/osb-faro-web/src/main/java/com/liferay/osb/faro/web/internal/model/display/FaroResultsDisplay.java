@@ -18,16 +18,15 @@ import java.util.function.Function;
 public class FaroResultsDisplay<T> {
 
 	public FaroResultsDisplay() {
+		this(false, Collections.emptyList(), 0);
 	}
 
 	public FaroResultsDisplay(List<?> items, int total) {
-		_items = items;
-		_total = total;
+		this(false, items, total);
 	}
 
 	public FaroResultsDisplay(Results<?> results) {
-		_items = results.getItems();
-		_total = results.getTotal();
+		this(false, results.getItems(), results.getTotal());
 	}
 
 	public FaroResultsDisplay(Results<T> results, Function<T, ?> function) {
@@ -37,12 +36,11 @@ public class FaroResultsDisplay<T> {
 	public FaroResultsDisplay(
 		Results<T> results, Function<T, ?> function, boolean disableSearch) {
 
-		_disableSearch = disableSearch;
-
-		_items = TransformUtil.transform(
-			results.getItems(), item -> function.apply(item));
-
-		_total = results.getTotal();
+		this(
+			disableSearch,
+			TransformUtil.transform(
+				results.getItems(), item -> function.apply(item)),
+			results.getTotal());
 	}
 
 	public List<?> getItems() {
@@ -53,8 +51,16 @@ public class FaroResultsDisplay<T> {
 		return _total;
 	}
 
-	private boolean _disableSearch;
-	private List<?> _items = Collections.emptyList();
-	private int _total;
+	private FaroResultsDisplay(
+		boolean disableSearch, List<?> items, int total) {
+
+		_disableSearch = disableSearch;
+		_items = items;
+		_total = total;
+	}
+
+	private final boolean _disableSearch;
+	private final List<?> _items;
+	private final int _total;
 
 }

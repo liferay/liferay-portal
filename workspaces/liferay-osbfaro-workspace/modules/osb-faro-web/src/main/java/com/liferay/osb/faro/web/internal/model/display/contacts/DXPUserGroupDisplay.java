@@ -15,20 +15,30 @@ import com.liferay.portal.kernel.util.GetterUtil;
 public class DXPUserGroupDisplay {
 
 	public DXPUserGroupDisplay() {
+		this(null, null, 0, 0);
 	}
 
 	public DXPUserGroupDisplay(DXPUserGroup dxpUserGroup) {
-		_id = GetterUtil.getString(
-			dxpUserGroup.getId(),
-			String.valueOf(dxpUserGroup.getUserGroupId()));
-		_name = dxpUserGroup.getName();
-		_userGroupId = dxpUserGroup.getUserGroupId();
-		_usersCount = dxpUserGroup.getUsersCount();
+		this(
+			GetterUtil.getString(
+				dxpUserGroup.getId(),
+				String.valueOf(dxpUserGroup.getUserGroupId())),
+			dxpUserGroup.getName(), dxpUserGroup.getUserGroupId(),
+			dxpUserGroup.getUsersCount());
 	}
 
-	private String _id;
-	private String _name;
-	private long _userGroupId;
-	private long _usersCount;
+	private DXPUserGroupDisplay(
+		String id, String name, long userGroupId, long usersCount) {
+
+		_id = id;
+		_name = name;
+		_userGroupId = userGroupId;
+		_usersCount = usersCount;
+	}
+
+	private final String _id;
+	private final String _name;
+	private final long _userGroupId;
+	private final long _usersCount;
 
 }

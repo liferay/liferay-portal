@@ -44,6 +44,7 @@ import java.util.Random;
 public abstract class DataCreator {
 
 	public DataCreator() {
+		this(null, null, null, null);
 	}
 
 	public DataCreator(
@@ -206,12 +207,12 @@ public abstract class DataCreator {
 
 	private static final Faker _faker = new Faker(new Random(0));
 
-	private String _collectionName;
-	private ContactsEngineClient _contactsEngineClient;
+	private final String _collectionName;
+	private final ContactsEngineClient _contactsEngineClient;
 	private int _index;
 	private int _memoryCount;
 	private List<Map<String, Object>> _objects = new ArrayList<>();
 	private int _totalCount;
-	private String _weDeployServiceName;
+	private final String _weDeployServiceName;
 
 }

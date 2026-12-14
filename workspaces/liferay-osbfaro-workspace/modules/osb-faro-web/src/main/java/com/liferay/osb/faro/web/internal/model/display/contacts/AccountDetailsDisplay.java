@@ -15,16 +15,21 @@ import java.util.List;
 public class AccountDetailsDisplay {
 
 	public AccountDetailsDisplay() {
+		this((List<AccountDetails.Field>)null);
 	}
 
 	public AccountDetailsDisplay(AccountDetails accountDetails) {
-		_fields = accountDetails.getFields();
+		this(accountDetails.getFields());
 	}
 
 	public List<AccountDetails.Field> getFields() {
 		return _fields;
 	}
 
-	private List<AccountDetails.Field> _fields;
+	private AccountDetailsDisplay(List<AccountDetails.Field> fields) {
+		_fields = fields;
+	}
+
+	private final List<AccountDetails.Field> _fields;
 
 }
