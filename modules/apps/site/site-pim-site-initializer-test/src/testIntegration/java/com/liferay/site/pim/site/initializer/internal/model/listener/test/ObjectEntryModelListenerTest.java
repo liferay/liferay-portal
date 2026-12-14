@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -87,6 +88,14 @@ public class ObjectEntryModelListenerTest {
 		ObjectEntry objectEntry1 =
 			PIMBasicProductTestUtil.addPIMBasicProductObjectEntry(
 				depotEntry.getGroupId());
+
+		objectEntry1.setExternalReferenceCode(
+			StringBundler.concat(
+				RandomTestUtil.randomString(),
+				"' or sourceClassExternalReferenceCode ne '",
+				RandomTestUtil.randomString()));
+
+		objectEntry1 = _objectEntryLocalService.updateObjectEntry(objectEntry1);
 
 		_addPIMLinkObjectEntry(
 			depotEntry.getGroupId(), objectEntry1.getModelClassName(),
@@ -332,10 +341,12 @@ public class ObjectEntryModelListenerTest {
 				_filterFactory.create(
 					StringBundler.concat(
 						"(sourceClassExternalReferenceCode eq '",
-						classExternalReferenceCode,
+						StringUtil.replace(
+							classExternalReferenceCode, '\'', "''"),
 						"' and sourceClassName eq '", className,
 						"') or (targetClassExternalReferenceCode eq '",
-						classExternalReferenceCode,
+						StringUtil.replace(
+							classExternalReferenceCode, '\'', "''"),
 						"' and targetClassName eq '", className, "')"),
 					objectDefinition),
 				null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);

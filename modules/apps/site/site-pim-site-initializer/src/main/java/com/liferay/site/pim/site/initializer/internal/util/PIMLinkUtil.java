@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.site.pim.site.initializer.constants.PIMObjectDefinitionConstants;
 
 import java.io.Serializable;
@@ -119,11 +120,11 @@ public class PIMLinkUtil {
 			filterFactory.create(
 				StringBundler.concat(
 					"(sourceClassExternalReferenceCode eq '",
-					classExternalReferenceCode, "' and sourceClassName eq '",
-					className, "') or (",
+					StringUtil.replace(classExternalReferenceCode, '\'', "''"),
+					"' and sourceClassName eq '", className, "') or (",
 					"targetClassExternalReferenceCode eq '",
-					classExternalReferenceCode, "' and targetClassName eq '",
-					className, "')"),
+					StringUtil.replace(classExternalReferenceCode, '\'', "''"),
+					"' and targetClassName eq '", className, "')"),
 				objectDefinition),
 			null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
@@ -141,7 +142,8 @@ public class PIMLinkUtil {
 				filterFactory.create(
 					StringBundler.concat(
 						"sourceClassExternalReferenceCode eq '",
-						sourceClassExternalReferenceCode,
+						StringUtil.replace(
+							sourceClassExternalReferenceCode, '\'', "''"),
 						"' and sourceClassName eq '", sourceClassName,
 						"' and type eq '", type, "'"),
 					objectDefinition),
