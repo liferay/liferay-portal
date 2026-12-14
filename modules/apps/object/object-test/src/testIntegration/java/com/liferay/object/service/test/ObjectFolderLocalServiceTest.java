@@ -16,8 +16,8 @@ import com.liferay.object.exception.NoSuchObjectFolderException;
 import com.liferay.object.exception.ObjectFolderLabelException;
 import com.liferay.object.exception.ObjectFolderNameException;
 import com.liferay.object.model.ObjectFolder;
-import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
+import com.liferay.object.service.persistence.ObjectDefinitionUtil;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.TransactionTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -220,9 +221,8 @@ public class ObjectFolderLocalServiceTest {
 		ObjectDefinitionTestUtil.addCustomObjectDefinition(
 			objectFolder.getObjectFolderId());
 
-		int count =
-			_objectDefinitionLocalService.getObjectFolderObjectDefinitionsCount(
-				_defaultObjectFolder.getObjectFolderId());
+		int count = _getObjectFolderObjectDefinitionsCount(
+			_defaultObjectFolder.getObjectFolderId());
 
 		objectFolder = _objectFolderLocalService.deleteObjectFolder(
 			objectFolder.getObjectFolderId());
@@ -232,12 +232,12 @@ public class ObjectFolderLocalServiceTest {
 				objectFolder.getObjectFolderId()));
 		Assert.assertEquals(
 			0,
-			_objectDefinitionLocalService.getObjectFolderObjectDefinitionsCount(
+			_getObjectFolderObjectDefinitionsCount(
 				objectFolder.getObjectFolderId()));
 
 		Assert.assertEquals(
 			count + 2,
-			_objectDefinitionLocalService.getObjectFolderObjectDefinitionsCount(
+			_getObjectFolderObjectDefinitionsCount(
 				_defaultObjectFolder.getObjectFolderId()));
 	}
 
@@ -370,6 +370,16 @@ public class ObjectFolderLocalServiceTest {
 		Assert.assertEquals(expectedStatus, objectFolder.getStatus());
 	}
 
+	private int _getObjectFolderObjectDefinitionsCount(long objectFolderId)
+		throws Exception {
+
+		return TransactionTestUtil.invoke(
+			ObjectDefinitionUtil.getPersistence(),
+			objectDefinitionPersistence ->
+				objectDefinitionPersistence.countByObjectFolderId(
+					objectFolderId));
+	}
+
 	private static ObjectFolder _defaultObjectFolder;
 
 	@Inject
@@ -381,9 +391,6 @@ public class ObjectFolderLocalServiceTest {
 	@Inject
 	private ExportImportReportEntryLocalService
 		_exportImportReportEntryLocalService;
-
-	@Inject
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;

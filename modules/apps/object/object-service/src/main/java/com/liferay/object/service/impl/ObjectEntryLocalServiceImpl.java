@@ -1451,15 +1451,6 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	@Override
-	public long getObjectEntriesCount(
-			long userId, Date createDate, long objectDefinitionId)
-		throws PortalException {
-
-		return objectEntryPersistence.countByU_GtCD_ODI(
-			userId, createDate, objectDefinitionId);
-	}
-
-	@Override
 	public int getObjectEntriesCount(long groupId, long objectDefinitionId) {
 		return objectEntryPersistence.countByG_ODI(groupId, objectDefinitionId);
 	}

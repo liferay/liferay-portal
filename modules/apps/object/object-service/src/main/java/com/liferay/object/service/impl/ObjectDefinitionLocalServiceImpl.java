@@ -982,25 +982,10 @@ public class ObjectDefinitionLocalServiceImpl
 	}
 
 	@Override
-	public int getObjectDefinitionsCount(long companyId)
-		throws PortalException {
-
-		return objectDefinitionPersistence.countByCompanyId(companyId);
-	}
-
-	@Override
 	public List<ObjectDefinition> getObjectFolderObjectDefinitions(
 		long objectFolderId) {
 
 		return objectDefinitionPersistence.findByObjectFolderId(objectFolderId);
-	}
-
-	@Override
-	public int getObjectFolderObjectDefinitionsCount(long objectFolderId)
-		throws PortalException {
-
-		return objectDefinitionPersistence.countByObjectFolderId(
-			objectFolderId);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)

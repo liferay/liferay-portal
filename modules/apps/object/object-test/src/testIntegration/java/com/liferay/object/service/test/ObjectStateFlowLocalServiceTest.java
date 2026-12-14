@@ -29,6 +29,7 @@ import com.liferay.object.service.ObjectFieldSettingLocalService;
 import com.liferay.object.service.ObjectStateFlowLocalService;
 import com.liferay.object.service.ObjectStateLocalService;
 import com.liferay.object.service.ObjectStateTransitionLocalService;
+import com.liferay.object.service.persistence.ObjectStateTransitionUtil;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.object.test.util.ObjectStateTransitionTestUtil;
 import com.liferay.petra.string.StringBundler;
@@ -37,6 +38,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.TransactionTestUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -253,9 +255,11 @@ public class ObjectStateFlowLocalServiceTest {
 
 		Assert.assertEquals(
 			Collections.emptyList(),
-			_objectStateTransitionLocalService.
-				getObjectStateFlowObjectStateTransitions(
-					objectStateFlow.getObjectStateFlowId()));
+			TransactionTestUtil.invoke(
+				ObjectStateTransitionUtil.getPersistence(),
+				objectStateTransitionPersistence ->
+					objectStateTransitionPersistence.findByObjectStateFlowId(
+						objectStateFlow.getObjectStateFlowId())));
 	}
 
 	@Test

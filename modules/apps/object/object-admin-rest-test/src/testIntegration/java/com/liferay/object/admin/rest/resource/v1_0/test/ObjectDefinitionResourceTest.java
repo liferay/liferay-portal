@@ -57,6 +57,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.object.service.persistence.ObjectDefinitionUtil;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.object.test.util.TreeTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
@@ -89,6 +90,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.TransactionTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
@@ -383,9 +385,11 @@ public class ObjectDefinitionResourceTest
 			).put(
 				"pageSize",
 				() -> {
-					int objectDefinitionsCount =
-						_objectDefinitionLocalService.getObjectDefinitionsCount(
-							TestPropsValues.getCompanyId());
+					int objectDefinitionsCount = TransactionTestUtil.invoke(
+						ObjectDefinitionUtil.getPersistence(),
+						objectDefinitionPersistence ->
+							objectDefinitionPersistence.countByCompanyId(
+								TestPropsValues.getCompanyId()));
 
 					return objectDefinitionsCount + 10;
 				}
