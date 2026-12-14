@@ -368,13 +368,13 @@ public class RepositoryBrowserServletTest {
 			mockMultipartHttpServletRequest, mockHttpServletResponse);
 
 		Assert.assertEquals(
-			HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-			mockHttpServletResponse.getStatus());
-		Assert.assertEquals(
 			JSONUtil.put(
 				"success", false
 			).toString(),
 			mockHttpServletResponse.getContentAsString());
+		Assert.assertEquals(
+			HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+			mockHttpServletResponse.getStatus());
 	}
 
 	private void _testIncludeExtension(
