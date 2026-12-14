@@ -94,6 +94,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.After;
@@ -159,11 +160,13 @@ public class JournalArticleServiceTest {
 	}
 
 	@Test
-	public void testAddArticle() {
+	public void testAddArticle() throws Exception {
 		Assert.assertEquals(
 			"Version 1", _article.getTitle(LocaleUtil.getDefault()));
 		Assert.assertTrue(_article.isApproved());
 		Assert.assertEquals(1.0, _article.getVersion(), 0);
+
+		_testAddArticleDDMStructureWithoutUpdatePermission();
 	}
 
 	@Test
@@ -2619,6 +2622,60 @@ public class JournalArticleServiceTest {
 				ResourceConstants.SCOPE_INDIVIDUAL,
 				String.valueOf(journalArticle.getResourcePrimKey()), actionId);
 		}
+	}
+
+	private void _testAddArticleDDMStructureWithoutUpdatePermission()
+		throws Exception {
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), JournalArticle.class.getName());
+
+		JournalFolder journalFolder = JournalTestUtil.addFolder(
+			_group.getGroupId(), RandomTestUtil.randomString());
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), JournalFolder.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(journalFolder.getFolderId()), role.getRoleId(),
+			new String[] {ActionKeys.ADD_ARTICLE});
+
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.addRoleUser(role.getRoleId(), user.getUserId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), user.getUserId());
+
+		Map<Locale, String> titleMap = HashMapBuilder.put(
+			LocaleUtil.US, RandomTestUtil.randomString()
+		).build();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, _permissionCheckerFactory.create(user))) {
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _journalArticleService.addArticle(
+						null, _group.getGroupId(), journalFolder.getFolderId(),
+						PortalUtil.getClassNameId(DDMStructure.class),
+						ddmStructure.getStructureId(), null, true, titleMap,
+						null, titleMap,
+						DDMStructureTestUtil.getSampleStructuredContent(),
+						ddmStructure.getStructureId(), null, null, 0, 0, 0, 0,
+						0, 0, 0, 0, 0, 0, true, 0, 0, 0, 0, 0, true, true,
+						false, 0, 0, null, null, null, null, serviceContext));
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.UPDATE}, principalException.actionId);
+		}
+
+		Assert.assertEquals(
+			0,
+			_journalArticleLocalService.getArticlesCount(
+				_group.getGroupId(), journalFolder.getFolderId()));
 	}
 
 	private void _testAddArticleDefaultValuesWithInvalidClassNameId()
