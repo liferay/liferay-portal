@@ -118,215 +118,8 @@ public class GetDataMVCResourceCommandTest {
 
 	@Test
 	public void testGetContext() throws Exception {
-		String authorName = RandomTestUtil.randomString();
-		String authorProfileImage =
-			RandomTestUtil.randomString() + "?img_id=10";
-		Date publishDate = new Date();
-		String title = RandomTestUtil.randomString();
-
-		MockContextUtil.testWithMockContext(
-			new MockContextUtil.MockContext.Builder(
-			).mockObjectAnalyticsReportsInfoItem(
-				MockObjectAnalyticsReportsInfoItem.builder(
-				).authorName(
-					authorName
-				).authorProfileImage(
-					authorProfileImage
-				).publishDate(
-					publishDate
-				).title(
-					title
-				).build()
-			).build(),
-			() -> {
-				MockLiferayResourceRequest mockLiferayResourceRequest =
-					_getMockLiferayResourceRequest(
-						new InfoItemReference(MockObject.class.getName(), 0L));
-
-				ServiceContext serviceContext = new ServiceContext();
-
-				serviceContext.setRequest(
-					mockLiferayResourceRequest.getHttpServletRequest());
-
-				ServiceContextThreadLocal.pushServiceContext(serviceContext);
-
-				MockLiferayResourceResponse mockLiferayResourceResponse =
-					new MockLiferayResourceResponse();
-
-				_mvcResourceCommand.serveResource(
-					mockLiferayResourceRequest, mockLiferayResourceResponse);
-
-				ByteArrayOutputStream byteArrayOutputStream =
-					(ByteArrayOutputStream)
-						mockLiferayResourceResponse.getPortletOutputStream();
-
-				JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
-					new String(byteArrayOutputStream.toByteArray()));
-
-				JSONObject contextJSONObject = jsonObject.getJSONObject(
-					"context");
-
-				JSONObject authorJSONObject = contextJSONObject.getJSONObject(
-					"author");
-
-				Assert.assertEquals(authorName, authorJSONObject.get("name"));
-				Assert.assertEquals(
-					authorProfileImage, authorJSONObject.get("url"));
-
-				Instant instant = publishDate.toInstant();
-
-				ZonedDateTime zonedDateTime = instant.atZone(
-					ZoneId.systemDefault());
-
-				LocalDate localDate = LocalDate.from(
-					DateTimeFormatter.ISO_DATE.parse(
-						contextJSONObject.getString("publishDate")));
-
-				Assert.assertEquals(zonedDateTime.toLocalDate(), localDate);
-
-				Assert.assertEquals(
-					title, contextJSONObject.getString("title"));
-
-				JSONArray jsonArray = contextJSONObject.getJSONArray(
-					"viewURLs");
-
-				JSONObject viewURLJSONObject = jsonArray.getJSONObject(0);
-
-				Assert.assertEquals(
-					Boolean.TRUE, viewURLJSONObject.getBoolean("default"));
-
-				Assert.assertEquals(
-					String.valueOf(jsonArray), 1, jsonArray.length());
-
-				Locale locale = LocaleUtil.getDefault();
-
-				Assert.assertEquals(
-					LocaleUtil.toW3cLanguageId(locale),
-					viewURLJSONObject.getString("languageId"));
-				Assert.assertEquals(
-					StringBundler.concat(
-						locale.getDisplayLanguage(_locale), StringPool.SPACE,
-						StringPool.OPEN_PARENTHESIS,
-						locale.getDisplayCountry(_locale),
-						StringPool.CLOSE_PARENTHESIS),
-					viewURLJSONObject.getString("languageLabel"));
-
-				String viewURL = viewURLJSONObject.getString("viewURL");
-
-				Assert.assertTrue(
-					viewURL.contains(
-						"param_languageId=" + LocaleUtil.toLanguageId(locale)));
-			});
-	}
-
-	@Test
-	public void testGetContextWithClassNameClassPKInfoItemIdentifier()
-		throws Exception {
-
-		String authorName = RandomTestUtil.randomString();
-		String authorProfileImage =
-			RandomTestUtil.randomString() + "?img_id=10";
-		Date publishDate = new Date();
-		String title = RandomTestUtil.randomString();
-
-		MockContextUtil.testWithMockContext(
-			new MockContextUtil.MockContext.Builder(
-			).mockObjectAnalyticsReportsInfoItem(
-				MockObjectAnalyticsReportsInfoItem.builder(
-				).authorName(
-					RandomTestUtil.randomString()
-				).authorProfileImage(
-					RandomTestUtil.randomString()
-				).publishDate(
-					new Date()
-				).title(
-					RandomTestUtil.randomString()
-				).build()
-			).mockSuperClassObjectAnalyticsReportsInfoItem(
-				MockSuperClassObjectAnalyticsReportsInfoItem.builder(
-				).authorName(
-					authorName
-				).authorProfileImage(
-					authorProfileImage
-				).publishDate(
-					publishDate
-				).title(
-					title
-				).build()
-			).build(),
-			() -> {
-				MockLiferayResourceRequest mockLiferayResourceRequest =
-					_getMockLiferayResourceRequest(
-						new InfoItemReference(
-							MockSuperClassObject.class.getName(),
-							new ClassNameClassPKInfoItemIdentifier(
-								MockObject.class.getName(), 0L)));
-
-				ServiceContext serviceContext = new ServiceContext();
-
-				serviceContext.setRequest(
-					mockLiferayResourceRequest.getHttpServletRequest());
-
-				ServiceContextThreadLocal.pushServiceContext(serviceContext);
-
-				MockLiferayResourceResponse mockLiferayResourceResponse =
-					new MockLiferayResourceResponse();
-
-				_mvcResourceCommand.serveResource(
-					mockLiferayResourceRequest, mockLiferayResourceResponse);
-
-				ByteArrayOutputStream byteArrayOutputStream =
-					(ByteArrayOutputStream)
-						mockLiferayResourceResponse.getPortletOutputStream();
-
-				JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
-					byteArrayOutputStream.toString());
-
-				JSONObject contextJSONObject = jsonObject.getJSONObject(
-					"context");
-
-				JSONObject authorJSONObject = contextJSONObject.getJSONObject(
-					"author");
-
-				Assert.assertEquals(authorName, authorJSONObject.get("name"));
-				Assert.assertEquals(
-					authorProfileImage, authorJSONObject.get("url"));
-
-				Instant instant = publishDate.toInstant();
-
-				ZonedDateTime zonedDateTime = instant.atZone(
-					ZoneId.systemDefault());
-
-				LocalDate localDate = LocalDate.from(
-					DateTimeFormatter.ISO_DATE.parse(
-						contextJSONObject.getString("publishDate")));
-
-				Assert.assertEquals(zonedDateTime.toLocalDate(), localDate);
-
-				Assert.assertEquals(
-					title, contextJSONObject.getString("title"));
-
-				JSONArray jsonArray = contextJSONObject.getJSONArray(
-					"viewURLs");
-
-				JSONObject viewURLJSONObject = jsonArray.getJSONObject(0);
-
-				Assert.assertEquals(
-					Boolean.TRUE, viewURLJSONObject.getBoolean("default"));
-				Assert.assertEquals(
-					LocaleUtil.toBCP47LanguageId(LocaleUtil.getDefault()),
-					viewURLJSONObject.getString("languageId"));
-
-				String viewURL = viewURLJSONObject.getString("viewURL");
-
-				Assert.assertTrue(
-					viewURL.contains(
-						"param_languageId=" +
-							LocaleUtil.toLanguageId(LocaleUtil.getDefault())));
-
-				Assert.assertEquals(
-					String.valueOf(jsonArray), 1, jsonArray.length());
-			});
+		_testGetContext();
+		_testGetContextWithClassNameClassPKInfoItemIdentifier();
 	}
 
 	@Test
@@ -513,6 +306,217 @@ public class GetDataMVCResourceCommandTest {
 		catch (PortalException portalException) {
 			throw new AssertionError(portalException);
 		}
+	}
+
+	private void _testGetContext() throws Exception {
+		String authorName = RandomTestUtil.randomString();
+		String authorProfileImage =
+			RandomTestUtil.randomString() + "?img_id=10";
+		Date publishDate = new Date();
+		String title = RandomTestUtil.randomString();
+
+		MockContextUtil.testWithMockContext(
+			new MockContextUtil.MockContext.Builder(
+			).mockObjectAnalyticsReportsInfoItem(
+				MockObjectAnalyticsReportsInfoItem.builder(
+				).authorName(
+					authorName
+				).authorProfileImage(
+					authorProfileImage
+				).publishDate(
+					publishDate
+				).title(
+					title
+				).build()
+			).build(),
+			() -> {
+				MockLiferayResourceRequest mockLiferayResourceRequest =
+					_getMockLiferayResourceRequest(
+						new InfoItemReference(MockObject.class.getName(), 0L));
+
+				ServiceContext serviceContext = new ServiceContext();
+
+				serviceContext.setRequest(
+					mockLiferayResourceRequest.getHttpServletRequest());
+
+				ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+				MockLiferayResourceResponse mockLiferayResourceResponse =
+					new MockLiferayResourceResponse();
+
+				_mvcResourceCommand.serveResource(
+					mockLiferayResourceRequest, mockLiferayResourceResponse);
+
+				ByteArrayOutputStream byteArrayOutputStream =
+					(ByteArrayOutputStream)
+						mockLiferayResourceResponse.getPortletOutputStream();
+
+				JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+					new String(byteArrayOutputStream.toByteArray()));
+
+				JSONObject contextJSONObject = jsonObject.getJSONObject(
+					"context");
+
+				JSONObject authorJSONObject = contextJSONObject.getJSONObject(
+					"author");
+
+				Assert.assertEquals(authorName, authorJSONObject.get("name"));
+				Assert.assertEquals(
+					authorProfileImage, authorJSONObject.get("url"));
+
+				Instant instant = publishDate.toInstant();
+
+				ZonedDateTime zonedDateTime = instant.atZone(
+					ZoneId.systemDefault());
+
+				LocalDate localDate = LocalDate.from(
+					DateTimeFormatter.ISO_DATE.parse(
+						contextJSONObject.getString("publishDate")));
+
+				Assert.assertEquals(zonedDateTime.toLocalDate(), localDate);
+
+				Assert.assertEquals(
+					title, contextJSONObject.getString("title"));
+
+				JSONArray jsonArray = contextJSONObject.getJSONArray(
+					"viewURLs");
+
+				JSONObject viewURLJSONObject = jsonArray.getJSONObject(0);
+
+				Assert.assertEquals(
+					Boolean.TRUE, viewURLJSONObject.getBoolean("default"));
+
+				Assert.assertEquals(
+					String.valueOf(jsonArray), 1, jsonArray.length());
+
+				Locale locale = LocaleUtil.getDefault();
+
+				Assert.assertEquals(
+					LocaleUtil.toW3cLanguageId(locale),
+					viewURLJSONObject.getString("languageId"));
+				Assert.assertEquals(
+					StringBundler.concat(
+						locale.getDisplayLanguage(_locale), StringPool.SPACE,
+						StringPool.OPEN_PARENTHESIS,
+						locale.getDisplayCountry(_locale),
+						StringPool.CLOSE_PARENTHESIS),
+					viewURLJSONObject.getString("languageLabel"));
+
+				String viewURL = viewURLJSONObject.getString("viewURL");
+
+				Assert.assertTrue(
+					viewURL.contains(
+						"param_languageId=" + LocaleUtil.toLanguageId(locale)));
+			});
+	}
+
+	private void _testGetContextWithClassNameClassPKInfoItemIdentifier()
+		throws Exception {
+
+		String authorName = RandomTestUtil.randomString();
+		String authorProfileImage =
+			RandomTestUtil.randomString() + "?img_id=10";
+		Date publishDate = new Date();
+		String title = RandomTestUtil.randomString();
+
+		MockContextUtil.testWithMockContext(
+			new MockContextUtil.MockContext.Builder(
+			).mockObjectAnalyticsReportsInfoItem(
+				MockObjectAnalyticsReportsInfoItem.builder(
+				).authorName(
+					RandomTestUtil.randomString()
+				).authorProfileImage(
+					RandomTestUtil.randomString()
+				).publishDate(
+					new Date()
+				).title(
+					RandomTestUtil.randomString()
+				).build()
+			).mockSuperClassObjectAnalyticsReportsInfoItem(
+				MockSuperClassObjectAnalyticsReportsInfoItem.builder(
+				).authorName(
+					authorName
+				).authorProfileImage(
+					authorProfileImage
+				).publishDate(
+					publishDate
+				).title(
+					title
+				).build()
+			).build(),
+			() -> {
+				MockLiferayResourceRequest mockLiferayResourceRequest =
+					_getMockLiferayResourceRequest(
+						new InfoItemReference(
+							MockSuperClassObject.class.getName(),
+							new ClassNameClassPKInfoItemIdentifier(
+								MockObject.class.getName(), 0L)));
+
+				ServiceContext serviceContext = new ServiceContext();
+
+				serviceContext.setRequest(
+					mockLiferayResourceRequest.getHttpServletRequest());
+
+				ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+				MockLiferayResourceResponse mockLiferayResourceResponse =
+					new MockLiferayResourceResponse();
+
+				_mvcResourceCommand.serveResource(
+					mockLiferayResourceRequest, mockLiferayResourceResponse);
+
+				ByteArrayOutputStream byteArrayOutputStream =
+					(ByteArrayOutputStream)
+						mockLiferayResourceResponse.getPortletOutputStream();
+
+				JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+					byteArrayOutputStream.toString());
+
+				JSONObject contextJSONObject = jsonObject.getJSONObject(
+					"context");
+
+				JSONObject authorJSONObject = contextJSONObject.getJSONObject(
+					"author");
+
+				Assert.assertEquals(authorName, authorJSONObject.get("name"));
+				Assert.assertEquals(
+					authorProfileImage, authorJSONObject.get("url"));
+
+				Instant instant = publishDate.toInstant();
+
+				ZonedDateTime zonedDateTime = instant.atZone(
+					ZoneId.systemDefault());
+
+				LocalDate localDate = LocalDate.from(
+					DateTimeFormatter.ISO_DATE.parse(
+						contextJSONObject.getString("publishDate")));
+
+				Assert.assertEquals(zonedDateTime.toLocalDate(), localDate);
+
+				Assert.assertEquals(
+					title, contextJSONObject.getString("title"));
+
+				JSONArray jsonArray = contextJSONObject.getJSONArray(
+					"viewURLs");
+
+				JSONObject viewURLJSONObject = jsonArray.getJSONObject(0);
+
+				Assert.assertEquals(
+					Boolean.TRUE, viewURLJSONObject.getBoolean("default"));
+				Assert.assertEquals(
+					LocaleUtil.toBCP47LanguageId(LocaleUtil.getDefault()),
+					viewURLJSONObject.getString("languageId"));
+
+				String viewURL = viewURLJSONObject.getString("viewURL");
+
+				Assert.assertTrue(
+					viewURL.contains(
+						"param_languageId=" +
+							LocaleUtil.toLanguageId(LocaleUtil.getDefault())));
+
+				Assert.assertEquals(
+					String.valueOf(jsonArray), 1, jsonArray.length());
+			});
 	}
 
 	@Inject
