@@ -25,18 +25,15 @@ public class ObjectDefinitionTreeFactory extends BaseTreeFactory {
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
-		super(objectRelationshipLocalService);
-
-		_objectDefinitionLocalService = objectDefinitionLocalService;
+		this(
+			objectDefinitionLocalService, null, objectRelationshipLocalService);
 	}
 
 	public ObjectDefinitionTreeFactory(
 		ObjectDefinitionPersistence objectDefinitionPersistence,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
-		super(objectRelationshipLocalService);
-
-		_objectDefinitionPersistence = objectDefinitionPersistence;
+		this(null, objectDefinitionPersistence, objectRelationshipLocalService);
 	}
 
 	public Tree create(
@@ -89,6 +86,17 @@ public class ObjectDefinitionTreeFactory extends BaseTreeFactory {
 		return create(true, true, objectDefinitionId);
 	}
 
+	private ObjectDefinitionTreeFactory(
+		ObjectDefinitionLocalService objectDefinitionLocalService,
+		ObjectDefinitionPersistence objectDefinitionPersistence,
+		ObjectRelationshipLocalService objectRelationshipLocalService) {
+
+		super(objectRelationshipLocalService);
+
+		_objectDefinitionLocalService = objectDefinitionLocalService;
+		_objectDefinitionPersistence = objectDefinitionPersistence;
+	}
+
 	private ObjectDefinition _getObjectDefinition(long objectDefinitionId)
 		throws PortalException {
 
@@ -101,7 +109,7 @@ public class ObjectDefinitionTreeFactory extends BaseTreeFactory {
 			objectDefinitionId);
 	}
 
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
-	private ObjectDefinitionPersistence _objectDefinitionPersistence;
+	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
+	private final ObjectDefinitionPersistence _objectDefinitionPersistence;
 
 }

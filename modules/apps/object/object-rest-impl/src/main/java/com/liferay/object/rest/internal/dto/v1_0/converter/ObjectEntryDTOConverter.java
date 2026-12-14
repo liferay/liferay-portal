@@ -147,6 +147,7 @@ public class ObjectEntryDTOConverter
 	implements DTOConverter<com.liferay.object.model.ObjectEntry, ObjectEntry> {
 
 	public ObjectEntryDTOConverter() {
+		this(null);
 	}
 
 	public ObjectEntryDTOConverter(String className) {
@@ -1585,7 +1586,7 @@ public class ObjectEntryDTOConverter
 	@Reference
 	private AuditEventLocalService _auditEventLocalService;
 
-	private String _className;
+	private final String _className;
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
