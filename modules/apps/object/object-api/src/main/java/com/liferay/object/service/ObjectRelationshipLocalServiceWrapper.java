@@ -193,15 +193,6 @@ public class ObjectRelationshipLocalServiceWrapper
 			objectDefinitionId1);
 	}
 
-	@Override
-	public void deleteObjectRelationships(
-			long objectDefinitionId1, boolean reverse)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		_objectRelationshipLocalService.deleteObjectRelationships(
-			objectDefinitionId1, reverse);
-	}
-
 	/**
 	 * @throws PortalException
 	 */
@@ -724,4 +715,4 @@ public class ObjectRelationshipLocalServiceWrapper
 	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1013129111
+// LIFERAY-SERVICE-BUILDER-HASH:-405687

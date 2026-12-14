@@ -361,14 +361,6 @@ public class ObjectLayoutLocalServiceWrapper
 		return _objectLayoutLocalService.getObjectLayouts(objectDefinitionId);
 	}
 
-	@Override
-	public java.util.List<com.liferay.object.model.ObjectLayout>
-		getObjectLayouts(long objectDefinitionId, int start, int end) {
-
-		return _objectLayoutLocalService.getObjectLayouts(
-			objectDefinitionId, start, end);
-	}
-
 	/**
 	 * Returns the number of object layouts.
 	 *
@@ -377,12 +369,6 @@ public class ObjectLayoutLocalServiceWrapper
 	@Override
 	public int getObjectLayoutsCount() {
 		return _objectLayoutLocalService.getObjectLayoutsCount();
-	}
-
-	@Override
-	public int getObjectLayoutsCount(long objectDefinitionId) {
-		return _objectLayoutLocalService.getObjectLayoutsCount(
-			objectDefinitionId);
 	}
 
 	@Override
@@ -463,4 +449,4 @@ public class ObjectLayoutLocalServiceWrapper
 	private ObjectLayoutLocalService _objectLayoutLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1213534935
+// LIFERAY-SERVICE-BUILDER-HASH:-2019746748

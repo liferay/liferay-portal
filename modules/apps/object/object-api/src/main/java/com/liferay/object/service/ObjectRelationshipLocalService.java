@@ -161,10 +161,6 @@ public interface ObjectRelationshipLocalService
 	public void deleteObjectRelationships(long objectDefinitionId1)
 		throws PortalException;
 
-	public void deleteObjectRelationships(
-			long objectDefinitionId1, boolean reverse)
-		throws PortalException;
-
 	/**
 	 * @throws PortalException
 	 */
@@ -454,4 +450,4 @@ public interface ObjectRelationshipLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1669235983
+// LIFERAY-SERVICE-BUILDER-HASH:970407085

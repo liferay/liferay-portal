@@ -315,10 +315,6 @@ public interface ObjectFieldLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectField> getLocalizedObjectFields(long objectDefinitionId);
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<ObjectField> getLocalizedObjectFields(
-		long objectDefinitionId, boolean system);
-
 	/**
 	 * Returns the object field with the primary key.
 	 *
@@ -474,4 +470,4 @@ public interface ObjectFieldLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1707747933
+// LIFERAY-SERVICE-BUILDER-HASH:-701976169

@@ -278,10 +278,6 @@ public interface ObjectLayoutLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<ObjectLayout> getObjectLayouts(long objectDefinitionId);
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<ObjectLayout> getObjectLayouts(
-		long objectDefinitionId, int start, int end);
-
 	/**
 	 * Returns the number of object layouts.
 	 *
@@ -289,9 +285,6 @@ public interface ObjectLayoutLocalService
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getObjectLayoutsCount();
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getObjectLayoutsCount(long objectDefinitionId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Map<Long, List<ObjectLayout>> getObjectLayoutsMap(long companyId);
@@ -331,4 +324,4 @@ public interface ObjectLayoutLocalService
 	public ObjectLayout updateObjectLayout(ObjectLayout objectLayout);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1149495472
+// LIFERAY-SERVICE-BUILDER-HASH:-1821227303

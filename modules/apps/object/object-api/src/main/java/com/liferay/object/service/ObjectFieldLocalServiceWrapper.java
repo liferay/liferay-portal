@@ -450,14 +450,6 @@ public class ObjectFieldLocalServiceWrapper
 			objectDefinitionId);
 	}
 
-	@Override
-	public java.util.List<com.liferay.object.model.ObjectField>
-		getLocalizedObjectFields(long objectDefinitionId, boolean system) {
-
-		return _objectFieldLocalService.getLocalizedObjectFields(
-			objectDefinitionId, system);
-	}
-
 	/**
 	 * Returns the object field with the primary key.
 	 *
@@ -742,4 +734,4 @@ public class ObjectFieldLocalServiceWrapper
 	private ObjectFieldLocalService _objectFieldLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:12179328
+// LIFERAY-SERVICE-BUILDER-HASH:337344355

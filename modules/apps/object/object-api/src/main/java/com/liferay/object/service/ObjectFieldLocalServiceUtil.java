@@ -395,13 +395,6 @@ public class ObjectFieldLocalServiceUtil {
 		return getService().getLocalizedObjectFields(objectDefinitionId);
 	}
 
-	public static List<ObjectField> getLocalizedObjectFields(
-		long objectDefinitionId, boolean system) {
-
-		return getService().getLocalizedObjectFields(
-			objectDefinitionId, system);
-	}
-
 	/**
 	 * Returns the object field with the primary key.
 	 *
@@ -634,4 +627,4 @@ public class ObjectFieldLocalServiceUtil {
 			ObjectFieldLocalServiceUtil.class, ObjectFieldLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:98361701
+// LIFERAY-SERVICE-BUILDER-HASH:-1660811281

@@ -859,16 +859,6 @@ public class ObjectEntryLocalServiceUtil {
 		getService().unsubscribeObjectEntry(userId, objectEntryId);
 	}
 
-	public static void updateAsset(
-			long userId, ObjectEntry objectEntry, long[] assetCategoryIds,
-			String[] assetTagNames, long[] assetLinkEntryIds, Double priority)
-		throws PortalException {
-
-		getService().updateAsset(
-			userId, objectEntry, assetCategoryIds, assetTagNames,
-			assetLinkEntryIds, priority);
-	}
-
 	public static void updateLatestRootObjectEntryVersion(
 			long userId, long objectEntryId)
 		throws PortalException {
@@ -949,4 +939,4 @@ public class ObjectEntryLocalServiceUtil {
 			ObjectEntryLocalServiceUtil.class, ObjectEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-754416060
+// LIFERAY-SERVICE-BUILDER-HASH:48910181
