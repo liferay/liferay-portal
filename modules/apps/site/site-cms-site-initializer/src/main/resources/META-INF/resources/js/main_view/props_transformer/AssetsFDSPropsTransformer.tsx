@@ -467,6 +467,15 @@ export default function AssetsFDSPropsTransformer({
 						}),
 				};
 			}
+			else if (
+				action?.data?.id === 'subscribe' ||
+				action?.data?.id === 'unsubscribe'
+			) {
+				return {
+					...action,
+					target: 'event',
+				};
+			}
 			else if (action?.data?.id === 'update-dates-menu') {
 				return {
 					...action,
@@ -601,6 +610,40 @@ export default function AssetsFDSPropsTransformer({
 					successMessage: sub(
 						Liferay.Language.get('x-was-successfully-duplicated'),
 						`<strong>"${Liferay.Util.escapeHTML(itemData.title)}"</strong>`
+					),
+					url: href,
+				});
+			}
+			else if (
+				action?.data?.id === 'subscribe' ||
+				action?.data?.id === 'unsubscribe'
+			) {
+				const actionId: 'subscribe' | 'unsubscribe' = action.data.id;
+
+				const href = itemData.actions[actionId]?.href;
+
+				if (!href) {
+					return;
+				}
+
+				event?.preventDefault();
+
+				executeAsyncItemAction({
+					method: 'POST',
+					refreshData: loadData,
+					successMessage: sub(
+						actionId === 'subscribe'
+							? Liferay.Language.get(
+									'you-have-successfully-subscribed-to-x'
+								)
+							: Liferay.Language.get(
+									'you-have-successfully-unsubscribed-from-x'
+								),
+						getFormattedLabel(
+							itemData.title ||
+								itemData.embedded?.title ||
+								Liferay.Language.get('untitled-asset')
+						)
 					),
 					url: href,
 				});

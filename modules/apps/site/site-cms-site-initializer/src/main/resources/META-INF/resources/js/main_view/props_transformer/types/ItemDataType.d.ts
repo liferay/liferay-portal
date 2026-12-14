@@ -16,6 +16,8 @@ interface ItemData {
 		'move-replace': Action;
 		replace: Action;
 		restore: Action;
+		subscribe: Action;
+		unsubscribe: Action;
 		update: Action;
 	};
 	embedded: {
