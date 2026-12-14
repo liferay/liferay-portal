@@ -76,16 +76,16 @@ public class Summary {
 		}
 
 		private String _buildContent() {
-			return _buildText(_content, true);
+			return _buildText(true, _content);
 		}
 
-		private String _buildText(String text, boolean checkMaxLength) {
+		private String _buildText(boolean checkMaxLength, String text) {
 			if (Validator.isNull(text)) {
 				return StringPool.BLANK;
 			}
 
 			if (checkMaxLength && (_maxContentLength > 0)) {
-				text = _shorten(text, _maxContentLength);
+				text = _shorten(_maxContentLength, text);
 			}
 
 			if (_escape) {
@@ -100,7 +100,7 @@ public class Summary {
 		}
 
 		private String _buildTitle() {
-			return _buildText(_title, false);
+			return _buildText(false, _title);
 		}
 
 		private String _escape(String text) {
@@ -118,7 +118,7 @@ public class Summary {
 				text, _HIGHLIGHT_TAGS, HighlightUtil.HIGHLIGHTS);
 		}
 
-		private String _shorten(String text, int maxLength) {
+		private String _shorten(int maxLength, String text) {
 			String originalText = text;
 
 			List<Integer> closeTagIndexes = new ArrayList<>();
