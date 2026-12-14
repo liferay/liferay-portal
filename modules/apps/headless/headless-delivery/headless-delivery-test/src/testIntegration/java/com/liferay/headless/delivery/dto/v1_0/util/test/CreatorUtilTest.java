@@ -12,7 +12,9 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -59,6 +61,25 @@ public class CreatorUtilTest {
 
 		Assert.assertNull(CreatorUtil.toCreator(user.getUserId(), null));
 	}
+
+	@Test
+	public void testToCreatorWithGuestUser() throws Exception {
+		User user = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
+
+		Creator creator = CreatorUtil.toCreator(
+			user.getUserId(), user.getFullName());
+
+		Assert.assertEquals(
+			user.getExternalReferenceCode(),
+			creator.getExternalReferenceCode());
+		Assert.assertEquals(Long.valueOf(user.getUserId()), creator.getId());
+
+		Assert.assertNull(CreatorUtil.toCreator(_portal, user));
+	}
+
+	@Inject
+	private Portal _portal;
 
 	@Inject
 	private UserLocalService _userLocalService;
