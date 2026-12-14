@@ -45,7 +45,7 @@ portletDisplay.setURLBackTitle("wiki");
 			lg="9"
 		>
 			<h2>
-				<%= wikiConfigurationDisplayContext.getTitle() %>
+				<%= HtmlUtil.escape(wikiConfigurationDisplayContext.getTitle()) %>
 			</h2>
 
 			<liferay-portlet:actionURL portletConfiguration="<%= true %>" var="configurationActionURL">
