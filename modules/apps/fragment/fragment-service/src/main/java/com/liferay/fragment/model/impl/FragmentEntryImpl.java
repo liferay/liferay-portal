@@ -40,11 +40,6 @@ public class FragmentEntryImpl extends FragmentEntryBaseImpl {
 	}
 
 	@Override
-	public String getContent() {
-		return StringPool.BLANK;
-	}
-
-	@Override
 	public String getIcon() {
 		if (Validator.isNull(_icon)) {
 			if (isTypeInput()) {

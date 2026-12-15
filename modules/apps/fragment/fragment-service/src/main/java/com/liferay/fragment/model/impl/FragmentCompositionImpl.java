@@ -9,7 +9,6 @@ import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.fragment.constants.FragmentExportImportConstants;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -24,11 +23,6 @@ import com.liferay.portal.kernel.zip.ZipWriter;
  * @author Pavel Savinov
  */
 public class FragmentCompositionImpl extends FragmentCompositionBaseImpl {
-
-	@Override
-	public JSONObject getDataJSONObject() throws Exception {
-		return JSONFactoryUtil.createJSONObject(getData());
-	}
 
 	@Override
 	public String getIcon() {

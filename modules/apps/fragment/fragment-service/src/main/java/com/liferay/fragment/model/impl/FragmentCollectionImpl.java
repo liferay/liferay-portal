@@ -65,9 +65,7 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 
 	@Override
 	public List<FileEntry> getResources() throws PortalException {
-		Map<String, FileEntry> resourcesMap = _getResourcesMap(
-			PortletFileRepositoryUtil.getPortletFolder(getResourcesFolderId()),
-			null);
+		Map<String, FileEntry> resourcesMap = getResourcesMap();
 
 		return new ArrayList<>(resourcesMap.values());
 	}
@@ -129,32 +127,6 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 		return _getResourcesMap(
 			PortletFileRepositoryUtil.getPortletFolder(getResourcesFolderId()),
 			null);
-	}
-
-	@Override
-	public boolean hasResources() throws PortalException {
-		long resourcesFolderId = getResourcesFolderId(false);
-
-		if (resourcesFolderId <= 0) {
-			return false;
-		}
-
-		Repository repository = _getRepository(false);
-
-		if (repository == null) {
-			return false;
-		}
-
-		int fileEntriesCount =
-			DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcutsCount(
-				repository.getRepositoryId(), resourcesFolderId,
-				WorkflowConstants.STATUS_APPROVED, false);
-
-		if (fileEntriesCount <= 0) {
-			return false;
-		}
-
-		return true;
 	}
 
 	@Override
@@ -221,7 +193,7 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 			fragmentEntry.populateZipWriter(zipWriter, path + "/fragments");
 		}
 
-		if (!hasResources()) {
+		if (!_hasResources()) {
 			return;
 		}
 
@@ -363,6 +335,31 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 		}
 
 		return resourcesMap;
+	}
+
+	private boolean _hasResources() throws Exception {
+		long resourcesFolderId = getResourcesFolderId(false);
+
+		if (resourcesFolderId <= 0) {
+			return false;
+		}
+
+		Repository repository = _getRepository(false);
+
+		if (repository == null) {
+			return false;
+		}
+
+		int fileEntriesCount =
+			DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcutsCount(
+				repository.getRepositoryId(), resourcesFolderId,
+				WorkflowConstants.STATUS_APPROVED, false);
+
+		if (fileEntriesCount <= 0) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

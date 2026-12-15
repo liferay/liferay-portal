@@ -480,7 +480,7 @@ public class AddFragmentCompositionMVCActionCommandTest {
 				_company, _group, draftLayout));
 
 		JSONObject fragmentCompositionDataJSONObject =
-			fragmentComposition.getDataJSONObject();
+			JSONFactoryUtil.createJSONObject(fragmentComposition.getData());
 
 		JSONArray pageElementsJSONArray =
 			fragmentCompositionDataJSONObject.getJSONArray("pageElements");
@@ -799,7 +799,7 @@ public class AddFragmentCompositionMVCActionCommandTest {
 			JSONFactoryUtil.createJSONObject(expectedFragmentCompositionData);
 
 		JSONObject fragmentCompositionDataJSONObject =
-			fragmentComposition.getDataJSONObject();
+			JSONFactoryUtil.createJSONObject(fragmentComposition.getData());
 
 		Assert.assertEquals(
 			_objectMapper.readTree(
