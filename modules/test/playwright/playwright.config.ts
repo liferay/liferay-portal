@@ -289,9 +289,7 @@ import {config as usersAdminWebPermissionsConfig} from './tests/users-admin-web/
 import {config as usersAdminWebPropertiesConfig} from './tests/users-admin-web/properties/config';
 import {config as utilTaglibConfig} from './tests/util-taglib/main/config';
 import {config as wikiWebConfig} from './tests/wiki-web/main/config';
-import {config as customerConfig} from './tests/workspaces/liferay-customer-workspace/main/config';
 import {config as commerceWorkspaceConfig} from './tests/workspaces/liferay-workspace-commerce/main/config';
-import {config as marketplaceConfig} from './tests/workspaces/liferay-workspace-marketplace/main/config';
 
 const setupProjects = [
 	pageManagementSiteConfig,
@@ -384,7 +382,6 @@ export default defineConfig({
 		contentDashboardWebConfig,
 		contentMarketingPlatformWebConfig,
 		cookiesBannerWebConfig,
-		customerConfig,
 		depotWebConfig,
 		designLibraryWebConfig,
 		digitalSalesRoomWebConfig,
@@ -456,7 +453,6 @@ export default defineConfig({
 		loginWebSetupAdminConfig,
 		mapsConfig,
 		marketplaceAppManagerWebConfig,
-		marketplaceConfig,
 		mcpServerWebConfig,
 		messageBoardsWebConfig,
 		messageBoardsWebPaginationConfig,

@@ -27,8 +27,8 @@ import {waitForAlert} from '../../../../utils/waitForAlert';
 import getFragmentDefinition from '../../../layout-content-page-editor-web/main/utils/getFragmentDefinition';
 import getPageDefinition from '../../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
-import {ORDER_WORKFLOW_STATUS_CODE} from '../../../workspaces/liferay-workspace-marketplace/main/utils/constants';
 import {classicCommerceSetUp, commerceReturnSetUp} from '../../utils/commerce';
+import {ORDER_WORKFLOW_STATUS_CODE} from '../../utils/constants';
 import {checkLocalizedDate} from '../../utils/date';
 
 export const test = mergeTests(

@@ -18,11 +18,11 @@ import {
 } from '../../../../utils/performLogin';
 import getPageDefinition from '../../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
-import {ORDER_WORKFLOW_STATUS_CODE} from '../../../workspaces/liferay-workspace-marketplace/main/utils/constants';
 import {
 	classicCommerceSetUp,
 	createAccountWithBuyerUser,
 } from '../../utils/commerce';
+import {ORDER_WORKFLOW_STATUS_CODE} from '../../utils/constants';
 
 export const test = mergeTests(
 	commercePagesTest,

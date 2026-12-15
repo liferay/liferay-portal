@@ -2099,7 +2099,7 @@ definition {
 		Click(locator1 = "CommerceEntry#PAGINATION_NEXT_PAGES");
 
 		AssertTextEquals(
-			locator1 = "CP2ActivationKeys#PAGINATION_BUTTON",
+			locator1 = "Pagination#ITEMS_PER_PAGE_SELECT",
 			value1 = "20 items");
 
 		Pagination.viewResults(results = "Showing 21 to 40 of 50 entries.");

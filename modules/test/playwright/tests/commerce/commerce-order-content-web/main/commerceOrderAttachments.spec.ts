@@ -15,8 +15,8 @@ import {loginTest} from '../../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../../fixtures/pageEditorPagesTest';
 import {liferayConfig} from '../../../../liferay.config';
 import getRandomString from '../../../../utils/getRandomString';
-import {ORDER_WORKFLOW_STATUS_CODE} from '../../../workspaces/liferay-workspace-marketplace/main/utils/constants';
 import {classicCommerceSetUp} from '../../utils/commerce';
+import {ORDER_WORKFLOW_STATUS_CODE} from '../../utils/constants';
 
 export const test = mergeTests(
 	commercePagesTest,

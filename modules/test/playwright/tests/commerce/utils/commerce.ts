@@ -25,7 +25,7 @@ import {waitForAlert} from '../../../utils/waitForAlert';
 import getFragmentDefinition from '../../layout-content-page-editor-web/main/utils/getFragmentDefinition';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
-import {ORDER_WORKFLOW_STATUS_CODE} from '../../workspaces/liferay-workspace-marketplace/main/utils/constants';
+import {ORDER_WORKFLOW_STATUS_CODE} from './constants';
 
 type TBrakeFluidUnitsOfMeasure = {
 	firstUnitOfMeasure: TUnitOfMeasure;

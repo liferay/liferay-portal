@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-workspace-init/SKILL.md

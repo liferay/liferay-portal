@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-theme-and-design/SKILL.md

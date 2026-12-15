@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-manage-form-containers/SKILL.md

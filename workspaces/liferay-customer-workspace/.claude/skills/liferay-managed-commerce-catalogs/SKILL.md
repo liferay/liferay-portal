@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-commerce-catalogs/SKILL.md

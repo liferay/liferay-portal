@@ -16,11 +16,11 @@ import {liferayConfig} from '../../../../liferay.config';
 import {getRandomInt} from '../../../../utils/getRandomInt';
 import getRandomString from '../../../../utils/getRandomString';
 import {waitForAlert} from '../../../../utils/waitForAlert';
-import {ORDER_WORKFLOW_STATUS_CODE} from '../../../workspaces/liferay-workspace-marketplace/main/utils/constants';
 import {
 	activateChannelPaymentMethod,
 	classicCommerceSetUp,
 } from '../../utils/commerce';
+import {ORDER_WORKFLOW_STATUS_CODE} from '../../utils/constants';
 
 export const test = mergeTests(
 	commercePagesTest,

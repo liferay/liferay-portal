@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-deploy-and-verify/SKILL.md

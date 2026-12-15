@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-manage-cloud-project/SKILL.md
