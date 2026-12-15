@@ -213,6 +213,8 @@ function Row<T extends object>({
 			)
 		: [];
 
+	const hasMenuItems = !!moveActions.length || !!visibleActions.length;
+
 	return (
 		<ClayTable.Row
 			className={classNames('orderable-table-row', {
@@ -278,7 +280,7 @@ function Row<T extends object>({
 
 			{showActionsCell && (
 				<ClayTable.Cell className="actions-cell">
-					{!!(moveActions.length || visibleActions.length) && (
+					{hasMenuItems && (
 						<ClayDropDown
 							closeOnClick
 							trigger={
@@ -303,7 +305,9 @@ function Row<T extends object>({
 									}) => (
 										<ClayDropDown.Item
 											key={actionLabel}
-											onClick={() => onMoveTo(targetIndex)}
+											onClick={() =>
+												onMoveTo(targetIndex)
+											}
 										>
 											<span className="pr-2">
 												<ClayIcon symbol={icon} />
