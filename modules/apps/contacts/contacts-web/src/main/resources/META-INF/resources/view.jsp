@@ -39,7 +39,9 @@ else if (filterBy.startsWith(ContactsConstants.FILTER_BY_GROUP)) {
 
 	hasUserGroup = GroupLocalServiceUtil.hasUserGroup(user.getUserId(), groupId);
 
-	params.put("usersGroups", groupId);
+	if (hasUserGroup) {
+		params.put("usersGroups", groupId);
+	}
 }
 
 List<BaseModel<?>> contacts = null;
