@@ -18,6 +18,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -136,10 +137,12 @@ public class ConfigurationInvocationHandler<S> implements InvocationHandler {
 
 		Class<?> returnType = method.getReturnType();
 
-		Meta.AD annotation = method.getAnnotation(Meta.AD.class);
+		Map<String, String> ids = _idsClassValue.get(_clazz);
 
-		if ((annotation != null) && !Meta.NULL.equals(annotation.id())) {
-			Object value = _getValue(returnType, annotation.id());
+		String id = ids.get(method.getName());
+
+		if (id != null) {
+			Object value = _getValue(returnType, id);
 
 			if (value != null) {
 				return value;
@@ -181,6 +184,30 @@ public class ConfigurationInvocationHandler<S> implements InvocationHandler {
 		return constructor.newInstance(
 			_typedSettings.getValue(method.getName()));
 	}
+
+	private static final ClassValue<Map<String, String>> _idsClassValue =
+		new ClassValue<Map<String, String>>() {
+
+			@Override
+			protected Map<String, String> computeValue(Class<?> clazz) {
+				Map<String, String> ids = new HashMap<>();
+
+				for (Method method : clazz.getMethods()) {
+					Meta.AD annotation = method.getAnnotation(Meta.AD.class);
+
+					if ((annotation == null) ||
+						Meta.NULL.equals(annotation.id())) {
+
+						continue;
+					}
+
+					ids.put(method.getName(), annotation.id());
+				}
+
+				return ids;
+			}
+
+		};
 
 	private static final ClassValue<Constructor<?>>
 		_proxyConstructorClassValue = new ClassValue<Constructor<?>>() {
