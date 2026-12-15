@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -98,10 +97,7 @@ public class LiferayJWKSServiceTest {
 		SecretResolver secretResolver = Mockito.mock(SecretResolver.class);
 
 		Mockito.when(
-			secretResolver.resolve(
-				Mockito.eq(CompanyConstants.SYSTEM),
-				Mockito.any(SecretContext.class),
-				Mockito.eq(keyReferenceString))
+			secretResolver.resolve(CompanyConstants.SYSTEM, keyReferenceString)
 		).thenReturn(
 			JwkUtils.jwkKeyToJson(signingJsonWebKey)
 		);
