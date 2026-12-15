@@ -57,16 +57,18 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 			TestPropsValues.getCompanyId());
 
 		ReflectionTestUtil.setFieldValue(
-			_mostViewedBatchEngineTaskItemDelegate, "contextCompany", company);
+			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate,
+			"contextCompany", company);
 		ReflectionTestUtil.setFieldValue(
-			_userBatchEngineTaskItemDelegate, "contextCompany", company);
+			_analyticsUserContentRecommendationBatchEngineTaskItemDelegate,
+			"contextCompany", company);
 
 		_mostViewedContentRecommendationManager = _replaceManager(
-			_mostViewedBatchEngineTaskItemDelegate,
+			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate,
 			"_mostViewedContentRecommendationManager",
 			MostViewedContentRecommendationManager.class);
 		_userContentRecommendationManager = _replaceManager(
-			_userBatchEngineTaskItemDelegate,
+			_analyticsUserContentRecommendationBatchEngineTaskItemDelegate,
 			"_userContentRecommendationManager",
 			UserContentRecommendationManager.class);
 
@@ -78,11 +80,11 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 	@After
 	public void tearDown() {
 		ReflectionTestUtil.setFieldValue(
-			_mostViewedBatchEngineTaskItemDelegate,
+			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate,
 			"_mostViewedContentRecommendationManager",
 			_mostViewedContentRecommendationManager);
 		ReflectionTestUtil.setFieldValue(
-			_userBatchEngineTaskItemDelegate,
+			_analyticsUserContentRecommendationBatchEngineTaskItemDelegate,
 			"_userContentRecommendationManager",
 			_userContentRecommendationManager);
 	}
@@ -99,7 +101,7 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 			RandomTestUtil.randomFloat());
 
 		_testCreateItem(
-			_mostViewedBatchEngineTaskItemDelegate,
+			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate,
 			analyticsMostViewedContentRecommendation);
 
 		AnalyticsUserContentRecommendation analyticsUserContentRecommendation =
@@ -113,7 +115,7 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 			RandomTestUtil.randomLong());
 
 		_testCreateItem(
-			_userBatchEngineTaskItemDelegate,
+			_analyticsUserContentRecommendationBatchEngineTaskItemDelegate,
 			analyticsUserContentRecommendation);
 	}
 
@@ -160,20 +162,20 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 	)
 	private BaseBatchEngineTaskItemDelegate
 		<AnalyticsMostViewedContentRecommendation>
-			_mostViewedBatchEngineTaskItemDelegate;
-
-	private MostViewedContentRecommendationManager
-		_mostViewedContentRecommendationManager;
-
-	@DeleteAfterTestRun
-	private User _regularUser;
+			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate;
 
 	@Inject(
 		filter = "component.name=com.liferay.analytics.machine.learning.internal.batch.engine.v1_0.AnalyticsUserContentRecommendationBatchEngineTaskItemDelegate",
 		type = BatchEngineTaskItemDelegate.class
 	)
 	private BaseBatchEngineTaskItemDelegate<AnalyticsUserContentRecommendation>
-		_userBatchEngineTaskItemDelegate;
+		_analyticsUserContentRecommendationBatchEngineTaskItemDelegate;
+
+	private MostViewedContentRecommendationManager
+		_mostViewedContentRecommendationManager;
+
+	@DeleteAfterTestRun
+	private User _regularUser;
 
 	private UserContentRecommendationManager _userContentRecommendationManager;
 
