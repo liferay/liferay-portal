@@ -81,12 +81,14 @@ public interface OAuthClientASLocalMetadataService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(long companyId);
+			getCompanyOAuthClientASLocalMetadata(long companyId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata>
-		getCompanyOAuthClientASLocalMetadata(
-			long companyId, int start, int end);
+			getCompanyOAuthClientASLocalMetadata(
+				long companyId, int start, int end)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
@@ -120,11 +122,13 @@ public interface OAuthClientASLocalMetadataService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId);
+			long userId)
+		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<OAuthClientASLocalMetadata> getUserOAuthClientASLocalMetadata(
-		long userId, int start, int end);
+			long userId, int start, int end)
+		throws PortalException;
 
 	public OAuthClientASLocalMetadata updateOAuthClientASLocalMetadata(
 			long oAuthClientASLocalMetadataId, String metadataJSON,
@@ -140,4 +144,4 @@ public interface OAuthClientASLocalMetadataService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-482209157
+// LIFERAY-SERVICE-BUILDER-HASH:-508847207
