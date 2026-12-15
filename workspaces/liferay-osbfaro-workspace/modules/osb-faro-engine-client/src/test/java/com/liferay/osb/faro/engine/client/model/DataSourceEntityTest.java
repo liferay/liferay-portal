@@ -7,7 +7,6 @@ package com.liferay.osb.faro.engine.client.model;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
