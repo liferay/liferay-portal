@@ -124,7 +124,7 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 				JSONUtil.put(
 					"externalReferenceCode", _EXTERNAL_REFERENCE_CODE_1
 				).put(
-					"title", _TITLE_1
+					"title", RandomTestUtil.randomString()
 				),
 				JSONUtil.put(
 					"externalReferenceCode", _EXTERNAL_REFERENCE_CODE_2
@@ -195,8 +195,6 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 
 	private static final String _REGISTER_AI_HUB_AGENT_DEFINITION_URL =
 		RandomTestUtil.randomString();
-
-	private static final String _TITLE_1 = RandomTestUtil.randomString();
 
 	private static final String _TITLE_2 = RandomTestUtil.randomString();
 
