@@ -1,0 +1,84 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+    labels:
+        {{- include "dxp-operator.labels" . | nindent 8 }}
+    name: {{ include "dxp-operator.fullname" . }}-dxp-workflows
+spec:
+    failurePolicy: Fail
+    matchConditions:
+        -   expression: >-
+                request.userInfo.username.startsWith('system:serviceaccount:' + request.namespace + ':')
+            name: include-namespace-serviceaccounts
+    matchConstraints:
+        resourceRules:
+            -   apiGroups:
+                    -   argoproj.io
+                apiVersions:
+                    -   v1alpha1
+                operations:
+                    -   CREATE
+                resources:
+                    -   workflows
+    paramKind:
+        apiVersion: licensing.liferay.com/v1alpha1
+        kind: LiferayEnvironment
+    validations:
+        -   expression: >-
+                !variables.isDXP ||
+                object.spec.all(field, field in ['arguments', 'workflowTemplateRef'])
+            message: >-
+                A Workflow that DXP submits may set only spec.arguments and
+                spec.workflowTemplateRef.
+            reason: Forbidden
+        -   expression: >-
+                !variables.isDXP ||
+                (variables.workflowTemplateName != '' &&
+                has(object.spec.workflowTemplateRef) &&
+                object.spec.workflowTemplateRef.all(field, field == 'name') &&
+                object.spec.workflowTemplateRef.name == variables.workflowTemplateName)
+            messageExpression: >-
+                variables.workflowTemplateName == '' ?
+                'The LiferayEnvironment "' + params.metadata.name +
+                '" names no WorkflowTemplate that DXP may submit.' :
+                'A Workflow that DXP submits must reference the WorkflowTemplate "' +
+                variables.workflowTemplateName + '" by name alone.'
+            reason: Forbidden
+        -   expression: >-
+                !variables.isDXP || !has(object.spec.arguments) ||
+                (object.spec.arguments.all(field, field == 'parameters') &&
+                (!has(object.spec.arguments.parameters) ||
+                object.spec.arguments.parameters.all(parameter,
+                parameter.all(field, field in ['name', 'value']) &&
+                has(parameter.name) &&
+                parameter.name in ['activation-code', 'liferay-environment-name'])))
+            message: >-
+                A Workflow that DXP submits may pass only the activation-code and
+                liferay-environment-name parameters, each as a name and a value.
+            reason: Forbidden
+    variables:
+        -   expression: "has(params.metadata.annotations) ? params.metadata.annotations : {}"
+            name: annotations
+        -   expression: >-
+                'licensing.liferay.com/dxp-service-account' in variables.annotations &&
+                request.userInfo.username == 'system:serviceaccount:' + request.namespace + ':' +
+                variables.annotations['licensing.liferay.com/dxp-service-account']
+            name: isDXP
+        -   expression: >-
+                'licensing.liferay.com/online-activation-workflow-template' in variables.annotations ?
+                variables.annotations['licensing.liferay.com/online-activation-workflow-template'] : ''
+            name: workflowTemplateName
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+    labels:
+        {{- include "dxp-operator.labels" . | nindent 8 }}
+    name: {{ include "dxp-operator.fullname" . }}-dxp-workflows
+spec:
+    paramRef:
+        parameterNotFoundAction: Allow
+        selector: {}
+    policyName: {{ include "dxp-operator.fullname" . }}-dxp-workflows
+    validationActions:
+        -   Deny
