@@ -27,6 +27,8 @@ import java.util.Dictionary;
 import java.util.List;
 import java.util.Objects;
 
+import org.apache.felix.cm.PersistenceManager;
+
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -185,6 +187,12 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 			_configurationAdmin.listConfigurations(
 				"(service.factoryPid=" +
 					_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION + ")"));
+
+		upgradeProcess.upgrade();
+
+		Assert.assertFalse(
+			_persistenceManager.exists(
+				_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION));
 	}
 
 	private Configuration _getConfiguration(String className) throws Exception {
@@ -234,6 +242,9 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 	private ConfigurationAdmin _configurationAdmin;
 
 	private Dictionary<String, Object> _originalProperties;
+
+	@Inject
+	private PersistenceManager _persistenceManager;
 
 	@Inject(
 		filter = "component.name=com.liferay.portal.search.elasticsearch9.internal.upgrade.registry.ElasticsearchUpgradeStepRegistrator"
