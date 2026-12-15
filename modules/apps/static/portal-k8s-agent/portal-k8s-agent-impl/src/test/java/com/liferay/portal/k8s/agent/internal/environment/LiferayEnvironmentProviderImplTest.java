@@ -71,6 +71,8 @@ public class LiferayEnvironmentProviderImplTest {
 
 	@Before
 	public void setUp() throws Exception {
+		MockWebServer mockWebServer = new MockWebServer();
+
 		InetAddress inetAddress = InetAddress.getLoopbackAddress();
 
 		HeldCertificate heldCertificate = new HeldCertificate.Builder(
@@ -85,8 +87,6 @@ public class LiferayEnvironmentProviderImplTest {
 			).heldCertificate(
 				heldCertificate
 			).build();
-
-		MockWebServer mockWebServer = new MockWebServer();
 
 		mockWebServer.useHttps(handshakeCertificates.sslSocketFactory(), false);
 
