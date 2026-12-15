@@ -37,7 +37,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Marcela Cunha
  */
 @Component(service = ModelListener.class)
-public class ObjectFieldModelListener
+public class ObjectFieldAuditModelListener
 	extends BaseAuditModelListener<ObjectField> {
 
 	@Override

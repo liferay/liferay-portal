@@ -6735,7 +6735,7 @@ public class ObjectDefinitionLocalServiceTest {
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	@Inject(
-		filter = "component.name=com.liferay.object.internal.model.listener.ObjectDefinitionModelListener"
+		filter = "component.name=com.liferay.object.internal.model.listener.ObjectDefinitionAuditModelListener"
 	)
 	private ModelListener<ObjectDefinition> _objectDefinitionModelListener;
 
