@@ -5,6 +5,7 @@
 
 package com.liferay.analytics.cms.rest.cloud.client;
 
+import com.liferay.analytics.cms.rest.dto.v1_0.IndividualSegment;
 import com.liferay.analytics.cms.rest.dto.v1_0.ObjectEntryAcquisitionChannel;
 import com.liferay.analytics.cms.rest.dto.v1_0.ObjectEntryHistogramMetric;
 import com.liferay.analytics.cms.rest.dto.v1_0.ObjectEntryMetric;
@@ -32,6 +33,12 @@ import org.osgi.annotation.versioning.ProviderType;
  */
 @ProviderType
 public interface AnalyticsCloudClient {
+
+	public Page<IndividualSegment> getIndividualSegmentsPage(
+			AnalyticsConfiguration analyticsConfiguration, Long channelId,
+			Pagination pagination, String[] segmentCategories,
+			String[] segmentTypes)
+		throws Exception;
 
 	public InputStream getInputStream(
 			AnalyticsConfiguration analyticsConfiguration,

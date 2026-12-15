@@ -3,5 +3,6 @@ Bundle-SymbolicName: com.liferay.analytics.cms.rest.api
 Bundle-Version: 7.0.3
 Export-Package:\
 	com.liferay.analytics.cms.rest.cloud.client,\
+	com.liferay.analytics.cms.rest.cloud.client.constants,\
 	com.liferay.analytics.cms.rest.dto.v1_0,\
 	com.liferay.analytics.cms.rest.resource.v1_0
