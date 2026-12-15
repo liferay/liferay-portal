@@ -1,4 +1,5 @@
 dependencies {
+	testIntegrationImplementation project(":apps:account:account-api")
 	testIntegrationImplementation project(":dxp:apps:commerce:commerce-machine-learning-forecast-alert-api")
 	testIntegrationImplementation project(":test:arquillian-extension-junit-bridge")
 }
