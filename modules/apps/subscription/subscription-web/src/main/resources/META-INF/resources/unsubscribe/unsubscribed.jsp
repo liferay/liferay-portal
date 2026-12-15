@@ -7,55 +7,56 @@
 
 <%@ include file="/unsubscribe/init.jsp" %>
 
-<%
-String subscriptionTitle = ParamUtil.getString(request, "subscriptionTitle");
+<c:if test='<%= SessionMessages.contains(renderRequest, "unsubscribed") %>'>
 
-long userId = ParamUtil.getLong(request, "userId");
+	<%
+	String subscriptionTitle = (String)SessionMessages.get(renderRequest, "subscriptionTitle");
+	String unsubscribedEmailAddress = (String)SessionMessages.get(renderRequest, "unsubscribedEmailAddress");
 
-User unsubscribedUser = UserLocalServiceUtil.getUser(userId);
+	PortletURL manageSubscriptionsURL = PortletProviderUtil.getPortletURL(request, Subscription.class.getName(), PortletProvider.Action.MANAGE);
 
-PortletURL manageSubscriptionsURL = PortletProviderUtil.getPortletURL(request, Subscription.class.getName(), PortletProvider.Action.MANAGE);
+	if (manageSubscriptionsURL != null) {
+		manageSubscriptionsURL.setWindowState(LiferayWindowState.MAXIMIZED);
+	}
+	%>
 
-if (manageSubscriptionsURL != null) {
-	manageSubscriptionsURL.setWindowState(LiferayWindowState.MAXIMIZED);
-}
-%>
+	<div class="successful">
+		<clay:icon
+			cssClass="unsubscribe-success-icon"
+			symbol="check-circle"
+		/>
 
-<div class="successful">
-	<liferay-ui:icon
-		cssClass="unsubscribe-success-icon"
-		icon="check-circle"
-		markupView="lexicon"
-	/>
+		<h3>
+			<liferay-ui:message key="unsubscribe-successful" />
+		</h3>
 
-	<h3>
-		<liferay-ui:message key="unsubscribe-successful" />
-	</h3>
-
-	<p>
-		<c:choose>
-			<c:when test="<%= Validator.isNotNull(subscriptionTitle) %>">
-				<liferay-ui:message arguments="<%= subscriptionTitle %>" key="you-have-been-removed-from-x" />
-			</c:when>
-			<c:otherwise>
-				<liferay-ui:message key="you-are-already-unsubscribed" />
-			</c:otherwise>
-		</c:choose>
-	</p>
-
-	<p>
-		<liferay-ui:message arguments="<%= unsubscribedUser.getEmailAddress() %>" key="we-will-not-send-you-emails-to-x-anymore" />
-	</p>
-
-	<c:if test="<%= manageSubscriptionsURL != null %>">
-		<p class="help">
-			<div class="h4">
-				<liferay-ui:message key="did-you-unsubscribe-by-accident" />
-			</div>
-
-			<a href="<%= manageSubscriptionsURL.toString() %>">
-				<liferay-ui:message key="manage-your-subscriptions" />
-			</a>
+		<p>
+			<c:choose>
+				<c:when test="<%= Validator.isNotNull(subscriptionTitle) %>">
+					<liferay-ui:message arguments="<%= subscriptionTitle %>" key="you-have-been-removed-from-x" />
+				</c:when>
+				<c:otherwise>
+					<liferay-ui:message key="you-are-already-unsubscribed" />
+				</c:otherwise>
+			</c:choose>
 		</p>
-	</c:if>
-</div>
+
+		<c:if test="<%= Validator.isNotNull(unsubscribedEmailAddress) %>">
+			<p>
+				<liferay-ui:message arguments="<%= unsubscribedEmailAddress %>" key="we-will-not-send-you-emails-to-x-anymore" />
+			</p>
+		</c:if>
+
+		<c:if test="<%= manageSubscriptionsURL != null %>">
+			<p class="help">
+				<div class="h4">
+					<liferay-ui:message key="did-you-unsubscribe-by-accident" />
+				</div>
+
+				<a href="<%= manageSubscriptionsURL.toString() %>">
+					<liferay-ui:message key="manage-your-subscriptions" />
+				</a>
+			</p>
+		</c:if>
+	</div>
+</c:if>

@@ -14,14 +14,14 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.TicketLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -32,8 +32,6 @@ import com.liferay.subscription.web.internal.constants.SubscriptionPortletKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
-import jakarta.portlet.PortletRequest;
-import jakarta.portlet.PortletURL;
 import jakarta.portlet.WindowState;
 
 import java.util.Locale;
@@ -62,35 +60,30 @@ public class UnsubscribeMVCActionCommand extends BaseMVCActionCommand {
 		String key = ParamUtil.getString(actionRequest, "key");
 		long userId = ParamUtil.getLong(actionRequest, "userId");
 
-		PortletURL portletURL = PortletURLBuilder.create(
-			PortletURLFactoryUtil.create(
-				actionRequest, SubscriptionPortletKeys.UNSUBSCRIBE,
-				PortletRequest.RENDER_PHASE)
-		).setMVCPath(
-			"/unsubscribe/unsubscribed.jsp"
-		).setParameter(
-			"key", key
-		).setParameter(
-			"userId", userId
-		).setWindowState(
-			WindowState.MAXIMIZED
-		).buildPortletURL();
+		actionResponse.setRenderParameter(
+			"mvcPath", "/unsubscribe/unsubscribed.jsp");
+		actionResponse.setWindowState(WindowState.MAXIMIZED);
 
 		try {
 			_checkUser(userId, actionRequest);
 
 			Subscription subscription = _unsubscribe(key, userId);
 
-			portletURL.setParameter(
-				"subscriptionTitle",
+			SessionMessages.add(
+				actionRequest, "subscriptionTitle",
 				_getTitle(actionRequest.getLocale(), subscription));
 
-			actionResponse.sendRedirect(portletURL.toString());
+			User user = _userLocalService.getUser(userId);
+
+			SessionMessages.add(actionRequest, "unsubscribed");
+			SessionMessages.add(
+				actionRequest, "unsubscribedEmailAddress",
+				user.getEmailAddress());
 		}
 		catch (NoSuchSubscriptionException noSuchSubscriptionException) {
 			_log.error(noSuchSubscriptionException);
 
-			actionResponse.sendRedirect(portletURL.toString());
+			SessionMessages.add(actionRequest, "unsubscribed");
 		}
 		catch (PortalException portalException) {
 			SessionErrors.add(
@@ -187,5 +180,8 @@ public class UnsubscribeMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private TicketLocalService _ticketLocalService;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }

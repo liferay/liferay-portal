@@ -33,14 +33,11 @@
 		}
 
 		.unsubscribe-success-icon {
+			color: #51a1f0;
+			height: $icon-width;
 			left: -($icon-width + 16px);
 			position: absolute;
-
-			.lexicon-icon {
-				color: #51a1f0;
-				height: $icon-width;
-				width: $icon-width;
-			}
+			width: $icon-width;
 		}
 	}
 }
