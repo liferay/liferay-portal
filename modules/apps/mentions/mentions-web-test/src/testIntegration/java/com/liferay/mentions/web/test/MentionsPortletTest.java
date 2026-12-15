@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -66,6 +67,26 @@ public class MentionsPortletTest {
 		_group = GroupTestUtil.addGroup();
 
 		_layout = _addLayout(_group.getGroupId(), TestPropsValues.getUserId());
+	}
+
+	@Test
+	public void testServletResponseWithGuestUser() throws Exception {
+		String screenName = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		User user = _addUser(screenName);
+
+		try {
+			MockHttpServletResponse mockHttpServletResponse = _serveResource(
+				screenName, false,
+				_userLocalService.getGuestUser(TestPropsValues.getCompanyId()));
+
+			Assert.assertEquals(
+				StringPool.BLANK, mockHttpServletResponse.getContentAsString());
+		}
+		finally {
+			_userLocalService.deleteUser(user);
+		}
 	}
 
 	@Test
@@ -176,13 +197,10 @@ public class MentionsPortletTest {
 	}
 
 	private MockLiferayResourceRequest _getMockLiferayResourceRequest(
-			String query)
-		throws Exception {
+		String query, ThemeDisplay themeDisplay) {
 
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest();
-
-		ThemeDisplay themeDisplay = _getThemeDisplay();
 
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
@@ -199,17 +217,8 @@ public class MentionsPortletTest {
 	private JSONArray _getServletResponseJSONArray(String query)
 		throws Exception {
 
-		MVCPortlet mvcPortlet = (MVCPortlet)_portlet;
-
-		MockLiferayResourceResponse mockLiferayResourceResponse =
-			new MockLiferayResourceResponse();
-
-		mvcPortlet.serveResource(
-			_getMockLiferayResourceRequest(query), mockLiferayResourceResponse);
-
-		MockHttpServletResponse mockHttpServletResponse =
-			(MockHttpServletResponse)
-				mockLiferayResourceResponse.getHttpServletResponse();
+		MockHttpServletResponse mockHttpServletResponse = _serveResource(
+			query, true, TestPropsValues.getUser());
 
 		Assert.assertEquals(
 			ContentTypes.APPLICATION_JSON,
@@ -219,17 +228,38 @@ public class MentionsPortletTest {
 			mockHttpServletResponse.getContentAsString());
 	}
 
-	private ThemeDisplay _getThemeDisplay() throws Exception {
+	private ThemeDisplay _getThemeDisplay(boolean signedIn, User user)
+		throws Exception {
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
 			_companyLocalService.fetchCompany(TestPropsValues.getCompanyId()));
 		themeDisplay.setLayout(_layout);
 		themeDisplay.setPpid(MentionsPortletKeys.MENTIONS);
+		themeDisplay.setSignedIn(signedIn);
 		themeDisplay.setSiteGroupId(_group.getGroupId());
-		themeDisplay.setUser(TestPropsValues.getUser());
+		themeDisplay.setUser(user);
 
 		return themeDisplay;
+	}
+
+	private MockHttpServletResponse _serveResource(
+			String query, boolean signedIn, User user)
+		throws Exception {
+
+		MVCPortlet mvcPortlet = (MVCPortlet)_portlet;
+
+		MockLiferayResourceResponse mockLiferayResourceResponse =
+			new MockLiferayResourceResponse();
+
+		mvcPortlet.serveResource(
+			_getMockLiferayResourceRequest(
+				query, _getThemeDisplay(signedIn, user)),
+			mockLiferayResourceResponse);
+
+		return (MockHttpServletResponse)
+			mockLiferayResourceResponse.getHttpServletResponse();
 	}
 
 	@Inject
