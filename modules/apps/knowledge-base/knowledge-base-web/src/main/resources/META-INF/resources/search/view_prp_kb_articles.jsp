@@ -37,8 +37,10 @@ ViewPrpKBArticlesDisplayContext viewPrpKBArticlesDisplayContext = new ViewPrpKBA
 
 		<liferay-ui:search-container-column-text
 			href="<%= rowURL %>"
+			name="title"
 			orderable="<%= true %>"
-			property="title"
+			orderableProperty="title"
+			value="<%= HtmlUtil.escape(assetEntry.getTitle(locale)) %>"
 		/>
 
 		<c:if test="<%= kbSearchPortletInstanceConfiguration.showKBArticleAuthorColumn() %>">
