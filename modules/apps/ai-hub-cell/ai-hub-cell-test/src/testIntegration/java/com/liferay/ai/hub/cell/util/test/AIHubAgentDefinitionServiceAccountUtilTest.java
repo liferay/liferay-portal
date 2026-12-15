@@ -53,6 +53,35 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
+	public void testFetchServiceAccountUser() throws Exception {
+		String externalReferenceCode1 = RandomTestUtil.randomString();
+
+		Assert.assertNull(
+			AIHubAgentDefinitionServiceAccountUtil.fetchServiceAccountUser(
+				externalReferenceCode1, TestPropsValues.getCompanyId(),
+				_userLocalService));
+
+		_userLocalService.updateExternalReferenceCode(
+			UserTestUtil.addUser(),
+			"AI_HUB_AGENT_DEFINITION_" + externalReferenceCode1);
+
+		Assert.assertNull(
+			AIHubAgentDefinitionServiceAccountUtil.fetchServiceAccountUser(
+				externalReferenceCode1, TestPropsValues.getCompanyId(),
+				_userLocalService));
+
+		String externalReferenceCode2 = RandomTestUtil.randomString();
+
+		User user2 = _addServiceAccountUser(externalReferenceCode2);
+
+		Assert.assertEquals(
+			user2,
+			AIHubAgentDefinitionServiceAccountUtil.fetchServiceAccountUser(
+				externalReferenceCode2, TestPropsValues.getCompanyId(),
+				_userLocalService));
+	}
+
+	@Test
 	public void testGetExternalReferenceCode() {
 		String externalReferenceCode = RandomTestUtil.randomString();
 
@@ -88,19 +117,8 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 				_userLocalService));
 
 		String externalReferenceCode2 = RandomTestUtil.randomString();
-		String screenName = StringUtil.toLowerCase(
-			RandomTestUtil.randomString());
 
-		User user2 = _userLocalService.updateExternalReferenceCode(
-			_userLocalService.addUser(
-				TestPropsValues.getUserId(), TestPropsValues.getCompanyId(),
-				true, null, null, false, screenName,
-				screenName + "@liferay.com", LocaleUtil.getDefault(),
-				RandomTestUtil.randomString(), StringPool.BLANK,
-				RandomTestUtil.randomString(), 0, 0, true, Calendar.JANUARY, 1,
-				1970, StringPool.BLANK, UserConstants.TYPE_SERVICE_ACCOUNT,
-				null, null, null, null, false, new ServiceContext()),
-			"AI_HUB_AGENT_DEFINITION_" + externalReferenceCode2);
+		User user2 = _addServiceAccountUser(externalReferenceCode2);
 
 		Assert.assertEquals(
 			user2,
@@ -136,6 +154,24 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 					new Class<?>[] {AIHubClient.class},
 					(proxy, method, args) -> true),
 				TestPropsValues.getCompanyId()));
+	}
+
+	private User _addServiceAccountUser(String externalReferenceCode)
+		throws Exception {
+
+		String screenName = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		return _userLocalService.updateExternalReferenceCode(
+			_userLocalService.addUser(
+				TestPropsValues.getUserId(), TestPropsValues.getCompanyId(),
+				true, null, null, false, screenName,
+				screenName + "@liferay.com", LocaleUtil.getDefault(),
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				RandomTestUtil.randomString(), 0, 0, true, Calendar.JANUARY, 1,
+				1970, StringPool.BLANK, UserConstants.TYPE_SERVICE_ACCOUNT,
+				null, null, null, null, false, new ServiceContext()),
+			"AI_HUB_AGENT_DEFINITION_" + externalReferenceCode);
 	}
 
 	@Inject
