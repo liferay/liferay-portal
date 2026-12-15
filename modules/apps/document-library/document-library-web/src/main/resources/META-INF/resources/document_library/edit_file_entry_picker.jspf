@@ -46,10 +46,10 @@ DLFilePicker dlFilePicker = dlEditFileEntryDisplayContext.getDLFilePicker(lifera
 				<aui:button cssClass="customized-file-button disabled" disabled="<%= true %>" name="file" value="select-file" />
 
 				<span class="inline-item inline-item-middle">
-					<img id="<portlet:namespace />pickButtonIcon" src="<%= GetterUtil.getString(dlFilePicker.getCurrentIconURL()) %>" />
+					<img id="<portlet:namespace />pickButtonIcon" src="<%= HtmlUtil.escapeAttribute(GetterUtil.getString(dlFilePicker.getCurrentIconURL())) %>" />
 				</span>
 
-				<small><strong id="<portlet:namespace />pickButtonTitle"><%= GetterUtil.getString(dlFilePicker.getCurrentTitle()) %></strong></small>
+				<small><strong id="<portlet:namespace />pickButtonTitle"><%= HtmlUtil.escape(GetterUtil.getString(dlFilePicker.getCurrentTitle())) %></strong></small>
 			</aui:field-wrapper>
 		</c:if>
 
@@ -76,7 +76,7 @@ DLFilePicker dlFilePicker = dlEditFileEntryDisplayContext.getDLFilePicker(lifera
 				);
 
 				if (pickButtonTitleElement) {
-					pickButtonTitleElement.innerHTML = title || fields['URL'];
+					pickButtonTitleElement.textContent = title || fields['URL'];
 				}
 
 				var titleElement = document.getElementById('<portlet:namespace />title');
