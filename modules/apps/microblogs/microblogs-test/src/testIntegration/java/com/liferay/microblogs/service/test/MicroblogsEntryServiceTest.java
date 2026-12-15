@@ -71,7 +71,40 @@ public class MicroblogsEntryServiceTest {
 					MicroblogsEntryConstants.TYPE_EVERYONE, serviceContext);
 
 			Assert.assertEquals(user1.getUserId(), microblogsEntry.getUserId());
+
+			_testAddMicroblogsEntryWithRepost(serviceContext, user1);
 		}
+	}
+
+	private void _testAddMicroblogsEntryWithRepost(
+			ServiceContext serviceContext, User user)
+		throws Exception {
+
+		MicroblogsEntry parentMicroblogsEntry =
+			_microblogsEntryService.addMicroblogsEntry(
+				user.getUserId(), RandomTestUtil.randomString(),
+				MicroblogsEntryConstants.TYPE_EVERYONE, 0,
+				MicroblogsEntryConstants.TYPE_EVERYONE, serviceContext);
+
+		MicroblogsEntry repostMicroblogsEntry =
+			_microblogsEntryService.addMicroblogsEntry(
+				user.getUserId(), RandomTestUtil.randomString(),
+				MicroblogsEntryConstants.TYPE_REPOST,
+				parentMicroblogsEntry.getMicroblogsEntryId(),
+				MicroblogsEntryConstants.TYPE_EVERYONE, serviceContext);
+
+		Assert.assertEquals(
+			parentMicroblogsEntry.getContent(),
+			repostMicroblogsEntry.getContent());
+
+		repostMicroblogsEntry = _microblogsEntryService.updateMicroblogsEntry(
+			repostMicroblogsEntry.getMicroblogsEntryId(),
+			RandomTestUtil.randomString(),
+			MicroblogsEntryConstants.TYPE_EVERYONE, serviceContext);
+
+		Assert.assertEquals(
+			parentMicroblogsEntry.getContent(),
+			repostMicroblogsEntry.getContent());
 	}
 
 	@Inject
