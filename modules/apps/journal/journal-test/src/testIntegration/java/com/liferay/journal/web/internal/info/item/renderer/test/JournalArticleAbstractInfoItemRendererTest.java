@@ -17,6 +17,7 @@ import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.LayoutServiceContextHelper;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -29,6 +30,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -59,17 +61,40 @@ public class JournalArticleAbstractInfoItemRendererTest {
 		_group = GroupTestUtil.addGroup();
 
 		String description = RandomTestUtil.randomString();
+		String smallImageURL = "\"')><b>" + RandomTestUtil.randomString();
+
+		String html = _getRenderLayoutHTML(
+			"&lt;b&gt;" + description, smallImageURL);
+
+		Assert.assertTrue(html.contains("&lt;b&gt;" + description));
+		Assert.assertFalse(html.contains("<b>" + description));
+
+		Assert.assertTrue(html.contains(HtmlUtil.escapeCSS(smallImageURL)));
+		Assert.assertFalse(html.contains(smallImageURL));
+
+		// Without description
+
+		smallImageURL = "\"')><b>" + RandomTestUtil.randomString();
+
+		html = _getRenderLayoutHTML(StringPool.BLANK, smallImageURL);
+
+		Assert.assertEquals(
+			2, StringUtil.count(html, HtmlUtil.escapeCSS(smallImageURL)));
+		Assert.assertFalse(html.contains(smallImageURL));
+	}
+
+	private String _getRenderLayoutHTML(
+			String description, String smallImageURL)
+		throws Exception {
 
 		JournalArticle journalArticle = JournalTestUtil.addArticle(
 			_group.getGroupId(),
 			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
 			JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
-			RandomTestUtil.randomString(), "&lt;b&gt;" + description,
+			RandomTestUtil.randomString(), description,
 			RandomTestUtil.randomString(), LocaleUtil.getSiteDefault(), false,
 			true,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		String smallImageURL = "\"')><b>" + RandomTestUtil.randomString();
 
 		journalArticle.setSmallImage(true);
 		journalArticle.setSmallImageSource(
@@ -116,15 +141,9 @@ public class JournalArticleAbstractInfoItemRendererTest {
 
 		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
 
-		String html = ContentLayoutTestUtil.getRenderLayoutHTML(
+		return ContentLayoutTestUtil.getRenderLayoutHTML(
 			layout, _layoutServiceContextHelper, _layoutStructureProvider,
 			segmentsExperienceId);
-
-		Assert.assertTrue(html.contains("&lt;b&gt;" + description));
-		Assert.assertFalse(html.contains("<b>" + description));
-
-		Assert.assertTrue(html.contains(HtmlUtil.escapeCSS(smallImageURL)));
-		Assert.assertFalse(html.contains(smallImageURL));
 	}
 
 	@Inject(
