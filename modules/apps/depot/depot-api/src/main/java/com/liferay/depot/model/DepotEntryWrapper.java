@@ -307,6 +307,11 @@ public class DepotEntryWrapper
 		model.setDepotEntryId(depotEntryId);
 	}
 
+	@Override
+	public void setGroup(com.liferay.portal.kernel.model.Group group) {
+		model.setGroup(group);
+	}
+
 	/**
 	 * Sets the group ID of this depot entry.
 	 *
@@ -427,4 +432,4 @@ public class DepotEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1346463669
+// LIFERAY-SERVICE-BUILDER-HASH:-203487176

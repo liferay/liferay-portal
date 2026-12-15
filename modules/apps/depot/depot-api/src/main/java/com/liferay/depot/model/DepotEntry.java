@@ -50,5 +50,7 @@ public interface DepotEntry extends DepotEntryModel, PersistedModel {
 	public com.liferay.portal.kernel.model.Group getGroup()
 		throws com.liferay.portal.kernel.exception.PortalException;
 
+	public void setGroup(com.liferay.portal.kernel.model.Group group);
+
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1624791468
+// LIFERAY-SERVICE-BUILDER-HASH:569270351
