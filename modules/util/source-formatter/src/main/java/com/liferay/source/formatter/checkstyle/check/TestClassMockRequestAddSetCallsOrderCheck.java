@@ -99,7 +99,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousMethodCallDetailAST, "add");
 
 			if (previousMethodNameSuffix != null) {
-				if (_mayWriteSameKey(
+				if (_isOrderDependent(
 						detailAST, methodNameSuffix,
 						previousMethodCallDetailAST,
 						previousMethodNameSuffix)) {
@@ -114,7 +114,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousMethodCallDetailAST, "set");
 
 			if ((previousMethodNameSuffix == null) ||
-				_mayWriteSameKey(
+				_isOrderDependent(
 					detailAST, methodNameSuffix, previousMethodCallDetailAST,
 					previousMethodNameSuffix)) {
 
@@ -203,7 +203,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		return firstChildDetailAST;
 	}
 
-	private boolean _mayWriteSameKey(
+	private boolean _isOrderDependent(
 		DetailAST methodCallDetailAST1, String methodNameSuffix1,
 		DetailAST methodCallDetailAST2, String methodNameSuffix2) {
 
