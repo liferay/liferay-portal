@@ -40,6 +40,7 @@ const AIAssistantChatBody: React.FC<AIAssistantChatBodyProps> = ({
 		message,
 		messages,
 		messagesContainerRef,
+		progressMessage,
 		scrollToBottom,
 		sendMessage,
 		setMessage,
@@ -111,7 +112,8 @@ const AIAssistantChatBody: React.FC<AIAssistantChatBodyProps> = ({
 						</div>
 
 						<span className="ai-assistant-chat__generating-loading-text">
-							{Liferay.Language.get('generating')}
+							{progressMessage ??
+								Liferay.Language.get('generating')}
 						</span>
 					</div>
 				)}

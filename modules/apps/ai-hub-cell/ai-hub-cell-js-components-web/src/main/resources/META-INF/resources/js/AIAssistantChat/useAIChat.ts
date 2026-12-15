@@ -48,6 +48,7 @@ export interface AIChat {
 	messages: Message[];
 	messagesContainerRef: React.RefObject<HTMLDivElement>;
 	onAction: (outcome: AIAssistantActionOutcome) => void;
+	progressMessage: string | null;
 	reportContext: AIChatReportContext | null;
 	runtimeContextRef: React.MutableRefObject<ChatContext>;
 	scrollToBottom: () => void;
@@ -94,6 +95,7 @@ export default function useAIChat({
 	const [isGenerating, setIsGenerating] = useState<boolean>(false);
 	const [message, setMessage] = useState<string>('');
 	const [messages, setMessages] = useState<Message[]>([]);
+	const [progressMessage, setProgressMessage] = useState<string | null>(null);
 	const [reportContext, setReportContext] =
 		useState<AIChatReportContext | null>(null);
 
@@ -148,6 +150,7 @@ export default function useAIChat({
 		setMessage('');
 		setReportContext(null);
 		setIsGenerating(false);
+		setProgressMessage(null);
 		chatMessageSentRef.current = false;
 		contextRef.current = undefined;
 		initialMessageSentRef.current = false;
@@ -286,6 +289,7 @@ export default function useAIChat({
 			message ?? Liferay.Language.get('an-unexpected-error-occurred');
 
 		setIsGenerating(false);
+		setProgressMessage(null);
 
 		setMessages((previousMessages) => [
 			...previousMessages,
@@ -366,6 +370,7 @@ export default function useAIChat({
 					}
 
 					setIsGenerating(false);
+					setProgressMessage(null);
 
 					Liferay.fire(REQUEST_CATEGORIZE_EVENT, {
 						actions: verdict.actions,
@@ -499,6 +504,19 @@ export default function useAIChat({
 					}
 					finally {
 						setIsGenerating(false);
+						setProgressMessage(null);
+					}
+				}
+			);
+
+			eventSourceRef.current.addEventListener(
+				'Agent Node Started',
+				(event) => {
+					try {
+						setProgressMessage(JSON.parse(event.data)['data']);
+					}
+					catch {
+						setProgressMessage(null);
 					}
 				}
 			);
@@ -538,6 +556,7 @@ export default function useAIChat({
 					]);
 
 					setIsGenerating(false);
+					setProgressMessage(null);
 				}
 			);
 		});
@@ -721,6 +740,7 @@ export default function useAIChat({
 		messages,
 		messagesContainerRef,
 		onAction,
+		progressMessage,
 		reportContext,
 		runtimeContextRef,
 		scrollToBottom,
