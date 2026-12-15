@@ -96,8 +96,6 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 		_productNavigationControlMenuEntry = bundleContext.getService(
 			iterator.next());
 
-		_mockReactRenderer = new MockReactRenderer();
-
 		_autoCloseable = ReflectionTestUtil.setFieldValueWithAutoCloseable(
 			_productNavigationControlMenuEntry, "_reactRenderer",
 			_mockReactRenderer);
@@ -339,7 +337,7 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 	private Group _group;
 
 	private Layout _layout;
-	private MockReactRenderer _mockReactRenderer;
+	private MockReactRenderer _mockReactRenderer = new MockReactRenderer();
 	private ProductNavigationControlMenuEntry
 		_productNavigationControlMenuEntry;
 
