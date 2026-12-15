@@ -85,7 +85,7 @@ String kbArticleDisplayStyle = kbSectionPortletInstanceConfiguration.kbArticleDi
 									<%= HtmlUtil.escape(kbArticle.getDescription()) %>
 								</c:when>
 								<c:when test='<%= kbArticleDisplayStyle.equals("abstract") %>'>
-									<%= StringUtil.shorten(HtmlParserUtil.extractText(kbArticle.getContent()), 500) %>
+									<%= HtmlUtil.escape(StringUtil.shorten(HtmlParserUtil.extractText(kbArticle.getContent()), 500)) %>
 								</c:when>
 							</c:choose>
 						</div>
