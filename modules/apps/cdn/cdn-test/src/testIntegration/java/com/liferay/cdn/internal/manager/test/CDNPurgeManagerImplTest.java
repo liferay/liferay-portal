@@ -6,6 +6,9 @@
 package com.liferay.cdn.internal.manager.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.blogs.service.BlogsEntryLocalService;
+import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
@@ -185,6 +188,28 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList(RandomTestUtil.randomString()), companyId);
 
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+	}
+
+	@Test
+	@TestInfo({"LPD-122406", "LPD-120955"})
+	public void testPurgeOnBlogsEntryUpdate() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		BlogsEntry blogsEntry = BlogsTestUtil.addEntry(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
+
+		_pollBodies();
+
+		_blogsEntryLocalService.updateEntry(
+			TestPropsValues.getUserId(), blogsEntry.getEntryId(),
+			RandomTestUtil.randomString(), blogsEntry.getContent(),
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(true, "blogs-entry" + blogsEntry.getEntryId());
 	}
 
 	@Test
@@ -616,6 +641,9 @@ public class CDNPurgeManagerImplTest {
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+
+	@Inject
+	private BlogsEntryLocalService _blogsEntryLocalService;
 
 	private final BlockingQueue<String> _bodies = new LinkedBlockingQueue<>();
 
