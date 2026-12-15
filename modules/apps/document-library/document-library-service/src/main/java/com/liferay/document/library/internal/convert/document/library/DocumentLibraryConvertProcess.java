@@ -70,9 +70,7 @@ public class DocumentLibraryConvertProcess extends BaseConvertProcess {
 		sb.append(StringPool.EQUAL);
 
 		for (String storeType : storeTypes) {
-			Class<?> clazz = _store.getClass();
-
-			if (storeType.equals(clazz.getName())) {
+			if (_serviceTrackerMap.getService(storeType) == _store) {
 				continue;
 			}
 
