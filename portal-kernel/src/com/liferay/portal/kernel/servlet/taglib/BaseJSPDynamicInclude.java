@@ -6,6 +6,7 @@
 package com.liferay.portal.kernel.servlet.taglib;
 
 import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.servlet.ServletContextUtil;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
@@ -49,6 +50,8 @@ public abstract class BaseJSPDynamicInclude extends BaseDynamicInclude {
 
 	protected abstract Log getLog();
 
-	protected abstract ServletContext getServletContext();
+	protected ServletContext getServletContext() {
+		return ServletContextUtil.getServletContext(getClass());
+	}
 
 }

@@ -19,6 +19,8 @@ import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
+import jakarta.servlet.ServletContext;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -48,6 +50,11 @@ public abstract class BaseWorkflowPortletTab
 		).setParameter(
 			"tab", getName()
 		).buildPortletURL();
+	}
+
+	@Override
+	public ServletContext getServletContext() {
+		return super.getServletContext();
 	}
 
 	@Override
