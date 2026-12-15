@@ -96,7 +96,7 @@ function getPageBar() {
 		found: !!pageBar,
 		label:
 			pageBar?.querySelector('.cms-title')?.textContent?.trim() ||
-			Liferay.Language.get('cms'),
+			Liferay.Language.get('content-hub'),
 	};
 }
 

@@ -120,7 +120,7 @@ describe('CMSSidebar', () => {
 					<span class="inline-item">open</span>
 					<span class="hide inline-item">closed</span>
 				</button>
-				<h1 class="cms-title">Liferay CMS</h1>
+				<h1 class="cms-title">Content Hub</h1>
 			</nav>`
 		);
 
@@ -181,7 +181,7 @@ describe('CMSSidebar', () => {
 		renderComponent();
 
 		const navigation = screen.getByRole('navigation', {
-			name: 'Liferay CMS',
+			name: 'Content Hub',
 		});
 
 		expect(within(navigation).getByText('Assets')).toHaveAttribute(
@@ -199,7 +199,7 @@ describe('CMSSidebar', () => {
 		renderComponent({preview: true, visible: false});
 
 		expect(
-			screen.getByRole('navigation', {name: 'Liferay CMS'})
+			screen.getByRole('navigation', {name: 'Content Hub'})
 		).toBeVisible();
 
 		const trigger = getTrigger();
@@ -213,11 +213,21 @@ describe('CMSSidebar', () => {
 		await userEvent.keyboard('{Control>}{Alt>}m{/Alt}{/Control}');
 
 		expect(
-			screen.getByRole('navigation', {name: 'Liferay CMS'})
+			screen.getByRole('navigation', {name: 'Content Hub'})
 		).toBeVisible();
 		expect(document.body).toHaveClass('cms-sidebar-open');
 		expect(document.body).not.toHaveClass('c-slideout-transition');
 		expect(Liferay.Util.Session.set).not.toHaveBeenCalled();
+	});
+
+	it('renders the navigation with the product name when the page bar has no title', () => {
+		document.querySelector('.cms-title')?.remove();
+
+		renderComponent();
+
+		expect(
+			screen.getByRole('navigation', {name: 'content-hub'})
+		).toBeInTheDocument();
 	});
 
 	it('renders the spaces with links and the button to add one', () => {
