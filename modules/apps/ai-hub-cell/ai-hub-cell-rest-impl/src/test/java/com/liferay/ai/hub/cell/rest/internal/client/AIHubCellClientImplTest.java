@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Http;
@@ -113,6 +114,10 @@ public class AIHubCellClientImplTest {
 			String externalReferenceCode = RandomTestUtil.randomString();
 			String languageId = "en_US";
 
+			String location = StringBundler.concat(
+				_SERVICE_URL, "/o/ai-hub/v1.0/agent-definitions",
+				"/by-external-reference-code/", externalReferenceCode);
+
 			Assert.assertEquals(
 				jsonObject,
 				_aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
@@ -124,36 +129,25 @@ public class AIHubCellClientImplTest {
 			Assert.assertEquals(
 				"Bearer " + accessToken,
 				options.getHeader(HttpHeaders.AUTHORIZATION));
-			Assert.assertEquals(
-				StringBundler.concat(
-					_SERVICE_URL, "/o/ai-hub/v1.0/agent-definitions",
-					"/by-external-reference-code/", externalReferenceCode),
-				options.getLocation());
+			Assert.assertEquals(location, options.getLocation());
 
 			_mockHttp(json, optionsList, 404);
 
-			try {
-				_aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
-					_COMPANY_ID, externalReferenceCode, languageId);
-
-				Assert.fail();
-			}
-			catch (NoSuchModelException noSuchModelException) {
-				Assert.assertNotNull(noSuchModelException);
-			}
+			AssertUtils.assertFailure(
+				NoSuchModelException.class,
+				"No AI Hub resource was found at " + location,
+				() -> _aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+					_COMPANY_ID, externalReferenceCode, languageId));
 
 			_mockHttp(json, optionsList, 500);
 
-			try {
-				_aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
-					_COMPANY_ID, externalReferenceCode, languageId);
-
-				Assert.fail();
-			}
-			catch (PortalException portalException) {
-				Assert.assertFalse(
-					portalException instanceof NoSuchModelException);
-			}
+			AssertUtils.assertFailure(
+				PortalException.class,
+				StringBundler.concat(
+					"Request to ", location,
+					" returned response code 500 with body ", json),
+				() -> _aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+					_COMPANY_ID, externalReferenceCode, languageId));
 
 			Mockito.when(
 				_aiHubCellConfiguration.serviceURL()
@@ -161,17 +155,10 @@ public class AIHubCellClientImplTest {
 				null
 			);
 
-			try {
-				_aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
-					_COMPANY_ID, externalReferenceCode, languageId);
-
-				Assert.fail();
-			}
-			catch (PortalException portalException) {
-				Assert.assertEquals(
-					"The AI Hub Cell is not configured",
-					portalException.getMessage());
-			}
+			AssertUtils.assertFailure(
+				PortalException.class, "The AI Hub Cell is not configured",
+				() -> _aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+					_COMPANY_ID, externalReferenceCode, languageId));
 
 			Assert.assertEquals(optionsList.toString(), 3, optionsList.size());
 		}
