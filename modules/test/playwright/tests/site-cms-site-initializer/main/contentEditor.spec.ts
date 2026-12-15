@@ -1665,6 +1665,27 @@ test(
 );
 
 test(
+	'Shows the structure label as text in the publish button title',
+	{tag: '@LPD-121222'},
+	async ({contentsPage, page, structureBuilderPage}) => {
+		const structureLabel = `${getRandomString()} <img src="x">`;
+
+		await structureBuilderPage.createStructureFromData({
+			label: structureLabel,
+			page: structureBuilderPage,
+		});
+
+		await contentsPage.goto();
+
+		await contentsPage.createContent(structureLabel);
+
+		await expect(
+			page.getByRole('button', {name: `Publish ${structureLabel}`})
+		).toBeVisible();
+	}
+);
+
+test(
 	'Create item with repeatable groups',
 	{
 		tag: ['@LPD-50378', '@LPD-68645'],
