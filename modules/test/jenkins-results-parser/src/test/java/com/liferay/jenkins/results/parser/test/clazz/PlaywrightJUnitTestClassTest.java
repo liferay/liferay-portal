@@ -71,7 +71,9 @@ public class PlaywrightJUnitTestClassTest
 
 		testEquals(specFilePath, playwrightJUnitTestClass.getSpecFilePath());
 
-		specFilePath = "tests/" + RandomTestUtil.randomString() + ".spec.ts";
+		specFilePath = JenkinsResultsParserUtil.combine(
+			RandomTestUtil.randomString(), "/", RandomTestUtil.randomString(),
+			".spec.ts");
 
 		playwrightJUnitTestClass = _newPlaywrightJUnitTestClass(
 			new File(
@@ -79,6 +81,15 @@ public class PlaywrightJUnitTestClassTest
 				JenkinsResultsParserUtil.combine(
 					"workspaces/", RandomTestUtil.randomString(),
 					"/playwright-custom/", specFilePath)));
+
+		testEquals(specFilePath, playwrightJUnitTestClass.getSpecFilePath());
+
+		playwrightJUnitTestClass = _newPlaywrightJUnitTestClass(
+			new File(
+				temporaryFolder.getRoot(),
+				JenkinsResultsParserUtil.combine(
+					"workspaces/", RandomTestUtil.randomString(),
+					"/playwright-custom/tests/", specFilePath)));
 
 		testEquals(specFilePath, playwrightJUnitTestClass.getSpecFilePath());
 	}
