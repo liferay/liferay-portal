@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.util.StyleBookEntryProviderUtil;
@@ -80,6 +81,25 @@ public class ContentPageEditorDisplayContextTest {
 
 		_testGetBackURLWithDesignLibraryScope();
 		_testGetBackURLWithoutDesignLibraryScope();
+	}
+
+	@Test
+	public void testGetCMSBackURL() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			_contentPageEditorDisplayContext, "httpServletRequest",
+			_httpServletRequest);
+
+		Mockito.when(
+			_themeDisplay.getScopeGroup()
+		).thenReturn(
+			_group
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_contentPageEditorDisplayContext, "themeDisplay", _themeDisplay);
+
+		_testGetCMSBackURL();
+		_testGetCMSBackURLWithoutCMSGroup();
 	}
 
 	@Test
@@ -258,6 +278,60 @@ public class ContentPageEditorDisplayContextTest {
 			urlCurrent,
 			ReflectionTestUtil.invoke(
 				_contentPageEditorDisplayContext, "_getBackURL",
+				new Class<?>[0]));
+	}
+
+	private void _testGetCMSBackURL() {
+		Mockito.when(
+			_group.isCMS()
+		).thenReturn(
+			true
+		);
+
+		Portal portal = Mockito.mock(Portal.class);
+
+		Mockito.when(
+			portal.getOriginalServletRequest(_httpServletRequest)
+		).thenReturn(
+			_httpServletRequest
+		);
+
+		String backURL = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_httpServletRequest.getParameter("backURL")
+		).thenReturn(
+			backURL
+		);
+
+		String escapedBackURL = RandomTestUtil.randomString();
+
+		Mockito.when(
+			portal.escapeRedirect(backURL)
+		).thenReturn(
+			escapedBackURL
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_contentPageEditorDisplayContext, "portal", portal);
+
+		Assert.assertEquals(
+			escapedBackURL,
+			ReflectionTestUtil.invoke(
+				_contentPageEditorDisplayContext, "_getCMSBackURL",
+				new Class<?>[0]));
+	}
+
+	private void _testGetCMSBackURLWithoutCMSGroup() {
+		Mockito.when(
+			_group.isCMS()
+		).thenReturn(
+			false
+		);
+
+		Assert.assertNull(
+			ReflectionTestUtil.invoke(
+				_contentPageEditorDisplayContext, "_getCMSBackURL",
 				new Class<?>[0]));
 	}
 
