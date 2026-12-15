@@ -86,11 +86,18 @@ spec:
             script:
                 command:
                     -   sh
+                env:
+                    -   name: ACTIVATION_CODE
+                        value: "{{ "{{" }}workflow.parameters.activation-code}}"
+                    -   name: SECRET_KEY
+                        value: "{{ "{{" }}inputs.parameters.secret-key}}"
+                    -   name: SECRET_NAME
+                        value: "{{ "{{" }}inputs.parameters.secret-name}}"
                 image: {{ $image | quote }}
                 resources:
                     {{- $onlineActivationWorkflow.resources | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/online_activation_write_secret.sh") . | nindent 20 }}
+                    {{- .Files.Get "scripts/online_activation_write_secret.sh" | nindent 20 }}
     ttlStrategy:
         secondsAfterCompletion: {{ $onlineActivationWorkflow.ttlSecondsAfterCompletion }}
 {{- end -}}

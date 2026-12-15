@@ -22,6 +22,18 @@ tests:
         set:
             onlineActivationWorkflow.enabled: false
     -   asserts:
+            -   contains:
+                    content:
+                        name: ACTIVATION_CODE
+                        value: "{{workflow.parameters.activation-code}}"
+                    path: spec.templates[4].script.env
+            -   notMatchRegex:
+                    path: spec.templates[4].script.source
+                    pattern: "[{][{]"
+        it: Passes the parameters to the script through its environment so that no value becomes script source
+        set:
+            onlineActivationWorkflow.enabled: true
+    -   asserts:
             -   equal:
                     path: spec.templates[0].steps[0][0].name
                     value: read-environment
@@ -39,20 +51,6 @@ tests:
             onlineActivationWorkflow.enabled: true
     -   asserts:
             -   equal:
-                    path: metadata.name
-                    value: online-activation-cluster-workflow-template
-            -   equal:
-                    path: spec.serviceAccountName
-                    value: online-activation-service-account
-            -   hasDocuments:
-                    count: 1
-            -   isKind:
-                    of: ClusterWorkflowTemplate
-        it: Renders one cluster scoped template the whole cluster shares
-        set:
-            onlineActivationWorkflow.enabled: true
-    -   asserts:
-            -   equal:
                     path: spec.templates[1].resource.action
                     value: get
             -   equal:
@@ -65,6 +63,20 @@ tests:
                     path: spec.templates[1].outputs.parameters[1].valueFrom.jsonPath
                     value: "{.spec.activationCodeSecretRef.name}"
         it: Refuses an activated environment and takes the secret reference from its spec
+        set:
+            onlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   equal:
+                    path: metadata.name
+                    value: online-activation-cluster-workflow-template
+            -   equal:
+                    path: spec.serviceAccountName
+                    value: online-activation-service-account
+            -   hasDocuments:
+                    count: 1
+            -   isKind:
+                    of: ClusterWorkflowTemplate
+        it: Renders one cluster scoped template the whole cluster shares
         set:
             onlineActivationWorkflow.enabled: true
     -   asserts:
