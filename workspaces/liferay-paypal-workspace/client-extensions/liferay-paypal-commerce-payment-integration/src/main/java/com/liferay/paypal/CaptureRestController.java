@@ -54,9 +54,19 @@ public class CaptureRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
+			UriComponents captureUriComponents =
+				UriComponentsBuilder.fromUriString(
+					getPayPalURL(typeSettingsJSONObject.getString("mode"))
+				).path(
+					"/v2/checkout/orders"
+				).pathSegment(
+					commercePaymentEntryJSONObject.getString("transactionCode"),
+					"capture"
+				).build();
+
 			JSONObject captureResponseJSONObject = new JSONObject(
 				post(
-					null,
+					"{}",
 					HashMapBuilder.put(
 						HttpHeaders.AUTHORIZATION,
 						"Bearer " + getAuthorization(typeSettingsJSONObject)
@@ -69,17 +79,7 @@ public class CaptureRestController extends BaseRestController {
 					).put(
 						"Prefer", "return=representation"
 					).build(),
-					UriComponentsBuilder.fromUriString(
-						getPayPalURL(typeSettingsJSONObject.getString("mode"))
-					).path(
-						"/v2/checkout/orders"
-					).path(
-						commercePaymentEntryJSONObject.getString(
-							"transactionCode")
-					).path(
-						"/capture"
-					).build(
-					).toUri()));
+					captureUriComponents.toUri()));
 
 			if (Objects.equals(
 					captureResponseJSONObject.getString("status"),
