@@ -17,6 +17,7 @@ import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
 import com.liferay.message.boards.service.MBCategoryLocalServiceUtil;
+import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.message.boards.service.MBThreadLocalServiceUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -98,6 +99,7 @@ public class MessageBoardThreadResourceTest
 		super.testGetMessageBoardThread();
 
 		_testGetMessageBoardThreadTaxonomyCategoryBriefsWithoutViewPermission();
+		_testGetMessageBoardThreadWithAnonymousRootMessage();
 
 		MessageBoardThread messageBoardThread =
 			testGetMessageBoardThread_addMessageBoardThread();
@@ -359,6 +361,27 @@ public class MessageBoardThreadResourceTest
 		TaxonomyCategoryTestUtil.assertTaxonomyCategoryBriefs(
 			new AssetCategory[] {assetCategory},
 			messageBoardThread.getTaxonomyCategoryBriefs());
+	}
+
+	private void _testGetMessageBoardThreadWithAnonymousRootMessage()
+		throws Exception {
+
+		MessageBoardThread messageBoardThread =
+			testGetMessageBoardThread_addMessageBoardThread();
+
+		Assert.assertNotNull(messageBoardThread.getCreator());
+
+		MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(
+			messageBoardThread.getMessageBoardRootMessageId());
+
+		mbMessage.setAnonymous(true);
+
+		MBMessageLocalServiceUtil.updateMBMessage(mbMessage);
+
+		messageBoardThread = messageBoardThreadResource.getMessageBoardThread(
+			messageBoardThread.getId());
+
+		Assert.assertNull(messageBoardThread.getCreator());
 	}
 
 	private MBCategory _mbCategory;
