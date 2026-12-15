@@ -3778,16 +3778,10 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 
 		try {
-			FullNameGenerator fullNameGenerator =
-				FullNameGeneratorFactory.getInstance();
-
-			String fullName = fullNameGenerator.getFullName(
-				firstName, middleName, lastName);
-
 			SearchContext searchContext = buildSearchContext(
-				companyId, firstName, middleName, lastName, fullName,
-				screenName, emailAddress, null, null, null, null, null, status,
-				params, true, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+				companyId, firstName, middleName, lastName, null, screenName,
+				emailAddress, null, null, null, null, null, status, params,
+				andSearch, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
 			return (int)indexer.searchCount(searchContext);
 		}
