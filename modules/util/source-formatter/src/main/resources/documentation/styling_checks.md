@@ -192,8 +192,8 @@ TSSpecFileStylingCheck | .ts or .tsx | Applies rules to enforce consistency in c
 TXTEmptyLinesCheck | .txt | Finds missing and unnecessary empty lines. |
 TXTStylingCheck | .txt | Applies rules to enforce consistency in code style. |
 TernaryOperatorCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds use of ternary operator in `java` files (use if statement instead). |
-[TestClassGetterSetterCallOrderCheck](check/test_class_getter_setter_call_order_check.md#testclassgettersettercallordercheck) | .java | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
-[TestClassMockRequestAddSetCallOrderCheck](check/test_class_mock_request_add_set_call_order_check.md#testclassmockrequestaddsetcallordercheck) | .java | Checks that an add call on a mock request in a test comes before the setter calls on the same object. |
+[TestClassGetterSetterCallsOrderCheck](check/test_class_getter_setter_calls_order_check.md#testclassgettersettercallsordercheck) | .java | Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it. |
+[TestClassMockRequestAddSetCallsOrderCheck](check/test_class_mock_request_add_set_calls_order_check.md#testclassmockrequestaddsetcallsordercheck) | .java | Checks that an add call on a mock request in a test comes before the setter calls on the same object. |
 TextBlockCheck | .java | Finds usage of text block. |
 UnnecessaryMethodCallCheck | .java | Finds unnecessary method calls. |
 [WhitespaceAfterCheck](https://checkstyle.sourceforge.io/checks/whitespace/whitespaceafter.html) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that a token is followed by whitespace, with the exception that it does not check for whitespace after the semicolon of an empty for iterator. |
