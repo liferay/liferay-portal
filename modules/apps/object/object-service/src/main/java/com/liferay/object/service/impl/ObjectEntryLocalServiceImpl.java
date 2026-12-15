@@ -7477,6 +7477,8 @@ public class ObjectEntryLocalServiceImpl
 					objectDefinition, objectFields);
 
 		Map<Long, List<Object[]>> localizedRowsMap = new HashMap<>();
+		ValueColumn[] valueColumns = _getValueColumns(
+			objectFieldBag, selectExpressions);
 		Map<Long, Map<String, Serializable>> valuesMap = new HashMap<>();
 
 		DBInParametersUtil.forEach(
@@ -7499,9 +7501,7 @@ public class ObjectEntryLocalServiceImpl
 					objectFieldBag, selectExpressions, true);
 
 				for (Object[] row : rows) {
-					valuesMap.put(
-						(Long)row[0],
-						_getValues(objectFieldBag, row, selectExpressions));
+					valuesMap.put((Long)row[0], _getValues(row, valueColumns));
 				}
 
 				if (dynamicObjectDefinitionLocalizationTable == null) {
