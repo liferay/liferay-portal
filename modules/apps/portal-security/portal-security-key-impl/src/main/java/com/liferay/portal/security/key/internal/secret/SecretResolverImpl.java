@@ -289,7 +289,7 @@ public class SecretResolverImpl implements SecretResolver {
 		return keyReference;
 	}
 
-	private String _getPreferenceSecretIdentifier(
+	private String _getPreferenceIdentifier(
 		String key, ExtendedObjectClassDefinition.Scope scope, Object scopePK,
 		String settingsId) {
 
@@ -375,7 +375,6 @@ public class SecretResolverImpl implements SecretResolver {
 					groupServiceSettingsLocator.getConfigurationPid(), group,
 					secretContext.getKey(), secretIdentifiers,
 					groupServiceSettingsLocator.getSettingsId());
-
 				_putCompanyScopes(
 					group.getCompanyId(),
 					groupServiceSettingsLocator.getConfigurationPid(),
@@ -400,7 +399,7 @@ public class SecretResolverImpl implements SecretResolver {
 				Layout layout = portletInstanceSettingsLocator.getLayout();
 
 				secretIdentifiers.put(
-					_getPreferenceSecretIdentifier(
+					_getPreferenceIdentifier(
 						secretContext.getKey(),
 						ExtendedObjectClassDefinition.Scope.PORTLET_INSTANCE,
 						StringBundler.concat(
@@ -426,7 +425,6 @@ public class SecretResolverImpl implements SecretResolver {
 					configurationPid,
 					_groupLocalService.getGroup(layout.getGroupId()),
 					secretContext.getKey(), secretIdentifiers, portletName);
-
 				_putCompanyScopes(
 					layout.getCompanyId(), configurationPid,
 					secretContext.getKey(), secretIdentifiers, portletName);
@@ -501,7 +499,7 @@ public class SecretResolverImpl implements SecretResolver {
 
 		if (counterpartGroupId > 0) {
 			secretIdentifiers.put(
-				_getPreferenceSecretIdentifier(
+				_getPreferenceIdentifier(
 					key, ExtendedObjectClassDefinition.Scope.GROUP,
 					counterpartGroupId, settingsId),
 				group.getCompanyId());
@@ -514,7 +512,7 @@ public class SecretResolverImpl implements SecretResolver {
 		Map<String, Long> secretIdentifiers, String settingsId) {
 
 		secretIdentifiers.put(
-			_getPreferenceSecretIdentifier(key, scope, scopePK, settingsId),
+			_getPreferenceIdentifier(key, scope, scopePK, settingsId),
 			companyId);
 		secretIdentifiers.put(
 			SecretIdentifierUtil.getSecretIdentifier(
