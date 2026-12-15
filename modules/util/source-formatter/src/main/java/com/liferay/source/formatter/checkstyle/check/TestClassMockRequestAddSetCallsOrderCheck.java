@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * @author Alan Huang
  */
-public class TestClassMockRequestAddSetCallOrderCheck extends BaseCheck {
+public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 
 	@Override
 	public int[] getDefaultTokens() {

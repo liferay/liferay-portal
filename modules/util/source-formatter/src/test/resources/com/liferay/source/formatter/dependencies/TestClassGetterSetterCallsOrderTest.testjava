@@ -18,7 +18,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 /**
  * @author Alan Huang
  */
-public class TestClassGetterSetterCallOrderTest extends TestCase {
+public class TestClassGetterSetterCallsOrderTest extends TestCase {
 
 	public void method1(long groupId) {
 		ThemeDisplay themeDisplay = new ThemeDisplay();

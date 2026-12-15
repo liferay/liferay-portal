@@ -1,4 +1,4 @@
-## TestClassGetterSetterCallOrderCheck
+## TestClassGetterSetterCallsOrderCheck
 
 In tests, when a variable is assigned from a getter call on a `ThemeDisplay` or
 a mock request, the assignment and the statements that use the variable come

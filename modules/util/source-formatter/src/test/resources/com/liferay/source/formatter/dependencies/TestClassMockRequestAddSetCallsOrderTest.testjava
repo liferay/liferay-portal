@@ -18,7 +18,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 /**
  * @author Alan Huang
  */
-public class TestClassMockRequestAddSetCallOrderTest extends TestCase {
+public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 
 	public void method1(long fileEntryId, long groupId) {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =

@@ -12,7 +12,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 /**
  * @author Alan Huang
  */
-public class TestClassGetterSetterCallOrderCheck extends BaseCheck {
+public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
 
 	@Override
 	public int[] getDefaultTokens() {

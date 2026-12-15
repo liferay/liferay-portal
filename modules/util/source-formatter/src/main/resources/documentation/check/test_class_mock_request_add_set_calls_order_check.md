@@ -1,4 +1,4 @@
-## TestClassMockRequestAddSetCallOrderCheck
+## TestClassMockRequestAddSetCallsOrderCheck
 
 In tests, the add calls on a mock request, such as `addParameter`, come before
 the setter calls on the same object.

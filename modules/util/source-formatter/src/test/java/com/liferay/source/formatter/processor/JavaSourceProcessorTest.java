@@ -1680,10 +1680,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
-	public void testTestClassGetterSetterCallOrder() throws Exception {
+	public void testTestClassGetterSetterCallsOrder() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
-				"TestClassGetterSetterCallOrderTest.testjava"
+				"TestClassGetterSetterCallsOrderTest.testjava"
 			).addExpectedMessage(
 				"Move the call to \"themeDisplay.getPortletDisplay\" at line " +
 					"\"29\" before the setter calls starting at line \"26\"",
@@ -1702,10 +1702,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
-	public void testTestClassMockRequestAddSetCallOrder() throws Exception {
+	public void testTestClassMockRequestAddSetCallsOrder() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
-				"TestClassMockRequestAddSetCallOrderTest.testjava"
+				"TestClassMockRequestAddSetCallsOrderTest.testjava"
 			).addExpectedMessage(
 				"Move the call to \"mockLiferayPortletActionRequest." +
 					"addParameter\" at line \"34\" below the definition of " +
