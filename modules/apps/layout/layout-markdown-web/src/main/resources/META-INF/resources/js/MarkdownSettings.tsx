@@ -83,13 +83,13 @@ export default function MarkdownSettings({
 
 			<ClayToggle
 				aria-describedby={helpTextId}
-				label={Liferay.Language.get('enable-markdown-for-this-page')}
+				label={Liferay.Language.get('enable-markdown-for-ai-agents')}
 				onToggle={setEnabled}
 				toggled={enabled}
 			/>
 
 			<p className="c-mb-0 c-mt-2 small text-secondary" id={helpTextId}>
-				{Liferay.Language.get('enable-markdown-for-this-page-help')}
+				{Liferay.Language.get('enable-markdown-for-ai-agents-help')}
 			</p>
 
 			{warning && (
@@ -129,7 +129,9 @@ export default function MarkdownSettings({
 									'copy-the-markdown-url-and-paste-it-in-x-to-help-agents-find-this-page'
 								),
 								<a href={llmsTxtURL} key="llmsTxtURL">
-									{Liferay.Language.get('llms-txt')}
+									{Liferay.Language.get(
+										'llms-txt-in-site-settings'
+									)}
 								</a>
 							)}
 						</p>
