@@ -16,13 +16,10 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusRegistry;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.portlet.FriendlyURLResolver;
-import com.liferay.portal.kernel.portlet.FriendlyURLResolverRegistryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -131,25 +128,11 @@ public class GoogleDriveBackgroundTaskStatusMVCResourceCommand
 			resourceRequest, resourceResponse, jsonObject);
 	}
 
-	private String _getFriendlyURLSeparator() {
-		FriendlyURLResolver friendlyURLResolver =
-			FriendlyURLResolverRegistryUtil.
-				getFriendlyURLResolverByDefaultURLSeparator(
-					FriendlyURLResolverConstants.URL_SEPARATOR_FILE_ENTRY);
-
-		if (friendlyURLResolver != null) {
-			return friendlyURLResolver.getURLSeparator();
-		}
-
-		return FriendlyURLResolverConstants.URL_SEPARATOR_FILE_ENTRY;
-	}
-
 	private String _getGoogleDocsEditURL(
 		String googleDriveFileId, String mimeType) {
 
 		return StringBundler.concat(
-			_paths.get(mimeType), _getFriendlyURLSeparator(), googleDriveFileId,
-			"/edit");
+			_paths.get(mimeType), "/d/", googleDriveFileId, "/edit");
 	}
 
 	private static final Map<String, String> _paths = MapUtil.fromArray(
