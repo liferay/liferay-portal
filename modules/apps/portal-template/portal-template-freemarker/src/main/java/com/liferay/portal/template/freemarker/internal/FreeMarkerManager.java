@@ -220,15 +220,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 			"Request",
 			new HttpRequestHashModel(
 				httpServletRequest, httpServletResponse, objectWrapper));
-
-		// Legacy
-
-		TaglibFactoryWrapper taglibFactoryWrapper = new TaglibFactoryWrapper(
-			_getTemplateModelsEntry(), objectWrapper, servletContext);
-
-		contextObjects.put("PortalJspTagLibs", taglibFactoryWrapper);
-		contextObjects.put("PortletJspTagLibs", taglibFactoryWrapper);
-		contextObjects.put("taglibLiferayHash", taglibFactoryWrapper);
 	}
 
 	@Deactivate
