@@ -10,6 +10,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -128,6 +129,35 @@ public class PortalConfigurationCORSClientTest extends BaseCORSClientTestCase {
 		response = invocationBuilder.get();
 
 		String corsHeaderString = response.getHeaderString(
+			"Access-Control-Allow-Origin");
+
+		Assert.assertNull(corsHeaderString);
+
+		invocationBuilder = _getWebTarget(
+			"documents", "d", "guest", RandomTestUtil.randomString()
+		).request();
+		String origin =
+			"http://localhost:" + PortalUtil.getPortalServerPort(false);
+
+		invocationBuilder = invocationBuilder.header("Origin", origin);
+
+		response = invocationBuilder.get();
+
+		corsHeaderString = response.getHeaderString(
+			"Access-Control-Allow-Origin");
+
+		Assert.assertEquals(origin, corsHeaderString);
+
+		invocationBuilder = _getWebTarget(
+			"documents", "d", "guest", RandomTestUtil.randomString()
+		).request();
+
+		invocationBuilder = invocationBuilder.cookie(authenticatedCookie);
+		invocationBuilder = invocationBuilder.header("Origin", origin);
+
+		response = invocationBuilder.get();
+
+		corsHeaderString = response.getHeaderString(
 			"Access-Control-Allow-Origin");
 
 		Assert.assertNull(corsHeaderString);
