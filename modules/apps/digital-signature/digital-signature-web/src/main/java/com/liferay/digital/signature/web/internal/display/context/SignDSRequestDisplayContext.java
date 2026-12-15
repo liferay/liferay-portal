@@ -6,7 +6,6 @@
 package com.liferay.digital.signature.web.internal.display.context;
 
 import com.liferay.digital.signature.configuration.DigitalSignatureConfiguration;
-import com.liferay.digital.signature.configuration.DigitalSignatureConfigurationUtil;
 import com.liferay.digital.signature.constants.DigitalSignatureConstants;
 import com.liferay.digital.signature.model.DSRequest;
 import com.liferay.portal.kernel.model.Group;
@@ -18,7 +17,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -104,13 +102,8 @@ public class SignDSRequestDisplayContext {
 			"containerId", _renderResponse.getNamespace() + "signContainer"
 		).put(
 			"integrationKey",
-			() -> SecretResolverUtil.resolve(
-				_themeDisplay.getCompanyId(),
-				SecretContext.fromSettings(
-					"integrationKey",
-					DigitalSignatureConfigurationUtil.getSettingsLocator(
-						_themeDisplay.getCompanyId(),
-						_dsRequest.getSiteGroupId())),
+			SecretResolverUtil.resolve(
+				_dsRequest.getCompanyId(),
 				_digitalSignatureConfiguration.integrationKey())
 		).put(
 			"jsURL",

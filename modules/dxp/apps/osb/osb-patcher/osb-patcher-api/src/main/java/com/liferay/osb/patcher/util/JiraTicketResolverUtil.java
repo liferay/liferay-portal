@@ -66,8 +66,7 @@ public class JiraTicketResolverUtil {
 	}
 
 	public static List<String> resolveTickets(
-			long companyId, PatcherConfiguration patcherConfiguration,
-			String tickets)
+			PatcherConfiguration patcherConfiguration, String tickets)
 		throws Exception {
 
 		List<String> resolvedTickets = new ArrayList<>();
@@ -88,8 +87,7 @@ public class JiraTicketResolverUtil {
 			}
 
 			List<String> lpdKeys = getRelatedLPDKeys(
-				JiraUtil.getIssueJSONObject(
-					companyId, patcherConfiguration, ticket));
+				JiraUtil.getIssueJSONObject(patcherConfiguration, ticket));
 
 			if (lpdKeys.isEmpty()) {
 				throw new PortalException(

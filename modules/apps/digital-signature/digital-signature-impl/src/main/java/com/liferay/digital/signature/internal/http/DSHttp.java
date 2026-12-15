@@ -81,8 +81,7 @@ public class DSHttp {
 
 	private String _getDocuSignAccessToken(
 			long companyId,
-			DigitalSignatureConfiguration digitalSignatureConfiguration,
-			long groupId)
+			DigitalSignatureConfiguration digitalSignatureConfiguration)
 		throws Exception {
 
 		JSONObject jsonObject = DSAccessTokenWebCacheItem.get(
@@ -91,9 +90,7 @@ public class DSHttp {
 			digitalSignatureConfiguration.apiUsername(), companyId,
 			digitalSignatureConfiguration.environment(),
 			digitalSignatureConfiguration.integrationKey(),
-			digitalSignatureConfiguration.rsaPrivateKey(),
-			DigitalSignatureConfigurationUtil.getSettingsLocator(
-				companyId, groupId));
+			digitalSignatureConfiguration.rsaPrivateKey());
 
 		if (Validator.isNotNull(jsonObject.getString("error"))) {
 			throw new PortalException(jsonObject.getString("error"));
@@ -139,7 +136,7 @@ public class DSHttp {
 				companyId, groupId);
 
 		String docuSignAccessToken = _getDocuSignAccessToken(
-			companyId, digitalSignatureConfiguration, groupId);
+			companyId, digitalSignatureConfiguration);
 
 		options.addHeader("Authorization", "Bearer " + docuSignAccessToken);
 

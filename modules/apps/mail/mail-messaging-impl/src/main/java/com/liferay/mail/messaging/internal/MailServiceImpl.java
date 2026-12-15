@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.framework.service.IdentifiableOSGiService;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropertiesUtil;
@@ -37,7 +36,6 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.mail.Authenticator;
@@ -194,30 +192,14 @@ public class MailServiceImpl
 		String advancedPropertiesString =
 			mailSettingCompanyConfiguration.additionalJavaMailProperties();
 		String pop3Host = mailSettingCompanyConfiguration.incomingPOPServer();
-
-		CompanyServiceSettingsLocator companyServiceSettingsLocator =
-			new CompanyServiceSettingsLocator(
-				companyId, MailSettingCompanyConfiguration.class.getName());
-
-		SecretContext popPasswordSecretContext = SecretContext.fromSettings(
-			"popPassword", companyServiceSettingsLocator);
-
 		String pop3Password = _secretResolver.resolve(
-			companyId, popPasswordSecretContext,
-			mailSettingCompanyConfiguration.popPassword());
-
+			companyId, mailSettingCompanyConfiguration.popPassword());
 		int pop3Port = GetterUtil.getInteger(
 			mailSettingCompanyConfiguration.incomingPOPPort());
 		String pop3User = mailSettingCompanyConfiguration.popUserName();
 		String smtpHost = mailSettingCompanyConfiguration.outgoingSMTPServer();
-
-		SecretContext smtpPasswordSecretContext = SecretContext.fromSettings(
-			"smtpPassword", companyServiceSettingsLocator);
-
 		String smtpPassword = _secretResolver.resolve(
-			companyId, smtpPasswordSecretContext,
-			mailSettingCompanyConfiguration.smtpPassword());
-
+			companyId, mailSettingCompanyConfiguration.smtpPassword());
 		int smtpPort = GetterUtil.getInteger(
 			mailSettingCompanyConfiguration.outgoingSMTPPort());
 		boolean smtpStartTLSEnable = GetterUtil.getBoolean(

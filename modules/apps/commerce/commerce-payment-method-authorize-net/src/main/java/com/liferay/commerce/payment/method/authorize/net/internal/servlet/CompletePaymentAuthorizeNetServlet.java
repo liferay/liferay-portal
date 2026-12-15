@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.servlet.Servlet;
@@ -120,13 +119,7 @@ public class CompletePaymentAuthorizeNetServlet extends HttpServlet {
 
 				if (Validator.isNull(
 						_secretResolver.resolve(
-							_portal.getCompanyId(httpServletRequest),
-							SecretContext.fromSettings(
-								"signatureKey",
-								new GroupServiceSettingsLocator(
-									commerceOrder.getGroupId(),
-									AuthorizeNetCommercePaymentMethodConstants.
-										SERVICE_NAME)),
+							commerceOrder.getCompanyId(),
 							authorizeNetGroupServiceConfiguration.
 								signatureKey()))) {
 
@@ -243,13 +236,7 @@ public class CompletePaymentAuthorizeNetServlet extends HttpServlet {
 						commerceOrder.getGroupId());
 
 			String signatureKey = _secretResolver.resolve(
-				_portal.getCompanyId(httpServletRequest),
-				SecretContext.fromSettings(
-					"signatureKey",
-					new GroupServiceSettingsLocator(
-						commerceOrder.getGroupId(),
-						AuthorizeNetCommercePaymentMethodConstants.
-							SERVICE_NAME)),
+				commerceOrder.getCompanyId(),
 				authorizeNetGroupServiceConfiguration.signatureKey());
 
 			if (Validator.isNull(signatureKey)) {

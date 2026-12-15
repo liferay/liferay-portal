@@ -18,15 +18,14 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
-import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -50,11 +49,6 @@ public class HelpCenterUtil {
 
 		String jiraServiceManagementUserToken = SecretResolverUtil.resolve(
 			patcherBuild.getCompanyId(),
-			SecretContext.fromSettings(
-				"jiraServiceManagementUserToken",
-				new CompanyServiceSettingsLocator(
-					patcherBuild.getCompanyId(),
-					PatcherConfiguration.class.getName())),
 			patcherConfiguration.jiraServiceManagementUserToken());
 
 		String credentials =
@@ -95,7 +89,7 @@ public class HelpCenterUtil {
 				PatcherConfiguration.class, companyId);
 
 		Http.Options options = _initOptions(
-			true, companyId,
+			true,
 			HashMapBuilder.put(
 				HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON
 			).build(),
@@ -131,7 +125,7 @@ public class HelpCenterUtil {
 	}
 
 	protected static String getAuthenticationToken(
-			long companyId, PatcherConfiguration patcherConfiguration)
+			PatcherConfiguration patcherConfiguration)
 		throws Exception {
 
 		if (System.currentTimeMillis() < _tokenExpirationTime) {
@@ -139,7 +133,7 @@ public class HelpCenterUtil {
 		}
 
 		Http.Options options = _initOptions(
-			false, companyId,
+			false,
 			HashMapBuilder.put(
 				"Content-Type", ContentTypes.APPLICATION_X_WWW_FORM_URLENCODED
 			).build(),
@@ -150,11 +144,7 @@ public class HelpCenterUtil {
 		options.addPart(
 			"client_secret",
 			SecretResolverUtil.resolve(
-				companyId,
-				SecretContext.fromSettings(
-					"supportLiferayAPIClientSecret",
-					new CompanyServiceSettingsLocator(
-						companyId, PatcherConfiguration.class.getName())),
+				CompanyThreadLocal.getCompanyId(),
 				patcherConfiguration.supportLiferayAPIClientSecret()));
 		options.addPart("grant_type", "client_credentials");
 		options.setLocation(
@@ -225,7 +215,7 @@ public class HelpCenterUtil {
 	}
 
 	private static Http.Options _initOptions(
-			boolean authenticate, long companyId, Map<String, String> headers,
+			boolean authenticate, Map<String, String> headers,
 			PatcherConfiguration patcherConfiguration)
 		throws Exception {
 
@@ -236,8 +226,7 @@ public class HelpCenterUtil {
 		if (authenticate) {
 			options.addHeader(
 				"Authorization",
-				"Bearer " +
-					getAuthenticationToken(companyId, patcherConfiguration));
+				"Bearer " + getAuthenticationToken(patcherConfiguration));
 		}
 
 		for (Map.Entry<String, String> header : headers.entrySet()) {
