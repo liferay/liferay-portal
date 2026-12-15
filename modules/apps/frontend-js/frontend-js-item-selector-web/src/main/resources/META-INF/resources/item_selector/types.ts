@@ -108,7 +108,11 @@ export type Site = {
 
 export type SiteResponse = {descriptiveName?: string; id: number; name: string};
 
-export type AssetLibraryResponse = {name: string; siteId: number};
+export type AssetLibraryResponse = {
+	connectedSites?: Array<{siteId: number}>;
+	name: string;
+	siteId: number;
+};
 
 export type ActiveKey = 'cms' | 'url' | `dm-${number}`;
 

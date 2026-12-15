@@ -310,8 +310,8 @@ function CMSFileSelectorModal({
 			return;
 		}
 
-		fetchSites().then(setSites);
-	}, [isSidebarEnabled, siteScoped]);
+		fetchSites(groupId).then(setSites);
+	}, [groupId, isSidebarEnabled, siteScoped]);
 
 	useEffect(() => {
 		if (folderMemoryKey) {

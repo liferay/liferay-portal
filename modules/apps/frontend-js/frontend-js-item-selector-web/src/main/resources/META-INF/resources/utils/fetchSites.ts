@@ -7,23 +7,23 @@ import {fetch} from 'frontend-js-web';
 
 import {AssetLibraryResponse, Site, SiteResponse} from '../item_selector/types';
 
-let sitesPromise: Promise<Site[]> | null = null;
+const sitesPromises = new Map<number | undefined, Promise<Site[]>>();
 
 // Exported for tests.
 
 export function clearSitesCache(): void {
-	sitesPromise = null;
+	sitesPromises.clear();
 }
 
-export function fetchSites(): Promise<Site[]> {
-	if (!sitesPromise) {
-		sitesPromise = doFetchSites();
+export function fetchSites(groupId?: number): Promise<Site[]> {
+	if (!sitesPromises.has(groupId)) {
+		sitesPromises.set(groupId, doFetchSites(groupId));
 	}
 
-	return sitesPromise;
+	return sitesPromises.get(groupId)!;
 }
 
-async function doFetchSites(): Promise<Site[]> {
+async function doFetchSites(groupId?: number): Promise<Site[]> {
 	try {
 		const companyGroupId = Number(
 			(
@@ -39,7 +39,11 @@ async function doFetchSites(): Promise<Site[]> {
 			),
 			fetch(
 				`/o/headless-asset-library/v1.0/asset-libraries?${new URLSearchParams(
-					{filter: "type eq 'AssetLibrary'", pageSize: '200'}
+					{
+						filter: "type eq 'AssetLibrary'",
+						nestedFields: 'connectedSites',
+						pageSize: '200',
+					}
 				)}`
 			),
 		]);
@@ -73,11 +77,21 @@ async function doFetchSites(): Promise<Site[]> {
 				kind: 'global' as const,
 				name: Liferay.Language.get('global'),
 			},
-			...assetLibraries.map(({name, siteId}) => ({
-				id: siteId,
-				kind: 'assetLibrary' as const,
-				name,
-			})),
+			...assetLibraries
+				.filter(({connectedSites}) => {
+					if (groupId === undefined) {
+						return true;
+					}
+
+					return connectedSites?.some(
+						(site) => site.siteId === groupId
+					);
+				})
+				.map(({name, siteId}) => ({
+					id: siteId,
+					kind: 'assetLibrary' as const,
+					name,
+				})),
 		];
 	}
 	catch {
