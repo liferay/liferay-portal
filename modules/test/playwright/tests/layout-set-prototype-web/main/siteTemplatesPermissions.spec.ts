@@ -100,40 +100,72 @@ test(
 	'Site Settings of a linked Site show the Site Template name as typed',
 	{tag: ['@LPD-118499', '@LPS-44550']},
 	async ({apiHelpers, page, siteSettingsPage}) => {
-
-		// Create a Site from a Site Template whose name contains markup
-
+		const pageName = 'page-' + getRandomString();
 		const siteTemplateName = `R&D <i>SiteTemplate-${getRandomString()}</i>`;
 
-		const layoutSetPrototype =
-			await apiHelpers.jsonWebServicesLayoutSetPrototype.addLayoutSetPrototypes(
-				{name: siteTemplateName}
+		const site =
+			await test.step('Create a Site from a Site Template whose name contains markup', async () => {
+				const layoutSetPrototype =
+					await apiHelpers.jsonWebServicesLayoutSetPrototype.addLayoutSetPrototypes(
+						{name: siteTemplateName}
+					);
+
+				apiHelpers.data.push({
+					id: layoutSetPrototype.layoutSetPrototypeId,
+					type: 'layoutSetPrototype',
+				});
+
+				const layoutSetPrototypeGroup =
+					await apiHelpers.jsonWebServicesGroup.getGroupByKey(
+						layoutSetPrototype.companyId,
+						layoutSetPrototype.layoutSetPrototypeId
+					);
+
+				await apiHelpers.jsonWebServicesLayout.addLayout({
+					groupId: layoutSetPrototypeGroup.groupId,
+					privateLayout: 'true',
+					title: pageName,
+				});
+
+				return apiHelpers.headlessAdminSite.postSite({
+					name: 'Site-' + getRandomString(),
+					templateKey: layoutSetPrototype.layoutSetPrototypeId,
+					templateType: 'site-template',
+				});
+			});
+
+		await test.step('Wait for the Site Template pages to reach the Site', async () => {
+			await expect
+				.poll(
+					async () => {
+						const sitePages =
+							await apiHelpers.headlessAdminSite.getPages(
+								site.externalReferenceCode,
+								'flatten=true&pageSize=100&privateLayout=false'
+							);
+
+						return sitePages.items?.some(
+							(item) => item.name_i18n['en-US'] === pageName
+						);
+					},
+					{timeout: 30000}
+				)
+				.toBeTruthy();
+		});
+
+		await test.step('The Pages settings of the Site show the name as text', async () => {
+			await siteSettingsPage.goToSiteSetting(
+				'Pages',
+				'Pages',
+				site.friendlyUrlPath
 			);
 
-		apiHelpers.data.push({
-			id: layoutSetPrototype.layoutSetPrototypeId,
-			type: 'layoutSetPrototype',
+			const propagationLabel = page.getByText(
+				'Enable propagation of changes from the site template'
+			);
+
+			await expect(propagationLabel).toContainText(siteTemplateName);
+			await expect(propagationLabel.locator('i')).toHaveCount(0);
 		});
-
-		const site = await apiHelpers.headlessAdminSite.postSite({
-			name: 'Site-' + getRandomString(),
-			templateKey: layoutSetPrototype.layoutSetPrototypeId,
-			templateType: 'site-template',
-		});
-
-		// The Site Template settings of the Site show the name as text
-
-		await siteSettingsPage.goToSiteSetting(
-			'Other',
-			'Site Template',
-			site.friendlyUrlPath
-		);
-
-		const linkedSiteTemplateMessage = page.getByText(
-			'These pages are linked to site template'
-		);
-
-		await expect(linkedSiteTemplateMessage).toContainText(siteTemplateName);
-		await expect(linkedSiteTemplateMessage.locator('i')).toHaveCount(0);
 	}
 );
