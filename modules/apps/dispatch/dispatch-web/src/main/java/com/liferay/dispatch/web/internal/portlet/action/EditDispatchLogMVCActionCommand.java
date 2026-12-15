@@ -51,7 +51,7 @@ public class EditDispatchLogMVCActionCommand extends BaseMVCActionCommand {
 		catch (Exception exception) {
 			SessionErrors.add(actionRequest, exception.getClass());
 
-			actionResponse.setRenderParameter("mvcPath", "/error.jsp");
+			sendRedirect(actionRequest, actionResponse);
 		}
 	}
 
