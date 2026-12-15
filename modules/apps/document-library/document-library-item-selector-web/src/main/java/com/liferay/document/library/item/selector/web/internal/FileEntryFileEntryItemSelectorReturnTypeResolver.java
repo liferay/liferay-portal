@@ -80,14 +80,14 @@ public class FileEntryFileEntryItemSelectorReturnTypeResolver
 				DLVideoRenderer dlVideoRenderer =
 					_dlVideoRendererSnapshot.get();
 
-				if (((dlVideoRenderer == null) ||
-					 !ArrayUtil.contains(
-						 PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_MIME_TYPES,
-						 fileEntry.getMimeType())) &&
-					!Objects.equals(
-						ContentTypes.
-							APPLICATION_VND_LIFERAY_VIDEO_EXTERNAL_SHORTCUT_HTML,
-						fileEntry.getMimeType())) {
+				if ((dlVideoRenderer == null) ||
+					(!ArrayUtil.contains(
+						PropsValues.DL_FILE_ENTRY_PREVIEW_VIDEO_MIME_TYPES,
+						fileEntry.getMimeType()) &&
+					 !Objects.equals(
+						 ContentTypes.
+							 APPLICATION_VND_LIFERAY_VIDEO_EXTERNAL_SHORTCUT_HTML,
+						 fileEntry.getMimeType()))) {
 
 					return null;
 				}
