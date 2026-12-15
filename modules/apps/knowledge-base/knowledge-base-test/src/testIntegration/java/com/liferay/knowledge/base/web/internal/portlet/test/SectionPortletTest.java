@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -29,6 +28,7 @@ import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -65,15 +65,18 @@ public class SectionPortletTest {
 	@Test
 	@TestInfo("LPD-120962")
 	public void testDoRender() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
-		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+		_group = GroupTestUtil.addGroup();
 
 		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
 
 		KBArticle approvedKBArticle = _addKBArticle(
 			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, serviceContext);
+
+		KBFolder kbFolder = KBTestUtil.addKBFolder(_group.getGroupId());
+
+		KBArticle approvedKBFolderKBArticle = _addKBArticle(
+			kbFolder.getKbFolderId(), serviceContext);
 
 		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
 
@@ -91,21 +94,32 @@ public class SectionPortletTest {
 		KBArticle restrictedKBArticle = _addKBArticle(
 			KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, serviceContext);
 
-		KBFolder kbFolder = KBTestUtil.addKBFolder(group.getGroupId());
-
 		KBArticle restrictedKBFolderKBArticle = _addKBArticle(
 			kbFolder.getKbFolderId(), serviceContext);
 
-		User user = UserTestUtil.addUser();
+		_user = UserTestUtil.addUser();
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user)) {
+				_user)) {
+
+			Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 			MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 				_render(null, layout, approvedKBArticle.getUrlTitle());
 
 			Assert.assertEquals(
 				approvedKBArticle,
+				mockLiferayPortletRenderRequest.getAttribute(
+					"KNOWLEDGE_BASE_KB_ARTICLE"));
+			Assert.assertTrue(
+				SessionErrors.isEmpty(mockLiferayPortletRenderRequest));
+
+			mockLiferayPortletRenderRequest = _render(
+				kbFolder.getUrlTitle(), layout,
+				approvedKBFolderKBArticle.getUrlTitle());
+
+			Assert.assertEquals(
+				approvedKBFolderKBArticle,
 				mockLiferayPortletRenderRequest.getAttribute(
 					"KNOWLEDGE_BASE_KB_ARTICLE"));
 			Assert.assertTrue(
@@ -145,8 +159,6 @@ public class SectionPortletTest {
 					mockLiferayPortletRenderRequest,
 					PrincipalException.getNestedClasses()));
 		}
-
-		_groupLocalService.deleteGroup(group);
 	}
 
 	private KBArticle _addKBArticle(
@@ -194,8 +206,8 @@ public class SectionPortletTest {
 	@Inject
 	private ClassNameLocalService _classNameLocalService;
 
-	@Inject
-	private GroupLocalService _groupLocalService;
+	@DeleteAfterTestRun
+	private Group _group;
 
 	@Inject
 	private KBArticleLocalService _kbArticleLocalService;
@@ -204,5 +216,8 @@ public class SectionPortletTest {
 		filter = "jakarta.portlet.name=" + KBPortletKeys.KNOWLEDGE_BASE_SECTION
 	)
 	private Portlet _portlet;
+
+	@DeleteAfterTestRun
+	private User _user;
 
 }
