@@ -563,7 +563,7 @@ Item `type` is `layout`, `node`, `url`, or `display-page`. A `layout` item is re
 
 **Item `externalReferenceCode` must be unique per item, not per target page.** Items upsert by ERC, so two items pointing at the same page (e.g. a "Company" top item and an "About" child both targeting `/company`) must not share an ERC derived from the friendly URL — the second occurrence *updates the first item and moves it to a new parent* instead of creating a new one, corrupting the tree.
 
-The handler creates and updates items but **never deletes** — items dropped from the file persist in the live menu. To rebuild a menu cleanly after restructuring it, delete the live menu first (`DELETE /o/headless-admin-site/v1.0/sites/<site-erc>/navigation-menus/<menu-erc>`) and fire the initializer again; the handler recreates it from scratch by menu ERC.
+The handler creates and updates items but **never deletes** — items dropped from the file persist in the live menu. To rebuild a menu cleanly after restructuring it, delete the live menu first (`DELETE /o/headless-admin-site/v1.0/sites/{siteERC}/navigation-menus/{menuERC}`) and fire the initializer again; the handler recreates it from scratch by menu ERC.
 
 The handler runs at the **end of** `addOrUpdateLayoutsContent`, so pages already exist by then. A friendly URL that does not match any page is skipped with a warning rather than failing the build:
 
