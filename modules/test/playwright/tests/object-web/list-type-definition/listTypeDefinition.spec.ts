@@ -1311,6 +1311,78 @@ test.describe('manage picklists inside the picklists portlet', () => {
 		);
 	});
 
+	orderableTableTest(
+		'saves the order of the picklist items only when the picklist is saved',
+		{tag: '@LPD-121921'},
+		async ({apiHelpers, listTypeDefinitionPage, page}) => {
+			const {itemNames, listTypeDefinition} =
+				await postListTypeDefinitionWithEntries(apiHelpers);
+
+			const itemLinks = listTypeDefinitionPage.frameLocator.locator(
+				'.orderable-table .table-list-title a'
+			);
+
+			const moveFirstItemToEnd = async () => {
+				await listTypeDefinitionPage.frameLocator
+					.getByRole('button', {name: `Drag ${itemNames[0]}`})
+					.focus();
+
+				await page.keyboard.press('Enter');
+				await page.keyboard.press('ArrowDown');
+				await page.keyboard.press('ArrowDown');
+				await page.keyboard.press('Enter');
+
+				await expect(itemLinks).toHaveText([
+					itemNames[1],
+					itemNames[2],
+					itemNames[0],
+				]);
+			};
+
+			await listTypeDefinitionPage.goto();
+
+			await page
+				.getByRole('link', {name: listTypeDefinition.name})
+				.click();
+
+			await expect(itemLinks).toHaveText(itemNames);
+
+			await moveFirstItemToEnd();
+
+			await page.reload();
+
+			await page
+				.getByRole('link', {name: listTypeDefinition.name})
+				.click();
+
+			await expect(itemLinks).toHaveText(itemNames);
+
+			await moveFirstItemToEnd();
+
+			const pageLoad = page.waitForEvent('load');
+
+			await listTypeDefinitionPage.sidebarSaveButton.click();
+
+			await waitForAlert(
+				page,
+				'Success:The picklist was updated successfully.',
+				{autoClose: false}
+			);
+
+			await pageLoad;
+
+			await page
+				.getByRole('link', {name: listTypeDefinition.name})
+				.click();
+
+			await expect(itemLinks).toHaveText([
+				itemNames[1],
+				itemNames[2],
+				itemNames[0],
+			]);
+		}
+	);
+
 	test('updated picklist item name displayed on object entry FDS', async ({
 		apiHelpers,
 		listTypeDefinitionPage,
