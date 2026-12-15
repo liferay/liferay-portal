@@ -5,6 +5,7 @@
 
 package com.liferay.headless.admin.site.resource.v1_0.test;
 
+import com.liferay.adaptive.media.processor.AMAsyncProcessorLocator;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -111,7 +112,6 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -133,7 +133,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -1452,25 +1451,21 @@ public class DisplayPageTemplateResourceTest
 				expectedBytes, StreamUtil.toByteArray(inputStream));
 		}
 
+		FileEntryTestUtil.generateThumbnails(
+			_amAsyncProcessorLocator, fileEntry);
+
 		DisplayPageTemplateResource displayPageTemplateResource =
 			_getDisplayPageTemplateResource("thumbnailURLReference");
 
-		URL url = new URL(
-			IdempotentRetryAssert.retryAssert(
-				30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-				() -> {
-					DisplayPageTemplate getDisplayPageTemplate =
-						displayPageTemplateResource.getSiteDisplayPageTemplate(
-							testGroup.getExternalReferenceCode(),
-							displayPageTemplate.getExternalReferenceCode());
+		DisplayPageTemplate getDisplayPageTemplate =
+			displayPageTemplateResource.getSiteDisplayPageTemplate(
+				testGroup.getExternalReferenceCode(),
+				displayPageTemplate.getExternalReferenceCode());
 
-					ThumbnailURLReference getThumbnailURLReference =
-						getDisplayPageTemplate.getThumbnailURLReference();
+		ThumbnailURLReference getThumbnailURLReference =
+			getDisplayPageTemplate.getThumbnailURLReference();
 
-					Assert.assertNotNull(getThumbnailURLReference);
-
-					return getThumbnailURLReference.getUrl();
-				}));
+		URL url = new URL(getThumbnailURLReference.getUrl());
 
 		HttpURLConnection httpURLConnection =
 			(HttpURLConnection)url.openConnection();
@@ -2334,21 +2329,12 @@ public class DisplayPageTemplateResourceTest
 		DisplayPageTemplateResource displayPageTemplateResource =
 			_getDisplayPageTemplateResource("thumbnailURLReference");
 
-		IdempotentRetryAssert.retryAssert(
-			30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-			() -> {
-				DisplayPageTemplate getDisplayPageTemplate =
-					displayPageTemplateResource.getSiteDisplayPageTemplate(
-						testGroup.getExternalReferenceCode(),
-						postDisplayPageTemplate.getExternalReferenceCode());
+		DisplayPageTemplate getDisplayPageTemplate =
+			displayPageTemplateResource.getSiteDisplayPageTemplate(
+				testGroup.getExternalReferenceCode(),
+				postDisplayPageTemplate.getExternalReferenceCode());
 
-				ThumbnailURLReference thumbnailURLReference =
-					getDisplayPageTemplate.getThumbnailURLReference();
-
-				Assert.assertNotNull(thumbnailURLReference);
-
-				return thumbnailURLReference.getUrl();
-			});
+		Assert.assertNotNull(getDisplayPageTemplate.getThumbnailURLReference());
 
 		Page<DisplayPageTemplate> page =
 			displayPageTemplateResource.getSiteDisplayPageTemplatesPage(
@@ -3667,6 +3653,9 @@ public class DisplayPageTemplateResourceTest
 	private static byte[] _thumbnail2Bytes;
 	private static String _thumbnail2URL;
 	private static ThumbnailHttpServer _thumbnailHttpServer;
+
+	@Inject
+	private AMAsyncProcessorLocator _amAsyncProcessorLocator;
 
 	private Group _designLibraryGroup;
 

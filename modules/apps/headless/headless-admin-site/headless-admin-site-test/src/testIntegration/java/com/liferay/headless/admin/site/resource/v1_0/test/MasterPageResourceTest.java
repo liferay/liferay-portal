@@ -5,6 +5,7 @@
 
 package com.liferay.headless.admin.site.resource.v1_0.test;
 
+import com.liferay.adaptive.media.processor.AMAsyncProcessorLocator;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.exportimport.kernel.service.StagingLocalService;
 import com.liferay.exportimport.kernel.staging.MergeLayoutPrototypesThreadLocal;
@@ -75,7 +76,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.props.test.util.PropsTemporarySwapper;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -98,7 +98,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -349,20 +348,11 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 
 		MasterPageResource masterPageResource = _getMasterPageResource();
 
-		IdempotentRetryAssert.retryAssert(
-			30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-			() -> {
-				MasterPage getMasterPage = masterPageResource.getSiteMasterPage(
-					testGroup.getExternalReferenceCode(),
-					postMasterPage.getExternalReferenceCode());
+		MasterPage getMasterPage = masterPageResource.getSiteMasterPage(
+			testGroup.getExternalReferenceCode(),
+			postMasterPage.getExternalReferenceCode());
 
-				ThumbnailURLReference thumbnailURLReference =
-					getMasterPage.getThumbnailURLReference();
-
-				Assert.assertNotNull(thumbnailURLReference);
-
-				return thumbnailURLReference.getUrl();
-			});
+		Assert.assertNotNull(getMasterPage.getThumbnailURLReference());
 
 		Page<MasterPage> page = masterPageResource.getSiteMasterPagesPage(
 			testGroup.getExternalReferenceCode(), null, null, null, null, null);
@@ -1183,24 +1173,19 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 				expectedBytes, StreamUtil.toByteArray(inputStream));
 		}
 
+		FileEntryTestUtil.generateThumbnails(
+			_amAsyncProcessorLocator, fileEntry);
+
 		MasterPageResource masterPageResource = _getMasterPageResource();
 
-		URL url = new URL(
-			IdempotentRetryAssert.retryAssert(
-				30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-				() -> {
-					MasterPage getMasterPage =
-						masterPageResource.getSiteMasterPage(
-							testGroup.getExternalReferenceCode(),
-							masterPage.getExternalReferenceCode());
+		MasterPage getMasterPage = masterPageResource.getSiteMasterPage(
+			testGroup.getExternalReferenceCode(),
+			masterPage.getExternalReferenceCode());
 
-					ThumbnailURLReference getThumbnailURLReference =
-						getMasterPage.getThumbnailURLReference();
+		ThumbnailURLReference getThumbnailURLReference =
+			getMasterPage.getThumbnailURLReference();
 
-					Assert.assertNotNull(getThumbnailURLReference);
-
-					return getThumbnailURLReference.getUrl();
-				}));
+		URL url = new URL(getThumbnailURLReference.getUrl());
 
 		HttpURLConnection httpURLConnection =
 			(HttpURLConnection)url.openConnection();
@@ -2999,6 +2984,9 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 	private static byte[] _thumbnail2Bytes;
 	private static String _thumbnail2URL;
 	private static ThumbnailHttpServer _thumbnailHttpServer;
+
+	@Inject
+	private AMAsyncProcessorLocator _amAsyncProcessorLocator;
 
 	private Group _designLibraryGroup;
 
