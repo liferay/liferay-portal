@@ -241,10 +241,12 @@ public class CDNPurgeManagerImplTest {
 			draftFragmentEntry.setHtml(
 				"<div>" + RandomTestUtil.randomString() + "</div>");
 
+			_pollBodies();
+
 			draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
 				draftFragmentEntry);
 
-			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+			_assertPurge(false, false, layout);
 
 			_fragmentEntryLocalService.publishDraft(draftFragmentEntry);
 
