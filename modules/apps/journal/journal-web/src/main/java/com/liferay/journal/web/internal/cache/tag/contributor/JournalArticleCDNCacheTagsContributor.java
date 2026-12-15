@@ -7,7 +7,6 @@ package com.liferay.journal.web.internal.cache.tag.contributor;
 
 import com.liferay.cdn.cache.tag.contributor.BaseCDNCacheTagsContributor;
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
-import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -21,19 +20,6 @@ public class JournalArticleCDNCacheTagsContributor
 	extends BaseCDNCacheTagsContributor<JournalArticle> {
 
 	@Override
-	public CDNPurgeMode getCDNPurgeMode(
-		JournalArticle journalArticle, JournalArticle originalJournalArticle) {
-
-		if (!_isPublished(journalArticle) &&
-			!_isPublished(originalJournalArticle)) {
-
-			return CDNPurgeMode.SKIP;
-		}
-
-		return super.getCDNPurgeMode(journalArticle, originalJournalArticle);
-	}
-
-	@Override
 	public Class<JournalArticle> getModelClass() {
 		return JournalArticle.class;
 	}
@@ -43,7 +29,8 @@ public class JournalArticleCDNCacheTagsContributor
 		return journalArticle.getResourcePrimKey();
 	}
 
-	private boolean _isPublished(JournalArticle journalArticle) {
+	@Override
+	protected boolean isPublished(JournalArticle journalArticle) {
 		if ((journalArticle == null) ||
 			(journalArticle.getStatus() != WorkflowConstants.STATUS_APPROVED)) {
 

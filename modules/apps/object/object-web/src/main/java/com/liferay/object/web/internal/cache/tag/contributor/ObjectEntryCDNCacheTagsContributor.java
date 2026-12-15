@@ -7,7 +7,6 @@ package com.liferay.object.web.internal.cache.tag.contributor;
 
 import com.liferay.cdn.cache.tag.contributor.BaseCDNCacheTagsContributor;
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
-import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -21,22 +20,12 @@ public class ObjectEntryCDNCacheTagsContributor
 	extends BaseCDNCacheTagsContributor<ObjectEntry> {
 
 	@Override
-	public CDNPurgeMode getCDNPurgeMode(
-		ObjectEntry objectEntry, ObjectEntry originalObjectEntry) {
-
-		if (!_isPublished(objectEntry) && !_isPublished(originalObjectEntry)) {
-			return CDNPurgeMode.SKIP;
-		}
-
-		return super.getCDNPurgeMode(objectEntry, originalObjectEntry);
-	}
-
-	@Override
 	public Class<ObjectEntry> getModelClass() {
 		return ObjectEntry.class;
 	}
 
-	private boolean _isPublished(ObjectEntry objectEntry) {
+	@Override
+	protected boolean isPublished(ObjectEntry objectEntry) {
 		if ((objectEntry == null) ||
 			(objectEntry.getStatus() != WorkflowConstants.STATUS_APPROVED)) {
 
