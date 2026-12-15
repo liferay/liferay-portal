@@ -186,13 +186,6 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 	@Override
 	public JSONArray serializeFilters(
-		String fdsName, HttpServletRequest httpServletRequest) {
-
-		return serializeFilters(fdsName, httpServletRequest, null);
-	}
-
-	@Override
-	public JSONArray serializeFilters(
 		String fdsName, HttpServletRequest httpServletRequest,
 		JSONObject selectionFilterTokenResolutionsJSONObject) {
 

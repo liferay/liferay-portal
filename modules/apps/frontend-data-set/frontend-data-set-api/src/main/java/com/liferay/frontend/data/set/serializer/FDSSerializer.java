@@ -53,8 +53,11 @@ public interface FDSSerializer {
 		List<FDSFilter> fdsFilters, String fdsName,
 		HttpServletRequest httpServletRequest);
 
-	public JSONArray serializeFilters(
-		String fdsName, HttpServletRequest httpServletRequest);
+	public default JSONArray serializeFilters(
+		String fdsName, HttpServletRequest httpServletRequest) {
+
+		return serializeFilters(fdsName, httpServletRequest, null);
+	}
 
 	public JSONArray serializeFilters(
 		String fdsName, HttpServletRequest httpServletRequest,
