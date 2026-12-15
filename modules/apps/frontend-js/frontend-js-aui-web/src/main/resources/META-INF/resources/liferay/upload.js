@@ -10,6 +10,7 @@ AUI.add(
 	(A) => {
 		const AArray = A.Array;
 		const Lang = A.Lang;
+		const LString = Lang.String;
 		const UploaderQueue = A.Uploader.Queue;
 
 		const STATUS_CODE = Liferay.STATUS_CODE;
@@ -19,150 +20,310 @@ AUI.add(
 
 		const TPL_ERROR_MESSAGE = '<div class="alert alert-danger">{0}</div>';
 
-		const TPL_FILE_LIST = [
-			'<tpl for=".">',
-			'<tpl if="!values.error">',
-			'<li class="upload-file {[ values.temp ? "upload-complete pending-file selectable" : "" ]} {[ values.selected ? "selected" : "" ]}" data-fileId="{id}" data-fileName="{[ LString.escapeHTML(values.name) ]}" data-title="{[ LString.escapeHTML(values.title ? values.title : values.name) ]}" id="{id}">',
-			'<div class="form-check form-check-card form-check-middle-left">',
-			'<div class="custom-checkbox custom-control">',
-			'<label>',
-			'<input class="custom-control-input entry-selector select-file" data-fileName="{[ LString.escapeHTML(values.name) ]}" data-title="{[ LString.escapeHTML(values.title ? values.title : values.name) ]}" {[ !values.temp ? "disabled" : "" ]} id="{id}checkbox" name="{$ns}selectUploadedFile" type="{[ this.multipleFiles ? "checkbox" : "hidden" ]}" value="{[ LString.escapeHTML(values.name) ]}" />',
-			'<span class="custom-control-label"></span>',
-			'<div class="card card-horizontal">',
-			'<div class="card-body">',
-			'<div class="card-row">',
-			'<div class="autofit-col">',
-			'<span class="sticker sticker-rounded">',
-			'<span class="sticker-overlay inline-item">',
-			Liferay.Util.getLexiconIconTpl('document'),
-			'</span>',
-			'</span>',
-			'</div>',
-			'<div class="autofit-col autofit-col-expand autofit-col-gutters clamp-horizontal">',
-			'<div class="clamp-container">',
-			'<span class="file-title text-truncate" title="{[ LString.escapeHTML(values.title ? values.title : values.name) ]}">{[ LString.escapeHTML(values.title ? values.title : values.name) ]}</span>',
-			'</div>',
-			'<span class="progress">',
-			'<span class="progress-bar progress-bar-animated" id="{id}progress"></span>',
-			'</span>',
-			'</div>',
-			'<div class="autofit-col delete-button-col">',
-			'<a class="delete-button lfr-button" href="javascript:void(0);" id="{id}deleteButton" title="{[ this.strings.deleteFileText ]}">',
-			Liferay.Util.getLexiconIconTpl('times'),
-			'</a>',
-			'</div>',
+		function getMessageListItemsHTML(messageListItems) {
+			return messageListItems
+				.map((messageListItem) =>
+					[
+						'<li>',
+						LString.escapeHTML(messageListItem.type),
+						': <strong>',
+						LString.escapeHTML(messageListItem.name),
+						'</strong>',
+						messageListItem.info
+							? [
+									'<span class="error-info">(',
+									LString.escapeHTML(messageListItem.info),
+									')</span>',
+								].join('')
+							: '',
+						'</li>',
+					].join('')
+				)
+				.join('');
+		}
 
-			'<a class="cancel-button lfr-button" href="javascript:void(0);" id="{id}cancelButton">',
-			Liferay.Util.getLexiconIconTpl('times'),
-			'<span class="cancel-button-text">{[ this.strings.cancelFileText ]}</span>',
-			'</a>',
-			'</div>',
-			'</div>',
-			'</div>',
-			'</label>',
-			'</div>',
-			'</div>',
-			'</li>',
-			'</tpl>',
+		function getErrorListHTML(file) {
+			if (!file.messageListItems || !file.messageListItems.length) {
+				return '';
+			}
 
-			'<tpl if="values.error && this.multipleFiles">',
-			'<li class="upload-error upload-file" data-fileId="{id}" id="{id}">',
-			'<span class="file-title" title="{[ LString.escapeHTML(values.name) ]}">{[ LString.escapeHTML(values.name) ]}</span>',
+			return [
+				'<ul class="error-list-items">',
+				getMessageListItemsHTML(file.messageListItems),
+				'</ul>',
+			].join('');
+		}
 
-			'<span class="error-message" title="{[ LString.escapeHTML(values.error) ]}">{[ LString.escapeHTML(values.error) ]}</span>',
+		function getFileHTML(file, config) {
+			const name = LString.escapeHTML(file.name);
+			const title = LString.escapeHTML(
+				file.title ? file.title : file.name
+			);
 
-			'<tpl if="values.messageListItems && (values.messageListItems.length > 0)">',
-			'<ul class="error-list-items">',
-			'<tpl for="messageListItems">',
-			'<li>{[ LString.escapeHTML(values.type) ]}: <strong>{[ LString.escapeHTML(values.name) ]}</strong>',
-			'<tpl if="info">',
-			'<span class="error-info"">({[ LString.escapeHTML(values.info) ]})</span>',
-			'</tpl>',
-			'</li>',
-			'</tpl>',
-			'</ul>',
-			'</tpl>',
-			'</li>',
-			'</tpl>',
+			return [
+				'<li class="upload-file ',
+				file.temp ? 'upload-complete pending-file selectable' : '',
+				' ',
+				file.selected ? 'selected' : '',
+				'" data-fileId="',
+				file.id,
+				'" data-fileName="',
+				name,
+				'" data-title="',
+				title,
+				'" id="',
+				file.id,
+				'">',
+				'<div class="form-check form-check-card form-check-middle-left">',
+				'<div class="custom-checkbox custom-control">',
+				'<label>',
+				'<input class="custom-control-input entry-selector select-file" data-fileName="',
+				name,
+				'" data-title="',
+				title,
+				'" ',
+				file.temp ? '' : 'disabled',
+				' id="',
+				file.id,
+				'checkbox" name="',
+				config.$ns,
+				'selectUploadedFile" type="',
+				config.multipleFiles ? 'checkbox' : 'hidden',
+				'" value="',
+				name,
+				'" />',
+				'<span class="custom-control-label"></span>',
+				'<div class="card card-horizontal">',
+				'<div class="card-body">',
+				'<div class="card-row">',
+				'<div class="autofit-col">',
+				'<span class="sticker sticker-rounded">',
+				'<span class="sticker-overlay inline-item">',
+				Liferay.Util.getLexiconIconTpl('document'),
+				'</span>',
+				'</span>',
+				'</div>',
+				'<div class="autofit-col autofit-col-expand autofit-col-gutters clamp-horizontal">',
+				'<div class="clamp-container">',
+				'<span class="file-title text-truncate" title="',
+				title,
+				'">',
+				title,
+				'</span>',
+				'</div>',
+				'<span class="progress">',
+				'<span class="progress-bar progress-bar-animated" id="',
+				file.id,
+				'progress"></span>',
+				'</span>',
+				'</div>',
+				'<div class="autofit-col delete-button-col">',
+				'<a class="delete-button lfr-button" href="javascript:void(0);" id="',
+				file.id,
+				'deleteButton" title="',
+				config.strings.deleteFileText,
+				'">',
+				Liferay.Util.getLexiconIconTpl('times'),
+				'</a>',
+				'</div>',
+				'<a class="cancel-button lfr-button" href="javascript:void(0);" id="',
+				file.id,
+				'cancelButton">',
+				Liferay.Util.getLexiconIconTpl('times'),
+				'<span class="cancel-button-text">',
+				config.strings.cancelFileText,
+				'</span>',
+				'</a>',
+				'</div>',
+				'</div>',
+				'</div>',
+				'</label>',
+				'</div>',
+				'</div>',
+				'</li>',
+			].join('');
+		}
 
-			'<tpl if="values.error && !this.multipleFiles">',
-			'<li class="alert alert-danger upload-error" data-fileId="{id}" id="{id}">',
-			'<div class="h4 upload-error-message">{[ Lang.sub(this.strings.fileCannotBeSavedText, [LString.escapeHTML(values.name)]) ]}</div>',
+		function getFileErrorHTML(file, config) {
+			const error = LString.escapeHTML(file.error);
+			const name = LString.escapeHTML(file.name);
 
-			'<span class="error-message" title="{[ LString.escapeHTML(values.error) ]}">{[ LString.escapeHTML(values.error) ]}</span>',
+			if (config.multipleFiles) {
+				return [
+					'<li class="upload-error upload-file" data-fileId="',
+					file.id,
+					'" id="',
+					file.id,
+					'">',
+					'<span class="file-title" title="',
+					name,
+					'">',
+					name,
+					'</span>',
+					'<span class="error-message" title="',
+					error,
+					'">',
+					error,
+					'</span>',
+					getErrorListHTML(file),
+					'</li>',
+				].join('');
+			}
 
-			'<tpl if="values.messageListItems && (values.messageListItems.length > 0)">',
-			'<ul class="error-list-items">',
-			'<tpl for="messageListItems">',
-			'<li>{[ LString.escapeHTML(values.type) ]}: <strong>{[ LString.escapeHTML(values.name) ]}</strong>',
-			'<tpl if="info">',
-			'<span class="error-info"">({[ LString.escapeHTML(values.info) ]})</span>',
-			'</tpl>',
-			'</li>',
-			'</tpl>',
-			'</ul>',
-			'</tpl>',
-			'</li>',
-			'</tpl>',
+			return [
+				'<li class="alert alert-danger upload-error" data-fileId="',
+				file.id,
+				'" id="',
+				file.id,
+				'">',
+				'<div class="h4 upload-error-message">',
+				Lang.sub(config.strings.fileCannotBeSavedText, [name]),
+				'</div>',
+				'<span class="error-message" title="',
+				error,
+				'">',
+				error,
+				'</span>',
+				getErrorListHTML(file),
+				'</li>',
+			].join('');
+		}
 
-			'<tpl if="values.warningMessages && (values.warningMessages.length > 0)">',
-			'<li class="alert upload-error" data-fileId="{id}" id="{id}">',
-			'<span class="error-message" title="{[ LString.escapeHTML(values.error ? this.strings.warningFailureText : this.strings.warningText) ]}">{[ values.error ? this.strings.warningFailureText : this.strings.warningText ]}</span>',
+		function getFileWarningHTML(file, config) {
+			const warningText = file.error
+				? config.strings.warningFailureText
+				: config.strings.warningText;
 
-			'<ul class="error-list-items">',
-			'<tpl for="warningMessages">',
-			'<li>{[ LString.escapeHTML(values.type) ]} <strong>({size})</strong>:',
-			'<tpl if="info">',
-			'<span class="error-info"">{[ LString.escapeHTML(values.info) ]}</span>',
-			'</tpl>',
-			'</li>',
-			'</tpl>',
-			'</ul>',
-			'</li>',
-			'</tpl>',
-			'</tpl>',
-		];
+			return [
+				'<li class="alert upload-error" data-fileId="',
+				file.id,
+				'" id="',
+				file.id,
+				'">',
+				'<span class="error-message" title="',
+				LString.escapeHTML(warningText),
+				'">',
+				warningText,
+				'</span>',
+				'<ul class="error-list-items">',
+				file.warningMessages
+					.map((warningMessage) =>
+						[
+							'<li>',
+							LString.escapeHTML(warningMessage.type),
+							' <strong>(',
+							warningMessage.size,
+							')</strong>:',
+							warningMessage.info
+								? [
+										'<span class="error-info">',
+										LString.escapeHTML(warningMessage.info),
+										'</span>',
+									].join('')
+								: '',
+							'</li>',
+						].join('')
+					)
+					.join(''),
+				'</ul>',
+				'</li>',
+			].join('');
+		}
 
-		const TPL_UPLOAD = [
-			'<div class="upload-target" id="{$ns}uploader">',
-			'<div class="drag-drop-area" id="{$ns}uploaderContent">',
-			'<tpl if="this.uploaderType == \'html5\'">',
-			'<span class="drop-file-text">{[ this.dropFileText ]}<span class="small">{[ this.strings.orText ]}</span></span>',
-			'</tpl>',
+		function getFileListHTML(files, config) {
+			return files
+				.map((file) =>
+					[
+						file.error
+							? getFileErrorHTML(file, config)
+							: getFileHTML(file, config),
+						file.warningMessages && file.warningMessages.length
+							? getFileWarningHTML(file, config)
+							: '',
+					].join('')
+				)
+				.join('');
+		}
 
-			'<span class="select-files-container" id="{$ns}selectFilesButton">',
-			'<button class="btn btn-secondary" type="button">{[ this.selectFilesText ]}</button>',
-			'</span>',
-			'</div>',
-			'</div>',
-
-			'<div class="hide upload-list-info" id="{$ns}listInfo">',
-			'<div class="h4">{[ this.strings.uploadsCompleteText ]}</div>',
-			'</div>',
-
-			'<div class="alert alert-warning hide pending-files-info" role="alert">',
-			'<span class="alert-indicator">',
-			Liferay.Util.getLexiconIconTpl('warning'),
-			'</span>',
-			'<strong class="lead">{[ this.strings.warningTitle ]}</strong>{[ this.strings.pendingFileText ]}',
-			'</div>',
-
-			'<div class="clearfix hide manage-upload-target" id="{$ns}manageUploadTarget">',
-			'<tpl if="multipleFiles">',
-			'<div class="form-check select-files">',
-			'<input class="form-check-input select-all-files" id="{$ns}allRowIds" name="{$ns}allRowIds" type="checkbox" />',
-			'<label class="form-check-label" for="{$ns}allRowIds"> {[ this.strings.selectAllText ]}</label>',
-			'</div>',
-			'</tpl>',
-
-			'<a class="cancel-uploads hide lfr-button" href="javascript:void(0);">{[ this.cancelUploadsText ]}</a>',
-			'<a class="clear-uploads hide lfr-button" href="javascript:void(0);">{[ this.strings.clearRecentUploadsText ]}</a>',
-			'</div>',
-
-			'<div class="upload-list" id="{$ns}fileList">',
-			'<ul class="list-unstyled {[ this.multipleFiles ? "multiple-files" : "single-file" ]}" id="{$ns}fileListContent"></ul>',
-			'</div>',
-		];
+		function getUploadHTML(config) {
+			return [
+				'<div class="upload-target" id="',
+				config.$ns,
+				'uploader">',
+				'<div class="drag-drop-area" id="',
+				config.$ns,
+				'uploaderContent">',
+				config.uploaderType === 'html5'
+					? [
+							'<span class="drop-file-text">',
+							config.dropFileText,
+							'<span class="small">',
+							config.strings.orText,
+							'</span></span>',
+						].join('')
+					: '',
+				'<span class="select-files-container" id="',
+				config.$ns,
+				'selectFilesButton">',
+				'<button class="btn btn-secondary" type="button">',
+				config.selectFilesText,
+				'</button>',
+				'</span>',
+				'</div>',
+				'</div>',
+				'<div class="hide upload-list-info" id="',
+				config.$ns,
+				'listInfo">',
+				'<div class="h4">',
+				config.strings.uploadsCompleteText,
+				'</div>',
+				'</div>',
+				'<div class="alert alert-warning hide pending-files-info" role="alert">',
+				'<span class="alert-indicator">',
+				Liferay.Util.getLexiconIconTpl('warning'),
+				'</span>',
+				'<strong class="lead">',
+				config.strings.warningTitle,
+				'</strong>',
+				config.strings.pendingFileText,
+				'</div>',
+				'<div class="clearfix hide manage-upload-target" id="',
+				config.$ns,
+				'manageUploadTarget">',
+				config.multipleFiles
+					? [
+							'<div class="form-check select-files">',
+							'<input class="form-check-input select-all-files" id="',
+							config.$ns,
+							'allRowIds" name="',
+							config.$ns,
+							'allRowIds" type="checkbox" />',
+							'<label class="form-check-label" for="',
+							config.$ns,
+							'allRowIds"> ',
+							config.strings.selectAllText,
+							'</label>',
+							'</div>',
+						].join('')
+					: '',
+				'<a class="cancel-uploads hide lfr-button" href="javascript:void(0);">',
+				config.cancelUploadsText,
+				'</a>',
+				'<a class="clear-uploads hide lfr-button" href="javascript:void(0);">',
+				config.strings.clearRecentUploadsText,
+				'</a>',
+				'</div>',
+				'<div class="upload-list" id="',
+				config.$ns,
+				'fileList">',
+				'<ul class="list-unstyled ',
+				config.multipleFiles ? 'multiple-files' : 'single-file',
+				'" id="',
+				config.$ns,
+				'fileListContent"></ul>',
+				'</div>',
+			].join('');
+		}
 
 		const UPLOADER_TYPE = A.Uploader.TYPE || 'none';
 
@@ -436,7 +597,9 @@ AUI.add(
 							};
 						});
 
-						instance._fileListTPL.render(files, fileListContent);
+						fileListContent.setContent(
+							getFileListHTML(files, instance._templateConfig)
+						);
 					}
 					else if (instance._allRowIdsCheckbox) {
 						instance._allRowIdsCheckbox.attr('checked', true);
@@ -498,13 +661,16 @@ AUI.add(
 					const instance = this;
 
 					if (!json.deleted) {
-						const errorHTML = instance._fileListTPL.parse([
-							{
-								error: json.errorMessage,
-								id: li.attr('data-fileId'),
-								name: li.attr('data-fileName'),
-							},
-						]);
+						const errorHTML = getFileListHTML(
+							[
+								{
+									error: json.errorMessage,
+									id: li.attr('data-fileId'),
+									name: li.attr('data-fileName'),
+								},
+							],
+							instance._templateConfig
+						);
 
 						li.replace(errorHTML);
 					}
@@ -859,7 +1025,10 @@ AUI.add(
 						file.messageListItems = data.messageListItems;
 						file.warningMessages = data.warningMessages;
 
-						newLiNode = instance._fileListTPL.parse([file]);
+						newLiNode = getFileListHTML(
+							[file],
+							instance._templateConfig
+						);
 
 						if (li) {
 							li.placeBefore(newLiNode);
@@ -877,7 +1046,10 @@ AUI.add(
 								file.temp = true;
 								file.warningMessages = data.warningMessages;
 
-								newLiNode = instance._fileListTPL.parse([file]);
+								newLiNode = getFileListHTML(
+									[file],
+									instance._templateConfig
+								);
 
 								li.placeBefore(newLiNode);
 
@@ -890,7 +1062,10 @@ AUI.add(
 								file.title = data.title;
 
 								newLiNode = A.Node.create(
-									instance._fileListTPL.parse([file])
+									getFileListHTML(
+										[file],
+										instance._templateConfig
+									)
 								);
 
 								input = newLiNode.one('input');
@@ -1010,7 +1185,7 @@ AUI.add(
 					const multipleFiles = instance.get('multipleFiles');
 					const strings = instance.get(STRINGS);
 
-					const templateConfig = {
+					instance._templateConfig = {
 						$ns: instance.NS,
 						cancelUploadsText: multipleFiles
 							? strings.cancelUploadsText
@@ -1026,37 +1201,6 @@ AUI.add(
 						uploaderType: UPLOADER_TYPE,
 					};
 
-					instance._fileListTPL = new A.Template(
-						TPL_FILE_LIST,
-						templateConfig
-					);
-
-					// LPS-102399
-
-					if (A.UA.ie) {
-						instance._fileListTPL.tpls =
-							instance._fileListTPL.tpls.map((tpl) => {
-								if (tpl.tplFn) {
-									const tplBodyRegex =
-										/function anonymous\(values,parent\s*\) \{\s*(.*)\s*\}/;
-									const tplFn = tpl.tplFn.toString();
-
-									if (tplBodyRegex.test(tplFn)) {
-										const tplBody = tplBodyRegex
-											.exec(tplFn)[1]
-											.replace(/values/g, 'parts');
-
-										tpl.tplFn = new Function(
-											'parts, parent',
-											tplBody
-										);
-									}
-								}
-
-								return tpl;
-							});
-					}
-
 					instance._selectUploadedFileCheckboxId =
 						instance.ns('selectUploadedFile');
 
@@ -1065,12 +1209,9 @@ AUI.add(
 					instance._allRowIdsCheckboxSelector = idNS + 'allRowIds';
 					instance._fileListSelector = idNS + 'fileList';
 
-					const uploadFragment = new A.Template(
-						TPL_UPLOAD,
-						templateConfig
-					).render({
-						multipleFiles,
-					});
+					const uploadFragment = A.Node.create(
+						getUploadHTML(instance._templateConfig)
+					);
 
 					instance._allRowIdsCheckbox = uploadFragment.one(
 						instance._allRowIdsCheckboxSelector
@@ -1131,8 +1272,10 @@ AUI.add(
 					const fileListBuffer = instance._fileListBuffer;
 					const fileListContent = instance._fileListContent;
 
-					const fileListHTML =
-						instance._fileListTPL.parse(fileListBuffer);
+					const fileListHTML = getFileListHTML(
+						fileListBuffer,
+						instance._templateConfig
+					);
 
 					const firstLi = fileListContent.one('li.upload-complete');
 
@@ -1535,7 +1678,7 @@ AUI.add(
 	'',
 	{
 		requires: [
-			'aui-template-deprecated',
+			'aui-component',
 			'collection',
 			'liferay-portlet-base',
 			'uploader',

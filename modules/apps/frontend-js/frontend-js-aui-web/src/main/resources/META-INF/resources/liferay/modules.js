@@ -85,7 +85,7 @@
 					'liferay-upload': {
 						path: 'upload.js',
 						requires: [
-							'aui-template-deprecated',
+							'aui-component',
 							'collection',
 							'liferay-portlet-base',
 							'uploader',
