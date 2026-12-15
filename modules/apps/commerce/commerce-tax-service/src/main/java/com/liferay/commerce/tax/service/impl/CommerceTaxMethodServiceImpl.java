@@ -7,6 +7,7 @@ package com.liferay.commerce.tax.service.impl;
 
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
+import com.liferay.commerce.tax.exception.NoSuchTaxMethodException;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.base.CommerceTaxMethodServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
@@ -153,7 +154,17 @@ public class CommerceTaxMethodServiceImpl
 			CommerceTaxMethod commerceTaxMethod)
 		throws PortalException {
 
-		_checkCommerceChannel(commerceTaxMethod.getGroupId());
+		CommerceTaxMethod persistedCommerceTaxMethod =
+			commerceTaxMethodPersistence.findByPrimaryKey(
+				commerceTaxMethod.getCommerceTaxMethodId());
+
+		_checkCommerceChannel(persistedCommerceTaxMethod.getGroupId());
+
+		if (commerceTaxMethod.getGroupId() !=
+				persistedCommerceTaxMethod.getGroupId()) {
+
+			throw new NoSuchTaxMethodException();
+		}
 
 		return commerceTaxMethodLocalService.updateCommerceTaxMethod(
 			commerceTaxMethod);
