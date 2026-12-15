@@ -20,10 +20,16 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -79,6 +85,13 @@ public class FragmentEntryLinkServiceTest {
 		_testGetFragmentEntryLinkByExternalReferenceCode();
 		_testGetFragmentEntryLinkByExternalReferenceCodeWithoutLayoutViewPermission();
 		_testGetFragmentEntryLinkByExternalReferenceCodeWithoutViewPermission();
+	}
+
+	@Test
+	@TestInfo("LPD-121765")
+	public void testUpdateDeleted() throws Exception {
+		_testUpdateDeleted();
+		_testUpdateDeletedWithUpdateLayoutContentPermission();
 	}
 
 	@Test
@@ -378,11 +391,67 @@ public class FragmentEntryLinkServiceTest {
 		}
 	}
 
+	private void _testUpdateDeleted() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		FragmentEntry fragmentEntry = _addFragmentEntry(group);
+		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
+
+		FragmentEntryLink fragmentEntryLink =
+			FragmentTestUtil.addFragmentEntryLink(
+				fragmentEntry, layout.getPlid());
+
+		fragmentEntryLink = _fragmentEntryLinkService.updateDeleted(
+			fragmentEntryLink.getFragmentEntryLinkId(), true);
+
+		Assert.assertTrue(fragmentEntryLink.isDeleted());
+	}
+
+	private void _testUpdateDeletedWithUpdateLayoutContentPermission()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		FragmentEntry fragmentEntry = _addFragmentEntry(group);
+		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
+
+		FragmentEntryLink fragmentEntryLink =
+			FragmentTestUtil.addFragmentEntryLink(
+				fragmentEntry, layout.getPlid());
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			layout.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE_LAYOUT_CONTENT, ActionKeys.VIEW});
+
+		User user = UserTestUtil.addUser();
+
+		_roleLocalService.addUserRole(user.getUserId(), role);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _fragmentEntryLinkService.updateDeleted(
+					fragmentEntryLink.getFragmentEntryLinkId(), true));
+		}
+	}
+
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 
 	@Inject
 	private FragmentEntryLinkService _fragmentEntryLinkService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
