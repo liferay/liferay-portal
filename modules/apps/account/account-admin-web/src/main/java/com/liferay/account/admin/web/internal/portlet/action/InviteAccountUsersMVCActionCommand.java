@@ -76,10 +76,9 @@ public class InviteAccountUsersMVCActionCommand
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
 		try {
-			long accountEntryId = ParamUtil.getLong(
-				actionRequest, "accountEntryId");
-
-			_accountEntryLocalService.getAccountEntry(accountEntryId);
+			AccountEntry accountEntry =
+				_accountEntryLocalService.getAccountEntry(
+					ParamUtil.getLong(actionRequest, "accountEntryId"));
 
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
@@ -97,7 +96,7 @@ public class InviteAccountUsersMVCActionCommand
 					actionRequest, "emailAddresses" + index);
 
 				_inviteUsers(
-					accountEntryId, accountRoleIds, emailAddresses,
+					accountEntry, accountRoleIds, emailAddresses,
 					themeDisplay.getScopeGroupId(),
 					PrefsParamUtil.getString(
 						actionRequest.getPreferences(), actionRequest,
@@ -173,9 +172,10 @@ public class InviteAccountUsersMVCActionCommand
 	}
 
 	private void _inviteUsers(
-			long accountEntryId, long[] accountRoleIds, String[] emailAddresses,
-			long groupId, String notificationTemplateExternalReferenceCode,
-			User user, ServiceContext serviceContext)
+			AccountEntry accountEntry, long[] accountRoleIds,
+			String[] emailAddresses, long groupId,
+			String notificationTemplateExternalReferenceCode, User user,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		for (String emailAddress : emailAddresses) {
@@ -191,11 +191,11 @@ public class InviteAccountUsersMVCActionCommand
 
 				Ticket ticket =
 					_accountEntryUserRelService.addUserInvitationTicket(
-						accountEntryId, accountRoleIds, emailAddress, user,
-						serviceContext);
+						accountEntry.getAccountEntryId(), accountRoleIds,
+						emailAddress, user, serviceContext);
 
 				_sendNotification(
-					accountEntryId,
+					accountEntry,
 					_getCallbackURL(
 						user.getCompanyId(), groupId, ticket.getKey(),
 						serviceContext),
@@ -204,14 +204,14 @@ public class InviteAccountUsersMVCActionCommand
 			}
 			else {
 				_accountEntryUserRelService.inviteUser(
-					accountEntryId, accountRoleIds, emailAddress, user,
-					serviceContext);
+					accountEntry.getAccountEntryId(), accountRoleIds,
+					emailAddress, user, serviceContext);
 			}
 		}
 	}
 
 	private void _sendNotification(
-			long accountEntryId, String callbackURL, String emailAddress,
+			AccountEntry accountEntry, String callbackURL, String emailAddress,
 			String notificationTemplateExternalReferenceCode, User user)
 		throws PortalException {
 
@@ -227,9 +227,6 @@ public class InviteAccountUsersMVCActionCommand
 					"code " + notificationTemplateExternalReferenceCode);
 		}
 
-		AccountEntry accountEntry = _accountEntryLocalService.getAccountEntry(
-			accountEntryId);
-
 		NotificationType notificationType =
 			_notificationTypeServiceTracker.getNotificationType(
 				notificationTemplate.getType());
@@ -239,7 +236,7 @@ public class InviteAccountUsersMVCActionCommand
 			).className(
 				AccountEntry.class.getName()
 			).classPK(
-				accountEntryId
+				accountEntry.getAccountEntryId()
 			).companyId(
 				user.getCompanyId()
 			).notificationTemplate(
