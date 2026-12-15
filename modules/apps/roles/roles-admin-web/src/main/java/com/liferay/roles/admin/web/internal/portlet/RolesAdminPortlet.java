@@ -364,20 +364,26 @@ public class RolesAdminPortlet extends MVCPortlet {
 
 		long[] addSegmentsEntryIds = StringUtil.split(
 			ParamUtil.getString(actionRequest, "addSegmentsEntryIds"), 0L);
+		long[] removeSegmentsEntryIds = StringUtil.split(
+			ParamUtil.getString(actionRequest, "removeSegmentsEntryIds"), 0L);
 
-		if (ArrayUtil.isNotEmpty(addSegmentsEntryIds)) {
+		if (ArrayUtil.isNotEmpty(addSegmentsEntryIds) ||
+			ArrayUtil.isNotEmpty(removeSegmentsEntryIds)) {
+
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
+			RolePermissionUtil.check(
+				themeDisplay.getPermissionChecker(), roleId,
+				ActionKeys.ASSIGN_MEMBERS);
+
 			for (long segmentsEntryId : addSegmentsEntryIds) {
 				_segmentsEntryRoleLocalService.addSegmentsEntryRole(
 					segmentsEntryId, roleId,
 					ServiceContextFactory.getInstance(
 						Role.class.getName(), actionRequest));
 			}
-		}
 
-		long[] removeSegmentsEntryIds = StringUtil.split(
-			ParamUtil.getString(actionRequest, "removeSegmentsEntryIds"), 0L);
-
-		if (ArrayUtil.isNotEmpty(removeSegmentsEntryIds)) {
 			for (long segmentsEntryId : removeSegmentsEntryIds) {
 				_segmentsEntryRoleLocalService.deleteSegmentsEntryRole(
 					segmentsEntryId, roleId);
