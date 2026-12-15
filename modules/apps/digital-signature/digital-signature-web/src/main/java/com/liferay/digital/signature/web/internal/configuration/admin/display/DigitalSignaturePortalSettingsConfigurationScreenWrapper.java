@@ -96,8 +96,7 @@ public class DigitalSignaturePortalSettingsConfigurationScreenWrapper
 				DigitalSignatureConfiguration.class.getName(),
 				DigitalSignatureConfigurationUtil.
 					getDigitalSignatureConfiguration(
-						themeDisplay.getCompanyId(),
-						themeDisplay.getSiteGroupId()));
+						themeDisplay.getCompanyId(), 0));
 		}
 
 	}
