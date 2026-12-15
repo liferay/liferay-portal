@@ -7,6 +7,11 @@ package com.liferay.segments.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -22,6 +27,7 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
@@ -40,6 +46,9 @@ public class GetSegmentsFieldValueNameMVCResourceCommandTest {
 			_getSegmentsFieldValueNameMVCResourceCommand,
 			"_segmentsFieldCustomizerRegistry",
 			_segmentsFieldCustomizerRegistry);
+		ReflectionTestUtil.setFieldValue(
+			_getSegmentsFieldValueNameMVCResourceCommand, "_userLocalService",
+			_userLocalService);
 	}
 
 	@Test
@@ -61,13 +70,25 @@ public class GetSegmentsFieldValueNameMVCResourceCommandTest {
 		JSONObject jsonObject =
 			_getSegmentsFieldValueNameMVCResourceCommand.
 				getFieldValueNameJSONObject(
-					entityName, fieldName, fieldValue, locale);
+					RandomTestUtil.randomLong(), entityName, fieldName,
+					fieldValue, locale, RandomTestUtil.randomLong());
 
 		JSONObject expectedJSONObject = JSONUtil.put(
 			"fieldValueName", fieldValueName);
 
 		Assert.assertEquals(
 			expectedJSONObject.toString(), jsonObject.toString());
+
+		long companyId = RandomTestUtil.randomLong();
+
+		_testGetFieldValueNameJSONObjectWithUser(
+			companyId, false, false, companyId, false);
+		_testGetFieldValueNameJSONObjectWithUser(
+			companyId, false, true, companyId, true);
+		_testGetFieldValueNameJSONObjectWithUser(
+			companyId, true, false, RandomTestUtil.randomLong(), true);
+		_testGetFieldValueNameJSONObjectWithUser(
+			companyId, true, true, companyId, false);
 	}
 
 	@Test
@@ -86,8 +107,9 @@ public class GetSegmentsFieldValueNameMVCResourceCommandTest {
 		JSONObject jsonObject =
 			_getSegmentsFieldValueNameMVCResourceCommand.
 				getFieldValueNameJSONObject(
-					entityName, fieldName, RandomTestUtil.randomString(),
-					LocaleUtil.getDefault());
+					RandomTestUtil.randomLong(), entityName, fieldName,
+					RandomTestUtil.randomString(), LocaleUtil.getDefault(),
+					RandomTestUtil.randomLong());
 
 		Assert.assertEquals("{}", jsonObject.toString());
 	}
@@ -109,11 +131,92 @@ public class GetSegmentsFieldValueNameMVCResourceCommandTest {
 		return segmentsFieldCustomizer;
 	}
 
+	private void _testGetFieldValueNameJSONObjectWithUser(
+		long companyId, boolean groupUser, boolean resolved, long userCompanyId,
+		boolean viewPermission) {
+
+		User user = Mockito.mock(User.class);
+
+		Mockito.when(
+			user.getCompanyId()
+		).thenReturn(
+			userCompanyId
+		);
+
+		long userId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			user.getUserId()
+		).thenReturn(
+			userId
+		);
+
+		String fieldValue = RandomTestUtil.randomString();
+		String fieldValueName = RandomTestUtil.randomString();
+		Locale locale = LocaleUtil.getDefault();
+
+		SegmentsFieldCustomizer segmentsFieldCustomizer =
+			_createSegmentsFieldCustomizer(fieldValue, fieldValueName, locale);
+
+		Mockito.when(
+			segmentsFieldCustomizer.getClassedModel(fieldValue)
+		).thenReturn(
+			user
+		);
+
+		String entityName = RandomTestUtil.randomString();
+		String fieldName = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_segmentsFieldCustomizerRegistry.getSegmentsFieldCustomizer(
+				entityName, fieldName)
+		).thenReturn(
+			segmentsFieldCustomizer
+		);
+
+		long scopeGroupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_userLocalService.hasGroupUser(scopeGroupId, userId)
+		).thenReturn(
+			groupUser
+		);
+
+		try (MockedStatic<UserPermissionUtil> userPermissionUtilMockedStatic =
+				Mockito.mockStatic(UserPermissionUtil.class)) {
+
+			userPermissionUtilMockedStatic.when(
+				() -> UserPermissionUtil.contains(
+					PermissionThreadLocal.getPermissionChecker(), userId,
+					ActionKeys.VIEW)
+			).thenReturn(
+				viewPermission
+			);
+
+			JSONObject jsonObject =
+				_getSegmentsFieldValueNameMVCResourceCommand.
+					getFieldValueNameJSONObject(
+						companyId, entityName, fieldName, fieldValue, locale,
+						scopeGroupId);
+
+			if (resolved) {
+				Assert.assertEquals(
+					fieldValueName, jsonObject.getString("fieldValueName"));
+			}
+			else {
+				Assert.assertEquals(
+					fieldValue, jsonObject.getString("fieldValueName"));
+			}
+		}
+	}
+
 	private final GetSegmentsFieldValueNameMVCResourceCommand
 		_getSegmentsFieldValueNameMVCResourceCommand =
 			new GetSegmentsFieldValueNameMVCResourceCommand();
 	private final SegmentsFieldCustomizerRegistry
 		_segmentsFieldCustomizerRegistry = Mockito.mock(
 			SegmentsFieldCustomizerRegistry.class);
+	private final UserLocalService _userLocalService = Mockito.mock(
+		UserLocalService.class);
 
 }

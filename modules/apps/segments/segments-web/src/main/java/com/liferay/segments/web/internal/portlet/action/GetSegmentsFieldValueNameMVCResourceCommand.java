@@ -7,11 +7,20 @@ package com.liferay.segments.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.ClassedModel;
+import com.liferay.portal.kernel.model.ShardedModel;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.constants.SegmentsPortletKeys;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizerRegistry;
@@ -43,25 +52,34 @@ public class GetSegmentsFieldValueNameMVCResourceCommand
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
+		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
 			getFieldValueNameJSONObject(
+				themeDisplay.getCompanyId(),
 				ParamUtil.getString(resourceRequest, "entityName"),
 				ParamUtil.getString(resourceRequest, "fieldName"),
 				ParamUtil.getString(resourceRequest, "fieldValue"),
-				_portal.getLocale(resourceRequest)));
+				_portal.getLocale(resourceRequest),
+				themeDisplay.getScopeGroupId()));
 	}
 
 	protected JSONObject getFieldValueNameJSONObject(
-		String entityName, String fieldName, String fieldValue, Locale locale) {
+		long companyId, String entityName, String fieldName, String fieldValue,
+		Locale locale, long scopeGroupId) {
 
 		return JSONUtil.put(
 			"fieldValueName",
-			_getFieldValueName(entityName, fieldName, fieldValue, locale));
+			_getFieldValueName(
+				companyId, entityName, fieldName, fieldValue, locale,
+				scopeGroupId));
 	}
 
 	private String _getFieldValueName(
-		String entityName, String fieldName, String fieldValue, Locale locale) {
+		long companyId, String entityName, String fieldName, String fieldValue,
+		Locale locale, long scopeGroupId) {
 
 		SegmentsFieldCustomizer segmentsFieldCustomizer =
 			_segmentsFieldCustomizerRegistry.getSegmentsFieldCustomizer(
@@ -71,7 +89,41 @@ public class GetSegmentsFieldValueNameMVCResourceCommand
 			return null;
 		}
 
+		if (!_hasViewPermission(
+				segmentsFieldCustomizer.getClassedModel(fieldValue), companyId,
+				scopeGroupId)) {
+
+			return fieldValue;
+		}
+
 		return segmentsFieldCustomizer.getFieldValueName(fieldValue, locale);
+	}
+
+	private boolean _hasViewPermission(
+		ClassedModel classedModel, long companyId, long scopeGroupId) {
+
+		if (classedModel instanceof ShardedModel) {
+			ShardedModel shardedModel = (ShardedModel)classedModel;
+
+			if (shardedModel.getCompanyId() != companyId) {
+				return false;
+			}
+		}
+
+		if (classedModel instanceof User) {
+			User user = (User)classedModel;
+
+			if (!UserPermissionUtil.contains(
+					PermissionThreadLocal.getPermissionChecker(),
+					user.getUserId(), ActionKeys.VIEW) &&
+				!_userLocalService.hasGroupUser(
+					scopeGroupId, user.getUserId())) {
+
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	@Reference
@@ -79,5 +131,8 @@ public class GetSegmentsFieldValueNameMVCResourceCommand
 
 	@Reference
 	private SegmentsFieldCustomizerRegistry _segmentsFieldCustomizerRegistry;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
