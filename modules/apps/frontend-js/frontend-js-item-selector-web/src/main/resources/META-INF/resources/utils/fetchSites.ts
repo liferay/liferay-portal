@@ -33,7 +33,7 @@ async function doFetchSites(): Promise<Site[]> {
 			).getCompanyGroupId()
 		);
 
-		const [sitesResponse, assetLibrariesResponse] = await Promise.all([
+		const [sitesResult, assetLibrariesResult] = await Promise.allSettled([
 			fetch(
 				'/o/headless-admin-user/v1.0/my-user-account/sites?pageSize=200'
 			),
@@ -44,13 +44,15 @@ async function doFetchSites(): Promise<Site[]> {
 			),
 		]);
 
-		const sitesData: Record<string, unknown> | null = sitesResponse.ok
-			? await sitesResponse.json()
-			: null;
+		const sitesData: Record<string, unknown> | null =
+			sitesResult.status === 'fulfilled' && sitesResult.value.ok
+				? await sitesResult.value.json()
+				: null;
 
 		const assetLibrariesData: Record<string, unknown> | null =
-			assetLibrariesResponse.ok
-				? await assetLibrariesResponse.json()
+			assetLibrariesResult.status === 'fulfilled' &&
+			assetLibrariesResult.value.ok
+				? await assetLibrariesResult.value.json()
 				: null;
 
 		const sites = (sitesData?.items ?? []) as SiteResponse[];
