@@ -47,7 +47,7 @@ ViewPrpKBArticlesDisplayContext viewPrpKBArticlesDisplayContext = new ViewPrpKBA
 				name="author"
 				orderable="<%= true %>"
 				orderableProperty="userName"
-				property="userName"
+				value="<%= HtmlUtil.escape(assetEntry.getUserName()) %>"
 			/>
 		</c:if>
 
