@@ -1,5 +1,5 @@
 {
-	"@generated": "ed8bb6ff174f2030bd66aba43603c724c66e1b70",
+	"@generated": "595bde208fa73c079f179247cf717fb0b20b251a",
 	"@readonly": "** AUTO-GENERATED: DO NOT EDIT **",
 	"compilerOptions": {
 		"allowSyntheticDefaultImports": true,
@@ -32,7 +32,7 @@
 		"sourceMap": false,
 		"strict": true,
 		"target": "esnext",
-		"tsBuildInfoFile": "../../../../../../../../.tsc/buildinfo/layout-markdown-web.tsbuildinfo",
+		"tsBuildInfoFile": "../../../../../../../../.tsc/buildinfo/@liferay/layout-markdown-web.tsbuildinfo",
 		"typeRoots": [
 			"../../../../../../../../node_modules/@types"
 		]
