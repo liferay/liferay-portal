@@ -33,6 +33,10 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 			String twitterSn, String jobTitle)
 		throws PortalException {
 
+		if (userId != getUserId()) {
+			throw new PrincipalException();
+		}
+
 		String actionId = ActionKeys.UPDATE;
 
 		if (Objects.equals(
@@ -65,7 +69,13 @@ public class ContactServiceImpl extends ContactServiceBaseImpl {
 	}
 
 	@Override
-	public int getCompanyContactsCount(long companyId) {
+	public int getCompanyContactsCount(long companyId) throws PortalException {
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if (!permissionChecker.isCompanyAdmin(companyId)) {
+			throw new PrincipalException.MustBeOmniadmin(permissionChecker);
+		}
+
 		return contactPersistence.countByCompanyId(companyId);
 	}
 
