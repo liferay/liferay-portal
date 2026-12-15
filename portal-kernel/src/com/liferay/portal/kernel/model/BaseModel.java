@@ -35,6 +35,7 @@ public interface BaseModel<T>
 
 	public T cloneWithOriginalValues();
 
+	@TemplateRestricted
 	public default void copyCacheFields(T source) {
 	}
 
@@ -45,6 +46,7 @@ public interface BaseModel<T>
 		return Collections.emptyMap();
 	}
 
+	@TemplateRestricted
 	public default Map<String, BiConsumer<T, Object>>
 		getAttributeSetterBiConsumers() {
 
@@ -57,6 +59,7 @@ public interface BaseModel<T>
 	 * @return the expando bridge for this model instance
 	 */
 	@Override
+	@TemplateRestricted
 	public ExpandoBridge getExpandoBridge();
 
 	@TemplateRestricted
