@@ -57,7 +57,7 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 			ParamUtil.getLong(httpServletRequest, "displayStyleGroupId")
 		).put(
 			"limitResultCountAccuracy",
-			_isLimitResultCountAccuracy(httpServletRequest)
+			() -> _getLimitResultCountAccuracy(httpServletRequest)
 		).put(
 			"maximumSearchDepth", _getMaximumSearchDepth(httpServletRequest)
 		).build();
@@ -77,6 +77,23 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 			httpServletRequest, httpServletResponse,
 			"/search/results/portlet_instance_configuration.jsp",
 			_servletContext);
+	}
+
+	private Boolean _getLimitResultCountAccuracy(
+		HttpServletRequest httpServletRequest) {
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-98858")) {
+
+			return null;
+		}
+
+		return ParamUtil.getBoolean(
+			httpServletRequest, "limitResultCountAccuracy");
 	}
 
 	private int _getMaximumSearchDepth(HttpServletRequest httpServletRequest) {
@@ -114,29 +131,6 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 		catch (ConfigurationException configurationException) {
 			throw new RuntimeException(configurationException);
 		}
-	}
-
-	private boolean _isLimitResultCountAccuracy(
-		HttpServletRequest httpServletRequest) {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-98858")) {
-
-			SearchResultsPortletInstanceConfiguration
-				searchResultsPortletInstanceConfiguration =
-					_getSearchResultsPortletInstanceConfiguration(
-						httpServletRequest);
-
-			return searchResultsPortletInstanceConfiguration.
-				limitResultCountAccuracy();
-		}
-
-		return ParamUtil.getBoolean(
-			httpServletRequest, "limitResultCountAccuracy");
 	}
 
 	@Reference
