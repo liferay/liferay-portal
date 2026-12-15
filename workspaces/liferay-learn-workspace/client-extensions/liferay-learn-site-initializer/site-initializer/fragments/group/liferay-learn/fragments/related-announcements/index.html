@@ -1,6 +1,4 @@
-[#assign assetEntry = (request.getAttribute("LIFERAY_SHARED_LAYOUT_ASSET_ENTRY"))! /]
-
-[#assign learnAnnouncementId = assetEntry.classPK!/]
+[#assign learnAnnouncementId = (layoutAssetEntry.classPK)!/]
 
 [#assign learnAnnouncement = restClient.get("/c/p2s3learnannouncements/${learnAnnouncementId}") /]
 
