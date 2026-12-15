@@ -70,12 +70,6 @@ public class ProjectFaroControllerTest {
 	@Before
 	public void setUp() {
 		ReflectionTestUtils.setField(
-			_projectFaroController, "_faroProjectLocalService",
-			_faroProjectLocalService);
-		ReflectionTestUtils.setField(
-			_projectFaroController, "faroProjectLocalService",
-			_faroProjectLocalService);
-		ReflectionTestUtils.setField(
 			_projectFaroController, "_faroProjectUsageLocalService",
 			_faroProjectUsageLocalService);
 		ReflectionTestUtils.setField(
@@ -90,6 +84,9 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "cerebroEngineClient",
 			_cerebroEngineClient);
+		ReflectionTestUtils.setField(
+			_projectFaroController, "faroProjectLocalService",
+			_faroProjectLocalService);
 	}
 
 	@After
