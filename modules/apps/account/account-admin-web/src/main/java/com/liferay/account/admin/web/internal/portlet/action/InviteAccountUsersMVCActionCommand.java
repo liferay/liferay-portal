@@ -223,8 +223,8 @@ public class InviteAccountUsersMVCActionCommand
 
 		if (notificationTemplate == null) {
 			throw new NoSuchNotificationTemplateException(
-				"No notification template found with external reference code " +
-					notificationTemplateExternalReferenceCode);
+				"No notification template was found with external reference " +
+					"code " + notificationTemplateExternalReferenceCode);
 		}
 
 		AccountEntry accountEntry = _accountEntryLocalService.getAccountEntry(
