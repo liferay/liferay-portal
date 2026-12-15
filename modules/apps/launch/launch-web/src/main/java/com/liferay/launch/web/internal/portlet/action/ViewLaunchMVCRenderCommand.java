@@ -7,12 +7,20 @@ package com.liferay.launch.web.internal.portlet.action;
 
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
+import com.liferay.launch.set.permission.LaunchSetPermission;
 import com.liferay.launch.web.internal.constants.LaunchPortletKeys;
 import com.liferay.launch.web.internal.constants.LaunchWebKeys;
 import com.liferay.launch.web.internal.display.context.ViewLaunchDisplayContext;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.servlet.SessionMessages;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
@@ -38,6 +46,25 @@ public class ViewLaunchMVCRenderCommand implements MVCRenderCommand {
 	public String render(
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
+		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if (!_launchSetPermission.contains(
+				themeDisplay.getPermissionChecker(),
+				ParamUtil.getLong(renderRequest, "launchSetId"),
+				ActionKeys.VIEW)) {
+
+			SessionErrors.add(
+				renderRequest, PrincipalException.MustHavePermission.class);
+
+			SessionMessages.add(
+				renderRequest,
+				_portal.getPortletId(renderRequest) +
+					SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_ERROR_MESSAGE);
+
+			return "/error.jsp";
+		}
+
 		HttpServletRequest httpServletRequest = _portal.getHttpServletRequest(
 			renderRequest);
 
@@ -59,6 +86,9 @@ public class ViewLaunchMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private LaunchEntryManagerRegistry _launchEntryManagerRegistry;
+
+	@Reference
+	private LaunchSetPermission _launchSetPermission;
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
