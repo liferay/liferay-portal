@@ -75,18 +75,19 @@ public class DocumentHTMLProcessor {
 	}
 
 	private static final String _DOCUMENTS_REGEX =
-		"(<img .*?src=\"\\/(documents\\/\\d+)\\/[^\\s]+)(\"[^&]+)";
+		"(<img .*?src=\"\\/(documents\\/\\d+)\\/[^\\s\"]+)(\"[^&]+)";
 
 	private static final String _IMAGE_REGEX =
-		"(<img .*?src=\"\\/(image)\\/[^\\s]+)(\"[^&]+)";
+		"(<img .*?src=\"\\/(image)\\/[^\\s\"]+)(\"[^&]+)";
 
 	private static final String _PORTLET_FILE_ENTRY_REGEX =
-		"(<img .*?src=\"\\/(documents\\/portlet_file_entry)\\/[^&]+)(\"[^&]+)";
+		"(<img .*?src=\"\\/(documents\\/portlet_file_entry)\\/[^&\"]+)" +
+			"(\"[^&]+)";
 
 	private static final String _WIKI_PAGE_ATTACHMENT_REGEX =
-		"(<img ([^=]*(?<!src)=\\\"[^\\\"]+\\\")*[^=]*)((?<= src)=\\\"[^\\/]*(" +
-			"\\/(?!c/wiki/get_page_attachment)[^\\/]*)*(\\/(?=" +
-				"c/wiki/get_page_attachment))[^&]+)([^>]+>)";
+		"(<img ([^=]*(?<!src)=\\\"[^\\\"]+\\\")*[^=]*)((?<= src)=\\\"(" +
+			"\\/(?!c/wiki/get_page_attachment)[^&\\/\"\\s\\\\]+)*(\\/(?=" +
+				"c/wiki/get_page_attachment))[^&\"]+)([^>]+>)";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DocumentHTMLProcessor.class);
