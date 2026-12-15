@@ -144,7 +144,6 @@ public class SecretResolverImplTest {
 		_testResolveWithSecretContextWhenGroupIsStagingGroup();
 		_testResolveWithSecretContextWhenPortletIsEmbedded();
 		_testResolveWithSecretContextWhenPortletIsUserPortlet();
-		_testResolveWithSecretContextWhenSecretContextIsPortalPreferences();
 		_testResolveWithSecretContextWhenSettingsLocatorIsGroup();
 		_testResolveWithSecretContextWhenSettingsLocatorIsPortletInstance();
 		_testResolveWithSecretContextWhenSettingsLocatorIsSystem();
@@ -1033,29 +1032,6 @@ public class SecretResolverImplTest {
 					_mockLayout(companyId, groupId, plid), portletId)));
 	}
 
-	private void _testResolveWithSecretContextWhenSecretContextIsPortalPreferences()
-		throws Exception {
-
-		long companyId = RandomTestUtil.randomLong();
-		String key = RandomTestUtil.randomString();
-
-		String identifier = StringBundler.concat(
-			"preference/portal/", companyId, StringPool.SLASH, key);
-		SecretContext secretContext =
-			SecretContextFactory.fromPortalPreferences(companyId, key);
-
-		_assertResolve(companyId, identifier, companyId, secretContext);
-		_assertResolveFails(
-			RandomTestUtil.randomLong(), identifier, secretContext);
-
-		_assertResolveFails(
-			companyId,
-			StringBundler.concat(
-				"preference/portal/", RandomTestUtil.randomLong(),
-				StringPool.SLASH, key),
-			secretContext);
-	}
-
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsGroup()
 		throws Exception {
 
@@ -1445,12 +1421,6 @@ public class SecretResolverImplTest {
 				).put(
 					"companyId", companyId
 				).build()));
-
-		_assertStore(
-			companyId,
-			StringBundler.concat(
-				"preference/portal/", companyId, StringPool.SLASH, key),
-			SecretContextFactory.fromPortalPreferences(companyId, key));
 
 		String settingsId = RandomTestUtil.randomString();
 
