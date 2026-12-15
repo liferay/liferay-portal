@@ -131,17 +131,18 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 	public void testIsEnabled() throws Exception {
 		Assert.assertFalse(
 			AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-				_getAIHubClient(false), TestPropsValues.getCompanyId()));
+				(AIHubClient)ProxyUtil.newProxyInstance(
+					AIHubClient.class.getClassLoader(),
+					new Class<?>[] {AIHubClient.class},
+					(proxy, method, args) -> false),
+				TestPropsValues.getCompanyId()));
 		Assert.assertTrue(
 			AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-				_getAIHubClient(true), TestPropsValues.getCompanyId()));
-	}
-
-	private AIHubClient _getAIHubClient(boolean configured) {
-		return (AIHubClient)ProxyUtil.newProxyInstance(
-			AIHubClient.class.getClassLoader(),
-			new Class<?>[] {AIHubClient.class},
-			(proxy, method, args) -> configured);
+				(AIHubClient)ProxyUtil.newProxyInstance(
+					AIHubClient.class.getClassLoader(),
+					new Class<?>[] {AIHubClient.class},
+					(proxy, method, args) -> true),
+				TestPropsValues.getCompanyId()));
 	}
 
 	@Inject
