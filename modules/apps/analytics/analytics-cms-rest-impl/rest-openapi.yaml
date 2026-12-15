@@ -39,6 +39,31 @@ components:
                 totalValue:
                     format: double
                     type: number
+        IndividualSegment:
+            properties:
+                channelId:
+                    type: string
+                dateCreated:
+                    format: date-time
+                    type: string
+                dateModified:
+                    format: date-time
+                    type: string
+                filter:
+                    type: string
+                id:
+                    type: string
+                individualCount:
+                    format: int64
+                    type: integer
+                name:
+                    type: string
+                segmentCategory:
+                    type: string
+                segmentType:
+                    type: string
+                status:
+                    type: string
         InventoryAnalysis:
             properties:
                 inventoryAnalysisItems:
