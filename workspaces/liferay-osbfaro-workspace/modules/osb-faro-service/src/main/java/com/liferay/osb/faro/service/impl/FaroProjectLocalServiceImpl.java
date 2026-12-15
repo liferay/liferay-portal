@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.DateUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -448,7 +449,7 @@ public class FaroProjectLocalServiceImpl
 				EmailUtil.getLiferayIconURL(),
 				_language.format(
 					resourceBundle, "your-workspace-x-is-ready",
-					faroProject.getName()),
+					HtmlUtil.escape(faroProject.getName())),
 				_language.format(
 					resourceBundle,
 					"sign-in-with-your-existing-liferay-username-and-" +
@@ -457,7 +458,7 @@ public class FaroProjectLocalServiceImpl
 						"<a style=\"color: #0b5fff; text-decoration: none;\" " +
 							"href=\"https://login.liferay.com/signin" +
 								"/register\" target=\"_blank\">",
-						"</a>", faroUser.getEmailAddress()
+						"</a>", HtmlUtil.escape(faroUser.getEmailAddress())
 					}),
 				_language.get(resourceBundle, "getting-started"),
 				_language.get(

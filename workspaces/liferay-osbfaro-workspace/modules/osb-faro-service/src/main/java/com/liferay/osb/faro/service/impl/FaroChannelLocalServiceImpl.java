@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.DateUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -310,7 +311,8 @@ public class FaroChannelLocalServiceImpl
 						"you-have-been-added-as-a-team-x-on-the-liferay-data-" +
 							"platform-x-workspace-property-by-x"),
 					new String[] {
-						roleName, faroChannel.getName(), user.getEmailAddress()
+						roleName, HtmlUtil.escape(faroChannel.getName()),
+						HtmlUtil.escape(user.getEmailAddress())
 					}),
 				_language.get(
 					resourceBundle,

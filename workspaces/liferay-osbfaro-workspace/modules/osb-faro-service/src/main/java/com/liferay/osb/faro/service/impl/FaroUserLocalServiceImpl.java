@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.DateUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -388,7 +389,7 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 						"<a style=\"color: #0b5fff; text-decoration: none;\" " +
 							"href=\"https://login.liferay.com/signin" +
 								"/register\" target=\"_blank\">",
-						"</a>", faroUser.getEmailAddress()
+						"</a>", HtmlUtil.escape(faroUser.getEmailAddress())
 					}),
 				String.valueOf(DateUtil.getYear(new Date()))
 			});
@@ -448,10 +449,11 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 						"x-has-requested-to-join-the-liferay-data-platform-x-" +
 							"workspace"),
 					new String[] {
-						StringBundler.concat(
-							senderUser.getFullName(), "(",
-							senderUser.getEmailAddress(), ")"),
-						faroProject.getName()
+						HtmlUtil.escape(
+							StringBundler.concat(
+								senderUser.getFullName(), "(",
+								senderUser.getEmailAddress(), ")")),
+						HtmlUtil.escape(faroProject.getName())
 					}),
 				_language.get(
 					resourceBundle, "email-sign-in-to-approve-or-deny"),
@@ -485,7 +487,10 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 					"workspace-by-x",
 				"you-have-been-added-as-a-team-x-on-the-liferay-data-" +
 					"platform-x-workspace-by-x"),
-			new String[] {roleName, faroProject.getName(), userEmailAddress});
+			new String[] {
+				roleName, HtmlUtil.escape(faroProject.getName()),
+				HtmlUtil.escape(userEmailAddress)
+			});
 	}
 
 	private String _getSubjectNewUser(
