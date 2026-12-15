@@ -3,6 +3,7 @@
 {{- if $activeDatabaseFqdn }}
 {{ include "database-bootstrap-job" (dict
     "baseName" $baseName
+    "dataPlane" $activeDataPlane
     "env" (list
         (dict "name" "DATABASE_ADMIN_PASSWORD" "valueFrom" (dict "secretKeyRef" (dict "key" "password" "name" "database-admin-password")))
         (dict "name" "DATABASE_ADMIN_USERNAME" "value" $databaseAdminLogin)

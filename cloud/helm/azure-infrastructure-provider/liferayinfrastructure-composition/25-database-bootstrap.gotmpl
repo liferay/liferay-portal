@@ -3,15 +3,15 @@ apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
 metadata:
     annotations:
-        gotemplating.fn.crossplane.io/composition-resource-name: database-bootstrap-job
-    name: {{ .baseName }}-database-bootstrap-job
+        gotemplating.fn.crossplane.io/composition-resource-name: database-bootstrap-job-{{ .dataPlane }}
+    name: {{ .baseName }}-database-bootstrap-job-{{ .dataPlane }}
 spec:
     forProvider:
         manifest:
             apiVersion: batch/v1
             kind: Job
             metadata:
-                name: {{ .baseName }}-database-bootstrap
+                name: {{ .baseName }}-database-bootstrap-{{ .dataPlane }}
                 namespace: {{ .namespace }}
             spec:
                 template:

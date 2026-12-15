@@ -27,6 +27,7 @@ spec:
 ---
 {{ include "database-bootstrap-job" (dict
     "baseName" $baseName
+    "dataPlane" $activeDataPlane
     "env" (list
         (dict "name" "DATABASE_ADMIN_USERNAME" "value" $bootstrapIdentityName)
         (dict "name" "DATABASE_ENGINE" "value" $env.databaseEngine)
