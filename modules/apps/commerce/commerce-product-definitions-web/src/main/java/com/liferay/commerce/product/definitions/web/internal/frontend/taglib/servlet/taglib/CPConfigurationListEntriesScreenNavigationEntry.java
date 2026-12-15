@@ -41,11 +41,6 @@ public class CPConfigurationListEntriesScreenNavigationEntry
 	implements ScreenNavigationEntry<CPConfigurationList> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

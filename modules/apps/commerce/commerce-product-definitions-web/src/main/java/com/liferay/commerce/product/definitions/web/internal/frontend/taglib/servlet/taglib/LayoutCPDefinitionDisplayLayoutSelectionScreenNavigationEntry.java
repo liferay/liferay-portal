@@ -49,11 +49,6 @@ public class LayoutCPDefinitionDisplayLayoutSelectionScreenNavigationEntry
 	implements ScreenNavigationEntry<CPDisplayLayout> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CPDisplayLayout cpDisplayLayout) {
 		if (cpDisplayLayout == null) {
 			return true;

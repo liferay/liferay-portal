@@ -39,11 +39,6 @@ public class CommerceSubscriptionEntryPaymentsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceSubscriptionEntry> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

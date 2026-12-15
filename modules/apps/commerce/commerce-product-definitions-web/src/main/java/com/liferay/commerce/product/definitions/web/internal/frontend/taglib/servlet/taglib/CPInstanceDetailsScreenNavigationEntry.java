@@ -50,11 +50,6 @@ public class CPInstanceDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<CPInstance> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CPInstance cpInstance) {
 		if (cpInstance == null) {
 			return true;

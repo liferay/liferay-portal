@@ -45,11 +45,6 @@ public class CPConfigurationListQualifiersScreenNavigationEntry
 	implements ScreenNavigationEntry<CPConfigurationList> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(
 		User user, CPConfigurationList cpConfigurationList) {
 

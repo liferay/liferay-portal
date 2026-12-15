@@ -26,11 +26,6 @@ public abstract class BaseObjectDefinitionsScreenNavigationEntry
 	extends BaseObjectDefinitionsScreenNavigationCategory
 	implements ScreenNavigationEntry<ObjectDefinition> {
 
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
 	public abstract String getJspPath();
 
 	@Override

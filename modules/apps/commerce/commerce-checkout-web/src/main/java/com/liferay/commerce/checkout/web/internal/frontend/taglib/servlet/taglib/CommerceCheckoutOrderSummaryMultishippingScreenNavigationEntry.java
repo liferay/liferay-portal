@@ -51,11 +51,6 @@ public class CommerceCheckoutOrderSummaryMultishippingScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceOrder> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceOrder commerceOrder) {
 		return CommerceOrderUtil.isCommerceOrderMultishipping(commerceOrder);
 	}

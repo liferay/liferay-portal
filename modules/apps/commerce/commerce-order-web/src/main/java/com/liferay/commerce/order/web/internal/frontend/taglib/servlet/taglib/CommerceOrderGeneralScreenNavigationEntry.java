@@ -29,11 +29,6 @@ public class CommerceOrderGeneralScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceOrder> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

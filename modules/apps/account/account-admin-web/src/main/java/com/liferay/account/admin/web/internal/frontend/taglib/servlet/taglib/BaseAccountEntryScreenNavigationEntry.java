@@ -27,11 +27,6 @@ public abstract class BaseAccountEntryScreenNavigationEntry
 	extends BaseAccountEntryScreenNavigationCategory
 	implements ScreenNavigationEntry<AccountEntry> {
 
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
 	public abstract String getJspPath();
 
 	@Override

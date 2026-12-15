@@ -43,11 +43,6 @@ public class CommercePaymentMethodGroupRelQualifiersScreenNavigationEntry
 	implements ScreenNavigationEntry<CommercePaymentMethodGroupRel> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(
 		User user,
 		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel) {

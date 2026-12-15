@@ -30,11 +30,6 @@ public class CategoryPropertiesScreenNavigationEntry
 	implements ScreenNavigationEntry<AssetCategory> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, AssetCategory category) {
 		if (category == null) {
 			return false;

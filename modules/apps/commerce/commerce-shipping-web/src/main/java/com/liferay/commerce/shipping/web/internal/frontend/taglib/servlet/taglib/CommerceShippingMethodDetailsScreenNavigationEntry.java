@@ -29,11 +29,6 @@ public class CommerceShippingMethodDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceShippingMethod> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

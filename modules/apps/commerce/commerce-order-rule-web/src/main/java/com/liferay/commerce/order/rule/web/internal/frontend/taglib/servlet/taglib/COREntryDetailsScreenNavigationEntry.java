@@ -42,11 +42,6 @@ public class COREntryDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<COREntry> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, COREntry corEntry) {
 		if (corEntry == null) {
 			return false;

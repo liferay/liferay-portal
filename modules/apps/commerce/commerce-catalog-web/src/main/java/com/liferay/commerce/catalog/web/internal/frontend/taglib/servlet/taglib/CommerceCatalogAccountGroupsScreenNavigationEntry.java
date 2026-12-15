@@ -30,11 +30,6 @@ public class CommerceCatalogAccountGroupsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceCatalog> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceCatalog commerceCatalog) {
 		return false;
 	}

@@ -41,11 +41,6 @@ public class RemoteCommerceTaxMethodConfigurationScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceTaxMethod> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceTaxMethod commerceTaxMethod) {
 		if (commerceTaxMethod == null) {
 			return false;

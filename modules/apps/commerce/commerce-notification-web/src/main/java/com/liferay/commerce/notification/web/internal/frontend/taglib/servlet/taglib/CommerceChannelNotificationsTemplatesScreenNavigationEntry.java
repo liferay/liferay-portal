@@ -37,11 +37,6 @@ public class CommerceChannelNotificationsTemplatesScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceChannel> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceChannel commerceChannel) {
 		return CommerceChannelConstants.CHANNEL_TYPE_SITE.equals(
 			commerceChannel.getType());

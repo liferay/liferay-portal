@@ -45,11 +45,6 @@ public class CPDefinitionPricingClassesRelationsScreenNavigationEntry
 	implements ScreenNavigationEntry<CPDefinition> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CPDefinition cpDefinition) {
 		if (cpDefinition == null) {
 			return false;

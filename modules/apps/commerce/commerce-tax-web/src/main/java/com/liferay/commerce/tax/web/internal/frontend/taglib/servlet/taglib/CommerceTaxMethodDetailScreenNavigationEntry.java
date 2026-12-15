@@ -30,11 +30,6 @@ public class CommerceTaxMethodDetailScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceTaxMethod> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

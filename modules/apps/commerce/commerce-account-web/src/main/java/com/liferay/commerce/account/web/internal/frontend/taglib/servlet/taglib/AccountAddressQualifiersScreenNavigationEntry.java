@@ -35,11 +35,6 @@ public class AccountAddressQualifiersScreenNavigationEntry
 	implements ScreenNavigationEntry<Address> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, Address address) {
 		if ((address != null) && !address.isNew()) {
 			return true;

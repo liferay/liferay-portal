@@ -34,11 +34,6 @@ public class ObjectsObjectDefinitionsScreenNavigationEntry
 	implements ScreenNavigationEntry<ObjectDefinition> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public void render(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

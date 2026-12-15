@@ -39,11 +39,6 @@ public class CommerceOrderTypeDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceOrderType> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceOrderType commerceOrderType) {
 		if (commerceOrderType == null) {
 			return false;

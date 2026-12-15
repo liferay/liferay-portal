@@ -48,11 +48,6 @@ public class CommerceShippingFixedOptionQualifiersScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceShippingFixedOption> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(
 		User user, CommerceShippingFixedOption commerceShippingFixedOption) {
 

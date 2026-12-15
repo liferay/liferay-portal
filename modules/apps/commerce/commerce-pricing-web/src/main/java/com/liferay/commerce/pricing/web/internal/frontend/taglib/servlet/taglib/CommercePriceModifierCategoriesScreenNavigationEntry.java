@@ -45,11 +45,6 @@ public class CommercePriceModifierCategoriesScreenNavigationEntry
 	implements ScreenNavigationEntry<CommercePriceModifier> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(
 		User user, CommercePriceModifier commercePriceModifier) {
 

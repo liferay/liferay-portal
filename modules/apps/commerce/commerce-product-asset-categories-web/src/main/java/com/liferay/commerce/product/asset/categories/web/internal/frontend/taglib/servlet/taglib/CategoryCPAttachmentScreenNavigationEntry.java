@@ -37,11 +37,6 @@ public class CategoryCPAttachmentScreenNavigationEntry
 	implements ScreenNavigationEntry<AssetCategory> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, AssetCategory assetCategory) {
 		if (assetCategory == null) {
 			return false;

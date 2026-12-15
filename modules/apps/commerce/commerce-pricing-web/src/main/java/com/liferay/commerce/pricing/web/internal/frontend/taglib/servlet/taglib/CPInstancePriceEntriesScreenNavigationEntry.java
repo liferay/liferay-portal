@@ -44,11 +44,6 @@ public class CPInstancePriceEntriesScreenNavigationEntry
 	implements ScreenNavigationEntry<CommercePriceEntry> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommercePriceEntry commercePriceEntry) {
 		if (commercePriceEntry == null) {
 			return false;

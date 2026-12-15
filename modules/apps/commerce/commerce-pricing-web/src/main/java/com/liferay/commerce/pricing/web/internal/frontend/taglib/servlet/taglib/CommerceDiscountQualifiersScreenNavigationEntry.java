@@ -49,11 +49,6 @@ public class CommerceDiscountQualifiersScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceDiscount> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceDiscount commerceDiscount) {
 		if (commerceDiscount == null) {
 			return false;

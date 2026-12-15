@@ -47,11 +47,6 @@ public class CommerceChannelProductDisplayLayoutsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceChannel> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceChannel commerceChannel) {
 		try {
 			if (!GroupPermissionUtil.contains(

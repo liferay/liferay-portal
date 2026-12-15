@@ -33,11 +33,6 @@ public class CommerceOrderItemDetailsCustomFieldsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceOrderItem> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceOrderItem commerceOrderItem) {
 		boolean hasCustomAttributesAvailable = false;
 

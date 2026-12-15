@@ -35,11 +35,6 @@ public class CommerceInventoryChangeLogScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceInventoryReplenishmentItem> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(
 		User user, CommerceInventoryReplenishmentItem context) {
 

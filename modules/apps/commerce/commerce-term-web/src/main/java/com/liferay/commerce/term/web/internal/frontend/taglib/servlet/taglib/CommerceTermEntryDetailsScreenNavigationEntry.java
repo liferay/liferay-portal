@@ -40,11 +40,6 @@ public class CommerceTermEntryDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceTermEntry> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceTermEntry commerceTermEntry) {
 		if (commerceTermEntry == null) {
 			return false;

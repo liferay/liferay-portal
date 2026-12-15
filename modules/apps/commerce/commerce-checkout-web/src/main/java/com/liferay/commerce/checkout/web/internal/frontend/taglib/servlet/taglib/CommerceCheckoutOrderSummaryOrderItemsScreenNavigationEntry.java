@@ -50,11 +50,6 @@ public class CommerceCheckoutOrderSummaryOrderItemsScreenNavigationEntry
 	implements ScreenNavigationEntry<CommerceOrder> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, CommerceOrder commerceOrder) {
 		return true;
 	}

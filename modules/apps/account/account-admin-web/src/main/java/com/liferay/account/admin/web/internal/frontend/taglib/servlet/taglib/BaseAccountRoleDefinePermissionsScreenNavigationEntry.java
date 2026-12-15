@@ -47,11 +47,6 @@ public abstract class BaseAccountRoleDefinePermissionsScreenNavigationEntry
 	implements ScreenNavigationEntry<AccountRole> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, AccountRole accountRole) {
 		if (accountRole == null) {
 			return false;

@@ -39,11 +39,6 @@ public class DispatchTalendScreenNavigationEntry
 	implements ScreenNavigationEntry<DispatchTrigger> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, DispatchTrigger dispatchTrigger) {
 		if ((dispatchTrigger == null) ||
 			!Objects.equals(

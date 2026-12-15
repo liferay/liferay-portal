@@ -31,11 +31,6 @@ public class CountryRegionsScreenNavigationEntry
 	implements ScreenNavigationEntry<Country> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, Country country) {
 		if (country == null) {
 			return false;

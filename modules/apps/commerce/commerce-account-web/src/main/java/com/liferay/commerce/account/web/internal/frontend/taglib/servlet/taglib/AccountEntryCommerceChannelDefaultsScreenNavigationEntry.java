@@ -54,11 +54,6 @@ public class AccountEntryCommerceChannelDefaultsScreenNavigationEntry
 	implements ScreenNavigationEntry<AccountEntry> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(User user, AccountEntry accountEntry) {
 		if (accountEntry.isNew() ||
 			!Objects.equals(

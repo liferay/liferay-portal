@@ -36,11 +36,6 @@ public class AccountGroupDetailsScreenNavigationEntry
 	implements ScreenNavigationEntry<AccountGroupDisplay> {
 
 	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
-	@Override
 	public boolean isVisible(
 		User user, AccountGroupDisplay accountGroupDisplay) {
 

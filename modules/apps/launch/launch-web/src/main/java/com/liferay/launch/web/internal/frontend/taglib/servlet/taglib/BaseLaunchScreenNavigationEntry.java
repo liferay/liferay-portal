@@ -25,11 +25,6 @@ public abstract class BaseLaunchScreenNavigationEntry
 	extends BaseLaunchScreenNavigationCategory
 	implements ScreenNavigationEntry<LaunchSet> {
 
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
-
 	public abstract String getJspPath();
 
 	@Override
