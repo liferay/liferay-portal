@@ -19,9 +19,11 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -95,9 +97,11 @@ public class LayoutSEOCanonicalURLProviderImpl
 			_language.getAvailableLocales(layout.getGroupId()));
 
 		LayoutSEOEntry layoutSEOEntry =
-			_layoutSEOEntryLocalService.fetchAddressableLayoutSEOEntry(layout);
+			_layoutSEOEntryLocalService.fetchLayoutSEOEntry(layout);
 
 		if ((layoutSEOEntry == null) ||
+			((layoutSEOEntry.getGroupId() != layout.getGroupId()) &&
+			 !_isUserGroup(layoutSEOEntry.getGroupId())) ||
 			!layoutSEOEntry.isCanonicalURLEnabled()) {
 
 			return alternateURLs;
@@ -228,15 +232,27 @@ public class LayoutSEOCanonicalURLProviderImpl
 
 	private String _getLayoutCanonicalURL(Locale locale, Layout layout) {
 		LayoutSEOEntry layoutSEOEntry =
-			_layoutSEOEntryLocalService.fetchAddressableLayoutSEOEntry(layout);
+			_layoutSEOEntryLocalService.fetchLayoutSEOEntry(layout);
 
 		if ((layoutSEOEntry == null) ||
+			((layoutSEOEntry.getGroupId() != layout.getGroupId()) &&
+			 !_isUserGroup(layoutSEOEntry.getGroupId())) ||
 			!layoutSEOEntry.isCanonicalURLEnabled()) {
 
 			return StringPool.BLANK;
 		}
 
 		return layoutSEOEntry.getCanonicalURL(locale);
+	}
+
+	private boolean _isUserGroup(long groupId) {
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if ((group != null) && group.isUserGroup()) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private AlternateURLMapperProvider _alternateURLMapperProvider;
@@ -247,6 +263,9 @@ public class LayoutSEOCanonicalURLProviderImpl
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Language _language;

@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -177,9 +178,11 @@ public class LayoutSEOLinkManagerImpl implements LayoutSEOLinkManager {
 		Locale siteDefaultLocale) {
 
 		LayoutSEOEntry layoutSEOEntry =
-			_layoutSEOEntryLocalService.fetchAddressableLayoutSEOEntry(layout);
+			_layoutSEOEntryLocalService.fetchLayoutSEOEntry(layout);
 
 		if ((layoutSEOEntry == null) ||
+			((layoutSEOEntry.getGroupId() != layout.getGroupId()) &&
+			 !_isUserGroup(layoutSEOEntry.getGroupId())) ||
 			!layoutSEOEntry.isCanonicalURLEnabled() ||
 			MapUtil.isEmpty(layoutSEOEntry.getCanonicalURLMap())) {
 
@@ -339,6 +342,16 @@ public class LayoutSEOLinkManagerImpl implements LayoutSEOLinkManager {
 		return layout.getHTMLTitle(_language.getLanguageId(locale));
 	}
 
+	private boolean _isUserGroup(long groupId) {
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if ((group != null) && group.isUserGroup()) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private String _merge(String string1, String string2) {
 		if (Validator.isNull(string2)) {
 			return string1;
@@ -360,6 +373,9 @@ public class LayoutSEOLinkManagerImpl implements LayoutSEOLinkManager {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Language _language;
