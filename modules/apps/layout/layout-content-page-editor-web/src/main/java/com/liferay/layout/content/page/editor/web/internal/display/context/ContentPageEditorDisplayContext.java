@@ -320,6 +320,8 @@ public class ContentPageEditorDisplayContext {
 				getFragmentEntryActionURL(
 					"/layout_content_page_editor/change_style_book_entry")
 			).put(
+				"cmsBackURL", _getCMSBackURL()
+			).put(
 				"codeEditorSidebarPanels",
 				CodeEditorUtil.getSidebarSectionsJSONArray(httpServletRequest)
 			).put(
@@ -1488,6 +1490,19 @@ public class ContentPageEditorDisplayContext {
 		}
 
 		return themeDisplay.getURLCurrent();
+	}
+
+	private String _getCMSBackURL() {
+		Group scopeGroup = themeDisplay.getScopeGroup();
+
+		if (!scopeGroup.isCMS()) {
+			return null;
+		}
+
+		return portal.escapeRedirect(
+			ParamUtil.getString(
+				portal.getOriginalServletRequest(httpServletRequest),
+				"backURL"));
 	}
 
 	private String _getCollectionSelectorURL() {

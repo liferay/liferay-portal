@@ -59,6 +59,7 @@ export interface Config {
 
 	changeMasterLayoutURL: string;
 	changeStyleBookEntryURL: string;
+	cmsBackURL: string | null;
 	codeEditorSidebarPanels: Array<{
 		items: Array<{
 			content: string;
