@@ -46,7 +46,7 @@ FaroAdminManagementToolbarDisplayContext faroAdminManagementToolbarDisplayContex
 
 					<liferay-ui:search-container-column-text
 						name="owner"
-						value="<%= faroAdminDisplayContext.fetchOwner(faroProject) %>"
+						value="<%= HtmlUtil.escape(faroAdminDisplayContext.fetchOwner(faroProject)) %>"
 					/>
 
 					<liferay-ui:search-container-column-date

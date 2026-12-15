@@ -27,25 +27,25 @@ FaroProject faroProject = (FaroProject)request.getAttribute(FaroProject.class.ge
 			<div class="h5"><liferay-ui:message key="corp-project-uuid" /></div>
 
 			<p>
-				<%= faroProject.getCorpProjectUuid() %>
+				<%= HtmlUtil.escape(faroProject.getCorpProjectUuid()) %>
 			</p>
 
 			<div class="h5"><liferay-ui:message key="corp-project-name" /></div>
 
 			<p>
-				<%= faroProject.getCorpProjectName() %>
+				<%= HtmlUtil.escape(faroProject.getCorpProjectName()) %>
 			</p>
 
 			<div class="h5"><liferay-ui:message key="salesforce-account-id" /></div>
 
 			<p>
-				<%= faroProject.getSalesforceAccountId() %>
+				<%= HtmlUtil.escape(faroProject.getSalesforceAccountId()) %>
 			</p>
 
 			<div class="h5"><liferay-ui:message key="wedeploy-key" /></div>
 
 			<p>
-				<%= faroProject.getWeDeployKey() %>
+				<%= HtmlUtil.escape(faroProject.getWeDeployKey()) %>
 			</p>
 
 			<div class="h5"><liferay-ui:message key="last-access-date" /></div>
@@ -69,13 +69,13 @@ FaroProject faroProject = (FaroProject)request.getAttribute(FaroProject.class.ge
 			<div class="h5"><liferay-ui:message key="subscription" /></div>
 
 			<p>
-				<%= faroProject.getSubscription() %>
+				<%= HtmlUtil.escape(faroProject.getSubscription()) %>
 			</p>
 
 			<div class="h5"><liferay-ui:message key="serverLocation" /></div>
 
 			<p>
-				<%= faroProject.getServerLocation() %>
+				<%= HtmlUtil.escape(faroProject.getServerLocation()) %>
 			</p>
 		</div>
 	</c:when>
