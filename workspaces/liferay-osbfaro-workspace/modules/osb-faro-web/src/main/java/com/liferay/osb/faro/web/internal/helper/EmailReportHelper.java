@@ -7,14 +7,17 @@ package com.liferay.osb.faro.web.internal.helper;
 
 import com.liferay.mail.kernel.model.MailMessage;
 import com.liferay.mail.kernel.service.MailService;
+import com.liferay.osb.faro.constants.FaroUserConstants;
 import com.liferay.osb.faro.engine.client.CerebroEngineClient;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.model.Channel;
 import com.liferay.osb.faro.model.FaroChannel;
 import com.liferay.osb.faro.model.FaroProject;
+import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroChannelLocalService;
 import com.liferay.osb.faro.service.FaroEmailLocalService;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.osb.faro.util.EmailUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -67,6 +70,15 @@ public class EmailReportHelper {
 			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId);
 
 		if (faroProject == null) {
+			return;
+		}
+
+		FaroUser faroUser = _faroUserLocalService.fetchFaroUser(
+			groupId, userId);
+
+		if ((faroUser == null) ||
+			(faroUser.getStatus() != FaroUserConstants.STATUS_APPROVED)) {
+
 			return;
 		}
 
@@ -313,6 +325,9 @@ public class EmailReportHelper {
 
 	@Reference
 	private FaroProjectLocalService _faroProjectLocalService;
+
+	@Reference
+	private FaroUserLocalService _faroUserLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
