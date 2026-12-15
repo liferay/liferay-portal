@@ -51,7 +51,9 @@ public class ContactServiceWrapper
 	}
 
 	@Override
-	public int getCompanyContactsCount(long companyId) {
+	public int getCompanyContactsCount(long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
 		return _contactService.getCompanyContactsCount(companyId);
 	}
 
@@ -122,4 +124,4 @@ public class ContactServiceWrapper
 	private ContactService _contactService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:919194753
+// LIFERAY-SERVICE-BUILDER-HASH:2113373295

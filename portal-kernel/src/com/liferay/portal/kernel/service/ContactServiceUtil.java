@@ -53,7 +53,9 @@ public class ContactServiceUtil {
 		return getService().getCompanyContacts(companyId, start, end);
 	}
 
-	public static int getCompanyContactsCount(long companyId) {
+	public static int getCompanyContactsCount(long companyId)
+		throws PortalException {
+
 		return getService().getCompanyContactsCount(companyId);
 	}
 
@@ -111,4 +113,4 @@ public class ContactServiceUtil {
 	private static volatile ContactService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1303040600
+// LIFERAY-SERVICE-BUILDER-HASH:-268286742

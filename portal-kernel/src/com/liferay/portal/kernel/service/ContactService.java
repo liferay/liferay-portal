@@ -56,7 +56,7 @@ public interface ContactService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getCompanyContactsCount(long companyId);
+	public int getCompanyContactsCount(long companyId) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Contact getContact(long contactId) throws PortalException;
@@ -87,4 +87,4 @@ public interface ContactService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-791331927
+// LIFERAY-SERVICE-BUILDER-HASH:1662474197
