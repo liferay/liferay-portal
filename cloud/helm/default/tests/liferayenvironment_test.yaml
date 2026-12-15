@@ -99,6 +99,14 @@ tests:
             licensing.offlineActivationBundle: activation-bundle.zip
     -   asserts:
             -   equal:
+                    path: metadata.annotations["licensing.liferay.com/dxp-service-account"]
+                    value: custom-service-account
+        it: Names the service account DXP submits workflows with
+        set:
+            global.liferayServiceAccount.name: custom-service-account
+            licensing.enabled: true
+    -   asserts:
+            -   equal:
                     path: metadata.annotations["licensing.liferay.com/online-activation-workflow-template"]
                     value: custom-workflow-template
         it: Names the workflow template DXP submits for online activation

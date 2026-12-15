@@ -4,6 +4,7 @@ kind: LiferayEnvironment
 metadata:
     annotations:
         argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+        licensing.liferay.com/dxp-service-account: {{ include "liferay.serviceAccountName" . }}
         {{- if .Values.licensing.onlineActivationWorkflow.enabled }}
         licensing.liferay.com/online-activation-workflow-template: {{ .Values.licensing.onlineActivationWorkflow.workflowTemplateName }}
         {{- end }}
