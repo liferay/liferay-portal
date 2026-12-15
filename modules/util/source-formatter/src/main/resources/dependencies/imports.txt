@@ -2331,6 +2331,7 @@ com.liferay.product.navigation.personal.menu.configuration.PersonalMenuConfigura
 com.liferay.project.templates.extensions.ProjectTemplatesConstants=com.liferay.project.templates.extensions.constants.ProjectTemplatesConstants
 com.liferay.sharepoint.soap.repository.connector.operation.SharepointConstants=com.liferay.sharepoint.soap.repository.connector.operation.constants.SharepointConstants
 com.liferay.site.memberships.web.internal.constants.SiteMembershipsPortletKeys=com.liferay.site.memberships.constants.SiteMembershipsPortletKeys
+com.liferay.site.navigation.menu.web.internal.constants.SiteNavigationMenuPortletKeys=com.liferay.site.navigation.constants.SiteNavigationMenuPortletKeys
 com.liferay.site.util.GroupURLProvider=com.liferay.site.provider.GroupURLProvider
 com.liferay.site.util.Sitemap=com.liferay.site.manager.SitemapManager
 com.liferay.site.util.SitemapURLProvider=com.liferay.site.provider.SitemapURLProvider
