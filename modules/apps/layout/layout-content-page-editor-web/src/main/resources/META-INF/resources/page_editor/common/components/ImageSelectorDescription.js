@@ -37,20 +37,22 @@ export function ImageSelectorDescription({
 			>
 				<span>{Liferay.Language.get('image-description')}</span>
 
-				<PopoverTooltip
-					content={Liferay.Language.get(
-						'this-value-is-used-for-alt-text'
-					)}
-					header={Liferay.Language.get('image-description')}
-					id={tooltipId}
-					trigger={
-						<ClayIcon
-							aria-label={Liferay.Language.get('show-more')}
-							className="ml-2"
-							symbol="question-circle-full"
-						/>
-					}
-				/>
+				{showLabel && (
+					<PopoverTooltip
+						content={Liferay.Language.get(
+							'this-value-is-used-for-alt-text'
+						)}
+						header={Liferay.Language.get('image-description')}
+						id={tooltipId}
+						trigger={
+							<ClayIcon
+								aria-label={Liferay.Language.get('show-more')}
+								className="ml-2"
+								symbol="question-circle-full"
+							/>
+						}
+					/>
+				)}
 			</label>
 
 			<ClayInput.Group small>
