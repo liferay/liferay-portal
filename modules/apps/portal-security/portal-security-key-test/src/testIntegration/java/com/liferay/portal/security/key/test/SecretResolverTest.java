@@ -234,9 +234,9 @@ public class SecretResolverTest {
 
 		KeyReference keyReference = _putSecret(companyId, identifier, value);
 
-		Assert.assertEquals(identifier, keyReference.getIdentifier());
 		Assert.assertEquals(
 			_SECRET_PROVIDER_ID_COMPANY, keyReference.getProviderId());
+		Assert.assertEquals(identifier, keyReference.getIdentifier());
 		Assert.assertEquals(KeyReference.Type.SECRET, keyReference.getType());
 		Assert.assertEquals(
 			value,
