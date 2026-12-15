@@ -98,7 +98,7 @@ test(
 
 test(
 	'Site Settings of a linked Site show the Site Template name as typed',
-	{tag: ['@LPD-118499', '@LPS-44550']},
+	{tag: ['@LPD-118499', '@LPD-82107', '@LPS-44550']},
 	async ({apiHelpers, page, siteSettingsPage}) => {
 		const pageName = 'page-' + getRandomString();
 		const siteTemplateName = `R&D <i>SiteTemplate-${getRandomString()}</i>`;
