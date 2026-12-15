@@ -195,7 +195,7 @@ public class DLFileVersionConstraintResolver
 				DLStoreUtil.addFile(
 					DLStoreRequest.builder(
 						dlFileEntry.getCompanyId(),
-						dlFileEntry.getRepositoryId(), dlFileEntry.getName()
+						dlFileEntry.getDataRepositoryId(), dlFileEntry.getName()
 					).versionLabel(
 						newStoreFileName
 					).build(),
@@ -206,7 +206,7 @@ public class DLFileVersionConstraintResolver
 			}
 
 			DLStoreUtil.deleteFile(
-				dlFileEntry.getCompanyId(), dlFileEntry.getRepositoryId(),
+				dlFileEntry.getCompanyId(), dlFileEntry.getDataRepositoryId(),
 				dlFileEntry.getName(), oldStoreFileName);
 		}
 
