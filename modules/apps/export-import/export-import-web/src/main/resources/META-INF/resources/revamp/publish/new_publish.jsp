@@ -12,7 +12,7 @@
 <%
 portletDisplay.setShowBackIcon(true);
 
-String backURL = ParamUtil.getString(request, "backURL", themeDisplay.getURLCurrent());
+String backURL = GetterUtil.getString(PortalUtil.escapeRedirect(ParamUtil.getString(request, "backURL")), themeDisplay.getURLCurrent());
 
 portletDisplay.setURLBack(backURL);
 
