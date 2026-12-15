@@ -66,8 +66,7 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 						actionRequest, "commerceSubscriptionEntryId"));
 
 			if (cmd.equals("activate")) {
-				_activateCommerceSubscriptionEntry(
-					commerceSubscriptionEntry.getCommerceSubscriptionEntryId());
+				_activateCommerceSubscriptionEntry(commerceSubscriptionEntry);
 			}
 			else if (cmd.equals("cancel")) {
 				_cancelCommerceSubscriptionEntry(
@@ -106,12 +105,8 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 	}
 
 	private void _activateCommerceSubscriptionEntry(
-			long commerceSubscriptionEntryId)
+			CommerceSubscriptionEntry commerceSubscriptionEntry)
 		throws Exception {
-
-		CommerceSubscriptionEntry commerceSubscriptionEntry =
-			_commerceSubscriptionEntryLocalService.getCommerceSubscriptionEntry(
-				commerceSubscriptionEntryId);
 
 		if (CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_SUSPENDED !=
 				commerceSubscriptionEntry.getSubscriptionStatus()) {
@@ -120,7 +115,7 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 		}
 
 		_commerceSubscriptionEngine.activateRecurringPayment(
-			commerceSubscriptionEntryId);
+			commerceSubscriptionEntry.getCommerceSubscriptionEntryId());
 	}
 
 	private void _cancelCommerceSubscriptionEntry(
