@@ -25,9 +25,11 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -134,6 +136,10 @@ public class StagingConfigurationPortlet extends MVCPortlet {
 		}
 
 		long liveGroupId = ParamUtil.getLong(actionRequest, "liveGroupId");
+
+		GroupPermissionUtil.check(
+			themeDisplay.getPermissionChecker(), liveGroupId,
+			ActionKeys.MANAGE_STAGING);
 
 		Group liveGroup = _groupLocalService.getGroup(liveGroupId);
 
