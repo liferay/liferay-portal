@@ -57,6 +57,7 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 
 	public void method4(MockHttpServletRequest mockHttpServletRequest) {
 		mockHttpServletRequest.setParameter("name", "value1");
+
 		mockHttpServletRequest.addParameter("name", "value2");
 	}
 
@@ -65,6 +66,7 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 		Map<String, String[]> parameters) {
 
 		mockHttpServletRequest.setParameters(parameters);
+
 		mockHttpServletRequest.addParameter("name", "value");
 	}
 
@@ -91,6 +93,7 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 
 	public void method9(MockHttpServletRequest mockHttpServletRequest) {
 		mockHttpServletRequest.setContentType("text/html");
+
 		mockHttpServletRequest.addHeader("Content-Type", "application/json");
 	}
 
@@ -131,6 +134,7 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 		Map<String, String[]> parameters) {
 
 		mockHttpServletRequest.setParameter("name", "value");
+
 		mockHttpServletRequest.addParameters(parameters);
 	}
 

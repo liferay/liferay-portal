@@ -84,6 +84,7 @@ or when a statement in between uses a name from the add call's arguments:
 
 ```java
 mockHttpServletRequest.setParameter("name", "value1");
+
 mockHttpServletRequest.addParameter("name", "value2");
 ```
 
@@ -127,5 +128,6 @@ mockHttpServletRequest.addParameter("name", value);
 
 ```java
 mockHttpServletRequest.setContentType("text/html");
+
 mockHttpServletRequest.addHeader("Content-Type", "application/json");
 ```
