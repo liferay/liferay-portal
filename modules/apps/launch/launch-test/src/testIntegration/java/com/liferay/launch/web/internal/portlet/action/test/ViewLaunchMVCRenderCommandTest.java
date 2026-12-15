@@ -98,10 +98,9 @@ public class ViewLaunchMVCRenderCommandTest {
 
 		_user = UserTestUtil.addUser();
 
-		_assertRenderError(_launchSetObjectEntry.getObjectEntryId(), _user);
-
 		_assertRenderError(
 			RandomTestUtil.randomLong(), TestPropsValues.getUser());
+		_assertRenderError(_launchSetObjectEntry.getObjectEntryId(), _user);
 	}
 
 	private void _assertRenderError(long launchSetId, User user)
