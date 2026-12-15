@@ -14,8 +14,6 @@ import com.adyen.model.notification.NotificationRequest;
 import com.adyen.model.notification.NotificationRequestItem;
 import com.adyen.service.checkout.ModificationsApi;
 
-import com.liferay.client.extension.util.spring.boot3.BaseRestController;
-
 import java.math.BigDecimal;
 
 import java.util.List;
@@ -34,6 +32,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -118,8 +117,12 @@ public class RefundRestController extends BaseRestController {
 				(PaymentRefundResponse.StatusEnum.RECEIVED.compareTo(
 					paymentRefundResponse.getStatus()) == 0)) {
 
+				UriComponents uriComponents = UriComponentsBuilder.fromPath(
+					"/o/c/n1a0adyenwebhooks"
+				).build();
+
 				post(
-					"Bearer " + jwt.getTokenValue(),
+					getHeadlessServerAuthorization(),
 					new JSONObject(
 					).put(
 						"externalReferenceCode",
@@ -134,10 +137,7 @@ public class RefundRestController extends BaseRestController {
 						"webhookUsername",
 						typeSettingsJSONObject.getString("webhookUsername")
 					).toString(),
-					UriComponentsBuilder.fromPath(
-						"/o/c/n1a0adyenwebhooks"
-					).build(
-					).toUri());
+					uriComponents.toUri());
 
 				payload = paymentRefundResponse.toJson();
 				paymentStatus = "18";

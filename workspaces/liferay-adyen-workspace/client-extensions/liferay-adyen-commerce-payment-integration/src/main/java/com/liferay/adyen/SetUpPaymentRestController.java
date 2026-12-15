@@ -12,8 +12,6 @@ import com.adyen.model.checkout.CreateCheckoutSessionRequest;
 import com.adyen.model.checkout.CreateCheckoutSessionResponse;
 import com.adyen.service.checkout.PaymentsApi;
 
-import com.liferay.client.extension.util.spring.boot3.BaseRestController;
-
 import java.math.BigDecimal;
 
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -104,8 +103,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 				payload = createCheckoutSessionResponse.toJson();
 				paymentStatus = "18";
 
+				UriComponents uriComponents = UriComponentsBuilder.fromPath(
+					"/o/c/n1a0adyenwebhooks"
+				).build();
+
 				post(
-					"Bearer " + jwt.getTokenValue(),
+					getHeadlessServerAuthorization(),
 					new JSONObject(
 					).put(
 						"externalReferenceCode", transactionCode
@@ -119,10 +122,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 						"webhookUsername",
 						typeSettingsJSONObject.getString("webhookUsername")
 					).toString(),
-					UriComponentsBuilder.fromPath(
-						"/o/c/n1a0adyenwebhooks"
-					).build(
-					).toUri());
+					uriComponents.toUri());
 			}
 		}
 		catch (Exception exception) {

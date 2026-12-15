@@ -31,5 +31,4 @@ liferay-adyen-commerce-payment-integration-oaua:
     name: Liferay Adyen Commerce Payment Integration OAuth Application User Agent
     scopes:
         -   Liferay.Headless.Commerce.Admin.Order.everything
-        -   c_n1a0adyenwebhook.everything
     type: oAuthApplicationUserAgent

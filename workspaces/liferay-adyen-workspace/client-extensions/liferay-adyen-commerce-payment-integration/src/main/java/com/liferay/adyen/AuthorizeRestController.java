@@ -10,8 +10,6 @@ import com.adyen.enums.Environment;
 import com.adyen.model.checkout.SessionResultResponse;
 import com.adyen.service.checkout.PaymentsApi;
 
-import com.liferay.client.extension.util.spring.boot3.BaseRestController;
-
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -27,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -77,13 +76,14 @@ public class AuthorizeRestController extends BaseRestController {
 				JSONObject payloadJSONObject = new JSONObject(
 					commercePaymentEntryJSONObject.getString("payload"));
 
+				UriComponents uriComponents = UriComponentsBuilder.fromPath(
+					"/o/c/n1a0adyenwebhooks/by-external-reference-code/" +
+						payloadJSONObject.getString("id")
+				).build();
+
 				delete(
-					"Bearer " + jwt.getTokenValue(), "",
-					UriComponentsBuilder.fromPath(
-						"/o/c/n1a0adyenwebhooks/by-external-reference-code/" +
-							payloadJSONObject.getString("id")
-					).build(
-					).toUri());
+					getHeadlessServerAuthorization(), "",
+					uriComponents.toUri());
 
 				paymentStatus = "8";
 			}

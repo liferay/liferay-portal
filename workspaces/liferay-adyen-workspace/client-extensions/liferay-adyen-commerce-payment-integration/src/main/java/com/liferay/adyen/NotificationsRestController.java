@@ -9,9 +9,6 @@ import com.adyen.model.notification.NotificationRequest;
 import com.adyen.model.notification.NotificationRequestItem;
 import com.adyen.util.HMACValidator;
 
-import com.liferay.client.extension.util.spring.boot3.BaseRestController;
-import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
-
 import java.nio.charset.StandardCharsets;
 
 import java.security.MessageDigest;
@@ -28,7 +25,6 @@ import org.apache.commons.logging.LogFactory;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -66,16 +63,13 @@ public class NotificationsRestController extends BaseRestController {
 			String externalReferenceCode = _getExternalReferenceCode(
 				notificationRequestItem);
 
+			UriComponents uriComponents = UriComponentsBuilder.fromPath(
+				"/o/c/n1a0adyenwebhooks/by-external-reference-code/" +
+					externalReferenceCode
+			).build();
+
 			JSONObject n1a0AdyenWebhookJSONObject = new JSONObject(
-				get(
-					_liferayOAuth2AccessTokenManager.getAuthorization(
-						"liferay-adyen-commerce-payment-integration-oauth-" +
-							"application-headless-server"),
-					UriComponentsBuilder.fromPath(
-						"/o/c/n1a0adyenwebhooks/by-external-reference-code/" +
-							externalReferenceCode
-					).build(
-					).toUri()));
+				get(getHeadlessServerAuthorization(), uriComponents.toUri()));
 
 			if (!_hasAuthentication(
 					headers.get("authorization"), n1a0AdyenWebhookJSONObject)) {
@@ -135,15 +129,8 @@ public class NotificationsRestController extends BaseRestController {
 				_updatePayment(errorMessages, json, paymentId, paymentStatus);
 
 				delete(
-					_liferayOAuth2AccessTokenManager.getAuthorization(
-						"liferay-adyen-commerce-payment-integration-oauth-" +
-							"application-headless-server"),
-					"",
-					UriComponentsBuilder.fromPath(
-						"/o/c/n1a0adyenwebhooks/by-external-reference-code/" +
-							externalReferenceCode
-					).build(
-					).toUri());
+					getHeadlessServerAuthorization(), "",
+					uriComponents.toUri());
 			}
 		}
 		catch (Exception exception) {
@@ -180,19 +167,15 @@ public class NotificationsRestController extends BaseRestController {
 	private String _getPaymentId(
 		NotificationRequestItem notificationRequestItem) {
 
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-payment/v1.0/payments"
+		).queryParam(
+			"filter",
+			"relatedItemId eq " + notificationRequestItem.getMerchantReference()
+		).build();
+
 		JSONObject paymentsJSONObject = new JSONObject(
-			get(
-				_liferayOAuth2AccessTokenManager.getAuthorization(
-					"liferay-adyen-commerce-payment-integration-oauth-" +
-						"application-headless-server"),
-				UriComponentsBuilder.fromPath(
-					"/o/headless-commerce-admin-payment/v1.0/payments"
-				).queryParam(
-					"filter",
-					"relatedItemId eq " +
-						notificationRequestItem.getMerchantReference()
-				).build(
-				).toUri()));
+			get(getHeadlessServerAuthorization(), uriComponents.toUri()));
 
 		JSONArray itemsJSONArray = paymentsJSONObject.getJSONArray("items");
 
@@ -254,10 +237,12 @@ public class NotificationsRestController extends BaseRestController {
 		String errorMessages, String json, String paymentId,
 		String paymentStatus) {
 
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-payment/v1.0/payments/" + paymentId
+		).build();
+
 		patch(
-			_liferayOAuth2AccessTokenManager.getAuthorization(
-				"liferay-adyen-commerce-payment-integration-oauth-" +
-					"application-headless-server"),
+			getHeadlessServerAuthorization(),
 			new JSONObject(
 			).put(
 				"errorMessages", errorMessages
@@ -271,16 +256,10 @@ public class NotificationsRestController extends BaseRestController {
 			).put(
 				"paymentStatus", paymentStatus
 			).toString(),
-			UriComponentsBuilder.fromPath(
-				"/o/headless-commerce-admin-payment/v1.0/payments/" + paymentId
-			).build(
-			).toUri());
+			uriComponents.toUri());
 	}
 
 	private static final Log _log = LogFactory.getLog(
 		NotificationsRestController.class);
-
-	@Autowired
-	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
 
 }
