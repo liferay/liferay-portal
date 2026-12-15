@@ -48,7 +48,8 @@ public class NotificationFaroController extends BaseFaroController {
 			@PathParam("groupId") long groupId, @PathParam("id") long id)
 		throws PortalException {
 
-		_faroNotificationLocalService.deleteFaroNotification(id);
+		_faroNotificationLocalService.deleteFaroNotification(
+			id, groupId, getUserId());
 	}
 
 	@GET
@@ -101,7 +102,8 @@ public class NotificationFaroController extends BaseFaroController {
 		throws PortalException {
 
 		FaroNotification faroNotification =
-			_faroNotificationLocalService.getFaroNotification(id);
+			_faroNotificationLocalService.getFaroNotification(
+				id, groupId, getUserId());
 
 		faroNotification.setRead(true);
 
