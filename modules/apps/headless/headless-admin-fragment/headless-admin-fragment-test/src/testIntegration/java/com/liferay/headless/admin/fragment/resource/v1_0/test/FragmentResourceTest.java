@@ -5,6 +5,8 @@
 
 package com.liferay.headless.admin.fragment.resource.v1_0.test;
 
+import com.liferay.adaptive.media.processor.AMAsyncProcessor;
+import com.liferay.adaptive.media.processor.AMAsyncProcessorLocator;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
@@ -13,6 +15,7 @@ import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
+import com.liferay.document.library.kernel.processor.ImageProcessorUtil;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
@@ -78,6 +81,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -103,7 +107,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -137,7 +140,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.zip.ZipInputStream;
 
@@ -829,24 +831,19 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 				expectedBytes, StreamUtil.toByteArray(inputStream));
 		}
 
+		_generateThumbnails(fileEntry);
+
 		FragmentResource fragmentResource = _getFragmentResource(
 			"thumbnailURLReference");
 
-		URL url = new URL(
-			IdempotentRetryAssert.retryAssert(
-				30, TimeUnit.SECONDS, 500, TimeUnit.MILLISECONDS,
-				() -> {
-					Fragment getFragment = fragmentResource.getSiteFragment(
-						testGroup.getExternalReferenceCode(),
-						fragment.getExternalReferenceCode());
+		Fragment getFragment = fragmentResource.getSiteFragment(
+			testGroup.getExternalReferenceCode(),
+			fragment.getExternalReferenceCode());
 
-					ThumbnailURLReference getThumbnailURLReference =
-						getFragment.getThumbnailURLReference();
+		ThumbnailURLReference getThumbnailURLReference =
+			getFragment.getThumbnailURLReference();
 
-					Assert.assertNotNull(getThumbnailURLReference);
-
-					return getThumbnailURLReference.getUrl();
-				}));
+		URL url = new URL(getThumbnailURLReference.getUrl());
 
 		HttpURLConnection httpURLConnection =
 			(HttpURLConnection)url.openConnection();
@@ -900,6 +897,18 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 
 			return StringUtil.read(zipInputStream);
 		}
+	}
+
+	private void _generateThumbnails(FileEntry fileEntry) throws Exception {
+		AMAsyncProcessor<FileVersion, ?> amAsyncProcessor =
+			_amAsyncProcessorLocator.locateForClass(FileVersion.class);
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		amAsyncProcessor.triggerProcess(
+			fileVersion, String.valueOf(fileVersion.getFileVersionId()));
+
+		Assert.assertTrue(ImageProcessorUtil.hasImages(fileVersion));
 	}
 
 	private List<String> _getBatchFailedItemMessages(
@@ -4380,6 +4389,9 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 	private static String _thumbnail2Base64;
 	private static byte[] _thumbnail2Bytes;
 	private static String _thumbnail2URL;
+
+	@Inject
+	private AMAsyncProcessorLocator _amAsyncProcessorLocator;
 
 	@Inject
 	private AssetCategoryLocalService _assetCategoryLocalService;
