@@ -189,16 +189,14 @@ public class MarketplaceUtilTest {
 		);
 
 		_testGetToken(companyId, token, keyReferenceString);
+
 		_testGetToken(companyId, token, token);
 	}
 
 	@Test
 	public void testStoreToken() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
-		String keyReferenceString = KeyReferenceUtil.toKeyReferenceString(
-			new KeyReference(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				KeyReference.Type.SECRET));
+		String keyReferenceString = RandomTestUtil.randomString();
 		String token = RandomTestUtil.randomString();
 
 		Mockito.when(
