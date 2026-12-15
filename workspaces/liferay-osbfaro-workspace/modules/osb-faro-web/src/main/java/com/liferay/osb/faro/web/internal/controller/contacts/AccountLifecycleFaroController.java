@@ -49,7 +49,7 @@ import org.osgi.service.component.annotations.Component;
 public class AccountLifecycleFaroController extends BaseFaroController {
 
 	@POST
-	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
 	public AccountLifecycle createAccountLifecycle(
 			@PathParam("groupId") long groupId,
 			@FormParam("accountLifecycle") FaroParam<AccountLifecycle>
@@ -68,7 +68,7 @@ public class AccountLifecycleFaroController extends BaseFaroController {
 
 	@DELETE
 	@Path("/{id}")
-	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
 	public void deleteAccountLifecycle(
 			@PathParam("groupId") long groupId, @PathParam("id") String id)
 		throws Exception {
@@ -166,7 +166,7 @@ public class AccountLifecycleFaroController extends BaseFaroController {
 
 	@PATCH
 	@Path("/{id}")
-	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
 	public AccountLifecycle patchAccountLifecycle(
 			@PathParam("groupId") long groupId, @PathParam("id") String id,
 			@DefaultValue(StringPool.BLANK)
@@ -186,7 +186,7 @@ public class AccountLifecycleFaroController extends BaseFaroController {
 
 	@Path("/{id}")
 	@PUT
-	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
 	public AccountLifecycle updateAccountLifecycle(
 			@PathParam("groupId") long groupId, @PathParam("id") String id,
 			@FormParam("accountLifecycle") FaroParam<AccountLifecycle>
@@ -205,7 +205,7 @@ public class AccountLifecycleFaroController extends BaseFaroController {
 
 	@Path("/{id}/stages/{stageId}/rules")
 	@PUT
-	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
 	public AccountLifecycle updateAccountLifecycleStageRule(
 			@PathParam("groupId") long groupId, @PathParam("id") String id,
 			@PathParam("stageId") String stageId,
