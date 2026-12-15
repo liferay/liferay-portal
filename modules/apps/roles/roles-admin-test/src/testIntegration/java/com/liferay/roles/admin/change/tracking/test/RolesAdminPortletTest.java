@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Groups_RolesTable;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
+import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
@@ -32,6 +33,7 @@ import com.liferay.portal.kernel.portlet.LiferayActionRequest;
 import com.liferay.portal.kernel.portlet.LiferayStateAwareResponse;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -63,6 +65,9 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portlet.ActionRequestFactory;
 import com.liferay.portlet.test.MockLiferayPortletContext;
 import com.liferay.roles.admin.constants.RolesAdminPortletKeys;
+import com.liferay.segments.model.SegmentsEntry;
+import com.liferay.segments.service.SegmentsEntryRoleLocalService;
+import com.liferay.segments.test.util.SegmentsTestUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.Event;
@@ -142,92 +147,10 @@ public class RolesAdminPortletTest {
 	}
 
 	@Test
-	public void testEditRoleAssignmentsForUserGroups() throws Exception {
-		Groups_RolesTable groups_rolesTable = Groups_RolesTable.INSTANCE;
-
-		Column<Groups_RolesTable, Long> groupIdColumn =
-			groups_rolesTable.groupId;
-
-		long groupId = _userGroup.getGroupId();
-		long roleId = _role.getRoleId();
-
-		_processAction(
-			"editRoleAssignments", _ctCollection,
-			HashMapBuilder.put(
-				"addGroupIds", String.valueOf(groupId)
-			).put(
-				"roleId", String.valueOf(roleId)
-			).build());
-
-		_assertNoCTEntry();
-
-		List<Object> results = _roleLocalService.dslQuery(
-			_getDSLQuery(
-				groupIdColumn, groups_rolesTable, "groupId", roleId, groupId,
-				CTConstants.CT_COLLECTION_ID_PRODUCTION));
-
-		Assert.assertEquals(results.toString(), 1, results.size());
-
-		_processAction(
-			"editRoleAssignments", _ctCollection,
-			HashMapBuilder.put(
-				"removeGroupIds", String.valueOf(groupId)
-			).put(
-				"roleId", String.valueOf(roleId)
-			).build());
-
-		_assertNoCTEntry();
-
-		results = _roleLocalService.dslQuery(
-			_getDSLQuery(
-				groupIdColumn, groups_rolesTable, "groupId", roleId, groupId,
-				CTConstants.CT_COLLECTION_ID_PRODUCTION));
-
-		Assert.assertEquals(results.toString(), 0, results.size());
-	}
-
-	@Test
-	public void testEditRoleAssignmentsForUsers() throws Exception {
-		Users_RolesTable users_rolesTable = Users_RolesTable.INSTANCE;
-
-		Column<Users_RolesTable, Long> userIdColumn = users_rolesTable.userId;
-
-		long roleId = _role.getRoleId();
-		long userId = TestPropsValues.getUserId();
-
-		_processAction(
-			"editRoleAssignments", _ctCollection,
-			HashMapBuilder.put(
-				"addUserIds", String.valueOf(userId)
-			).put(
-				"roleId", String.valueOf(roleId)
-			).build());
-
-		_assertNoCTEntry();
-
-		List<Object> results = _roleLocalService.dslQuery(
-			_getDSLQuery(
-				userIdColumn, users_rolesTable, "userId", roleId, userId,
-				CTConstants.CT_COLLECTION_ID_PRODUCTION));
-
-		Assert.assertEquals(results.toString(), 1, results.size());
-
-		_processAction(
-			"editRoleAssignments", _ctCollection,
-			HashMapBuilder.put(
-				"removeUserIds", String.valueOf(userId)
-			).put(
-				"roleId", String.valueOf(roleId)
-			).build());
-
-		_assertNoCTEntry();
-
-		results = _roleLocalService.dslQuery(
-			_getDSLQuery(
-				userIdColumn, users_rolesTable, "userId", roleId, userId,
-				CTConstants.CT_COLLECTION_ID_PRODUCTION));
-
-		Assert.assertEquals(results.toString(), 0, results.size());
+	public void testEditRoleAssignments() throws Exception {
+		_testEditRoleAssignmentsForSegmentsEntries();
+		_testEditRoleAssignmentsForUserGroups();
+		_testEditRoleAssignmentsForUsers();
 	}
 
 	@Test
@@ -269,6 +192,32 @@ public class RolesAdminPortletTest {
 			0,
 			_ctEntryLocalService.getCTCollectionCTEntriesCount(
 				_ctCollection.getCtCollectionId()));
+	}
+
+	private LiferayActionRequest _editRoleAssignments(
+			String parameterName, Role role, SegmentsEntry segmentsEntry,
+			User user)
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			LiferayActionRequest liferayActionRequest =
+				_getLiferayActionRequest(
+					"editRoleAssignments",
+					HashMapBuilder.put(
+						parameterName,
+						String.valueOf(segmentsEntry.getSegmentsEntryId())
+					).put(
+						"roleId", String.valueOf(role.getRoleId())
+					).build());
+
+			_portlet.processAction(
+				liferayActionRequest,
+				new CustomMockLiferayPortletActionResponse());
+
+			return liferayActionRequest;
+		}
 	}
 
 	private DSLQuery _getDSLQuery(
@@ -384,6 +333,153 @@ public class RolesAdminPortletTest {
 		}
 	}
 
+	private void _testEditRoleAssignmentsForSegmentsEntries() throws Exception {
+		Role role1 = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role1, Role.class.getName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()),
+			ActionKeys.ASSIGN_MEMBERS);
+
+		User user1 = UserTestUtil.addUser();
+
+		_roleLocalService.addUserRole(user1.getUserId(), role1);
+
+		Role role2 = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			_group.getGroupId());
+		User user2 = UserTestUtil.addUser();
+
+		LiferayActionRequest liferayActionRequest = _editRoleAssignments(
+			"addSegmentsEntryIds", role2, segmentsEntry, user2);
+
+		Assert.assertTrue(
+			SessionErrors.contains(
+				liferayActionRequest,
+				PrincipalException.MustHavePermission.class));
+
+		Assert.assertFalse(
+			_segmentsEntryRoleLocalService.hasSegmentEntryRole(
+				segmentsEntry.getSegmentsEntryId(), role2.getRoleId()));
+
+		liferayActionRequest = _editRoleAssignments(
+			"addSegmentsEntryIds", role2, segmentsEntry, user1);
+
+		Assert.assertTrue(SessionErrors.isEmpty(liferayActionRequest));
+
+		Assert.assertTrue(
+			_segmentsEntryRoleLocalService.hasSegmentEntryRole(
+				segmentsEntry.getSegmentsEntryId(), role2.getRoleId()));
+
+		liferayActionRequest = _editRoleAssignments(
+			"removeSegmentsEntryIds", role2, segmentsEntry, user2);
+
+		Assert.assertTrue(
+			SessionErrors.contains(
+				liferayActionRequest,
+				PrincipalException.MustHavePermission.class));
+
+		Assert.assertTrue(
+			_segmentsEntryRoleLocalService.hasSegmentEntryRole(
+				segmentsEntry.getSegmentsEntryId(), role2.getRoleId()));
+
+		liferayActionRequest = _editRoleAssignments(
+			"removeSegmentsEntryIds", role2, segmentsEntry, user1);
+
+		Assert.assertTrue(SessionErrors.isEmpty(liferayActionRequest));
+
+		Assert.assertFalse(
+			_segmentsEntryRoleLocalService.hasSegmentEntryRole(
+				segmentsEntry.getSegmentsEntryId(), role2.getRoleId()));
+	}
+
+	private void _testEditRoleAssignmentsForUserGroups() throws Exception {
+		Groups_RolesTable groups_rolesTable = Groups_RolesTable.INSTANCE;
+
+		Column<Groups_RolesTable, Long> groupIdColumn =
+			groups_rolesTable.groupId;
+
+		long groupId = _userGroup.getGroupId();
+		long roleId = _role.getRoleId();
+
+		_processAction(
+			"editRoleAssignments", _ctCollection,
+			HashMapBuilder.put(
+				"addGroupIds", String.valueOf(groupId)
+			).put(
+				"roleId", String.valueOf(roleId)
+			).build());
+
+		_assertNoCTEntry();
+
+		List<Object> results = _roleLocalService.dslQuery(
+			_getDSLQuery(
+				groupIdColumn, groups_rolesTable, "groupId", roleId, groupId,
+				CTConstants.CT_COLLECTION_ID_PRODUCTION));
+
+		Assert.assertEquals(results.toString(), 1, results.size());
+
+		_processAction(
+			"editRoleAssignments", _ctCollection,
+			HashMapBuilder.put(
+				"removeGroupIds", String.valueOf(groupId)
+			).put(
+				"roleId", String.valueOf(roleId)
+			).build());
+
+		_assertNoCTEntry();
+
+		results = _roleLocalService.dslQuery(
+			_getDSLQuery(
+				groupIdColumn, groups_rolesTable, "groupId", roleId, groupId,
+				CTConstants.CT_COLLECTION_ID_PRODUCTION));
+
+		Assert.assertEquals(results.toString(), 0, results.size());
+	}
+
+	private void _testEditRoleAssignmentsForUsers() throws Exception {
+		Users_RolesTable users_rolesTable = Users_RolesTable.INSTANCE;
+
+		Column<Users_RolesTable, Long> userIdColumn = users_rolesTable.userId;
+
+		long roleId = _role.getRoleId();
+		long userId = TestPropsValues.getUserId();
+
+		_processAction(
+			"editRoleAssignments", _ctCollection,
+			HashMapBuilder.put(
+				"addUserIds", String.valueOf(userId)
+			).put(
+				"roleId", String.valueOf(roleId)
+			).build());
+
+		_assertNoCTEntry();
+
+		List<Object> results = _roleLocalService.dslQuery(
+			_getDSLQuery(
+				userIdColumn, users_rolesTable, "userId", roleId, userId,
+				CTConstants.CT_COLLECTION_ID_PRODUCTION));
+
+		Assert.assertEquals(results.toString(), 1, results.size());
+
+		_processAction(
+			"editRoleAssignments", _ctCollection,
+			HashMapBuilder.put(
+				"removeUserIds", String.valueOf(userId)
+			).put(
+				"roleId", String.valueOf(roleId)
+			).build());
+
+		_assertNoCTEntry();
+
+		results = _roleLocalService.dslQuery(
+			_getDSLQuery(
+				userIdColumn, users_rolesTable, "userId", roleId, userId,
+				CTConstants.CT_COLLECTION_ID_PRODUCTION));
+
+		Assert.assertEquals(results.toString(), 0, results.size());
+	}
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -413,6 +509,9 @@ public class RolesAdminPortletTest {
 
 	@Inject
 	private RoleLocalService _roleLocalService;
+
+	@Inject
+	private SegmentsEntryRoleLocalService _segmentsEntryRoleLocalService;
 
 	@DeleteAfterTestRun
 	private UserGroup _userGroup;
