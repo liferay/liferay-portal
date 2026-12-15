@@ -510,6 +510,7 @@ public class WebServerServletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119650")
 	public void testWriteImage() throws Exception {
 		Image image1 = ImageLocalServiceUtil.createImage(0);
 
@@ -518,11 +519,6 @@ public class WebServerServletTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
-
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
@@ -544,11 +540,6 @@ public class WebServerServletTest {
 
 		mockHttpServletRequest = new MockHttpServletRequest();
 
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
-
 		mockHttpServletResponse = new MockHttpServletResponse();
 
 		ReflectionTestUtil.invoke(
@@ -568,11 +559,6 @@ public class WebServerServletTest {
 		image3.setTextObj(TestDataConstants.TEST_BYTE_ARRAY);
 
 		mockHttpServletRequest = new MockHttpServletRequest();
-
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
 
 		mockHttpServletResponse = new MockHttpServletResponse();
 
@@ -596,10 +582,6 @@ public class WebServerServletTest {
 
 		mockHttpServletRequest.setParameter(
 			"fileName", RandomTestUtil.randomString() + ".html");
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"uuid", RandomTestUtil.randomString());
 
 		mockHttpServletResponse = new MockHttpServletResponse();
 
