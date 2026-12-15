@@ -126,4 +126,12 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 		mockLiferayPortletActionRequest.addParameter("name", "value2");
 	}
 
+	public void method12(
+		MockHttpServletRequest mockHttpServletRequest,
+		Map<String, String[]> parameters) {
+
+		mockHttpServletRequest.setParameter("name", "value");
+		mockHttpServletRequest.addParameters(parameters);
+	}
+
 }

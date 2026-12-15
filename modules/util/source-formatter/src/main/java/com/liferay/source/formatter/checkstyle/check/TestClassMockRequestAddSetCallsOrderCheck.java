@@ -120,7 +120,8 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousMethodCallDetailAST, "set");
 
 			if ((previousMethodNameSuffix == null) ||
-				(previousMethodNameSuffix.startsWith(methodNameSuffix) &&
+				((previousMethodNameSuffix.startsWith(methodNameSuffix) ||
+				  methodNameSuffix.startsWith(previousMethodNameSuffix)) &&
 				 !hasDifferentKeys(detailAST, previousMethodCallDetailAST))) {
 
 				break;
