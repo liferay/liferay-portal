@@ -10,18 +10,15 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.entry.processor.editable.parser.EditableElementParser;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.exception.FragmentEntryContentException;
-import com.liferay.info.exception.NoSuchInfoItemException;
-import com.liferay.info.field.InfoFieldValue;
-import com.liferay.info.item.InfoItemIdentifier;
+import com.liferay.fragment.processor.FragmentEntryProcessorContext;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
-import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
-import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.info.type.WebImage;
 import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -38,10 +35,12 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -233,20 +232,7 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 			alt = altJSONObject.getString(languageId);
 		}
 
-		String altFieldId = configJSONObject.getString("altFieldId");
-		String altFieldValue = null;
-
-		if (Validator.isNotNull(altFieldId) && (fileEntryId > 0)) {
-			altFieldValue = _getInfoFieldValue(
-				altFieldId,
-				_fragmentEntryProcessorHelper.getImageFieldsInfoItemReference(
-					fileEntryId));
-		}
-
-		if (altFieldValue != null) {
-			replaceableElement.attr("alt", altFieldValue);
-		}
-		else if (Validator.isNotNull(alt)) {
+		if (Validator.isNotNull(alt)) {
 			replaceableElement.attr(
 				"alt", StringUtil.trim(HtmlUtil.unescape(alt)));
 		}
@@ -280,6 +266,66 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		linkElement.html(element.html());
 
 		element.html(linkElement.outerHtml());
+	}
+
+	@Override
+	public void replace(
+			Element element, String value, JSONObject configJSONObject,
+			FragmentEntryProcessorContext fragmentEntryProcessorContext)
+		throws PortalException {
+
+		replace(element, value, configJSONObject);
+
+		if (configJSONObject == null) {
+			return;
+		}
+
+		String altFieldId = configJSONObject.getString("altFieldId");
+
+		if (Validator.isNull(altFieldId)) {
+			return;
+		}
+
+		List<Element> elements = element.getElementsByTag("img");
+
+		if (ListUtil.isEmpty(elements)) {
+			return;
+		}
+
+		Element replaceableElement = elements.get(0);
+
+		long fileEntryId = GetterUtil.getLong(
+			replaceableElement.attr("data-fileentryid"));
+
+		if (fileEntryId <= 0) {
+			return;
+		}
+
+		InfoItemReference infoItemReference =
+			_fragmentEntryProcessorHelper.getImageFieldsInfoItemReference(
+				fileEntryId);
+
+		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
+			(ClassPKInfoItemIdentifier)
+				infoItemReference.getInfoItemIdentifier();
+
+		Object altFieldValue = _fragmentEntryProcessorHelper.getFieldValue(
+			JSONUtil.put(
+				"classNameId",
+				_portal.getClassNameId(infoItemReference.getClassName())
+			).put(
+				"classPK", classPKInfoItemIdentifier.getClassPK()
+			).put(
+				"fieldId", altFieldId
+			),
+			new HashMap<>(), fragmentEntryProcessorContext);
+
+		if (altFieldValue != null) {
+			replaceableElement.attr(
+				"alt",
+				StringUtil.trim(
+					HtmlUtil.unescape(GetterUtil.getString(altFieldValue))));
+		}
 	}
 
 	@Override
@@ -338,54 +384,6 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		return StringPool.BLANK;
 	}
 
-	private String _getInfoFieldValue(
-		String fieldName, InfoItemReference infoItemReference) {
-
-		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class,
-				infoItemReference.getClassName());
-
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemReference.getInfoItemIdentifier();
-
-		InfoItemObjectProvider<Object> infoItemObjectProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemObjectProvider.class, infoItemReference.getClassName(),
-				infoItemIdentifier.getInfoItemServiceFilter());
-
-		if ((infoItemFieldValuesProvider == null) ||
-			(infoItemObjectProvider == null)) {
-
-			return StringPool.BLANK;
-		}
-
-		Object infoItem = null;
-
-		try {
-			infoItem = infoItemObjectProvider.getInfoItem(infoItemIdentifier);
-		}
-		catch (NoSuchInfoItemException noSuchInfoItemException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchInfoItemException);
-			}
-
-			return StringPool.BLANK;
-		}
-
-		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, fieldName);
-
-		if (infoFieldValue == null) {
-			return null;
-		}
-
-		return StringUtil.trim(
-			GetterUtil.getString(
-				infoFieldValue.getValue(
-					LocaleThreadLocal.getThemeDisplayLocale())));
-	}
-
 	private void _setImageConfiguration(
 		Element element, JSONObject imageConfigurationJSONObject) {
 
@@ -422,12 +420,12 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 
 	@Reference
-	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
 	private JSONFactory _jsonFactory;
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 }

@@ -202,7 +202,9 @@ public class EditableDocumentFragmentEntryProcessor
 			}
 
 			if (value != null) {
-				editableElementParser.replace(element, value, configJSONObject);
+				editableElementParser.replace(
+					element, value, configJSONObject,
+					fragmentEntryProcessorContext);
 			}
 
 			if (!fragmentEntryProcessorContext.isEditMode()) {
