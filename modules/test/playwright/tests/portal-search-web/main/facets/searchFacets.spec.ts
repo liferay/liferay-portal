@@ -643,8 +643,6 @@ test.describe('Site Facet', () => {
 		const siteNamePrefix = getRandomString();
 		const webContentKeyword = getRandomString();
 
-		const siteFacetTerms = page.locator('.portlet-site-facet .term-name');
-
 		await test.step('Add sites with a different number of web contents each', async () => {
 			const contentStructureId =
 				await getBasicWebContentStructureId(apiHelpers);
@@ -698,7 +696,7 @@ test.describe('Site Facet', () => {
 				`10 Results for ${webContentKeyword}`
 			);
 
-			await expect(siteFacetTerms).toHaveText(
+			await expect(searchPage.siteFacetTerms).toHaveText(
 				['Engineering', 'Community', 'Product', 'Sales'].map(
 					(siteName) => `${siteNamePrefix} ${siteName}`
 				)
@@ -733,7 +731,7 @@ test.describe('Site Facet', () => {
 
 				await page.reload();
 
-				await expect(siteFacetTerms).toHaveText(
+				await expect(searchPage.siteFacetTerms).toHaveText(
 					siteNames.map((siteName) => `${siteNamePrefix} ${siteName}`)
 				);
 			});

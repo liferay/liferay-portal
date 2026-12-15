@@ -27,6 +27,7 @@ export class SearchPage {
 	readonly searchResultsPaginationItemsPerPageToggle: Locator;
 	readonly searchResultsPaginationItemsPerPageDropdown: Locator;
 	readonly searchResultsTotalLabel: Locator;
+	readonly siteFacetTerms: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -82,6 +83,10 @@ export class SearchPage {
 		this.searchResultsTotalLabel = this.searchResults.locator(
 			'.search-total-label'
 		);
+
+		// Search Facet Elements
+
+		this.siteFacetTerms = page.locator('.portlet-site-facet .term-name');
 	}
 
 	async addPortlet(portletName: string, category: string) {
