@@ -494,7 +494,7 @@ public class DataSourceFaroControllerTest {
 
 	@Test
 	public void testGetDataSourceAuthorizationURL() throws Exception {
-		Map<String, Object> authorizationURL =
+		Map<String, Object> dataSourceAuthorizationURL =
 			HashMapBuilder.<String, Object>put(
 				"authorizationURL", RandomTestUtil.randomString()
 			).build();
@@ -506,13 +506,13 @@ public class DataSourceFaroControllerTest {
 			_contactsEngineClient.getDataSourceAuthorizationURL(
 				_faroProject, id, redirectURI, state)
 		).thenReturn(
-			authorizationURL
+			dataSourceAuthorizationURL
 		);
 
 		long groupId = RandomTestUtil.randomLong();
 
 		Assert.assertSame(
-			authorizationURL,
+			dataSourceAuthorizationURL,
 			_dataSourceFaroController.getDataSourceAuthorizationURL(
 				groupId, id, redirectURI, state));
 
@@ -914,23 +914,24 @@ public class DataSourceFaroControllerTest {
 	@Test
 	public void testPostDataSourceAuthorizationCode() throws Exception {
 		String code = RandomTestUtil.randomString();
+		Map<String, Object> dataSourceAuthorizationCode =
+			HashMapBuilder.<String, Object>put(
+				"state", RandomTestUtil.randomString()
+			).build();
 		String id = RandomTestUtil.randomString();
 		String redirectURI = RandomTestUtil.randomString();
-		Map<String, Object> state = HashMapBuilder.<String, Object>put(
-			"state", "CREDENTIALS_VALID"
-		).build();
 
 		Mockito.when(
 			_contactsEngineClient.updateDataSourceAuthorizationCode(
 				_faroProject, id, code, redirectURI)
 		).thenReturn(
-			state
+			dataSourceAuthorizationCode
 		);
 
 		long groupId = RandomTestUtil.randomLong();
 
 		Assert.assertSame(
-			state,
+			dataSourceAuthorizationCode,
 			_dataSourceFaroController.postDataSourceAuthorizationCode(
 				groupId, id, code, redirectURI));
 
@@ -943,21 +944,22 @@ public class DataSourceFaroControllerTest {
 
 	@Test
 	public void testPostDataSourceConnectionTest() throws Exception {
-		Map<String, Object> connectionTest = HashMapBuilder.<String, Object>put(
-			"success", true
-		).build();
+		Map<String, Object> dataSourceConnectionTest =
+			HashMapBuilder.<String, Object>put(
+				"success", true
+			).build();
 		String id = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_contactsEngineClient.testDataSourceConnection(_faroProject, id)
 		).thenReturn(
-			connectionTest
+			dataSourceConnectionTest
 		);
 
 		long groupId = RandomTestUtil.randomLong();
 
 		Assert.assertSame(
-			connectionTest,
+			dataSourceConnectionTest,
 			_dataSourceFaroController.postDataSourceConnectionTest(
 				groupId, id));
 
