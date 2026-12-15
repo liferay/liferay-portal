@@ -12,6 +12,8 @@ import java.io.InputStream;
 
 import java.lang.reflect.Field;
 
+import java.math.BigDecimal;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -79,6 +81,19 @@ public class BaseRestControllerTest {
 		Assert.assertEquals(
 			externalReferenceCodes.toString(), 1,
 			externalReferenceCodes.size());
+	}
+
+	@Test
+	public void testGetPayPalValue() {
+		BaseRestController baseRestController = new BaseRestController();
+
+		Assert.assertEquals(
+			"12.00", baseRestController.getPayPalValue(new BigDecimal("12")));
+		Assert.assertEquals(
+			"12.50", baseRestController.getPayPalValue(new BigDecimal("12.5")));
+		Assert.assertEquals(
+			"12.52",
+			baseRestController.getPayPalValue(new BigDecimal("12.515")));
 	}
 
 }

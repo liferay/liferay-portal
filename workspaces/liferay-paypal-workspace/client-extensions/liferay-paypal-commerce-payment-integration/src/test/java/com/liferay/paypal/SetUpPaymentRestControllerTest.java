@@ -129,8 +129,10 @@ public class SetUpPaymentRestControllerTest {
 	@Test
 	public void testPost() {
 		Map<String, String> authorizations = new HashMap<>();
+		Map<String, String> bodies = new HashMap<>();
 		String headlessServerAuthorization =
 			"Bearer " + RandomStringUtils.randomAlphanumeric(8);
+		String languageId = RandomStringUtils.randomAlphabetic(5);
 
 		SetUpPaymentRestController setUpPaymentRestController =
 			new SetUpPaymentRestController() {
@@ -147,7 +149,31 @@ public class SetUpPaymentRestControllerTest {
 								"name", RandomStringUtils.randomAlphabetic(8)
 							).build()
 						).put(
+							"orderItems",
+							Collections.singletonList(
+								HashMapBuilder.<String, Object>put(
+									"finalPrice", 25.5
+								).put(
+									"name",
+									Collections.singletonMap(
+										languageId,
+										RandomStringUtils.randomAlphabetic(8))
+								).put(
+									"quantity", 2
+								).put(
+									"sku",
+									RandomStringUtils.randomAlphanumeric(8)
+								).build())
+						).put(
 							"shippable", false
+						).put(
+							"shippingAmountValue", 4.99
+						).put(
+							"subtotalAmount", 25.5
+						).put(
+							"taxAmount", 2.1
+						).put(
+							"totalAmount", 32.59
 						).build()
 					).toString();
 				}
@@ -160,6 +186,8 @@ public class SetUpPaymentRestControllerTest {
 				@Override
 				protected String post(
 					String body, Map<String, String> httpHeadersMap, URI uri) {
+
+					bodies.put(uri.getPath(), body);
 
 					return new JSONObject(
 						HashMapBuilder.put(
@@ -200,12 +228,16 @@ public class SetUpPaymentRestControllerTest {
 					).put(
 						"cancelURL", RandomStringUtils.randomAlphanumeric(8)
 					).put(
-						"className", RandomStringUtils.randomAlphanumeric(8)
+						"className", "com.liferay.commerce.model.CommerceOrder"
 					).put(
 						"classPK", RandomStringUtils.randomNumeric(5)
 					).put(
 						"commercePaymentEntryId",
 						RandomStringUtils.randomNumeric(5)
+					).put(
+						"currencyCode", RandomStringUtils.randomAlphabetic(3)
+					).put(
+						"languageId", languageId
 					).build()
 				).put(
 					"httpServletRequestParameterMap",
@@ -233,6 +265,47 @@ public class SetUpPaymentRestControllerTest {
 
 		Assert.assertEquals(
 			"18", responseJSONObject.getString("paymentStatus"));
+
+		JSONObject ordersJSONObject = new JSONObject(
+			bodies.get("/v2/checkout/orders"));
+
+		JSONArray purchaseUnitsJSONArray = ordersJSONObject.getJSONArray(
+			"purchase_units");
+
+		JSONObject purchaseUnitJSONObject =
+			purchaseUnitsJSONArray.getJSONObject(0);
+
+		JSONObject amountJSONObject = purchaseUnitJSONObject.getJSONObject(
+			"amount");
+
+		Assert.assertEquals("32.59", amountJSONObject.getString("value"));
+
+		JSONObject breakdownJSONObject = amountJSONObject.getJSONObject(
+			"breakdown");
+
+		JSONObject itemTotalJSONObject = breakdownJSONObject.getJSONObject(
+			"item_total");
+
+		Assert.assertEquals("25.50", itemTotalJSONObject.getString("value"));
+
+		JSONObject shippingJSONObject = breakdownJSONObject.getJSONObject(
+			"shipping");
+
+		Assert.assertEquals("4.99", shippingJSONObject.getString("value"));
+
+		JSONObject taxTotalJSONObject = breakdownJSONObject.getJSONObject(
+			"tax_total");
+
+		Assert.assertEquals("2.10", taxTotalJSONObject.getString("value"));
+
+		JSONArray itemsJSONArray = purchaseUnitJSONObject.getJSONArray("items");
+
+		JSONObject itemJSONObject = itemsJSONArray.getJSONObject(0);
+
+		JSONObject unitAmountJSONObject = itemJSONObject.getJSONObject(
+			"unit_amount");
+
+		Assert.assertEquals("12.75", unitAmountJSONObject.getString("value"));
 
 		Assert.assertEquals(
 			Collections.singletonMap(

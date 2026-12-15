@@ -11,6 +11,7 @@ import java.net.URI;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,6 +32,7 @@ public class RefundRestControllerTest {
 
 	@Test
 	public void testPost() {
+		Map<String, String> bodies = new HashMap<>();
 		List<String> paths = new ArrayList<>();
 		String refundId = RandomStringUtils.randomAlphanumeric(8);
 
@@ -40,6 +42,7 @@ public class RefundRestControllerTest {
 			protected String post(
 				String body, Map<String, String> httpHeadersMap, URI uri) {
 
+				bodies.put(uri.getPath(), body);
 				paths.add(uri.getPath());
 
 				return new JSONObject(
@@ -68,10 +71,10 @@ public class RefundRestControllerTest {
 		ResponseEntity<String> responseEntity = refundRestController.post(
 			jwt,
 			new JSONObject(
-				HashMapBuilder.put(
+				HashMapBuilder.<String, Object>put(
 					"commercePaymentEntry",
-					HashMapBuilder.put(
-						"amount", RandomStringUtils.randomNumeric(2)
+					HashMapBuilder.<String, Object>put(
+						"amount", 12.5
 					).put(
 						"currencyCode", RandomStringUtils.randomAlphabetic(3)
 					).put(
@@ -96,6 +99,13 @@ public class RefundRestControllerTest {
 			"17", responseJSONObject.getString("paymentStatus"));
 		Assert.assertEquals(
 			refundId, responseJSONObject.getString("transactionCode"));
+
+		JSONObject refundJSONObject = new JSONObject(
+			bodies.get("/v2/payments/captures/" + transactionCode + "/refund"));
+
+		JSONObject amountJSONObject = refundJSONObject.getJSONObject("amount");
+
+		Assert.assertEquals("12.50", amountJSONObject.getString("value"));
 
 		Assert.assertEquals(
 			Arrays.asList(
