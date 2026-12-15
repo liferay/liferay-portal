@@ -220,10 +220,10 @@ public class GogoShellPortlet extends MVCPortlet {
 	}
 
 	private void _initCommandSession(PortletRequest portletRequest) {
-		CommandSession existingCommandSession = _getSessionAttribute(
+		CommandSession commandSession = _getSessionAttribute(
 			portletRequest, GogoShellWebKeys.COMMAND_SESSION);
 
-		if (existingCommandSession != null) {
+		if (commandSession != null) {
 			return;
 		}
 
@@ -237,7 +237,7 @@ public class GogoShellPortlet extends MVCPortlet {
 		PrintStream errorPrintStream = new PrintStream(
 			errorUnsyncByteArrayOutputStream);
 
-		CommandSession commandSession = _commandProcessor.createSession(
+		commandSession = _commandProcessor.createSession(
 			_emptyInputStream, outputPrintStream, errorPrintStream);
 
 		commandSession.put("prompt", "g!");
