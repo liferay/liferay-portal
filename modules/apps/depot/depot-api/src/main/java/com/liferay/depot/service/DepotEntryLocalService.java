@@ -83,8 +83,9 @@ public interface DepotEntryLocalService
 		throws PortalException;
 
 	public DepotEntry addDepotEntry(
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int type, ServiceContext serviceContext)
+			long userId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int type,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -394,4 +395,4 @@ public interface DepotEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:953300651
+// LIFERAY-SERVICE-BUILDER-HASH:503687528

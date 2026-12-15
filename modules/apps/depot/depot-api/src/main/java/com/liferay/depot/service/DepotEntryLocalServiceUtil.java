@@ -61,13 +61,13 @@ public class DepotEntryLocalServiceUtil {
 	}
 
 	public static DepotEntry addDepotEntry(
-			Map<java.util.Locale, String> nameMap,
+			long userId, Map<java.util.Locale, String> nameMap,
 			Map<java.util.Locale, String> descriptionMap, int type,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addDepotEntry(
-			nameMap, descriptionMap, type, serviceContext);
+			userId, nameMap, descriptionMap, type, serviceContext);
 	}
 
 	/**
@@ -452,4 +452,4 @@ public class DepotEntryLocalServiceUtil {
 			DepotEntryLocalServiceUtil.class, DepotEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:28257391
+// LIFERAY-SERVICE-BUILDER-HASH:56449241

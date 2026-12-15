@@ -57,13 +57,13 @@ public class DepotEntryLocalServiceWrapper
 
 	@Override
 	public DepotEntry addDepotEntry(
-			java.util.Map<java.util.Locale, String> nameMap,
+			long userId, java.util.Map<java.util.Locale, String> nameMap,
 			java.util.Map<java.util.Locale, String> descriptionMap, int type,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _depotEntryLocalService.addDepotEntry(
-			nameMap, descriptionMap, type, serviceContext);
+			userId, nameMap, descriptionMap, type, serviceContext);
 	}
 
 	/**
@@ -535,4 +535,4 @@ public class DepotEntryLocalServiceWrapper
 	private DepotEntryLocalService _depotEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1385573534
+// LIFERAY-SERVICE-BUILDER-HASH:1978662610
