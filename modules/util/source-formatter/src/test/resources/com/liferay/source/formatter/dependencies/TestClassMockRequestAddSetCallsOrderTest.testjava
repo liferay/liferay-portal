@@ -134,4 +134,13 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 		mockHttpServletRequest.addParameters(parameters);
 	}
 
+	public void method13() {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.addParameter("name", "value1");
+		mockHttpServletRequest.setMethod("GET");
+		mockHttpServletRequest.addParameter("name", "value2");
+	}
+
 }

@@ -100,6 +100,14 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousMethodCallDetailAST, "add");
 
 			if (previousMethodNameSuffix != null) {
+				if (_mayWriteSameKey(
+						detailAST, methodNameSuffix,
+						previousMethodCallDetailAST,
+						previousMethodNameSuffix)) {
+
+					break;
+				}
+
 				continue;
 			}
 
@@ -107,9 +115,9 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousMethodCallDetailAST, "set");
 
 			if ((previousMethodNameSuffix == null) ||
-				((previousMethodNameSuffix.startsWith(methodNameSuffix) ||
-				  methodNameSuffix.startsWith(previousMethodNameSuffix)) &&
-				 !hasDifferentKeys(detailAST, previousMethodCallDetailAST))) {
+				_mayWriteSameKey(
+					detailAST, methodNameSuffix, previousMethodCallDetailAST,
+					previousMethodNameSuffix)) {
 
 				break;
 			}
@@ -194,6 +202,19 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		}
 
 		return firstChildDetailAST;
+	}
+
+	private boolean _mayWriteSameKey(
+		DetailAST methodCallDetailAST1, String methodNameSuffix1,
+		DetailAST methodCallDetailAST2, String methodNameSuffix2) {
+
+		if (!methodNameSuffix1.startsWith(methodNameSuffix2) &&
+			!methodNameSuffix2.startsWith(methodNameSuffix1)) {
+
+			return false;
+		}
+
+		return !hasDifferentKeys(methodCallDetailAST1, methodCallDetailAST2);
 	}
 
 	private static final String _MSG_MOVE_ADD_CALL = "add.call.move";

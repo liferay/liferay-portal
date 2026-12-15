@@ -1726,6 +1726,11 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"addParameter\" at line \"110\" before the setter calls " +
 						"starting at line \"107\"",
 				110
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.addParameter\" at " +
+					"line \"143\" before the setter calls starting at line " +
+						"\"142\"",
+				143
 			));
 	}
 
