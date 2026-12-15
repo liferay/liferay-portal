@@ -84,6 +84,7 @@ public class MBMessageModelDocumentContributor
 			StringUtil.split(mbMessage.getTreePath(), CharPool.SLASH));
 
 		if (mbMessage.isAnonymous()) {
+			document.remove(Field.USER_ID);
 			document.remove(Field.USER_NAME);
 		}
 
