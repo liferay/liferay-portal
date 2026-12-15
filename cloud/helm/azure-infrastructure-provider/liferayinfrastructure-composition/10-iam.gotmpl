@@ -17,6 +17,7 @@ spec:
         principalType: ServicePrincipal
         roleDefinitionName: Storage Blob Data Contributor
         scope: /subscriptions/{{ $env.subscriptionId }}/resourceGroups/{{ $env.resourceGroupName }}/providers/Microsoft.Storage/storageAccounts/{{ index $storageAccountNames $dataPlane }}
+    managementPolicies: {{ $dataManagementPolicies }}
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam

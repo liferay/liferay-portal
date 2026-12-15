@@ -22,9 +22,7 @@ spec:
             matchLabels:
                 dataPlane: {{ $dataPlane }}
         tenantId: {{ $env.tenantId }}
-    {{- if eq $dataPlane $demotedDataPlane }}
-    managementPolicies: {{ $keptManagementPolicies }}
-    {{- end }}
+    managementPolicies: {{ (eq $dataPlane $demotedDataPlane) | ternary $keptManagementPolicies $dataManagementPolicies }}
 ---
 {{- end }}
 {{- end }}
