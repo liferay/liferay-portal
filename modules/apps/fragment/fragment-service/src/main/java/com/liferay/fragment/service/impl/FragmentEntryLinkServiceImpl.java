@@ -111,7 +111,7 @@ public class FragmentEntryLinkServiceImpl
 			fragmentEntryLinkPersistence.findByPrimaryKey(fragmentEntryLinkId);
 
 		_checkPermission(
-			fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid(), true,
+			fragmentEntryLink.getGroupId(), fragmentEntryLink.getPlid(), false,
 			true);
 
 		return fragmentEntryLinkLocalService.updateDeleted(
