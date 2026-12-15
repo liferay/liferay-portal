@@ -6,7 +6,6 @@
 package com.liferay.ai.hub.cell.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -14,7 +13,6 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -64,22 +62,6 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommandTest {
 			Assert.assertTrue(
 				portletException.getCause() instanceof
 					PrincipalException.MustHavePermission);
-		}
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-108682")) {
-
-			_mvcRenderCommand.render(
-				_getMockLiferayPortletRenderRequest(TestPropsValues.getUser()),
-				new MockLiferayPortletRenderResponse());
-
-			Assert.fail();
-		}
-		catch (PortletException portletException) {
-			Assert.assertEquals(
-				"AI Hub agent definition registration is not available",
-				portletException.getMessage());
 		}
 	}
 

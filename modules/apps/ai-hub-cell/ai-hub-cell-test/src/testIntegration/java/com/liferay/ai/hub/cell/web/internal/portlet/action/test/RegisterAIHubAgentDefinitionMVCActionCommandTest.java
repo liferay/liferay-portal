@@ -7,7 +7,6 @@ package com.liferay.ai.hub.cell.web.internal.portlet.action.test;
 
 import com.liferay.ai.hub.cell.client.AIHubCellClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
@@ -24,7 +23,6 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.portlet.MockPortletSession;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -166,48 +164,6 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 				logEntry.getThrowable() instanceof
 					PrincipalException.MustHavePermission);
 
-			try (SafeCloseable safeCloseable =
-					FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-						false, "LPD-62272")) {
-
-				_mvcActionCommand.processAction(
-					_getMockLiferayPortletActionRequest(
-						_externalReferenceCode, TestPropsValues.getUser()),
-					new MockLiferayPortletActionResponse());
-			}
-
-			Assert.assertNull(
-				_userLocalService.fetchUserByExternalReferenceCode(
-					"AI_HUB_AGENT_DEFINITION_" + _externalReferenceCode,
-					TestPropsValues.getCompanyId()));
-
-			logEntry = logEntries.get(2);
-
-			Assert.assertEquals(
-				"AI Hub agent definition registration is not available",
-				logEntry.getMessage());
-
-			try (SafeCloseable safeCloseable =
-					FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-						false, "LPD-108682")) {
-
-				_mvcActionCommand.processAction(
-					_getMockLiferayPortletActionRequest(
-						_externalReferenceCode, TestPropsValues.getUser()),
-					new MockLiferayPortletActionResponse());
-			}
-
-			Assert.assertNull(
-				_userLocalService.fetchUserByExternalReferenceCode(
-					"AI_HUB_AGENT_DEFINITION_" + _externalReferenceCode,
-					TestPropsValues.getCompanyId()));
-
-			logEntry = logEntries.get(3);
-
-			Assert.assertEquals(
-				"AI Hub agent definition registration is not available",
-				logEntry.getMessage());
-
 			try (AutoCloseable autoCloseable =
 					ReflectionTestUtil.setFieldValueWithAutoCloseable(
 						_mvcActionCommand, "_aiHubCellClient",
@@ -227,13 +183,13 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 					"AI_HUB_AGENT_DEFINITION_" + _externalReferenceCode,
 					TestPropsValues.getCompanyId()));
 
-			logEntry = logEntries.get(4);
+			logEntry = logEntries.get(2);
 
 			Assert.assertEquals(
 				"AI Hub agent definition registration is not available",
 				logEntry.getMessage());
 
-			Assert.assertEquals(logEntries.toString(), 5, logEntries.size());
+			Assert.assertEquals(logEntries.toString(), 3, logEntries.size());
 		}
 	}
 
