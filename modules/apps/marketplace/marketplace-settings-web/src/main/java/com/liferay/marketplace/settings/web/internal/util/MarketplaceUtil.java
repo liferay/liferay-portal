@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.security.key.KeyReferenceUtil;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
@@ -101,12 +102,12 @@ public class MarketplaceUtil {
 			}
 
 			try {
+				SecretContext secretContext =
+					SecretContextFactory.fromPortalPreferences(companyId, name);
+
 				SecretResolver secretResolver = _getSecretResolver();
 
-				secretResolver.delete(
-					companyId,
-					SecretContextFactory.fromPortalPreferences(companyId, name),
-					token);
+				secretResolver.delete(companyId, secretContext, token);
 			}
 			catch (Exception exception) {
 				FIPSAuditEvent fipsAuditEvent = new FIPSAuditEvent(
@@ -127,18 +128,21 @@ public class MarketplaceUtil {
 		}
 	}
 
-	public static String getToken(long companyId, String name) {
+	public static String getToken(long companyId, String name)
+		throws Exception {
+
 		String token = PrefsPropsUtil.getString(companyId, name);
 
 		if (!KeyReferenceUtil.isKeyReference(token)) {
 			return token;
 		}
 
+		SecretContext secretContext =
+			SecretContextFactory.fromPortalPreferences(companyId, name);
+
 		SecretResolver secretResolver = _getSecretResolver();
 
-		return secretResolver.resolve(
-			companyId,
-			SecretContextFactory.fromPortalPreferences(companyId, name), token);
+		return secretResolver.resolve(companyId, secretContext, token);
 	}
 
 	private static SecretResolver _getSecretResolver() {
@@ -159,11 +163,12 @@ public class MarketplaceUtil {
 				"Token cannot begin with a reserved key reference prefix");
 		}
 
+		SecretContext secretContext =
+			SecretContextFactory.fromPortalPreferences(companyId, name);
+
 		SecretResolver secretResolver = _getSecretResolver();
 
-		return secretResolver.store(
-			companyId,
-			SecretContextFactory.fromPortalPreferences(companyId, name), token);
+		return secretResolver.store(companyId, secretContext, token);
 	}
 
 	private static final String[] _TOKEN_NAMES = {
