@@ -22,8 +22,8 @@ This check is static and needs no build. It reads each changed Java file the bra
 
 A `new Locale(` call counts only when the file imports `java.util.Locale`, since otherwise the simple name names another class. Two kinds of call are left out, because `Locale.of` would change what they mean:
 
-- a call that is an operand of `==` or `!=`
-- a call assigned to a variable or field that the same file compares with `==` or `!=` to anything other than `null`, such as a sentinel that must not be identical to any other `Locale`
+- The call is an operand of `==` or `!=`.
+- The call is assigned to a variable or field that the same file compares with `==` or `!=` to anything other than `null`, such as a sentinel that must not be identical to any other `Locale`.
 
 A generated file carries the `@generated` Javadoc marker. The scan matches it case insensitively, so the `@Generated` annotation on REST Builder output is covered too.
 
@@ -318,7 +318,7 @@ Otherwise, read the code around each line. A line is not a finding when the `Loc
 Every other line is a finding, and the validation fails. Replace `new Locale(` with `Locale.of(` and `new java.util.Locale(` with `java.util.Locale.of(`, and keep the arguments. Report the message below to the developer with one row for each finding and return it as the failure note.
 
 ```markdown
-**The `Locale` constructors have been deprecated since Java 19.** Replace each call below with `Locale.of`, which takes the same arguments and returns an equal `Locale`.
+**The `Locale` constructors have been deprecated since Java 19.** Replace each call below with `Locale.of`, which takes the same arguments and returns an equal `Locale`. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Call | Fix |
 | --- | --- | --- | --- |
