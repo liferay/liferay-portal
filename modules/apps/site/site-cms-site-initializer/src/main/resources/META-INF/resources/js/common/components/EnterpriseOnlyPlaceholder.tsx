@@ -26,8 +26,10 @@ export default function EnterpriseOnlyPlaceholder({
 			<div className="c-empty-state-image c-mb-3">
 				<div className="c-empty-state-aspect-ratio">
 					<img
-						alt="empty-state-image"
-						className="aspect-ratio-item aspect-ratio-item-fluid"
+						alt={Liferay.Language.get(
+							'inventory-and-content-governance-dashboards'
+						)}
+						className="aspect-ratio-item aspect-ratio-item-center-middle aspect-ratio-item-fluid"
 						src={getImage('unlock_dashboard.svg')}
 					/>
 				</div>
@@ -41,12 +43,12 @@ export default function EnterpriseOnlyPlaceholder({
 			/>
 
 			<div className="c-empty-state-title mt-2">
-				{Liferay.Language.get('unlock-the-dashboard')}
+				{Liferay.Language.get('unlock-the-dashboards')}
 			</div>
 
 			<div className="c-empty-state-text">
 				{Liferay.Language.get(
-					'use-the-dashboard-to-monitor-asset-usage-and-performance-across-spaces'
+					'use-the-inventory-and-content-governance-dashboards-to-monitor-usage,-compliance,-and-content-performance'
 				)}
 
 				<LearnResourcesContext.Provider value={learnResources}>

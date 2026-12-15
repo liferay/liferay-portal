@@ -42,15 +42,17 @@ describe('EnterpriseOnlyPlaceholder', () => {
 			<EnterpriseOnlyPlaceholder learnResources={mockLearnResources} />
 		);
 
-		const image = screen.getByAltText('empty-state-image');
+		const image = screen.getByAltText(
+			'inventory-and-content-governance-dashboards'
+		);
 		expect(image).toBeInTheDocument();
 		expect(image).toHaveAttribute('src', 'path/to/unlock_dashboard.svg');
 
 		expect(screen.getByText('enterprise')).toBeInTheDocument();
-		expect(screen.getByText('unlock-the-dashboard')).toBeInTheDocument();
+		expect(screen.getByText('unlock-the-dashboards')).toBeInTheDocument();
 		expect(
 			screen.getByText(
-				'use-the-dashboard-to-monitor-asset-usage-and-performance-across-spaces'
+				'use-the-inventory-and-content-governance-dashboards-to-monitor-usage,-compliance,-and-content-performance'
 			)
 		).toBeInTheDocument();
 
