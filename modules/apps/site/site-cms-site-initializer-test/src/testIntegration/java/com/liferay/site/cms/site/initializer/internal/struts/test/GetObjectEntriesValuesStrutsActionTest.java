@@ -493,6 +493,9 @@ public class GetObjectEntriesValuesStrutsActionTest {
 	}
 
 	private void _testExecuteWithMarkupValue() throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(TestPropsValues.getUser());
+
 		String textFieldName = "textField";
 
 		ObjectDefinition objectDefinition =
@@ -521,9 +524,6 @@ public class GetObjectEntriesValuesStrutsActionTest {
 				textFieldName, textFieldValue
 			).build(),
 			ServiceContextTestUtil.getServiceContext());
-
-		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest(TestPropsValues.getUser());
 
 		mockHttpServletRequest.setParameter(
 			"objectEntries",
