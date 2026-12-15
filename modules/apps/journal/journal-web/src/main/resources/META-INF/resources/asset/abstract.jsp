@@ -16,7 +16,7 @@ JournalArticleDisplay articleDisplay = (JournalArticleDisplay)request.getAttribu
 <div class="asset-summary">
 	<c:if test="<%= articleDisplay.isSmallImage() %>">
 		<liferay-ui:csp>
-			<div class="aspect-ratio aspect-ratio-8-to-3 aspect-ratio-bg-cover cover-image mb-4" style="background-image: url(<%= articleDisplay.getArticleDisplayImageURL(themeDisplay) %>);"></div>
+			<div class="aspect-ratio aspect-ratio-8-to-3 aspect-ratio-bg-cover cover-image mb-4" style="background-image: url('<%= HtmlUtil.escapeCSS(articleDisplay.getArticleDisplayImageURL(themeDisplay)) %>');"></div>
 		</liferay-ui:csp>
 	</c:if>
 
