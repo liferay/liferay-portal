@@ -64,6 +64,19 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 
 		names.add(variableName);
 
+		for (DetailAST childDetailAST :
+				getAllChildTokens(
+					grandparentDetailAST, false, TokenTypes.VARIABLE_DEF)) {
+
+			List<String> childNames = getNames(childDetailAST, true);
+
+			if (!childNames.contains(variableName)) {
+				continue;
+			}
+
+			names.add(getName(childDetailAST));
+		}
+
 		DetailAST firstSetCallDetailAST = null;
 		DetailAST previousSiblingDetailAST = parentDetailAST;
 		DetailAST variableDefinitionDetailAST = null;

@@ -110,4 +110,20 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 		mockLiferayPortletActionRequest.addParameter("name", "value");
 	}
 
+	public void method11(ThemeDisplay themeDisplay) {
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			(MockHttpServletRequest)
+				mockLiferayPortletActionRequest.getHttpServletRequest();
+
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockHttpServletRequest.setParameter("name", "value1");
+
+		mockLiferayPortletActionRequest.addParameter("name", "value2");
+	}
+
 }
