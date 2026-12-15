@@ -120,10 +120,10 @@ public class AIHubCellClientImplTest {
 
 			Http.Options options = optionsList.get(0);
 
+			Assert.assertEquals("en-US", options.getHeader("Accept-Language"));
 			Assert.assertEquals(
 				"Bearer " + accessToken,
 				options.getHeader(HttpHeaders.AUTHORIZATION));
-			Assert.assertEquals("en-US", options.getHeader("Accept-Language"));
 			Assert.assertEquals(
 				StringBundler.concat(
 					_SERVICE_URL, "/o/ai-hub/v1.0/agent-definitions",
