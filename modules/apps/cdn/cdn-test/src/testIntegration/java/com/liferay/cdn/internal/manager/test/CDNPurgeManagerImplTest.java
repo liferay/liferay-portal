@@ -10,6 +10,8 @@ import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentEntryLocalService;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -252,6 +254,26 @@ public class CDNPurgeManagerImplTest {
 
 			_assertPurge(false, true, layout);
 		}
+	}
+
+	@Test
+	@TestInfo({"LPD-122406", "LPD-120955"})
+	public void testPurgeOnJournalArticleUpdate() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			group.getGroupId(), 0);
+
+		_pollBodies();
+
+		JournalTestUtil.updateArticle(
+			journalArticle, RandomTestUtil.randomString(),
+			journalArticle.getContent(), false, true,
+			ServiceContextTestUtil.getServiceContext(
+				group.getGroupId(), TestPropsValues.getUserId()));
+
+		_assertPurge(
+			true, "journal-article" + journalArticle.getResourcePrimKey());
 	}
 
 	@Test
