@@ -33,6 +33,7 @@ export class JSONWebServicesKnowledgeBaseApiHelper {
 		expirationDate,
 		groupId,
 		reviewDate,
+		sections,
 		title = getRandomString(),
 		workflowAction = KB_WORKFLOW_ACTION.PUBLISH,
 	}: {
@@ -40,6 +41,7 @@ export class JSONWebServicesKnowledgeBaseApiHelper {
 		expirationDate?: Date;
 		groupId: number | string;
 		reviewDate?: Date;
+		sections?: string[];
 		title?: string;
 		workflowAction?: KB_WORKFLOW_ACTION;
 	}): Promise<TKBArticle> {
@@ -64,7 +66,14 @@ export class JSONWebServicesKnowledgeBaseApiHelper {
 		urlSearchParams.append('urlTitle', '');
 		urlSearchParams.append('content', `<p>${content}</p>`);
 		urlSearchParams.append('description', '');
-		urlSearchParams.append('-sections', '');
+
+		if (sections) {
+			urlSearchParams.append('sections', JSON.stringify(sections));
+		}
+		else {
+			urlSearchParams.append('-sections', '');
+		}
+
 		urlSearchParams.append('sourceURL', '');
 		urlSearchParams.append('displayDate', String(Date.now()));
 
