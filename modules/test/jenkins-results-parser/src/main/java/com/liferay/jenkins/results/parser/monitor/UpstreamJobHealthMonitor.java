@@ -208,14 +208,11 @@ public class UpstreamJobHealthMonitor extends BaseMonitor {
 			headCommitJSONObject = _getHeadCommitJSONObject();
 		}
 		catch (Exception exception) {
-			headCommitJSONObject = null;
-		}
-
-		if (headCommitJSONObject == null) {
 			messages.add(
 				JenkinsResultsParserUtil.combine(
 					"Unable to read the head of branch ", _branch, " from ",
-					_portalUsername, "/", _portalRepositoryName));
+					_portalUsername, "/", _portalRepositoryName, ": ",
+					JenkinsResultsParserUtil.getMessage(exception)));
 
 			statuses.add(MonitorResult.Status.CRITICAL);
 
