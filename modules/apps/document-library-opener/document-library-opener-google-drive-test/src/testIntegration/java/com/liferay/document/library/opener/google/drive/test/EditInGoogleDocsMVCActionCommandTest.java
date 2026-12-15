@@ -8,6 +8,7 @@ package com.liferay.document.library.opener.google.drive.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppService;
@@ -19,12 +20,15 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.auth.AuthTokenWhitelistUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -37,12 +41,15 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+
+import jakarta.portlet.ActionRequest;
 
 import java.io.InputStream;
 
@@ -55,6 +62,8 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
  * @author Gergely Szalay
@@ -101,6 +110,14 @@ public class EditInGoogleDocsMVCActionCommandTest {
 
 			_checkoutGoogleDriveFileEntry();
 		}
+	}
+
+	@Test
+	public void testProcessActionRequiresAuthToken() throws Exception {
+		Assert.assertFalse(
+			_isPortletCSRFWhitelisted(DLPortletKeys.DOCUMENT_LIBRARY));
+		Assert.assertFalse(
+			_isPortletCSRFWhitelisted(DLPortletKeys.DOCUMENT_LIBRARY_ADMIN));
 	}
 
 	private FileEntry _addFileEntry() throws Exception {
@@ -186,6 +203,24 @@ public class EditInGoogleDocsMVCActionCommandTest {
 		return PropsUtil.get("google.drive.integration.client.refresh.token.1");
 	}
 
+	private boolean _isPortletCSRFWhitelisted(String portletId)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			PortalUtil.getPortletNamespace(portletId) +
+				ActionRequest.ACTION_NAME,
+			"/document_library/edit_in_google_docs");
+
+		Portlet portlet = _portletLocalService.getPortletById(
+			_company.getCompanyId(), portletId);
+
+		return AuthTokenWhitelistUtil.isPortletCSRFWhitelisted(
+			mockHttpServletRequest, portlet);
+	}
+
 	private <E extends Exception> void _test(
 			long companyId, long userId, UnsafeRunnable<E> unsafeRunnable)
 		throws Exception {
@@ -251,6 +286,9 @@ public class EditInGoogleDocsMVCActionCommandTest {
 
 	@Inject(filter = "mvc.command.name=/document_library/edit_in_google_docs")
 	private MVCActionCommand _mvcActionCommand;
+
+	@Inject
+	private PortletLocalService _portletLocalService;
 
 	private User _user;
 
