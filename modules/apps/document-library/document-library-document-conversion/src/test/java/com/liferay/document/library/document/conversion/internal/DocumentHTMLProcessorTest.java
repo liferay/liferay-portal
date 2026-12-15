@@ -6,6 +6,7 @@
 package com.liferay.document.library.document.conversion.internal;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -206,6 +207,18 @@ public class DocumentHTMLProcessorTest {
 	}
 
 	@Test
+	public void testProcessImgTagWithSecondSrcAttribute() throws Exception {
+		_assertProcessImgTagWithSecondSrcAttribute(
+			"/c/wiki/get_page_attachment?p_l_id=1");
+		_assertProcessImgTagWithSecondSrcAttribute(
+			"/documents/29543/100903188/how-long/4e69-b2cc-e6ef21c10");
+		_assertProcessImgTagWithSecondSrcAttribute(
+			"/documents/portlet_file_entry/10766/test-title/f17b2a6b");
+		_assertProcessImgTagWithSecondSrcAttribute(
+			"/image/image_gallery?uuid=f17b2a6b-70ee-4121");
+	}
+
+	@Test
 	public void testProcessSimpleDocumentURL() throws Exception {
 		DocumentHTMLProcessor documentHTMLProcessor =
 			new DocumentHTMLProcessor();
@@ -282,6 +295,82 @@ public class DocumentHTMLProcessorTest {
 			"?auth_token=authtoken\"/></body></html>");
 
 		Assert.assertEquals(expectedHTML, processedHTML);
+	}
+
+	@Test
+	public void testProcessWikiPageAttachmentURL() throws Exception {
+		_assertProcessWikiPageAttachmentURL("");
+		_assertProcessWikiPageAttachmentURL(
+			"/" + RandomTestUtil.randomString());
+	}
+
+	@Test
+	public void testProcessWikiPageAttachmentURLOnAnotherHost()
+		throws Exception {
+
+		_assertProcessWikiPageAttachmentURLOnAnotherHost(
+			"/&#47;" + RandomTestUtil.randomString());
+		_assertProcessWikiPageAttachmentURLOnAnotherHost(
+			"//" + RandomTestUtil.randomString());
+		_assertProcessWikiPageAttachmentURLOnAnotherHost(
+			"/\\" + RandomTestUtil.randomString());
+		_assertProcessWikiPageAttachmentURLOnAnotherHost(
+			"http://" + RandomTestUtil.randomString() + "/report");
+	}
+
+	private void _assertProcessImgTagWithSecondSrcAttribute(String path)
+		throws Exception {
+
+		String host = RandomTestUtil.randomString();
+
+		String processedHTML = _process(
+			StringBundler.concat(
+				"<html><body><img src=\"", path, "\"src=\"http://", host,
+				"/chart.png?a=1&b=2\"/></body></html>"));
+
+		Assert.assertTrue(
+			processedHTML.contains(
+				StringBundler.concat(
+					"auth_token=authtoken\"src=\"http://", host,
+					"/chart.png?a=1&b=2\"/>")));
+	}
+
+	private void _assertProcessWikiPageAttachmentURL(String contextPath)
+		throws Exception {
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				"<html><body><img alt=\"chart\" src=\"", contextPath,
+				"/c/wiki/get_page_attachment?p_l_id=1&auth_token=authtoken",
+				"&nodeId=2&title=test&fileName=chart.png\" width=\"10\"/>",
+				"</body></html>"),
+			_process(
+				StringBundler.concat(
+					"<html><body><img alt=\"chart\" src=\"", contextPath,
+					"/c/wiki/get_page_attachment?p_l_id=1&nodeId=2",
+					"&title=test&fileName=chart.png\" width=\"10\"/>",
+					"</body></html>")));
+	}
+
+	private void _assertProcessWikiPageAttachmentURLOnAnotherHost(String prefix)
+		throws Exception {
+
+		String html = StringBundler.concat(
+			"<html><body><img src=\"", prefix,
+			"/c/wiki/get_page_attachment?p_l_id=1&fileName=chart.png\" ",
+			"width=\"10\"/></body></html>");
+
+		Assert.assertEquals(html, _process(html));
+	}
+
+	private String _process(String html) throws Exception {
+		DocumentHTMLProcessor documentHTMLProcessor =
+			new DocumentHTMLProcessor();
+
+		InputStream processedInputStream = documentHTMLProcessor.process(
+			new ByteArrayInputStream(html.getBytes()));
+
+		return IOUtils.toString(processedInputStream, "UTF-8");
 	}
 
 	private final MockedStatic<ImageRequestTokenUtil>
