@@ -443,8 +443,13 @@ describe('openCMSFileSelectorModal', () => {
 								items: [
 									{
 										descriptiveName: 'Site A',
-										id: 456,
+										id: 123,
 										name: 'Site A',
+									},
+									{
+										descriptiveName: 'Site B',
+										id: 456,
+										name: 'Site B',
 									},
 								],
 							}),
@@ -458,8 +463,14 @@ describe('openCMSFileSelectorModal', () => {
 							Promise.resolve({
 								items: [
 									{
+										connectedSites: [{siteId: 123}],
 										name: 'Asset Library A',
 										siteId: 789,
+									},
+									{
+										connectedSites: [{siteId: 456}],
+										name: 'Asset Library B',
+										siteId: 790,
 									},
 								],
 							}),
@@ -482,6 +493,7 @@ describe('openCMSFileSelectorModal', () => {
 				allowedExtensions: 'mp4',
 				groupId: 123,
 				onSelect: jest.fn(),
+				siteScoped: true,
 			});
 
 			await screen.findByRole('dialog');
@@ -492,7 +504,7 @@ describe('openCMSFileSelectorModal', () => {
 				expect(
 					getDecodedSearchURLs().some(
 						(url) =>
-							url.includes('scopeGroupId eq 456') &&
+							url.includes('scopeGroupId eq 123') &&
 							url.includes('folderId eq 0') &&
 							url.includes(
 								'com.liferay.document.library.kernel.model.DLFolder'
@@ -510,6 +522,7 @@ describe('openCMSFileSelectorModal', () => {
 				filters: ['(videoURL ne null)'],
 				groupId: 123,
 				onSelect: jest.fn(),
+				siteScoped: true,
 			});
 
 			await screen.findByRole('dialog');
@@ -520,7 +533,7 @@ describe('openCMSFileSelectorModal', () => {
 				expect(
 					getDecodedSearchURLs().some(
 						(url) =>
-							url.includes('scopeGroupId eq 456') &&
+							url.includes('scopeGroupId eq 123') &&
 							url.includes("extension in ('mp4')")
 					)
 				).toBe(true);
@@ -534,6 +547,7 @@ describe('openCMSFileSelectorModal', () => {
 				folderMemoryKey: 'dm-remember-test',
 				groupId: 123,
 				onSelect: jest.fn(),
+				siteScoped: true,
 			}) as {unmount?: () => void};
 
 			await user.click(await screen.findByText('Site A'));
@@ -547,6 +561,7 @@ describe('openCMSFileSelectorModal', () => {
 			openModal({
 				folderMemoryKey: 'dm-remember-test',
 				onSelect: jest.fn(),
+				siteScoped: true,
 			});
 
 			await waitFor(() => {
@@ -560,20 +575,23 @@ describe('openCMSFileSelectorModal', () => {
 		});
 
 		describe('asset libraries', () => {
-			it('shows asset libraries in the sidebar', async () => {
-				openModal({groupId: 123, onSelect: jest.fn()});
+			it('shows asset libraries connected to the groupId in the sidebar', async () => {
+				openModal({groupId: 123, onSelect: jest.fn(), siteScoped: true});
 
 				await screen.findByRole('dialog');
 
 				expect(
 					await screen.findByText('Asset Library A')
 				).toBeInTheDocument();
+				expect(
+					screen.queryByText('Asset Library B')
+				).not.toBeInTheDocument();
 			});
 
 			it('switches to DL search API when clicking an asset library', async () => {
 				const user = userEvent.setup();
 
-				openModal({groupId: 123, onSelect: jest.fn()});
+				openModal({groupId: 123, onSelect: jest.fn(), siteScoped: true});
 
 				await screen.findByRole('dialog');
 
