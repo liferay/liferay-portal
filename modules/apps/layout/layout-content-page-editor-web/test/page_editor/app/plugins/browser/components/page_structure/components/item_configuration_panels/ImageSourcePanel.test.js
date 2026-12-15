@@ -4,7 +4,7 @@
  */
 
 import '@testing-library/jest-dom';
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -33,10 +33,7 @@ jest.mock(
 				'getAvailableImageConfigurationsURL',
 			getImageDescriptionFieldsURL: 'getImageDescriptionFieldsURL',
 			getInfoItemFieldValueURL: 'getInfoItemFieldValueURL',
-			selectedMappingTypes: {
-				subtype: {id: '2', label: 'Basic Web Content'},
-				type: {id: '1', label: 'Web Content Article'},
-			},
+			portletNamespace: '_portlet_',
 		},
 	})
 );
@@ -113,6 +110,16 @@ describe('ImageSourcePanel', () => {
 												label: 'description',
 												type: 'text',
 											},
+											{
+												key: 'FileEntry_createDate',
+												label: 'create-date',
+												type: 'date',
+											},
+											{
+												key: 'FileEntry_previewImage',
+												label: 'preview-image',
+												type: 'image',
+											},
 										],
 										label: 'basic-information',
 										name: 'basic-information',
@@ -150,35 +157,10 @@ describe('ImageSourcePanel', () => {
 		updateEditableValues.mockReset();
 	});
 
-	it('selects the image description field of a direct image', async () => {
+	it('replaces the manual image description with a field', async () => {
 		renderImageSourcePanel(
 			{
-				config: {},
-				en_US: {
-					fileEntryId: '1234',
-					url: 'http://localhost/image.png',
-				},
-			},
-			VIEWPORT_SIZES.desktop
-		);
-
-		await userEvent.selectOptions(
-			await screen.findByRole('combobox', {name: /image-description/}),
-			'field'
-		);
-
-		expect(getEditableConfig().altFieldId).toBe('FileEntry_description');
-	});
-
-	it('removes the manual image description when a field is selected', async () => {
-		renderImageSourcePanel(
-			{
-				config: {
-					alt: {
-						en_US: 'Manual description',
-						es_ES: 'Descripción manual',
-					},
-				},
+				config: {alt: {en_US: 'Manual description'}},
 				en_US: {
 					fileEntryId: '1234',
 					url: 'http://localhost/image.png',
@@ -218,7 +200,41 @@ describe('ImageSourcePanel', () => {
 		expect(getEditableConfig()).not.toHaveProperty('altFieldId');
 	});
 
-	it('shows the manual description only when no field is selected', async () => {
+	it('requests the image description fields of an image mapped by external reference code', async () => {
+		renderImageSourcePanel(
+			{
+				classNameId: '1',
+				config: {},
+				defaultValue: 'data:image/png;base64,AAAA',
+				externalReferenceCode: 'external-reference-code',
+				fieldId: 'fileURL',
+			},
+			VIEWPORT_SIZES.desktop
+		);
+
+		await screen.findByRole('combobox', {name: 'image-description'});
+
+		const [, {body}] = frontendJsWebMock.fetch.mock.calls.find(
+			([url]) => url === 'getImageDescriptionFieldsURL'
+		);
+
+		expect(body.get('_portlet_classPK')).toBeNull();
+		expect(body.get('_portlet_externalReferenceCode')).toBe(
+			'external-reference-code'
+		);
+	});
+
+	it('shows the image description label of an image without description fields', async () => {
+		frontendJsWebMock.fetch.mockImplementation(() =>
+			Promise.resolve({
+				clone() {
+					return this;
+				},
+				json: () => Promise.resolve([]),
+				status: 200,
+			})
+		);
+
 		renderImageSourcePanel(
 			{
 				config: {},
@@ -230,33 +246,19 @@ describe('ImageSourcePanel', () => {
 			VIEWPORT_SIZES.desktop
 		);
 
-		expect(
-			await screen.findByRole('textbox', {name: /image-description/})
-		).toBeInTheDocument();
-	});
-
-	it('keeps the image description field when the image has it', async () => {
-		renderImageSourcePanel(
-			{
-				config: {altFieldId: 'FileEntry_title'},
-				en_US: {
-					fileEntryId: '1234',
-					url: 'http://localhost/image.png',
-				},
-			},
-			VIEWPORT_SIZES.desktop
+		await waitFor(() =>
+			expect(frontendJsWebMock.fetch).toHaveBeenCalledWith(
+				'getImageDescriptionFieldsURL',
+				expect.anything()
+			)
 		);
 
 		expect(
-			await screen.findByRole('combobox', {name: 'field'})
-		).toHaveValue('FileEntry_title');
-		expect(
-			screen.queryByRole('textbox', {name: /image-description/})
-		).not.toBeInTheDocument();
-		expect(updateEditableValues).not.toHaveBeenCalled();
+			screen.getByText('image-description').closest('label')
+		).not.toHaveClass('sr-only');
 	});
 
-	it('shows only the image description fields of a mapped image', async () => {
+	it('shows only the text image description fields of a mapped image', async () => {
 		renderImageSourcePanel(
 			{
 				classNameId: '1',
@@ -274,31 +276,12 @@ describe('ImageSourcePanel', () => {
 
 		expect(
 			Array.from(select.options).map((option) => option.value)
-		).toEqual(['', 'FileEntry_title', 'FileEntry_description']);
-	});
-
-	it('shows the image description fields of an image mapped to the structure', async () => {
-		renderImageSourcePanel(
-			{
-				config: {},
-				defaultValue: 'data:image/png;base64,AAAA',
-				mappedField: 'DDMStructure_image',
-			},
-			VIEWPORT_SIZES.desktop
-		);
-
-		const select = await screen.findByRole('combobox', {
-			name: 'image-description',
-		});
-
-		expect(
-			Array.from(select.options).map((option) => option.value)
-		).toEqual(['', 'FileEntry_title', 'FileEntry_description']);
-		expect(
-			screen.getByText(
-				'images-whose-document-type-does-not-have-the-selected-field-are-displayed-without-alt-text'
-			)
-		).toBeInTheDocument();
+		).toEqual([
+			'',
+			'FileEntry_title',
+			'FileEntry_description',
+			'FileEntry_createDate',
+		]);
 	});
 
 	it('shows the image sizes of a mapped image with a default value', async () => {
