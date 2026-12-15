@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import com.univocity.parsers.common.record.RecordMetaData;
 import com.univocity.parsers.csv.CsvParser;
@@ -47,8 +46,6 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -214,58 +211,6 @@ public class ContactsCSVHelper {
 		}
 
 		return new ArrayList<>(dataSourceFieldMap.values());
-	}
-
-	public List<Map<String, Object>> getIndividualFieldsMaps(long fileVersionId)
-		throws Exception {
-
-		List<Map<String, Object>> individualMaps = new ArrayList<>();
-
-		CsvParserSettings csvParserSettings = new CsvParserSettings();
-
-		csvParserSettings.setHeaderExtractionEnabled(true);
-		csvParserSettings.setLineSeparatorDetectionEnabled(true);
-
-		CsvParser csvParser = new CsvParser(csvParserSettings);
-
-		DLFileVersion dlFileVersion =
-			_dlFileVersionLocalService.getDLFileVersion(fileVersionId);
-
-		List<String[]> rows = csvParser.parseAll(
-			dlFileVersion.getContentStream(false));
-
-		RecordMetaData record = csvParser.getRecordMetadata();
-
-		String[] headers = record.headers();
-
-		for (String[] row : rows) {
-			Map<String, Object> individualMap = new HashMap<>();
-
-			for (int i = 0; i < headers.length; i++) {
-				if (row[i] == null) {
-					continue;
-				}
-
-				individualMap.put(headers[i], row[i]);
-			}
-
-			individualMaps.add(individualMap);
-		}
-
-		return individualMaps;
-	}
-
-	public void updateFileEntry(
-			long userId, long fileVersionId, String dataSourceId)
-		throws Exception {
-
-		DLFileEntry dlFileEntry = _dlFileEntryLocalService.updateStatus(
-			userId, fileVersionId, WorkflowConstants.STATUS_APPROVED,
-			new ServiceContext(), Collections.emptyMap());
-
-		dlFileEntry.setTitle(dataSourceId);
-
-		_dlFileEntryLocalService.updateDLFileEntry(dlFileEntry);
 	}
 
 	public void validateCSV(File file) {
