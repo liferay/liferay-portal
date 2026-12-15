@@ -164,8 +164,11 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 			JournalArticle article, long ddmTemplateId)
 		throws Exception {
 
+		MVCPortlet mvcPortlet = (MVCPortlet)_portlet;
+
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 			new MockLiferayPortletRenderRequest();
+
 		String path = "/preview_article_content_template.jsp";
 
 		mockLiferayPortletRenderRequest.setAttribute(
@@ -205,7 +208,6 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 
 		MockLiferayPortletRenderResponse mockLiferayPortletRenderResponse =
 			new MockLiferayPortletRenderResponse();
-		MVCPortlet mvcPortlet = (MVCPortlet)_portlet;
 
 		mvcPortlet.render(
 			mockLiferayPortletRenderRequest, mockLiferayPortletRenderResponse);
