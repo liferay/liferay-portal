@@ -2609,12 +2609,30 @@ components:
             description:
                 Logical grouping of products used by pricing and promotion rules; admin catalog write view; the `products` collection is managed through the product-group-product sub-resource and is reflected in `productsCount`.
             properties:
+                creator:
+                    $ref: ../../../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    description:
+                        User who created the product group. Read only; embedded through the `creator` nested field.
+                    readOnly: true
                 customFields:
                     additionalProperties: true
                     description:
-                        Custom field values attached to the product group; read-only.
-                    readOnly: true
+                        Custom field values attached to the product group, written as expando attribute values on create and update.
                     type: object
+                dateCreated:
+                    description:
+                        Creation timestamp in ISO 8601 (UTC). Read only; set when the product group is first persisted. Filterable and sortable via the OData query parameter.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
+                dateModified:
+                    description:
+                        Last modification timestamp in ISO 8601 (UTC). Read only; updated on each save. Filterable and sortable via the OData query parameter.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
                 description:
                     additionalProperties:
                         type: string
@@ -2637,6 +2655,10 @@ components:
                     format: int64
                     minimum: 0
                     type: integer
+                permissions:
+                    items:
+                        type: permission
+                    type: array
                 products:
                     description:
                         Embedded list of memberships included in this group; written through the product-group-product sub-resource.
@@ -10790,10 +10812,73 @@ paths:
             summary: Deletes a product in a product group by ID.
             tags:
                 -   ProductGroupProduct
+    /product-group/{productGroupId}/permissions:
+        get:
+            description:
+                Lists the role permissions granted on the product group identified by ID. Requires the PERMISSIONS action on the product group.
+            operationId: getProductGroupPermissionsPage
+            parameters:
+                -   in: path
+                    name: productGroupId
+                    required: true
+                    schema:
+                        description:
+                            Internal numeric identifier of the product group, the same `id` the product group payload carries.
+                        format: int64
+                        type: integer
+                -   in: query
+                    name: fields
+                    schema:
+                        type: string
+                -   in: query
+                    name: restrictFields
+                    schema:
+                        type: string
+                -   in: query
+                    name: roleNames
+                    schema:
+                        type: string
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The role permissions of the product group.
+            summary: Lists the permissions of a product group by ID.
+            tags:
+                -   ProductGroup
+        put:
+            description:
+                Replaces the role permissions granted on the product group identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the product group.
+            operationId: putProductGroupPermissionsPage
+            parameters:
+                -   in: path
+                    name: productGroupId
+                    required: true
+                    schema:
+                        description:
+                            Internal numeric identifier of the product group, the same `id` the product group payload carries.
+                        format: int64
+                        type: integer
+            requestBody:
+                content:
+                    application/json: {}
+                    application/xml: {}
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The updated role permissions of the product group.
+            summary: Replaces the permissions of a product group by ID.
+            tags:
+                -   ProductGroup
     /product-groups:
         get:
             description:
-                Returns a page of product groups scoped to the current company. List query support — filterable fields -- title; sortable fields -- title.
+                Returns a page of product groups scoped to the current company. List query support — filterable fields -- dateCreated, dateModified, externalReferenceCode, title; sortable fields -- dateCreated, dateModified, externalReferenceCode, title.
             operationId: getProductGroupsPage
             parameters:
                 -   $ref: "#/components/parameters/filterQueryParam"
