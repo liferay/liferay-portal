@@ -37,8 +37,15 @@ public class ConfigurationInvocationHandler<S> implements InvocationHandler {
 	}
 
 	public S createProxy() {
-		return (S)ProxyUtil.newProxyInstance(
-			_clazz.getClassLoader(), new Class<?>[] {_clazz}, this);
+		try {
+			Constructor<?> constructor = _proxyConstructorClassValue.get(
+				_clazz);
+
+			return (S)constructor.newInstance(this);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new InternalError(reflectiveOperationException);
+		}
 	}
 
 	@Override
@@ -174,6 +181,29 @@ public class ConfigurationInvocationHandler<S> implements InvocationHandler {
 		return constructor.newInstance(
 			_typedSettings.getValue(method.getName()));
 	}
+
+	private static final ClassValue<Constructor<?>>
+		_proxyConstructorClassValue = new ClassValue<Constructor<?>>() {
+
+			@Override
+			protected Constructor<?> computeValue(Class<?> clazz) {
+				try {
+					Class<?> proxyClass = ProxyUtil.getProxyClass(
+						clazz.getClassLoader(), clazz);
+
+					Constructor<?> constructor = proxyClass.getConstructor(
+						InvocationHandler.class);
+
+					constructor.setAccessible(true);
+
+					return constructor;
+				}
+				catch (NoSuchMethodException noSuchMethodException) {
+					throw new InternalError(noSuchMethodException);
+				}
+			}
+
+		};
 
 	private final Class<S> _clazz;
 	private final Map<String, Object> _overrideProperties;
