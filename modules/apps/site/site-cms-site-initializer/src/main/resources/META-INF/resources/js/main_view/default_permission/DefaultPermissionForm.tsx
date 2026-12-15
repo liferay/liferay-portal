@@ -241,7 +241,7 @@ export default function DefaultPermissionForm({
 																	]
 																)}
 																checked={
-																	data[
+																	!!data[
 																		`${role.key}#${action.key}`
 																	]
 																}
