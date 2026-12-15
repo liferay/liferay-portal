@@ -29,17 +29,26 @@ else if (filterBy.startsWith(ContactsConstants.FILTER_BY_TYPE)) {
 	params.put("socialRelationType", new Long[] {themeDisplay.getUserId(), ContactsUtil.getSocialRelationType(filterBy)});
 }
 
+boolean hasUserGroup = true;
+
 if (showOnlySiteMembers) {
 	params.put("usersGroups", Long.valueOf(scopeGroup.getGroupId()));
 }
 else if (filterBy.startsWith(ContactsConstants.FILTER_BY_GROUP)) {
-	params.put("usersGroups", ContactsUtil.getGroupId(filterBy));
+	long groupId = ContactsUtil.getGroupId(filterBy);
+
+	hasUserGroup = GroupLocalServiceUtil.hasUserGroup(user.getUserId(), groupId);
+
+	params.put("usersGroups", groupId);
 }
 
 List<BaseModel<?>> contacts = null;
 int contactsCount = 0;
 
-if (userPublicPage) {
+if (!hasUserGroup) {
+	contacts = new ArrayList<BaseModel<?>>();
+}
+else if (userPublicPage) {
 	List<User> users = UserLocalServiceUtil.getSocialUsers(scopeGroup.getClassPK(), SocialRelationConstants.TYPE_BI_CONNECTION, StringPool.EQUAL, 0, ContactsConstants.MAX_RESULT_COUNT, UserLastNameComparator.getInstance(true));
 
 	contacts = new ArrayList<BaseModel<?>>(users);
