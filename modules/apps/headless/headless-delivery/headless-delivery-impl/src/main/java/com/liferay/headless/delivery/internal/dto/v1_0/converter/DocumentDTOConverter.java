@@ -145,9 +145,18 @@ public class DocumentDTOConverter
 							fileEntry, fileVersion, null, StringPool.BLANK);
 					});
 				setContentValue(
-					() -> ContentValueUtil.toContentValue(
-						"contentValue", fileEntry::getContentStream,
-						dtoConverterContext.getUriInfo()));
+					() -> {
+						if (!fileEntry.containsPermission(
+								PermissionThreadLocal.getPermissionChecker(),
+								ActionKeys.DOWNLOAD)) {
+
+							return null;
+						}
+
+						return ContentValueUtil.toContentValue(
+							"contentValue", fileEntry::getContentStream,
+							dtoConverterContext.getUriInfo());
+					});
 				setCreator(
 					() -> CreatorUtil.toCreator(
 						dtoConverterContext, _portal,
@@ -259,7 +268,7 @@ public class DocumentDTOConverter
 					AMImageQueryBuilder.ConfigurationStatus.ANY
 				).done()),
 			adaptiveMedia -> _toAdaptedImage(
-				adaptiveMedia, dtoConverterContext.getUriInfo()),
+				adaptiveMedia, fileEntry, dtoConverterContext.getUriInfo()),
 			AdaptedImage.class);
 	}
 
@@ -314,7 +323,7 @@ public class DocumentDTOConverter
 
 	private AdaptedImage _toAdaptedImage(
 			AdaptiveMedia<AMProcessor<FileVersion>> adaptiveMedia,
-			UriInfo uriInfo)
+			FileEntry fileEntry, UriInfo uriInfo)
 		throws Exception {
 
 		if (adaptiveMedia == null) {
@@ -325,9 +334,18 @@ public class DocumentDTOConverter
 			{
 				setContentUrl(() -> String.valueOf(adaptiveMedia.getURI()));
 				setContentValue(
-					() -> ContentValueUtil.toContentValue(
-						"adaptedImages.contentValue",
-						adaptiveMedia::getInputStream, uriInfo));
+					() -> {
+						if (!fileEntry.containsPermission(
+								PermissionThreadLocal.getPermissionChecker(),
+								ActionKeys.DOWNLOAD)) {
+
+							return null;
+						}
+
+						return ContentValueUtil.toContentValue(
+							"adaptedImages.contentValue",
+							adaptiveMedia::getInputStream, uriInfo);
+					});
 				setHeight(
 					() -> adaptiveMedia.getValue(
 						AMImageAttribute.AM_IMAGE_ATTRIBUTE_HEIGHT));
