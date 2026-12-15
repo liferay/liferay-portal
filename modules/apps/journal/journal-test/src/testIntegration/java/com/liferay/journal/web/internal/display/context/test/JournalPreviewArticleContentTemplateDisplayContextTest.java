@@ -8,6 +8,8 @@ package com.liferay.journal.web.internal.display.context.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.dynamic.data.mapping.model.DDMTemplateConstants;
+import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
@@ -21,6 +23,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstant
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
@@ -28,6 +31,7 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -95,9 +99,15 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 
 		DDMStructure ddmStructure = _otherGroupArticle.getDDMStructure();
 
-		_otherGroupDDMTemplate = DDMTemplateTestUtil.addTemplate(
-			_otherGroup.getGroupId(), ddmStructure.getStructureId(),
-			PortalUtil.getClassNameId(JournalArticle.class));
+		_otherGroupDDMTemplate = _ddmTemplateLocalService.addTemplate(
+			null, TestPropsValues.getUserId(), _otherGroup.getGroupId(),
+			PortalUtil.getClassNameId(DDMStructure.class),
+			ddmStructure.getStructureId(),
+			PortalUtil.getClassNameId(JournalArticle.class),
+			RandomTestUtil.randomLocaleStringMap(), null,
+			DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null,
+			TemplateConstants.LANG_TYPE_FTL,
+			DDMTemplateTestUtil.getSampleTemplateFTL(), serviceContext);
 
 		_user = UserTestUtil.addUser(_group.getGroupId());
 	}
@@ -108,13 +118,35 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 		Assert.assertNotNull(
 			ReflectionTestUtil.invoke(
 				_getJournalPreviewArticleContentTemplateDisplayContext(
-					_article),
+					_article, 0),
 				"getArticleDisplay", new Class<?>[0]));
 		Assert.assertNull(
 			ReflectionTestUtil.invoke(
 				_getJournalPreviewArticleContentTemplateDisplayContext(
-					_otherGroupArticle),
+					_otherGroupArticle, 0),
 				"getArticleDisplay", new Class<?>[0]));
+	}
+
+	@Test
+	@TestInfo("LPD-121050")
+	public void testGetDDMTemplateJSON() throws Exception {
+		DDMStructure ddmStructure = _article.getDDMStructure();
+
+		DDMTemplate ddmTemplate = DDMTemplateTestUtil.addTemplate(
+			_group.getGroupId(), ddmStructure.getStructureId(),
+			PortalUtil.getClassNameId(JournalArticle.class));
+
+		Assert.assertNotNull(
+			ReflectionTestUtil.invoke(
+				_getJournalPreviewArticleContentTemplateDisplayContext(
+					_article, ddmTemplate.getTemplateId()),
+				"getDDMTemplateJSON", new Class<?>[0]));
+
+		Assert.assertNull(
+			ReflectionTestUtil.invoke(
+				_getJournalPreviewArticleContentTemplateDisplayContext(
+					_article, _otherGroupDDMTemplate.getTemplateId()),
+				"getDDMTemplateJSON", new Class<?>[0]));
 	}
 
 	@Test
@@ -122,14 +154,14 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 	public void testGetDDMTemplates() throws Exception {
 		List<DDMTemplate> ddmTemplates = ReflectionTestUtil.invoke(
 			_getJournalPreviewArticleContentTemplateDisplayContext(
-				_otherGroupArticle),
+				_otherGroupArticle, 0),
 			"getDDMTemplates", new Class<?>[0]);
 
 		Assert.assertFalse(ddmTemplates.contains(_otherGroupDDMTemplate));
 	}
 
 	private Object _getJournalPreviewArticleContentTemplateDisplayContext(
-			JournalArticle article)
+			JournalArticle article, long ddmTemplateId)
 		throws Exception {
 
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
@@ -164,6 +196,8 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 		mockLiferayPortletRenderRequest.setParameter(
 			"articleId", article.getArticleId());
 		mockLiferayPortletRenderRequest.setParameter(
+			"ddmTemplateId", String.valueOf(ddmTemplateId));
+		mockLiferayPortletRenderRequest.setParameter(
 			"groupId", String.valueOf(article.getGroupId()));
 		mockLiferayPortletRenderRequest.setParameter("mvcPath", path);
 		mockLiferayPortletRenderRequest.setParameter(
@@ -195,6 +229,9 @@ public class JournalPreviewArticleContentTemplateDisplayContextTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private DDMTemplateLocalService _ddmTemplateLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;
