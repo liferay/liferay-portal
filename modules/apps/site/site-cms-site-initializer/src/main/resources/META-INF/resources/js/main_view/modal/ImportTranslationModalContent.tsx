@@ -15,6 +15,7 @@ import {sub} from 'frontend-js-web';
 import React from 'react';
 
 import ApiHelper from '../../common/services/ApiHelper';
+import {getFormattedLabel} from '../../common/utils/getFormattedText';
 
 const VALID_EXTENSIONS = '.xliff,.xlf,.zip';
 
@@ -56,7 +57,7 @@ export default function ImportTranslationModalContent({
 	translationsAPIURL: string;
 }) {
 	const getItemLink = () => {
-		return `<a href="${actionLink}" class="alert-link lead"><strong>${itemName}</strong></a>`;
+		return `<a href="${actionLink}" class="alert-link lead">${getFormattedLabel(itemName)}</a>`;
 	};
 
 	const uploadRequest = async ({fileData}: {fileData: FileData}) => {
