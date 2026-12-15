@@ -8,6 +8,7 @@ package com.liferay.ai.hub.cell.util.test;
 import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -15,6 +16,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -64,31 +66,24 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 	public void testGetServiceAccountUser() throws Exception {
 		String externalReferenceCode1 = RandomTestUtil.randomString();
 
-		try {
-			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode1, TestPropsValues.getCompanyId());
-
-			Assert.fail();
-		}
-		catch (NoSuchUserException noSuchUserException) {
-			Assert.assertNotNull(noSuchUserException);
-		}
+		AssertUtils.assertFailure(
+			NoSuchUserException.class,
+			StringBundler.concat(
+				"No User exists with the key {externalReferenceCode=",
+				"AI_HUB_AGENT_DEFINITION_", externalReferenceCode1,
+				", companyId=", TestPropsValues.getCompanyId(), "}"),
+			() -> AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
+				externalReferenceCode1, TestPropsValues.getCompanyId()));
 
 		User user1 = _userLocalService.updateExternalReferenceCode(
 			UserTestUtil.addUser(),
 			"AI_HUB_AGENT_DEFINITION_" + externalReferenceCode1);
 
-		try {
-			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode1, TestPropsValues.getCompanyId());
-
-			Assert.fail();
-		}
-		catch (PortalException portalException) {
-			Assert.assertEquals(
-				"User " + user1.getUserId() + " is not a service account",
-				portalException.getMessage());
-		}
+		AssertUtils.assertFailure(
+			PortalException.class,
+			"User " + user1.getUserId() + " is not a service account",
+			() -> AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
+				externalReferenceCode1, TestPropsValues.getCompanyId()));
 
 		String externalReferenceCode2 = RandomTestUtil.randomString();
 		String screenName = StringUtil.toLowerCase(
@@ -114,17 +109,11 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 			user2.getUserId(), WorkflowConstants.STATUS_INACTIVE,
 			new ServiceContext());
 
-		try {
-			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode2, TestPropsValues.getCompanyId());
-
-			Assert.fail();
-		}
-		catch (PortalException portalException) {
-			Assert.assertEquals(
-				"Service account " + user2.getUserId() + " is inactive",
-				portalException.getMessage());
-		}
+		AssertUtils.assertFailure(
+			PortalException.class,
+			"Service account " + user2.getUserId() + " is inactive",
+			() -> AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
+				externalReferenceCode2, TestPropsValues.getCompanyId()));
 	}
 
 	@Test
