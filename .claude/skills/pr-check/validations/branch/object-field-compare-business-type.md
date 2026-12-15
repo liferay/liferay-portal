@@ -1,6 +1,6 @@
 # Object Field Compare Business Type
 
-Flags a business type comparison that the branch adds on a `com.liferay.object.model.ObjectField` as `Objects.equals(objectField.getBusinessType(), X)` or `StringUtil.equals(objectField.getBusinessType(), X)`, either with its arguments swapped, as `X.equals(objectField.getBusinessType())` with `X` a constant or a string literal, or as `objectField.getBusinessType().equals(X)`. `ObjectField.compareBusinessType(String)` returns `Objects.equals(getBusinessType(), businessType)`, so `objectField.compareBusinessType(X)` says the same in one call, and a `!` in front of the comparison stays in front of it.
+Flags a business type comparison that the branch adds on a `com.liferay.object.model.ObjectField` in one of four shapes: `Objects.equals(objectField.getBusinessType(), X)`, `StringUtil.equals(objectField.getBusinessType(), X)`, `X.equals(objectField.getBusinessType())` with `X` a constant or a string literal, and `objectField.getBusinessType().equals(X)`. The first two shapes also match with their arguments swapped. `ObjectField.compareBusinessType(String)` returns `Objects.equals(getBusinessType(), businessType)`, so `objectField.compareBusinessType(X)` says the same in one call, and a `!` in front of the comparison stays in front of it.
 
 ## Source Formatter Candidate
 
@@ -21,12 +21,12 @@ This check is static and needs no build. It reads each changed Java file that th
 The receiver is a plain variable name that must be declared as the model `ObjectField`, imported from `com.liferay.object.model` or written fully qualified. The command reads the member that holds the call, which starts at the nearest line above it that Source Formatter indents with one tab, and the fields of the top level class:
 
 - Every declaration of the name in the member is of the model type, without type arguments or array brackets.
-- A field of the top level class with the name decides alone: it must be of the model type. Without such a field, a declaration in the member must come before the call.
+- A field of the top level class with the name must be of the model type, and then no declaration in the member needs to come before the call. Without such a field, a declaration in the member must come before the call.
 - A lambda parameter without a type that has the name and whose body holds the call leaves the type unknown, so the call is not reported. Such a parameter elsewhere in the member does not count.
 
-That keeps out the REST DTO `com.liferay.object.admin.rest.dto.v1_0.ObjectField`, whose `getBusinessType()` returns an enum, `ObjectFieldModel`, which has no `compareBusinessType`, and `ObjectFieldImpl`, which implements `compareBusinessType` with its own `getBusinessType()`.
+That keeps out the REST DTO `com.liferay.object.admin.rest.dto.v1_0.ObjectField`, whose `getBusinessType()` returns an enum; `ObjectFieldModel`, which has no `compareBusinessType`; and `ObjectFieldImpl`, which implements `compareBusinessType` with its own `getBusinessType()`.
 
-A comparison is reported at the line where it starts, and only when the branch adds one of its lines, so a branch that leaves an existing comparison alone does not fail on it. The check uses `command grep` so each file is searched by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults. Each finding prints as `<path>:<line>: <shape>: <receiver>`, where `<shape>` is `Objects.equals`, `StringUtil.equals`, `X.equals` or `getBusinessType().equals`.
+A comparison is reported at the line where it starts, and only when the branch adds one of its lines, so a branch that leaves an existing comparison alone does not fail on it. The check uses `command grep` so each file is searched by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults. Each finding prints as `<path>:<line>: <shape>: <receiver>`, where `<shape>` is `Objects.equals`, `StringUtil.equals`, `X.equals`, or `getBusinessType().equals`.
 
 ```bash
 SCAN='
@@ -638,10 +638,10 @@ The added line numbers go to `awk` on its standard input, not through `-v`, beca
 
 When `${FINDINGS}` is empty, the branch adds no business type comparison that `compareBusinessType` replaces, so the validation passes.
 
-Otherwise, every line is a finding, since the command already confirmed the shape, the imports and the receiver type. The validation fails. Report the message below to the developer with one row for each finding, giving the path and the line as the finding prints them, and return it as the failure note.
+Otherwise, every line is a finding, since the command already confirmed the shape, the imports, and the receiver type. The validation fails. Report the message below to the developer with one row for each finding, giving the path and the line as the finding prints them, and return it as the failure note.
 
 ```markdown
-**An object field's business type is compared with `equals`.** `ObjectField.compareBusinessType(String)` returns `Objects.equals(getBusinessType(), businessType)`, so call `objectField.compareBusinessType(X)` instead, and keep any `!` in front of it.
+**An object field's business type is compared with `equals`.** `ObjectField.compareBusinessType(String)` returns `Objects.equals(getBusinessType(), businessType)`, so call `objectField.compareBusinessType(X)` instead, and keep any `!` in front of it. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Shape | Receiver |
 | --- | --- | --- | --- |
