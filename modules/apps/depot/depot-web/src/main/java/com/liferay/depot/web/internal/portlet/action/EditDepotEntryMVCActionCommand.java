@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Localization;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -122,9 +121,15 @@ public class EditDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 			long groupId, ActionRequest actionRequest)
 		throws Exception {
 
-		Map<String, Long> mimeTypeSizeLimits = new LinkedHashMap<>();
-
 		Map<String, String[]> parameterMap = actionRequest.getParameterMap();
+
+		String[] fileMaxSizes = parameterMap.get("fileMaxSize");
+
+		if (fileMaxSizes == null) {
+			return;
+		}
+
+		Map<String, Long> mimeTypeSizeLimits = new LinkedHashMap<>();
 
 		for (int i = 0; parameterMap.containsKey("mimeType_" + i); i++) {
 			String mimeType = null;
@@ -151,7 +156,7 @@ public class EditDepotEntryMVCActionCommand extends BaseMVCActionCommand {
 		}
 
 		_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
-			groupId, MapUtil.getLong(parameterMap, "fileMaxSize", 0L), 0L,
+			groupId, GetterUtil.getLong(fileMaxSizes[0]), 0L,
 			mimeTypeSizeLimits);
 	}
 
