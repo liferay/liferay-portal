@@ -2062,6 +2062,18 @@ public interface GroupLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public Group updateGroup(Group group);
 
+	/**
+	 * Updates the group's type settings.
+	 *
+	 * @param group the group
+	 * @param typeSettings the group's new type settings (optionally
+	 <code>null</code>)
+	 * @return the group
+	 * @throws PortalException if a portal exception occurred
+	 */
+	public Group updateGroup(Group group, String typeSettings)
+		throws PortalException;
+
 	public Group updateGroup(
 			long groupId, long parentGroupId, Map<Locale, String> nameMap,
 			Map<Locale, String> descriptionMap, int type, String typeSettings,
@@ -2113,4 +2125,4 @@ public interface GroupLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:126694219
+// LIFERAY-SERVICE-BUILDER-HASH:-1521275513

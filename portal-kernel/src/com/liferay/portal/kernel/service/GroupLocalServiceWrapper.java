@@ -2684,6 +2684,22 @@ public class GroupLocalServiceWrapper
 		return _groupLocalService.updateGroup(group);
 	}
 
+	/**
+	 * Updates the group's type settings.
+	 *
+	 * @param group the group
+	 * @param typeSettings the group's new type settings (optionally
+	 <code>null</code>)
+	 * @return the group
+	 * @throws PortalException if a portal exception occurred
+	 */
+	@Override
+	public Group updateGroup(Group group, String typeSettings)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _groupLocalService.updateGroup(group, typeSettings);
+	}
+
 	@Override
 	public Group updateGroup(
 			long groupId, long parentGroupId,
@@ -2781,4 +2797,4 @@ public class GroupLocalServiceWrapper
 	private GroupLocalService _groupLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:8196199
+// LIFERAY-SERVICE-BUILDER-HASH:586557223

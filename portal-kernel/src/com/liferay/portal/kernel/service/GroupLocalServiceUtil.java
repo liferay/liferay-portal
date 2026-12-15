@@ -2474,6 +2474,21 @@ public class GroupLocalServiceUtil {
 		return getService().updateGroup(group);
 	}
 
+	/**
+	 * Updates the group's type settings.
+	 *
+	 * @param group the group
+	 * @param typeSettings the group's new type settings (optionally
+	 <code>null</code>)
+	 * @return the group
+	 * @throws PortalException if a portal exception occurred
+	 */
+	public static Group updateGroup(Group group, String typeSettings)
+		throws PortalException {
+
+		return getService().updateGroup(group, typeSettings);
+	}
+
 	public static Group updateGroup(
 			long groupId, long parentGroupId,
 			Map<java.util.Locale, String> nameMap,
@@ -2541,4 +2556,4 @@ public class GroupLocalServiceUtil {
 	private static volatile GroupLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1461507866
+// LIFERAY-SERVICE-BUILDER-HASH:1758273617
