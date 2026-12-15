@@ -58,7 +58,7 @@ public class DepotEntryServiceImpl extends DepotEntryServiceBaseImpl {
 			DepotActionKeys.ADD_DEPOT_ENTRY);
 
 		return depotEntryLocalService.addDepotEntry(
-			nameMap, descriptionMap, type, serviceContext);
+			getUserId(), nameMap, descriptionMap, type, serviceContext);
 	}
 
 	@Override
