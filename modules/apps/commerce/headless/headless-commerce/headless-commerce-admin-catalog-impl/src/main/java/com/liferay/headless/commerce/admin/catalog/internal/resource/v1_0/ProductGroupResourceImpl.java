@@ -87,48 +87,6 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 	}
 
 	@Override
-	public ProductGroup getProductGroup(Long id) throws Exception {
-		return _toProductGroup(GetterUtil.getLong(id));
-	}
-
-	@Override
-	public ProductGroup getProductGroupByExternalReferenceCode(
-			String externalReferenceCode)
-		throws Exception {
-
-		CommercePricingClass commercePricingClass =
-			_commercePricingClassService.
-				fetchCommercePricingClassByExternalReferenceCode(
-					externalReferenceCode, contextCompany.getCompanyId());
-
-		if (commercePricingClass == null) {
-			throw new NoSuchPricingClassException(
-				"Unable to find product group with external reference code " +
-					externalReferenceCode);
-		}
-
-		return _toProductGroup(
-			commercePricingClass.getCommercePricingClassId());
-	}
-
-	@Override
-	public Page<ProductGroup> getProductGroupsPage(
-			String search, Filter filter, Pagination pagination, Sort[] sorts)
-		throws Exception {
-
-		return SearchUtil.search(
-			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
-			CommercePricingClass.class.getName(), search, pagination,
-			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
-			searchContext -> searchContext.setCompanyId(
-				contextCompany.getCompanyId()),
-			sorts,
-			document -> _toProductGroup(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
-	}
-
-	@Override
 	public Response patchProductGroup(Long id, ProductGroup productGroup)
 		throws Exception {
 
@@ -165,7 +123,49 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 	}
 
 	@Override
-	public ProductGroup postProductGroup(ProductGroup productGroup)
+	protected ProductGroup doGetProductGroup(Long id) throws Exception {
+		return _toProductGroup(GetterUtil.getLong(id));
+	}
+
+	@Override
+	protected ProductGroup doGetProductGroupByExternalReferenceCode(
+			String externalReferenceCode)
+		throws Exception {
+
+		CommercePricingClass commercePricingClass =
+			_commercePricingClassService.
+				fetchCommercePricingClassByExternalReferenceCode(
+					externalReferenceCode, contextCompany.getCompanyId());
+
+		if (commercePricingClass == null) {
+			throw new NoSuchPricingClassException(
+				"Unable to find product group with external reference code " +
+					externalReferenceCode);
+		}
+
+		return _toProductGroup(
+			commercePricingClass.getCommercePricingClassId());
+	}
+
+	@Override
+	protected Page<ProductGroup> doGetProductGroupsPage(
+			String search, Filter filter, Pagination pagination, Sort[] sorts)
+		throws Exception {
+
+		return SearchUtil.search(
+			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
+			CommercePricingClass.class.getName(), search, pagination,
+			queryConfig -> queryConfig.setSelectedFieldNames(
+				Field.ENTRY_CLASS_PK),
+			searchContext -> searchContext.setCompanyId(
+				contextCompany.getCompanyId()),
+			sorts,
+			document -> _toProductGroup(
+				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+	}
+
+	@Override
+	protected ProductGroup doPostProductGroup(ProductGroup productGroup)
 		throws Exception {
 
 		CommercePricingClass commercePricingClass = _addOrUpdateProductGroup(
@@ -176,7 +176,7 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 	}
 
 	@Override
-	public ProductGroup putProductGroupByExternalReferenceCode(
+	protected ProductGroup doPutProductGroupByExternalReferenceCode(
 			String externalReferenceCode, ProductGroup productGroup)
 		throws Exception {
 
@@ -185,6 +185,16 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 
 		return _toProductGroup(
 			commercePricingClass.getCommercePricingClassId());
+	}
+
+	@Override
+	protected Long getPermissionCheckerGroupId(Object id) {
+		return 0L;
+	}
+
+	@Override
+	protected String getPermissionCheckerResourceName(Object id) {
+		return CommercePricingClass.class.getName();
 	}
 
 	private CommercePricingClass _addOrUpdateProductGroup(
