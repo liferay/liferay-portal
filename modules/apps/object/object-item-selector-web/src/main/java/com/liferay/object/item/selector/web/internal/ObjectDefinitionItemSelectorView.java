@@ -10,7 +10,6 @@ import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.ItemSelectorViewDescriptorRenderer;
 import com.liferay.object.item.selector.ObjectDefinitionItemSelectorCriterion;
 import com.liferay.object.item.selector.ObjectDefinitionItemSelectorReturnType;
-import com.liferay.object.item.selector.web.internal.display.context.ObjectDefinitionDisplayContext;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -72,17 +71,13 @@ public class ObjectDefinitionItemSelectorView
 			(RenderRequest)httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
 
-		ObjectDefinitionDisplayContext objectDefinitionDisplayContext =
-			new ObjectDefinitionDisplayContext(
-				httpServletRequest, objectDefinitionItemSelectorCriterion,
-				_objectDefinitionLocalService, portletURL, renderRequest);
-
 		_itemSelectorViewDescriptorRenderer.renderHTML(
 			httpServletRequest, servletResponse,
 			objectDefinitionItemSelectorCriterion, portletURL,
 			itemSelectedEventName, search,
 			new ObjectDefinitionItemSelectorViewDescriptor(
-				httpServletRequest, objectDefinitionDisplayContext));
+				httpServletRequest, objectDefinitionItemSelectorCriterion,
+				_objectDefinitionLocalService, portletURL, renderRequest));
 	}
 
 	private static final List<ItemSelectorReturnType>
