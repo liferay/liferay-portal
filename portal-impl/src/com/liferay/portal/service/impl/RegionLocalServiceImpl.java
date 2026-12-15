@@ -97,7 +97,7 @@ public class RegionLocalServiceImpl extends RegionLocalServiceBaseImpl {
 				getRegions(
 					countryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
 
-			deleteRegion(region);
+			regionLocalService.deleteRegion(region);
 		}
 	}
 
@@ -105,7 +105,7 @@ public class RegionLocalServiceImpl extends RegionLocalServiceBaseImpl {
 	public Region deleteRegion(long regionId) throws PortalException {
 		Region region = regionPersistence.findByPrimaryKey(regionId);
 
-		return deleteRegion(region);
+		return regionLocalService.deleteRegion(region);
 	}
 
 	@Indexable(type = IndexableType.DELETE)
