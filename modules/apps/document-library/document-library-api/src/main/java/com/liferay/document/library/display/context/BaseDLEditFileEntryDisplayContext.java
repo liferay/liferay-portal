@@ -17,6 +17,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -62,6 +63,11 @@ public class BaseDLEditFileEntryDisplayContext
 				throw new SystemException(portalException);
 			}
 		}
+	}
+
+	@Override
+	public Map<String, Long> getAllMimeTypeSizeLimit() throws PortalException {
+		return parentDisplayContext.getAllMimeTypeSizeLimit();
 	}
 
 	@Override
@@ -170,6 +176,11 @@ public class BaseDLEditFileEntryDisplayContext
 	}
 
 	@Override
+	public boolean isFileNameVisible() throws PortalException {
+		return parentDisplayContext.isFileNameVisible();
+	}
+
+	@Override
 	public boolean isFolderSelectionVisible() throws PortalException {
 		return parentDisplayContext.isFolderSelectionVisible();
 	}
@@ -177,6 +188,16 @@ public class BaseDLEditFileEntryDisplayContext
 	@Override
 	public boolean isFriendlyURLWithExtensionEnabled() throws PortalException {
 		return parentDisplayContext.isFriendlyURLWithExtensionEnabled();
+	}
+
+	@Override
+	public boolean isNeverExpire() throws PortalException {
+		return parentDisplayContext.isNeverExpire();
+	}
+
+	@Override
+	public boolean isNeverReview() throws PortalException {
+		return parentDisplayContext.isNeverReview();
 	}
 
 	@Override
