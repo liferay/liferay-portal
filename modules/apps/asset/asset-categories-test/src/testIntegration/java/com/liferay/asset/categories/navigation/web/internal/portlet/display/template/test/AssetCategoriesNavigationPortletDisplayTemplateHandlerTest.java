@@ -67,6 +67,10 @@ public class AssetCategoriesNavigationPortletDisplayTemplateHandlerTest {
 	@Test
 	@TestInfo("LPD-121328")
 	public void testRenderDDMTemplate() throws Exception {
+		DDMTemplate ddmTemplate = _ddmTemplateLocalService.getTemplate(
+			_group.getGroupId(), _portal.getClassNameId(AssetCategory.class),
+			"asset-categories-navigation-multi-column-layout-ftl", true);
+
 		AssetVocabulary vocabulary = AssetTestUtil.addVocabulary(
 			_group.getGroupId(),
 			"<b>" + RandomTestUtil.randomString() + "</b>");
@@ -77,10 +81,6 @@ public class AssetCategoriesNavigationPortletDisplayTemplateHandlerTest {
 			vocabulary.getVocabularyId(),
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		DDMTemplate ddmTemplate = _ddmTemplateLocalService.getTemplate(
-			_group.getGroupId(), _portal.getClassNameId(AssetCategory.class),
-			"asset-categories-navigation-multi-column-layout-ftl", true);
 
 		String content = _portletDisplayTemplate.renderDDMTemplate(
 			_getMockHttpServletRequest(), new MockHttpServletResponse(),
