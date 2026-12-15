@@ -73,8 +73,6 @@ public class AIHubAgentNodeExecutorTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_aiHubCellConfigured = true;
-
 		Class<?> clazz = getClass();
 
 		ClassLoader classLoader = clazz.getClassLoader();
@@ -273,7 +271,7 @@ public class AIHubAgentNodeExecutorTest {
 
 	private static final String _OUTPUT = RandomTestUtil.randomString();
 
-	private boolean _aiHubCellConfigured;
+	private boolean _aiHubCellConfigured = true;
 
 	@Inject(
 		filter = "component.name=com.liferay.portal.workflow.kaleo.runtime.internal.node.AIHubAgentNodeExecutor"
