@@ -7,6 +7,10 @@ package com.liferay.cdn.internal.manager.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.cdn.manager.CDNPurgeManager;
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentEntryLocalService;
@@ -181,6 +185,25 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList(RandomTestUtil.randomString()), companyId);
 
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+	}
+
+	@Test
+	@TestInfo({"LPD-122406", "LPD-120955"})
+	public void testPurgeOnDLFileEntryUpdate() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		DLFolder dlFolder = DLTestUtil.addDLFolder(group.getGroupId());
+
+		DLFileEntry dlFileEntry = DLTestUtil.addDLFileEntry(
+			dlFolder.getFolderId());
+
+		_pollBodies();
+
+		dlFileEntry.setDescription(RandomTestUtil.randomString());
+
+		dlFileEntry = _dlFileEntryLocalService.updateDLFileEntry(dlFileEntry);
+
+		_assertPurge(true, "file-entry" + dlFileEntry.getFileEntryId());
 	}
 
 	@Test
@@ -601,6 +624,9 @@ public class CDNPurgeManagerImplTest {
 
 	private CompanyConfigurationTemporarySwapper
 		_companyConfigurationTemporarySwapper;
+
+	@Inject
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Inject
 	private FragmentEntryLocalService _fragmentEntryLocalService;
