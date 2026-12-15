@@ -639,8 +639,7 @@ public class ContactsCenterPortletTest {
 			List<String> emailAddresses = JSONUtil.toStringList(
 				jsonObject.getJSONArray("users"), "emailAddress");
 
-			Assert.assertTrue(
-				emailAddresses.contains(user1.getEmailAddress()));
+			Assert.assertTrue(emailAddresses.contains(user1.getEmailAddress()));
 		}
 
 		User user2 = UserTestUtil.addUser();
