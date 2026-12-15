@@ -8,7 +8,6 @@ package com.liferay.portal.workflow.kaleo.runtime.node.test;
 import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.concurrent.NoticeableExecutorService;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.WorkflowInstanceLink;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -16,7 +15,6 @@ import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -28,6 +26,7 @@ import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.portal.kernel.workflow.WorkflowInstance;
 import com.liferay.portal.kernel.workflow.WorkflowInstanceManager;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -59,7 +58,9 @@ import org.osgi.framework.ServiceRegistration;
 /**
  * @author Carolina Barbosa
  */
-@FeatureFlag("LPD-62272")
+@FeatureFlags(
+	featureFlags = {@FeatureFlag("LPD-62272"), @FeatureFlag("LPD-108682")}
+)
 @RunWith(Arquillian.class)
 public class AIHubAgentNodeExecutorTest {
 
@@ -153,34 +154,12 @@ public class AIHubAgentNodeExecutorTest {
 
 			serviceContext.setPortalURL(RandomTestUtil.randomString());
 
-			try (SafeCloseable safeCloseable =
-					FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-						false, "LPD-108682")) {
-
-				_startWorkflowInstance(callables, 1, serviceContext);
-			}
+			_startWorkflowInstance(callables, 1, serviceContext);
 
 			Assert.assertEquals(
-				"postAIHubAgentInstanceAsUser", methodNames.get(0));
+				"postAIHubAgentInstanceAsServiceAccount", methodNames.get(0));
 
 			Object[] args = argsList.get(0);
-
-			_assertArgs(args);
-			Assert.assertEquals(serviceContext.getPortalURL(), args[4]);
-			Assert.assertEquals(120000, args[5]);
-			Assert.assertEquals(TestPropsValues.getUserId(), args[6]);
-
-			try (SafeCloseable safeCloseable =
-					FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-						true, "LPD-108682")) {
-
-				_startWorkflowInstance(callables, 2, serviceContext);
-			}
-
-			Assert.assertEquals(
-				"postAIHubAgentInstanceAsServiceAccount", methodNames.get(1));
-
-			args = argsList.get(1);
 
 			_assertArgs(args);
 			Assert.assertEquals(120000, args[4]);
@@ -188,24 +167,19 @@ public class AIHubAgentNodeExecutorTest {
 
 			_aiHubCellConfigured = false;
 
-			try (SafeCloseable safeCloseable =
-					FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-						true, "LPD-108682")) {
-
-				_startWorkflowInstance(callables, 3, serviceContext);
-			}
+			_startWorkflowInstance(callables, 2, serviceContext);
 
 			Assert.assertEquals(
-				"postAIHubAgentInstanceAsUser", methodNames.get(2));
+				"postAIHubAgentInstanceAsUser", methodNames.get(1));
 
-			args = argsList.get(2);
+			args = argsList.get(1);
 
 			_assertArgs(args);
 			Assert.assertEquals(serviceContext.getPortalURL(), args[4]);
 			Assert.assertEquals(120000, args[5]);
 			Assert.assertEquals(TestPropsValues.getUserId(), args[6]);
 
-			Assert.assertEquals(argsList.toString(), 3, argsList.size());
+			Assert.assertEquals(argsList.toString(), 2, argsList.size());
 		}
 	}
 
