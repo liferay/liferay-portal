@@ -89,6 +89,9 @@ public class ProjectFaroControllerTest {
 	@After
 	public void tearDown() {
 		ReflectionTestUtil.setFieldValue(
+			FaroPropsValues.class, "FARO_TEST_CORP_PROJECT_UUID_ENABLED",
+			false);
+		ReflectionTestUtil.setFieldValue(
 			FaroPropsValues.class, "OSB_FARO_SUBSCRIPTION_PUSH_ENABLED", false);
 	}
 
@@ -183,6 +186,9 @@ public class ProjectFaroControllerTest {
 
 	@Test
 	public void testCreateOSBAccountEntry2() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			FaroPropsValues.class, "FARO_TEST_CORP_PROJECT_UUID_ENABLED", true);
+
 		_assert("1-BusinessTest", ProductConstants.PRODUCT_ENTRY_ID_BUSINESS);
 		_assert(
 			"2-BusinessLXCTest",
