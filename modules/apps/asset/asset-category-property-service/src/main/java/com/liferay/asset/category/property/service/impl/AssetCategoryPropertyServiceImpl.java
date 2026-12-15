@@ -12,6 +12,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 
@@ -98,16 +99,9 @@ public class AssetCategoryPropertyServiceImpl
 			long userId, long categoryPropertyId, String key, String value)
 		throws PortalException {
 
-		AssetCategoryProperty assetCategoryProperty =
-			assetCategoryPropertyPersistence.findByPrimaryKey(
-				categoryPropertyId);
+		_checkUserId(userId);
 
-		AssetCategoryPermission.check(
-			getPermissionChecker(), assetCategoryProperty.getCategoryId(),
-			ActionKeys.UPDATE);
-
-		return assetCategoryPropertyLocalService.updateCategoryProperty(
-			userId, categoryPropertyId, key, value);
+		return _updateCategoryProperty(userId, categoryPropertyId, key, value);
 	}
 
 	@Override
@@ -115,7 +109,13 @@ public class AssetCategoryPropertyServiceImpl
 			long categoryPropertyId, String key, String value)
 		throws PortalException {
 
-		return updateCategoryProperty(0, categoryPropertyId, key, value);
+		return _updateCategoryProperty(0, categoryPropertyId, key, value);
+	}
+
+	private void _checkUserId(long userId) throws PortalException {
+		if (userId != getUserId()) {
+			throw new PrincipalException();
+		}
 	}
 
 	private List<AssetCategoryProperty> _filterAssetCategoryProperties(
@@ -144,6 +144,22 @@ public class AssetCategoryPropertyServiceImpl
 
 				return null;
 			});
+	}
+
+	private AssetCategoryProperty _updateCategoryProperty(
+			long userId, long categoryPropertyId, String key, String value)
+		throws PortalException {
+
+		AssetCategoryProperty assetCategoryProperty =
+			assetCategoryPropertyPersistence.findByPrimaryKey(
+				categoryPropertyId);
+
+		AssetCategoryPermission.check(
+			getPermissionChecker(), assetCategoryProperty.getCategoryId(),
+			ActionKeys.UPDATE);
+
+		return assetCategoryPropertyLocalService.updateCategoryProperty(
+			userId, categoryPropertyId, key, value);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
