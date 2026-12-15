@@ -77,7 +77,7 @@
 							Group group = GroupLocalServiceUtil.getGroup(entry.getKey());
 						%>
 
-							<span class="text-truncate"><%= group.getDescriptiveName(locale) %></span>
+							<span class="text-truncate"><%= HtmlUtil.escape(group.getDescriptiveName(locale)) %></span>
 
 							<clay:vertical-nav
 								verticalNavItems="<%= assetCategoriesDisplayContext.getVerticalNavItemList(entry.getValue()) %>"
