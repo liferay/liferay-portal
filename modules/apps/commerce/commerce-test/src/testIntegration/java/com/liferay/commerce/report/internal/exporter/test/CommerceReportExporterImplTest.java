@@ -131,7 +131,9 @@ public class CommerceReportExporterImplTest {
 
 		bytes = _commerceReportExporter.export(
 			Collections.emptyList(),
-			_addFileEntry(_getJRXML(StringPool.BLANK, "\"a\".toUpperCase()")),
+			_addFileEntry(
+				_getJRXML(
+					StringPool.BLANK, "\"a\".toUpperCase()", "textField")),
 			new HashMap<>());
 
 		Assert.assertFalse(ArrayUtil.isEmpty(bytes));
@@ -145,7 +147,7 @@ public class CommerceReportExporterImplTest {
 				_addFileEntry(
 					_getJRXML(
 						StringPool.BLANK,
-						"java.util.UUID.randomUUID().toString()")),
+						"java.util.UUID.randomUUID().toString()", "textField")),
 				new HashMap<>());
 
 			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
@@ -157,8 +159,8 @@ public class CommerceReportExporterImplTest {
 						StringPool.BLANK,
 						StringBundler.concat(
 							"new net.sf.jasperreports.engine.data.",
-							"JRCsvDataSource(\"", _LOCATION,
-							"\").toString()"))),
+							"JRCsvDataSource(\"", _LOCATION, "\").toString()"),
+						"textField")),
 				new HashMap<>());
 
 			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
@@ -177,7 +179,7 @@ public class CommerceReportExporterImplTest {
 				_addFileEntry(
 					_getJRXML(
 						StringPool.BLANK,
-						"java.util.UUID.randomUUID().toString()")),
+						"java.util.UUID.randomUUID().toString()", "textField")),
 				new HashMap<>());
 
 			Assert.assertFalse(ArrayUtil.isEmpty(bytes));
@@ -215,7 +217,7 @@ public class CommerceReportExporterImplTest {
 		Assert.assertTrue(
 			_commerceReportExporter.isValidJRXMLTemplate(
 				new ByteArrayInputStream(
-					_getJRXML(StringPool.BLANK, "\"a\""))));
+					_getJRXML(StringPool.BLANK, "\"a\"", "textField"))));
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
@@ -227,18 +229,19 @@ public class CommerceReportExporterImplTest {
 						_getJRXML(
 							"formatFactoryClass=\"net.sf.jasperreports." +
 								"engine.util.DefaultFormatFactory\"",
-							"\"a\""))));
+							"\"a\"", "textField"))));
 			Assert.assertFalse(
 				_commerceReportExporter.isValidJRXMLTemplate(
 					new ByteArrayInputStream(
-						_getJRXML("language=\"groovy\"", "\"a\""))));
+						_getJRXML(
+							"language=\"groovy\"", "\"a\"", "textField"))));
 			Assert.assertFalse(
 				_commerceReportExporter.isValidJRXMLTemplate(
 					new ByteArrayInputStream(
 						_getJRXML(
 							"scriptletClass=\"net.sf.jasperreports.engine." +
 								"JRDefaultScriptlet\"",
-							"\"a\""))));
+							"\"a\"", "textField"))));
 		}
 	}
 
@@ -248,10 +251,6 @@ public class CommerceReportExporterImplTest {
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
 			RandomTestUtil.randomString() + ".jrxml", ContentTypes.TEXT_XML,
 			bytes, null, null, null, _serviceContext);
-	}
-
-	private byte[] _getJRXML(String attributes, String expression) {
-		return _getJRXML(attributes, expression, "textField");
 	}
 
 	private byte[] _getJRXML(
