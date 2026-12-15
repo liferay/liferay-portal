@@ -62,10 +62,10 @@ public class OAuthClientEntryServiceTest {
 				HashMapDictionaryBuilder.<String, Object>put(
 					"authServerLocalNetworkAccessEnabled", true
 				).build());
-		_user = UserTestUtil.addCompanyAdminUser(_company);
 
 		_openIdConnectProviderHttpServer =
 			new OpenIdConnectProviderHttpServer();
+		_user = UserTestUtil.addCompanyAdminUser(_company);
 	}
 
 	@After
@@ -82,14 +82,9 @@ public class OAuthClientEntryServiceTest {
 			ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
-			try {
-				_addOAuthClientEntry(TestPropsValues.getUserId());
-
-				Assert.fail();
-			}
-			catch (PrincipalException principalException) {
-				Assert.assertNotNull(principalException);
-			}
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _addOAuthClientEntry(TestPropsValues.getUserId()));
 
 			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
 
@@ -108,25 +103,14 @@ public class OAuthClientEntryServiceTest {
 
 			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
 
-			try {
-				_oAuthClientEntryService.getCompanyOAuthClientEntries(
-					TestPropsValues.getCompanyId());
-
-				Assert.fail();
-			}
-			catch (PrincipalException principalException) {
-				Assert.assertNotNull(principalException);
-			}
-
-			try {
-				_oAuthClientEntryService.getCompanyOAuthClientEntries(
-					TestPropsValues.getCompanyId(), 0, 1);
-
-				Assert.fail();
-			}
-			catch (PrincipalException principalException) {
-				Assert.assertNotNull(principalException);
-			}
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _oAuthClientEntryService.getCompanyOAuthClientEntries(
+					TestPropsValues.getCompanyId()));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _oAuthClientEntryService.getCompanyOAuthClientEntries(
+					TestPropsValues.getCompanyId(), 0, 1));
 
 			Assert.assertEquals(
 				Collections.singletonList(_oAuthClientEntry),
@@ -149,25 +133,14 @@ public class OAuthClientEntryServiceTest {
 
 			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
 
-			try {
-				_oAuthClientEntryService.getUserOAuthClientEntries(
-					TestPropsValues.getUserId());
-
-				Assert.fail();
-			}
-			catch (PrincipalException principalException) {
-				Assert.assertNotNull(principalException);
-			}
-
-			try {
-				_oAuthClientEntryService.getUserOAuthClientEntries(
-					TestPropsValues.getUserId(), 0, 1);
-
-				Assert.fail();
-			}
-			catch (PrincipalException principalException) {
-				Assert.assertNotNull(principalException);
-			}
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _oAuthClientEntryService.getUserOAuthClientEntries(
+					TestPropsValues.getUserId()));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _oAuthClientEntryService.getUserOAuthClientEntries(
+					TestPropsValues.getUserId(), 0, 1));
 
 			Assert.assertEquals(
 				Collections.singletonList(_oAuthClientEntry),
