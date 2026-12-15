@@ -87,17 +87,30 @@ public class UpstreamJobHealthMonitorTest
 		_setURLReaderOutput(
 			null, _newBuildJSONObject(0, _newInvocationDescription(sha)));
 
+		String exceptionMessage = RandomTestUtil.randomString();
+
 		setURLReaderException(
-			new IOException("Unable to read"), _HEAD_COMMIT_API_URL);
+			new IOException(exceptionMessage), _HEAD_COMMIT_API_URL);
 
 		MonitorResult monitorResult = _execute(_newMonitorProperties());
 
+		testEquals(
+			JenkinsResultsParserUtil.combine(
+				"Unable to read the head of branch master from ",
+				"liferay/liferay-portal: ", exceptionMessage),
+			monitorResult.getMessage());
 		testEquals(MonitorResult.Status.CRITICAL, monitorResult.getStatus());
 
-		String message = monitorResult.getMessage();
+		setURLReaderException(new IOException(), _HEAD_COMMIT_API_URL);
 
-		Assert.assertTrue(
-			message.contains("Unable to read the head of branch master"));
+		monitorResult = _execute(_newMonitorProperties());
+
+		testEquals(
+			JenkinsResultsParserUtil.combine(
+				"Unable to read the head of branch master from ",
+				"liferay/liferay-portal: ", IOException.class.getName()),
+			monitorResult.getMessage());
+		testEquals(MonitorResult.Status.CRITICAL, monitorResult.getStatus());
 	}
 
 	@Test
