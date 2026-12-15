@@ -5,6 +5,8 @@
 
 package com.liferay.source.formatter.checkstyle.check;
 
+import com.liferay.portal.kernel.util.ListUtil;
+
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
@@ -74,6 +76,8 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 
 			names.add(getName(childDetailAST));
 		}
+
+		ListUtil.distinct(names);
 
 		DetailAST firstSetCallDetailAST = null;
 		DetailAST previousSiblingDetailAST = parentDetailAST;
