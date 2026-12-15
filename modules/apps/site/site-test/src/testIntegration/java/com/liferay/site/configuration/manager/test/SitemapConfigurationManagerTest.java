@@ -37,14 +37,14 @@ public class SitemapConfigurationManagerTest {
 
 	@Test
 	public void testGetCompanySitemapGroupIds() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		Group otherCompanyGroup = _groupLocalService.createGroup(
 			RandomTestUtil.nextLong());
 
 		otherCompanyGroup.setCompanyId(RandomTestUtil.nextLong());
 
 		_groupLocalService.addGroup(otherCompanyGroup);
+
+		Group group = GroupTestUtil.addGroup();
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
