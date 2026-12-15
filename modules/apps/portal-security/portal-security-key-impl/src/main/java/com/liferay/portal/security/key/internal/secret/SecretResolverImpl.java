@@ -57,6 +57,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.SequencedMap;
 
+import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -333,6 +334,8 @@ public class SecretResolverImpl implements SecretResolver {
 
 		SequencedMap<String, Long> secretIdentifierMap = new LinkedHashMap<>();
 
+		String key = secretContext.getKey();
+
 		if (secretContext instanceof
 				ConfigurationSecretContext configurationSecretContext) {
 
@@ -341,7 +344,8 @@ public class SecretResolverImpl implements SecretResolver {
 
 			secretIdentifierMap.put(
 				SecretIdentifierUtil.getSecretIdentifier(
-					configurationSecretContext),
+					key, MapUtil.getString(properties, Constants.SERVICE_PID),
+					properties::get),
 				MapUtil.getLong(
 					properties,
 					ExtendedObjectClassDefinition.Scope.COMPANY.
@@ -351,7 +355,6 @@ public class SecretResolverImpl implements SecretResolver {
 		else if (secretContext instanceof
 					SettingsSecretContext settingsSecretContext) {
 
-			String key = secretContext.getKey();
 			SettingsLocator settingsLocator =
 				settingsSecretContext.getSettingsLocator();
 

@@ -49,7 +49,6 @@ import org.mockito.MockitoAnnotations;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Constants;
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.metatype.AttributeDefinition;
@@ -313,8 +312,6 @@ public class ConfigurationSecretConfigurationModelListenerTest {
 			_configuration.getProperties()
 		).thenReturn(
 			HashMapDictionaryBuilder.<String, Object>put(
-				Constants.SERVICE_PID, _PID
-			).put(
 				"credential",
 				KeyReferenceUtil.toKeyReferenceString(keyReference)
 			).put(
@@ -358,8 +355,6 @@ public class ConfigurationSecretConfigurationModelListenerTest {
 			_configuration.getProperties()
 		).thenReturn(
 			HashMapDictionaryBuilder.<String, Object>put(
-				Constants.SERVICE_PID, _PID
-			).put(
 				"credential",
 				KeyReferenceUtil.toKeyReferenceString(keyReference1)
 			).put(
@@ -417,8 +412,6 @@ public class ConfigurationSecretConfigurationModelListenerTest {
 			_configuration.getProperties()
 		).thenReturn(
 			HashMapDictionaryBuilder.<String, Object>put(
-				Constants.SERVICE_PID, _PID
-			).put(
 				"credential",
 				"${secretRef:provider:config/com.liferay.other/system/0" +
 					"/credential}"
@@ -443,8 +436,6 @@ public class ConfigurationSecretConfigurationModelListenerTest {
 			_configuration.getProperties()
 		).thenReturn(
 			HashMapDictionaryBuilder.<String, Object>put(
-				Constants.SERVICE_PID, _PID
-			).put(
 				"credential", "${secretRef:provider:oauth2/1234/clientSecret}"
 			).build()
 		);
