@@ -46,6 +46,7 @@ import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 import org.junit.Assert;
@@ -1190,7 +1191,7 @@ public class SecretResolverImplTest {
 		SecretContext secretContext = SecretContextFactory.fromSettings(
 			RandomTestUtil.randomString(),
 			new ParameterMapSettingsLocator(
-				Collections.emptyMap(),
+				new HashMap<>(),
 				new CompanyServiceSettingsLocator(
 					companyId, RandomTestUtil.randomString())));
 
@@ -1580,13 +1581,13 @@ public class SecretResolverImplTest {
 	private void _testStoreWithSecretContextWhenValueReferencesItsChain() {
 		Mockito.clearInvocations(_secretManager);
 
+		long companyId = RandomTestUtil.randomLong();
+
 		String key = RandomTestUtil.randomString();
 		String settingsId = RandomTestUtil.randomString();
 
 		String value = _toKeyReferenceString(
 			StringBundler.concat("config/", settingsId, "/system/0/", key));
-
-		long companyId = RandomTestUtil.randomLong();
 
 		Assert.assertEquals(
 			value,
