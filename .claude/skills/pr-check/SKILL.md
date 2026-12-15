@@ -175,6 +175,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Append Replacement Loop](validations/branch/append-replacement-loop.md) (static)
 
+1. [Locale Of](validations/branch/locale-of.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
