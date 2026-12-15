@@ -338,7 +338,7 @@ public class PlaywrightJUnitTestClass extends JUnitTestClass {
 	private static final Pattern _workspaceTestFilePathPattern =
 		Pattern.compile(
 			".+/workspaces/(?<workspaceSpecFilePath>(?<workspaceName>[^/]+)/" +
-				"playwright-custom/(?<specFilePath>.+))");
+				"playwright-custom/(tests/)?(?<specFilePath>.+))");
 
 	private final boolean _analyticsCloudEnabled;
 	private Long _averageDuration;
