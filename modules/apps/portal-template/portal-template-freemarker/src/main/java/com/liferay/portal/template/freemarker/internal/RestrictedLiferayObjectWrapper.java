@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.ModelWrapper;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.BaseLocalService;
 import com.liferay.portal.kernel.service.BaseService;
@@ -158,10 +159,16 @@ public class RestrictedLiferayObjectWrapper extends LiferayObjectWrapper {
 			}
 		}
 
-		Class<?> clazz = object.getClass();
+		Object model = object;
+
+		while (model instanceof ModelWrapper) {
+			ModelWrapper<?> modelWrapper = (ModelWrapper<?>)model;
+
+			model = modelWrapper.getWrappedModel();
+		}
 
 		Set<String> restrictedMethodNames =
-			_restrictedMethodNamesClassValue.get(clazz);
+			_restrictedMethodNamesClassValue.get(model.getClass());
 
 		if (restrictedMethodNames == null) {
 			return _RESTRICTED_STRING_MODEL_FACTORY.create(object, this);
@@ -180,6 +187,8 @@ public class RestrictedLiferayObjectWrapper extends LiferayObjectWrapper {
 
 		if (object instanceof BaseLocalService ||
 			object instanceof BaseService) {
+
+			Class<?> clazz = object.getClass();
 
 			String className = clazz.getName();
 
