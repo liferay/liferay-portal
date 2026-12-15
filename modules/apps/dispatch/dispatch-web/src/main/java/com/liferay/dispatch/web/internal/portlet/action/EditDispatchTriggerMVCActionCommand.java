@@ -169,6 +169,8 @@ public class EditDispatchTriggerMVCActionCommand extends BaseMVCActionCommand {
 
 		try {
 			_sendMessage(dispatchTriggerId);
+
+			jsonObject.put("success", true);
 		}
 		catch (Exception exception) {
 			hideDefaultErrorMessage(actionRequest);
@@ -181,8 +183,6 @@ public class EditDispatchTriggerMVCActionCommand extends BaseMVCActionCommand {
 				"success", false
 			);
 		}
-
-		jsonObject.put("success", true);
 
 		return jsonObject;
 	}
