@@ -149,6 +149,19 @@ public class CommerceReportExporterImplTest {
 				new HashMap<>());
 
 			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
+
+			bytes = _commerceReportExporter.export(
+				Collections.emptyList(),
+				_addFileEntry(
+					_getJRXML(
+						StringPool.BLANK,
+						StringBundler.concat(
+							"new net.sf.jasperreports.engine.data.",
+							"JRCsvDataSource(\"", _LOCATION,
+							"\").toString()"))),
+				new HashMap<>());
+
+			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
 		}
 
 		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
@@ -168,6 +181,32 @@ public class CommerceReportExporterImplTest {
 				new HashMap<>());
 
 			Assert.assertFalse(ArrayUtil.isEmpty(bytes));
+		}
+
+		FileEntry fileEntry = _addFileEntry(
+			_getJRXML(
+				StringPool.BLANK,
+				StringPool.QUOTE + _LOCATION + StringPool.QUOTE, "image"));
+
+		bytes = _commerceReportExporter.export(
+			Collections.emptyList(), fileEntry,
+			HashMapBuilder.<String, Object>put(
+				"logoURL", _LOCATION
+			).build());
+
+		Assert.assertFalse(ArrayUtil.isEmpty(bytes));
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL,
+				LoggerTestUtil.OFF)) {
+
+			bytes = _commerceReportExporter.export(
+				Collections.emptyList(), fileEntry,
+				HashMapBuilder.<String, Object>put(
+					"logoURL", RandomTestUtil.randomString()
+				).build());
+
+			Assert.assertTrue(ArrayUtil.isEmpty(bytes));
 		}
 	}
 
@@ -212,11 +251,17 @@ public class CommerceReportExporterImplTest {
 	}
 
 	private byte[] _getJRXML(String attributes, String expression) {
+		return _getJRXML(attributes, expression, "textField");
+	}
+
+	private byte[] _getJRXML(
+		String attributes, String expression, String kind) {
+
 		String jrxml = StringBundler.concat(
 			"<jasperReport ", attributes, " columnWidth=\"555\" name=\"",
 			RandomTestUtil.randomString(), "\" pageHeight=\"842\" pageWidth=",
 			"\"595\" whenNoDataType=\"AllSectionsNoDetail\"><title height=\"40",
-			"\"><element height=\"30\" kind=\"textField\" width=\"555\" x=\"0",
+			"\"><element height=\"30\" kind=\"", kind, "\" width=\"555\" x=\"0",
 			"\" y=\"0\"><expression><![CDATA[", expression,
 			"]]></expression></element></title></jasperReport>");
 
@@ -226,6 +271,9 @@ public class CommerceReportExporterImplTest {
 	private static final String _CLASS_NAME_COMMERCE_REPORT_EXPORTER_IMPL =
 		"com.liferay.commerce.report.internal.exporter." +
 			"CommerceReportExporterImpl";
+
+	private static final String _LOCATION =
+		"net/sf/jasperreports/engine/images/white-transparent-pixel.png";
 
 	private AccountEntry _accountEntry;
 	private CommerceChannel _commerceChannel;
