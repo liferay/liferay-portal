@@ -56,6 +56,7 @@ import com.liferay.portal.kernel.util.PropertiesParamUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.liveusers.LiveUsers;
@@ -377,7 +378,9 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 			// Settings
 
 			UnicodeProperties typeSettingsUnicodeProperties =
-				liveGroup.getTypeSettingsProperties();
+				UnicodePropertiesBuilder.create(
+					liveGroup.getTypeSettingsProperties(), true
+				).build();
 
 			String customJspServletContextName = ParamUtil.getString(
 				actionRequest, "customJspServletContextName",
@@ -615,15 +618,13 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 						actionRequest, "stagingPrivateVirtualHost",
 						availableLocales));
 
-				UnicodeProperties stagedGroupTypeSettingsUnicodeProperties =
-					stagingGroup.getTypeSettingsProperties();
-
-				stagedGroupTypeSettingsUnicodeProperties.putAll(
-					formTypeSettingsUnicodeProperties);
-
 				_groupService.updateGroup(
 					stagingGroup.getGroupId(),
-					stagedGroupTypeSettingsUnicodeProperties.toString());
+					UnicodePropertiesBuilder.create(
+						stagingGroup.getTypeSettingsProperties(), true
+					).putAll(
+						formTypeSettingsUnicodeProperties
+					).buildString());
 			}
 
 			liveGroup = _groupService.updateGroup(

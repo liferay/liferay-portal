@@ -713,24 +713,22 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 		UnicodeProperties liveTypeSettingsUnicodeProperties =
 			liveGroup.getTypeSettingsProperties();
 
-		UnicodeProperties stagingTypeSettingsUnicodeProperties =
-			stagingGroup.getTypeSettingsProperties();
-
-		stagingTypeSettingsUnicodeProperties.setProperty(
-			GroupConstants.TYPE_SETTINGS_KEY_INHERIT_LOCALES,
-			Boolean.FALSE.toString());
-		stagingTypeSettingsUnicodeProperties.setProperty(
-			PropsKeys.LOCALES,
-			liveTypeSettingsUnicodeProperties.getProperty(PropsKeys.LOCALES));
-		stagingTypeSettingsUnicodeProperties.setProperty(
-			"languageId",
-			liveTypeSettingsUnicodeProperties.getProperty(
-				"languageId",
-				LocaleUtil.toLanguageId(LocaleUtil.getDefault())));
-
 		return _groupLocalService.updateGroup(
-			stagingGroup.getGroupId(),
-			stagingTypeSettingsUnicodeProperties.toString());
+			stagingGroup,
+			UnicodePropertiesBuilder.create(
+				stagingGroup.getTypeSettingsProperties(), true
+			).setProperty(
+				GroupConstants.TYPE_SETTINGS_KEY_INHERIT_LOCALES,
+				Boolean.FALSE.toString()
+			).setProperty(
+				PropsKeys.LOCALES,
+				liveTypeSettingsUnicodeProperties.getProperty(PropsKeys.LOCALES)
+			).setProperty(
+				"languageId",
+				liveTypeSettingsUnicodeProperties.getProperty(
+					"languageId",
+					LocaleUtil.toLanguageId(LocaleUtil.getDefault()))
+			).buildString());
 	}
 
 	protected void deleteLayoutSetBranches(long groupId, boolean privateLayout)
