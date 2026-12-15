@@ -16,6 +16,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.DuplicateGroupException;
 import com.liferay.portal.kernel.exception.GroupFriendlyURLException;
@@ -60,6 +61,9 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -68,6 +72,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.model.impl.GroupImpl;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -694,7 +699,7 @@ public class GroupLocalServiceTest {
 
 	@FeatureFlag("LPD-82960")
 	@Test
-	public void testUpdateGroup() throws Exception {
+	public void testUpdateGroup() throws Throwable {
 		Group parentGroup = GroupTestUtil.addGroup();
 
 		Group group = GroupTestUtil.addGroup(parentGroup.getGroupId());
@@ -746,6 +751,12 @@ public class GroupLocalServiceTest {
 					GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE,
 					Boolean.TRUE.toString()
 				).buildString()));
+
+		_testUpdateGroup(GroupTestUtil.addGroup());
+
+		Organization organization = OrganizationTestUtil.addOrganization();
+
+		_testUpdateGroup(organization.getGroup());
 	}
 
 	private Group _addGroup(String name) throws Exception {
@@ -902,6 +913,36 @@ public class GroupLocalServiceTest {
 					groupFriendlyURLException.getType());
 			}
 		}
+	}
+
+	private void _testUpdateGroup(Group group) throws Throwable {
+		FinderCacheUtil.clearCache(GroupImpl.class);
+
+		String typeSettings = UnicodePropertiesBuilder.create(
+			true
+		).fastLoad(
+			group.getTypeSettings()
+		).setProperty(
+			"trashEnabled", Boolean.FALSE.toString()
+		).buildString();
+
+		Group updatedGroup = TransactionInvokerUtil.invoke(
+			TransactionConfig.Factory.create(
+				Propagation.REQUIRED, new Class<?>[] {Exception.class}),
+			() -> {
+				group.setDescription(RandomTestUtil.randomString());
+
+				Group managedGroup = _groupLocalService.updateGroup(group);
+
+				return _groupLocalService.updateGroup(
+					managedGroup, typeSettings);
+			});
+
+		Assert.assertEquals(
+			group.getDescription(), updatedGroup.getDescription());
+		Assert.assertEquals(
+			Boolean.FALSE.toString(),
+			updatedGroup.getTypeSettingsProperty("trashEnabled"));
 	}
 
 	private Group _updateGroup(
