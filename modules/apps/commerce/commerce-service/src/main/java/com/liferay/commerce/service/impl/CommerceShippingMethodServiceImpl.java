@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.service.impl;
 
+import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.product.model.CommerceChannel;
@@ -304,8 +305,18 @@ public class CommerceShippingMethodServiceImpl
 			CommerceShippingMethod commerceShippingMethod)
 		throws PortalException {
 
+		CommerceShippingMethod persistedCommerceShippingMethod =
+			commerceShippingMethodPersistence.findByPrimaryKey(
+				commerceShippingMethod.getCommerceShippingMethodId());
+
 		_checkCommerceChannel(
-			ActionKeys.UPDATE, commerceShippingMethod.getGroupId());
+			ActionKeys.UPDATE, persistedCommerceShippingMethod.getGroupId());
+
+		if (commerceShippingMethod.getGroupId() !=
+				persistedCommerceShippingMethod.getGroupId()) {
+
+			throw new NoSuchShippingMethodException();
+		}
 
 		return commerceShippingMethodLocalService.updateCommerceShippingMethod(
 			commerceShippingMethod);
