@@ -10,6 +10,7 @@ import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.BaseModel;
+import com.liferay.portal.kernel.model.ModelWrapper;
 import com.liferay.portal.kernel.model.impl.BaseModelImpl;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.BaseLocalService;
@@ -293,6 +294,9 @@ public class RestrictedLiferayObjectWrapperTest
 	@Test
 	public void testGetWithRestrictedMethodNames() throws Exception {
 		_testGetWithRestrictedMethodNames(new TestLiferayMethodObject("test"));
+		_testGetWithRestrictedMethodNames(
+			new TestModelWrapper(
+				new TestTemplateRestrictedMethodObject("test")));
 		_testGetWithRestrictedMethodNames(
 			new TestTemplateRestrictedMethodObject("test"));
 	}
@@ -871,6 +875,27 @@ public class RestrictedLiferayObjectWrapperTest
 
 			return null;
 		}
+
+	}
+
+	private class TestModelWrapper
+		extends TestLiferayMethodObject
+		implements ModelWrapper<TestLiferayMethodObject> {
+
+		@Override
+		public TestLiferayMethodObject getWrappedModel() {
+			return _testLiferayMethodObject;
+		}
+
+		private TestModelWrapper(
+			TestLiferayMethodObject testLiferayMethodObject) {
+
+			super(testLiferayMethodObject.getName());
+
+			_testLiferayMethodObject = testLiferayMethodObject;
+		}
+
+		private final TestLiferayMethodObject _testLiferayMethodObject;
 
 	}
 
