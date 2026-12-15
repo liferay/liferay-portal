@@ -101,6 +101,16 @@ export class ContactsCenterPage {
 		});
 	}
 
+	async goTo(siteName: string, filterBy?: string) {
+		let url = `/web/${siteName}/contacts-center`;
+
+		if (filterBy) {
+			url += `?p_p_id=com_liferay_contacts_web_portlet_ContactsCenterPortlet&_com_liferay_contacts_web_portlet_ContactsCenterPortlet_filterBy=${filterBy}`;
+		}
+
+		await this.page.goto(url);
+	}
+
 	async goToConnectionRequests(siteName: string) {
 		await this.page.goto(
 			`/web/${siteName}/contacts-center?p_p_id=com_liferay_contacts_web_portlet_ContactsCenterPortlet&_com_liferay_contacts_web_portlet_ContactsCenterPortlet_mvcPath=/view_requests.jsp`
