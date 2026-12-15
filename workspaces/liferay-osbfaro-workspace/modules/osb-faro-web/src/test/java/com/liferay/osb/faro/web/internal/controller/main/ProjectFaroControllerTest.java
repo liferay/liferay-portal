@@ -73,6 +73,9 @@ public class ProjectFaroControllerTest {
 			_projectFaroController, "_faroProjectLocalService",
 			_faroProjectLocalService);
 		ReflectionTestUtils.setField(
+			_projectFaroController, "faroProjectLocalService",
+			_faroProjectLocalService);
+		ReflectionTestUtils.setField(
 			_projectFaroController, "_faroProjectUsageLocalService",
 			_faroProjectUsageLocalService);
 		ReflectionTestUtils.setField(
@@ -451,19 +454,12 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "cerebroEngineClient", cerebroEngineClient);
 
-		FaroProjectLocalService faroProjectLocalService = Mockito.mock(
-			FaroProjectLocalService.class);
-
-		ReflectionTestUtils.setField(
-			_projectFaroController, "faroProjectLocalService",
-			faroProjectLocalService);
-
 		FaroProject faroProject = Mockito.mock(FaroProject.class);
 
 		long groupId = RandomTestUtil.randomLong();
 
 		Mockito.when(
-			faroProjectLocalService.getFaroProjectByGroupId(groupId)
+			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
 		).thenReturn(
 			faroProject
 		);
