@@ -3973,16 +3973,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 	public Group updateGroup(Group group, String typeSettings)
 		throws PortalException {
 
-		UnicodeProperties oldTypeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.create(
-				true
-			).fastLoad(
-				group.getTypeSettings()
-			).build();
-
 		_validateGroupKeyChange(group, typeSettings);
-
-		group = groupPersistence.findByPrimaryKey(group.getGroupId());
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			UnicodePropertiesBuilder.create(
@@ -4010,7 +4001,12 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		if (Validator.isNotNull(newLanguageIds)) {
 			Group companyGroup = getCompanyGroup(group.getCompanyId());
 
-			group = groupPersistence.findByPrimaryKey(group.getGroupId());
+			UnicodeProperties oldTypeSettingsUnicodeProperties =
+				UnicodePropertiesBuilder.create(
+					true
+				).fastLoad(
+					group.getTypeSettings()
+				).build();
 
 			String oldLanguageIds =
 				oldTypeSettingsUnicodeProperties.getProperty(
