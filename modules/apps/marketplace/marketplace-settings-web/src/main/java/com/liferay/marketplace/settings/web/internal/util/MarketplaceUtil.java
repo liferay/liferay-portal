@@ -6,6 +6,7 @@
 package com.liferay.marketplace.settings.web.internal.util;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -19,9 +20,12 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
+import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.Secret;
+import com.liferay.portal.security.key.secret.SecretManager;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.portlet.PortletPreferences;
@@ -95,19 +99,17 @@ public class MarketplaceUtil {
 
 	public static void deleteTokens(long companyId) {
 		for (String name : _TOKEN_NAMES) {
-			String token = PrefsPropsUtil.getString(companyId, name);
+			KeyReference keyReference = _getKeyReference(
+				companyId, name, PrefsPropsUtil.getString(companyId, name));
 
-			if (!KeyReferenceUtil.isKeyReference(token)) {
+			if (keyReference == null) {
 				continue;
 			}
 
 			try {
-				SecretContext secretContext =
-					SecretContextFactory.fromPortalPreferences(companyId, name);
+				SecretManager secretManager = _getSecretManager();
 
-				SecretResolver secretResolver = _getSecretResolver();
-
-				secretResolver.delete(companyId, secretContext, token);
+				secretManager.deleteSecret(companyId, keyReference);
 			}
 			catch (Exception exception) {
 				FIPSAuditEvent fipsAuditEvent = new FIPSAuditEvent(
@@ -133,16 +135,49 @@ public class MarketplaceUtil {
 
 		String token = PrefsPropsUtil.getString(companyId, name);
 
-		if (!KeyReferenceUtil.isKeyReference(token)) {
+		KeyReference keyReference = _getKeyReference(companyId, name, token);
+
+		if (keyReference == null) {
 			return token;
 		}
 
-		SecretContext secretContext =
-			SecretContextFactory.fromPortalPreferences(companyId, name);
+		SecretManager secretManager = _getSecretManager();
 
-		SecretResolver secretResolver = _getSecretResolver();
+		try (Secret secret = secretManager.getSecret(companyId, keyReference)) {
+			return new String(secret.getChars());
+		}
+	}
 
-		return secretResolver.resolve(companyId, secretContext, token);
+	private static KeyReference _getKeyReference(
+		long companyId, String name, String token) {
+
+		KeyReference keyReference = KeyReferenceUtil.parseKeyReference(token);
+
+		if (keyReference == null) {
+			return null;
+		}
+
+		String identifier = keyReference.getIdentifier();
+
+		if (!identifier.startsWith(
+				StringBundler.concat(
+					"Marketplace/", companyId, StringPool.SLASH, name,
+					StringPool.SLASH))) {
+
+			return null;
+		}
+
+		return keyReference;
+	}
+
+	private static SecretManager _getSecretManager() {
+		SecretManager secretManager = _secretManagerSnapshot.get();
+
+		if (secretManager == null) {
+			throw new IllegalStateException("Secret manager is unavailable");
+		}
+
+		return secretManager;
 	}
 
 	private static SecretResolver _getSecretResolver() {
@@ -163,12 +198,24 @@ public class MarketplaceUtil {
 				"Token cannot begin with a reserved key reference prefix");
 		}
 
-		SecretContext secretContext =
-			SecretContextFactory.fromPortalPreferences(companyId, name);
+		if (!PropsValues.FIPS_ENABLED || Validator.isNull(token)) {
+			return token;
+		}
+
+		String identifier = StringBundler.concat(
+			"Marketplace/", companyId, StringPool.SLASH, name, StringPool.SLASH,
+			PortalUUIDUtil.generate());
+
+		KeyReference keyReference = _getKeyReference(
+			companyId, name, PrefsPropsUtil.getString(companyId, name));
+
+		if (keyReference != null) {
+			identifier = keyReference.getIdentifier();
+		}
 
 		SecretResolver secretResolver = _getSecretResolver();
 
-		return secretResolver.store(companyId, secretContext, token);
+		return secretResolver.store(companyId, identifier, token);
 	}
 
 	private static final String[] _TOKEN_NAMES = {
@@ -178,6 +225,8 @@ public class MarketplaceUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		MarketplaceUtil.class);
 
+	private static final Snapshot<SecretManager> _secretManagerSnapshot =
+		new Snapshot<>(MarketplaceUtil.class, SecretManager.class, null, true);
 	private static final Snapshot<SecretResolver> _secretResolverSnapshot =
 		new Snapshot<>(MarketplaceUtil.class, SecretResolver.class, null, true);
 
