@@ -8,9 +8,7 @@ package com.liferay.source.formatter.checkstyle.check;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Alan Huang
@@ -61,8 +59,8 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 			return;
 		}
 
-		Set<String> names = _getNames(
-			detailAST.findFirstToken(TokenTypes.ELIST));
+		List<String> names = getNames(
+			detailAST.findFirstToken(TokenTypes.ELIST), true);
 
 		names.add(variableName);
 
@@ -140,7 +138,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 			getStartLineNumber(firstSetCallDetailAST));
 	}
 
-	private boolean _containsName(DetailAST detailAST, Set<String> names) {
+	private boolean _containsName(DetailAST detailAST, List<String> names) {
 		List<DetailAST> identDetailASTs = getAllChildTokens(
 			detailAST, true, TokenTypes.IDENT);
 
@@ -169,19 +167,6 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		}
 
 		return firstChildDetailAST;
-	}
-
-	private Set<String> _getNames(DetailAST detailAST) {
-		Set<String> names = new HashSet<>();
-
-		List<DetailAST> identDetailASTs = getAllChildTokens(
-			detailAST, true, TokenTypes.IDENT);
-
-		for (DetailAST identDetailAST : identDetailASTs) {
-			names.add(identDetailAST.getText());
-		}
-
-		return names;
 	}
 
 	private static final String _MSG_MOVE_ADD_CALL = "add.call.move";
