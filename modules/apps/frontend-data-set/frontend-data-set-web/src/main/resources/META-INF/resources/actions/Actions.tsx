@@ -33,12 +33,12 @@ function Actions({
 	onItemSelectionChange?: Function;
 }) {
 	const {
-		allItemsSelectedActive,
 		executeAsyncItemAction,
 		highlightItems,
 		id,
 		infoPanelOpen,
 		inlineEditingSettings,
+		isItemSelected,
 		loadData,
 		onActionDropdownItemClick,
 		onInfoPanelToggleButtonClick,
@@ -59,12 +59,6 @@ function Actions({
 
 	const [loading, setLoading] = useState(false);
 	const [menuActive, setMenuActive] = useState(false);
-
-	const isItemSelected =
-		allItemsSelectedActive ||
-		selectedItemsValue?.some(
-			(selectedItemValue) => String(selectedItemValue) === String(itemId)
-		);
 
 	const inlineEditingAvailable =
 		inlineEditingSettings && itemData.actions?.update;
@@ -108,7 +102,7 @@ function Actions({
 			fdsName: id,
 			highlightItems,
 			infoPanelOpen,
-			isItemSelected,
+			isItemSelected: isItemSelected(itemId),
 			itemData,
 			itemId,
 			items,
@@ -135,7 +129,7 @@ function Actions({
 		<>
 			{quickActionsEnabled &&
 				quickActions.length > 1 &&
-				!isItemSelected && (
+				!isItemSelected(itemId) && (
 					<QuickActions
 						actions={quickActions}
 						itemData={itemData}

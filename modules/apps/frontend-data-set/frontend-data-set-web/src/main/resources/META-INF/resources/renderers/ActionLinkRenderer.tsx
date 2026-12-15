@@ -50,6 +50,7 @@ function ActionLinkRenderer({
 		executeAsyncItemAction,
 		highlightItems,
 		infoPanelOpen,
+		isItemSelected,
 		onInfoPanelToggleButtonClick,
 		openModal,
 		openSidePanel,
@@ -109,7 +110,7 @@ function ActionLinkRenderer({
 					path: selectedItemsKey,
 				});
 
-				if (!selectedItemsValue?.includes(itemValue)) {
+				if (!isItemSelected(itemValue)) {
 					selectItems(itemValue, true, itemData);
 				}
 

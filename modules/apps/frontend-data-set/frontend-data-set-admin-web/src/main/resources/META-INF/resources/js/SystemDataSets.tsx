@@ -31,10 +31,10 @@ import openDefaultSuccessToast from './utils/openDefaultSuccessToast';
 import {IDataSet, ISystemDataSet} from './utils/types';
 
 interface IFrontendDataSetContext {
+	isItemSelected: (value: any) => boolean;
 	selectItems: ({value}: {value: any}) => void;
 	selectable: boolean;
 	selectedItemsKey: keyof ISystemDataSet;
-	selectedItemsValue: Array<any>;
 }
 
 const SystemDataSetsView = ({
@@ -46,7 +46,7 @@ const SystemDataSetsView = ({
 	items: Array<ISystemDataSet>;
 	onItemSelectionChange?: Function;
 }) => {
-	const {selectable, selectedItemsKey, selectedItemsValue} = useContext(
+	const {isItemSelected, selectable, selectedItemsKey} = useContext(
 		frontendDataSetContext
 	) as IFrontendDataSetContext;
 
@@ -58,9 +58,7 @@ const SystemDataSetsView = ({
 						className={classNames({
 							disabled: item.imported,
 							selectable,
-							selected: selectedItemsValue?.includes(
-								item[selectedItemsKey]
-							),
+							selected: isItemSelected(item[selectedItemsKey]),
 						})}
 						data-erc={item.name}
 						flex
@@ -73,19 +71,7 @@ const SystemDataSetsView = ({
 					>
 						<ClayList.ItemField className="justify-content-center selection-control">
 							<ClayRadio
-								checked={
-									selectedItemsValue
-										? selectedItemsValue
-												.map((element) =>
-													String(element)
-												)
-												.includes(
-													String(
-														item[selectedItemsKey]
-													)
-												)
-										: false
-								}
+								checked={isItemSelected(item[selectedItemsKey])}
 								onChange={() => {}}
 								value=""
 							/>
