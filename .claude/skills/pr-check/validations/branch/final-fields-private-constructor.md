@@ -1,6 +1,6 @@
 # Final Fields Private Constructor
 
-Flags a class whose constructors assign different groups of private fields while nothing else ever assigns them, in a class that the branch adds or changes. Such a field is effectively final, but a constructor that leaves it at its default keeps it from being declared `final`, which hides that the class is immutable. The fix is one private constructor that assigns every field, with the other constructors delegating to it through `this(...)`, so that every field becomes `final`. Exception classes are left out, since they get a dedicated construction design, and so are fields with annotations and classes that import Jackson, JAXB, XStream, or Kryo, whose fields a library may populate by reflection.
+Flags a class whose constructors assign different groups of private fields while nothing else ever assigns them, in a class that the branch adds or changes. Such a field is effectively final, but a constructor that leaves it at its default keeps it from being declared `final`, which hides that the class is immutable. The fix is one private constructor that assigns every field, with the other constructors delegating to it through `this(...)`, so that every field becomes `final`. Exception classes are left out because they follow their own constructor conventions. Fields with annotations are left out too, and so is every class that imports Jackson, JAXB, XStream, or Kryo, because a library may populate such fields by reflection.
 
 ## Source Formatter Candidate
 
@@ -18,18 +18,19 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 
 This check is static and needs no build. It walks each changed Java file, skips generated files, and splits the file into tokens with comments, string literals, and character literals left out. It finds every named class, enum, interface, and record, its constructors, and its fields. A field is a candidate when it is `private` and neither `static`, `final`, `transient`, nor `volatile`, and carries no annotation. A class is skipped when its name, or the name of the class it extends, ends with `Exception`, `Error`, or `Throwable`, and every class of a file that imports `com.esotericsoftware.kryo`, `com.fasterxml.jackson`, `com.thoughtworks.xstream`, `jakarta.xml.bind`, or `javax.xml.bind` is skipped.
 
-A constructor delegates when its body starts with `this(`. An assignment is `=`, a compound assignment, `++`, or `--`, and an initial value on the declaration does not count as one. A candidate field is reported when every assignment to it sits in a constructor of its own class, each constructor that assigns it does so exactly once as a top level statement of its body, at least one constructor that does not delegate leaves it unassigned, and either only constructors that do not delegate or only constructors that delegate assign it. Inside a nested class that declares a field of the same name, an unqualified or `this.` assignment belongs to that nested field and is ignored. A class is also skipped when its constructors that do not delegate call different `super(...)` constructors, which one private constructor cannot express. A field that every constructor assigns is left to Source Formatter, which adds `final` by itself.
+A constructor delegates when its body starts with `this(`. An assignment is `=`, a compound assignment, `++`, or `--`, and an initial value on the declaration does not count as one. A candidate field is reported when all of these hold:
+
+- At least one constructor that does not delegate leaves the field unassigned.
+- Each constructor that assigns the field does so exactly once, as a top level statement of its body.
+- Either only constructors that do not delegate or only constructors that delegate assign the field.
+- Every assignment to the field sits in a constructor of its own class.
+
+Inside a nested class that declares a field of the same name, an unqualified or `this.` assignment belongs to that nested field and is ignored. A class is also skipped when its constructors that do not delegate call different `super(...)` constructors, which one private constructor cannot express. A field that every constructor assigns is left to Source Formatter, which adds `final` by itself.
 
 A finding is reported only when the branch adds or changes a line between the class declaration and its closing brace. A generated file carries the `@generated` Javadoc marker and is excluded before the scan. The match ignores case, so the `@Generated` annotation on REST Builder output is covered too. The check uses `command grep` so each file is searched by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults. Each finding prints as `<path>:<line>: "<class>" must assign <fields> in a private constructor that the other constructors call through this(...)`.
 
 ```bash
 FINAL_FIELDS='
-	function add(t) {
-		n++
-		tok[n] = t
-		ln[n] = NR
-	}
-
 	/^import (static )?(com\.esotericsoftware\.kryo|com\.fasterxml\.jackson|com\.thoughtworks\.xstream|jakarta\.xml\.bind|javax\.xml\.bind)\./ {
 		reflective = 1
 	}
@@ -101,6 +102,12 @@ FINAL_FIELDS='
 		if (token != "") {
 			add(token)
 		}
+	}
+
+	function add(t) {
+		n++
+		tok[n] = t
+		ln[n] = NR
 	}
 
 	function isAssign(k) {
@@ -425,7 +432,15 @@ FINDINGS=$(
 	do
 		[[ -f ${FILE} ]] || continue
 
-		command grep --ignore-case --quiet --regexp='@generated' "${FILE}" && continue
+		if command grep \
+			--extended-regexp \
+			--ignore-case \
+			--quiet \
+			--regexp='^[[:space:]]*(\*[[:space:]]*@generated|@generated\()' \
+			"${FILE}"
+		then
+			continue
+		fi
 
 		ADDED=$(
 			git diff --unified=0 "${MERGE_BASE}...HEAD" -- "${FILE}" \
@@ -461,12 +476,12 @@ Run the loop from `${REPO_ROOT}`. The changed paths are relative to the reposito
 
 Use `while read` rather than a `for` over an unquoted substitution, so a path holding whitespace stays one file rather than splitting into several.
 
-When `${FINDINGS}` is empty, no class that the branch adds or changes leaves a constructor assigned field nonfinal, so the validation passes.
+When `${FINDINGS}` is empty, no class that the branch adds or changes leaves a field that only its constructors assign without `final`, so the validation passes.
 
 Otherwise, the validation fails. Report the message below to the developer with one row for each finding, giving the path, the line, the class, and the fields as the finding prints them, and return it as the failure note.
 
 ```markdown
-**Constructors assign different groups of fields that are never changed afterwards.** Add one private constructor that assigns every field, make the other constructors delegate to it with `this(...)`, passing the default value for each field they do not set, and make the fields `final`. Move an initial value on a field declaration into the arguments that the delegating constructors pass.
+**Constructors assign different groups of fields that are never changed afterward.** Add one private constructor that assigns every field, make the other constructors delegate to it with `this(...)`, passing the default value for each field they do not set, and make the fields `final`. Move an initial value on a field declaration into the arguments that the delegating constructors pass. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Class | Fields |
 | --- | --- | --- | --- |
