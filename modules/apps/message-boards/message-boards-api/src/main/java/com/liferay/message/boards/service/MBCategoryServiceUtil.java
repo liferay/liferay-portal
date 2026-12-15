@@ -32,13 +32,13 @@ public class MBCategoryServiceUtil {
 	 * Never modify this class directly. Add custom service methods to <code>com.liferay.message.boards.service.impl.MBCategoryServiceImpl</code> and rerun ServiceBuilder to regenerate this class.
 	 */
 	public static MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
-			String name, String description,
+			String externalReferenceCode, long parentCategoryId, String name,
+			String description,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addCategory(
-			externalReferenceCode, userId, parentCategoryId, name, description,
+			externalReferenceCode, parentCategoryId, name, description,
 			serviceContext);
 	}
 
@@ -375,4 +375,4 @@ public class MBCategoryServiceUtil {
 		new Snapshot<>(MBCategoryServiceUtil.class, MBCategoryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-298457976
+// LIFERAY-SERVICE-BUILDER-HASH:-1345560270

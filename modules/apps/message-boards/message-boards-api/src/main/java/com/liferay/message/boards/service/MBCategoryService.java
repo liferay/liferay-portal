@@ -48,8 +48,8 @@ public interface MBCategoryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.message.boards.service.impl.MBCategoryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the message boards category remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link MBCategoryServiceUtil} if injection and service tracking are not available.
 	 */
 	public MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
-			String name, String description, ServiceContext serviceContext)
+			String externalReferenceCode, long parentCategoryId, String name,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 	public MBCategory addCategory(
@@ -238,4 +238,4 @@ public interface MBCategoryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1715154792
+// LIFERAY-SERVICE-BUILDER-HASH:-569843323

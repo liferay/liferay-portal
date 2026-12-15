@@ -28,13 +28,13 @@ public class MBCategoryServiceWrapper
 
 	@Override
 	public MBCategory addCategory(
-			String externalReferenceCode, long userId, long parentCategoryId,
-			String name, String description,
+			String externalReferenceCode, long parentCategoryId, String name,
+			String description,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _mbCategoryService.addCategory(
-			externalReferenceCode, userId, parentCategoryId, name, description,
+			externalReferenceCode, parentCategoryId, name, description,
 			serviceContext);
 	}
 
@@ -416,4 +416,4 @@ public class MBCategoryServiceWrapper
 	private MBCategoryService _mbCategoryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-76238244
+// LIFERAY-SERVICE-BUILDER-HASH:-2111854968

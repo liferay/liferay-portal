@@ -43,7 +43,7 @@ public class MBCategoryServiceHttp {
 
 	public static com.liferay.message.boards.model.MBCategory addCategory(
 			HttpPrincipal httpPrincipal, String externalReferenceCode,
-			long userId, long parentCategoryId, String name, String description,
+			long parentCategoryId, String name, String description,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -53,8 +53,8 @@ public class MBCategoryServiceHttp {
 				_addCategoryParameterTypes0);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, externalReferenceCode, userId, parentCategoryId,
-				name, description, serviceContext);
+				methodKey, externalReferenceCode, parentCategoryId, name,
+				description, serviceContext);
 
 			Object returnObj = null;
 
@@ -1636,7 +1636,7 @@ public class MBCategoryServiceHttp {
 		MBCategoryServiceHttp.class);
 
 	private static final Class<?>[] _addCategoryParameterTypes0 = new Class[] {
-		String.class, long.class, long.class, String.class, String.class,
+		String.class, long.class, String.class, String.class,
 		com.liferay.portal.kernel.service.ServiceContext.class
 	};
 	private static final Class<?>[] _addCategoryParameterTypes1 = new Class[] {
@@ -1765,4 +1765,4 @@ public class MBCategoryServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1326649201
+// LIFERAY-SERVICE-BUILDER-HASH:-594509710
