@@ -91,15 +91,14 @@ public class FDSRendererImpl implements FDSRenderer {
 	@Override
 	public Map<String, String> getSelectionFilterFDSAPIURLs(
 		String fdsName, HttpServletRequest httpServletRequest,
-		boolean interpolate,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		boolean interpolate, JSONObject tokenResolutionsJSONObject) {
 
 		FDSSerializer fdsSerializer = _getFDSSerializer(
 			fdsName, httpServletRequest);
 
 		return fdsSerializer.serializeSelectionFilterAPIURLs(
 			fdsName, httpServletRequest, interpolate,
-			selectionFilterTokenResolutionsJSONObject);
+			tokenResolutionsJSONObject);
 	}
 
 	@Override

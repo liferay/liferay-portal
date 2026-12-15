@@ -25,8 +25,7 @@ public interface FDSRenderer {
 
 	public Map<String, String> getSelectionFilterFDSAPIURLs(
 		String fdsName, HttpServletRequest httpServletRequest,
-		boolean interpolate,
-		JSONObject selectionFilterTokenResolutionsJSONObject);
+		boolean interpolate, JSONObject tokenResolutionsJSONObject);
 
 	public void render(
 		Map<String, Object> baseProps, String componentId, String fdsName,

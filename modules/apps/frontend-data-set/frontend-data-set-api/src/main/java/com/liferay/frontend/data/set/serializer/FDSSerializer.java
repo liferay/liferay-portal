@@ -61,7 +61,7 @@ public interface FDSSerializer {
 
 	public JSONArray serializeFilters(
 		String fdsName, HttpServletRequest httpServletRequest,
-		JSONObject selectionFilterTokenResolutionsJSONObject);
+		JSONObject tokenResolutionsJSONObject);
 
 	public JSONArray serializeGroupedFilters(
 		String fdsName, HttpServletRequest httpServletRequest);
@@ -86,8 +86,7 @@ public interface FDSSerializer {
 
 	public Map<String, String> serializeSelectionFilterAPIURLs(
 		String fdsName, HttpServletRequest httpServletRequest,
-		boolean interpolate,
-		JSONObject selectionFilterTokenResolutionsJSONObject);
+		boolean interpolate, JSONObject tokenResolutionsJSONObject);
 
 	public boolean serializeShowColumnsVisibility(
 		String fdsName, HttpServletRequest httpServletRequest);

@@ -187,13 +187,13 @@ public class SystemFDSSerializer implements FDSSerializer {
 	@Override
 	public JSONArray serializeFilters(
 		String fdsName, HttpServletRequest httpServletRequest,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		JSONObject tokenResolutionsJSONObject) {
 
 		JSONArray jsonArray = JSONUtil.putAll();
 
 		_serializeFilters(
 			fdsFilterRegistry.getFDSFilters(fdsName), httpServletRequest,
-			jsonArray, selectionFilterTokenResolutionsJSONObject);
+			jsonArray, tokenResolutionsJSONObject);
 
 		return jsonArray;
 	}
@@ -351,15 +351,14 @@ public class SystemFDSSerializer implements FDSSerializer {
 	@Override
 	public Map<String, String> serializeSelectionFilterAPIURLs(
 		String fdsName, HttpServletRequest httpServletRequest,
-		boolean interpolate,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		boolean interpolate, JSONObject tokenResolutionsJSONObject) {
 
 		Map<String, String> selectionFilterAPIURLs = new LinkedHashMap<>();
 
 		for (FDSFilter fdsFilter : fdsFilterRegistry.getFDSFilters(fdsName)) {
 			String selectionFilterAPIURL = _getSelectionFilterAPIURL(
 				fdsFilter, httpServletRequest, interpolate,
-				selectionFilterTokenResolutionsJSONObject);
+				tokenResolutionsJSONObject);
 
 			if (Validator.isNull(selectionFilterAPIURL)) {
 				continue;
@@ -733,8 +732,7 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 	private String _getSelectionFilterAPIURL(
 		FDSFilter fdsFilter, HttpServletRequest httpServletRequest,
-		boolean interpolate,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		boolean interpolate, JSONObject tokenResolutionsJSONObject) {
 
 		if (!fdsFilter.isEnabled() ||
 			!(fdsFilter instanceof BaseSelectionFDSFilter)) {
@@ -755,18 +753,11 @@ public class SystemFDSSerializer implements FDSSerializer {
 			return null;
 		}
 
-		JSONObject tokenResolutionsJSONObject = null;
-
-		if (selectionFilterTokenResolutionsJSONObject != null) {
-			tokenResolutionsJSONObject =
-				selectionFilterTokenResolutionsJSONObject.getJSONObject(
-					fdsFilter.getId());
-		}
-
 		return new FDSAPIURLBuilder(
 			apiURL, fdsAPIURLResolverRegistry, httpServletRequest
 		).setTokenResolutions(
-			tokenResolutionsJSONObject
+			_getTokenResolutionsJSONObject(
+				fdsFilter, tokenResolutionsJSONObject)
 		).build(
 			interpolate
 		);
@@ -800,10 +791,19 @@ public class SystemFDSSerializer implements FDSSerializer {
 		return sharingEntriesClassPKs;
 	}
 
+	private JSONObject _getTokenResolutionsJSONObject(
+		FDSFilter fdsFilter, JSONObject tokenResolutionsJSONObject) {
+
+		if (tokenResolutionsJSONObject == null) {
+			return null;
+		}
+
+		return tokenResolutionsJSONObject.getJSONObject(fdsFilter.getId());
+	}
+
 	private void _serializeFilters(
 		List<FDSFilter> fdsFilters, HttpServletRequest httpServletRequest,
-		JSONArray jsonArray,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		JSONArray jsonArray, JSONObject tokenResolutionsJSONObject) {
 
 		Locale locale = PortalUtil.getLocale(httpServletRequest);
 
@@ -817,7 +817,7 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 			String apiURL = _getSelectionFilterAPIURL(
 				fdsFilter, httpServletRequest, true,
-				selectionFilterTokenResolutionsJSONObject);
+				tokenResolutionsJSONObject);
 
 			if (FDSAPIURLUtil.hasTokens(apiURL)) {
 				if (_log.isDebugEnabled()) {

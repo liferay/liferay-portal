@@ -331,12 +331,11 @@ public class CustomFDSSerializer implements FDSSerializer {
 	@Override
 	public JSONArray serializeFilters(
 		String fdsName, HttpServletRequest httpServletRequest,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		JSONObject tokenResolutionsJSONObject) {
 
 		try {
 			return _serializeFilters(
-				fdsName, httpServletRequest,
-				selectionFilterTokenResolutionsJSONObject);
+				fdsName, httpServletRequest, tokenResolutionsJSONObject);
 		}
 		catch (Exception exception) {
 			_log.error("Unable to serialize filters", exception);
@@ -534,8 +533,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 	@Override
 	public Map<String, String> serializeSelectionFilterAPIURLs(
 		String fdsName, HttpServletRequest httpServletRequest,
-		boolean interpolate,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		boolean interpolate, JSONObject tokenResolutionsJSONObject) {
 
 		Map<String, String> selectionFilterAPIURLs = new LinkedHashMap<>();
 
@@ -559,8 +557,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 					MapUtil.getString(properties, "restEndpoint"),
 					MapUtil.getString(properties, "restSchema"),
 					_getTokenResolutionsJSONObject(
-						objectEntry,
-						selectionFilterTokenResolutionsJSONObject));
+						objectEntry, tokenResolutionsJSONObject));
 			}
 			else if (Objects.equals(
 						sourceType,
@@ -572,8 +569,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 						"r_dataSetToDataSetSelectionFilters_l_dataSetERC"),
 					_getFieldName(objectEntry), httpServletRequest, interpolate,
 					_getTokenResolutionsJSONObject(
-						objectEntry,
-						selectionFilterTokenResolutionsJSONObject));
+						objectEntry, tokenResolutionsJSONObject));
 			}
 
 			if (Validator.isNull(selectionFilterAPIURL)) {
@@ -1373,14 +1369,13 @@ public class CustomFDSSerializer implements FDSSerializer {
 	}
 
 	private JSONObject _getTokenResolutionsJSONObject(
-		ObjectEntry objectEntry,
-		JSONObject selectionFilterTokenResolutionsJSONObject) {
+		ObjectEntry objectEntry, JSONObject tokenResolutionsJSONObject) {
 
-		if (selectionFilterTokenResolutionsJSONObject == null) {
+		if (tokenResolutionsJSONObject == null) {
 			return null;
 		}
 
-		return selectionFilterTokenResolutionsJSONObject.getJSONObject(
+		return tokenResolutionsJSONObject.getJSONObject(
 			objectEntry.getExternalReferenceCode());
 	}
 
@@ -1472,7 +1467,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 	private JSONObject _serializeFilter(
 			HttpServletRequest httpServletRequest, ObjectEntry objectEntry,
-			JSONObject selectionFilterTokenResolutionsJSONObject)
+			JSONObject tokenResolutionsJSONObject)
 		throws Exception {
 
 		Map<String, Object> properties = objectEntry.getProperties();
@@ -1500,8 +1495,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		if (Validator.isNotNull(sourceType)) {
 			return _serializeFilterSelection(
-				fieldName, httpServletRequest, objectEntry,
-				selectionFilterTokenResolutionsJSONObject, sourceType);
+				fieldName, httpServletRequest, objectEntry, sourceType,
+				tokenResolutionsJSONObject);
 		}
 
 		return null;
@@ -1593,9 +1588,8 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 	private JSONObject _serializeFilterSelection(
 			String fieldName, HttpServletRequest httpServletRequest,
-			ObjectEntry objectEntry,
-			JSONObject selectionFilterTokenResolutionsJSONObject,
-			String sourceType)
+			ObjectEntry objectEntry, String sourceType,
+			JSONObject tokenResolutionsJSONObject)
 		throws Exception {
 
 		Map<String, Object> properties = objectEntry.getProperties();
@@ -1611,8 +1605,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 				JSONUtil.put(
 					fieldName,
 					_getTokenResolutionsJSONObject(
-						objectEntry,
-						selectionFilterTokenResolutionsJSONObject)));
+						objectEntry, tokenResolutionsJSONObject)));
 
 			for (int i = 0; i < jsonArray.length(); i++) {
 				JSONObject jsonObject = jsonArray.getJSONObject(i);
@@ -1679,7 +1672,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 				MapUtil.getString(properties, "restEndpoint"),
 				MapUtil.getString(properties, "restSchema"),
 				_getTokenResolutionsJSONObject(
-					objectEntry, selectionFilterTokenResolutionsJSONObject));
+					objectEntry, tokenResolutionsJSONObject));
 
 			if (Validator.isNull(apiURL)) {
 				apiURL = source;
@@ -1806,7 +1799,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 	private JSONArray _serializeFilters(
 			String fdsName, HttpServletRequest httpServletRequest,
-			JSONObject selectionFilterTokenResolutionsJSONObject)
+			JSONObject tokenResolutionsJSONObject)
 		throws Exception {
 
 		return JSONUtil.toJSONArray(
@@ -1817,8 +1810,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 				"dataSetToDataSetDateFilters",
 				"dataSetToDataSetSelectionFilters"),
 			(ObjectEntry objectEntry) -> _serializeFilter(
-				httpServletRequest, objectEntry,
-				selectionFilterTokenResolutionsJSONObject));
+				httpServletRequest, objectEntry, tokenResolutionsJSONObject));
 	}
 
 	private JSONObject _serializeViewSchema(
