@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -153,6 +154,18 @@ public class CampaignResourceTest extends BaseCampaignResourceTestCase {
 		CampaignResource campaignResource = ReflectionTestUtil.getFieldValue(
 			this, "_campaignResource");
 
+		campaignResource.setContextAcceptLanguage(
+			(AcceptLanguage)ProxyUtil.newProxyInstance(
+				AcceptLanguage.class.getClassLoader(),
+				new Class<?>[] {AcceptLanguage.class},
+				(proxy, method, arguments) -> {
+					if (method.getReturnType() == boolean.class) {
+						return false;
+					}
+
+					return null;
+				}));
+
 		ContactsEngineClient contactsEngineClient =
 			ReflectionTestUtil.getAndSetFieldValue(
 				campaignResource, "_contactsEngineClient",
@@ -176,6 +189,8 @@ public class CampaignResourceTest extends BaseCampaignResourceTestCase {
 			unsafeConsumer.accept(campaignResource);
 		}
 		finally {
+			campaignResource.setContextAcceptLanguage(null);
+
 			ReflectionTestUtil.setFieldValue(
 				campaignResource, "_contactsEngineClient",
 				contactsEngineClient);
