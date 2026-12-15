@@ -23,7 +23,7 @@ AssetRenderer<?> assetRenderer = (AssetRenderer)request.getAttribute(WebKeys.ASS
 		<div class="asset-summary">
 			<c:if test="<%= article.isSmallImage() %>">
 				<liferay-ui:csp>
-					<div class="aspect-ratio aspect-ratio-8-to-3 aspect-ratio-bg-cover cover-image mb-4" style="background-image: url(<%= article.getArticleImageURL(themeDisplay) %>);"></div>
+					<div class="aspect-ratio aspect-ratio-8-to-3 aspect-ratio-bg-cover cover-image mb-4" style="background-image: url('<%= HtmlUtil.escapeCSS(article.getArticleImageURL(themeDisplay)) %>');"></div>
 				</liferay-ui:csp>
 			</c:if>
 
