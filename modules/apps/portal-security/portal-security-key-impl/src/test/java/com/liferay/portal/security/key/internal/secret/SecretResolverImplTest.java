@@ -110,8 +110,8 @@ public class SecretResolverImplTest {
 	@Test
 	public void testDelete() throws Exception {
 		_testDelete();
+		_testDeleteUnderAnotherCompany();
 		_testDeleteWhenValueIsNotKeyReference();
-		_testDeleteWhenValueReferencesAnotherContext();
 	}
 
 	@Test
@@ -596,6 +596,38 @@ public class SecretResolverImplTest {
 		);
 	}
 
+	private void _testDeleteUnderAnotherCompany() {
+		Mockito.clearInvocations(_secretManager);
+
+		long companyId = RandomTestUtil.randomLong();
+		String key = RandomTestUtil.randomString();
+
+		KeyReference keyReference = new KeyReference(
+			StringBundler.concat(
+				"preference/portal/", companyId, StringPool.SLASH, key),
+			RandomTestUtil.randomString(), KeyReference.Type.SECRET);
+
+		SecretContext secretContext =
+			SecretContextFactory.fromPortalPreferences(
+				RandomTestUtil.randomLong(), key);
+
+		try (MockedStatic<FIPSAuditUtil> fipsAuditUtilMockedStatic =
+				Mockito.mockStatic(FIPSAuditUtil.class)) {
+
+			Assert.assertThrows(
+				SecretException.class,
+				() -> _secretResolverImpl.delete(
+					companyId, secretContext,
+					KeyReferenceUtil.toKeyReferenceString(keyReference)));
+
+			_assertFIPSAuditEvent(
+				companyId, fipsAuditUtilMockedStatic,
+				keyReference.getIdentifier(), "delete");
+		}
+
+		Mockito.verifyNoInteractions(_secretManager);
+	}
+
 	private void _testDeleteWhenValueIsNotKeyReference() {
 		Mockito.clearInvocations(_secretManager);
 
@@ -606,34 +638,6 @@ public class SecretResolverImplTest {
 			SecretContextFactory.fromPortalPreferences(
 				companyId, RandomTestUtil.randomString()),
 			RandomTestUtil.randomString());
-
-		Mockito.verifyNoInteractions(_secretManager);
-	}
-
-	private void _testDeleteWhenValueReferencesAnotherContext() {
-		Mockito.clearInvocations(_secretManager);
-
-		try (MockedStatic<FIPSAuditUtil> fipsAuditUtilMockedStatic =
-				Mockito.mockStatic(FIPSAuditUtil.class)) {
-
-			long companyId = RandomTestUtil.randomLong();
-			String key = RandomTestUtil.randomString();
-
-			String identifier = StringBundler.concat(
-				"preference/portal/", companyId, StringPool.SLASH, key);
-			SecretContext secretContext =
-				SecretContextFactory.fromPortalPreferences(
-					RandomTestUtil.randomLong(), key);
-
-			Assert.assertThrows(
-				SecretException.class,
-				() -> _secretResolverImpl.delete(
-					companyId, secretContext,
-					_toKeyReferenceString(identifier)));
-
-			_assertFIPSAuditEvent(
-				companyId, fipsAuditUtilMockedStatic, identifier, "delete");
-		}
 
 		Mockito.verifyNoInteractions(_secretManager);
 	}
@@ -1117,6 +1121,7 @@ public class SecretResolverImplTest {
 		_assertResolve(companyId, identifier, companyId, secretContext);
 		_assertResolveFails(
 			RandomTestUtil.randomLong(), identifier, secretContext);
+
 		_assertResolveFails(
 			companyId,
 			StringBundler.concat(

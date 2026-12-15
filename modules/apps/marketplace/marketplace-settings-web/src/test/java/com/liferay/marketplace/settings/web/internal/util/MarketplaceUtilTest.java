@@ -79,12 +79,11 @@ public class MarketplaceUtilTest {
 	@Test
 	public void testDeleteTokens() throws Exception {
 		String accessToken = KeyReferenceUtil.toKeyReferenceString(
-			new KeyReference(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				KeyReference.Type.SECRET));
+			_getKeyReference());
 		long companyId = RandomTestUtil.randomLong();
 
 		_mockPreference(companyId, "marketplaceAccessToken", accessToken);
+
 		_mockPreference(
 			companyId, "marketplaceRefreshToken",
 			RandomTestUtil.randomString());
@@ -98,9 +97,7 @@ public class MarketplaceUtilTest {
 		Mockito.clearInvocations(_secretResolver);
 
 		String refreshToken = KeyReferenceUtil.toKeyReferenceString(
-			new KeyReference(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				KeyReference.Type.SECRET));
+			_getKeyReference());
 
 		_mockPreference(companyId, "marketplaceRefreshToken", refreshToken);
 
@@ -170,9 +167,7 @@ public class MarketplaceUtilTest {
 	public void testGetToken() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
 		String keyReferenceString = KeyReferenceUtil.toKeyReferenceString(
-			new KeyReference(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				KeyReference.Type.SECRET));
+			_getKeyReference());
 		String token = RandomTestUtil.randomString();
 
 		Mockito.when(
@@ -230,6 +225,12 @@ public class MarketplaceUtilTest {
 			portalException.getMessage());
 	}
 
+	private KeyReference _getKeyReference() {
+		return new KeyReference(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			KeyReference.Type.SECRET);
+	}
+
 	private boolean _isPortalPreferencesSecretContext(
 		long companyId, String key, SecretContext secretContext) {
 
@@ -263,7 +264,8 @@ public class MarketplaceUtilTest {
 	}
 
 	private void _testGetToken(
-		long companyId, String expectedToken, String storedToken) {
+			long companyId, String expectedToken, String storedToken)
+		throws Exception {
 
 		_mockPreference(companyId, "marketplaceAccessToken", storedToken);
 
