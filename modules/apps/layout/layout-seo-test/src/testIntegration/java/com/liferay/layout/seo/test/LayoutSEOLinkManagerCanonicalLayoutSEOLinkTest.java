@@ -510,14 +510,11 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 	}
 
 	@Test
-	public void testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled()
-		throws Exception {
-
-		_user = UserTestUtil.addUser();
-		_userGroup = UserGroupTestUtil.addUserGroup();
-
-		_testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled(false);
-		_testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled(true);
+	public void testGetCanonicalLayoutURLUserGroup() throws Exception {
+		_testGetCanonicalLayoutURLUserGroup(false, false);
+		_testGetCanonicalLayoutURLUserGroup(false, true);
+		_testGetCanonicalLayoutURLUserGroup(true, false);
+		_testGetCanonicalLayoutURLUserGroup(true, true);
 	}
 
 	@Test
@@ -778,24 +775,27 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 		}
 	}
 
-	private void _testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled(
-			boolean privateLayout)
+	private void _testGetCanonicalLayoutURLUserGroup(
+			boolean canonicalURLEnabled, boolean privateLayout)
 		throws Exception {
 
-		Group group = _userGroup.getGroup();
+		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
 
+		Group group = userGroup.getGroup();
+
+		String canonicalURL = "https://" + RandomTestUtil.randomString();
 		Layout layout = LayoutTestUtil.addTypePortletLayout(
 			group, privateLayout);
 
-		String canonicalURL = "https://" + RandomTestUtil.randomString();
-
 		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
 			TestPropsValues.getUserId(), group.getGroupId(), privateLayout,
-			layout.getLayoutId(), true,
+			layout.getLayoutId(), canonicalURLEnabled,
 			Collections.singletonMap(LocaleUtil.getDefault(), canonicalURL),
 			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
 
-		Layout virtualLayout = new VirtualLayout(layout, _user.getGroup());
+		User user = UserTestUtil.addUser();
+
+		Layout virtualLayout = new VirtualLayout(layout, user.getGroup());
 
 		String url = _portal.getCanonicalURL(
 			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
@@ -805,21 +805,28 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
 				virtualLayout, LocaleUtil.getDefault(), url, _themeDisplay);
 
-		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
+		String expectedCanonicalURL = url;
+
+		if (canonicalURLEnabled) {
+			expectedCanonicalURL = canonicalURL;
+		}
+
+		Assert.assertEquals(
+			expectedCanonicalURL, canonicalLayoutSEOLink.getHref());
 
 		Map<Locale, String> canonicalURLMap =
 			_layoutSEOCanonicalURLProvider.getCanonicalURLMap(
 				virtualLayout, _themeDisplay);
 
 		Assert.assertEquals(
-			canonicalURL, canonicalURLMap.get(LocaleUtil.getDefault()));
+			expectedCanonicalURL, canonicalURLMap.get(LocaleUtil.getDefault()));
 
 		for (LayoutSEOLink layoutSEOLink :
 				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
 					virtualLayout, LocaleUtil.getDefault(), url,
 					Collections.singleton(LocaleUtil.getDefault()))) {
 
-			Assert.assertEquals(canonicalURL, layoutSEOLink.getHref());
+			Assert.assertEquals(expectedCanonicalURL, layoutSEOLink.getHref());
 		}
 	}
 
@@ -908,11 +915,5 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 	private ServiceContext _serviceContext;
 	private ThemeDisplay _themeDisplay;
-
-	@DeleteAfterTestRun
-	private User _user;
-
-	@DeleteAfterTestRun
-	private UserGroup _userGroup;
 
 }
