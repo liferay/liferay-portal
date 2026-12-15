@@ -6,6 +6,7 @@
 package com.liferay.contacts.web.internal.portlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.contacts.constants.ContactsConstants;
 import com.liferay.contacts.constants.SocialRelationConstants;
 import com.liferay.contacts.model.Entry;
 import com.liferay.contacts.service.EntryLocalService;
@@ -14,8 +15,14 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.test.util.DLTestUtil;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchUserException;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
@@ -43,6 +50,7 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -51,6 +59,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -58,17 +67,26 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portlet.test.MockLiferayPortletContext;
+import com.liferay.social.kernel.model.SocialRequest;
+import com.liferay.social.kernel.model.SocialRequestConstants;
 import com.liferay.social.kernel.service.SocialRelationLocalService;
+import com.liferay.social.kernel.service.SocialRequestLocalService;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.Portlet;
+import jakarta.portlet.PortletException;
 import jakarta.portlet.ResourceServingPortlet;
 
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.ByteArrayOutputStream;
 
+import java.util.List;
+import java.util.Map;
+
+import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -89,69 +107,21 @@ public class ContactsCenterPortletTest {
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
 
+	@BeforeClass
+	public static void setUpClass() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+	}
+
+	@AfterClass
+	public static void tearDownClass() throws Exception {
+		_companyLocalService.deleteCompany(_company);
+	}
+
 	@Test
 	public void testProcessAction() throws Exception {
-		User user = UserTestUtil.addUser();
-
-		Entry entry1 = _entryLocalService.addEntry(
-			user.getUserId(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString() + "@liferay.com",
-			RandomTestUtil.randomString());
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user, PermissionCheckerFactoryUtil.create(user))) {
-
-			String emailAddress =
-				RandomTestUtil.randomString() + "@liferay.com";
-
-			JSONObject jsonObject = _processAction(emailAddress, entry1, user);
-
-			Assert.assertTrue(jsonObject.getBoolean("success"));
-
-			entry1 = _entryLocalService.getEntry(entry1.getEntryId());
-
-			Assert.assertEquals(emailAddress, entry1.getEmailAddress());
-		}
-
-		user = UserTestUtil.addUser();
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user, PermissionCheckerFactoryUtil.create(user))) {
-
-			JSONObject jsonObject = _processAction(
-				RandomTestUtil.randomString() + "@liferay.com", entry1, user);
-
-			Assert.assertFalse(jsonObject.getBoolean("success"));
-
-			Entry entry2 = _entryLocalService.getEntry(entry1.getEntryId());
-
-			Assert.assertEquals(
-				entry1.getEmailAddress(), entry2.getEmailAddress());
-		}
-
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-
-		_resourcePermissionLocalService.addResourcePermission(
-			TestPropsValues.getCompanyId(), Entry.class.getName(),
-			ResourceConstants.SCOPE_COMPANY,
-			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
-			ActionKeys.VIEW);
-
-		_userLocalService.addRoleUser(role.getRoleId(), user);
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user, PermissionCheckerFactoryUtil.create(user))) {
-
-			JSONObject jsonObject = _processAction(
-				RandomTestUtil.randomString() + "@liferay.com", entry1, user);
-
-			Assert.assertTrue(jsonObject.getBoolean("success"));
-
-			Entry entry2 = _entryLocalService.getEntry(entry1.getEntryId());
-
-			Assert.assertEquals(
-				entry1.getEmailAddress(), entry2.getEmailAddress());
-		}
+		_testProcessActionAddSocialRelation();
+		_testProcessActionUpdateEntry();
+		_testProcessActionUpdateSocialRequest();
 	}
 
 	@Test
@@ -209,6 +179,13 @@ public class ContactsCenterPortletTest {
 				SessionErrors.contains(
 					_render(layout, _portlet, user1, user2.getUserId()),
 					PrincipalException.class));
+
+			User user3 = UserTestUtil.addUser(_company);
+
+			Assert.assertTrue(
+				SessionErrors.contains(
+					_render(layout, _portlet, user1, user3.getUserId()),
+					PrincipalException.class));
 		}
 
 		_userLocalService.updateStatus(
@@ -223,32 +200,8 @@ public class ContactsCenterPortletTest {
 
 	@Test
 	public void testServeResource() throws Exception {
-		User targetUser = UserTestUtil.addUser();
-
-		MockLiferayResourceResponse mockLiferayResourceResponse =
-			_serveResource(targetUser, null);
-
-		Assert.assertEquals("", _getContent(mockLiferayResourceResponse));
-		Assert.assertEquals(
-			HttpServletResponse.SC_FORBIDDEN,
-			_getStatus(mockLiferayResourceResponse));
-
-		User user = UserTestUtil.addUser();
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user, PermissionCheckerFactoryUtil.create(user))) {
-
-			JSONObject jsonObject = _jsonFactory.createJSONObject(
-				_getContent(_serveResource(targetUser, user)));
-
-			Assert.assertTrue(jsonObject.getBoolean("success"));
-
-			JSONObject userJSONObject = jsonObject.getJSONObject("user");
-
-			Assert.assertEquals(
-				targetUser.getEmailAddress(),
-				userJSONObject.getString("emailAddress"));
-		}
+		_testServeResourceGetContact();
+		_testServeResourceGetContacts();
 	}
 
 	@Test
@@ -335,31 +288,6 @@ public class ContactsCenterPortletTest {
 		return new String(byteArrayOutputStream.toByteArray());
 	}
 
-	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			String emailAddress, Entry entry, User user)
-		throws Exception {
-
-		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			new MockLiferayPortletActionRequest();
-
-		mockLiferayPortletActionRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, _createThemeDisplay(user));
-		mockLiferayPortletActionRequest.setParameter(
-			ActionRequest.ACTION_NAME, "updateEntry");
-		mockLiferayPortletActionRequest.setParameter(
-			"comments", RandomTestUtil.randomString());
-		mockLiferayPortletActionRequest.setParameter(
-			"emailAddress", emailAddress);
-		mockLiferayPortletActionRequest.setParameter(
-			"entryId", String.valueOf(entry.getEntryId()));
-		mockLiferayPortletActionRequest.setParameter(
-			"fullName", RandomTestUtil.randomString());
-		mockLiferayPortletActionRequest.setParameter(
-			"redirect", RandomTestUtil.randomString());
-
-		return mockLiferayPortletActionRequest;
-	}
-
 	private int _getStatus(
 		MockLiferayResourceResponse mockLiferayResourceResponse) {
 
@@ -371,15 +299,27 @@ public class ContactsCenterPortletTest {
 	}
 
 	private JSONObject _processAction(
-			String emailAddress, Entry entry, User user)
+			String actionName, Map<String, String> parameters, User user)
 		throws Exception {
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, _createThemeDisplay(user));
+		mockLiferayPortletActionRequest.setParameter(
+			ActionRequest.ACTION_NAME, actionName);
+
+		for (Map.Entry<String, String> entry : parameters.entrySet()) {
+			mockLiferayPortletActionRequest.setParameter(
+				entry.getKey(), entry.getValue());
+		}
 
 		MockLiferayPortletActionResponse mockLiferayPortletActionResponse =
 			new MockLiferayPortletActionResponse();
 
 		_portlet.processAction(
-			_getMockLiferayPortletActionRequest(emailAddress, entry, user),
-			mockLiferayPortletActionResponse);
+			mockLiferayPortletActionRequest, mockLiferayPortletActionResponse);
 
 		MockHttpServletResponse mockHttpServletResponse =
 			(MockHttpServletResponse)
@@ -428,7 +368,7 @@ public class ContactsCenterPortletTest {
 	}
 
 	private MockLiferayResourceResponse _serveResource(
-			User targetUser, User user)
+			Map<String, String> parameters, String resourceId, User user)
 		throws Exception {
 
 		MockLiferayResourceRequest mockLiferayResourceRequest =
@@ -436,9 +376,12 @@ public class ContactsCenterPortletTest {
 
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _createThemeDisplay(user));
-		mockLiferayResourceRequest.setResourceID("getContact");
-		mockLiferayResourceRequest.setParameter(
-			"userId", String.valueOf(targetUser.getUserId()));
+		mockLiferayResourceRequest.setResourceID(resourceId);
+
+		for (Map.Entry<String, String> entry : parameters.entrySet()) {
+			mockLiferayResourceRequest.setParameter(
+				entry.getKey(), entry.getValue());
+		}
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();
@@ -450,6 +393,290 @@ public class ContactsCenterPortletTest {
 			mockLiferayResourceRequest, mockLiferayResourceResponse);
 
 		return mockLiferayResourceResponse;
+	}
+
+	private void _testProcessActionAddSocialRelation() throws Exception {
+		User user1 = UserTestUtil.addUser();
+		User user2 = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			_processAction(
+				"addSocialRelation",
+				HashMapBuilder.put(
+					"jsonFormat", Boolean.TRUE.toString()
+				).put(
+					"type",
+					String.valueOf(SocialRelationConstants.TYPE_UNI_FOLLOWER)
+				).put(
+					"userId", String.valueOf(user2.getUserId())
+				).build(),
+				user1);
+
+			Assert.assertTrue(
+				_socialRelationLocalService.hasRelation(
+					user1.getUserId(), user2.getUserId(),
+					SocialRelationConstants.TYPE_UNI_FOLLOWER));
+
+			_processAction(
+				"addSocialRelation",
+				HashMapBuilder.put(
+					"jsonFormat", Boolean.TRUE.toString()
+				).put(
+					"type",
+					String.valueOf(SocialRelationConstants.TYPE_BI_FRIEND)
+				).put(
+					"userId", String.valueOf(user2.getUserId())
+				).build(),
+				user1);
+
+			Assert.assertFalse(
+				_socialRelationLocalService.hasRelation(
+					user1.getUserId(), user2.getUserId(),
+					SocialRelationConstants.TYPE_BI_FRIEND));
+			Assert.assertFalse(
+				_socialRelationLocalService.hasRelation(
+					user2.getUserId(), user1.getUserId(),
+					SocialRelationConstants.TYPE_BI_FRIEND));
+		}
+	}
+
+	private void _testProcessActionUpdateEntry() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		Entry entry1 = _entryLocalService.addEntry(
+			user.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString() + "@liferay.com",
+			RandomTestUtil.randomString());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			String emailAddress =
+				RandomTestUtil.randomString() + "@liferay.com";
+
+			JSONObject jsonObject = _updateEntry(emailAddress, entry1, user);
+
+			Assert.assertTrue(jsonObject.getBoolean("success"));
+
+			entry1 = _entryLocalService.getEntry(entry1.getEntryId());
+
+			Assert.assertEquals(emailAddress, entry1.getEmailAddress());
+		}
+
+		user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			JSONObject jsonObject = _updateEntry(
+				RandomTestUtil.randomString() + "@liferay.com", entry1, user);
+
+			Assert.assertFalse(jsonObject.getBoolean("success"));
+
+			Entry entry2 = _entryLocalService.getEntry(entry1.getEntryId());
+
+			Assert.assertEquals(
+				entry1.getEmailAddress(), entry2.getEmailAddress());
+		}
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.addResourcePermission(
+			TestPropsValues.getCompanyId(), Entry.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
+			ActionKeys.VIEW);
+
+		_userLocalService.addRoleUser(role.getRoleId(), user);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			JSONObject jsonObject = _updateEntry(
+				RandomTestUtil.randomString() + "@liferay.com", entry1, user);
+
+			Assert.assertTrue(jsonObject.getBoolean("success"));
+
+			Entry entry2 = _entryLocalService.getEntry(entry1.getEntryId());
+
+			Assert.assertEquals(
+				entry1.getEmailAddress(), entry2.getEmailAddress());
+		}
+	}
+
+	private void _testProcessActionUpdateSocialRequest() throws Exception {
+		User user1 = UserTestUtil.addUser();
+		User user2 = UserTestUtil.addUser();
+
+		SocialRequest socialRequest = _socialRequestLocalService.addRequest(
+			user1.getUserId(), 0, User.class.getName(), user1.getUserId(),
+			SocialRelationConstants.TYPE_BI_CONNECTION, StringPool.BLANK,
+			user2.getUserId());
+
+		Map<String, String> parameters = HashMapBuilder.put(
+			"socialRequestId", String.valueOf(socialRequest.getRequestId())
+		).put(
+			"status", String.valueOf(SocialRequestConstants.STATUS_CONFIRM)
+		).build();
+
+		User user3 = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user3, PermissionCheckerFactoryUtil.create(user3))) {
+
+			JSONObject jsonObject = _processAction(
+				"updateSocialRequest", parameters, user3);
+
+			Assert.assertFalse(jsonObject.getBoolean("success"));
+		}
+
+		socialRequest = _socialRequestLocalService.getSocialRequest(
+			socialRequest.getRequestId());
+
+		Assert.assertEquals(
+			SocialRequestConstants.STATUS_PENDING, socialRequest.getStatus());
+
+		Assert.assertFalse(
+			_socialRelationLocalService.hasRelation(
+				user1.getUserId(), user2.getUserId(),
+				SocialRelationConstants.TYPE_BI_CONNECTION));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			JSONObject jsonObject = _processAction(
+				"updateSocialRequest", parameters, user2);
+
+			Assert.assertTrue(jsonObject.getBoolean("success"));
+		}
+
+		socialRequest = _socialRequestLocalService.getSocialRequest(
+			socialRequest.getRequestId());
+
+		Assert.assertEquals(
+			SocialRequestConstants.STATUS_CONFIRM, socialRequest.getStatus());
+
+		Assert.assertTrue(
+			_socialRelationLocalService.hasRelation(
+				user1.getUserId(), user2.getUserId(),
+				SocialRelationConstants.TYPE_BI_CONNECTION));
+	}
+
+	private void _testServeResourceGetContact() throws Exception {
+		User user1 = UserTestUtil.addUser();
+
+		Map<String, String> parameters = HashMapBuilder.put(
+			"userId", String.valueOf(user1.getUserId())
+		).build();
+
+		MockLiferayResourceResponse mockLiferayResourceResponse =
+			_serveResource(parameters, "getContact", null);
+
+		Assert.assertEquals("", _getContent(mockLiferayResourceResponse));
+		Assert.assertEquals(
+			HttpServletResponse.SC_FORBIDDEN,
+			_getStatus(mockLiferayResourceResponse));
+
+		User user2 = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			JSONObject jsonObject = _jsonFactory.createJSONObject(
+				_getContent(_serveResource(parameters, "getContact", user2)));
+
+			Assert.assertTrue(jsonObject.getBoolean("success"));
+
+			JSONObject userJSONObject = jsonObject.getJSONObject("user");
+
+			Assert.assertEquals(
+				user1.getEmailAddress(),
+				userJSONObject.getString("emailAddress"));
+		}
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			User user3 = UserTestUtil.addUser(_company);
+
+			_serveResource(
+				HashMapBuilder.put(
+					"userId", String.valueOf(user3.getUserId())
+				).build(),
+				"getContact", user2);
+
+			Assert.fail();
+		}
+		catch (PortletException portletException) {
+			Throwable throwable = portletException.getCause();
+
+			Assert.assertTrue(throwable instanceof NoSuchUserException);
+		}
+	}
+
+	private void _testServeResourceGetContacts() throws Exception {
+		Group group = GroupTestUtil.addGroupWithType(
+			GroupConstants.TYPE_SITE_PRIVATE);
+
+		User user1 = UserTestUtil.addUser(group.getGroupId());
+
+		Map<String, String> parameters = HashMapBuilder.put(
+			"end", String.valueOf(QueryUtil.ALL_POS)
+		).put(
+			"filterBy", ContactsConstants.FILTER_BY_GROUP + group.getGroupId()
+		).put(
+			"start", String.valueOf(QueryUtil.ALL_POS)
+		).build();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			JSONObject jsonObject = _jsonFactory.createJSONObject(
+				_getContent(_serveResource(parameters, "getContacts", user1)));
+
+			List<String> emailAddresses = JSONUtil.toStringList(
+				jsonObject.getJSONArray("users"), "emailAddress");
+
+			Assert.assertTrue(
+				emailAddresses.contains(user1.getEmailAddress()));
+		}
+
+		User user2 = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			JSONObject jsonObject = _jsonFactory.createJSONObject(
+				_getContent(_serveResource(parameters, "getContacts", user2)));
+
+			JSONArray usersJSONArray = jsonObject.getJSONArray("users");
+
+			Assert.assertEquals(
+				usersJSONArray.toString(), 0, usersJSONArray.length());
+
+			Assert.assertEquals(0, jsonObject.getInt("count"));
+		}
+	}
+
+	private JSONObject _updateEntry(String emailAddress, Entry entry, User user)
+		throws Exception {
+
+		return _processAction(
+			"updateEntry",
+			HashMapBuilder.put(
+				"comments", RandomTestUtil.randomString()
+			).put(
+				"emailAddress", emailAddress
+			).put(
+				"entryId", String.valueOf(entry.getEntryId())
+			).put(
+				"fullName", RandomTestUtil.randomString()
+			).put(
+				"redirect", RandomTestUtil.randomString()
+			).build(),
+			user);
 	}
 
 	private JSONObject _updateProfile(FileEntry fileEntry, User user)
@@ -480,8 +707,10 @@ public class ContactsCenterPortletTest {
 			mockHttpServletResponse.getContentAsString());
 	}
 
+	private static Company _company;
+
 	@Inject
-	private CompanyLocalService _companyLocalService;
+	private static CompanyLocalService _companyLocalService;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
@@ -511,6 +740,9 @@ public class ContactsCenterPortletTest {
 
 	@Inject
 	private SocialRelationLocalService _socialRelationLocalService;
+
+	@Inject
+	private SocialRequestLocalService _socialRequestLocalService;
 
 	@Inject
 	private UserLocalService _userLocalService;

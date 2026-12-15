@@ -391,12 +391,12 @@ public class ContactsCenterPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws IOException, PortletException {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		long userId = ParamUtil.getLong(renderRequest, "userId");
 
 		if (userId > 0) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
 			User user = userLocalService.fetchUser(userId);
 
 			if ((user == null) ||
