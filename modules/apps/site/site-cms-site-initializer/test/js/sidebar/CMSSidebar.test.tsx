@@ -106,7 +106,7 @@ describe('CMSSidebar', () => {
 
 		(window as any).matchMedia = (query: string) => ({
 			addEventListener: () => {},
-			matches: false,
+			matches: true,
 			media: query,
 			removeEventListener: () => {},
 		});
@@ -165,16 +165,20 @@ describe('CMSSidebar', () => {
 		expect(getTrigger()).toBeVisible();
 	});
 
-	it('moves the focus to the page bar trigger when unpinned from the header', async () => {
+	it('keeps the focus on the toggle when unpinned from it', async () => {
 		renderComponent();
 
-		const headerToggle = screen.getByLabelText('close-menu');
+		const toggle = screen.getByLabelText('close-menu');
 
-		headerToggle.focus();
+		toggle.focus();
 
 		await userEvent.keyboard('{Enter}');
 
-		await waitFor(() => expect(getTrigger()).toHaveFocus());
+		await waitFor(() =>
+			expect(toggle).toHaveAttribute('aria-expanded', 'false')
+		);
+
+		expect(toggle).toHaveFocus();
 	});
 
 	it('renders the navigation with the active item', () => {
@@ -208,7 +212,7 @@ describe('CMSSidebar', () => {
 		expect(trigger).toBeVisible();
 		expect(trigger).not.toHaveAttribute('aria-controls');
 
-		await userEvent.click(screen.getByLabelText('unpin-product-menu'));
+		await userEvent.click(screen.getByLabelText('close-menu'));
 
 		await userEvent.keyboard('{Control>}{Alt>}m{/Alt}{/Control}');
 
