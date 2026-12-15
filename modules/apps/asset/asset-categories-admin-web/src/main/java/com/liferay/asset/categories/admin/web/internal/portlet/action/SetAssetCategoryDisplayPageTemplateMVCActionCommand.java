@@ -11,6 +11,9 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -43,6 +46,15 @@ public class SetAssetCategoryDisplayPageTemplateMVCActionCommand
 		long[] categoryIds = ParamUtil.getLongValues(
 			actionRequest, "categoryIds");
 
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		for (long categoryId : categoryIds) {
+			_assetCategoryModelResourcePermission.check(
+				themeDisplay.getPermissionChecker(), categoryId,
+				ActionKeys.UPDATE);
+		}
+
 		for (long categoryId : categoryIds) {
 			AssetCategory category = _assetCategoryLocalService.getCategory(
 				categoryId);
@@ -63,6 +75,12 @@ public class SetAssetCategoryDisplayPageTemplateMVCActionCommand
 
 	@Reference
 	private AssetCategoryLocalService _assetCategoryLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.asset.kernel.model.AssetCategory)"
+	)
+	private ModelResourcePermission<AssetCategory>
+		_assetCategoryModelResourcePermission;
 
 	@Reference
 	private AssetDisplayPageEntryFormProcessor
