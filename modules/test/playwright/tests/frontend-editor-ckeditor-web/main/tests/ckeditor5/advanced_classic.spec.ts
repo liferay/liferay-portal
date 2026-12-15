@@ -744,6 +744,75 @@ test(
 );
 
 test(
+	'Double click on a link opens the link dialog with its current values',
+	{tag: '@LPD-105783'},
+	async ({classicPage, page}) => {
+		const sampleRelativeURL = '/sample-relative-url';
+		const updatedDisplayedText = getRandomString();
+		const updatedURL = '/updated-relative-url';
+
+		const link = classicPage.editable.locator(
+			`a[href*="${sampleRelativeURL}"]`
+		);
+
+		const displayedText = await link.innerText();
+
+		await link.dblclick();
+
+		const linkDialog = page.getByRole('dialog', {name: 'Link'});
+
+		const displayedTextInput = linkDialog.getByLabel('Display Text');
+		const urlInput = linkDialog.getByLabel('Link URL');
+
+		await expect(displayedTextInput).toHaveValue(displayedText);
+		await expect(urlInput).toHaveValue(sampleRelativeURL);
+
+		await displayedTextInput.fill(updatedDisplayedText);
+		await urlInput.fill(updatedURL);
+
+		await linkDialog.getByRole('button', {name: 'Done'}).click();
+
+		await expect(linkDialog).toBeHidden();
+
+		await expect(link).toHaveCount(0);
+
+		const updatedLink = classicPage.editable.locator(
+			`a[href="${updatedURL}"]`
+		);
+
+		await expect(updatedLink).toHaveCount(1);
+		await expect(updatedLink).toHaveText(updatedDisplayedText);
+	}
+);
+
+test(
+	'Canceling the link dialog opened by a double click keeps the link unchanged',
+	{tag: '@LPD-105783'},
+	async ({classicPage, page}) => {
+		const sampleRelativeURL = '/sample-relative-url';
+
+		const link = classicPage.editable.locator(
+			`a[href="${sampleRelativeURL}"]`
+		);
+
+		const displayedText = await link.innerText();
+
+		await link.dblclick();
+
+		const linkDialog = page.getByRole('dialog', {name: 'Link'});
+
+		await linkDialog.getByLabel('Link URL').fill('/canceled-relative-url');
+
+		await linkDialog.getByRole('button', {name: 'Cancel'}).click();
+
+		await expect(linkDialog).toBeHidden();
+
+		await expect(link).toHaveCount(1);
+		await expect(link).toHaveText(displayedText);
+	}
+);
+
+test(
 	'Link dialog sets the link target from the open in a new tab checkbox',
 	{tag: '@LPD-91686'},
 	async ({classicPage, page}) => {
