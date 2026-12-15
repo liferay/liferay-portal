@@ -235,82 +235,7 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		if (liveGroup.isLayout()) {
-			disableStaging(
-				portletRequest, liveGroup.getParentGroup(), serviceContext);
-
-			return;
-		}
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.create(
-				true
-			).fastLoad(
-				liveGroup.getTypeSettings()
-			).build();
-
-		boolean stagedLocally = GetterUtil.getBoolean(
-			typeSettingsUnicodeProperties.getProperty("staged"));
-		boolean stagedRemotely = GetterUtil.getBoolean(
-			typeSettingsUnicodeProperties.getProperty("stagedRemotely"));
-
-		if (!stagedLocally && !stagedRemotely) {
-			return;
-		}
-
-		if (stagedRemotely) {
-			long remoteGroupId = GetterUtil.getLong(
-				typeSettingsUnicodeProperties.getProperty("remoteGroupId"));
-			boolean forceDisable = GetterUtil.getBoolean(
-				serviceContext.getAttribute("forceDisable"));
-
-			_disableRemoteStaging(
-				typeSettingsUnicodeProperties, remoteGroupId, forceDisable);
-		}
-
-		typeSettingsUnicodeProperties.remove("branchingPrivate");
-		typeSettingsUnicodeProperties.remove("branchingPublic");
-		typeSettingsUnicodeProperties.remove("remoteAddress");
-		typeSettingsUnicodeProperties.remove("remoteGroupId");
-		typeSettingsUnicodeProperties.remove("remotePathContext");
-		typeSettingsUnicodeProperties.remove("remotePort");
-		typeSettingsUnicodeProperties.remove("remoteSiteURL");
-		typeSettingsUnicodeProperties.remove("secureConnection");
-		typeSettingsUnicodeProperties.remove("overrideRemoteSiteURL");
-		typeSettingsUnicodeProperties.remove("staged");
-		typeSettingsUnicodeProperties.remove("stagedRemotely");
-
-		Set<String> keys = new HashSet<>();
-
-		for (String key : typeSettingsUnicodeProperties.keySet()) {
-			if (!key.startsWith(StagingConstants.STAGED_PORTLET)) {
-				continue;
-			}
-
-			keys.add(key);
-		}
-
-		for (String key : keys) {
-			typeSettingsUnicodeProperties.remove(key);
-		}
-
-		StagingUtil.deleteLastImportSettings(liveGroup, true);
-		StagingUtil.deleteLastImportSettings(liveGroup, false);
-
-		checkDefaultLayoutSetBranches(
-			serviceContext.getUserId(), liveGroup, false, false, stagedRemotely,
-			serviceContext);
-
-		if (liveGroup.hasStagingGroup()) {
-			Group stagingGroup = liveGroup.getStagingGroup();
-
-			_groupLocalService.deleteGroup(stagingGroup.getGroupId());
-
-			liveGroup.clearStagingGroup();
-		}
-
-		_groupLocalService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+		_disableStaging(liveGroup, serviceContext);
 	}
 
 	@Override
@@ -332,8 +257,10 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 			return;
 		}
 
+		Group disabledGroup = null;
+
 		if (liveGroup.isStagedRemotely()) {
-			disableStaging(liveGroup, serviceContext);
+			disabledGroup = _disableStaging(liveGroup, serviceContext);
 		}
 
 		UnicodeProperties typeSettingsUnicodeProperties =
@@ -373,8 +300,15 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 				typeSettingsUnicodeProperties, serviceContext);
 		}
 
-		_groupLocalService.updateGroup(
-			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
+		if (disabledGroup == null) {
+			_groupLocalService.updateGroup(
+				liveGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+		else {
+			_groupLocalService.updateGroup(
+				disabledGroup, typeSettingsUnicodeProperties.toString());
+		}
 
 		if (hasStagingGroup) {
 			return;
@@ -428,8 +362,10 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 			stagingGroup.getGroupId(), remoteAddress, remotePort,
 			remotePathContext, secureConnection, remoteGroupId);
 
+		Group disabledGroup = null;
+
 		if (stagingGroup.hasStagingGroup()) {
-			disableStaging(stagingGroup, serviceContext);
+			disabledGroup = _disableStaging(stagingGroup, serviceContext);
 		}
 
 		boolean stagedRemotely = stagingGroup.isStagedRemotely();
@@ -508,9 +444,15 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 				typeSettingsUnicodeProperties, serviceContext);
 		}
 
-		_groupLocalService.updateGroup(
-			stagingGroup.getGroupId(),
-			typeSettingsUnicodeProperties.toString());
+		if (disabledGroup == null) {
+			_groupLocalService.updateGroup(
+				stagingGroup.getGroupId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+		else {
+			_groupLocalService.updateGroup(
+				disabledGroup, typeSettingsUnicodeProperties.toString());
+		}
 
 		updateStagedPortlets(
 			remoteURL, remoteGroupId, typeSettingsUnicodeProperties);
@@ -1324,6 +1266,85 @@ public class StagingLocalServiceImpl extends StagingLocalServiceBaseImpl {
 				_log.warn("Forcibly disable remote staging");
 			}
 		}
+	}
+
+	private Group _disableStaging(
+			Group liveGroup, ServiceContext serviceContext)
+		throws PortalException {
+
+		if (liveGroup.isLayout()) {
+			return _disableStaging(liveGroup.getParentGroup(), serviceContext);
+		}
+
+		UnicodeProperties typeSettingsUnicodeProperties =
+			UnicodePropertiesBuilder.create(
+				true
+			).fastLoad(
+				liveGroup.getTypeSettings()
+			).build();
+
+		boolean stagedLocally = GetterUtil.getBoolean(
+			typeSettingsUnicodeProperties.getProperty("staged"));
+		boolean stagedRemotely = GetterUtil.getBoolean(
+			typeSettingsUnicodeProperties.getProperty("stagedRemotely"));
+
+		if (!stagedLocally && !stagedRemotely) {
+			return null;
+		}
+
+		if (stagedRemotely) {
+			long remoteGroupId = GetterUtil.getLong(
+				typeSettingsUnicodeProperties.getProperty("remoteGroupId"));
+			boolean forceDisable = GetterUtil.getBoolean(
+				serviceContext.getAttribute("forceDisable"));
+
+			_disableRemoteStaging(
+				typeSettingsUnicodeProperties, remoteGroupId, forceDisable);
+		}
+
+		typeSettingsUnicodeProperties.remove("branchingPrivate");
+		typeSettingsUnicodeProperties.remove("branchingPublic");
+		typeSettingsUnicodeProperties.remove("remoteAddress");
+		typeSettingsUnicodeProperties.remove("remoteGroupId");
+		typeSettingsUnicodeProperties.remove("remotePathContext");
+		typeSettingsUnicodeProperties.remove("remotePort");
+		typeSettingsUnicodeProperties.remove("remoteSiteURL");
+		typeSettingsUnicodeProperties.remove("secureConnection");
+		typeSettingsUnicodeProperties.remove("overrideRemoteSiteURL");
+		typeSettingsUnicodeProperties.remove("staged");
+		typeSettingsUnicodeProperties.remove("stagedRemotely");
+
+		Set<String> keys = new HashSet<>();
+
+		for (String key : typeSettingsUnicodeProperties.keySet()) {
+			if (!key.startsWith(StagingConstants.STAGED_PORTLET)) {
+				continue;
+			}
+
+			keys.add(key);
+		}
+
+		for (String key : keys) {
+			typeSettingsUnicodeProperties.remove(key);
+		}
+
+		StagingUtil.deleteLastImportSettings(liveGroup, true);
+		StagingUtil.deleteLastImportSettings(liveGroup, false);
+
+		checkDefaultLayoutSetBranches(
+			serviceContext.getUserId(), liveGroup, false, false, stagedRemotely,
+			serviceContext);
+
+		if (liveGroup.hasStagingGroup()) {
+			Group stagingGroup = liveGroup.getStagingGroup();
+
+			_groupLocalService.deleteGroup(stagingGroup.getGroupId());
+
+			liveGroup.clearStagingGroup();
+		}
+
+		return _groupLocalService.updateGroup(
+			liveGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
 	}
 
 	private static final String _ASSEMBLED_LAR_PREFIX = "assembled_";
