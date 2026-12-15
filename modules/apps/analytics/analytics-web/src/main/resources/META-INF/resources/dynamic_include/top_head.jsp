@@ -108,22 +108,6 @@
 			},
 		},
 	};
-
-	function <portlet:namespace />getAnalyticsSDKVersion() {
-		switch (
-			'<%= GetterUtil.getString(PropsUtil.get(PropsKeys.ANALYTICS_CLOUD_CLIENT_JS_VERSION)) %>'
-		) {
-			case 'DEV': {
-				return 'https://analytics-js-dev-cdn.liferay.com';
-			}
-			case 'INTERNAL': {
-				return 'https://analytics-js-internal-cdn.liferay.com';
-			}
-			default: {
-				return 'https://analytics-js-cdn.liferay.com';
-			}
-		}
-	}
 </aui:script>
 
 <aui:script id="liferayAnalyticsScript" senna="permanent" type="text/javascript">
@@ -142,10 +126,10 @@
 				a = l.createElement(o);
 				m = l.getElementsByTagName(o)[0];
 				a.async = 1;
-				a.src = u;
 				a.onload = c;
+				Object.assign(a, u);
 				m.parentNode.insertBefore(a, m);
-			})(<portlet:namespace />getAnalyticsSDKVersion(), () => {
+			})(<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_SCRIPT_ATTRIBUTES) %>, () => {
 				var config =
 					<%= (String)request.getAttribute(AnalyticsWebKeys.ANALYTICS_CLIENT_CONFIG) %>;
 
