@@ -60,6 +60,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -172,6 +173,8 @@ public class ContentObjectFragmentRendererTest {
 				content.contains(
 					"data-analytics-asset-type=\"" +
 						JournalArticle.class.getName() + "\""));
+
+			_testRenderAssertAnalyticsAttributesInViewModeWithHTMLCharacters();
 		}
 	}
 
@@ -669,6 +672,25 @@ public class ContentObjectFragmentRendererTest {
 			mockHttpServletResponse);
 
 		return mockHttpServletResponse.getContentAsString();
+	}
+
+	private void _testRenderAssertAnalyticsAttributesInViewModeWithHTMLCharacters()
+		throws Exception {
+
+		String title = RandomTestUtil.randomString() + "<>\"'&";
+
+		String content = _render(
+			_addFragmentEntryLink(
+				JournalTestUtil.addArticle(
+					_group.getGroupId(), title, RandomTestUtil.randomString())),
+			FragmentEntryLinkConstants.VIEW);
+
+		Assert.assertTrue(
+			content.contains(
+				"data-analytics-asset-title=\"" +
+					HtmlUtil.escapeAttribute(title) + "\""));
+		Assert.assertFalse(
+			content.contains("data-analytics-asset-title=\"" + title + "\""));
 	}
 
 	@Inject
