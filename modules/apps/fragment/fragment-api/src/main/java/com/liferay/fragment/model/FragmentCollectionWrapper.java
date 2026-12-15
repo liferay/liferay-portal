@@ -381,13 +381,6 @@ public class FragmentCollectionWrapper
 	}
 
 	@Override
-	public boolean hasResources()
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return model.hasResources();
-	}
-
-	@Override
 	public boolean isExportable()
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -637,4 +630,4 @@ public class FragmentCollectionWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1414397000
+// LIFERAY-SERVICE-BUILDER-HASH:683823885

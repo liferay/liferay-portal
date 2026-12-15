@@ -69,9 +69,6 @@ public interface FragmentCollection
 				getResourcesMap()
 			throws com.liferay.portal.kernel.exception.PortalException;
 
-	public boolean hasResources()
-		throws com.liferay.portal.kernel.exception.PortalException;
-
 	public boolean isExportable()
 		throws com.liferay.portal.kernel.exception.PortalException;
 
@@ -84,4 +81,4 @@ public interface FragmentCollection
 		throws Exception;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1892763131
+// LIFERAY-SERVICE-BUILDER-HASH:-146773839

@@ -51,9 +51,6 @@ public interface FragmentComposition
 
 			};
 
-	public com.liferay.portal.kernel.json.JSONObject getDataJSONObject()
-		throws Exception;
-
 	public String getIcon();
 
 	public String getImagePreviewURL(
@@ -68,4 +65,4 @@ public interface FragmentComposition
 	public void setImagePreviewURL(String imagePreviewURL);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1893068056
+// LIFERAY-SERVICE-BUILDER-HASH:567530236

@@ -49,8 +49,6 @@ public interface FragmentEntry extends FragmentEntryModel, PersistedModel {
 
 	public FragmentEntry fetchDraftFragmentEntry();
 
-	public String getContent();
-
 	public String getImagePreviewURL(
 		com.liferay.portal.kernel.theme.ThemeDisplay themeDisplay);
 
@@ -75,4 +73,4 @@ public interface FragmentEntry extends FragmentEntryModel, PersistedModel {
 	public void setImagePreviewURL(String imagePreviewURL);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1320415919
+// LIFERAY-SERVICE-BUILDER-HASH:-1067533648

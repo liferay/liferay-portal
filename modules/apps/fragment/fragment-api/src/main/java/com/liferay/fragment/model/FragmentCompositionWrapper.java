@@ -253,13 +253,6 @@ public class FragmentCompositionWrapper
 		return model.getData();
 	}
 
-	@Override
-	public com.liferay.portal.kernel.json.JSONObject getDataJSONObject()
-		throws Exception {
-
-		return model.getDataJSONObject();
-	}
-
 	/**
 	 * Returns the description of this fragment composition.
 	 *
@@ -897,4 +890,4 @@ public class FragmentCompositionWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1302691844
+// LIFERAY-SERVICE-BUILDER-HASH:1743981165

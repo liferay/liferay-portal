@@ -302,11 +302,6 @@ public class FragmentEntryWrapper
 		return model.getConfiguration();
 	}
 
-	@Override
-	public String getContent() {
-		return model.getContent();
-	}
-
 	/**
 	 * Returns the create date of this fragment entry.
 	 *
@@ -1164,4 +1159,4 @@ public class FragmentEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:138963817
+// LIFERAY-SERVICE-BUILDER-HASH:-37674487
