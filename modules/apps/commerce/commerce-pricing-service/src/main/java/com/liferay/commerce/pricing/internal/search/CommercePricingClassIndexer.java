@@ -7,6 +7,7 @@ package com.liferay.commerce.pricing.internal.search;
 
 import com.liferay.commerce.pricing.model.CommercePricingClass;
 import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
+import com.liferay.commerce.product.constants.CPField;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -85,6 +86,9 @@ public class CommercePricingClassIndexer
 		Document document = getBaseModelDocument(
 			CLASS_NAME, commercePricingClass);
 
+		document.addKeyword(
+			CPField.EXTERNAL_REFERENCE_CODE,
+			commercePricingClass.getExternalReferenceCode(), true);
 		document.addText(Field.TITLE, commercePricingClass.getTitle());
 
 		return document;
