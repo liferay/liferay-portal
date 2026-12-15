@@ -182,11 +182,12 @@ public class AIHubAgentNodeExecutorTest {
 			Object[] args = argsList.get(0);
 
 			Assert.assertEquals("L_FIX_SPELLING_AND_GRAMMAR", args[0]);
-			Assert.assertEquals(TestPropsValues.getCompanyId(), args[1]);
-			Assert.assertNotNull(args[2]);
-			Assert.assertEquals(serviceContext.getPortalURL(), args[3]);
-			Assert.assertEquals(120000, args[4]);
-			Assert.assertEquals(TestPropsValues.getUserId(), args[5]);
+			Assert.assertFalse((boolean)args[1]);
+			Assert.assertEquals(TestPropsValues.getCompanyId(), args[2]);
+			Assert.assertNotNull(args[3]);
+			Assert.assertEquals(serviceContext.getPortalURL(), args[4]);
+			Assert.assertEquals(120000, args[5]);
+			Assert.assertEquals(TestPropsValues.getUserId(), args[6]);
 
 			Assert.assertEquals(argsList.toString(), 1, argsList.size());
 		}
