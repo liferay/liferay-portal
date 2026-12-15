@@ -1,7 +1,3 @@
-<#-- Tag libraries -->
-
-<#assign fmt = PortalJspTagLibs["/WEB-INF/tld/fmt.tld"] />
-
 <#-- CSS class -->
 
 <#assign cssClass = "" />
