@@ -73,12 +73,13 @@ public class CMSObjectEntryFolderDepotEntryLocalServiceWrapper
 
 	@Override
 	public DepotEntry addDepotEntry(
-			Map<Locale, String> nameMap, Map<Locale, String> descriptionMap,
-			int type, ServiceContext serviceContext)
+			long userId, Map<Locale, String> nameMap,
+			Map<Locale, String> descriptionMap, int type,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		DepotEntry depotEntry = super.addDepotEntry(
-			nameMap, descriptionMap, type, serviceContext);
+			userId, nameMap, descriptionMap, type, serviceContext);
 
 		if (depotEntry.getType() == DepotConstants.TYPE_SPACE) {
 			_addCMSDefaultPermissions(depotEntry.getGroup());
