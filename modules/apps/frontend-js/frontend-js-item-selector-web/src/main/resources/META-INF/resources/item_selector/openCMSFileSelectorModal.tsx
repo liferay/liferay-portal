@@ -290,6 +290,7 @@ function CMSFileSelectorModal({
 	itemTypeLabel,
 	maxFileSize,
 	onSelect,
+	siteScoped,
 }: CMSFileSelectorModalProps) {
 	const [activeKey, setActiveKey] = useState<ActiveKey>(
 		() =>
@@ -305,12 +306,12 @@ function CMSFileSelectorModal({
 	const isSidebarEnabled = Liferay.FeatureFlags['LPD-95652'];
 
 	useEffect(() => {
-		if (!isSidebarEnabled) {
+		if (!isSidebarEnabled || !siteScoped) {
 			return;
 		}
 
 		fetchSites().then(setSites);
-	}, [isSidebarEnabled]);
+	}, [isSidebarEnabled, siteScoped]);
 
 	useEffect(() => {
 		if (folderMemoryKey) {
@@ -473,6 +474,7 @@ export default function openCMSFileSelectorModal({
 	itemTypeLabel,
 	maxFileSize,
 	onSelect,
+	siteScoped = false,
 }: {
 	allowDragAndDrop?: boolean;
 	allowedExtensions?: string;
@@ -491,6 +493,7 @@ export default function openCMSFileSelectorModal({
 	itemTypeLabel?: string;
 	maxFileSize?: number;
 	onSelect: (items: Array<CMSFile>) => void;
+	siteScoped?: boolean;
 }) {
 	let cmsFdsFilters: string[] = [];
 	let extensionList: string[] = [];
@@ -525,6 +528,7 @@ export default function openCMSFileSelectorModal({
 			itemTypeLabel,
 			maxFileSize,
 			onSelect,
+			siteScoped,
 		},
 		document.createElement('div')
 	);

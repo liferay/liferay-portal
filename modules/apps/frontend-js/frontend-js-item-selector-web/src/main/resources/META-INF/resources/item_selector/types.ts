@@ -139,4 +139,5 @@ export type CMSFileSelectorModalProps = {
 	itemTypeLabel?: string;
 	maxFileSize?: number;
 	onSelect: (items: Array<CMSFile>) => void;
+	siteScoped: boolean;
 };
