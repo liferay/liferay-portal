@@ -11,7 +11,7 @@
 				<@clay.col md="3">
 					<div class="results-header">
 						<h3>
-							${entry.getUnambiguousTitle(entries, themeDisplay.getSiteGroupId(), themeDisplay.getLocale())}
+							${htmlUtil.escape(entry.getUnambiguousTitle(entries, themeDisplay.getSiteGroupId(), themeDisplay.getLocale()))}
 						</h3>
 					</div>
 
@@ -42,7 +42,7 @@
 					${categoryURL.setParameter("resetCur", "true")}
 					${categoryURL.setParameter("categoryId", category.getCategoryId()?string)}
 
-					<a href="${categoryURL}">${category.getName()}</a>
+					<a href="${categoryURL}">${htmlUtil.escape(category.getName())}</a>
 
 					<#if serviceLocator??>
 						<#assign
