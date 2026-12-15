@@ -41,6 +41,7 @@ import com.liferay.portal.workflow.kaleo.forms.service.KaleoProcessService;
 import com.liferay.portal.workflow.kaleo.forms.web.internal.display.context.KaleoFormsAdminDisplayContext;
 import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
+import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionService;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -329,7 +330,7 @@ public class KaleoFormsAdminPortlet extends MVCPortlet {
 				resourceRequest);
 
 			KaleoDefinitionVersion kaleoDefinitionVersion =
-				_kaleoDefinitionVersionLocalService.getKaleoDefinitionVersion(
+				_kaleoDefinitionVersionService.getKaleoDefinitionVersion(
 					serviceContext.getCompanyId(), name, version);
 
 			jsonObject.put(
@@ -435,6 +436,9 @@ public class KaleoFormsAdminPortlet extends MVCPortlet {
 	@Reference
 	private KaleoDefinitionVersionLocalService
 		_kaleoDefinitionVersionLocalService;
+
+	@Reference
+	private KaleoDefinitionVersionService _kaleoDefinitionVersionService;
 
 	@Reference
 	private KaleoProcessService _kaleoProcessService;

@@ -10,7 +10,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsPortletKeys;
-import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
+import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionService;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -51,12 +51,11 @@ public class DeleteKaleoDefinitionVersionsMVCActionCommand
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			actionRequest);
 
-		_kaleoDefinitionVersionLocalService.deleteKaleoDefinitionVersions(
+		_kaleoDefinitionVersionService.deleteKaleoDefinitionVersions(
 			serviceContext.getCompanyId(), name);
 	}
 
 	@Reference
-	private KaleoDefinitionVersionLocalService
-		_kaleoDefinitionVersionLocalService;
+	private KaleoDefinitionVersionService _kaleoDefinitionVersionService;
 
 }
