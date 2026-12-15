@@ -25,15 +25,21 @@ public class SessionMaxAllowedFilter
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse, Object object) {
 
-		if (PropsValues.SESSION_MAX_ALLOWED > 0) {
-			HttpSession httpSession = httpServletRequest.getSession();
+		if (PropsValues.SESSION_MAX_ALLOWED <= 0) {
+			return;
+		}
 
-			Boolean sessionMaxAllowed = (Boolean)httpSession.getAttribute(
-				WebKeys.SESSION_MAX_ALLOWED);
+		HttpSession httpSession = httpServletRequest.getSession(false);
 
-			if ((sessionMaxAllowed != null) && sessionMaxAllowed) {
-				httpSession.invalidate();
-			}
+		if (httpSession == null) {
+			return;
+		}
+
+		Boolean sessionMaxAllowed = (Boolean)httpSession.getAttribute(
+			WebKeys.SESSION_MAX_ALLOWED);
+
+		if ((sessionMaxAllowed != null) && sessionMaxAllowed) {
+			httpSession.invalidate();
 		}
 	}
 
