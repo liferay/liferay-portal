@@ -136,8 +136,7 @@ public class MBMessageStagedModelDataHandlerTest
 		exportImportStagedModel(mbMessage);
 
 		MBCategory mbCategory = MBCategoryServiceUtil.addCategory(
-			null, TestPropsValues.getUserId(),
-			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			null, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
 			RandomTestUtil.randomString(), StringPool.BLANK,
 			ServiceContextTestUtil.getServiceContext(
 				stagingGroup.getGroupId(), TestPropsValues.getUserId()));

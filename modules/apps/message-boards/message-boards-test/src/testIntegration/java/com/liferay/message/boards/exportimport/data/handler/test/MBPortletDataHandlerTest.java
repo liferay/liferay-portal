@@ -74,13 +74,12 @@ public class MBPortletDataHandlerTest extends BasePortletDataHandlerTestCase {
 				group.getGroupId(), TestPropsValues.getUserId());
 
 		MBCategory parentCategory = MBCategoryServiceUtil.addCategory(
-			null, TestPropsValues.getUserId(),
-			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			null, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
 			RandomTestUtil.randomString(), StringPool.BLANK, serviceContext);
 
 		MBCategory childCategory = MBCategoryServiceUtil.addCategory(
-			null, TestPropsValues.getUserId(), parentCategory.getCategoryId(),
-			RandomTestUtil.randomString(), StringPool.BLANK, serviceContext);
+			null, parentCategory.getCategoryId(), RandomTestUtil.randomString(),
+			StringPool.BLANK, serviceContext);
 
 		MBCategoryLocalServiceUtil.moveCategoryToTrash(
 			TestPropsValues.getUserId(), childCategory.getCategoryId());
@@ -113,8 +112,7 @@ public class MBPortletDataHandlerTest extends BasePortletDataHandlerTestCase {
 				stagingGroup.getGroupId(), TestPropsValues.getUserId());
 
 		MBCategory category = MBCategoryServiceUtil.addCategory(
-			null, TestPropsValues.getUserId(),
-			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			null, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
 			RandomTestUtil.randomString(), StringPool.BLANK, serviceContext);
 
 		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_PUBLISH);

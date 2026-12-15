@@ -46,9 +46,8 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addCategory(userEmailAddress = null, workflowAction = null, categoryName = null, groupName = null, site = null, assetCategoryIds = null, assetTagNames = null) {
+	macro addCategory(workflowAction = null, categoryName = null, groupName = null, site = null, assetCategoryIds = null, assetTagNames = null) {
 		var portalURL = JSONCompany.getPortalURL();
-		var userId = JSONUserAPI._getUserIdByEmailAddress(userEmailAddress = ${userEmailAddress});
 
 		if (!(isSet(externalReferenceCode))) {
 			var externalReferenceCode = "";
@@ -85,7 +84,6 @@ definition {
 			${portalURL}/api/jsonws/mb.mbcategory/add-category \
 				-u ${userLoginInfo} \
 				-d externalReferenceCode=${externalReferenceCode}
-				-d userId=${userId} \
 				-d parentCategoryId=${parentCategoryId} \
 				-d name=${categoryName} \
 				-d description=${categoryDescription} \

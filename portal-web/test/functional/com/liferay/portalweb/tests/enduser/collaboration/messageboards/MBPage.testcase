@@ -56,8 +56,7 @@ definition {
 
 		JSONMBMessage.addCategory(
 			categoryDescription = "MB Category Description",
-			categoryName = "MB Category Name",
-			userEmailAddress = "test@liferay.com");
+			categoryName = "MB Category Name");
 
 		var parentCategoryId = JSONMBMessage.getCategoryIdByName(
 			categoryName = "MB Category Name",
@@ -67,8 +66,7 @@ definition {
 			categoryDescription = "MB Subcategory Description",
 			categoryName = "MB Subcategory Name",
 			groupName = "Guest",
-			parentCategoryId = ${parentCategoryId},
-			userEmailAddress = "test@liferay.com");
+			parentCategoryId = ${parentCategoryId});
 
 		var parentCategoryId = JSONMBMessage.getCategoryIdByName(
 			categoryName = "MB Subcategory Name",
@@ -78,8 +76,7 @@ definition {
 			categoryDescription = "MB Subcategory 2 Description",
 			categoryName = "MB Subcategory Name 2",
 			groupName = "Guest",
-			parentCategoryId = ${parentCategoryId},
-			userEmailAddress = "test@liferay.com");
+			parentCategoryId = ${parentCategoryId});
 
 		Navigator.gotoPage(pageName = "Message Boards Page");
 

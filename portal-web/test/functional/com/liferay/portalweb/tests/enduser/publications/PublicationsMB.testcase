@@ -71,8 +71,7 @@ definition {
 		JSONMBMessage.addCategory(
 			categoryDescription = "MB Category Description",
 			categoryName = "MB Category Name",
-			groupName = "Site Name",
-			userEmailAddress = "test@liferay.com");
+			groupName = "Site Name");
 
 		MessageBoardsAdmin.openMessageBoardsAdmin(siteURLKey = "site-name");
 
