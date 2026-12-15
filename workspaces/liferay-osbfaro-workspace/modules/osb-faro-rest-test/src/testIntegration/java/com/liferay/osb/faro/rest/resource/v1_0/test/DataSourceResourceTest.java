@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ProxyUtil;
+import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import java.util.Collections;
@@ -214,6 +215,18 @@ public class DataSourceResourceTest extends BaseDataSourceResourceTestCase {
 		DataSourceResource dataSourceResource =
 			ReflectionTestUtil.getFieldValue(this, "_dataSourceResource");
 
+		dataSourceResource.setContextAcceptLanguage(
+			(AcceptLanguage)ProxyUtil.newProxyInstance(
+				AcceptLanguage.class.getClassLoader(),
+				new Class<?>[] {AcceptLanguage.class},
+				(proxy, method, methodArguments) -> {
+					if (method.getReturnType() == boolean.class) {
+						return false;
+					}
+
+					return null;
+				}));
+
 		ContactsEngineClient contactsEngineClient =
 			ReflectionTestUtil.getAndSetFieldValue(
 				dataSourceResource, "_contactsEngineClient",
@@ -237,6 +250,8 @@ public class DataSourceResourceTest extends BaseDataSourceResourceTestCase {
 			unsafeConsumer.accept(dataSourceResource);
 		}
 		finally {
+			dataSourceResource.setContextAcceptLanguage(null);
+
 			ReflectionTestUtil.setFieldValue(
 				dataSourceResource, "_contactsEngineClient",
 				contactsEngineClient);
