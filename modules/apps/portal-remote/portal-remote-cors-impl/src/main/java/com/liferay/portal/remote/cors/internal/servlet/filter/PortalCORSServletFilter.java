@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -40,6 +41,7 @@ import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Arthur Chan
@@ -135,7 +137,7 @@ public class PortalCORSServletFilter extends BaseFilter {
 					(PropsValues.CORS_DISABLE_AUTHORIZATION_CONTEXT_CHECK ||
 					 OAuth2ProviderScopeLiferayAccessControlContext.
 						 isOAuth2AuthVerified() ||
-					 _isGuest())) {
+					 _isGuest(httpServletRequest))) {
 
 					corsSupport.writeResponseHeaders(
 						httpServletRequest::getHeader,
@@ -178,20 +180,33 @@ public class PortalCORSServletFilter extends BaseFilter {
 		return null;
 	}
 
-	private boolean _isGuest() {
+	private boolean _isGuest(HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		User user = null;
+
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
 		if (permissionChecker == null) {
-			return true;
-		}
+			user = _portal.getUser(httpServletRequest);
 
-		User user = permissionChecker.getUser();
+			if (user == null) {
+				return true;
+			}
+		}
+		else {
+			user = permissionChecker.getUser();
+		}
 
 		return user.isGuestUser();
 	}
 
 	private String _contextPath;
+
+	@Reference
+	private Portal _portal;
+
 	private ServiceRegistration<ConfigurationModelListener>
 		_serviceRegistration;
 
