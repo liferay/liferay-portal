@@ -379,7 +379,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 						gte(startDate)
 				).and(
 					CommerceInventoryWarehouseItemTable.INSTANCE.modifiedDate.
-						lt(endDate)
+						lte(endDate)
 				)
 			).orderBy(
 				CommerceInventoryWarehouseItemTable.INSTANCE.sku.ascending(),
@@ -565,7 +565,7 @@ public class CommerceInventoryWarehouseItemLocalServiceImpl
 							startDate
 						).and(
 							CommerceInventoryWarehouseItemTable.INSTANCE.
-								modifiedDate.lt(endDate)
+								modifiedDate.lte(endDate)
 						)
 				)
 			));
