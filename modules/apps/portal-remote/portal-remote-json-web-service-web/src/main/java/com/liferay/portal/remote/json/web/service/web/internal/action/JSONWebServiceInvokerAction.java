@@ -7,10 +7,12 @@ package com.liferay.portal.remote.json.web.service.web.internal.action;
 
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONSerializable;
 import com.liferay.portal.kernel.json.JSONSerializer;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CamelCaseUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -72,25 +74,25 @@ public class JSONWebServiceInvokerAction implements JSONWebServiceAction {
 
 		List<Object> list = null;
 
-		boolean batchMode = false;
-
 		if (command instanceof List) {
 			list = (List<Object>)command;
 
-			batchMode = true;
+			_batchMode = true;
 		}
 		else if (command instanceof Map) {
 			list = new ArrayList<>(1);
 
 			list.add(command);
 
-			batchMode = false;
+			_batchMode = false;
 		}
 		else {
 			throw new IllegalArgumentException();
 		}
 
 		for (int i = 0; i < list.size(); i++) {
+			_includes = new ArrayList<>();
+
 			Map<String, Map<String, Object>> map =
 				(Map<String, Map<String, Object>>)list.get(i);
 
@@ -112,11 +114,33 @@ public class JSONWebServiceInvokerAction implements JSONWebServiceAction {
 			Object result = _executeStatement(statement);
 
 			list.set(i, result);
+
+			_includesList.add(_includes);
+		}
+
+		for (int i = 0; i < list.size(); i++) {
+			Object result = list.get(i);
+
+			_includesList.set(
+				i,
+				ListUtil.filter(
+					_includesList.get(i),
+					include -> {
+						String[] names = include.split("\\.", -1);
+
+						if (ArrayUtil.contains(names, StringPool.BLANK) ||
+							ArrayUtil.contains(names, StringPool.STAR)) {
+
+							return false;
+						}
+
+						return _isMapEntryPath(0, names, result);
+					}));
 		}
 
 		Object result = null;
 
-		if (!batchMode) {
+		if (!_batchMode) {
 			result = list.get(0);
 		}
 		else {
@@ -146,19 +170,45 @@ public class JSONWebServiceInvokerAction implements JSONWebServiceAction {
 				return JSONFactoryUtil.getNullJSON();
 			}
 
-			JSONSerializer jsonSerializer = createJSONSerializer();
-
-			if (_includes != null) {
-				for (String include : _includes) {
-					jsonSerializer.include(include);
-				}
+			if (!_batchMode) {
+				return _toJSONString(_includesList.get(0), _result);
 			}
 
-			return jsonSerializer.serialize(_result);
+			List<Object> results = (List<Object>)_result;
+
+			if (results.isEmpty()) {
+				return StringPool.OPEN_BRACKET + StringPool.CLOSE_BRACKET;
+			}
+
+			StringBundler sb = new StringBundler((results.size() * 2) + 1);
+
+			sb.append(StringPool.OPEN_BRACKET);
+
+			for (int i = 0; i < results.size(); i++) {
+				if (i > 0) {
+					sb.append(StringPool.COMMA);
+				}
+
+				sb.append(_toJSONString(_includesList.get(i), results.get(i)));
+			}
+
+			sb.append(StringPool.CLOSE_BRACKET);
+
+			return sb.toString();
 		}
 
 		protected JSONSerializer createJSONSerializer() {
 			return JSONFactoryUtil.createJSONSerializer();
+		}
+
+		private String _toJSONString(List<String> includes, Object result) {
+			JSONSerializer jsonSerializer = createJSONSerializer();
+
+			for (String include : includes) {
+				jsonSerializer.include(include);
+			}
+
+			return jsonSerializer.serialize(result);
 		}
 
 		private final Object _result;
@@ -198,10 +248,6 @@ public class JSONWebServiceInvokerAction implements JSONWebServiceAction {
 	}
 
 	private void _addInclude(Statement statement, String name) {
-		if (_includes == null) {
-			_includes = new ArrayList<>();
-		}
-
 		StringBuilder sb = new StringBuilder();
 
 		while (statement._parentStatement != null) {
@@ -470,6 +516,38 @@ public class JSONWebServiceInvokerAction implements JSONWebServiceAction {
 		return whitelistMap;
 	}
 
+	private boolean _isMapEntryPath(int index, String[] names, Object object) {
+		if ((index == names.length) || (object == null)) {
+			return true;
+		}
+
+		List<Object> list = _convertObjectToList(object);
+
+		if (list != null) {
+			for (Object element : list) {
+				if (!_isMapEntryPath(index, names, element)) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		if (object instanceof Map) {
+			Map<?, ?> map = (Map<?, ?>)object;
+
+			for (Object key : map.keySet()) {
+				if (!(key instanceof String)) {
+					return false;
+				}
+			}
+
+			return _isMapEntryPath(index + 1, names, map.get(names[index]));
+		}
+
+		return false;
+	}
+
 	private Statement _parseStatement(
 		Statement parentStatement, String assignment,
 		Map<String, Object> statementBody) {
@@ -670,9 +748,11 @@ public class JSONWebServiceInvokerAction implements JSONWebServiceAction {
 
 	private static final JsonSerializer _jsonSerializer = new JsonSerializer();
 
+	private boolean _batchMode;
 	private final String _command;
 	private final HttpServletRequest _httpServletRequest;
 	private List<String> _includes;
+	private final List<List<String>> _includesList = new ArrayList<>();
 	private final JSONWebServiceActionsManager _jsonWebServiceActionsManager;
 	private final List<Statement> _statements = new ArrayList<>();
 
