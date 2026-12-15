@@ -105,9 +105,10 @@ public class CaptureRestController extends BaseRestController {
 
 				transactionCode = capturesJSONObject.getString("id");
 
-				UriComponents uriComponents = UriComponentsBuilder.fromPath(
-					"/o/c/b9k3paypalwebhooks"
-				).build();
+				UriComponents webhookUriComponents =
+					UriComponentsBuilder.fromPath(
+						"/o/c/b9k3paypalwebhooks"
+					).build();
 
 				post(
 					getHeadlessServerAuthorization(),
@@ -129,7 +130,7 @@ public class CaptureRestController extends BaseRestController {
 						"webhookId",
 						typeSettingsJSONObject.getString("webhookId")
 					).toString(),
-					uriComponents.toUri());
+					webhookUriComponents.toUri());
 			}
 		}
 		catch (Exception exception) {

@@ -15,53 +15,6 @@
 			"accountEntryRestrictedObjectFieldName": "",
 			"active": true,
 			"enableCategorization": true,
-			"externalReferenceCode": "B9K3_PAYPAL_TRANSACTION",
-			"label": {
-				"en_US": "B9K3 PayPal Transaction"
-			},
-			"name": "B9K3PayPalTransaction",
-			"objectFields": [
-				{
-					"DBType": "String",
-					"businessType": "Text",
-					"externalReferenceCode": "TRANSACTION_CODE",
-					"indexed": true,
-					"indexedAsKeyword": false,
-					"indexedLanguageId": "en_US",
-					"label": {
-						"en_US": "Transaction Code"
-					},
-					"localized": false,
-					"name": "transactionCode",
-					"objectFieldSettings": [
-					],
-					"readOnly": "false",
-					"readOnlyConditionExpression": "",
-					"required": false,
-					"state": false,
-					"system": true,
-					"type": "String",
-					"unique": false
-				}
-			],
-			"panelCategoryKey": "",
-			"parameterRequired": false,
-			"pluralLabel": {
-				"en_US": "B9K3 PayPal Transactions"
-			},
-			"portlet": false,
-			"scope": "company",
-			"status": {
-				"code": 0,
-				"label": "approved",
-				"label_i18n": "Approved"
-			}
-		},
-		{
-			"accountEntryRestricted": false,
-			"accountEntryRestrictedObjectFieldName": "",
-			"active": true,
-			"enableCategorization": true,
 			"externalReferenceCode": "B9K3_PAYPAL_WEBHOOK",
 			"label": {
 				"en_US": "B9K3 PayPal Webhook"

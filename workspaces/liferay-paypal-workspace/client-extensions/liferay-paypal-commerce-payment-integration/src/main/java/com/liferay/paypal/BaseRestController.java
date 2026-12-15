@@ -15,6 +15,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -26,6 +27,12 @@ public class BaseRestController
 	extends com.liferay.client.extension.util.spring.boot3.BaseRestController {
 
 	protected String getAuthorization(JSONObject jsonObject) {
+		UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+			getPayPalURL(jsonObject.getString("mode"))
+		).path(
+			"/v1/oauth2/token"
+		).build();
+
 		JSONObject authorizationRequestJSONObject = new JSONObject(
 			post(
 				"grant_type=client_credentials",
@@ -43,12 +50,7 @@ public class BaseRestController
 					HttpHeaders.CONTENT_TYPE,
 					MediaType.APPLICATION_FORM_URLENCODED_VALUE
 				).build(),
-				UriComponentsBuilder.fromUriString(
-					getPayPalURL(jsonObject.getString("mode"))
-				).path(
-					"/v1/oauth2/token"
-				).build(
-				).toUri()));
+				uriComponents.toUri()));
 
 		return authorizationRequestJSONObject.getString("access_token");
 	}

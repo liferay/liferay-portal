@@ -111,15 +111,16 @@ public class NotificationsRestController extends BaseRestController {
 			b9k3PayPalWebhookJSONObject.getString("webhookId"),
 			"\", \"webhook_event\": ", json, "}");
 
+		UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+			getPayPalURL(b9k3PayPalWebhookJSONObject.getString("mode"))
+		).path(
+			"/v1/notifications/verify-webhook-signature"
+		).build();
+
 		JSONObject verifyWebhookSignatureResponseJSONObject = new JSONObject(
 			post(
 				"Bearer " + getAuthorization(b9k3PayPalWebhookJSONObject), body,
-				UriComponentsBuilder.fromUriString(
-					getPayPalURL(b9k3PayPalWebhookJSONObject.getString("mode"))
-				).path(
-					"/v1/notifications/verify-webhook-signature"
-				).build(
-				).toUri()));
+				uriComponents.toUri()));
 
 		return Objects.equals(
 			verifyWebhookSignatureResponseJSONObject.getString(

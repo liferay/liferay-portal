@@ -21,7 +21,6 @@ liferay-paypal-commerce-payment-integration-oahs:
         -   Liferay.Headless.Batch.Engine.everything
         -   Liferay.Headless.Commerce.Admin.Payment.everything
         -   Liferay.Object.Admin.REST.everything
-        -   c_b9k3paypaltransaction.everything
         -   c_b9k3paypalwebhook.everything
     type: oAuthApplicationHeadlessServer
 liferay-paypal-commerce-payment-integration-oaua:
@@ -32,6 +31,5 @@ liferay-paypal-commerce-payment-integration-oaua:
         -   Liferay.Headless.Admin.Workflow.everything
         -   Liferay.Headless.Commerce.Admin.Order.everything
         -   Liferay.Headless.Commerce.Admin.Payment.everything
-        -   c_b9k3paypaltransaction.everything
         -   c_b9k3paypalwebhook.everything
     type: oAuthApplicationUserAgent

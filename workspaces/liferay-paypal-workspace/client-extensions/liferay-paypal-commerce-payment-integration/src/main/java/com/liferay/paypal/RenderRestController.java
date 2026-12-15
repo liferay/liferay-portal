@@ -49,6 +49,11 @@ public class RenderRestController extends BaseRestController {
 
 		long orderId = jsonObject.getLong("orderId");
 
+		UriComponents paymentURLUriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-delivery-cart/v1.0/carts/" + orderId +
+				"/payment-url"
+		).build();
+
 		sb.append(
 			get(
 				HashMapBuilder.put(
@@ -56,11 +61,7 @@ public class RenderRestController extends BaseRestController {
 				).put(
 					HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue()
 				).build(),
-				UriComponentsBuilder.fromPath(
-					"/o/headless-commerce-delivery-cart/v1.0/carts/" + orderId +
-						"/payment-url"
-				).build(
-				).toUri()));
+				paymentURLUriComponents.toUri()));
 
 		if (jsonObject.has("callbackURL")) {
 			sb.append("&callbackURL=");
@@ -76,14 +77,15 @@ public class RenderRestController extends BaseRestController {
 			if (StringUtils.isNotBlank(
 					_getPaymentEntryId(jwt, orderId, transactionCode))) {
 
-				UriComponents uriComponents = UriComponentsBuilder.fromPath(
-					"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
-						transactionCode
-				).build();
+				UriComponents webhookUriComponents =
+					UriComponentsBuilder.fromPath(
+						"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
+							transactionCode
+					).build();
 
 				delete(
 					getHeadlessServerAuthorization(), StringPool.BLANK,
-					uriComponents.toUri());
+					webhookUriComponents.toUri());
 			}
 		}
 
@@ -115,15 +117,14 @@ public class RenderRestController extends BaseRestController {
 	private String _getPaymentEntryId(
 		Jwt jwt, long orderId, String transactionCode) {
 
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-payment/v1.0/payments/"
+		).queryParam(
+			"filter", "relatedItemId eq " + orderId
+		).build();
+
 		JSONObject paymentsJSONObject = new JSONObject(
-			get(
-				"Bearer " + jwt.getTokenValue(),
-				UriComponentsBuilder.fromPath(
-					"/o/headless-commerce-admin-payment/v1.0/payments/"
-				).queryParam(
-					"filter", "relatedItemId eq " + orderId
-				).build(
-				).toUri()));
+			get("Bearer " + jwt.getTokenValue(), uriComponents.toUri()));
 
 		JSONArray itemsJSONArray = paymentsJSONObject.getJSONArray("items");
 
