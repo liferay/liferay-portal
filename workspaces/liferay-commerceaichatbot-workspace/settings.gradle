@@ -18,6 +18,14 @@ buildscript {
 
 apply plugin: "com.liferay.workspace"
 
+gradle.rootProject {
+	afterEvaluate {
+		setUpYarn {
+			excludes "playwright-custom", "playwright-liferay"
+		}
+	}
+}
+
 apply from: "tests-common.gradle"
 
 if (providers.gradleProperty("liferay.workspace.use.test.boms").map(Boolean::parseBoolean).getOrElse(false)) {

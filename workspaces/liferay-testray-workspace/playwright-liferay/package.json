@@ -1,0 +1,19 @@
+{
+	"devDependencies": {
+		"@playwright/test": "1.63.0",
+		"@types/node": "24.19.2",
+		"dotenv": "16.6.1",
+		"typescript": "5.7.2"
+	},
+	"name": "@liferay/playwright-liferay",
+	"private": true,
+	"scripts": {
+		"install-browsers": "browsers=$(NODE_PATH=$PWD/node_modules playwright test --list --pass-with-no-tests --reporter=./browsersReporter.ts) && playwright install ${browsers}",
+		"postinstall": "./install_custom.sh",
+		"start": "./start.sh",
+		"stop": "./stop.sh",
+		"test": "NODE_PATH=$PWD/node_modules playwright test",
+		"typecheck": "tsc"
+	},
+	"version": "0.0.0"
+}
