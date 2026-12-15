@@ -581,6 +581,8 @@ test(
 
 		await checkbox.click();
 
+		await permissionsModal.getByTestId('row-checkbox-User_UPDATE').click();
+
 		await expect(checkbox).not.toBeChecked();
 	}
 );
