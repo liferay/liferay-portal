@@ -11,6 +11,7 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
@@ -25,6 +26,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.Inject;
@@ -52,7 +54,7 @@ public class JournalArticleAbstractInfoItemRendererTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	@TestInfo("LPD-119574")
+	@TestInfo({"LPD-119574", "LPD-119813"})
 	public void testRender() throws Exception {
 		_group = GroupTestUtil.addGroup();
 
@@ -66,6 +68,16 @@ public class JournalArticleAbstractInfoItemRendererTest {
 			RandomTestUtil.randomString(), LocaleUtil.getSiteDefault(), false,
 			true,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		String smallImageURL = "\"')><b>" + RandomTestUtil.randomString();
+
+		journalArticle.setSmallImage(true);
+		journalArticle.setSmallImageSource(
+			JournalArticleConstants.SMALL_IMAGE_SOURCE_URL);
+		journalArticle.setSmallImageURL(smallImageURL);
+
+		journalArticle = _journalArticleLocalService.updateJournalArticle(
+			journalArticle);
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
@@ -110,6 +122,9 @@ public class JournalArticleAbstractInfoItemRendererTest {
 
 		Assert.assertTrue(html.contains("&lt;b&gt;" + description));
 		Assert.assertFalse(html.contains("<b>" + description));
+
+		Assert.assertTrue(html.contains(HtmlUtil.escapeCSS(smallImageURL)));
+		Assert.assertFalse(html.contains(smallImageURL));
 	}
 
 	@Inject(
@@ -119,6 +134,9 @@ public class JournalArticleAbstractInfoItemRendererTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private JournalArticleLocalService _journalArticleLocalService;
 
 	@Inject
 	private LayoutServiceContextHelper _layoutServiceContextHelper;
