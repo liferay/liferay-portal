@@ -5,17 +5,11 @@
 
 package com.liferay.product.navigation.user.personal.bar.web.internal.portlet;
 
-import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.product.navigation.personal.menu.configuration.PersonalMenuConfiguration;
-import com.liferay.product.navigation.personal.menu.configuration.PersonalMenuConfigurationRegistry;
 import com.liferay.product.navigation.user.personal.bar.web.internal.constants.ProductNavigationUserPersonalBarPortletKeys;
-import com.liferay.product.navigation.user.personal.bar.web.internal.constants.ProductNavigationUserPersonalBarWebKeys;
 import com.liferay.site.manager.RecentGroupManager;
 
 import jakarta.portlet.Portlet;
@@ -63,21 +57,6 @@ public class ProductNavigationUserPersonalBarPortlet extends MVCPortlet {
 		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		User user = themeDisplay.getUser();
-
-		PersonalMenuConfiguration personalMenuConfiguration =
-			_personalMenuConfigurationRegistry.
-				getCompanyPersonalMenuConfiguration(
-					themeDisplay.getCompanyId());
-
-		if (personalMenuConfiguration.showNotificationBadgeInPersonalMenu() &&
-			!user.isGuestUser()) {
-
-			renderRequest.setAttribute(
-				ProductNavigationUserPersonalBarWebKeys.NOTIFICATIONS_COUNT,
-				_getNotificationsCount(themeDisplay));
-		}
-
 		_recentGroupManager.addRecentGroup(
 			_portal.getHttpServletRequest(renderRequest),
 			themeDisplay.getScopeGroupId());
@@ -85,29 +64,10 @@ public class ProductNavigationUserPersonalBarPortlet extends MVCPortlet {
 		super.doDispatch(renderRequest, renderResponse);
 	}
 
-	private int _getNotificationsCount(ThemeDisplay themeDisplay) {
-		if (_userNotificationEventLocalService == null) {
-			return 0;
-		}
-
-		return _userNotificationEventLocalService.
-			getUserNotificationEventsCount(
-				themeDisplay.getUserId(),
-				UserNotificationDeliveryConstants.TYPE_WEBSITE, true, false);
-	}
-
-	@Reference
-	private PersonalMenuConfigurationRegistry
-		_personalMenuConfigurationRegistry;
-
 	@Reference
 	private Portal _portal;
 
 	@Reference
 	private RecentGroupManager _recentGroupManager;
-
-	@Reference
-	private UserNotificationEventLocalService
-		_userNotificationEventLocalService;
 
 }

@@ -8,8 +8,6 @@ package com.liferay.product.navigation.personal.menu.web.internal.control.menu;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
-import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.control.menu.BaseJSPProductNavigationControlMenuEntry;
@@ -17,13 +15,9 @@ import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuE
 import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuCategoryKeys;
 import com.liferay.product.navigation.personal.menu.configuration.PersonalMenuConfiguration;
 import com.liferay.product.navigation.personal.menu.configuration.PersonalMenuConfigurationRegistry;
-import com.liferay.product.navigation.personal.menu.web.internal.constants.PersonalMenuWebKeys;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -45,39 +39,6 @@ public class PersonalMenuProductNavigationControlMenuEntry
 	@Override
 	public String getIconJspPath() {
 		return "/control_menu/personal_menu_icon.jsp";
-	}
-
-	@Override
-	public boolean includeIcon(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		User user = themeDisplay.getUser();
-
-		PersonalMenuConfiguration personalMenuConfiguration =
-			_personalMenuConfigurationRegistry.
-				getCompanyPersonalMenuConfiguration(
-					themeDisplay.getCompanyId());
-
-		if (personalMenuConfiguration.showNotificationBadgeInPersonalMenu() &&
-			!user.isGuestUser() &&
-			(_userNotificationEventLocalService != null)) {
-
-			httpServletRequest.setAttribute(
-				PersonalMenuWebKeys.NOTIFICATIONS_COUNT,
-				_userNotificationEventLocalService.
-					getUserNotificationEventsCount(
-						themeDisplay.getUserId(),
-						UserNotificationDeliveryConstants.TYPE_WEBSITE, true,
-						false));
-		}
-
-		return super.includeIcon(httpServletRequest, httpServletResponse);
 	}
 
 	@Override
@@ -125,9 +86,5 @@ public class PersonalMenuProductNavigationControlMenuEntry
 		target = "(osgi.web.symbolicname=com.liferay.product.navigation.personal.menu.web)"
 	)
 	private ServletContext _servletContext;
-
-	@Reference
-	private UserNotificationEventLocalService
-		_userNotificationEventLocalService;
 
 }

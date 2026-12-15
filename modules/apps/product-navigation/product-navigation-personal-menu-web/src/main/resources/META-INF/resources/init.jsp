@@ -15,12 +15,7 @@ taglib uri="http://liferay.com/tld/theme" prefix="liferay-theme" %>
 
 <%@ page import="com.liferay.petra.string.StringPool" %><%@
 page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
-page import="com.liferay.portal.kernel.model.UserNotificationEvent" %><%@
-page import="com.liferay.portal.kernel.portlet.PortletProvider" %><%@
-page import="com.liferay.portal.kernel.portlet.PortletProviderUtil" %><%@
-page import="com.liferay.portal.kernel.util.GetterUtil" %><%@
-page import="com.liferay.product.navigation.personal.menu.util.PersonalApplicationURLUtil" %><%@
-page import="com.liferay.product.navigation.personal.menu.web.internal.constants.PersonalMenuWebKeys" %>
+page import="com.liferay.product.navigation.personal.menu.display.context.PersonalMenuDisplayContext" %>
 
 <liferay-theme:defineObjects />
 

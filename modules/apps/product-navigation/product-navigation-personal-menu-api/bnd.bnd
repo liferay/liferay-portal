@@ -5,4 +5,5 @@ Export-Package:\
 	com.liferay.product.navigation.personal.menu,\
 	com.liferay.product.navigation.personal.menu.configuration,\
 	com.liferay.product.navigation.personal.menu.constants,\
+	com.liferay.product.navigation.personal.menu.display.context,\
 	com.liferay.product.navigation.personal.menu.util

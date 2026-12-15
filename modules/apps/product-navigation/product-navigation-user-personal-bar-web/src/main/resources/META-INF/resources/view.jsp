@@ -16,15 +16,15 @@
 			/>
 
 			<%
-			int notificationsCount = GetterUtil.getInteger(request.getAttribute(ProductNavigationUserPersonalBarWebKeys.NOTIFICATIONS_COUNT));
+			PersonalMenuDisplayContext personalMenuDisplayContext = new PersonalMenuDisplayContext(request);
+
+			int notificationsCount = personalMenuDisplayContext.getNotificationsCount();
 			%>
 
 			<c:if test="<%= notificationsCount > 0 %>">
 
 				<%
-				String notificaitonsPortletId = PortletProviderUtil.getPortletId(UserNotificationEvent.class.getName(), PortletProvider.Action.VIEW);
-
-				String notificationsURL = PersonalApplicationURLUtil.getPersonalApplicationURL(request, notificaitonsPortletId);
+				String notificationsURL = personalMenuDisplayContext.getNotificationsURL();
 				%>
 
 				<a aria-label="<%= notificationsCount + StringPool.SPACE + LanguageUtil.get(request, "new-notification") %>" class="panel-notifications-count" data-qa-id="notificationsCount" href="<%= (notificationsURL != null) ? notificationsURL : null %>" title="<%= notificationsCount + StringPool.SPACE + LanguageUtil.get(request, "new-notification") %>">
