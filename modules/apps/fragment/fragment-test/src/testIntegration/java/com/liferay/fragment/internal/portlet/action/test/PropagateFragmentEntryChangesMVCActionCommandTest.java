@@ -212,12 +212,13 @@ public class PropagateFragmentEntryChangesMVCActionCommandTest {
 		FragmentCollection fragmentCollection =
 			FragmentTestUtil.addFragmentCollection(
 				fragmentCollectionGroup.getGroupId());
-		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
-			group, RandomTestUtil.randomString(),
-			WorkflowConstants.STATUS_APPROVED);
 
 		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
 			fragmentCollection.getFragmentCollectionId());
+
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			group, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
 
 		FragmentEntryLink fragmentEntryLink =
 			_fragmentEntryLinkLocalService.addFragmentEntryLink(
