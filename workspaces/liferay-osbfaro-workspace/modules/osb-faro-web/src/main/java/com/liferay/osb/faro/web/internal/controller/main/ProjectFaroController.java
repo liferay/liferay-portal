@@ -836,6 +836,16 @@ public class ProjectFaroController extends BaseFaroController {
 				timeZoneId)
 		throws Exception {
 
+		if ((!Validator.isBlank(corpProjectName) ||
+			 !Validator.isBlank(corpProjectUuid) ||
+			 !Validator.isBlank(salesforceAccountId)) &&
+			!isOmniadmin()) {
+
+			throw new FaroException(
+				"You do not have the required permissions",
+				Response.Status.FORBIDDEN);
+		}
+
 		FaroProject faroProject =
 			faroProjectLocalService.getFaroProjectByGroupId(groupId);
 
