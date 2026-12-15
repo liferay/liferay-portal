@@ -7,6 +7,7 @@ package com.liferay.portal.workflow.metrics.service.internal.sla.task.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -14,7 +15,7 @@ import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.Time;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
+import com.liferay.portal.kernel.workflow.WorkflowThreadLocal;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
@@ -27,7 +28,6 @@ import com.liferay.portal.workflow.metrics.sla.task.WorkflowMetricsSLATaskResult
 
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -48,7 +48,14 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 		WorkflowMetricsSLADefinition workflowMetricsSLADefinition2 =
 			_addWorkflowMetricsSLADefinition(Time.SECOND);
 
-		KaleoInstance kaleoInstance = getKaleoInstance(addBlogsEntry());
+		KaleoInstance kaleoInstance = null;
+
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
+
+			kaleoInstance = getKaleoInstance(addBlogsEntry());
+		}
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext();
@@ -68,48 +75,40 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 		UnsafeRunnable<Exception> jobExecutorUnsafeRunnable =
 			_schedulerJobConfiguration.getJobExecutorUnsafeRunnable();
 
-		jobExecutorUnsafeRunnable.run();
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
 
-		IdempotentRetryAssert.retryAssert(
-			10, TimeUnit.SECONDS,
-			() -> {
-				List<WorkflowMetricsSLATaskResult>
-					workflowMetricsSLATaskResults =
-						_workflowMetricsSLATaskResultProvider.
-							getWorkflowMetricsSLATaskResults(
-								kaleoTaskInstanceToken.
-									getKaleoTaskInstanceTokenId());
+			jobExecutorUnsafeRunnable.run();
+		}
 
-				WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult =
-					workflowMetricsSLATaskResults.get(0);
+		List<WorkflowMetricsSLATaskResult> workflowMetricsSLATaskResults =
+			_workflowMetricsSLATaskResultProvider.
+				getWorkflowMetricsSLATaskResults(
+					kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId());
 
-				Assert.assertTrue(workflowMetricsSLATaskResult.isBreached());
-				Assert.assertEquals(
-					workflowMetricsSLADefinition2.
-						getWorkflowMetricsSLADefinitionId(),
-					workflowMetricsSLATaskResult.getSLADefinitionId());
+		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult =
+			workflowMetricsSLATaskResults.get(0);
 
-				Date overdueDate =
-					workflowMetricsSLATaskResult.getOverdueDate();
+		Assert.assertTrue(workflowMetricsSLATaskResult.isBreached());
+		Assert.assertEquals(
+			workflowMetricsSLADefinition2.getWorkflowMetricsSLADefinitionId(),
+			workflowMetricsSLATaskResult.getSLADefinitionId());
 
-				workflowMetricsSLATaskResult =
-					workflowMetricsSLATaskResults.get(1);
+		Date overdueDate = workflowMetricsSLATaskResult.getOverdueDate();
 
-				Assert.assertFalse(workflowMetricsSLATaskResult.isBreached());
-				Assert.assertTrue(
-					overdueDate.before(
-						workflowMetricsSLATaskResult.getOverdueDate()));
-				Assert.assertEquals(
-					workflowMetricsSLADefinition1.
-						getWorkflowMetricsSLADefinitionId(),
-					workflowMetricsSLATaskResult.getSLADefinitionId());
+		workflowMetricsSLATaskResult = workflowMetricsSLATaskResults.get(1);
 
-				Assert.assertEquals(
-					workflowMetricsSLATaskResults.toString(), 2,
-					workflowMetricsSLATaskResults.size());
+		Assert.assertFalse(workflowMetricsSLATaskResult.isBreached());
+		Assert.assertTrue(
+			overdueDate.before(workflowMetricsSLATaskResult.getOverdueDate()));
+		Assert.assertEquals(
+			workflowMetricsSLADefinition1.getWorkflowMetricsSLADefinitionId(),
+			workflowMetricsSLATaskResult.getSLADefinitionId());
 
-				return null;
-			});
+		Assert.assertEquals(
+			workflowMetricsSLATaskResults.toString(), 2,
+			workflowMetricsSLATaskResults.size());
 	}
 
 	@Test
@@ -121,7 +120,14 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 		WorkflowMetricsSLADefinition workflowMetricsSLADefinition2 =
 			_addWorkflowMetricsSLADefinition(Time.DAY);
 
-		KaleoInstance kaleoInstance = getKaleoInstance(addBlogsEntry());
+		KaleoInstance kaleoInstance = null;
+
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
+
+			kaleoInstance = getKaleoInstance(addBlogsEntry());
+		}
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext();
@@ -136,62 +142,55 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 		KaleoTaskInstanceToken kaleoTaskInstanceToken =
 			kaleoTaskInstanceTokens.get(0);
 
-		completeKaleoTaskInstanceToken(kaleoInstance);
-		completeKaleoInstanceToken(kaleoInstance);
-		completeKaleoInstance(kaleoInstance);
-
 		UnsafeRunnable<Exception> jobExecutorUnsafeRunnable =
 			_schedulerJobConfiguration.getJobExecutorUnsafeRunnable();
 
-		jobExecutorUnsafeRunnable.run();
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
 
-		IdempotentRetryAssert.retryAssert(
-			10, TimeUnit.SECONDS,
-			() -> {
-				List<WorkflowMetricsSLATaskResult>
-					workflowMetricsSLATaskResults =
-						_workflowMetricsSLATaskResultProvider.
-							getWorkflowMetricsSLATaskResults(
-								kaleoTaskInstanceToken.
-									getKaleoTaskInstanceTokenId());
+			completeKaleoTaskInstanceToken(kaleoInstance);
+			completeKaleoInstanceToken(kaleoInstance);
+			completeKaleoInstance(kaleoInstance);
 
-				Assert.assertEquals(
-					workflowMetricsSLATaskResults.toString(), 2,
-					workflowMetricsSLATaskResults.size());
+			jobExecutorUnsafeRunnable.run();
+		}
 
-				return null;
-			});
+		List<WorkflowMetricsSLATaskResult> workflowMetricsSLATaskResults =
+			_workflowMetricsSLATaskResultProvider.
+				getWorkflowMetricsSLATaskResults(
+					kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId());
 
-		_workflowMetricsSLADefinitionLocalService.
-			deactivateWorkflowMetricsSLADefinition(
-				workflowMetricsSLADefinition1.
-					getWorkflowMetricsSLADefinitionId(),
-				ServiceContextTestUtil.getServiceContext());
+		Assert.assertEquals(
+			workflowMetricsSLATaskResults.toString(), 2,
+			workflowMetricsSLATaskResults.size());
 
-		IdempotentRetryAssert.retryAssert(
-			10, TimeUnit.SECONDS,
-			() -> {
-				List<WorkflowMetricsSLATaskResult>
-					workflowMetricsSLATaskResults =
-						_workflowMetricsSLATaskResultProvider.
-							getWorkflowMetricsSLATaskResults(
-								kaleoTaskInstanceToken.
-									getKaleoTaskInstanceTokenId());
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
 
-				WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult =
-					workflowMetricsSLATaskResults.get(0);
-
-				Assert.assertEquals(
-					workflowMetricsSLADefinition2.
+			_workflowMetricsSLADefinitionLocalService.
+				deactivateWorkflowMetricsSLADefinition(
+					workflowMetricsSLADefinition1.
 						getWorkflowMetricsSLADefinitionId(),
-					workflowMetricsSLATaskResult.getSLADefinitionId());
+					ServiceContextTestUtil.getServiceContext());
+		}
 
-				Assert.assertEquals(
-					workflowMetricsSLATaskResults.toString(), 1,
-					workflowMetricsSLATaskResults.size());
+		workflowMetricsSLATaskResults =
+			_workflowMetricsSLATaskResultProvider.
+				getWorkflowMetricsSLATaskResults(
+					kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId());
 
-				return null;
-			});
+		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult =
+			workflowMetricsSLATaskResults.get(0);
+
+		Assert.assertEquals(
+			workflowMetricsSLADefinition2.getWorkflowMetricsSLADefinitionId(),
+			workflowMetricsSLATaskResult.getSLADefinitionId());
+
+		Assert.assertEquals(
+			workflowMetricsSLATaskResults.toString(), 1,
+			workflowMetricsSLATaskResults.size());
 	}
 
 	private WorkflowMetricsSLADefinition _addWorkflowMetricsSLADefinition(
