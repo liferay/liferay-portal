@@ -14,6 +14,7 @@ import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.exception.DuplicateFolderExternalReferenceCodeException;
 import com.liferay.journal.exception.InvalidDDMStructureException;
+import com.liferay.journal.exception.NoSuchFolderException;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalArticleLocalService;
@@ -23,6 +24,7 @@ import com.liferay.journal.service.JournalFolderService;
 import com.liferay.journal.test.util.JournalFolderFixture;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -38,6 +40,7 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -183,6 +186,65 @@ public class JournalFolderServiceTest {
 				RESTRICTION_TYPE_DDM_STRUCTURES_AND_WORKFLOW);
 
 		Assert.assertTrue(ddmStructures.toString(), ddmStructures.isEmpty());
+	}
+
+	@Test
+	public void testAddFolder() throws Exception {
+		long parentFolderId = RandomTestUtil.randomLong();
+
+		AssertUtils.assertFailure(
+			NoSuchFolderException.class,
+			"No JournalFolder exists with the primary key " + parentFolderId,
+			() -> _journalFolderService.addFolder(
+				RandomTestUtil.randomString(), _group.getGroupId(),
+				parentFolderId, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+
+		JournalFolder parentJournalFolder = _journalFolderFixture.addFolder(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString());
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+		User user = UserTestUtil.addUser();
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), JournalFolder.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(parentJournalFolder.getFolderId()), role.getRoleId(),
+			new String[] {ActionKeys.ADD_SUBFOLDER});
+
+		_userLocalService.addRoleUser(role.getRoleId(), user.getUserId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			AssertUtils.assertFailure(
+				NoSuchFolderException.class,
+				StringBundler.concat(
+					"No JournalFolder exists with the primary key ",
+					parentJournalFolder.getFolderId(), " in group ",
+					TestPropsValues.getGroupId()),
+				() -> _journalFolderService.addFolder(
+					RandomTestUtil.randomString(), TestPropsValues.getGroupId(),
+					parentJournalFolder.getFolderId(),
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(),
+					ServiceContextTestUtil.getServiceContext(
+						TestPropsValues.getGroupId(), user.getUserId())));
+
+			JournalFolder journalFolder = _journalFolderService.addFolder(
+				RandomTestUtil.randomString(), _group.getGroupId(),
+				parentJournalFolder.getFolderId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), user.getUserId()));
+
+			Assert.assertEquals(
+				parentJournalFolder.getFolderId(),
+				journalFolder.getParentFolderId());
+		}
 	}
 
 	@Test
