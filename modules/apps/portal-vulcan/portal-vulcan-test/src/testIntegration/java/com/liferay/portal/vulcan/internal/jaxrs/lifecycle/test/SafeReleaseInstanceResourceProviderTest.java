@@ -155,6 +155,14 @@ public class SafeReleaseInstanceResourceProviderTest {
 			HTTPTestUtil.invokeToHttpCode(
 				StringPool.BLANK, "test-vulcan/test/0", Http.Method.GET));
 
+		// OpenAPI
+
+		Assert.assertEquals(
+			200,
+			HTTPTestUtil.invokeToHttpCode(
+				StringPool.BLANK, "headless-delivery/v1.0/openapi.json",
+				Http.Method.GET));
+
 		// Server-Sent Events
 
 		Assert.assertEquals(
