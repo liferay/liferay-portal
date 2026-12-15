@@ -59,25 +59,8 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 			return;
 		}
 
-		List<String> names = getNames(
-			detailAST.findFirstToken(TokenTypes.ELIST), true);
-
-		names.add(variableName);
-
-		for (DetailAST childDetailAST :
-				getAllChildTokens(
-					grandparentDetailAST, false, TokenTypes.VARIABLE_DEF)) {
-
-			List<String> childNames = getNames(childDetailAST, true);
-
-			if (!childNames.contains(variableName)) {
-				continue;
-			}
-
-			names.add(getName(childDetailAST));
-		}
-
-		ListUtil.distinct(names);
+		List<String> dependentNames = _getDependentNames(
+			detailAST, grandparentDetailAST, variableName);
 
 		DetailAST firstSetCallDetailAST = null;
 		DetailAST previousSiblingDetailAST = parentDetailAST;
@@ -99,7 +82,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousSiblingDetailAST, variableName);
 
 			if (previousMethodCallDetailAST == null) {
-				if (!_containsName(previousSiblingDetailAST, names)) {
+				if (!_containsName(previousSiblingDetailAST, dependentNames)) {
 					continue;
 				}
 
@@ -166,6 +149,33 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		}
 
 		return false;
+	}
+
+	private List<String> _getDependentNames(
+		DetailAST methodCallDetailAST, DetailAST slistDetailAST,
+		String variableName) {
+
+		List<String> dependentNames = getNames(
+			methodCallDetailAST.findFirstToken(TokenTypes.ELIST), true);
+
+		dependentNames.add(variableName);
+
+		for (DetailAST variableDefinitionDetailAST :
+				getAllChildTokens(
+					slistDetailAST, false, TokenTypes.VARIABLE_DEF)) {
+
+			List<String> names = getNames(variableDefinitionDetailAST, true);
+
+			if (!names.contains(variableName)) {
+				continue;
+			}
+
+			dependentNames.add(getName(variableDefinitionDetailAST));
+		}
+
+		ListUtil.distinct(dependentNames);
+
+		return dependentNames;
 	}
 
 	private DetailAST _getMethodCallDetailAST(
