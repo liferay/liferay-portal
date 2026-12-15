@@ -14,6 +14,7 @@ import com.liferay.osb.faro.rest.internal.dto.v1_0.util.FaroPaginationUtil;
 import com.liferay.osb.faro.rest.resource.v1_0.InterestResource;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.portal.kernel.search.Sort;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -61,6 +62,10 @@ public class InterestResourceImpl extends BaseInterestResourceImpl {
 	}
 
 	private List<OrderByField> _toOrderByFields(Sort[] sorts) {
+		if (ArrayUtil.isEmpty(sorts)) {
+			return null;
+		}
+
 		return transform(
 			FaroPaginationUtil.toOrderByFields(sorts),
 			orderByField -> new OrderByField(
