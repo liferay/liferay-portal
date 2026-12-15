@@ -200,7 +200,7 @@ describe('ProductMenuSidebar', () => {
 			advanceTimers: jest.advanceTimersByTime,
 		});
 
-		await user.click(screen.getByLabelText('unpin-product-menu'));
+		await user.click(screen.getByLabelText('close-menu'));
 
 		await waitFor(() =>
 			expect(document.body).toHaveClass(

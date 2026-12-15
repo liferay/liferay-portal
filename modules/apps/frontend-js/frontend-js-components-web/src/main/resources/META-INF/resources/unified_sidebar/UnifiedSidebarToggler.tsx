@@ -32,8 +32,8 @@ function UnifiedSidebarTogglerContent({
 	peek,
 }: UnifiedSidebarTogglerContentProps) {
 	const label = open
-		? Liferay.Language.get('unpin-product-menu')
-		: Liferay.Language.get('pin-product-menu');
+		? Liferay.Language.get('close-menu')
+		: Liferay.Language.get('pin-menu');
 
 	const buttonRef = useRef<HTMLButtonElement>(null);
 

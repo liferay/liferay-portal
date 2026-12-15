@@ -169,7 +169,7 @@ export class CommerceLayoutsPage {
 				page.getByRole('button', {
 					exact: true,
 					expanded: true,
-					name: 'Unpin Product Menu',
+					name: 'Close Menu',
 				})
 			);
 		this.configureMenuItem = page.getByRole('menuitem', {
@@ -300,7 +300,7 @@ export class CommerceLayoutsPage {
 					.getByRole('button', {
 						exact: true,
 						expanded: false,
-						name: 'Pin Product Menu',
+						name: 'Pin Menu',
 					})
 					.and(page.locator('[data-qa-id="sideNavigationToggler"]'))
 			);

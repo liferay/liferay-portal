@@ -160,7 +160,7 @@ describe('CMSSidebar', () => {
 
 		expect(getTrigger()).not.toBeVisible();
 
-		await userEvent.click(screen.getByLabelText('unpin-product-menu'));
+		await userEvent.click(screen.getByLabelText('close-menu'));
 
 		expect(getTrigger()).toBeVisible();
 	});
@@ -168,7 +168,7 @@ describe('CMSSidebar', () => {
 	it('moves the focus to the page bar trigger when unpinned from the header', async () => {
 		renderComponent();
 
-		const headerToggle = screen.getByLabelText('unpin-product-menu');
+		const headerToggle = screen.getByLabelText('close-menu');
 
 		headerToggle.focus();
 
@@ -246,7 +246,7 @@ describe('CMSSidebar', () => {
 		await userEvent.hover(getTrigger());
 
 		expect(
-			screen.getByLabelText('pin-product-menu').querySelector('img')
+			screen.getByLabelText('pin-menu').querySelector('img')
 		).toHaveAttribute(
 			'src',
 			`${Liferay.ThemeDisplay.getPathThemeImages()}/product_icons/cms_sm.svg`

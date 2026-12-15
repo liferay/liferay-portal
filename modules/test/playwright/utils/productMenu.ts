@@ -48,7 +48,7 @@ export async function openProductMenu(page: Page) {
 		.or(getSidebarToggler(page));
 	const pinButton = page.getByRole('button', {
 		exact: true,
-		name: 'Pin Product Menu',
+		name: 'Pin Menu',
 	});
 
 	await expect(async () => {
@@ -86,7 +86,7 @@ export async function closeProductMenu(page: Page) {
 		page.getByRole('button', {
 			exact: true,
 			expanded: true,
-			name: 'Unpin Product Menu',
+			name: 'Close Menu',
 		})
 	);
 

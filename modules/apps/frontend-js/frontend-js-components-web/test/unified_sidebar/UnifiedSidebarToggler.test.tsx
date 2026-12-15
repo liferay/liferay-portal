@@ -109,9 +109,9 @@ describe('UnifiedSidebarToggler', () => {
 	});
 
 	it.each([
-		['closed', 'pin-product-menu', 'false'],
-		['peek', 'pin-product-menu', 'false'],
-		['pinned', 'unpin-product-menu', 'true'],
+		['closed', 'pin-menu', 'false'],
+		['peek', 'pin-menu', 'false'],
+		['pinned', 'close-menu', 'true'],
 	] as const)(
 		'labels the %s state as %s and expands it as %s',
 		(state, label, expanded) => {

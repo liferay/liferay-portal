@@ -72,7 +72,7 @@ describe('UnifiedSidebar', () => {
 
 			expect(panel).not.toHaveClass('c-slideout-show');
 
-			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
 
 			expect(panel.closest('.c-slideout')).not.toHaveClass(
 				'c-slideout-push'
@@ -90,7 +90,7 @@ describe('UnifiedSidebar', () => {
 
 			const panel = screen.getByTestId('unified-sidebar');
 
-			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
 
 			expect(panel).toHaveClass('c-slideout-show');
 
@@ -108,7 +108,7 @@ describe('UnifiedSidebar', () => {
 
 			renderWithToggler({onOpenChange});
 
-			const toggler = screen.getByLabelText('pin-product-menu');
+			const toggler = screen.getByLabelText('pin-menu');
 
 			await userEvent.hover(toggler);
 
@@ -130,7 +130,7 @@ describe('UnifiedSidebar', () => {
 
 			const panel = screen.getByTestId('unified-sidebar');
 
-			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
 
 			expect(panel).toHaveClass('c-slideout-show');
 
@@ -149,7 +149,7 @@ describe('UnifiedSidebar', () => {
 			render(<UnifiedSidebar {...DEFAULT_PROPS} open />);
 
 			expect(
-				screen.queryByLabelText('unpin-product-menu')
+				screen.queryByLabelText('close-menu')
 			).not.toBeInTheDocument();
 		});
 
@@ -197,7 +197,7 @@ describe('UnifiedSidebar', () => {
 
 			renderWithToggler({onOpenChange, open: true});
 
-			const toggler = screen.getByLabelText('unpin-product-menu');
+			const toggler = screen.getByLabelText('close-menu');
 
 			expect(toggler).toHaveAttribute('aria-expanded', 'true');
 
