@@ -5,17 +5,20 @@
 
 package com.liferay.commerce.subscription.web.internal.portlet.action;
 
+import com.liferay.commerce.configuration.CommerceSubscriptionConfiguration;
 import com.liferay.commerce.constants.CommerceActionKeys;
 import com.liferay.commerce.constants.CommerceConstants;
+import com.liferay.commerce.constants.CommerceSubscriptionEntryConstants;
 import com.liferay.commerce.exception.CommerceSubscriptionEntrySubscriptionStatusException;
 import com.liferay.commerce.exception.CommerceSubscriptionTypeException;
 import com.liferay.commerce.exception.NoSuchSubscriptionEntryException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
+import com.liferay.commerce.payment.engine.CommerceSubscriptionEngine;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
-import com.liferay.commerce.subscription.CommerceSubscriptionEntryActionHelper;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -63,22 +66,16 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 						actionRequest, "commerceSubscriptionEntryId"));
 
 			if (cmd.equals("activate")) {
-				_commerceSubscriptionEntryActionHelper.
-					activateCommerceSubscriptionEntry(
-						commerceSubscriptionEntry.
-							getCommerceSubscriptionEntryId());
+				_activateCommerceSubscriptionEntry(
+					commerceSubscriptionEntry.getCommerceSubscriptionEntryId());
 			}
 			else if (cmd.equals("cancel")) {
-				_commerceSubscriptionEntryActionHelper.
-					cancelCommerceSubscriptionEntry(
-						commerceSubscriptionEntry.
-							getCommerceSubscriptionEntryId());
+				_cancelCommerceSubscriptionEntry(
+					commerceSubscriptionEntry.getCommerceSubscriptionEntryId());
 			}
 			else if (cmd.equals("suspend")) {
-				_commerceSubscriptionEntryActionHelper.
-					suspendCommerceSubscriptionEntry(
-						commerceSubscriptionEntry.
-							getCommerceSubscriptionEntryId());
+				_suspendCommerceSubscriptionEntry(
+					commerceSubscriptionEntry.getCommerceSubscriptionEntryId());
 			}
 		}
 		catch (Exception exception) {
@@ -105,6 +102,40 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 			else {
 				throw exception;
 			}
+		}
+	}
+
+	private void _activateCommerceSubscriptionEntry(
+			long commerceSubscriptionEntryId)
+		throws Exception {
+
+		CommerceSubscriptionEntry commerceSubscriptionEntry =
+			_commerceSubscriptionEntryLocalService.getCommerceSubscriptionEntry(
+				commerceSubscriptionEntryId);
+
+		if (CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_SUSPENDED !=
+				commerceSubscriptionEntry.getSubscriptionStatus()) {
+
+			return;
+		}
+
+		_commerceSubscriptionEngine.activateRecurringPayment(
+			commerceSubscriptionEntryId);
+	}
+
+	private void _cancelCommerceSubscriptionEntry(
+			long commerceSubscriptionEntryId)
+		throws Exception {
+
+		CommerceSubscriptionConfiguration commerceSubscriptionConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				CommerceSubscriptionConfiguration.class);
+
+		if (commerceSubscriptionConfiguration.
+				subscriptionCancellationAllowed()) {
+
+			_commerceSubscriptionEngine.cancelRecurringPayment(
+				commerceSubscriptionEntryId);
 		}
 	}
 
@@ -154,6 +185,20 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 			commerceOrderItem.getCommerceOrderId(), ActionKeys.UPDATE);
 	}
 
+	private void _suspendCommerceSubscriptionEntry(
+			long commerceSubscriptionEntryId)
+		throws Exception {
+
+		CommerceSubscriptionConfiguration commerceSubscriptionConfiguration =
+			_configurationProvider.getSystemConfiguration(
+				CommerceSubscriptionConfiguration.class);
+
+		if (commerceSubscriptionConfiguration.subscriptionSuspensionAllowed()) {
+			_commerceSubscriptionEngine.suspendRecurringPayment(
+				commerceSubscriptionEntryId);
+		}
+	}
+
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.model.CommerceOrder)"
 	)
@@ -161,12 +206,14 @@ public class EditCommerceSubscriptionContentMVCActionCommand
 		_commerceOrderModelResourcePermission;
 
 	@Reference
-	private CommerceSubscriptionEntryActionHelper
-		_commerceSubscriptionEntryActionHelper;
+	private CommerceSubscriptionEngine _commerceSubscriptionEngine;
 
 	@Reference
 	private CommerceSubscriptionEntryLocalService
 		_commerceSubscriptionEntryLocalService;
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference(
 		target = "(resource.name=" + CommerceConstants.RESOURCE_NAME_COMMERCE_SUBSCRIPTION + ")"

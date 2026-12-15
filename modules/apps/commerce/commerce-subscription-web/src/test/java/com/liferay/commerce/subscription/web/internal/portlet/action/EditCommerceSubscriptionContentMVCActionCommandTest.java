@@ -5,11 +5,13 @@
 
 package com.liferay.commerce.subscription.web.internal.portlet.action;
 
+import com.liferay.commerce.configuration.CommerceSubscriptionConfiguration;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
+import com.liferay.commerce.payment.engine.CommerceSubscriptionEngine;
 import com.liferay.commerce.service.CommerceSubscriptionEntryLocalService;
-import com.liferay.commerce.subscription.CommerceSubscriptionEntryActionHelper;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -51,7 +53,7 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Before
-	public void setUp() {
+	public void setUp() throws Exception {
 		MockitoAnnotations.initMocks(this);
 
 		PortalUtil portalUtil = new PortalUtil();
@@ -80,6 +82,22 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 		);
 
 		portalUtil.setPortal(portal);
+
+		CommerceSubscriptionConfiguration commerceSubscriptionConfiguration =
+			Mockito.mock(CommerceSubscriptionConfiguration.class);
+
+		Mockito.when(
+			commerceSubscriptionConfiguration.subscriptionSuspensionAllowed()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_configurationProvider.getSystemConfiguration(
+				CommerceSubscriptionConfiguration.class)
+		).thenReturn(
+			commerceSubscriptionConfiguration
+		);
 	}
 
 	@Test
@@ -116,8 +134,8 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 			"/error.jsp", mockActionResponse.getRenderParameter("mvcPath"));
 
 		Mockito.verify(
-			_commerceSubscriptionEntryActionHelper, Mockito.never()
-		).suspendCommerceSubscriptionEntry(
+			_commerceSubscriptionEngine, Mockito.never()
+		).suspendRecurringPayment(
 			commerceSubscriptionEntryId
 		);
 
@@ -145,8 +163,8 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 			"/error.jsp", mockActionResponse.getRenderParameter("mvcPath"));
 
 		Mockito.verify(
-			_commerceSubscriptionEntryActionHelper, Mockito.never()
-		).suspendCommerceSubscriptionEntry(
+			_commerceSubscriptionEngine, Mockito.never()
+		).suspendRecurringPayment(
 			commerceSubscriptionEntryId
 		);
 
@@ -173,8 +191,8 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 			"/error.jsp", mockActionResponse.getRenderParameter("mvcPath"));
 
 		Mockito.verify(
-			_commerceSubscriptionEntryActionHelper, Mockito.never()
-		).suspendCommerceSubscriptionEntry(
+			_commerceSubscriptionEngine, Mockito.never()
+		).suspendRecurringPayment(
 			commerceSubscriptionEntryId
 		);
 
@@ -197,8 +215,8 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 				mockActionRequest, PrincipalException.class.getName()));
 
 		Mockito.verify(
-			_commerceSubscriptionEntryActionHelper, Mockito.times(1)
-		).suspendCommerceSubscriptionEntry(
+			_commerceSubscriptionEngine, Mockito.times(1)
+		).suspendRecurringPayment(
 			commerceSubscriptionEntryId
 		);
 
@@ -229,8 +247,8 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 				mockActionRequest, PrincipalException.class.getName()));
 
 		Mockito.verify(
-			_commerceSubscriptionEntryActionHelper, Mockito.times(1)
-		).suspendCommerceSubscriptionEntry(
+			_commerceSubscriptionEngine, Mockito.times(1)
+		).suspendRecurringPayment(
 			commerceSubscriptionEntryId
 		);
 
@@ -279,8 +297,8 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 				mockActionRequest, PrincipalException.class.getName()));
 
 		Mockito.verify(
-			_commerceSubscriptionEntryActionHelper, Mockito.times(1)
-		).suspendCommerceSubscriptionEntry(
+			_commerceSubscriptionEngine, Mockito.times(1)
+		).suspendRecurringPayment(
 			commerceSubscriptionEntryId
 		);
 	}
@@ -383,12 +401,14 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 		_commerceOrderModelResourcePermission;
 
 	@Mock
-	private CommerceSubscriptionEntryActionHelper
-		_commerceSubscriptionEntryActionHelper;
+	private CommerceSubscriptionEngine _commerceSubscriptionEngine;
 
 	@Mock
 	private CommerceSubscriptionEntryLocalService
 		_commerceSubscriptionEntryLocalService;
+
+	@Mock
+	private ConfigurationProvider _configurationProvider;
 
 	@InjectMocks
 	private final EditCommerceSubscriptionContentMVCActionCommand
