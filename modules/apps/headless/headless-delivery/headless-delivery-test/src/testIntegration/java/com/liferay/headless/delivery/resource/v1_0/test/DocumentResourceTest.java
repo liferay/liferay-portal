@@ -128,9 +128,11 @@ public class DocumentResourceTest extends BaseDocumentResourceTestCase {
 
 	@Override
 	@Test
+	@TestInfo("LPD-118955")
 	public void testGetDocument() throws Exception {
 		super.testGetDocument();
 
+		_testGetDocumentContentValueWithoutDownloadPermission();
 		_testGetDocumentTaxonomyCategoryBriefsWithoutViewPermission();
 
 		Document document1 = documentResource.postSiteDocument(
@@ -608,6 +610,47 @@ public class DocumentResourceTest extends BaseDocumentResourceTestCase {
 		HttpInvoker.HttpResponse httpResponse = httpInvoker.invoke();
 
 		return httpResponse.getContent();
+	}
+
+	private void _testGetDocumentContentValueWithoutDownloadPermission()
+		throws Exception {
+
+		Document document = documentResource.postSiteDocument(
+			testGroup.getGroupId(), randomDocument(), getMultipartFiles());
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		DocumentResource userDocumentResource = DocumentResource.builder(
+		).authentication(
+			user.getEmailAddress(), password
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).parameters(
+			"nestedFields", "contentValue"
+		).build();
+
+		Document userDocument = userDocumentResource.getDocument(
+			document.getId());
+
+		Assert.assertNotNull(userDocument.getContentValue());
+
+		Role guestRole = _roleLocalService.getRole(
+			testCompany.getCompanyId(), RoleConstants.GUEST);
+
+		_resourcePermissionLocalService.removeResourcePermission(
+			testCompany.getCompanyId(), DLFileEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(document.getId()), guestRole.getRoleId(),
+			ActionKeys.DOWNLOAD);
+
+		userDocument = userDocumentResource.getDocument(document.getId());
+
+		Assert.assertNull(userDocument.getContentValue());
 	}
 
 	private void _testGetDocumentFolderDocumentsPageActionsWithPermissions()
