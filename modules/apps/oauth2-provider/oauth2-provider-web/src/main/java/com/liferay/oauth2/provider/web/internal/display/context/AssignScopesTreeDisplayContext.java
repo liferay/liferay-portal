@@ -24,6 +24,7 @@ import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HtmlUtil;
 
 import jakarta.portlet.PortletRequest;
 
@@ -172,7 +173,8 @@ public class AssignScopesTreeDisplayContext
 		for (String scopeAlias : scopeAliases) {
 			map.put(
 				scopeAlias,
-				_getDescription(scopeAlias, themeDisplay.getLocale()));
+				HtmlUtil.escape(
+					_getDescription(scopeAlias, themeDisplay.getLocale())));
 		}
 
 		return map;
