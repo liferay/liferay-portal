@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -91,8 +92,8 @@ public class AssetCategoryPropertyServiceTest {
 
 			// Another user
 
-			Assert.assertThrows(
-				PrincipalException.class,
+			AssertUtils.assertFailure(
+				PrincipalException.class, null,
 				() -> _assetCategoryPropertyService.updateCategoryProperty(
 					otherUser.getUserId(),
 					assetCategoryProperty.getCategoryPropertyId(),
@@ -102,16 +103,6 @@ public class AssetCategoryPropertyServiceTest {
 			_assertUserId(
 				assetCategoryProperty.getCategoryPropertyId(),
 				TestPropsValues.getUserId());
-
-			// Current user
-
-			_assetCategoryPropertyService.updateCategoryProperty(
-				user.getUserId(), assetCategoryProperty.getCategoryPropertyId(),
-				RandomTestUtil.randomString(), RandomTestUtil.randomString());
-
-			_assertUserId(
-				assetCategoryProperty.getCategoryPropertyId(),
-				user.getUserId());
 
 			// No user
 
@@ -124,6 +115,16 @@ public class AssetCategoryPropertyServiceTest {
 
 			Assert.assertEquals(key, updatedAssetCategoryProperty.getKey());
 			Assert.assertEquals(value, updatedAssetCategoryProperty.getValue());
+
+			_assertUserId(
+				assetCategoryProperty.getCategoryPropertyId(),
+				TestPropsValues.getUserId());
+
+			// Current user
+
+			_assetCategoryPropertyService.updateCategoryProperty(
+				user.getUserId(), assetCategoryProperty.getCategoryPropertyId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
 			_assertUserId(
 				assetCategoryProperty.getCategoryPropertyId(),
