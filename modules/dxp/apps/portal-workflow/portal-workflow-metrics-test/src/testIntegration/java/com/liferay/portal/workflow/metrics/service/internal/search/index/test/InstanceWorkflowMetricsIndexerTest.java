@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.metrics.service.internal.search.index.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -15,6 +16,8 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.workflow.WorkflowThreadLocal;
+import com.liferay.portal.search.engine.adapter.index.RefreshIndexRequest;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -121,7 +124,14 @@ public class InstanceWorkflowMetricsIndexerTest
 
 	@Test
 	public void testUpdateTaskAssignee() throws Exception {
-		KaleoInstance kaleoInstance = getKaleoInstance(addBlogsEntry());
+		KaleoInstance kaleoInstance = null;
+
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
+
+			kaleoInstance = getKaleoInstance(addBlogsEntry());
+		}
 
 		String indexName = _indexNameBuilder.getIndexName(
 			workflowDefinition.getCompanyId());
@@ -148,7 +158,12 @@ public class InstanceWorkflowMetricsIndexerTest
 			RandomTestUtil.randomString(),
 			new long[] {TestPropsValues.getGroupId()});
 
-		assignKaleoTaskInstanceToken(kaleoInstance, user.getUserId());
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
+
+			assignKaleoTaskInstanceToken(kaleoInstance, user.getUserId());
+		}
 
 		assertCount(
 			booleanQuery -> booleanQuery.addMustQueryClauses(
@@ -166,9 +181,20 @@ public class InstanceWorkflowMetricsIndexerTest
 
 		user.setMiddleName(RandomTestUtil.randomString());
 
-		User updatedUser = _userLocalService.updateUser(user);
+		User updatedUser;
 
-		retryAssertCount(
+		try (SafeCloseable safeCloseable =
+				WorkflowThreadLocal.setWaitForCompletionWithSafeCloseable(
+					true)) {
+
+			updatedUser = _userLocalService.updateUser(user);
+		}
+
+		searchEngineAdapter.execute(
+			new RefreshIndexRequest(
+				indexName + WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE));
+
+		assertCount(
 			booleanQuery -> booleanQuery.addMustQueryClauses(
 				QueriesUtil.nested(
 					"tasks",
