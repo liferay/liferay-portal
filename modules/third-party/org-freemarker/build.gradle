@@ -32,6 +32,7 @@ patch {
 	fileNames "**/freemarker/core/IteratorBlock.java"
 	fileNames "**/freemarker/core/TemplateElementArrayBuilder.java"
 	fileNames "**/freemarker/core/TextBlock.java"
+	fileNames "**/freemarker/ext/jakarta/jsp/FreeMarkerPageContext.java"
 	fileNames "**/freemarker/ext/jakarta/jsp/JspTagModelBase.java"
 	fileNames "**/freemarker/ext/jakarta/jsp/JspWriterAdapter.java"
 	fileNames "**/freemarker/ext/jakarta/jsp/TagTransformModel.java"
