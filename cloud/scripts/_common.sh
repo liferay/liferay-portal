@@ -201,7 +201,7 @@ function tear_down {
 	then
 		_connect_to_cluster "$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")" "${cluster_terraform_stack}"
 
-		_check_no_data_kept
+		_check_teardown_ready
 
 		_uninstall_liferay_platform_base_config_chart
 
@@ -229,7 +229,7 @@ function tear_down {
 	echo "Kubernetes cluster teardown complete."
 }
 
-function _check_no_data_kept {
+function _check_teardown_ready {
 	if [[ -z $(kubectl get customresourcedefinitions liferayinfrastructures.liferay.com --ignore-not-found --output name) ]]
 	then
 		return
