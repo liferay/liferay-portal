@@ -39,7 +39,7 @@ export function ImageDescriptionFieldSelector({
 	helpText,
 	onAltFieldIdChanged,
 }: Props) {
-	const [fields, setFields] = useState<MappingFields>([]);
+	const [fields, setFields] = useState<MappingFields | null>(null);
 
 	const fieldInputId = useId();
 	const sourceInputId = useId();
@@ -47,6 +47,8 @@ export function ImageDescriptionFieldSelector({
 
 	useEffect(() => {
 		let cancelled = false;
+
+		setFields(null);
 
 		const loadFields = async () => {
 			let nextFields: MappingFields = [];
@@ -77,11 +79,15 @@ export function ImageDescriptionFieldSelector({
 		};
 	}, [fieldsRequest]);
 
-	if (!fields.length) {
+	if (!fields || (!fields.length && !altFieldId)) {
 		return null;
 	}
 
-	const fieldSelected = getFieldKeys(fields).includes(altFieldId as string);
+	const fieldSelected = Boolean(altFieldId);
+
+	const missingField =
+		altFieldId &&
+		!getFlatFields(fields).some((field) => field.key === altFieldId);
 
 	return (
 		<>
@@ -153,6 +159,13 @@ export function ImageDescriptionFieldSelector({
 							/>
 						)}
 
+						{missingField && (
+							<ClaySelect.Option
+								label={altFieldId}
+								value={altFieldId}
+							/>
+						)}
+
 						{fields.map((field, index) =>
 							'fields' in field ? (
 								<ClaySelect.OptGroup
@@ -201,10 +214,6 @@ function getDefaultFieldKey(fields: MappingFields): string {
 	const flatFields = getFlatFields(fields);
 
 	return (flatFields.find((field) => field.default) || flatFields[0]).key;
-}
-
-function getFieldKeys(fields: MappingFields): string[] {
-	return getFlatFields(fields).map((field) => field.key);
 }
 
 function getFlatFields(fields: MappingFields): MappingField[] {
