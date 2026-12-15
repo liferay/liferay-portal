@@ -77,13 +77,33 @@ mockLiferayPortletActionRequest.addParameter("name", "value");
 ---
 
 The add call stays where it is when moving it could change the result: when a
-setter call with the same suffix, such as `setParameter` and `addParameter`,
-may write the same key, when a statement in between uses the request in another
-way, or when a statement in between uses a name from the add call's arguments:
+setter call or an earlier add call for the same data, such as `setParameter`,
+`addParameter`, or `addParameters`, may write the same key, when a statement in
+between uses the request in another way or through a variable derived from it,
+or when a statement in between uses a name from the add call's arguments:
 
 ```java
 mockHttpServletRequest.setParameter("name", "value1");
 mockHttpServletRequest.addParameter("name", "value2");
+```
+
+```java
+mockHttpServletRequest.addParameter("name", "value1");
+mockHttpServletRequest.setMethod("GET");
+mockHttpServletRequest.addParameter("name", "value2");
+```
+
+```java
+MockHttpServletRequest mockHttpServletRequest =
+    (MockHttpServletRequest)
+        mockLiferayPortletActionRequest.getHttpServletRequest();
+
+mockLiferayPortletActionRequest.setAttribute(
+    WebKeys.THEME_DISPLAY, themeDisplay);
+
+mockHttpServletRequest.setParameter("name", "value1");
+
+mockLiferayPortletActionRequest.addParameter("name", "value2");
 ```
 
 ```java
