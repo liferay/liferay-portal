@@ -19,4 +19,6 @@ dependencies {
 	compileOnly project(":core:petra:petra-memory")
 	compileOnly project(":core:petra:petra-reflect")
 	compileOnly project(":core:petra:petra-string")
+	testImplementation group: "org.skyscreamer", name: "jsonassert", version: "1.2.3"
+	testImplementation project(":core:petra:petra-function")
 }

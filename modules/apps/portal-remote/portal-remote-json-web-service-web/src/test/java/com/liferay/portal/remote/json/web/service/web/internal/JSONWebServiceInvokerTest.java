@@ -7,6 +7,7 @@ package com.liferay.portal.remote.json.web.service.web.internal;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -25,6 +26,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -44,6 +46,9 @@ import org.junit.Test;
 
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -927,6 +932,18 @@ public class JSONWebServiceInvokerTest extends BaseJSONWebServiceTestCase {
 	}
 
 	@Test
+	public void testToJSONString() throws Exception {
+		_testToJSONStringWithBatch();
+		_testToJSONStringWithDuplicateName();
+		_testToJSONStringWithEmptyBatch();
+		_testToJSONStringWithListOfBeans();
+		_testToJSONStringWithListOfMaps();
+		_testToJSONStringWithLongKeys();
+		_testToJSONStringWithPeriodInName();
+		_testToJSONStringWithWildcardName();
+	}
+
+	@Test
 	public void testTypeConversion1() throws Exception {
 		Map<String, Object> params = new LinkedHashMap<>();
 
@@ -1025,6 +1042,296 @@ public class JSONWebServiceInvokerTest extends BaseJSONWebServiceTestCase {
 
 		return new JSONWebServiceInvokerAction(
 			jsonWebServiceActionsManager, mockHttpServletRequest);
+	}
+
+	private void _testToJSONStringWithBatch() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put(
+					"array", JSONUtil.putAll(1, 2, 3)
+				).put(
+					"value", "value"
+				).put(
+					"x",
+					JSONUtil.put(
+						"array", JSONUtil.putAll(1, 2, 3)
+					).put(
+						"secret",
+						JSONUtil.put(
+							"array", JSONUtil.putAll(1, 2, 3)
+						).put(
+							"value", "value"
+						).put(
+							"y", "world"
+						)
+					).put(
+						"value", "value"
+					)
+				),
+				JSONUtil.put(
+					"array", JSONUtil.putAll(1, 2, 3)
+				).put(
+					"value", "value"
+				).put(
+					"x",
+					JSONUtil.put(
+						"array", JSONUtil.putAll(1, 2, 3)
+					).put(
+						"value", "value"
+					)
+				)
+			).toString(),
+			_toJSONString(
+				Arrays.asList(
+					LinkedHashMapBuilder.<String, Object>put(
+						"/foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$x = /foo/bar",
+							LinkedHashMapBuilder.<String, Object>put(
+								"$secret = /foo/bar",
+								LinkedHashMapBuilder.<String, Object>put(
+									"$y = /foo/hello", Collections.emptyMap()
+								).build()
+							).build()
+						).build()
+					).build(),
+					LinkedHashMapBuilder.<String, Object>put(
+						"/foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$x = /foo/bar", Collections.emptyMap()
+						).build()
+					).build())),
+			JSONCompareMode.STRICT);
+	}
+
+	private void _testToJSONStringWithDuplicateName() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"array", JSONUtil.putAll(1, 2, 3)
+			).put(
+				"value", "value"
+			).put(
+				"x",
+				JSONUtil.put(
+					"array", JSONUtil.putAll(1, 2, 3)
+				).put(
+					"value", "value"
+				)
+			).toString(),
+			_toJSONString(
+				LinkedHashMapBuilder.<String, Object>put(
+					"/foo/bar",
+					LinkedHashMapBuilder.<String, Object>put(
+						"$x = /foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$secret = /foo/bar",
+							LinkedHashMapBuilder.<String, Object>put(
+								"$y = /foo/hello", Collections.emptyMap()
+							).build()
+						).build()
+					).put(
+						"$x  = /foo/bar", Collections.emptyMap()
+					).build()
+				).build()),
+			JSONCompareMode.STRICT);
+	}
+
+	private void _testToJSONStringWithEmptyBatch() throws Exception {
+		Assert.assertEquals("[]", _toJSONString(Collections.emptyList()));
+	}
+
+	private void _testToJSONStringWithListOfBeans() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"array", JSONUtil.putAll(1, 2, 3)
+			).put(
+				"value", "value"
+			).put(
+				"x.secret",
+				JSONUtil.put(
+					"value", "value"
+				).put(
+					"y", "world"
+				)
+			).toString(),
+			_toJSONString(
+				LinkedHashMapBuilder.<String, Object>put(
+					"/foo/bar",
+					LinkedHashMapBuilder.<String, Object>put(
+						"$x = /foo/get-bar-datas", Collections.emptyMap()
+					).put(
+						"$x.secret = /foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$y = /foo/hello", Collections.emptyMap()
+						).build()
+					).build()
+				).build()),
+			JSONCompareMode.STRICT);
+	}
+
+	private void _testToJSONStringWithListOfMaps() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"array", JSONUtil.putAll(1, 2, 3)
+			).put(
+				"fds",
+				JSONUtil.putAll(
+					JSONUtil.put(
+						"name", "John Doe"
+					).put(
+						"value", "foo!"
+					),
+					JSONUtil.put(
+						"name", "John Doe"
+					).put(
+						"value", "foo!"
+					),
+					JSONUtil.put(
+						"name", "John Doe"
+					).put(
+						"value", "foo!"
+					))
+			).put(
+				"value", "value"
+			).toString(),
+			_toJSONString(
+				LinkedHashMapBuilder.<String, Object>put(
+					"/foo/bar",
+					LinkedHashMapBuilder.<String, Object>put(
+						"$fds[name,value] = /foo/get-foo-datas",
+						Collections.emptyMap()
+					).build()
+				).build()),
+			JSONCompareMode.STRICT);
+	}
+
+	private void _testToJSONStringWithLongKeys() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"array", JSONUtil.putAll(1, 2, 3)
+			).put(
+				"value", "value"
+			).put(
+				"x",
+				JSONUtil.put(
+					"1",
+					JSONUtil.put(
+						"array", JSONUtil.putAll(1, 2, 3)
+					).put(
+						"value", "value"
+					))
+			).put(
+				"x.1.secret",
+				JSONUtil.put(
+					"value", "value"
+				).put(
+					"y", "world"
+				)
+			).toString(),
+			_toJSONString(
+				LinkedHashMapBuilder.<String, Object>put(
+					"/foo/bar",
+					LinkedHashMapBuilder.<String, Object>put(
+						"$x = /foo/get-bar-data-map", Collections.emptyMap()
+					).put(
+						"$x.1.secret = /foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$y = /foo/hello", Collections.emptyMap()
+						).build()
+					).build()
+				).build()),
+			JSONCompareMode.STRICT);
+	}
+
+	private void _testToJSONStringWithPeriodInName() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"array", JSONUtil.putAll(1, 2, 3)
+			).put(
+				"value", "value"
+			).put(
+				"x",
+				JSONUtil.put(
+					"array", JSONUtil.putAll(1, 2, 3)
+				).put(
+					"value", "value"
+				)
+			).put(
+				"x.secret",
+				JSONUtil.put(
+					"value", "value"
+				).put(
+					"y", "world"
+				)
+			).toString(),
+			_toJSONString(
+				LinkedHashMapBuilder.<String, Object>put(
+					"/foo/bar",
+					LinkedHashMapBuilder.<String, Object>put(
+						"$x = /foo/bar", Collections.emptyMap()
+					).put(
+						"$x.secret = /foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$y = /foo/hello", Collections.emptyMap()
+						).build()
+					).build()
+				).build()),
+			JSONCompareMode.STRICT);
+	}
+
+	private void _testToJSONStringWithWildcardName() throws Exception {
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"*",
+				JSONUtil.put(
+					"secret",
+					JSONUtil.put(
+						"value", "value"
+					).put(
+						"y", "world"
+					)
+				).put(
+					"value", "value"
+				)
+			).put(
+				"array", JSONUtil.putAll(1, 2, 3)
+			).put(
+				"value", "value"
+			).put(
+				"x",
+				JSONUtil.put(
+					"array", JSONUtil.putAll(1, 2, 3)
+				).put(
+					"value", "value"
+				)
+			).toString(),
+			_toJSONString(
+				LinkedHashMapBuilder.<String, Object>put(
+					"/foo/bar",
+					LinkedHashMapBuilder.<String, Object>put(
+						"$* = /foo/bar",
+						LinkedHashMapBuilder.<String, Object>put(
+							"$secret = /foo/bar",
+							LinkedHashMapBuilder.<String, Object>put(
+								"$y = /foo/hello", Collections.emptyMap()
+							).build()
+						).build()
+					).put(
+						"$x = /foo/bar", Collections.emptyMap()
+					).build()
+				).build()),
+			JSONCompareMode.STRICT);
+	}
+
+	private String _toJSONString(Object command) throws Exception {
+		JSONWebServiceAction jsonWebServiceAction = prepareInvokerAction(
+			toJSON(command));
+
+		JSONWebServiceInvokerAction.InvokerResult invokerResult =
+			(JSONWebServiceInvokerAction.InvokerResult)
+				jsonWebServiceAction.invoke();
+
+		return invokerResult.toJSONString();
 	}
 
 	private static final TypeJsonSerializerMap _typeJsonSerializerMap =

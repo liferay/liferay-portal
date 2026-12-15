@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -69,6 +70,16 @@ public class FooService {
 
 	public static String date(Date date) {
 		return date.toString();
+	}
+
+	public static Map<Long, BarData> getBarDataMap() {
+		return HashMapBuilder.<Long, BarData>put(
+			1L, new BarData()
+		).build();
+	}
+
+	public static List<BarData> getBarDatas() {
+		return ListUtil.fromArray(new BarData());
 	}
 
 	public static FooData getFooData(int id) {
