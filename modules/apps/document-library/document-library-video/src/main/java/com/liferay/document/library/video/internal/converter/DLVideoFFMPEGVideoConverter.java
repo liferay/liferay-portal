@@ -25,8 +25,6 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import jakarta.servlet.ServletContext;
-
 import java.awt.image.BufferedImage;
 
 import java.io.BufferedReader;
@@ -49,7 +47,6 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -143,8 +140,7 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 
 		_serviceRegistration = bundleContext.registerService(
 			DynamicInclude.class,
-			new DLVideoFFMPEGEditConfigurationJSPDynamicInclude(
-				this, _servletContext),
+			new DLVideoFFMPEGEditConfigurationJSPDynamicInclude(this),
 			MapUtil.singletonDictionary(
 				"dynamic.include.key",
 				"com.liferay.configuration.admin.web#/edit_configuration.jsp#" +
@@ -259,10 +255,5 @@ public class DLVideoFFMPEGVideoConverter implements VideoConverter {
 	private volatile DLVideoFFMPEGVideoConverterConfiguration
 		_dlVideoFFMPEGVideoConverterConfiguration;
 	private ServiceRegistration<DynamicInclude> _serviceRegistration;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.document.library.video)"
-	)
-	private ServletContext _servletContext;
 
 }
