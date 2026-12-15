@@ -7,6 +7,7 @@ package com.liferay.headless.delivery.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.headless.delivery.client.dto.v1_0.Creator;
 import com.liferay.headless.delivery.client.dto.v1_0.MessageBoardThread;
 import com.liferay.headless.delivery.client.pagination.Page;
 import com.liferay.headless.delivery.client.pagination.Pagination;
@@ -369,7 +370,9 @@ public class MessageBoardThreadResourceTest
 		MessageBoardThread messageBoardThread =
 			testGetMessageBoardThread_addMessageBoardThread();
 
-		Assert.assertNotNull(messageBoardThread.getCreator());
+		Creator creator = messageBoardThread.getCreator();
+
+		Assert.assertNotNull(creator);
 
 		MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(
 			messageBoardThread.getMessageBoardRootMessageId());
@@ -382,6 +385,18 @@ public class MessageBoardThreadResourceTest
 			messageBoardThread.getId());
 
 		Assert.assertNull(messageBoardThread.getCreator());
+
+		Page<MessageBoardThread> messageBoardThreadsPage =
+			messageBoardThreadResource.getSiteMessageBoardThreadsPage(
+				testGroup.getGroupId(), null, null, null,
+				"creatorId eq " + creator.getId(), Pagination.of(1, 10), null);
+
+		for (MessageBoardThread curMessageBoardThread :
+				messageBoardThreadsPage.getItems()) {
+
+			Assert.assertNotEquals(
+				messageBoardThread.getId(), curMessageBoardThread.getId());
+		}
 	}
 
 	private MBCategory _mbCategory;
