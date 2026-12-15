@@ -262,7 +262,7 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 						LocalizedMapUtil.getLocalizedMap(
 							RandomTestUtil.randomString())
 					).name(
-						_ATTACHMENT_OBJECT_FIELD_NAME
+						_OBJECT_FIELD_NAME_ATTACHMENT
 					).objectFieldSettings(
 						List.of(
 							new ObjectFieldSettingBuilder(
@@ -295,7 +295,7 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 		ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
 			0, objectDefinition.getObjectDefinitionId(), serviceContext,
 			HashMapBuilder.<String, Serializable>put(
-				_ATTACHMENT_OBJECT_FIELD_NAME, fileEntry.getFileEntryId()
+				_OBJECT_FIELD_NAME_ATTACHMENT, fileEntry.getFileEntryId()
 			).put(
 				"displayDate",
 				new Date(date.getTime() + TimeUnit.DAY.toMillis(1))
@@ -348,7 +348,7 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 			"properties");
 
 		JSONObject attachmentJSONObject = propertiesJSONObject.getJSONObject(
-			_ATTACHMENT_OBJECT_FIELD_NAME);
+			_OBJECT_FIELD_NAME_ATTACHMENT);
 
 		JSONObject linkJSONObject = attachmentJSONObject.getJSONObject("link");
 
@@ -898,10 +898,10 @@ public class CheckObjectEntrySchedulerJobConfigurationTest {
 			objectEntryVersion);
 	}
 
-	private static final String _ATTACHMENT_OBJECT_FIELD_NAME =
+	private static final String _OBJECT_FIELD_NAME =
 		"a" + RandomTestUtil.randomString();
 
-	private static final String _OBJECT_FIELD_NAME =
+	private static final String _OBJECT_FIELD_NAME_ATTACHMENT =
 		"a" + RandomTestUtil.randomString();
 
 	@Inject
