@@ -2063,11 +2063,13 @@ public class EditableFragmentEntryProcessorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-117360")
+	@TestInfo({"LPD-117359", "LPD-117360"})
 	public void testFragmentEntryProcessorEditableWithImageAltFieldId()
 		throws Exception {
 
-		String description = RandomTestUtil.randomString();
+		String description =
+			RandomTestUtil.randomString() + " & " +
+				RandomTestUtil.randomString();
 
 		FileEntry fileEntry = _addImageFileEntry(
 			description, RandomTestUtil.randomString(),
@@ -2258,6 +2260,10 @@ public class EditableFragmentEntryProcessorTest {
 		_assertImageAlt(editableValues, spainTitle, LocaleUtil.SPAIN);
 		_assertImageAlt(editableValues, usTitle, LocaleUtil.GERMANY);
 		_assertImageAlt(editableValues, usTitle, LocaleUtil.US);
+
+		// Date field
+
+		_testFragmentEntryProcessorEditableWithImageAltFieldIdOfDateField();
 	}
 
 	@Test
@@ -3314,6 +3320,39 @@ public class EditableFragmentEntryProcessorTest {
 		_assertEditableText("Liferay&#39;s", "Liferay's");
 		_assertEditableText("Tom &amp; Jerry", "Tom & Jerry");
 		_assertEditableText("say &#34;hi&#34;", "say \"hi\"");
+	}
+
+	private void _testFragmentEntryProcessorEditableWithImageAltFieldIdOfDateField()
+		throws Exception {
+
+		FileEntry fileEntry = _addImageFileEntry(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		Element element = _getElement(
+			"data-lfr-editable-id", "editable_text",
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					"editable_text",
+					JSONUtil.put(
+						"classNameId", _portal.getClassNameId(FileEntry.class)
+					).put(
+						"classPK", fileEntry.getFileEntryId()
+					).put(
+						"fieldId", "createDate"
+					))
+			).toString(),
+			"fragment_entry_editable_text.html", LocaleUtil.US,
+			FragmentEntryLinkConstants.VIEW);
+
+		Assert.assertTrue(Validator.isNotNull(element.text()));
+
+		_assertImageAlt(
+			_getImageEditableValues(
+				RandomTestUtil.randomString(), "createDate", fileEntry),
+			element.text());
 	}
 
 	private String _toJSON(FileEntry fileEntry) {
