@@ -96,9 +96,11 @@ const SubscriptionButton = ({title}: {title: string}) => {
 								);
 							}
 
-							Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
-								id: dataSetId,
-							});
+							if (dataSetId) {
+								Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
+									id: dataSetId,
+								});
+							}
 						}
 						finally {
 							setLoading(false);
