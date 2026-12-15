@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -54,6 +55,15 @@ public class RefundRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
+			UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+				getPayPalURL(typeSettingsJSONObject.getString("mode"))
+			).path(
+				"/v2/payments/captures"
+			).pathSegment(
+				commercePaymentEntryJSONObject.getString("transactionCode"),
+				"refund"
+			).build();
+
 			JSONObject refundResponseJSONObject = new JSONObject(
 				post(
 					new JSONObject(
@@ -80,17 +90,7 @@ public class RefundRestController extends BaseRestController {
 					).put(
 						"Prefer", "return=representation"
 					).build(),
-					UriComponentsBuilder.fromUriString(
-						getPayPalURL(typeSettingsJSONObject.getString("mode"))
-					).path(
-						"/v2/payments/captures"
-					).path(
-						commercePaymentEntryJSONObject.getString(
-							"transactionCode")
-					).path(
-						"/refund"
-					).build(
-					).toUri()));
+					uriComponents.toUri()));
 
 			if (Objects.equals(
 					refundResponseJSONObject.getString("status"),
