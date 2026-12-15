@@ -201,7 +201,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createActionURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
@@ -324,7 +324,7 @@ public abstract class PortletResponseImpl implements LiferayPortletResponse {
 
 		PortletApp portletApp = portlet.getPortletApp();
 
-		if (portletApp.getSpecMajorVersion() == 3) {
+		if (portletApp.getSpecMajorVersion() >= 3) {
 			return (T)createRenderURL(portletName, MimeResponse.Copy.PUBLIC);
 		}
 
