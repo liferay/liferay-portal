@@ -96,10 +96,10 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			"AI_HUB_AGENT_DEFINITION_" + _externalReferenceCode,
 			TestPropsValues.getCompanyId());
 
+		Assert.assertTrue(user.isEmailAddressVerified());
 		Assert.assertEquals(_name, user.getFirstName());
 		Assert.assertEquals("Service Account", user.getLastName());
 		Assert.assertEquals(UserConstants.TYPE_SERVICE_ACCOUNT, user.getType());
-		Assert.assertTrue(user.isEmailAddressVerified());
 
 		MockLiferayPortletActionResponse mockLiferayPortletActionResponse =
 			new MockLiferayPortletActionResponse();
