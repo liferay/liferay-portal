@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.URLUtil;
@@ -74,9 +75,11 @@ public class UpdatePasswordActionTest {
 	@Test
 	public void testExecute() throws Exception {
 		_testExecute();
+		_testExecuteWithExpiredTicket();
 		_testExecuteWithLastPathRemovedOnlyForGuests(false);
 		_testExecuteWithLastPathRemovedOnlyForGuests(true);
 		_testExecuteWithMFARedirectingToSignIn();
+		_testExecuteWithWrongTicketKey();
 		_testExecuteWithoutTicket(
 			false,
 			_userLocalService.getGuestUser(TestPropsValues.getCompanyId()));
@@ -211,6 +214,35 @@ public class UpdatePasswordActionTest {
 			content.contains("Your password reset link is no longer valid"));
 	}
 
+	private void _testExecuteWithExpiredTicket() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		user = _userLocalService.updatePasswordReset(user.getUserId(), false);
+
+		MockHttpServletRequest mockHttpServletRequest = _mockHttpServletRequest(
+			_companyLocalService.getCompany(user.getCompanyId()), user);
+
+		Ticket ticket = _ticketLocalService.getTicket(
+			GetterUtil.getLong(_ticketId));
+
+		ticket.setExpirationDate(
+			new Date(System.currentTimeMillis() - 3600000));
+
+		ticket = _ticketLocalService.updateTicket(ticket);
+
+		Action action = new UpdatePasswordAction();
+
+		action.execute(
+			new ActionMapping(null, null, true, new ModuleConfig(), null),
+			mockHttpServletRequest, new MockHttpServletResponse());
+
+		Assert.assertNull(
+			_ticketLocalService.fetchTicket(ticket.getTicketId()));
+		Assert.assertTrue(
+			SessionErrors.contains(
+				mockHttpServletRequest, PrincipalException.class));
+	}
+
 	private void _testExecuteWithLastPathRemovedOnlyForGuests(
 			boolean mfaEnabled)
 		throws Exception {
@@ -293,6 +325,38 @@ public class UpdatePasswordActionTest {
 				themeDisplay.getURLSignIn(), "redirect",
 				themeDisplay.getPathMain()),
 			mockHttpServletResponse.getRedirectedUrl());
+	}
+
+	private void _testExecuteWithWrongTicketKey() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		user = _userLocalService.updatePasswordReset(user.getUserId(), false);
+
+		MockHttpServletRequest mockHttpServletRequest = _mockHttpServletRequest(
+			_companyLocalService.getCompany(user.getCompanyId()), user);
+
+		mockHttpServletRequest.setParameter(
+			"ticketKey", RandomTestUtil.randomString());
+
+		Action action = new UpdatePasswordAction();
+
+		action.execute(
+			new ActionMapping(null, null, true, new ModuleConfig(), null),
+			mockHttpServletRequest, new MockHttpServletResponse());
+
+		Assert.assertNotNull(
+			_ticketLocalService.fetchTicket(GetterUtil.getLong(_ticketId)));
+
+		mockHttpServletRequest.setParameter("ticketKey", _ticketKey);
+
+		action.execute(
+			null, mockHttpServletRequest, new MockHttpServletResponse());
+
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		Assert.assertEquals(
+			String.valueOf(user.getUserId()),
+			httpSession.getAttribute("j_remoteuser"));
 	}
 
 	private void _testExecuteWithoutTicket(boolean success, User user)
