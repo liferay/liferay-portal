@@ -10,6 +10,7 @@ import fetchMock from 'fetch-mock';
 import AnalyticsClient from '../src/analytics';
 import {meta} from '../src/middlewares/meta';
 import {Analytics} from '../src/types';
+import {ANALYTICS_CLIENT_VERSION} from '../src/utils/constants';
 import {INITIAL_ANALYTICS_CONFIG, sendDummyEvents, wait} from './helpers';
 
 const FLUSH_INTERVAL = 100;
@@ -79,6 +80,21 @@ describe('Analytics MiddleWare Integration', () => {
 					url: expect.anything(),
 					userAgent: expect.anything(),
 				})
+			);
+		});
+
+		it('includes the SDK version in the context of a sent event', async () => {
+			sendDummyEvents(Analytics);
+
+			await wait(FLUSH_INTERVAL * 2);
+
+			const eventBatch = fetchMock.callHistory
+				.calls()
+				.map(({options}) => JSON.parse(options.body as string))
+				.find((body) => body.events);
+
+			expect(eventBatch.context.sdkVersion).toBe(
+				ANALYTICS_CLIENT_VERSION
 			);
 		});
 	});
