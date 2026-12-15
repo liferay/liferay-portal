@@ -228,7 +228,7 @@ public abstract class BasePersistentResource implements PersistentResource {
 
 		String dataS3ObjectPath = getDataS3ObjectPath();
 
-		if (!CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath)) {
+		if (!_isDataS3ObjectPathAvailable(dataS3ObjectPath)) {
 			return null;
 		}
 
@@ -456,6 +456,31 @@ public abstract class BasePersistentResource implements PersistentResource {
 		}
 
 		return _artifacts;
+	}
+
+	private boolean _isDataS3ObjectPathAvailable(String dataS3ObjectPath) {
+		Retryable<Boolean> retryable = new Retryable<Boolean>(
+			false, 3, 10, true) {
+
+			@Override
+			public Boolean execute() {
+				if (!CloudBucketUtil.isS3ObjectPathAvailable(
+						dataS3ObjectPath)) {
+
+					throw new RuntimeException(
+						"Unable to find " + dataS3ObjectPath);
+				}
+
+				return true;
+			}
+
+		};
+
+		if (retryable.executeWithRetries() != null) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean _touchArtifacts() {
