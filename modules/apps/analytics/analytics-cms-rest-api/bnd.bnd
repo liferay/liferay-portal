@@ -1,6 +1,6 @@
 Bundle-Name: Liferay Analytics CMS REST API
 Bundle-SymbolicName: com.liferay.analytics.cms.rest.api
-Bundle-Version: 7.0.3
+Bundle-Version: 7.1.0
 Export-Package:\
 	com.liferay.analytics.cms.rest.cloud.client,\
 	com.liferay.analytics.cms.rest.cloud.client.constants,\
