@@ -4,7 +4,16 @@
  */
 
 import {Editor, Plugin} from '@ckeditor/ckeditor5-core';
-import {LinkUI, addLinkProtocolIfApplicable} from '@ckeditor/ckeditor5-link';
+import {
+	DomEventObserver,
+	ViewDocumentDomEventData,
+	ViewElement,
+} from '@ckeditor/ckeditor5-engine';
+import {
+	LinkUI,
+	addLinkProtocolIfApplicable,
+	isLinkElement,
+} from '@ckeditor/ckeditor5-link';
 import {Config} from '@ckeditor/ckeditor5-utils';
 import ClayButton from '@clayui/button';
 import ClayForm, {ClayCheckbox, ClayInput} from '@clayui/form';
@@ -191,6 +200,16 @@ function LinkDialog({
 	);
 }
 
+class DoubleClickObserver extends DomEventObserver<'dblclick'> {
+	get domEventType() {
+		return 'dblclick' as const;
+	}
+
+	onDomEvent(domEvent: MouseEvent) {
+		this.fire(domEvent.type, domEvent);
+	}
+}
+
 class LinkItemSelector extends Plugin {
 	static get pluginName() {
 		return 'LinkItemSelector' as const;
@@ -315,6 +334,40 @@ class LinkItemSelector extends Plugin {
 				openDialog();
 			},
 			{priority: 'high'}
+		);
+
+		const view = editor.editing.view;
+
+		view.addObserver(DoubleClickObserver);
+
+		this.listenTo<any>(
+			view.document,
+			'dblclick',
+			(event: any, data: ViewDocumentDomEventData<MouseEvent>) => {
+				if (!linkCommand.isEnabled) {
+					return;
+				}
+
+				const target = data.target as ViewElement;
+
+				const linkElement = isLinkElement(target)
+					? target
+					: target.findAncestor((element) => isLinkElement(element));
+
+				if (!linkElement) {
+					return;
+				}
+
+				editor.model.change((writer) =>
+					writer.setSelection(
+						editor.editing.mapper.toModelRange(
+							view.createRangeOn(linkElement)
+						)
+					)
+				);
+
+				openDialog();
+			}
 		);
 	}
 }
