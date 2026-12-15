@@ -39,6 +39,7 @@ import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
 import com.liferay.osb.faro.model.FaroProject;
+import com.liferay.osb.faro.util.FaroPermissionChecker;
 import com.liferay.osb.faro.util.FaroPropsValues;
 import com.liferay.osb.faro.web.internal.annotations.PATCH;
 import com.liferay.osb.faro.web.internal.annotations.Unauthenticated;
@@ -99,6 +100,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.io.File;
@@ -1041,6 +1043,11 @@ public class DataSourceFaroController extends BaseFaroController {
 					fileVersionId = dlFileVersion.getFileVersionId();
 				}
 			}
+		}
+		else if (!FaroPermissionChecker.isGroupAdmin(groupId)) {
+			throw new FaroException(
+				"You do not have the required permissions",
+				Response.Status.FORBIDDEN);
 		}
 
 		if (fileVersionId <= 0) {

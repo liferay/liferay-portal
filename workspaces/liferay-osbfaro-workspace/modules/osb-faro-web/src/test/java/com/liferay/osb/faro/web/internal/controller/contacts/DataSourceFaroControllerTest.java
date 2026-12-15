@@ -675,6 +675,12 @@ public class DataSourceFaroControllerTest {
 			);
 
 			Mockito.when(
+				permissionChecker.isOmniadmin()
+			).thenReturn(
+				true
+			);
+
+			Mockito.when(
 				permissionChecker.getUser()
 			).thenReturn(
 				user
