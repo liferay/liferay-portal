@@ -6,7 +6,6 @@
 package com.liferay.source.formatter.checkstyle.check;
 
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
-import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
 import java.util.HashSet;
@@ -16,7 +15,8 @@ import java.util.Set;
 /**
  * @author Alan Huang
  */
-public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
+public class TestClassMockRequestAddSetCallsOrderCheck
+	extends BaseTestClassCallsOrderCheck {
 
 	@Override
 	public int[] getDefaultTokens() {
@@ -43,7 +43,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 			return;
 		}
 
-		String addMethodNameSuffix = _getMethodNameSuffix(detailAST, "add");
+		String addMethodNameSuffix = getMethodNameSuffix(detailAST, "add");
 
 		if ((addMethodNameSuffix == null) ||
 			addMethodNameSuffix.equals("Header")) {
@@ -54,16 +54,9 @@ public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 		String variableName = getClassOrVariableName(detailAST);
 
 		if ((variableName == null) ||
-			!Character.isLowerCase(variableName.charAt(0))) {
-
-			return;
-		}
-
-		String variableTypeName = getVariableTypeName(
-			detailAST, variableName, false);
-
-		if (!variableTypeName.startsWith("Mock") ||
-			!variableTypeName.endsWith("Request")) {
+			!Character.isLowerCase(variableName.charAt(0)) ||
+			!isMockRequestTypeName(
+				getVariableTypeName(detailAST, variableName, false))) {
 
 			return;
 		}
@@ -107,18 +100,18 @@ public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 				break;
 			}
 
-			if (_getMethodNameSuffix(previousMethodCallDetailAST, "add") !=
+			if (getMethodNameSuffix(previousMethodCallDetailAST, "add") !=
 					null) {
 
 				continue;
 			}
 
-			String setMethodNameSuffix = _getMethodNameSuffix(
+			String setMethodNameSuffix = getMethodNameSuffix(
 				previousMethodCallDetailAST, "set");
 
 			if ((setMethodNameSuffix == null) ||
 				(setMethodNameSuffix.startsWith(addMethodNameSuffix) &&
-				 !_hasDifferentKeys(detailAST, previousMethodCallDetailAST))) {
+				 !hasDifferentKeys(detailAST, previousMethodCallDetailAST))) {
 
 				break;
 			}
@@ -160,39 +153,6 @@ public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 		return false;
 	}
 
-	private String _getKey(DetailAST methodCallDetailAST) {
-		DetailAST elistDetailAST = methodCallDetailAST.findFirstToken(
-			TokenTypes.ELIST);
-
-		DetailAST firstChildDetailAST = elistDetailAST.getFirstChild();
-
-		if ((firstChildDetailAST == null) ||
-			(firstChildDetailAST.getType() != TokenTypes.EXPR)) {
-
-			return null;
-		}
-
-		firstChildDetailAST = firstChildDetailAST.getFirstChild();
-
-		if (firstChildDetailAST.getType() == TokenTypes.STRING_LITERAL) {
-			return firstChildDetailAST.getText();
-		}
-
-		if (firstChildDetailAST.getType() != TokenTypes.DOT) {
-			return null;
-		}
-
-		FullIdent fullIdent = FullIdent.createFullIdent(firstChildDetailAST);
-
-		String key = fullIdent.getText();
-
-		if (key.matches("([A-Z]\\w*\\.)+[A-Z][A-Z0-9_]*")) {
-			return key;
-		}
-
-		return null;
-	}
-
 	private DetailAST _getMethodCallDetailAST(
 		DetailAST detailAST, String variableName) {
 
@@ -211,34 +171,6 @@ public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 		return firstChildDetailAST;
 	}
 
-	private String _getMethodNameSuffix(
-		DetailAST methodCallDetailAST, String prefix) {
-
-		DetailAST dotDetailAST = methodCallDetailAST.findFirstToken(
-			TokenTypes.DOT);
-
-		if (dotDetailAST == null) {
-			return null;
-		}
-
-		DetailAST firstChildDetailAST = dotDetailAST.getFirstChild();
-
-		if (firstChildDetailAST.getType() != TokenTypes.IDENT) {
-			return null;
-		}
-
-		String methodName = getMethodName(methodCallDetailAST);
-
-		if ((methodName.length() <= prefix.length()) ||
-			!methodName.startsWith(prefix) ||
-			!Character.isUpperCase(methodName.charAt(prefix.length()))) {
-
-			return null;
-		}
-
-		return methodName.substring(prefix.length());
-	}
-
 	private Set<String> _getNames(DetailAST detailAST) {
 		Set<String> names = new HashSet<>();
 
@@ -250,19 +182,6 @@ public class TestClassMockRequestAddSetCallsOrderCheck extends BaseCheck {
 		}
 
 		return names;
-	}
-
-	private boolean _hasDifferentKeys(
-		DetailAST methodCallDetailAST1, DetailAST methodCallDetailAST2) {
-
-		String key1 = _getKey(methodCallDetailAST1);
-		String key2 = _getKey(methodCallDetailAST2);
-
-		if ((key1 != null) && (key2 != null) && !key1.equals(key2)) {
-			return true;
-		}
-
-		return false;
 	}
 
 	private static final String _MSG_MOVE_ADD_CALL = "add.call.move";

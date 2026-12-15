@@ -6,13 +6,13 @@
 package com.liferay.source.formatter.checkstyle.check;
 
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
-import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
 /**
  * @author Alan Huang
  */
-public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
+public class TestClassGetterSetterCallsOrderCheck
+	extends BaseTestClassCallsOrderCheck {
 
 	@Override
 	public int[] getDefaultTokens() {
@@ -39,7 +39,7 @@ public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
 			return;
 		}
 
-		String getterMethodNameSuffix = _getMethodNameSuffix(
+		String getterMethodNameSuffix = getMethodNameSuffix(
 			methodCallDetailAST, "get");
 
 		if (getterMethodNameSuffix == null) {
@@ -80,7 +80,7 @@ public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
 			}
 
 			if (setterMethodNameSuffix.equals(getterMethodNameSuffix) &&
-				!_hasDifferentKeys(
+				!hasDifferentKeys(
 					methodCallDetailAST,
 					previousSiblingDetailAST.getFirstChild())) {
 
@@ -99,39 +99,6 @@ public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
 			variableName + ".get" + getterMethodNameSuffix,
 			getStartLineNumber(detailAST),
 			getStartLineNumber(firstSetterCallDetailAST));
-	}
-
-	private String _getKey(DetailAST methodCallDetailAST) {
-		DetailAST elistDetailAST = methodCallDetailAST.findFirstToken(
-			TokenTypes.ELIST);
-
-		DetailAST firstChildDetailAST = elistDetailAST.getFirstChild();
-
-		if ((firstChildDetailAST == null) ||
-			(firstChildDetailAST.getType() != TokenTypes.EXPR)) {
-
-			return null;
-		}
-
-		firstChildDetailAST = firstChildDetailAST.getFirstChild();
-
-		if (firstChildDetailAST.getType() == TokenTypes.STRING_LITERAL) {
-			return firstChildDetailAST.getText();
-		}
-
-		if (firstChildDetailAST.getType() != TokenTypes.DOT) {
-			return null;
-		}
-
-		FullIdent fullIdent = FullIdent.createFullIdent(firstChildDetailAST);
-
-		String key = fullIdent.getText();
-
-		if (key.matches("([A-Z]\\w*\\.)+[A-Z][A-Z0-9_]*")) {
-			return key;
-		}
-
-		return null;
 	}
 
 	private DetailAST _getMethodCallDetailAST(DetailAST detailAST) {
@@ -160,34 +127,6 @@ public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
 		return childDetailAST;
 	}
 
-	private String _getMethodNameSuffix(
-		DetailAST methodCallDetailAST, String prefix) {
-
-		DetailAST dotDetailAST = methodCallDetailAST.findFirstToken(
-			TokenTypes.DOT);
-
-		if (dotDetailAST == null) {
-			return null;
-		}
-
-		DetailAST firstChildDetailAST = dotDetailAST.getFirstChild();
-
-		if (firstChildDetailAST.getType() != TokenTypes.IDENT) {
-			return null;
-		}
-
-		String methodName = getMethodName(methodCallDetailAST);
-
-		if ((methodName.length() <= prefix.length()) ||
-			!methodName.startsWith(prefix) ||
-			!Character.isUpperCase(methodName.charAt(prefix.length()))) {
-
-			return null;
-		}
-
-		return methodName.substring(prefix.length());
-	}
-
 	private String _getSetterMethodNameSuffix(
 		DetailAST detailAST, String variableName) {
 
@@ -203,26 +142,12 @@ public class TestClassGetterSetterCallsOrderCheck extends BaseCheck {
 			return null;
 		}
 
-		return _getMethodNameSuffix(firstChildDetailAST, "set");
-	}
-
-	private boolean _hasDifferentKeys(
-		DetailAST methodCallDetailAST1, DetailAST methodCallDetailAST2) {
-
-		String key1 = _getKey(methodCallDetailAST1);
-		String key2 = _getKey(methodCallDetailAST2);
-
-		if ((key1 != null) && (key2 != null) && !key1.equals(key2)) {
-			return true;
-		}
-
-		return false;
+		return getMethodNameSuffix(firstChildDetailAST, "set");
 	}
 
 	private boolean _isEnforcedTypeName(String variableTypeName) {
 		if (variableTypeName.equals("ThemeDisplay") ||
-			(variableTypeName.startsWith("Mock") &&
-			 variableTypeName.endsWith("Request"))) {
+			isMockRequestTypeName(variableTypeName)) {
 
 			return true;
 		}
