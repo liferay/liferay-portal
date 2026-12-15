@@ -105,6 +105,7 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Base64;
+import com.liferay.portal.kernel.util.BatchProcessor;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.DigesterUtil;
@@ -119,6 +120,7 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.comparator.UserLastLoginDateComparator;
@@ -2060,6 +2062,8 @@ public class UserLocalServiceTest {
 
 	@Test
 	public void testUpdateLastLogin() throws Throwable {
+		_testUpdateLastLoginInsideRolledBackTransaction();
+
 		_testUpdateLastLogin(UserTestUtil.addUser());
 
 		_company = CompanyTestUtil.addCompany();
@@ -2087,7 +2091,7 @@ public class UserLocalServiceTest {
 	}
 
 	@Test
-	public void testUpdateLastLoginKeepsUserGroupIds() throws Throwable {
+	public void testUpdateLastLoginKeepsUserGroupIds() throws Exception {
 		User user = UserTestUtil.addUser();
 
 		user.setLoginDate(new Date());
@@ -2883,6 +2887,17 @@ public class UserLocalServiceTest {
 		return matcher.group();
 	}
 
+	private UserLocalServiceImpl _getUserLocalServiceImpl() {
+		AopInvocationHandler aopInvocationHandler =
+			ProxyUtil.fetchInvocationHandler(
+				_userLocalService, AopInvocationHandler.class);
+
+		ServiceWrapper<UserLocalService> serviceWrapper =
+			(ServiceWrapper<UserLocalService>)aopInvocationHandler.getTarget();
+
+		return (UserLocalServiceImpl)serviceWrapper.getWrappedService();
+	}
+
 	private Map<String, Serializable> _getWorkflowContext(User user)
 		throws Exception {
 
@@ -3432,7 +3447,7 @@ public class UserLocalServiceTest {
 		Assert.assertEquals(usersCount1 + 1, usersCount2);
 	}
 
-	private void _testUpdateLastLogin(User user) throws Throwable {
+	private void _testUpdateLastLogin(User user) throws Exception {
 		user.setLoginDate(new Date());
 		user.setLastLoginDate(new Date());
 
@@ -3451,6 +3466,48 @@ public class UserLocalServiceTest {
 			Assert.assertEquals(
 				user.getLastLoginDate(), updatedUser.getLastLoginDate());
 		}
+	}
+
+	private void _testUpdateLastLoginInsideRolledBackTransaction()
+		throws Throwable {
+
+		User user = _userLocalService.updateLastLogin(
+			UserTestUtil.addUser(), RandomTestUtil.randomString());
+
+		BatchProcessor<User> batchProcessor = ReflectionTestUtil.getFieldValue(
+			_getUserLocalServiceImpl(), "_batchProcessor");
+
+		batchProcessor.configure(0, 1);
+
+		String loginIP = RandomTestUtil.randomString();
+		String message = RandomTestUtil.randomString();
+
+		try {
+			TransactionInvokerUtil.invoke(
+				TransactionConfig.Factory.create(
+					Propagation.REQUIRED, new Class<?>[] {Exception.class}),
+				() -> {
+					_userLocalService.updateLastLogin(user, loginIP);
+
+					throw new Exception(message);
+				});
+
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			Assert.assertEquals(message, exception.getMessage());
+		}
+		finally {
+			batchProcessor.configure(
+				PropsValues.USERS_UPDATE_LAST_LOGIN_BATCH_INTERVAL,
+				PropsValues.USERS_UPDATE_LAST_LOGIN_BATCH_SIZE);
+		}
+
+		EntityCacheUtil.clearCache(UserImpl.class);
+
+		User updatedUser = _userLocalService.getUser(user.getUserId());
+
+		Assert.assertEquals(loginIP, updatedUser.getLoginIP());
 	}
 
 	private void _testVerifyEmailAddress(boolean expired) throws Exception {
@@ -3559,23 +3616,10 @@ public class UserLocalServiceTest {
 		};
 	}
 
-	private void _updateLastLogin(User user) throws Throwable {
-		AopInvocationHandler aopInvocationHandler =
-			ProxyUtil.fetchInvocationHandler(
-				_userLocalService, AopInvocationHandler.class);
-
-		ServiceWrapper<UserLocalService> serviceWrapper =
-			(ServiceWrapper<UserLocalService>)aopInvocationHandler.getTarget();
-
-		UserLocalServiceImpl userLocalServiceImpl =
-			(UserLocalServiceImpl)serviceWrapper.getWrappedService();
-
-		TransactionInvokerUtil.invoke(
-			TransactionConfig.Factory.create(
-				Propagation.SUPPORTS, new Class<?>[] {Exception.class}),
-			() -> ReflectionTestUtil.invoke(
-				userLocalServiceImpl, "_updateLastLogin",
-				new Class<?>[] {List.class}, Collections.singletonList(user)));
+	private void _updateLastLogin(User user) {
+		ReflectionTestUtil.invoke(
+			_getUserLocalServiceImpl(), "_updateLastLogin",
+			new Class<?>[] {List.class}, Collections.singletonList(user));
 	}
 
 	private User _updatePassword(String passwordsEncryptionAlgorithm, User user)
