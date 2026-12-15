@@ -53,7 +53,8 @@ public class DSEnvelopeResourceImpl extends BaseDSEnvelopeResourceImpl {
 		return Page.of(
 			transform(
 				page.getItems(),
-				dsEnvelope -> DSEnvelopeUtil.toDSEnvelope(dsEnvelope)));
+				dsEnvelope -> DSEnvelopeUtil.toDSEnvelope(dsEnvelope)),
+			pagination, page.getTotalCount());
 	}
 
 	@Override
