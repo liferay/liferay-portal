@@ -31,6 +31,7 @@ public class CaptureRestControllerTest {
 	@Test
 	public void testPost() {
 		Map<String, String> authorizations = new HashMap<>();
+		Map<String, String> bodies = new HashMap<>();
 		String headlessServerAuthorization =
 			"Bearer " + RandomStringUtils.randomAlphanumeric(8);
 
@@ -45,6 +46,8 @@ public class CaptureRestControllerTest {
 				@Override
 				protected String post(
 					String body, Map<String, String> httpHeadersMap, URI uri) {
+
+					bodies.put(uri.getPath(), body);
 
 					return new JSONObject(
 						HashMapBuilder.<String, Object>put(
@@ -90,6 +93,8 @@ public class CaptureRestControllerTest {
 			RandomStringUtils.randomNumeric(5)
 		).build();
 
+		String transactionCode = RandomStringUtils.randomAlphanumeric(8);
+
 		ResponseEntity<String> responseEntity = captureRestController.post(
 			jwt,
 			new JSONObject(
@@ -99,8 +104,7 @@ public class CaptureRestControllerTest {
 						"commercePaymentEntryId",
 						RandomStringUtils.randomNumeric(5)
 					).put(
-						"transactionCode",
-						RandomStringUtils.randomAlphanumeric(8)
+						"transactionCode", transactionCode
 					).build()
 				).put(
 					"typeSettings",
@@ -121,6 +125,9 @@ public class CaptureRestControllerTest {
 
 		Assert.assertEquals("0", responseJSONObject.getString("paymentStatus"));
 
+		Assert.assertEquals(
+			"{}",
+			bodies.get("/v2/checkout/orders/" + transactionCode + "/capture"));
 		Assert.assertEquals(
 			headlessServerAuthorization,
 			authorizations.get("/o/c/b9k3paypalwebhooks"));
