@@ -1,7 +1,5 @@
 [#assign publisherName = "" /]
 
-[#assign infoItem = request.getAttribute("INFO_ITEM")! /]
-
 [#if infoItem?has_content]
 	[#attempt]
 		[#assign publisherName = (infoItem.getValues()["publisherName"])!"" /]
