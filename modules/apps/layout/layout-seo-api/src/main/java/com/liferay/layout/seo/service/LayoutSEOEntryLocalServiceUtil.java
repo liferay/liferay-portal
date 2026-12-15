@@ -220,12 +220,6 @@ public class LayoutSEOEntryLocalServiceUtil {
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static LayoutSEOEntry fetchAddressableLayoutSEOEntry(
-		com.liferay.portal.kernel.model.Layout layout) {
-
-		return getService().fetchAddressableLayoutSEOEntry(layout);
-	}
-
 	public static LayoutSEOEntry fetchLayoutSEOEntry(
 		com.liferay.portal.kernel.model.Layout layout) {
 
@@ -480,4 +474,4 @@ public class LayoutSEOEntryLocalServiceUtil {
 			LayoutSEOEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-449899187
+// LIFERAY-SERVICE-BUILDER-HASH:1932755052
