@@ -90,6 +90,12 @@ public class MappingContentUtil {
 	}
 
 	public static JSONArray getMappingFieldsJSONArray(
+		InfoForm infoForm, Locale locale) {
+
+		return _getMappingFieldsJSONArray(false, infoForm, locale);
+	}
+
+	public static JSONArray getMappingFieldsJSONArray(
 			String formVariationKey, long groupId,
 			InfoItemServiceRegistry infoItemServiceRegistry,
 			String itemClassName, Locale locale)
@@ -173,37 +179,13 @@ public class MappingContentUtil {
 	}
 
 	private static JSONArray _getMappingFieldsJSONArray(
-			String formVariationKey, long groupId,
-			boolean includeEditableInfoFields,
-			InfoItemServiceRegistry infoItemServiceRegistry,
-			String itemClassName, Locale locale)
-		throws Exception {
-
-		String className = InfoSearchClassMapperRegistryUtil.getClassName(
-			itemClassName);
-
-		InfoItemFormProvider<?> infoItemFormProvider =
-			infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormProvider.class, className);
-
-		if (infoItemFormProvider == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to get info item form provider for class " +
-						className);
-			}
-
-			return JSONFactoryUtil.createJSONArray();
-		}
+		boolean includeEditableInfoFields, InfoForm infoForm, Locale locale) {
 
 		JSONArray defaultFieldSetFieldsJSONArray =
 			JSONFactoryUtil.createJSONArray();
 
 		JSONArray fieldSetsJSONArray = JSONUtil.put(
 			JSONUtil.put("fields", defaultFieldSetFieldsJSONArray));
-
-		InfoForm infoForm = infoItemFormProvider.getInfoForm(
-			formVariationKey, groupId);
 
 		for (InfoFieldSetEntry infoFieldSetEntry :
 				infoForm.getInfoFieldSetEntries()) {
@@ -228,6 +210,36 @@ public class MappingContentUtil {
 		}
 
 		return fieldSetsJSONArray;
+	}
+
+	private static JSONArray _getMappingFieldsJSONArray(
+			String formVariationKey, long groupId,
+			boolean includeEditableInfoFields,
+			InfoItemServiceRegistry infoItemServiceRegistry,
+			String itemClassName, Locale locale)
+		throws Exception {
+
+		String className = InfoSearchClassMapperRegistryUtil.getClassName(
+			itemClassName);
+
+		InfoItemFormProvider<?> infoItemFormProvider =
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFormProvider.class, className);
+
+		if (infoItemFormProvider == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to get info item form provider for class " +
+						className);
+			}
+
+			return JSONFactoryUtil.createJSONArray();
+		}
+
+		return _getMappingFieldsJSONArray(
+			includeEditableInfoFields,
+			infoItemFormProvider.getInfoForm(formVariationKey, groupId),
+			locale);
 	}
 
 	private static JSONArray _getOptionsJSONArray(
