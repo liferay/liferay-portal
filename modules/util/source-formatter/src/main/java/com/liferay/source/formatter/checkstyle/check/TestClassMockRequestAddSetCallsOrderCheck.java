@@ -41,11 +41,9 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 			return;
 		}
 
-		String addMethodNameSuffix = getMethodNameSuffix(detailAST, "add");
+		String methodNameSuffix = getMethodNameSuffix(detailAST, "add");
 
-		if ((addMethodNameSuffix == null) ||
-			addMethodNameSuffix.equals("Header")) {
-
+		if ((methodNameSuffix == null) || methodNameSuffix.equals("Header")) {
 			return;
 		}
 
@@ -111,17 +109,18 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				break;
 			}
 
-			if (getMethodNameSuffix(previousMethodCallDetailAST, "add") !=
-					null) {
+			String previousMethodNameSuffix = getMethodNameSuffix(
+				previousMethodCallDetailAST, "add");
 
+			if (previousMethodNameSuffix != null) {
 				continue;
 			}
 
-			String setMethodNameSuffix = getMethodNameSuffix(
+			previousMethodNameSuffix = getMethodNameSuffix(
 				previousMethodCallDetailAST, "set");
 
-			if ((setMethodNameSuffix == null) ||
-				(setMethodNameSuffix.startsWith(addMethodNameSuffix) &&
+			if ((previousMethodNameSuffix == null) ||
+				(previousMethodNameSuffix.startsWith(methodNameSuffix) &&
 				 !hasDifferentKeys(detailAST, previousMethodCallDetailAST))) {
 
 				break;
