@@ -110,29 +110,44 @@ public class SectionPortlet extends BaseKBPortlet {
 		long resourcePrimKey = ParamUtil.getLong(
 			renderRequest, "resourcePrimKey");
 
-		if (resourcePrimKey > 0) {
-			return kbArticleService.getLatestKBArticle(
-				resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
+		if (resourcePrimKey <= 0) {
+			resourcePrimKey = _getResourcePrimKeyFromURLTitle(renderRequest);
 		}
+
+		if (resourcePrimKey <= 0) {
+			return null;
+		}
+
+		return kbArticleService.getLatestKBArticle(
+			resourcePrimKey, WorkflowConstants.STATUS_APPROVED);
+	}
+
+	private long _getResourcePrimKeyFromURLTitle(RenderRequest renderRequest)
+		throws PortalException {
 
 		String urlTitle = ParamUtil.getString(renderRequest, "urlTitle");
 
 		if (Validator.isNull(urlTitle)) {
-			return null;
+			return 0;
 		}
+
+		KBArticle kbArticle = null;
 
 		long groupId = portal.getScopeGroupId(renderRequest);
 
-		String kbFolderUrlTitle = ParamUtil.getString(
+		String kbFolderURLTitle = ParamUtil.getString(
 			renderRequest, "kbFolderUrlTitle");
 
-		if (Validator.isNotNull(kbFolderUrlTitle)) {
-			return _kbArticleLocalService.getKBArticleByUrlTitle(
-				groupId, kbFolderUrlTitle, urlTitle);
+		if (Validator.isNotNull(kbFolderURLTitle)) {
+			kbArticle = _kbArticleLocalService.getKBArticleByUrlTitle(
+				groupId, kbFolderURLTitle, urlTitle);
+		}
+		else {
+			kbArticle = _kbArticleLocalService.getKBArticleByUrlTitle(
+				groupId, KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, urlTitle);
 		}
 
-		return _kbArticleLocalService.getKBArticleByUrlTitle(
-			groupId, KBFolderConstants.DEFAULT_PARENT_FOLDER_ID, urlTitle);
+		return kbArticle.getResourcePrimKey();
 	}
 
 	@Reference
