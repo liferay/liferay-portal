@@ -5,14 +5,15 @@ Flags a `getServletContext()` override and its `ServletContext` field that the b
 The base classes are listed in `BASE_CLASS_NAMES` in the command below:
 
 - `com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry`
+- `com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude`
 
 ## Source Formatter Candidate
 
 This validation stands in for a Source Formatter check. Source Formatter catches the same code at format time and in CI without a pr-check run, so the check is the intended home of this rule, and this validation is the guard until it lands. When the check lands in `modules/util/source-formatter`, delete this file and its entry in `SKILL.md`.
 
 - Check: `JavaServletContextReferenceCheck`
-- Source Formatter pull request: https://github.com/ling-alan-huang/liferay-portal/pull/4463
-- Ticket: LPD-121825
+- Source Formatter pull request: https://github.com/ling-alan-huang/liferay-portal/pull/4463, https://github.com/ling-alan-huang/liferay-portal/pull/4467
+- Ticket: LPD-121825, LPD-122430
 
 ## Match
 
@@ -32,6 +33,7 @@ The check uses `command grep` so each file is searched by the system grep rather
 ```bash
 BASE_CLASS_NAMES='
 com.liferay.frontend.taglib.form.navigator.BaseJSPFormNavigatorEntry
+com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude
 '
 
 SCAN='
