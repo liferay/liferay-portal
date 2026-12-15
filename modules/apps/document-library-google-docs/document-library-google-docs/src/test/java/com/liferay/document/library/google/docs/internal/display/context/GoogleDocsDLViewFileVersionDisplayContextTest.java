@@ -5,16 +5,22 @@
 
 package com.liferay.document.library.google.docs.internal.display.context;
 
+import com.liferay.document.library.display.context.DLUIItemKeys;
 import com.liferay.document.library.display.context.DLViewFileVersionDisplayContext;
 import com.liferay.document.library.google.docs.internal.helper.GoogleDocsMetadataHelper;
 import com.liferay.document.library.google.docs.internal.util.constants.GoogleDocsConstants;
+import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
+import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +29,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.ResourceBundle;
 
 import org.junit.After;
@@ -70,6 +78,34 @@ public class GoogleDocsDLViewFileVersionDisplayContextTest {
 
 	@Test
 	@TestInfo("LPD-119365")
+	public void testGetActionDropdownItems() throws Exception {
+		Assert.assertEquals(
+			Arrays.asList(DLUIItemKeys.EDIT),
+			TransformUtil.transform(
+				_getActionDropdownItems(
+					"https://example.com/document/d/" +
+						RandomTestUtil.randomString() + "/edit"),
+				dropdownItem -> dropdownItem.get("key")));
+
+		String url =
+			"https://docs.google.com/document/d/" +
+				RandomTestUtil.randomString() + "/edit";
+
+		List<DropdownItem> dropdownItems = _getActionDropdownItems(url);
+
+		Assert.assertEquals(
+			Arrays.asList(
+				GoogleDocsUIItemKeys.EDIT_IN_GOOGLE, DLUIItemKeys.EDIT),
+			TransformUtil.transform(
+				dropdownItems, dropdownItem -> dropdownItem.get("key")));
+
+		DropdownItem dropdownItem = dropdownItems.get(0);
+
+		Assert.assertEquals(url, dropdownItem.get("href"));
+	}
+
+	@Test
+	@TestInfo("LPD-119365")
 	public void testRenderPreview() throws Exception {
 		String id = RandomTestUtil.randomString();
 
@@ -103,6 +139,58 @@ public class GoogleDocsDLViewFileVersionDisplayContextTest {
 		_testRenderPreview(
 			true, "https://example.com/docs.google.com/" + id, false);
 		_testRenderPreview(true, "https://google.com/document/d/" + id, false);
+	}
+
+	private List<DropdownItem> _getActionDropdownItems(String url)
+		throws Exception {
+
+		DLViewFileVersionDisplayContext dlViewFileVersionDisplayContext =
+			Mockito.mock(DLViewFileVersionDisplayContext.class);
+
+		Mockito.when(
+			dlViewFileVersionDisplayContext.getActionDropdownItems()
+		).thenReturn(
+			DropdownItemListBuilder.add(
+				dropdownItem -> dropdownItem.setKey(DLUIItemKeys.DOWNLOAD)
+			).add(
+				dropdownItem -> dropdownItem.setKey(DLUIItemKeys.EDIT)
+			).build()
+		);
+
+		Mockito.when(
+			dlViewFileVersionDisplayContext.isActionsVisible()
+		).thenReturn(
+			true
+		);
+
+		HttpServletRequest httpServletRequest = Mockito.mock(
+			HttpServletRequest.class);
+
+		Mockito.when(
+			httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
+		).thenReturn(
+			Mockito.mock(ThemeDisplay.class)
+		);
+
+		GoogleDocsMetadataHelper googleDocsMetadataHelper = Mockito.mock(
+			GoogleDocsMetadataHelper.class);
+
+		Mockito.when(
+			googleDocsMetadataHelper.getFieldValue(
+				GoogleDocsConstants.DDM_FIELD_NAME_URL)
+		).thenReturn(
+			url
+		);
+
+		GoogleDocsDLViewFileVersionDisplayContext
+			googleDocsDLViewFileVersionDisplayContext =
+				new GoogleDocsDLViewFileVersionDisplayContext(
+					dlViewFileVersionDisplayContext, httpServletRequest,
+					Mockito.mock(HttpServletResponse.class),
+					Mockito.mock(FileVersion.class), googleDocsMetadataHelper);
+
+		return googleDocsDLViewFileVersionDisplayContext.
+			getActionDropdownItems();
 	}
 
 	private void _testRenderPreview(
