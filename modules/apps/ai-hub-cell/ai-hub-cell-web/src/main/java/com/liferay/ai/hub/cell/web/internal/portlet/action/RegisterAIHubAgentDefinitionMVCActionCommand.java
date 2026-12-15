@@ -134,12 +134,12 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 					" already exists");
 		}
 
-		Company company = themeDisplay.getCompany();
-
 		String friendlyURL = FriendlyURLNormalizerUtil.normalize(
 			agentDefinitionExternalReferenceCode);
 
 		String screenName = "ai-hub-agent-definition-" + friendlyURL;
+
+		Company company = themeDisplay.getCompany();
 
 		user = _userLocalService.addUser(
 			themeDisplay.getUserId(), company.getCompanyId(), true, null, null,
