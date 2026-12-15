@@ -6,6 +6,9 @@
 package com.liferay.portal.security.audit.event.generators.user.management.internal.model.listener.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.concurrent.NoticeableExecutorService;
+import com.liferay.petra.concurrent.NoticeableFuture;
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.audit.AuditMessage;
@@ -34,7 +37,6 @@ import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowTask;
 import com.liferay.portal.kernel.workflow.WorkflowTaskManager;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.security.audit.AuditMessageProcessor;
 import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -44,7 +46,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -356,16 +357,20 @@ public class UserModelListenerTest extends BaseModelListenerTestCase {
 				workflowTask.getWorkflowTaskId(), "approve", StringPool.BLANK,
 				null);
 
-			IdempotentRetryAssert.retryAssert(
-				1, TimeUnit.MINUTES, 100, TimeUnit.MILLISECONDS,
-				() -> {
-					User user = _userLocalService.getUser(_user.getUserId());
+			NoticeableExecutorService noticeableExecutorService =
+				_portalExecutorManager.getPortalExecutor(
+					"com.liferay.portal.workflow.kaleo.runtime.internal." +
+						"DefaultKaleoSignaler");
 
-					Assert.assertEquals(
-						WorkflowConstants.STATUS_APPROVED, user.getStatus());
+			NoticeableFuture<?> noticeableFuture =
+				noticeableExecutorService.submit(() -> null);
 
-					return null;
-				});
+			noticeableFuture.get();
+
+			User user = _userLocalService.getUser(_user.getUserId());
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_APPROVED, user.getStatus());
 
 			_assertAuditRequestContext(
 				AuditRequestContextThreadLocal.getAuditRequestContext(),
@@ -465,6 +470,9 @@ public class UserModelListenerTest extends BaseModelListenerTestCase {
 
 	@DeleteAfterTestRun
 	private Company _company;
+
+	@Inject
+	private PortalExecutorManager _portalExecutorManager;
 
 	@DeleteAfterTestRun
 	private User _user;
