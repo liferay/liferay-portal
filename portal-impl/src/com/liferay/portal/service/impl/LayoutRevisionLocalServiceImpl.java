@@ -213,7 +213,7 @@ public class LayoutRevisionLocalServiceImpl
 		LayoutRevision layoutRevision =
 			layoutRevisionPersistence.findByPrimaryKey(layoutRevisionId);
 
-		return deleteLayoutRevision(layoutRevision);
+		return layoutRevisionLocalService.deleteLayoutRevision(layoutRevision);
 	}
 
 	@Override
