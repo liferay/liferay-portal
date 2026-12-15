@@ -5,12 +5,14 @@
 
 package com.liferay.paypal;
 
+import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import org.apache.tomcat.util.codec.binary.Base64;
 
 import org.json.JSONObject;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -51,6 +53,11 @@ public class BaseRestController
 		return authorizationRequestJSONObject.getString("access_token");
 	}
 
+	protected String getHeadlessServerAuthorization() {
+		return _liferayOAuth2AccessTokenManager.getAuthorization(
+			"liferay-paypal-commerce-payment-integration-oahs");
+	}
+
 	protected String getPayPalURL(String mode) {
 		if (mode.equals("live")) {
 			return "https://api-m.paypal.com";
@@ -58,5 +65,8 @@ public class BaseRestController
 
 		return "https://api-m.sandbox.paypal.com";
 	}
+
+	@Autowired
+	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
 
 }

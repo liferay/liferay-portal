@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -241,8 +242,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 				).build(
 				).toUri());
 
+			UriComponents uriComponents = UriComponentsBuilder.fromPath(
+				"/o/c/b9k3paypalwebhooks"
+			).build();
+
 			post(
-				"Bearer " + jwt.getTokenValue(),
+				getHeadlessServerAuthorization(),
 				new JSONObject(
 				).put(
 					"clientId", typeSettingsJSONObject.getString("clientId")
@@ -260,10 +265,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 				).put(
 					"webhookId", typeSettingsJSONObject.getString("webhookId")
 				).toString(),
-				UriComponentsBuilder.fromPath(
-					"/o/c/b9k3paypalwebhooks"
-				).build(
-				).toUri());
+				uriComponents.toUri());
 		}
 		catch (Exception exception) {
 			errorMessages = ExceptionUtils.getStackTrace(exception);

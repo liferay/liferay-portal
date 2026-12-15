@@ -5,7 +5,6 @@
 
 package com.liferay.paypal;
 
-import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 
@@ -19,7 +18,6 @@ import org.apache.commons.logging.LogFactory;
 
 import org.json.JSONObject;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -67,16 +66,13 @@ public class NotificationsRestController extends BaseRestController {
 
 			String transactionCode = resourceJSONObject.getString("id");
 
+			UriComponents uriComponents = UriComponentsBuilder.fromPath(
+				"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
+					transactionCode
+			).build();
+
 			JSONObject b9k3PayPalWebhookJSONObject = new JSONObject(
-				get(
-					_liferayOAuth2AccessTokenManager.getAuthorization(
-						"liferay-paypal-commerce-payment-integration-oauth-" +
-							"application-headless-server"),
-					UriComponentsBuilder.fromPath(
-						"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
-							transactionCode
-					).build(
-					).toUri()));
+				get(getHeadlessServerAuthorization(), uriComponents.toUri()));
 
 			if (!_hasAuthentication(
 					b9k3PayPalWebhookJSONObject, headers, json)) {
@@ -139,10 +135,13 @@ public class NotificationsRestController extends BaseRestController {
 			return;
 		}
 
+		UriComponents paymentUriComponents = UriComponentsBuilder.fromPath(
+			"/o/headless-commerce-admin-payment/v1.0/payments/" +
+				b9k3PayPalWebhookJSONObject.getLong("paymentEntryId")
+		).build();
+
 		patch(
-			_liferayOAuth2AccessTokenManager.getAuthorization(
-				"liferay-paypal-commerce-payment-integration-oauth-" +
-					"application-headless-server"),
+			getHeadlessServerAuthorization(),
 			new JSONObject(
 			).put(
 				"errorMessages", errorMessages
@@ -151,28 +150,19 @@ public class NotificationsRestController extends BaseRestController {
 			).put(
 				"paymentStatus", paymentStatus
 			).toString(),
-			UriComponentsBuilder.fromPath(
-				"/o/headless-commerce-admin-payment/v1.0/payments/" +
-					b9k3PayPalWebhookJSONObject.getLong("paymentEntryId")
-			).build(
-			).toUri());
+			paymentUriComponents.toUri());
+
+		UriComponents webhookUriComponents = UriComponentsBuilder.fromPath(
+			"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
+				transactionCode
+		).build();
 
 		delete(
-			_liferayOAuth2AccessTokenManager.getAuthorization(
-				"liferay-paypal-commerce-payment-integration-oauth-" +
-					"application-headless-server"),
-			StringPool.BLANK,
-			UriComponentsBuilder.fromPath(
-				"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
-					transactionCode
-			).build(
-			).toUri());
+			getHeadlessServerAuthorization(), StringPool.BLANK,
+			webhookUriComponents.toUri());
 	}
 
 	private static final Log _log = LogFactory.getLog(
 		NotificationsRestController.class);
-
-	@Autowired
-	private LiferayOAuth2AccessTokenManager _liferayOAuth2AccessTokenManager;
 
 }

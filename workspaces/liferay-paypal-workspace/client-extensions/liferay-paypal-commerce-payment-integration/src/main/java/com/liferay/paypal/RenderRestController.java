@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -68,13 +70,21 @@ public class RenderRestController extends BaseRestController {
 		if (jsonObject.has("cancel")) {
 			sb.append("&cancel=");
 			sb.append(jsonObject.getBoolean("cancel"));
-			delete(
-				"Bearer " + jwt.getTokenValue(), StringPool.BLANK,
-				UriComponentsBuilder.fromPath(
+
+			String transactionCode = jsonObject.getString("transactionCode");
+
+			if (StringUtils.isNotBlank(
+					_getPaymentEntryId(jwt, orderId, transactionCode))) {
+
+				UriComponents uriComponents = UriComponentsBuilder.fromPath(
 					"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
-						jsonObject.getString("transactionCode")
-				).build(
-				).toUri());
+						transactionCode
+				).build();
+
+				delete(
+					getHeadlessServerAuthorization(), StringPool.BLANK,
+					uriComponents.toUri());
+			}
 		}
 
 		if (jsonObject.has("transactionCode")) {
