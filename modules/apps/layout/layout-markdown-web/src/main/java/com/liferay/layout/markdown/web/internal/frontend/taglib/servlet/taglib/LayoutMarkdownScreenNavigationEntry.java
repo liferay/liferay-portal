@@ -10,11 +10,9 @@ import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
 import com.liferay.layout.markdown.web.internal.constants.LayoutMarkdownWebKeys;
 import com.liferay.layout.markdown.web.internal.display.context.LayoutMarkdownDisplayContext;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.layout.markdown.web.internal.util.LayoutMarkdownUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
@@ -37,7 +35,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import java.util.Locale;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -85,24 +82,7 @@ public class LayoutMarkdownScreenNavigationEntry
 
 	@Override
 	public boolean isVisible(User user, Layout layout) {
-		if (!FeatureFlagManagerUtil.isEnabled(
-				layout.getCompanyId(), "LPD-100037") ||
-			layout.isDraftLayout() ||
-			!Objects.equals(layout.getType(), LayoutConstants.TYPE_CONTENT)) {
-
-			return false;
-		}
-
-		Group group = layout.getGroup();
-
-		if (group.isLayoutPrototype() || group.isLayoutSetPrototype() ||
-			layout.isPrivateLayout() ||
-			_stagingGroupHelper.isLiveGroup(group)) {
-
-			return false;
-		}
-
-		return true;
+		return LayoutMarkdownUtil.isSupported(layout, _stagingGroupHelper);
 	}
 
 	@Override
