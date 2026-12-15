@@ -13,8 +13,12 @@ import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
@@ -43,6 +47,10 @@ public class DLFileShortcutCTDisplayRenderer
 	public InputStream getDownloadInputStream(
 			DLFileShortcut dlFileShortcut, String version)
 		throws PortalException {
+
+		_fileEntryModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			dlFileShortcut.getToFileEntryId(), ActionKeys.DOWNLOAD);
 
 		FileVersion fileVersion = dlFileShortcut.getFileVersion();
 
@@ -138,6 +146,12 @@ public class DLFileShortcutCTDisplayRenderer
 			false
 		);
 	}
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
