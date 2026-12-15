@@ -18,7 +18,7 @@ import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.fields.NestedFieldsContext;
 import com.liferay.portal.vulcan.fields.NestedFieldsContextThreadLocal;
 import com.liferay.portal.vulcan.internal.fields.NestedFieldsSetterUtil;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjectorBuilderFactory;
+import com.liferay.portal.vulcan.internal.jaxrs.context.ContextDataInjector;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.ws.rs.core.MultivaluedHashMap;
@@ -74,8 +74,7 @@ public class NestedFieldsExportTaskPostAction implements ExportTaskPostAction {
 		try {
 			NestedFieldsSetterUtil.setNestedFields(
 				item,
-				_contextDataInjectorBuilderFactory.builder(
-				).acceptLanguage(
+				new ContextDataInjector.Builder(
 					new AcceptLanguage() {
 
 						@Override
@@ -94,10 +93,10 @@ public class NestedFieldsExportTaskPostAction implements ExportTaskPostAction {
 								user.getLanguageId());
 						}
 
-					}
-				).company(
+					},
 					_companyLocalService.getCompany(
-						batchEngineExportTask.getCompanyId())
+						batchEngineExportTask.getCompanyId()),
+					_getUriInfo(batchEngineExportTask), user
 				).fallbackContextValueFunction(
 					contextClass -> {
 						if (contextClass == Pagination.class) {
@@ -106,10 +105,6 @@ public class NestedFieldsExportTaskPostAction implements ExportTaskPostAction {
 
 						return null;
 					}
-				).uriInfo(
-					_getUriInfo(batchEngineExportTask)
-				).user(
-					user
 				).build());
 		}
 		finally {
@@ -135,10 +130,6 @@ public class NestedFieldsExportTaskPostAction implements ExportTaskPostAction {
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private ContextDataInjectorBuilderFactory
-		_contextDataInjectorBuilderFactory;
 
 	@Reference
 	private UserLocalService _userLocalService;

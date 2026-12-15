@@ -22,7 +22,7 @@ import com.liferay.portal.vulcan.fields.NestedFieldId;
 import com.liferay.portal.vulcan.fields.NestedFieldsContext;
 import com.liferay.portal.vulcan.fields.NestedFieldsContextThreadLocal;
 import com.liferay.portal.vulcan.internal.feature.flag.FeatureFlagUtil;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjector;
+import com.liferay.portal.vulcan.internal.jaxrs.context.ContextDataInjector;
 import com.liferay.portal.vulcan.pagination.Page;
 
 import jakarta.ws.rs.Path;

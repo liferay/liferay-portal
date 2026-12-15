@@ -20,9 +20,8 @@ import com.liferay.portal.vulcan.batch.engine.resource.VulcanBatchEngineExportTa
 import com.liferay.portal.vulcan.batch.engine.resource.VulcanBatchEngineImportTaskResourceFactory;
 import com.liferay.portal.vulcan.internal.accept.language.AcceptLanguageImpl;
 import com.liferay.portal.vulcan.internal.configuration.util.ConfigurationUtil;
+import com.liferay.portal.vulcan.internal.jaxrs.context.ContextDataInjector;
 import com.liferay.portal.vulcan.internal.jaxrs.context.provider.ContextProviderUtil;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjector;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjectorBuilderFactory;
 import com.liferay.portal.vulcan.util.UriInfoUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -62,7 +61,6 @@ public class ContextContainerRequestFilter
 
 	public ContextContainerRequestFilter(
 		ConfigurationAdmin configurationAdmin,
-		ContextDataInjectorBuilderFactory contextDataInjectorBuilderFactory,
 		ExpressionConvert<Filter> expressionConvert,
 		FilterParserProvider filterParserProvider,
 		GroupLocalService groupLocalService, Language language, Portal portal,
@@ -76,7 +74,6 @@ public class ContextContainerRequestFilter
 			vulcanBatchEngineImportTaskResourceFactory) {
 
 		_configurationAdmin = configurationAdmin;
-		_contextDataInjectorBuilderFactory = contextDataInjectorBuilderFactory;
 		_expressionConvert = expressionConvert;
 		_filterParserProvider = filterParserProvider;
 		_groupLocalService = groupLocalService;
@@ -198,11 +195,12 @@ public class ContextContainerRequestFilter
 			containerRequestContext, httpServletRequest, message);
 
 		ContextDataInjector contextDataInjector =
-			_contextDataInjectorBuilderFactory.builder(
-			).acceptLanguage(
-				new AcceptLanguageImpl(httpServletRequest, _language, _portal)
-			).company(
-				_portal.getCompany(httpServletRequest)
+			new ContextDataInjector.Builder(
+				new AcceptLanguageImpl(httpServletRequest, _language, _portal),
+				_portal.getCompany(httpServletRequest),
+				UriInfoUtil.getVulcanUriInfo(
+					httpServletRequest, new UriInfoImpl(message)),
+				_portal.getUser(httpServletRequest)
 			).expressionConvert(
 				_expressionConvert
 			).filterParserProvider(
@@ -224,11 +222,6 @@ public class ContextContainerRequestFilter
 				_scopeChecker
 			).sortParserProvider(
 				_sortParserProvider
-			).uriInfo(
-				UriInfoUtil.getVulcanUriInfo(
-					httpServletRequest, new UriInfoImpl(message))
-			).user(
-				_portal.getUser(httpServletRequest)
 			).vulcanBatchEngineExportTaskResource(
 				_vulcanBatchEngineExportTaskResourceFactory.create()
 			).vulcanBatchEngineImportTaskResource(
@@ -239,8 +232,6 @@ public class ContextContainerRequestFilter
 	}
 
 	private final ConfigurationAdmin _configurationAdmin;
-	private final ContextDataInjectorBuilderFactory
-		_contextDataInjectorBuilderFactory;
 	private final ExpressionConvert<Filter> _expressionConvert;
 	private final FilterParserProvider _filterParserProvider;
 	private final GroupLocalService _groupLocalService;

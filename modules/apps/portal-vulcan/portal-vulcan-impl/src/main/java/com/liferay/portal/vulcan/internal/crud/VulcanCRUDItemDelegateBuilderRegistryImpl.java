@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegate;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjectorBuilderFactory;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceObjects;
@@ -23,7 +22,6 @@ import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -44,9 +42,7 @@ public class VulcanCRUDItemDelegateBuilderRegistryImpl
 			return null;
 		}
 
-		return new VulcanCRUDItemDelegateBuilderImpl(
-			company, _contextDataInjectorBuilderFactory.builder(),
-			serviceObjects);
+		return new VulcanCRUDItemDelegateBuilderImpl(company, serviceObjects);
 	}
 
 	@Activate
@@ -115,10 +111,6 @@ public class VulcanCRUDItemDelegateBuilderRegistryImpl
 
 		return _serviceTrackerMap.getService(_encodeKey(null, entityClassName));
 	}
-
-	@Reference
-	private ContextDataInjectorBuilderFactory
-		_contextDataInjectorBuilderFactory;
 
 	private ServiceTrackerMap<String, ServiceObjects<VulcanCRUDItemDelegate<?>>>
 		_serviceTrackerMap;

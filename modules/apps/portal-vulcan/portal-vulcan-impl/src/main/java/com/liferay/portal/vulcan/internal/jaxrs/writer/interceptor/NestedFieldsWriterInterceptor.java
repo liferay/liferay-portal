@@ -13,9 +13,8 @@ import com.liferay.portal.vulcan.fields.NestedFieldsContext;
 import com.liferay.portal.vulcan.internal.accept.language.AcceptLanguageImpl;
 import com.liferay.portal.vulcan.internal.fields.NestedFieldsSetterUtil;
 import com.liferay.portal.vulcan.internal.fields.servlet.NestedFieldsHttpServletRequestWrapper;
+import com.liferay.portal.vulcan.internal.jaxrs.context.ContextDataInjector;
 import com.liferay.portal.vulcan.internal.jaxrs.message.exchange.ExchangeWrapper;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjector;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjectorBuilderFactory;
 import com.liferay.portal.vulcan.util.UriInfoUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,10 +41,8 @@ import org.apache.cxf.message.Message;
 public class NestedFieldsWriterInterceptor implements WriterInterceptor {
 
 	public NestedFieldsWriterInterceptor(
-		ContextDataInjectorBuilderFactory contextDataInjectorBuilderFactory,
 		Language language, Portal portal, Object scopeChecker) {
 
-		_contextDataInjectorBuilderFactory = contextDataInjectorBuilderFactory;
 		_language = language;
 		_portal = portal;
 		_scopeChecker = scopeChecker;
@@ -115,12 +112,13 @@ public class NestedFieldsWriterInterceptor implements WriterInterceptor {
 			public ContextDataInjector getContextDataInjector()
 				throws Exception {
 
-				return _contextDataInjectorBuilderFactory.builder(
-				).acceptLanguage(
+				return new ContextDataInjector.Builder(
 					new AcceptLanguageImpl(
-						httpServletRequest, _language, _portal)
-				).company(
-					_portal.getCompany(httpServletRequest)
+						httpServletRequest, _language, _portal),
+					_portal.getCompany(httpServletRequest),
+					UriInfoUtil.getVulcanUriInfo(
+						httpServletRequest, new UriInfoImpl(message)),
+					_portal.getUser(httpServletRequest)
 				).fallbackContextValueFunction(
 					contextClass -> {
 						if (contextClass.equals(UriInfo.class)) {
@@ -147,11 +145,6 @@ public class NestedFieldsWriterInterceptor implements WriterInterceptor {
 						"HTTP.RESPONSE")
 				).scopeChecker(
 					_scopeChecker
-				).uriInfo(
-					UriInfoUtil.getVulcanUriInfo(
-						httpServletRequest, new UriInfoImpl(message))
-				).user(
-					_portal.getUser(httpServletRequest)
 				).build();
 			}
 
@@ -161,8 +154,6 @@ public class NestedFieldsWriterInterceptor implements WriterInterceptor {
 	private static final Log _log = LogFactoryUtil.getLog(
 		NestedFieldsWriterInterceptor.class);
 
-	private final ContextDataInjectorBuilderFactory
-		_contextDataInjectorBuilderFactory;
 	private final Language _language;
 	private final Portal _portal;
 	private final Object _scopeChecker;

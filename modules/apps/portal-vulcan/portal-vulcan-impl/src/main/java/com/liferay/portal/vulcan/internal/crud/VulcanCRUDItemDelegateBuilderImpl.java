@@ -18,8 +18,7 @@ import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
 import com.liferay.portal.vulcan.fields.NestedFieldsContext;
 import com.liferay.portal.vulcan.fields.NestedFieldsContextThreadLocal;
 import com.liferay.portal.vulcan.internal.fields.NestedFieldsSetterUtil;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjector;
-import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjectorBuilder;
+import com.liferay.portal.vulcan.internal.jaxrs.context.ContextDataInjector;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -85,10 +84,8 @@ public class VulcanCRUDItemDelegateBuilderImpl
 			NestedFieldsContextThreadLocal.getNestedFieldsContext();
 
 		ContextDataInjector contextDataInjector =
-			_contextDataInjectorBuilder.acceptLanguage(
-				_acceptLanguage
-			).company(
-				_company
+			new ContextDataInjector.Builder(
+				_acceptLanguage, _company, _uriInfo, _user
 			).fallbackContextValueFunction(
 				contextClass -> {
 					if (nestedFieldsContext == null) {
@@ -115,10 +112,6 @@ public class VulcanCRUDItemDelegateBuilderImpl
 				_roleLocalService
 			).scopeChecker(
 				_scopeChecker
-			).uriInfo(
-				_uriInfo
-			).user(
-				_user
 			).build();
 
 		try {
@@ -235,11 +228,10 @@ public class VulcanCRUDItemDelegateBuilderImpl
 	}
 
 	protected VulcanCRUDItemDelegateBuilderImpl(
-		Company company, ContextDataInjectorBuilder contextDataInjectorBuilder,
+		Company company,
 		ServiceObjects<VulcanCRUDItemDelegate<?>> serviceObjects) {
 
 		_company = company;
-		_contextDataInjectorBuilder = contextDataInjectorBuilder;
 		_serviceObjects = serviceObjects;
 	}
 
@@ -285,7 +277,6 @@ public class VulcanCRUDItemDelegateBuilderImpl
 
 	private AcceptLanguage _acceptLanguage;
 	private final Company _company;
-	private final ContextDataInjectorBuilder _contextDataInjectorBuilder;
 	private GroupLocalService _groupLocalService;
 	private HttpServletRequest _httpServletRequest;
 	private HttpServletResponse _httpServletResponse;
