@@ -133,6 +133,10 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 			dropdownItem -> _unsupportedDropdownItemKeys.contains(
 				dropdownItem.get("key")));
 
+		if (!_isGoogleDriveURL(url)) {
+			return;
+		}
+
 		int index = ListUtil.indexOf(
 			dropdownItems,
 			dropdownItem -> Objects.equals(
