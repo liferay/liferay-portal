@@ -239,16 +239,14 @@ public class ProjectFaroControllerTest {
 			ProductConstants.SALESFORCE_PRODUCT_ID_ENTERPRISE);
 		osbOfferingEntry.setQuantity(1);
 
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		Mockito.when(
-			faroProject.getSalesforceAccountId()
+			_faroProject.getSalesforceAccountId()
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
 
 		Mockito.when(
-			faroProject.getSubscription()
+			_faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
 				FaroSubscriptionDisplay.create(
@@ -260,7 +258,7 @@ public class ProjectFaroControllerTest {
 		);
 
 		OSBAccountEntry osbAccountEntry =
-			_projectFaroController.getOSBAccountEntry(faroProject);
+			_projectFaroController.getOSBAccountEntry(_faroProject);
 
 		List<OSBOfferingEntry> osbOfferingEntries =
 			osbAccountEntry.getOfferingEntries();
@@ -352,16 +350,14 @@ public class ProjectFaroControllerTest {
 
 	@Test
 	public void testGetProjectUsageMetricDisplays() throws Exception {
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		Mockito.when(
-			faroProject.getLastAnniversaryDate()
+			_faroProject.getLastAnniversaryDate()
 		).thenReturn(
 			new Date()
 		);
 
 		Mockito.when(
-			faroProject.getState()
+			_faroProject.getState()
 		).thenReturn(
 			FaroProjectConstants.STATE_UNAVAILABLE
 		);
@@ -373,7 +369,7 @@ public class ProjectFaroControllerTest {
 		osbOfferingEntry.setQuantity(1);
 
 		Mockito.when(
-			faroProject.getSubscription()
+			_faroProject.getSubscription()
 		).thenReturn(
 			JSONUtil.writeValueAsString(
 				FaroSubscriptionDisplay.create(
@@ -385,7 +381,7 @@ public class ProjectFaroControllerTest {
 		);
 
 		Mockito.when(
-			faroProject.isDataPlatform()
+			_faroProject.isDataPlatform()
 		).thenReturn(
 			true
 		);
@@ -393,7 +389,7 @@ public class ProjectFaroControllerTest {
 		Mockito.when(
 			_faroProjectLocalService.getFaroProjects(0, 20)
 		).thenReturn(
-			Collections.singletonList(faroProject)
+			Collections.singletonList(_faroProject)
 		);
 
 		Mockito.when(
@@ -454,24 +450,22 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "cerebroEngineClient", cerebroEngineClient);
 
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		long groupId = RandomTestUtil.randomLong();
 
 		Mockito.when(
 			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
 		).thenReturn(
-			faroProject
+			_faroProject
 		);
 
 		_projectFaroController.patch(
 			StringPool.BLANK, StringPool.BLANK, groupId, StringPool.BLANK,
 			"Europe/Madrid");
 
-		InOrder inOrder = Mockito.inOrder(cerebroEngineClient, faroProject);
+		InOrder inOrder = Mockito.inOrder(cerebroEngineClient, _faroProject);
 
 		inOrder.verify(
-			faroProject
+			_faroProject
 		).setTimeZoneId(
 			"Europe/Madrid"
 		);
@@ -479,7 +473,7 @@ public class ProjectFaroControllerTest {
 		inOrder.verify(
 			cerebroEngineClient
 		).updateTimeZone(
-			faroProject
+			_faroProject
 		);
 	}
 
@@ -774,8 +768,6 @@ public class ProjectFaroControllerTest {
 			String salesforceAccountId)
 		throws Exception {
 
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		PermissionChecker permissionChecker = Mockito.mock(
 			PermissionChecker.class);
 
@@ -813,7 +805,7 @@ public class ProjectFaroControllerTest {
 				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
 				Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())
 		).thenReturn(
-			faroProject
+			_faroProject
 		);
 
 		ReflectionTestUtils.setField(
@@ -836,29 +828,27 @@ public class ProjectFaroControllerTest {
 		Mockito.verify(
 			_faroProjectLocalService
 		).updateFaroProject(
-			faroProject
+			_faroProject
 		);
 	}
 
 	private long _setUpFaroProject(String salesforceAccountId) {
 		long groupId = RandomTestUtil.randomLong();
 
-		FaroProject faroProject = Mockito.mock(FaroProject.class);
-
 		Mockito.when(
-			faroProject.getGroupId()
+			_faroProject.getGroupId()
 		).thenReturn(
 			groupId
 		);
 
 		Mockito.when(
-			faroProject.getSalesforceAccountId()
+			_faroProject.getSalesforceAccountId()
 		).thenReturn(
 			salesforceAccountId
 		);
 
 		Mockito.when(
-			faroProject.getTimeZoneId()
+			_faroProject.getTimeZoneId()
 		).thenReturn(
 			"UTC"
 		);
@@ -867,7 +857,7 @@ public class ProjectFaroControllerTest {
 			_faroProjectLocalService.fetchFaroProjectBySalesforceAccountId(
 				salesforceAccountId)
 		).thenReturn(
-			faroProject
+			_faroProject
 		);
 
 		return groupId;
@@ -922,6 +912,7 @@ public class ProjectFaroControllerTest {
 
 	private static final long _USER_ID = RandomTestUtil.randomLong();
 
+	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);
 	private final FaroProjectUsageLocalService _faroProjectUsageLocalService =
