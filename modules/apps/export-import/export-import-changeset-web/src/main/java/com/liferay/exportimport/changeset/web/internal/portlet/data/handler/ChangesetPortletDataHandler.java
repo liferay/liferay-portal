@@ -49,9 +49,13 @@ import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 
 import jakarta.portlet.PortletPreferences;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -85,15 +89,26 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				portletDataContext, portletId, portletPreferences);
 		}
 
-		StagedModelType[] stagedModelTypes =
-			new StagedModelType[stagedModelTypesStrings.length];
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			_getDeletionSystemEventStagedModelTypes(
+				portletDataContext.getCompanyId());
+		List<StagedModelType> stagedModelTypes = new ArrayList<>();
 
-		for (int i = 0; i < stagedModelTypesStrings.length; i++) {
-			stagedModelTypes[i] = StagedModelType.parse(
-				String.valueOf(stagedModelTypesStrings[i]));
+		for (Object stagedModelTypesString : stagedModelTypesStrings) {
+			StagedModelType stagedModelType = StagedModelType.parse(
+				String.valueOf(stagedModelTypesString));
+
+			if (!deletionSystemEventStagedModelTypes.contains(
+					stagedModelType)) {
+
+				continue;
+			}
+
+			stagedModelTypes.add(stagedModelType);
 		}
 
-		setDeletionSystemEventStagedModelTypes(stagedModelTypes);
+		setDeletionSystemEventStagedModelTypes(
+			stagedModelTypes.toArray(new StagedModelType[0]));
 
 		return super.exportData(
 			portletDataContext, portletId, portletPreferences);
@@ -339,6 +354,34 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 		}
 
 		return true;
+	}
+
+	private Set<StagedModelType> _getDeletionSystemEventStagedModelTypes(
+			long companyId)
+		throws PortletDataException {
+
+		Set<StagedModelType> deletionSystemEventStagedModelTypes =
+			new HashSet<>();
+
+		try {
+			for (Portlet portlet :
+					_exportImportHelper.getDataSiteAndInstanceLevelPortlets(
+						companyId)) {
+
+				PortletDataHandler portletDataHandler =
+					portlet.getPortletDataHandlerInstance();
+
+				Collections.addAll(
+					deletionSystemEventStagedModelTypes,
+					portletDataHandler.
+						getDeletionSystemEventStagedModelTypes());
+			}
+		}
+		catch (Exception exception) {
+			throw new PortletDataException(exception);
+		}
+
+		return deletionSystemEventStagedModelTypes;
 	}
 
 	private String _getPortletId(String className) {
