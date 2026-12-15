@@ -235,26 +235,40 @@ function _check_no_data_kept {
 		return
 	fi
 
-	local kept_data_objects
+	local objects_json
 
-	kept_data_objects=$(
+	objects_json=$(
 		kubectl \
 			get \
 			liferayinfrastructures.liferay.com,liferayoverlays.liferay.com \
 			--all-namespaces \
-			--output json \
-			| jq --raw-output '.items[] | select(.spec.retainData != false or .spec.database.deletionProtection == true) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"')
+			--output json)
 
-	if [[ -z ${kept_data_objects} ]]
+	local kept_data_objects
+
+	kept_data_objects=$(jq --raw-output '.items[] | select(.spec.retainData != false or .spec.database.deletionProtection == true) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"' <<< "${objects_json}")
+
+	if [[ -n ${kept_data_objects} ]]
 	then
-		return
+		echo "The teardown stopped because these objects would keep or protect their data:" >&2
+		echo "${kept_data_objects}" >&2
+		echo "Set \"retainData\" and \"database.deletionProtection\" to false on each, sync, then run this script again." >&2
+
+		exit 1
 	fi
 
-	echo "The teardown stopped because these objects would keep or protect their data:" >&2
-	echo "${kept_data_objects}" >&2
-	echo "Set \"retainData\" and \"database.deletionProtection\" to false on each, sync, then run this script again." >&2
+	local unsynced_objects
 
-	exit 1
+	unsynced_objects=$(jq --raw-output '.items[] | select(((.status.conditions // []) | map(select(.type == "Synced"))[0].observedGeneration // 0) < .metadata.generation) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"' <<< "${objects_json}")
+
+	if [[ -n ${unsynced_objects} ]]
+	then
+		echo "The teardown stopped because these objects have not applied their latest settings yet:" >&2
+		echo "${unsynced_objects}" >&2
+		echo "Wait for Crossplane to sync each, then run this script again." >&2
+
+		exit 1
+	fi
 }
 
 function _connect_to_cluster {
