@@ -12,6 +12,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.notification.constants.NotificationConstants;
 import com.liferay.notification.context.NotificationContext;
+import com.liferay.notification.exception.NoSuchNotificationTemplateException;
 import com.liferay.notification.model.NotificationQueueEntry;
 import com.liferay.notification.model.NotificationTemplate;
 import com.liferay.notification.service.NotificationQueueEntryLocalService;
@@ -162,6 +163,8 @@ public class InviteAccountUsersMVCActionCommandTest {
 		Assert.assertEquals(
 			notificationTemplate.getNotificationTemplateId(),
 			notificationQueueEntry.getNotificationTemplateId());
+
+		_testDoTransactionalCommandWithMissingNotificationTemplate();
 	}
 
 	private NotificationTemplate _addNotificationTemplate(
@@ -205,6 +208,49 @@ public class InviteAccountUsersMVCActionCommandTest {
 			new Class<?>[] {ActionRequest.class, ActionResponse.class},
 			mockLiferayPortletActionRequest,
 			new MockLiferayPortletActionResponse());
+	}
+
+	private void _testDoTransactionalCommandWithMissingNotificationTemplate()
+		throws Exception {
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
+		mockLiferayPortletActionRequest.addParameter(
+			"accountEntryId",
+			String.valueOf(_accountEntry.getAccountEntryId()));
+		mockLiferayPortletActionRequest.addParameter("count", "1");
+		mockLiferayPortletActionRequest.addParameter(
+			"emailAddresses0", RandomTestUtil.randomString() + "@liferay.com");
+		mockLiferayPortletActionRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, _getThemeDisplay());
+
+		String invitationNotificationTemplateExternalReferenceCode =
+			RandomTestUtil.randomString();
+		MockPortletPreferences mockPortletPreferences =
+			new MockPortletPreferences();
+
+		mockPortletPreferences.setValue(
+			"invitationNotificationTemplateExternalReferenceCode",
+			invitationNotificationTemplateExternalReferenceCode);
+
+		mockLiferayPortletActionRequest.setPreferences(mockPortletPreferences);
+
+		try {
+			_invokeDoTransactionalCommand(mockLiferayPortletActionRequest);
+
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			Assert.assertSame(
+				NoSuchNotificationTemplateException.class,
+				exception.getClass());
+			Assert.assertEquals(
+				"No notification template was found with external reference " +
+					"code " +
+						invitationNotificationTemplateExternalReferenceCode,
+				exception.getMessage());
+		}
 	}
 
 	private AccountEntry _accountEntry;
