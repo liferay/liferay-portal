@@ -16,7 +16,18 @@ public class DepotEntryImpl extends DepotEntryBaseImpl {
 
 	@Override
 	public Group getGroup() throws PortalException {
+		if (_group != null) {
+			return _group;
+		}
+
 		return GroupLocalServiceUtil.getGroup(getGroupId());
 	}
+
+	@Override
+	public void setGroup(Group group) {
+		_group = group;
+	}
+
+	private transient Group _group;
 
 }

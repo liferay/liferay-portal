@@ -180,6 +180,8 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 
 		depotEntry = depotEntryPersistence.update(depotEntry);
 
+		depotEntry.setGroup(group);
+
 		_resourceLocalService.addResources(
 			serviceContext.getCompanyId(), 0, serviceContext.getUserId(),
 			DepotEntry.class.getName(), depotEntry.getDepotEntryId(), false,
