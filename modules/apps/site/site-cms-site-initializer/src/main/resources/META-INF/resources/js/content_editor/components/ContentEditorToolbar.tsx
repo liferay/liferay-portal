@@ -17,7 +17,7 @@ import {
 import {isCtrlOrMeta} from '@liferay/layout-js-components-web';
 import classNames from 'classnames';
 import {openToast, useSessionState} from 'frontend-js-components-web';
-import {sessionStorage, sub} from 'frontend-js-web';
+import {escapeHTML, sessionStorage, sub} from 'frontend-js-web';
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {flushSync} from 'react-dom';
 
@@ -488,7 +488,7 @@ function getSubmitTitle(title: string) {
 
 	return `
 		<span class="d-block">
-			${title}
+			${escapeHTML(title)}
 		</span>
 		<kbd class="c-kbd c-kbd-dark mt-1">
 			<kbd class="c-kbd">${isMac ? '⌘' : 'Ctrl'}</kbd>
