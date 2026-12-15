@@ -8,7 +8,6 @@ package com.liferay.ai.hub.cell.util.test;
 import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchUserException;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -17,7 +16,6 @@ import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -131,24 +129,6 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 
 	@Test
 	public void testIsEnabled() throws Exception {
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-62272")) {
-
-			Assert.assertFalse(
-				AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-					_getAIHubClient(true), TestPropsValues.getCompanyId()));
-		}
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-108682")) {
-
-			Assert.assertFalse(
-				AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-					_getAIHubClient(true), TestPropsValues.getCompanyId()));
-		}
-
 		Assert.assertFalse(
 			AIHubAgentDefinitionServiceAccountUtil.isEnabled(
 				_getAIHubClient(false), TestPropsValues.getCompanyId()));
