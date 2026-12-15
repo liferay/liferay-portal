@@ -98,14 +98,12 @@ public class Elasticsearch7ConfigurationUpgradeProcess extends UpgradeProcess {
 	}
 
 	private void _upgradeElasticsearchConfiguration() throws Exception {
-		Configuration elasticsearch7configuration =
-			_configurationAdmin.getConfiguration(
-				_CLASS_NAME_ELASTICSEARCH_CONFIGURATION, StringPool.QUESTION);
+		Configuration[] elasticsearch7configurations =
+			_configurationAdmin.listConfigurations(
+				"(service.pid=" + _CLASS_NAME_ELASTICSEARCH_CONFIGURATION +
+					")");
 
-		Dictionary<String, Object> elasticsearch7properties =
-			elasticsearch7configuration.getProperties();
-
-		if (elasticsearch7properties == null) {
+		if (elasticsearch7configurations == null) {
 			return;
 		}
 
@@ -115,6 +113,12 @@ public class Elasticsearch7ConfigurationUpgradeProcess extends UpgradeProcess {
 					"migrate properties to Elasticsearch 9. Manual updates " +
 						"to the configuration may be required.");
 		}
+
+		Configuration elasticsearch7configuration =
+			elasticsearch7configurations[0];
+
+		Dictionary<String, Object> elasticsearch7properties =
+			elasticsearch7configuration.getProperties();
 
 		updateProperties(elasticsearch7properties);
 
