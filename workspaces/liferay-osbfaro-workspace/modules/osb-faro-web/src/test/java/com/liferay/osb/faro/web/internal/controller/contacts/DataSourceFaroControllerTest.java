@@ -20,6 +20,7 @@ import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.service.FaroUserLocalServiceUtil;
 import com.liferay.osb.faro.util.FaroPropsValues;
 import com.liferay.osb.faro.web.internal.exception.FaroException;
 import com.liferay.osb.faro.web.internal.helper.ContactsCSVHelper;
@@ -700,6 +701,39 @@ public class DataSourceFaroControllerTest {
 				dataSourceMappingDisplays.toString(), 13,
 				dataSourceMappingDisplays.size());
 		}
+	}
+
+	@Test
+	public void testGetFieldValuesDisplaysWithoutId() throws Exception {
+		try (MockedStatic<FaroUserLocalServiceUtil>
+				faroUserLocalServiceUtilMockedStatic = Mockito.mockStatic(
+					FaroUserLocalServiceUtil.class);
+			MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			_dataSourceFaroController.getFieldValuesDisplays(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomInt(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
+				null);
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Response response = faroException.getResponse();
+
+			Assert.assertEquals(
+				Response.Status.FORBIDDEN.getStatusCode(),
+				response.getStatus());
+		}
+
+		Mockito.verifyNoInteractions(_contactsCSVHelper);
 	}
 
 	@Test
