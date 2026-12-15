@@ -138,7 +138,7 @@ public class ContactLocalServiceImpl extends ContactLocalServiceBaseImpl {
 		Contact contact = contactPersistence.fetchByPrimaryKey(contactId);
 
 		if (contact != null) {
-			contact = deleteContact(contact);
+			contact = contactLocalService.deleteContact(contact);
 		}
 
 		return contact;
