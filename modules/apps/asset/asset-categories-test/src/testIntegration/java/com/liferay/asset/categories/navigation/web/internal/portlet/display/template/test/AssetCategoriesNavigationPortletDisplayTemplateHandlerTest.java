@@ -101,7 +101,8 @@ public class AssetCategoriesNavigationPortletDisplayTemplateHandlerTest {
 					})
 			).build());
 
-		Assert.assertTrue(content.contains(HtmlUtil.escape(category.getName())));
+		Assert.assertTrue(
+			content.contains(HtmlUtil.escape(category.getName())));
 		Assert.assertTrue(
 			content.contains(
 				HtmlUtil.escape(vocabulary.getTitle(LocaleUtil.getDefault()))));
