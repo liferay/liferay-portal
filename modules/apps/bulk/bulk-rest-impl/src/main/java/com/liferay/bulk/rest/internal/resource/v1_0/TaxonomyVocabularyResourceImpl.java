@@ -10,7 +10,7 @@ import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyService;
 import com.liferay.bulk.rest.dto.v1_0.BulkAction;
 import com.liferay.bulk.rest.dto.v1_0.DocumentBulkSelection;
 import com.liferay.bulk.rest.dto.v1_0.TaxonomyCategory;
@@ -160,7 +160,7 @@ public class TaxonomyVocabularyResourceImpl
 		throws Exception {
 
 		return transform(
-			_assetVocabularyLocalService.getGroupVocabularies(
+			_assetVocabularyService.getGroupVocabularies(
 				_siteConnectedGroupGroupProvider.
 					getCurrentAndAncestorSiteAndDepotGroupIds(siteId)),
 			assetVocabulary -> {
@@ -292,7 +292,7 @@ public class TaxonomyVocabularyResourceImpl
 	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Reference
-	private AssetVocabularyLocalService _assetVocabularyLocalService;
+	private AssetVocabularyService _assetVocabularyService;
 
 	@Reference
 	private BulkSelectionFactoryRegistry _bulkSelectionFactoryRegistry;
