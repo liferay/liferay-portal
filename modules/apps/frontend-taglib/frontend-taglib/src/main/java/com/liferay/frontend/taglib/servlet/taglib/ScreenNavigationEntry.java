@@ -21,7 +21,9 @@ public interface ScreenNavigationEntry<T> {
 
 	public String getCategoryKey();
 
-	public String getEntryKey();
+	public default String getEntryKey() {
+		return getCategoryKey();
+	}
 
 	public String getLabel(Locale locale);
 
