@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -21,6 +22,8 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -38,6 +41,10 @@ import net.sf.jasperreports.engine.SimpleJasperReportsContext;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import net.sf.jasperreports.engine.design.JasperDesign;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
+import net.sf.jasperreports.repo.DefaultRepositoryService;
+import net.sf.jasperreports.repo.RepositoryContext;
+import net.sf.jasperreports.repo.RepositoryService;
+import net.sf.jasperreports.repo.ResourceInfo;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -75,10 +82,30 @@ public class CommerceReportExporterImpl implements CommerceReportExporter {
 				inputStream = fileEntry.getContentStream();
 			}
 
+			List<RepositoryService> repositoryServices =
+				Collections.singletonList(
+					new LogoRepositoryService(
+						_jasperReportsContext,
+						MapUtil.getString(parameters, "logoURL")));
+
+			JasperReportsContext jasperReportsContext =
+				new SimpleJasperReportsContext(_jasperReportsContext) {
+
+					@Override
+					public <T> List<T> getExtensions(Class<T> extensionType) {
+						if (extensionType == RepositoryService.class) {
+							return (List<T>)repositoryServices;
+						}
+
+						return super.getExtensions(extensionType);
+					}
+
+				};
+
 			JasperExportManager jasperExportManager =
-				JasperExportManager.getInstance(_jasperReportsContext);
+				JasperExportManager.getInstance(jasperReportsContext);
 			JasperFillManager jasperFillManager = JasperFillManager.getInstance(
-				_jasperReportsContext);
+				jasperReportsContext);
 
 			jasperExportManager.exportToPdfStream(
 				jasperFillManager.fill(
@@ -123,6 +150,18 @@ public class CommerceReportExporterImpl implements CommerceReportExporter {
 
 		simpleJasperReportsContext.setProperty(
 			ReportClassFilter.PROPERTY_CLASS_FILTER_ENABLED, StringPool.TRUE);
+		simpleJasperReportsContext.setProperty(
+			ReportClassFilter.PROPERTY_PREFIX_CLASS_WHITELIST +
+				"jasperreports.data.sources",
+			StringUtil.merge(
+				new String[] {
+					"net.sf.jasperreports.engine.JRDataSource",
+					"net.sf.jasperreports.engine.JREmptyDataSource",
+					"net.sf.jasperreports.engine.data." +
+						"JRBeanCollectionDataSource",
+					"net.sf.jasperreports.engine.fill.SortedDataSource"
+				},
+				StringPool.COMMA));
 
 		CommerceReportExporterConfiguration
 			commerceReportExporterConfiguration =
@@ -182,5 +221,52 @@ public class CommerceReportExporterImpl implements CommerceReportExporter {
 		CommerceReportExporterImpl.class);
 
 	private volatile JasperReportsContext _jasperReportsContext;
+
+	private static class LogoRepositoryService
+		extends DefaultRepositoryService {
+
+		@Override
+		public InputStream getInputStream(
+			RepositoryContext repositoryContext, String location) {
+
+			if (!_isLogoURL(location)) {
+				return null;
+			}
+
+			return super.getInputStream(repositoryContext, location);
+		}
+
+		@Override
+		public ResourceInfo getResourceInfo(
+			RepositoryContext repositoryContext, String location) {
+
+			if (!_isLogoURL(location)) {
+				return null;
+			}
+
+			return super.getResourceInfo(repositoryContext, location);
+		}
+
+		private LogoRepositoryService(
+			JasperReportsContext jasperReportsContext, String logoURL) {
+
+			super(jasperReportsContext);
+
+			_logoURL = logoURL;
+		}
+
+		private boolean _isLogoURL(String location) {
+			if (Validator.isNotNull(location) &&
+				Objects.equals(location, _logoURL)) {
+
+				return true;
+			}
+
+			return false;
+		}
+
+		private final String _logoURL;
+
+	}
 
 }
