@@ -6,6 +6,7 @@
 package com.liferay.commerce.payment.service.impl;
 
 import com.liferay.commerce.model.CommerceAddressRestriction;
+import com.liferay.commerce.payment.exception.NoSuchPaymentMethodGroupRelException;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.base.CommercePaymentMethodGroupRelServiceBaseImpl;
 import com.liferay.commerce.product.model.CommerceChannel;
@@ -343,7 +344,19 @@ public class CommercePaymentMethodGroupRelServiceImpl
 			CommercePaymentMethodGroupRel commercePaymentMethodGroupRel)
 		throws PortalException {
 
-		_checkCommerceChannel(commercePaymentMethodGroupRel.getGroupId());
+		CommercePaymentMethodGroupRel persistedCommercePaymentMethodGroupRel =
+			commercePaymentMethodGroupRelPersistence.findByPrimaryKey(
+				commercePaymentMethodGroupRel.
+					getCommercePaymentMethodGroupRelId());
+
+		_checkCommerceChannel(
+			persistedCommercePaymentMethodGroupRel.getGroupId());
+
+		if (commercePaymentMethodGroupRel.getGroupId() !=
+				persistedCommercePaymentMethodGroupRel.getGroupId()) {
+
+			throw new NoSuchPaymentMethodGroupRelException();
+		}
 
 		return commercePaymentMethodGroupRelLocalService.
 			updateCommercePaymentMethodGroupRel(commercePaymentMethodGroupRel);
