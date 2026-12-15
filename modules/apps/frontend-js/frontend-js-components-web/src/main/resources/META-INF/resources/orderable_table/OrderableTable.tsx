@@ -133,8 +133,6 @@ function Row<T extends object>({
 }) {
 	const tableRowRef = useRef<HTMLTableRowElement>(null);
 
-	const [menuActive, setMenuActive] = useState(false);
-
 	const [{isDragging}, dragRef] = useDrag({
 		canDrag: () => movable,
 		collect: (monitor) => ({
@@ -280,10 +278,9 @@ function Row<T extends object>({
 
 			{showActionsCell && (
 				<ClayTable.Cell className="actions-cell">
-					{!!(!!moveActions.length || !!visibleActions.length) && (
+					{!!(moveActions.length || visibleActions.length) && (
 						<ClayDropDown
-							active={menuActive}
-							onActiveChange={setMenuActive}
+							closeOnClick
 							trigger={
 								<ClayButton
 									className="component-action"
@@ -306,11 +303,7 @@ function Row<T extends object>({
 									}) => (
 										<ClayDropDown.Item
 											key={actionLabel}
-											onClick={() => {
-												setMenuActive(false);
-
-												onMoveTo(targetIndex);
-											}}
+											onClick={() => onMoveTo(targetIndex)}
 										>
 											<span className="pr-2">
 												<ClayIcon symbol={icon} />
@@ -330,11 +323,7 @@ function Row<T extends object>({
 									({icon, label: actionLabel, onClick}) => (
 										<ClayDropDown.Item
 											key={actionLabel}
-											onClick={() => {
-												setMenuActive(false);
-
-												onClick({item});
-											}}
+											onClick={() => onClick({item})}
 										>
 											{icon && (
 												<span className="pr-2">

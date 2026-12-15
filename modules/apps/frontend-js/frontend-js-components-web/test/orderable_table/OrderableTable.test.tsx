@@ -348,6 +348,9 @@ describe('OrderableTable', () => {
 		await userEvent.click(screen.getByRole('menuitem', {name: 'Remove'}));
 
 		expect(onClick).toHaveBeenCalledWith({item: TWO_ITEMS[0]});
+		expect(
+			screen.getAllByRole('button', {name: 'actions'})[0]
+		).toHaveFocus();
 	});
 
 	it('moves a row from its menu', async () => {
@@ -361,10 +364,10 @@ describe('OrderableTable', () => {
 			/>
 		);
 
-		const openMenu = (name: string) =>
-			userEvent.click(
-				within(getRow(name)).getByRole('button', {name: 'actions'})
-			);
+		const getMenuButton = (name: string) =>
+			within(getRow(name)).getByRole('button', {name: 'actions'});
+
+		const openMenu = (name: string) => userEvent.click(getMenuButton(name));
 
 		await openMenu('One');
 
@@ -377,6 +380,7 @@ describe('OrderableTable', () => {
 		);
 
 		expect(getRowNames()).toEqual(['Two', 'Three', 'One']);
+		expect(getMenuButton('One')).toHaveFocus();
 		expect(onOrderChange).toHaveBeenLastCalledWith({
 			items: [THREE_ITEMS[1], THREE_ITEMS[2], THREE_ITEMS[0]],
 			order: ['two', 'three', 'one'],
@@ -402,6 +406,7 @@ describe('OrderableTable', () => {
 		);
 
 		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+		expect(getMenuButton('One')).toHaveFocus();
 		expect(onOrderChange).toHaveBeenCalledTimes(2);
 	});
 
