@@ -248,6 +248,44 @@ test(
 );
 
 test(
+	'Shows the content title as text in the import success message',
+	{tag: '@LPD-121762'},
+	async ({apiHelpers, assetsPage, page}) => {
+		const title = `${getRandomString()} <img src="x">`;
+
+		await createContent(apiHelpers, title);
+
+		await assetsPage.gotoContents();
+
+		const zipFilePath = await exportTranslationFile({
+			assetsPage,
+			page,
+			targetLanguages: ['Spanish (Spain)'],
+			title,
+		});
+
+		const xliff = await readFileFromZip('-es_ES.xlf', zipFilePath);
+
+		const translationFilePath = createTempFile(
+			`${getRandomString()}-es_ES.xlf`,
+			translateXliff(xliff, `Contenido ${getRandomString()}`)
+		);
+
+		await openImportTranslationModal({assetsPage, page, title});
+
+		await submitTranslationFiles({
+			assetsPage,
+			filePaths: [translationFilePath],
+		});
+
+		await waitForAlert(
+			page,
+			`1 file was successfully imported. ${title} is now published with new translations.`
+		);
+	}
+);
+
+test(
 	'Rejects a translation file exported from a different content',
 	{tag: '@LPD-101976'},
 	async ({apiHelpers, assetsPage, page}) => {
