@@ -260,14 +260,10 @@ public class HtmlUtil {
 
 			_appendHexChars(sb, hexBuffer, c);
 
-			if (i < (css.length() - 1)) {
-				char nextChar = css.charAt(i + 1);
+			if ((i < (css.length() - 1)) &&
+				(Character.digit(css.charAt(i + 1), 16) != -1)) {
 
-				if ((nextChar >= CharPool.NUMBER_0) &&
-					(nextChar <= CharPool.NUMBER_9)) {
-
-					sb.append(CharPool.SPACE);
-				}
+				sb.append(CharPool.SPACE);
 			}
 
 			lastReplacementIndex = i + 1;
