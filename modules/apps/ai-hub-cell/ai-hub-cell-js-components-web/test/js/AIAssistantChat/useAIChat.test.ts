@@ -64,13 +64,13 @@ describe('useAIChat', () => {
 			fakeEventSource.emit('Subscribe', 'reference-1');
 		});
 
-		return result;
+		return {fakeEventSource, result};
 	}
 
 	it('answers a message with an error when the request fails', async () => {
 		mockPostChat.mockRejectedValue(new Error('Request failed'));
 
-		const result = await renderSubscribed();
+		const {result} = await renderSubscribed();
 
 		let sent;
 
@@ -87,7 +87,7 @@ describe('useAIChat', () => {
 	});
 
 	it('reports success when the request is accepted', async () => {
-		const result = await renderSubscribed();
+		const {result} = await renderSubscribed();
 
 		let sent;
 
@@ -298,5 +298,46 @@ describe('useAIChat', () => {
 		});
 
 		expect(result.current.isGenerating).toBe(false);
+	});
+
+	it('shows no progress message when the event cannot be read', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		await act(async () => {
+			await result.current.sendMessage('Generate two blogs');
+		});
+
+		await act(async () => {
+			fakeEventSource.emit('Agent Node Started', 'invalid');
+		});
+
+		expect(result.current.isGenerating).toBe(true);
+		expect(result.current.progressMessage).toBeNull();
+	});
+
+	it('shows the progress message of the running node until the answer arrives', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		await act(async () => {
+			await result.current.sendMessage('Generate two blogs');
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Agent Node Started',
+				JSON.stringify({data: 'Get Taxonomy Categories'})
+			);
+		});
+
+		expect(result.current.progressMessage).toBe('Get Taxonomy Categories');
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({data: 'Here are your blogs'})
+			);
+		});
+
+		expect(result.current.progressMessage).toBeNull();
 	});
 });
