@@ -47,48 +47,7 @@ public class FaroUserLocalServiceTest {
 
 	@Test
 	public void testAddFaroUser() throws Exception {
-		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
-			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
-			null, null, null, Collections.emptyList(), null, null, null, null,
-			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
-			StringPool.UTC, null);
-
-		FaroUser faroUser = _addFaroUser(
-			faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
-			FaroUserConstants.STATUS_APPROVED);
-
-		Assert.assertTrue(
-			_userLocalService.hasGroupUser(
-				faroUser.getGroupId(), faroUser.getLiveUserId()));
-
-		faroUser = _addFaroUser(
-			faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
-			FaroUserConstants.STATUS_PENDING);
-
-		Assert.assertFalse(
-			_userLocalService.hasGroupUser(
-				faroUser.getGroupId(), faroUser.getLiveUserId()));
-
-		Assert.assertTrue(
-			_hasWorkspaceAdministratorRole(
-				_addFaroUser(
-					faroProject.getGroupId(), RoleConstants.SITE_ADMINISTRATOR,
-					FaroUserConstants.STATUS_APPROVED)));
-		Assert.assertFalse(
-			_hasWorkspaceAdministratorRole(
-				_addFaroUser(
-					faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
-					FaroUserConstants.STATUS_APPROVED)));
-		Assert.assertTrue(
-			_hasWorkspaceAdministratorRole(
-				_addFaroUser(
-					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
-					FaroUserConstants.STATUS_APPROVED)));
-		Assert.assertFalse(
-			_hasWorkspaceAdministratorRole(
-				_addFaroUser(
-					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
-					FaroUserConstants.STATUS_PENDING)));
+		_testAddFaroUser();
 	}
 
 	@Test
@@ -133,6 +92,51 @@ public class FaroUserLocalServiceTest {
 		return _userGroupRoleLocalService.hasUserGroupRole(
 			faroUser.getLiveUserId(), faroUser.getGroupId(),
 			"Workspace Administrator");
+	}
+
+	private void _testAddFaroUser() throws Exception {
+		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
+			null, null, null, Collections.emptyList(), null, null, null, null,
+			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
+			StringPool.UTC, null);
+
+		FaroUser faroUser = _addFaroUser(
+			faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
+			FaroUserConstants.STATUS_APPROVED);
+
+		Assert.assertTrue(
+			_userLocalService.hasGroupUser(
+				faroUser.getGroupId(), faroUser.getLiveUserId()));
+
+		faroUser = _addFaroUser(
+			faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
+			FaroUserConstants.STATUS_PENDING);
+
+		Assert.assertFalse(
+			_userLocalService.hasGroupUser(
+				faroUser.getGroupId(), faroUser.getLiveUserId()));
+
+		Assert.assertTrue(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_ADMINISTRATOR,
+					FaroUserConstants.STATUS_APPROVED)));
+		Assert.assertFalse(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
+					FaroUserConstants.STATUS_APPROVED)));
+		Assert.assertTrue(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
+					FaroUserConstants.STATUS_APPROVED)));
+		Assert.assertFalse(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
+					FaroUserConstants.STATUS_PENDING)));
 	}
 
 	@Inject
