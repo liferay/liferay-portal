@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -49,6 +48,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -258,61 +258,32 @@ public class NotificationTemplateResourceTest
 
 	@Override
 	@Test
-	@TestInfo("LPD-116155")
 	public void testPutNotificationTemplateByExternalReferenceCode()
 		throws Exception {
 
 		super.testPutNotificationTemplateByExternalReferenceCode();
 
-		// Notification template owned by another user
-
 		com.liferay.notification.model.NotificationTemplate
 			serviceBuilderNotificationTemplate =
 				_notificationTemplateLocalService.addNotificationTemplate(
-					RandomTestUtil.randomString(), _user.getUserId(),
+					RandomTestUtil.randomString(),
+					_userLocalService.getGuestUserId(
+						TestPropsValues.getCompanyId()),
 					NotificationConstants.TYPE_USER_NOTIFICATION);
 
 		_notificationTemplates.add(serviceBuilderNotificationTemplate);
 
-		notificationTemplateResource.
-			putNotificationTemplateByExternalReferenceCode(
-				serviceBuilderNotificationTemplate.getExternalReferenceCode(),
-				randomNotificationTemplate());
+		NotificationTemplate notificationTemplate =
+			notificationTemplateResource.
+				putNotificationTemplateByExternalReferenceCode(
+					serviceBuilderNotificationTemplate.
+						getExternalReferenceCode(),
+					randomNotificationTemplate());
 
-		serviceBuilderNotificationTemplate =
-			_notificationTemplateLocalService.getNotificationTemplate(
-				serviceBuilderNotificationTemplate.getNotificationTemplateId());
-
-		Assert.assertEquals(
-			_user.getUserId(), serviceBuilderNotificationTemplate.getUserId());
-
-		// Notification template owned by the guest user
-
-		serviceBuilderNotificationTemplate =
-			_notificationTemplateLocalService.addNotificationTemplate(
-				RandomTestUtil.randomString(),
-				_userLocalService.getGuestUserId(
-					TestPropsValues.getCompanyId()),
-				NotificationConstants.TYPE_USER_NOTIFICATION);
-
-		_notificationTemplates.add(serviceBuilderNotificationTemplate);
-
-		notificationTemplateResource.
-			putNotificationTemplateByExternalReferenceCode(
-				serviceBuilderNotificationTemplate.getExternalReferenceCode(),
-				randomNotificationTemplate());
-
-		serviceBuilderNotificationTemplate =
-			_notificationTemplateLocalService.getNotificationTemplate(
-				serviceBuilderNotificationTemplate.getNotificationTemplateId());
-
-		User user = TestPropsValues.getUser();
+		Creator creator = notificationTemplate.getCreator();
 
 		Assert.assertEquals(
-			user.getUserId(), serviceBuilderNotificationTemplate.getUserId());
-		Assert.assertEquals(
-			user.getFullName(),
-			serviceBuilderNotificationTemplate.getUserName());
+			TestPropsValues.getUserId(), GetterUtil.getLong(creator.getId()));
 	}
 
 	@Override

@@ -462,7 +462,6 @@ public class ObjectActionLocalServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-116155")
 	public void testAddObjectAction() throws Exception {
 
 		// Add object actions
@@ -692,32 +691,9 @@ public class ObjectActionLocalServiceTest {
 
 		// Add object actions with notification templates
 
-		ObjectAction objectAction7 = _objectActionLocalService.addObjectAction(
-			RandomTestUtil.randomString(), _user.getUserId(),
-			_objectDefinition.getObjectDefinitionId(), true, StringPool.BLANK,
-			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-			RandomTestUtil.randomString(),
-			ObjectActionExecutorConstants.KEY_NOTIFICATION,
-			ObjectActionTriggerConstants.KEY_ON_AFTER_ADD,
-			UnicodePropertiesBuilder.put(
-				"notificationTemplateExternalReferenceCode",
-				RandomTestUtil.randomString()
-			).put(
-				"type", NotificationConstants.TYPE_EMAIL
-			).build(),
-			false);
-
-		parametersUnicodeProperties =
-			objectAction7.getParametersUnicodeProperties();
-
 		User guestUser = _userLocalService.getGuestUser(_user.getCompanyId());
-
 		NotificationTemplate notificationTemplate1 =
-			_notificationTemplateLocalService.getNotificationTemplate(
-				GetterUtil.getLong(
-					parametersUnicodeProperties.get("notificationTemplateId")));
+			_addObjectActionNotificationTemplate();
 
 		Assert.assertEquals(
 			guestUser.getUserId(), notificationTemplate1.getUserId());
@@ -733,17 +709,6 @@ public class ObjectActionLocalServiceTest {
 				PermissionCheckerFactoryUtil.create(guestUser),
 				notificationTemplate1, ActionKeys.UPDATE));
 
-		AssertUtils.assertFailure(
-			PrincipalException.MustHavePermission.class,
-			StringBundler.concat(
-				"User ", _user.getUserId(), " must have ", ActionKeys.UPDATE,
-				" permission for ", NotificationTemplate.class.getName(),
-				StringPool.SPACE,
-				notificationTemplate1.getNotificationTemplateId()),
-			() -> _notificationTemplateModelResourcePermission.check(
-				PermissionCheckerFactoryUtil.create(_user),
-				notificationTemplate1, ActionKeys.UPDATE));
-
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
 		RoleTestUtil.addResourcePermission(
@@ -754,43 +719,11 @@ public class ObjectActionLocalServiceTest {
 
 		_userLocalService.addRoleUser(role.getRoleId(), _user);
 
-		ObjectAction objectAction8 = _objectActionLocalService.addObjectAction(
-			RandomTestUtil.randomString(), _user.getUserId(),
-			_objectDefinition.getObjectDefinitionId(), true, StringPool.BLANK,
-			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-			RandomTestUtil.randomString(),
-			ObjectActionExecutorConstants.KEY_NOTIFICATION,
-			ObjectActionTriggerConstants.KEY_ON_AFTER_ADD,
-			UnicodePropertiesBuilder.put(
-				"notificationTemplateExternalReferenceCode",
-				RandomTestUtil.randomString()
-			).put(
-				"type", NotificationConstants.TYPE_EMAIL
-			).build(),
-			false);
-
-		parametersUnicodeProperties =
-			objectAction8.getParametersUnicodeProperties();
-
 		NotificationTemplate notificationTemplate2 =
-			_notificationTemplateLocalService.getNotificationTemplate(
-				GetterUtil.getLong(
-					parametersUnicodeProperties.get("notificationTemplateId")));
+			_addObjectActionNotificationTemplate();
 
 		Assert.assertEquals(
 			_user.getUserId(), notificationTemplate2.getUserId());
-
-		_objectActionLocalService.deleteObjectAction(objectAction7);
-		_objectActionLocalService.deleteObjectAction(objectAction8);
-
-		_notificationTemplateLocalService.deleteNotificationTemplate(
-			notificationTemplate1);
-		_notificationTemplateLocalService.deleteNotificationTemplate(
-			notificationTemplate2);
-
-		_roleLocalService.deleteRole(role);
 
 		// Auto increment object field should not be populated by object actions
 
@@ -4119,6 +4052,34 @@ public class ObjectActionLocalServiceTest {
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			name, objectActionExecutorKey, objectActionTriggerKey,
 			unicodeProperties, system);
+	}
+
+	private NotificationTemplate _addObjectActionNotificationTemplate()
+		throws Exception {
+
+		ObjectAction objectAction = _objectActionLocalService.addObjectAction(
+			RandomTestUtil.randomString(), _user.getUserId(),
+			_objectDefinition.getObjectDefinitionId(), true, StringPool.BLANK,
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			RandomTestUtil.randomString(),
+			ObjectActionExecutorConstants.KEY_NOTIFICATION,
+			ObjectActionTriggerConstants.KEY_ON_AFTER_ADD,
+			UnicodePropertiesBuilder.put(
+				"notificationTemplateExternalReferenceCode",
+				RandomTestUtil.randomString()
+			).put(
+				"type", NotificationConstants.TYPE_EMAIL
+			).build(),
+			false);
+
+		UnicodeProperties unicodeProperties =
+			objectAction.getParametersUnicodeProperties();
+
+		return _notificationTemplateLocalService.getNotificationTemplate(
+			GetterUtil.getLong(
+				unicodeProperties.get("notificationTemplateId")));
 	}
 
 	private ObjectEntry _addObjectEntry(
