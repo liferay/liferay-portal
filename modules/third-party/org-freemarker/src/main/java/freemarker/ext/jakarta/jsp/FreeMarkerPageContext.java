@@ -103,8 +103,12 @@ class FreeMarkerPageContext extends PageContext implements TemplateModel {
         environment = Environment.getCurrentEnvironment();
         incompatibleImprovements = environment.getConfiguration().getIncompatibleImprovements().intValue();
 
-        TemplateModel appModel = environment.getGlobalVariable(
-                FreemarkerServlet.KEY_APPLICATION_PRIVATE);
+        Object appModel = environment.getCustomState(
+                ServletContextHashModel.class);
+        if (!(appModel instanceof ServletContextHashModel)) {
+            appModel = environment.getGlobalVariable(
+                    FreemarkerServlet.KEY_APPLICATION_PRIVATE);
+        }
         if (!(appModel instanceof ServletContextHashModel)) {
             appModel = environment.getGlobalVariable(
                     FreemarkerServlet.KEY_APPLICATION);
@@ -119,8 +123,12 @@ class FreeMarkerPageContext extends PageContext implements TemplateModel {
                     FreemarkerServlet.KEY_APPLICATION);
         }
 
-        TemplateModel requestModel =
-                environment.getGlobalVariable(FreemarkerServlet.KEY_REQUEST_PRIVATE);
+        Object requestModel = environment.getCustomState(
+                HttpRequestHashModel.class);
+        if (!(requestModel instanceof HttpRequestHashModel)) {
+            requestModel = environment.getGlobalVariable(
+                    FreemarkerServlet.KEY_REQUEST_PRIVATE);
+        }
         if (!(requestModel instanceof HttpRequestHashModel)) {
             requestModel = environment.getGlobalVariable(
                     FreemarkerServlet.KEY_REQUEST);
@@ -570,3 +578,4 @@ class FreeMarkerPageContext extends PageContext implements TemplateModel {
         }
     }
 }
+/* @generated */
