@@ -82,72 +82,83 @@ public class DocumentConversionImpl implements DocumentConversion {
 			return null;
 		}
 
-		sourceExtension = _fixExtension(sourceExtension);
+		try {
+			sourceExtension = _fixExtension(sourceExtension);
 
-		targetExtension = _fixExtension(targetExtension);
+			targetExtension = _fixExtension(targetExtension);
 
-		_validate(targetExtension, id);
+			_validate(targetExtension, id);
 
-		String fileName = getFilePath(id, targetExtension);
+			String fileName = getFilePath(id, targetExtension);
 
-		File file = new File(fileName);
+			File file = new File(fileName);
 
-		if (_openOfficeConfiguration.cacheEnabled() && file.exists()) {
+			if (_openOfficeConfiguration.cacheEnabled() && file.exists()) {
+				return file;
+			}
+
+			DocumentFormatRegistry documentFormatRegistry =
+				new LiferayDocumentFormatRegistry();
+
+			DocumentFormat inputDocumentFormat =
+				documentFormatRegistry.getFormatByFileExtension(
+					sourceExtension);
+			DocumentFormat outputDocumentFormat =
+				documentFormatRegistry.getFormatByFileExtension(
+					targetExtension);
+
+			if (inputDocumentFormat == null) {
+				throw new SystemException(
+					"Conversion is not supported from ." + sourceExtension);
+			}
+			else if (!inputDocumentFormat.isImportable()) {
+				throw new SystemException(
+					"Conversion is not supported from " +
+						inputDocumentFormat.getName());
+			}
+			else if (outputDocumentFormat == null) {
+				throw new SystemException(
+					StringBundler.concat(
+						"Conversion is not supported from ",
+						inputDocumentFormat.getName(), " to .",
+						targetExtension));
+			}
+			else if (!inputDocumentFormat.isExportableTo(
+						outputDocumentFormat)) {
+
+				throw new SystemException(
+					StringBundler.concat(
+						"Conversion is not supported from ",
+						inputDocumentFormat.getName(), " to ",
+						outputDocumentFormat.getName()));
+			}
+
+			if (sourceExtension.equals("html")) {
+				DocumentHTMLProcessor documentHTMLProcessor =
+					new DocumentHTMLProcessor();
+
+				inputStream = documentHTMLProcessor.process(inputStream);
+			}
+
+			try {
+				_convert(
+					inputDocumentFormat, inputStream, file,
+					outputDocumentFormat);
+			}
+			catch (TimeoutException timeoutException) {
+				throw new IOException(timeoutException);
+			}
+			catch (Exception exception) {
+				_log.error(exception);
+
+				throw new IOException(exception);
+			}
+
 			return file;
 		}
-
-		DocumentFormatRegistry documentFormatRegistry =
-			new LiferayDocumentFormatRegistry();
-
-		DocumentFormat inputDocumentFormat =
-			documentFormatRegistry.getFormatByFileExtension(sourceExtension);
-		DocumentFormat outputDocumentFormat =
-			documentFormatRegistry.getFormatByFileExtension(targetExtension);
-
-		if (inputDocumentFormat == null) {
-			throw new SystemException(
-				"Conversion is not supported from ." + sourceExtension);
+		finally {
+			inputStream.close();
 		}
-		else if (!inputDocumentFormat.isImportable()) {
-			throw new SystemException(
-				"Conversion is not supported from " +
-					inputDocumentFormat.getName());
-		}
-		else if (outputDocumentFormat == null) {
-			throw new SystemException(
-				StringBundler.concat(
-					"Conversion is not supported from ",
-					inputDocumentFormat.getName(), " to .", targetExtension));
-		}
-		else if (!inputDocumentFormat.isExportableTo(outputDocumentFormat)) {
-			throw new SystemException(
-				StringBundler.concat(
-					"Conversion is not supported from ",
-					inputDocumentFormat.getName(), " to ",
-					outputDocumentFormat.getName()));
-		}
-
-		if (sourceExtension.equals("html")) {
-			DocumentHTMLProcessor documentHTMLProcessor =
-				new DocumentHTMLProcessor();
-
-			inputStream = documentHTMLProcessor.process(inputStream);
-		}
-
-		try {
-			_convert(
-				inputDocumentFormat, inputStream, file, outputDocumentFormat);
-		}
-		catch (TimeoutException timeoutException) {
-			throw new IOException(timeoutException);
-		}
-		catch (Exception exception) {
-			_log.error(exception);
-
-			throw new IOException(exception);
-		}
-
-		return file;
 	}
 
 	@Override
@@ -326,14 +337,6 @@ public class DocumentConversionImpl implements DocumentConversion {
 				}
 				catch (IOException ioException) {
 					throw new RuntimeException(ioException);
-				}
-				finally {
-					try {
-						inputStream.close();
-					}
-					catch (IOException ioException) {
-						_log.error("Unable to close input stream", ioException);
-					}
 				}
 			});
 
