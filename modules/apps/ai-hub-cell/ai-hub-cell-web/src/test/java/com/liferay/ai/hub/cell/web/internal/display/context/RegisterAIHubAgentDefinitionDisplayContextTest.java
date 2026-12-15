@@ -6,7 +6,6 @@
 package com.liferay.ai.hub.cell.web.internal.display.context;
 
 import com.liferay.ai.hub.cell.client.AIHubCellClient;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -122,12 +121,21 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 				_COMPANY_ID, _LANGUAGE_ID)
 		).thenReturn(
 			JSONUtil.putAll(
-				_getAIHubAgentDefinitionJSONObject(
-					_EXTERNAL_REFERENCE_CODE_1, _TITLE_1),
-				_getAIHubAgentDefinitionJSONObject(
-					_EXTERNAL_REFERENCE_CODE_2, _TITLE_2),
-				_getAIHubAgentDefinitionJSONObject(
-					_EXTERNAL_REFERENCE_CODE_3, _TITLE_3))
+				JSONUtil.put(
+					"externalReferenceCode", _EXTERNAL_REFERENCE_CODE_1
+				).put(
+					"title", _TITLE_1
+				),
+				JSONUtil.put(
+					"externalReferenceCode", _EXTERNAL_REFERENCE_CODE_2
+				).put(
+					"title", _TITLE_2
+				),
+				JSONUtil.put(
+					"externalReferenceCode", _EXTERNAL_REFERENCE_CODE_3
+				).put(
+					"title", _TITLE_3
+				))
 		);
 
 		Map<String, Object> props =
@@ -165,16 +173,6 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 		props = _registerAIHubAgentDefinitionDisplayContext.getProps();
 
 		Assert.assertNull(props.get("agentDefinitions"));
-	}
-
-	private JSONObject _getAIHubAgentDefinitionJSONObject(
-		String externalReferenceCode, String title) {
-
-		return JSONUtil.put(
-			"externalReferenceCode", externalReferenceCode
-		).put(
-			"title", title
-		);
 	}
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
