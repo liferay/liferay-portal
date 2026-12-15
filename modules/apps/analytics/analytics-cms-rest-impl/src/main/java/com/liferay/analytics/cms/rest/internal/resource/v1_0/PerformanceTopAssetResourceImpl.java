@@ -5,8 +5,8 @@
 
 package com.liferay.analytics.cms.rest.internal.resource.v1_0;
 
+import com.liferay.analytics.cms.rest.cloud.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.dto.v1_0.PerformanceTopAsset;
-import com.liferay.analytics.cms.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.internal.cmp.project.util.CMPProjectUtil;
 import com.liferay.analytics.cms.rest.internal.depot.entry.util.DepotEntryUtil;
 import com.liferay.analytics.cms.rest.resource.v1_0.PerformanceTopAssetResource;
@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
@@ -95,10 +94,7 @@ public class PerformanceTopAssetResourceImpl
 				});
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
-		InputStream inputStream = analyticsCloudClient.getInputStream(
+		InputStream inputStream = _analyticsCloudClient.getInputStream(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			null,
@@ -138,11 +134,8 @@ public class PerformanceTopAssetResourceImpl
 			return Page.of(Collections.emptyList(), pagination, 0);
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
 		Page<PerformanceTopAsset> page =
-			analyticsCloudClient.getPerformanceTopAssetPage(
+			_analyticsCloudClient.getPerformanceTopAssetPage(
 				_analyticsSettingsManager.getAnalyticsConfiguration(
 					contextCompany.getCompanyId()),
 				CMPProjectUtil.getFilterString(
@@ -293,13 +286,13 @@ public class PerformanceTopAssetResourceImpl
 	}
 
 	@Reference
+	private AnalyticsCloudClient _analyticsCloudClient;
+
+	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;
-
-	@Reference
-	private Http _http;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

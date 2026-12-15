@@ -5,8 +5,8 @@
 
 package com.liferay.analytics.cms.rest.internal.resource.v1_0;
 
+import com.liferay.analytics.cms.rest.cloud.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.dto.v1_0.ObjectEntryHistogramMetric;
-import com.liferay.analytics.cms.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.resource.v1_0.ObjectEntryHistogramMetricResource;
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.util.AnalyticsSettingsManagerUtil;
@@ -14,7 +14,6 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.util.Http;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -48,13 +47,10 @@ public class ObjectEntryHistogramMetricResourceImpl
 				_groupLocalService.getGroup(groupId));
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
 		ObjectEntry objectEntry = _objectEntryService.getObjectEntry(
 			objectEntryId);
 
-		return analyticsCloudClient.getObjectEntryHistogramMetric(
+		return _analyticsCloudClient.getObjectEntryHistogramMetric(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			objectEntry.getExternalReferenceCode(), groupId, rangeKey,
@@ -62,13 +58,13 @@ public class ObjectEntryHistogramMetricResourceImpl
 	}
 
 	@Reference
+	private AnalyticsCloudClient _analyticsCloudClient;
+
+	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private Http _http;
 
 	@Reference
 	private ObjectEntryService _objectEntryService;

@@ -5,8 +5,8 @@
 
 package com.liferay.analytics.cms.rest.internal.resource.v1_0;
 
+import com.liferay.analytics.cms.rest.cloud.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.dto.v1_0.PerformanceOverviewMetric;
-import com.liferay.analytics.cms.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.internal.cmp.project.util.CMPProjectUtil;
 import com.liferay.analytics.cms.rest.internal.depot.entry.util.DepotEntryUtil;
 import com.liferay.analytics.cms.rest.resource.v1_0.PerformanceOverviewMetricResource;
@@ -15,7 +15,6 @@ import com.liferay.analytics.settings.rest.util.AnalyticsSettingsManagerUtil;
 import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Arrays;
@@ -61,10 +60,7 @@ public class PerformanceOverviewMetricResourceImpl
 			return new PerformanceOverviewMetric();
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http);
-
-		return analyticsCloudClient.getPerformanceOverviewMetric(
+		return _analyticsCloudClient.getPerformanceOverviewMetric(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			ListUtil.fromArray(filteredCMPProjectIds), Arrays.asList(groupIds),
@@ -72,9 +68,9 @@ public class PerformanceOverviewMetricResourceImpl
 	}
 
 	@Reference
-	private AnalyticsSettingsManager _analyticsSettingsManager;
+	private AnalyticsCloudClient _analyticsCloudClient;
 
 	@Reference
-	private Http _http;
+	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 }

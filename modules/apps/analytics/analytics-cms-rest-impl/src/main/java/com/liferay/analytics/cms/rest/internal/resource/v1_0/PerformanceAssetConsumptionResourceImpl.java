@@ -5,9 +5,9 @@
 
 package com.liferay.analytics.cms.rest.internal.resource.v1_0;
 
+import com.liferay.analytics.cms.rest.cloud.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.dto.v1_0.PerformanceAssetConsumption;
 import com.liferay.analytics.cms.rest.dto.v1_0.PerformanceAssetConsumptionItem;
-import com.liferay.analytics.cms.rest.internal.client.AnalyticsCloudClient;
 import com.liferay.analytics.cms.rest.internal.cmp.project.util.CMPProjectUtil;
 import com.liferay.analytics.cms.rest.internal.depot.entry.util.DepotEntryUtil;
 import com.liferay.analytics.cms.rest.resource.v1_0.PerformanceAssetConsumptionResource;
@@ -18,7 +18,6 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -84,10 +83,7 @@ public class PerformanceAssetConsumptionResourceImpl
 			}
 		}
 
-		AnalyticsCloudClient analyticsCloudClient = new AnalyticsCloudClient(
-			_http, _objectDefinitionLocalService);
-
-		return analyticsCloudClient.getPerformanceAssetConsumption(
+		return _analyticsCloudClient.getPerformanceAssetConsumption(
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				contextCompany.getCompanyId()),
 			categoryId, ListUtil.fromArray(filteredCMPProjectIds), groupBy,
@@ -120,10 +116,10 @@ public class PerformanceAssetConsumptionResourceImpl
 	}
 
 	@Reference
-	private AnalyticsSettingsManager _analyticsSettingsManager;
+	private AnalyticsCloudClient _analyticsCloudClient;
 
 	@Reference
-	private Http _http;
+	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
