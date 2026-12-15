@@ -6,6 +6,7 @@
 package com.liferay.portal.kernel.model;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.portal.kernel.template.TemplateRestricted;
 
 import java.io.Serializable;
 
@@ -14,6 +15,7 @@ import java.io.Serializable;
  */
 public interface ClassedModel {
 
+	@TemplateRestricted
 	public ExpandoBridge getExpandoBridge();
 
 	public Class<?> getModelClass();
@@ -22,6 +24,7 @@ public interface ClassedModel {
 
 	public Serializable getPrimaryKeyObj();
 
+	@TemplateRestricted
 	public void setPrimaryKeyObj(Serializable primaryKeyObj);
 
 }
