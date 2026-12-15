@@ -466,17 +466,32 @@ public class SettingsLocatorHelperImpl implements SettingsLocatorHelper {
 			return configurationPid;
 		}
 
-		Class<?> clazz = configurationPidMapping.getConfigurationBeanClass();
+		String ocdPid = _ocdPidClassValue.get(
+			configurationPidMapping.getConfigurationBeanClass());
 
-		if (clazz.getAnnotation(Settings.Config.class) != null) {
+		if (ocdPid == null) {
 			return configurationPid;
 		}
 
-		return ConfigurationPidUtil.getConfigurationPid(clazz);
+		return ocdPid;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SettingsLocatorHelperImpl.class);
+
+	private static final ClassValue<String> _ocdPidClassValue =
+		new ClassValue<String>() {
+
+			@Override
+			protected String computeValue(Class<?> clazz) {
+				if (clazz.getAnnotation(Settings.Config.class) != null) {
+					return null;
+				}
+
+				return ConfigurationPidUtil.getConfigurationPid(clazz);
+			}
+
+		};
 
 	private BundleContext _bundleContext;
 	private final DCLSingleton<BundleTracker<?>> _bundleTrackerDCLSingleton =
