@@ -102,11 +102,14 @@ public class UpdatePasswordActionUtil {
 			String encryptedTicketKey = PasswordEncryptorUtil.encrypt(
 				ticketKey, currentTicketKey);
 
-			if (!ticket.isExpired() &&
-				MessageDigest.isEqual(
+			if (!MessageDigest.isEqual(
 					encryptedTicketKey.getBytes(StandardCharsets.UTF_8),
 					currentTicketKey.getBytes(StandardCharsets.UTF_8))) {
 
+				return null;
+			}
+
+			if (!ticket.isExpired()) {
 				return ticket;
 			}
 
