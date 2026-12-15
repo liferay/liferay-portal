@@ -104,6 +104,117 @@ public class BasePersistentResourceTest
 	}
 
 	@Test
+	public void testGetDataJSONObjectRetry() {
+		BasePersistentResource basePersistentResource =
+			_getDataBasePersistentResource();
+
+		String dataS3ObjectPath = _getDataS3ObjectPath(basePersistentResource);
+
+		String status = RandomTestUtil.randomString();
+
+		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
+				Mockito.mockStatic(CloudBucketUtil.class);
+			MockedStatic<JenkinsResultsParserUtil>
+				jenkinsResultsParserUtilMockedStatic =
+					_mockJenkinsResultsParserUtil()) {
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath)
+			).thenReturn(
+				true
+			);
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.readS3Object(dataS3ObjectPath)
+			).thenThrow(
+				new IOException(dataS3ObjectPath)
+			).thenReturn(
+				String.valueOf(
+					new JSONObject(
+					).put(
+						"status", status
+					))
+			);
+
+			JSONObject dataJSONObject =
+				basePersistentResource.getDataJSONObject();
+
+			testEquals(status, dataJSONObject.getString("status"));
+
+			cloudBucketUtilMockedStatic.verify(
+				() -> CloudBucketUtil.readS3Object(dataS3ObjectPath),
+				Mockito.times(2));
+		}
+	}
+
+	@Test
+	public void testGetDataJSONObjectRetryFailure() {
+		BasePersistentResource basePersistentResource =
+			_getDataBasePersistentResource();
+
+		String dataS3ObjectPath = _getDataS3ObjectPath(basePersistentResource);
+
+		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
+				Mockito.mockStatic(CloudBucketUtil.class);
+			MockedStatic<JenkinsResultsParserUtil>
+				jenkinsResultsParserUtilMockedStatic =
+					_mockJenkinsResultsParserUtil()) {
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath)
+			).thenReturn(
+				true
+			);
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.readS3Object(dataS3ObjectPath)
+			).thenThrow(
+				new IOException(dataS3ObjectPath)
+			);
+
+			try {
+				basePersistentResource.getDataJSONObject();
+
+				Assert.fail();
+			}
+			catch (RuntimeException runtimeException) {
+				Throwable throwable = runtimeException.getCause();
+
+				testEquals(IOException.class, throwable.getClass());
+				testEquals(dataS3ObjectPath, throwable.getMessage());
+			}
+
+			cloudBucketUtilMockedStatic.verify(
+				() -> CloudBucketUtil.readS3Object(dataS3ObjectPath),
+				Mockito.times(4));
+		}
+	}
+
+	@Test
+	public void testGetDataJSONObjectUnavailable() {
+		BasePersistentResource basePersistentResource =
+			_getDataBasePersistentResource();
+
+		String dataS3ObjectPath = _getDataS3ObjectPath(basePersistentResource);
+
+		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
+				Mockito.mockStatic(CloudBucketUtil.class)) {
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath)
+			).thenReturn(
+				false
+			);
+
+			Assert.assertNull(basePersistentResource.getDataJSONObject());
+
+			cloudBucketUtilMockedStatic.verify(
+				() -> CloudBucketUtil.readS3Object(Mockito.anyString()),
+				Mockito.never());
+		}
+	}
+
+	@Test
 	public void testIsBuildDiscarded() throws Exception {
 		mockURLReaders();
 
@@ -452,6 +563,18 @@ public class BasePersistentResourceTest
 		return basePersistentResource;
 	}
 
+	private BasePersistentResource _getDataBasePersistentResource() {
+		BasePersistentResource basePersistentResource =
+			_getBasePersistentResource(true);
+
+		Mockito.doCallRealMethod(
+		).when(
+			basePersistentResource
+		).getDataJSONObject();
+
+		return basePersistentResource;
+	}
+
 	private String _getDataS3ObjectPath(
 		BasePersistentResource basePersistentResource) {
 
@@ -487,6 +610,22 @@ public class BasePersistentResourceTest
 
 				return null;
 			});
+	}
+
+	private MockedStatic<JenkinsResultsParserUtil>
+		_mockJenkinsResultsParserUtil() {
+
+		MockedStatic<JenkinsResultsParserUtil>
+			jenkinsResultsParserUtilMockedStatic = Mockito.mockStatic(
+				JenkinsResultsParserUtil.class, Mockito.CALLS_REAL_METHODS);
+
+		jenkinsResultsParserUtilMockedStatic.when(
+			() -> JenkinsResultsParserUtil.sleep(Mockito.anyLong())
+		).thenAnswer(
+			invocation -> null
+		);
+
+		return jenkinsResultsParserUtilMockedStatic;
 	}
 
 	private void _testIsBuildDiscarded(
