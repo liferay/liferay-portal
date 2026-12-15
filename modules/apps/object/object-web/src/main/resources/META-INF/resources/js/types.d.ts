@@ -127,6 +127,8 @@ interface ListTypeEntry {
 	listTypeDefinitionId: number;
 	name: string;
 	name_i18n: LocalizedValue<string>;
+	priority?: number;
+	system?: boolean;
 }
 
 type LocalizedValue<T> = Liferay.Language.LocalizedValue<T>;

@@ -92,3 +92,4 @@ export * as datetimeUtils from './utils/datetime';
 export * as fieldsUtils from './utils/fields';
 export * as errorsUtils from './utils/errors';
 export * as objectDefinitionUtils from './utils/objectDefinition';
+export * as priorityUtils from './utils/priority';

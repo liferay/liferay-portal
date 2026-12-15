@@ -10,6 +10,7 @@ import {
 	Input,
 	SidePanelForm,
 	openToast,
+	priorityUtils,
 	saveAndReload,
 } from '@liferay/object-js-components-web';
 import {InputLocalized} from 'frontend-js-components-web';
@@ -17,6 +18,7 @@ import React, {useEffect} from 'react';
 
 import {useListTypeForm} from './ListTypeFormBase';
 import ListTypeTable from './ListTypeTable';
+import OrderableListTypeTable from './OrderableListTypeTable';
 import {fixLocaleKeys} from './utils';
 
 export default function EditListTypeDefinition({
@@ -61,6 +63,13 @@ export default function EditListTypeDefinition({
 						name_i18n: fixLocaleKeys(item.name_i18n),
 					})
 				);
+
+				if (Liferay.FeatureFlags['LPD-106273']) {
+					response.listTypeEntries = priorityUtils.sortByPriority(
+						response.listTypeEntries
+					);
+				}
+
 				setValues(response);
 			}
 		);
@@ -121,14 +130,26 @@ export default function EditListTypeDefinition({
 							</ClayAlert>
 						</div>
 
-						{values.id && (
-							<ListTypeTable
-								pickListId={values.id}
-								readOnly={readOnly}
-								setValues={setValues}
-								values={values}
-							/>
-						)}
+						{values.id &&
+							(Liferay.FeatureFlags['LPD-106273'] ? (
+								<OrderableListTypeTable
+									listTypeDefinitionId={values.id}
+									listTypeEntries={
+										values.listTypeEntries ?? []
+									}
+									onOrderChange={(listTypeEntries) =>
+										setValues({listTypeEntries})
+									}
+									readOnly={readOnly}
+								/>
+							) : (
+								<ListTypeTable
+									pickListId={values.id}
+									readOnly={readOnly}
+									setValues={setValues}
+									values={values}
+								/>
+							))}
 					</Card>
 				</>
 			)}
