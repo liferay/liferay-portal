@@ -1468,13 +1468,9 @@ public class WebServerServlet extends HttpServlet {
 
 		String fileName = ParamUtil.getString(httpServletRequest, "fileName");
 
-		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
-		String uuid = ParamUtil.getString(httpServletRequest, "uuid");
-
 		String contentDispositionType = null;
 
-		if ((groupId > 0) && Validator.isNotNull(uuid) &&
-			ServletResponseUtil.isBrowserExecutableContentType(
+		if (ServletResponseUtil.isBrowserExecutableContentType(
 				contentType, fileName)) {
 
 			contentDispositionType = HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT;
