@@ -61,7 +61,6 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 
 		List<String> dependentNames = _getDependentNames(
 			detailAST, grandparentDetailAST, variableName);
-
 		DetailAST firstSetCallDetailAST = null;
 		DetailAST previousSiblingDetailAST = parentDetailAST;
 		DetailAST variableDefinitionDetailAST = null;
