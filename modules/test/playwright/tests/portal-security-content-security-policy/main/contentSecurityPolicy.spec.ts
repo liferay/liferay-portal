@@ -14,14 +14,17 @@ import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {virtualInstancesPagesTest} from '../../../fixtures/virtualInstancesPagesTest';
 import {liferayConfig} from '../../../liferay.config';
 import {ContentSecurityPolicyPage} from '../../../pages/portal-security-content-security-policy/ContentSecurityPolicyPage';
+import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {performLoginViaApi} from '../../../utils/performLogin';
+import {exportImportPagesTest} from '../../export-import-web/main/fixtures/exportImportPagesTest';
 import getFragmentDefinition from '../../layout-content-page-editor-web/main/utils/getFragmentDefinition';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 
 export const test = mergeTests(
 	apiHelpersTest,
 	contentSecurityPolicyPagesTest,
+	exportImportPagesTest,
 	featureFlagsTest({
 		'LPS-178052': {enabled: true},
 	}),
@@ -1125,3 +1128,38 @@ test('CSP-Report-Only img-src alerts images', async ({
 		)
 	).toBeVisible();
 });
+
+test(
+	'CSP script-src with a nonce allows selecting a LAR file to import',
+	{tag: '@LPD-122314'},
+	async ({contentSecurityPolicyPage, exportImportPage, page, site}) => {
+		await contentSecurityPolicyPage.gotoAndConfigurePolicy(
+			[
+				"script-src '[$NONCE$]';",
+				"script-src-attr 'none';",
+				"style-src-elem '[$NONCE$]';",
+				"style-src-attr 'unsafe-inline';",
+				"connect-src 'self';",
+				"img-src 'self';",
+				"object-src 'none';",
+				"frame-ancestors 'none';",
+				"frame-src 'self';",
+			].join('\n')
+		);
+
+		const errors: string[] = [];
+
+		page.on('pageerror', (error) => errors.push(error.message));
+
+		// Check the uploader of a new import process
+
+		await exportImportPage.goToImport(site.friendlyUrlPath);
+
+		await clickAndExpectToBeVisible({
+			target: exportImportPage.fileSelector,
+			trigger: exportImportPage.newImportButton,
+		});
+
+		expect(errors).toHaveLength(0);
+	}
+);
