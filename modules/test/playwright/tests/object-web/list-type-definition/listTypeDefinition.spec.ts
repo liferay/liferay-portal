@@ -13,6 +13,7 @@ import path from 'path';
 
 import {accountSettingsPagesTest} from '../../../fixtures/accountSettingsPagesTest';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
+import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {formsPagesTest} from '../../../fixtures/formsPagesTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {listTypeDefinitionsPagesTest} from '../../../fixtures/listTypeDefinitionsPagesTest';
@@ -29,12 +30,22 @@ import {postListTypeDefinitionListTypeEntries} from '../utils/postListTypeDefini
 export const test = mergeTests(
 	accountSettingsPagesTest,
 	dataApiHelpersTest,
+	featureFlagsTest({
+		'LPD-106273': {enabled: false},
+	}),
 	formsPagesTest,
 	isolatedSiteTest,
 	listTypeDefinitionsPagesTest,
 	loginTest(),
 	objectPagesTest,
 	siteSettingsPagesTest
+);
+
+const orderableTableTest = mergeTests(
+	test,
+	featureFlagsTest({
+		'LPD-106273': {enabled: true},
+	})
 );
 
 async function exportPicklistAsJSON(
@@ -114,6 +125,31 @@ async function importPicklistFromFile(
 			'The import neither reloaded the page nor asked about overwriting'
 		);
 	}
+}
+
+async function postListTypeDefinitionWithEntries(apiHelpers) {
+	const listTypeDefinition =
+		await apiHelpers.listTypeAdmin.postRandomListTypeDefinition();
+
+	apiHelpers.data.push({
+		id: listTypeDefinition.id,
+		type: 'listTypeDefinition',
+	});
+
+	const itemNames = ['First', 'Second', 'Third'].map(
+		(name) => name + getRandomInt()
+	);
+
+	for (const itemName of itemNames) {
+		await apiHelpers.listTypeAdmin.postListTypeEntry({
+			key: itemName.toLowerCase(),
+			listTypeDefinitionExternalReferenceCode:
+				listTypeDefinition.externalReferenceCode,
+			name_i18n: {en_US: itemName},
+		});
+	}
+
+	return {itemNames, listTypeDefinition};
 }
 
 test.describe('manage export/import of picklists', () => {
@@ -833,6 +869,47 @@ test.describe('manage picklists inside the picklists portlet', () => {
 		await frame.waitForLoadState('load');
 		await expect(frame.getByText('No Results Found')).toBeVisible();
 	});
+
+	orderableTableTest(
+		'can move a picklist item in the items table',
+		{tag: '@LPD-121920'},
+		async ({apiHelpers, listTypeDefinitionPage, page}) => {
+			const {itemNames, listTypeDefinition} =
+				await postListTypeDefinitionWithEntries(apiHelpers);
+
+			await listTypeDefinitionPage.goto();
+
+			await page
+				.getByRole('link', {name: listTypeDefinition.name})
+				.click();
+
+			const itemLinks = listTypeDefinitionPage.frameLocator.locator(
+				'.orderable-table .table-list-title a'
+			);
+
+			await expect(itemLinks).toHaveText(itemNames);
+
+			await listTypeDefinitionPage.frameLocator
+				.getByRole('button', {name: `Drag ${itemNames[0]}`})
+				.focus();
+
+			await page.keyboard.press('Enter');
+			await page.keyboard.press('ArrowDown');
+			await page.keyboard.press('Enter');
+
+			await expect(itemLinks).toHaveText([
+				itemNames[1],
+				itemNames[0],
+				itemNames[2],
+			]);
+
+			await listTypeDefinitionPage.frameLocator
+				.getByPlaceholder('Search')
+				.fill(itemNames[0]);
+
+			await expect(itemLinks).toHaveText([itemNames[0]]);
+		}
+	);
 
 	test('can search for a picklist', async ({
 		apiHelpers,
