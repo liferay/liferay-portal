@@ -2036,7 +2036,10 @@ public class ProjectFaroController extends BaseFaroController {
 	private void _validateCorpProjectUuid(String corpProjectUuid)
 		throws Exception {
 
-		if (isOmniadmin() || corpProjectUuid.contains("Test")) {
+		if (isOmniadmin() ||
+			(FaroPropsValues.FARO_TEST_CORP_PROJECT_UUID_ENABLED &&
+			 corpProjectUuid.contains("Test"))) {
+
 			return;
 		}
 

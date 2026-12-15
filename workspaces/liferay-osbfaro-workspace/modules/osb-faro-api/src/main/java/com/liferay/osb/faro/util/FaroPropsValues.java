@@ -42,6 +42,12 @@ public class FaroPropsValues {
 		PropsUtil.get("faro.project.id.prefix"),
 		System.getenv("FARO_PROJECT_ID_PREFIX"));
 
+	public static final boolean FARO_TEST_CORP_PROJECT_UUID_ENABLED =
+		GetterUtil.getBoolean(
+			PropsUtil.get("faro.test.corp.project.uuid.enabled"),
+			GetterUtil.getBoolean(
+				System.getenv("FARO_TEST_CORP_PROJECT_UUID_ENABLED")));
+
 	public static final String FARO_URL = GetterUtil.getString(
 		PropsUtil.get("faro.url"), System.getenv("FARO_URL"));
 

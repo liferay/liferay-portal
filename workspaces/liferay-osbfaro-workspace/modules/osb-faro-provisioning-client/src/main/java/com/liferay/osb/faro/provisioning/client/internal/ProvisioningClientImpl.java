@@ -254,7 +254,9 @@ public class ProvisioningClientImpl implements ProvisioningClient {
 			return _getOSBAccountEntry();
 		}
 
-		if (!corpProjectUuid.contains("Test")) {
+		if (!FaroPropsValues.FARO_TEST_CORP_PROJECT_UUID_ENABLED ||
+			!corpProjectUuid.contains("Test")) {
+
 			return new OSBAccountEntry(_getCorpProjectAccount(corpProjectUuid));
 		}
 
