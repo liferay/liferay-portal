@@ -443,38 +443,8 @@ public class ProjectFaroControllerTest {
 	}
 
 	@Test
-	public void testPatchWithTimeZoneId() throws Exception {
-		CerebroEngineClient cerebroEngineClient = Mockito.mock(
-			CerebroEngineClient.class);
-
-		ReflectionTestUtils.setField(
-			_projectFaroController, "cerebroEngineClient", cerebroEngineClient);
-
-		long groupId = RandomTestUtil.randomLong();
-
-		Mockito.when(
-			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
-		).thenReturn(
-			_faroProject
-		);
-
-		_projectFaroController.patch(
-			StringPool.BLANK, StringPool.BLANK, groupId, StringPool.BLANK,
-			"Europe/Madrid");
-
-		InOrder inOrder = Mockito.inOrder(cerebroEngineClient, _faroProject);
-
-		inOrder.verify(
-			_faroProject
-		).setTimeZoneId(
-			"Europe/Madrid"
-		);
-
-		inOrder.verify(
-			cerebroEngineClient
-		).updateTimeZone(
-			_faroProject
-		);
+	public void testPatch() throws Exception {
+		_testPatchWithTimeZoneId();
 	}
 
 	@Test
@@ -894,6 +864,40 @@ public class ProjectFaroControllerTest {
 		);
 
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
+	}
+
+	private void _testPatchWithTimeZoneId() throws Exception {
+		CerebroEngineClient cerebroEngineClient = Mockito.mock(
+			CerebroEngineClient.class);
+
+		ReflectionTestUtils.setField(
+			_projectFaroController, "cerebroEngineClient", cerebroEngineClient);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
+		).thenReturn(
+			_faroProject
+		);
+
+		_projectFaroController.patch(
+			StringPool.BLANK, StringPool.BLANK, groupId, StringPool.BLANK,
+			"Europe/Madrid");
+
+		InOrder inOrder = Mockito.inOrder(cerebroEngineClient, _faroProject);
+
+		inOrder.verify(
+			_faroProject
+		).setTimeZoneId(
+			"Europe/Madrid"
+		);
+
+		inOrder.verify(
+			cerebroEngineClient
+		).updateTimeZone(
+			_faroProject
+		);
 	}
 
 	private void _validateOfferingEntries(String productEntryId) {
