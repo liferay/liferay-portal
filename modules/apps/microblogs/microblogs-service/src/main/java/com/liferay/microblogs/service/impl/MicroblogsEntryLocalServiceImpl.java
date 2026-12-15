@@ -81,6 +81,16 @@ public class MicroblogsEntryLocalServiceImpl
 
 		_validate(type, parentMicroblogsEntryId);
 
+		if ((type == MicroblogsEntryConstants.TYPE_REPOST) &&
+			(parentMicroblogsEntryId != 0)) {
+
+			MicroblogsEntry parentMicroblogsEntry =
+				microblogsEntryPersistence.findByPrimaryKey(
+					parentMicroblogsEntryId);
+
+			content = parentMicroblogsEntry.getContent();
+		}
+
 		long microblogsEntryId = counterLocalService.increment();
 
 		if (parentMicroblogsEntryId == 0) {
@@ -280,7 +290,11 @@ public class MicroblogsEntryLocalServiceImpl
 			microblogsEntryPersistence.findByPrimaryKey(microblogsEntryId);
 
 		microblogsEntry.setModifiedDate(new Date());
-		microblogsEntry.setContent(content);
+
+		if (microblogsEntry.getType() != MicroblogsEntryConstants.TYPE_REPOST) {
+			microblogsEntry.setContent(content);
+		}
+
 		microblogsEntry.setSocialRelationType(socialRelationType);
 
 		microblogsEntry = microblogsEntryPersistence.update(microblogsEntry);
