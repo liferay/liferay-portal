@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalArticleDisplay;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
+import com.liferay.journal.web.internal.security.permission.resource.DDMTemplatePermission;
 import com.liferay.journal.web.internal.security.permission.resource.JournalArticlePermission;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -86,13 +87,23 @@ public class JournalPreviewArticleContentTemplateDisplayContext {
 		return _articleId;
 	}
 
-	public DDMTemplate getDDMTemplate() {
+	public DDMTemplate getDDMTemplate() throws PortalException {
 		if (_ddmTemplate != null) {
 			return _ddmTemplate;
 		}
 
-		_ddmTemplate = DDMTemplateLocalServiceUtil.fetchDDMTemplate(
+		DDMTemplate ddmTemplate = DDMTemplateLocalServiceUtil.fetchDDMTemplate(
 			getDDMTemplateId());
+
+		if ((ddmTemplate == null) ||
+			!DDMTemplatePermission.contains(
+				_themeDisplay.getPermissionChecker(), ddmTemplate,
+				ActionKeys.VIEW)) {
+
+			return null;
+		}
+
+		_ddmTemplate = ddmTemplate;
 
 		return _ddmTemplate;
 	}
@@ -107,12 +118,12 @@ public class JournalPreviewArticleContentTemplateDisplayContext {
 		return _ddmTemplateId;
 	}
 
-	public String getDDMTemplateJSON() {
-		if (getDDMTemplateId() <= 0) {
+	public String getDDMTemplateJSON() throws PortalException {
+		DDMTemplate ddmTemplate = getDDMTemplate();
+
+		if (ddmTemplate == null) {
 			return null;
 		}
-
-		DDMTemplate ddmTemplate = getDDMTemplate();
 
 		return JSONUtil.put(
 			"ddmtemplateid", ddmTemplate.getTemplateId()
