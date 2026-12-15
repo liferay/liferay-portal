@@ -6431,7 +6431,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 			"siteInitializerKey", getKey());
 
 		_groupLocalService.updateGroup(
-			group.getGroupId(), typeSettingsUnicodeProperties.toString());
+			group, typeSettingsUnicodeProperties.toString());
 	}
 
 	private void _updateLayoutSet(

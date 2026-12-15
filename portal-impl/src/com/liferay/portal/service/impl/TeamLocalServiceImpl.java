@@ -219,8 +219,7 @@ public class TeamLocalServiceImpl extends TeamLocalServiceBaseImpl {
 				"defaultTeamIds", StringUtil.merge(defaultTeamIds));
 
 			_groupLocalService.updateGroup(
-				group.getGroupId(),
-				typeSettingsUnicodeUnicodeProperties.toString());
+				group, typeSettingsUnicodeUnicodeProperties.toString());
 		}
 
 		// Role

@@ -542,8 +542,7 @@ public class RoleLocalServiceImpl extends RoleLocalServiceBaseImpl {
 					"defaultSiteRoleIds", StringUtil.merge(defaultSiteRoleIds));
 
 				_groupLocalService.updateGroup(
-					group.getGroupId(),
-					typeSettingsUnicodeProperties.toString());
+					group, typeSettingsUnicodeProperties.toString());
 			}
 
 			_userGroupRoleLocalService.deleteUserGroupRolesByRoleId(

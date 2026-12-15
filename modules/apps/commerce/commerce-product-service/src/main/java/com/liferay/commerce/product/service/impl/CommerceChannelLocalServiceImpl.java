@@ -511,8 +511,10 @@ public class CommerceChannelLocalServiceImpl
 
 			Group group = commerceChannel.getGroup();
 
-			_groupLocalService.updateGroup(
-				group.getGroupId(), _getGroupTypeSettings(group, siteGroupId));
+			String groupTypeSettings = _getGroupTypeSettings(
+				group, siteGroupId);
+
+			_groupLocalService.updateGroup(group, groupTypeSettings);
 		}
 
 		return commerceChannel;

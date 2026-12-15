@@ -580,7 +580,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		addPortletDefaultData(group);
 
 		if (Validator.isNotNull(typeSettings)) {
-			group = updateGroup(group.getGroupId(), typeSettings);
+			group = updateGroup(group, typeSettings);
 		}
 
 		return group;
@@ -4259,7 +4259,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 			serviceContext.getAssetTagNames());
 
 		if (Validator.isNotNull(typeSettings)) {
-			group = updateGroup(group.getGroupId(), typeSettings);
+			group = updateGroup(group, typeSettings);
 		}
 
 		return group;
