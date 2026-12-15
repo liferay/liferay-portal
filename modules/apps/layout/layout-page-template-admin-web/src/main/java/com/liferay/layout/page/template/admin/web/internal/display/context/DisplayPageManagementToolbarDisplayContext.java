@@ -342,7 +342,9 @@ public class DisplayPageManagementToolbarDisplayContext
 		return PortletURLBuilder.create(
 			getPortletURL()
 		).setParameter(
-			"layoutPageTemplateCollectionId", -1
+			"layoutPageTemplateCollectionId",
+			LayoutPageTemplateConstants.
+				PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT
 		).buildString();
 	}
 

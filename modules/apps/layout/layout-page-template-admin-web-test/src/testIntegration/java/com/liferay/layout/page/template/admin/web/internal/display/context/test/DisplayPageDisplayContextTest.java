@@ -13,6 +13,12 @@ import com.liferay.dynamic.data.mapping.storage.StorageType;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.util.DDMUtil;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.layout.page.template.constants.LayoutPageTemplateCollectionTypeConstants;
+import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
+import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -41,12 +47,16 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portlet.test.MockLiferayPortletContext;
 
 import jakarta.portlet.Portlet;
+
+import java.util.Collections;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -135,7 +145,57 @@ public class DisplayPageDisplayContextTest {
 		}
 	}
 
+	@Test
+	@TestInfo("LPD-122286")
+	public void testGetDisplayPagesSearchContainerFromFolderIncludesTemplatesOutsideTheFolder()
+		throws Exception {
+
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
+				_group.getGroupId(),
+				LayoutPageTemplateCollectionTypeConstants.DISPLAY_PAGE);
+
+		String keywords = RandomTestUtil.randomString();
+
+		_addDisplayPageLayoutPageTemplateEntry(0, keywords + "1");
+		_addDisplayPageLayoutPageTemplateEntry(
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			keywords + "2");
+
+		SearchContainer<?> searchContainer = ReflectionTestUtil.invoke(
+			_getDisplayPageDisplayContext(
+				HashMapBuilder.put(
+					"keywords", keywords
+				).put(
+					"layoutPageTemplateCollectionId",
+					String.valueOf(
+						layoutPageTemplateCollection.
+							getLayoutPageTemplateCollectionId())
+				).build()),
+			"getDisplayPagesSearchContainer", new Class<?>[0]);
+
+		Assert.assertEquals(2, searchContainer.getTotal());
+	}
+
+	private void _addDisplayPageLayoutPageTemplateEntry(
+			long layoutPageTemplateCollectionId, String name)
+		throws Exception {
+
+		_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			layoutPageTemplateCollectionId, null, name,
+			LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE, 0,
+			WorkflowConstants.STATUS_APPROVED,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+	}
+
 	private Object _getDisplayPageDisplayContext() throws Exception {
+		return _getDisplayPageDisplayContext(Collections.emptyMap());
+	}
+
+	private Object _getDisplayPageDisplayContext(Map<String, String> parameters)
+		throws Exception {
+
 		MVCPortlet mvcPortlet = (MVCPortlet)_portlet;
 
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
@@ -151,6 +211,11 @@ public class DisplayPageDisplayContextTest {
 		mockLiferayPortletRenderRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _getThemeDisplay());
 		mockLiferayPortletRenderRequest.setParameter("mvcPath", path);
+
+		for (Map.Entry<String, String> entry : parameters.entrySet()) {
+			mockLiferayPortletRenderRequest.setParameter(
+				entry.getKey(), entry.getValue());
+		}
 
 		mvcPortlet.render(
 			mockLiferayPortletRenderRequest,
@@ -201,6 +266,10 @@ public class DisplayPageDisplayContextTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private LayoutPageTemplateEntryLocalService
+		_layoutPageTemplateEntryLocalService;
 
 	@Inject
 	private Portal _portal;
