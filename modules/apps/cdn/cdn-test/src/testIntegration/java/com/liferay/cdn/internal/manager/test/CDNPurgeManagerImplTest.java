@@ -128,6 +128,8 @@ public class CDNPurgeManagerImplTest {
 
 		_companyConfigurationTemporarySwapper =
 			_getCDNCompanyConfigurationTemporarySwapper();
+
+		_group = GroupTestUtil.addGroup();
 	}
 
 	@After
@@ -201,15 +203,13 @@ public class CDNPurgeManagerImplTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-122406", "LPD-120955"})
+	@TestInfo({"LPD-120955", "LPD-122406"})
 	public void testPurgeOnBlogsEntryUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		BlogsEntry blogsEntry = BlogsTestUtil.addEntry(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(),
 			ServiceContextTestUtil.getServiceContext(
-				group.getGroupId(), TestPropsValues.getUserId()));
+				_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_pollBodies();
 
@@ -217,17 +217,15 @@ public class CDNPurgeManagerImplTest {
 			TestPropsValues.getUserId(), blogsEntry.getEntryId(),
 			RandomTestUtil.randomString(), blogsEntry.getContent(),
 			ServiceContextTestUtil.getServiceContext(
-				group.getGroupId(), TestPropsValues.getUserId()));
+				_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_assertPurge(true, "blogs-entry" + blogsEntry.getEntryId());
 	}
 
 	@Test
-	@TestInfo({"LPD-122406", "LPD-120955"})
+	@TestInfo({"LPD-120955", "LPD-122406"})
 	public void testPurgeOnDLFileEntryUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
-		DLFolder dlFolder = DLTestUtil.addDLFolder(group.getGroupId());
+		DLFolder dlFolder = DLTestUtil.addDLFolder(_group.getGroupId());
 
 		DLFileEntry dlFileEntry = DLTestUtil.addDLFileEntry(
 			dlFolder.getFolderId());
@@ -244,11 +242,9 @@ public class CDNPurgeManagerImplTest {
 	@Test
 	@TestInfo("LPD-120667")
 	public void testPurgeOnFragmentEntryLinkUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		FragmentEntry fragmentEntry =
 			_fragmentEntryLocalService.addFragmentEntry(
-				null, TestPropsValues.getUserId(), group.getGroupId(), 0,
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 				StringPool.BLANK,
 				"<div>" + RandomTestUtil.randomString() + "</div>",
@@ -256,10 +252,10 @@ public class CDNPurgeManagerImplTest {
 				false, FragmentConstants.TYPE_COMPONENT, null,
 				WorkflowConstants.STATUS_APPROVED,
 				ServiceContextTestUtil.getServiceContext(
-					group.getGroupId(), TestPropsValues.getUserId()));
+					_group.getGroupId(), TestPropsValues.getUserId()));
 
 		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
-			group, RandomTestUtil.randomString(),
+			_group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
 		Layout draftLayout = layout.fetchDraftLayout();
@@ -315,12 +311,10 @@ public class CDNPurgeManagerImplTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-122406", "LPD-120955"})
+	@TestInfo({"LPD-120955", "LPD-122406"})
 	public void testPurgeOnJournalArticleUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		JournalArticle journalArticle = JournalTestUtil.addArticle(
-			group.getGroupId(), 0);
+			_group.getGroupId(), 0);
 
 		_pollBodies();
 
@@ -328,7 +322,7 @@ public class CDNPurgeManagerImplTest {
 			journalArticle, RandomTestUtil.randomString(),
 			journalArticle.getContent(), false, true,
 			ServiceContextTestUtil.getServiceContext(
-				group.getGroupId(), TestPropsValues.getUserId()));
+				_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_assertPurge(
 			true, "journal-article" + journalArticle.getResourcePrimKey());
@@ -337,12 +331,10 @@ public class CDNPurgeManagerImplTest {
 	@Test
 	@TestInfo({"LPD-120667", "LPD-120925"})
 	public void testPurgeOnLayoutDelete() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
-		String groupCacheTag = "group" + group.getGroupId();
+		String groupCacheTag = "group" + _group.getGroupId();
 
 		Layout contentLayout = LayoutTestUtil.addTypeContentPublishedLayout(
-			group, RandomTestUtil.randomString(),
+			_group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
 		_pollBodies();
@@ -351,7 +343,7 @@ public class CDNPurgeManagerImplTest {
 
 		_assertPurge(false, "layout" + contentLayout.getPlid(), groupCacheTag);
 
-		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		_assertPurge(true, groupCacheTag);
 
@@ -365,9 +357,7 @@ public class CDNPurgeManagerImplTest {
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeOnLayoutUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
-		Layout contentLayout = LayoutTestUtil.addTypeContentLayout(group);
+		Layout contentLayout = LayoutTestUtil.addTypeContentLayout(_group);
 
 		_testPurgeOnLayoutUpdate(contentLayout, false);
 
@@ -376,12 +366,12 @@ public class CDNPurgeManagerImplTest {
 
 		_assertPurge(
 			true, "layout" + contentLayout.getPlid(),
-			"group" + group.getGroupId());
+			"group" + _group.getGroupId());
 
 		_testPurgeOnLayoutUpdate(contentLayout, true);
 
 		Layout privateContentLayout = LayoutTestUtil.addTypeContentLayout(
-			group, true, false);
+			_group, true, false);
 
 		_testPurgeOnLayoutUpdate(privateContentLayout, false);
 
@@ -391,13 +381,13 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(privateContentLayout, false);
 
 		_testPurgeOnLayoutUpdate(
-			LayoutTestUtil.addTypePortletLayout(group), true);
+			LayoutTestUtil.addTypePortletLayout(_group), true);
 		_testPurgeOnLayoutUpdate(
-			LayoutTestUtil.addTypePortletLayout(group, true), false);
+			LayoutTestUtil.addTypePortletLayout(_group, true), false);
 
 		LayoutPageTemplateEntry basicLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(), LayoutPageTemplateEntryTypeConstants.BASIC,
+				_group.getGroupId(), LayoutPageTemplateEntryTypeConstants.BASIC,
 				WorkflowConstants.STATUS_APPROVED);
 
 		_testPurgeOnLayoutUpdate(
@@ -407,7 +397,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutPageTemplateEntry displayPageLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(),
+				_group.getGroupId(),
 				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -418,7 +408,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(),
+				_group.getGroupId(),
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -429,7 +419,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutPageTemplateEntry widgetPageLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				group.getGroupId(),
+				_group.getGroupId(),
 				LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -440,7 +430,7 @@ public class CDNPurgeManagerImplTest {
 
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
-				null, TestPropsValues.getUserId(), group.getGroupId(), 0, 0,
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
 				true, RandomTestUtil.randomString(),
 				LayoutUtilityPageEntryConstants.TYPE_SC_INTERNAL_SERVER_ERROR,
 				null, ServiceContextTestUtil.getServiceContext());
@@ -451,10 +441,8 @@ public class CDNPurgeManagerImplTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-122406", "LPD-120955"})
+	@TestInfo({"LPD-120955", "LPD-122406"})
 	public void testPurgeOnObjectEntryUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.addCustomObjectDefinition(
 				Collections.singletonList(
@@ -480,7 +468,7 @@ public class CDNPurgeManagerImplTest {
 					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
 				Collections.emptyMap(),
 				ServiceContextTestUtil.getServiceContext(
-					group.getGroupId(), TestPropsValues.getUserId()));
+					_group.getGroupId(), TestPropsValues.getUserId()));
 
 			_assertPurge(true, "object-entry" + objectEntry.getObjectEntryId());
 		}
@@ -493,22 +481,20 @@ public class CDNPurgeManagerImplTest {
 	@Test
 	@TestInfo({"LPD-115753", "LPD-120955"})
 	public void testPurgeOnSiteNavigationMenuUpdate() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		SiteNavigationMenu defaultSiteNavigationMenu =
 			_siteNavigationMenuLocalService.addSiteNavigationMenu(
-				null, TestPropsValues.getUserId(), group.getGroupId(),
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
 				RandomTestUtil.randomString(),
 				SiteNavigationConstants.TYPE_DEFAULT,
 				ServiceContextTestUtil.getServiceContext(
-					group.getGroupId(), TestPropsValues.getUserId()));
+					_group.getGroupId(), TestPropsValues.getUserId()));
 		SiteNavigationMenu primarySiteNavigationMenu =
 			_siteNavigationMenuLocalService.addSiteNavigationMenu(
-				null, TestPropsValues.getUserId(), group.getGroupId(),
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
 				RandomTestUtil.randomString(),
 				SiteNavigationConstants.TYPE_PRIMARY,
 				ServiceContextTestUtil.getServiceContext(
-					group.getGroupId(), TestPropsValues.getUserId()));
+					_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_pollBodies();
 
@@ -517,7 +503,7 @@ public class CDNPurgeManagerImplTest {
 			defaultSiteNavigationMenu.getSiteNavigationMenuId(),
 			RandomTestUtil.randomString(),
 			ServiceContextTestUtil.getServiceContext(
-				group.getGroupId(), TestPropsValues.getUserId()));
+				_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_assertPurge(
 			true,
@@ -529,10 +515,10 @@ public class CDNPurgeManagerImplTest {
 			primarySiteNavigationMenu.getSiteNavigationMenuId(),
 			RandomTestUtil.randomString(),
 			ServiceContextTestUtil.getServiceContext(
-				group.getGroupId(), TestPropsValues.getUserId()));
+				_group.getGroupId(), TestPropsValues.getUserId()));
 
 		_assertPurge(
-			true, "group" + group.getGroupId(),
+			true, "group" + _group.getGroupId(),
 			"site-navigation-menu" +
 				primarySiteNavigationMenu.getSiteNavigationMenuId());
 	}
@@ -709,6 +695,7 @@ public class CDNPurgeManagerImplTest {
 	@Inject
 	private FragmentEntryLocalService _fragmentEntryLocalService;
 
+	private Group _group;
 	private HttpServer _httpServer;
 
 	@Inject
