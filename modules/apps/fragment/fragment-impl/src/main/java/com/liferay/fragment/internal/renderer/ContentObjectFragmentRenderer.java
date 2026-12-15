@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -233,9 +234,10 @@ public class ContentObjectFragmentRenderer implements FragmentRenderer {
 			sb.append(_getAnalyticsAssetSubtype(className, displayObject));
 			sb.append("\" data-analytics-asset-title=\"");
 			sb.append(
-				_getAnalyticsAssetTitle(
-					className, fragmentRendererContext.getLocale(),
-					displayObject));
+				HtmlUtil.escapeAttribute(
+					_getAnalyticsAssetTitle(
+						className, fragmentRendererContext.getLocale(),
+						displayObject)));
 			sb.append("\" data-analytics-asset-type=\"");
 			sb.append(className);
 			sb.append("\">");
