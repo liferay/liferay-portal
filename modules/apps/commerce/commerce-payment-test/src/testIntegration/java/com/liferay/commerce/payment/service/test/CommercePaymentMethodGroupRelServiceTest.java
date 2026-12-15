@@ -10,6 +10,7 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.payment.exception.NoSuchPaymentMethodGroupRelException;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
+import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelService;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.test.util.CommerceTestUtil;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -67,12 +69,12 @@ public class CommercePaymentMethodGroupRelServiceTest {
 			CommerceTestUtil.addCommercePaymentMethodGroupRel(
 				TestPropsValues.getUserId(), _commerceChannel1.getGroupId());
 
-		CommerceChannel commerceChannel2 = CommerceTestUtil.addCommerceChannel(
+		_commerceChannel2 = CommerceTestUtil.addCommerceChannel(
 			group.getGroupId(), commerceCurrency.getCode());
 
 		_commercePaymentMethodGroupRel2 =
 			CommerceTestUtil.addCommercePaymentMethodGroupRel(
-				TestPropsValues.getUserId(), commerceChannel2.getGroupId());
+				TestPropsValues.getUserId(), _commerceChannel2.getGroupId());
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -120,9 +122,96 @@ public class CommercePaymentMethodGroupRelServiceTest {
 						getCommercePaymentMethodGroupRelId()));
 	}
 
+	@Test
+	@TestInfo("LPD-117033")
+	public void testUpdateCommercePaymentMethodGroupRel() throws Exception {
+		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel1 =
+			_createCommercePaymentMethodGroupRel(
+				_commercePaymentMethodGroupRel1.
+					getCommercePaymentMethodGroupRelId(),
+				_commerceChannel1.getGroupId(),
+				_commercePaymentMethodGroupRel1.getPaymentIntegrationKey());
+		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel2 =
+			_createCommercePaymentMethodGroupRel(
+				_commercePaymentMethodGroupRel2.
+					getCommercePaymentMethodGroupRelId(),
+				_commerceChannel1.getGroupId(), RandomTestUtil.randomString());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			CommercePaymentMethodGroupRel updatedCommercePaymentMethodGroupRel =
+				_commercePaymentMethodGroupRelService.
+					updateCommercePaymentMethodGroupRel(
+						commercePaymentMethodGroupRel1);
+
+			Assert.assertEquals(
+				commercePaymentMethodGroupRel1.getName(),
+				updatedCommercePaymentMethodGroupRel.getName());
+
+			commercePaymentMethodGroupRel1.setGroupId(
+				_commerceChannel2.getGroupId());
+
+			Assert.assertThrows(
+				NoSuchPaymentMethodGroupRelException.class,
+				() ->
+					_commercePaymentMethodGroupRelService.
+						updateCommercePaymentMethodGroupRel(
+							commercePaymentMethodGroupRel1));
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						_commercePaymentMethodGroupRelService.
+							updateCommercePaymentMethodGroupRel(
+								commercePaymentMethodGroupRel2));
+
+			Assert.assertEquals(
+				_commerceChannel2.getCommerceChannelId(),
+				principalException.resourceId);
+		}
+
+		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel3 =
+			_commercePaymentMethodGroupRelLocalService.
+				getCommercePaymentMethodGroupRel(
+					_commercePaymentMethodGroupRel2.
+						getCommercePaymentMethodGroupRelId());
+
+		Assert.assertEquals(
+			_commercePaymentMethodGroupRel2.getName(),
+			commercePaymentMethodGroupRel3.getName());
+	}
+
+	private CommercePaymentMethodGroupRel _createCommercePaymentMethodGroupRel(
+		long commercePaymentMethodGroupRelId, long groupId,
+		String paymentIntegrationKey) {
+
+		CommercePaymentMethodGroupRel commercePaymentMethodGroupRel =
+			_commercePaymentMethodGroupRelLocalService.
+				createCommercePaymentMethodGroupRel(
+					commercePaymentMethodGroupRelId);
+
+		commercePaymentMethodGroupRel.setGroupId(groupId);
+		commercePaymentMethodGroupRel.setNameMap(
+			RandomTestUtil.randomLocaleStringMap());
+		commercePaymentMethodGroupRel.setPaymentIntegrationKey(
+			paymentIntegrationKey);
+		commercePaymentMethodGroupRel.setNew(false);
+
+		commercePaymentMethodGroupRel.resetOriginalValues();
+
+		return commercePaymentMethodGroupRel;
+	}
+
 	private CommerceChannel _commerceChannel1;
+	private CommerceChannel _commerceChannel2;
 	private CommercePaymentMethodGroupRel _commercePaymentMethodGroupRel1;
 	private CommercePaymentMethodGroupRel _commercePaymentMethodGroupRel2;
+
+	@Inject
+	private CommercePaymentMethodGroupRelLocalService
+		_commercePaymentMethodGroupRelLocalService;
 
 	@Inject
 	private CommercePaymentMethodGroupRelService
