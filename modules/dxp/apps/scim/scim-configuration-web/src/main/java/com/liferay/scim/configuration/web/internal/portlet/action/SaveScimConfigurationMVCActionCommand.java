@@ -253,66 +253,68 @@ public class SaveScimConfigurationMVCActionCommand
 		_oAuth2ApplicationLocalService.deleteOAuth2Application(
 			oAuth2Application);
 
-		Indexer<UserGroup> userGroupIndexer =
-			IndexerRegistryUtil.nullSafeGetIndexer(UserGroup.class);
-		Indexer<User> userIndexer = IndexerRegistryUtil.nullSafeGetIndexer(
-			User.class);
+		List<Long> columnIds = new ArrayList<>();
 
-		ActionableDynamicQuery actionableDynamicQuery =
-			_expandoValueLocalService.getActionableDynamicQuery();
+		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
+			themeDisplay.getCompanyId(), User.class.getName(), "CUSTOM_FIELDS",
+			"scimClientId");
 
-		actionableDynamicQuery.setAddCriteriaMethod(
-			dynamicQuery -> {
-				List<Long> columnIds = new ArrayList<>();
+		if (expandoColumn != null) {
+			columnIds.add(expandoColumn.getColumnId());
+		}
 
-				ExpandoColumn expandoColumn =
-					_expandoColumnLocalService.getColumn(
-						themeDisplay.getCompanyId(), User.class.getName(),
-						"CUSTOM_FIELDS", "scimClientId");
+		expandoColumn = _expandoColumnLocalService.getColumn(
+			themeDisplay.getCompanyId(), UserGroup.class.getName(),
+			"CUSTOM_FIELDS", "scimClientId");
 
-				if (expandoColumn != null) {
-					columnIds.add(expandoColumn.getColumnId());
-				}
+		if (expandoColumn != null) {
+			columnIds.add(expandoColumn.getColumnId());
+		}
 
-				expandoColumn = _expandoColumnLocalService.getColumn(
-					themeDisplay.getCompanyId(), UserGroup.class.getName(),
-					"CUSTOM_FIELDS", "scimClientId");
+		if (!columnIds.isEmpty()) {
+			ActionableDynamicQuery actionableDynamicQuery =
+				_expandoValueLocalService.getActionableDynamicQuery();
 
-				if (expandoColumn != null) {
-					columnIds.add(expandoColumn.getColumnId());
-				}
-
-				if (!columnIds.isEmpty()) {
+			actionableDynamicQuery.setAddCriteriaMethod(
+				dynamicQuery -> {
 					Property columnProperty = PropertyFactoryUtil.forName(
 						"columnId");
 
 					dynamicQuery.add(columnProperty.in(columnIds));
-				}
 
-				Property dataProperty = PropertyFactoryUtil.forName("data");
+					Property dataProperty = PropertyFactoryUtil.forName("data");
 
-				dynamicQuery.add(dataProperty.eq(scimClientId));
-			});
-		actionableDynamicQuery.setPerformActionMethod(
-			(ExpandoValue expandoValue) -> {
-				_expandoRowLocalService.deleteRow(
-					expandoValue.getTableId(), expandoValue.getClassPK());
+					dynamicQuery.add(dataProperty.eq(scimClientId));
+				});
+			actionableDynamicQuery.setCompanyId(themeDisplay.getCompanyId());
 
-				String className = _portal.getClassName(
-					expandoValue.getClassNameId());
+			Indexer<UserGroup> userGroupIndexer =
+				IndexerRegistryUtil.nullSafeGetIndexer(UserGroup.class);
+			Indexer<User> userIndexer = IndexerRegistryUtil.nullSafeGetIndexer(
+				User.class);
 
-				if (className.equals(User.class.getName())) {
-					userIndexer.reindex(
-						_userLocalService.getUser(expandoValue.getClassPK()));
-				}
-				else {
-					userGroupIndexer.reindex(
-						_userGroupLocalService.getUserGroup(
-							expandoValue.getClassPK()));
-				}
-			});
+			actionableDynamicQuery.setPerformActionMethod(
+				(ExpandoValue expandoValue) -> {
+					_expandoRowLocalService.deleteRow(
+						expandoValue.getTableId(), expandoValue.getClassPK());
 
-		actionableDynamicQuery.performActions();
+					String className = _portal.getClassName(
+						expandoValue.getClassNameId());
+
+					if (className.equals(User.class.getName())) {
+						userIndexer.reindex(
+							_userLocalService.getUser(
+								expandoValue.getClassPK()));
+					}
+					else {
+						userGroupIndexer.reindex(
+							_userGroupLocalService.getUserGroup(
+								expandoValue.getClassPK()));
+					}
+				});
+
+			actionableDynamicQuery.performActions();
+		}
 
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
