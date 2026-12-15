@@ -81,8 +81,14 @@ public class MessageBoardThreadDTOConverter
 							mbMessage.getMessageId())));
 				setArticleBody(mbMessage::getBody);
 				setCreator(
-					() -> CreatorUtil.toCreator(
-						dtoConverterContext, _portal, user));
+					() -> {
+						if (mbMessage.isAnonymous()) {
+							return null;
+						}
+
+						return CreatorUtil.toCreator(
+							dtoConverterContext, _portal, user);
+					});
 				setCreatorStatistics(
 					() -> {
 						if (mbMessage.isAnonymous() || (user == null) ||

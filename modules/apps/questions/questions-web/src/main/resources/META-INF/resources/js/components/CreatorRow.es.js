@@ -41,7 +41,7 @@ export default withRouter(
 
 				{Liferay.FeatureFlags['LPS-185892'] &&
 					isContentReviewer &&
-					creator.userGroupBriefs
+					creator?.userGroupBriefs
 						?.map((userGroupBrief) => userGroupBrief.name)
 						.join(', ')}
 			</div>
