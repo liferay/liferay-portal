@@ -20,9 +20,12 @@ import com.liferay.portal.kernel.settings.ModifiableSettings;
 import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -112,12 +115,16 @@ public class EditAuthorizeNetCommercePaymentMethodConfigurationMVCActionCommand
 		String signatureKey = ParamUtil.getString(
 			actionRequest, "settings--signatureKey--");
 
-		modifiableSettings.setValue("signatureKey", signatureKey);
+		if (!Objects.equals(signatureKey, Portal.TEMP_OBFUSCATION_VALUE)) {
+			modifiableSettings.setValue("signatureKey", signatureKey);
+		}
 
 		String transactionKey = ParamUtil.getString(
 			actionRequest, "settings--transactionKey--");
 
-		modifiableSettings.setValue("transactionKey", transactionKey);
+		if (!Objects.equals(transactionKey, Portal.TEMP_OBFUSCATION_VALUE)) {
+			modifiableSettings.setValue("transactionKey", transactionKey);
+		}
 
 		modifiableSettings.store();
 	}

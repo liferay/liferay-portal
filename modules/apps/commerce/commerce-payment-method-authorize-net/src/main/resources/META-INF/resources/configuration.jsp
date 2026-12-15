@@ -28,9 +28,25 @@ AuthorizeNetGroupServiceConfiguration authorizeNetGroupServiceConfiguration = (A
 		>
 			<aui:input label="api-login-id" name="settings--apiLoginId--" value="<%= authorizeNetGroupServiceConfiguration.apiLoginId() %>" />
 
-			<aui:input label="transaction-key" name="settings--transactionKey--" value="<%= authorizeNetGroupServiceConfiguration.transactionKey() %>" />
+			<%
+			String transactionKey = authorizeNetGroupServiceConfiguration.transactionKey();
 
-			<aui:input label="signature-key" name="settings--signatureKey--" value="<%= authorizeNetGroupServiceConfiguration.signatureKey() %>" />
+			if (Validator.isNotNull(transactionKey)) {
+				transactionKey = Portal.TEMP_OBFUSCATION_VALUE;
+			}
+			%>
+
+			<aui:input label="transaction-key" name="settings--transactionKey--" type="password" value="<%= transactionKey %>" />
+
+			<%
+			String signatureKey = authorizeNetGroupServiceConfiguration.signatureKey();
+
+			if (Validator.isNotNull(signatureKey)) {
+				signatureKey = Portal.TEMP_OBFUSCATION_VALUE;
+			}
+			%>
+
+			<aui:input label="signature-key" name="settings--signatureKey--" type="password" value="<%= signatureKey %>" />
 
 			<aui:select name="settings--environment--">
 
