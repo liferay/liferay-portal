@@ -14,18 +14,23 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.Date;
 
+import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
@@ -41,26 +46,38 @@ public class ResourceFolderSiteBatchEnginePortletDataHandlerTest
 		new LiferayIntegrationTestRule();
 
 	@Override
+	@Test
+	@TestInfo("LPD-122239")
+	public void testExportImportData() throws Exception {
+		String externalReferenceCode = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		Group group = getGroup();
+
+		FragmentCollection fragmentCollection = _addFragmentCollection(
+			group.getGroupId(), true);
+
+		_addFolder(externalReferenceCode, fragmentCollection);
+
+		super.testExportImportData();
+
+		Group targetGroup = getTargetGroup();
+
+		Assert.assertNull(
+			_fragmentCollectionLocalService.
+				fetchFragmentCollectionByExternalReferenceCode(
+					fragmentCollection.getExternalReferenceCode(),
+					targetGroup.getGroupId()));
+		Assert.assertFalse(
+			hasEntry(externalReferenceCode, targetGroup.getGroupId()));
+	}
+
+	@Override
 	protected void addEntry(String externalReferenceCode, long groupId)
 		throws Exception {
 
-		FragmentCollection fragmentCollection =
-			_fragmentCollectionLocalService.addFragmentCollection(
-				null, TestPropsValues.getUserId(), groupId,
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), false,
-				ServiceContextTestUtil.getServiceContext(
-					groupId, TestPropsValues.getUserId()));
-
-		Folder folder = _dlAppLocalService.getFolder(
-			fragmentCollection.getResourcesFolderId(true));
-
-		_dlAppLocalService.addFolder(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			folder.getRepositoryId(), folder.getFolderId(),
-			RandomTestUtil.randomString(), StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(
-				groupId, TestPropsValues.getUserId()));
+		_addFolder(
+			externalReferenceCode, _addFragmentCollection(groupId, false));
 	}
 
 	@Override
@@ -158,6 +175,33 @@ public class ResourceFolderSiteBatchEnginePortletDataHandlerTest
 		dlFolder.setModifiedDate(modifiedDate);
 
 		_dlFolderLocalService.updateDLFolder(dlFolder);
+	}
+
+	private void _addFolder(
+			String externalReferenceCode, FragmentCollection fragmentCollection)
+		throws Exception {
+
+		Folder folder = _dlAppLocalService.getFolder(
+			fragmentCollection.getResourcesFolderId(true));
+
+		_dlAppLocalService.addFolder(
+			externalReferenceCode, TestPropsValues.getUserId(),
+			folder.getRepositoryId(), folder.getFolderId(),
+			RandomTestUtil.randomString(), StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(
+				fragmentCollection.getGroupId(), TestPropsValues.getUserId()));
+	}
+
+	private FragmentCollection _addFragmentCollection(
+			long groupId, boolean marketplace)
+		throws Exception {
+
+		return _fragmentCollectionLocalService.addFragmentCollection(
+			null, TestPropsValues.getUserId(), groupId,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), marketplace,
+			ServiceContextTestUtil.getServiceContext(
+				groupId, TestPropsValues.getUserId()));
 	}
 
 	private DLFolder _getDLFolder(String externalReferenceCode, long groupId)
