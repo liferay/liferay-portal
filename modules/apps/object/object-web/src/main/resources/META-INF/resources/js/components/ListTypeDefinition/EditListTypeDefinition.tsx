@@ -30,7 +30,12 @@ export default function EditListTypeDefinition({
 			await API.putListTypeDefinition({
 				externalReferenceCode: values.externalReferenceCode,
 				id: parseInt(listTypeDefinitionId, 10),
-				listTypeEntries: values.listTypeEntries,
+				listTypeEntries:
+					Liferay.FeatureFlags['LPD-106273'] && values.listTypeEntries
+						? priorityUtils.assignPrioritiesByOrder(
+								values.listTypeEntries
+							)
+						: values.listTypeEntries,
 				name_i18n: values.name_i18n,
 			});
 			saveAndReload();

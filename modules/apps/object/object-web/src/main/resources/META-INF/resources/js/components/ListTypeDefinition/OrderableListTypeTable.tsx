@@ -116,6 +116,16 @@ export default function OrderableListTypeTable({
 
 	return (
 		<OpenListTypeEntryContext.Provider value={openEditModal}>
+			{!readOnly && (
+				<div className="container-fluid container-fluid-max-xl">
+					<p className="mb-0 text-secondary">
+						{Liferay.Language.get(
+							'arrange-the-items-in-the-order-you-want-the-new-order-is-saved-when-you-save-the-picklist'
+						)}
+					</p>
+				</div>
+			)}
+
 			<OrderableTable<ListTypeEntry>
 				actions={actions}
 				creationMenuItems={

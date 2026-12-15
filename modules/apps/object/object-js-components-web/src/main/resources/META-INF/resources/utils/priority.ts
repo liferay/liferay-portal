@@ -8,6 +8,21 @@ interface IPrioritizedItem {
 	priority?: number;
 }
 
+const PRIORITY_STEP = 1000;
+
+/**
+ * Returns the items with priorities that follow their order, spaced as the
+ * back end spaces them.
+ */
+export function assignPrioritiesByOrder<T extends IPrioritizedItem>(
+	items: T[]
+) {
+	return items.map((item, index) => ({
+		...item,
+		priority: (index + 1) * PRIORITY_STEP,
+	}));
+}
+
 /**
  * Returns the items ordered by priority, and by ID when the priorities are
  * equal, as the back end orders them.
