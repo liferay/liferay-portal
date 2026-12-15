@@ -1449,6 +1449,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			return layouts;
 		}
 
+		layouts = new ArrayList<>(layouts);
+
 		Set<Long> checkedPlids = new HashSet<>();
 
 		Queue<Long> checkParentLayoutIds = new ArrayDeque<>();
