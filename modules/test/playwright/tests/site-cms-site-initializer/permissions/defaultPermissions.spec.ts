@@ -9,6 +9,7 @@ import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {getRandomInt} from '../../../utils/getRandomInt';
+import getRandomString from '../../../utils/getRandomString';
 import {waitForAlert} from '../../../utils/waitForAlert';
 import {cmsPagesTest} from './fixtures/cmsPagesTest';
 import {DefaultPermissionsPage} from './pages/DefaultPermissionsPage';
@@ -543,6 +544,44 @@ test(
 			page,
 			permissions,
 		});
+	}
+);
+
+test(
+	'Can uncheck a preselected default permission after searching for its role',
+	{tag: '@LPD-122264'},
+	async ({apiHelpers, defaultPermissionsPage, page}) => {
+		const space = await apiHelpers.headlessAssetLibrary.createSpace();
+
+		await goToAllSpaces(page);
+
+		await clickMenuItem('Default Permissions', page, space.name);
+
+		const {permissionsModal, permissionsTable} = defaultPermissionsPage;
+
+		await permissionsModal
+			.getByRole('tab', {name: 'Default Content Permissions'})
+			.click();
+
+		await expect(
+			permissionsTable.getByRole('checkbox', {checked: true}).first()
+		).toBeVisible();
+
+		const searchInput = permissionsModal.getByTestId('input-search');
+
+		await searchInput.fill(getRandomString());
+
+		await expect(permissionsTable).toBeHidden();
+
+		await searchInput.fill('User');
+
+		const checkbox = permissionsModal.getByTestId('row-checkbox-User_VIEW');
+
+		await expect(checkbox).toBeChecked();
+
+		await checkbox.click();
+
+		await expect(checkbox).not.toBeChecked();
 	}
 );
 
