@@ -10,6 +10,7 @@ import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 import java.util.Objects;
 
@@ -266,9 +267,9 @@ public class SetUpPaymentRestController extends BaseRestController {
 					"currency_code", currencyCode
 				).put(
 					"value",
-					BigDecimal.valueOf(
-						orderJSONObject.getDouble("subtotalAmount")
-					).longValue()
+					getPayPalValue(
+						BigDecimal.valueOf(
+							orderJSONObject.getDouble("subtotalAmount")))
 				)
 			).put(
 				"shipping",
@@ -277,9 +278,9 @@ public class SetUpPaymentRestController extends BaseRestController {
 					"currency_code", currencyCode
 				).put(
 					"value",
-					BigDecimal.valueOf(
-						orderJSONObject.getDouble("shippingAmountValue")
-					).longValue()
+					getPayPalValue(
+						BigDecimal.valueOf(
+							orderJSONObject.getDouble("shippingAmountValue")))
 				)
 			).put(
 				"tax_total",
@@ -288,18 +289,17 @@ public class SetUpPaymentRestController extends BaseRestController {
 					"currency_code", currencyCode
 				).put(
 					"value",
-					BigDecimal.valueOf(
-						orderJSONObject.getDouble("taxAmount")
-					).longValue()
+					getPayPalValue(
+						BigDecimal.valueOf(
+							orderJSONObject.getDouble("taxAmount")))
 				)
 			)
 		).put(
 			"currency_code", currencyCode
 		).put(
 			"value",
-			BigDecimal.valueOf(
-				orderJSONObject.getDouble("totalAmount")
-			).longValue()
+			getPayPalValue(
+				BigDecimal.valueOf(orderJSONObject.getDouble("totalAmount")))
 		);
 	}
 
@@ -379,11 +379,12 @@ public class SetUpPaymentRestController extends BaseRestController {
 						"currency_code", currencyCode
 					).put(
 						"value",
-						BigDecimal.valueOf(
-							orderItemJSONObject.getDouble("finalPrice")
-						).divide(
-							quantity
-						).longValue()
+						getPayPalValue(
+							BigDecimal.valueOf(
+								orderItemJSONObject.getDouble("finalPrice")
+							).divide(
+								quantity, MathContext.DECIMAL64
+							))
 					)
 				));
 		}

@@ -8,6 +8,9 @@ package com.liferay.paypal;
 import com.liferay.client.extension.util.spring.boot3.client.LiferayOAuth2AccessTokenManager;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import org.apache.tomcat.util.codec.binary.Base64;
 
 import org.json.JSONObject;
@@ -66,6 +69,12 @@ public class BaseRestController
 		}
 
 		return "https://api-m.sandbox.paypal.com";
+	}
+
+	protected String getPayPalValue(BigDecimal value) {
+		BigDecimal payPalValue = value.setScale(2, RoundingMode.HALF_EVEN);
+
+		return payPalValue.toPlainString();
 	}
 
 	@Autowired

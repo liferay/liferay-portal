@@ -76,10 +76,10 @@ public class RefundRestController extends BaseRestController {
 								"currencyCode")
 						).put(
 							"value",
-							BigDecimal.valueOf(
-								commercePaymentEntryJSONObject.getDouble(
-									"amount")
-							).longValue()
+							getPayPalValue(
+								BigDecimal.valueOf(
+									commercePaymentEntryJSONObject.getDouble(
+										"amount")))
 						)
 					).toString(),
 					HashMapBuilder.put(
