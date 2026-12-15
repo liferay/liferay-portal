@@ -6757,6 +6757,16 @@
 	},
 	{
 		"classNames": [
+			"UserLocalService",
+			"UserLocalServiceUtil",
+			"UserLocalServiceWrapper"
+		],
+		"from": "fetchUserByReferenceCode(long paramName, String paramName)",
+		"issueKey": "LPD-120782",
+		"to": "fetchUserByExternalReferenceCode(param#1#, param#0#)"
+	},
+	{
+		"classNames": [
 			"ObjectEntryManagerRegistry"
 		],
 		"from": "getObjectEntryManager(String paramName)",
