@@ -104,6 +104,44 @@ public class BasePersistentResourceTest
 	}
 
 	@Test
+	public void testGetDataJSONObjectRecheck() {
+		BasePersistentResource basePersistentResource =
+			_getDataBasePersistentResource();
+
+		String dataS3ObjectPath = _getDataS3ObjectPath(basePersistentResource);
+
+		String status = RandomTestUtil.randomString();
+
+		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
+				Mockito.mockStatic(CloudBucketUtil.class);
+			MockedStatic<JenkinsResultsParserUtil>
+				jenkinsResultsParserUtilMockedStatic =
+					_mockJenkinsResultsParserUtil()) {
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath)
+			).thenReturn(
+				false, true
+			);
+
+			cloudBucketUtilMockedStatic.when(
+				() -> CloudBucketUtil.readS3Object(dataS3ObjectPath)
+			).thenReturn(
+				String.valueOf(
+					new JSONObject(
+					).put(
+						"status", status
+					))
+			);
+
+			JSONObject dataJSONObject =
+				basePersistentResource.getDataJSONObject();
+
+			testEquals(status, dataJSONObject.getString("status"));
+		}
+	}
+
+	@Test
 	public void testGetDataJSONObjectRetry() {
 		BasePersistentResource basePersistentResource =
 			_getDataBasePersistentResource();
@@ -198,16 +236,16 @@ public class BasePersistentResourceTest
 		String dataS3ObjectPath = _getDataS3ObjectPath(basePersistentResource);
 
 		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
-				Mockito.mockStatic(CloudBucketUtil.class)) {
-
-			cloudBucketUtilMockedStatic.when(
-				() -> CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath)
-			).thenReturn(
-				false
-			);
+				Mockito.mockStatic(CloudBucketUtil.class);
+			MockedStatic<JenkinsResultsParserUtil>
+				jenkinsResultsParserUtilMockedStatic =
+					_mockJenkinsResultsParserUtil()) {
 
 			Assert.assertNull(basePersistentResource.getDataJSONObject());
 
+			cloudBucketUtilMockedStatic.verify(
+				() -> CloudBucketUtil.isS3ObjectPathAvailable(dataS3ObjectPath),
+				Mockito.times(4));
 			cloudBucketUtilMockedStatic.verify(
 				() -> CloudBucketUtil.readS3Object(Mockito.anyString()),
 				Mockito.never());
