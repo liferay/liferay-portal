@@ -39,7 +39,8 @@ public class GroupModelListener extends BaseModelListener<Group> {
 	private void _onAfterRemove(Group group) throws Exception {
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			ConfigurationFilterStringUtil.getGroupScopedFilterString(
-				group.getCompanyId(), group.getGroupId(), null));
+				group.getCompanyId(), group.getGroupId(),
+				group.getExternalReferenceCode()));
 
 		if (configurations == null) {
 			return;
