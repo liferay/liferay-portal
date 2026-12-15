@@ -6,6 +6,12 @@
 package com.liferay.scim.configuration.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.expando.kernel.model.ExpandoColumn;
+import com.liferay.expando.kernel.model.ExpandoColumnConstants;
+import com.liferay.expando.kernel.model.ExpandoTable;
+import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
+import com.liferay.expando.kernel.service.ExpandoTableLocalService;
+import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.model.OAuth2Authorization;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
@@ -14,6 +20,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -21,6 +28,8 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -64,6 +73,7 @@ public class SaveScimConfigurationMVCActionCommandTest {
 	public void testProcessAction() throws Exception {
 		_testProcessAction(false);
 		_testProcessAction(true);
+		_testProcessActionResetFromAnotherCompany();
 	}
 
 	private MockLiferayPortletActionRequest _processAction(
@@ -80,8 +90,7 @@ public class SaveScimConfigurationMVCActionCommandTest {
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
-			_companyLocalService.getCompanyById(
-				TestPropsValues.getCompanyId()));
+			_companyLocalService.getCompanyById(user.getCompanyId()));
 		themeDisplay.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(user));
 		themeDisplay.setUser(user);
@@ -204,14 +213,69 @@ public class SaveScimConfigurationMVCActionCommandTest {
 					TestPropsValues.getCompanyId(), "))")));
 	}
 
+	private void _testProcessActionResetFromAnotherCompany() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		User adminUser = UserTestUtil.getAdminUser(_company.getCompanyId());
+
+		ConfigurationTestUtil.createFactoryConfiguration(
+			"com.liferay.scim.rest.internal.configuration." +
+				"ScimClientOAuth2ApplicationConfiguration",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"companyId", _company.getCompanyId()
+			).put(
+				"matcherField", "email"
+			).put(
+				"oAuth2ApplicationName", _OAUTH2_APPLICATION_NAME
+			).put(
+				"userId", adminUser.getUserId()
+			).build());
+
+		_expandoTable = _expandoTableLocalService.addTable(
+			TestPropsValues.getCompanyId(), User.class.getName(),
+			RandomTestUtil.randomString());
+
+		ExpandoColumn expandoColumn = _expandoColumnLocalService.addColumn(
+			_expandoTable.getTableId(), RandomTestUtil.randomString(),
+			ExpandoColumnConstants.STRING);
+
+		_expandoValueLocalService.addValue(
+			TestPropsValues.getCompanyId(), User.class.getName(),
+			_expandoTable.getName(), expandoColumn.getName(),
+			TestPropsValues.getUserId(),
+			ScimClientUtil.generateScimClientId(_OAUTH2_APPLICATION_NAME));
+
+		_processAction("reset", adminUser);
+
+		Assert.assertNotNull(
+			_expandoValueLocalService.fetchValue(
+				_expandoTable.getTableId(), expandoColumn.getColumnId(),
+				TestPropsValues.getUserId()));
+	}
+
 	private static final String _OAUTH2_APPLICATION_NAME =
 		RandomTestUtil.randomString();
+
+	@DeleteAfterTestRun
+	private Company _company;
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;
+
+	@Inject
+	private ExpandoColumnLocalService _expandoColumnLocalService;
+
+	@DeleteAfterTestRun
+	private ExpandoTable _expandoTable;
+
+	@Inject
+	private ExpandoTableLocalService _expandoTableLocalService;
+
+	@Inject
+	private ExpandoValueLocalService _expandoValueLocalService;
 
 	@Inject(
 		filter = "mvc.command.name=/scim_configuration/save_scim_configuration",
