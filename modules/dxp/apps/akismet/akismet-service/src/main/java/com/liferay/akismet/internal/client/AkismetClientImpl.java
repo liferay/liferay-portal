@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretContext;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.IOException;
@@ -78,7 +77,7 @@ public class AkismetClientImpl implements AkismetClient {
 			Http.HTTP_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromSettings(
+				SecretContext.fromSettings(
 					"akismetApiKey",
 					new SystemSettingsLocator(
 						AkismetServiceConfiguration.class.getName())),
@@ -129,7 +128,7 @@ public class AkismetClientImpl implements AkismetClient {
 			Http.HTTP_WITH_SLASH,
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromSettings(
+				SecretContext.fromSettings(
 					"akismetApiKey",
 					new SystemSettingsLocator(
 						AkismetServiceConfiguration.class.getName())),
@@ -181,7 +180,7 @@ public class AkismetClientImpl implements AkismetClient {
 			_log.debug("Submitting message as spam: " + permalink);
 		}
 
-		SecretContext secretContext = SecretContextFactory.fromSettings(
+		SecretContext secretContext = SecretContext.fromSettings(
 			"akismetApiKey",
 			new SystemSettingsLocator(
 				AkismetServiceConfiguration.class.getName()));

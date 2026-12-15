@@ -22,7 +22,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.portlet.ActionRequest;
@@ -107,7 +107,7 @@ public class EditCommerceAvalaraConnectorMVCActionCommand
 			"licenseKey",
 			_secretResolver.store(
 				themeDisplay.getCompanyId(),
-				SecretContextFactory.fromSettings(
+				SecretContext.fromSettings(
 					"licenseKey", companyServiceSettingsLocator),
 				licenseKey));
 

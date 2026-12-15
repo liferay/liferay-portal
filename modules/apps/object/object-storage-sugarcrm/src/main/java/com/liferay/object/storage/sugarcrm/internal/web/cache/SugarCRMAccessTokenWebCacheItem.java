@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -54,8 +54,7 @@ public class SugarCRMAccessTokenWebCacheItem implements WebCacheItem {
 		_sugarCRMConfiguration = sugarCRMConfiguration;
 
 		_password = SecretResolverUtil.resolve(
-			companyId,
-			SecretContextFactory.fromSettings("password", settingsLocator),
+			companyId, SecretContext.fromSettings("password", settingsLocator),
 			sugarCRMConfiguration.password());
 	}
 

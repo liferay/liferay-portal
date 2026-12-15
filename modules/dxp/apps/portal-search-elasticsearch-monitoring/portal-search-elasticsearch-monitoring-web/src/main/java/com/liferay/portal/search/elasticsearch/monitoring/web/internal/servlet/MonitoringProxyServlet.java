@@ -26,7 +26,7 @@ import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringProxyServletWebKeys;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.constants.MonitoringWebConstants;
 import com.liferay.portal.search.elasticsearch.monitoring.web.internal.servlet.display.context.ErrorDisplayContext;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.servlet.RequestDispatcher;
@@ -201,7 +201,7 @@ public class MonitoringProxyServlet extends ProxyServlet {
 		String password = GetterUtil.getString(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromSettings(
+				SecretContext.fromSettings(
 					"kibanaPassword",
 					new SystemSettingsLocator(
 						MonitoringConfiguration.class.getName())),

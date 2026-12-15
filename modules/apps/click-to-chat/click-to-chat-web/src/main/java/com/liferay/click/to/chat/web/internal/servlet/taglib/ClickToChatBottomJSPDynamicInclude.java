@@ -22,7 +22,7 @@ import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -153,7 +153,7 @@ public class ClickToChatBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 			ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_SECRET_KEY,
 			_secretResolver.resolve(
 				themeDisplay.getCompanyId(),
-				SecretContextFactory.fromSettings(
+				SecretContext.fromSettings(
 					"chatProviderSecretKey",
 					ClickToChatConfigurationUtil.getSettingsLocator(
 						themeDisplay.getCompanyId(),

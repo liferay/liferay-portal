@@ -146,7 +146,7 @@ public class SecretResolverUtilTest {
 		SecretResolver secretResolver = Mockito.mock(SecretResolver.class);
 
 		long companyId = RandomTestUtil.randomLong();
-		SecretContext secretContext = SecretContextFactory.fromConfiguration(
+		SecretContext secretContext = SecretContext.fromConfiguration(
 			RandomTestUtil.randomString(), Collections.emptyMap());
 		String value = _randomKeyReferenceString();
 

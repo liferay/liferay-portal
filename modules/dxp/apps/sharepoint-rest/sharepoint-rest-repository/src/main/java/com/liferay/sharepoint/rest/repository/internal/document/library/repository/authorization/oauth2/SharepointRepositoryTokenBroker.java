@@ -13,7 +13,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.key.secret.SecretContextFactory;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration;
 
@@ -143,7 +143,7 @@ public class SharepointRepositoryTokenBroker {
 						_properties.get(
 							ExtendedObjectClassDefinition.Scope.COMPANY.
 								getPropertyKey())),
-					SecretContextFactory.fromConfiguration(
+					SecretContext.fromConfiguration(
 						"clientSecret", _properties),
 					_sharepointRepositoryConfiguration.clientSecret()))
 		).authority(
