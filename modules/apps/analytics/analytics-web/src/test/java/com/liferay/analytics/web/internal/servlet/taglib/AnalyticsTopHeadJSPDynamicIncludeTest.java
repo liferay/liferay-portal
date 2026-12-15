@@ -10,10 +10,13 @@ import com.liferay.portal.kernel.cookies.CookiesManager;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Map;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -34,6 +37,9 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 
 	@Before
 	public void setUp() {
+		_analyticsCloudClientJSVersion = PropsUtil.get(
+			PropsKeys.ANALYTICS_CLOUD_CLIENT_JS_VERSION);
+
 		Mockito.when(
 			_analyticsConfiguration.liferayAnalyticsDataSourceId()
 		).thenReturn(
@@ -57,6 +63,28 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 		).thenReturn(
 			_PROJECT_ID
 		);
+	}
+
+	@After
+	public void tearDown() {
+		PropsUtil.set(
+			PropsKeys.ANALYTICS_CLOUD_CLIENT_JS_VERSION,
+			_analyticsCloudClientJSVersion);
+	}
+
+	@Test
+	public void testGetAnalyticsClientScriptAttributes() {
+		_assertAnalyticsClientScriptURL(
+			"", "https://analytics-js-cdn.liferay.com");
+		_assertAnalyticsClientScriptURL(
+			"DEV", "https://analytics-js-dev-cdn.liferay.com");
+		_assertAnalyticsClientScriptURL(
+			"INTERNAL", "https://analytics-js-internal-cdn.liferay.com");
+		_assertAnalyticsClientScriptURL(
+			"PROD", "https://analytics-js-cdn.liferay.com");
+		_assertAnalyticsClientScriptURL(
+			RandomTestUtil.randomString(),
+			"https://analytics-js-cdn.liferay.com");
 	}
 
 	@Test
@@ -130,6 +158,22 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 			_PROJECT_ID, analyticsCloudClientConfig.get("projectId"));
 	}
 
+	private void _assertAnalyticsClientScriptURL(
+		String analyticsCloudClientJSVersion, String expectedURL) {
+
+		PropsUtil.set(
+			PropsKeys.ANALYTICS_CLOUD_CLIENT_JS_VERSION,
+			analyticsCloudClientJSVersion);
+
+		Map<String, String> analyticsClientScriptAttributes =
+			ReflectionTestUtil.invoke(
+				new AnalyticsTopHeadJSPDynamicInclude(),
+				"_getAnalyticsClientScriptAttributes", new Class<?>[0]);
+
+		Assert.assertEquals(
+			expectedURL, analyticsClientScriptAttributes.get("src"));
+	}
+
 	private ThemeDisplay _createThemeDisplay() {
 		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
 
@@ -186,6 +230,7 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 
 	private static final String _SERVER_NAME = RandomTestUtil.randomString();
 
+	private String _analyticsCloudClientJSVersion;
 	private final AnalyticsConfiguration _analyticsConfiguration = Mockito.mock(
 		AnalyticsConfiguration.class);
 

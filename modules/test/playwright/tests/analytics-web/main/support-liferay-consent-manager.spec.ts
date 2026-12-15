@@ -8,6 +8,8 @@ import {Page, expect, mergeTests} from '@playwright/test';
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {globalMenuPagesTest} from '../../../fixtures/globalMenuPagesTest';
+import {isolatedChannelTest} from '../../../fixtures/isolatedChannelTest';
+import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {systemSettingsPageTest} from '../../../fixtures/systemSettingsPageTest';
@@ -16,6 +18,7 @@ import {liferayConfig} from '../../../liferay.config';
 import {SystemSettingsPage} from '../../../pages/configuration-admin-web/SystemSettingsPage';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
+import navigateSPA from '../../../utils/navigateSPA';
 import {waitForAlert} from '../../../utils/waitForAlert';
 import {
 	connectToAnalyticsCloud,
@@ -27,6 +30,11 @@ import {
 } from '../../analytics-settings-web/main/utils/analytics-settings';
 import {createChannel} from '../../osb-faro-web/main/utils/channel';
 import {createDataSource} from '../../osb-faro-web/main/utils/data-source';
+import {
+	isAnalyticsRunning,
+	setLiferayPerformanceConsent,
+} from './utils/consent';
+import {setUpTrackedSite, trackPageViewedEvents} from './utils/trackedSite';
 
 export const test = mergeTests(
 	apiHelpersTest,
@@ -135,12 +143,25 @@ async function connectACToDXP({
 	await page.getByRole('button', {name: 'Finish'}).click();
 }
 
-async function checkAnalyticsInstance(page: Page) {
-	return await page.evaluate(() => {
+async function resetConsentManager({
+	page,
+	systemSettingsPage,
+}: {
+	page: Page;
+	systemSettingsPage: SystemSettingsPage;
+}) {
+	await systemSettingsPage.goToSystemSetting('Privacy', 'Consent Manager');
 
-		// @ts-ignore
+	await page.getByRole('heading', {name: 'Consent Manager'}).waitFor();
 
-		return !!window.Analytics && !window.Analytics._disposed;
+	await clickAndExpectToBeVisible({
+		autoClick: true,
+		target: systemSettingsPage.page.getByRole('menuitem', {
+			name: 'Reset Default Values',
+		}),
+		trigger: systemSettingsPage.page.getByRole('button', {
+			name: 'Actions',
+		}),
 	});
 }
 
@@ -151,24 +172,7 @@ test.describe(
 	},
 	() => {
 		test.afterEach(async ({page, systemSettingsPage}) => {
-			await systemSettingsPage.goToSystemSetting(
-				'Privacy',
-				'Consent Manager'
-			);
-
-			await page
-				.getByRole('heading', {name: 'Consent Manager'})
-				.waitFor();
-
-			await clickAndExpectToBeVisible({
-				autoClick: true,
-				target: systemSettingsPage.page.getByRole('menuitem', {
-					name: 'Reset Default Values',
-				}),
-				trigger: systemSettingsPage.page.getByRole('button', {
-					name: 'Actions',
-				}),
-			});
+			await resetConsentManager({page, systemSettingsPage});
 		});
 
 		test.beforeEach(async ({apiHelpers, page}) => {
@@ -194,7 +198,7 @@ test.describe(
 			await test.step('Go to DXP > Check that events are not being sent', async () => {
 				await page.goto(liferayConfig.environment.baseUrl);
 
-				expect(await checkAnalyticsInstance(page)).toBeFalsy();
+				expect(await isAnalyticsRunning(page)).toBeFalsy();
 			});
 
 			await test.step('Accept all cookies > Check that events start to be sent', async () => {
@@ -202,7 +206,7 @@ test.describe(
 
 				await page.waitForTimeout(3000);
 
-				expect(await checkAnalyticsInstance(page)).toBeTruthy();
+				expect(await isAnalyticsRunning(page)).toBeTruthy();
 			});
 		});
 
@@ -222,7 +226,7 @@ test.describe(
 			await test.step('Go to DXP > Check that events are not being sent', async () => {
 				await page.goto(liferayConfig.environment.baseUrl);
 
-				expect(await checkAnalyticsInstance(page)).toBeFalsy();
+				expect(await isAnalyticsRunning(page)).toBeFalsy();
 			});
 
 			await test.step('Decline all cookies > Check that events are not sent', async () => {
@@ -230,7 +234,7 @@ test.describe(
 
 				await page.waitForTimeout(3000);
 
-				expect(await checkAnalyticsInstance(page)).toBeFalsy();
+				expect(await isAnalyticsRunning(page)).toBeFalsy();
 			});
 		});
 
@@ -250,7 +254,7 @@ test.describe(
 			await test.step('Go to DXP > Check that events are sent', async () => {
 				await page.goto(liferayConfig.environment.baseUrl);
 
-				expect(await checkAnalyticsInstance(page)).toBeTruthy();
+				expect(await isAnalyticsRunning(page)).toBeTruthy();
 			});
 
 			await test.step('Decline all cookies > Check that events are not sent', async () => {
@@ -258,7 +262,7 @@ test.describe(
 
 				await page.waitForTimeout(3000);
 
-				expect(await checkAnalyticsInstance(page)).toBeFalsy();
+				expect(await isAnalyticsRunning(page)).toBeFalsy();
 			});
 		});
 
@@ -278,7 +282,7 @@ test.describe(
 			await test.step('Go to DXP > Check that events are sent', async () => {
 				await page.goto(liferayConfig.environment.baseUrl);
 
-				expect(await checkAnalyticsInstance(page)).toBeTruthy();
+				expect(await isAnalyticsRunning(page)).toBeTruthy();
 			});
 
 			await test.step('Accept all cookies > Check that events are sent', async () => {
@@ -286,8 +290,167 @@ test.describe(
 
 				await page.waitForTimeout(3000);
 
-				expect(await checkAnalyticsInstance(page)).toBeTruthy();
+				expect(await isAnalyticsRunning(page)).toBeTruthy();
 			});
 		});
+	}
+);
+
+const spaTest = mergeTests(test, isolatedChannelTest, isolatedSiteTest);
+
+spaTest.describe(
+	'LPD-119040 Support Liferay Consent Manager with SPA navigation',
+	{
+		tag: '@LPD-119040',
+	},
+	() => {
+		spaTest.afterEach(async ({page, systemSettingsPage}) => {
+			await resetConsentManager({page, systemSettingsPage});
+		});
+
+		spaTest.beforeEach(async ({page, systemSettingsPage}) => {
+			await changeCookiePreference({
+				enableCookieBanner: true,
+				enableExplicitCookieConsentMode: true,
+				page,
+				systemSettingsPage,
+			});
+		});
+
+		spaTest(
+			'Accepted consent sends one pageViewed event for each SPA navigation',
+			async ({analyticsChannel, apiHelpers, page, project, site}) => {
+				const paths = await setUpTrackedSite({
+					analyticsChannel,
+					apiHelpers,
+					project,
+					site,
+				});
+
+				const countPageViewed = trackPageViewedEvents(page);
+
+				// Accept the cookies on the first page
+
+				await page.goto(paths[0]);
+
+				await page.getByRole('button', {name: 'Accept All'}).click();
+
+				await expect.poll(() => countPageViewed('MyPage1')).toBe(1);
+
+				// Navigate by SPA
+
+				await navigateSPA(page, paths[1]);
+				await navigateSPA(page, paths[2]);
+
+				await expect.poll(() => countPageViewed('MyPage2')).toBe(1);
+				await expect.poll(() => countPageViewed('MyPage3')).toBe(1);
+
+				await page.waitForTimeout(3000);
+
+				expect(countPageViewed('MyPage2')).toBe(1);
+				expect(countPageViewed('MyPage3')).toBe(1);
+			}
+		);
+
+		spaTest(
+			'Rejected consent sends no pageViewed event on SPA navigation',
+			async ({analyticsChannel, apiHelpers, page, project, site}) => {
+				const paths = await setUpTrackedSite({
+					analyticsChannel,
+					apiHelpers,
+					project,
+					site,
+				});
+
+				// Reject the cookies on the first page
+
+				await page.goto(paths[0]);
+
+				await page.getByRole('button', {name: 'Decline All'}).click();
+
+				// Navigate by SPA
+
+				await navigateSPA(page, paths[1]);
+				await navigateSPA(page, paths[2]);
+
+				await expect(
+					page.locator('script[src*="analytics-js"]')
+				).toHaveCount(0);
+
+				expect(await isAnalyticsRunning(page)).toBeFalsy();
+			}
+		);
+
+		spaTest(
+			'Consent changed after SPA navigations starts the SDK once',
+			async ({analyticsChannel, apiHelpers, page, project, site}) => {
+				const paths = await setUpTrackedSite({
+					analyticsChannel,
+					apiHelpers,
+					project,
+					site,
+				});
+
+				const countPageViewed = trackPageViewedEvents(page);
+
+				// Accept the cookies and navigate by SPA
+
+				await page.goto(paths[0]);
+
+				await page.getByRole('button', {name: 'Accept All'}).click();
+
+				await navigateSPA(page, paths[1]);
+				await navigateSPA(page, paths[2]);
+
+				await expect.poll(() => countPageViewed('MyPage3')).toBe(1);
+
+				// Reject the cookies
+
+				await setLiferayPerformanceConsent(page, false);
+
+				await expect.poll(() => isAnalyticsRunning(page)).toBeFalsy();
+
+				// Accept the cookies again
+
+				await setLiferayPerformanceConsent(page, true);
+
+				await expect.poll(() => countPageViewed('MyPage3')).toBe(2);
+
+				await page.waitForTimeout(3000);
+
+				expect(countPageViewed('MyPage3')).toBe(2);
+				expect(await isAnalyticsRunning(page)).toBeTruthy();
+			}
+		);
+
+		spaTest(
+			'Consent accepted again on the same page resumes tracking',
+			async ({analyticsChannel, apiHelpers, page, project, site}) => {
+				const paths = await setUpTrackedSite({
+					analyticsChannel,
+					apiHelpers,
+					project,
+					site,
+				});
+
+				await page.goto(paths[0]);
+
+				await page.getByRole('button', {name: 'Accept All'}).click();
+
+				await expect.poll(() => isAnalyticsRunning(page)).toBeTruthy();
+
+				// Reject the cookies
+
+				await setLiferayPerformanceConsent(page, false);
+
+				await expect.poll(() => isAnalyticsRunning(page)).toBeFalsy();
+
+				// Accept the cookies again
+
+				await setLiferayPerformanceConsent(page, true);
+
+				await expect.poll(() => isAnalyticsRunning(page)).toBeTruthy();
+			}
+		);
 	}
 );
