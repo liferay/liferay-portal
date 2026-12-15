@@ -14,6 +14,7 @@ import com.liferay.commerce.pricing.service.CommercePricingClassService;
 import com.liferay.commerce.product.service.CPDefinitionService;
 import com.liferay.commerce.product.service.CProductLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogService;
+import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductGroup;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.ProductGroupProduct;
 import com.liferay.headless.commerce.admin.catalog.internal.util.v1_0.ProductGroupProductUtil;
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.ProductGroupProductResource;
@@ -21,6 +22,7 @@ import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
+import com.liferay.portal.vulcan.fields.NestedField;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
@@ -35,7 +37,8 @@ import org.osgi.service.component.annotations.ServiceScope;
  */
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/product-group-product.properties",
-	scope = ServiceScope.PROTOTYPE, service = ProductGroupProductResource.class
+	property = "nested.field.support=true", scope = ServiceScope.PROTOTYPE,
+	service = ProductGroupProductResource.class
 )
 @CTAware
 public class ProductGroupProductResourceImpl
@@ -82,6 +85,7 @@ public class ProductGroupProductResourceImpl
 			pagination, totalCount);
 	}
 
+	@NestedField(parentClass = ProductGroup.class, value = "products")
 	@Override
 	public Page<ProductGroupProduct> getProductGroupIdProductGroupProductsPage(
 			Long id, Pagination pagination)
