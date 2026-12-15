@@ -3960,6 +3960,109 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 			groupPersistence.findByPrimaryKey(groupId), friendlyURL);
 	}
 
+	/**
+	 * Updates the group's type settings.
+	 *
+	 * @param  group the group
+	 * @param  typeSettings the group's new type settings (optionally
+	 *         <code>null</code>)
+	 * @return the group
+	 * @throws PortalException if a portal exception occurred
+	 */
+	@Override
+	public Group updateGroup(Group group, String typeSettings)
+		throws PortalException {
+
+		UnicodeProperties oldTypeSettingsUnicodeProperties =
+			UnicodePropertiesBuilder.create(
+				true
+			).fastLoad(
+				group.getTypeSettings()
+			).build();
+
+		_validateGroupKeyChange(group, typeSettings);
+
+		group = groupPersistence.findByPrimaryKey(group.getGroupId());
+
+		UnicodeProperties typeSettingsUnicodeProperties =
+			UnicodePropertiesBuilder.create(
+				true
+			).fastLoad(
+				typeSettings
+			).build();
+
+		boolean inheritLocales = GetterUtil.getBoolean(
+			typeSettingsUnicodeProperties.getProperty(
+				GroupConstants.TYPE_SETTINGS_KEY_INHERIT_LOCALES),
+			true);
+
+		if (inheritLocales) {
+			typeSettingsUnicodeProperties.setProperty(
+				PropsKeys.LOCALES,
+				StringUtil.merge(
+					LocaleUtil.toLanguageIds(
+						LanguageUtil.getAvailableLocales())));
+		}
+
+		String newLanguageIds = typeSettingsUnicodeProperties.getProperty(
+			PropsKeys.LOCALES);
+
+		if (Validator.isNotNull(newLanguageIds)) {
+			Group companyGroup = getCompanyGroup(group.getCompanyId());
+
+			group = groupPersistence.findByPrimaryKey(group.getGroupId());
+
+			String oldLanguageIds =
+				oldTypeSettingsUnicodeProperties.getProperty(
+					PropsKeys.LOCALES, StringPool.BLANK);
+
+			String defaultLanguageId =
+				typeSettingsUnicodeProperties.getProperty(
+					"languageId",
+					LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
+
+			validateLanguageIds(
+				inheritLocales, companyGroup.getGroupId(), defaultLanguageId,
+				newLanguageIds);
+
+			if (!Objects.equals(
+					group.getDefaultLanguageId(), defaultLanguageId)) {
+
+				Locale defaultLocale = LocaleUtil.fromLanguageId(
+					defaultLanguageId);
+
+				Map<Locale, String> oldNameMap = group.getNameMap();
+
+				group.setNameMap(oldNameMap, defaultLocale);
+
+				Map<Locale, String> oldDescriptionMap =
+					group.getDescriptionMap();
+
+				group.setDescriptionMap(oldDescriptionMap, defaultLocale);
+
+				Map<Locale, String> nameMap = group.getNameMap();
+
+				if ((nameMap != null) &&
+					Validator.isNotNull(nameMap.get(defaultLocale)) &&
+					((group.getClassNameId() <= 0) ||
+					 Objects.equals(
+						 group.getClassName(), Group.class.getName()) ||
+					 (group.getType() == GroupConstants.TYPE_DEPOT))) {
+
+					group.setGroupKey(nameMap.get(defaultLocale));
+				}
+			}
+
+			if (!Objects.equals(oldLanguageIds, newLanguageIds)) {
+				LanguageUtil.resetAvailableGroupLocales(group.getGroupId());
+			}
+		}
+
+		group.setTypeSettingsProperties(typeSettingsUnicodeProperties);
+
+		return groupPersistence.update(group);
+	}
+
 	@Override
 	public Group updateGroup(
 			long groupId, long parentGroupId, Map<Locale, String> nameMap,
@@ -4175,96 +4278,8 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 	public Group updateGroup(long groupId, String typeSettings)
 		throws PortalException {
 
-		Group group = groupPersistence.findByPrimaryKey(groupId);
-
-		UnicodeProperties oldTypeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.create(
-				true
-			).fastLoad(
-				group.getTypeSettings()
-			).build();
-
-		_validateGroupKeyChange(groupId, typeSettings);
-
-		group = groupPersistence.findByPrimaryKey(groupId);
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			UnicodePropertiesBuilder.create(
-				true
-			).fastLoad(
-				typeSettings
-			).build();
-
-		boolean inheritLocales = GetterUtil.getBoolean(
-			typeSettingsUnicodeProperties.getProperty(
-				GroupConstants.TYPE_SETTINGS_KEY_INHERIT_LOCALES),
-			true);
-
-		if (inheritLocales) {
-			typeSettingsUnicodeProperties.setProperty(
-				PropsKeys.LOCALES,
-				StringUtil.merge(
-					LocaleUtil.toLanguageIds(
-						LanguageUtil.getAvailableLocales())));
-		}
-
-		String newLanguageIds = typeSettingsUnicodeProperties.getProperty(
-			PropsKeys.LOCALES);
-
-		if (Validator.isNotNull(newLanguageIds)) {
-			Group companyGroup = getCompanyGroup(group.getCompanyId());
-
-			group = groupPersistence.findByPrimaryKey(groupId);
-
-			String oldLanguageIds =
-				oldTypeSettingsUnicodeProperties.getProperty(
-					PropsKeys.LOCALES, StringPool.BLANK);
-
-			String defaultLanguageId =
-				typeSettingsUnicodeProperties.getProperty(
-					"languageId",
-					LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
-
-			validateLanguageIds(
-				inheritLocales, companyGroup.getGroupId(), defaultLanguageId,
-				newLanguageIds);
-
-			if (!Objects.equals(
-					group.getDefaultLanguageId(), defaultLanguageId)) {
-
-				Locale defaultLocale = LocaleUtil.fromLanguageId(
-					defaultLanguageId);
-
-				Map<Locale, String> oldNameMap = group.getNameMap();
-
-				group.setNameMap(oldNameMap, defaultLocale);
-
-				Map<Locale, String> oldDescriptionMap =
-					group.getDescriptionMap();
-
-				group.setDescriptionMap(oldDescriptionMap, defaultLocale);
-
-				Map<Locale, String> nameMap = group.getNameMap();
-
-				if ((nameMap != null) &&
-					Validator.isNotNull(nameMap.get(defaultLocale)) &&
-					((group.getClassNameId() <= 0) ||
-					 Objects.equals(
-						 group.getClassName(), Group.class.getName()) ||
-					 (group.getType() == GroupConstants.TYPE_DEPOT))) {
-
-					group.setGroupKey(nameMap.get(defaultLocale));
-				}
-			}
-
-			if (!Objects.equals(oldLanguageIds, newLanguageIds)) {
-				LanguageUtil.resetAvailableGroupLocales(groupId);
-			}
-		}
-
-		group.setTypeSettingsProperties(typeSettingsUnicodeProperties);
-
-		return groupPersistence.update(group);
+		return updateGroup(
+			groupPersistence.findByPrimaryKey(groupId), typeSettings);
 	}
 
 	/**
@@ -5792,10 +5807,8 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		throw groupFriendlyURLException;
 	}
 
-	private void _validateGroupKeyChange(long groupId, String typeSettings)
+	private void _validateGroupKeyChange(Group group, String typeSettings)
 		throws PortalException {
-
-		Group group = groupPersistence.findByPrimaryKey(groupId);
 
 		if (!Objects.equals(group.getClassName(), Group.class.getName()) &&
 			!group.isDepot()) {
