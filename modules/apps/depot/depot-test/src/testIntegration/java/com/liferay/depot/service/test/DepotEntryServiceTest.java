@@ -15,7 +15,11 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -32,7 +36,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -51,7 +57,18 @@ public class DepotEntryServiceTest {
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
 
+	@Before
+	public void setUp() {
+		_originalName = PrincipalThreadLocal.getName();
+	}
+
+	@After
+	public void tearDown() {
+		PrincipalThreadLocal.setName(_originalName);
+	}
+
 	@Test
+	@TestInfo("LPD-121478")
 	public void testAddDepotEntryWithPermissions() throws Exception {
 		DepotTestUtil.withRegularUser(
 			(user, role) -> {
@@ -63,6 +80,8 @@ public class DepotEntryServiceTest {
 
 				Assert.assertNotNull(_addDepotEntry(user));
 			});
+
+		_testAddDepotEntryWithServiceContext();
 	}
 
 	@Test(expected = PrincipalException.MustHavePermission.class)
@@ -177,19 +196,75 @@ public class DepotEntryServiceTest {
 			(user, role) -> _updateDepotEntry(depotEntry, user));
 	}
 
-	private DepotEntry _addDepotEntry(User user) throws Exception {
+	private DepotEntry _addDepotEntry(ServiceContext serviceContext)
+		throws Exception {
+
 		DepotEntry depotEntry = _depotEntryService.addDepotEntry(
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
-			DepotConstants.TYPE_ASSET_LIBRARY,
-			ServiceContextTestUtil.getServiceContext(
-				TestPropsValues.getGroupId(), user.getUserId()));
+			DepotConstants.TYPE_ASSET_LIBRARY, serviceContext);
 
 		_depotEntries.add(depotEntry);
 
 		return depotEntry;
+	}
+
+	private DepotEntry _addDepotEntry(User user) throws Exception {
+		return _addDepotEntry(
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId(), user.getUserId()));
+	}
+
+	private void _testAddDepotEntryWithServiceContext() throws Exception {
+
+		// Company ID
+
+		DepotTestUtil.withRegularUser(
+			(user, role) -> {
+				RoleTestUtil.addResourcePermission(
+					role, DepotConstants.RESOURCE_NAME,
+					ResourceConstants.SCOPE_COMPANY,
+					String.valueOf(TestPropsValues.getCompanyId()),
+					DepotActionKeys.ADD_DEPOT_ENTRY);
+
+				ServiceContext serviceContext =
+					ServiceContextTestUtil.getServiceContext(
+						TestPropsValues.getGroupId(), user.getUserId());
+
+				serviceContext.setCompanyId(RandomTestUtil.randomLong());
+
+				PrincipalThreadLocal.setName(user.getUserId());
+
+				DepotEntry depotEntry = _addDepotEntry(serviceContext);
+
+				Assert.assertEquals(
+					TestPropsValues.getCompanyId(), depotEntry.getCompanyId());
+			});
+
+		// User ID
+
+		DepotTestUtil.withRegularUser(
+			(user, role) -> {
+				RoleTestUtil.addResourcePermission(
+					role, DepotConstants.RESOURCE_NAME,
+					ResourceConstants.SCOPE_COMPANY,
+					String.valueOf(TestPropsValues.getCompanyId()),
+					DepotActionKeys.ADD_DEPOT_ENTRY);
+
+				PrincipalThreadLocal.setName(user.getUserId());
+
+				DepotEntry depotEntry = _addDepotEntry(
+					ServiceContextTestUtil.getServiceContext(
+						TestPropsValues.getGroupId(),
+						TestPropsValues.getUserId()));
+
+				Assert.assertEquals(user.getUserId(), depotEntry.getUserId());
+				Assert.assertFalse(
+					_userLocalService.hasGroupUser(
+						depotEntry.getGroupId(), TestPropsValues.getUserId()));
+			});
 	}
 
 	private DepotEntry _updateDepotEntry(DepotEntry depotEntry, User user)
@@ -211,5 +286,10 @@ public class DepotEntryServiceTest {
 
 	@Inject
 	private DepotEntryService _depotEntryService;
+
+	private String _originalName;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
