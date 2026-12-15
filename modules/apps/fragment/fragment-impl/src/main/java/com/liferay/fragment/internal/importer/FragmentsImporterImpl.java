@@ -333,31 +333,22 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 		return fragmentCollection;
 	}
 
-	private void _addFragmentEntry(
+	private FragmentsImporterResultEntry _addFragmentEntry(
 			long groupId, String fileName, FragmentEntry fragmentEntry,
 			long fragmentCollectionId, String fragmentEntryKey, String name,
 			String css, String html, String js, boolean cacheable,
 			String configuration, String icon, boolean marketplace,
 			boolean readOnly, String thumbnailPath, String typeLabel,
 			String typeOptions, FragmentsImportStrategy fragmentsImportStrategy,
-			long userId, ZipFile zipFile,
-			List<FragmentsImporterResultEntry> fragmentsImporterResultEntries)
+			long userId, ZipFile zipFile)
 		throws Exception {
 
-		if (fragmentEntry != null) {
-			if (Objects.equals(
-					FragmentsImportStrategy.DO_NOT_IMPORT,
-					fragmentsImportStrategy)) {
+		if ((fragmentEntry != null) &&
+			Objects.equals(
+				FragmentsImportStrategy.DO_NOT_OVERWRITE,
+				fragmentsImportStrategy)) {
 
-				return;
-			}
-
-			if (Objects.equals(
-					FragmentsImportStrategy.DO_NOT_OVERWRITE,
-					fragmentsImportStrategy)) {
-
-				throw new DuplicateFragmentEntryKeyException(fragmentEntryKey);
-			}
+			throw new DuplicateFragmentEntryKeyException(fragmentEntryKey);
 		}
 
 		JSONObject configurationJSONObject = _jsonFactory.safeCreateJSONObject(
@@ -381,13 +372,10 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 			}
 
 			if (type == FragmentConstants.TYPE_REACT) {
-				fragmentsImporterResultEntries.add(
-					new FragmentsImporterResultEntry(
-						name, FragmentsImporterResultEntry.Status.INVALID,
-						FragmentsImporterResultEntry.Type.FRAGMENT,
-						portalException.getMessage()));
-
-				return;
+				return new FragmentsImporterResultEntry(
+					name, FragmentsImporterResultEntry.Status.INVALID,
+					FragmentsImporterResultEntry.Type.FRAGMENT,
+					portalException.getMessage());
 			}
 
 			errorMessage = portalException.getLocalizedMessage();
@@ -458,17 +446,15 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 					FragmentsImporterResultEntry.Status.IMPORTED_DRAFT;
 			}
 
-			fragmentsImporterResultEntries.add(
-				new FragmentsImporterResultEntry(
-					name, fragmentsImporterResultEntryStatus,
-					FragmentsImporterResultEntry.Type.FRAGMENT, errorMessage));
+			return new FragmentsImporterResultEntry(
+				name, fragmentsImporterResultEntryStatus,
+				FragmentsImporterResultEntry.Type.FRAGMENT, errorMessage);
 		}
 		catch (PortalException portalException) {
-			fragmentsImporterResultEntries.add(
-				new FragmentsImporterResultEntry(
-					name, FragmentsImporterResultEntry.Status.INVALID,
-					FragmentsImporterResultEntry.Type.FRAGMENT,
-					portalException.getMessage()));
+			return new FragmentsImporterResultEntry(
+				name, FragmentsImporterResultEntry.Status.INVALID,
+				FragmentsImporterResultEntry.Type.FRAGMENT,
+				portalException.getMessage());
 		}
 	}
 
@@ -1113,12 +1099,13 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 				typeOptions = jsonObject.getString("typeOptions");
 			}
 
-			_addFragmentEntry(
-				groupId, entry.getValue(), fragmentEntry, fragmentCollectionId,
-				entry.getKey(), name, css, html, js, cacheable, configuration,
-				icon, marketplace, readOnly, thumbnailPath, typeLabel,
-				typeOptions, fragmentsImportStrategy, userId, zipFile,
-				fragmentsImporterResultEntries);
+			fragmentsImporterResultEntries.add(
+				_addFragmentEntry(
+					groupId, entry.getValue(), fragmentEntry,
+					fragmentCollectionId, entry.getKey(), name, css, html, js,
+					cacheable, configuration, icon, marketplace, readOnly,
+					thumbnailPath, typeLabel, typeOptions,
+					fragmentsImportStrategy, userId, zipFile));
 		}
 	}
 
