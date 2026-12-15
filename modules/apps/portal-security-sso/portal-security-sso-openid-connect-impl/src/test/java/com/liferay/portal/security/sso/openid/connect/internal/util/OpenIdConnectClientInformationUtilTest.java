@@ -125,9 +125,6 @@ public class OpenIdConnectClientInformationUtilTest {
 			clientSecret, companyId, clientSecret, oAuthClientEntryId,
 			guestUserId + 1);
 
-		_testGetOIDCClientInformationWithSystemClientSecret(
-			companyId, guestUserId);
-
 		Mockito.when(
 			_configurationAdmin.listConfigurations(Mockito.anyString())
 		).thenReturn(
@@ -137,6 +134,8 @@ public class OpenIdConnectClientInformationUtilTest {
 		_testGetOIDCClientInformation(
 			keyReferenceString, companyId, keyReferenceString,
 			oAuthClientEntryId, guestUserId);
+		_testGetOIDCClientInformationWithSystemClientSecret(
+			companyId, guestUserId);
 	}
 
 	private Configuration _getConfiguration(
@@ -207,14 +206,17 @@ public class OpenIdConnectClientInformationUtilTest {
 	}
 
 	private void _testGetOIDCClientInformationWithSystemClientSecret(
-			long companyId, long guestUserId)
+			long companyId, long userId)
 		throws Exception {
 
 		String clientId = RandomTestUtil.randomString();
 		String discoveryEndpoint =
 			"https://" + RandomTestUtil.randomString() +
 				"/.well-known/openid-configuration";
+		String issuerURL = "https://" + RandomTestUtil.randomString();
+		String localClientSecret = RandomTestUtil.randomString();
 		String systemClientSecret = RandomTestUtil.randomString();
+		String tokenEndpoint = RandomTestUtil.randomString();
 
 		Configuration[] configurations = {
 			_getConfiguration(
@@ -234,6 +236,16 @@ public class OpenIdConnectClientInformationUtilTest {
 					"openIdConnectClientId", RandomTestUtil.randomString()
 				).put(
 					"openIdConnectClientSecret", RandomTestUtil.randomString()
+				).build()),
+			_getConfiguration(
+				HashMapDictionaryBuilder.<String, Object>put(
+					"issuerURL", issuerURL
+				).put(
+					"openIdConnectClientId", clientId
+				).put(
+					"openIdConnectClientSecret", localClientSecret
+				).put(
+					"tokenEndpoint", tokenEndpoint
 				).build()),
 			_getConfiguration(
 				HashMapDictionaryBuilder.<String, Object>put(
@@ -286,7 +298,7 @@ public class OpenIdConnectClientInformationUtilTest {
 		Mockito.when(
 			oAuthClientEntry.getUserId()
 		).thenReturn(
-			guestUserId
+			userId
 		);
 
 		OIDCClientInformation oidcClientInformation =
@@ -301,7 +313,7 @@ public class OpenIdConnectClientInformationUtilTest {
 		Mockito.when(
 			oAuthClientEntry.getUserId()
 		).thenReturn(
-			guestUserId + 1
+			userId + 1
 		);
 
 		oidcClientInformation =
@@ -310,6 +322,28 @@ public class OpenIdConnectClientInformationUtilTest {
 				_userLocalService);
 
 		Assert.assertNull(oidcClientInformation.getSecret());
+
+		Mockito.when(
+			oAuthClientEntry.getAuthServerWellKnownURI()
+		).thenReturn(
+			OpenIdConnectProviderUtil.generateLocalWellKnownURI(
+				issuerURL, tokenEndpoint)
+		);
+
+		Mockito.when(
+			oAuthClientEntry.getUserId()
+		).thenReturn(
+			userId
+		);
+
+		oidcClientInformation =
+			OpenIdConnectClientInformationUtil.getOIDCClientInformation(
+				_configurationAdmin, oAuthClientEntry, _secretResolver,
+				_userLocalService);
+
+		secret = oidcClientInformation.getSecret();
+
+		Assert.assertEquals(localClientSecret, secret.getValue());
 	}
 
 	private final ConfigurationAdmin _configurationAdmin = Mockito.mock(
