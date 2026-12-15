@@ -3,7 +3,9 @@ create unique index IX_5922CD6D on OSBFaro_FaroChannel (workspaceGroupId, channe
 
 create index IX_CC1C46E7 on OSBFaro_FaroDataSourceUsage (dataSourceId, faroProjectId, usageTime);
 
-create index IX_F93E2F21 on OSBFaro_FaroNotification (createTime, groupId, ownerId, type_[$COLUMN_LENGTH:75$], subtype[$COLUMN_LENGTH:75$], read_);
+create index IX_A41A962F on OSBFaro_FaroNotification (createTime);
+create index IX_6197D3BB on OSBFaro_FaroNotification (groupId, createTime, ownerId, type_[$COLUMN_LENGTH:75$], subtype[$COLUMN_LENGTH:75$], read_);
+create index IX_841B3BB8 on OSBFaro_FaroNotification (groupId, ownerId, faroNotificationId);
 
 create unique index IX_12C47BB1 on OSBFaro_FaroPreferences (groupId, ownerId);
 

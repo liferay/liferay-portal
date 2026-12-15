@@ -479,4 +479,4 @@ public class FaroProjectLocalServiceWrapper
 	private FaroProjectLocalService _faroProjectLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1351058410
+// LIFERAY-SERVICE-BUILDER-HASH:-1808405592

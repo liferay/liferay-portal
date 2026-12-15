@@ -248,6 +248,137 @@ public class FaroNotificationUtil {
 	}
 
 	/**
+	 * Returns an ordered range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.osb.faro.model.impl.FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long ownerId, int start, int end,
+		OrderByComparator<FaroNotification> orderByComparator,
+		boolean useFinderCache) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerId, start, end, orderByComparator,
+			useFinderCache);
+	}
+
+	/**
+	 * Returns the first faro notification in the ordered set where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching faro notification
+	 * @throws NoSuchFaroNotificationException if a matching faro notification could not be found
+	 */
+	public static FaroNotification findByF_G_O_First(
+			long faroNotificationId, long groupId, long ownerId,
+			OrderByComparator<FaroNotification> orderByComparator)
+		throws com.liferay.osb.faro.exception.NoSuchFaroNotificationException {
+
+		return getPersistence().findByF_G_O_First(
+			faroNotificationId, groupId, ownerId, orderByComparator);
+	}
+
+	/**
+	 * Returns the first faro notification in the ordered set where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching faro notification, or <code>null</code> if a matching faro notification could not be found
+	 */
+	public static FaroNotification fetchByF_G_O_First(
+		long faroNotificationId, long groupId, long ownerId,
+		OrderByComparator<FaroNotification> orderByComparator) {
+
+		return getPersistence().fetchByF_G_O_First(
+			faroNotificationId, groupId, ownerId, orderByComparator);
+	}
+
+	/**
+	 * Returns an ordered range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;, optionally using the finder cache.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.osb.faro.model.impl.FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds, int start,
+		int end, OrderByComparator<FaroNotification> orderByComparator,
+		boolean useFinderCache) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerIds, start, end,
+			orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Removes all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63; from the database.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 */
+	public static void removeByF_G_O(
+		long faroNotificationId, long groupId, long ownerId) {
+
+		getPersistence().removeByF_G_O(faroNotificationId, groupId, ownerId);
+	}
+
+	/**
+	 * Returns the number of faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @return the number of matching faro notifications
+	 */
+	public static int countByF_G_O(
+		long faroNotificationId, long groupId, long ownerId) {
+
+		return getPersistence().countByF_G_O(
+			faroNotificationId, groupId, ownerId);
+	}
+
+	/**
+	 * Returns the number of faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = any &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @return the number of matching faro notifications
+	 */
+	public static int countByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds) {
+
+		return getPersistence().countByF_G_O(
+			faroNotificationId, groupId, ownerIds);
+	}
+
+	/**
 	 * Returns all the faro notifications where groupId = &#63; and createTime &gt; &#63; and ownerId = &#63; and type = &#63;.
 	 *
 	 * @param groupId the group ID
@@ -1170,6 +1301,128 @@ public class FaroNotificationUtil {
 		return getPersistence().fetchByPrimaryKey(faroNotificationId);
 	}
 
+	/**
+	 * Returns all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @return the matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long ownerId) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerId);
+	}
+
+	/**
+	 * Returns a range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.osb.faro.model.impl.FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @return the range of matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long ownerId, int start,
+		int end) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerId, start, end);
+	}
+
+	/**
+	 * Returns an ordered range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.osb.faro.model.impl.FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long ownerId, int start, int end,
+		OrderByComparator<FaroNotification> orderByComparator) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerId, start, end,
+			orderByComparator);
+	}
+
+	/**
+	 * Returns all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = any &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @return the matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerIds);
+	}
+
+	/**
+	 * Returns a range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = any &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.osb.faro.model.impl.FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @return the range of matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds, int start,
+		int end) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerIds, start, end);
+	}
+
+	/**
+	 * Returns an ordered range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = any &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>com.liferay.osb.faro.model.impl.FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching faro notifications
+	 */
+	public static List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds, int start,
+		int end, OrderByComparator<FaroNotification> orderByComparator) {
+
+		return getPersistence().findByF_G_O(
+			faroNotificationId, groupId, ownerIds, start, end,
+			orderByComparator);
+	}
+
 	public static FaroNotificationPersistence getPersistence() {
 		return _persistence;
 	}
@@ -1181,4 +1434,4 @@ public class FaroNotificationUtil {
 	private static volatile FaroNotificationPersistence _persistence;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:711548143
+// LIFERAY-SERVICE-BUILDER-HASH:1771471331

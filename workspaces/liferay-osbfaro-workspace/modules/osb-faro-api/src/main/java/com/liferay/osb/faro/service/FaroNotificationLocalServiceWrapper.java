@@ -126,6 +126,15 @@ public class FaroNotificationLocalServiceWrapper
 	}
 
 	@Override
+	public com.liferay.osb.faro.model.FaroNotification deleteFaroNotification(
+			long faroNotificationId, long groupId, long userId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _faroNotificationLocalService.deleteFaroNotification(
+			faroNotificationId, groupId, userId);
+	}
+
+	@Override
 	public void deleteFaroNotifications(
 		long groupId, String type, String subtype, long userId) {
 
@@ -296,6 +305,15 @@ public class FaroNotificationLocalServiceWrapper
 			faroNotificationId);
 	}
 
+	@Override
+	public com.liferay.osb.faro.model.FaroNotification getFaroNotification(
+			long faroNotificationId, long groupId, long userId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _faroNotificationLocalService.getFaroNotification(
+			faroNotificationId, groupId, userId);
+	}
+
 	/**
 	 * Returns a range of all the faro notifications.
 	 *
@@ -399,4 +417,4 @@ public class FaroNotificationLocalServiceWrapper
 	private FaroNotificationLocalService _faroNotificationLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:790283126
+// LIFERAY-SERVICE-BUILDER-HASH:1086105462

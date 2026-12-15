@@ -398,4 +398,4 @@ public class FaroProjectLocalServiceUtil {
 			FaroProjectLocalServiceUtil.class, FaroProjectLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-462875144
+// LIFERAY-SERVICE-BUILDER-HASH:-292031538

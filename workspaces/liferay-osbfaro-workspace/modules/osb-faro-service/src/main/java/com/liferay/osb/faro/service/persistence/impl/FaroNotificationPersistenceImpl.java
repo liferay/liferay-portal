@@ -27,9 +27,12 @@ import com.liferay.portal.kernel.service.persistence.impl.CollectionPersistenceF
 import com.liferay.portal.kernel.service.persistence.impl.FinderColumn;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 
 import java.io.Serializable;
+
+import java.lang.reflect.InvocationHandler;
 
 import java.util.HashMap;
 import java.util.List;
@@ -210,6 +213,162 @@ public class FaroNotificationPersistenceImpl
 	public int countByLtCreateTime(long createTime) {
 		return _collectionPersistenceFinderByLtCreateTime.count(
 			finderCache, new Object[] {createTime});
+	}
+
+	private CollectionPersistenceFinder
+		<FaroNotification, NoSuchFaroNotificationException>
+			_collectionPersistenceFinderByF_G_O;
+
+	/**
+	 * Returns an ordered range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching faro notifications
+	 */
+	@Override
+	public List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long ownerId, int start, int end,
+		OrderByComparator<FaroNotification> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByF_G_O.find(
+			finderCache,
+			new Object[] {faroNotificationId, groupId, new long[] {ownerId}},
+			start, end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first faro notification in the ordered set where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching faro notification
+	 * @throws NoSuchFaroNotificationException if a matching faro notification could not be found
+	 */
+	@Override
+	public FaroNotification findByF_G_O_First(
+			long faroNotificationId, long groupId, long ownerId,
+			OrderByComparator<FaroNotification> orderByComparator)
+		throws NoSuchFaroNotificationException {
+
+		return _collectionPersistenceFinderByF_G_O.findFirst(
+			finderCache,
+			new Object[] {faroNotificationId, groupId, new long[] {ownerId}},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns the first faro notification in the ordered set where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching faro notification, or <code>null</code> if a matching faro notification could not be found
+	 */
+	@Override
+	public FaroNotification fetchByF_G_O_First(
+		long faroNotificationId, long groupId, long ownerId,
+		OrderByComparator<FaroNotification> orderByComparator) {
+
+		return _collectionPersistenceFinderByF_G_O.fetchFirst(
+			finderCache,
+			new Object[] {faroNotificationId, groupId, new long[] {ownerId}},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns an ordered range of all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;, optionally using the finder cache.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>FaroNotificationModelImpl</code>.
+	 * </p>
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @param start the lower bound of the range of faro notifications
+	 * @param end the upper bound of the range of faro notifications (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching faro notifications
+	 */
+	@Override
+	public List<FaroNotification> findByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds, int start,
+		int end, OrderByComparator<FaroNotification> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByF_G_O.find(
+			finderCache,
+			new Object[] {
+				faroNotificationId, groupId, ArrayUtil.sortedUnique(ownerIds)
+			},
+			start, end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Removes all the faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63; from the database.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 */
+	@Override
+	public void removeByF_G_O(
+		long faroNotificationId, long groupId, long ownerId) {
+
+		_collectionPersistenceFinderByF_G_O.remove(
+			finderCache,
+			new Object[] {faroNotificationId, groupId, new long[] {ownerId}});
+	}
+
+	/**
+	 * Returns the number of faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerId the owner ID
+	 * @return the number of matching faro notifications
+	 */
+	@Override
+	public int countByF_G_O(
+		long faroNotificationId, long groupId, long ownerId) {
+
+		return _collectionPersistenceFinderByF_G_O.count(
+			finderCache,
+			new Object[] {faroNotificationId, groupId, new long[] {ownerId}});
+	}
+
+	/**
+	 * Returns the number of faro notifications where faroNotificationId = &#63; and groupId = &#63; and ownerId = any &#63;.
+	 *
+	 * @param faroNotificationId the faro notification ID
+	 * @param groupId the group ID
+	 * @param ownerIds the owner IDs
+	 * @return the number of matching faro notifications
+	 */
+	@Override
+	public int countByF_G_O(
+		long faroNotificationId, long groupId, long[] ownerIds) {
+
+		return _collectionPersistenceFinderByF_G_O.count(
+			finderCache,
+			new Object[] {
+				faroNotificationId, groupId, ArrayUtil.sortedUnique(ownerIds)
+			});
 	}
 
 	private CollectionPersistenceFinder
@@ -1289,6 +1448,26 @@ public class FaroNotificationPersistenceImpl
 	public FaroNotification updateImpl(FaroNotification faroNotification) {
 		boolean isNew = faroNotification.isNew();
 
+		if (!(faroNotification instanceof FaroNotificationModelImpl)) {
+			InvocationHandler invocationHandler = null;
+
+			if (ProxyUtil.isProxyClass(faroNotification.getClass())) {
+				invocationHandler = ProxyUtil.getInvocationHandler(
+					faroNotification);
+
+				throw new IllegalArgumentException(
+					"Implement ModelWrapper in faroNotification proxy " +
+						invocationHandler.getClass());
+			}
+
+			throw new IllegalArgumentException(
+				"Implement ModelWrapper in custom FaroNotification implementation " +
+					faroNotification.getClass());
+		}
+
+		FaroNotificationModelImpl faroNotificationModelImpl =
+			(FaroNotificationModelImpl)faroNotification;
+
 		Session session = null;
 
 		try {
@@ -1399,6 +1578,48 @@ public class FaroNotificationPersistenceImpl
 				new FinderColumn<>(
 					"faroNotification.", "createTime", FinderColumn.Type.LONG,
 					"<", true, true, FaroNotification::getCreateTime));
+
+		_collectionPersistenceFinderByF_G_O = new CollectionPersistenceFinder<>(
+			this,
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByF_G_O",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName(), Integer.class.getName(),
+					Integer.class.getName(), OrderByComparator.class.getName()
+				},
+				new String[] {"faroNotificationId", "groupId", "ownerId"},
+				true),
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByF_G_O",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName()
+				},
+				new String[] {"faroNotificationId", "groupId", "ownerId"},
+				true),
+			new FinderPath(
+				FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "countByF_G_O",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName()
+				},
+				new String[] {"faroNotificationId", "groupId", "ownerId"},
+				false),
+			_SQL_SELECT_FARONOTIFICATION_WHERE,
+			_SQL_COUNT_FARONOTIFICATION_WHERE,
+			FaroNotificationModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX, "",
+			"", null,
+			new FinderColumn<>(
+				"faroNotification.", "faroNotificationId",
+				FinderColumn.Type.LONG, "=", true, true,
+				FaroNotification::getFaroNotificationId),
+			new FinderColumn<>(
+				"faroNotification.", "groupId", FinderColumn.Type.LONG, "=",
+				true, true, FaroNotification::getGroupId),
+			new ArrayableFinderColumn<>(
+				"faroNotification.", "ownerId", FinderColumn.Type.LONG, "=",
+				false, true, true, FaroNotification::getOwnerId));
 
 		_collectionPersistenceFinderByG_GtC_O_T =
 			new CollectionPersistenceFinder<>(
@@ -1611,4 +1832,4 @@ public class FaroNotificationPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1596729578
+// LIFERAY-SERVICE-BUILDER-HASH:1926378152

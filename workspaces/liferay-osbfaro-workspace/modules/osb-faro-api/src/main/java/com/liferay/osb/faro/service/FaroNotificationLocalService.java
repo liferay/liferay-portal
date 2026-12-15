@@ -118,6 +118,11 @@ public interface FaroNotificationLocalService
 	public FaroNotification deleteFaroNotification(long faroNotificationId)
 		throws PortalException;
 
+	@Indexable(type = IndexableType.DELETE)
+	public FaroNotification deleteFaroNotification(
+			long faroNotificationId, long groupId, long userId)
+		throws PortalException;
+
 	public void deleteFaroNotifications(
 		long groupId, String type, String subtype, long userId);
 
@@ -223,6 +228,11 @@ public interface FaroNotificationLocalService
 	public FaroNotification getFaroNotification(long faroNotificationId)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public FaroNotification getFaroNotification(
+			long faroNotificationId, long groupId, long userId)
+		throws PortalException;
+
 	/**
 	 * Returns a range of all the faro notifications.
 	 *
@@ -282,4 +292,4 @@ public interface FaroNotificationLocalService
 		FaroNotification faroNotification);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-904814118
+// LIFERAY-SERVICE-BUILDER-HASH:1129704071

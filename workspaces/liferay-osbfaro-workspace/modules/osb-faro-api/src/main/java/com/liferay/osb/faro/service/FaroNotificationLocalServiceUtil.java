@@ -121,6 +121,14 @@ public class FaroNotificationLocalServiceUtil {
 		return getService().deleteFaroNotification(faroNotificationId);
 	}
 
+	public static FaroNotification deleteFaroNotification(
+			long faroNotificationId, long groupId, long userId)
+		throws PortalException {
+
+		return getService().deleteFaroNotification(
+			faroNotificationId, groupId, userId);
+	}
+
 	public static void deleteFaroNotifications(
 		long groupId, String type, String subtype, long userId) {
 
@@ -261,6 +269,14 @@ public class FaroNotificationLocalServiceUtil {
 		return getService().getFaroNotification(faroNotificationId);
 	}
 
+	public static FaroNotification getFaroNotification(
+			long faroNotificationId, long groupId, long userId)
+		throws PortalException {
+
+		return getService().getFaroNotification(
+			faroNotificationId, groupId, userId);
+	}
+
 	/**
 	 * Returns a range of all the faro notifications.
 	 *
@@ -345,4 +361,4 @@ public class FaroNotificationLocalServiceUtil {
 			FaroNotificationLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:726123937
+// LIFERAY-SERVICE-BUILDER-HASH:-668200831

@@ -326,4 +326,4 @@ public interface FaroProjectLocalService
 		long faroProjectId, String subscription);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1767167609
+// LIFERAY-SERVICE-BUILDER-HASH:-994067164
