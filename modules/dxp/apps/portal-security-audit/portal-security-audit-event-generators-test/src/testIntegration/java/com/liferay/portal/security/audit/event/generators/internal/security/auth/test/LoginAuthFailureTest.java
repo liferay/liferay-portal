@@ -94,6 +94,13 @@ public class LoginAuthFailureTest {
 
 		Assert.assertFalse(headersJSON.contains(cookie));
 		Assert.assertTrue(headersJSON.contains(userAgent));
+
+		_authFailure.onFailureByEmailAddress(
+			TestPropsValues.getCompanyId(), _user.getEmailAddress(), null,
+			new HashMap<>());
+
+		Assert.assertEquals(
+			_auditMessages.toString(), 2, _auditMessages.size());
 	}
 
 	private final List<AuditMessage> _auditMessages = new ArrayList<>();
