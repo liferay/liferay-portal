@@ -16,9 +16,13 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -90,11 +94,11 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 			String previewURL = _googleDocsMetadataHelper.getFieldValue(
 				GoogleDocsConstants.DDM_FIELD_NAME_EMBEDDABLE_URL);
 
-			if (Validator.isNotNull(previewURL)) {
+			if (_isGoogleDriveURL(previewURL)) {
 				printWriter.format(
 					"<iframe frameborder=\"0\" height=\"664px\" src=\"%s\" " +
 						"width=\"100%%\"></iframe>",
-					previewURL);
+					HtmlUtil.escapeAttribute(previewURL));
 
 				return;
 			}
@@ -109,6 +113,17 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 				resourceBundle,
 				"google-docs-does-not-provide-a-preview-for-this-document"));
 		printWriter.write("</div>");
+	}
+
+	private boolean _isGoogleDriveURL(String url) {
+		if (!StringUtil.equalsIgnoreCase(
+				HttpComponentsUtil.getProtocol(url), Http.HTTPS)) {
+
+			return false;
+		}
+
+		return _googleDriveHosts.contains(
+			StringUtil.toLowerCase(HttpComponentsUtil.getDomain(url)));
 	}
 
 	private void _processDropdownItems(
@@ -150,6 +165,8 @@ public class GoogleDocsDLViewFileVersionDisplayContext
 	private static final UUID _UUID = UUID.fromString(
 		"7B61EA79-83AE-4FFD-A77A-1D47E06EBBE9");
 
+	private static final Set<String> _googleDriveHosts = SetUtil.fromArray(
+		"docs.google.com", "drive.google.com");
 	private static final Set<String> _unsupportedDropdownItemKeys =
 		SetUtil.fromArray(
 			DLUIItemKeys.CANCEL_CHECKOUT, DLUIItemKeys.CHECKIN,
