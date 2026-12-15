@@ -896,6 +896,7 @@ public class SecretResolverImplTest {
 		Group group = _setUpGroup(companyId, groupId);
 
 		Group stagingGroup = Mockito.mock(Group.class);
+
 		long stagingGroupId = RandomTestUtil.randomLong();
 
 		Mockito.when(
@@ -951,18 +952,18 @@ public class SecretResolverImplTest {
 		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key, new GroupServiceSettingsLocator(groupId, settingsId));
 
-		_assertResolveFails(
-			companyId,
-			StringBundler.concat(
-				"config/", settingsId, "/group/", liveGroupId, StringPool.SLASH,
-				key),
-			secretContext);
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
 				"preference/", settingsId, "/group/", liveGroupId,
 				StringPool.SLASH, key),
 			companyId, secretContext);
+		_assertResolveFails(
+			companyId,
+			StringBundler.concat(
+				"config/", settingsId, "/group/", liveGroupId, StringPool.SLASH,
+				key),
+			secretContext);
 	}
 
 	private void _testResolveWithSecretContextWhenPortletIsEmbedded()
@@ -1140,12 +1141,6 @@ public class SecretResolverImplTest {
 				"preference/", portletId, "/portlet-instance/0/", plid,
 				StringPool.SLASH, key),
 			companyId, secretContext);
-		_assertResolveFails(
-			companyId,
-			StringBundler.concat(
-				"preference/", portletId, "/portlet-instance/0/",
-				RandomTestUtil.randomLong(), StringPool.SLASH, key),
-			secretContext);
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
@@ -1158,6 +1153,12 @@ public class SecretResolverImplTest {
 				"preference/", portletName, "/group/", groupId,
 				StringPool.SLASH, key),
 			companyId, secretContext);
+		_assertResolveFails(
+			companyId,
+			StringBundler.concat(
+				"preference/", portletId, "/portlet-instance/0/",
+				RandomTestUtil.randomLong(), StringPool.SLASH, key),
+			secretContext);
 	}
 
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsSystem()
@@ -1171,16 +1172,16 @@ public class SecretResolverImplTest {
 
 		long companyId = RandomTestUtil.randomLong();
 
+		_assertResolve(
+			companyId,
+			StringBundler.concat("config/", settingsId, "/system/0/", key),
+			CompanyConstants.SYSTEM, secretContext);
 		_assertResolveFails(
 			companyId,
 			StringBundler.concat(
 				"config/", settingsId, "/company/", companyId, StringPool.SLASH,
 				key),
 			secretContext);
-		_assertResolve(
-			companyId,
-			StringBundler.concat("config/", settingsId, "/system/0/", key),
-			CompanyConstants.SYSTEM, secretContext);
 	}
 
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsUnsupported() {
