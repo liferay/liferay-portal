@@ -12509,6 +12509,7 @@ public class DefaultObjectEntryManagerImplTest
 
 	private DepotEntry _addDepotEntry(int type) throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

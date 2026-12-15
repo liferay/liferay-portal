@@ -68,6 +68,7 @@ public class TrashEntriesMaxAgeUpgradeProcessTest {
 
 	private DepotEntry _addDepotEntry(int type) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
 			Collections.singletonMap(

@@ -238,6 +238,7 @@ public class DisplayPageInfoItemFieldSetProviderTest {
 
 	private DepotEntry _addDesignLibraryDepotEntry() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.putAll(
 				RandomTestUtil.randomLocaleStringMap()
 			).put(

@@ -444,6 +444,7 @@ public class FragmentSetResourceTest extends BaseFragmentSetResourceTestCase {
 
 	private DepotEntry _addDepotEntry(int type) throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, type,

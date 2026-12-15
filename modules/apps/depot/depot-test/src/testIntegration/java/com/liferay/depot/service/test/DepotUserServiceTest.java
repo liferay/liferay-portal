@@ -170,6 +170,7 @@ public class DepotUserServiceTest {
 
 	private DepotEntry _addDepotEntry(long userId) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			userId,
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

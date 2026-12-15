@@ -353,6 +353,7 @@ public class OverviewResourceTest extends BaseOverviewResourceTestCase {
 			testGroup.getGroupId(), TestPropsValues.getUserId());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

@@ -264,6 +264,7 @@ public class SharedAssetResourceTest extends BaseSharedAssetResourceTestCase {
 
 	private DepotEntry _addDepotEntry(int type) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			_user.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

@@ -266,7 +266,7 @@ public class ObjectEntryResourcePermissionTest
 		// With asset library administrator role
 
 		DepotEntry depotEntry = depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 

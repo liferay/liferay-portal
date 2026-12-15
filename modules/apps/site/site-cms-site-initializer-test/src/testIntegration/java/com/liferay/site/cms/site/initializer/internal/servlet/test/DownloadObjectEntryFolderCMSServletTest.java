@@ -454,6 +454,7 @@ public class DownloadObjectEntryFolderCMSServletTest
 			parentObjectEntryFolder1.getObjectEntryFolderId(), serviceContext);
 
 		_secondDepotEntry = depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,

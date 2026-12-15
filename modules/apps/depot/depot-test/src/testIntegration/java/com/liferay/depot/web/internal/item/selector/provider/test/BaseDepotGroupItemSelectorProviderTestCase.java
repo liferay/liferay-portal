@@ -255,6 +255,7 @@ public abstract class BaseDepotGroupItemSelectorProviderTestCase {
 
 	private DepotEntry _addDepotEntry(int depotType) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(

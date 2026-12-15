@@ -134,6 +134,7 @@ public class KeywordDTOConverterTest {
 
 	private DepotEntry _addDepotEntry(int depotEntryType) throws Exception {
 		return DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, depotEntryType,

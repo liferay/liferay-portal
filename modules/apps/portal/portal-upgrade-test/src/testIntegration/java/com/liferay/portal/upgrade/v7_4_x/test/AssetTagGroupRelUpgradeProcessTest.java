@@ -194,7 +194,7 @@ public class AssetTagGroupRelUpgradeProcessTest {
 
 	private DepotEntry _addDepotEntry(int depotEntryType) throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), depotEntryType,
 			ServiceContextTestUtil.getServiceContext());
 	}

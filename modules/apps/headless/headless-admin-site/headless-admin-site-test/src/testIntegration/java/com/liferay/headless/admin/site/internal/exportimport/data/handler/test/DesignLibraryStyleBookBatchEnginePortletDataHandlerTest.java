@@ -46,7 +46,7 @@ public class DesignLibraryStyleBookBatchEnginePortletDataHandlerTest
 		Assert.assertTrue(hasStyleBookPortlet(group.getGroupId()));
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
@@ -83,7 +83,7 @@ public class DesignLibraryStyleBookBatchEnginePortletDataHandlerTest
 			TestPropsValues.getCompanyId(), true, "LPD-57283");
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_DESIGN_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

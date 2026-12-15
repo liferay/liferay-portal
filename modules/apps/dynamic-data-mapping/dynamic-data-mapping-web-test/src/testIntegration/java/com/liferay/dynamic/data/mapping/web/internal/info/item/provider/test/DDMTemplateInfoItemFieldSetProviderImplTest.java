@@ -54,6 +54,7 @@ public class DDMTemplateInfoItemFieldSetProviderImplTest {
 		Group group1 = GroupTestUtil.addGroup();
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.US, RandomTestUtil.randomString()
 			).build(),

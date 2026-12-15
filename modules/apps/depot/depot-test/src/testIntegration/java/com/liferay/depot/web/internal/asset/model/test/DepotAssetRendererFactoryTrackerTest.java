@@ -70,6 +70,7 @@ public class DepotAssetRendererFactoryTrackerTest {
 			PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()));
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), "name"
 			).build(),

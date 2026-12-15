@@ -191,6 +191,7 @@ public class DDMTemplateItemSelectorViewDescriptorTest {
 
 	private void _setUpDepotEntry() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

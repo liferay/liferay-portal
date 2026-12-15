@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.odata.entity.EntityField;
@@ -53,6 +54,7 @@ public class ContentElementResourceTest
 		String name = RandomTestUtil.randomString();
 
 		DepotEntry depotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(LocaleUtil.getDefault(), name), null,
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));

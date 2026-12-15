@@ -275,6 +275,7 @@ public class AssetTagsPortletDataHandlerTest
 			AssetTag assetTag = _addTag();
 
 			DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+				TestPropsValues.getUserId(),
 				HashMapBuilder.put(
 					LocaleUtil.getDefault(), RandomTestUtil.randomString()
 				).build(),

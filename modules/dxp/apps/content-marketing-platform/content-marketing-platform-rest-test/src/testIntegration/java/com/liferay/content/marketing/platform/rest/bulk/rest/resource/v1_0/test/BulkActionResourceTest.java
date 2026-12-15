@@ -126,7 +126,8 @@ public class BulkActionResourceTest {
 		};
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			nameMap, null, DepotConstants.TYPE_SPACE, serviceContext);
+			TestPropsValues.getUserId(), nameMap, null,
+			DepotConstants.TYPE_SPACE, serviceContext);
 
 		return _depotEntryLocalService.updateDepotEntry(
 			depotEntry.getDepotEntryId(), nameMap, null, Collections.emptyMap(),

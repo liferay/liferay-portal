@@ -88,6 +88,7 @@ public class ViewFolderSectionDisplayContextTest
 		super.setUp();
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -158,6 +159,7 @@ public class ViewFolderSectionDisplayContextTest
 		// Recycle Bin is enabled
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -196,6 +198,7 @@ public class ViewFolderSectionDisplayContextTest
 	@Test
 	public void testGetBreadcrumbProps() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,

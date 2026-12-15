@@ -76,7 +76,7 @@ public class GroupModelListenerTest {
 		// Depot
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
@@ -114,6 +114,7 @@ public class GroupModelListenerTest {
 				String.valueOf(group.getGroupId()));
 
 			DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+				TestPropsValues.getUserId(),
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(),
 				DepotConstants.TYPE_ASSET_LIBRARY,

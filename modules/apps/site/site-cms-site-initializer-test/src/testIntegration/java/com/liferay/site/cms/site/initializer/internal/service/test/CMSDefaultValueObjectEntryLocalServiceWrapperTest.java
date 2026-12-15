@@ -143,6 +143,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 			StringPool.TRUE);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -369,6 +370,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 				"[]"));
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

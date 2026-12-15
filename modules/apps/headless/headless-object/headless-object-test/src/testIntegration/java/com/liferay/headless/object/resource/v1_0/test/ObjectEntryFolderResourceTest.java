@@ -99,6 +99,7 @@ public class ObjectEntryFolderResourceTest
 		super.setUp();
 
 		_testDepotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
@@ -1055,6 +1056,7 @@ public class ObjectEntryFolderResourceTest
 		// With asset library administrator role
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -1420,6 +1422,7 @@ public class ObjectEntryFolderResourceTest
 		throws Exception {
 
 		DepotEntry spaceDepotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,

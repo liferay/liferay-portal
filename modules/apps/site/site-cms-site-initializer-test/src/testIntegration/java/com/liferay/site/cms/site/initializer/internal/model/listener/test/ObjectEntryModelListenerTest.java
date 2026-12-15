@@ -106,6 +106,7 @@ public class ObjectEntryModelListenerTest {
 	@Test
 	public void testOnAfterCreate() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), StringUtil.randomString()
 			).build(),
@@ -334,6 +335,7 @@ public class ObjectEntryModelListenerTest {
 	@Test
 	public void testOnAfterUpdate() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), StringUtil.randomString()
 			).build(),
@@ -529,6 +531,7 @@ public class ObjectEntryModelListenerTest {
 	@TestInfo("LPD-102524")
 	public void testOnAfterUpdateWhenDisplayDateIsReached() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), StringUtil.randomString()
 			).build(),
@@ -572,6 +575,7 @@ public class ObjectEntryModelListenerTest {
 	@TestInfo("LPD-102524")
 	public void testOnAfterUpdateWhenStatusIsApproved() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), StringUtil.randomString()
 			).build(),

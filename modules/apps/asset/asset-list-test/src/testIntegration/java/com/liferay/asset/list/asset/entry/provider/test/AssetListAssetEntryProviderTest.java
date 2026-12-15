@@ -497,6 +497,7 @@ public class AssetListAssetEntryProviderTest {
 	@TestInfo("LPD-89770")
 	public void testGetAssetEntryQuery() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -2475,6 +2476,7 @@ public class AssetListAssetEntryProviderTest {
 
 	private DepotEntry _addDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

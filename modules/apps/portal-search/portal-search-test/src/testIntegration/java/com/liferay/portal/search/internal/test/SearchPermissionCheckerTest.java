@@ -99,6 +99,7 @@ public class SearchPermissionCheckerTest {
 		_bundleContext = bundle.getBundleContext();
 
 		_depotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), StringUtil.randomString()
 			).build(),

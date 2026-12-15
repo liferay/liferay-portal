@@ -63,7 +63,7 @@ public class TaskAssigneeResourceTest extends BaseTaskAssigneeResourceTestCase {
 		CMPTestUtil.getOrAddGroup(TaskAssigneeResourceTest.class);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 	}
@@ -342,7 +342,7 @@ public class TaskAssigneeResourceTest extends BaseTaskAssigneeResourceTestCase {
 		throws Exception {
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 

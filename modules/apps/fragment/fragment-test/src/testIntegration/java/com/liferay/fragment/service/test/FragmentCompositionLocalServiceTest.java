@@ -93,6 +93,7 @@ public class FragmentCompositionLocalServiceTest {
 	public void testAddFragmentCompositionInDesignLibrary() throws Exception {
 		DepotEntry designLibraryDepotEntry =
 			_depotEntryLocalService.addDepotEntry(
+				TestPropsValues.getUserId(),
 				HashMapBuilder.put(
 					LocaleUtil.getDefault(), RandomTestUtil.randomString()
 				).build(),

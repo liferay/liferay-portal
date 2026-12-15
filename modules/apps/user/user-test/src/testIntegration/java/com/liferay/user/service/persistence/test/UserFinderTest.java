@@ -76,6 +76,7 @@ public class UserFinderTest {
 	@BeforeClass
 	public static void setUpClass() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

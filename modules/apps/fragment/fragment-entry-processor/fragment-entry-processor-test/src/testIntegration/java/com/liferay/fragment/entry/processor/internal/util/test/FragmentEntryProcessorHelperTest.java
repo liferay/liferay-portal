@@ -955,6 +955,7 @@ public class FragmentEntryProcessorHelperTest {
 				_group.getGroupId(), TestPropsValues.getUserId());
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -997,6 +998,7 @@ public class FragmentEntryProcessorHelperTest {
 				objectEntry1));
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

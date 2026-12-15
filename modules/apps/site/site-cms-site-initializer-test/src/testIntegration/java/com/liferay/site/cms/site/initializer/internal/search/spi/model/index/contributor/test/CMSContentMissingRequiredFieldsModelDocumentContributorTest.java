@@ -93,6 +93,7 @@ public class CMSContentMissingRequiredFieldsModelDocumentContributorTest {
 				TestPropsValues.getCompanyId());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

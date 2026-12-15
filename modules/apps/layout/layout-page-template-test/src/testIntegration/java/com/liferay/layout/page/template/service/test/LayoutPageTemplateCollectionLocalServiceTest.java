@@ -371,7 +371,7 @@ public class LayoutPageTemplateCollectionLocalServiceTest {
 
 	private Group _addDepotGroup(int depotType) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), depotType, _serviceContext);
 
 		_depotEntries.add(depotEntry);

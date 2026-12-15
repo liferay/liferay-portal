@@ -1348,7 +1348,7 @@ public class LayoutExportImportTest extends BaseExportImportTestCase {
 		Group stagingGroup = group.getStagingGroup();
 
 		DepotEntry liveDepotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

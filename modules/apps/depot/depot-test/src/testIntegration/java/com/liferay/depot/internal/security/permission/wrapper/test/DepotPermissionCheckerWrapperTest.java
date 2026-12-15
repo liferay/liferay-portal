@@ -1155,6 +1155,7 @@ public class DepotPermissionCheckerWrapperTest {
 
 	private DepotEntry _addDepotEntry(long userId) throws PortalException {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			userId,
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -1171,6 +1172,7 @@ public class DepotPermissionCheckerWrapperTest {
 		throws Exception {
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			userId,
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -1204,6 +1206,7 @@ public class DepotPermissionCheckerWrapperTest {
 
 	private DepotEntry _addProjectDepotEntry(long userId) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			userId,
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

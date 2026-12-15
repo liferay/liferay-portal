@@ -111,6 +111,7 @@ public class ApplyDefaultValuesObjectBulkSelectionActionTest {
 			StringPool.TRUE);
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

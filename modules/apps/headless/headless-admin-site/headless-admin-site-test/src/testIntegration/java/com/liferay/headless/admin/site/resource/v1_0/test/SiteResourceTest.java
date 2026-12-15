@@ -462,6 +462,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 
 	private DepotEntry _addDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -751,6 +752,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 		List<Site> originalItems = (List<Site>)sitesPage.getItems();
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

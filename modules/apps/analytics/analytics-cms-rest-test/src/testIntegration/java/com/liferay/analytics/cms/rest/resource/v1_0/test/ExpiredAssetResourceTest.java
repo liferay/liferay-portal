@@ -210,6 +210,7 @@ public class ExpiredAssetResourceTest extends BaseExpiredAssetResourceTestCase {
 		};
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE, _serviceContext);

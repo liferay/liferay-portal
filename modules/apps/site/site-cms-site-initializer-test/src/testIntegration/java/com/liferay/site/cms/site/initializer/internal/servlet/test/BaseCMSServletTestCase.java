@@ -58,6 +58,7 @@ public abstract class BaseCMSServletTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		depotEntry = depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,

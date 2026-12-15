@@ -211,6 +211,7 @@ public class MoveBulkSelectionActionTest {
 		serviceContext.setUserId(TestPropsValues.getUserId());
 
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE, serviceContext);

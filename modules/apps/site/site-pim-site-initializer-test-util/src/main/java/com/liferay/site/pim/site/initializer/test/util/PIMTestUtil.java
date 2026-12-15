@@ -36,6 +36,7 @@ public class PIMTestUtil {
 
 	public static DepotEntry addSpaceDepotEntry() throws Exception {
 		return DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(

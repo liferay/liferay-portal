@@ -733,6 +733,7 @@ public abstract class BaseSectionDisplayContextTestCase
 
 	protected DepotEntry addDepotEntry(String name, int type) throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), name
 			).build(),
@@ -746,6 +747,7 @@ public abstract class BaseSectionDisplayContextTestCase
 		throws Exception {
 
 		return _depotEntryLocalService.addDepotEntry(
+			userId,
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), name
 			).build(),

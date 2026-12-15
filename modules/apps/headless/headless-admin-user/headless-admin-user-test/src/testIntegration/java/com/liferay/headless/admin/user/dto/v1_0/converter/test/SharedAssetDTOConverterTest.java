@@ -161,7 +161,7 @@ public class SharedAssetDTOConverterTest {
 	@Test
 	public void testToDTOWithObjectEntry() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), 0, _serviceContext);
 
 		Group depotGroup = depotEntry.getGroup();

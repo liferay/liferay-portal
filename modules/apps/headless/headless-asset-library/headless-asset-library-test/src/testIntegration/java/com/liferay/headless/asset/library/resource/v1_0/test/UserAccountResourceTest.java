@@ -72,6 +72,7 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 		super.setUp();
 
 		_spaceDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,

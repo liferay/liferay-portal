@@ -59,6 +59,7 @@ public class DepotEntryFileShortcutStagingTest {
 		throws Exception {
 
 		DepotEntry liveDepotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(

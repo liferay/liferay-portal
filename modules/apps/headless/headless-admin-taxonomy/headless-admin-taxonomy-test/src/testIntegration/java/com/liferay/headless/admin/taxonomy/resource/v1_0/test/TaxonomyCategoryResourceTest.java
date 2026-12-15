@@ -1176,6 +1176,7 @@ public class TaxonomyCategoryResourceTest
 		throws Exception {
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, depotEntryType,
@@ -1226,6 +1227,7 @@ public class TaxonomyCategoryResourceTest
 				assetVocabulary2.getVocabularyId());
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, depotEntryType,

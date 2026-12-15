@@ -224,6 +224,7 @@ public class ViewAssetDisplayContextTest extends BaseDisplayContextTestCase {
 			role.getRoleId(), new String[] {ActionKeys.VIEW});
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,

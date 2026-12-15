@@ -87,6 +87,7 @@ public class AddDisplayPageMVCActionCommandTest {
 
 	private Group _addDesignLibraryGroup() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_DESIGN_LIBRARY,

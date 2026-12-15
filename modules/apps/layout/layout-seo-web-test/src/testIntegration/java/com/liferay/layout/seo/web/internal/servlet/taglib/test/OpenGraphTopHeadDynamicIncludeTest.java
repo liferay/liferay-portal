@@ -1826,7 +1826,7 @@ public class OpenGraphTopHeadDynamicIncludeTest {
 			TestPropsValues.getCompanyId(), true, "LPD-57283");
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_DESIGN_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

@@ -646,6 +646,7 @@ public class MasterLayoutsImporterTest {
 			TestPropsValues.getCompanyId(), true, "LPD-57283");
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			_user.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

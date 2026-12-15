@@ -441,6 +441,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 
 	private void _testGetAssetLibraryRolesPageWithSubtype() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -626,6 +627,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		throws Exception {
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -679,6 +681,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		throws Exception {
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,

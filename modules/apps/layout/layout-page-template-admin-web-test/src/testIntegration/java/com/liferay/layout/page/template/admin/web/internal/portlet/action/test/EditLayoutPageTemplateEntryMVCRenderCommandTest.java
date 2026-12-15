@@ -75,6 +75,7 @@ public class EditLayoutPageTemplateEntryMVCRenderCommandTest {
 		String name = RandomTestUtil.randomString();
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(LocaleUtil.getDefault(), name), null,
 			DepotConstants.TYPE_DESIGN_LIBRARY,
 			ServiceContextTestUtil.getServiceContext(

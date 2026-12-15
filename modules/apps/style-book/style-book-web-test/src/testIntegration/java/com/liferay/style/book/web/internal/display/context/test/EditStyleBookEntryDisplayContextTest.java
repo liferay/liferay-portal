@@ -187,6 +187,7 @@ public class EditStyleBookEntryDisplayContextTest {
 
 	private DepotEntry _addDesignLibraryDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.emptyMap(), DepotConstants.TYPE_DESIGN_LIBRARY,

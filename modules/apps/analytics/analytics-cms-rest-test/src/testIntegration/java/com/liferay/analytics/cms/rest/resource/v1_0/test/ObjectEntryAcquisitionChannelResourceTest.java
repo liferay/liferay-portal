@@ -66,6 +66,7 @@ public class ObjectEntryAcquisitionChannelResourceTest
 		super.setUp();
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(

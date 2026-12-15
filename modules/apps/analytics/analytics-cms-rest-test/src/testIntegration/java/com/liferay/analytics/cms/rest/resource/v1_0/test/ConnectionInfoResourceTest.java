@@ -56,6 +56,7 @@ public class ConnectionInfoResourceTest
 			TestPropsValues.getUserId());
 
 		_depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -64,6 +65,7 @@ public class ConnectionInfoResourceTest
 			).build(),
 			DepotConstants.TYPE_ASSET_LIBRARY, _serviceContext);
 		_depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

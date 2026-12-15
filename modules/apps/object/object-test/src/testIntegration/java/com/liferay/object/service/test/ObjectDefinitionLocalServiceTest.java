@@ -993,16 +993,16 @@ public class ObjectDefinitionLocalServiceTest {
 		String name = ObjectDefinitionTestUtil.getRandomName();
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), Collections.emptyMap(),
-			DepotConstants.TYPE_ASSET_LIBRARY,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			Collections.emptyMap(), DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), Collections.emptyMap(),
-			DepotConstants.TYPE_ASSET_LIBRARY,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			Collections.emptyMap(), DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
 		DepotEntry depotEntry3 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), Collections.emptyMap(),
-			DepotConstants.TYPE_ASSET_LIBRARY,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			Collections.emptyMap(), DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
 
 		String acceptedGroupIds = StringBundler.concat(
@@ -1253,8 +1253,8 @@ public class ObjectDefinitionLocalServiceTest {
 					).build())));
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), Collections.emptyMap(),
-			DepotConstants.TYPE_ASSET_LIBRARY,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			Collections.emptyMap(), DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
 
 		AssertUtils.assertFailure(
@@ -1350,8 +1350,8 @@ public class ObjectDefinitionLocalServiceTest {
 				objectEntry1.getObjectEntryId()));
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), Collections.emptyMap(),
-			DepotConstants.TYPE_ASSET_LIBRARY,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			Collections.emptyMap(), DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
 
 		ObjectEntry objectEntry3 = ObjectEntryTestUtil.addObjectEntry(
@@ -1489,7 +1489,7 @@ public class ObjectDefinitionLocalServiceTest {
 		// Company scope
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
@@ -1595,7 +1595,7 @@ public class ObjectDefinitionLocalServiceTest {
 				new ServiceContext()));
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

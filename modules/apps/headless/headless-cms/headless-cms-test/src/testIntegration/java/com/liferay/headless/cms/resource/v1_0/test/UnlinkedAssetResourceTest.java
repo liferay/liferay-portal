@@ -338,6 +338,7 @@ public class UnlinkedAssetResourceTest
 
 	private DepotEntry _addSpaceDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

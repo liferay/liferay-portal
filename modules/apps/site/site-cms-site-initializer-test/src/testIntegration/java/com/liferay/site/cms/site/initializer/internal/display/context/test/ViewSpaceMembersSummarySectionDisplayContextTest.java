@@ -50,7 +50,7 @@ public class ViewSpaceMembersSummarySectionDisplayContextTest
 	@Test
 	public void testGetHeaderProps() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 

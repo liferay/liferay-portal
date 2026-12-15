@@ -226,6 +226,7 @@ public class GroupSelectorTagTest {
 
 		for (int i = 0; i < count; i++) {
 			DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+				TestPropsValues.getUserId(),
 				Collections.singletonMap(
 					LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 				Collections.singletonMap(

@@ -95,6 +95,7 @@ public class GetPreviewDataStrutsActionTest {
 	@TestInfo({"LPD-84613", "LPD-118269"})
 	public void testExecute() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			_user.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

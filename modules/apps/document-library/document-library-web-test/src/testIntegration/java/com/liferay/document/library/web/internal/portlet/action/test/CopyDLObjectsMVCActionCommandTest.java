@@ -277,6 +277,7 @@ public class CopyDLObjectsMVCActionCommandTest {
 		throws Exception {
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.emptyMap(), DepotConstants.TYPE_ASSET_LIBRARY,

@@ -108,6 +108,7 @@ public class AssetUsageResourceTest extends BaseAssetUsageResourceTestCase {
 		};
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE, _serviceContext);

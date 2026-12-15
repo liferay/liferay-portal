@@ -99,6 +99,7 @@ public class ObjectEntrySharingEntryDropdownItemContributorTest {
 		_serviceContext.setRequest(new MockHttpServletRequest());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE, _serviceContext);

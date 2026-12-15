@@ -586,6 +586,7 @@ public class ImportPreviewResourceTest
 
 	private void _testPostImportPreviewWithAssetLibraries() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

@@ -57,6 +57,7 @@ public class CMSCommentRatingsUpgradeProcessTest {
 			TestPropsValues.getCompanyId());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.fromLanguageId(defaultLanguageId),
 				RandomTestUtil.randomString()

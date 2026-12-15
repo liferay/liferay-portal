@@ -47,6 +47,7 @@ public class AssetAutoTaggerConfigurationFactoryTest {
 	@TestInfo("LPD-117653")
 	public void testGetGroupAssetAutoTaggerConfiguration() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

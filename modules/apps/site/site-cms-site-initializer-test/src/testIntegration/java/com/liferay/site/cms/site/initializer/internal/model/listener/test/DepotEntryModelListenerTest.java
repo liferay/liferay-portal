@@ -72,6 +72,7 @@ public class DepotEntryModelListenerTest {
 			DepotEntryModelListenerTest.class);
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_SPACE,
@@ -163,6 +164,7 @@ public class DepotEntryModelListenerTest {
 			assetVocabularyGroupRels.size());
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, depotEntryType,
@@ -170,6 +172,7 @@ public class DepotEntryModelListenerTest {
 				cmsGroup.getGroupId(), TestPropsValues.getUserId()));
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, depotEntryType,

@@ -79,6 +79,7 @@ public class ObjectDefinitionDeployerImplTest {
 			ObjectDefinitionDeployerImplTest.class);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), StringUtil.randomString()
 			).build(),

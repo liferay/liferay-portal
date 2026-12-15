@@ -79,7 +79,7 @@ public class DLItemSelectorViewDisplayContextTest {
 	@TestInfo("LPD-116823")
 	public void testGetUploadURL() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));

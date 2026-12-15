@@ -314,6 +314,7 @@ public class AssetPublisherDisplayContextTest {
 		_setStagedPortlet(JournalPortletKeys.JOURNAL, false);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

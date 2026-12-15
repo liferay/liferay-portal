@@ -390,7 +390,7 @@ public class ObjectEntryResourceCategorizationTest
 		// Depot scope
 
 		DepotEntry depotEntry = depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
@@ -768,7 +768,7 @@ public class ObjectEntryResourceCategorizationTest
 		// Can add a taxonomy category from a connected depot entry
 
 		DepotEntry depotEntry = depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

@@ -534,8 +534,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		DepotEntry space = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group spaceGroup = space.getGroup();
@@ -739,8 +739,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 
 	private Group _addDepotEntryGroup(int depotEntryType) throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null, depotEntryType,
-			ServiceContextTestUtil.getServiceContext());
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, depotEntryType, ServiceContextTestUtil.getServiceContext());
 
 		return depotEntry.getGroup();
 	}
@@ -943,8 +943,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group depotEntryGroup = depotEntry.getGroup();
@@ -1133,8 +1133,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
 		DepotEntry space = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group spaceGroup = space.getGroup();
@@ -1323,15 +1323,15 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		throws Exception {
 
 		DepotEntry space = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		Group spaceGroup = space.getGroup();
 
 		DepotEntry otherSpace = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 
 		_spaceContentReviewerUser = _addSpaceContentReviewerUser(spaceGroup);

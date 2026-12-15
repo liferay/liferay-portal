@@ -2210,6 +2210,7 @@ public class EditableFragmentEntryProcessorTest {
 			alt, LocaleUtil.US);
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			Collections.emptyMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
@@ -2852,6 +2853,7 @@ public class EditableFragmentEntryProcessorTest {
 				objectDefinition.getObjectDefinitionId());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			Collections.emptyMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());

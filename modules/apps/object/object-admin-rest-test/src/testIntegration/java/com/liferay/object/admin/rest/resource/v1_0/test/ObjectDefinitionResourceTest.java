@@ -1360,6 +1360,7 @@ public class ObjectDefinitionResourceTest
 		randomObjectDefinition.setScope(ObjectDefinitionConstants.SCOPE_DEPOT);
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -1397,6 +1398,7 @@ public class ObjectDefinitionResourceTest
 			postObjectDefinition.getObjectDefinitionSettings());
 
 		DepotEntry depotEntry2 = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

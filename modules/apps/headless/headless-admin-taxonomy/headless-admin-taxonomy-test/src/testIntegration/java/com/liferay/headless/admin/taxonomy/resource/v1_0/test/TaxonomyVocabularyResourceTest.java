@@ -457,8 +457,8 @@ public class TaxonomyVocabularyResourceTest
 
 	private Project _randomProject() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_PROJECT,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_PROJECT,
 			ServiceContextTestUtil.getServiceContext());
 
 		Group depotEntryGroup = depotEntry.getGroup();
@@ -473,8 +473,8 @@ public class TaxonomyVocabularyResourceTest
 
 	private AssetLibrary _randomSpaceAssetLibrary() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(), null,
-			DepotConstants.TYPE_SPACE,
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
+			null, DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 
 		Group depotEntryGroup = depotEntry.getGroup();

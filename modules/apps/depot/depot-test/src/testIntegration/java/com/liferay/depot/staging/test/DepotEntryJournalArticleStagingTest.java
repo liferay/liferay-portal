@@ -62,6 +62,7 @@ public class DepotEntryJournalArticleStagingTest {
 	@Before
 	public void setUp() throws Exception {
 		_liveDepotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

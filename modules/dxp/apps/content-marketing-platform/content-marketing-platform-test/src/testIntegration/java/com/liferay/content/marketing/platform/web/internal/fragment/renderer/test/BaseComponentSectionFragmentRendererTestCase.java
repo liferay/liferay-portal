@@ -155,7 +155,7 @@ public abstract class BaseComponentSectionFragmentRendererTestCase {
 
 	protected void testGetPropsWithCMSObjectEntry() throws Exception {
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 

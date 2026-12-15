@@ -99,6 +99,7 @@ public class PropagateGroupFragmentEntryChangesMVCActionCommandTest {
 		_globalFragmentEntry = _addFragmentEntry(companyGroup.getGroupId());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

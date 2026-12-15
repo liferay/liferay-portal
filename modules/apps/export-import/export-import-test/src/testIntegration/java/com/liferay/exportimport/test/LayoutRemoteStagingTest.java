@@ -243,13 +243,14 @@ public class LayoutRemoteStagingTest {
 		throws Exception {
 
 		DepotEntry remoteLiveDepotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
 		Group remoteLiveGroup = GroupTestUtil.addGroup();
 		DepotEntry remoteStagingDepotEntry =
 			_depotEntryLocalService.addDepotEntry(
+				TestPropsValues.getUserId(),
 				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(),
 				DepotConstants.TYPE_ASSET_LIBRARY,

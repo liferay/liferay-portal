@@ -240,6 +240,7 @@ public class FragmentEntryLocalServiceTest {
 
 	private DepotEntry _addDesignLibraryDepotEntry() throws Exception {
 		return _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

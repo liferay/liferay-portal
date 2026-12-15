@@ -2722,7 +2722,7 @@ public class RenderLayoutStructureTagTest {
 		Layout draftLayout = layout.fetchDraftLayout();
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY, _serviceContext);
 

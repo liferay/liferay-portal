@@ -739,7 +739,7 @@ public class LayoutPageTemplateEntryLocalServiceTest {
 
 	private Group _addDepotGroup(int depotType) throws PortalException {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), depotType, _serviceContext);
 
 		_depotEntries.add(depotEntry);

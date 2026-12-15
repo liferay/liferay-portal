@@ -92,6 +92,7 @@ public class DesignLibraryFragmentCollectionItemSelectorViewTest {
 
 	private void _addConnectedDesignLibraryDepotEntry() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.emptyMap(), DepotConstants.TYPE_DESIGN_LIBRARY,

@@ -2591,6 +2591,7 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 			assetEntry.getEntryId(), assetCategory.getCategoryId());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			user.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

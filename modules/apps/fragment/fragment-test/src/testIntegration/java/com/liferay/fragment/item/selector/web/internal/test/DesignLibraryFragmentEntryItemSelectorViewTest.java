@@ -160,6 +160,7 @@ public class DesignLibraryFragmentEntryItemSelectorViewTest {
 		throws Exception {
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(LocaleUtil.getDefault(), name),
 			Collections.emptyMap(), DepotConstants.TYPE_DESIGN_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

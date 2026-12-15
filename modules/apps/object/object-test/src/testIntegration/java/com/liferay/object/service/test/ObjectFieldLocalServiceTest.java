@@ -2154,6 +2154,7 @@ public class ObjectFieldLocalServiceTest {
 			).build());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
 			DepotConstants.TYPE_SPACE,

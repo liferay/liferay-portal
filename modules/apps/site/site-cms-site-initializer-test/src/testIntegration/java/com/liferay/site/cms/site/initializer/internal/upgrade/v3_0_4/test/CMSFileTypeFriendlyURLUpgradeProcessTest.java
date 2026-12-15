@@ -89,6 +89,7 @@ public class CMSFileTypeFriendlyURLUpgradeProcessTest {
 			TestPropsValues.getCompanyId());
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.fromLanguageId(_defaultLanguageId),
 				StringUtil.randomString()

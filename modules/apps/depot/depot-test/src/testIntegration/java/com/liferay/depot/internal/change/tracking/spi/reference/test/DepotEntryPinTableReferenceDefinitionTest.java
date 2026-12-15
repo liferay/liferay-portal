@@ -49,6 +49,7 @@ public class DepotEntryPinTableReferenceDefinitionTest
 		super.setUp();
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

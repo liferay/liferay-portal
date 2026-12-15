@@ -98,6 +98,7 @@ public class CMPTestUtil {
 		throws PortalException {
 
 		DepotEntry depotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
+			TestPropsValues.getUserId(),
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			Collections.singletonMap(

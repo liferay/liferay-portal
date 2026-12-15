@@ -1722,7 +1722,7 @@ public class ObjectEntryResourceAttachmentTest
 		// CMS basic document source, file from Base64
 
 		DepotEntry depotEntry = depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());
@@ -2363,7 +2363,7 @@ public class ObjectEntryResourceAttachmentTest
 		// CMS basic document source, file from Base64
 
 		DepotEntry depotEntry = depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_ASSET_LIBRARY,
 			ServiceContextTestUtil.getServiceContext());

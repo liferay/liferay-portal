@@ -84,6 +84,7 @@ public class ObjectEntryModelListenerTest {
 		CMPTestUtil.getOrAddGroup(ObjectEntryModelListenerTest.class);
 
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -454,6 +455,7 @@ public class ObjectEntryModelListenerTest {
 				user1.getUserId());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),

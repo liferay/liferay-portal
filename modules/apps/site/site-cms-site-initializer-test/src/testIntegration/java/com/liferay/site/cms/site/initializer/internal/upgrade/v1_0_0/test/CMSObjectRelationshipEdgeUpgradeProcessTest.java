@@ -168,6 +168,7 @@ public class CMSObjectRelationshipEdgeUpgradeProcessTest {
 				TestPropsValues.getCompanyId()));
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
 				locale, RandomTestUtil.randomString()
 			).build(),
