@@ -103,9 +103,9 @@ public class DisplayPortletTest {
 	@Test
 	@TestInfo("LPD-119846")
 	public void testRenderSocialBookmarksDisplayStyle() throws Exception {
-		Group group = GroupTestUtil.addGroup();
-
 		String displayStyle = "<b>" + RandomTestUtil.randomString() + "</b>";
+
+		Group group = GroupTestUtil.addGroup();
 
 		KBArticle kbArticle = _kbArticleLocalService.addKBArticle(
 			null, TestPropsValues.getUserId(),
