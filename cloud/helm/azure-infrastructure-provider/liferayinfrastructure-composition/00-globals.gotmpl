@@ -13,6 +13,10 @@
 {{- fail "Search snapshots are only available on GCP, so \"search.snapshots.enabled\" must be false" -}}
 {{- end -}}
 
+{{- if dig "database" "auditLogging" "enabled" false $xr.spec -}}
+{{- fail "Database audit logging is only available on GCP, so \"database.auditLogging.enabled\" must be false" -}}
+{{- end -}}
+
 {{- $backup := $xr.spec.backup -}}
 {{- $cmkEnabled := $xr.spec.cmk.enabled -}}
 {{- $environmentId := $xr.spec.environmentId -}}
