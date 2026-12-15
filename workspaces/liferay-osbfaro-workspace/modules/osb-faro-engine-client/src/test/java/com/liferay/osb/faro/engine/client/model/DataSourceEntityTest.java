@@ -39,9 +39,11 @@ public class DataSourceEntityTest {
 		String label = RandomTestUtil.randomString();
 
 		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
-			StringBundler.concat(
-				"{\"entityType\": \"", entityType, "\", \"label\": \"", label,
-				"\"}"),
+			JSONUtil.put(
+				"entityType", entityType
+			).put(
+				"label", label
+			).toString(),
 			DataSourceEntity.class);
 
 		Assert.assertEquals(entityType, dataSourceEntity.getEntityType());
