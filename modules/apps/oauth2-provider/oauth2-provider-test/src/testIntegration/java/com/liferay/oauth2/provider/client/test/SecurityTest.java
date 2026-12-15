@@ -16,12 +16,18 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.portal.image.ImageToolUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
+import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -80,12 +86,13 @@ public class SecurityTest extends BaseClientTestCase {
 
 	@Test
 	public void testEscapeOAuth2ApplicationName() {
-		_assertAuthorizationPageEscapesInjectedScript(
-			webTarget -> webTarget.queryParam(
-				"client_id", _CLIENT_ID_UNESCAPED_NAME
-			).queryParam(
-				"response_type", "code"
-			));
+		_assertInjectedScriptIsEscaped(
+			_getAuthorizationPageBodyString(
+				webTarget -> webTarget.queryParam(
+					"client_id", _CLIENT_ID_UNESCAPED_NAME
+				).queryParam(
+					"response_type", "code"
+				)));
 	}
 
 	@Test
@@ -101,15 +108,17 @@ public class SecurityTest extends BaseClientTestCase {
 	}
 
 	@Test
-	public void testEscapeOAuth2ScopeDescription() {
-		_assertAuthorizationPageEscapesInjectedScript(
-			webTarget -> webTarget.queryParam(
-				"client_id", _CLIENT_ID_UNESCAPED_SCOPE
-			).queryParam(
-				"response_type", "code"
-			).queryParam(
-				"scope", "Liferay.Captcha.REST.everything.read"
-			));
+	public void testEscapeOAuth2ScopeDescription() throws Exception {
+		_assertInjectedScriptIsEscaped(_getAssignScopesPageBodyString());
+		_assertInjectedScriptIsEscaped(
+			_getAuthorizationPageBodyString(
+				webTarget -> webTarget.queryParam(
+					"client_id", _CLIENT_ID_UNESCAPED_SCOPE
+				).queryParam(
+					"response_type", "code"
+				).queryParam(
+					"scope", "Liferay.Captcha.REST.everything.read"
+				)));
 	}
 
 	@Test
@@ -335,12 +344,7 @@ public class SecurityTest extends BaseClientTestCase {
 		return response.getHeaderString("x-frame-options");
 	}
 
-	private void _assertAuthorizationPageEscapesInjectedScript(
-		Function<WebTarget, WebTarget> authorizeRequestFunction) {
-
-		String bodyString = _getAuthorizationPageBodyString(
-			authorizeRequestFunction);
-
+	private void _assertInjectedScriptIsEscaped(String bodyString) {
 		Assert.assertFalse(bodyString.contains(_INJECTED_SCRIPT));
 		Assert.assertTrue(
 			bodyString.contains(HtmlUtil.escape(_INJECTED_SCRIPT)));
@@ -368,6 +372,29 @@ public class SecurityTest extends BaseClientTestCase {
 		}
 
 		return invocationBuilder.get();
+	}
+
+	private String _getAssignScopesPageBodyString() throws Exception {
+		URI uri = new URI(
+			PortalUtil.getControlPanelFullURL(
+				TestPropsValues.getGroupId(), _PORTLET_ID_ADMIN,
+				HashMapBuilder.put(
+					"_" + _PORTLET_ID_ADMIN + "_mvcRenderCommandName",
+					new String[] {"/oauth2_provider/assign_scopes"}
+				).put(
+					"_" + _PORTLET_ID_ADMIN + "_navigation",
+					new String[] {"assign_scopes"}
+				).put(
+					"_" + _PORTLET_ID_ADMIN + "_oAuth2ApplicationId",
+					new String[] {
+						String.valueOf(_regularUserOAuth2ApplicationId)
+					}
+				).build()));
+
+		return _getPageBodyString(
+			getAuthenticatedInvocationBuilderFunction(
+				_regularUser.getEmailAddress(), _PASSWORD, null),
+			uri);
 	}
 
 	private String _getAuthorizationPageBodyString(
@@ -398,19 +425,19 @@ public class SecurityTest extends BaseClientTestCase {
 		URI uri = new URI(
 			PortalUtil.getControlPanelFullURL(
 				TestPropsValues.getGroupId(),
-				_CONNECTED_APPLICATIONS_PORTLET_ID,
+				_PORTLET_ID_CONNECTED_APPLICATIONS,
 				HashMapBuilder.put(
-					"_" + _CONNECTED_APPLICATIONS_PORTLET_ID +
+					"_" + _PORTLET_ID_CONNECTED_APPLICATIONS +
 						"_mvcRenderCommandName",
 					new String[] {
 						"/oauth2_provider/view_connected_applications"
 					}
 				).put(
-					"_" + _CONNECTED_APPLICATIONS_PORTLET_ID +
+					"_" + _PORTLET_ID_CONNECTED_APPLICATIONS +
 						"_oAuth2ApplicationId",
 					new String[] {String.valueOf(_oAuth2ApplicationId)}
 				).put(
-					"_" + _CONNECTED_APPLICATIONS_PORTLET_ID +
+					"_" + _PORTLET_ID_CONNECTED_APPLICATIONS +
 						"_oAuth2AuthorizationId",
 					new String[] {String.valueOf(_oAuth2AuthorizationId)}
 				).build()));
@@ -542,10 +569,6 @@ public class SecurityTest extends BaseClientTestCase {
 	private static final String _CLIENT_ID_UNESCAPED_SCOPE =
 		RandomTestUtil.randomString();
 
-	private static final String _CONNECTED_APPLICATIONS_PORTLET_ID =
-		"com_liferay_oauth2_provider_web_internal_portlet_" +
-			"OAuth2ConnectedApplicationsPortlet";
-
 	private static final String _EXTERNAL_REFERENCE_CODE_CLIENT_CREDENTIALS =
 		RandomTestUtil.randomString();
 
@@ -553,6 +576,15 @@ public class SecurityTest extends BaseClientTestCase {
 		RandomTestUtil.randomString();
 
 	private static final String _INJECTED_SCRIPT = "<script>alert(1)</script>";
+
+	private static final String _PASSWORD = RandomTestUtil.randomString();
+
+	private static final String _PORTLET_ID_ADMIN =
+		"com_liferay_oauth2_provider_web_internal_portlet_OAuth2AdminPortlet";
+
+	private static final String _PORTLET_ID_CONNECTED_APPLICATIONS =
+		"com_liferay_oauth2_provider_web_internal_portlet_" +
+			"OAuth2ConnectedApplicationsPortlet";
 
 	private String _generatedExternalReferenceCode;
 	private long _oAuth2ApplicationId;
@@ -565,6 +597,8 @@ public class SecurityTest extends BaseClientTestCase {
 	@Inject
 	private OAuth2ScopeGrantLocalService _oAuth2ScopeGrantLocalService;
 
+	private User _regularUser;
+	private long _regularUserOAuth2ApplicationId;
 	private User _user;
 
 	private class SecurityTestPreparatorBundleActivator
@@ -636,6 +670,8 @@ public class SecurityTest extends BaseClientTestCase {
 			createOAuth2Application(
 				companyId, company.getGuestUser(), _CLIENT_ID_DEFAULT_USER);
 
+			_createRegularUserOAuth2Application(company);
+
 			_createThumbnailURLOAuth2Application(companyId);
 
 			createOAuth2Application(
@@ -663,6 +699,40 @@ public class SecurityTest extends BaseClientTestCase {
 				).put(
 					"service.ranking", Integer.MAX_VALUE
 				).build());
+		}
+
+		private void _createRegularUserOAuth2Application(Company company)
+			throws Exception {
+
+			Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+			autoCloseables.add(
+				() -> RoleLocalServiceUtil.deleteRole(role.getRoleId()));
+
+			RoleTestUtil.addResourcePermission(
+				role, _PORTLET_ID_ADMIN, ResourceConstants.SCOPE_COMPANY,
+				String.valueOf(company.getCompanyId()),
+				ActionKeys.ACCESS_IN_CONTROL_PANEL);
+
+			User user = UserTestUtil.addUser(company, _PASSWORD);
+
+			autoCloseables.add(
+				() -> UserLocalServiceUtil.deleteUser(user.getUserId()));
+
+			user.setReminderQueryQuestion(RandomTestUtil.randomString());
+			user.setReminderQueryAnswer(RandomTestUtil.randomString());
+			user.setAgreedToTermsOfUse(true);
+
+			_regularUser = UserLocalServiceUtil.updateUser(user);
+
+			UserLocalServiceUtil.addRoleUser(role.getRoleId(), _regularUser);
+
+			OAuth2Application oAuth2Application = createOAuth2Application(
+				company.getCompanyId(), _regularUser,
+				RandomTestUtil.randomString());
+
+			_regularUserOAuth2ApplicationId =
+				oAuth2Application.getOAuth2ApplicationId();
 		}
 
 		private void _createThumbnailURLOAuth2Application(long companyId)
