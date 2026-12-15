@@ -11,6 +11,7 @@ import com.liferay.jenkins.results.parser.Environment;
 import com.liferay.jenkins.results.parser.JenkinsAPIUtil;
 import com.liferay.jenkins.results.parser.JenkinsMaster;
 import com.liferay.jenkins.results.parser.JenkinsResultsParserUtil;
+import com.liferay.jenkins.results.parser.Retryable;
 
 import java.io.File;
 import java.io.IOException;
@@ -231,13 +232,23 @@ public abstract class BasePersistentResource implements PersistentResource {
 			return null;
 		}
 
-		try {
-			return new JSONObject(
-				CloudBucketUtil.readS3Object(dataS3ObjectPath));
-		}
-		catch (Exception exception) {
-			throw new RuntimeException(exception);
-		}
+		Retryable<JSONObject> retryable = new Retryable<JSONObject>(
+			true, 3, 10, true) {
+
+			@Override
+			public JSONObject execute() {
+				try {
+					return new JSONObject(
+						CloudBucketUtil.readS3Object(dataS3ObjectPath));
+				}
+				catch (IOException ioException) {
+					throw new RuntimeException(ioException);
+				}
+			}
+
+		};
+
+		return retryable.executeWithRetries();
 	}
 
 	protected String getDataS3ObjectPath() {
