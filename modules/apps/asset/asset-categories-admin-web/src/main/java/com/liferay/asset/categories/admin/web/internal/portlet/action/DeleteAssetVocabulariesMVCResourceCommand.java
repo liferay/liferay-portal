@@ -10,12 +10,15 @@ import com.liferay.asset.kernel.service.AssetVocabularyService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -42,6 +45,18 @@ public class DeleteAssetVocabulariesMVCResourceCommand
 	protected void doServeResource(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
+
+		if (!_isValidCSRFToken(resourceRequest)) {
+			JSONPortletResponseUtil.writeJSON(
+				resourceRequest, resourceResponse,
+				JSONUtil.put(
+					"errorMessage",
+					_language.get(
+						_portal.getHttpServletRequest(resourceRequest),
+						"one-or-more-entries-could-not-be-deleted")));
+
+			return;
+		}
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
@@ -75,6 +90,23 @@ public class DeleteAssetVocabulariesMVCResourceCommand
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse, jsonObject);
+	}
+
+	private boolean _isValidCSRFToken(ResourceRequest resourceRequest) {
+		try {
+			AuthTokenUtil.checkCSRFToken(
+				_portal.getHttpServletRequest(resourceRequest),
+				DeleteAssetVocabulariesMVCResourceCommand.class.getName());
+
+			return true;
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(principalException);
+			}
+
+			return false;
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
