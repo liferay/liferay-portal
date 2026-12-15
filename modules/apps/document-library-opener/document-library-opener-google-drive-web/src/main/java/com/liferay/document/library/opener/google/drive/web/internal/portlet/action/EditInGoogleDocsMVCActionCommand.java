@@ -46,7 +46,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {
-		"auth.token.ignore.mvc.action=true",
 		"jakarta.portlet.name=" + DLPortletKeys.DOCUMENT_LIBRARY,
 		"jakarta.portlet.name=" + DLPortletKeys.DOCUMENT_LIBRARY_ADMIN,
 		"mvc.command.name=/document_library/edit_in_google_docs"
