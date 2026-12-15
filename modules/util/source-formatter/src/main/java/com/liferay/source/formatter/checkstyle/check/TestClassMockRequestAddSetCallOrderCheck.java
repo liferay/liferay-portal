@@ -93,19 +93,18 @@ public class TestClassMockRequestAddSetCallOrderCheck extends BaseCheck {
 				previousSiblingDetailAST, variableName);
 
 			if (previousMethodCallDetailAST == null) {
-				if (_containsName(previousSiblingDetailAST, names)) {
-					if ((previousSiblingDetailAST.getType() ==
-							TokenTypes.VARIABLE_DEF) &&
-						variableName.equals(
-							getName(previousSiblingDetailAST))) {
-
-						variableDefinitionDetailAST = previousSiblingDetailAST;
-					}
-
-					break;
+				if (!_containsName(previousSiblingDetailAST, names)) {
+					continue;
 				}
 
-				continue;
+				if ((previousSiblingDetailAST.getType() ==
+						TokenTypes.VARIABLE_DEF) &&
+					variableName.equals(getName(previousSiblingDetailAST))) {
+
+					variableDefinitionDetailAST = previousSiblingDetailAST;
+				}
+
+				break;
 			}
 
 			if (_getMethodNameSuffix(previousMethodCallDetailAST, "add") !=
