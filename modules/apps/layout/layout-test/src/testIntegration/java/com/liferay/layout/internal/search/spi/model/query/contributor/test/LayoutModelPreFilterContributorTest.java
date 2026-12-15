@@ -46,7 +46,6 @@ public class LayoutModelPreFilterContributorTest {
 	public void testContribute() throws Exception {
 		Group cmsGroup = _groupLocalService.getGroup(
 			TestPropsValues.getCompanyId(), GroupConstants.CMS);
-
 		String name = RandomTestUtil.randomString();
 
 		_cmsLayout = LayoutTestUtil.addTypePortletLayout(
