@@ -50,7 +50,9 @@ public class HtmlUtilTest {
 		Assert.assertEquals("1", HtmlUtil.escapeCSS("1"));
 		Assert.assertEquals("\\27", HtmlUtil.escapeCSS("'"));
 		Assert.assertEquals("\\27 1", HtmlUtil.escapeCSS("'1"));
-		Assert.assertEquals("\\27a", HtmlUtil.escapeCSS("'a"));
+		Assert.assertEquals("\\27 a", HtmlUtil.escapeCSS("'a"));
+		Assert.assertEquals("\\27 F", HtmlUtil.escapeCSS("'F"));
+		Assert.assertEquals("\\27g", HtmlUtil.escapeCSS("'g"));
 	}
 
 	@Test
