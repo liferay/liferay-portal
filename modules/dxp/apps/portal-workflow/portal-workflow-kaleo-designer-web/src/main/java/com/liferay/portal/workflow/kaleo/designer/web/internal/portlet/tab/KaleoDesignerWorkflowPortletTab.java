@@ -33,8 +33,6 @@ import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -53,11 +51,6 @@ public class KaleoDesignerWorkflowPortletTab extends BaseWorkflowPortletTab {
 	@Override
 	public String getName() {
 		return WorkflowWebKeys.WORKFLOW_TAB_DEFINITION;
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -156,11 +149,6 @@ public class KaleoDesignerWorkflowPortletTab extends BaseWorkflowPortletTab {
 	@Reference
 	private ScriptManagementConfigurationHelper
 		_scriptManagementConfigurationHelper;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.portal.workflow.kaleo.designer.web)"
-	)
-	private ServletContext _servletContext;
 
 	@Reference
 	private UserLocalService _userLocalService;

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.Portal;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -33,11 +32,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class EditConfigurationJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -85,11 +79,6 @@ public class EditConfigurationJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Reference
 	private Portal _portal;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.document.library.asset.auto.tagger.tensorflow)"
-	)
-	private ServletContext _servletContext;
 
 	@Reference
 	private TensorFlowDownloadHelper _tensorFlowDownloadHelper;

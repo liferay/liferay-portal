@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -38,11 +37,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class CookiesBannerBodyTopJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -130,10 +124,5 @@ public class CookiesBannerBodyTopJSPDynamicInclude
 
 	@Reference
 	private GlobalPrivacyControlProvider _globalPrivacyControlProvider;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.cookies.banner.web)"
-	)
-	private ServletContext _servletContext;
 
 }

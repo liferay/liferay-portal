@@ -10,10 +10,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Stefano Motta
@@ -23,11 +20,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class CMSFileViewJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	protected String getJspPath() {
@@ -41,10 +33,5 @@ public class CMSFileViewJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CMSFileViewJSPDynamicInclude.class);
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.digital.sales.room.web)"
-	)
-	private ServletContext _servletContext;
 
 }

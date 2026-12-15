@@ -16,14 +16,12 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletRequest;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Sergio González
@@ -33,11 +31,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class MBPortletHeaderJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -77,10 +70,5 @@ public class MBPortletHeaderJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		MBPortletHeaderJSPDynamicInclude.class);
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.message.boards.web)"
-	)
-	private ServletContext _servletContext;
 
 }

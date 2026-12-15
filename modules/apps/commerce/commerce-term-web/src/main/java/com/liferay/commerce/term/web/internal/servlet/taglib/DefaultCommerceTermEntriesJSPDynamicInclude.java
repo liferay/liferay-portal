@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -41,11 +40,6 @@ import org.osgi.service.component.annotations.ReferencePolicyOption;
 )
 public class DefaultCommerceTermEntriesJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -110,8 +104,5 @@ public class DefaultCommerceTermEntriesJSPDynamicInclude
 
 	@Reference
 	private Language _language;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.commerce.term.web)")
-	private ServletContext _servletContext;
 
 }

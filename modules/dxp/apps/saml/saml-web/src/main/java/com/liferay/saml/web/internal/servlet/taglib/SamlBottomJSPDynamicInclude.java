@@ -24,7 +24,6 @@ import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
 import com.liferay.saml.runtime.exception.AuthnAgeException;
 import com.liferay.saml.runtime.exception.SubjectException;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -42,11 +41,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = DynamicInclude.class
 )
 public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -129,8 +123,5 @@ public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 	@Reference
 	private SamlProviderConfigurationHelper _samlProviderConfigurationHelper;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.saml.web)")
-	private ServletContext _servletContext;
 
 }

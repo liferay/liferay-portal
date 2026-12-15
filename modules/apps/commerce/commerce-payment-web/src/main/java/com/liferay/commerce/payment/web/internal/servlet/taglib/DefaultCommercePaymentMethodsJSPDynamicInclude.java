@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -37,11 +36,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class DefaultCommercePaymentMethodsJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -98,10 +92,5 @@ public class DefaultCommercePaymentMethodsJSPDynamicInclude
 
 	@Reference
 	private Portal _portal;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.commerce.payment.web)"
-	)
-	private ServletContext _servletContext;
 
 }

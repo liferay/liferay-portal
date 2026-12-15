@@ -12,14 +12,12 @@ import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.staging.bar.web.internal.util.StagingBarControlMenuUtil;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Chema Balsas
@@ -30,11 +28,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class StagingBarControlMenuJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -68,8 +61,5 @@ public class StagingBarControlMenuJSPDynamicInclude
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		StagingBarControlMenuJSPDynamicInclude.class);
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.staging.bar.web)")
-	private ServletContext _servletContext;
 
 }

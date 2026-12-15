@@ -10,10 +10,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
-import jakarta.servlet.ServletContext;
-
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -24,11 +21,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class RatingsAnalyticsTopHeadJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	protected String getJspPath() {
@@ -42,8 +34,5 @@ public class RatingsAnalyticsTopHeadJSPDynamicInclude
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RatingsAnalyticsTopHeadJSPDynamicInclude.class);
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.ratings.analytics)")
-	private ServletContext _servletContext;
 
 }

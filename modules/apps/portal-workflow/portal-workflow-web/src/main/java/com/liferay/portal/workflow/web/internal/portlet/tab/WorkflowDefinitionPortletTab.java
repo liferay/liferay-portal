@@ -28,8 +28,6 @@ import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import jakarta.servlet.ServletContext;
-
 import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
@@ -47,11 +45,6 @@ public class WorkflowDefinitionPortletTab extends BaseWorkflowPortletTab {
 	@Override
 	public String getName() {
 		return WorkflowWebKeys.WORKFLOW_TAB_DEFINITION;
-	}
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
 	}
 
 	@Override
@@ -134,11 +127,6 @@ public class WorkflowDefinitionPortletTab extends BaseWorkflowPortletTab {
 		target = "(resource.name=" + WorkflowConstants.RESOURCE_NAME + ")"
 	)
 	private PortletResourcePermission _portletResourcePermission;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.portal.workflow.web)"
-	)
-	private ServletContext _servletContext;
 
 	@Reference
 	private WorkflowDefinitionManager _workflowDefinitionManager;

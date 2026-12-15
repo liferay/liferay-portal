@@ -16,14 +16,12 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
@@ -34,11 +32,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class JournalContentPortletHeaderJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -87,10 +80,5 @@ public class JournalContentPortletHeaderJSPDynamicInclude
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		JournalContentPortletHeaderJSPDynamicInclude.class);
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.journal.content.web)"
-	)
-	private ServletContext _servletContext;
 
 }

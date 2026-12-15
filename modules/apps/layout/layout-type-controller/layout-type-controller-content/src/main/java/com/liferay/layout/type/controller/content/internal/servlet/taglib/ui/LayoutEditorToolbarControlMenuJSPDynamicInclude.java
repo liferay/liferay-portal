@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -41,11 +40,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class LayoutEditorToolbarControlMenuJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -134,10 +128,5 @@ public class LayoutEditorToolbarControlMenuJSPDynamicInclude
 
 	@Reference
 	private LayoutContentModelResourcePermission _modelResourcePermission;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.layout.type.controller.content)"
-	)
-	private ServletContext _servletContext;
 
 }

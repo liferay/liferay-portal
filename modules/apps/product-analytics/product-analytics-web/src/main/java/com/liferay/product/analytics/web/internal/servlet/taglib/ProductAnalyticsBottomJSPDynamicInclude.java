@@ -24,7 +24,6 @@ import com.liferay.product.analytics.web.internal.configuration.ProductAnalytics
 import com.liferay.product.analytics.web.internal.constants.ProductAnalyticsWebKeys;
 import com.liferay.product.analytics.web.internal.display.context.ProductAnalyticsConfigurationDisplayContext;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -42,11 +41,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class ProductAnalyticsBottomJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -140,10 +134,5 @@ public class ProductAnalyticsBottomJSPDynamicInclude
 	@Reference
 	private LayoutUtilityPageEntryLayoutProvider
 		_layoutUtilityPageEntryLayoutProvider;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.product.analytics.web)"
-	)
-	private ServletContext _servletContext;
 
 }

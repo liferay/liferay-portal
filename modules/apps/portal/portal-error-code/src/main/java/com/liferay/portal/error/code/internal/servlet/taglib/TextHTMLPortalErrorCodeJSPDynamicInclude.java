@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.MapUtil;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -21,7 +20,6 @@ import java.util.Map;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carlos Sierra Andrés
@@ -34,11 +32,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class TextHTMLPortalErrorCodeJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -78,8 +71,5 @@ public class TextHTMLPortalErrorCodeJSPDynamicInclude
 		TextHTMLPortalErrorCodeJSPDynamicInclude.class);
 
 	private String _contentType;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.portal.error.code)")
-	private ServletContext _servletContext;
 
 }

@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.security.sso.facebook.connect.constants.FacebookConnectWebKeys;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -37,11 +36,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class FacebookConnectNavigationPreJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -99,10 +93,5 @@ public class FacebookConnectNavigationPreJSPDynamicInclude
 
 	@Reference
 	private FacebookConnect _facebookConnect;
-
-	@Reference(
-		target = "(osgi.web.symbolicname=com.liferay.login.authentication.facebook.connect.web)"
-	)
-	private ServletContext _servletContext;
 
 }

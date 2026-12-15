@@ -15,14 +15,12 @@ import com.liferay.portal.kernel.util.StringUtil;
 
 import jakarta.portlet.PortletRequest;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Jorge González
@@ -33,11 +31,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class BlogsEditEntryStatusBarControlMenuJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -75,8 +68,5 @@ public class BlogsEditEntryStatusBarControlMenuJSPDynamicInclude
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BlogsEditEntryStatusBarControlMenuJSPDynamicInclude.class);
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.blogs.web)")
-	private ServletContext _servletContext;
 
 }

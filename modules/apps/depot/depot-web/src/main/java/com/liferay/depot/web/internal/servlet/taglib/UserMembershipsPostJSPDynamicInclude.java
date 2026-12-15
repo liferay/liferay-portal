@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.util.Portal;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -36,11 +35,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class UserMembershipsPostJSPDynamicInclude
 	extends BaseJSPDynamicInclude {
-
-	@Override
-	public ServletContext getServletContext() {
-		return _servletContext;
-	}
 
 	@Override
 	public void include(
@@ -89,8 +83,5 @@ public class UserMembershipsPostJSPDynamicInclude
 
 	@Reference
 	private Portal _portal;
-
-	@Reference(target = "(osgi.web.symbolicname=com.liferay.depot.web)")
-	private ServletContext _servletContext;
 
 }
