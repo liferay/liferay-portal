@@ -42,6 +42,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsWebKeys;
 import com.liferay.segments.criteria.Criteria;
 import com.liferay.segments.criteria.CriteriaSerializer;
@@ -77,6 +78,7 @@ public class SegmentsEntryRoleContributorTest {
 		_testContributeWhenDeletingSegmentsEntry();
 		_testContributeWhenDeletingSegmentsEntryRole();
 		_testContributeWhenDeletingSiteRole();
+		_testContributeWithAudienceSegmentsEntry();
 		_testContributeWithCachedSegmentsEntryId();
 		_testContributeWithDisabledConfiguration();
 		_testContributeWithOrganizationSegmentsEntry();
@@ -360,6 +362,73 @@ public class SegmentsEntryRoleContributorTest {
 					permissionChecker.hasPermission(
 						group.getGroupId(), Group.class.getName(),
 						group.getGroupId(), ActionKeys.UPDATE));
+			});
+	}
+
+	private void _testContributeWithAudienceSegmentsEntry() throws Exception {
+		_withConfiguration(
+			true,
+			() -> {
+				Group group = GroupTestUtil.addGroup();
+				User user = UserTestUtil.addUser();
+
+				MockHttpServletRequest mockHttpServletRequest =
+					_setUpMockHttpServletRequest(group, user);
+
+				String actionKey = ActionKeys.DELETE;
+				Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+				_resourcePermissionLocalService.addResourcePermission(
+					group.getCompanyId(), Organization.class.getName(),
+					ResourceConstants.SCOPE_COMPANY,
+					String.valueOf(group.getCompanyId()), role.getRoleId(),
+					actionKey);
+
+				SegmentsEntry audienceSegmentsEntry =
+					SegmentsTestUtil.addSegmentsEntry(
+						RandomTestUtil.randomString(),
+						RandomTestUtil.randomString(),
+						RandomTestUtil.randomString(), null,
+						SegmentsEntryConstants.SOURCE_AUDIENCE,
+						ServiceContextTestUtil.getServiceContext(
+							group.getGroupId()));
+
+				_segmentsEntryRoleLocalService.addSegmentsEntryRole(
+					audienceSegmentsEntry.getSegmentsEntryId(),
+					role.getRoleId(),
+					ServiceContextTestUtil.getServiceContext());
+
+				SegmentsEntry segmentsEntry = _addSegmentsEntry(group, user);
+
+				_segmentsEntryRoleLocalService.addSegmentsEntryRole(
+					segmentsEntry.getSegmentsEntryId(), role.getRoleId(),
+					ServiceContextTestUtil.getServiceContext());
+
+				mockHttpServletRequest.setAttribute(
+					SegmentsWebKeys.SEGMENTS_ENTRY_IDS,
+					new long[] {segmentsEntry.getSegmentsEntryId()});
+
+				Organization organization =
+					OrganizationTestUtil.addOrganization();
+
+				PermissionChecker permissionChecker =
+					PermissionCheckerFactoryUtil.create(user);
+
+				Assert.assertTrue(
+					permissionChecker.hasPermission(
+						group.getGroupId(), Organization.class.getName(),
+						organization.getOrganizationId(), actionKey));
+
+				mockHttpServletRequest.setAttribute(
+					SegmentsWebKeys.SEGMENTS_ENTRY_IDS,
+					new long[] {audienceSegmentsEntry.getSegmentsEntryId()});
+
+				permissionChecker = PermissionCheckerFactoryUtil.create(user);
+
+				Assert.assertFalse(
+					permissionChecker.hasPermission(
+						group.getGroupId(), Organization.class.getName(),
+						organization.getOrganizationId(), actionKey));
 			});
 	}
 
