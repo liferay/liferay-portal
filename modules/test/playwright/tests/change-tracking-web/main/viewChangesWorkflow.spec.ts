@@ -519,33 +519,69 @@ test('LPD-27013 Cannot assign tasks once task is completed', async ({
 	).toBeVisible({visible: false});
 });
 
-test('LPD-24758 Error when viewing Workflow tab in publication history', async ({
-	apiHelpers,
-	changeTrackingPage,
-	ctCollection,
-	page,
-	workflowTasksPage,
-}) => {
-	await workflowTasksPage.goToAssignedToMyRoles();
+test(
+	'No error when viewing Workflow tab in publication history',
+	{tag: ['@LPD-24758', '@LPD-120087']},
+	async ({
+		apiHelpers,
+		changeTrackingPage,
+		ctCollection,
+		journalEditArticlePage,
+		journalPage,
+		page,
+		workflowTasksPage,
+	}) => {
+		await workflowTasksPage.goToAssignedToMyRoles();
 
-	await workflowTasksPage.assignToMe(journalName);
+		await workflowTasksPage.assignToMe(journalName);
 
-	await workflowTasksPage.approve(journalName);
+		await workflowTasksPage.approve(journalName);
 
-	await apiHelpers.headlessChangeTracking.publishCTCollection(
-		ctCollection.body.id
-	);
+		await apiHelpers.headlessChangeTracking.publishCTCollection(
+			ctCollection.body.id
+		);
 
-	await changeTrackingPage.goToReviewChangesHistory(ctCollection.body.name);
+		// Leave a production workflow task pending
 
-	await changeTrackingPage.reviewChange(journalName);
+		await apiHelpers.headlessChangeTracking.checkoutCTCollection(0);
 
-	await changeTrackingPage.selectTab('Workflow');
+		await expect(async () => {
+			await journalPage.goto();
 
-	for (const data of displayData) {
-		await expect(page.getByText(data, {exact: true})).toBeVisible();
+			await expect(
+				page.getByLabel(`Actions for ${journalName}`, {exact: true})
+			).toBeVisible({timeout: 2000});
+		}).toPass({timeout: 60000});
+
+		await journalEditArticlePage.editArticle(journalName);
+
+		await page
+			.getByRole('button', {exact: true, name: 'Submit for Workflow'})
+			.click();
+
+		await expect(
+			page
+				.locator('.list-group-item')
+				.filter({hasText: journalName})
+				.locator('span.label')
+				.filter({hasText: 'Pending'})
+		).toBeVisible();
+
+		// Check the publication's workflow task
+
+		await changeTrackingPage.goToReviewChangesHistory(
+			ctCollection.body.name
+		);
+
+		await changeTrackingPage.reviewChange(journalName);
+
+		await changeTrackingPage.selectTab('Workflow');
+
+		for (const data of displayData) {
+			await expect(page.getByText(data, {exact: true})).toBeVisible();
+		}
 	}
-});
+);
 
 test('LPD-28970 Error when viewing data tab after viewing Workflow tab', async ({
 	changeTrackingPage,
