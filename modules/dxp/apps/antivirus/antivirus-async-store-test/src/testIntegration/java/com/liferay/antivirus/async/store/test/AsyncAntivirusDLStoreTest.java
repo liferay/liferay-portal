@@ -477,6 +477,8 @@ public class AsyncAntivirusDLStoreTest {
 
 	@Test
 	public void testSchedule() throws Exception {
+		_testScheduleWithExhaustedRetries();
+
 		AtomicInteger firedEventProcessingError = new AtomicInteger();
 
 		_registerService(
@@ -866,6 +868,67 @@ public class AsyncAntivirusDLStoreTest {
 								dlFileEntry.getCompanyId(),
 								dlFileEntry.getDataRepositoryId(),
 								dlFileEntry.getName())));
+				});
+		}
+	}
+
+	private void _testScheduleWithExhaustedRetries() throws Exception {
+		AtomicInteger scansCount = new AtomicInteger();
+
+		try (SafeCloseable safeCloseable = _registerService(
+				AntivirusScanner.class,
+				new MockAntivirusScanner(
+					() -> {
+						scansCount.incrementAndGet();
+
+						throw new AntivirusScannerException(
+							AntivirusScannerException.PROCESS_FAILURE);
+					}),
+				null)) {
+
+			_withAsyncAntivirusConfiguration(
+				"0 0/1 * * * ?", 1, true,
+				() -> {
+					DLFolder dlFolder = DLTestUtil.addDLFolder(
+						_group.getGroupId());
+
+					DLTestUtil.addDLFileEntry(dlFolder.getFolderId());
+					DLTestUtil.addDLFileEntry(dlFolder.getFolderId());
+
+					Object antivirusAsyncRetryScheduler =
+						_getAntivirusAsyncRetryScheduler();
+
+					Map<String, Message> messages =
+						ReflectionTestUtil.getFieldValue(
+							antivirusAsyncRetryScheduler, "_messages");
+
+					Assert.assertEquals(
+						messages.toString(), 2, messages.size());
+
+					for (Message message : messages.values()) {
+						message.put("retriesCount", 5);
+						message.put("retryTime", 0L);
+					}
+
+					ServiceRegistration<SchedulerJobConfiguration>
+						serviceRegistration = ReflectionTestUtil.getFieldValue(
+							antivirusAsyncRetryScheduler,
+							"_serviceRegistration");
+
+					SchedulerJobConfiguration schedulerJobConfiguration =
+						_bundleContext.getService(
+							serviceRegistration.getReference());
+
+					UnsafeRunnable<Exception> jobExecutorUnsafeRunnable =
+						schedulerJobConfiguration.
+							getJobExecutorUnsafeRunnable();
+
+					jobExecutorUnsafeRunnable.run();
+
+					Assert.assertEquals(
+						messages.toString(), 1, messages.size());
+
+					Assert.assertEquals(3, scansCount.get());
 				});
 		}
 	}
