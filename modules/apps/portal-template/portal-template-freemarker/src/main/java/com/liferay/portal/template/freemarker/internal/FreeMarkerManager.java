@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.servlet.JSPSupportServlet;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateException;
@@ -51,8 +50,6 @@ import freemarker.debug.impl.DebuggerService;
 
 import freemarker.ext.beans.BeansWrapper;
 import freemarker.ext.jakarta.jsp.TaglibFactory;
-import freemarker.ext.jakarta.servlet.HttpRequestHashModel;
-import freemarker.ext.jakarta.servlet.ServletContextHashModel;
 import freemarker.ext.jsp.internal.WriterFactoryUtil;
 
 import freemarker.template.Configuration;
@@ -62,10 +59,7 @@ import freemarker.template.TemplateHashModel;
 import freemarker.template.TemplateModel;
 import freemarker.template.TemplateModelException;
 
-import jakarta.servlet.GenericServlet;
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -203,23 +197,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 		_initAsyncRender(bundleContext);
 
 		_init();
-	}
-
-	protected void addTaglibSupport(
-		Map<String, Object> contextObjects,
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse, ObjectWrapper objectWrapper) {
-
-		ServletContext servletContext = httpServletRequest.getServletContext();
-
-		contextObjects.put(
-			"Application",
-			_getServletContextHashModel(servletContext, objectWrapper));
-
-		contextObjects.put(
-			"Request",
-			new HttpRequestHashModel(
-				httpServletRequest, httpServletResponse, objectWrapper));
 	}
 
 	@Deactivate
@@ -481,14 +458,6 @@ public class FreeMarkerManager extends BaseTemplateManager {
 		}
 
 		return sb.toString();
-	}
-
-	private ServletContextHashModel _getServletContextHashModel(
-		ServletContext servletContext, ObjectWrapper objectWrapper) {
-
-		GenericServlet genericServlet = new JSPSupportServlet(servletContext);
-
-		return new ServletContextHashModel(genericServlet, objectWrapper);
 	}
 
 	private Map.Entry<FreeMarkerBundleClassloader, Map<String, TemplateModel>>

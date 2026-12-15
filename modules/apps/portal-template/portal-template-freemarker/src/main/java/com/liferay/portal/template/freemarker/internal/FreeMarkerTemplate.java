@@ -8,6 +8,7 @@ package com.liferay.portal.template.freemarker.internal;
 import com.liferay.petra.function.UnsafeSupplierValue;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.servlet.JSPSupportServlet;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateException;
@@ -21,6 +22,8 @@ import freemarker.core.Environment;
 import freemarker.core.ParseException;
 
 import freemarker.ext.beans.BeansWrapper;
+import freemarker.ext.jakarta.servlet.HttpRequestHashModel;
+import freemarker.ext.jakarta.servlet.ServletContextHashModel;
 import freemarker.ext.util.WrapperTemplateModel;
 
 import freemarker.template.AdapterTemplateModel;
@@ -76,8 +79,11 @@ public class FreeMarkerTemplate extends BaseTemplate {
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse) {
 
-		_freeMarkerManager.addTaglibSupport(
-			context, httpServletRequest, httpServletResponse, _beansWrapper);
+		_httpRequestHashModel = new HttpRequestHashModel(
+			httpServletRequest, httpServletResponse, _beansWrapper);
+		_servletContextHashModel = new ServletContextHashModel(
+			new JSPSupportServlet(httpServletRequest.getServletContext()),
+			_beansWrapper);
 
 		setTaglibContext(
 			_freeMarkerManager.getContributedTemplateModels(
@@ -155,6 +161,17 @@ public class FreeMarkerTemplate extends BaseTemplate {
 								context, _beansWrapper),
 							writer);
 
+					if (_httpRequestHashModel != null) {
+						environment.setCustomState(
+							HttpRequestHashModel.class, _httpRequestHashModel);
+					}
+
+					if (_servletContextHashModel != null) {
+						environment.setCustomState(
+							ServletContextHashModel.class,
+							_servletContextHashModel);
+					}
+
 					environment.setObjectWrapper(_beansWrapper);
 
 					environment.process();
@@ -197,6 +214,8 @@ public class FreeMarkerTemplate extends BaseTemplate {
 	private final BeansWrapper _beansWrapper;
 	private final Configuration _configuration;
 	private final FreeMarkerManager _freeMarkerManager;
+	private HttpRequestHashModel _httpRequestHashModel;
+	private ServletContextHashModel _servletContextHashModel;
 	private final TemplateResourceCache _templateResourceCache;
 
 	private class CachableDefaultMapAdapter
