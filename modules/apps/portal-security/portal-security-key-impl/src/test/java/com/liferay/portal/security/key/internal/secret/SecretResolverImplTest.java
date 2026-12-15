@@ -1163,24 +1163,23 @@ public class SecretResolverImplTest {
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsSystem()
 		throws Exception {
 
-		String configurationPid = RandomTestUtil.randomString();
 		String key = RandomTestUtil.randomString();
+		String settingsId = RandomTestUtil.randomString();
 
 		SecretContext secretContext = SecretContextFactory.fromSettings(
-			key, new SystemSettingsLocator(configurationPid));
+			key, new SystemSettingsLocator(settingsId));
 
 		long companyId = RandomTestUtil.randomLong();
 
 		_assertResolveFails(
 			companyId,
 			StringBundler.concat(
-				"config/", configurationPid, "/company/", companyId,
-				StringPool.SLASH, key),
+				"config/", settingsId, "/company/", companyId, StringPool.SLASH,
+				key),
 			secretContext);
 		_assertResolve(
 			companyId,
-			StringBundler.concat(
-				"config/", configurationPid, "/system/0/", key),
+			StringBundler.concat("config/", settingsId, "/system/0/", key),
 			CompanyConstants.SYSTEM, secretContext);
 	}
 
