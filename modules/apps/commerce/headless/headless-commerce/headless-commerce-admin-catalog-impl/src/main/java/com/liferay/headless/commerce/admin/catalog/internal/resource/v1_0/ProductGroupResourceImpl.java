@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -208,6 +209,16 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 				LanguageUtils.getLocalizedMap(productGroup.getDescription()),
 				_serviceContextHelper.getServiceContext());
 
+		// Expando
+
+		Map<String, ?> customFields = productGroup.getCustomFields();
+
+		if (MapUtil.isNotEmpty(customFields)) {
+			ExpandoUtil.updateExpando(
+				contextCompany.getCompanyId(), CommercePricingClass.class,
+				commercePricingClass.getPrimaryKey(), customFields);
+		}
+
 		// Update nested resources
 
 		return _updateNestedResources(productGroup, commercePricingClass);
@@ -281,7 +292,7 @@ public class ProductGroupResourceImpl extends BaseProductGroupResourceImpl {
 
 		Map<String, ?> customFields = productGroup.getCustomFields();
 
-		if ((customFields != null) && !customFields.isEmpty()) {
+		if (MapUtil.isNotEmpty(customFields)) {
 			ExpandoUtil.updateExpando(
 				contextCompany.getCompanyId(), CommercePricingClass.class,
 				commercePricingClass.getPrimaryKey(), customFields);
