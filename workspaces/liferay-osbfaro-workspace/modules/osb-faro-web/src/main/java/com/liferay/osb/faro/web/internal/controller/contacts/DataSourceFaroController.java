@@ -1049,7 +1049,7 @@ public class DataSourceFaroController extends BaseFaroController {
 
 		return TransformUtil.transform(
 			_contactsCSVHelper.getDataSourceFields(
-				fileVersionId, fieldName, count, true),
+				groupId, fileVersionId, fieldName, count, true),
 			dataSourceField -> {
 				if (Validator.isNotNull(fieldName) &&
 					!StringUtil.equals(dataSourceField.getName(), fieldName)) {
