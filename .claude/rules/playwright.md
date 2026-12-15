@@ -142,3 +142,30 @@ const test = mergeTests(
 ```
 
 Declare every flag the test needs this way, and set every widget configuration it depends on, such as an Asset Publisher's selection style, instead of relying on the defaults of the bundle it was written on. A local bundle often has extra flags in `portal-ext.properties` and data from earlier runs, so a spec that passes there can still fail in CI. Run each new spec once against a fresh database with only the default flags before sending it for review.
+
+## Running Locally
+
+CI prepares the portal for each Playwright project before running it, so a spec that passes in CI can fail locally only because the local bundle lacks what CI deployed: it times out waiting for a sample portlet, misses a client extension, or sees a different page size or a disabled feature. Before running a project locally, or blaming a change for its failures, give the bundle what CI gives it.
+
+What CI does is declared in the `env` directory of the project (`tests/<component>/<variant>/env`) and in the parent `env` directory of `modules/test/playwright`, which applies to every project. When the project has an `env/set_up.sh`, CI runs it instead of the default steps below, so read it. Otherwise, `default_set_up` in `env/common.sh` handles these files, the parent's first:
+
+- `portal-ext.properties`: properties CI appends to the bundle's `portal-ext.properties`, such as feature flags and the delta values of search containers. Restart the portal after adding them.
+- `osgi-modules.list`: modules to deploy, one directory name per line, such as sample portlets (`*-sample-web`) and demo data (`users-admin-demo`). The parent list applies to every project. Deploy each one with `<gradlew> deploy` from its directory.
+- `client-extensions.list`: client extensions from `workspaces/liferay-sample-workspace`. Deploy each one from that workspace with `./gradlew :client-extensions:<name>:deploy -Pliferay.workspace.home.dir=<bundles>`.
+- `deploy` and `osgi/configs`: files CI copies into the bundle's `deploy` and `osgi/configs` directories.
+
+`yarn local:setup <component>/<variant>` and `yarn local:teardown <component>/<variant>` automate part of this: they handle the properties, both lists and the `deploy` directory, but not `osgi/configs` or a project's own `set_up.sh`. Both also rewrite the bundle's `portal-ext.properties`, so back it up first.
+
+A developer's bundle also carries state from earlier work that CI's does not, and any of it can break specs that pass in CI: properties such as `search.container.page.default.delta`, OSGi configurations, data that earlier runs left behind (such as extra entries of a sample object, which changes what later runs count), and the locale of the portal's JVM, which sets the language of server-rendered names such as the language names in translation menus. Since telling which of it matters for a spec is hard, run specs against the state CI sets up, and leave the bundle as it was found:
+
+1. Back up the bundle's `portal-ext.properties` and `osgi/configs`.
+
+1. Replace `portal-ext.properties` with only the properties CI sets: the parent `env/portal-ext.properties` followed by the project's own. Copy the project's `env/osgi/configs` in, and deploy what its lists name.
+
+1. Start Tomcat with an English locale (`LANG=en_US.UTF-8`), as CI runs it.
+
+1. After the run, restore the backed up files, undeploy what the setup deployed, and restart Tomcat if it was running before.
+
+This does not clean the database. When a spec counts or lists entries, check for leftovers from earlier runs, or run it on a bundle with a fresh database. A feature flag set in `portal-ext.properties` only applies to companies created afterwards, because existing companies keep the value stored when they were created, so enable it for an existing company through the UI or the API.
+
+When a local failure might still come from the environment, run the same spec on `master` with the same bundle. A spec that also fails there is not caused by the change.
