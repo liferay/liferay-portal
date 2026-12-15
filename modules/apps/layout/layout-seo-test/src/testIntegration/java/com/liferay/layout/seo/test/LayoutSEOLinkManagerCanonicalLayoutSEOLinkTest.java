@@ -310,10 +310,6 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 		_pushServiceContext(themeDisplay, url);
 
-		String customAssetDisplayPageFriendlyURL =
-			FriendlyURLResolverConstants.URL_SEPARATOR_X_CUSTOM_ASSET +
-				layout.getFriendlyURL(LocaleUtil.US);
-
 		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				List<LayoutSEOLink> layoutSEOLinks =
@@ -321,6 +317,10 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 						layout, LocaleUtil.US, url,
 						new HashSet<>(
 							Arrays.asList(LocaleUtil.SPAIN, LocaleUtil.US)));
+
+				String customAssetDisplayPageFriendlyURL =
+					FriendlyURLResolverConstants.URL_SEPARATOR_X_CUSTOM_ASSET +
+						layout.getFriendlyURL(LocaleUtil.US);
 
 				for (LayoutSEOLink layoutSEOLink : layoutSEOLinks) {
 					String href = layoutSEOLink.getHref();
@@ -440,13 +440,8 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			_companyLocalService.getCompany(_group.getCompanyId()), _group,
 			layout);
 
-		themeDisplay.setPortalURL(
-			"http://localhost:" + PortalUtil.getPortalServerPort(false));
-
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
-
-		mockHttpServletRequest.setAttribute(WebKeys.LAYOUT, layout);
 
 		LayoutDisplayPageObjectProvider<JournalArticle>
 			layoutDisplayPageObjectProvider =
@@ -460,10 +455,13 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			LayoutDisplayPageWebKeys.LAYOUT_DISPLAY_PAGE_OBJECT_PROVIDER,
 			layoutDisplayPageObjectProvider);
 
-		themeDisplay.setRequest(mockHttpServletRequest);
-
+		mockHttpServletRequest.setAttribute(WebKeys.LAYOUT, layout);
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		themeDisplay.setPortalURL(
+			"http://localhost:" + PortalUtil.getPortalServerPort(false));
+		themeDisplay.setRequest(mockHttpServletRequest);
 
 		return themeDisplay;
 	}
