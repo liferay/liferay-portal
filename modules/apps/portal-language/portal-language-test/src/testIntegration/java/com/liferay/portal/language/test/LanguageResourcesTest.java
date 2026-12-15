@@ -85,7 +85,7 @@ public class LanguageResourcesTest {
 		// Unsupported locale
 
 		Assert.assertEquals(
-			"Year", _language.get(new Locale("ps", "AF"), "year", null));
+			"Year", _language.get(Locale.of("ps", "AF"), "year", null));
 	}
 
 	@Test

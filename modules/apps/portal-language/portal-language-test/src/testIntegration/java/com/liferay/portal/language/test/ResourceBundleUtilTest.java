@@ -111,6 +111,6 @@ public class ResourceBundleUtilTest {
 			});
 	}
 
-	private static final Locale _UNSUPPORTED_LOCALE = new Locale("en", "GB");
+	private static final Locale _UNSUPPORTED_LOCALE = Locale.of("en", "GB");
 
 }

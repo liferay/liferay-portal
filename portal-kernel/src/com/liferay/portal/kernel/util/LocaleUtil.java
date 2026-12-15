@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class LocaleUtil {
 
-	public static final Locale BRAZIL = new Locale("pt", "BR");
+	public static final Locale BRAZIL = Locale.of("pt", "BR");
 
 	public static final Locale CANADA = Locale.CANADA;
 
@@ -47,7 +47,7 @@ public class LocaleUtil {
 
 	public static final Locale GERMANY = Locale.GERMANY;
 
-	public static final Locale HUNGARY = new Locale("hu", "HU");
+	public static final Locale HUNGARY = Locale.of("hu", "HU");
 
 	public static final Locale ITALIAN = Locale.ITALIAN;
 
@@ -61,9 +61,9 @@ public class LocaleUtil {
 
 	public static final Locale KOREAN = Locale.KOREAN;
 
-	public static final Locale NETHERLANDS = new Locale("nl", "NL");
+	public static final Locale NETHERLANDS = Locale.of("nl", "NL");
 
-	public static final Locale PORTUGAL = new Locale("pt", "PT");
+	public static final Locale PORTUGAL = Locale.of("pt", "PT");
 
 	public static final Locale PRC = Locale.PRC;
 
@@ -71,7 +71,7 @@ public class LocaleUtil {
 
 	public static final Locale SIMPLIFIED_CHINESE = Locale.SIMPLIFIED_CHINESE;
 
-	public static final Locale SPAIN = new Locale("es", "ES");
+	public static final Locale SPAIN = Locale.of("es", "ES");
 
 	public static final Locale TAIWAN = Locale.TAIWAN;
 
@@ -252,19 +252,19 @@ public class LocaleUtil {
 		if (Validator.isNotNull(userLanguage) &&
 			Validator.isNull(userCountry) && Validator.isNull(userVariant)) {
 
-			_locale = new Locale(userLanguage);
+			_locale = Locale.of(userLanguage);
 		}
 		else if (Validator.isNotNull(userLanguage) &&
 				 Validator.isNotNull(userCountry) &&
 				 Validator.isNull(userVariant)) {
 
-			_locale = new Locale(userLanguage, userCountry);
+			_locale = Locale.of(userLanguage, userCountry);
 		}
 		else if (Validator.isNotNull(userLanguage) &&
 				 Validator.isNotNull(userCountry) &&
 				 Validator.isNotNull(userVariant)) {
 
-			_locale = new Locale(userLanguage, userCountry, userVariant);
+			_locale = Locale.of(userLanguage, userCountry, userVariant);
 		}
 
 		LocaleThreadLocal.setDefaultLocale(_locale);
@@ -549,7 +549,7 @@ public class LocaleUtil {
 			languageId, CharPool.UNDERLINE);
 
 		if (languageIdParts.length < 2) {
-			locale = new Locale(languageId);
+			locale = Locale.of(languageId);
 		}
 		else {
 			String languageCode = languageIdParts[0];
@@ -562,10 +562,10 @@ public class LocaleUtil {
 			}
 
 			if (Validator.isNotNull(variant)) {
-				locale = new Locale(languageCode, countryCode, variant);
+				locale = Locale.of(languageCode, countryCode, variant);
 			}
 			else {
-				locale = new Locale(languageCode, countryCode);
+				locale = Locale.of(languageCode, countryCode);
 			}
 		}
 
@@ -638,7 +638,7 @@ public class LocaleUtil {
 	private static final Map<Locale, String> _jsons = new ConcurrentHashMap<>();
 	private static final Map<Locale, String> _languageIds =
 		new ConcurrentHashMap<>();
-	private static Locale _locale = new Locale("en", "US");
+	private static Locale _locale = Locale.of("en", "US");
 	private static final Map<String, Locale> _locales =
 		new ConcurrentHashMap<>();
 

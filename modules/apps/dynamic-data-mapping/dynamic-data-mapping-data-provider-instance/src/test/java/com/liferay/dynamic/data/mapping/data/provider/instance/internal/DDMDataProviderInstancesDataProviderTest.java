@@ -166,7 +166,7 @@ public class DDMDataProviderInstancesDataProviderTest {
 			DDMDataProviderInstanceLocalService.class);
 	private static DDMDataProviderInstancesDataProvider
 		_ddmDataProviderInstancesDataProvider;
-	private static final Locale _locale = new Locale("pt", "BR");
+	private static final Locale _locale = Locale.of("pt", "BR");
 	private static final Portal _portal = Mockito.mock(Portal.class);
 
 }

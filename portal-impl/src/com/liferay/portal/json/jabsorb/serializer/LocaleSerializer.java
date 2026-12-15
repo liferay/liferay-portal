@@ -163,15 +163,15 @@ public class LocaleSerializer extends AbstractSerializer {
 		if (Validator.isNotNull(country) && Validator.isNotNull(language) &&
 			Validator.isNotNull(variant)) {
 
-			locale = new Locale(language, country, variant);
+			locale = Locale.of(language, country, variant);
 		}
 		else if (Validator.isNotNull(country) &&
 				 Validator.isNotNull(language)) {
 
-			locale = new Locale(language, country);
+			locale = Locale.of(language, country);
 		}
 		else {
-			locale = new Locale(language);
+			locale = Locale.of(language);
 		}
 
 		serializerState.setSerialized(object, locale);

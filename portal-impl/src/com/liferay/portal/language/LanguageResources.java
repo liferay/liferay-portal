@@ -189,7 +189,7 @@ public class LanguageResources {
 		String variant = locale.getVariant();
 
 		if (variant.length() > 0) {
-			return new Locale(locale.getLanguage(), locale.getCountry());
+			return Locale.of(locale.getLanguage(), locale.getCountry());
 		}
 
 		String country = locale.getCountry();
@@ -205,7 +205,7 @@ public class LanguageResources {
 			if ((priorityLocale != null) && !locale.equals(priorityLocale) &&
 				(variant.length() <= 0)) {
 
-				return new Locale(
+				return Locale.of(
 					priorityLocale.getLanguage(), priorityLocale.getCountry());
 			}
 
@@ -221,7 +221,7 @@ public class LanguageResources {
 		return null;
 	}
 
-	private static final Locale _blankLocale = new Locale(StringPool.BLANK);
+	private static final Locale _blankLocale = Locale.of(StringPool.BLANK);
 	private static final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
 	private static final Snapshot<LanguageOverrideProvider>

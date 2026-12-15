@@ -3070,7 +3070,7 @@ public class ObjectEntryLocalServiceTest {
 
 		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales(
 			TestPropsValues.getCompanyId());
-		Locale caLocale = new Locale("ca", "ES", "VALENCIA");
+		Locale caLocale = Locale.of("ca", "ES", "VALENCIA");
 		Locale defaultLocale = LocaleUtil.getDefault();
 
 		CompanyTestUtil.resetCompanyLocales(

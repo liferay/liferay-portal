@@ -359,7 +359,7 @@ public class I18nServletTest extends I18nServlet {
 
 	@Test
 	public void testSendRedirectWithLegacyLanguageCode() throws Exception {
-		Locale hebrewLocale = new Locale("iw", "IL");
+		Locale hebrewLocale = Locale.of("iw", "IL");
 
 		Set<Locale> availableLocales = _language.getAvailableLocales();
 		Locale defaultLocale = LocaleUtil.getDefault();

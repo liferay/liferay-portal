@@ -149,6 +149,6 @@ public class DateRangeFactoryUtilTest {
 		2018, Calendar.MAY, 15, 23, 59, 59);
 	private Locale _defaultLocale;
 	private final List<Locale> _locales = List.of(
-		LocaleUtil.US, new Locale("ar", "SA"));
+		LocaleUtil.US, Locale.of("ar", "SA"));
 
 }

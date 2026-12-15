@@ -61,7 +61,7 @@ public class PLOEntryLanguageIdUpgradeProcessTest {
 			ploEntry1.getPloEntryId());
 
 		Assert.assertEquals(
-			LocaleUtil.toLanguageId(new Locale("iw", "IL")),
+			LocaleUtil.toLanguageId(Locale.of("iw", "IL")),
 			ploEntry1.getLanguageId());
 
 		Assert.assertNull(

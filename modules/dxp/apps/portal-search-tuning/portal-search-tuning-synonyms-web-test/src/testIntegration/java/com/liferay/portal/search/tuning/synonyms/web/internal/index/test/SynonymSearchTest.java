@@ -233,13 +233,13 @@ public class SynonymSearchTest {
 			expectedCount);
 	}
 
-	private static final Locale _ARABIC_LOCALE = new Locale("ar", "SA");
+	private static final Locale _ARABIC_LOCALE = Locale.of("ar", "SA");
 
-	private static final Locale _CATALAN_LOCALE = new Locale("ca", "ES");
+	private static final Locale _CATALAN_LOCALE = Locale.of("ca", "ES");
 
-	private static final Locale _FINNISH_LOCALE = new Locale("fi", "FI");
+	private static final Locale _FINNISH_LOCALE = Locale.of("fi", "FI");
 
-	private static final Locale _SWEDISH_LOCALE = new Locale("sv", "SE");
+	private static final Locale _SWEDISH_LOCALE = Locale.of("sv", "SE");
 
 	private static Long _companyId;
 

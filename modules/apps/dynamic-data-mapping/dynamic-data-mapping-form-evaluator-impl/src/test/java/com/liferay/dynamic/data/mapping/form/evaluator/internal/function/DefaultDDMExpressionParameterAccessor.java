@@ -91,7 +91,7 @@ public class DefaultDDMExpressionParameterAccessor
 	private Supplier<String> _getGooglePlacesAPIKeySupplier =
 		() -> StringPool.BLANK;
 	private Supplier<Long> _getGroupIdSupplier = () -> 0L;
-	private Supplier<Locale> _getLocaleSupplier = () -> new Locale("pt", "BR");
+	private Supplier<Locale> _getLocaleSupplier = () -> Locale.of("pt", "BR");
 	private final Supplier<JSONArray> _getObjectFieldsJSONArraySupplier =
 		JSONFactoryUtil::createJSONArray;
 	private Supplier<Map<String, Object>> _getObjectFieldsOldValuesSupplier =

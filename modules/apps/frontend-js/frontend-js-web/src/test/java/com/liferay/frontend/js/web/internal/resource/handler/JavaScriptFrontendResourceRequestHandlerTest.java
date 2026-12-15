@@ -99,7 +99,7 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 		_localeUtilMockedStatic.when(
 			() -> LocaleUtil.fromLanguageId(Mockito.anyString())
 		).thenAnswer(
-			(Answer<Locale>)invocationOnMock -> new Locale(
+			(Answer<Locale>)invocationOnMock -> Locale.of(
 				invocationOnMock.getArgument(0))
 		);
 	}
@@ -285,7 +285,7 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 
 		Mockito.when(
 			language.process(
-				Mockito.any(), Mockito.eq(new Locale(_LANGUAGE_ID)),
+				Mockito.any(), Mockito.eq(Locale.of(_LANGUAGE_ID)),
 				Mockito.eq(_TRANSLATABLE_JS_CONTENT))
 		).thenReturn(
 			_TRANSLATED_JS_CONTENT

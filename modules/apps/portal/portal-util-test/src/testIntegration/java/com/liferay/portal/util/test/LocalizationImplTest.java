@@ -162,7 +162,7 @@ public class LocalizationImplTest {
 		@SuppressWarnings("unchecked")
 		Map<String, String> fieldMap1 = (Map<String, String>)field.get(object1);
 
-		Object object2 = method.invoke(null, new Locale("es"));
+		Object object2 = method.invoke(null, Locale.of("es"));
 
 		@SuppressWarnings("unchecked")
 		Map<String, String> fieldMap2 = (Map<String, String>)field.get(object2);

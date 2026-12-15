@@ -104,7 +104,7 @@ public class DDMFormInstanceRecordExporterImplTest {
 		OrderByComparator<DDMFormInstanceRecord> orderByComparator =
 			Mockito.mock(OrderByComparator.class);
 
-		Locale locale = new Locale("pt", "BR");
+		Locale locale = Locale.of("pt", "BR");
 
 		DDMFormInstanceRecordExporterRequest
 			ddmFormInstanceRecordExporterRequest = builder.withStatus(
@@ -264,7 +264,7 @@ public class DDMFormInstanceRecordExporterImplTest {
 		DDMFormInstanceRecordExporterImpl ddmFormInstanceRecordExporterImpl =
 			Mockito.mock(DDMFormInstanceRecordExporterImpl.class);
 
-		Locale locale = new Locale("pt", "BR");
+		Locale locale = Locale.of("pt", "BR");
 
 		List<DDMFormInstanceRecord> ddmFormInstanceRecords = new ArrayList<>();
 
@@ -424,7 +424,7 @@ public class DDMFormInstanceRecordExporterImplTest {
 		ReflectionTestUtil.setFieldValue(
 			ddmFormInstanceRecordExporterImpl, "_language", _language);
 
-		Locale locale = new Locale("pt", "BR");
+		Locale locale = Locale.of("pt", "BR");
 
 		Mockito.when(
 			_language.get(locale, "status")
@@ -593,7 +593,7 @@ public class DDMFormInstanceRecordExporterImplTest {
 		ReflectionTestUtil.setFieldValue(
 			ddmFormInstanceRecordExporterImpl, "_language", _language);
 
-		Locale locale = new Locale("pt", "BR");
+		Locale locale = Locale.of("pt", "BR");
 
 		Mockito.when(
 			_language.get(locale, "approved")

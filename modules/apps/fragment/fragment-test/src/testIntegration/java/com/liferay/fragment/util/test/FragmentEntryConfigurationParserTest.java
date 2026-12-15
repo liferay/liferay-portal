@@ -301,7 +301,7 @@ public class FragmentEntryConfigurationParserTest {
 
 		return ResourceBundleUtil.getBundle(
 			pkg.getName() + ".dependencies.content.Language",
-			new Locale(language), clazz);
+			Locale.of(language), clazz);
 	}
 
 	private JSONObject _readJSONObject(String fileName) throws Exception {

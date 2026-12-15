@@ -257,7 +257,7 @@ public class FriendlyURLEntryLocalServiceTest {
 				HashMapBuilder.put(
 					_language.getLanguageId(LocaleUtil.US), "url-title-en"
 				).put(
-					_language.getLanguageId(new Locale("es", "ES")),
+					_language.getLanguageId(Locale.of("es", "ES")),
 					"url-title-es"
 				).build(),
 				serviceContext);
@@ -269,7 +269,7 @@ public class FriendlyURLEntryLocalServiceTest {
 		Assert.assertEquals(
 			"cat1-es/cat2-es/url-title-es",
 			friendlyURLEntry.getCategorizedUrlTitle(
-				_language.getLanguageId(new Locale("es", "ES"))));
+				_language.getLanguageId(Locale.of("es", "ES"))));
 	}
 
 	@Test(expected = FriendlyURLCategoryException.class)
@@ -362,7 +362,7 @@ public class FriendlyURLEntryLocalServiceTest {
 		Assert.assertEquals(
 			"cat1-es/cat2-es/url-title-en",
 			friendlyURLEntry.getCategorizedUrlTitle(
-				_language.getLanguageId(new Locale("es", "ES"))));
+				_language.getLanguageId(Locale.of("es", "ES"))));
 	}
 
 	@Test
@@ -1128,7 +1128,7 @@ public class FriendlyURLEntryLocalServiceTest {
 			HashMapBuilder.put(
 				LocaleUtil.US, "cat1-en"
 			).put(
-				new Locale("es", "ES"), "cat1-es"
+				Locale.of("es", "ES"), "cat1-es"
 			).build(),
 			new HashMap<>(), assetVocabulary.getVocabularyId(), false, null,
 			serviceContext);
@@ -1137,7 +1137,7 @@ public class FriendlyURLEntryLocalServiceTest {
 			HashMapBuilder.put(
 				LocaleUtil.US, "cat2-en"
 			).put(
-				new Locale("es", "ES"), "cat2-es"
+				Locale.of("es", "ES"), "cat2-es"
 			).build(),
 			new HashMap<>(), assetVocabulary.getVocabularyId(), false, null,
 			serviceContext);

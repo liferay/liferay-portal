@@ -207,7 +207,7 @@ public class WorkflowDefinitionsDataProviderTest {
 	private static final MockedStatic<FrameworkUtil>
 		_frameworkUtilMockedStatic = Mockito.mockStatic(FrameworkUtil.class);
 	private static final Language _language = Mockito.mock(Language.class);
-	private static final Locale _locale = new Locale("en", "US");
+	private static final Locale _locale = Locale.of("en", "US");
 	private static final WorkflowDefinitionManager _workflowDefinitionManager =
 		Mockito.mock(WorkflowDefinitionManager.class);
 	private static ServiceRegistration<WorkflowDefinitionManager>

@@ -71,8 +71,8 @@ public class AcceptLanguageContextProviderTest {
 		CompanyTestUtil.resetCompanyLocales(
 			_company.getCompanyId(),
 			Arrays.asList(
-				LocaleUtil.BRAZIL, new Locale("ca", "ES", "VALENCIA"),
-				LocaleUtil.GERMAN, LocaleUtil.JAPAN, new Locale("sr_RS_latin"),
+				LocaleUtil.BRAZIL, Locale.of("ca", "ES", "VALENCIA"),
+				LocaleUtil.GERMAN, LocaleUtil.JAPAN, Locale.of("sr_RS_latin"),
 				LocaleUtil.TAIWAN),
 			LocaleUtil.TAIWAN);
 
@@ -131,7 +131,7 @@ public class AcceptLanguageContextProviderTest {
 
 		// One locale with variant
 
-		Locale caLocale = new Locale("ca", "ES", "VALENCIA");
+		Locale caLocale = Locale.of("ca", "ES", "VALENCIA");
 
 		AcceptLanguage acceptLanguage = _contextProvider.createContext(
 			new MockMessage(
@@ -140,7 +140,7 @@ public class AcceptLanguageContextProviderTest {
 
 		Assert.assertEquals(caLocale, acceptLanguage.getPreferredLocale());
 
-		Locale srLocale = new Locale("sr", "RS", "latin");
+		Locale srLocale = Locale.of("sr", "RS", "latin");
 
 		acceptLanguage = _contextProvider.createContext(
 			new MockMessage(
@@ -154,7 +154,7 @@ public class AcceptLanguageContextProviderTest {
 		acceptLanguage = _contextProvider.createContext(
 			new MockMessage(
 				new AcceptLanguageMockHttpServletRequest(
-					method, user, new Locale("pt", ""))));
+					method, user, Locale.of("pt", ""))));
 
 		Assert.assertEquals(
 			LocaleUtil.BRAZIL, acceptLanguage.getPreferredLocale());

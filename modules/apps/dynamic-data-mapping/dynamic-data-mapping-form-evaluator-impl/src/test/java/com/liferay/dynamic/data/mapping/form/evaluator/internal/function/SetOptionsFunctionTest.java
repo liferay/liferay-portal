@@ -47,7 +47,7 @@ public class SetOptionsFunctionTest {
 	@Test
 	public void testApply() {
 		Mockito.when(
-			_language.getLanguageId(new Locale("pt", "BR"))
+			_language.getLanguageId(Locale.of("pt", "BR"))
 		).thenReturn(
 			"pt_BR"
 		);
@@ -115,7 +115,7 @@ public class SetOptionsFunctionTest {
 	@Test
 	public void testInvalidJSON() {
 		Mockito.when(
-			_language.getLanguageId(new Locale("pt", "BR"))
+			_language.getLanguageId(Locale.of("pt", "BR"))
 		).thenReturn(
 			"pt_BR"
 		);

@@ -79,9 +79,9 @@ public class DateDDMFormFieldValueRendererTest {
 			).put(
 				LocaleUtil.BRAZIL, "25/01/2015"
 			).put(
-				new Locale("ca", "ES"), "25/01/2015"
+				Locale.of("ca", "ES"), "25/01/2015"
 			).put(
-				new Locale("fi", "FI"), "25.01.2015"
+				Locale.of("fi", "FI"), "25.01.2015"
 			).put(
 				LocaleUtil.FRANCE, "25/01/2015"
 			).put(
@@ -97,7 +97,7 @@ public class DateDDMFormFieldValueRendererTest {
 			).put(
 				LocaleUtil.SPAIN, "25/01/2015"
 			).put(
-				new Locale("sv", "SE"), "2015-01-25"
+				Locale.of("sv", "SE"), "2015-01-25"
 			).put(
 				LocaleUtil.US, "01/25/2015"
 			).build(),
@@ -116,9 +116,9 @@ public class DateDDMFormFieldValueRendererTest {
 			).put(
 				LocaleUtil.BRAZIL, "25/01/2015 01:00"
 			).put(
-				new Locale("ca", "ES"), "25/01/2015 01:00"
+				Locale.of("ca", "ES"), "25/01/2015 01:00"
 			).put(
-				new Locale("fi", "FI"), "25.01.2015 01.00"
+				Locale.of("fi", "FI"), "25.01.2015 01.00"
 			).put(
 				LocaleUtil.FRANCE, "25/01/2015 01:00"
 			).put(
@@ -134,7 +134,7 @@ public class DateDDMFormFieldValueRendererTest {
 			).put(
 				LocaleUtil.SPAIN, "25/01/2015, 01:00"
 			).put(
-				new Locale("sv", "SE"), "2015-01-25 01:00"
+				Locale.of("sv", "SE"), "2015-01-25 01:00"
 			).put(
 				LocaleUtil.US, "01/25/2015, 01:00\u202FAM"
 			).build(),
@@ -196,9 +196,9 @@ public class DateDDMFormFieldValueRendererTest {
 		).put(
 			LocaleUtil.BRAZIL, expectedValue
 		).put(
-			new Locale("ca", "ES"), expectedValue
+			Locale.of("ca", "ES"), expectedValue
 		).put(
-			new Locale("fi", "FI"), expectedValue
+			Locale.of("fi", "FI"), expectedValue
 		).put(
 			LocaleUtil.FRANCE, expectedValue
 		).put(
@@ -214,7 +214,7 @@ public class DateDDMFormFieldValueRendererTest {
 		).put(
 			LocaleUtil.SPAIN, expectedValue
 		).put(
-			new Locale("sv", "SE"), expectedValue
+			Locale.of("sv", "SE"), expectedValue
 		).put(
 			LocaleUtil.US, expectedValue
 		).build();

@@ -254,7 +254,7 @@ public class I18nFilterTest {
 		Assert.assertEquals(
 			LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
 			_getPrependI18nLanguageId(
-				3, null, null, null, null, new Locale("es")));
+				3, null, null, null, null, Locale.of("es")));
 	}
 
 	@Test

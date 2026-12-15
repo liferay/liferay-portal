@@ -49,7 +49,7 @@ public class DateParameterUtilTest {
 		Locale locale = LocaleUtil.getDefault();
 
 		try {
-			_setDefaultLocale(new Locale("ar", "SA"));
+			_setDefaultLocale(Locale.of("ar", "SA"));
 
 			_testGetLocalDate();
 		}

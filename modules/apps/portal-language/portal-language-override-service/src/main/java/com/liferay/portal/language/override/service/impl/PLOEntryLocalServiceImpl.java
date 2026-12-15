@@ -423,10 +423,10 @@ public class PLOEntryLocalServiceImpl extends PLOEntryLocalServiceBaseImpl {
 		Locale locale = null;
 
 		if (parts.length == 3) {
-			locale = new Locale(parts[0], parts[1], parts[2]);
+			locale = Locale.of(parts[0], parts[1], parts[2]);
 		}
 		else {
-			locale = new Locale(parts[0], parts[1]);
+			locale = Locale.of(parts[0], parts[1]);
 		}
 
 		return locale.toString();

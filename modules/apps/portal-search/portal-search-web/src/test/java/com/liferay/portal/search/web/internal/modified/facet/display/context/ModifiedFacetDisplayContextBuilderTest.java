@@ -178,7 +178,7 @@ public class ModifiedFacetDisplayContextBuilderTest
 		modifiedFacetDisplayContextBuilder.setCurrentURL(
 			"/?modifiedFrom=2018-01-01&modifiedTo=2018-01-31");
 
-		for (Locale locale : List.of(LocaleUtil.US, new Locale("ar", "SA"))) {
+		for (Locale locale : List.of(LocaleUtil.US, Locale.of("ar", "SA"))) {
 			LocaleThreadLocal.setDefaultLocale(locale);
 
 			ModifiedFacetDisplayContext modifiedFacetDisplayContext =

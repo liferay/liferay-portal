@@ -207,7 +207,7 @@ public class ObjectFieldBusinessTypeTest {
 
 		Locale locale = LocaleThreadLocal.getThemeDisplayLocale();
 
-		LocaleThreadLocal.setThemeDisplayLocale(new Locale("es", "ES"));
+		LocaleThreadLocal.setThemeDisplayLocale(Locale.of("es", "ES"));
 
 		try {
 			Assert.assertEquals(

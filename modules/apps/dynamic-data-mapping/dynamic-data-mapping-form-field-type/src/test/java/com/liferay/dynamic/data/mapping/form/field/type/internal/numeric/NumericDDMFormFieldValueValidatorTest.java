@@ -59,7 +59,7 @@ public class NumericDDMFormFieldValueValidatorTest {
 		DDMFormField ddmFormField = DDMFormTestUtil.createDDMFormField(
 			"double", "double", "numeric", "double", true, false, false);
 
-		Locale locale = new Locale("eu", "ES");
+		Locale locale = Locale.of("eu", "ES");
 
 		LocalizedValue localizedValue = new LocalizedValue(locale);
 

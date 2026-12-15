@@ -90,7 +90,7 @@ public class CountrySearchKeywords {
 	}
 
 	private String _getCountryName(String countryCode, Locale locale) {
-		Locale countryLocale = new Locale("", countryCode);
+		Locale countryLocale = Locale.of("", countryCode);
 
 		return countryLocale.getDisplayCountry(locale);
 	}

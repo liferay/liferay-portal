@@ -65,7 +65,7 @@ public abstract class BaseMultiLanguageSortTestCase
 	@Test
 	public void testPolish() {
 		testLocaleSort(
-			new Locale("pl", "PL"),
+			Locale.of("pl", "PL"),
 			new String[] {"f", "ć", "ź", "d", "ł", "ś", "b"},
 			"[b, ć, d, f, ł, ś, ź]");
 	}

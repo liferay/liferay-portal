@@ -157,7 +157,7 @@ public class DynamicDataMappingUpgradeProcessTest {
 	}
 
 	private Set<Locale> _getAvailableLocales() {
-		Locale locale = new Locale("pt-BR");
+		Locale locale = Locale.of("pt-BR");
 
 		Set<Locale> locales = new HashSet<>();
 

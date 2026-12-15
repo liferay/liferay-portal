@@ -36,7 +36,7 @@ public class NumericDDMFormFieldUtilTest {
 		throws Exception {
 
 		DecimalFormat decimalFormat = NumericDDMFormFieldUtil.getDecimalFormat(
-			new Locale("ar", "SA"));
+			Locale.of("ar", "SA"));
 
 		Assert.assertEquals("1٫2345678", decimalFormat.format(1.2345678));
 		Assert.assertEquals(

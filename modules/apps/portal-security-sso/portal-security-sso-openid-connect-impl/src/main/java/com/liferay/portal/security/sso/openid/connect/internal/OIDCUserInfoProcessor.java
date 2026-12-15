@@ -558,7 +558,7 @@ public class OIDCUserInfoProcessor {
 			"languageId", userMapperJSONObject, userInfoJSONObject);
 
 		if (Validator.isNotNull(languageId)) {
-			return new Locale(languageId);
+			return Locale.of(languageId);
 		}
 
 		Company company = _companyLocalService.getCompany(companyId);

@@ -492,7 +492,7 @@ public class HookHotDeployListener
 		int y = languagePropertiesLocation.indexOf(".properties");
 
 		if ((x == -1) && (y != -1)) {
-			return new Locale(StringPool.BLANK);
+			return Locale.of(StringPool.BLANK);
 		}
 
 		Locale locale = null;
