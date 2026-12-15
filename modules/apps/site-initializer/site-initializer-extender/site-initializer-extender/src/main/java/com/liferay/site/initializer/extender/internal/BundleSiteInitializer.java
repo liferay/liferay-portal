@@ -2156,6 +2156,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 
 			if (group == null) {
 				depotEntry = _depotEntryLocalService.addDepotEntry(
+					serviceContext.getUserId(),
 					SiteInitializerUtil.toMap(
 						jsonObject.getString("name_i18n")),
 					SiteInitializerUtil.toMap(
