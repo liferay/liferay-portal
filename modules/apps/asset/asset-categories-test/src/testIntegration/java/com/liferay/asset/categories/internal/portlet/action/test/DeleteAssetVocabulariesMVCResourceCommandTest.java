@@ -7,18 +7,22 @@ package com.liferay.asset.categories.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.test.util.AssetTestUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.PortletServlet;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
@@ -63,7 +67,10 @@ public class DeleteAssetVocabulariesMVCResourceCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121511")
 	public void testServeResourceWithPermission() throws Exception {
+		_testServeResourceWithoutCSRFToken();
+
 		User user = UserTestUtil.addCompanyAdminUser(
 			_companyLocalService.getCompany(_group.getCompanyId()));
 
@@ -71,6 +78,10 @@ public class DeleteAssetVocabulariesMVCResourceCommandTest {
 			_getMockLiferayResourceRequest(), user);
 
 		Assert.assertTrue(jsonObject.getBoolean("success"));
+
+		Assert.assertNull(
+			_assetVocabularyLocalService.fetchAssetVocabulary(
+				_assetVocabulary.getVocabularyId()));
 	}
 
 	@Test
@@ -93,6 +104,8 @@ public class DeleteAssetVocabulariesMVCResourceCommandTest {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
+		mockHttpServletRequest.setParameter(
+			"p_auth", AuthTokenUtil.getToken(mockHttpServletRequest));
 		mockHttpServletRequest.setParameter(
 			"rowIds", String.valueOf(_assetVocabulary.getVocabularyId()));
 
@@ -130,7 +143,36 @@ public class DeleteAssetVocabulariesMVCResourceCommandTest {
 		}
 	}
 
+	private void _testServeResourceWithoutCSRFToken() throws Exception {
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			_getMockLiferayResourceRequest();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			(MockHttpServletRequest)mockLiferayResourceRequest.getAttribute(
+				PortletServlet.PORTLET_SERVLET_REQUEST);
+
+		mockHttpServletRequest.setParameter("p_auth", StringPool.BLANK);
+
+		User user = UserTestUtil.addCompanyAdminUser(
+			_companyLocalService.getCompany(_group.getCompanyId()));
+
+		JSONObject jsonObject = _serveResource(
+			mockLiferayResourceRequest, user);
+
+		Assert.assertEquals(
+			_language.get(
+				LocaleUtil.US, "one-or-more-entries-could-not-be-deleted"),
+			jsonObject.get("errorMessage"));
+
+		Assert.assertNotNull(
+			_assetVocabularyLocalService.fetchAssetVocabulary(
+				_assetVocabulary.getVocabularyId()));
+	}
+
 	private AssetVocabulary _assetVocabulary;
+
+	@Inject
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
