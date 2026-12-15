@@ -250,7 +250,7 @@ For `find_modules.sh`, cover:
 
 - Poshi and `portal-web/test`.
 
-For `record_run.sh`, build a fixture `CLAUDE_CONFIG_DIR` with a session file at `projects/<project>/<session>.jsonl` and, for each subagent, `<session>/subagents/agent-<id>.jsonl` beside an `agent-<id>.meta.json` that holds, below depth 1, `parentAgentId`. Give every request a unique `requestId` and print `pr-check run <id>` in a tool result, in the transcript of the runner, right after the assistant entry that holds its `tool_use`. Run it with `CLAUDE_CODE_SESSION_ID` set to the fixture session from a temporary repository whose `build/pr-check/run-id.txt` holds that ID, under `/bin/bash`, and confirm that the figures in `build/pr-check/run.json` match a hand sum for each of these cases:
+For `record_run.sh`, build a fixture `CLAUDE_CONFIG_DIR` with a session file at `projects/<project>/<session>.jsonl` and, for each subagent, `<session>/subagents/agent-<id>.jsonl` beside an `agent-<id>.meta.json` that holds `parentAgentId` when the subagent is below depth 1. Give every request a unique `requestId` and print `pr-check run <id>` in a tool result, in the transcript of the runner, right after the assistant entry that holds its `tool_use`. Run it with `CLAUDE_CODE_SESSION_ID` set to the fixture session from a temporary repository whose `build/pr-check/run-id.txt` holds that ID, under `/bin/bash`, and confirm that the figures in `build/pr-check/run.json` match a hand sum for each of these cases:
 
 - A top level session that runs pr-check twice counts only the second run, and only the subagents started after it.
 

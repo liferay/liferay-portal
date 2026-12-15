@@ -76,7 +76,7 @@ function _sum_subagent_tokens {
 
 	for agent_file in "${1%.jsonl}/subagents"/agent-*.jsonl
 	do
-		[ -f ${agent_file%.jsonl}.meta.json ] || continue
+		[ -f "${agent_file%.jsonl}.meta.json" ] || continue
 
 		[[ $(jq --raw-output '.parentAgentId // empty' "${agent_file%.jsonl}.meta.json") == ${runner_id} ]] || continue
 
