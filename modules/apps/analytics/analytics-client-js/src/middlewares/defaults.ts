@@ -6,6 +6,7 @@
 import meta from './meta';
 import openGraph from './opengraph';
 import resolution from './resolution';
+import sdk from './sdk';
 
-export {meta, openGraph, resolution};
-export default [meta, openGraph, resolution];
+export {meta, openGraph, resolution, sdk};
+export default [meta, openGraph, resolution, sdk];
