@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -61,7 +62,7 @@ public class
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	@TestInfo("LPD-120069")
+	@TestInfo({"LPD-120069", "LPD-121312"})
 	public void testProcessAction() throws Exception {
 		String apiLoginId = RandomTestUtil.randomString();
 
@@ -73,14 +74,27 @@ public class
 		CommerceChannel commerceChannel = CommerceTestUtil.addCommerceChannel(
 			group.getGroupId(), commerceCurrency.getCode());
 
+		String signatureKey = RandomTestUtil.randomString();
 		String transactionKey = RandomTestUtil.randomString();
 
 		_mvcActionCommand.processAction(
 			_getMockLiferayPortletActionRequest(
-				apiLoginId, commerceChannel, transactionKey),
+				apiLoginId, commerceChannel, signatureKey, transactionKey),
 			new MockLiferayPortletActionResponse());
 
-		_assertSettings(apiLoginId, commerceChannel, transactionKey);
+		_assertSettings(
+			apiLoginId, commerceChannel, signatureKey, transactionKey);
+
+		apiLoginId = RandomTestUtil.randomString();
+
+		_mvcActionCommand.processAction(
+			_getMockLiferayPortletActionRequest(
+				apiLoginId, commerceChannel, Portal.TEMP_OBFUSCATION_VALUE,
+				Portal.TEMP_OBFUSCATION_VALUE),
+			new MockLiferayPortletActionResponse());
+
+		_assertSettings(
+			apiLoginId, commerceChannel, signatureKey, transactionKey);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				UserTestUtil.addUser())) {
@@ -88,6 +102,7 @@ public class
 			_mvcActionCommand.processAction(
 				_getMockLiferayPortletActionRequest(
 					RandomTestUtil.randomString(), commerceChannel,
+					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString()),
 				new MockLiferayPortletActionResponse());
 
@@ -98,7 +113,8 @@ public class
 				portletException.getCause() instanceof PrincipalException);
 		}
 
-		_assertSettings(apiLoginId, commerceChannel, transactionKey);
+		_assertSettings(
+			apiLoginId, commerceChannel, signatureKey, transactionKey);
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -118,6 +134,7 @@ public class
 			_mvcActionCommand.processAction(
 				_getMockLiferayPortletActionRequest(
 					RandomTestUtil.randomString(), commerceChannel,
+					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString()),
 				new MockLiferayPortletActionResponse());
 
@@ -128,7 +145,8 @@ public class
 				portletException.getCause() instanceof PrincipalException);
 		}
 
-		_assertSettings(apiLoginId, commerceChannel, transactionKey);
+		_assertSettings(
+			apiLoginId, commerceChannel, signatureKey, transactionKey);
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			role.getCompanyId(), CommerceChannel.class.getName(),
@@ -138,6 +156,7 @@ public class
 			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
 
 		apiLoginId = RandomTestUtil.randomString();
+		signatureKey = RandomTestUtil.randomString();
 		transactionKey = RandomTestUtil.randomString();
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
@@ -145,16 +164,17 @@ public class
 
 			_mvcActionCommand.processAction(
 				_getMockLiferayPortletActionRequest(
-					apiLoginId, commerceChannel, transactionKey),
+					apiLoginId, commerceChannel, signatureKey, transactionKey),
 				new MockLiferayPortletActionResponse());
 		}
 
-		_assertSettings(apiLoginId, commerceChannel, transactionKey);
+		_assertSettings(
+			apiLoginId, commerceChannel, signatureKey, transactionKey);
 	}
 
 	private void _assertSettings(
 			String apiLoginId, CommerceChannel commerceChannel,
-			String transactionKey)
+			String signatureKey, String transactionKey)
 		throws Exception {
 
 		Settings settings = FallbackKeysSettingsUtil.getSettings(
@@ -164,11 +184,13 @@ public class
 
 		Assert.assertEquals(apiLoginId, settings.getValue("apiLoginId", null));
 		Assert.assertEquals(
+			signatureKey, settings.getValue("signatureKey", null));
+		Assert.assertEquals(
 			transactionKey, settings.getValue("transactionKey", null));
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-		String apiLoginId, CommerceChannel commerceChannel,
+		String apiLoginId, CommerceChannel commerceChannel, String signatureKey,
 		String transactionKey) {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -181,6 +203,8 @@ public class
 			String.valueOf(commerceChannel.getCommerceChannelId()));
 		mockLiferayPortletActionRequest.setParameter(
 			"settings--apiLoginId--", apiLoginId);
+		mockLiferayPortletActionRequest.setParameter(
+			"settings--signatureKey--", signatureKey);
 		mockLiferayPortletActionRequest.setParameter(
 			"settings--transactionKey--", transactionKey);
 		mockLiferayPortletActionRequest.setPortletSession(
