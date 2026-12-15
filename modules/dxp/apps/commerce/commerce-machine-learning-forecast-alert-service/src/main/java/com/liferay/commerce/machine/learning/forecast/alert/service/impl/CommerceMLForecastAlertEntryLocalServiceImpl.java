@@ -10,11 +10,9 @@ import com.liferay.commerce.machine.learning.forecast.alert.model.CommerceMLFore
 import com.liferay.commerce.machine.learning.forecast.alert.service.base.CommerceMLForecastAlertEntryLocalServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
-import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 
 import java.util.Date;
@@ -40,10 +38,8 @@ public class CommerceMLForecastAlertEntryLocalServiceImpl
 		throws PortalException {
 
 		CommerceMLForecastAlertEntry commerceMLForecastAlertEntry =
-			commerceMLForecastAlertEntryPersistence.findByC_C_T(
+			commerceMLForecastAlertEntryPersistence.fetchByC_C_T(
 				companyId, commerceAccountId, timestamp);
-
-		User user = _userLocalService.getUser(userId);
 
 		if (commerceMLForecastAlertEntry == null) {
 			long commerceMLForecastAlertEntryId =
@@ -55,7 +51,11 @@ public class CommerceMLForecastAlertEntryLocalServiceImpl
 
 			commerceMLForecastAlertEntry.setCompanyId(companyId);
 			commerceMLForecastAlertEntry.setUserId(userId);
+
+			User user = _userLocalService.getUser(userId);
+
 			commerceMLForecastAlertEntry.setUserName(user.getFullName());
+
 			commerceMLForecastAlertEntry.setCreateDate(new Date());
 			commerceMLForecastAlertEntry.setCommerceAccountId(
 				commerceAccountId);
@@ -69,19 +69,8 @@ public class CommerceMLForecastAlertEntryLocalServiceImpl
 		commerceMLForecastAlertEntry.setStatus(
 			CommerceMLForecastAlertConstants.STATUS_NEW);
 
-		commerceMLForecastAlertEntry =
-			commerceMLForecastAlertEntryPersistence.update(
-				commerceMLForecastAlertEntry);
-
-		// Resources
-
-		_resourceLocalService.addResources(
-			user.getCompanyId(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
-			user.getUserId(), CommerceMLForecastAlertEntry.class.getName(),
-			commerceMLForecastAlertEntry.getCommerceAccountId(), false, false,
-			false);
-
-		return commerceMLForecastAlertEntry;
+		return commerceMLForecastAlertEntryPersistence.update(
+			commerceMLForecastAlertEntry);
 	}
 
 	@Override
@@ -103,9 +92,6 @@ public class CommerceMLForecastAlertEntryLocalServiceImpl
 		return commerceMLForecastAlertEntryPersistence.update(
 			commerceMLForecastAlertEntry);
 	}
-
-	@Reference
-	private ResourceLocalService _resourceLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

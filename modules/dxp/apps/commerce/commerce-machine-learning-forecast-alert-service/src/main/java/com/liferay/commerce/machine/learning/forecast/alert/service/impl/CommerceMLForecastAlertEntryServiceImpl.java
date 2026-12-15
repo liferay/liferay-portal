@@ -17,7 +17,10 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.List;
@@ -49,6 +52,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
 
+		_checkUser(companyId, userId);
+
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
 		return commerceMLForecastAlertEntryPersistence.findByC_C_GtRc_S(
@@ -63,6 +68,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -81,6 +88,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
 
+		_checkUser(companyId, userId);
+
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
 		return commerceMLForecastAlertEntryPersistence.findByC_C_LtRc_S(
@@ -95,6 +104,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -111,6 +122,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
 
+		_checkUser(companyId, userId);
+
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
 		return commerceMLForecastAlertEntryPersistence.findByC_C_S(
@@ -125,6 +138,8 @@ public class CommerceMLForecastAlertEntryServiceImpl
 		_portletResourcePermission.check(
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.VIEW_ALERTS);
+
+		_checkUser(companyId, userId);
 
 		long[] accountEntryIds = _getUserAccountEntryIds(userId);
 
@@ -141,8 +156,35 @@ public class CommerceMLForecastAlertEntryServiceImpl
 			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			CommerceMLForecastAlertActionKeys.MANAGE_ALERT_STATUS);
 
+		CommerceMLForecastAlertEntry commerceMLForecastAlertEntry =
+			commerceMLForecastAlertEntryPersistence.findByPrimaryKey(
+				commerceMLForecastAlertEntryId);
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if ((commerceMLForecastAlertEntry.getCompanyId() !=
+				permissionChecker.getCompanyId()) ||
+			!ArrayUtil.contains(
+				_getUserAccountEntryIds(getUserId()),
+				commerceMLForecastAlertEntry.getCommerceAccountId())) {
+
+			throw new PrincipalException();
+		}
+
 		return commerceMLForecastAlertEntryLocalService.updateStatus(
 			getUserId(), commerceMLForecastAlertEntryId, status);
+	}
+
+	private void _checkUser(long companyId, long userId)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if ((companyId != permissionChecker.getCompanyId()) ||
+			(userId != permissionChecker.getUserId())) {
+
+			throw new PrincipalException();
+		}
 	}
 
 	private long[] _getUserAccountEntryIds(long userId) throws PortalException {
