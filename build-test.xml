@@ -7626,7 +7626,7 @@ log.sanitizer.enabled=false</echo>
 					</then>
 				</elseif>
 				<else>
-					<var name="app.server.tomcat.version" value="10.1.61" />
+					<var name="app.server.tomcat.version" value="10.1.63" />
 				</else>
 			</if>
 
