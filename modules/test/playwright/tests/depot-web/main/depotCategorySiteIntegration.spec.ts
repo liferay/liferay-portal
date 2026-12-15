@@ -18,6 +18,7 @@ import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisibl
 import createTempFile from '../../../utils/createTempFile';
 import getRandomString from '../../../utils/getRandomString';
 import getBasicWebContentStructureId from '../../../utils/structured-content/getBasicWebContentStructureId';
+import {AssetCategoriesAdminPage} from '../../asset-categories-admin-web/main/pages/AssetCategoriesAdminPage';
 import {JournalEditArticlePage} from '../../journal-web/main/pages/JournalEditArticlePage';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
@@ -353,5 +354,29 @@ test(
 
 			await expect(page.getByText(vocabulary.name)).toHaveCount(0);
 		});
+	}
+);
+
+test(
+	'A depot vocabulary is listed under the depot name in the categories of a connected site',
+	{tag: '@LPD-119834'},
+	async ({apiHelpers, page, site}) => {
+		const name = `${getRandomString()} <img src="x">`;
+
+		const assetLibrary = await addConnectedDepot(apiHelpers, site, {name});
+
+		const vocabulary =
+			await apiHelpers.headlessAdminTaxonomy.postAssetLibraryTaxonomyVocabulary(
+				{assetLibraryId: assetLibrary.id, name: getRandomString()}
+			);
+
+		const assetCategoriesAdminPage = new AssetCategoriesAdminPage(page);
+
+		await assetCategoriesAdminPage.goto(site.friendlyUrlPath);
+
+		await expect(page.getByText(name, {exact: true})).toBeVisible();
+		await expect(
+			page.getByRole('menuitem', {exact: true, name: vocabulary.name})
+		).toBeVisible();
 	}
 );

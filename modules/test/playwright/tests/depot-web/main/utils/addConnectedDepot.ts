@@ -8,10 +8,13 @@ import {DataApiHelpers} from '../../../../helpers/ApiHelpers';
 export default async function addConnectedDepot(
 	apiHelpers: DataApiHelpers,
 	site: Site,
-	{ddmStructuresAvailable = false}: {ddmStructuresAvailable?: boolean} = {}
+	{
+		ddmStructuresAvailable = false,
+		name,
+	}: {ddmStructuresAvailable?: boolean; name?: string} = {}
 ) {
 	const assetLibrary =
-		await apiHelpers.headlessAssetLibrary.createAssetLibrary();
+		await apiHelpers.headlessAssetLibrary.createAssetLibrary({name});
 
 	await apiHelpers.headlessAssetLibrary.connectSite(
 		assetLibrary.externalReferenceCode,
