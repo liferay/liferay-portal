@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {MappingFields} from '../../types/MappingField';
+import {MappingFieldSet, MappingFields} from '../../types/MappingField';
 import {EditableValue} from '../../types/editables/EditableValue';
 import {config} from '../config/index';
 import {State} from '../reducers';
@@ -89,9 +89,12 @@ function getAvailableTemplates({
 }
 
 function getImageDescriptionFields(body: Record<string, number | string>) {
-	return serviceFetch<MappingFields>(config.getImageDescriptionFieldsURL, {
-		body,
-	});
+	return serviceFetch<MappingFieldSet[]>(
+		config.getImageDescriptionFieldsURL,
+		{
+			body,
+		}
+	);
 }
 
 function getInfoItemActionErrorMessage({

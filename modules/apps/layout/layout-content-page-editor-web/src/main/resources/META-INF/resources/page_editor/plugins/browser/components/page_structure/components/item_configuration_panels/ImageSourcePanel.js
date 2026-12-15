@@ -28,10 +28,15 @@ import isMappedToCollection from '../../../../../../app/utils/editable_value/isM
 import isMappedToInfoItem from '../../../../../../app/utils/editable_value/isMappedToInfoItem';
 import isMappedToStructure from '../../../../../../app/utils/editable_value/isMappedToStructure';
 import removeAltFieldId from '../../../../../../app/utils/editable_value/removeAltFieldId';
+import getCollectionMappingFieldsKey from '../../../../../../app/utils/getCollectionMappingFieldsKey';
 import {getEditableLocalizedValue} from '../../../../../../app/utils/getEditableLocalizedValue';
+import getMappingFieldsKey from '../../../../../../app/utils/getMappingFieldsKey';
 import {setIn} from '../../../../../../app/utils/setIn';
 import {updateIn} from '../../../../../../app/utils/updateIn';
-import {ImageDescriptionFieldSelector} from '../../../../../../common/components/ImageDescriptionFieldSelector';
+import {
+	ImageDescriptionFieldSelector,
+	useImageDescriptionFields,
+} from '../../../../../../common/components/ImageDescriptionFieldSelector';
 import {ImageSelector} from '../../../../../../common/components/ImageSelector';
 import {ImageSelectorDescription} from '../../../../../../common/components/ImageSelectorDescription';
 import {ImageSelectorSize} from '../../../../../../common/components/ImageSelectorSize';
@@ -179,23 +184,25 @@ function DirectImagePanel({item}) {
 		[fileEntryId]
 	);
 
+	const fields = useImageDescriptionFields(fieldsRequest);
+
 	const handleAltFieldIdChanged = (nextAltFieldId) => {
 		dispatch(
 			updateEditableValuesThunk({
 				editableValues: updateIn(
 					editableValues,
 					[processorKey, editableId, 'config'],
-					(currentConfig) => {
-						const nextConfig = setAltFieldId(
-							currentConfig,
+					(currentEditableConfig) => {
+						const nextEditableConfig = setAltFieldId(
+							currentEditableConfig,
 							nextAltFieldId
 						);
 
 						if (nextAltFieldId) {
-							nextConfig.alt = {};
+							nextEditableConfig.alt = {};
 						}
 
-						return nextConfig;
+						return nextEditableConfig;
 					},
 					{}
 				),
@@ -335,7 +342,7 @@ function DirectImagePanel({item}) {
 							<ImageDescriptionFieldSelector
 								allowManual
 								altFieldId={editableConfig.altFieldId}
-								fieldsRequest={fieldsRequest}
+								fields={fields}
 								onAltFieldIdChanged={handleAltFieldIdChanged}
 							/>
 						)}
@@ -351,7 +358,7 @@ function DirectImagePanel({item}) {
 								// "Image Description" label, so the input
 								// only keeps it for assistive technologies.
 
-								showLabel={!fieldsRequest}
+								showLabel={!fields?.length}
 							/>
 						)}
 					</>
@@ -368,6 +375,7 @@ function MappingImagePanel({item}) {
 	const collectionConfig = useCollectionConfig();
 	const dispatch = useDispatch();
 	const fragmentEntryLinks = useSelector((state) => state.fragmentEntryLinks);
+	const mappingFields = useSelector((state) => state.mappingFields);
 	const selectedViewportSize = useSelector(
 		(state) => state.selectedViewportSize
 	);
@@ -377,54 +385,45 @@ function MappingImagePanel({item}) {
 	const editableValue =
 		editableValues[item.editableValueNamespace][item.editableId];
 
+	const {classNameId, classPK, collectionFieldId, fieldId, mappedField} =
+		editableValue;
+
+	const mappedToInfoItem = isMappedToInfoItem(editableValue);
+
+	const fieldsRequest = useMemo(
+		() => (mappedToInfoItem ? {classNameId, classPK, fieldId} : null),
+		[classNameId, classPK, fieldId, mappedToInfoItem]
+	);
+
+	const imageDescriptionFields = useImageDescriptionFields(fieldsRequest);
+
+	let fields = imageDescriptionFields;
+
+	if (collectionFieldId && collectionConfig) {
+		fields =
+			mappingFields[
+				getCollectionMappingFieldsKey(collectionConfig.collection)
+			];
+	}
+	else if (mappedField) {
+		fields =
+			mappingFields[getMappingFieldsKey(config.selectedMappingTypes)];
+	}
+
 	const handleAltFieldIdChanged = (nextAltFieldId) => {
 		dispatch(
 			updateEditableValuesThunk({
 				editableValues: updateIn(
 					editableValues,
 					[item.editableValueNamespace, item.editableId, 'config'],
-					(currentConfig) =>
-						setAltFieldId(currentConfig, nextAltFieldId),
+					(currentEditableConfig) =>
+						setAltFieldId(currentEditableConfig, nextAltFieldId),
 					{}
 				),
 				fragmentEntryLinkId: item.fragmentEntryLinkId,
 			})
 		);
 	};
-
-	const {classNameId, classPK, collectionFieldId, fieldId, mappedField} =
-		editableValue;
-
-	const collection = collectionConfig?.collection;
-	const mappedToInfoItem = isMappedToInfoItem(editableValue);
-	const numberOfItems = collectionConfig?.numberOfItems;
-
-	const fieldsRequest = useMemo(() => {
-		if (mappedToInfoItem) {
-			return {classNameId, classPK, fieldId};
-		}
-		else if (collectionFieldId && collection) {
-			return {
-				collectionFieldId,
-				layoutObjectReference: JSON.stringify(collection),
-				numberOfItems,
-			};
-		}
-		else if (mappedField) {
-			return {mappedField};
-		}
-
-		return null;
-	}, [
-		classNameId,
-		classPK,
-		collection,
-		collectionFieldId,
-		fieldId,
-		mappedField,
-		mappedToInfoItem,
-		numberOfItems,
-	]);
 
 	return (
 		<>
@@ -435,11 +434,10 @@ function MappingImagePanel({item}) {
 			<ImagePanelSizeSelector item={item} />
 
 			{selectedViewportSize === VIEWPORT_SIZES.desktop &&
-				item.type === EDITABLE_TYPES.image &&
-				fieldsRequest && (
+				item.type === EDITABLE_TYPES.image && (
 					<ImageDescriptionFieldSelector
 						altFieldId={editableValue.config?.altFieldId}
-						fieldsRequest={fieldsRequest}
+						fields={fields}
 						helpText={
 							isMappedToCollection(editableValue) ||
 							isMappedToStructure(editableValue)

@@ -8,10 +8,16 @@ import ClayIcon from '@clayui/icon';
 import {PopoverTooltip} from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
 import {sub} from 'frontend-js-web';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 
+import {EDITABLE_TYPES} from '../../app/config/constants/editableTypes';
 import InfoItemService from '../../app/services/InfoItemService';
-import {MappingField, MappingFields} from '../../types/MappingField';
+import filterMappingFields from '../../app/utils/filterMappingFields';
+import {
+	MappingField,
+	MappingFieldSet,
+	MappingFields,
+} from '../../types/MappingField';
 
 const SOURCE_OPTIONS = {
 	field: {
@@ -27,7 +33,7 @@ const SOURCE_OPTIONS = {
 interface Props {
 	allowManual?: boolean;
 	altFieldId?: string | null;
-	fieldsRequest: Record<string, number | string>;
+	fields?: MappingFieldSet[] | null;
 	helpText?: string | null;
 	onAltFieldIdChanged: (altFieldId: string | null) => void;
 }
@@ -35,49 +41,20 @@ interface Props {
 export function ImageDescriptionFieldSelector({
 	allowManual = false,
 	altFieldId,
-	fieldsRequest,
+	fields: initialFields,
 	helpText,
 	onAltFieldIdChanged,
 }: Props) {
-	const [fields, setFields] = useState<MappingFields | null>(null);
+	const fields = useMemo<MappingFields | null | undefined>(
+		() =>
+			initialFields &&
+			filterMappingFields(initialFields, EDITABLE_TYPES.text),
+		[initialFields]
+	);
 
 	const fieldInputId = useId();
 	const sourceInputId = useId();
 	const tooltipId = useId();
-
-	useEffect(() => {
-		let cancelled = false;
-
-		setFields(null);
-
-		const loadFields = async () => {
-			let nextFields: MappingFields = [];
-
-			try {
-				const response =
-					await InfoItemService.getImageDescriptionFields(
-						fieldsRequest
-					);
-
-				if (Array.isArray(response)) {
-					nextFields = response;
-				}
-			}
-			catch (error) {
-				nextFields = [];
-			}
-
-			if (!cancelled) {
-				setFields(nextFields);
-			}
-		};
-
-		loadFields();
-
-		return () => {
-			cancelled = true;
-		};
-	}, [fieldsRequest]);
 
 	if (!fields || (!fields.length && !altFieldId)) {
 		return null;
@@ -172,22 +149,15 @@ export function ImageDescriptionFieldSelector({
 									key={`${field.name}${index}`}
 									label={field.label}
 								>
-									{field.fields.map((fieldSetField) => (
-										<ClaySelect.Option
-											key={
-												(fieldSetField as MappingField)
-													.key
-											}
-											label={
-												(fieldSetField as MappingField)
-													.label
-											}
-											value={
-												(fieldSetField as MappingField)
-													.key
-											}
-										/>
-									))}
+									{getFlatFields(field.fields).map(
+										(fieldSetField) => (
+											<ClaySelect.Option
+												key={fieldSetField.key}
+												label={fieldSetField.label}
+												value={fieldSetField.key}
+											/>
+										)
+									)}
 								</ClaySelect.OptGroup>
 							) : (
 								<ClaySelect.Option
@@ -208,6 +178,37 @@ export function ImageDescriptionFieldSelector({
 			)}
 		</>
 	);
+}
+
+export function useImageDescriptionFields(
+	fieldsRequest: Record<string, number | string> | null
+) {
+	const [fields, setFields] = useState<MappingFieldSet[] | null>(null);
+
+	useEffect(() => {
+		let cancelled = false;
+
+		setFields(null);
+
+		if (!fieldsRequest) {
+			return;
+		}
+
+		InfoItemService.getImageDescriptionFields(fieldsRequest)
+			.then((response) => (Array.isArray(response) ? response : []))
+			.catch(() => [])
+			.then((nextFields) => {
+				if (!cancelled) {
+					setFields(nextFields);
+				}
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [fieldsRequest]);
+
+	return fields;
 }
 
 function getDefaultFieldKey(fields: MappingFields): string {

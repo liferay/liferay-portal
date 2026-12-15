@@ -22,7 +22,9 @@ import getMappedRelationship from '../../app/utils/editable_value/getMappedRelat
 import isMapped from '../../app/utils/editable_value/isMapped';
 import isMappedToInfoItem from '../../app/utils/editable_value/isMappedToInfoItem';
 import isMappedToStructure from '../../app/utils/editable_value/isMappedToStructure';
+import filterMappingFields from '../../app/utils/filterMappingFields';
 import findPageContent from '../../app/utils/findPageContent';
+import getCollectionMappingFieldsKey from '../../app/utils/getCollectionMappingFieldsKey';
 import getMappingFieldsKey from '../../app/utils/getMappingFieldsKey';
 import itemSelectorValueToInfoItem from '../../app/utils/item_selector_value/itemSelectorValueToInfoItem';
 import loadCollectionFields from '../../app/utils/loadCollectionFields';
@@ -49,73 +51,6 @@ const UNMAPPED_OPTION = {
 	label: `-- ${Liferay.Language.get('unmapped')} --`,
 	value: 'unmapped',
 };
-
-function filterFields(
-	initialFields,
-	fieldType,
-	filterLinkTypes,
-	selectedRelationship,
-	relationships
-) {
-	let fields = initialFields;
-
-	if (selectedRelationship) {
-		fields = initialFields.filter(
-			(fieldSet) => fieldSet.name === selectedRelationship
-		);
-	}
-
-	if (relationships && !selectedRelationship) {
-		fields = fields.filter(
-			(fieldSet) =>
-				!relationships
-					.map((relationship) => relationship.name)
-					.includes(fieldSet.name)
-		);
-	}
-
-	return fields.reduce((acc, fieldSet) => {
-		const newFields = fieldSet.fields.filter((field) => {
-			if (fieldType === EDITABLE_TYPES['date-time']) {
-				return field.type === 'date' || field.type === 'date-time';
-			}
-			else if (fieldType === EDITABLE_TYPES.link && filterLinkTypes) {
-				return (
-					field.type !== EDITABLE_TYPES.action &&
-					field.type !== EDITABLE_TYPES.image &&
-					field.type !== 'boolean' &&
-					field.type !== 'categories' &&
-					field.type !== 'date' &&
-					field.type !== 'tags'
-				);
-			}
-			else if (
-				fieldType === EDITABLE_TYPES.image ||
-				fieldType === EDITABLE_TYPES.backgroundImage
-			) {
-				return field.type === EDITABLE_TYPES.image;
-			}
-			else if (fieldType === EDITABLE_TYPES.action) {
-				return field.type === EDITABLE_TYPES.action;
-			}
-			else {
-				return field.type !== EDITABLE_TYPES.image;
-			}
-		});
-
-		if (newFields.length) {
-			return [
-				...acc,
-				{
-					...fieldSet,
-					fields: newFields,
-				},
-			];
-		}
-
-		return acc;
-	}, []);
-}
 
 function loadMappingFields({item, sourceType}) {
 	let classNameId;
@@ -194,19 +129,9 @@ export default function MappingSelectorWrapper({
 			return;
 		}
 
-		const {
-			classNameId,
-			fieldName,
-			itemSubtype,
-			itemType,
-			key: collectionKey,
-		} = collectionConfig.collection;
+		const {fieldName, itemSubtype, itemType} = collectionConfig.collection;
 
-		const key = classNameId
-			? getMappingFieldsKey(collectionConfig.collection)
-			: fieldName
-				? `${collectionKey}-${fieldName}`
-				: collectionKey;
+		const key = getCollectionMappingFieldsKey(collectionConfig.collection);
 
 		if (!mappingFields[key]) {
 			loadCollectionFields(
@@ -226,17 +151,14 @@ export default function MappingSelectorWrapper({
 			return;
 		}
 
-		const key = collectionConfig.collection.classNameId
-			? getMappingFieldsKey(collectionConfig.collection)
-			: collectionConfig.collection.fieldName
-				? `${collectionConfig.collection.key}-${collectionConfig.collection.fieldName}`
-				: collectionConfig.collection.key;
-
-		const fields = mappingFields[key];
+		const fields =
+			mappingFields[
+				getCollectionMappingFieldsKey(collectionConfig.collection)
+			];
 
 		if (fields) {
 			setCollectionFields(
-				filterFields(fields, fieldType, filterLinkTypes)
+				filterMappingFields(fields, fieldType, filterLinkTypes)
 			);
 		}
 	}, [collectionConfig, mappingFields, fieldType, filterLinkTypes]);
@@ -483,7 +405,7 @@ function MappingSelector({
 
 		if (fields) {
 			setItemFields(
-				filterFields(
+				filterMappingFields(
 					fields,
 					fieldType,
 					filterLinkTypes,
