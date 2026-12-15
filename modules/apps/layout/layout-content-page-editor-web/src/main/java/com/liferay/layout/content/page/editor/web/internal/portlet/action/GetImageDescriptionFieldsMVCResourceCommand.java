@@ -6,6 +6,7 @@
 package com.liferay.layout.content.page.editor.web.internal.portlet.action;
 
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
+import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -26,6 +27,8 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ResourceRequest;
@@ -63,11 +66,8 @@ public class GetImageDescriptionFieldsMVCResourceCommand
 				resourceRequest, "fileEntryId");
 
 			if (fileEntryId <= 0) {
-				fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
-					ParamUtil.getLong(resourceRequest, "classNameId"),
-					ParamUtil.getLong(resourceRequest, "classPK"),
-					ParamUtil.getString(resourceRequest, "fieldId"),
-					themeDisplay.getLocale());
+				fileEntryId = _getFileEntryId(
+					themeDisplay.getLocale(), resourceRequest);
 			}
 
 			JSONPortletResponseUtil.writeJSON(
@@ -107,6 +107,37 @@ public class GetImageDescriptionFieldsMVCResourceCommand
 		}
 
 		return null;
+	}
+
+	private long _getFileEntryId(
+		Locale locale, ResourceRequest resourceRequest) {
+
+		long classNameId = ParamUtil.getLong(resourceRequest, "classNameId");
+
+		if (classNameId == 0) {
+			return 0;
+		}
+
+		long classPK = ParamUtil.getLong(resourceRequest, "classPK");
+		String externalReferenceCode = ParamUtil.getString(
+			resourceRequest, "externalReferenceCode");
+		String fieldId = ParamUtil.getString(resourceRequest, "fieldId");
+
+		if ((classPK > 0) || Validator.isNull(externalReferenceCode)) {
+			return _fragmentEntryProcessorHelper.getFileEntryId(
+				new InfoItemReference(
+					_portal.getClassName(classNameId), classPK),
+				fieldId, locale);
+		}
+
+		return _fragmentEntryProcessorHelper.getFileEntryId(
+			new InfoItemReference(
+				_portal.getClassName(classNameId),
+				new ERCInfoItemIdentifier(
+					externalReferenceCode,
+					ParamUtil.getString(
+						resourceRequest, "scopeExternalReferenceCode", null))),
+			fieldId, locale);
 	}
 
 	private JSONArray _getImageDescriptionFieldsJSONArray(
@@ -182,5 +213,8 @@ public class GetImageDescriptionFieldsMVCResourceCommand
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 }

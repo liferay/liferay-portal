@@ -385,15 +385,46 @@ function MappingImagePanel({item}) {
 	const editableValue =
 		editableValues[item.editableValueNamespace][item.editableId];
 
-	const {classNameId, classPK, collectionFieldId, fieldId, mappedField} =
-		editableValue;
+	const {
+		classNameId,
+		classPK,
+		collectionFieldId,
+		externalReferenceCode,
+		fieldId,
+		mappedField,
+		scopeExternalReferenceCode,
+	} = editableValue;
 
 	const mappedToInfoItem = isMappedToInfoItem(editableValue);
 
-	const fieldsRequest = useMemo(
-		() => (mappedToInfoItem ? {classNameId, classPK, fieldId} : null),
-		[classNameId, classPK, fieldId, mappedToInfoItem]
-	);
+	const fieldsRequest = useMemo(() => {
+		if (!mappedToInfoItem) {
+			return null;
+		}
+
+		const body = {classNameId, fieldId};
+
+		if (classPK) {
+			body.classPK = classPK;
+		}
+
+		if (externalReferenceCode) {
+			body.externalReferenceCode = externalReferenceCode;
+		}
+
+		if (scopeExternalReferenceCode) {
+			body.scopeExternalReferenceCode = scopeExternalReferenceCode;
+		}
+
+		return body;
+	}, [
+		classNameId,
+		classPK,
+		externalReferenceCode,
+		fieldId,
+		mappedToInfoItem,
+		scopeExternalReferenceCode,
+	]);
 
 	const imageDescriptionFields = useImageDescriptionFields(fieldsRequest);
 
