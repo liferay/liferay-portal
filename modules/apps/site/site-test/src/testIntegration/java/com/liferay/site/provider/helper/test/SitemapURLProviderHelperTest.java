@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -58,15 +57,13 @@ public class SitemapURLProviderHelperTest {
 	@FeatureFlag("LPD-57283")
 	@Test
 	public void testIsExcludeLayoutFromSitemap() throws Exception {
-		_user = UserTestUtil.addUser();
-		_userGroup = UserGroupTestUtil.addUserGroup();
 
 		// Design library layout
 
 		FeatureFlagTestUtil.invokeFeatureFlagListeners(
 			TestPropsValues.getCompanyId(), true, "LPD-57283");
 
-		_depotEntry = _depotEntryLocalService.addDepotEntry(
+		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
 			RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(),
 			DepotConstants.TYPE_DESIGN_LIBRARY,
@@ -74,7 +71,7 @@ public class SitemapURLProviderHelperTest {
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
-				_depotEntry.getGroupId(),
+				depotEntry.getGroupId(),
 				_portal.getClassNameId(JournalArticle.class), null, true,
 				WorkflowConstants.STATUS_APPROVED);
 
@@ -83,33 +80,40 @@ public class SitemapURLProviderHelperTest {
 
 		_updateLayoutSEOEntry(true, layout);
 
+		User user = UserTestUtil.addUser();
+
 		Assert.assertFalse(
 			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
-				new VirtualLayout(layout, _user.getGroup())));
+				new VirtualLayout(layout, user.getGroup())));
 
 		// Layout
 
 		Assert.assertTrue(
 			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
-				_addLayout(true, _user.getGroup(), false)));
+				_addLayout(true, user.getGroup(), false)));
 
 		// User group layout
 
+		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
+
 		Assert.assertTrue(
 			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
-				_addVirtualLayout(true, _userGroup.getGroup(), false)));
+				_addVirtualLayout(
+					true, userGroup.getGroup(), false, user.getGroup())));
 
 		// User group layout with canonical URL disabled
 
 		Assert.assertFalse(
 			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
-				_addVirtualLayout(false, _userGroup.getGroup(), false)));
+				_addVirtualLayout(
+					false, userGroup.getGroup(), false, user.getGroup())));
 
 		// User group private layout
 
 		Assert.assertTrue(
 			_sitemapURLProviderHelper.isExcludeLayoutFromSitemap(
-				_addVirtualLayout(true, _userGroup.getGroup(), true)));
+				_addVirtualLayout(
+					true, userGroup.getGroup(), true, user.getGroup())));
 	}
 
 	private Layout _addLayout(
@@ -125,12 +129,12 @@ public class SitemapURLProviderHelperTest {
 	}
 
 	private Layout _addVirtualLayout(
-			boolean canonicalURLEnabled, Group group, boolean privateLayout)
+			boolean canonicalURLEnabled, Group group, boolean privateLayout,
+			Group targetGroup)
 		throws Exception {
 
 		return new VirtualLayout(
-			_addLayout(canonicalURLEnabled, group, privateLayout),
-			_user.getGroup());
+			_addLayout(canonicalURLEnabled, group, privateLayout), targetGroup);
 	}
 
 	private void _updateLayoutSEOEntry(
@@ -146,9 +150,6 @@ public class SitemapURLProviderHelperTest {
 			ServiceContextTestUtil.getServiceContext(layout.getGroupId()));
 	}
 
-	@DeleteAfterTestRun
-	private DepotEntry _depotEntry;
-
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
 
@@ -163,11 +164,5 @@ public class SitemapURLProviderHelperTest {
 
 	@Inject
 	private SitemapURLProviderHelper _sitemapURLProviderHelper;
-
-	@DeleteAfterTestRun
-	private User _user;
-
-	@DeleteAfterTestRun
-	private UserGroup _userGroup;
 
 }
