@@ -87,6 +87,9 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "_provisioningClient",
 			new ProvisioningClientImpl());
+		ReflectionTestUtils.setField(
+			_projectFaroController, "cerebroEngineClient",
+			_cerebroEngineClient);
 	}
 
 	@After
@@ -444,6 +447,8 @@ public class ProjectFaroControllerTest {
 
 	@Test
 	public void testPatch() throws Exception {
+		_testPatchWithCorpProjectNameWithOmniadmin();
+		_testPatchWithProvisioningFieldsWithoutOmniadmin();
 		_testPatchWithTimeZoneId();
 	}
 
@@ -704,6 +709,40 @@ public class ProjectFaroControllerTest {
 		}
 	}
 
+	private void _assertPatchFails(
+			String corpProjectName, String corpProjectUuid,
+			String salesforceAccountId)
+		throws Exception {
+
+		_setUpPermissionChecker(false);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		try {
+			_projectFaroController.patch(
+				corpProjectName, corpProjectUuid, groupId, salesforceAccountId,
+				StringPool.BLANK);
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Response response = faroException.getResponse();
+
+			Assert.assertEquals(
+				Response.Status.FORBIDDEN.getStatusCode(),
+				response.getStatus());
+		}
+		finally {
+			PermissionThreadLocal.setPermissionChecker(null);
+		}
+
+		Mockito.verify(
+			_faroProjectLocalService, Mockito.never()
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
 	private void _assertSalesforceAccountId(String salesforceAccountId)
 		throws Exception {
 
@@ -866,13 +905,53 @@ public class ProjectFaroControllerTest {
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 	}
 
+	private void _testPatchWithCorpProjectNameWithOmniadmin() throws Exception {
+		_setUpPermissionChecker(true);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(groupId)
+		).thenReturn(
+			_faroProject
+		);
+
+		String corpProjectName = RandomTestUtil.randomString();
+
+		try {
+			_projectFaroController.patch(
+				corpProjectName, StringPool.BLANK, groupId, StringPool.BLANK,
+				StringPool.BLANK);
+		}
+		finally {
+			PermissionThreadLocal.setPermissionChecker(null);
+		}
+
+		Mockito.verify(
+			_faroProject
+		).setCorpProjectName(
+			corpProjectName
+		);
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).updateFaroProject(
+			_faroProject
+		);
+	}
+
+	private void _testPatchWithProvisioningFieldsWithoutOmniadmin()
+		throws Exception {
+
+		_assertPatchFails(
+			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK);
+		_assertPatchFails(
+			StringPool.BLANK, RandomTestUtil.randomString(), StringPool.BLANK);
+		_assertPatchFails(
+			StringPool.BLANK, StringPool.BLANK, RandomTestUtil.randomString());
+	}
+
 	private void _testPatchWithTimeZoneId() throws Exception {
-		CerebroEngineClient cerebroEngineClient = Mockito.mock(
-			CerebroEngineClient.class);
-
-		ReflectionTestUtils.setField(
-			_projectFaroController, "cerebroEngineClient", cerebroEngineClient);
-
 		long groupId = RandomTestUtil.randomLong();
 
 		Mockito.when(
@@ -885,7 +964,7 @@ public class ProjectFaroControllerTest {
 			StringPool.BLANK, StringPool.BLANK, groupId, StringPool.BLANK,
 			"Europe/Madrid");
 
-		InOrder inOrder = Mockito.inOrder(cerebroEngineClient, _faroProject);
+		InOrder inOrder = Mockito.inOrder(_cerebroEngineClient, _faroProject);
 
 		inOrder.verify(
 			_faroProject
@@ -894,7 +973,7 @@ public class ProjectFaroControllerTest {
 		);
 
 		inOrder.verify(
-			cerebroEngineClient
+			_cerebroEngineClient
 		).updateTimeZone(
 			_faroProject
 		);
@@ -916,6 +995,8 @@ public class ProjectFaroControllerTest {
 
 	private static final long _USER_ID = RandomTestUtil.randomLong();
 
+	private final CerebroEngineClient _cerebroEngineClient = Mockito.mock(
+		CerebroEngineClient.class);
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);
