@@ -108,6 +108,11 @@
 		<finder name="LtCreateTime" return-type="Collection">
 			<finder-column comparator="&lt;" name="createTime" />
 		</finder>
+		<finder name="F_G_O" return-type="Collection">
+			<finder-column name="faroNotificationId" />
+			<finder-column name="groupId" />
+			<finder-column arrayable-operator="OR" name="ownerId" />
+		</finder>
 		<finder name="G_GtC_O_T" return-type="Collection" where="read = [$FALSE$]">
 			<finder-column name="groupId" />
 			<finder-column comparator="&gt;" name="createTime" />
