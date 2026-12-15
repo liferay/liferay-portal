@@ -10,7 +10,6 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyService;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
 import com.liferay.commerce.currency.util.ExchangeRateProviderRegistry;
-import com.liferay.commerce.currency.web.internal.constants.CommerceCurrencyScreenNavigationConstants;
 import com.liferay.commerce.currency.web.internal.display.context.CommerceCurrenciesDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
@@ -41,12 +40,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CommerceCurrencyCurrenciesScreenNavigationEntry
 	extends CommerceCurrencyCurrenciesScreenNavigationCategory
 	implements ScreenNavigationEntry<CommerceCurrency> {
-
-	@Override
-	public String getEntryKey() {
-		return CommerceCurrencyScreenNavigationConstants.
-			ENTRY_KEY_COMMERCE_CURRENCY_CURRENCIES;
-	}
 
 	@Override
 	public void render(

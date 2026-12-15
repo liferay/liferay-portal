@@ -37,11 +37,6 @@ public class LayoutSetDesignScreenNavigationEntry
 	}
 
 	@Override
-	public String getEntryKey() {
-		return LayoutScreenNavigationEntryConstants.ENTRY_KEY_DESIGN;
-	}
-
-	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(locale, getEntryKey());
 	}

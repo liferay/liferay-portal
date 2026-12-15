@@ -5,7 +5,6 @@
 
 package com.liferay.depot.web.internal.frontend.taglib.servlet.taglib;
 
-import com.liferay.depot.web.internal.constants.DepotScreenNavigationEntryConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 
 import org.osgi.service.component.annotations.Component;
@@ -23,11 +22,6 @@ public class GeneralScreenNavigationEntry
 	@Override
 	public String getActionCommandName() {
 		return "/depot/edit_depot_entry";
-	}
-
-	@Override
-	public String getEntryKey() {
-		return DepotScreenNavigationEntryConstants.ENTRY_KEY_GENERAL;
 	}
 
 	@Override

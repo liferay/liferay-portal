@@ -38,11 +38,6 @@ public class UsersAndOrganizationsOrganizationsScreenNavigationEntry
 	}
 
 	@Override
-	public String getEntryKey() {
-		return UserScreenNavigationEntryConstants.CATEGORY_KEY_ORGANIZATIONS;
-	}
-
-	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(locale, "organizations");
 	}

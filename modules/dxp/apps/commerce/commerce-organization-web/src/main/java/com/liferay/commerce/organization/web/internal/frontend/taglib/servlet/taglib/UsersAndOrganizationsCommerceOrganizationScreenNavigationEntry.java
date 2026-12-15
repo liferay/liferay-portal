@@ -50,12 +50,6 @@ public class UsersAndOrganizationsCommerceOrganizationScreenNavigationEntry
 	}
 
 	@Override
-	public String getEntryKey() {
-		return CommerceOrganizationScreenNavigationEntryConstants.
-			CATEGORY_KEY_COMMERCE_ORGANIZATION;
-	}
-
-	@Override
 	public String getLabel(Locale locale) {
 		return _language.get(locale, "organization-chart");
 	}

@@ -49,11 +49,6 @@ public class ObjectLayoutTabScreenNavigationEntry
 	}
 
 	@Override
-	public String getEntryKey() {
-		return _objectLayoutTabScreenNavigationCategory.getCategoryKey();
-	}
-
-	@Override
 	public String getLabel(Locale locale) {
 		return _objectLayoutTabScreenNavigationCategory.getLabel(locale);
 	}

@@ -7,7 +7,6 @@ package com.liferay.server.admin.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
-import com.liferay.server.admin.web.internal.constants.ServerAdminNavigationEntryConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,11 +26,6 @@ import org.osgi.service.component.annotations.Reference;
 public class ServerPortalPropertiesScreenNavigationEntry
 	extends ServerPortalPropertiesScreenNavigationCategory
 	implements ScreenNavigationEntry<Object> {
-
-	@Override
-	public String getEntryKey() {
-		return ServerAdminNavigationEntryConstants.ENTRY_KEY_PORTAL_PROPERTIES;
-	}
 
 	@Override
 	public void render(

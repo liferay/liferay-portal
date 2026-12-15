@@ -6,7 +6,6 @@
 package com.liferay.layout.admin.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -16,11 +15,6 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = ScreenNavigationEntry.class)
 public class LayoutGeneralScreenNavigationEntry
 	extends BaseLayoutScreenNavigationEntry {
-
-	@Override
-	public String getEntryKey() {
-		return LayoutScreenNavigationEntryConstants.ENTRY_KEY_GENERAL;
-	}
 
 	@Override
 	protected String getJspPath() {

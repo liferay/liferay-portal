@@ -12,8 +12,6 @@ public class DepotScreenNavigationEntryConstants {
 
 	public static final String CATEGORY_KEY_GENERAL = "general";
 
-	public static final String ENTRY_KEY_GENERAL = "general";
-
 	public static final String ENTRY_KEY_LANGUAGES = "languages";
 
 	public static final String ENTRY_KEY_SITES = "sites";
