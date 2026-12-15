@@ -5,7 +5,6 @@
 
 package com.liferay.portal.security.key.secret;
 
-import com.liferay.portal.kernel.settings.SettingsLocator;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
@@ -16,9 +15,9 @@ import java.util.Map;
 /**
  * @author Caio Farias
  */
-public abstract class SecretContext {
+public class SecretContext {
 
-	public static ConfigurationSecretContext fromConfiguration(
+	public static SecretContext fromConfiguration(
 		String key, Dictionary<String, ?> properties) {
 
 		if (properties == null) {
@@ -34,39 +33,34 @@ public abstract class SecretContext {
 		return fromConfiguration(key, propertiesMap);
 	}
 
-	public static ConfigurationSecretContext fromConfiguration(
+	public static SecretContext fromConfiguration(
 		String key, Map<String, ?> properties) {
 
 		if (properties == null) {
 			throw new IllegalArgumentException("Properties are null");
 		}
 
-		return new ConfigurationSecretContext(
-			key, Collections.unmodifiableMap(properties));
-	}
-
-	public static SettingsSecretContext fromSettings(
-		String key, SettingsLocator settingsLocator) {
-
-		if (settingsLocator == null) {
-			throw new IllegalArgumentException("Settings locator is null");
-		}
-
-		return new SettingsSecretContext(key, settingsLocator);
+		return new SecretContext(key, Collections.unmodifiableMap(properties));
 	}
 
 	public String getKey() {
 		return _key;
 	}
 
-	protected SecretContext(String key) {
+	public Map<String, Object> getProperties() {
+		return _properties;
+	}
+
+	private SecretContext(String key, Map<String, Object> properties) {
 		if (Validator.isNull(key)) {
 			throw new IllegalArgumentException("Key is null");
 		}
 
 		_key = key;
+		_properties = properties;
 	}
 
 	private final String _key;
+	private final Map<String, Object> _properties;
 
 }

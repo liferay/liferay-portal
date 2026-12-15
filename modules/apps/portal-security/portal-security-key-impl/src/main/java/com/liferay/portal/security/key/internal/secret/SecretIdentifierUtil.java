@@ -25,15 +25,6 @@ import org.osgi.service.cm.ConfigurationAdmin;
 public class SecretIdentifierUtil {
 
 	public static String getSecretIdentifier(
-		String configurationPid, String key,
-		ExtendedObjectClassDefinition.Scope scope, Object scopePK) {
-
-		return StringBundler.concat(
-			"config/", configurationPid, StringPool.SLASH, scope.getValue(),
-			StringPool.SLASH, scopePK, StringPool.SLASH, key);
-	}
-
-	public static String getSecretIdentifier(
 		String key, String pid, Function<String, ?> propertyAccessorFunction) {
 
 		String configurationPid = _getConfigurationPid(
@@ -45,7 +36,7 @@ public class SecretIdentifierUtil {
 					getPropertyKey()));
 
 		if (Validator.isNotNull(portletInstanceId)) {
-			return getSecretIdentifier(
+			return _getSecretIdentifier(
 				configurationPid, key,
 				ExtendedObjectClassDefinition.Scope.PORTLET_INSTANCE,
 				portletInstanceId);
@@ -56,7 +47,7 @@ public class SecretIdentifierUtil {
 				ExtendedObjectClassDefinition.Scope.GROUP.getPropertyKey()));
 
 		if (groupId > 0) {
-			return getSecretIdentifier(
+			return _getSecretIdentifier(
 				configurationPid, key,
 				ExtendedObjectClassDefinition.Scope.GROUP, groupId);
 		}
@@ -67,12 +58,12 @@ public class SecretIdentifierUtil {
 			CompanyConstants.SYSTEM);
 
 		if (companyId != CompanyConstants.SYSTEM) {
-			return getSecretIdentifier(
+			return _getSecretIdentifier(
 				configurationPid, key,
 				ExtendedObjectClassDefinition.Scope.COMPANY, companyId);
 		}
 
-		return getSecretIdentifier(
+		return _getSecretIdentifier(
 			configurationPid, key, ExtendedObjectClassDefinition.Scope.SYSTEM,
 			CompanyConstants.SYSTEM);
 	}
@@ -89,6 +80,15 @@ public class SecretIdentifierUtil {
 		}
 
 		return StringUtil.replace(pid, CharPool.TILDE, CharPool.SLASH);
+	}
+
+	private static String _getSecretIdentifier(
+		String configurationPid, String key,
+		ExtendedObjectClassDefinition.Scope scope, Object scopePK) {
+
+		return StringBundler.concat(
+			"config/", configurationPid, StringPool.SLASH, scope.getValue(),
+			StringPool.SLASH, scopePK, StringPool.SLASH, key);
 	}
 
 }
