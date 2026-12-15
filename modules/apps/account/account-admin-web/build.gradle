@@ -18,6 +18,7 @@ dependencies {
 	compileOnly project(":apps:frontend-taglib:frontend-taglib-react")
 	compileOnly project(":apps:layout:layout-utility-page-api")
 	compileOnly project(":apps:login:login-web-api")
+	compileOnly project(":apps:notification:notification-api")
 	compileOnly project(":apps:portal-configuration:portal-configuration-module-configuration-api")
 	compileOnly project(":apps:portal:portal-instance-lifecycle-api")
 	compileOnly project(":apps:product-navigation:product-navigation-personal-menu-api")
