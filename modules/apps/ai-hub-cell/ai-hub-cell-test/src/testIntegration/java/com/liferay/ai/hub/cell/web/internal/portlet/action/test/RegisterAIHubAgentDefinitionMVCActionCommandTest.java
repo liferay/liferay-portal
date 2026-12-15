@@ -74,8 +74,6 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 	public void setUp() throws Exception {
 		_autoCloseable = ReflectionTestUtil.setFieldValueWithAutoCloseable(
 			_mvcActionCommand, "_aiHubCellClient", _getAIHubCellClient());
-		_externalReferenceCode = RandomTestUtil.randomString();
-		_name = RandomTestUtil.randomString();
 	}
 
 	@After
@@ -95,7 +93,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			TestPropsValues.getCompanyId());
 
 		Assert.assertTrue(user.isEmailAddressVerified());
-		Assert.assertEquals(_name, user.getFirstName());
+		Assert.assertEquals(_NAME, user.getFirstName());
 		Assert.assertEquals("Service Account", user.getLastName());
 		Assert.assertEquals(UserConstants.TYPE_SERVICE_ACCOUNT, user.getType());
 
@@ -210,7 +208,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 					return JSONUtil.put(
 						"externalReferenceCode", _externalReferenceCode
 					).put(
-						"title", _name
+						"title", _NAME
 					);
 				}
 
@@ -255,19 +253,19 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 		return mockLiferayPortletActionRequest;
 	}
 
+	private static final String _NAME = RandomTestUtil.randomString();
+
 	private AutoCloseable _autoCloseable;
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
-	private String _externalReferenceCode;
+	private String _externalReferenceCode = RandomTestUtil.randomString();
 
 	@Inject(
 		filter = "mvc.command.name=/ai_hub_cell/register_ai_hub_agent_definition"
 	)
 	private MVCActionCommand _mvcActionCommand;
-
-	private String _name;
 
 	@Inject
 	private PortletLocalService _portletLocalService;
