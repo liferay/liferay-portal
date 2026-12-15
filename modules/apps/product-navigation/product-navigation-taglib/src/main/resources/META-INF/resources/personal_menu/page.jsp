@@ -10,20 +10,20 @@
 <%
 String namespace = StringUtil.randomId() + StringPool.UNDERLINE;
 
-long color = (long)request.getAttribute("liferay-product-navigation:personal-menu:color");
-String label = (String)request.getAttribute("liferay-product-navigation:personal-menu:label");
-String size = (String)request.getAttribute("liferay-product-navigation:personal-menu:size");
-User user2 = (User)request.getAttribute("liferay-product-navigation:personal-menu:user");
+ProductNavigationPersonalMenuTagDisplayContext productNavigationPersonalMenuTagDisplayContext = (ProductNavigationPersonalMenuTagDisplayContext)request.getAttribute(ProductNavigationPersonalMenuTagDisplayContext.class.getName());
+
+String label = productNavigationPersonalMenuTagDisplayContext.getLabel();
+String size = productNavigationPersonalMenuTagDisplayContext.getSize();
 
 String userStickerCssClasses = "sticker";
 
-if (size != null) {
+if (Validator.isNotNull(size)) {
 	userStickerCssClasses += " sticker-" + size;
 }
 
 String impersonateStickerCssClasses = "sticker";
 
-if (size != null) {
+if (Validator.isNotNull(size)) {
 	impersonateStickerCssClasses += " sticker-sm";
 }
 %>
@@ -44,7 +44,7 @@ if (size != null) {
 				<span class="<%= userStickerCssClasses %>">
 					<liferay-user:user-portrait
 						size="<%= size %>"
-						user="<%= user2 %>"
+						user="<%= productNavigationPersonalMenuTagDisplayContext.getUser() %>"
 					/>
 
 					<c:if test="<%= themeDisplay.isImpersonated() %>">
@@ -62,41 +62,8 @@ if (size != null) {
 		</c:otherwise>
 	</c:choose>
 
-	<%
-	Map<String, Object> props = HashMapBuilder.<String, Object>put(
-		"color", color
-	).put(
-		"isImpersonated", themeDisplay.isImpersonated()
-	).put(
-		"itemsURL",
-		PortletURLBuilder.create(
-			PortletURLFactoryUtil.create(request, PersonalMenuPortletKeys.PERSONAL_MENU, PortletRequest.RESOURCE_PHASE)
-		).setParameter(
-			"currentURL", themeDisplay.getURLCurrent()
-		).setParameter(
-			"p_p_resource_id", "/product_navigation_personal_menu/get_personal_menu_items"
-		).setParameter(
-			"portletId", themeDisplay.getPpid()
-		).setWindowState(
-			LiferayWindowState.EXCLUSIVE
-		).buildString()
-	).put(
-		"label", label
-	).put(
-		"showColorSchemeButton", FeatureFlagManagerUtil.isEnabled("LPD-57922") && (themeDisplay.isShowControlPanelIcon() || GroupPermissionUtil.contains(themeDisplay.getPermissionChecker(), themeDisplay.getScopeGroup(), ActionKeys.VIEW_SITE_ADMINISTRATION))
-	).put(
-		"size", size
-	).put(
-		"userName", HtmlUtil.escape(user2.getFullName())
-	).build();
-
-	if (user2.getPortraitId() > 0) {
-		props.put("userPortraitURL", user2.getPortraitURL(themeDisplay));
-	}
-	%>
-
 	<react:component
 		module="{PersonalMenu} from product-navigation-taglib"
-		props="<%= props %>"
+		props="<%= productNavigationPersonalMenuTagDisplayContext.getProps() %>"
 	/>
 </div>

@@ -6,6 +6,7 @@
 package com.liferay.product.navigation.taglib.servlet.taglib;
 
 import com.liferay.portal.kernel.model.User;
+import com.liferay.product.navigation.taglib.internal.display.context.ProductNavigationPersonalMenuTagDisplayContext;
 import com.liferay.product.navigation.taglib.internal.servlet.ServletContextUtil;
 import com.liferay.taglib.util.IncludeTag;
 
@@ -81,20 +82,10 @@ public class ProductNavigationPersonalMenuTag extends IncludeTag {
 
 	@Override
 	protected void setAttributes(HttpServletRequest httpServletRequest) {
-		long color = 0;
-
-		if (_user != null) {
-			color = _user.getUserId() % 10;
-		}
-
 		httpServletRequest.setAttribute(
-			"liferay-product-navigation:personal-menu:color", color);
-		httpServletRequest.setAttribute(
-			"liferay-product-navigation:personal-menu:label", _label);
-		httpServletRequest.setAttribute(
-			"liferay-product-navigation:personal-menu:size", _size);
-		httpServletRequest.setAttribute(
-			"liferay-product-navigation:personal-menu:user", _user);
+			ProductNavigationPersonalMenuTagDisplayContext.class.getName(),
+			new ProductNavigationPersonalMenuTagDisplayContext(
+				httpServletRequest, _label, _size, _user));
 	}
 
 	private static final String _PAGE = "/personal_menu/page.jsp";
