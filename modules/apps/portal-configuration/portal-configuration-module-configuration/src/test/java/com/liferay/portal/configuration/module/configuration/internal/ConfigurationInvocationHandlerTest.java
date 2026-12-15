@@ -5,6 +5,8 @@
 
 package com.liferay.portal.configuration.module.configuration.internal;
 
+import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.kernel.settings.BaseSettings;
 import com.liferay.portal.kernel.settings.TypedSettings;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -37,6 +39,10 @@ public class ConfigurationInvocationHandlerTest {
 
 							@Override
 							protected String doGetValue(String key) {
+								if (key.equals("missing.key")) {
+									return null;
+								}
+
 								return key + "Value";
 							}
 
@@ -51,12 +57,25 @@ public class ConfigurationInvocationHandlerTest {
 		TestConfiguration testConfiguration =
 			configurationInvocationHandler.createProxy();
 
+		Assert.assertEquals("id.keyValue", testConfiguration.idKey());
 		Assert.assertEquals("keyValue", testConfiguration.key());
+		Assert.assertEquals(
+			"missingIdKeyValue", testConfiguration.missingIdKey());
+		Assert.assertEquals("noIdKeyValue", testConfiguration.noIdKey());
 	}
 
 	private interface TestConfiguration {
 
+		@Meta.AD(id = "id.key")
+		public String idKey();
+
 		public String key();
+
+		@Meta.AD(id = "missing.key")
+		public String missingIdKey();
+
+		@Meta.AD(required = false)
+		public String noIdKey();
 
 	}
 
