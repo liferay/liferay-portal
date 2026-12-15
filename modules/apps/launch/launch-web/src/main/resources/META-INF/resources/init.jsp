@@ -20,6 +20,7 @@ page import="com.liferay.launch.web.internal.display.context.ViewLaunchDisplayCo
 page import="com.liferay.launch.web.internal.display.context.ViewLaunchesDisplayContext" %><%@
 page import="com.liferay.launch.web.internal.model.LaunchSet" %><%@
 page import="com.liferay.portal.kernel.exception.PortalException" %><%@
+page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
 page import="com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder" %><%@
 page import="com.liferay.portal.kernel.util.HashMapBuilder" %><%@
 page import="com.liferay.portal.kernel.util.Validator" %>

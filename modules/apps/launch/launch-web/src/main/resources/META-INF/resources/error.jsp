@@ -7,6 +7,17 @@
 
 <%@ include file="/init.jsp" %>
 
-<liferay-ui:error-header />
+<portlet:renderURL var="backURL" />
 
-<liferay-ui:error-principal />
+<%
+portletDisplay.setShowBackIcon(true);
+portletDisplay.setURLBack(backURL);
+
+renderResponse.setTitle(LanguageUtil.get(request, "error"));
+%>
+
+<clay:container-fluid
+	cssClass="container-form-lg"
+>
+	<liferay-ui:error-principal />
+</clay:container-fluid>
