@@ -13,11 +13,13 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureLinkStructureModifiedDateComparator;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureLinkStructureNameComparator;
 import com.liferay.journal.constants.JournalFolderConstants;
+import com.liferay.journal.exception.NoSuchFolderException;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.base.JournalFolderServiceBaseImpl;
 import com.liferay.journal.service.persistence.JournalArticleFinder;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.QueryDefinition;
@@ -59,6 +61,18 @@ public class JournalFolderServiceImpl extends JournalFolderServiceBaseImpl {
 			String externalReferenceCode, long groupId, long parentFolderId,
 			String name, String description, ServiceContext serviceContext)
 		throws PortalException {
+
+		if (parentFolderId != JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			JournalFolder parentJournalFolder =
+				journalFolderPersistence.findByPrimaryKey(parentFolderId);
+
+			if (parentJournalFolder.getGroupId() != groupId) {
+				throw new NoSuchFolderException(
+					StringBundler.concat(
+						"No JournalFolder exists with the primary key ",
+						parentFolderId, " in group ", groupId));
+			}
+		}
 
 		ModelResourcePermissionUtil.check(
 			_journalFolderModelResourcePermission, getPermissionChecker(),
