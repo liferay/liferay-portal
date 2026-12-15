@@ -51,12 +51,6 @@ public class OAuth2ProviderApplicationHeadlessServerConfigurationFactory
 			String externalReferenceCode)
 		throws Exception {
 
-		OAuth2ProviderApplicationHeadlessServerConfiguration
-			oAuth2ProviderApplicationHeadlessServerConfiguration =
-				ConfigurableUtil.createConfigurable(
-					OAuth2ProviderApplicationHeadlessServerConfiguration.class,
-					properties);
-
 		OAuth2Application currentOAuth2Application =
 			oAuth2ApplicationLocalService.
 				fetchOAuth2ApplicationByExternalReferenceCode(
@@ -81,6 +75,12 @@ public class OAuth2ProviderApplicationHeadlessServerConfigurationFactory
 					currentOAuth2Application.
 						getOAuth2ApplicationScopeAliasesId());
 		}
+
+		OAuth2ProviderApplicationHeadlessServerConfiguration
+			oAuth2ProviderApplicationHeadlessServerConfiguration =
+				ConfigurableUtil.createConfigurable(
+					OAuth2ProviderApplicationHeadlessServerConfiguration.class,
+					properties);
 
 		String[] scopes =
 			oAuth2ProviderApplicationHeadlessServerConfiguration.scopes();
