@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.staging.test;
+package com.liferay.staging.configuration.web.internal.portlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.exportimport.kernel.service.StagingLocalServiceUtil;
@@ -70,7 +70,7 @@ public class StagingConfigurationPortletTest {
 	public void testEditStagingConfigurationByGroupAdmin() throws Exception {
 		User user = UserTestUtil.addGroupAdminUser(_group);
 
-		_editStagingConfiguration(user, StagingConstants.TYPE_NOT_STAGED);
+		_editStagingConfiguration(StagingConstants.TYPE_NOT_STAGED, user);
 
 		Group group = _groupLocalService.getGroup(_group.getGroupId());
 
@@ -81,10 +81,10 @@ public class StagingConfigurationPortletTest {
 	public void testEditStagingConfigurationByUnauthorizedUser()
 		throws Exception {
 
-		User user = UserTestUtil.addUser();
-
 		try {
-			_editStagingConfiguration(user, StagingConstants.TYPE_NOT_STAGED);
+			User user = UserTestUtil.addUser();
+
+			_editStagingConfiguration(StagingConstants.TYPE_NOT_STAGED, user);
 
 			Assert.fail();
 		}
@@ -96,7 +96,7 @@ public class StagingConfigurationPortletTest {
 		Assert.assertTrue(group.isStaged());
 	}
 
-	private void _editStagingConfiguration(User user, int stagingType)
+	private void _editStagingConfiguration(int stagingType, User user)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
