@@ -94,8 +94,10 @@ public class TestClassMockRequestAddSetCallOrderCheck extends BaseCheck {
 
 			if (previousMethodCallDetailAST == null) {
 				if (_containsName(previousSiblingDetailAST, names)) {
-					if (_isVariableDefinition(
-							previousSiblingDetailAST, variableName)) {
+					if ((previousSiblingDetailAST.getType() ==
+							TokenTypes.VARIABLE_DEF) &&
+						variableName.equals(
+							getName(previousSiblingDetailAST))) {
 
 						variableDefinitionDetailAST = previousSiblingDetailAST;
 					}
@@ -262,18 +264,6 @@ public class TestClassMockRequestAddSetCallOrderCheck extends BaseCheck {
 		}
 
 		return false;
-	}
-
-	private boolean _isVariableDefinition(
-		DetailAST detailAST, String variableName) {
-
-		if (detailAST.getType() != TokenTypes.VARIABLE_DEF) {
-			return false;
-		}
-
-		DetailAST identDetailAST = detailAST.findFirstToken(TokenTypes.IDENT);
-
-		return variableName.equals(identDetailAST.getText());
 	}
 
 	private static final String _MSG_MOVE_ADD_CALL = "add.call.move";
