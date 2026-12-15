@@ -236,10 +236,9 @@ public interface ContactsEngineClient {
 			String query, int cur, int delta, String sortString)
 		throws FaroEngineClientException;
 
-	public Results<AccountLifecycleMetricDefinition>
+	public List<AccountLifecycleMetricDefinition>
 			getAccountLifecycleMetricDefinitions(
-				FaroProject faroProject, Long channelId, String query,
-				String source, int cur, int delta)
+				FaroProject faroProject, Long channelId, String source)
 		throws FaroEngineClientException;
 
 	public List<AccountLifecycleMetric> getAccountLifecycleMetrics(

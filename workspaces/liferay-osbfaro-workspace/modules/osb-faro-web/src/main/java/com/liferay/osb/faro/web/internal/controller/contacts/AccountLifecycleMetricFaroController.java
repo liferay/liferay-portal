@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.util.Validator;
 import jakarta.annotation.security.RolesAllowed;
 
 import jakarta.ws.rs.DELETE;
-import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -27,6 +26,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -79,18 +80,20 @@ public class AccountLifecycleMetricFaroController extends BaseFaroController {
 			getAccountLifecycleMetricDefinitionsFaroFDSResultsDisplay(
 				@PathParam("groupId") long groupId,
 				@QueryParam("channelId") Long channelId,
-				@QueryParam("page") int page,
-				@DefaultValue("20") @QueryParam("pageSize") int pageSize,
-				@QueryParam("search") String search,
 				@QueryParam("source") String source)
 		throws Exception {
 
-		Results<AccountLifecycleMetricDefinition> results =
-			contactsEngineClient.getAccountLifecycleMetricDefinitions(
-				faroProjectLocalService.getFaroProjectByGroupId(groupId),
-				channelId, search, source, page, pageSize);
+		List<AccountLifecycleMetricDefinition>
+			accountLifecycleMetricDefinitions =
+				contactsEngineClient.getAccountLifecycleMetricDefinitions(
+					faroProjectLocalService.getFaroProjectByGroupId(groupId),
+					channelId, source);
 
-		return new FaroFDSResultsDisplay<>(results, page, pageSize);
+		return new FaroFDSResultsDisplay<>(
+			new Results<>(
+				accountLifecycleMetricDefinitions,
+				accountLifecycleMetricDefinitions.size()),
+			1, accountLifecycleMetricDefinitions.size());
 	}
 
 	@Path("/{id}")

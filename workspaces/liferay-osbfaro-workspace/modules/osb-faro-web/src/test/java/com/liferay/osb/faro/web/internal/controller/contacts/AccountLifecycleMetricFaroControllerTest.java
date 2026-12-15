@@ -8,7 +8,6 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.model.AccountLifecycleMetricDefinition;
 import com.liferay.osb.faro.engine.client.model.ErrorResponse;
-import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.web.internal.exception.FaroException;
@@ -20,7 +19,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import jakarta.ws.rs.core.Response;
 
-import java.util.Collections;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -142,18 +141,18 @@ public class AccountLifecycleMetricFaroControllerTest {
 	public void testGetAccountLifecycleMetricDefinitionsFaroFDSResultsDisplay()
 		throws Exception {
 
+		List<AccountLifecycleMetricDefinition>
+			accountLifecycleMetricDefinitions = List.of(
+				new AccountLifecycleMetricDefinition(),
+				new AccountLifecycleMetricDefinition());
 		long channelId = RandomTestUtil.randomLong();
-		int page = RandomTestUtil.randomInt();
-		int pageSize = RandomTestUtil.randomInt();
-		String search = RandomTestUtil.randomString();
 		String source = RandomTestUtil.randomString();
-		int total = RandomTestUtil.randomInt();
 
 		Mockito.when(
 			_contactsEngineClient.getAccountLifecycleMetricDefinitions(
-				_faroProject, channelId, search, source, page, pageSize)
+				_faroProject, channelId, source)
 		).thenReturn(
-			new Results<>(Collections.emptyList(), total)
+			accountLifecycleMetricDefinitions
 		);
 
 		long groupId = RandomTestUtil.randomLong();
@@ -162,9 +161,15 @@ public class AccountLifecycleMetricFaroControllerTest {
 			faroFDSResultsDisplay =
 				_accountLifecycleMetricFaroController.
 					getAccountLifecycleMetricDefinitionsFaroFDSResultsDisplay(
-						groupId, channelId, page, pageSize, search, source);
+						groupId, channelId, source);
 
-		Assert.assertEquals(total, faroFDSResultsDisplay.getTotalCount());
+		Assert.assertEquals(
+			accountLifecycleMetricDefinitions,
+			faroFDSResultsDisplay.getItems());
+		Assert.assertEquals(1, faroFDSResultsDisplay.getLastPage());
+		Assert.assertEquals(1, faroFDSResultsDisplay.getPage());
+		Assert.assertEquals(2, faroFDSResultsDisplay.getPageSize());
+		Assert.assertEquals(2, faroFDSResultsDisplay.getTotalCount());
 
 		Mockito.verify(
 			_faroProjectLocalService

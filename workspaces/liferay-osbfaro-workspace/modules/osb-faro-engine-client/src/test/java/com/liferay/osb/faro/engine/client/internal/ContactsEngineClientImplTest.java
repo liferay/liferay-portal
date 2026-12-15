@@ -16,6 +16,7 @@ import com.liferay.osb.faro.engine.client.model.Rels;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.lang.reflect.Type;
 
@@ -80,23 +81,18 @@ public class ContactsEngineClientImplTest {
 	@Test
 	public void testGetAccountLifecycleMetricDefinitions() throws Exception {
 		long channelId = RandomTestUtil.randomLong();
-		int delta = RandomTestUtil.randomInt();
-		String query = RandomTestUtil.randomString();
+		String source = RandomTestUtil.randomString();
 
 		_contactsEngineClientImpl.getAccountLifecycleMetricDefinitions(
-			_faroProject, channelId, query, "custom", 3, delta);
+			_faroProject, channelId, source);
 
 		Assert.assertEquals(channelId, _uriVariables.get("channelId"));
-		Assert.assertEquals(2, _uriVariables.get("page"));
-		Assert.assertEquals(query, _uriVariables.get("query"));
-		Assert.assertEquals(delta, _uriVariables.get("size"));
-		Assert.assertEquals("CUSTOM", _uriVariables.get("source"));
+		Assert.assertEquals(
+			StringUtil.toUpperCase(source), _uriVariables.get("source"));
 
 		_contactsEngineClientImpl.getAccountLifecycleMetricDefinitions(
-			_faroProject, channelId, null, null, RandomTestUtil.randomInt(),
-			RandomTestUtil.randomInt());
+			_faroProject, channelId, null);
 
-		Assert.assertFalse(_uriVariables.containsKey("query"));
 		Assert.assertFalse(_uriVariables.containsKey("source"));
 	}
 

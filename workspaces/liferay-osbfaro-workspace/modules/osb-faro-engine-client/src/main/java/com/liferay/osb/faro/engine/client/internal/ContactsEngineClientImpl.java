@@ -856,35 +856,27 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
-	public Results<AccountLifecycleMetricDefinition>
+	public List<AccountLifecycleMetricDefinition>
 			getAccountLifecycleMetricDefinitions(
-				FaroProject faroProject, Long channelId, String query,
-				String source, int cur, int delta)
+				FaroProject faroProject, Long channelId, String source)
 		throws FaroEngineClientException {
 
-		Map<String, Object> uriVariables = getUriVariables(
-			faroProject, cur, delta, null);
+		Map<String, Object> uriVariables = getUriVariables(faroProject);
 
 		if (Validator.isNotNull(channelId)) {
 			uriVariables.put("channelId", channelId);
-		}
-
-		if (Validator.isNotNull(query)) {
-			uriVariables.put("query", query);
 		}
 
 		if (Validator.isNotNull(source)) {
 			uriVariables.put("source", StringUtil.toUpperCase(source));
 		}
 
-		PagedModel<?, AccountLifecycleMetricDefinition> pagedModel = get(
+		return get(
 			faroProject, Rels.ACCOUNT_LIFECYCLE_METRICS,
 			new ParameterizedTypeReference
-				<EntityModelPagedModel<AccountLifecycleMetricDefinition>>() {
+				<List<AccountLifecycleMetricDefinition>>() {
 			},
 			uriVariables);
-
-		return pagedModel.getResults();
 	}
 
 	@Override
