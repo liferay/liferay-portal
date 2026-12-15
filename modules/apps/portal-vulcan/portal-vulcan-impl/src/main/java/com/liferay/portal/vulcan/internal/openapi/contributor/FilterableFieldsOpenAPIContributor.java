@@ -111,7 +111,8 @@ public class FilterableFieldsOpenAPIContributor implements OpenAPIContributor {
 		_bundleContext = bundleContext;
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, null, "(osgi.jaxrs.resource=true)",
+			bundleContext, null,
+			"(&(entity.class.name=*)(osgi.jaxrs.resource=true))",
 			(serviceReference, emitter) -> {
 				try {
 					if (!(_bundleContext.getService(serviceReference) instanceof
