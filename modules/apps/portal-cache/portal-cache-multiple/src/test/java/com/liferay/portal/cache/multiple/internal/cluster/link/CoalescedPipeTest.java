@@ -5,6 +5,10 @@
 
 package com.liferay.portal.cache.multiple.internal.cluster.link;
 
+import com.liferay.portal.cache.multiple.internal.PortalCacheClusterEvent;
+import com.liferay.portal.cache.multiple.internal.PortalCacheClusterEventCoalesceComparator;
+import com.liferay.portal.cache.multiple.internal.PortalCacheClusterEventType;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
@@ -164,6 +168,8 @@ public class CoalescedPipeTest {
 
 		Assert.assertEquals(2, coalescedPipe.pendingCount());
 		Assert.assertEquals(2, coalescedPipe.coalescedCount());
+
+		_testPutWithTimeToLive();
 	}
 
 	@Test
@@ -191,5 +197,48 @@ public class CoalescedPipeTest {
 
 		Assert.assertEquals(Arrays.toString(snapShot), 2, snapShot.length);
 	}
+
+	private PortalCacheClusterEvent _createPortalCacheClusterEvent(
+		int timeToLive, String value) {
+
+		PortalCacheClusterEvent portalCacheClusterEvent =
+			new PortalCacheClusterEvent(
+				_PORTAL_CACHE_MANAGER_NAME, _PORTAL_CACHE_NAME, _KEY,
+				PortalCacheClusterEventType.PUT);
+
+		portalCacheClusterEvent.setElementValue(value);
+		portalCacheClusterEvent.setTimeToLive(timeToLive);
+
+		return portalCacheClusterEvent;
+	}
+
+	private void _testPutWithTimeToLive() throws InterruptedException {
+		CoalescedPipe<PortalCacheClusterEvent> coalescedPipe =
+			new CoalescedPipe<>(
+				new PortalCacheClusterEventCoalesceComparator());
+
+		coalescedPipe.put(
+			_createPortalCacheClusterEvent(0, RandomTestUtil.randomString()));
+
+		String value = RandomTestUtil.randomString();
+
+		coalescedPipe.put(_createPortalCacheClusterEvent(60, value));
+
+		Assert.assertEquals(1, coalescedPipe.pendingCount());
+		Assert.assertEquals(1, coalescedPipe.coalescedCount());
+
+		PortalCacheClusterEvent portalCacheClusterEvent = coalescedPipe.take();
+
+		Assert.assertEquals(value, portalCacheClusterEvent.getElementValue());
+		Assert.assertEquals(60, portalCacheClusterEvent.getTimeToLive());
+	}
+
+	private static final String _KEY = RandomTestUtil.randomString();
+
+	private static final String _PORTAL_CACHE_MANAGER_NAME =
+		RandomTestUtil.randomString();
+
+	private static final String _PORTAL_CACHE_NAME =
+		RandomTestUtil.randomString();
 
 }
