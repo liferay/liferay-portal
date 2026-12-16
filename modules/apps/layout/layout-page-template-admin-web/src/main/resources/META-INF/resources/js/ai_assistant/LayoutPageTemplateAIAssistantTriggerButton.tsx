@@ -87,6 +87,7 @@ export default function LayoutPageTemplateAIAssistantTriggerButton({
 			instructionDefinitionScope=""
 			presentation="dropdown"
 			pushContainer="#main-content"
+			size="sm"
 			triggerId={AI_ASSISTANT_TRIGGER_ID}
 		/>
 	);

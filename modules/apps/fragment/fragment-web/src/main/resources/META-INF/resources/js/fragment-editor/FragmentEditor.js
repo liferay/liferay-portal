@@ -289,6 +289,7 @@ const FragmentEditor = ({
 													instructionDefinitionScope=""
 													presentation="sidebar"
 													pushContainer="#main-content"
+													size="sm"
 												/>
 											</div>
 										)}

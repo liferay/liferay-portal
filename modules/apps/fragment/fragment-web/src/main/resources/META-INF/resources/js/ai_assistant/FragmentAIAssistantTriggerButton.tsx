@@ -81,6 +81,7 @@ export default function FragmentAIAssistantTriggerButton({
 			instructionDefinitionScope=""
 			presentation="sidebar"
 			pushContainer="#main-content"
+			size="sm"
 			triggerId={AI_ASSISTANT_TRIGGER_ID}
 		/>
 	);
