@@ -130,6 +130,8 @@ public class AudiencesEntryModelListener
 
 		ServiceContext serviceContext = new ServiceContext();
 
+		serviceContext.setAddGroupPermissions(true);
+		serviceContext.setAddGuestPermissions(true);
 		serviceContext.setCompanyId(audiencesEntry.getCompanyId());
 		serviceContext.setScopeGroupId(companyGroup.getGroupId());
 		serviceContext.setUserId(audiencesEntry.getUserId());
