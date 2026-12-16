@@ -5,7 +5,6 @@
 
 package com.liferay.cdn.internal.events;
 
-import com.liferay.cdn.constants.CDNConstants;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.petra.string.StringPool;
@@ -40,7 +39,7 @@ public abstract class BaseCDNSignedInMarkerAction implements LifecycleAction {
 		}
 
 		String cookieValue = cookiesManager.getCookieValue(
-			CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER, httpServletRequest);
+			CookiesConstants.NAME_SIGNED_IN, httpServletRequest);
 
 		if (isSignedIn(httpServletRequest)) {
 			if (!Objects.equals(cookieValue, StringPool.TRUE)) {
@@ -51,7 +50,7 @@ public abstract class BaseCDNSignedInMarkerAction implements LifecycleAction {
 			cookiesManager.deleteCookies(
 				cookiesManager.getDomain(httpServletRequest),
 				httpServletRequest, lifecycleEvent.getResponse(),
-				CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER);
+				CookiesConstants.NAME_SIGNED_IN);
 		}
 	}
 
@@ -72,7 +71,7 @@ public abstract class BaseCDNSignedInMarkerAction implements LifecycleAction {
 		HttpServletResponse httpServletResponse) {
 
 		Cookie cookie = new Cookie(
-			CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER, StringPool.TRUE);
+			CookiesConstants.NAME_SIGNED_IN, StringPool.TRUE);
 
 		cookie.setAttribute("SameSite", "Lax");
 		cookie.setHttpOnly(true);
