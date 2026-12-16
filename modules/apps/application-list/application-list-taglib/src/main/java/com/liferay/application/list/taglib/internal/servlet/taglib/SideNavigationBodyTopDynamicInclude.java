@@ -12,7 +12,9 @@ import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.servlet.taglib.BaseDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -46,7 +48,11 @@ public class SideNavigationBodyTopDynamicInclude extends BaseDynamicInclude {
 				WebKeys.THEME_DISPLAY);
 
 		if (!themeDisplay.isShowControlMenu() ||
-			LiferayWindowState.isPopUp(httpServletRequest)) {
+			LiferayWindowState.isPopUp(httpServletRequest) ||
+			GetterUtil.getBoolean(
+				httpServletRequest.getAttribute(
+					ProductNavigationControlMenuWebKeys.
+						HIDE_NAVIGATION_SIDEBAR))) {
 
 			return;
 		}

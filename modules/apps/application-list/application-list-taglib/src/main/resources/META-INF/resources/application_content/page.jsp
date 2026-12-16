@@ -13,8 +13,29 @@ PanelAppContentHelper panelAppContentHelper = new PanelAppContentHelper(request,
 PanelAppRegistry panelAppRegistry = (PanelAppRegistry)request.getAttribute(ApplicationListWebKeys.PANEL_APP_REGISTRY);
 
 PanelCategoryHelper panelCategoryHelper = new PanelCategoryHelper(panelAppRegistry);
+%>
 
-boolean sideNavigationEnabled = panelCategoryHelper.containsPortlet(themeDisplay.getPpid(), "applications_menu") && !LiferayWindowState.isPopUp(request);
+<liferay-util:buffer
+	var="applicationContent"
+>
+	<c:choose>
+		<c:when test="<%= panelAppContentHelper.isValidPortletSelected() %>">
+
+			<%
+			panelAppContentHelper.writeContent(pageContext.getOut());
+			%>
+
+		</c:when>
+		<c:otherwise>
+			<div class="portlet-msg-info">
+				<liferay-ui:message key="please-select-a-tool-from-the-left-menu" />
+			</div>
+		</c:otherwise>
+	</c:choose>
+</liferay-util:buffer>
+
+<%
+boolean sideNavigationEnabled = panelCategoryHelper.isApplicationsMenuApp(themeDisplay.getPpid()) && !LiferayWindowState.isPopUp(request) && !GetterUtil.getBoolean(request.getAttribute(ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR));
 %>
 
 <c:if test="<%= sideNavigationEnabled %>">
@@ -24,20 +45,7 @@ boolean sideNavigationEnabled = panelCategoryHelper.containsPortlet(themeDisplay
 		<div class="flex-grow-1">
 </c:if>
 
-<c:choose>
-	<c:when test="<%= panelAppContentHelper.isValidPortletSelected() %>">
-
-		<%
-		panelAppContentHelper.writeContent(pageContext.getOut());
-		%>
-
-	</c:when>
-	<c:otherwise>
-		<div class="portlet-msg-info">
-			<liferay-ui:message key="please-select-a-tool-from-the-left-menu" />
-		</div>
-	</c:otherwise>
-</c:choose>
+<%= applicationContent %>
 
 <c:if test="<%= sideNavigationEnabled %>">
 		</div>
