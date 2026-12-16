@@ -14,10 +14,12 @@ import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -59,11 +61,12 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 	@Test
 	public void testExecute() throws Exception {
 		_testExecuteWithCachedLayoutReportsIssues();
+		_testExecuteWithLayoutFromDifferentGroup();
 		_testExecuteWithLayoutReportsDataProviderException();
 	}
 
 	private JSONObject _serveResource(
-			Layout layout, boolean refreshCache, String url)
+			long groupId, Layout layout, boolean refreshCache, String url)
 		throws Exception {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
@@ -78,8 +81,7 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(layout.getGroupId()));
+		mockHttpServletRequest.setParameter("groupId", String.valueOf(groupId));
 		mockHttpServletRequest.setParameter(
 			"refreshCache", String.valueOf(refreshCache));
 		mockHttpServletRequest.setParameter("url", url);
@@ -120,6 +122,7 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 						portalCache.put(key, JSONUtil.put("test", "test"));
 
 						JSONObject jsonObject = _serveResource(
+							TestPropsValues.getGroupId(),
 							LayoutTestUtil.addTypePortletLayout(
 								TestPropsValues.getGroupId()),
 							false, url);
@@ -133,6 +136,39 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 					}
 					finally {
 						portalCache.remove(key);
+					}
+				});
+	}
+
+	private void _testExecuteWithLayoutFromDifferentGroup() throws Exception {
+		LayoutReportsTestUtil.
+			withLayoutReportsGooglePageSpeedGroupConfiguration(
+				"apiKey", true, TestPropsValues.getGroupId(),
+				() -> {
+					try (LogCapture logCapture =
+							LoggerTestUtil.configureLog4JLogger(
+								ClassUtil.getClassName(
+									_getLayoutReportsIssuesStrutsAction),
+								LoggerTestUtil.ERROR)) {
+
+						Group group = GroupTestUtil.addGroup();
+
+						JSONObject jsonObject = _serveResource(
+							TestPropsValues.getGroupId(),
+							LayoutTestUtil.addTypePortletLayout(
+								group.getGroupId()),
+							true,
+							"http://localhost:" +
+								PortalUtil.getPortalServerPort(false) +
+									"/test");
+
+						Assert.assertEquals(
+							"An unexpected error occurred.",
+							jsonObject.getString("error"));
+						Assert.assertFalse(
+							jsonObject.has("googlePageSpeedError"));
+						Assert.assertFalse(
+							jsonObject.has("layoutReportsIssues"));
 					}
 				});
 	}
@@ -151,6 +187,7 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 								LoggerTestUtil.ERROR)) {
 
 						JSONObject jsonObject = _serveResource(
+							TestPropsValues.getGroupId(),
 							LayoutTestUtil.addTypePortletLayout(
 								TestPropsValues.getGroupId()),
 							true,
