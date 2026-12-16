@@ -14,6 +14,7 @@ import com.liferay.portal.file.install.FileInstaller;
 import com.liferay.portal.file.install.constants.FileInstallConstants;
 import com.liferay.portal.file.install.internal.Util;
 import com.liferay.portal.file.install.properties.ConfigurationProperties;
+import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -25,8 +26,16 @@ import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 
 import java.net.URL;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 import java.util.Dictionary;
 import java.util.Enumeration;
@@ -86,6 +95,8 @@ public class ConfigurationFileInstaller implements FileInstaller {
 
 		ConfigurationProperties configurationProperties =
 			ConfigurationPropertiesFactory.create(file, _encoding);
+
+		_replacePortableIdentifiers(configurationProperties, file);
 
 		for (String key : configurationProperties.keySet()) {
 			dictionary.put(key, configurationProperties.get(key));
@@ -306,20 +317,6 @@ public class ConfigurationFileInstaller implements FileInstaller {
 			return companyId;
 		}
 
-		String webId = (String)dictionary.get(scope.getPortablePropertyKey());
-
-		if (webId != null) {
-			try {
-				return PortalInstancePool.getCompanyId(webId);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				throw new IllegalArgumentException(
-					StringBundler.concat(
-						"Unable to process ", fileName, ": ",
-						illegalArgumentException.getMessage()));
-			}
-		}
-
 		scope = ExtendedObjectClassDefinition.Scope.GROUP;
 
 		Long groupId = (Long)dictionary.get(scope.getPropertyKey());
@@ -331,24 +328,19 @@ public class ConfigurationFileInstaller implements FileInstaller {
 					" because required property \"companyId\" is missing"));
 		}
 
-		String groupKey = (String)dictionary.get(
-			scope.getPortablePropertyKey());
-
-		if (groupKey != null) {
-			String[] parts = StringUtil.split(groupKey, _SEPARATOR);
-
-			try {
-				return PortalInstancePool.getCompanyId(parts[0]);
-			}
-			catch (IllegalArgumentException illegalArgumentException) {
-				throw new IllegalArgumentException(
-					StringBundler.concat(
-						"Unable to process ", fileName, ": ",
-						illegalArgumentException.getMessage()));
-			}
-		}
-
 		return 0L;
+	}
+
+	private long _getCompanyId(String fileName, String webId) {
+		try {
+			return PortalInstancePool.getCompanyId(webId);
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			throw new IllegalArgumentException(
+				StringBundler.concat(
+					"Unable to process ", fileName, ": ",
+					illegalArgumentException.getMessage()));
+		}
 	}
 
 	private Configuration _getConfiguration(
@@ -367,6 +359,34 @@ public class ConfigurationFileInstaller implements FileInstaller {
 		}
 
 		return _configurationAdmin.getConfiguration(pid, StringPool.QUESTION);
+	}
+
+	private long _getGroupId(long companyId, String fileName, String groupKey)
+		throws Exception {
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(companyId);
+
+			Connection connection = DataAccess.getConnection();
+
+			PreparedStatement preparedStatement = connection.prepareStatement(
+				"select groupId from Group_ where companyId = ? and groupKey " +
+					"= ?")) {
+
+			preparedStatement.setLong(1, companyId);
+			preparedStatement.setString(2, groupKey);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				if (resultSet.next()) {
+					return resultSet.getLong("groupId");
+				}
+			}
+		}
+
+		throw new IllegalArgumentException(
+			StringBundler.concat(
+				"Unable to process ", fileName, " because group key ", groupKey,
+				" does not exist for company ID ", companyId));
 	}
 
 	private String[] _parsePid(String path) {
@@ -391,6 +411,58 @@ public class ConfigurationFileInstaller implements FileInstaller {
 		}
 
 		return new String[] {pid, null};
+	}
+
+	private void _replacePortableIdentifiers(
+			ConfigurationProperties configurationProperties, File file)
+		throws Exception {
+
+		String groupKey = (String)configurationProperties.get(
+			ExtendedObjectClassDefinition.Scope.GROUP.getPortablePropertyKey());
+		String webId = (String)configurationProperties.get(
+			ExtendedObjectClassDefinition.Scope.COMPANY.
+				getPortablePropertyKey());
+
+		if ((groupKey == null) && (webId == null)) {
+			return;
+		}
+
+		if (groupKey != null) {
+			String[] parts = StringUtil.split(groupKey, _SEPARATOR);
+
+			long companyId = _getCompanyId(file.getName(), parts[0]);
+
+			configurationProperties.put(
+				ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+				companyId);
+			configurationProperties.put(
+				ExtendedObjectClassDefinition.Scope.GROUP.getPropertyKey(),
+				_getGroupId(companyId, file.getName(), parts[1]));
+
+			configurationProperties.remove(
+				ExtendedObjectClassDefinition.Scope.GROUP.
+					getPortablePropertyKey());
+		}
+
+		if (webId != null) {
+			configurationProperties.put(
+				ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+				_getCompanyId(file.getName(), webId));
+			configurationProperties.remove(
+				ExtendedObjectClassDefinition.Scope.COMPANY.
+					getPortablePropertyKey());
+		}
+
+		if (!file.canWrite()) {
+			return;
+		}
+
+		try (OutputStream outputStream = new FileOutputStream(file);
+
+			Writer writer = new OutputStreamWriter(outputStream, _encoding)) {
+
+			configurationProperties.save(writer);
+		}
 	}
 
 	private static final String _SEPARATOR = "--";
