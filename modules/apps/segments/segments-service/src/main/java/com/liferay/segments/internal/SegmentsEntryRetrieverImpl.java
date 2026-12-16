@@ -59,7 +59,8 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 				}
 
 				return ArrayUtil.append(
-					_getAudienceSegmentsEntryIds(groupId, userId, context),
+					_getAudiencesEntrySegmentsEntryIds(
+						groupId, userId, context),
 					SegmentsEntryConstants.ID_DEFAULT);
 			}
 		}
@@ -74,12 +75,12 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 					SegmentsEntryConstants.ID_DEFAULT)));
 	}
 
-	private long[] _getAudienceSegmentsEntryIds(
+	private long[] _getAudiencesEntrySegmentsEntryIds(
 		long groupId, long userId, Context context) {
 
 		SegmentsEntryProvider segmentsEntryProvider =
 			_segmentsEntryProviderRegistry.getSegmentsEntryProvider(
-				SegmentsEntryConstants.SOURCE_AUDIENCE);
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY);
 
 		if (segmentsEntryProvider == null) {
 			return new long[0];

@@ -86,7 +86,7 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 				if ((segmentsEntry == null) ||
 					Objects.equals(
 						segmentsEntry.getSource(),
-						SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+						SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 					continue;
 				}

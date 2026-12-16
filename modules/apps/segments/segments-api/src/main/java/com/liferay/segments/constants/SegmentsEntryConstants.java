@@ -24,7 +24,7 @@ public class SegmentsEntryConstants {
 
 	public static final String SOURCE_ASAH_FARO_BACKEND = "ASAH_FARO_BACKEND";
 
-	public static final String SOURCE_AUDIENCE = "AUDIENCE";
+	public static final String SOURCE_AUDIENCES_ENTRY = "AUDIENCES_ENTRY";
 
 	public static final String SOURCE_DEFAULT = "DEFAULT";
 

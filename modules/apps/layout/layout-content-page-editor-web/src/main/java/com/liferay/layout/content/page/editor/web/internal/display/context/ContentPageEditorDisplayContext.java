@@ -1364,7 +1364,7 @@ public class ContentPageEditorDisplayContext {
 			segmentsEntries = _segmentsEntryService.getSegmentsEntries(
 				stagingGroupHelper.getStagedPortletGroupId(
 					getGroupId(), SegmentsPortletKeys.SEGMENTS),
-				new String[] {SegmentsEntryConstants.SOURCE_AUDIENCE},
+				new String[] {SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY},
 				new int[] {
 					SegmentsEntryConstants.TYPE_BATCH,
 					SegmentsEntryConstants.TYPE_DEFAULT

@@ -242,7 +242,7 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			if ((segmentsEntry != null) &&
 				Objects.equals(
 					segmentsEntry.getSource(),
-					SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 				return false;
 			}

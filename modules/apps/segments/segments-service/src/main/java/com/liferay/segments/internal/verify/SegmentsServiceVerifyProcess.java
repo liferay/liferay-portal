@@ -93,7 +93,7 @@ public class SegmentsServiceVerifyProcess extends VerifyProcess {
 					SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND) ||
 				Objects.equals(
 					segmentsEntry.getSource(),
-					SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 				continue;
 			}

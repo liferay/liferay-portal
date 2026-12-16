@@ -748,7 +748,7 @@ public class SegmentsExperienceLocalServiceImpl
 		if ((segmentsEntry == null) ||
 			SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND.equals(
 				segmentsEntry.getSource()) ||
-			SegmentsEntryConstants.SOURCE_AUDIENCE.equals(
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY.equals(
 				segmentsEntry.getSource())) {
 
 			return active;

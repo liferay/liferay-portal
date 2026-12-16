@@ -141,7 +141,7 @@ public class AudiencesEntryModelListener
 			_segmentsEntryLocalService.addSegmentsEntry(
 				audiencesEntry.getExternalReferenceCode(), null, nameMap,
 				Collections.emptyMap(), true, null,
-				SegmentsEntryConstants.SOURCE_AUDIENCE,
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 				SegmentsEntryConstants.TYPE_DEFAULT, serviceContext);
 
 			return;
@@ -166,7 +166,7 @@ public class AudiencesEntryModelListener
 		if ((segmentsEntry == null) ||
 			!Objects.equals(
 				segmentsEntry.getSource(),
-				SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 			return null;
 		}

@@ -31,16 +31,16 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"segments.entry.provider.order:Integer=300",
-		"segments.entry.provider.source=" + SegmentsEntryConstants.SOURCE_AUDIENCE
+		"segments.entry.provider.source=" + SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY
 	},
 	service = SegmentsEntryProvider.class
 )
-public class AudienceSegmentsEntryProvider
+public class AudiencesEntrySegmentsEntryProvider
 	extends BaseSegmentsEntryProvider implements SegmentsEntryProvider {
 
 	@Override
 	protected String getSource() {
-		return SegmentsEntryConstants.SOURCE_AUDIENCE;
+		return SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY;
 	}
 
 	@Override
@@ -97,7 +97,7 @@ public class AudienceSegmentsEntryProvider
 		"com.liferay.frontend.js.audiences=";
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		AudienceSegmentsEntryProvider.class);
+		AudiencesEntrySegmentsEntryProvider.class);
 
 	@Reference
 	private JSONFactory _jsonFactory;

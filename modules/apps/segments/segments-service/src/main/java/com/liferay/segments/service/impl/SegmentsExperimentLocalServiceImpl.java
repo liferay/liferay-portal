@@ -739,7 +739,7 @@ public class SegmentsExperimentLocalServiceImpl
 		if ((segmentsEntry != null) &&
 			Objects.equals(
 				segmentsEntry.getSource(),
-				SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 			throw new SegmentsExperimentTypeException(
 				"Invalid segments entry type");

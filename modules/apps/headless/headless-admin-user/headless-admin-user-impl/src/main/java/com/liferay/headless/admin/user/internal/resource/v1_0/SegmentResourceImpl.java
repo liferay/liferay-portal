@@ -88,7 +88,7 @@ public class SegmentResourceImpl extends BaseSegmentResourceImpl {
 
 					if (Objects.equals(
 							segmentsEntry.getSource(),
-							SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+							SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
 
 						return null;
 					}

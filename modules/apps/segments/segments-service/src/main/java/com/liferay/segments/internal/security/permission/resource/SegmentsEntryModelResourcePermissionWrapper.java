@@ -73,7 +73,7 @@ public class SegmentsEntryModelResourcePermissionWrapper
 			}
 
 			if (!actionId.equals(ActionKeys.VIEW) &&
-				SegmentsEntryConstants.SOURCE_AUDIENCE.equals(
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY.equals(
 					segmentsEntry.getSource())) {
 
 				return false;
