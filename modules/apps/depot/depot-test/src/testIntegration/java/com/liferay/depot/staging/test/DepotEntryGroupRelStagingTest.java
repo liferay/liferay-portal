@@ -463,10 +463,10 @@ public class DepotEntryGroupRelStagingTest {
 
 					Assert.assertEquals(
 						StringBundler.concat(
-							"Unable to import \"DepotEntryGroupRel\" for ",
-							"\"DepotEntry\" ",
+							"Unable to import depot entry group relationship ",
+							"for depot entry ",
 							_liveDepotEntry.getDepotEntryId(),
-							" without \"UPDATE\" permission"),
+							" without UPDATE permission"),
 						logEntry.getMessage());
 
 					Assert.assertEquals(

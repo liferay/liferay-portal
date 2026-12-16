@@ -166,8 +166,8 @@ public class DepotEntryGroupRelStagedModelDataHandler
 			if (_log.isWarnEnabled()) {
 				_log.warn(
 					StringBundler.concat(
-						"Unable to import DepotEntryGroupRel for DepotEntry ",
-						"\"", depotEntryLiveGroupKey, "\""));
+						"Unable to import depot entry group relationship for ",
+						"depot entry ", depotEntryLiveGroupKey));
 			}
 
 			return null;
@@ -190,9 +190,9 @@ public class DepotEntryGroupRelStagedModelDataHandler
 		if (_log.isWarnEnabled()) {
 			_log.warn(
 				StringBundler.concat(
-					"Unable to import \"DepotEntryGroupRel\" for ",
-					"\"DepotEntry\" ", depotEntryId,
-					" without \"UPDATE\" permission"));
+					"Unable to import depot entry group relationship for ",
+					"depot entry ", depotEntryId,
+					" without UPDATE permission"));
 		}
 
 		return false;
