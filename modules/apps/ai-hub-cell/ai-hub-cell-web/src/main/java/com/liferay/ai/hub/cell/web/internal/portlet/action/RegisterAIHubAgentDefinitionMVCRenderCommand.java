@@ -48,10 +48,10 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommand
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		try {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
 			PortalPermissionUtil.check(
 				themeDisplay.getPermissionChecker(), ActionKeys.ADD_USER);
 		}
