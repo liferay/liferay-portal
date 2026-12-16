@@ -138,6 +138,35 @@ describe('ApiHelper', () => {
 		});
 	});
 
+	describe('abort', () => {
+		it('passes the abort signal to the request', async () => {
+			fetch.mockResponseOnce(JSON.stringify({items: []}));
+
+			const abortController = new AbortController();
+
+			await ApiHelper.get('/o/launch-sets', {
+				signal: abortController.signal,
+			});
+
+			expect(fetch.mock.calls[0][1]?.signal).toBe(abortController.signal);
+		});
+
+		it('returns an aborted result without an error when the request is aborted', async () => {
+			fetch.mockAbortOnce();
+
+			const result = await ApiHelper.get('/o/launch-sets', {
+				errorDefaultMessage: 'unable-to-list-launches',
+				signal: new AbortController().signal,
+			});
+
+			expect(result).toEqual({
+				data: null,
+				error: null,
+				status: 'aborted',
+			});
+		});
+	});
+
 	describe('postFormData', () => {
 		it('posts the form data and returns the data of the response', async () => {
 			fetch.mockResponseOnce(JSON.stringify({redirect: '/launch'}));

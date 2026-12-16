@@ -7,10 +7,12 @@ import {fetch} from 'frontend-js-web';
 
 export type RequestResult<T> =
 	| {data: T; error: null; status?: string}
-	| {data: null; error: string; status?: string};
+	| {data: null; error: string; status?: string}
+	| {data: null; error: null; status: 'aborted'};
 
 export interface RequestOptions {
 	errorDefaultMessage?: string;
+	signal?: AbortSignal;
 }
 
 interface ApiErrorResponse {
@@ -70,6 +72,10 @@ async function handleRequest<T>(
 		return {data, error: null};
 	}
 	catch (error) {
+		if ((error as Error).name === 'AbortError') {
+			return {data: null, error: null, status: 'aborted'};
+		}
+
 		return {data: null, error: defaultMessage};
 	}
 }
@@ -79,7 +85,12 @@ function del<T>(
 	options?: RequestOptions
 ): Promise<RequestResult<T>> {
 	return handleRequest<T>(
-		() => fetch(url, {headers: HEADERS, method: 'DELETE'}),
+		() =>
+			fetch(url, {
+				headers: HEADERS,
+				method: 'DELETE',
+				signal: options?.signal,
+			}),
 		options
 	);
 }
@@ -89,7 +100,12 @@ function get<T>(
 	options?: RequestOptions
 ): Promise<RequestResult<T>> {
 	return handleRequest<T>(
-		() => fetch(url, {headers: HEADERS, method: 'GET'}),
+		() =>
+			fetch(url, {
+				headers: HEADERS,
+				method: 'GET',
+				signal: options?.signal,
+			}),
 		options
 	);
 }
@@ -105,6 +121,7 @@ function patch<T>(
 				body: JSON.stringify(body),
 				headers: HEADERS,
 				method: 'PATCH',
+				signal: options?.signal,
 			}),
 		options
 	);
@@ -121,6 +138,7 @@ function post<T>(
 				body: JSON.stringify(body),
 				headers: HEADERS,
 				method: 'POST',
+				signal: options?.signal,
 			}),
 		options
 	);
@@ -132,7 +150,7 @@ async function postFormData<T>(
 	options?: RequestOptions
 ): Promise<RequestResult<T>> {
 	const result = await handleRequest<T & PortletActionResponse>(
-		() => fetch(url, {body, method: 'POST'}),
+		() => fetch(url, {body, method: 'POST', signal: options?.signal}),
 		options
 	);
 
