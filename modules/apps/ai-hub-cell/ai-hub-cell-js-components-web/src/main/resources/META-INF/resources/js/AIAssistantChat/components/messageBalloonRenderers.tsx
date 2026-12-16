@@ -17,7 +17,7 @@ import ContentTypeSelectorMessageBalloon from './ContentTypeSelectorMessageBallo
 import ContentsMessageBalloon from './ContentsMessageBalloon';
 import FieldValueMessageBalloon from './FieldValueMessageBalloon';
 import ImageMessageBalloon from './ImageMessageBalloon';
-import MultiSelectComponentMessageBalloon from './MultiSelectComponentMessageBalloon';
+import MultiselectComponentMessageBalloon from './MultiselectComponentMessageBalloon';
 import QuickRepliesMessageBalloon from './QuickRepliesMessageBalloon';
 import SelectComponentMessageBalloon from './SelectComponentMessageBalloon';
 import SpaceSelectorMessageBalloon from './SpaceSelectorMessageBalloon';
@@ -154,8 +154,8 @@ const MESSAGE_BALLOON_RENDERERS: MessageBalloonRenderers = {
 			/>
 		);
 	},
-	'multi-select-component': ({chat}, {component}) => (
-		<MultiSelectComponentMessageBalloon
+	'multiselect-component': ({chat}, {component}) => (
+		<MultiselectComponentMessageBalloon
 			component={component}
 			getContext={() => ({
 				sourceLanguageId: chat.sourceLanguageIdRef.current,

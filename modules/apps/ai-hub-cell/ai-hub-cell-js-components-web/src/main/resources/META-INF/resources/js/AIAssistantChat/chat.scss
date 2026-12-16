@@ -374,14 +374,14 @@ html#{$cadmin-selector} .cadmin {
 			overflow: auto;
 		}
 
-		.ai-assistant-chat__multi-select {
+		.ai-assistant-chat__multiselect {
 			.form-control,
 			input {
 				cursor: pointer;
 			}
 		}
 
-		.ai-assistant-chat__multi-select-submit {
+		.ai-assistant-chat__multiselect-submit {
 			display: flex;
 			gap: 0.5rem;
 			margin-bottom: 0.5rem;

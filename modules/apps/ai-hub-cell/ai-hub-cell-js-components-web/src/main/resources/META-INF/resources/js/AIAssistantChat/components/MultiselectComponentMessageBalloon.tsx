@@ -15,7 +15,7 @@ import AIAssistantMessageBalloonIcon from './AIAssistantMessageBalloonIcon';
 
 import '../chat.scss';
 
-export interface MultiSelectComponentMessageBalloonProps {
+export interface MultiselectComponentMessageBalloonProps {
 	component: AgentComponent;
 	getContext?: () => Record<string, unknown>;
 	onAction?: (outcome: AIAssistantActionOutcome) => void;
@@ -29,8 +29,8 @@ function getOptionContext(option: AgentComponentOption) {
 	>;
 }
 
-const MultiSelectComponentMessageBalloon: React.FC<
-	MultiSelectComponentMessageBalloonProps
+const MultiselectComponentMessageBalloon: React.FC<
+	MultiselectComponentMessageBalloonProps
 > = ({component, getContext, onAction, setIsGenerating}) => {
 	const [inputValue, setInputValue] = useState('');
 	const [selectedIndexes, setSelectedIndexes] = useState<number[]>(() =>
@@ -121,7 +121,7 @@ const MultiSelectComponentMessageBalloon: React.FC<
 				<div className="ai-assistant-chat__content-generation-balloon-form">
 					<ClayForm.Group
 						aria-labelledby={titleId}
-						className="ai-assistant-chat__multi-select mb-0"
+						className="ai-assistant-chat__multiselect mb-0"
 						role="group"
 					>
 						{component.displayStyle === 'checkbox' ? (
@@ -193,7 +193,7 @@ const MultiSelectComponentMessageBalloon: React.FC<
 
 			{(component.displayStyle === 'checkbox' ||
 				!!selectedIndexes.length) && (
-				<div className="ai-assistant-chat__multi-select-submit">
+				<div className="ai-assistant-chat__multiselect-submit">
 					<ClayButton
 						disabled={submitted}
 						displayType="primary"
@@ -209,4 +209,4 @@ const MultiSelectComponentMessageBalloon: React.FC<
 	);
 };
 
-export default MultiSelectComponentMessageBalloon;
+export default MultiselectComponentMessageBalloon;

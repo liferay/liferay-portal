@@ -111,15 +111,15 @@ describe('resolveMessage', () => {
 		).toEqual({fragmentCode, type: 'fragment-code'});
 	});
 
-	it('resolves a message carrying a multi-select component', () => {
+	it('resolves a message carrying a multiselect component', () => {
 		const component: AgentComponent = {
 			...SELECT_COMPONENT,
-			type: 'multi-select',
+			type: 'multiselect',
 		};
 
 		expect(
 			resolveMessage({component, sender: 'assistant', text: ''})
-		).toEqual({component, type: 'multi-select-component'});
+		).toEqual({component, type: 'multiselect-component'});
 	});
 
 	it('resolves a message carrying a quick replies component', () => {

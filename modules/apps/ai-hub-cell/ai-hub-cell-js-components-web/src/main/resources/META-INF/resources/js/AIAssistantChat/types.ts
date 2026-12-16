@@ -26,7 +26,7 @@ export interface AgentComponent {
 	placeholder?: string;
 	submitLabel?: string;
 	title: string;
-	type: 'multi-select' | 'quick-replies' | 'select';
+	type: 'multiselect' | 'quick-replies' | 'select';
 }
 
 export interface Message {

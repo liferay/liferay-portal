@@ -19,7 +19,7 @@ export type ResolvedMessage =
 	| {categorization: CategorizeEventPayload; type: 'categorization'}
 	| {component: AgentComponent; type: 'quick-replies'}
 	| {component: AgentComponent; type: 'select-component'}
-	| {component: AgentComponent; type: 'multi-select-component'}
+	| {component: AgentComponent; type: 'multiselect-component'}
 	| {contentTypes: ContentType[]; type: 'content-types'}
 	| {contentTypes: ContentType[]; spaces: Space[]; type: 'space-selector'}
 	| {fieldValues: Record<string, string>; type: 'field-values'}
@@ -78,8 +78,8 @@ export function getFragmentCode(
 }
 
 export default function resolveMessage(item: Message): ResolvedMessage {
-	if (item.component?.type === 'multi-select') {
-		return {component: item.component, type: 'multi-select-component'};
+	if (item.component?.type === 'multiselect') {
+		return {component: item.component, type: 'multiselect-component'};
 	}
 
 	if (item.component?.type === 'quick-replies') {

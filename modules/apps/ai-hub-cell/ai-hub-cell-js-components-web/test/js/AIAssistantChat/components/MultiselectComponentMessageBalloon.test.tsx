@@ -10,7 +10,7 @@ import React from 'react';
 import '@testing-library/jest-dom';
 
 import {requestActionOutcome} from '../../../../src/main/resources/META-INF/resources/js/AIAssistantChat/api';
-import MultiSelectComponentMessageBalloon from '../../../../src/main/resources/META-INF/resources/js/AIAssistantChat/components/MultiSelectComponentMessageBalloon';
+import MultiselectComponentMessageBalloon from '../../../../src/main/resources/META-INF/resources/js/AIAssistantChat/components/MultiselectComponentMessageBalloon';
 import {AgentComponent} from '../../../../src/main/resources/META-INF/resources/js/AIAssistantChat/types';
 
 jest.mock(
@@ -48,12 +48,12 @@ function getComponent(
 		})),
 		submitLabel: 'Translate',
 		title: 'Which languages?',
-		type: 'multi-select',
+		type: 'multiselect',
 		...overrides,
 	};
 }
 
-describe('MultiSelectComponentMessageBalloon', () => {
+describe('MultiselectComponentMessageBalloon', () => {
 	beforeEach(() => {
 		mockRequestActionOutcome.mockReset();
 
@@ -67,7 +67,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 		const setIsGenerating = jest.fn();
 
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({displayStyle: 'checkbox'}, [true])}
 				onAction={onAction}
 				setIsGenerating={setIsGenerating}
@@ -86,7 +86,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 
 	it('renders every option as a checkbox with the checkbox display style', () => {
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({displayStyle: 'checkbox'}, [true])}
 				setIsGenerating={jest.fn()}
 			/>
@@ -98,7 +98,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 
 	it('renders the title and hides the submit button until an option is selected', () => {
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({displayStyle: undefined})}
 				setIsGenerating={jest.fn()}
 			/>
@@ -114,7 +114,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 		const setIsGenerating = jest.fn();
 
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({}, [true, true])}
 				getContext={() => ({sourceLanguageId: 'en_US'})}
 				onAction={jest.fn()}
@@ -144,7 +144,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 
 	it('shows the preselected options as labels and the submit button', () => {
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({}, [false, true])}
 				setIsGenerating={jest.fn()}
 			/>
@@ -159,7 +159,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 
 	it('submits an empty array when no checkbox is selected', async () => {
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({displayStyle: 'checkbox'})}
 				onAction={jest.fn()}
 				setIsGenerating={jest.fn()}
@@ -179,7 +179,7 @@ describe('MultiSelectComponentMessageBalloon', () => {
 
 	it('toggles a checkbox and disables the form after submitting', async () => {
 		render(
-			<MultiSelectComponentMessageBalloon
+			<MultiselectComponentMessageBalloon
 				component={getComponent({displayStyle: 'checkbox'})}
 				onAction={jest.fn()}
 				setIsGenerating={jest.fn()}
