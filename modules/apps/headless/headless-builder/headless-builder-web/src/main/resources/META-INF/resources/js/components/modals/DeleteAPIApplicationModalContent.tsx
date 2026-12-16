@@ -86,16 +86,16 @@ export function DeleteAPIApplicationModalContent({
 					)}
 				</p>
 
-				<p
-					dangerouslySetInnerHTML={{
-						__html: sub(
-							Liferay.Language.get(
-								'please-type-the-api-title-x-to-confirm'
-							),
-							`<strong id="titleConfirmationElement">${itemData.title}</strong>`
+				<p>
+					{sub(
+						Liferay.Language.get(
+							'please-type-the-api-title-x-to-confirm'
 						),
-					}}
-				/>
+						<strong id="titleConfirmationElement" key="title">
+							{itemData.title}
+						</strong>
+					)}
+				</p>
 
 				<ClayForm.Group
 					className={classNames({
