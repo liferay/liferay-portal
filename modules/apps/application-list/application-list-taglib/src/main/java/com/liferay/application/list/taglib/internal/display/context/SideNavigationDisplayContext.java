@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.personal.menu.display.context.PersonalMenuSidebarDisplayContext;
 import com.liferay.product.navigation.product.menu.constants.ProductNavigationProductMenuPortletKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -101,6 +102,16 @@ public class SideNavigationDisplayContext {
 					"/product_navigation_product_menu/get_navigation_items");
 
 				return navigationItemsURL.toString();
+			}
+		).put(
+			"personalMenu",
+			() -> {
+				PersonalMenuSidebarDisplayContext
+					personalMenuSidebarDisplayContext =
+						new PersonalMenuSidebarDisplayContext(
+							_httpServletRequest);
+
+				return personalMenuSidebarDisplayContext.getProps();
 			}
 		).put(
 			"portletId", StringPool.BLANK

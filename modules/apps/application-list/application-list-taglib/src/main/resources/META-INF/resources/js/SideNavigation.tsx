@@ -9,6 +9,7 @@ import {
 	UnifiedSidebar,
 	UnifiedSidebarItemContent,
 	UnifiedSidebarNavigation,
+	UnifiedSidebarPersonalMenuProps,
 	UnifiedSidebarSearchInput,
 	countUnifiedSidebarItems,
 	useId,
@@ -34,6 +35,7 @@ interface Props {
 	items: Array<SideNavigationItem>;
 	label: string;
 	navigationItemsURL: string;
+	personalMenu?: UnifiedSidebarPersonalMenuProps;
 	selectedPortletId: string;
 	sidebarStateSessionKey: string;
 	visible: boolean;
@@ -47,6 +49,7 @@ function SideNavigation({
 	items: externalItems,
 	label,
 	navigationItemsURL,
+	personalMenu,
 	selectedPortletId,
 	sidebarStateSessionKey,
 	visible: initialVisible,
@@ -112,6 +115,7 @@ function SideNavigation({
 			navigationId="com_liferay_application_list_taglib_side_navigation"
 			onOpenChange={updateVisible}
 			open={visible}
+			personalMenu={personalMenu}
 			testId="sideNavigation"
 			togglerContainer={togglerContainer}
 		>
