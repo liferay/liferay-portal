@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseTransactionalMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -50,6 +51,10 @@ public class SubmitBatchPlannerPlanMVCResourceCommand
 	protected void doTransactionalCommand(
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
+
+		AuthTokenUtil.checkCSRFToken(
+			_portal.getHttpServletRequest(resourceRequest),
+			SubmitBatchPlannerPlanMVCResourceCommand.class.getName());
 
 		String cmd = ParamUtil.getString(resourceRequest, Constants.CMD);
 
