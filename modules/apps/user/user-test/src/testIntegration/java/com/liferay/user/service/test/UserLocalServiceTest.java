@@ -2062,9 +2062,8 @@ public class UserLocalServiceTest {
 
 	@Test
 	public void testUpdateLastLogin() throws Throwable {
-		_testUpdateLastLoginInsideRolledBackTransaction();
-
 		_testUpdateLastLogin(UserTestUtil.addUser());
+		_testUpdateLastLoginInsideRolledBackTransaction();
 
 		_company = CompanyTestUtil.addCompany();
 
