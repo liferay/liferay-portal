@@ -234,6 +234,7 @@ data "aws_iam_policy_document" "crossplane_data_rds" {
 		actions=[
 			"rds:AddTagsToResource",
 			"rds:CreateDBInstance",
+			"rds:CreateDBSnapshot",
 			"rds:CreateDBSubnetGroup",
 			"rds:DeleteDBInstance",
 			"rds:DeleteDBSubnetGroup",

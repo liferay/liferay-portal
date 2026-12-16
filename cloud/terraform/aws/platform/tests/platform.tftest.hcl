@@ -262,7 +262,7 @@ run "should_fence_crossplane_iam_with_a_permissions_boundary" {
 }
 run "should_grant_the_crossplane_roles_their_provider_permissions" {
 	assert {
-		condition=alltrue([for requirement in [{actions=["ec2:DeleteTags"], document=data.aws_iam_policy_document.crossplane_data_ec2}, {actions=["es:GetUpgradeStatus", "es:UpgradeDomain"], document=data.aws_iam_policy_document.crossplane_data_opensearch}, {actions=["rds:RemoveTagsFromResource"], document=data.aws_iam_policy_document.crossplane_data_rds}, {actions=["s3:DeleteObjectVersion", "s3:ListBucketVersions"], document=data.aws_iam_policy_document.crossplane_data_s3}] : length(setsubtract(requirement.actions, flatten([for statement in requirement.document.statement : statement.actions]))) == 0])
+		condition=alltrue([for requirement in [{actions=["ec2:DeleteTags"], document=data.aws_iam_policy_document.crossplane_data_ec2}, {actions=["es:GetUpgradeStatus", "es:UpgradeDomain"], document=data.aws_iam_policy_document.crossplane_data_opensearch}, {actions=["rds:CreateDBSnapshot", "rds:RemoveTagsFromResource"], document=data.aws_iam_policy_document.crossplane_data_rds}, {actions=["s3:DeleteObjectVersion", "s3:ListBucketVersions"], document=data.aws_iam_policy_document.crossplane_data_s3}] : length(setsubtract(requirement.actions, flatten([for statement in requirement.document.statement : statement.actions]))) == 0])
 		error_message="crossplane-data must be able to remove tags, upgrade search engines, and empty versioned buckets"
 	}
 	assert {
