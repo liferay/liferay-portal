@@ -703,8 +703,6 @@ public class SharingEntryServiceTest {
 		Assert.assertEquals(
 			Arrays.asList(sharingEntry2, sharingEntry1), sharingEntries);
 
-		// Group administrator of another group
-
 		Group group = GroupTestUtil.addGroup();
 
 		User user3 = UserTestUtil.addGroupAdminUser(group);
@@ -896,9 +894,9 @@ public class SharingEntryServiceTest {
 	public void testUpdateSharingEntryWithUpdateAndViewPermissionWhenUserHasViewPermission()
 		throws Exception {
 
-		_registerSharingPermissionChecker(SharingEntryAction.VIEW);
-
 		// Group administrator
+
+		_registerSharingPermissionChecker(SharingEntryAction.VIEW);
 
 		Group group = GroupTestUtil.addGroup();
 
