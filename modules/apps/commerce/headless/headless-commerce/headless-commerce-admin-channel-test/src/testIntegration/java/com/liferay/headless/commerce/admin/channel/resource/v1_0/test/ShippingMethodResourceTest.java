@@ -104,6 +104,41 @@ public class ShippingMethodResourceTest
 
 	@Override
 	@Test
+	public void testPatchShippingMethodByExternalReferenceCode()
+		throws Exception {
+
+		ShippingMethod postShippingMethod = _postChannelShippingMethod(
+			randomShippingMethod());
+
+		ShippingMethod randomPatchShippingMethod = randomPatchShippingMethod();
+
+		shippingMethodResource.patchShippingMethodByExternalReferenceCode(
+			postShippingMethod.getExternalReferenceCode(),
+			randomPatchShippingMethod);
+
+		ShippingMethod expectedPatchShippingMethod = postShippingMethod.clone();
+
+		expectedPatchShippingMethod.setActive(
+			randomPatchShippingMethod.getActive());
+		expectedPatchShippingMethod.setDescription(
+			randomPatchShippingMethod.getDescription());
+		expectedPatchShippingMethod.setName(
+			randomPatchShippingMethod.getName());
+		expectedPatchShippingMethod.setPriority(
+			randomPatchShippingMethod.getPriority());
+		expectedPatchShippingMethod.setTrackingURL(
+			randomPatchShippingMethod.getTrackingURL());
+
+		ShippingMethod getShippingMethod =
+			shippingMethodResource.getShippingMethodByExternalReferenceCode(
+				postShippingMethod.getExternalReferenceCode());
+
+		assertEquals(expectedPatchShippingMethod, getShippingMethod);
+		assertValid(getShippingMethod);
+	}
+
+	@Override
+	@Test
 	public void testPostChannelShippingMethod() throws Exception {
 		super.testPostChannelShippingMethod();
 
@@ -124,6 +159,9 @@ public class ShippingMethodResourceTest
 		return new ShippingMethod() {
 			{
 				active = RandomTestUtil.randomBoolean();
+				description = LanguageUtils.getLanguageIdMap(
+					Collections.singletonMap(
+						LocaleUtil.US, RandomTestUtil.randomString()));
 				name = LanguageUtils.getLanguageIdMap(
 					Collections.singletonMap(
 						LocaleUtil.US, RandomTestUtil.randomString()));
@@ -246,14 +284,6 @@ public class ShippingMethodResourceTest
 
 	@Override
 	protected ShippingMethod testGraphQLShippingMethod_addShippingMethod()
-		throws Exception {
-
-		return _postChannelShippingMethod(randomShippingMethod());
-	}
-
-	@Override
-	protected ShippingMethod
-			testPatchShippingMethodByExternalReferenceCode_addShippingMethod()
 		throws Exception {
 
 		return _postChannelShippingMethod(randomShippingMethod());
