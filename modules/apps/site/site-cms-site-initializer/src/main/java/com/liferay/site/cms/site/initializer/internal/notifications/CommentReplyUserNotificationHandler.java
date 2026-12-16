@@ -6,6 +6,8 @@
 package com.liferay.site.cms.site.initializer.internal.notifications;
 
 import com.liferay.object.constants.ObjectPortletKeys;
+import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
@@ -13,6 +15,7 @@ import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.notifications.BaseUserNotificationHandler;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.HtmlUtil;
 
 import org.osgi.service.component.annotations.Component;
@@ -37,6 +40,19 @@ public class CommentReplyUserNotificationHandler
 			UserNotificationEvent userNotificationEvent,
 			ServiceContext serviceContext)
 		throws Exception {
+
+		JSONObject jsonObject = _jsonFactory.createJSONObject(
+			userNotificationEvent.getPayload());
+
+		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
+			jsonObject.getLong("classPK"));
+
+		if ((objectEntry == null) || objectEntry.isInTrash()) {
+			_userNotificationEventLocalService.deleteUserNotificationEvent(
+				userNotificationEvent.getUserNotificationEventId());
+
+			return null;
+		}
 
 		return _getMessage(userNotificationEvent, serviceContext);
 	}
@@ -92,5 +108,12 @@ public class CommentReplyUserNotificationHandler
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
+	private UserNotificationEventLocalService
+		_userNotificationEventLocalService;
 
 }
