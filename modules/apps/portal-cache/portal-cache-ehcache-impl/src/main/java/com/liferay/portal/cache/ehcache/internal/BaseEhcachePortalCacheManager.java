@@ -119,12 +119,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 
 		_cacheManager.close();
 
-		if (_configuratorSettingsServiceTracker != null) {
-			_configuratorSettingsServiceTracker.close();
-
-			_configuratorSettingsServiceTracker = null;
-		}
-
 		if (_mBeanServerServiceTracker != null) {
 			_mBeanServerServiceTracker.close();
 		}
@@ -136,10 +130,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 	}
 
 	public CacheConfiguration<?, ?> getDefaultCacheConfiguration() {
-		if (_defaultCacheConfiguration == null) {
-			return null;
-		}
-
 		return _defaultCacheConfiguration;
 	}
 
@@ -261,14 +251,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 		BaseEhcachePortalCache<K, V> baseEhcachePortalCache =
 			EhcacheUnwrapUtil.getWrappedPortalCache(portalCache);
 
-		if (baseEhcachePortalCache != null) {
-			baseEhcachePortalCache.dispose();
-		}
-		else {
-			_log.error(
-				"Unable to dispose cache with name " +
-					portalCache.getPortalCacheName());
-		}
+		baseEhcachePortalCache.dispose();
 	}
 
 	@Override
@@ -698,9 +681,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 			portalCacheNames.addAll(replicatorProperties.stringPropertyNames());
 		}
 
-		portalCacheNames.addAll(
-			portalCacheManagerConfiguration.getPortalCacheNames());
-
 		String defaultReplicatorPropertiesString =
 			getDefaultReplicatorPropertiesString();
 
@@ -747,14 +727,7 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 									EhcacheUnwrapUtil.getWrappedPortalCache(
 										portalCache);
 
-							if (baseEhcachePortalCache != null) {
-								baseEhcachePortalCache.resetEhcache();
-							}
-							else {
-								_log.error(
-									"Unable to reconfigure cache with name " +
-										portalCacheName);
-							}
+							baseEhcachePortalCache.resetEhcache();
 						}
 
 						_cacheManager.removeCache(portalCacheName);
@@ -948,7 +921,6 @@ public abstract class BaseEhcachePortalCacheManager<K extends Serializable, V>
 			new AggregatedPortalCacheManagerListener();
 	private CacheManager _cacheManager;
 	private String _configFile;
-	private ServiceTracker<?, ?> _configuratorSettingsServiceTracker;
 	private CacheConfiguration<?, ?> _defaultCacheConfiguration;
 	private String _defaultConfigFile;
 	private ServiceTracker<MBeanServer, ManagementService>
