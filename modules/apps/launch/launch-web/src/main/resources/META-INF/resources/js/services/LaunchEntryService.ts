@@ -5,7 +5,6 @@
 
 import {fetch} from 'frontend-js-web';
 
-import {Launch} from '../types/Launch';
 import {
 	LaunchEntry,
 	LaunchEntrySummary,
@@ -16,8 +15,7 @@ const DEFAULT_HEADERS = {
 	'Content-Type': 'application/json',
 };
 
-const LAUNCH_ENTRIES_BASE_URL = '/o/launch-entries';
-const LAUNCH_SETS_BASE_URL = '/o/launch-sets';
+const LAUNCH_ENTRIES_URL = '/o/launch-entries';
 
 async function readJSON(response: Response, message: string) {
 	const text = await response.text();
@@ -34,31 +32,7 @@ async function readJSON(response: Response, message: string) {
 	}
 }
 
-export async function createLaunch({
-	description,
-	name,
-}: {
-	description: string;
-	name: string;
-}): Promise<Launch> {
-	const response = await fetch(LAUNCH_SETS_BASE_URL, {
-		body: JSON.stringify({description, name, status: {code: 2}}),
-		headers: DEFAULT_HEADERS,
-		method: 'POST',
-	});
-
-	if (!response.ok) {
-		const error = await response.json().catch(() => ({}));
-
-		throw new Error(
-			error.title || Liferay.Language.get('unable-to-create-a-launch')
-		);
-	}
-
-	return response.json();
-}
-
-export async function createLaunchEntry({
+async function postLaunchEntry({
 	baseVersionKey,
 	className,
 	classPK,
@@ -69,7 +43,7 @@ export async function createLaunchEntry({
 	classPK: number;
 	launchSetId: number;
 }): Promise<LaunchEntry> {
-	const response = await fetch(LAUNCH_ENTRIES_BASE_URL, {
+	const response = await fetch(LAUNCH_ENTRIES_URL, {
 		body: JSON.stringify({
 			baseVersionKey,
 			className,
@@ -92,19 +66,7 @@ export async function createLaunchEntry({
 	return response.json();
 }
 
-export async function getLaunch(id: number): Promise<Launch> {
-	const response = await fetch(`${LAUNCH_SETS_BASE_URL}/${id}`, {
-		headers: DEFAULT_HEADERS,
-	});
-
-	if (!response.ok) {
-		throw new Error(Liferay.Language.get('unable-to-load-a-launch'));
-	}
-
-	return response.json();
-}
-
-export async function listLaunchEntriesForAsset({
+async function getLaunchEntriesForAsset({
 	className,
 	classPK,
 }: {
@@ -116,7 +78,7 @@ export async function listLaunchEntriesForAsset({
 	);
 
 	const response = await fetch(
-		`${LAUNCH_ENTRIES_BASE_URL}?filter=${filter}&pageSize=-1`,
+		`${LAUNCH_ENTRIES_URL}?filter=${filter}&pageSize=-1`,
 		{
 			headers: DEFAULT_HEADERS,
 		}
@@ -131,18 +93,18 @@ export async function listLaunchEntriesForAsset({
 	return data.items || [];
 }
 
-export async function listLaunchIdsForAsset(asset: {
+async function getLaunchIdsForAsset(asset: {
 	className: string;
 	classPK: number;
 }): Promise<number[]> {
-	const launchEntries = await listLaunchEntriesForAsset(asset);
+	const launchEntries = await getLaunchEntriesForAsset(asset);
 
 	return launchEntries.map(
 		(launchEntry) => launchEntry.r_launchSetToLaunchEntries_l_launchSetId
 	);
 }
 
-export async function listLaunchEntries({
+async function getLaunchEntries({
 	className,
 	classPK,
 	launchSetId,
@@ -155,12 +117,9 @@ export async function listLaunchEntries({
 		`className eq '${className}' and classPK eq ${classPK} and r_launchSetToLaunchEntries_l_launchSetId eq '${launchSetId}'`
 	);
 
-	const response = await fetch(
-		`${LAUNCH_ENTRIES_BASE_URL}?filter=${filter}`,
-		{
-			headers: DEFAULT_HEADERS,
-		}
-	);
+	const response = await fetch(`${LAUNCH_ENTRIES_URL}?filter=${filter}`, {
+		headers: DEFAULT_HEADERS,
+	});
 
 	if (!response.ok) {
 		throw new Error(Liferay.Language.get('unable-to-list-launch-entries'));
@@ -171,26 +130,7 @@ export async function listLaunchEntries({
 	return data.items || [];
 }
 
-export async function listLaunches({
-	pageSize = 50,
-}: {pageSize?: number} = {}): Promise<Launch[]> {
-	const response = await fetch(
-		`${LAUNCH_SETS_BASE_URL}?pageSize=${pageSize}`,
-		{
-			headers: DEFAULT_HEADERS,
-		}
-	);
-
-	if (!response.ok) {
-		throw new Error(Liferay.Language.get('unable-to-list-launches'));
-	}
-
-	const data = await response.json();
-
-	return data.items || [];
-}
-
-export async function getLaunchEntrySummary({
+async function getLaunchEntrySummary({
 	className,
 	classPK,
 	draftId,
@@ -222,8 +162,8 @@ export async function getLaunchEntrySummary({
 	);
 }
 
-export async function deleteLaunchEntry(id: number): Promise<void> {
-	const response = await fetch(`${LAUNCH_ENTRIES_BASE_URL}/${id}`, {
+async function deleteLaunchEntry(id: number): Promise<void> {
+	const response = await fetch(`${LAUNCH_ENTRIES_URL}/${id}`, {
 		headers: DEFAULT_HEADERS,
 		method: 'DELETE',
 	});
@@ -235,29 +175,7 @@ export async function deleteLaunchEntry(id: number): Promise<void> {
 	}
 }
 
-export async function updateLaunch({
-	description,
-	id,
-	name,
-}: {
-	description: string;
-	id: number;
-	name: string;
-}): Promise<Launch> {
-	const response = await fetch(`${LAUNCH_SETS_BASE_URL}/${id}`, {
-		body: JSON.stringify({description, name}),
-		headers: DEFAULT_HEADERS,
-		method: 'PATCH',
-	});
-
-	if (!response.ok) {
-		throw new Error(Liferay.Language.get('unable-to-save-a-launch'));
-	}
-
-	return response.json();
-}
-
-export async function resolveLaunchEntry({
+async function resolveLaunchEntry({
 	className,
 	portletNamespace,
 	resourceURL,
@@ -290,7 +208,7 @@ export async function resolveLaunchEntry({
 	return {baseVersionKey, classPK};
 }
 
-export async function getLaunchEntryVersions({
+async function getLaunchEntryVersions({
 	className,
 	classPK,
 	portletNamespace,
@@ -312,7 +230,7 @@ export async function getLaunchEntryVersions({
 	);
 }
 
-export async function rebaseLaunchEntry({
+async function rebaseLaunchEntry({
 	baseVersionKey,
 	className,
 	classPK,
@@ -323,7 +241,7 @@ export async function rebaseLaunchEntry({
 	classPK: number;
 	id: number;
 }): Promise<LaunchEntry> {
-	const response = await fetch(`${LAUNCH_ENTRIES_BASE_URL}/${id}`, {
+	const response = await fetch(`${LAUNCH_ENTRIES_URL}/${id}`, {
 		body: JSON.stringify({
 			baseVersionKey,
 			className,
@@ -342,3 +260,14 @@ export async function rebaseLaunchEntry({
 
 	return response.json();
 }
+
+export default {
+	deleteLaunchEntry,
+	getLaunchEntries,
+	getLaunchEntrySummary,
+	getLaunchEntryVersions,
+	getLaunchIdsForAsset,
+	postLaunchEntry,
+	rebaseLaunchEntry,
+	resolveLaunchEntry,
+};

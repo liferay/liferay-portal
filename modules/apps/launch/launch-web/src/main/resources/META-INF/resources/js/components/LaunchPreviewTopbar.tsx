@@ -10,7 +10,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
-import {getLaunch, listLaunches} from '../services/launches';
+import LaunchService from '../services/LaunchService';
 import {Launch} from '../types/Launch';
 
 interface Props {
@@ -30,7 +30,7 @@ export default function LaunchPreviewTopbar({launchSetId, noLaunchURL}: Props) {
 
 		let current = true;
 
-		getLaunch(launchSetId)
+		LaunchService.getLaunch(launchSetId)
 			.then((nextLaunch) => {
 				if (current) {
 					setLaunch(nextLaunch);
@@ -93,7 +93,7 @@ function LaunchPicker({
 			return;
 		}
 
-		listLaunches()
+		LaunchService.getLaunches()
 			.then(setLaunches)
 			.catch((exception: Error) =>
 				openToast({

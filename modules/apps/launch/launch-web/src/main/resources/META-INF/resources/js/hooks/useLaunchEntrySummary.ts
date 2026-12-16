@@ -5,7 +5,7 @@
 
 import {useEffect, useState} from 'react';
 
-import {getLaunchEntrySummary} from '../services/launches';
+import LaunchEntryService from '../services/LaunchEntryService';
 import {LaunchEntry, LaunchEntrySummary} from '../types/LaunchEntry';
 
 const cache = new Map<string, Promise<LaunchEntrySummary>>();
@@ -34,7 +34,7 @@ export default function useLaunchEntrySummary(
 		if (!cache.has(key)) {
 			cache.set(
 				key,
-				getLaunchEntrySummary({
+				LaunchEntryService.getLaunchEntrySummary({
 					className,
 					classPK,
 					draftId,

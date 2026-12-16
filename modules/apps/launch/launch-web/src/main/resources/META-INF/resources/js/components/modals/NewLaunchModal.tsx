@@ -10,7 +10,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useState} from 'react';
 
-import {createLaunch} from '../../services/launches';
+import LaunchService from '../../services/LaunchService';
 import fillViewLaunchURL from '../../utils/fillViewLaunchURL';
 
 interface Props {
@@ -32,7 +32,7 @@ export default function NewLaunchModal({
 	function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
 
-		createLaunch({description, name})
+		LaunchService.postLaunch({description, name})
 			.then((launch) => {
 				window.location.href = fillViewLaunchURL(viewLaunchURL, launch);
 			})

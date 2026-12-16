@@ -7,7 +7,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React from 'react';
 
-import {deleteLaunchEntry} from '../services/launches';
+import LaunchEntryService from '../services/LaunchEntryService';
 import {LaunchEntry} from '../types/LaunchEntry';
 import addLaunchEntryAction, {
 	LaunchEntryManagerProps,
@@ -144,7 +144,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 				return;
 			}
 
-			deleteLaunchEntry(itemData.id)
+			LaunchEntryService.deleteLaunchEntry(itemData.id)
 				.then(() => loadData())
 				.catch((exception: Error) =>
 					openToast({

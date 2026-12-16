@@ -5,10 +5,7 @@
 
 import {sub} from 'frontend-js-web';
 
-import {
-	createLaunchEntry,
-	listLaunchIdsForAsset,
-} from '../../services/launches';
+import LaunchEntryService from '../../services/LaunchEntryService';
 import {Launch} from '../../types/Launch';
 import {LaunchEntry} from '../../types/LaunchEntry';
 import {openErrorToast, openSuccessToast} from '../../utils/toasts';
@@ -47,7 +44,8 @@ export default async function openAddToLaunchModal(
 	busy = true;
 
 	try {
-		const excludeLaunchIds = await listLaunchIdsForAsset(asset);
+		const excludeLaunchIds =
+			await LaunchEntryService.getLaunchIdsForAsset(asset);
 
 		const launch = await selectLaunch(excludeLaunchIds);
 
@@ -55,7 +53,7 @@ export default async function openAddToLaunchModal(
 			return null;
 		}
 
-		const launchEntry = await createLaunchEntry({
+		const launchEntry = await LaunchEntryService.postLaunchEntry({
 			baseVersionKey: asset.classVersion,
 			className: asset.className,
 			classPK: asset.classPK,

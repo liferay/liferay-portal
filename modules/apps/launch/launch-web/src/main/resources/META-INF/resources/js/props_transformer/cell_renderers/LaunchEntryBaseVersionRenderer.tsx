@@ -10,10 +10,7 @@ import React from 'react';
 
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
 import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
-import {
-	getLaunchEntryVersions,
-	rebaseLaunchEntry,
-} from '../../services/launches';
+import LaunchEntryService from '../../services/LaunchEntryService';
 import {LaunchEntry} from '../../types/LaunchEntry';
 
 interface Props {
@@ -42,7 +39,7 @@ export default function LaunchEntryBaseVersionRenderer({
 	function handleClick(event: React.MouseEvent) {
 		event.preventDefault();
 
-		getLaunchEntryVersions({
+		LaunchEntryService.getLaunchEntryVersions({
 			className: itemData.className,
 			classPK: itemData.classPK,
 			portletNamespace,
@@ -53,7 +50,7 @@ export default function LaunchEntryBaseVersionRenderer({
 					baseVersionKey: itemData.baseVersionKey,
 					launchEntryVersions,
 					onSelect: (baseVersionKey) =>
-						rebaseLaunchEntry({
+						LaunchEntryService.rebaseLaunchEntry({
 							baseVersionKey,
 							className: itemData.className,
 							classPK: itemData.classPK,

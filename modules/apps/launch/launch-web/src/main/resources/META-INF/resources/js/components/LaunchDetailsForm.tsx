@@ -9,7 +9,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
-import {getLaunch, updateLaunch} from '../services/launches';
+import LaunchService from '../services/LaunchService';
 
 interface Props {
 	launchSetId: number;
@@ -25,7 +25,7 @@ export default function LaunchDetailsForm({
 	const [name, setName] = useState('');
 
 	useEffect(() => {
-		getLaunch(launchSetId)
+		LaunchService.getLaunch(launchSetId)
 			.then((launch) => {
 				setDescription(launch.description ?? '');
 				setName(launch.name);
@@ -42,7 +42,7 @@ export default function LaunchDetailsForm({
 	function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
 
-		updateLaunch({description, id: launchSetId, name})
+		LaunchService.patchLaunch({description, id: launchSetId, name})
 			.then(() => {
 				openToast({
 					message: Liferay.Language.get(

@@ -10,8 +10,8 @@ import {
 import {openItemSelectorModal} from '@liferay/frontend-js-item-selector-web';
 
 import LaunchStatusRenderer from '../../props_transformer/cell_renderers/LaunchStatusRenderer';
+import LaunchService from '../../services/LaunchService';
 import {Launch} from '../../types/Launch';
-import {WORKFLOW_STATUS} from '../../utils/constants';
 
 const LAUNCH_ITEM_SELECTOR_VIEWS: IFrontendDataSetProps['views'] = [
 	{
@@ -44,20 +44,6 @@ const LAUNCH_ITEM_SELECTOR_VIEWS: IFrontendDataSetProps['views'] = [
 	},
 ];
 
-const LAUNCH_SETS_API_URL = '/o/launch-sets';
-
-function getAPIURL(excludeLaunchIds: number[]): string {
-	let filter = `status in (${WORKFLOW_STATUS.DRAFT}, ${WORKFLOW_STATUS.SCHEDULED})`;
-
-	if (excludeLaunchIds.length) {
-		filter += ` and not (id in (${excludeLaunchIds
-			.map((launchId) => `'${launchId}'`)
-			.join(', ')}))`;
-	}
-
-	return `${LAUNCH_SETS_API_URL}?filter=${encodeURIComponent(filter)}`;
-}
-
 export default function openLaunchItemSelectorModal({
 	excludeLaunchIds = [],
 	onClose,
@@ -68,7 +54,7 @@ export default function openLaunchItemSelectorModal({
 	onSelect: (launch: Launch) => void;
 }): void {
 	openItemSelectorModal<Launch>({
-		apiURL: getAPIURL(excludeLaunchIds),
+		apiURL: LaunchService.getItemSelectorURL(excludeLaunchIds),
 		confirmButtonLabel: Liferay.Language.get('add-to-launch'),
 		fdsProps: {
 			configInURLBehavior: EConfigInURLBehavior.OFF,

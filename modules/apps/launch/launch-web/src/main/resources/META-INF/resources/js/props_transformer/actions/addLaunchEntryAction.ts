@@ -6,11 +6,7 @@
 import {openSelectionModal, openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 
-import {
-	createLaunchEntry,
-	listLaunchEntries,
-	resolveLaunchEntry,
-} from '../../services/launches';
+import LaunchEntryService from '../../services/LaunchEntryService';
 import getSelectedItemData from '../../utils/getSelectedItemData';
 
 export interface LaunchEntryManagerProps {
@@ -36,18 +32,19 @@ export default function addLaunchEntryAction({
 }) {
 	openSelectionModal({
 		onSelect: (selectedItem: unknown) => {
-			resolveLaunchEntry({
+			LaunchEntryService.resolveLaunchEntry({
 				className: launchEntryManager.className,
 				portletNamespace,
 				resourceURL: resolveLaunchEntryURL,
 				selectedItemData: getSelectedItemData(selectedItem),
 			})
 				.then(async ({baseVersionKey, classPK}) => {
-					const launchEntries = await listLaunchEntries({
-						className: launchEntryManager.className,
-						classPK,
-						launchSetId,
-					});
+					const launchEntries =
+						await LaunchEntryService.getLaunchEntries({
+							className: launchEntryManager.className,
+							classPK,
+							launchSetId,
+						});
 
 					if (launchEntries.length) {
 						throw new Error(
@@ -57,7 +54,7 @@ export default function addLaunchEntryAction({
 						);
 					}
 
-					return createLaunchEntry({
+					return LaunchEntryService.postLaunchEntry({
 						baseVersionKey,
 						className: launchEntryManager.className,
 						classPK,
