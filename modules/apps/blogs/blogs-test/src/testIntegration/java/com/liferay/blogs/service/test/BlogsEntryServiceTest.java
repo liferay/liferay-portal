@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -43,6 +44,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -778,6 +780,8 @@ public class BlogsEntryServiceTest {
 			Assert.assertEquals(
 				blogsEntries.toString(), 3, blogsEntries.size());
 		}
+
+		_testGetGroupEntriesWithViewPermissionAndDraftEntry();
 	}
 
 	@Test
@@ -836,6 +840,38 @@ public class BlogsEntryServiceTest {
 			Assert.assertEquals(
 				blogsEntries.toString(), 2, blogsEntries.size());
 		}
+	}
+
+	@Test
+	public void testGetGroupEntriesWithWorkflowStatuses() throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group, TestPropsValues.getUserId());
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		_addEntry(new Date(), serviceContext);
+
+		_addEntry(new Date(System.currentTimeMillis() + Time.DAY));
+
+		_workflowDefinitionLinkLocalService.updateWorkflowDefinitionLink(
+			TestPropsValues.getUserId(), TestPropsValues.getCompanyId(),
+			_group.getGroupId(), BlogsEntry.class.getName(), 0, 0,
+			"Single Approver", 1);
+
+		_addEntry();
+
+		_assertGroupEntriesCount(0, 0, 0, _groupUser);
+		_assertGroupEntriesCount(1, 1, 1, TestPropsValues.getUser());
+
+		_user = UserTestUtil.addGroupUser(
+			_group, RoleConstants.SITE_CONTENT_REVIEWER);
+
+		_assertGroupEntriesCount(0, 1, 0, _user);
+
+		_addResourcePermission(ActionKeys.UPDATE, _CLASS_NAME_BLOGS_ENTRY);
+
+		_assertGroupEntriesCount(1, 0, 1, _groupUser);
 	}
 
 	@Test
@@ -1327,6 +1363,43 @@ public class BlogsEntryServiceTest {
 			actionId);
 	}
 
+	private void _assertGroupEntriesCount(int expectedCount, int status) {
+		List<BlogsEntry> blogsEntries = _blogsEntryService.getGroupEntries(
+			_group.getGroupId(), status, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+		Assert.assertEquals(
+			blogsEntries.toString(), expectedCount, blogsEntries.size());
+
+		Assert.assertEquals(
+			expectedCount,
+			_blogsEntryService.getGroupEntriesCount(
+				_group.getGroupId(), status));
+	}
+
+	private void _assertGroupEntriesCount(
+			int expectedDraftCount, int expectedPendingCount,
+			int expectedScheduledCount, User user)
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			_assertGroupEntriesCount(
+				expectedDraftCount, WorkflowConstants.STATUS_DRAFT);
+			_assertGroupEntriesCount(
+				expectedPendingCount, WorkflowConstants.STATUS_PENDING);
+			_assertGroupEntriesCount(
+				expectedScheduledCount, WorkflowConstants.STATUS_SCHEDULED);
+
+			Assert.assertEquals(
+				expectedDraftCount + expectedPendingCount +
+					expectedScheduledCount,
+				_blogsEntryService.getGroupUserEntriesCount(
+					_group.getGroupId(), TestPropsValues.getUserId(),
+					new int[0]));
+		}
+	}
+
 	private void _removeOwnerResourcePermission(
 			String actionId, BlogsEntry entry)
 		throws Exception {
@@ -1369,6 +1442,74 @@ public class BlogsEntryServiceTest {
 				TestPropsValues.getCompanyId(), name,
 				ResourceConstants.SCOPE_INDIVIDUAL, String.valueOf(primKey),
 				role.getRoleId(), ActionKeys.VIEW);
+		}
+	}
+
+	private void _testGetGroupEntriesWithViewPermissionAndDraftEntry()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group, TestPropsValues.getUserId());
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		BlogsEntry draftBlogsEntry = _addEntry(new Date(), serviceContext);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_groupUser, _permissionChecker)) {
+
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_blogsEntryService.getGroupEntries(
+					_group.getGroupId(), new Date(),
+					WorkflowConstants.STATUS_DRAFT, 100));
+			Assert.assertEquals(
+				0,
+				_blogsEntryService.getGroupEntriesCount(
+					_group.getGroupId(), new Date(),
+					WorkflowConstants.STATUS_DRAFT));
+
+			List<BlogsEntry> blogsEntries = _blogsEntryService.getGroupEntries(
+				_group.getGroupId(), WorkflowConstants.STATUS_ANY,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+
+			Assert.assertFalse(blogsEntries.contains(draftBlogsEntry));
+			Assert.assertEquals(
+				blogsEntries.size(),
+				_blogsEntryService.getGroupEntriesCount(
+					_group.getGroupId(), WorkflowConstants.STATUS_ANY));
+
+			blogsEntries = _blogsEntryService.getGroupEntries(
+				_group.getGroupId(), WorkflowConstants.STATUS_ANY, 0, 3, null);
+
+			Assert.assertEquals(
+				blogsEntries.toString(), 3, blogsEntries.size());
+
+			blogsEntries = _blogsEntryService.getGroupUserEntries(
+				_group.getGroupId(), TestPropsValues.getUserId(),
+				WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
+
+			Assert.assertFalse(blogsEntries.contains(draftBlogsEntry));
+			Assert.assertEquals(
+				blogsEntries.size(),
+				_blogsEntryService.getGroupUserEntriesCount(
+					_group.getGroupId(), TestPropsValues.getUserId(),
+					WorkflowConstants.STATUS_ANY));
+
+			int[] statuses = {WorkflowConstants.STATUS_DRAFT};
+
+			Assert.assertEquals(
+				Collections.emptyList(),
+				_blogsEntryService.getGroupUserEntries(
+					_group.getGroupId(), TestPropsValues.getUserId(), statuses,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+			Assert.assertEquals(
+				0,
+				_blogsEntryService.getGroupUserEntriesCount(
+					_group.getGroupId(), TestPropsValues.getUserId(),
+					statuses));
 		}
 	}
 
@@ -1418,5 +1559,9 @@ public class BlogsEntryServiceTest {
 
 	@Inject
 	private UserLocalService _userLocalService;
+
+	@Inject
+	private WorkflowDefinitionLinkLocalService
+		_workflowDefinitionLinkLocalService;
 
 }
