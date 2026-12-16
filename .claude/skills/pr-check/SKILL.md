@@ -185,6 +185,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Screen Navigation Entry Key](validations/branch/screen-navigation-entry-key.md) (static)
 
+1. [JSPRenderer Usage](validations/branch/jsp-renderer-usage.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
