@@ -308,8 +308,7 @@ public class SetUpPaymentRestControllerTest {
 		Assert.assertEquals("12.75", unitAmountJSONObject.getString("value"));
 
 		Assert.assertEquals(
-			Collections.singletonMap(
-				"/o/c/b9k3paypalwebhooks", authorization),
+			Collections.singletonMap("/o/c/b9k3paypalwebhooks", authorization),
 			authorizations);
 	}
 

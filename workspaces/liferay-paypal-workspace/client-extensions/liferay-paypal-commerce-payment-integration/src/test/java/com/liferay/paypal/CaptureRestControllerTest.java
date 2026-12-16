@@ -129,8 +129,7 @@ public class CaptureRestControllerTest {
 			"{}",
 			bodies.get("/v2/checkout/orders/" + transactionCode + "/capture"));
 		Assert.assertEquals(
-			authorization,
-			authorizations.get("/o/c/b9k3paypalwebhooks"));
+			authorization, authorizations.get("/o/c/b9k3paypalwebhooks"));
 		Assert.assertEquals(
 			"{}",
 			bodies.get("/v2/checkout/orders/" + transactionCode + "/capture"));
