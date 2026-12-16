@@ -486,7 +486,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 				Integer defaultItemsPerPage = GetterUtil.getInteger(
 					String.valueOf(properties.get("defaultItemsPerPage")));
 
-				if (defaultItemsPerPage > 1) {
+				if (defaultItemsPerPage > 0) {
 					return defaultItemsPerPage;
 				}
 
