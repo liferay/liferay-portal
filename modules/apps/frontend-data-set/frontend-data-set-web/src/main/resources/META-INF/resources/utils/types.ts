@@ -446,6 +446,7 @@ export interface IManagementBarProps {
 	onBulkActionsClear: () => void;
 	onSelectAll: (value: boolean) => void;
 	pageSelectedItemsValue?: Array<any>;
+	selectAllInOneStep?: boolean;
 	selectItems: (value: any) => void;
 	selectedItems?: Array<any>;
 	selectedItemsCount: number;

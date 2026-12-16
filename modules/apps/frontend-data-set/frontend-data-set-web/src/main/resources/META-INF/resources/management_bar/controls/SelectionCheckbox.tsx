@@ -12,45 +12,60 @@ import FrontendDataSetContext from '../../FrontendDataSetContext';
 interface SelectionCheckboxProps {
 	handleCheckboxClick: () => void;
 	items: Array<any>;
+	selectAllInOneStep?: boolean;
+	selectedItemsCount: number;
 	selectedItemsValue: any;
+	total?: number;
 }
 
 const SelectionCheckbox = ({
 	handleCheckboxClick,
 	items,
+	selectAllInOneStep,
+	selectedItemsCount,
 	selectedItemsValue,
+	total,
 }: SelectionCheckboxProps) => {
 	const {allItemsSelectedActive} = useContext(FrontendDataSetContext);
-	const label = selectedItemsValue.length
-		? sub(
-				Liferay.Language.get(
-					'clear-selection.-there-are-currently-x-of-x-x-selected'
-				),
-				selectedItemsValue.length.toString(),
-				items.length.toString(),
-				Liferay.Language.get('items')
-			)
-		: sub(
-				Liferay.Language.get('select-all-x-on-the-page'),
-				Liferay.Language.get('items')
-			);
+
+	const selectableCount = selectAllInOneStep ? total : items.length;
+	const selectedCount = selectAllInOneStep
+		? selectedItemsCount
+		: selectedItemsValue.length;
+
+	let label = sub(
+		Liferay.Language.get('select-all-x-on-the-page'),
+		Liferay.Language.get('items')
+	);
+	let title = label;
+
+	if (selectedCount) {
+		label = sub(
+			Liferay.Language.get(
+				'clear-selection.-there-are-currently-x-of-x-x-selected'
+			),
+			String(selectedCount),
+			String(selectableCount),
+			Liferay.Language.get('items')
+		);
+		title = Liferay.Language.get('clear-selection');
+	}
+	else if (selectAllInOneStep) {
+		label = Liferay.Language.get('select-all');
+		title = label;
+	}
 
 	return (
 		<>
 			<ClayCheckbox
 				aria-labelledby="itemsSelectorLabel"
-				checked={allItemsSelectedActive || !!selectedItemsValue.length}
+				checked={allItemsSelectedActive || !!selectedCount}
 				indeterminate={
-					!!selectedItemsValue.length &&
-					items.length !== selectedItemsValue.length
+					!!selectedCount && selectedCount !== selectableCount
 				}
 				name="items-selector"
 				onChange={handleCheckboxClick}
-				title={
-					selectedItemsValue.length
-						? Liferay.Language.get('clear-selection')
-						: label
-				}
+				title={title}
 			>
 				<span className="sr-only" id="itemsSelectorLabel">
 					{label}

@@ -29,6 +29,7 @@ function ManagementBar({
 	items,
 	onBulkActionsClear,
 	onSelectAll,
+	selectAllInOneStep = false,
 	selectItems,
 	selectedItems = [],
 	selectedItemsCount,
@@ -53,6 +54,17 @@ function ManagementBar({
 	);
 
 	function handleCheckboxClick() {
+		if (selectAllInOneStep) {
+			if (selectedItemsCount) {
+				onBulkActionsClear();
+			}
+			else {
+				onSelectAll(true);
+			}
+
+			return;
+		}
+
 		if (pageSelectedItemsValue.length) {
 			deselectItems(pageSelectedItemsValue);
 
@@ -87,7 +99,10 @@ function ManagementBar({
 							<SelectionCheckbox
 								handleCheckboxClick={handleCheckboxClick}
 								items={items}
+								selectAllInOneStep={selectAllInOneStep}
+								selectedItemsCount={selectedItemsCount}
 								selectedItemsValue={pageSelectedItemsValue}
+								total={total}
 							/>
 						</div>
 					)}
