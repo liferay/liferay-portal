@@ -70,7 +70,7 @@ public class ClassicFDSDataProvider implements FDSDataProvider<UserEntry> {
 
 		return _userLocalService.searchCount(
 			themeDisplay.getCompanyId(), fdsKeywords.getKeywords(),
-			WorkflowConstants.STATUS_APPROVED, null);
+			WorkflowConstants.STATUS_ANY, null);
 	}
 
 	@Reference
