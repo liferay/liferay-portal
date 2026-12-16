@@ -46,7 +46,7 @@ public class ExportImportProcessDisplayContextTest {
 		Mockito.when(
 			_liferayPortletURL.toString()
 		).thenReturn(
-			_DEFAULT_BACK_URL
+			_BACK_URL_DEFAULT
 		);
 
 		Mockito.when(
@@ -56,9 +56,9 @@ public class ExportImportProcessDisplayContextTest {
 		);
 
 		Mockito.when(
-			_portal.escapeRedirect(_LOCAL_BACK_URL)
+			_portal.escapeRedirect(_BACK_URL_LOCAL)
 		).thenReturn(
-			_LOCAL_BACK_URL
+			_BACK_URL_LOCAL
 		);
 
 		PortalUtil portalUtil = new PortalUtil();
@@ -69,9 +69,9 @@ public class ExportImportProcessDisplayContextTest {
 	@Test
 	@TestInfo("LPD-119840")
 	public void testGetBackURL() {
-		_testGetBackURL(null, _DEFAULT_BACK_URL);
-		_testGetBackURL(_LOCAL_BACK_URL, _LOCAL_BACK_URL);
-		_testGetBackURL("javascript:alert(document.domain)", _DEFAULT_BACK_URL);
+		_testGetBackURL("javascript:alert(document.domain)", _BACK_URL_DEFAULT);
+		_testGetBackURL(_BACK_URL_LOCAL, _BACK_URL_LOCAL);
+		_testGetBackURL(null, _BACK_URL_DEFAULT);
 	}
 
 	private void _testGetBackURL(String backURL, String expectedBackURL) {
@@ -84,7 +84,7 @@ public class ExportImportProcessDisplayContextTest {
 
 		ExportImportProcessDisplayContext exportImportProcessDisplayContext =
 			new ExportImportProcessDisplayContext(
-				"/export_import/view_export_layouts", Mockito.mock(Group.class),
+				RandomTestUtil.randomString(), Mockito.mock(Group.class),
 				RandomTestUtil.randomLong(), mockHttpServletRequest,
 				_liferayPortletResponse, RandomTestUtil.randomLong(),
 				RandomTestUtil.randomBoolean());
@@ -93,11 +93,11 @@ public class ExportImportProcessDisplayContextTest {
 			expectedBackURL, exportImportProcessDisplayContext.getBackURL());
 	}
 
-	private static final String _DEFAULT_BACK_URL =
+	private static final String _BACK_URL_DEFAULT =
 		"http://localhost:8080/group/guest/~/control_panel/manage" +
 			"?p_p_id=export";
 
-	private static final String _LOCAL_BACK_URL =
+	private static final String _BACK_URL_LOCAL =
 		"/group/guest/~/control_panel/manage";
 
 	private final LiferayPortletResponse _liferayPortletResponse = Mockito.mock(
