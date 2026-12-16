@@ -61,6 +61,7 @@ export interface IFrontendDataSetContext {
 		defaultBodyContent?: object;
 	};
 	inlineEditingSettings?: IInlineEditingSettings;
+	isItemSelected: (value: any) => boolean;
 	itemsActions?: Array<IItemsActions>;
 	itemsChanges?: {[key: string]: any};
 	loadData: Function;
@@ -144,6 +145,7 @@ const FrontendDataSetContext = React.createContext({
 	hideManagementBarInEmptyState: false,
 	highlightItems: () => {},
 	id: '',
+	isItemSelected: () => false,
 	loadData: () => {},
 	onActionDropdownItemClick: () => {},
 	onBulkActionItemClick: () => {},

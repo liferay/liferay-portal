@@ -50,6 +50,7 @@ const Card = forwardRef<HTMLDivElement, any>(
 			highlightItems,
 			id,
 			infoPanelOpen,
+			isItemSelected,
 			itemsActions,
 			loadData,
 			onActionDropdownItemClick,
@@ -257,14 +258,12 @@ const Card = forwardRef<HTMLDivElement, any>(
 			selectableType: selectionType === 'single' ? 'radio' : 'checkbox',
 			selected:
 				selectable &&
-				!!selectedItemsValue?.find(
-					(element) =>
-						selectedItemsKey &&
-						element ===
-							getObjectValueFromPath({
-								object: item,
-								path: selectedItemsKey,
-							})
+				!!selectedItemsKey &&
+				isItemSelected(
+					getObjectValueFromPath({
+						object: item,
+						path: selectedItemsKey,
+					})
 				),
 			stickerProps: (sticker && item[sticker]) || null,
 			symbol: symbol && item[symbol],

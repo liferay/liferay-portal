@@ -131,10 +131,10 @@ const ListItem = forwardRef<HTMLLIElement, any>(
 		ref
 	) => {
 		const {
+			isItemSelected,
 			itemsActions,
 			selectable,
 			selectedItemsKey,
-			selectedItemsValue,
 			selectionType,
 		} = useContext(FrontendDataSetContext);
 
@@ -167,7 +167,7 @@ const ListItem = forwardRef<HTMLLIElement, any>(
 		return (
 			<ClayList.Item
 				className={classNames(className, {
-					active: selectedItemsValue?.includes(itemId),
+					active: isItemSelected(itemId),
 				})}
 				flex
 				ref={ref}
@@ -180,13 +180,7 @@ const ListItem = forwardRef<HTMLLIElement, any>(
 								Liferay.Language.get('select-x'),
 								accessibleName
 							)}
-							checked={
-								selectedItemsValue
-									? selectedItemsValue
-											.map((element) => String(element))
-											.includes(String(itemId))
-									: false
-							}
+							checked={isItemSelected(itemId)}
 							onChange={() => {
 								onItemSelectionChange(item);
 							}}
