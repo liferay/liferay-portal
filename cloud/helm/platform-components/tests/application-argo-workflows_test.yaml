@@ -2,6 +2,10 @@ release:
     name: my-release
     namespace: argocd-system
 set:
+    argoWorkflows:
+        gateway:
+            enabled: true
+            hostname: workflows.liferay.test
     gitops.repository.url: https://git.example.com/gitops.git
     networkPolicy.apiServerSources:
         kubernetes-endpoints:
@@ -11,6 +15,64 @@ suite: Argo Workflows Application
 templates:
     -   templates/application-argo-workflows.yaml
 tests:
+    -   asserts:
+            -   notExists:
+                    path: spec.source.helm.valuesObject.server.authModes
+            -   notExists:
+                    path: spec.source.helm.valuesObject.server.sso
+        it: Leaves the Argo Workflows authentication to its values while SSO is disabled
+    -   asserts:
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.sso.rbac.secretWhitelist
+                    value:
+                        -   argo-workflows-sso
+                        -   argo-workflows-sso-admin.service-account-token
+                        -   argo-workflows-sso-viewer.service-account-token
+        it: Lets the Argo Workflows server read only its client secret and the token secrets of the mapped SSO roles
+        set:
+            argoWorkflows:
+                gateway:
+                    sso:
+                        enabled: true
+                        externalSecretKey: argo_workflows_sso
+                        issuer: https://idp.liferay.test
+                        rbac:
+                            admin: >-
+                                'Admins' in groups
+                            viewer: "true"
+    -   asserts:
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.authModes
+                    value:
+                        -   client
+                        -   sso
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.resources.limits.memory
+                    value: 256Mi
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.sso.scopes
+                    value:
+                        -   groups
+                        -   openid
+        it: Lets the Argo Workflows values override the generated SSO settings
+        set:
+            argoWorkflows:
+                gateway:
+                    sso:
+                        enabled: true
+                        externalSecretKey: argo_workflows_sso
+                        issuer: https://idp.liferay.test
+                        rbac:
+                            viewer: "true"
+                values:
+                    server:
+                        authModes:
+                            -   client
+                            -   sso
+                        sso:
+                            scopes:
+                                -   groups
+                                -   openid
     -   asserts:
             -   equal:
                     path: spec.project
@@ -25,3 +87,51 @@ tests:
                     path: spec.source.helm.valuesObject.executor.image.nonroot
                     value: true
         it: Renders Argo Workflows by default
+    -   asserts:
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.sso.redirectUrl
+                    value: https://workflows.liferay.test/oauth2/callback
+        it: Sends the Argo Workflows SSO callback to the HTTPS gateway URL when the gateway serves TLS
+        set:
+            argoWorkflows:
+                gateway:
+                    sso:
+                        enabled: true
+                        externalSecretKey: argo_workflows_sso
+                        issuer: https://idp.liferay.test
+                        rbac:
+                            viewer: "true"
+                    tls:
+                        secretName: argo-workflows-tls
+    -   asserts:
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.sso.redirectUrl
+                    value: http://workflows.liferay.test/oauth2/callback
+        it: Sends the Argo Workflows SSO callback to the plain HTTP gateway URL without TLS
+        set:
+            argoWorkflows:
+                gateway:
+                    sso:
+                        enabled: true
+                        externalSecretKey: argo_workflows_sso
+                        issuer: https://idp.liferay.test
+                        rbac:
+                            viewer: "true"
+    -   asserts:
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.authModes
+                    value:
+                        -   sso
+            -   equal:
+                    path: spec.source.helm.valuesObject.server.sso.issuer
+                    value: https://idp.liferay.test
+        it: Switches the Argo Workflows server to SSO when it is enabled
+        set:
+            argoWorkflows:
+                gateway:
+                    sso:
+                        enabled: true
+                        externalSecretKey: argo_workflows_sso
+                        issuer: https://idp.liferay.test
+                        rbac:
+                            viewer: "true"

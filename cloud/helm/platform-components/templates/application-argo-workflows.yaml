@@ -1,3 +1,7 @@
 {{- if .Values.argoWorkflows.enabled -}}
-{{- include "liferay-platform.operatorApplication" (dict "context" . "key" "argoWorkflows" "values" .Values.argoWorkflows.values) }}
+{{- $values := .Values.argoWorkflows.values -}}
+{{- if .Values.argoWorkflows.gateway.sso.enabled -}}
+{{- $values = mergeOverwrite (include "liferay-platform.argoWorkflowsSSOValues" . | fromYaml) (deepCopy ($values | default dict)) -}}
+{{- end -}}
+{{- include "liferay-platform.operatorApplication" (dict "context" . "key" "argoWorkflows" "values" $values) }}
 {{- end -}}

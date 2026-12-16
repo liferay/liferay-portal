@@ -1,3 +1,33 @@
+{{- define "liferay-platform.argoWorkflowsSSOValues" -}}
+{{- $argoWorkflows := .Values.argoWorkflows -}}
+{{- $sso := $argoWorkflows.gateway.sso -}}
+server:
+    authModes:
+        -   sso
+    sso:
+        clientId:
+            key: client-id
+            name: argo-workflows-sso
+        clientSecret:
+            key: client-secret
+            name: argo-workflows-sso
+        enabled: true
+        issuer: {{ $sso.issuer | quote }}
+        rbac:
+            enabled: true
+            secretWhitelist:
+                -   argo-workflows-sso
+                {{- range $role, $rule := $sso.rbac }}
+                -   argo-workflows-sso-{{ $role }}.service-account-token
+                {{- end }}
+        redirectUrl: {{ include "liferay-platform.gatewayExternalURL" $argoWorkflows.gateway }}/oauth2/callback
+        scopes:
+            -   email
+            -   groups
+            -   openid
+            -   profile
+{{- end -}}
+
 {{- define "liferay-platform.chartSource" -}}
 {{- if hasPrefix "oci://" .repoURL -}}
 path: .

@@ -171,6 +171,30 @@
 		"argoWorkflows": {
 			"additionalProperties": false,
 			"description": "Argo Workflows, installed as an Argo CD Application.",
+			"if": {
+				"properties": {
+					"gateway": {
+						"properties": {
+							"sso": {
+								"properties": {
+									"enabled": {
+										"const": true
+									}
+								},
+								"required": [
+									"enabled"
+								]
+							}
+						},
+						"required": [
+							"sso"
+						]
+					}
+				},
+				"required": [
+					"gateway"
+				]
+			},
 			"properties": {
 				"enabled": {
 					"description": "Installs Argo Workflows.",
@@ -232,6 +256,75 @@
 							"description": "Hostname Argo Workflows is served on. Required when the gateway is enabled.",
 							"type": "string"
 						},
+						"sso": {
+							"additionalProperties": false,
+							"description": "Settings that sign users in to the Argo Workflows server through an OIDC issuer. Requires the gateway, whose URL receives the OIDC callback at /oauth2/callback: over HTTPS when the gateway serves TLS, and over plain HTTP otherwise, in which case the issuer must accept an http redirect URL.",
+							"if": {
+								"properties": {
+									"enabled": {
+										"const": true
+									}
+								},
+								"required": [
+									"enabled"
+								]
+							},
+							"properties": {
+								"enabled": {
+									"description": "Signs users in to the Argo Workflows server through the OIDC issuer.",
+									"type": "boolean"
+								},
+								"externalSecretKey": {
+									"description": "Key of the entry in the default ClusterSecretStore that holds the OIDC client credentials in its client_id and client_secret properties. Required when SSO is enabled.",
+									"type": "string"
+								},
+								"issuer": {
+									"description": "OIDC issuer URL, over HTTPS. Required when SSO is enabled.",
+									"type": "string"
+								},
+								"rbac": {
+									"additionalProperties": false,
+									"description": "Argo Workflows rule expression that grants each role, for example \"'Platform Admins' in groups\" or \"true\" for anyone signed in. Every role applies in all namespaces, because workflow pods run in the environment namespaces, and also reads pods, pod logs and events there.",
+									"properties": {
+										"admin": {
+											"description": "Rule expression that grants the admin role, bound to the argo-workflows-admin ClusterRole.",
+											"minLength": 1,
+											"type": "string"
+										},
+										"editor": {
+											"description": "Rule expression that grants the editor role, bound to the argo-workflows-edit ClusterRole, which creates, changes and deletes workflows and their templates.",
+											"minLength": 1,
+											"type": "string"
+										},
+										"viewer": {
+											"description": "Rule expression that grants the viewer role, bound to the argo-workflows-view ClusterRole, which only reads workflows and their templates.",
+											"minLength": 1,
+											"type": "string"
+										}
+									},
+									"type": "object"
+								}
+							},
+							"then": {
+								"properties": {
+									"externalSecretKey": {
+										"minLength": 1
+									},
+									"issuer": {
+										"pattern": "^https://\\S+$"
+									},
+									"rbac": {
+										"minProperties": 1
+									}
+								},
+								"required": [
+									"externalSecretKey",
+									"issuer",
+									"rbac"
+								]
+							},
+							"type": "object"
+						},
 						"tls": {
 							"additionalProperties": false,
 							"description": "TLS for the Argo Workflows gateway. Set at most one key; with neither, the gateway serves plain HTTP.",
@@ -289,6 +382,20 @@
 				"values": {
 					"description": "Helm values passed to the Argo Workflows chart.",
 					"type": "object"
+				}
+			},
+			"then": {
+				"properties": {
+					"gateway": {
+						"properties": {
+							"enabled": {
+								"const": true
+							}
+						},
+						"required": [
+							"enabled"
+						]
+					}
 				}
 			},
 			"type": "object"

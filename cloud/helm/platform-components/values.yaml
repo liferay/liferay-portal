@@ -24,6 +24,11 @@ argoWorkflows:
             replicas: 2
             serviceAnnotations: {}
         hostname: ""
+        sso:
+            enabled: false
+            externalSecretKey: ""
+            issuer: ""
+            rbac: {}
         tls:
             externalSecretKey: ""
             secretName: ""

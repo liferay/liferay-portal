@@ -22,6 +22,38 @@ tests:
             networkPolicy.apiServerSources: null
     -   asserts:
             -   failedTemplate:
+                    errorPattern: argoWorkflows.gateway.sso.rbac
+        it: Rejects Argo Workflows SSO without a role
+        set:
+            argoWorkflows.gateway.sso:
+                enabled: true
+                externalSecretKey: argo_workflows_sso
+                issuer: https://idp.liferay.test
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: argoWorkflows.gateway.sso.externalSecretKey
+        it: Rejects Argo Workflows SSO without an external secret key
+        set:
+            argoWorkflows.gateway.sso:
+                enabled: true
+                issuer: https://idp.liferay.test
+                rbac:
+                    viewer: "true"
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: argoWorkflows.gateway.enabled
+        it: Rejects Argo Workflows SSO without the gateway
+        set:
+            argoWorkflows.gateway:
+                enabled: false
+                sso:
+                    enabled: true
+                    externalSecretKey: argo_workflows_sso
+                    issuer: https://idp.liferay.test
+                    rbac:
+                        viewer: "true"
+    -   asserts:
+            -   failedTemplate:
                     errorPattern: keda.enabled
         it: Rejects a nonboolean operator switch
         set:
@@ -40,10 +72,34 @@ tests:
             argoWorkflows.chart: workflows
     -   asserts:
             -   failedTemplate:
+                    errorPattern: argoWorkflows.gateway.sso.issuer
+        it: Rejects an Argo Workflows SSO issuer that is not HTTPS
+        set:
+            argoWorkflows.gateway.sso:
+                enabled: true
+                externalSecretKey: argo_workflows_sso
+                issuer: http://idp.liferay.test
+                rbac:
+                    viewer: "true"
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: argoWorkflows.gateway.sso.rbac.editor
+        it: Rejects an Argo Workflows SSO role without a rule
+        set:
+            argoWorkflows.gateway.sso.rbac.editor: ""
+    -   asserts:
+            -   failedTemplate:
                     errorPattern: apiServerSources/kubernetes-endpoints
         it: Rejects an empty group of API server sources
         set:
             networkPolicy.apiServerSources.kubernetes-endpoints: []
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: argoWorkflows.gateway.sso.rbac.*owner
+        it: Rejects an unknown Argo Workflows SSO role
+        set:
+            argoWorkflows.gateway.sso.rbac.owner: >-
+                'Owners' in groups
     -   asserts:
             -   failedTemplate:
                     errorPattern: argoWorkflows.gateway.*hostName
