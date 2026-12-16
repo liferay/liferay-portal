@@ -131,12 +131,14 @@ public class ObjectEntryLayoutDisplayPageProvider
 
 		if (!objectDefinition.isDefaultStorageType()) {
 			return getLayoutDisplayPageObjectProvider(
+				groupId,
 				new InfoItemReference(
 					ObjectEntry.class.getName(),
 					new ERCInfoItemIdentifier(urlTitle)));
 		}
 
 		return getLayoutDisplayPageObjectProvider(
+			groupId,
 			new InfoItemReference(
 				ObjectEntry.class.getName(),
 				new ClassPKInfoItemIdentifier(GetterUtil.getLong(urlTitle))));
