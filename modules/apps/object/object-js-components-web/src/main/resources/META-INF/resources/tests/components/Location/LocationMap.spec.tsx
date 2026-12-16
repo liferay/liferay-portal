@@ -22,12 +22,17 @@ const VALUE = {
 function getMap() {
 	const handlers: Record<string, () => void> = {};
 
+	const markerElement = document.createElement('img');
+
 	const nativeMarker = {
 		bindTooltip: jest.fn(),
 		closeTooltip: jest.fn(),
+		getElement: () => markerElement,
+		openTooltip: jest.fn(),
 		options: {
 			icon: {options: {iconAnchor: [12, 41], tooltipAnchor: [16, -28]}},
 		},
+		setTitle: jest.fn(),
 		toggleTooltip: jest.fn(),
 	};
 
@@ -40,6 +45,7 @@ function getMap() {
 		},
 		getNativeMap: () => 'native-map',
 		handlers,
+		markerElement,
 		nativeMarker,
 	};
 }
@@ -119,7 +125,11 @@ describe('LocationMap', () => {
 			title: 'Madrid Office',
 		});
 
+		expect((window as any).google.maps.InfoWindow).toHaveBeenCalledWith(
+			expect.objectContaining({headerDisabled: true})
+		);
 		expect(infoWindow.open).not.toHaveBeenCalled();
+		expect(nativeMarker.setTitle).toHaveBeenCalledWith('Madrid Office');
 
 		handlers.mouseover();
 
@@ -131,6 +141,15 @@ describe('LocationMap', () => {
 		handlers.mouseout();
 
 		expect(infoWindow.close).toHaveBeenCalled();
+
+		infoWindow.open.mockClear();
+
+		handlers.click();
+
+		expect(infoWindow.open).toHaveBeenCalledWith({
+			anchor: nativeMarker,
+			map: 'native-map',
+		});
 	});
 
 	it('opens the popover on click with Google Maps', () => {
@@ -174,10 +193,21 @@ describe('LocationMap', () => {
 	});
 
 	it('shows the title and the address on hover with OpenStreetMap', () => {
-		const {nativeMarker} = renderLocationMap({
+		const {markerElement, nativeMarker} = renderLocationMap({
 			popover: 'hover',
 			title: 'Madrid Office',
 		});
+
+		expect(markerElement).toHaveAttribute('alt', 'Madrid Office');
+		expect(markerElement).toHaveAttribute('title', 'Madrid Office');
+
+		markerElement.dispatchEvent(new FocusEvent('focus'));
+
+		expect(nativeMarker.openTooltip).toHaveBeenCalled();
+
+		markerElement.dispatchEvent(new FocusEvent('blur'));
+
+		expect(nativeMarker.closeTooltip).toHaveBeenCalled();
 
 		const [content, options] = nativeMarker.bindTooltip.mock.calls[0];
 
