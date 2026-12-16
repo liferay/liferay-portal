@@ -10,13 +10,19 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.blogs.constants.BlogsConstants;
 import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.headless.delivery.client.dto.v1_0.BlogPosting;
+import com.liferay.headless.delivery.client.dto.v1_0.Image;
 import com.liferay.headless.delivery.client.dto.v1_0.Rating;
 import com.liferay.headless.delivery.client.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.headless.delivery.client.dto.v1_0.TaxonomyCategoryReference;
 import com.liferay.headless.delivery.client.pagination.Page;
 import com.liferay.headless.delivery.client.pagination.Pagination;
+import com.liferay.headless.delivery.client.problem.Problem;
 import com.liferay.headless.delivery.client.resource.v1_0.BlogPostingResource;
 import com.liferay.headless.delivery.resource.v1_0.test.util.DisplayPageTestUtil;
 import com.liferay.headless.delivery.resource.v1_0.test.util.TaxonomyCategoryTestUtil;
@@ -24,15 +30,25 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -179,6 +195,15 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 
 	@Override
 	@Test
+	@TestInfo("LPD-121711")
+	public void testPostSiteBlogPosting() throws Exception {
+		super.testPostSiteBlogPosting();
+
+		_testPostSiteBlogPostingWithImage();
+	}
+
+	@Override
+	@Test
 	public void testPutBlogPosting() throws Exception {
 		super.testPutBlogPosting();
 
@@ -295,6 +320,69 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 		}
 	}
 
+	private BlogPosting _createBlogPostingWithImage(String... imageActionIds)
+		throws Exception {
+
+		BlogPosting blogPosting = randomBlogPosting();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId());
+
+		serviceContext.setAddGroupPermissions(false);
+		serviceContext.setAddGuestPermissions(false);
+		serviceContext.setModelPermissions(
+			ModelPermissionsFactory.create(
+				imageActionIds, new String[0], DLFileEntry.class.getName()));
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), testGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			RandomTestUtil.randomBytes(), null, null, null, serviceContext);
+
+		blogPosting.setImage(
+			new Image() {
+				{
+					setImageId(fileEntry::getFileEntryId);
+				}
+			});
+
+		return blogPosting;
+	}
+
+	private BlogPostingResource _getAuthorBlogPostingResource()
+		throws Exception {
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		_userLocalService.addGroupUser(testGroup.getGroupId(), user);
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_REGULAR,
+			BlogsConstants.RESOURCE_NAME, ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()), ActionKeys.ADD_ENTRY);
+
+		_userLocalService.addRoleUser(role.getRoleId(), user);
+
+		return _getBlogPostingResource(password, user);
+	}
+
+	private BlogPostingResource _getBlogPostingResource(
+		String password, User user) {
+
+		return BlogPostingResource.builder(
+		).authentication(
+			user.getEmailAddress(), password
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+	}
+
 	private boolean _isTaxonomyCategoryBriefsContained(
 		TaxonomyCategoryBrief[] taxonomyCategoryBriefs2,
 		TaxonomyCategoryBrief taxonomyCategoryBrief1) {
@@ -360,15 +448,7 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 		User user = UserTestUtil.addUser(testCompany, password);
 
 		BlogPostingResource userWithoutPermissionsBlogPostingResource =
-			BlogPostingResource.builder(
-			).authentication(
-				user.getEmailAddress(), password
-			).endpoint(
-				testCompany.getVirtualHostname(),
-				PortalUtil.getPortalServerPort(false), "http"
-			).locale(
-				LocaleUtil.getDefault()
-			).build();
+			_getBlogPostingResource(password, user);
 
 		blogPosting = userWithoutPermissionsBlogPostingResource.getBlogPosting(
 			blogPosting.getId());
@@ -388,6 +468,27 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 
 		return testGetSiteBlogPostingsPage_addBlogPosting(
 			testGroup.getGroupId(), randomBlogPosting);
+	}
+
+	private void _testPostSiteBlogPostingWithImage() throws Exception {
+		BlogPostingResource authorBlogPostingResource =
+			_getAuthorBlogPostingResource();
+
+		BlogPosting blogPosting = authorBlogPostingResource.postSiteBlogPosting(
+			testGroup.getGroupId(),
+			_createBlogPostingWithImage(ActionKeys.DOWNLOAD, ActionKeys.VIEW));
+
+		Assert.assertNotNull(blogPosting.getImage());
+
+		Problem.ProblemException problemException = Assert.assertThrows(
+			Problem.ProblemException.class,
+			() -> authorBlogPostingResource.postSiteBlogPosting(
+				testGroup.getGroupId(),
+				_createBlogPostingWithImage(ActionKeys.VIEW)));
+
+		Problem problem = problemException.getProblem();
+
+		Assert.assertEquals("FORBIDDEN", problem.getStatus());
 	}
 
 	private void _testPutBlogPostingBatch() throws Exception {
@@ -658,8 +759,14 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Inject
+	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
 	private GroupLocalService _groupLocalService;
 
 	private String _originalName;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
