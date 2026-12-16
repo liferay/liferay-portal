@@ -105,6 +105,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Integration Test Rule Once](validations/branch/integration-test-rule-once.md) (static)
 
+1. [Delete After Test Run](validations/branch/delete-after-test-run.md) (static)
+
 1. [Redundant Assert Message](validations/branch/redundant-assert-message.md) (static)
 
 1. [Redundant Contains on Race Receivers](validations/branch/redundant-contains-race-receivers.md) (static)
