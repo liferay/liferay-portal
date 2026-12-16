@@ -5,14 +5,21 @@
 
 package com.liferay.user.associated.data.web.internal.portlet.action;
 
+import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
+import com.liferay.user.associated.data.web.internal.export.background.task.UADExportBackgroundTaskExecutor;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -35,10 +42,23 @@ public class DeleteUADExportBackgroundTaskMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long backgroundTaskId = ParamUtil.getLong(
-			actionRequest, "backgroundTaskId");
+		BackgroundTask backgroundTask =
+			_backgroundTaskManager.getBackgroundTask(
+				ParamUtil.getLong(actionRequest, "backgroundTaskId"));
 
-		_backgroundTaskManager.deleteBackgroundTask(backgroundTaskId);
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if ((backgroundTask.getCompanyId() != themeDisplay.getCompanyId()) ||
+			!Objects.equals(
+				backgroundTask.getTaskExecutorClassName(),
+				UADExportBackgroundTaskExecutor.class.getName())) {
+
+			throw new PrincipalException();
+		}
+
+		_backgroundTaskManager.deleteBackgroundTask(
+			backgroundTask.getBackgroundTaskId());
 
 		String redirect = ParamUtil.getString(actionRequest, "redirect");
 
