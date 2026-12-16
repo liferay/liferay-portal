@@ -125,6 +125,7 @@ public class AddContentItemCommentStrutsActionTest {
 		_testExecuteDoesNotNotifySubscriberWithoutViewPermission();
 		_testExecuteDoesNotSubscribeFolderSubscriberToCommentThread();
 		_testExecuteKeepsAssetAndCommentSubscriptionsIndependent();
+		_testExecuteNotifiesCommentThreadAuthor();
 		_testExecuteNotifiesCommentThreadSubscribers();
 		_testExecuteSubscribesCommenterToCommentThread();
 		_testExecuteSubscribesEachThreadSeparately();
@@ -370,12 +371,12 @@ public class AddContentItemCommentStrutsActionTest {
 		long rootCommentId = _getRootCommentId(
 			rootJSONObject.getLong("commentId"));
 
-		User subscriber = UserTestUtil.addUser();
+		User subscriberUser = UserTestUtil.addUser();
 
-		Role subscriberRole = _addViewRole(objectEntry, subscriber);
+		Role subscriberRole = _addViewRole(objectEntry, subscriberUser);
 
 		_subscriptionLocalService.addSubscription(
-			subscriber.getUserId(), layout.getGroupId(),
+			subscriberUser.getUserId(), layout.getGroupId(),
 			Comment.class.getName(), rootCommentId);
 
 		_execute(
@@ -384,7 +385,7 @@ public class AddContentItemCommentStrutsActionTest {
 
 		List<UserNotificationEvent> userNotificationEvents =
 			UserNotificationEventTestUtil.getUserNotificationEvents(
-				subscriber.getUserId());
+				subscriberUser.getUserId());
 
 		UserNotificationEvent userNotificationEvent =
 			userNotificationEvents.get(0);
@@ -414,7 +415,7 @@ public class AddContentItemCommentStrutsActionTest {
 		_depotEntryLocalService.deleteDepotEntry(depotEntry);
 		_layoutLocalService.deleteLayout(layout);
 		_roleLocalService.deleteRole(subscriberRole);
-		_userLocalService.deleteUser(subscriber);
+		_userLocalService.deleteUser(subscriberUser);
 	}
 
 	private void _testExecuteDoesNotCreateAssetSubscription() throws Exception {
@@ -493,16 +494,16 @@ public class AddContentItemCommentStrutsActionTest {
 		long rootCommentId = _getRootCommentId(
 			rootJSONObject.getLong("commentId"));
 
-		User subscriber = UserTestUtil.addUser();
+		User subscriberUser = UserTestUtil.addUser();
 
-		Role subscriberRole = _addViewRole(objectEntry, subscriber);
+		Role subscriberRole = _addViewRole(objectEntry, subscriberUser);
 
 		_subscriptionLocalService.addSubscription(
-			subscriber.getUserId(), layout.getGroupId(),
+			subscriberUser.getUserId(), layout.getGroupId(),
 			Comment.class.getName(), rootCommentId);
 
 		_userNotificationDeliveryLocalService.addUserNotificationDelivery(
-			subscriber.getUserId(), ObjectPortletKeys.CMS_OBJECT_ENTRY, 0,
+			subscriberUser.getUserId(), ObjectPortletKeys.CMS_OBJECT_ENTRY, 0,
 			UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY,
 			UserNotificationDeliveryConstants.TYPE_WEBSITE, false);
 
@@ -513,14 +514,14 @@ public class AddContentItemCommentStrutsActionTest {
 		Assert.assertEquals(
 			0,
 			UserNotificationEventTestUtil.getUserNotificationEvents(
-				subscriber.getUserId()
+				subscriberUser.getUserId()
 			).size());
 
 		_depotEntryLocalService.deleteDepotEntry(depotEntry);
 		_layoutLocalService.deleteLayout(layout);
 		_objectEntryLocalService.deleteObjectEntry(objectEntry);
 		_roleLocalService.deleteRole(subscriberRole);
-		_userLocalService.deleteUser(subscriber);
+		_userLocalService.deleteUser(subscriberUser);
 	}
 
 	private void _testExecuteDoesNotNotifySubscriberWithoutViewPermission()
@@ -542,10 +543,10 @@ public class AddContentItemCommentStrutsActionTest {
 		long rootCommentId = _getRootCommentId(
 			rootJSONObject.getLong("commentId"));
 
-		User subscriber = UserTestUtil.addUser();
+		User subscriberUser = UserTestUtil.addUser();
 
 		_subscriptionLocalService.addSubscription(
-			subscriber.getUserId(), layout.getGroupId(),
+			subscriberUser.getUserId(), layout.getGroupId(),
 			Comment.class.getName(), rootCommentId);
 
 		_execute(
@@ -555,13 +556,13 @@ public class AddContentItemCommentStrutsActionTest {
 		Assert.assertEquals(
 			0,
 			UserNotificationEventTestUtil.getUserNotificationEvents(
-				subscriber.getUserId()
+				subscriberUser.getUserId()
 			).size());
 
 		_depotEntryLocalService.deleteDepotEntry(depotEntry);
 		_layoutLocalService.deleteLayout(layout);
 		_objectEntryLocalService.deleteObjectEntry(objectEntry);
-		_userLocalService.deleteUser(subscriber);
+		_userLocalService.deleteUser(subscriberUser);
 	}
 
 	private void _testExecuteDoesNotSubscribeFolderSubscriberToCommentThread()
@@ -658,6 +659,64 @@ public class AddContentItemCommentStrutsActionTest {
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
+	private void _testExecuteNotifiesCommentThreadAuthor() throws Exception {
+		DepotEntry depotEntry = _addDepotEntry();
+
+		String title = RandomTestUtil.randomString();
+
+		ObjectEntry objectEntry = _addObjectEntry(depotEntry, title);
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(
+			_groupLocalService.getGroup(
+				TestPropsValues.getCompanyId(), GroupConstants.CMS));
+
+		User authorUser = UserTestUtil.addUser();
+
+		Role authorRole = _addViewRole(objectEntry, authorUser);
+
+		RoleTestUtil.addResourcePermission(
+			authorRole, objectEntry.getModelClassName(),
+			ResourceConstants.SCOPE_GROUP,
+			String.valueOf(depotEntry.getGroupId()), ActionKeys.ADD_DISCUSSION);
+
+		JSONObject rootJSONObject = _execute(
+			RandomTestUtil.randomString(), layout, objectEntry, authorUser);
+
+		User replierUser = TestPropsValues.getUser();
+
+		_execute(
+			RandomTestUtil.randomString(), layout, objectEntry, replierUser,
+			_getRootCommentId(rootJSONObject.getLong("commentId")));
+
+		List<UserNotificationEvent> userNotificationEvents =
+			UserNotificationEventTestUtil.getUserNotificationEvents(
+				authorUser.getUserId());
+
+		UserNotificationFeedEntry userNotificationFeedEntry =
+			UserNotificationManagerUtil.interpret(
+				StringPool.BLANK, userNotificationEvents.get(0),
+				ServiceContextTestUtil.getServiceContext());
+
+		String body = userNotificationFeedEntry.getBody();
+
+		Assert.assertTrue(
+			body,
+			body.contains(
+				StringBundler.concat(
+					replierUser.getFullName(), " replied to your comment on ",
+					title, ".")));
+
+		Assert.assertEquals(
+			userNotificationEvents.toString(), 1,
+			userNotificationEvents.size());
+
+		_depotEntryLocalService.deleteDepotEntry(depotEntry);
+		_layoutLocalService.deleteLayout(layout);
+		_objectEntryLocalService.deleteObjectEntry(objectEntry);
+		_roleLocalService.deleteRole(authorRole);
+		_userLocalService.deleteUser(authorUser);
+	}
+
 	private void _testExecuteNotifiesCommentThreadSubscribers()
 		throws Exception {
 
@@ -678,17 +737,17 @@ public class AddContentItemCommentStrutsActionTest {
 		long rootCommentId = _getRootCommentId(
 			rootJSONObject.getLong("commentId"));
 
-		User subscriber = UserTestUtil.addUser();
+		User subscriberUser = UserTestUtil.addUser();
 
-		Role subscriberRole = _addViewRole(objectEntry, subscriber);
+		Role subscriberRole = _addViewRole(objectEntry, subscriberUser);
 
 		_subscriptionLocalService.addSubscription(
-			subscriber.getUserId(), layout.getGroupId(),
+			subscriberUser.getUserId(), layout.getGroupId(),
 			Comment.class.getName(), rootCommentId);
 
-		User replier = UserTestUtil.addUser();
+		User replierUser = UserTestUtil.addUser();
 
-		Role replierRole = _addViewRole(objectEntry, replier);
+		Role replierRole = _addViewRole(objectEntry, replierUser);
 
 		RoleTestUtil.addResourcePermission(
 			replierRole, objectEntry.getModelClassName(),
@@ -696,16 +755,16 @@ public class AddContentItemCommentStrutsActionTest {
 			String.valueOf(depotEntry.getGroupId()), ActionKeys.ADD_DISCUSSION);
 
 		_subscriptionLocalService.addSubscription(
-			replier.getUserId(), layout.getGroupId(), Comment.class.getName(),
-			rootCommentId);
+			replierUser.getUserId(), layout.getGroupId(),
+			Comment.class.getName(), rootCommentId);
 
 		_execute(
-			RandomTestUtil.randomString(), layout, objectEntry, replier,
+			RandomTestUtil.randomString(), layout, objectEntry, replierUser,
 			rootCommentId);
 
 		List<UserNotificationEvent> userNotificationEvents =
 			UserNotificationEventTestUtil.getUserNotificationEvents(
-				subscriber.getUserId());
+				subscriberUser.getUserId());
 
 		UserNotificationEvent userNotificationEvent =
 			userNotificationEvents.get(0);
@@ -715,6 +774,20 @@ public class AddContentItemCommentStrutsActionTest {
 
 		Assert.assertEquals(title, payloadJSONObject.getString("entryTitle"));
 
+		UserNotificationFeedEntry userNotificationFeedEntry =
+			UserNotificationManagerUtil.interpret(
+				StringPool.BLANK, userNotificationEvent,
+				ServiceContextTestUtil.getServiceContext());
+
+		String body = userNotificationFeedEntry.getBody();
+
+		Assert.assertTrue(
+			body,
+			body.contains(
+				StringBundler.concat(
+					replierUser.getFullName(),
+					" replied in a thread you follow on ", title, ".")));
+
 		Assert.assertEquals(
 			userNotificationEvents.toString(), 1,
 			userNotificationEvents.size());
@@ -722,7 +795,7 @@ public class AddContentItemCommentStrutsActionTest {
 		Assert.assertEquals(
 			0,
 			UserNotificationEventTestUtil.getUserNotificationEvents(
-				replier.getUserId()
+				replierUser.getUserId()
 			).size());
 
 		_depotEntryLocalService.deleteDepotEntry(depotEntry);
@@ -730,8 +803,8 @@ public class AddContentItemCommentStrutsActionTest {
 		_objectEntryLocalService.deleteObjectEntry(objectEntry);
 		_roleLocalService.deleteRole(replierRole);
 		_roleLocalService.deleteRole(subscriberRole);
-		_userLocalService.deleteUser(replier);
-		_userLocalService.deleteUser(subscriber);
+		_userLocalService.deleteUser(replierUser);
+		_userLocalService.deleteUser(subscriberUser);
 	}
 
 	private void _testExecuteSubscribesCommenterToCommentThread()
