@@ -15,7 +15,6 @@ import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -31,8 +30,6 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
 import java.util.Objects;
@@ -47,6 +44,7 @@ import org.junit.runner.RunWith;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
 
 /**
  * @author Stefano Motta
@@ -75,18 +73,9 @@ public class CommerceTaxMethodAvalaraScreenNavigationEntryTest {
 
 					return Collections.emptyMap();
 				}));
-		_jspRenderer = ReflectionTestUtil.getAndSetFieldValue(
-			_screenNavigationEntry, "_jspRenderer",
-			new JSPRenderer() {
-
-				@Override
-				public void renderJSP(
-					ServletContext servletContext,
-					HttpServletRequest httpServletRequest,
-					HttpServletResponse httpServletResponse, String path) {
-				}
-
-			});
+		_servletContext = ReflectionTestUtil.getAndSetFieldValue(
+			_screenNavigationEntry, "_servletContext",
+			new MockServletContext());
 	}
 
 	@After
@@ -95,7 +84,7 @@ public class CommerceTaxMethodAvalaraScreenNavigationEntryTest {
 			_screenNavigationEntry, "_commerceAvalaraConnector",
 			_commerceAvalaraConnector);
 		ReflectionTestUtil.setFieldValue(
-			_screenNavigationEntry, "_jspRenderer", _jspRenderer);
+			_screenNavigationEntry, "_servletContext", _servletContext);
 	}
 
 	@Test
@@ -149,13 +138,12 @@ public class CommerceTaxMethodAvalaraScreenNavigationEntryTest {
 	@Inject
 	private CommerceTaxMethodLocalService _commerceTaxMethodLocalService;
 
-	private JSPRenderer _jspRenderer;
-
 	@Inject(
 		filter = "component.name=com.liferay.commerce.avalara.tax.engine.fixed.web.internal.frontend.taglib.servlet.taglib.CommerceTaxMethodAvalaraScreenNavigationEntry"
 	)
 	private ScreenNavigationEntry<CommerceTaxMethod> _screenNavigationEntry;
 
 	private String _serviceURL;
+	private ServletContext _servletContext;
 
 }
