@@ -38,7 +38,7 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 		if (infoItemReference.getInfoItemIdentifier() instanceof
 				ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
 
-			return _getObjectEntryFolderLayoutDisplayPageObjectProvider(
+			return getLayoutDisplayPageObjectProvider(
 				_objectEntryFolderLocalService.fetchObjectEntryFolder(
 					classPKInfoItemIdentifier.getClassPK()));
 		}
@@ -48,7 +48,7 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 			ServiceContext serviceContext =
 				ServiceContextThreadLocal.getServiceContext();
 
-			return _getObjectEntryFolderLayoutDisplayPageObjectProvider(
+			return getLayoutDisplayPageObjectProvider(
 				_objectEntryFolderLocalService.
 					fetchObjectEntryFolderByExternalReferenceCode(
 						ercInfoItemIdentifier.getExternalReferenceCode(),
@@ -98,24 +98,12 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 		if (infoItemReference.getInfoItemIdentifier() instanceof
 				ClassPKInfoItemIdentifier classPKInfoItemIdentifier) {
 
-			return _getObjectEntryFolderLayoutDisplayPageObjectProvider(
+			return getLayoutDisplayPageObjectProvider(
 				_objectEntryFolderLocalService.fetchObjectEntryFolder(
 					classPKInfoItemIdentifier.getClassPK()));
 		}
 
 		return null;
-	}
-
-	private ObjectEntryFolderLayoutDisplayPageObjectProvider
-		_getObjectEntryFolderLayoutDisplayPageObjectProvider(
-			ObjectEntryFolder objectEntryFolder) {
-
-		if (objectEntryFolder == null) {
-			return null;
-		}
-
-		return new ObjectEntryFolderLayoutDisplayPageObjectProvider(
-			_infoItemFriendlyURLProvider, _language, objectEntryFolder);
 	}
 
 	@Reference(
