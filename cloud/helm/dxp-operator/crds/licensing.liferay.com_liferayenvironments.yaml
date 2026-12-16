@@ -260,6 +260,11 @@ spec:
                             observedGeneration:
                                 format: int64
                                 type: integer
+                            offlineRequest:
+                                type: string
+                            offlineRequestExpiresAt:
+                                format: date-time
+                                type: string
                             phase:
                                 enum:
                                 -   Degraded
