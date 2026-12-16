@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
@@ -29,8 +28,12 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+
+import jakarta.portlet.PortletException;
 
 import java.util.HashMap;
 
@@ -38,6 +41,7 @@ import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 import org.junit.runner.RunWith;
 
 /**
@@ -49,7 +53,9 @@ public class DeleteBackgroundTasksMVCActionCommandTest {
 	@ClassRule
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
-		new LiferayIntegrationTestRule();
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(),
+			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
 	public void testProcessAction() throws Exception {
@@ -61,14 +67,24 @@ public class DeleteBackgroundTasksMVCActionCommandTest {
 
 		_group1 = group1;
 
+		GroupTestUtil.enableLocalStaging(group1);
+
 		Group group2 = GroupTestUtil.addGroup();
 
 		_group2 = group2;
 
 		BackgroundTask backgroundTask1 = _addBackgroundTask(group1);
 		BackgroundTask backgroundTask2 = _addBackgroundTask(group2);
+		BackgroundTask backgroundTask3 = _addBackgroundTask(
+			group1.getStagingGroup());
 
-		_assertRefused(user, backgroundTask1);
+		_assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _process(user, backgroundTask1.getBackgroundTaskId()));
+
+		Assert.assertNotNull(
+			_backgroundTaskLocalService.fetchBackgroundTask(
+				backgroundTask1.getBackgroundTaskId()));
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -80,13 +96,37 @@ public class DeleteBackgroundTasksMVCActionCommandTest {
 
 		_userLocalService.addRoleUser(role.getRoleId(), user);
 
-		_assertRefused(user, backgroundTask2);
+		_assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _process(user, backgroundTask2.getBackgroundTaskId()));
 
-		_process(user, backgroundTask1);
+		Assert.assertNotNull(
+			_backgroundTaskLocalService.fetchBackgroundTask(
+				backgroundTask2.getBackgroundTaskId()));
+
+		_assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _process(
+				user, backgroundTask1.getBackgroundTaskId(),
+				backgroundTask2.getBackgroundTaskId()));
+
+		Assert.assertNotNull(
+			_backgroundTaskLocalService.fetchBackgroundTask(
+				backgroundTask1.getBackgroundTaskId()));
+		Assert.assertNotNull(
+			_backgroundTaskLocalService.fetchBackgroundTask(
+				backgroundTask2.getBackgroundTaskId()));
+
+		_process(
+			user, backgroundTask1.getBackgroundTaskId(),
+			backgroundTask3.getBackgroundTaskId());
 
 		Assert.assertNull(
 			_backgroundTaskLocalService.fetchBackgroundTask(
 				backgroundTask1.getBackgroundTaskId()));
+		Assert.assertNull(
+			_backgroundTaskLocalService.fetchBackgroundTask(
+				backgroundTask3.getBackgroundTaskId()));
 	}
 
 	private BackgroundTask _addBackgroundTask(Group group) {
@@ -104,32 +144,25 @@ public class DeleteBackgroundTasksMVCActionCommandTest {
 		return _backgroundTaskLocalService.updateBackgroundTask(backgroundTask);
 	}
 
-	private void _assertRefused(User user, BackgroundTask backgroundTask)
-		throws Exception {
+	private void _assertThrows(
+		Class<? extends Exception> clazz, ThrowingRunnable throwingRunnable) {
 
-		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			_process(user, backgroundTask);
+		PortletException portletException = Assert.assertThrows(
+			PortletException.class, throwingRunnable);
 
-		Assert.assertTrue(
-			SessionErrors.contains(
-				mockLiferayPortletActionRequest,
-				PrincipalException.MustHavePermission.class.getName()));
+		Throwable throwable = portletException.getCause();
 
-		Assert.assertNotNull(
-			_backgroundTaskLocalService.fetchBackgroundTask(
-				backgroundTask.getBackgroundTaskId()));
+		Assert.assertEquals(clazz, throwable.getClass());
 	}
 
-	private MockLiferayPortletActionRequest _process(
-			User user, BackgroundTask backgroundTask)
+	private void _process(User user, long... backgroundTaskIds)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
 		mockLiferayPortletActionRequest.setParameter(
-			"deleteBackgroundTaskIds",
-			String.valueOf(backgroundTask.getBackgroundTaskId()));
+			"deleteBackgroundTaskIds", StringUtil.merge(backgroundTaskIds));
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				user)) {
@@ -138,8 +171,6 @@ public class DeleteBackgroundTasksMVCActionCommandTest {
 				mockLiferayPortletActionRequest,
 				new MockLiferayPortletActionResponse());
 		}
-
-		return mockLiferayPortletActionRequest;
 	}
 
 	@Inject
