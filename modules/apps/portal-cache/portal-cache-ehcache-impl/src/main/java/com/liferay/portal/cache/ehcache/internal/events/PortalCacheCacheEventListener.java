@@ -53,12 +53,6 @@ public class PortalCacheCacheEventListener<K extends Serializable, V>
 	}
 
 	@Override
-	public Object clone() {
-		return new PortalCacheCacheEventListener<>(
-			_aggregatedPortalCacheListener, _portalCache);
-	}
-
-	@Override
 	public void onCreation(Object key, Object value) {
 		if (_log.isDebugEnabled()) {
 			_log.debug(
