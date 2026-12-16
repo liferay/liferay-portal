@@ -97,13 +97,13 @@ public class FaroNotificationLocalServiceTest {
 
 		FaroProject faroProject = _addFaroProject();
 
-		FaroUser memberFaroUser = _addFaroUser(
+		FaroUser siteMemberFaroUser = _addFaroUser(
 			faroProject.getGroupId(), RoleConstants.SITE_MEMBER);
 
 		FaroNotification faroNotification =
 			_faroNotificationLocalService.addFaroNotification(
 				TestPropsValues.getUserId(), faroProject.getGroupId(),
-				memberFaroUser.getLiveUserId(),
+				siteMemberFaroUser.getLiveUserId(),
 				FaroNotificationConstants.SCOPE_USER,
 				FaroNotificationConstants.TYPE_ALERT,
 				FaroNotificationConstants.SUBTYPE_TIME_ZONE_CHANGED);
@@ -144,13 +144,13 @@ public class FaroNotificationLocalServiceTest {
 	private void _testGetFaroNotificationWithSiteMember() throws Exception {
 		FaroProject faroProject = _addFaroProject();
 
-		FaroUser memberFaroUser = _addFaroUser(
+		FaroUser siteMemberFaroUser = _addFaroUser(
 			faroProject.getGroupId(), RoleConstants.SITE_MEMBER);
 
 		FaroNotification faroNotification =
 			_faroNotificationLocalService.addFaroNotification(
 				TestPropsValues.getUserId(), faroProject.getGroupId(),
-				memberFaroUser.getLiveUserId(),
+				siteMemberFaroUser.getLiveUserId(),
 				FaroNotificationConstants.SCOPE_USER,
 				FaroNotificationConstants.TYPE_ALERT,
 				FaroNotificationConstants.SUBTYPE_TIME_ZONE_CHANGED);
@@ -165,20 +165,22 @@ public class FaroNotificationLocalServiceTest {
 
 		try {
 			UserTestUtil.setUser(
-				_userLocalService.getUser(memberFaroUser.getLiveUserId()));
+				_userLocalService.getUser(siteMemberFaroUser.getLiveUserId()));
 
 			Assert.assertEquals(
 				faroNotification,
 				_faroNotificationLocalService.getFaroNotification(
 					faroNotification.getFaroNotificationId(),
-					faroProject.getGroupId(), memberFaroUser.getLiveUserId()));
+					faroProject.getGroupId(),
+					siteMemberFaroUser.getLiveUserId()));
 
 			_assertGetFaroNotificationFails(
 				faroNotification.getFaroNotificationId(),
-				RandomTestUtil.randomLong(), memberFaroUser.getLiveUserId());
+				RandomTestUtil.randomLong(),
+				siteMemberFaroUser.getLiveUserId());
 			_assertGetFaroNotificationFails(
 				workspaceFaroNotification.getFaroNotificationId(),
-				faroProject.getGroupId(), memberFaroUser.getLiveUserId());
+				faroProject.getGroupId(), siteMemberFaroUser.getLiveUserId());
 		}
 		finally {
 			UserTestUtil.setUser(TestPropsValues.getUser());
