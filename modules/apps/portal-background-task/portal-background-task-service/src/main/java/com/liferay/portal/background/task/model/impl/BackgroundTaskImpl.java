@@ -121,11 +121,6 @@ public class BackgroundTaskImpl extends BackgroundTaskBaseImpl {
 			return _attachmentsFolderId;
 		}
 
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
 		Repository repository =
 			PortletFileRepositoryUtil.fetchPortletRepository(
 				getGroupId(), PortletKeys.BACKGROUND_TASK);
