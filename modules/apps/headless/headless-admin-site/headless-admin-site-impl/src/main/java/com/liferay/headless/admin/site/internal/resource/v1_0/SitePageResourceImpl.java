@@ -773,17 +773,9 @@ public class SitePageResourceImpl
 			return externalReferenceCodeLayout;
 		}
 
-		if (externalReferenceCodeLayout == null) {
-			uuidLayout.setExternalReferenceCode(sitePageExternalReferenceCode);
-
-			return _layoutLocalService.updateLayout(uuidLayout);
+		if (externalReferenceCodeLayout != null) {
+			_replaceEmptyLayout(externalReferenceCodeLayout, uuidLayout);
 		}
-
-		if (uuidLayout.equals(externalReferenceCodeLayout)) {
-			return externalReferenceCodeLayout;
-		}
-
-		_replaceEmptyLayout(externalReferenceCodeLayout, uuidLayout);
 
 		uuidLayout.setExternalReferenceCode(sitePageExternalReferenceCode);
 
