@@ -1260,7 +1260,7 @@ public class SitePageResourceImpl
 					emptyLayout.getGroupId(), emptyLayout.isPrivateLayout(),
 					emptyLayout.getLayoutId())) {
 
-			_layoutLocalService.updateParentLayoutId(
+			_layoutService.updateParentLayoutId(
 				childLayout.getPlid(), layout.getPlid());
 		}
 
@@ -1270,7 +1270,8 @@ public class SitePageResourceImpl
 			emptyLayout.getGroupId(), emptyLayout.getStatus(),
 			() -> WorkflowConstants.STATUS_APPROVED);
 
-		_layoutLocalService.deleteLayout(emptyLayout);
+		_layoutService.deleteLayout(
+			emptyLayout.getExternalReferenceCode(), emptyLayout.getGroupId());
 	}
 
 	private SitePage _toSitePage(Layout layout) throws Exception {
