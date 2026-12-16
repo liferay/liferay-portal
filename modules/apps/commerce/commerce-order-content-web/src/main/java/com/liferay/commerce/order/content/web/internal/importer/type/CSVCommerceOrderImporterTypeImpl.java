@@ -37,8 +37,6 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -59,8 +57,6 @@ import java.io.IOException;
 
 import java.math.BigDecimal;
 
-import java.nio.charset.Charset;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -68,7 +64,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 
-import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 
@@ -169,7 +164,9 @@ public class CSVCommerceOrderImporterTypeImpl
 	public int getCommerceOrderImporterItemsCount(Object object)
 		throws Exception {
 
-		try (CSVParser csvParser = _getCSVParser((FileEntry)object)) {
+		try (CSVParser csvParser = CommerceOrderImporterTypeUtil.getCSVParser(
+				_commerceOrderImporterTypeConfiguration, (FileEntry)object)) {
+
 			List<CSVRecord> csvRecords = csvParser.getRecords();
 
 			return csvRecords.size();
@@ -244,30 +241,14 @@ public class CSVCommerceOrderImporterTypeImpl
 				CommerceOrderImporterTypeConfiguration.class, properties);
 	}
 
-	private CSVParser _getCSVParser(FileEntry fileEntry) throws Exception {
-		CSVFormat csvFormat = CommerceOrderImporterTypeUtil.getCSVFormat(
-			_commerceOrderImporterTypeConfiguration);
-
-		try {
-			return CSVParser.parse(
-				fileEntry.getContentStream(), Charset.defaultCharset(),
-				csvFormat);
-		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(ioException);
-			}
-
-			throw new CommerceOrderImporterTypeException();
-		}
-	}
-
 	private CommerceOrderImporterItemImpl[] _getCommerceOrderImporterItemImpls(
 			long companyId, long accountEntryId, long commerceChannelGroupId,
 			long commerceOrderTypeId, FileEntry fileEntry)
 		throws Exception {
 
-		try (CSVParser csvParser = _getCSVParser(fileEntry)) {
+		try (CSVParser csvParser = CommerceOrderImporterTypeUtil.getCSVParser(
+				_commerceOrderImporterTypeConfiguration, fileEntry)) {
+
 			return TransformUtil.transformToArray(
 				csvParser.getRecords(),
 				csvRecord -> _toCommerceOrderImporterItemImpl(
@@ -367,9 +348,6 @@ public class CSVCommerceOrderImporterTypeImpl
 
 	private static final String _REQUESTED_DELIVERY_DATE_FIELD_NAME =
 		"requestedDeliveryDate";
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CSVCommerceOrderImporterTypeImpl.class);
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;

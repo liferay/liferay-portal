@@ -9,7 +9,6 @@ import com.liferay.commerce.configuration.CommerceOrderImporterTypeConfiguration
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.order.content.web.internal.importer.type.util.CommerceOrderImporterTypeUtil;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -36,15 +35,11 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletRequest;
 
-import java.io.IOException;
 import java.io.InputStream;
-
-import java.nio.charset.Charset;
 
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 
@@ -86,8 +81,9 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			FileEntry fileEntry = _addFileEntry(actionRequest);
 
-			try (CSVParser csvParser = _getCSVParser(
-					fileEntry.getFileEntryId())) {
+			try (CSVParser csvParser =
+					CommerceOrderImporterTypeUtil.getCSVParser(
+						_commerceOrderImporterTypeConfiguration, fileEntry)) {
 
 				List<String> headerNames = csvParser.getHeaderNames();
 
@@ -192,26 +188,6 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 		}
 	}
 
-	private CSVParser _getCSVParser(long fileEntryId) throws Exception {
-		CSVFormat csvFormat = CommerceOrderImporterTypeUtil.getCSVFormat(
-			_commerceOrderImporterTypeConfiguration);
-
-		try {
-			FileEntry fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
-
-			return CSVParser.parse(
-				fileEntry.getContentStream(), Charset.defaultCharset(),
-				csvFormat);
-		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(ioException);
-			}
-
-			throw new CommerceOrderImporterTypeException();
-		}
-	}
-
 	private String _getPreviewCommerceOrderRedirect(
 			ActionRequest actionRequest, long fileEntryId)
 		throws Exception {
@@ -249,9 +225,6 @@ public class ImportCSVMVCActionCommand extends BaseMVCActionCommand {
 
 	private volatile CommerceOrderImporterTypeConfiguration
 		_commerceOrderImporterTypeConfiguration;
-
-	@Reference
-	private DLAppLocalService _dlAppLocalService;
 
 	@Reference
 	private Portal _portal;

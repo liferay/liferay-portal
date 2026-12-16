@@ -8,6 +8,7 @@ package com.liferay.commerce.order.content.web.internal.importer.type.util;
 import com.liferay.commerce.configuration.CommerceOrderImporterTypeConfiguration;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
+import com.liferay.commerce.exception.CommerceOrderImporterTypeException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -24,6 +25,7 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -31,11 +33,16 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
+import java.io.IOException;
+
 import java.math.BigDecimal;
+
+import java.nio.charset.Charset;
 
 import java.util.List;
 
 import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
 
 /**
  * @author Alessio Antonio Rendina
@@ -43,25 +50,24 @@ import org.apache.commons.csv.CSVFormat;
  */
 public class CommerceOrderImporterTypeUtil {
 
-	public static CSVFormat getCSVFormat(
-		CommerceOrderImporterTypeConfiguration
-			commerceOrderImporterTypeConfiguration) {
+	public static CSVParser getCSVParser(
+			CommerceOrderImporterTypeConfiguration
+				commerceOrderImporterTypeConfiguration,
+			FileEntry fileEntry)
+		throws Exception {
 
-		CSVFormat csvFormat = CSVFormat.DEFAULT;
-
-		String csvSeparator =
-			commerceOrderImporterTypeConfiguration.csvSeparator();
-
-		if (StringPool.SEMICOLON.equals(csvSeparator)) {
-			csvFormat = csvFormat.withDelimiter(CharPool.SEMICOLON);
+		try {
+			return CSVParser.parse(
+				fileEntry.getContentStream(), Charset.defaultCharset(),
+				_getCSVFormat(commerceOrderImporterTypeConfiguration));
 		}
+		catch (IOException ioException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(ioException);
+			}
 
-		csvFormat = csvFormat.withFirstRecordAsHeader();
-		csvFormat = csvFormat.withIgnoreEmptyLines();
-		csvFormat = csvFormat.withIgnoreSurroundingSpaces();
-		csvFormat = csvFormat.withNullString(StringPool.BLANK);
-
-		return csvFormat;
+			throw new CommerceOrderImporterTypeException();
+		}
 	}
 
 	public static List<CommerceOrderImporterItem> getCommerceOrderImporterItems(
@@ -206,6 +212,27 @@ public class CommerceOrderImporterTypeUtil {
 				_log.debug(exception);
 			}
 		}
+	}
+
+	private static CSVFormat _getCSVFormat(
+		CommerceOrderImporterTypeConfiguration
+			commerceOrderImporterTypeConfiguration) {
+
+		CSVFormat csvFormat = CSVFormat.DEFAULT;
+
+		String csvSeparator =
+			commerceOrderImporterTypeConfiguration.csvSeparator();
+
+		if (StringPool.SEMICOLON.equals(csvSeparator)) {
+			csvFormat = csvFormat.withDelimiter(CharPool.SEMICOLON);
+		}
+
+		csvFormat = csvFormat.withFirstRecordAsHeader();
+		csvFormat = csvFormat.withIgnoreEmptyLines();
+		csvFormat = csvFormat.withIgnoreSurroundingSpaces();
+		csvFormat = csvFormat.withNullString(StringPool.BLANK);
+
+		return csvFormat;
 	}
 
 	private static ServiceContext _getServiceContext(
