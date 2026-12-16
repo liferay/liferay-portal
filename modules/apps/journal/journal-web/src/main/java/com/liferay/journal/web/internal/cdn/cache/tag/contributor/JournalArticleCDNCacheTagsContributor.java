@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.object.web.internal.cache.tag.contributor;
+package com.liferay.journal.web.internal.cdn.cache.tag.contributor;
 
 import com.liferay.cdn.cache.tag.contributor.BaseCDNCacheTagsContributor;
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
-import com.liferay.object.model.ObjectEntry;
+import com.liferay.journal.model.JournalArticle;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import org.osgi.service.component.annotations.Component;
@@ -16,18 +16,23 @@ import org.osgi.service.component.annotations.Component;
  * @author Lourdes Fernández Besada
  */
 @Component(service = CDNCacheTagsContributor.class)
-public class ObjectEntryCDNCacheTagsContributor
-	extends BaseCDNCacheTagsContributor<ObjectEntry> {
+public class JournalArticleCDNCacheTagsContributor
+	extends BaseCDNCacheTagsContributor<JournalArticle> {
 
 	@Override
-	public Class<ObjectEntry> getModelClass() {
-		return ObjectEntry.class;
+	public Class<JournalArticle> getModelClass() {
+		return JournalArticle.class;
 	}
 
 	@Override
-	protected boolean isPublished(ObjectEntry objectEntry) {
-		if ((objectEntry == null) ||
-			(objectEntry.getStatus() != WorkflowConstants.STATUS_APPROVED)) {
+	protected long getClassPK(JournalArticle journalArticle) {
+		return journalArticle.getResourcePrimKey();
+	}
+
+	@Override
+	protected boolean isPublished(JournalArticle journalArticle) {
+		if ((journalArticle == null) ||
+			(journalArticle.getStatus() != WorkflowConstants.STATUS_APPROVED)) {
 
 			return false;
 		}
