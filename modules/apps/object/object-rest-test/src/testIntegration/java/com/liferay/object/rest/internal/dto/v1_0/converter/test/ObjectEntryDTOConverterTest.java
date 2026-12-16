@@ -115,7 +115,7 @@ public class ObjectEntryDTOConverterTest {
 				ObjectDefinitionTestUtil.publishObjectDefinition();
 
 			com.liferay.object.model.ObjectEntry
-				parentServiceBuilderObjectEntry =
+				serviceBuilderParentObjectEntry =
 					ObjectEntryTestUtil.addObjectEntry(
 						parentObjectDefinition, Collections.emptyMap());
 
@@ -131,12 +131,12 @@ public class ObjectEntryDTOConverterTest {
 				objectRelationship.getObjectFieldId2());
 
 			com.liferay.object.model.ObjectEntry
-				childServiceBuilderObjectEntry =
+				serviceBuilderChildObjectEntry =
 					ObjectEntryTestUtil.addObjectEntry(
 						childObjectDefinition,
 						HashMapBuilder.<String, Serializable>put(
 							objectField.getName(),
-							parentServiceBuilderObjectEntry.getObjectEntryId()
+							serviceBuilderParentObjectEntry.getObjectEntryId()
 						).build());
 
 			NestedFieldsContext originalNestedFieldsContext =
@@ -146,20 +146,20 @@ public class ObjectEntryDTOConverterTest {
 				NestedFieldsContextThreadLocal.setNestedFieldsContext(null);
 
 				ObjectEntry childObjectEntry = _toDTO(
-					childObjectDefinition, childServiceBuilderObjectEntry);
+					childObjectDefinition, serviceBuilderChildObjectEntry);
 
 				Map<String, Object> properties =
 					childObjectEntry.getProperties();
 
 				Assert.assertEquals(
-					parentServiceBuilderObjectEntry.getExternalReferenceCode(),
+					serviceBuilderParentObjectEntry.getExternalReferenceCode(),
 					properties.get(
 						ObjectFieldSettingUtil.getValue(
 							ObjectFieldSettingConstants.
 								NAME_OBJECT_RELATIONSHIP_ERC_OBJECT_FIELD_NAME,
 							objectField)));
 				Assert.assertEquals(
-					parentServiceBuilderObjectEntry.getObjectEntryId(),
+					serviceBuilderParentObjectEntry.getObjectEntryId(),
 					GetterUtil.getLong(properties.get(objectField.getName())));
 
 				NestedFieldsContextThreadLocal.setNestedFieldsContext(
@@ -169,7 +169,7 @@ public class ObjectEntryDTOConverterTest {
 						null, null, null));
 
 				childObjectEntry = _toDTO(
-					childObjectDefinition, childServiceBuilderObjectEntry);
+					childObjectDefinition, serviceBuilderChildObjectEntry);
 
 				properties = childObjectEntry.getProperties();
 
@@ -177,7 +177,7 @@ public class ObjectEntryDTOConverterTest {
 					objectRelationship.getName());
 
 				Assert.assertEquals(
-					parentServiceBuilderObjectEntry.getExternalReferenceCode(),
+					serviceBuilderParentObjectEntry.getExternalReferenceCode(),
 					parentObjectEntry.getExternalReferenceCode());
 			}
 			finally {

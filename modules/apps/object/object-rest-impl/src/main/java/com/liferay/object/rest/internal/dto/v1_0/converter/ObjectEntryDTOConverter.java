@@ -415,21 +415,21 @@ public class ObjectEntryDTOConverter
 					contentObjectEntry.getProperties();
 
 				com.liferay.object.model.ObjectEntry
-					clonedServiceBuilderObjectEntry =
+					serviceBuilderClonedObjectEntry =
 						(com.liferay.object.model.ObjectEntry)
 							serviceBuilderObjectEntry.clone();
 
 				Map<String, Serializable> values =
 					(Map<String, Serializable>)properties.get("properties");
 
-				clonedServiceBuilderObjectEntry.setValues(values);
+				serviceBuilderClonedObjectEntry.setValues(values);
 
 				Map<String, Object> objectEntryProperties = _toProperties(
 					dtoConverterContext,
 					_objectDefinitionLocalService.getObjectDefinition(
-						clonedServiceBuilderObjectEntry.
+						serviceBuilderClonedObjectEntry.
 							getObjectDefinitionId()),
-					clonedServiceBuilderObjectEntry);
+					serviceBuilderClonedObjectEntry);
 
 				if (!FeatureFlagManagerUtil.isEnabled(
 						objectDefinition.getCompanyId(), "LPD-116183") ||

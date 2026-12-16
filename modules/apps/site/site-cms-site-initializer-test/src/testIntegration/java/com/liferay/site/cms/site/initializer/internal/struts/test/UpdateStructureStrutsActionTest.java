@@ -688,7 +688,7 @@ public class UpdateStructureStrutsActionTest {
 		throws Exception {
 
 		com.liferay.object.model.ObjectRelationship
-			updatedServiceBuilderObjectRelationship =
+			serviceBuilderUpdatedObjectRelationship =
 				_objectRelationshipLocalService.updateObjectRelationship(
 					serviceBuilderObjectRelationship.getExternalReferenceCode(),
 					serviceBuilderObjectRelationship.getObjectRelationshipId(),
@@ -699,7 +699,7 @@ public class UpdateStructureStrutsActionTest {
 					null);
 
 		_objectRelationshipLocalService.deleteObjectRelationship(
-			updatedServiceBuilderObjectRelationship);
+			serviceBuilderUpdatedObjectRelationship);
 	}
 
 	private void _execute(

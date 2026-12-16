@@ -293,7 +293,7 @@ public class ObjectFolderResourceImpl extends BaseObjectFolderResourceImpl {
 
 		if (!objectFolderItems.isEmpty()) {
 			com.liferay.object.model.ObjectFolder
-				defaultServiceBuilderObjectFolder =
+				serviceBuilderDefaultObjectFolder =
 					_objectFolderLocalService.getDefaultObjectFolder(
 						contextCompany.getCompanyId());
 
@@ -311,7 +311,7 @@ public class ObjectFolderResourceImpl extends BaseObjectFolderResourceImpl {
 
 				_objectDefinitionLocalService.updateObjectFolderId(
 					objectDefinitionId,
-					defaultServiceBuilderObjectFolder.getObjectFolderId());
+					serviceBuilderDefaultObjectFolder.getObjectFolderId());
 			}
 		}
 

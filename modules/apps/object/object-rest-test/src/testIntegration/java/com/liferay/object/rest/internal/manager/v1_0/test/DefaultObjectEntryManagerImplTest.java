@@ -3966,11 +3966,11 @@ public class DefaultObjectEntryManagerImplTest
 				},
 				scopeKey);
 
-		com.liferay.object.model.ObjectEntry parentServiceBuilderObjectEntry =
+		com.liferay.object.model.ObjectEntry serviceBuilderParentObjectEntry =
 			_objectEntryLocalService.getObjectEntry(parentObjectEntry.getId());
 
 		Assert.assertNotEquals(
-			0, parentServiceBuilderObjectEntry.getObjectEntryFolderId());
+			0, serviceBuilderParentObjectEntry.getObjectEntryFolderId());
 
 		ObjectEntry childObjectEntry =
 			_defaultObjectEntryManager.addRelatedObjectEntry(
@@ -3985,11 +3985,11 @@ public class DefaultObjectEntryManagerImplTest
 				},
 				objectRelationship, scopeKey);
 
-		com.liferay.object.model.ObjectEntry childServiceBuilderObjectEntry =
+		com.liferay.object.model.ObjectEntry serviceBuilderChildObjectEntry =
 			_objectEntryLocalService.getObjectEntry(childObjectEntry.getId());
 
 		Assert.assertEquals(
-			0, childServiceBuilderObjectEntry.getObjectEntryFolderId());
+			0, serviceBuilderChildObjectEntry.getObjectEntryFolderId());
 
 		objectRelationship =
 			_objectRelationshipLocalService.updateObjectRelationship(
@@ -4807,7 +4807,7 @@ public class DefaultObjectEntryManagerImplTest
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
 			String.valueOf(_depotEntry.getGroupId()), 1);
 
-		com.liferay.object.model.ObjectEntry draftServiceBuilderObjectEntry =
+		com.liferay.object.model.ObjectEntry serviceBuilderDraftObjectEntry =
 			_objectEntryLocalService.addDraftObjectEntry(
 				TestPropsValues.getUserId(), objectEntry.getId(),
 				RandomTestUtil.randomInt(), Collections.emptyMap(),
@@ -4815,14 +4815,14 @@ public class DefaultObjectEntryManagerImplTest
 
 		_defaultObjectEntryManager.deleteObjectEntry(
 			_objectDefinition6,
-			draftServiceBuilderObjectEntry.getObjectEntryId());
+			serviceBuilderDraftObjectEntry.getObjectEntryId());
 
 		Assert.assertNull(
 			_objectEntryLocalService.fetchObjectEntry(
-				draftServiceBuilderObjectEntry.getObjectEntryId()));
+				serviceBuilderDraftObjectEntry.getObjectEntryId()));
 
 		com.liferay.object.model.ObjectEntry
-			latestApprovedServiceBuilderObjectEntry =
+			serviceBuilderLatestApprovedObjectEntry =
 				_objectEntryLocalService.addLatestApprovedObjectEntry(
 					null, _depotEntry.getGroupId(), TestPropsValues.getUserId(),
 					objectEntry.getId(), _objectDefinition6,
@@ -4835,7 +4835,7 @@ public class DefaultObjectEntryManagerImplTest
 			NoSuchObjectEntryException.class, null,
 			() -> _defaultObjectEntryManager.deleteObjectEntry(
 				_objectDefinition6,
-				latestApprovedServiceBuilderObjectEntry.getObjectEntryId()));
+				serviceBuilderLatestApprovedObjectEntry.getObjectEntryId()));
 	}
 
 	@Test

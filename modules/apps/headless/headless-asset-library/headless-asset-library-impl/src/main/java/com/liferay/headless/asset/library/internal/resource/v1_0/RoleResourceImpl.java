@@ -166,30 +166,30 @@ public class RoleResourceImpl extends BaseRoleResourceImpl {
 					group.getGroupId()));
 		}
 
-		List<com.liferay.portal.kernel.model.Role> updatedServiceBuilderRoles =
+		List<com.liferay.portal.kernel.model.Role> serviceBuilderUpdatedRoles =
 			null;
 
-		List<com.liferay.portal.kernel.model.Role> currentServiceBuilderRoles =
+		List<com.liferay.portal.kernel.model.Role> serviceBuilderCurrentRoles =
 			_roleLocalService.getUserGroupRoles(
 				user.getUserId(), group.getGroupId());
 
 		if (_isDefaultAssetLibraryMemberRoleAssignment(
-				currentServiceBuilderRoles, roles)) {
+				serviceBuilderCurrentRoles, roles)) {
 
 			_checkAssetLibraryAdminOrAssignMembersOrAssignUserRoles(
 				group.getGroupId());
 
 			com.liferay.portal.kernel.model.Role
-				assetLibraryMemberServiceBuilderRole =
+				serviceBuilderAssetLibraryMemberRole =
 					_roleLocalService.getRole(
 						contextCompany.getCompanyId(),
 						DepotRolesConstants.ASSET_LIBRARY_MEMBER);
 
 			_userGroupRoleLocalService.addUserGroupRoles(
 				user.getUserId(), group.getGroupId(),
-				new long[] {assetLibraryMemberServiceBuilderRole.getRoleId()});
+				new long[] {serviceBuilderAssetLibraryMemberRole.getRoleId()});
 
-			updatedServiceBuilderRoles = _roleLocalService.getUserGroupRoles(
+			serviceBuilderUpdatedRoles = _roleLocalService.getUserGroupRoles(
 				user.getUserId(), group.getGroupId());
 		}
 		else {
@@ -200,17 +200,17 @@ public class RoleResourceImpl extends BaseRoleResourceImpl {
 			_userGroupRoleService.deleteUserGroupRoles(
 				user.getUserId(), group.getGroupId(),
 				ListUtil.toLongArray(
-					currentServiceBuilderRoles,
+					serviceBuilderCurrentRoles,
 					com.liferay.portal.kernel.model.Role.ROLE_ID_ACCESSOR));
 
 			_userGroupRoleService.addUserGroupRoles(
 				user.getUserId(), group.getGroupId(), roleIds);
 
-			updatedServiceBuilderRoles = _roleService.getUserGroupRoles(
+			serviceBuilderUpdatedRoles = _roleService.getUserGroupRoles(
 				user.getUserId(), group.getGroupId());
 		}
 
-		return Page.of(transform(updatedServiceBuilderRoles, this::_toRole));
+		return Page.of(transform(serviceBuilderUpdatedRoles, this::_toRole));
 	}
 
 	@Override
@@ -324,10 +324,10 @@ public class RoleResourceImpl extends BaseRoleResourceImpl {
 	}
 
 	private boolean _isDefaultAssetLibraryMemberRoleAssignment(
-		List<com.liferay.portal.kernel.model.Role> currentServiceBuilderRoles,
+		List<com.liferay.portal.kernel.model.Role> serviceBuilderCurrentRoles,
 		Role[] roles) {
 
-		if (ListUtil.isNotEmpty(currentServiceBuilderRoles) ||
+		if (ListUtil.isNotEmpty(serviceBuilderCurrentRoles) ||
 			(roles.length != 1)) {
 
 			return false;

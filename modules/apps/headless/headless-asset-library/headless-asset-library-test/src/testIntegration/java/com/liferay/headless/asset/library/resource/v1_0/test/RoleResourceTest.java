@@ -167,18 +167,18 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 			String assetLibraryExternalReferenceCode, Role role)
 		throws Exception {
 
-		com.liferay.portal.kernel.model.Role depotServiceBuilderRole =
+		com.liferay.portal.kernel.model.Role serviceBuilderDepotRole =
 			RoleTestUtil.addRole(RoleConstants.TYPE_DEPOT);
 
-		_serviceBuilderRoles.add(depotServiceBuilderRole);
+		_serviceBuilderRoles.add(serviceBuilderDepotRole);
 
 		return new Role() {
 			{
 				externalReferenceCode =
-					depotServiceBuilderRole.getExternalReferenceCode();
-				id = depotServiceBuilderRole.getRoleId();
-				name = depotServiceBuilderRole.getName();
-				roleType = depotServiceBuilderRole.getType();
+					serviceBuilderDepotRole.getExternalReferenceCode();
+				id = serviceBuilderDepotRole.getRoleId();
+				name = serviceBuilderDepotRole.getName();
+				roleType = serviceBuilderDepotRole.getType();
 			}
 		};
 	}
@@ -298,7 +298,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 
 	private RoleResource _getDepotEntryRoleResource(
 			String actionId,
-			com.liferay.portal.kernel.model.Role... viewableServiceBuilderRoles)
+			com.liferay.portal.kernel.model.Role... serviceBuilderViewableRoles)
 		throws Exception {
 
 		String password = RandomTestUtil.randomString();
@@ -331,14 +331,14 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(TestPropsValues.getCompanyId()), ActionKeys.VIEW);
 
-		for (com.liferay.portal.kernel.model.Role viewableServiceBuilderRole :
-				viewableServiceBuilderRoles) {
+		for (com.liferay.portal.kernel.model.Role serviceBuilderViewableRole :
+				serviceBuilderViewableRoles) {
 
 			_resourcePermissionLocalService.setResourcePermissions(
-				viewableServiceBuilderRole.getCompanyId(),
+				serviceBuilderViewableRole.getCompanyId(),
 				com.liferay.portal.kernel.model.Role.class.getName(),
 				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(viewableServiceBuilderRole.getRoleId()),
+				String.valueOf(serviceBuilderViewableRole.getRoleId()),
 				serviceBuilderRole.getRoleId(), new String[] {ActionKeys.VIEW});
 		}
 
@@ -506,14 +506,14 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		User user = UserTestUtil.addUser(testDepotEntry.getGroupId());
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryMemberServiceBuilderRole = _getServiceBuilderRole(
+			serviceBuilderAssetLibraryMemberRole = _getServiceBuilderRole(
 				DepotRolesConstants.ASSET_LIBRARY_MEMBER);
 
 		Page<Role> rolesPage =
 			assignMembersRoleResource.putAssetLibraryUserAccountRolesPage(
 				testDepotEntryGroup.getExternalReferenceCode(),
 				user.getExternalReferenceCode(),
-				_toRoles(assetLibraryMemberServiceBuilderRole));
+				_toRoles(serviceBuilderAssetLibraryMemberRole));
 
 		List<String> roleNames = TransformUtil.transform(
 			rolesPage.getItems(), Role::getName);
@@ -524,7 +524,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryContentReviewerServiceBuilderRole =
+			serviceBuilderAssetLibraryContentReviewerRole =
 				_getServiceBuilderRole(
 					DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER);
 
@@ -533,7 +533,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 			() -> assignMembersRoleResource.putAssetLibraryUserAccountRolesPage(
 				testDepotEntryGroup.getExternalReferenceCode(),
 				user.getExternalReferenceCode(),
-				_toRoles(assetLibraryContentReviewerServiceBuilderRole)));
+				_toRoles(serviceBuilderAssetLibraryContentReviewerRole)));
 	}
 
 	private void _testPutAssetLibraryUserAccountRolesPageWithAssignMembersPermissionAndAdministratorRole()
@@ -560,27 +560,27 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		User user = UserTestUtil.addUser(testDepotEntry.getGroupId());
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryMemberServiceBuilderRole = _getServiceBuilderRole(
+			serviceBuilderAssetLibraryMemberRole = _getServiceBuilderRole(
 				DepotRolesConstants.ASSET_LIBRARY_MEMBER);
 
 		_userGroupRoleService.addUserGroupRoles(
 			user.getUserId(), testDepotEntry.getGroupId(),
-			new long[] {assetLibraryMemberServiceBuilderRole.getRoleId()});
+			new long[] {serviceBuilderAssetLibraryMemberRole.getRoleId()});
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryContentReviewerServiceBuilderRole =
+			serviceBuilderAssetLibraryContentReviewerRole =
 				_getServiceBuilderRole(
 					DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER);
 
 		RoleResource assignUserRolesRoleResource = _getDepotEntryRoleResource(
 			ActionKeys.ASSIGN_USER_ROLES,
-			assetLibraryContentReviewerServiceBuilderRole);
+			serviceBuilderAssetLibraryContentReviewerRole);
 
 		Page<Role> rolesPage =
 			assignUserRolesRoleResource.putAssetLibraryUserAccountRolesPage(
 				testDepotEntryGroup.getExternalReferenceCode(),
 				user.getExternalReferenceCode(),
-				_toRoles(assetLibraryContentReviewerServiceBuilderRole));
+				_toRoles(serviceBuilderAssetLibraryContentReviewerRole));
 
 		List<String> roleNames = TransformUtil.transform(
 			rolesPage.getItems(), Role::getName);
@@ -598,15 +598,15 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		User user = UserTestUtil.addUser(testDepotEntry.getGroupId());
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryMemberServiceBuilderRole = _getServiceBuilderRole(
+			serviceBuilderAssetLibraryMemberRole = _getServiceBuilderRole(
 				DepotRolesConstants.ASSET_LIBRARY_MEMBER);
 
 		_userGroupRoleService.addUserGroupRoles(
 			user.getUserId(), testDepotEntry.getGroupId(),
-			new long[] {assetLibraryMemberServiceBuilderRole.getRoleId()});
+			new long[] {serviceBuilderAssetLibraryMemberRole.getRoleId()});
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryContentReviewerServiceBuilderRole =
+			serviceBuilderAssetLibraryContentReviewerRole =
 				_getServiceBuilderRole(
 					DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER);
 
@@ -619,7 +619,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 				assignUserRolesRoleResource.putAssetLibraryUserAccountRolesPage(
 					testDepotEntryGroup.getExternalReferenceCode(),
 					user.getExternalReferenceCode(),
-					_toRoles(assetLibraryContentReviewerServiceBuilderRole)));
+					_toRoles(serviceBuilderAssetLibraryContentReviewerRole)));
 	}
 
 	private void _testPutAssetLibraryUserAccountRolesPageWithInvalidSubtype()
@@ -695,13 +695,13 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 			group.getGroupId(), _userGroup);
 
 		com.liferay.portal.kernel.model.Role
-			assetLibraryMemberServiceBuilderRole = _getServiceBuilderRole(
+			serviceBuilderAssetLibraryMemberRole = _getServiceBuilderRole(
 				DepotRolesConstants.ASSET_LIBRARY_MEMBER);
 
 		roleResource.putAssetLibraryUserGroupRolesPage(
 			group.getExternalReferenceCode(),
 			_userGroup.getExternalReferenceCode(),
-			_toRoles(assetLibraryMemberServiceBuilderRole));
+			_toRoles(serviceBuilderAssetLibraryMemberRole));
 
 		com.liferay.portal.kernel.model.Role serviceBuilderRole =
 			_roleLocalService.addRole(
@@ -726,7 +726,7 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		UserGroupGroupRole userGroupGroupRole = userGroupGroupRoles.get(0);
 
 		Assert.assertEquals(
-			assetLibraryMemberServiceBuilderRole.getRoleId(),
+			serviceBuilderAssetLibraryMemberRole.getRoleId(),
 			userGroupGroupRole.getRoleId());
 
 		Assert.assertEquals(

@@ -68,17 +68,17 @@ public class AddTaskStrutsAction implements StrutsAction {
 				objectDefinition.getCompanyId(), "LPD-107678")) {
 
 			com.liferay.object.model.ObjectEntry
-				parentServiceBuilderObjectEntry =
+				serviceBuilderParentObjectEntry =
 					_objectEntryService.getObjectEntry(parentId);
 
 			values.put(
 				"r_cmpProjectToCMPTasks_c_cmpProjectId",
 				MapUtil.getLong(
-					parentServiceBuilderObjectEntry.getValues(),
+					serviceBuilderParentObjectEntry.getValues(),
 					"r_cmpProjectToCMPTasks_c_cmpProjectId"));
 
 			projectGroupId = String.valueOf(
-				parentServiceBuilderObjectEntry.getGroupId());
+				serviceBuilderParentObjectEntry.getGroupId());
 
 			values.put("r_cmpTaskToCMPTasks_c_cmpTaskId", parentId);
 		}

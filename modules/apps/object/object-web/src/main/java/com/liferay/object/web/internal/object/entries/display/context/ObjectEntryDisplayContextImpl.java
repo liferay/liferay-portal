@@ -329,11 +329,11 @@ public class ObjectEntryDisplayContextImpl
 				}
 
 				com.liferay.object.model.ObjectEntry
-					grandParentServiceBuilderObjectEntry =
+					serviceBuilderGrandParentObjectEntry =
 						_objectEntryLocalService.getObjectEntry(
 							grandParentNode.getPrimaryKey());
 
-				return grandParentServiceBuilderObjectEntry.
+				return serviceBuilderGrandParentObjectEntry.
 					getExternalReferenceCode();
 			}
 		).setParameter(
