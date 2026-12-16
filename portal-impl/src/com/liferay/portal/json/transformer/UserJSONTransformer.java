@@ -36,15 +36,29 @@ public class UserJSONTransformer extends ObjectTransformer {
 		}
 
 		if (hidePrivateUserData) {
+			user = (User)user.clone();
+
 			user.setReminderQueryQuestion(StringPool.BLANK);
 			user.setReminderQueryAnswer(StringPool.BLANK);
+			user.setGraceLoginCount(0);
 			user.setEmailAddress(StringPool.BLANK);
 			user.setFacebookId(0);
+			user.setGoogleUserId(StringPool.BLANK);
+			user.setLdapServerId(0);
+			user.setOpenId(StringPool.BLANK);
 			user.setComments(StringPool.BLANK);
+			user.setLoginDate(null);
+			user.setLoginIP(StringPool.BLANK);
+			user.setLastLoginDate(null);
+			user.setLastLoginIP(StringPool.BLANK);
+			user.setLastFailedLoginDate(null);
+			user.setFailedLoginAttempts(0);
+			user.setLockout(false);
+			user.setLockoutDate(null);
 			user.setPasswordUnencrypted(StringPool.BLANK);
 		}
 
-		super.transform(jsonContext, object);
+		super.transform(jsonContext, user);
 	}
 
 }
