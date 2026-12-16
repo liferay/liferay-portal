@@ -111,7 +111,24 @@ public class CMSPageBarContentHubUpgradeProcessTest {
 			"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_14." +
 				"CMSPageBarContentHubUpgradeProcess");
 
-		upgradeProcess.upgrade();
+		long userId = fragmentCollection.getUserId();
+
+		fragmentCollection.setUserId(RandomTestUtil.randomLong());
+
+		fragmentCollection =
+			_fragmentCollectionLocalService.updateFragmentCollection(
+				fragmentCollection);
+
+		try {
+			upgradeProcess.upgrade();
+		}
+		finally {
+			fragmentCollection.setUserId(userId);
+
+			fragmentCollection =
+				_fragmentCollectionLocalService.updateFragmentCollection(
+					fragmentCollection);
+		}
 
 		fragmentEntry = _fragmentEntryLocalService.fetchFragmentEntry(
 			group.getGroupId(), "page-bar");
