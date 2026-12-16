@@ -113,9 +113,11 @@ public class AIHubClientImplTest {
 			String externalReferenceCode = RandomTestUtil.randomString();
 			String languageId = "en_US";
 
-			String location = StringBundler.concat(
-				_SERVICE_URL, "/o/ai-hub/v1.0/agent-definitions",
-				"/by-external-reference-code/", externalReferenceCode);
+			String path =
+				"/o/ai-hub/v1.0/agent-definitions/by-external-reference-code/" +
+					externalReferenceCode;
+
+			String location = _SERVICE_URL + path;
 
 			Assert.assertEquals(
 				jsonObject,
@@ -134,7 +136,7 @@ public class AIHubClientImplTest {
 
 			AssertUtils.assertFailure(
 				NoSuchModelException.class,
-				"No AI Hub resource was found at " + location,
+				"No AI Hub resource was found at " + path,
 				() -> _aiHubClientImpl.getAIHubAgentDefinitionJSONObject(
 					_COMPANY_ID, externalReferenceCode, languageId));
 
