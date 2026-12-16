@@ -113,7 +113,8 @@ public abstract class BaseERCAssetLibraryTestEntityResourceTestCase {
 			testGroup.getCompanyId());
 
 		irrelevantDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
-			TestPropsValues.getUserId(), Collections.singletonMap(
+			TestPropsValues.getUserId(),
+			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
 			new ServiceContext() {
@@ -124,7 +125,8 @@ public abstract class BaseERCAssetLibraryTestEntityResourceTestCase {
 			});
 		irrelevantDepotEntryGroup = irrelevantDepotEntry.getGroup();
 		testDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
-			TestPropsValues.getUserId(), Collections.singletonMap(
+			TestPropsValues.getUserId(),
+			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
 			new ServiceContext() {
@@ -2312,4 +2314,4 @@ public abstract class BaseERCAssetLibraryTestEntityResourceTestCase {
 		ERCAssetLibraryTestEntityResource _ercAssetLibraryTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-429396856
+// LIFERAY-REST-BUILDER-HASH:88524422

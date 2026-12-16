@@ -136,7 +136,8 @@ public abstract class BaseContentStructureResourceTestCase {
 			testGroup.getCompanyId());
 
 		irrelevantDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
-			TestPropsValues.getUserId(), Collections.singletonMap(
+			TestPropsValues.getUserId(),
+			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
 			new ServiceContext() {
@@ -147,7 +148,8 @@ public abstract class BaseContentStructureResourceTestCase {
 			});
 		irrelevantDepotEntryGroup = irrelevantDepotEntry.getGroup();
 		testDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
-			TestPropsValues.getUserId(), Collections.singletonMap(
+			TestPropsValues.getUserId(),
+			Collections.singletonMap(
 				LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 			null, DepotConstants.TYPE_ASSET_LIBRARY,
 			new ServiceContext() {
@@ -2751,4 +2753,4 @@ public abstract class BaseContentStructureResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-281475491
+// LIFERAY-REST-BUILDER-HASH:245499039
