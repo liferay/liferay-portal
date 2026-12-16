@@ -11,8 +11,11 @@ import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalSer
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
+import com.liferay.portal.kernel.service.persistence.LayoutPersistence;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portlet.exportimport.service.base.ExportImportServiceBaseImpl;
 
@@ -215,6 +218,11 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
+		_checkTargetLayout(
+			targetGroupId,
+			MapUtil.getLong(
+				exportImportConfiguration.getSettingsMap(), "targetPlid"));
+
 		exportImportLocalService.importPortletInfo(
 			exportImportConfiguration, file);
 	}
@@ -232,6 +240,11 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 		GroupPermissionUtil.check(
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+
+		_checkTargetLayout(
+			targetGroupId,
+			MapUtil.getLong(
+				exportImportConfiguration.getSettingsMap(), "targetPlid"));
 
 		exportImportLocalService.importPortletInfo(
 			exportImportConfiguration, inputStream);
@@ -255,6 +268,12 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
+		_checkTargetLayout(
+			targetGroupId,
+			MapUtil.getLong(
+				persistedExportImportConfiguration.getSettingsMap(),
+				"targetPlid"));
+
 		return exportImportLocalService.importPortletInfoInBackground(
 			getUserId(), persistedExportImportConfiguration, file);
 	}
@@ -277,6 +296,12 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 		GroupPermissionUtil.check(
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+
+		_checkTargetLayout(
+			targetGroupId,
+			MapUtil.getLong(
+				persistedExportImportConfiguration.getSettingsMap(),
+				"targetPlid"));
 
 		return exportImportLocalService.importPortletInfoInBackground(
 			getUserId(), persistedExportImportConfiguration, inputStream);
@@ -330,6 +355,11 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
+		_checkTargetLayout(
+			targetGroupId,
+			MapUtil.getLong(
+				exportImportConfiguration.getSettingsMap(), "targetPlid"));
+
 		return exportImportLocalService.validateImportPortletInfo(
 			exportImportConfiguration, file);
 	}
@@ -348,12 +378,42 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
+		_checkTargetLayout(
+			targetGroupId,
+			MapUtil.getLong(
+				exportImportConfiguration.getSettingsMap(), "targetPlid"));
+
 		return exportImportLocalService.validateImportPortletInfo(
 			exportImportConfiguration, inputStream);
+	}
+
+	private void _checkTargetLayout(long targetGroupId, long targetPlid)
+		throws PortalException {
+
+		Layout layout = _layoutPersistence.fetchByPrimaryKey(targetPlid);
+
+		if ((layout == null) || (layout.getGroupId() == targetGroupId)) {
+			return;
+		}
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		if (layout.isTypeControlPanel() &&
+			(layout.getCompanyId() == permissionChecker.getCompanyId())) {
+
+			return;
+		}
+
+		GroupPermissionUtil.check(
+			permissionChecker, layout.getGroupId(),
+			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 	}
 
 	@BeanReference(type = ExportImportConfigurationLocalService.class)
 	private ExportImportConfigurationLocalService
 		_exportImportConfigurationLocalService;
+
+	@BeanReference(type = LayoutPersistence.class)
+	private LayoutPersistence _layoutPersistence;
 
 }
