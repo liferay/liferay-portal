@@ -518,6 +518,51 @@ describe('FrontendDataSet', () => {
 		expect(screen.getByTitle('select-all')).toBeInTheDocument();
 	});
 
+	it('tells the bulk actions how many items are selected after Select All', async () => {
+		fetch.mockResponse(
+			JSON.stringify({
+				items: [
+					{id: 1, name: 'Blue'},
+					{id: 2, name: 'Red'},
+				],
+				lastPage: 3,
+				page: 1,
+				pageSize: 2,
+				totalCount: 5,
+			})
+		);
+
+		const onBulkActionItemClick = jest.fn();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				id={id}
+				onBulkActionItemClick={onBulkActionItemClick}
+				selectionType="multiple"
+				showPagination={false}
+				showSelectAll
+				views={VIEWS}
+			/>
+		);
+
+		await screen.findByText('Red');
+
+		await userEvent.click(screen.getByTitle('select-all'));
+		await userEvent.click(screen.getByRole('button', {name: 'actions'}));
+		await userEvent.click(screen.getByRole('menuitem', {name: 'Delete'}));
+
+		expect(onBulkActionItemClick).toHaveBeenCalledWith(
+			expect.objectContaining({
+				selectedData: expect.objectContaining({
+					selectAll: true,
+					selectedItemsCount: 5,
+				}),
+			})
+		);
+	});
+
 	it('shows an error when a visualization mode client extension fails to load', async () => {
 		const consoleErrorSpy = jest
 			.spyOn(console, 'error')
