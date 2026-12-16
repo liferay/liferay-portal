@@ -295,7 +295,9 @@ html#{$cadmin-selector} {
 			}
 
 			@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
-				@include transition(padding-inline-start 0.14s ease-out);
+				@include transition(
+					padding-inline-start 0.32s cubic-bezier(0.22, 1, 0.36, 1)
+				);
 
 				padding-inline-start: 20px;
 			}

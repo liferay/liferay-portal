@@ -14,7 +14,7 @@ const TRANSITION_CLASS_NAMES = [
 	'c-slideout-transition-out',
 ];
 
-const TRANSITION_TIMEOUT = 300;
+const TRANSITION_TIMEOUT = 500;
 
 export function useUnifiedSidebarPageVisibility({
 	bodyClassName,

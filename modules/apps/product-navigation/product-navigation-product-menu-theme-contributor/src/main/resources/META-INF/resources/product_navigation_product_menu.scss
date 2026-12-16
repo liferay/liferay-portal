@@ -55,7 +55,8 @@ html#{$cadmin-selector} {
 			.cadmin.control-menu-container {
 				@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
 					@media (prefers-reduced-motion: no-preference) {
-						transition: padding-left 0.14s ease-out;
+						transition: padding-left 0.32s
+							cubic-bezier(0.22, 1, 0.36, 1);
 					}
 				}
 			}

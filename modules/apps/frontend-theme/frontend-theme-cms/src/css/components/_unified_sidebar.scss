@@ -6,7 +6,7 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 
 	&.c-slideout-transition:not(.c-prefers-reduced-motion) #wrapper {
 		@media (prefers-reduced-motion: no-preference) {
-			transition: padding-left 0.14s ease-out;
+			transition: padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 		}
 	}
 

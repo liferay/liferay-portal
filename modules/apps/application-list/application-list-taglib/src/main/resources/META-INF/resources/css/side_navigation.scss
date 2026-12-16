@@ -26,6 +26,12 @@ html#{$cadmin-selector} {
 		--cadmin-c-slideout-sidebar-width: 280px;
 		--skeleton-shimmer-color: #{$cadmin-light-l1};
 
+		&.c-slideout-container {
+			@include transition(
+				padding-inline-start 0.32s cubic-bezier(0.22, 1, 0.36, 1)
+			);
+		}
+
 		a.nav-link {
 			scroll-margin-top: $side-navigation-scope-item-height;
 		}

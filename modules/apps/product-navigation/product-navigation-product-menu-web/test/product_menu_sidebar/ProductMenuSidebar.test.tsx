@@ -210,7 +210,16 @@ describe('ProductMenuSidebar', () => {
 		);
 
 		act(() => {
-			jest.advanceTimersByTime(300);
+			jest.advanceTimersByTime(320);
+		});
+
+		expect(document.body).toHaveClass(
+			'c-slideout-transition',
+			'c-slideout-transition-out'
+		);
+
+		act(() => {
+			jest.advanceTimersByTime(180);
 		});
 
 		expect(document.body).not.toHaveClass('c-slideout-transition');
