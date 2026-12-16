@@ -29,6 +29,8 @@ public interface LicenseManager {
 
 	public static final int STATE_OVERLOAD = 6;
 
+	public static final int STATE_PENDING = 7;
+
 	public void checkLicense(String productId);
 
 	public Date getAppExpirationDate(App app);
