@@ -255,6 +255,8 @@ public class MCPServerServletTest {
 				_testServiceWithoutProfile(authorization);
 				_testServiceWithoutSession(authorization);
 			}
+
+			_testServiceWithoutBasicAuthHeaderSupport(userNameAndPassword);
 		}
 	}
 
@@ -1524,6 +1526,33 @@ public class MCPServerServletTest {
 		}
 
 		mcpSyncClient.closeGracefully();
+	}
+
+	private void _testServiceWithoutBasicAuthHeaderSupport(
+			String userNameAndPassword)
+		throws Exception {
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						"com.liferay.portal.security.configuration." +
+							"BasicAuthHeaderSupportConfiguration",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", false
+						).build())) {
+
+			Http.Response response = _getResponse(
+				"Basic " + Base64.encode(userNameAndPassword.getBytes()));
+
+			Assert.assertEquals(401, response.getResponseCode());
+
+			String wwwAuthenticate = response.getHeader(
+				HttpHeaders.WWW_AUTHENTICATE);
+
+			Assert.assertTrue(
+				wwwAuthenticate.startsWith("Bearer realm=\"mcp\""));
+		}
 	}
 
 	private void _testServiceWithoutProfile(String authorization)
