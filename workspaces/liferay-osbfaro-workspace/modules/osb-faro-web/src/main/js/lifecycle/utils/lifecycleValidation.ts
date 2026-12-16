@@ -191,6 +191,10 @@ export const getOverviewMetricErrorMessages = (
 			),
 		errors.some(({criteria}) => criteria) &&
 			Liferay.Language.get('at-least-one-criterion-is-required'),
+		errors.some(({incompleteCriteria}) => incompleteCriteria) &&
+			Liferay.Language.get(
+				'incomplete-metric-criteria-must-be-completed-or-removed'
+			),
 	].filter(Boolean) as string[];
 
 export const getLifecycleErrorMessages = ({

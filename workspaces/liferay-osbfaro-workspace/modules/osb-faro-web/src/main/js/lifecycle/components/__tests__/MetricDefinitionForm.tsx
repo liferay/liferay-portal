@@ -65,14 +65,6 @@ describe('MetricDefinitionForm', () => {
 		);
 	});
 
-	it('shows the name error from the server', () => {
-		renderForm(createOverviewMetricDraft(), {
-			nameError: 'Name already taken',
-		});
-
-		expect(screen.getByText(/name already taken/i)).toBeTruthy();
-	});
-
 	it('shows required errors once the field is visited', () => {
 		renderForm(createOverviewMetricDraft(), {
 			isFieldErrorVisible: () => true,

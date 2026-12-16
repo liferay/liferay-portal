@@ -4,6 +4,7 @@ import {ClayInput} from '@clayui/form';
 import BaseEditPage from 'shared/components/base-edit-page';
 import Card from 'shared/components/Card';
 import CriteriaBuilder from 'lifecycle/components/CriteriaBuilder';
+import ErrorDisplay from 'shared/components/ErrorDisplay';
 import LifecycleFieldRow from 'lifecycle/components/LifecycleFieldRow';
 import React, {useEffect, useState} from 'react';
 import {
@@ -34,7 +35,6 @@ interface IMetricDefinitionFormProps {
 	lifecycleExternalReferenceCode?: string;
 	metric: MetricFormValue;
 	nameAction?: React.ReactNode;
-	nameError?: string;
 	onChange: (metric: MetricFormValue) => void;
 	onCompletenessChange?: (complete: boolean) => void;
 	onFieldBlur?: (id: string) => void;
@@ -49,12 +49,12 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 	lifecycleExternalReferenceCode,
 	metric,
 	nameAction,
-	nameError,
 	onChange,
 	onCompletenessChange = noop,
 	onFieldBlur = noop,
 }) => {
-	const {catalogFields} = useAccountCatalogFields();
+	const {catalogError, catalogFields, refetchCatalog} =
+		useAccountCatalogFields();
 
 	const [criteria, setCriteria] = useState(() => criteriaFromRule(metric));
 
@@ -86,20 +86,18 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 		value: metric.description,
 	});
 
-	const nameErrorMessage =
-		nameError ||
-		(nameIsTaken
-			? Liferay.Language.get(
-					'a-metric-already-exists-with-that-name.-please-enter-a-different-name'
-				)
-			: getFieldErrorMessage({
-					maxLength: LIFECYCLE_METRIC_NAME_MAX_LENGTH,
-					requiredMessage: Liferay.Language.get(
-						'the-name-field-is-required'
-					),
-					showErrors: isFieldErrorVisible(NAME_ID),
-					value: metric.name,
-				}));
+	const nameErrorMessage = nameIsTaken
+		? Liferay.Language.get(
+				'a-metric-already-exists-with-that-name.-please-enter-a-different-name'
+			)
+		: getFieldErrorMessage({
+				maxLength: LIFECYCLE_METRIC_NAME_MAX_LENGTH,
+				requiredMessage: Liferay.Language.get(
+					'the-name-field-is-required'
+				),
+				showErrors: isFieldErrorVisible(NAME_ID),
+				value: metric.name,
+			});
 
 	return (
 		<>
@@ -207,19 +205,25 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 					</p>
 
 					<div className="mt-3">
-						<CriteriaBuilder
-							addLabel={Liferay.Language.get('add-criterion')}
-							criteria={criteria}
-							fields={catalogFields?.items ?? []}
-							matchLabel={Liferay.Language.get(
-								'x-of-these-criteria-are-met'
-							)}
-							onChange={(nextCriteria) => {
-								setCriteria(nextCriteria);
+						{catalogError ? (
+							<ErrorDisplay onReload={refetchCatalog} />
+						) : (
+							<CriteriaBuilder
+								addLabel={Liferay.Language.get('add-criterion')}
+								criteria={criteria}
+								fields={catalogFields?.items ?? []}
+								matchLabel={Liferay.Language.get(
+									'x-of-these-criteria-are-met'
+								)}
+								onChange={(nextCriteria) => {
+									setCriteria(nextCriteria);
 
-								onChange(withCriteria(metric, nextCriteria));
-							}}
-						/>
+									onChange(
+										withCriteria(metric, nextCriteria)
+									);
+								}}
+							/>
+						)}
 					</div>
 				</Card.Body>
 			</Card>

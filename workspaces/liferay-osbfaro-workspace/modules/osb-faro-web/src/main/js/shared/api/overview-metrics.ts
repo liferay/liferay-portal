@@ -1,7 +1,6 @@
 import * as mock from 'shared/api/overview-metrics-mock';
 import sendRequest from 'shared/util/request';
 import {ENABLE_LIFECYCLE_METRICS_MOCK_DATA} from 'shared/util/feature-flags';
-import ValidationError from 'shared/util/ValidationError';
 import {OverviewMetricKey, OverviewMetricSource} from 'lifecycle/utils/types';
 
 export interface IOverviewMetricLifecycle {
@@ -75,23 +74,8 @@ export const buildOverviewMetricPayload = ({
 	name: name.trim(),
 });
 
-const NAME_IS_ALREADY_USED = 'name-is-already-used';
-
 const getOverviewMetricsPath = (groupId: string) =>
 	`contacts/${groupId}/account-lifecycle-metric`;
-
-export const toNameError = (error: Error): never => {
-	if (error.message === NAME_IS_ALREADY_USED) {
-		throw new ValidationError(
-			'name',
-			Liferay.Language.get(
-				'a-metric-already-exists-with-that-name.-please-enter-a-different-name'
-			)
-		);
-	}
-
-	throw error;
-};
 
 // The engine returns every metric of the property at once. The frontend
 // searches and sorts them, because the suggested metrics are translated here.
@@ -124,7 +108,7 @@ export const createOverviewMetric = ({
 		data: {accountLifecycleMetric: buildOverviewMetricPayload(draft)},
 		method: 'POST',
 		path: `${getOverviewMetricsPath(groupId)}?channelId=${channelId}`,
-	}).catch(toNameError);
+	});
 };
 
 export const updateOverviewMetric = ({
@@ -139,7 +123,7 @@ export const updateOverviewMetric = ({
 		data: {accountLifecycleMetric: buildOverviewMetricPayload(draft)},
 		method: 'PUT',
 		path: `${getOverviewMetricsPath(groupId)}/${draft.id}`,
-	}).catch(toNameError);
+	});
 };
 
 export const deleteOverviewMetric = ({

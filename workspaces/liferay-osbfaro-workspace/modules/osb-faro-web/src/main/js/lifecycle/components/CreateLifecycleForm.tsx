@@ -8,10 +8,10 @@ import {IStageConfig} from 'lifecycle/utils/stageConfiguration';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {
 	hasNewOverviewMetric,
+	toMetricNameError,
 	toOverviewMetricEntries,
 	updateEditedOverviewMetrics,
 } from 'lifecycle/utils/overviewMetrics';
-import {toNameError} from 'shared/api/overview-metrics';
 import {sub} from 'shared/util/lang';
 import {useLifecycleSettingsForm} from 'lifecycle/hooks/useLifecycleSettingsForm';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -104,7 +104,7 @@ const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 						// here is the name of a new metric.
 
 						throw hasNewOverviewMetric(form.overviewMetrics)
-							? toNameError(error)
+							? toMetricNameError(error)
 							: error;
 					}),
 			successMessage: (lifecycle) =>

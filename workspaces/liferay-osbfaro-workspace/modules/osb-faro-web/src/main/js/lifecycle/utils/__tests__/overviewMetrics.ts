@@ -94,7 +94,12 @@ describe('getOverviewMetricErrors', () => {
 	it('reports every missing field of a new metric', () => {
 		expect(
 			getOverviewMetricErrors({description: ' ', name: '   '})
-		).toEqual({criteria: true, description: true, name: true});
+		).toEqual({
+			criteria: true,
+			description: true,
+			incompleteCriteria: false,
+			name: true,
+		});
 	});
 
 	it('reports nothing once the name, description and a criterion are set', () => {
@@ -108,9 +113,37 @@ describe('getOverviewMetricErrors', () => {
 		expect(errors).toEqual({
 			criteria: false,
 			description: false,
+			incompleteCriteria: false,
 			name: false,
 		});
 		expect(hasOverviewMetricErrors(errors)).toBe(false);
+	});
+
+	it('reports a half-filled criterion next to a complete one', () => {
+		const errors = getOverviewMetricErrors(
+			withCriteria(
+				{description: 'Inactive.', name: 'Inactive Accounts'},
+				{
+					conditions: [
+						completeCondition,
+						{
+							...completeCondition,
+							conditionValue: null,
+							key: 'condition-2',
+						},
+					],
+					matchLogic: MatchLogic.All,
+				}
+			)
+		);
+
+		expect(errors).toEqual({
+			criteria: false,
+			description: false,
+			incompleteCriteria: true,
+			name: false,
+		});
+		expect(hasOverviewMetricErrors(errors)).toBe(true);
 	});
 });
 
@@ -159,6 +192,29 @@ describe('saveLifecycleOverviewMetrics', () => {
 			groupId: '23',
 			lifecycleId: '9',
 		});
+	});
+
+	it('turns a taken metric name into a name error', async () => {
+		(API as any).lifecycle = {
+			updateLifecycleOverviewMetrics: jest.fn(() =>
+				Promise.reject(new Error('name-is-already-used'))
+			),
+		};
+
+		await expect(
+			saveLifecycleOverviewMetrics({
+				groupId: '23',
+				lifecycleId: '9',
+				slots: [custom, custom, custom],
+			})
+		).rejects.toEqual(
+			expect.objectContaining({
+				field: 'name',
+				message: expect.stringMatching(
+					/already exists with that name/i
+				),
+			})
+		);
 	});
 });
 

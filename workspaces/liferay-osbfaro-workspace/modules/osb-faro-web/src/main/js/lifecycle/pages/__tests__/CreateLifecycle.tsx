@@ -598,7 +598,6 @@ describe('CreateLifecycle', () => {
 			screen.getByText(/an unexpected error occurred/i)
 		).toBeInTheDocument();
 		expect(screen.queryByText(/lifecycle conditions/i)).toBeNull();
-		expect(addAlert).toHaveBeenCalled();
 
 		fireEvent.click(screen.getByRole('button', {name: /reload/i}));
 

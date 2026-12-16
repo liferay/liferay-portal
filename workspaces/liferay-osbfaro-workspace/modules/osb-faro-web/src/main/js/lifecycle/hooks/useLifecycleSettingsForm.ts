@@ -27,6 +27,7 @@ import {useErrorVisibility} from 'lifecycle/hooks/useErrorVisibility';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
+import ValidationError from 'shared/util/ValidationError';
 
 const LIFECYCLE_NAME_LOOKUP_PAGE_SIZE = 100;
 
@@ -295,7 +296,10 @@ export const useLifecycleSettingsForm = ({
 
 				addAlert({
 					alertType: Alert.Types.Error,
-					message: getLifecycleSaveErrorMessage(error, errorMessage),
+					message:
+						error instanceof ValidationError
+							? error.message
+							: getLifecycleSaveErrorMessage(error, errorMessage),
 				});
 			})
 			.finally(() => setSaving(false));

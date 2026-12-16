@@ -24,6 +24,7 @@ import {OverviewMetricCardNumber} from 'lifecycle/utils/lifecycleRoutes';
 import {OverviewMetricsEditor as OverviewMetricsEditorState} from 'lifecycle/hooks/useOverviewMetricsEditor';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {useModal} from '@clayui/modal';
+import ValidationError from 'shared/util/ValidationError';
 
 const getMetricTypeLabel = (metric: OverviewMetricSlot) => {
 	if (isSuggestedOverviewMetric(metric)) {
@@ -116,12 +117,15 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 		setSaving(true);
 
 		Promise.resolve(onSave(slots))
-			.catch(() =>
+			.catch((error) =>
 				addAlert({
 					alertType: Alert.Types.Error,
-					message: Liferay.Language.get(
-						'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
-					),
+					message:
+						error instanceof ValidationError
+							? error.message
+							: Liferay.Language.get(
+									'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
+								),
 				})
 			)
 			.finally(() => setSaving(false));

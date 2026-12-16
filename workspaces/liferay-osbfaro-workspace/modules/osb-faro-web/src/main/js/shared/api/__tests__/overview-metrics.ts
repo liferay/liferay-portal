@@ -135,40 +135,6 @@ describe('overview metrics API with the mock flag off', () => {
 		});
 	});
 
-	it('turns a taken name into a name error on create', async () => {
-		requestMock.mockRejectedValueOnce(new Error('name-is-already-used'));
-
-		const {api} = loadApi(false);
-
-		await expect(
-			api.createOverviewMetric({
-				channelId: CHANNEL_ID,
-				draft: METRIC,
-				groupId: GROUP_ID,
-			})
-		).rejects.toEqual(
-			expect.objectContaining({
-				field: 'name',
-				message: expect.stringMatching(
-					/already exists with that name/i
-				),
-			})
-		);
-	});
-
-	it('turns a taken name into a name error on update', async () => {
-		requestMock.mockRejectedValueOnce(new Error('name-is-already-used'));
-
-		const {api} = loadApi(false);
-
-		await expect(
-			api.updateOverviewMetric({
-				draft: {...METRIC, id: 'm1'},
-				groupId: GROUP_ID,
-			})
-		).rejects.toEqual(expect.objectContaining({field: 'name'}));
-	});
-
 	it('passes any other error through unchanged', async () => {
 		const failure = Object.assign(new Error('Request error'), {
 			status: 500,

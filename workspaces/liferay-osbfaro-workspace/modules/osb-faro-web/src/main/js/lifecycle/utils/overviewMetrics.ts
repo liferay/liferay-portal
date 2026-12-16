@@ -1,11 +1,11 @@
 import * as API from 'shared/api';
 import {Alert} from 'shared/types';
+import ValidationError from 'shared/util/ValidationError';
 import {addAlert} from 'shared/util/alerts';
 import {
 	buildOverviewMetricPayload,
 	IOverviewMetricDefinition,
 	IOverviewMetricEntry,
-	toNameError,
 	updateOverviewMetric,
 } from 'shared/api/overview-metrics';
 import {criteriaFromRule} from './lifecyclePayload';
@@ -13,7 +13,7 @@ import {MetricFormValue} from './metricForm';
 import {uniqBy, uniqueId} from 'lodash';
 import {DEFAULT_OVERVIEW_METRIC_KEYS} from './constants';
 import {getOverviewMetricName} from './lifecycleLabels';
-import {isStageConfigured} from './lifecycleOperators';
+import {isCriteriaComplete, isStageConfigured} from './lifecycleOperators';
 import {OverviewMetricSlots, OverviewMetricSource} from './types';
 
 export type OverviewMetricSlot = IOverviewMetricDefinition | MetricFormValue;
@@ -21,6 +21,7 @@ export type OverviewMetricSlot = IOverviewMetricDefinition | MetricFormValue;
 export interface IOverviewMetricErrors {
 	criteria: boolean;
 	description: boolean;
+	incompleteCriteria: boolean;
 	name: boolean;
 }
 
@@ -80,22 +81,53 @@ export const toOverviewMetricDraft = (
 
 export const getOverviewMetricErrors = (
 	metric: OverviewMetricSlot
-): IOverviewMetricErrors =>
-	isOverviewMetricDefinition(metric)
-		? {criteria: false, description: false, name: false}
-		: {
-				criteria: !isStageConfigured(criteriaFromRule(metric)),
-				description: !metric.description.trim(),
-				name: !metric.name.trim(),
-			};
+): IOverviewMetricErrors => {
+	if (isOverviewMetricDefinition(metric)) {
+		return {
+			criteria: false,
+			description: false,
+			incompleteCriteria: false,
+			name: false,
+		};
+	}
+
+	const criteria = criteriaFromRule(metric);
+
+	const configured = isStageConfigured(criteria);
+
+	return {
+		criteria: !configured,
+		description: !metric.description.trim(),
+		incompleteCriteria: configured && !isCriteriaComplete(criteria),
+		name: !metric.name.trim(),
+	};
+};
 
 export const hasOverviewMetricErrors = (errors: IOverviewMetricErrors) =>
-	errors.criteria || errors.description || errors.name;
+	errors.criteria ||
+	errors.description ||
+	errors.incompleteCriteria ||
+	errors.name;
 
 export const getOverviewMetricSlotName = (metric: OverviewMetricSlot) =>
 	isOverviewMetricDefinition(metric)
 		? getOverviewMetricName(metric)
 		: metric.name;
+
+const NAME_IS_ALREADY_USED = 'name-is-already-used';
+
+export const toMetricNameError = (error: Error): never => {
+	if (error.message === NAME_IS_ALREADY_USED) {
+		throw new ValidationError(
+			'name',
+			Liferay.Language.get(
+				'a-metric-already-exists-with-that-name.-please-enter-a-different-name'
+			)
+		);
+	}
+
+	throw error;
+};
 
 export const hasNewOverviewMetric = (
 	slots: OverviewMetricSlots<OverviewMetricSlot>
@@ -155,7 +187,7 @@ export const saveLifecycleOverviewMetrics = ({
 				lifecycleId,
 			})
 		)
-		.catch(toNameError)
+		.catch(toMetricNameError)
 		.then((metrics) => {
 			addAlert({
 				alertType: Alert.Types.Success,
