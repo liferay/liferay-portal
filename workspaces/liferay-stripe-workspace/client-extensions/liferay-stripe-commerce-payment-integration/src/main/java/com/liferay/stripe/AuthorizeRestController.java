@@ -8,9 +8,9 @@ package com.liferay.stripe;
 import com.liferay.client.extension.util.spring.boot3.BaseRestController;
 import com.liferay.petra.string.StringBundler;
 
-import com.stripe.Stripe;
 import com.stripe.model.TaxRate;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
 import com.stripe.param.TaxRateCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 
@@ -63,13 +63,12 @@ public class AuthorizeRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
-			Stripe.apiKey = typeSettingsJSONObject.getString("apiKey");
-
-			JSONObject commercePaymentEntryJSONObject =
-				jsonObject.getJSONObject("commercePaymentEntry");
-
 			Session session = _createSession(
-				commercePaymentEntryJSONObject, jwt);
+				jsonObject.getJSONObject("commercePaymentEntry"), jwt,
+				RequestOptions.builder(
+				).setApiKey(
+					typeSettingsJSONObject.getString("apiKey")
+				).build());
 
 			if (Objects.equals(session.getStatus(), "open")) {
 				paymentStatus = "2";
@@ -97,7 +96,8 @@ public class AuthorizeRestController extends BaseRestController {
 			HttpStatus.OK);
 	}
 
-	private Session _createSession(JSONObject jsonObject, Jwt jwt)
+	private Session _createSession(
+			JSONObject jsonObject, Jwt jwt, RequestOptions requestOptions)
 		throws Exception {
 
 		SessionCreateParams sessionCreateParams = null;
@@ -123,11 +123,13 @@ public class AuthorizeRestController extends BaseRestController {
 				_getLineItems(
 					orderJSONObject.getString("currencyCode"),
 					jsonObject.getString("languageId"),
-					orderJSONObject.getJSONArray("orderItems"))
+					orderJSONObject.getJSONArray("orderItems"), requestOptions)
 			).addPaymentMethodType(
 				SessionCreateParams.PaymentMethodType.CARD
 			).setCancelUrl(
 				jsonObject.getString("cancelURL")
+			).setClientReferenceId(
+				String.valueOf(jsonObject.getLong("commercePaymentEntryId"))
 			).setCurrency(
 				orderJSONObject.getString("currencyCode")
 			).setMode(
@@ -154,6 +156,8 @@ public class AuthorizeRestController extends BaseRestController {
 				SessionCreateParams.PaymentMethodType.CARD
 			).setCancelUrl(
 				jsonObject.getString("cancelURL")
+			).setClientReferenceId(
+				String.valueOf(jsonObject.getLong("commercePaymentEntryId"))
 			).setCurrency(
 				jsonObject.getString("currencyCode")
 			).setMode(
@@ -163,10 +167,12 @@ public class AuthorizeRestController extends BaseRestController {
 			).build();
 		}
 
-		return Session.create(sessionCreateParams);
+		return Session.create(sessionCreateParams, requestOptions);
 	}
 
-	private TaxRate _createTaxRate(String name, BigDecimal taxPercentage)
+	private TaxRate _createTaxRate(
+			String name, RequestOptions requestOptions,
+			BigDecimal taxPercentage)
 		throws Exception {
 
 		return TaxRate.create(
@@ -177,7 +183,8 @@ public class AuthorizeRestController extends BaseRestController {
 				taxPercentage
 			).setInclusive(
 				true
-			).build());
+			).build(),
+			requestOptions);
 	}
 
 	private List<SessionCreateParams.LineItem> _getLineItems(
@@ -210,7 +217,7 @@ public class AuthorizeRestController extends BaseRestController {
 
 	private List<SessionCreateParams.LineItem> _getLineItems(
 			String currencyCode, String languageId,
-			JSONArray orderItemsJSONArray)
+			JSONArray orderItemsJSONArray, RequestOptions requestOptions)
 		throws Exception {
 
 		List<SessionCreateParams.LineItem> lineItems = new ArrayList<>();
@@ -238,7 +245,8 @@ public class AuthorizeRestController extends BaseRestController {
 				languageId
 			);
 
-			TaxRate taxRate = _createTaxRate(name, taxPercentage);
+			TaxRate taxRate = _createTaxRate(
+				name, requestOptions, taxPercentage);
 
 			long quantity = orderItemJSONObject.getLong("quantity");
 

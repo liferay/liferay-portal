@@ -7,11 +7,14 @@ package com.liferay.stripe;
 
 import com.liferay.client.extension.util.spring.boot3.BaseRestController;
 
-import com.stripe.Stripe;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
+
+import java.math.BigDecimal;
 
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -49,15 +52,33 @@ public class CaptureRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
-			Stripe.apiKey = typeSettingsJSONObject.getString("apiKey");
-
 			JSONObject commercePaymentEntryJSONObject =
 				jsonObject.getJSONObject("commercePaymentEntry");
 
 			Session session = Session.retrieve(
-				commercePaymentEntryJSONObject.getString("transactionCode"));
+				commercePaymentEntryJSONObject.getString("transactionCode"),
+				RequestOptions.builder(
+				).setApiKey(
+					typeSettingsJSONObject.getString("apiKey")
+				).build());
 
-			if (Objects.equals(session.getPaymentStatus(), "paid")) {
+			BigDecimal amount = commercePaymentEntryJSONObject.getBigDecimal(
+				"amount");
+
+			BigDecimal maxAmountTotal = amount.multiply(
+				BigDecimal.valueOf(100));
+
+			if (Objects.equals(
+					session.getClientReferenceId(),
+					String.valueOf(
+						commercePaymentEntryJSONObject.getLong(
+							"commercePaymentEntryId"))) &&
+				StringUtils.equalsIgnoreCase(
+					session.getCurrency(),
+					commercePaymentEntryJSONObject.getString("currencyCode")) &&
+				(session.getAmountTotal() <= maxAmountTotal.longValue()) &&
+				Objects.equals(session.getPaymentStatus(), "paid")) {
+
 				paymentStatus = "0";
 			}
 		}

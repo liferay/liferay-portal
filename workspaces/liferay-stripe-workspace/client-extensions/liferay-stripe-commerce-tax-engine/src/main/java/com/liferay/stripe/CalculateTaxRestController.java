@@ -5,18 +5,13 @@
 
 package com.liferay.stripe;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
-
 import com.liferay.client.extension.util.spring.boot.BaseRestController;
 
-import com.stripe.Stripe;
 import com.stripe.model.tax.Calculation;
+import com.stripe.net.RequestOptions;
 import com.stripe.param.tax.CalculationCreateParams;
 
 import java.math.BigDecimal;
-
-import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.logging.Log;
@@ -47,18 +42,7 @@ public class CalculateTaxRestController extends BaseRestController {
 		log(jwt, _log, json);
 
 		String errorMessages = null;
-		BigDecimal taxValue = _taxValues.getIfPresent(json.hashCode());
-
-		if (taxValue != null) {
-			return new ResponseEntity<>(
-				new JSONObject(
-				).put(
-					"amount", taxValue
-				).put(
-					"errorMessages", errorMessages
-				).toString(),
-				HttpStatus.OK);
-		}
+		BigDecimal taxValue = null;
 
 		try {
 			JSONObject jsonObject = new JSONObject(json);
@@ -66,17 +50,14 @@ public class CalculateTaxRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
-			Stripe.apiKey = typeSettingsJSONObject.getString("apiKey");
-
-			JSONObject commerceTaxCalculateRequestJSONObject =
-				jsonObject.getJSONObject("commerceTaxCalculateRequest");
-
 			Calculation calculation = _createCalculation(
-				commerceTaxCalculateRequestJSONObject);
+				jsonObject.getJSONObject("commerceTaxCalculateRequest"),
+				RequestOptions.builder(
+				).setApiKey(
+					typeSettingsJSONObject.getString("apiKey")
+				).build());
 
 			taxValue = BigDecimal.valueOf(calculation.getTaxAmountExclusive());
-
-			_taxValues.put(json.hashCode(), taxValue);
 		}
 		catch (Exception exception) {
 			errorMessages = ExceptionUtils.getStackTrace(exception);
@@ -94,7 +75,8 @@ public class CalculateTaxRestController extends BaseRestController {
 			HttpStatus.OK);
 	}
 
-	private Calculation _createCalculation(JSONObject jsonObject)
+	private Calculation _createCalculation(
+			JSONObject jsonObject, RequestOptions requestOptions)
 		throws Exception {
 
 		CalculationCreateParams params = CalculationCreateParams.builder(
@@ -112,7 +94,7 @@ public class CalculateTaxRestController extends BaseRestController {
 			).build()
 		).build();
 
-		return Calculation.create(params);
+		return Calculation.create(params, requestOptions);
 	}
 
 	private CalculationCreateParams.CustomerDetails.Address
@@ -157,15 +139,5 @@ public class CalculateTaxRestController extends BaseRestController {
 
 	private static final Log _log = LogFactory.getLog(
 		CalculateTaxRestController.class);
-
-	// TODO This should NOT be cached in the client extension but by Commerce
-
-	private static final Cache<Integer, BigDecimal> _taxValues =
-		Caffeine.newBuilder(
-		).expireAfterAccess(
-			3, TimeUnit.DAYS
-		).maximumSize(
-			5000000
-		).build();
 
 }

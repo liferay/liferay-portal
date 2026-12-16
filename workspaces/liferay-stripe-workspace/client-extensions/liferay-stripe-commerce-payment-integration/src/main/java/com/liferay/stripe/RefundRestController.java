@@ -7,9 +7,9 @@ package com.liferay.stripe;
 
 import com.liferay.client.extension.util.spring.boot3.BaseRestController;
 
-import com.stripe.Stripe;
 import com.stripe.model.Refund;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
 import com.stripe.param.RefundCreateParams;
 
 import java.math.BigDecimal;
@@ -53,13 +53,17 @@ public class RefundRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
-			Stripe.apiKey = typeSettingsJSONObject.getString("apiKey");
-
 			JSONObject commercePaymentEntryJSONObject =
 				jsonObject.getJSONObject("commercePaymentEntry");
 
+			RequestOptions requestOptions = RequestOptions.builder(
+			).setApiKey(
+				typeSettingsJSONObject.getString("apiKey")
+			).build();
+
 			Session session = Session.retrieve(
-				commercePaymentEntryJSONObject.getString("transactionCode"));
+				commercePaymentEntryJSONObject.getString("transactionCode"),
+				requestOptions);
 
 			Refund refund = Refund.create(
 				RefundCreateParams.builder(
@@ -74,7 +78,8 @@ public class RefundRestController extends BaseRestController {
 				).setReason(
 					_getReason(
 						commercePaymentEntryJSONObject.getString("reasonKey"))
-				).build());
+				).build(),
+				requestOptions);
 
 			if (Objects.equals(refund.getStatus(), "succeeded")) {
 				paymentStatus = "17";
