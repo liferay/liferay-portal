@@ -5,12 +5,13 @@
 
 package com.liferay.osb.faro.web.internal.controller.api;
 
-import com.liferay.oauth2.provider.scope.RequiresNoScope;
+import com.liferay.oauth2.provider.scope.RequiresScope;
 import com.liferay.osb.faro.engine.client.exception.FaroEngineClientException;
 import com.liferay.osb.faro.engine.client.exception.InvalidFilterException;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.util.DateUtil;
 import com.liferay.osb.faro.util.FaroThreadLocal;
+import com.liferay.osb.faro.web.internal.application.ApiApplication;
 import com.liferay.osb.faro.web.internal.context.GroupInfo;
 import com.liferay.osb.faro.web.internal.controller.BaseFaroController;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -55,7 +56,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = ReportFaroController.class)
 @Path("/reports")
 @Produces(MediaType.APPLICATION_JSON)
-@RequiresNoScope
+@RequiresScope(ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING)
 public class ReportFaroController extends BaseFaroController {
 
 	@GET
