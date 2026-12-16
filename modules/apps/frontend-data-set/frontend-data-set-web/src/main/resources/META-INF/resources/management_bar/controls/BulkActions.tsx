@@ -55,6 +55,7 @@ function BulkActions({
 	onClear,
 	pageSelectedItemsValue,
 	selectedItems,
+	selectedItemsCount,
 	selectedItemsKey,
 	selectedItemsValue,
 	showSelectAll,
@@ -66,6 +67,7 @@ function BulkActions({
 	onClear: () => void;
 	pageSelectedItemsValue: Array<any>;
 	selectedItems: Array<any>;
+	selectedItemsCount: number;
 	selectedItemsKey: string;
 	selectedItemsValue: Array<any>;
 	showSelectAll?: boolean;
@@ -228,8 +230,7 @@ function BulkActions({
 					<ManagementToolbar.ItemList className="d-flex justify-content-between ml-2">
 						<li className="nav-item">
 							<span className="text-truncate">
-								{selectedItemsValue.length === total ||
-								allItemsSelectedActive
+								{selectedItemsCount === total
 									? sub(
 											Liferay.Language.get(
 												'all-selected-x-of-x-items'
@@ -241,7 +242,7 @@ function BulkActions({
 											Liferay.Language.get(
 												'x-of-x-items-selected'
 											),
-											selectedItemsValue.length,
+											selectedItemsCount,
 											total
 										)}
 							</span>

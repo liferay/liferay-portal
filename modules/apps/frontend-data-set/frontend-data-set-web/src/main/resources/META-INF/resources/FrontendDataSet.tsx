@@ -512,6 +512,10 @@ const FrontendDataSetContent = ({
 
 	const [totalSelectableItems, setTotalSelectableItems] = useState<number>();
 
+	const selectedItemsCount = allItemsSelectedActive
+		? totalSelectableItems ?? total
+		: selectedItemsValue.length;
+
 	const isMounted = useIsMounted();
 
 	const updateFilterActivation = ({
@@ -1900,6 +1904,7 @@ const FrontendDataSetContent = ({
 					selectItems(items);
 				}}
 				selectedItems={selectedItems}
+				selectedItemsCount={selectedItemsCount}
 				selectedItemsKey={selectedItemsKey}
 				selectedItemsValue={selectedItemsValue}
 				selectionType={selectionType}
