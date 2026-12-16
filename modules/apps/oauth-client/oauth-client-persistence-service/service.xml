@@ -71,7 +71,7 @@
 		<column name="authServerWellKnownURI" type="String" />
 		<column name="clientId" type="String" />
 		<column name="customClaimsJSON" type="String" />
-		<column name="infoJSON" type="String" />
+		<column name="infoJSON" to-string-masked="true" type="String" />
 		<column name="matcherField" type="String" />
 		<column name="metadataCacheTime" type="long" />
 		<column method-name="OIDCUserInfoMapperJSON" name="oidcUserInfoMapperJSON" type="String" />

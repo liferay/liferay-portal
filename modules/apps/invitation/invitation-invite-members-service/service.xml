@@ -23,7 +23,7 @@
 
 		<!-- Other fields -->
 
-		<column name="key" type="String" />
+		<column name="key" to-string-masked="true" type="String" />
 		<column name="receiverUserId" type="long" />
 		<column name="invitedRoleId" type="long" />
 		<column name="invitedTeamId" type="long" />

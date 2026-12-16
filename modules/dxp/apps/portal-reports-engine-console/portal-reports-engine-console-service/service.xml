@@ -108,7 +108,7 @@
 		<column name="driverClassName" type="String" />
 		<column name="driverUrl" type="String" />
 		<column name="driverUserName" type="String" />
-		<column name="driverPassword" type="String" />
+		<column name="driverPassword" to-string-masked="true" type="String" />
 
 		<!-- Finder methods -->
 

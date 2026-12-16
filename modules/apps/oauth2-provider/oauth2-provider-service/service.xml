@@ -26,7 +26,7 @@
 		<column name="clientCredentialUserName" type="String" />
 		<column name="clientId" type="String" />
 		<column name="clientProfile" type="int" />
-		<column name="clientSecret" type="String" />
+		<column name="clientSecret" to-string-masked="true" type="String" />
 		<column name="description" type="String" />
 		<column name="features" type="String" />
 		<column name="homePageURL" type="String" />
@@ -92,14 +92,14 @@
 
 		<column name="oAuth2ApplicationId" type="long" />
 		<column db-name="oA2AScopeAliasesId" name="oAuth2ApplicationScopeAliasesId" type="long" />
-		<column name="accessTokenContent" type="String" />
+		<column name="accessTokenContent" to-string-masked="true" type="String" />
 		<column name="accessTokenContentHash" type="long" />
 		<column name="accessTokenCreateDate" type="Date" />
 		<column name="accessTokenExpirationDate" type="Date" />
 		<column name="audiences" type="String" />
 		<column name="remoteHostInfo" type="String" />
 		<column name="remoteIPInfo" type="String" />
-		<column name="refreshTokenContent" type="String" />
+		<column name="refreshTokenContent" to-string-masked="true" type="String" />
 		<column name="refreshTokenContentHash" type="long" />
 		<column name="refreshTokenCreateDate" type="Date" />
 		<column name="refreshTokenExpirationDate" type="Date" />

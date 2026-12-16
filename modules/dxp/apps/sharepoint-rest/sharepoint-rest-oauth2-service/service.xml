@@ -19,10 +19,10 @@
 
 		<!-- Other fields -->
 
-		<column name="accessToken" type="String" />
+		<column name="accessToken" to-string-masked="true" type="String" />
 		<column name="configurationPid" type="String" />
 		<column name="expirationDate" type="Date" />
-		<column name="refreshToken" type="String" />
+		<column name="refreshToken" to-string-masked="true" type="String" />
 
 		<!-- Finder methods -->
 

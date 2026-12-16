@@ -178,7 +178,7 @@
 		<column name="inServerPort" type="int" />
 		<column name="inUseSSL" type="boolean" />
 		<column name="inUserName" type="String" />
-		<column name="inPassword" type="String" />
+		<column name="inPassword" to-string-masked="true" type="String" />
 		<column name="inReadInterval" type="int" />
 		<column name="outEmailAddress" type="String" />
 		<column name="outCustom" type="boolean" />
@@ -186,7 +186,7 @@
 		<column name="outServerPort" type="int" />
 		<column name="outUseSSL" type="boolean" />
 		<column name="outUserName" type="String" />
-		<column name="outPassword" type="String" />
+		<column name="outPassword" to-string-masked="true" type="String" />
 		<column name="allowAnonymous" type="boolean" />
 		<column name="active" type="boolean" />
 

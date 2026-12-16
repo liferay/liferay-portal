@@ -27,7 +27,7 @@
 		<column name="lastSuccessDate" type="Date" />
 		<column name="lastSuccessIP" type="String" />
 		<column name="lastValidTOTP" type="String" />
-		<column name="sharedSecret" type="String" />
+		<column name="sharedSecret" to-string-masked="true" type="String" />
 
 		<!-- Finder methods -->
 
