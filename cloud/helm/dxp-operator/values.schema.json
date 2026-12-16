@@ -216,6 +216,57 @@
 			"description": "Node selector for the operator pod.",
 			"type": "object"
 		},
+		"offlineActivationWorkflow": {
+			"additionalProperties": false,
+			"description": "Argo Workflows ClusterWorkflowTemplate for offline activation. Requires Argo Workflows.",
+			"properties": {
+				"defaultEnvironmentName": {
+					"description": "LiferayEnvironment name the workflow targets by default.",
+					"type": "string"
+				},
+				"enabled": {
+					"description": "Creates the offline activation workflow template and its RBAC.",
+					"type": "boolean"
+				},
+				"image": {
+					"additionalProperties": false,
+					"description": "Image the workflow steps run.",
+					"properties": {
+						"repository": {
+							"description": "Workflow image repository.",
+							"type": "string"
+						},
+						"tag": {
+							"description": "Image tag.",
+							"type": [
+								"integer",
+								"string"
+							]
+						}
+					},
+					"type": "object"
+				},
+				"resources": {
+					"description": "Resource requests and limits for the workflow steps.",
+					"type": "object"
+				},
+				"serviceAccountName": {
+					"description": "Service account the workflow runs as.",
+					"type": "string"
+				},
+				"ttlSecondsAfterCompletion": {
+					"description": "Seconds a finished workflow is kept.",
+					"minimum": 0,
+					"type": "integer"
+				},
+				"waitTimeoutSeconds": {
+					"description": "Seconds the workflow waits for the operator to act on the bundle.",
+					"minimum": 1,
+					"type": "integer"
+				}
+			},
+			"type": "object"
+		},
 		"onlineActivationWorkflow": {
 			"additionalProperties": false,
 			"description": "Argo Workflows ClusterWorkflowTemplate for online activation. Requires Argo Workflows.",

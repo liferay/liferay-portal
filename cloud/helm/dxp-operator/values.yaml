@@ -29,6 +29,22 @@ metrics:
 nameOverride: ""
 namespaceOverride: ""
 nodeSelector: {}
+offlineActivationWorkflow:
+    defaultEnvironmentName: liferay-default
+    enabled: false
+    image:
+        repository: dtzar/helm-kubectl
+        tag: 4.1.1
+    resources:
+        limits:
+            cpu: 250m
+            memory: 256Mi
+        requests:
+            cpu: 100m
+            memory: 128Mi
+    serviceAccountName: offline-activation-service-account
+    ttlSecondsAfterCompletion: 3600
+    waitTimeoutSeconds: 300
 onlineActivationWorkflow:
     defaultEnvironmentName: liferay-default
     enabled: false
