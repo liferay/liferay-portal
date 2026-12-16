@@ -5,6 +5,9 @@
 
 package com.liferay.segments.service.impl;
 
+import com.liferay.audiences.exception.NoSuchAudiencesEntryException;
+import com.liferay.audiences.model.AudiencesEntry;
+import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -15,6 +18,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -22,6 +26,7 @@ import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.auth.GuestOrUserUtil;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -32,6 +37,7 @@ import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.util.PortalInstances;
@@ -151,6 +157,9 @@ public class SegmentsExperienceLocalServiceImpl
 			segmentsEntryERC, segmentsExperienceKey);
 		_validateLayout(plid, segmentsExperienceKey);
 		_validateName(nameMap);
+		_validateSegmentsEntry(
+			user.getCompanyId(), groupId, segmentsEntryERC,
+			segmentsEntryScopeERC);
 		_validateSegmentsExperienceKey(groupId, plid, segmentsExperienceKey);
 
 		_validatePriority(groupId, plid, priority);
@@ -538,6 +547,9 @@ public class SegmentsExperienceLocalServiceImpl
 
 		_validateDefaultSegmentsExperience(
 			segmentsEntryERC, segmentsExperience.getSegmentsExperienceKey());
+		_validateSegmentsEntry(
+			segmentsExperience.getCompanyId(), segmentsExperience.getGroupId(),
+			segmentsEntryERC, segmentsEntryScopeERC);
 
 		if (segmentsExperience.hasSegmentsExperiment()) {
 			throw new LockedSegmentsExperimentException(
@@ -894,6 +906,65 @@ public class SegmentsExperienceLocalServiceImpl
 				" already exists");
 	}
 
+	private void _validateSegmentsEntry(
+			long companyId, long groupId, String segmentsEntryERC,
+			String segmentsEntryScopeERC)
+		throws PortalException {
+
+		if (ExportImportThreadLocal.isImportInProcess()) {
+			return;
+		}
+
+		Long segmentsEntryGroupId = ScopeUtil.getItemGroupId(
+			companyId, segmentsEntryScopeERC, groupId);
+
+		if (segmentsEntryGroupId == null) {
+			return;
+		}
+
+		SegmentsEntry segmentsEntry = _segmentsEntryPersistence.fetchByERC_G(
+			segmentsEntryERC, segmentsEntryGroupId);
+
+		if ((segmentsEntry == null) ||
+			!SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY.equals(
+				segmentsEntry.getSource())) {
+
+			return;
+		}
+
+		AudiencesEntryLocalService audiencesEntryLocalService =
+			_audiencesEntryLocalServiceSnapshot.get();
+
+		if (audiencesEntryLocalService == null) {
+			return;
+		}
+
+		AudiencesEntry audiencesEntry =
+			audiencesEntryLocalService.
+				fetchAudiencesEntryByExternalReferenceCode(
+					segmentsEntryERC, companyId);
+
+		if (audiencesEntry == null) {
+			return;
+		}
+
+		List<String> groupERCs = audiencesEntry.getGroupERCs();
+
+		if (groupERCs.isEmpty()) {
+			return;
+		}
+
+		Group group = _groupLocalService.getGroup(groupId);
+
+		if (group.isStagingGroup()) {
+			group = group.getLiveGroup();
+		}
+
+		if (!groupERCs.contains(group.getExternalReferenceCode())) {
+			throw new NoSuchAudiencesEntryException();
+		}
+	}
+
 	private void _validateSegmentsExperienceKey(
 			long groupId, long plid, String segmentsExperienceKey)
 		throws PortalException {
@@ -908,10 +979,17 @@ public class SegmentsExperienceLocalServiceImpl
 		}
 	}
 
+	private static final Snapshot<AudiencesEntryLocalService>
+		_audiencesEntryLocalServiceSnapshot = new Snapshot<>(
+			SegmentsExperienceLocalServiceImpl.class,
+			AudiencesEntryLocalService.class);
 	private static final Snapshot<LayoutPageTemplateEntryLocalService>
 		_layoutPageTemplateEntryLocalServiceSnapshot = new Snapshot<>(
 			SegmentsExperienceLocalServiceImpl.class,
 			LayoutPageTemplateEntryLocalService.class);
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Language _language;
