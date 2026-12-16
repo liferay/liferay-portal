@@ -208,7 +208,7 @@ spec:
                 ipv4Enabled: false
                 privateNetwork: projects/{{ $env.projectId }}/global/networks/{{ $env.vpcName }}
                 sslMode: TRUSTED_CLIENT_CERTIFICATE_REQUIRED
-            retainBackupsOnDelete: true
+            retainBackupsOnDelete: {{ or $retainData (not $isActiveDataPlane) }}
             tier: {{ $instanceType }}
             userLabels:
                 {{- merge (dict "active" ($isActiveDataPlane | toString)) $backupTargetLabels | toYaml | nindent 16 }}
