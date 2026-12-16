@@ -86,7 +86,7 @@ public class Entity implements Comparable<Entity> {
 		List<EntityColumn> entityColumns) {
 
 		int index = entityColumns.indexOf(
-			new EntityColumn(serviceBuilder, name));
+			new EntityColumn(name, serviceBuilder));
 
 		if (index != -1) {
 			EntityColumn entityColumn = entityColumns.get(index);
@@ -1083,11 +1083,11 @@ public class Entity implements Comparable<Entity> {
 		String methodName = entityColumn.getMethodName();
 
 		if (_entityColumns.contains(
-				new EntityColumn(_serviceBuilder, "parent" + methodName)) &&
+				new EntityColumn("parent" + methodName, _serviceBuilder)) &&
 			_entityColumns.contains(
-				new EntityColumn(_serviceBuilder, "left" + methodName)) &&
+				new EntityColumn("left" + methodName, _serviceBuilder)) &&
 			_entityColumns.contains(
-				new EntityColumn(_serviceBuilder, "right" + methodName))) {
+				new EntityColumn("right" + methodName, _serviceBuilder))) {
 
 			return true;
 		}

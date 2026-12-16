@@ -25,67 +25,68 @@ import java.util.Objects;
  */
 public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 
-	public EntityColumn(ServiceBuilder serviceBuilder, String name) {
+	public EntityColumn(
+		boolean accessor, boolean containerModel, boolean convertNull,
+		CTColumnResolutionType ctColumnResolutionType, String dbName,
+		String ejbName, boolean filterPrimary, String idParam, String idType,
+		boolean jsonEnabled, boolean lazy, boolean localized,
+		String mappingTable, String methodName, String name,
+		boolean parentContainerModel, String pluralName, boolean primary,
+		ServiceBuilder serviceBuilder, boolean toStringMasked, String type,
+		String uadAnonymizeFieldName, boolean uadNonanonymizable) {
+
 		this(
-			serviceBuilder, name, null, null, null, null, false, false, false,
-			null, null, true, true, false, null, null, false, null, null, true,
-			true, false, false, CTColumnResolutionType.STRICT, false, false,
-			null, false, false);
+			accessor, null, false, true, null, containerModel, convertNull,
+			ctColumnResolutionType, dbName, ejbName, filterPrimary, idParam,
+			idType, jsonEnabled, lazy, localized, mappingTable, methodName,
+			name, true, false, parentContainerModel, pluralName, primary,
+			serviceBuilder, toStringMasked, type, uadAnonymizeFieldName,
+			uadNonanonymizable);
 	}
 
 	public EntityColumn(
-		ServiceBuilder serviceBuilder, String name, String dbName) {
+		boolean accessor, String arrayableOperator, boolean arrayablePagination,
+		boolean caseSensitive, String comparator, boolean containerModel,
+		boolean convertNull, CTColumnResolutionType ctColumnResolutionType,
+		String dbName, String entityName, boolean filterPrimary, String idParam,
+		String idType, boolean jsonEnabled, boolean lazy, boolean localized,
+		String mappingTableName, String methodName, String name,
+		boolean orderByAscending, boolean orderColumn,
+		boolean parentContainerModel, String pluralName, boolean primary,
+		ServiceBuilder serviceBuilder, boolean toStringMasked, String type,
+		String uadAnonymizeFieldName, boolean uadNonanonymizable) {
 
-		this(
-			serviceBuilder, name, null, dbName, null, "String", false, false,
-			false, null, null, null, null, true, false, false, false,
-			CTColumnResolutionType.STRICT, false, false, null, false, false);
-	}
-
-	public EntityColumn(
-		ServiceBuilder serviceBuilder, String name, String pluralName,
-		String dbName, String methodName, String type, boolean primary,
-		boolean accessor, boolean filterPrimary, String entityName,
-		String mappingTableName, boolean caseSensitive,
-		boolean orderByAscending, boolean orderColumn, String comparator,
-		String arrayableOperator, boolean arrayablePagination, String idType,
-		String idParam, boolean convertNull, boolean lazy, boolean localized,
-		boolean jsonEnabled, CTColumnResolutionType ctColumnResolutionType,
-		boolean containerModel, boolean parentContainerModel,
-		String uadAnonymizeFieldName, boolean uadNonanonymizable,
-		boolean toStringMasked) {
-
-		_serviceBuilder = serviceBuilder;
-		_name = name;
-		_pluralName = GetterUtil.getString(
-			pluralName, serviceBuilder.formatPlural(name));
-		_dbName = dbName;
-		_methodName = GetterUtil.getString(
-			methodName, TextFormatter.format(name, TextFormatter.G));
-		_type = type;
-		_primary = primary;
 		_accessor = accessor;
-		_filterPrimary = filterPrimary;
-		_entityName = entityName;
-		_mappingTableName = mappingTableName;
-		_caseSensitive = caseSensitive;
-		_orderByAscending = orderByAscending;
-		_orderColumn = orderColumn;
-		_comparator = comparator;
 		_arrayableOperator = arrayableOperator;
 		_arrayablePagination = arrayablePagination;
-		_idType = idType;
-		_idParam = idParam;
+		_caseSensitive = caseSensitive;
+		_comparator = comparator;
+		_containerModel = containerModel;
 		_convertNull = convertNull;
+		_ctColumnResolutionType = ctColumnResolutionType;
+		_dbName = dbName;
+		_entityName = entityName;
+		_filterPrimary = filterPrimary;
+		_idParam = idParam;
+		_idType = idType;
+		_jsonEnabled = jsonEnabled;
 		_lazy = lazy;
 		_localized = localized;
-		_jsonEnabled = jsonEnabled;
-		_ctColumnResolutionType = ctColumnResolutionType;
-		_containerModel = containerModel;
+		_mappingTableName = mappingTableName;
+		_methodName = GetterUtil.getString(
+			methodName, TextFormatter.format(name, TextFormatter.G));
+		_name = name;
+		_orderByAscending = orderByAscending;
+		_orderColumn = orderColumn;
 		_parentContainerModel = parentContainerModel;
+		_pluralName = GetterUtil.getString(
+			pluralName, serviceBuilder.formatPlural(name));
+		_primary = primary;
+		_serviceBuilder = serviceBuilder;
+		_toStringMasked = toStringMasked;
+		_type = type;
 		_uadAnonymizeFieldName = uadAnonymizeFieldName;
 		_uadNonanonymizable = uadNonanonymizable;
-		_toStringMasked = toStringMasked;
 
 		_finderColumnTypeName = _finderColumnTypeNames.get(type);
 
@@ -101,37 +102,35 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 		}
 	}
 
+	public EntityColumn(String name, ServiceBuilder serviceBuilder) {
+		this(
+			false, null, false, true, null, false, true,
+			CTColumnResolutionType.STRICT, null, null, false, null, null, false,
+			true, false, null, null, name, true, false, false, null, false,
+			serviceBuilder, false, null, null, false);
+	}
+
 	public EntityColumn(
-		ServiceBuilder serviceBuilder, String name, String pluralName,
-		String dbName, String methodName, String type, boolean primary,
-		boolean accessor, boolean filterPrimary, String ejbName,
-		String mappingTable, String idType, String idParam, boolean convertNull,
-		boolean lazy, boolean localized, boolean jsonEnabled,
-		CTColumnResolutionType ctColumnResolutionType, boolean containerModel,
-		boolean parentContainerModel, String uadAnonymizeFieldName,
-		boolean uadNonanonymizable, boolean toStringMasked) {
+		String dbName, String name, ServiceBuilder serviceBuilder) {
 
 		this(
-			serviceBuilder, name, pluralName, dbName, methodName, type, primary,
-			accessor, filterPrimary, ejbName, mappingTable, true, true, false,
-			null, null, false, idType, idParam, convertNull, lazy, localized,
-			jsonEnabled, ctColumnResolutionType, containerModel,
-			parentContainerModel, uadAnonymizeFieldName, uadNonanonymizable,
-			toStringMasked);
+			false, false, true, CTColumnResolutionType.STRICT, dbName, null,
+			false, null, null, false, false, false, null, null, name, false,
+			null, false, serviceBuilder, false, "String", null, false);
 	}
 
 	@Override
 	public Object clone() {
 		return new EntityColumn(
-			_serviceBuilder, getName(), getPluralName(), getDBName(),
-			getMethodName(), getType(), isPrimary(), isAccessor(),
-			isFilterPrimary(), getEntityName(), getMappingTableName(),
-			isCaseSensitive(), isOrderByAscending(), isOrderColumn(),
-			getComparator(), getArrayableOperator(), hasArrayablePagination(),
-			getIdType(), getIdParam(), isConvertNull(), isLazy(), isLocalized(),
-			isJsonEnabled(), getCTColumnResolutionType(), isContainerModel(),
-			isParentContainerModel(), getUADAnonymizeFieldName(),
-			isUADNonanonymizable(), isToStringMasked());
+			isAccessor(), getArrayableOperator(), hasArrayablePagination(),
+			isCaseSensitive(), getComparator(), isContainerModel(),
+			isConvertNull(), getCTColumnResolutionType(), getDBName(),
+			getEntityName(), isFilterPrimary(), getIdParam(), getIdType(),
+			isJsonEnabled(), isLazy(), isLocalized(), getMappingTableName(),
+			getMethodName(), getName(), isOrderByAscending(), isOrderColumn(),
+			isParentContainerModel(), getPluralName(), isPrimary(),
+			_serviceBuilder, isToStringMasked(), getType(),
+			getUADAnonymizeFieldName(), isUADNonanonymizable());
 	}
 
 	@Override
