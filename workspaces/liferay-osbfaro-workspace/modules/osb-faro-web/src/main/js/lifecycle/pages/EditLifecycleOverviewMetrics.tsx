@@ -23,7 +23,6 @@ const OverviewMetricsRouteEditor: React.FC<
 	IOverviewMetricsRouteEditorProps
 > = ({lifecycle}) => {
 	const {
-		channelId,
 		groupId,
 		lifecycleURL,
 		params: {card, lifecycleId},
@@ -35,7 +34,7 @@ const OverviewMetricsRouteEditor: React.FC<
 
 	const editor = useOverviewMetricsEditor({
 		card: getOverviewMetricCardIndex(card),
-		slots: lifecycle.overviewMetrics ?? getDefaultOverviewMetrics(),
+		slots: lifecycle.accountLifecycleMetrics ?? getDefaultOverviewMetrics(),
 	});
 
 	useEffect(() => {
@@ -55,7 +54,6 @@ const OverviewMetricsRouteEditor: React.FC<
 				onCancel={() => setLeaving(true)}
 				onSave={(slots) =>
 					saveLifecycleOverviewMetrics({
-						channelId,
 						groupId,
 						lifecycleId: lifecycle.id,
 						slots,

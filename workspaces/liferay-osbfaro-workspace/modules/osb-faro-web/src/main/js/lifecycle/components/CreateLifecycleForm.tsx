@@ -6,7 +6,12 @@ import React from 'react';
 import {buildCreateLifecyclePayload} from 'lifecycle/utils/lifecyclePayload';
 import {IStageConfig} from 'lifecycle/utils/stageConfiguration';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
-import {persistOverviewMetrics} from 'lifecycle/utils/overviewMetrics';
+import {
+	hasNewOverviewMetric,
+	toOverviewMetricEntries,
+	updateEditedOverviewMetrics,
+} from 'lifecycle/utils/overviewMetrics';
+import {toNameError} from 'shared/api/overview-metrics';
 import {sub} from 'shared/util/lang';
 import {useLifecycleSettingsForm} from 'lifecycle/hooks/useLifecycleSettingsForm';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -73,25 +78,35 @@ const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 				),
 			}),
 			run: () =>
-				persistOverviewMetrics({
-					channelId: channelId!,
+				updateEditedOverviewMetrics({
 					groupId: groupId!,
 					slots: form.overviewMetrics,
-				}).then((metrics) =>
-					API.lifecycle.createLifecycle(
-						buildCreateLifecyclePayload({
-							channelId: channelId!,
-							description: lifecycleDescription,
-							groupId: groupId!,
-							name: lifecycleName,
-							overviewMetricIds: metrics.map(
-								({id}) => id
-							) as OverviewMetricSlots<string>,
-							segmentId,
-							stageConfigs,
-						})
+				})
+					.then(() =>
+						API.lifecycle.createLifecycle(
+							buildCreateLifecyclePayload({
+								accountLifecycleMetrics:
+									toOverviewMetricEntries(
+										form.overviewMetrics
+									),
+								channelId: channelId!,
+								description: lifecycleDescription,
+								groupId: groupId!,
+								name: lifecycleName,
+								segmentId,
+								stageConfigs,
+							})
+						)
 					)
-				),
+					.catch((error) => {
+
+						// The lifecycle name was already checked, so a taken name
+						// here is the name of a new metric.
+
+						throw hasNewOverviewMetric(form.overviewMetrics)
+							? toNameError(error)
+							: error;
+					}),
 			successMessage: (lifecycle) =>
 				sub(Liferay.Language.get('x-was-created'), [
 					lifecycle.name || lifecycleName.trim(),

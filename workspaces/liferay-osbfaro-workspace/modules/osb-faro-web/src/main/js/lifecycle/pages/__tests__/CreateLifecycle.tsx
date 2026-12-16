@@ -666,14 +666,14 @@ describe('CreateLifecycle', () => {
 
 		expect(payload).toEqual(
 			expect.objectContaining({
+				accountLifecycleMetrics: [
+					{id: 'suggested-total-accounts'},
+					{id: 'suggested-new-accounts'},
+					{id: 'suggested-stalled-accounts'},
+				],
 				channelId: '123',
 				description: 'Qualified accounts',
 				name: 'My Lifecycle',
-				overviewMetricIds: [
-					'suggested-total-accounts',
-					'suggested-new-accounts',
-					'suggested-stalled-accounts',
-				],
 			})
 		);
 		expect(payload.stages).toEqual([

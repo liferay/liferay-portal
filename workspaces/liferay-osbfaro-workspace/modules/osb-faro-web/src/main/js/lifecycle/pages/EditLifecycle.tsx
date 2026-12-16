@@ -23,12 +23,12 @@ interface IEditLifecycleFormProps {
 }
 
 const EditLifecycleForm: React.FC<IEditLifecycleFormProps> = ({lifecycle}) => {
-	const {channelId, groupId} = usePageConfig();
+	const {groupId} = usePageConfig();
 
 	const form = useLifecycleSettingsForm({
 		description: lifecycle.description ?? '',
 		name: lifecycle.name ?? '',
-		overviewMetrics: lifecycle.overviewMetrics,
+		overviewMetrics: lifecycle.accountLifecycleMetrics,
 		stageConfigs: () =>
 			stageConfigsFromLifecycle(lifecycle.accountLifecycleStages),
 	});
@@ -80,7 +80,6 @@ const EditLifecycleForm: React.FC<IEditLifecycleFormProps> = ({lifecycle}) => {
 			modifiedDate={lifecycle.modifiedDate}
 			onSaveOverviewMetrics={(slots) =>
 				saveLifecycleOverviewMetrics({
-					channelId: channelId!,
 					groupId: groupId!,
 					lifecycleId: lifecycle.id,
 					slots,

@@ -1,9 +1,11 @@
 import {DEFAULT_OVERVIEW_METRIC_KEYS} from './constants';
+import * as mock from 'shared/api/overview-metrics-mock';
 import {
 	findMockLifecycleSlots,
 	findMockMetric,
 	saveMockLifecycleSlots,
 } from 'shared/api/overview-metrics-mock';
+import {IOverviewMetricEntry} from 'shared/api/overview-metrics';
 import {IOverviewMetricValue, OverviewMetricSlots} from './types';
 import {TrendClassification} from 'segment/types';
 
@@ -59,11 +61,20 @@ export function getMockLifecycleOverviewMetrics(lifecycleId: string) {
 	return toOverviewMetricSlots(getLifecycleOverviewMetricIds(lifecycleId));
 }
 
-export function saveMockLifecycleOverviewMetrics(
+const resolveMockEntryId = async (entry: IOverviewMetricEntry) =>
+	'id' in entry && entry.id
+		? entry.id
+		: (await mock.create(entry as Parameters<typeof mock.create>[0])).id;
+
+export async function saveMockLifecycleOverviewMetrics(
 	lifecycle: {id: string; name?: string},
-	overviewMetricIds?: OverviewMetricSlots<string>
+	entries?: OverviewMetricSlots<IOverviewMetricEntry>
 ) {
-	const ids = overviewMetricIds ?? getDefaultOverviewMetricIds();
+	const ids = entries
+		? ((await Promise.all(
+				entries.map(resolveMockEntryId)
+			)) as OverviewMetricSlots<string>)
+		: getDefaultOverviewMetricIds();
 
 	if (ids.some((id) => !findMockMetric(id))) {
 		throw new Error(`Unknown overview metric in ${ids.join(', ')}`);

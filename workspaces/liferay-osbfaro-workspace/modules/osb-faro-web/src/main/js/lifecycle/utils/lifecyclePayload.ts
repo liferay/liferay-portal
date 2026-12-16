@@ -11,6 +11,7 @@ import {
 	LIFECYCLE_STAGE_DEFAULT_MAX_DAYS,
 } from 'lifecycle/utils/constants';
 import {ILifecycleStage} from 'shared/api/lifecycle';
+import {IOverviewMetricEntry} from 'shared/api/overview-metrics';
 import {normalizeName} from 'lifecycle/utils/lifecycleValidation';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {
@@ -36,11 +37,11 @@ export interface IStagePayload {
 }
 
 export interface ICreateLifecyclePayload {
+	accountLifecycleMetrics?: OverviewMetricSlots<IOverviewMetricEntry>;
 	channelId: string;
 	description: string;
 	groupId: string;
 	name: string;
-	overviewMetricIds?: OverviewMetricSlots<string>;
 	segmentId?: string;
 	stages: IStagePayload[];
 }
@@ -171,27 +172,27 @@ const buildStagePayloads = (stageConfigs: IStageConfig[], name: string) =>
 	stageConfigs.map((stage, index) => buildStagePayload(stage, index, name));
 
 export const buildCreateLifecyclePayload = ({
+	accountLifecycleMetrics,
 	channelId,
 	description,
 	groupId,
 	name,
-	overviewMetricIds,
 	segmentId,
 	stageConfigs,
 }: {
+	accountLifecycleMetrics?: OverviewMetricSlots<IOverviewMetricEntry>;
 	channelId: string;
 	description: string;
 	groupId: string;
 	name: string;
-	overviewMetricIds?: OverviewMetricSlots<string>;
 	segmentId?: string;
 	stageConfigs: IStageConfig[];
 }): ICreateLifecyclePayload => ({
+	...(accountLifecycleMetrics && {accountLifecycleMetrics}),
 	channelId,
 	description,
 	groupId,
 	name,
-	...(overviewMetricIds && {overviewMetricIds}),
 	...(segmentId && {segmentId}),
 	stages: buildStagePayloads(stageConfigs, name),
 });

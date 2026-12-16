@@ -401,7 +401,7 @@ const BaseLifecycle = () => {
 						<>
 							<LifecycleOverview
 								metrics={
-									lifecycle.overviewMetrics ??
+									lifecycle.accountLifecycleMetrics ??
 									getDefaultOverviewMetrics()
 								}
 								onEditMetric={

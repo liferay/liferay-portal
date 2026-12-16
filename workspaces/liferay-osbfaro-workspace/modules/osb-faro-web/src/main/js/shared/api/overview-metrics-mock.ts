@@ -4,7 +4,6 @@ import type {
 	IOverviewMetricDraft,
 } from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
-import ValidationError from 'shared/util/ValidationError';
 
 interface IMockLifecycle {
 	externalReferenceCode?: string;
@@ -181,12 +180,7 @@ const checkName = (name: string, excludedMetricId?: string) => {
 				normalize(getOverviewMetricName(metric)) === normalize(name)
 		)
 	) {
-		throw new ValidationError(
-			'name',
-			Liferay.Language.get(
-				'a-metric-already-exists-with-that-name.-please-enter-a-different-name'
-			)
-		);
+		throw new Error('name-is-already-used');
 	}
 };
 

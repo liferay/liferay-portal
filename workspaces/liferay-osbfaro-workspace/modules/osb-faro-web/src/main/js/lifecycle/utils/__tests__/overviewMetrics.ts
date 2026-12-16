@@ -1,6 +1,5 @@
 import * as API from 'shared/api';
 import {
-	createOverviewMetric,
 	IOverviewMetricDefinition,
 	updateOverviewMetric,
 } from 'shared/api/overview-metrics';
@@ -9,24 +8,17 @@ import {
 	getOverviewMetricErrors,
 	getOverviewMetricSlotName,
 	hasOverviewMetricErrors,
-	persistOverviewMetrics,
 	replaceDeletedOverviewMetric,
 	saveLifecycleOverviewMetrics,
 	toOverviewMetricDraft,
+	updateEditedOverviewMetrics,
 } from '../overviewMetrics';
 import {MatchLogic} from '../stageConfiguration';
 import {OverviewMetricSource} from '../types';
 import {withCriteria} from '../metricForm';
 
 jest.mock('shared/api/overview-metrics', () => ({
-	createOverviewMetric: jest.fn(({draft}) =>
-		Promise.resolve({
-			...draft,
-			id: 'created',
-			lifecycles: [],
-			source: 'custom',
-		})
-	),
+	...jest.requireActual('shared/api/overview-metrics'),
 	updateOverviewMetric: jest.fn(({draft}) =>
 		Promise.resolve({...draft, lifecycles: [], source: 'custom'})
 	),
@@ -115,77 +107,30 @@ describe('getOverviewMetricErrors', () => {
 	});
 });
 
-describe('persistOverviewMetrics', () => {
+describe('updateEditedOverviewMetrics', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
 	});
 
-	it('keeps saved metrics without a request', async () => {
+	it('does not send a request for saved or new metrics', async () => {
 		const [total, newAccounts] = getDefaultOverviewMetrics();
 
-		await expect(
-			persistOverviewMetrics({
-				channelId: '123',
-				groupId: '23',
-				slots: [total, newAccounts, custom],
-			})
-		).resolves.toEqual([total, newAccounts, custom]);
+		await updateEditedOverviewMetrics({
+			groupId: '23',
+			slots: [total, newAccounts, {description: 'D', name: 'N'}],
+		});
 
-		expect(createOverviewMetric).not.toHaveBeenCalled();
 		expect(updateOverviewMetric).not.toHaveBeenCalled();
-	});
-
-	it('creates a new metric once even when it fills two cards', async () => {
-		const draft = {description: 'Inactive.', name: 'Inactive Accounts'};
-
-		const metrics = await persistOverviewMetrics({
-			channelId: '123',
-			groupId: '23',
-			slots: [draft, draft, custom],
-		});
-
-		expect(createOverviewMetric).toHaveBeenCalledTimes(1);
-		expect(createOverviewMetric).toHaveBeenCalledWith({
-			channelId: '123',
-			draft,
-			groupId: '23',
-		});
-		expect(metrics.map(({id}) => id)).toEqual(['created', 'created', '7']);
-	});
-
-	it('updates a changed custom metric', async () => {
-		const draft = toOverviewMetricDraft({
-			...custom,
-			name: 'Accounts in Brazil',
-		});
-
-		await persistOverviewMetrics({
-			channelId: '123',
-			groupId: '23',
-			slots: [draft, custom, getDefaultOverviewMetrics()[2]],
-		});
-
-		expect(updateOverviewMetric).toHaveBeenCalledWith({
-			draft: expect.objectContaining({
-				id: '7',
-				name: 'Accounts in Brazil',
-			}),
-			groupId: '23',
-		});
-		expect(createOverviewMetric).not.toHaveBeenCalled();
 	});
 });
 
 describe('saveLifecycleOverviewMetrics', () => {
-	it('saves the metric of each card on the lifecycle', async () => {
+	it('saves the card entries on the lifecycle, a new metric as a draft', async () => {
 		(API as any).lifecycle = {
-			updateLifecycleOverviewMetrics: jest.fn(({overviewMetricIds}) =>
-				Promise.resolve(overviewMetricIds)
-			),
+			updateLifecycleOverviewMetrics: jest.fn(() => Promise.resolve([])),
 		};
 
 		await saveLifecycleOverviewMetrics({
-			channelId: '123',
 			groupId: '23',
 			lifecycleId: '9',
 			slots: [{description: 'D', name: 'N'}, custom, custom],
@@ -194,9 +139,18 @@ describe('saveLifecycleOverviewMetrics', () => {
 		expect(
 			API.lifecycle.updateLifecycleOverviewMetrics
 		).toHaveBeenCalledWith({
+			accountLifecycleMetrics: [
+				{
+					description: 'D',
+					filterMetadata: undefined,
+					filterString: undefined,
+					name: 'N',
+				},
+				{id: '7'},
+				{id: '7'},
+			],
 			groupId: '23',
 			lifecycleId: '9',
-			overviewMetricIds: ['created', '7', '7'],
 		});
 	});
 });

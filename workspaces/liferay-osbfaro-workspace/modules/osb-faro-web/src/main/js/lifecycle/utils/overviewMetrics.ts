@@ -2,12 +2,14 @@ import * as API from 'shared/api';
 import {Alert} from 'shared/types';
 import {addAlert} from 'shared/util/alerts';
 import {
-	createOverviewMetric,
+	buildOverviewMetricPayload,
 	IOverviewMetricDefinition,
+	IOverviewMetricEntry,
+	toNameError,
 	updateOverviewMetric,
 } from 'shared/api/overview-metrics';
 import {criteriaFromMetric, MetricFormValue} from './metricForm';
-import {uniqueId} from 'lodash';
+import {uniqBy, uniqueId} from 'lodash';
 import {DEFAULT_OVERVIEW_METRIC_KEYS} from './constants';
 import {getOverviewMetricName} from './lifecycleLabels';
 import {isStageConfigured} from './lifecycleOperators';
@@ -91,64 +93,65 @@ export const getOverviewMetricSlotName = (metric: OverviewMetricSlot) =>
 		? getOverviewMetricName(metric)
 		: metric.name;
 
-export const persistOverviewMetrics = ({
-	channelId,
+export const hasNewOverviewMetric = (
+	slots: OverviewMetricSlots<OverviewMetricSlot>
+) => slots.some((metric) => !isOverviewMetricDefinition(metric) && !metric.id);
+
+export const toOverviewMetricEntry = (
+	metric: OverviewMetricSlot
+): IOverviewMetricEntry =>
+	isOverviewMetricDefinition(metric) || metric.id
+		? {id: metric.id as string}
+		: buildOverviewMetricPayload(metric);
+
+export const toOverviewMetricEntries = (
+	slots: OverviewMetricSlots<OverviewMetricSlot>
+) =>
+	slots.map(
+		toOverviewMetricEntry
+	) as OverviewMetricSlots<IOverviewMetricEntry>;
+
+// A new metric travels inside the lifecycle request, so only the edits of the
+// metrics that already exist are saved here.
+
+export const updateEditedOverviewMetrics = ({
 	groupId,
 	slots,
 }: {
-	channelId: string;
 	groupId: string;
 	slots: OverviewMetricSlots<OverviewMetricSlot>;
 }) => {
-	const requests = new Map<
-		MetricFormValue,
-		Promise<IOverviewMetricDefinition>
-	>();
+	const edited = uniqBy(
+		slots.filter(
+			(metric): metric is MetricFormValue & {id: string} =>
+				!isOverviewMetricDefinition(metric) && !!metric.id
+		),
+		'id'
+	);
 
-	const persist = (metric: OverviewMetricSlot) => {
-		if (isOverviewMetricDefinition(metric)) {
-			return Promise.resolve(metric);
-		}
-
-		if (!requests.has(metric)) {
-			requests.set(
-				metric,
-				metric.id
-					? updateOverviewMetric({
-							draft: {...metric, id: metric.id},
-							groupId,
-						})
-					: createOverviewMetric({channelId, draft: metric, groupId})
-			);
-		}
-
-		return requests.get(metric)!;
-	};
-
-	return Promise.all(slots.map(persist)) as Promise<OverviewMetricSlots>;
+	return Promise.all(
+		edited.map((draft) => updateOverviewMetric({draft, groupId}))
+	);
 };
 
 export const saveLifecycleOverviewMetrics = ({
-	channelId,
 	groupId,
 	lifecycleId,
 	slots,
 }: {
-	channelId: string;
 	groupId: string;
 	lifecycleId: string;
 	slots: OverviewMetricSlots<OverviewMetricSlot>;
 }) =>
-	persistOverviewMetrics({channelId, groupId, slots})
-		.then((metrics) =>
+	updateEditedOverviewMetrics({groupId, slots})
+		.then(() =>
 			API.lifecycle.updateLifecycleOverviewMetrics({
+				accountLifecycleMetrics: toOverviewMetricEntries(slots),
 				groupId,
 				lifecycleId,
-				overviewMetricIds: metrics.map(
-					({id}) => id
-				) as OverviewMetricSlots<string>,
 			})
 		)
+		.catch(toNameError)
 		.then((metrics) => {
 			addAlert({
 				alertType: Alert.Types.Success,

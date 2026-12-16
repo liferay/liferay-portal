@@ -124,10 +124,10 @@ const useRequestImpl =
 		totalCount = 1,
 	}: {
 		lifecycle?: {
+			accountLifecycleMetrics?: IOverviewMetricDefinition[];
 			defaultAccountLifecycle?: boolean;
 			id: string;
 			name?: string;
-			overviewMetrics?: IOverviewMetricDefinition[];
 			processedDate?: number | null;
 		} | null;
 		lifecycleError?: boolean;
@@ -1209,7 +1209,10 @@ describe('BaseLifecycle', () => {
 		const renderWithOverviewMetrics = () => {
 			mockedUseRequest.mockImplementation(
 				useRequestImpl({
-					lifecycle: {id: '1', overviewMetrics: OVERVIEW_METRICS},
+					lifecycle: {
+						accountLifecycleMetrics: OVERVIEW_METRICS,
+						id: '1',
+					},
 					overviewMetricValues: OVERVIEW_METRIC_VALUES,
 					totalCount: 5,
 				})

@@ -34,6 +34,13 @@ export interface IOverviewMetricDraft {
 	name: string;
 }
 
+// A card of a lifecycle is sent either as the ID of an existing metric or as
+// the draft of a new custom metric, which the engine creates with the lifecycle.
+
+export type IOverviewMetricEntry =
+	| Pick<IOverviewMetricDefinition, 'id'>
+	| Omit<IOverviewMetricDraft, 'id'>;
+
 export interface IFetchOverviewMetrics {
 	channelId: string;
 	groupId: string;
@@ -56,7 +63,7 @@ export interface IDeleteOverviewMetric {
 	replacementMetricId: string;
 }
 
-const buildOverviewMetricPayload = ({
+export const buildOverviewMetricPayload = ({
 	description,
 	filterMetadata,
 	filterString,
@@ -73,7 +80,7 @@ const NAME_IS_ALREADY_USED = 'name-is-already-used';
 const getOverviewMetricsPath = (groupId: string) =>
 	`contacts/${groupId}/account-lifecycle-metric`;
 
-const toNameError = (error: Error): never => {
+export const toNameError = (error: Error): never => {
 	if (error.message === NAME_IS_ALREADY_USED) {
 		throw new ValidationError(
 			'name',

@@ -417,7 +417,7 @@ describe('buildCreateLifecyclePayload', () => {
 		).toBe('456');
 	});
 
-	it('sends the overview metric ids only when they are given', () => {
+	it('sends the overview metric entries only when they are given', () => {
 		const payload = buildCreateLifecyclePayload({
 			channelId: '123',
 			description: '',
@@ -426,18 +426,18 @@ describe('buildCreateLifecyclePayload', () => {
 			stageConfigs: [buildStage()],
 		});
 
-		expect(payload).not.toHaveProperty('overviewMetricIds');
+		expect(payload).not.toHaveProperty('accountLifecycleMetrics');
 
 		expect(
 			buildCreateLifecyclePayload({
+				accountLifecycleMetrics: [{id: '1'}, {id: '2'}, {id: '7'}],
 				channelId: '123',
 				description: '',
 				groupId: '23',
 				name: 'My Lifecycle',
-				overviewMetricIds: ['total-accounts', 'new-accounts', '7'],
 				stageConfigs: [buildStage()],
-			}).overviewMetricIds
-		).toEqual(['total-accounts', 'new-accounts', '7']);
+			}).accountLifecycleMetrics
+		).toEqual([{id: '1'}, {id: '2'}, {id: '7'}]);
 	});
 });
 

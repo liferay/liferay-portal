@@ -42,14 +42,18 @@ describe('Lifecycle metrics API', () => {
 		it('creates a lifecycle with the chosen metrics', () => {
 			createLifecycle({
 				...newLifecycle,
-				overviewMetricIds: ['1', '2', '3'],
+				accountLifecycleMetrics: [{id: '1'}, {id: '2'}, {id: '3'}],
 			});
 
 			expect(sendRequest).toHaveBeenCalledWith(
 				expect.objectContaining({
 					data: {
 						accountLifecycle: expect.objectContaining({
-							overviewMetricIds: ['1', '2', '3'],
+							accountLifecycleMetrics: [
+								{id: '1'},
+								{id: '2'},
+								{id: '3'},
+							],
 						}),
 					},
 					method: 'POST',
@@ -61,22 +65,34 @@ describe('Lifecycle metrics API', () => {
 			createLifecycle(newLifecycle);
 
 			expect(
-				(sendRequest as jest.Mock).mock.calls[0][0].data
-					.accountLifecycle
-			).not.toHaveProperty('overviewMetricIds');
+				(sendRequest as jest.Mock).mock.calls[0][0].data.accountLifecycle
+			).not.toHaveProperty('accountLifecycleMetrics');
 		});
 
-		it('saves the metrics of a lifecycle without its stages', () => {
-			updateLifecycleOverviewMetrics({
-				groupId: '23',
-				lifecycleId: '9',
-				overviewMetricIds: ['1', '2', '3'],
+		it('saves the metrics of a lifecycle in place and returns the saved ones', async () => {
+			const accountLifecycleMetrics: [
+				{id: string},
+				{id: string},
+				{id: string},
+			] = [{id: '1'}, {id: '2'}, {id: '3'}];
+
+			(sendRequest as jest.Mock).mockResolvedValueOnce({
+				accountLifecycleMetrics: [{id: '1'}, {id: '2'}, {id: '3'}],
+				id: '9',
 			});
 
+			await expect(
+				updateLifecycleOverviewMetrics({
+					accountLifecycleMetrics,
+					groupId: '23',
+					lifecycleId: '9',
+				})
+			).resolves.toEqual([{id: '1'}, {id: '2'}, {id: '3'}]);
+
 			expect(sendRequest).toHaveBeenCalledWith({
-				data: {overviewMetricIds: ['1', '2', '3']},
-				method: 'PUT',
-				path: 'contacts/23/account-lifecycle/9/overview-metrics',
+				data: {accountLifecycleMetrics},
+				method: 'PATCH',
+				path: 'contacts/23/account-lifecycle/9',
 			});
 		});
 
@@ -111,7 +127,7 @@ describe('Lifecycle metrics API', () => {
 			const lifecycle = await createLifecycle(newLifecycle);
 
 			expect(
-				lifecycle.overviewMetrics?.map(({key, source}) => ({
+				lifecycle.accountLifecycleMetrics?.map(({key, source}) => ({
 					key,
 					source,
 				}))
@@ -130,17 +146,13 @@ describe('Lifecycle metrics API', () => {
 
 			await createLifecycle({
 				...newLifecycle,
-				overviewMetricIds: [
-					'suggested-stalled-accounts',
-					'suggested-total-accounts',
-					'suggested-new-accounts',
-				],
+				accountLifecycleMetrics: [{id: 'suggested-stalled-accounts'}, {id: 'suggested-total-accounts'}, {id: 'suggested-new-accounts'}],
 			});
 
 			expect(
 				(sendRequest as jest.Mock).mock.calls[0][0].data
 					.accountLifecycle
-			).not.toHaveProperty('overviewMetricIds');
+			).not.toHaveProperty('accountLifecycleMetrics');
 		});
 
 		it('reads back the metrics a lifecycle was created with', async () => {
@@ -148,11 +160,7 @@ describe('Lifecycle metrics API', () => {
 
 			await createLifecycle({
 				...newLifecycle,
-				overviewMetricIds: [
-					'suggested-stalled-accounts',
-					'suggested-total-accounts',
-					'suggested-stalled-accounts',
-				],
+				accountLifecycleMetrics: [{id: 'suggested-stalled-accounts'}, {id: 'suggested-total-accounts'}, {id: 'suggested-stalled-accounts'}],
 			});
 
 			(sendRequest as jest.Mock).mockResolvedValueOnce({id: '43'});
@@ -162,7 +170,7 @@ describe('Lifecycle metrics API', () => {
 				lifecycleId: '43',
 			});
 
-			expect(lifecycle.overviewMetrics?.map(({id}) => id)).toEqual([
+			expect(lifecycle.accountLifecycleMetrics?.map(({id}) => id)).toEqual([
 				'suggested-stalled-accounts',
 				'suggested-total-accounts',
 				'suggested-stalled-accounts',
@@ -173,11 +181,7 @@ describe('Lifecycle metrics API', () => {
 			await updateLifecycleOverviewMetrics({
 				groupId: '23',
 				lifecycleId: '44',
-				overviewMetricIds: [
-					'suggested-new-accounts',
-					'custom-at-risk-accounts',
-					'suggested-total-accounts',
-				],
+				accountLifecycleMetrics: [{id: 'suggested-new-accounts'}, {id: 'custom-at-risk-accounts'}, {id: 'suggested-total-accounts'}],
 			});
 
 			expect(sendRequest).not.toHaveBeenCalled();
@@ -189,7 +193,7 @@ describe('Lifecycle metrics API', () => {
 				lifecycleId: '44',
 			});
 
-			expect(lifecycle.overviewMetrics?.map(getOverviewMetricName)).toEqual([
+			expect(lifecycle.accountLifecycleMetrics?.map(getOverviewMetricName)).toEqual([
 				'New Accounts',
 				'At Risk Accounts',
 				'Total Accounts',
@@ -201,11 +205,7 @@ describe('Lifecycle metrics API', () => {
 				updateLifecycleOverviewMetrics({
 					groupId: '23',
 					lifecycleId: '45',
-					overviewMetricIds: [
-						'unknown',
-						'suggested-new-accounts',
-						'suggested-new-accounts',
-					],
+					accountLifecycleMetrics: [{id: 'unknown'}, {id: 'suggested-new-accounts'}, {id: 'suggested-new-accounts'}],
 				})
 			).rejects.toThrow();
 		});
@@ -214,11 +214,7 @@ describe('Lifecycle metrics API', () => {
 			await updateLifecycleOverviewMetrics({
 				groupId: '23',
 				lifecycleId: '46',
-				overviewMetricIds: [
-					'suggested-new-accounts',
-					'custom-at-risk-accounts',
-					MOCK_FAILING_OVERVIEW_METRIC_ID,
-				],
+				accountLifecycleMetrics: [{id: 'suggested-new-accounts'}, {id: 'custom-at-risk-accounts'}, {id: MOCK_FAILING_OVERVIEW_METRIC_ID}],
 			});
 
 			const [suggested, custom, failing] =
@@ -266,11 +262,7 @@ describe('Lifecycle metrics API', () => {
 			await updateLifecycleOverviewMetrics({
 				groupId: '23',
 				lifecycleId: '47',
-				overviewMetricIds: [
-					metric.id,
-					'suggested-new-accounts',
-					'suggested-total-accounts',
-				],
+				accountLifecycleMetrics: [{id: metric.id}, {id: 'suggested-new-accounts'}, {id: 'suggested-total-accounts'}],
 			});
 
 			const [value] = await fetchOverviewMetricValues({
@@ -295,7 +287,7 @@ describe('Lifecycle metrics API', () => {
 			await updateLifecycleOverviewMetrics({
 				groupId: '23',
 				lifecycleId: '48',
-				overviewMetricIds: [metric.id, metric.id, 'suggested-new-accounts'],
+				accountLifecycleMetrics: [{id: metric.id}, {id: metric.id}, {id: 'suggested-new-accounts'}],
 			});
 
 			await updateOverviewMetric({draft: {
@@ -311,7 +303,7 @@ describe('Lifecycle metrics API', () => {
 				lifecycleId: '48',
 			});
 
-			expect(lifecycle.overviewMetrics?.map(getOverviewMetricName)).toEqual([
+			expect(lifecycle.accountLifecycleMetrics?.map(getOverviewMetricName)).toEqual([
 				'Andean Accounts',
 				'Andean Accounts',
 				'New Accounts',

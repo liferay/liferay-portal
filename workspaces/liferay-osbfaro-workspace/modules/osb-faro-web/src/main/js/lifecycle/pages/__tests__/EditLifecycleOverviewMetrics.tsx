@@ -175,7 +175,7 @@ const mockSharedMetricLifecycle = () =>
 	mockLifecycleRequest({
 		data: {
 			...lifecycle,
-			overviewMetrics: [
+			accountLifecycleMetrics: [
 				ENTERPRISE_ACCOUNTS,
 				...getDefaultOverviewMetrics().slice(1),
 			],
@@ -321,7 +321,6 @@ describe('EditLifecycleOverviewMetrics', () => {
 		fireEvent.click(getSave());
 
 		expect(mockedSave).toHaveBeenCalledWith({
-			channelId: '123',
 			groupId: '23',
 			lifecycleId: '9',
 			slots: [
