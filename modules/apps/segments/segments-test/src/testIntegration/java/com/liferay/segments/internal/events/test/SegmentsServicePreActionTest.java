@@ -391,9 +391,12 @@ public class SegmentsServicePreActionTest {
 	private void _testProcessLifecycleEventWithAudienceSegmentsEntry()
 		throws Exception {
 
-		try (SafeCloseable safeCloseable =
+		try (SafeCloseable safeCloseable1 =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-78863")) {
+					false, "LPD-78863");
+			SafeCloseable safeCloseable2 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-85746", "LPD-86903")) {
 
 			try (CompanyConfigurationTemporarySwapper
 					companyConfigurationTemporarySwapper =

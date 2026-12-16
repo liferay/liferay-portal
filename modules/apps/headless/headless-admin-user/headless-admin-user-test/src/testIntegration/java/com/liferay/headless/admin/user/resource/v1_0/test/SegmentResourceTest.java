@@ -250,9 +250,12 @@ public class SegmentResourceTest extends BaseSegmentResourceTestCase {
 			LocaleUtil.getDefault()
 		).build();
 
-		try (SafeCloseable safeCloseable =
+		try (SafeCloseable safeCloseable1 =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-78863")) {
+					false, "LPD-78863");
+			SafeCloseable safeCloseable2 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-85746", "LPD-86903")) {
 
 			Page<Segment> segmentsPage =
 				segmentResource.getSiteUserAccountSegmentsPage(
