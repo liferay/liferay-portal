@@ -40,7 +40,7 @@ public class LegacyEditorConfigContributor extends BaseEditorConfigContributor {
 			JSONUtil.putAll(
 				toJSONArray("['Styles', 'Bold', 'Italic', 'Underline']"),
 				toJSONArray("['NumberedList', 'BulletedList']"),
-				toJSONArray("['Link', Unlink]")));
+				toJSONArray("['Link', 'Unlink']")));
 	}
 
 }

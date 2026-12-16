@@ -46,7 +46,7 @@ public class ClassicEditorConfigContributor
 				toJSONArray("['Undo', 'Redo']"),
 				toJSONArray("['Styles', 'Bold', 'Italic', 'Underline']"),
 				toJSONArray("['NumberedList', 'BulletedList']"),
-				toJSONArray("['Maximize']"), toJSONArray("['Link', Unlink]"),
+				toJSONArray("['Maximize']"), toJSONArray("['Link', 'Unlink']"),
 				toJSONArray("['Table', 'ImageSelector']"),
 				toJSONArray("['Source', 'Expand']"))
 		);
