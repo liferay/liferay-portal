@@ -6,7 +6,6 @@
 package com.liferay.site.navigation.menu.item.display.page.internal.type.provider;
 
 import com.liferay.asset.display.page.portlet.AssetDisplayPageFriendlyURLProvider;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.capability.InfoItemCapability;
 import com.liferay.info.item.provider.InfoItemCapabilitiesProvider;
@@ -77,9 +76,6 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private LayoutDisplayPageInfoItemFieldValuesProviderRegistry
@@ -157,7 +153,7 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 							_layoutDisplayPageMultiSelectionProviderRegistry,
 							_layoutDisplayPageProviderRegistry),
 						_groupLocalService, _infoItemServiceRegistry,
-						_itemSelector, _jspRenderer, _portal, _servletContext),
+						_itemSelector, _portal, _servletContext),
 					HashMapDictionaryBuilder.<String, Object>put(
 						Constants.SERVICE_RANKING, 300
 					).put(

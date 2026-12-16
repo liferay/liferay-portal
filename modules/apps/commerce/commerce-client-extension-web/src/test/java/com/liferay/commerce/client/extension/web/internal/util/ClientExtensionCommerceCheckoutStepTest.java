@@ -9,7 +9,6 @@ import com.liferay.client.extension.type.CommerceCheckoutStepCET;
 import com.liferay.commerce.constants.CommerceCheckoutWebKeys;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
@@ -58,7 +57,7 @@ public class ClientExtensionCommerceCheckoutStepTest {
 			new ClientExtensionCommerceCheckoutStep(
 				_commerceCheckoutStepCET,
 				_commercePaymentMethodGroupRelLocalService, _http, _jsonFactory,
-				_jspRenderer, _localOAuthClient, _oAuth2ApplicationLocalService,
+				_localOAuthClient, _oAuth2ApplicationLocalService,
 				_portalCatapult, _servletContext, _userService);
 	}
 
@@ -80,7 +79,7 @@ public class ClientExtensionCommerceCheckoutStepTest {
 				new ClientExtensionCommerceCheckoutStep(
 					_commerceCheckoutStepCET,
 					_commercePaymentMethodGroupRelLocalService, _http,
-					_jsonFactory, _jspRenderer, _localOAuthClient,
+					_jsonFactory, _localOAuthClient,
 					_oAuth2ApplicationLocalService, _portalCatapult,
 					_servletContext, _userService);
 
@@ -131,7 +130,7 @@ public class ClientExtensionCommerceCheckoutStepTest {
 				new ClientExtensionCommerceCheckoutStep(
 					_commerceCheckoutStepCET,
 					_commercePaymentMethodGroupRelLocalService, _http,
-					_jsonFactory, _jspRenderer, _localOAuthClient,
+					_jsonFactory, _localOAuthClient,
 					_oAuth2ApplicationLocalService, _portalCatapult,
 					_servletContext, _userService);
 
@@ -242,7 +241,6 @@ public class ClientExtensionCommerceCheckoutStepTest {
 			CommercePaymentMethodGroupRelLocalService.class);
 	private final Http _http = Mockito.mock(Http.class);
 	private final JSONFactory _jsonFactory = Mockito.mock(JSONFactory.class);
-	private final JSPRenderer _jspRenderer = Mockito.mock(JSPRenderer.class);
 	private final LocalOAuthClient _localOAuthClient = Mockito.mock(
 		LocalOAuthClient.class);
 	private final OAuth2ApplicationLocalService _oAuth2ApplicationLocalService =

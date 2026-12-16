@@ -7,7 +7,6 @@ package com.liferay.users.admin.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -147,8 +146,8 @@ public class OrganizationScreenNavigationRegistrar {
 		String mvcActionCommandName) {
 
 		return new OrganizationScreenNavigationEntry.Builder(
-			categoryKey, entryKey, _itemSelector, jspPath, _jspRenderer,
-			mvcActionCommandName, _organizationService);
+			categoryKey, entryKey, _itemSelector, jspPath, mvcActionCommandName,
+			_organizationService);
 	}
 
 	private <T> void _registerService(
@@ -171,9 +170,6 @@ public class OrganizationScreenNavigationRegistrar {
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private OrganizationService _organizationService;
