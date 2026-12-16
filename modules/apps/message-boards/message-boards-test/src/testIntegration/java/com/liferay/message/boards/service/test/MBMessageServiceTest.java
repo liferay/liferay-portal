@@ -502,7 +502,8 @@ public class MBMessageServiceTest {
 			SearchContainer.MAX_DELTA,
 			_getEntriesCount(
 				MBMessageServiceUtil.getGroupMessagesRSS(
-					_group.getGroupId(), WorkflowConstants.STATUS_APPROVED,
+					_group.getGroupId(), TestPropsValues.getUserId(),
+					WorkflowConstants.STATUS_APPROVED,
 					SearchContainer.MAX_DELTA, RSSUtil.FORMAT_DEFAULT,
 					RSSUtil.VERSION_DEFAULT, RSSUtil.DISPLAY_STYLE_TITLE,
 					RandomTestUtil.randomString(),
@@ -511,8 +512,7 @@ public class MBMessageServiceTest {
 			SearchContainer.MAX_DELTA,
 			_getEntriesCount(
 				MBMessageServiceUtil.getGroupMessagesRSS(
-					_group.getGroupId(), TestPropsValues.getUserId(),
-					WorkflowConstants.STATUS_APPROVED,
+					_group.getGroupId(), WorkflowConstants.STATUS_APPROVED,
 					SearchContainer.MAX_DELTA, RSSUtil.FORMAT_DEFAULT,
 					RSSUtil.VERSION_DEFAULT, RSSUtil.DISPLAY_STYLE_TITLE,
 					RandomTestUtil.randomString(),
@@ -528,7 +528,8 @@ public class MBMessageServiceTest {
 				0,
 				_getEntriesCount(
 					MBMessageServiceUtil.getGroupMessagesRSS(
-						_group.getGroupId(), WorkflowConstants.STATUS_APPROVED,
+						_group.getGroupId(), TestPropsValues.getUserId(),
+						WorkflowConstants.STATUS_APPROVED,
 						SearchContainer.MAX_DELTA, RSSUtil.FORMAT_DEFAULT,
 						RSSUtil.VERSION_DEFAULT, RSSUtil.DISPLAY_STYLE_TITLE,
 						RandomTestUtil.randomString(),
@@ -537,8 +538,7 @@ public class MBMessageServiceTest {
 				0,
 				_getEntriesCount(
 					MBMessageServiceUtil.getGroupMessagesRSS(
-						_group.getGroupId(), TestPropsValues.getUserId(),
-						WorkflowConstants.STATUS_APPROVED,
+						_group.getGroupId(), WorkflowConstants.STATUS_APPROVED,
 						SearchContainer.MAX_DELTA, RSSUtil.FORMAT_DEFAULT,
 						RSSUtil.VERSION_DEFAULT, RSSUtil.DISPLAY_STYLE_TITLE,
 						RandomTestUtil.randomString(),
