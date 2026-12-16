@@ -6774,6 +6774,32 @@
 		"issueKey": "LPD-121044"
 	},
 	{
+		"classNames": [
+			"UserLocalService",
+			"UserLocalServiceUtil",
+			"UserLocalServiceWrapper",
+			"UserService",
+			"UserServiceUtil",
+			"UserServiceWrapper"
+		],
+		"from": "fetchUserByExternalReferenceCode(long paramName, String paramName)",
+		"issueKey": "LPD-121930",
+		"to": "fetchUserByExternalReferenceCode(param#1#, param#0#)"
+	},
+	{
+		"classNames": [
+			"UserLocalService",
+			"UserLocalServiceUtil",
+			"UserLocalServiceWrapper",
+			"UserService",
+			"UserServiceUtil",
+			"UserServiceWrapper"
+		],
+		"from": "getUserByExternalReferenceCode(long paramName, String paramName)",
+		"issueKey": "LPD-121930",
+		"to": "getUserByExternalReferenceCode(param#1#, param#0#)"
+	},
+	{
 		"from": "regex:MultiVMPoolUtil\\s*.\\s*getPortalCache\\(\\s*(?<prefixMethodName>[\\s\\S]*?)\\)",
 		"issueKey": "LPS-153962",
 		"newImports": [
