@@ -9,6 +9,7 @@ import com.liferay.batch.engine.pagination.Page;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
 import com.liferay.osb.faro.engine.client.CerebroEngineClient;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.provisioning.client.ProvisioningClient;
@@ -81,6 +82,9 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "_provisioningClient",
 			new ProvisioningClientImpl());
+		ReflectionTestUtils.setField(
+			_projectFaroController, "_workspaceSiteHelper",
+			_workspaceSiteHelper);
 		ReflectionTestUtils.setField(
 			_projectFaroController, "cerebroEngineClient",
 			_cerebroEngineClient);
@@ -1003,6 +1007,8 @@ public class ProjectFaroControllerTest {
 		FaroUserLocalService.class);
 	private final ProjectFaroController _projectFaroController =
 		new ProjectFaroController();
+	private final WorkspaceSiteHelper _workspaceSiteHelper = Mockito.mock(
+		WorkspaceSiteHelper.class);
 
 	private static class TestPortalCache extends BasePortalCache<String, Long> {
 
