@@ -268,7 +268,11 @@ public class RestrictedLiferayObjectWrapperTest
 			"getAttributeGetterFunctions", liferayFreeMarkerStringModel);
 		_testGetWithRestricted(
 			"getModelAttributes", liferayFreeMarkerStringModel);
+		_testGetWithRestricted(
+			"getOriginalCompanyId", liferayFreeMarkerStringModel);
 		_testGetWithRestricted("modelAttributes", liferayFreeMarkerStringModel);
+		_testGetWithRestricted(
+			"originalCompanyId", liferayFreeMarkerStringModel);
 		_testGetWithRestricted("toCacheModel", liferayFreeMarkerStringModel);
 
 		templateNumberModel =
@@ -429,7 +433,8 @@ public class RestrictedLiferayObjectWrapperTest
 		_testWrap();
 	}
 
-	public static class TestBaseModel extends BaseModelImpl<TestBaseModel> {
+	public static class TestBaseModel
+		extends BaseModelImpl<TestBaseModel> implements TestModel {
 
 		@Override
 		public Object clone() {
@@ -454,6 +459,7 @@ public class RestrictedLiferayObjectWrapperTest
 				"companyId", TestBaseModel::getCompanyId);
 		}
 
+		@Override
 		public long getCompanyId() {
 			return _companyId;
 		}
@@ -471,6 +477,10 @@ public class RestrictedLiferayObjectWrapperTest
 		@Override
 		public String getModelClassName() {
 			return null;
+		}
+
+		public long getOriginalCompanyId() {
+			return _companyId;
 		}
 
 		@Override
@@ -529,6 +539,12 @@ public class RestrictedLiferayObjectWrapperTest
 		}
 
 		private String _name;
+
+	}
+
+	public interface TestModel {
+
+		public long getCompanyId();
 
 	}
 
