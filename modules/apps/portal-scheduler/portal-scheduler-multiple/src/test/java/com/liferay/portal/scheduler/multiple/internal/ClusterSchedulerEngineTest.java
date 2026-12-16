@@ -819,6 +819,27 @@ public class ClusterSchedulerEngineTest {
 	}
 
 	@Test
+	public void testScheduleThroughClusterableProxy() {
+		SchedulerEngine schedulerEngine =
+			ClusterableProxyFactory.createClusterableProxy(
+				_clusterSchedulerEngine);
+
+		try {
+			schedulerEngine.schedule(
+				getTrigger(
+					"invalid", _PERSISTENT_TEST_GROUP_NAME, _DEFAULT_INTERVAL),
+				StringPool.BLANK, StringPool.BLANK, new Message(),
+				StorageType.PERSISTED);
+
+			Assert.fail();
+		}
+		catch (SchedulerException schedulerException) {
+			Assert.assertEquals(
+				"Invalid job name invalid", schedulerException.getMessage());
+		}
+	}
+
+	@Test
 	public void testShutdown() throws SchedulerException {
 		_clusterSchedulerEngine.start();
 
