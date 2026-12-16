@@ -377,15 +377,15 @@ public class SecurityTest extends BaseClientTestCase {
 	private String _getAssignScopesPageBodyString() throws Exception {
 		URI uri = new URI(
 			PortalUtil.getControlPanelFullURL(
-				TestPropsValues.getGroupId(), _PORTLET_ID_ADMIN,
+				TestPropsValues.getGroupId(), _PORTLET_ID_OAUTH2_ADMIN,
 				HashMapBuilder.put(
-					"_" + _PORTLET_ID_ADMIN + "_mvcRenderCommandName",
+					"_" + _PORTLET_ID_OAUTH2_ADMIN + "_mvcRenderCommandName",
 					new String[] {"/oauth2_provider/assign_scopes"}
 				).put(
-					"_" + _PORTLET_ID_ADMIN + "_navigation",
+					"_" + _PORTLET_ID_OAUTH2_ADMIN + "_navigation",
 					new String[] {"assign_scopes"}
 				).put(
-					"_" + _PORTLET_ID_ADMIN + "_oAuth2ApplicationId",
+					"_" + _PORTLET_ID_OAUTH2_ADMIN + "_oAuth2ApplicationId",
 					new String[] {
 						String.valueOf(_regularUserOAuth2ApplicationId)
 					}
@@ -425,19 +425,19 @@ public class SecurityTest extends BaseClientTestCase {
 		URI uri = new URI(
 			PortalUtil.getControlPanelFullURL(
 				TestPropsValues.getGroupId(),
-				_PORTLET_ID_CONNECTED_APPLICATIONS,
+				_PORTLET_ID_OAUTH2_CONNECTED_APPLICATIONS,
 				HashMapBuilder.put(
-					"_" + _PORTLET_ID_CONNECTED_APPLICATIONS +
+					"_" + _PORTLET_ID_OAUTH2_CONNECTED_APPLICATIONS +
 						"_mvcRenderCommandName",
 					new String[] {
 						"/oauth2_provider/view_connected_applications"
 					}
 				).put(
-					"_" + _PORTLET_ID_CONNECTED_APPLICATIONS +
+					"_" + _PORTLET_ID_OAUTH2_CONNECTED_APPLICATIONS +
 						"_oAuth2ApplicationId",
 					new String[] {String.valueOf(_oAuth2ApplicationId)}
 				).put(
-					"_" + _PORTLET_ID_CONNECTED_APPLICATIONS +
+					"_" + _PORTLET_ID_OAUTH2_CONNECTED_APPLICATIONS +
 						"_oAuth2AuthorizationId",
 					new String[] {String.valueOf(_oAuth2AuthorizationId)}
 				).build()));
@@ -579,10 +579,10 @@ public class SecurityTest extends BaseClientTestCase {
 
 	private static final String _PASSWORD = RandomTestUtil.randomString();
 
-	private static final String _PORTLET_ID_ADMIN =
+	private static final String _PORTLET_ID_OAUTH2_ADMIN =
 		"com_liferay_oauth2_provider_web_internal_portlet_OAuth2AdminPortlet";
 
-	private static final String _PORTLET_ID_CONNECTED_APPLICATIONS =
+	private static final String _PORTLET_ID_OAUTH2_CONNECTED_APPLICATIONS =
 		"com_liferay_oauth2_provider_web_internal_portlet_" +
 			"OAuth2ConnectedApplicationsPortlet";
 
@@ -710,7 +710,7 @@ public class SecurityTest extends BaseClientTestCase {
 				() -> RoleLocalServiceUtil.deleteRole(role.getRoleId()));
 
 			RoleTestUtil.addResourcePermission(
-				role, _PORTLET_ID_ADMIN, ResourceConstants.SCOPE_COMPANY,
+				role, _PORTLET_ID_OAUTH2_ADMIN, ResourceConstants.SCOPE_COMPANY,
 				String.valueOf(company.getCompanyId()),
 				ActionKeys.ACCESS_IN_CONTROL_PANEL);
 
