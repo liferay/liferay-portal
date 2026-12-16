@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -78,7 +79,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -131,13 +131,6 @@ public class ObjectValidationRuleLocalServiceTest {
 				).objectFieldSettings(
 					Collections.emptyList()
 				).build()));
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_objectDefinitionLocalService.deleteObjectDefinition(
-			_modifiableSystemObjectDefinition);
-		_objectDefinitionLocalService.deleteObjectDefinition(_objectDefinition);
 	}
 
 	@Test
@@ -1393,7 +1386,11 @@ public class ObjectValidationRuleLocalServiceTest {
 		"isEmailAddress(textObjectField)";
 
 	private final Queue<Object[]> _argumentsList = new LinkedList<>();
+
+	@DeleteAfterTestRun
 	private ObjectDefinition _modifiableSystemObjectDefinition;
+
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;
 
 	@Inject

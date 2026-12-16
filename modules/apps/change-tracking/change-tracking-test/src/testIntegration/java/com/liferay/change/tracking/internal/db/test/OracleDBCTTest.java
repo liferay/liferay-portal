@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LoggingTimer;
@@ -68,10 +69,6 @@ public class OracleDBCTTest {
 	@After
 	public void tearDown() throws Exception {
 		CTSampleTestUtil.reset();
-
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection1);
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection2);
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection3);
 	}
 
 	@Test
@@ -256,8 +253,13 @@ public class OracleDBCTTest {
 	@Inject
 	private ClassNameLocalService _classNameLocalService;
 
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection1;
+
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection2;
+
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection3;
 
 	@Inject
