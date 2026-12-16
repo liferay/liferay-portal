@@ -97,23 +97,6 @@ public class EditMarkdownMVCActionCommandTest {
 	private void _processAction(Layout layout, boolean markdownEnabled)
 		throws Exception {
 
-		Layout controlPanelLayout = LayoutTestUtil.addTypePortletLayout(_group);
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setCompany(
-			_companyLocalService.getCompany(controlPanelLayout.getCompanyId()));
-		themeDisplay.setLayout(controlPanelLayout);
-		themeDisplay.setLayoutSet(controlPanelLayout.getLayoutSet());
-		themeDisplay.setLayoutTypePortlet(
-			(LayoutTypePortlet)controlPanelLayout.getLayoutType());
-		themeDisplay.setPermissionChecker(
-			PermissionThreadLocal.getPermissionChecker());
-		themeDisplay.setPlid(controlPanelLayout.getPlid());
-		themeDisplay.setScopeGroupId(_group.getGroupId());
-		themeDisplay.setSiteGroupId(_group.getGroupId());
-		themeDisplay.setUser(TestPropsValues.getUser());
-
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
@@ -125,6 +108,25 @@ public class EditMarkdownMVCActionCommandTest {
 				null));
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.PORTLET_ID, LayoutAdminPortletKeys.GROUP_PAGES);
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		Layout controlPanelLayout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		themeDisplay.setCompany(
+			_companyLocalService.getCompany(controlPanelLayout.getCompanyId()));
+		themeDisplay.setLayout(controlPanelLayout);
+		themeDisplay.setLayoutSet(controlPanelLayout.getLayoutSet());
+		themeDisplay.setLayoutTypePortlet(
+			(LayoutTypePortlet)controlPanelLayout.getLayoutType());
+
+		themeDisplay.setPermissionChecker(
+			PermissionThreadLocal.getPermissionChecker());
+		themeDisplay.setPlid(controlPanelLayout.getPlid());
+		themeDisplay.setScopeGroupId(_group.getGroupId());
+		themeDisplay.setSiteGroupId(_group.getGroupId());
+		themeDisplay.setUser(TestPropsValues.getUser());
+
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
