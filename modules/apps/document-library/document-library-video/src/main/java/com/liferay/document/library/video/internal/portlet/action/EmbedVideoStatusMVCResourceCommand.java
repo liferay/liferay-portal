@@ -10,7 +10,7 @@ import com.liferay.document.library.kernel.model.DLProcessorConstants;
 import com.liferay.document.library.kernel.processor.DLProcessor;
 import com.liferay.document.library.kernel.processor.DLProcessorHelperUtil;
 import com.liferay.document.library.kernel.processor.VideoProcessor;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.service.DLFileVersionPreviewLocalService;
 import com.liferay.document.library.video.internal.constants.DLVideoPortletKeys;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ResourceRequest;
@@ -53,7 +54,7 @@ public class EmbedVideoStatusMVCResourceCommand extends BaseMVCResourceCommand {
 
 	private int _getEmbedVideoStatus(ResourceRequest resourceRequest) {
 		try {
-			FileVersion fileVersion = _dlAppLocalService.getFileVersion(
+			FileVersion fileVersion = _dlAppService.getFileVersion(
 				ParamUtil.getLong(resourceRequest, "fileVersionId"));
 
 			if (fileVersion != null) {
@@ -67,6 +68,11 @@ public class EmbedVideoStatusMVCResourceCommand extends BaseMVCResourceCommand {
 				}
 
 				return HttpServletResponse.SC_OK;
+			}
+		}
+		catch (PrincipalException principalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(principalException);
 			}
 		}
 		catch (PortalException portalException) {
@@ -92,7 +98,7 @@ public class EmbedVideoStatusMVCResourceCommand extends BaseMVCResourceCommand {
 		EmbedVideoStatusMVCResourceCommand.class);
 
 	@Reference
-	private DLAppLocalService _dlAppLocalService;
+	private DLAppService _dlAppService;
 
 	@Reference
 	private DLFileVersionPreviewLocalService _dlFileVersionPreviewLocalService;
