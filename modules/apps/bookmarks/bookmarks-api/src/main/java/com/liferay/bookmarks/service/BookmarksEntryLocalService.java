@@ -423,4 +423,4 @@ public interface BookmarksEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:645174112
+// LIFERAY-SERVICE-BUILDER-HASH:-155844260
