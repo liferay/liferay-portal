@@ -5,6 +5,9 @@
 
 package com.liferay.document.library.internal.change.tracking.spi.resolver;
 
+import com.liferay.change.tracking.constants.CTConstants;
+import com.liferay.change.tracking.model.CTEntry;
+import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.resolver.ConstraintResolver;
 import com.liferay.change.tracking.spi.resolver.context.ConstraintResolverContext;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -19,6 +22,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -110,7 +114,8 @@ public class DLFileVersionConstraintResolver
 
 		for (DLFileVersion currentDLFileVersion : dlFileVersions) {
 			if (!constraintResolverContext.isSourceCTModel(
-					currentDLFileVersion)) {
+					currentDLFileVersion) ||
+				!_isAddition(currentDLFileVersion)) {
 
 				continue;
 			}
@@ -215,10 +220,31 @@ public class DLFileVersionConstraintResolver
 		_dlFileEntryLocalService.updateDLFileEntry(dlFileEntry);
 	}
 
+	private boolean _isAddition(DLFileVersion dlFileVersion) {
+		CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
+			dlFileVersion.getCtCollectionId(),
+			_portal.getClassNameId(DLFileVersion.class),
+			dlFileVersion.getFileVersionId());
+
+		if ((ctEntry != null) &&
+			(ctEntry.getChangeType() == CTConstants.CT_CHANGE_TYPE_ADDITION)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	@Reference
+	private CTEntryLocalService _ctEntryLocalService;
+
 	@Reference
 	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
 	private DLFileVersionLocalService _dlFileVersionLocalService;
+
+	@Reference
+	private Portal _portal;
 
 }
