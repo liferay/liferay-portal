@@ -102,8 +102,6 @@ import org.opensearch.client.opensearch._types.aggregations.TermsInclude;
 import org.opensearch.client.opensearch._types.aggregations.WeightedAverageValue;
 import org.opensearch.client.opensearch._types.query_dsl.Query;
 import org.opensearch.client.opensearch.core.search.SourceConfig;
-import org.opensearch.client.opensearch.core.search.SourceConfigBuilders;
-import org.opensearch.client.opensearch.core.search.SourceFilter;
 
 /**
  * @author Michael C. Han
@@ -1372,29 +1370,7 @@ public class OpenSearchAggregationVisitor
 		SetterUtil.setNotNullInteger(
 			topHitsAggregationBuilder::size, topHitsAggregation.getSize());
 
-		if (topHitsAggregation.getFetchSource() != null) {
-			SourceConfig.Builder sourceConfigBuilder =
-				new SourceConfig.Builder();
-
-			sourceConfigBuilder.fetch(topHitsAggregation.getFetchSource());
-
-			SourceFilter.Builder sourceFilterbuilder =
-				SourceConfigBuilders.filter();
-
-			if (topHitsAggregation.getFetchSourceInclude() != null) {
-				sourceFilterbuilder.includes(
-					Arrays.asList(topHitsAggregation.getFetchSourceInclude()));
-			}
-
-			if (topHitsAggregation.getFetchSourceExclude() != null) {
-				sourceFilterbuilder.excludes(
-					Arrays.asList(topHitsAggregation.getFetchSourceExclude()));
-			}
-
-			sourceConfigBuilder.filter(sourceFilterbuilder.build());
-
-			topHitsAggregationBuilder.source(sourceConfigBuilder.build());
-		}
+		_setSource(topHitsAggregation, topHitsAggregationBuilder);
 
 		ListUtil.isNotEmptyForEach(
 			topHitsAggregation.getSortFields(),
@@ -1612,6 +1588,37 @@ public class OpenSearchAggregationVisitor
 		}
 
 		return builder.build();
+	}
+
+	private void _setSource(
+		TopHitsAggregation topHitsAggregation,
+		org.opensearch.client.opensearch._types.aggregations.TopHitsAggregation.
+			Builder topHitsAggregationBuilder) {
+
+		if ((topHitsAggregation.getFetchSource() == null) &&
+			(topHitsAggregation.getFetchSourceExclude() == null) &&
+			(topHitsAggregation.getFetchSourceInclude() == null)) {
+
+			return;
+		}
+
+		if (!GetterUtil.getBoolean(topHitsAggregation.getFetchSource(), true)) {
+			topHitsAggregationBuilder.source(
+				SourceConfig.of(sourceConfig -> sourceConfig.fetch(false)));
+
+			return;
+		}
+
+		topHitsAggregationBuilder.source(
+			SourceConfig.of(
+				sourceConfig -> sourceConfig.filter(
+					sourceFilter -> sourceFilter.excludes(
+						ListUtil.fromArray(
+							topHitsAggregation.getFetchSourceExclude())
+					).includes(
+						ListUtil.fromArray(
+							topHitsAggregation.getFetchSourceInclude())
+					))));
 	}
 
 	private HistogramOrder _toOpenSearchHistogramOrder(Order order) {
