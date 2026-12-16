@@ -32,6 +32,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.http.Cookie;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -55,6 +56,9 @@ public class CDNSignedInTest {
 
 	@Before
 	public void setUp() throws Exception {
+		_companyConfigurationTemporarySwapper =
+			_createCompanyConfigurationTemporarySwapper(true);
+
 		_group = GroupTestUtil.addGroup();
 
 		_layout = LayoutTestUtil.addTypeContentPublishedLayout(
@@ -62,85 +66,72 @@ public class CDNSignedInTest {
 			WorkflowConstants.STATUS_APPROVED);
 	}
 
+	@After
+	public void tearDown() throws Exception {
+		_companyConfigurationTemporarySwapper.close();
+	}
+
 	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-115501")
 	public void testLoginPostAction() throws Exception {
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(true)) {
+		_assertCookie(_getCookie(_loginPostAction, false, null));
 
-			_assertCookie(_getCookie(_loginPostAction, false, null));
+		_assertCookie(
+			_getCookie(_loginPostAction, false, RandomTestUtil.randomString()));
 
-			_assertCookie(
-				_getCookie(
-					_loginPostAction, false, RandomTestUtil.randomString()));
-
-			Assert.assertNull(_getCookie(_loginPostAction, false, "true"));
-		}
+		Assert.assertNull(_getCookie(_loginPostAction, false, "true"));
 	}
 
 	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-115501")
 	public void testLogoutPostAction() throws Exception {
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(true)) {
+		Cookie cookie = _getCookie(_logoutPostAction, false, "true");
 
-			Cookie cookie = _getCookie(_logoutPostAction, false, "true");
+		Assert.assertEquals(0, cookie.getMaxAge());
+		Assert.assertEquals("/", cookie.getPath());
 
-			Assert.assertEquals(0, cookie.getMaxAge());
-			Assert.assertEquals("/", cookie.getPath());
-
-			Assert.assertNull(_getCookie(_logoutPostAction, false, null));
-		}
+		Assert.assertNull(_getCookie(_logoutPostAction, false, null));
 	}
 
 	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-115501")
 	public void testServicePreAction() throws Exception {
+		Assert.assertNull(_getSetCookie(false, null));
+
+		String setCookie = _getSetCookie(false, "true");
+
+		Assert.assertTrue(
+			setCookie,
+			setCookie.contains(CookiesConstants.NAME_SIGNED_IN + "=;"));
+		Assert.assertTrue(setCookie, setCookie.contains("Max-Age=0"));
+		Assert.assertTrue(setCookie, setCookie.contains("Path=/"));
+
+		_assertCookie(_getCookie(_servicePreAction, true, null));
+
+		Assert.assertNull(_getCookie(_servicePreAction, true, "true"));
+
 		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(true)) {
+				basicAuthCompanyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						"com.liferay.portal.security.auto.login.basic.auth." +
+							"header",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).build())) {
 
-			Assert.assertNull(_getSetCookie(false, null));
-
-			String setCookie = _getSetCookie(false, "true");
+			setCookie = _getSetCookie(true, null);
 
 			Assert.assertTrue(
 				setCookie,
-				setCookie.contains(CookiesConstants.NAME_SIGNED_IN + "=;"));
-			Assert.assertTrue(setCookie, setCookie.contains("Max-Age=0"));
-			Assert.assertTrue(setCookie, setCookie.contains("Path=/"));
+				setCookie.contains(CookiesConstants.NAME_SIGNED_IN + "=true"));
+			Assert.assertTrue(setCookie, setCookie.contains("HttpOnly"));
+			Assert.assertTrue(setCookie, setCookie.contains("SameSite=Lax"));
 
-			_assertCookie(_getCookie(_servicePreAction, true, null));
-
-			Assert.assertNull(_getCookie(_servicePreAction, true, "true"));
-
-			try (CompanyConfigurationTemporarySwapper
-					basicAuthCompanyConfigurationTemporarySwapper =
-						new CompanyConfigurationTemporarySwapper(
-							_companyId,
-							"com.liferay.portal.security.auto.login.basic." +
-								"auth.header",
-							HashMapDictionaryBuilder.<String, Object>put(
-								"enabled", true
-							).build())) {
-
-				setCookie = _getSetCookie(true, null);
-
-				Assert.assertTrue(
-					setCookie,
-					setCookie.contains(
-						CookiesConstants.NAME_SIGNED_IN + "=true"));
-				Assert.assertTrue(setCookie, setCookie.contains("HttpOnly"));
-				Assert.assertTrue(
-					setCookie, setCookie.contains("SameSite=Lax"));
-
-				Assert.assertNull(_getSetCookie(true, "true"));
-			}
+			Assert.assertNull(_getSetCookie(true, "true"));
 		}
 	}
 
@@ -150,7 +141,7 @@ public class CDNSignedInTest {
 	public void testWhenCDNIsDisabled() throws Exception {
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(false)) {
+					_createCompanyConfigurationTemporarySwapper(false)) {
 
 			_assertNoCookies();
 		}
@@ -160,12 +151,7 @@ public class CDNSignedInTest {
 	@Test
 	@TestInfo("LPD-115501")
 	public void testWhenFeatureFlagIsDisabled() throws Exception {
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(true)) {
-
-			_assertNoCookies();
-		}
+		_assertNoCookies();
 	}
 
 	private void _assertCookie(Cookie cookie) {
@@ -184,7 +170,7 @@ public class CDNSignedInTest {
 	}
 
 	private CompanyConfigurationTemporarySwapper
-			_getCompanyConfigurationTemporarySwapper(boolean enabled)
+			_createCompanyConfigurationTemporarySwapper(boolean enabled)
 		throws Exception {
 
 		return new CompanyConfigurationTemporarySwapper(
@@ -262,6 +248,9 @@ public class CDNSignedInTest {
 
 		return setCookie;
 	}
+
+	private CompanyConfigurationTemporarySwapper
+		_companyConfigurationTemporarySwapper;
 
 	@DeleteAfterTestRun
 	private Group _group;
