@@ -90,10 +90,16 @@ spec:
             name: {{ $name | quote }}
             port: {{ $endpoint.port }}
             protocol: {{ $endpoint.protocol | quote }}
-            {{- with dig "tls" "externalSecretKeys" (list) $endpoint }}
+            {{- $certificateRefs := dig "tls" "certificateRefs" (list) $endpoint }}
+            {{- $externalSecretKeys := dig "tls" "externalSecretKeys" (list) $endpoint }}
+            {{- if or $certificateRefs $externalSecretKeys }}
             tls:
                 certificateRefs:
-                    {{- range . }}
+                    {{- range $certificateRefs }}
+                    -   kind: Secret
+                        name: {{ . | quote }}
+                    {{- end }}
+                    {{- range $externalSecretKeys }}
                     -   kind: Secret
                         name: {{ . | quote }}
                     {{- end }}

@@ -131,6 +131,20 @@ tests:
     -   asserts:
             -   equal:
                     path: spec.listeners[1].tls.certificateRefs[0].name
+                    value: cert-manager-issued-tls
+        it: References the certificate secrets directly from the endpoint TLS configuration
+        set:
+            endpoints:
+                mydomain:
+                    hostname: mydomain.example.com
+                    port: 443
+                    protocol: HTTPS
+                    tls:
+                        certificateRefs:
+                            -   cert-manager-issued-tls
+    -   asserts:
+            -   equal:
+                    path: spec.listeners[1].tls.certificateRefs[0].name
                     value: liferay-certificates-my-certificate
         it: References the certificate secrets from the endpoint TLS configuration
         set:
