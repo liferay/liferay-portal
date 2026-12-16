@@ -37,7 +37,7 @@ import org.junit.runner.RunWith;
  * @author Alejandro Tardín
  */
 @RunWith(Arquillian.class)
-public class PagesSiteSettingsConfigurationScreenWrapperTest {
+public class LayoutsSiteSettingsConfigurationScreenWrapperTest {
 
 	@ClassRule
 	@Rule
@@ -171,7 +171,7 @@ public class PagesSiteSettingsConfigurationScreenWrapperTest {
 	}
 
 	@Inject(
-		filter = "component.name=com.liferay.site.admin.web.internal.configuration.admin.display.PagesSiteSettingsConfigurationScreenWrapper"
+		filter = "component.name=com.liferay.site.admin.web.internal.configuration.admin.display.LayoutsSiteSettingsConfigurationScreenWrapper"
 	)
 	private ConfigurationScreen _configurationScreen;
 

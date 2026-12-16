@@ -36,7 +36,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Eudaldo Alonso
  */
 @Component(service = ConfigurationScreen.class)
-public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
+public class PublicPrivateLayoutsSiteSettingsConfigurationScreenWrapper
 	extends ConfigurationScreenWrapper {
 
 	@Activate
@@ -49,7 +49,7 @@ public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
 		return _siteSettingsConfigurationScreenFactory.create(
-			new PublicPrivatePagesSiteSettingsConfigurationScreenContributor());
+			new PublicPrivateLayoutsSiteSettingsConfigurationScreenContributor());
 	}
 
 	@Reference
@@ -76,7 +76,7 @@ public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 	@Reference
 	private Sites _sites;
 
-	private class PublicPrivatePagesSiteSettingsConfigurationScreenContributor
+	private class PublicPrivateLayoutsSiteSettingsConfigurationScreenContributor
 		implements SiteSettingsConfigurationScreenContributor {
 
 		@Override
@@ -86,7 +86,7 @@ public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getJspPath() {
-			return "/site_settings/public_private_pages.jsp";
+			return "/site_settings/public_private_layouts.jsp";
 		}
 
 		@Override

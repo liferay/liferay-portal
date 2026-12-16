@@ -103,7 +103,11 @@ boolean layoutSetPrototypeLinkEnabledUpdateable = layoutSetPrototypeLinkHelper.i
 		<c:otherwise>
 			<c:choose>
 				<c:when test="<%= siteGroup.getPublicLayoutsPageCount() > 0 %>">
-					<aui:a href="<%= siteGroup.getDisplayURL(themeDisplay, false) %>" label="open-public-pages" target="_blank" />
+					<clay:link
+						href="<%= siteGroup.getDisplayURL(themeDisplay, false) %>"
+						label="open-public-pages"
+						target="_blank"
+					/>
 				</c:when>
 				<c:otherwise>
 					<p class="small text-secondary">
@@ -182,7 +186,11 @@ boolean layoutSetPrototypeLinkEnabledUpdateable = layoutSetPrototypeLinkHelper.i
 		<c:otherwise>
 			<c:choose>
 				<c:when test="<%= siteGroup.getPrivateLayoutsPageCount() > 0 %>">
-					<aui:a href="<%= siteGroup.getDisplayURL(themeDisplay, true) %>" label="open-private-pages" target="_blank" />
+					<clay:link
+						href="<%= siteGroup.getDisplayURL(themeDisplay, true) %>"
+						label="open-private-pages"
+						target="_blank"
+					/>
 				</c:when>
 				<c:otherwise>
 					<p class="small text-secondary">

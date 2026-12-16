@@ -1,5 +1,5 @@
 /**
- * SPDX-FileCopyrightText: (c) 2023 Liferay, Inc. https://liferay.com
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
@@ -47,7 +47,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Eudaldo Alonso
  */
 @Component(service = ConfigurationScreen.class)
-public class PagesSiteSettingsConfigurationScreenWrapper
+public class LayoutsSiteSettingsConfigurationScreenWrapper
 	extends ConfigurationScreenWrapper {
 
 	@Activate
@@ -60,7 +60,7 @@ public class PagesSiteSettingsConfigurationScreenWrapper
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
 		return _siteSettingsConfigurationScreenFactory.create(
-			new PagesSiteSettingsConfigurationScreenContributor());
+			new LayoutsSiteSettingsConfigurationScreenContributor());
 	}
 
 	@Reference
@@ -90,7 +90,7 @@ public class PagesSiteSettingsConfigurationScreenWrapper
 	@Reference
 	private Sites _sites;
 
-	private class PagesSiteSettingsConfigurationScreenContributor
+	private class LayoutsSiteSettingsConfigurationScreenContributor
 		implements SiteSettingsConfigurationScreenContributor {
 
 		@Override
@@ -145,7 +145,7 @@ public class PagesSiteSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getJspPath() {
-			return "/site_settings/pages.jsp";
+			return "/site_settings/layouts.jsp";
 		}
 
 		@Override
