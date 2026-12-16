@@ -86,7 +86,7 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 							)
 						)
 					}
-					onSave={(slots) => {
+					onSave={async (slots) => {
 						if (!onSaveOverviewMetrics) {
 							form.setOverviewMetrics(slots);
 
@@ -95,11 +95,11 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 							return;
 						}
 
-						return onSaveOverviewMetrics(slots).then((saved) => {
-							form.setOverviewMetrics(saved);
+						const saved = await onSaveOverviewMetrics(slots);
 
-							closeEditor();
-						});
+						form.setOverviewMetrics(saved);
+
+						closeEditor();
 					}}
 					title={Liferay.Language.get('configure-overview-metrics')}
 				/>

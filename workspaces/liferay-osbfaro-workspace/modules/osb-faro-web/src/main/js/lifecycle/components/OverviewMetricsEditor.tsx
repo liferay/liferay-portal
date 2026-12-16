@@ -109,26 +109,30 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 		}
 	};
 
-	const save = () => {
+	const save = async () => {
 		if (!validate()) {
 			return;
 		}
 
 		setSaving(true);
 
-		Promise.resolve(onSave(slots))
-			.catch((error) =>
-				addAlert({
-					alertType: Alert.Types.Error,
-					message:
-						error instanceof ValidationError
-							? error.message
-							: Liferay.Language.get(
-									'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
-								),
-				})
-			)
-			.finally(() => setSaving(false));
+		try {
+			await onSave(slots);
+		}
+		catch (error) {
+			addAlert({
+				alertType: Alert.Types.Error,
+				message:
+					error instanceof ValidationError
+						? error.message
+						: Liferay.Language.get(
+								'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
+							),
+			});
+		}
+		finally {
+			setSaving(false);
+		}
 	};
 
 	const suggested = isSuggestedOverviewMetric(selectedMetric);

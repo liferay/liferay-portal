@@ -49,46 +49,44 @@ const DeleteMetricModal: React.FC<IDeleteMetricModalProps> = ({
 
 	const name = getOverviewMetricName(metric);
 
-	const handleDelete = () => {
+	const handleDelete = async () => {
 		if (!replacement) {
 			return;
 		}
 
 		setSubmitting(true);
 
-		API.overviewMetrics
-			.deleteOverviewMetric({
+		try {
+			await API.overviewMetrics.deleteOverviewMetric({
 				groupId,
 				metricId: metric.id,
 				replacementMetricId: replacement.id,
-			})
-			.then(
-				() => {
-					addAlert({
-						alertType: Alert.Types.Success,
-						message: sub(
-							Liferay.Language.get(
-								'x-was-deleted-and-replaced-with-x'
-							),
-							[name, getOverviewMetricName(replacement)]
-						) as string,
-					});
+			});
+		}
+		catch {
+			setSubmitting(false);
 
-					onDeleted(metric.id, replacement);
+			addAlert({
+				alertType: Alert.Types.Error,
+				message: Liferay.Language.get(
+					'the-delete-process-failed-to-complete.-try-again-later'
+				),
+			});
 
-					onClose();
-				},
-				() => {
-					setSubmitting(false);
+			return;
+		}
 
-					addAlert({
-						alertType: Alert.Types.Error,
-						message: Liferay.Language.get(
-							'the-delete-process-failed-to-complete.-try-again-later'
-						),
-					});
-				}
-			);
+		addAlert({
+			alertType: Alert.Types.Success,
+			message: sub(
+				Liferay.Language.get('x-was-deleted-and-replaced-with-x'),
+				[name, getOverviewMetricName(replacement)]
+			) as string,
+		});
+
+		onDeleted(metric.id, replacement);
+
+		onClose();
 	};
 
 	return (

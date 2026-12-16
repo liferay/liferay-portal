@@ -52,13 +52,15 @@ const OverviewMetricsRouteEditor: React.FC<
 				lifecycleExternalReferenceCode={lifecycle.externalReferenceCode}
 				lifecycleName={lifecycle.name ?? ''}
 				onCancel={() => setLeaving(true)}
-				onSave={(slots) =>
-					saveLifecycleOverviewMetrics({
+				onSave={async (slots) => {
+					await saveLifecycleOverviewMetrics({
 						groupId,
 						lifecycleId: lifecycle.id,
 						slots,
-					}).then(() => setLeaving(true))
-				}
+					});
+
+					setLeaving(true);
+				}}
 				title={Liferay.Language.get('edit-overview-metrics')}
 			/>
 		</>

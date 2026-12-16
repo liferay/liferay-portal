@@ -77,36 +77,37 @@ const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 					lifecycleURL
 				),
 			}),
-			run: () =>
-				updateEditedOverviewMetrics({
-					groupId: groupId!,
-					slots: form.overviewMetrics,
-				})
-					.then(() =>
-						API.lifecycle.createLifecycle(
-							buildCreateLifecyclePayload({
-								accountLifecycleMetrics:
-									toOverviewMetricEntries(
-										form.overviewMetrics
-									),
-								channelId: channelId!,
-								description: lifecycleDescription,
-								groupId: groupId!,
-								name: lifecycleName,
-								segmentId,
-								stageConfigs,
-							})
-						)
-					)
-					.catch((error) => {
+			run: async () => {
+				try {
+					await updateEditedOverviewMetrics({
+						groupId: groupId!,
+						slots: form.overviewMetrics,
+					});
 
-						// The lifecycle name was already checked, so a taken name
-						// here is the name of a new metric.
+					return await API.lifecycle.createLifecycle(
+						buildCreateLifecyclePayload({
+							accountLifecycleMetrics: toOverviewMetricEntries(
+								form.overviewMetrics
+							),
+							channelId: channelId!,
+							description: lifecycleDescription,
+							groupId: groupId!,
+							name: lifecycleName,
+							segmentId,
+							stageConfigs,
+						})
+					);
+				}
+				catch (error) {
 
-						throw hasNewOverviewMetric(form.overviewMetrics)
-							? toMetricNameError(error)
-							: error;
-					}),
+					// The lifecycle name was already checked, so a taken name
+					// here is the name of a new metric.
+
+					throw hasNewOverviewMetric(form.overviewMetrics)
+						? toMetricNameError(error as Error)
+						: error;
+				}
+			},
 			successMessage: (lifecycle) =>
 				sub(Liferay.Language.get('x-was-created'), [
 					lifecycle.name || lifecycleName.trim(),

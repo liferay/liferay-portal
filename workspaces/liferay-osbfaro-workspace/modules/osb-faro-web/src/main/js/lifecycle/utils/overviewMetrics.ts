@@ -170,7 +170,7 @@ export const updateEditedOverviewMetrics = ({
 	);
 };
 
-export const saveLifecycleOverviewMetrics = ({
+export const saveLifecycleOverviewMetrics = async ({
 	groupId,
 	lifecycleId,
 	slots,
@@ -178,23 +178,26 @@ export const saveLifecycleOverviewMetrics = ({
 	groupId: string;
 	lifecycleId: string;
 	slots: OverviewMetricSlots<OverviewMetricSlot>;
-}) =>
-	updateEditedOverviewMetrics({groupId, slots})
-		.then(() =>
-			API.lifecycle.updateLifecycleOverviewMetrics({
-				accountLifecycleMetrics: toOverviewMetricEntries(slots),
-				groupId,
-				lifecycleId,
-			})
-		)
-		.catch(toMetricNameError)
-		.then((metrics) => {
-			addAlert({
-				alertType: Alert.Types.Success,
-				message: Liferay.Language.get(
-					'the-overview-metrics-were-updated'
-				),
-			});
+}) => {
+	let metrics;
 
-			return metrics;
+	try {
+		await updateEditedOverviewMetrics({groupId, slots});
+
+		metrics = await API.lifecycle.updateLifecycleOverviewMetrics({
+			accountLifecycleMetrics: toOverviewMetricEntries(slots),
+			groupId,
+			lifecycleId,
 		});
+	}
+	catch (error) {
+		return toMetricNameError(error as Error);
+	}
+
+	addAlert({
+		alertType: Alert.Types.Success,
+		message: Liferay.Language.get('the-overview-metrics-were-updated'),
+	});
+
+	return metrics;
+};
