@@ -8,8 +8,8 @@ package com.liferay.commerce.shop.by.diagram.web.internal.info.item.renderer;
 import com.liferay.commerce.product.content.info.item.renderer.CPContentInfoItemRenderer;
 import com.liferay.commerce.shop.by.diagram.constants.CSDiagramWebKeys;
 import com.liferay.commerce.shop.by.diagram.helper.CSDiagramCPTypeHelper;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.servlet.ServletContext;
@@ -59,16 +59,13 @@ public class DiagramCPContentInfoItemRenderer
 		httpServletRequest.setAttribute(
 			CSDiagramWebKeys.CS_DIAGRAM_CP_TYPE_HELPER, _csDiagramCPTypeHelper);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/info/item/renderer/diagram_card/page.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/info/item/renderer/diagram_card/page.jsp", _servletContext);
 	}
 
 	@Reference
 	private CSDiagramCPTypeHelper _csDiagramCPTypeHelper;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

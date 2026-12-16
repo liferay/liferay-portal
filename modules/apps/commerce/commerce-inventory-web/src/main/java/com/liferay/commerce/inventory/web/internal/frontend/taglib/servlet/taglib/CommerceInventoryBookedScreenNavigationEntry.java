@@ -9,11 +9,11 @@ import com.liferay.commerce.inventory.constants.CommerceInventoryActionKeys;
 import com.liferay.commerce.inventory.model.CommerceInventoryReplenishmentItem;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -53,7 +53,7 @@ public class CommerceInventoryBookedScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse, "/details/booked.jsp");
 	}
 
@@ -62,8 +62,5 @@ public class CommerceInventoryBookedScreenNavigationEntry
 	)
 	private ModelResourcePermission<CommerceInventoryWarehouse>
 		_commerceInventoryWarehouseModelResourcePermission;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

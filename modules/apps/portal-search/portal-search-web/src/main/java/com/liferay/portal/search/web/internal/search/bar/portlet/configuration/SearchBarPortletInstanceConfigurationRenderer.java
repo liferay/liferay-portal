@@ -7,10 +7,10 @@ package com.liferay.portal.search.web.internal.search.bar.portlet.configuration;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.configuration.admin.display.ConfigurationFormRenderer;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -116,9 +116,9 @@ public class SearchBarPortletInstanceConfigurationRenderer
 			SearchBarPortletInstanceConfigurationDisplayContext.class.getName(),
 			searchBarPortletInstanceConfigurationDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/search/bar/portlet_instance_configuration.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/search/bar/portlet_instance_configuration.jsp", _servletContext);
 	}
 
 	private <T> T _getConfiguration(
@@ -148,9 +148,6 @@ public class SearchBarPortletInstanceConfigurationRenderer
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

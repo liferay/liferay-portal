@@ -14,8 +14,8 @@ import com.liferay.commerce.shipping.engine.fixed.web.internal.ByWeightCommerceS
 import com.liferay.commerce.shipping.engine.fixed.web.internal.FixedCommerceShippingEngine;
 import com.liferay.commerce.shipping.engine.fixed.web.internal.display.context.CommerceShippingFixedOptionsDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -87,9 +87,9 @@ public class CommerceShippingMethodFixedOptionsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceShippingFixedOptionsDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/shipping_options.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/shipping_options.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -104,9 +104,6 @@ public class CommerceShippingMethodFixedOptionsScreenNavigationEntry
 
 	@Reference
 	private CommerceShippingMethodService _commerceShippingMethodService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

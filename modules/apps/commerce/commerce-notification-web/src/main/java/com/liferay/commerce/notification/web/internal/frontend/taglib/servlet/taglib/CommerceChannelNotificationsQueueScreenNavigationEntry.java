@@ -10,8 +10,8 @@ import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -57,16 +57,13 @@ public class CommerceChannelNotificationsQueueScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceNotificationQueueEntriesDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/view.jsp",
+			_servletContext);
 	}
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.notification.web)"

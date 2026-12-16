@@ -7,7 +7,7 @@ package com.liferay.commerce.order.rule.web.internal.entry.type;
 
 import com.liferay.commerce.order.rule.constants.COREntryConstants;
 import com.liferay.commerce.order.rule.entry.type.COREntryTypeJSPContributor;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,13 +32,10 @@ public class MinimumAmountCOREntryTypeJSPContributor
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/cor_entry/type/minimum_amount.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/cor_entry/type/minimum_amount.jsp", _servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.order.rule.web)"

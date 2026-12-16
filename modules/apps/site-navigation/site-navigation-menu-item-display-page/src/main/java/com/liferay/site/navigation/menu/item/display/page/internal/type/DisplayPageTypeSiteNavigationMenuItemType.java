@@ -39,6 +39,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -557,9 +558,9 @@ public class DisplayPageTypeSiteNavigationMenuItemType
 				_infoItemServiceRegistry, _itemSelector,
 				siteNavigationMenuItem));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_display_page_type.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/edit_display_page_type.jsp", _servletContext);
 	}
 
 	private boolean _hasAssetDisplayPage(

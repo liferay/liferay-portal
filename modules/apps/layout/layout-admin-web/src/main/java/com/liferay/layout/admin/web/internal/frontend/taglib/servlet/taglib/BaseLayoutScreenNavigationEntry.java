@@ -10,13 +10,13 @@ import com.liferay.frontend.taglib.form.navigator.FormNavigatorCategoryProvider;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntryProvider;
 import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorConstants;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -86,7 +86,7 @@ public abstract class BaseLayoutScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse, getJspPath());
 	}
 
@@ -97,9 +97,6 @@ public abstract class BaseLayoutScreenNavigationEntry
 
 	@Reference
 	protected FormNavigatorEntryProvider formNavigatorEntryProvider;
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 	@Reference
 	protected Language language;

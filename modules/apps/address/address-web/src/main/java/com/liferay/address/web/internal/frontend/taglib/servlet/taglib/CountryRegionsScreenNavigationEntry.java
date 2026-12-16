@@ -6,9 +6,9 @@
 package com.liferay.address.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,13 +45,10 @@ public class CountryRegionsScreenNavigationEntry
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/country/regions.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/country/regions.jsp",
+			_servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(target = "(osgi.web.symbolicname=com.liferay.address.web)")
 	private ServletContext _servletContext;

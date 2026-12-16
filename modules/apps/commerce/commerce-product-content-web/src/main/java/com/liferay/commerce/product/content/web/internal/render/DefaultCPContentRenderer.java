@@ -14,8 +14,8 @@ import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
 import com.liferay.commerce.product.type.virtual.constants.VirtualCPTypeConstants;
 import com.liferay.commerce.product.type.virtual.constants.VirtualCPTypeWebKeys;
 import com.liferay.commerce.product.type.virtual.helper.VirtualCPTypeHelper;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.servlet.ServletContext;
@@ -71,16 +71,13 @@ public class DefaultCPContentRenderer implements CPContentRenderer {
 		httpServletRequest.setAttribute(
 			VirtualCPTypeWebKeys.VIRTUAL_CP_TYPE_HELPER, _virtualCPTypeHelper);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/product_detail/render/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/product_detail/render/view.jsp", _servletContext);
 	}
 
 	@Reference
 	private GroupedCPTypeHelper _groupedCPTypeHelper;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

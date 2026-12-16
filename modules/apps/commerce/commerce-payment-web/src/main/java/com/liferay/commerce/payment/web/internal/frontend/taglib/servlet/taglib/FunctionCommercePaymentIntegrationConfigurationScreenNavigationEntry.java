@@ -14,9 +14,9 @@ import com.liferay.commerce.payment.web.internal.constants.FunctionCommercePayme
 import com.liferay.commerce.payment.web.internal.display.context.FunctionCommercePaymentIntegrationConfigurationDisplayContext;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -116,9 +116,9 @@ public class
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			functionCommercePaymentIntegrationConfigurationDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/commerce_payment_integration/configuration.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/commerce_payment_integration/configuration.jsp", _servletContext);
 	}
 
 	@Reference
@@ -131,9 +131,6 @@ public class
 	@Reference
 	private CommercePaymentMethodGroupRelService
 		_commercePaymentMethodGroupRelService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

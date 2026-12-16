@@ -9,8 +9,8 @@ import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.constants.CPContentWebKeys;
 import com.liferay.commerce.product.content.helper.CPContentHelper;
 import com.liferay.commerce.product.content.render.list.CPContentListRenderer;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.servlet.ServletContext;
@@ -64,16 +64,13 @@ public class ProductPublisherCPContentListRenderer
 		httpServletRequest.setAttribute(
 			CPContentWebKeys.CP_CONTENT_HELPER, _cpContentHelper);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/product_publisher/render/list/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/product_publisher/render/list/view.jsp", _servletContext);
 	}
 
 	@Reference
 	private CPContentHelper _cpContentHelper;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

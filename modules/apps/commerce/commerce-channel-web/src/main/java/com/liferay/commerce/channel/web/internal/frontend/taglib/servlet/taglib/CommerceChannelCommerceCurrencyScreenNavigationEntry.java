@@ -10,8 +10,8 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +46,7 @@ public class CommerceChannelCommerceCurrencyScreenNavigationEntry
 				_commerceChannelRelService, _commerceChannelService,
 				httpServletRequest));
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_channel/currencies.jsp");
 	}
@@ -62,8 +62,5 @@ public class CommerceChannelCommerceCurrencyScreenNavigationEntry
 
 	@Reference
 	private CommerceChannelService _commerceChannelService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

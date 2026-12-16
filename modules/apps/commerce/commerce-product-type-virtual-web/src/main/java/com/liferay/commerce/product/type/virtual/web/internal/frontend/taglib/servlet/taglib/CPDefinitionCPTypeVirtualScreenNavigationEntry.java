@@ -13,10 +13,10 @@ import com.liferay.commerce.product.type.virtual.web.internal.display.context.CP
 import com.liferay.commerce.product.type.virtual.web.internal.portlet.action.helper.CPDefinitionVirtualSettingActionHelper;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.journal.service.JournalArticleService;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -67,9 +67,9 @@ public class CPDefinitionCPTypeVirtualScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			cpDefinitionVirtualSettingDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_cp_definition_virtual_setting.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/edit_cp_definition_virtual_setting.jsp", _servletContext);
 	}
 
 	@Reference
@@ -90,9 +90,6 @@ public class CPDefinitionCPTypeVirtualScreenNavigationEntry
 
 	@Reference
 	private JournalArticleService _journalArticleService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.type.virtual.web)"

@@ -23,10 +23,10 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.commerce.util.CommerceOrderItemQuantityFormatter;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -80,9 +80,10 @@ public class CommerceCheckoutOrderSummaryMultishippingScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			orderSummaryCheckoutStepDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/checkout_step/view_order_summary_multishipping.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/checkout_step/view_order_summary_multishipping.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -126,9 +127,6 @@ public class CommerceCheckoutOrderSummaryMultishippingScreenNavigationEntry
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private PercentageFormatter _percentageFormatter;

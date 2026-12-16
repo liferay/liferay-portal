@@ -19,9 +19,9 @@ import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.commerce.service.CommerceAvailabilityEstimateService;
 import com.liferay.commerce.stock.activity.CommerceLowStockActivityRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -69,7 +69,7 @@ public class CPConfigurationListQualifiersScreenNavigationEntry
 				_cpMeasurementUnitLocalService, _cpTaxCategoryLocalService,
 				httpServletRequest, _portal));
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/configuration_list/qualifiers.jsp");
 	}
@@ -114,9 +114,6 @@ public class CPConfigurationListQualifiersScreenNavigationEntry
 
 	@Reference
 	private CPTaxCategoryLocalService _cpTaxCategoryLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

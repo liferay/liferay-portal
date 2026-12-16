@@ -14,9 +14,9 @@ import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -75,9 +75,9 @@ public class CommerceTaxMethodAvalaraRateRelsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceTaxAvalaraRelsDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/avalara_tax_rates.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/avalara_tax_rates.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -97,9 +97,6 @@ public class CommerceTaxMethodAvalaraRateRelsScreenNavigationEntry
 
 	@Reference
 	private CPTaxCategoryService _cpTaxCategoryService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private PercentageFormatter _percentageFormatter;

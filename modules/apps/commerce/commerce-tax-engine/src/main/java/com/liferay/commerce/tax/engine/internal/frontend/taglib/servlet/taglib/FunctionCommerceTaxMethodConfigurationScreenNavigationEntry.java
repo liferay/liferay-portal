@@ -12,10 +12,10 @@ import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodLocalService;
 import com.liferay.commerce.util.CommerceTaxEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
@@ -95,9 +95,9 @@ public class FunctionCommerceTaxMethodConfigurationScreenNavigationEntry
 					typeSettingsUnicodeProperties);
 			}
 
-			_jspRenderer.renderJSP(
-				_servletContext, httpServletRequest, httpServletResponse,
-				"/configuration.jsp");
+			RequestDispatcherUtil.include(
+				httpServletRequest, httpServletResponse, "/configuration.jsp",
+				_servletContext);
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -112,9 +112,6 @@ public class FunctionCommerceTaxMethodConfigurationScreenNavigationEntry
 
 	@Reference
 	private CommerceTaxMethodLocalService _commerceTaxMethodLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.tax.engine)"

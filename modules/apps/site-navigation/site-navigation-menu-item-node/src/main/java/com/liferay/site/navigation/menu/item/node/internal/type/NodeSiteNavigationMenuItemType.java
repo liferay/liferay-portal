@@ -5,9 +5,9 @@
 
 package com.liferay.site.navigation.menu.item.node.internal.type;
 
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
@@ -83,9 +83,9 @@ public class NodeSiteNavigationMenuItemType
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_node.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/edit_node.jsp",
+			_servletContext);
 	}
 
 	@Override
@@ -99,13 +99,10 @@ public class NodeSiteNavigationMenuItemType
 			SiteNavigationWebKeys.SITE_NAVIGATION_MENU_ITEM,
 			siteNavigationMenuItem);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_node.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/edit_node.jsp",
+			_servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

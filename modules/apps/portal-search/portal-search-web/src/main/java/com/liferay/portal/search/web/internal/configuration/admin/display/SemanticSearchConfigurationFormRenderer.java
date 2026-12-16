@@ -7,12 +7,12 @@ package com.liferay.portal.search.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.configuration.admin.display.ConfigurationFormRenderer;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CamelCaseUtil;
@@ -127,9 +127,9 @@ public class SemanticSearchConfigurationFormRenderer
 			SemanticSearchCompanyConfigurationDisplayContext.class.getName(),
 			semanticSearchCompanyConfigurationDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/semantic_search/configuration.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/semantic_search/configuration.jsp", _servletContext);
 	}
 
 	private List<String> _getAvailableEmbeddingVectorDimensions() {
@@ -272,9 +272,6 @@ public class SemanticSearchConfigurationFormRenderer
 
 		return sortedValues;
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

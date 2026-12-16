@@ -12,8 +12,8 @@ import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedO
 import com.liferay.commerce.shipping.web.internal.display.context.CommerceShippingMethodsDisplayContext;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.service.CountryService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -55,9 +55,9 @@ public class CommerceChannelShippingRestrictionsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceShippingMethodsDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/commerce_shipping_method/restrictions.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/commerce_shipping_method/restrictions.jsp", _servletContext);
 	}
 
 	@Reference
@@ -75,9 +75,6 @@ public class CommerceChannelShippingRestrictionsScreenNavigationEntry
 
 	@Reference
 	private CountryService _countryService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.shipping.web)"

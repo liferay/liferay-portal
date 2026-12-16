@@ -9,8 +9,8 @@ import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.DispatchLogService;
 import com.liferay.dispatch.web.internal.display.context.DispatchLogDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -60,15 +60,12 @@ public class DispatchLogScreenNavigationEntry
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, dispatchLogDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/trigger/dispatch_trigger_logs.jsp");
 	}
 
 	@Reference
 	private DispatchLogService _dispatchLogService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

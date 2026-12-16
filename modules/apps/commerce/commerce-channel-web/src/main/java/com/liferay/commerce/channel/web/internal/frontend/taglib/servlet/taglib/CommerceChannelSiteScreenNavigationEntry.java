@@ -15,13 +15,13 @@ import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 
@@ -71,7 +71,7 @@ public class CommerceChannelSiteScreenNavigationEntry
 			"site.jsp-portletDisplayContext",
 			siteCommerceChannelTypeDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_channel/site.jsp");
 	}
@@ -109,9 +109,6 @@ public class CommerceChannelSiteScreenNavigationEntry
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

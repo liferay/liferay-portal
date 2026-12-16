@@ -6,8 +6,8 @@
 package com.liferay.commerce.product.content.web.internal.info.item.renderer;
 
 import com.liferay.commerce.product.content.info.item.renderer.CPContentInfoItemRenderer;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.servlet.ServletContext;
@@ -54,13 +54,10 @@ public class VirtualCPContentInfoItemRenderer
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/info/item/renderer/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/info/item/renderer/view.jsp", _servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

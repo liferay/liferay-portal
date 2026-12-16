@@ -19,8 +19,8 @@ import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelQualifi
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -108,7 +108,7 @@ public class PaymentMethodCommerceCheckoutStep
 			CommerceCheckoutWebKeys.COMMERCE_CHECKOUT_STEP_DISPLAY_CONTEXT,
 			paymentMethodCheckoutStepDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/checkout_step/payment_method.jsp");
 	}
@@ -183,8 +183,5 @@ public class PaymentMethodCommerceCheckoutStep
 
 	@Reference
 	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

@@ -9,10 +9,10 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.commerce.product.service.CPAttachmentFileEntryService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -66,9 +66,9 @@ public class CategoryCPAttachmentScreenNavigationEntry
 		httpServletRequest.setAttribute(
 			"cpAttachmentFileEntryService", cpAttachmentFileEntryService);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/images.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/images.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -79,9 +79,6 @@ public class CategoryCPAttachmentScreenNavigationEntry
 
 	@Reference
 	private AssetCategoryService _assetCategoryService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.asset.categories.web)"

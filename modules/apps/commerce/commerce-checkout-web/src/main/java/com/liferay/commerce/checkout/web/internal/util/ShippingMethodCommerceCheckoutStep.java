@@ -22,7 +22,6 @@ import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedO
 import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -31,6 +30,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.transaction.Propagation;
@@ -145,7 +145,7 @@ public class ShippingMethodCommerceCheckoutStep
 				_commerceCheckoutStepHttpHelper.getOrderDetailURL(
 					httpServletRequest, commerceOrder));
 
-			_jspRenderer.renderJSP(
+			RequestDispatcherUtil.include(
 				httpServletRequest, httpServletResponse, "/error.jsp");
 		}
 		else {
@@ -153,7 +153,7 @@ public class ShippingMethodCommerceCheckoutStep
 				CommerceCheckoutWebKeys.COMMERCE_CHECKOUT_STEP_DISPLAY_CONTEXT,
 				shippingMethodCheckoutStepDisplayContext);
 
-			_jspRenderer.renderJSP(
+			RequestDispatcherUtil.include(
 				httpServletRequest, httpServletResponse,
 				"/checkout_step/shipping_method.jsp");
 		}
@@ -410,8 +410,5 @@ public class ShippingMethodCommerceCheckoutStep
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

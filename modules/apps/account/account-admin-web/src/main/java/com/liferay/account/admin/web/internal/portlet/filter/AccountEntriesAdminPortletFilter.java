@@ -9,9 +9,9 @@ import com.liferay.account.admin.web.internal.constants.AccountScreenNavigationE
 import com.liferay.account.constants.AccountPortletKeys;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountRoleLocalService;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -134,9 +134,10 @@ public class AccountEntriesAdminPortletFilter
 				return;
 			}
 
-			_jspRenderer.renderJSP(
-				_servletContext, _portal.getHttpServletRequest(renderRequest),
-				_portal.getHttpServletResponse(renderResponse), mvcPath);
+			RequestDispatcherUtil.include(
+				_portal.getHttpServletRequest(renderRequest),
+				_portal.getHttpServletResponse(renderResponse), mvcPath,
+				_servletContext);
 
 			return;
 		}
@@ -171,9 +172,6 @@ public class AccountEntriesAdminPortletFilter
 
 	@Reference
 	private AccountRoleLocalService _accountRoleLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

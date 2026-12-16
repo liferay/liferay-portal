@@ -12,7 +12,6 @@ import com.liferay.commerce.product.url.CPFriendlyURL;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
@@ -25,6 +24,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -152,9 +152,9 @@ public class CategoryCPFriendlyURLScreenNavigationEntry
 		httpServletRequest.setAttribute(
 			CPAssetCategoriesWebKeys.URL_TITLE, urlTitle);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/friendly_url.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/friendly_url.jsp",
+			_servletContext);
 	}
 
 	private String _getGroupFriendlyURL(ThemeDisplay themeDisplay)
@@ -195,9 +195,6 @@ public class CategoryCPFriendlyURLScreenNavigationEntry
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private LayoutDisplayPageProviderRegistry

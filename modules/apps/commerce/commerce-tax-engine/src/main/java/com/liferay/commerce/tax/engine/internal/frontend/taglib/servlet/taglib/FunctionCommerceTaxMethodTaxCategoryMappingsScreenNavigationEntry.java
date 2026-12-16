@@ -16,9 +16,9 @@ import com.liferay.commerce.tax.service.CommerceTaxCategoryMappingService;
 import com.liferay.commerce.tax.service.CommerceTaxMethodService;
 import com.liferay.commerce.util.CommerceTaxEngineRegistry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -80,9 +80,9 @@ public class FunctionCommerceTaxMethodTaxCategoryMappingsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commerceTaxFixedRatesDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/tax_category_mappings.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/tax_category_mappings.jsp", _servletContext);
 	}
 
 	@Reference
@@ -106,9 +106,6 @@ public class FunctionCommerceTaxMethodTaxCategoryMappingsScreenNavigationEntry
 
 	@Reference
 	private CPTaxCategoryService _cpTaxCategoryService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.tax.engine)"

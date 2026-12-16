@@ -13,10 +13,10 @@ import com.liferay.commerce.pricing.web.internal.display.context.CPInstanceComme
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -70,10 +70,11 @@ public class CPInstancePriceListsScreenNavigationEntry
 			_log.error(exception);
 		}
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
 			"/commerce_price_lists/cp_instance" +
-				"/cp_instance_commerce_price_lists.jsp");
+				"/cp_instance_commerce_price_lists.jsp",
+			_servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -93,9 +94,6 @@ public class CPInstancePriceListsScreenNavigationEntry
 
 	@Reference
 	private CommercePriceListService _commercePriceListService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.pricing.web)"

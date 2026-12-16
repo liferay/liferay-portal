@@ -13,11 +13,11 @@ import com.liferay.commerce.order.web.internal.display.context.CommerceOrderEdit
 import com.liferay.commerce.service.CommerceOrderAttachmentLocalService;
 import com.liferay.digital.signature.manager.DSRequestManager;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -67,7 +67,7 @@ public class CommerceOrderAttachmentsScreenNavigationEntry
 			CommerceOrderAttachmentsDisplayContext.class.getName(),
 			commerceOrderAttachmentsDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_order/attachments.jsp");
 	}
@@ -96,9 +96,6 @@ public class CommerceOrderAttachmentsScreenNavigationEntry
 
 	@Reference
 	private DSRequestManager _dsRequestManager;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

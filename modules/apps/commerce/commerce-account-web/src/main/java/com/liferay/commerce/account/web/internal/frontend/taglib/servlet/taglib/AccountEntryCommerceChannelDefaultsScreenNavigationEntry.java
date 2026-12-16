@@ -17,7 +17,6 @@ import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.service.CommerceShippingOptionAccountEntryRelService;
 import com.liferay.commerce.shipping.engine.fixed.service.CommerceShippingFixedOptionService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -27,6 +26,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.UserService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.ServletContext;
@@ -108,9 +108,9 @@ public class AccountEntryCommerceChannelDefaultsScreenNavigationEntry
 			_log.error(portalException);
 		}
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/account_entry/commerce_channel_defaults.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/account_entry/commerce_channel_defaults.jsp", _servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -144,9 +144,6 @@ public class AccountEntryCommerceChannelDefaultsScreenNavigationEntry
 	@Reference
 	private CommerceShippingOptionAccountEntryRelService
 		_commerceShippingOptionAccountEntryRelService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

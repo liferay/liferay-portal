@@ -12,9 +12,9 @@ import com.liferay.commerce.punchout.service.PunchOutReturnService;
 import com.liferay.commerce.punchout.web.internal.helper.PunchOutSessionHelper;
 import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -105,9 +105,9 @@ public class PunchOutCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 				commerceOrder, punchOutReturnURL);
 
 		if (Validator.isBlank(punchOutRedirectURL)) {
-			_jspRenderer.renderJSP(
-				_servletContext, httpServletRequest, httpServletResponse,
-				"/checkout_step/punch_out_error.jsp");
+			RequestDispatcherUtil.include(
+				httpServletRequest, httpServletResponse,
+				"/checkout_step/punch_out_error.jsp", _servletContext);
 
 			return;
 		}
@@ -125,9 +125,9 @@ public class PunchOutCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 			PunchOutConstants.PUNCH_OUT_REDIRECT_URL_ATTRIBUTE_NAME,
 			punchOutRedirectURL);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/checkout_step/punch_out.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/checkout_step/punch_out.jsp", _servletContext);
 	}
 
 	@Override
@@ -140,9 +140,6 @@ public class PunchOutCommerceCheckoutStep extends BaseCommerceCheckoutStep {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PunchOutCommerceCheckoutStep.class);
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

@@ -8,7 +8,7 @@ package com.liferay.commerce.product.subscription.type.web.internal;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.subscription.type.web.internal.display.context.WeeklyCPSubscriptionTypeDisplayContext;
 import com.liferay.commerce.product.util.CPSubscriptionTypeJSPContributor;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -51,13 +51,10 @@ public class WeeklyCPSubscriptionTypeJSPContributor
 			"view.jsp-weeklyCPSubscriptionTypeDisplayContext",
 			weeklyCPSubscriptionTypeDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/weekly/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/weekly/view.jsp",
+			_servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.subscription.type.web)"

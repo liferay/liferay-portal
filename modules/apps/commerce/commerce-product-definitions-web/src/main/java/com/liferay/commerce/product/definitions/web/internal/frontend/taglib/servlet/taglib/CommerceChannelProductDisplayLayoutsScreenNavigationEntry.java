@@ -12,7 +12,6 @@ import com.liferay.commerce.product.portlet.action.ActionHelper;
 import com.liferay.commerce.product.service.CPDisplayLayoutService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -24,6 +23,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -84,9 +84,9 @@ public class CommerceChannelProductDisplayLayoutsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			cpDefinitionDisplayLayoutDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/display_layout/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/display_layout/view.jsp",
+			_servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -106,9 +106,6 @@ public class CommerceChannelProductDisplayLayoutsScreenNavigationEntry
 
 	@Reference
 	private ItemSelector _itemSelector;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

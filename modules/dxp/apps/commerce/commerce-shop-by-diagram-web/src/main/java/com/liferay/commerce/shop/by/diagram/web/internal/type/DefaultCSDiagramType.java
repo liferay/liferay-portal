@@ -22,12 +22,12 @@ import com.liferay.commerce.shop.by.diagram.type.CSDiagramType;
 import com.liferay.commerce.shop.by.diagram.web.internal.constants.CSDiagramFDSNames;
 import com.liferay.commerce.shop.by.diagram.web.internal.util.CSDiagramSettingUtil;
 import com.liferay.document.library.helper.DLURLHelper;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -88,9 +88,9 @@ public class DefaultCSDiagramType implements CSDiagramType {
 			CSDiagramWebKeys.CS_DIAGRAM_CP_TYPE_PROPS,
 			_getProps(csDiagramSetting, httpServletRequest));
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/diagram_type/default.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/diagram_type/default.jsp", _servletContext);
 	}
 
 	@Activate
@@ -225,9 +225,6 @@ public class DefaultCSDiagramType implements CSDiagramType {
 
 	@Reference
 	private DLURLHelper _dlURLHelper;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

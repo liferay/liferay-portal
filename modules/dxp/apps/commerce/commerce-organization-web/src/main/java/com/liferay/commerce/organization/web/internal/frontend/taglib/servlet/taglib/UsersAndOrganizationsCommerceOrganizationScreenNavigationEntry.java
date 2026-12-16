@@ -8,7 +8,6 @@ package com.liferay.commerce.organization.web.internal.frontend.taglib.servlet.t
 import com.liferay.commerce.organization.constants.CommerceOrganizationScreenNavigationEntryConstants;
 import com.liferay.commerce.organization.web.internal.display.context.CommerceOrganizationDisplayContext;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
@@ -18,6 +17,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.OrganizationService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
@@ -84,9 +84,9 @@ public class UsersAndOrganizationsCommerceOrganizationScreenNavigationEntry
 			_log.error(portalException);
 		}
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/view.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/view.jsp",
+			_servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -94,9 +94,6 @@ public class UsersAndOrganizationsCommerceOrganizationScreenNavigationEntry
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

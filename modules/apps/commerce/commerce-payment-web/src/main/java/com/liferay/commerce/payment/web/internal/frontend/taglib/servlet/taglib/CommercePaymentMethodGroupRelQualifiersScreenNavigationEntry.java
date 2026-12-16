@@ -14,13 +14,13 @@ import com.liferay.commerce.payment.web.internal.display.context.CommercePayment
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -91,7 +91,7 @@ public class CommercePaymentMethodGroupRelQualifiersScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commercePaymentMethodGroupRelQualifiersDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/commerce_payment_method/qualifiers.jsp");
 	}
@@ -122,8 +122,5 @@ public class CommercePaymentMethodGroupRelQualifiersScreenNavigationEntry
 
 	@Reference
 	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 }

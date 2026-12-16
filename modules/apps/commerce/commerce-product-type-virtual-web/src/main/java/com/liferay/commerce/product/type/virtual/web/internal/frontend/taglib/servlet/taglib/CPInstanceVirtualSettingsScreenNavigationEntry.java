@@ -14,13 +14,13 @@ import com.liferay.commerce.product.type.virtual.web.internal.display.context.CP
 import com.liferay.commerce.product.type.virtual.web.internal.portlet.action.helper.CPDefinitionVirtualSettingActionHelper;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.journal.service.JournalArticleService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -82,9 +82,9 @@ public class CPInstanceVirtualSettingsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			cpDefinitionVirtualSettingDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_cp_instance_virtual_setting.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/edit_cp_instance_virtual_setting.jsp", _servletContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -108,9 +108,6 @@ public class CPInstanceVirtualSettingsScreenNavigationEntry
 
 	@Reference
 	private JournalArticleService _journalArticleService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.product.type.virtual.web)"

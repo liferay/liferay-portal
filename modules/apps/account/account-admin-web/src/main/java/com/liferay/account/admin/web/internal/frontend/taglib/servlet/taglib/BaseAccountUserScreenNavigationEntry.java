@@ -8,7 +8,6 @@ package com.liferay.account.admin.web.internal.frontend.taglib.servlet.taglib;
 import com.liferay.account.admin.web.internal.constants.AccountScreenNavigationEntryConstants;
 import com.liferay.account.admin.web.internal.constants.AccountWebKeys;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -16,6 +15,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 import com.liferay.portal.kernel.servlet.DynamicServletRequest;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.AggregateResourceBundle;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -92,9 +92,9 @@ public abstract class BaseAccountUserScreenNavigationEntry
 		dynamicServletRequest.appendParameter(
 			"redirect", portal.getCurrentURL(httpServletRequest));
 
-		jspRenderer.renderJSP(
-			servletContext, dynamicServletRequest, httpServletResponse,
-			"/edit_user_navigation.jsp");
+		RequestDispatcherUtil.include(
+			dynamicServletRequest, httpServletResponse,
+			"/edit_user_navigation.jsp", servletContext);
 	}
 
 	protected ResourceBundle getResourceBundle(Locale locale) {
@@ -112,9 +112,6 @@ public abstract class BaseAccountUserScreenNavigationEntry
 	protected boolean isShowTitle() {
 		return true;
 	}
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 	@Reference
 	protected Portal portal;

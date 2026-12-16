@@ -6,10 +6,10 @@
 package com.liferay.users.admin.web.internal.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.UserConstants;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.users.admin.constants.UserScreenNavigationEntryConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,13 +58,10 @@ public class UsersAndOrganizationsOrganizationsScreenNavigationEntry
 			"view.jsp-usersListView",
 			UserConstants.LIST_VIEW_FLAT_ORGANIZATIONS);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/view_flat_organizations.jsp");
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

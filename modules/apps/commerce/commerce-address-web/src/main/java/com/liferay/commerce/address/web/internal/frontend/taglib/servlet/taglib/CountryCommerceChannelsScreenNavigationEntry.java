@@ -9,13 +9,13 @@ import com.liferay.commerce.address.web.internal.display.context.CountryCommerce
 import com.liferay.commerce.product.service.CommerceChannelRelService;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.service.permission.CountryPermissionUtil;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -65,9 +65,9 @@ public class CountryCommerceChannelsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			countryCommerceChannelDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/country/channels.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/country/channels.jsp",
+			_servletContext);
 	}
 
 	@Reference
@@ -78,9 +78,6 @@ public class CountryCommerceChannelsScreenNavigationEntry
 
 	@Reference
 	private CountryService _countryService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.address.web)"

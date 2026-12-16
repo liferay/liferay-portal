@@ -13,7 +13,7 @@ import com.liferay.commerce.service.CommerceOrderPaymentLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.util.BaseCommerceCheckoutStep;
 import com.liferay.commerce.util.CommerceCheckoutStep;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.ActionRequest;
@@ -79,7 +79,7 @@ public class OrderConfirmationCommerceCheckoutStep
 			CommerceCheckoutWebKeys.COMMERCE_CHECKOUT_STEP_DISPLAY_CONTEXT,
 			orderConfirmationCheckoutStepDisplayContext);
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/checkout_step/order_confirmation.jsp");
 	}
@@ -103,9 +103,6 @@ public class OrderConfirmationCommerceCheckoutStep
 
 	@Reference
 	private CommerceOrderService _commerceOrderService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Portal _portal;

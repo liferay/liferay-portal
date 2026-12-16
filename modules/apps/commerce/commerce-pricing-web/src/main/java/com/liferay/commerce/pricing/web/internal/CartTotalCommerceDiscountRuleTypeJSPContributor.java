@@ -10,7 +10,7 @@ import com.liferay.commerce.discount.constants.CommerceDiscountRuleConstants;
 import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeJSPContributor;
 import com.liferay.commerce.discount.service.CommerceDiscountRuleService;
 import com.liferay.commerce.pricing.web.internal.display.context.CartTotalCommerceDiscountRuleDisplayContext;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,9 +46,9 @@ public class CartTotalCommerceDiscountRuleTypeJSPContributor
 			"view.jsp-cartTotalCommerceDiscountRuleDisplayContext",
 			cartTotalCommerceDiscountRuleDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/commerce_discounts/rule/type/cart_total.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/commerce_discounts/rule/type/cart_total.jsp", _servletContext);
 	}
 
 	@Reference
@@ -56,9 +56,6 @@ public class CartTotalCommerceDiscountRuleTypeJSPContributor
 
 	@Reference
 	private CommerceDiscountRuleService _commerceDiscountRuleService;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.pricing.web)"

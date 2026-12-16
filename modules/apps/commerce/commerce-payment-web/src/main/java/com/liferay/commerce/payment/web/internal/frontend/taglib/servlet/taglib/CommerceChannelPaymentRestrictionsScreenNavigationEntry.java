@@ -12,7 +12,7 @@ import com.liferay.commerce.payment.web.internal.display.context.CommercePayment
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.ServletContext;
@@ -53,9 +53,9 @@ public class CommerceChannelPaymentRestrictionsScreenNavigationEntry
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			commercePaymentMethodGroupRelsDisplayContext);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/commerce_payment_method/restrictions.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse,
+			"/commerce_payment_method/restrictions.jsp", _servletContext);
 	}
 
 	@Reference
@@ -71,9 +71,6 @@ public class CommerceChannelPaymentRestrictionsScreenNavigationEntry
 
 	@Reference
 	private CommercePaymentMethodRegistry _commercePaymentMethodRegistry;
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.commerce.payment.web)"

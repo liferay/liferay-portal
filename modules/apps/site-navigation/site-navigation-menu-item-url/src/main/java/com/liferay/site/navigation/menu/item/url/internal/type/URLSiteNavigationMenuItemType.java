@@ -5,10 +5,10 @@
 
 package com.liferay.site.navigation.menu.item.url.internal.type;
 
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -121,9 +121,9 @@ public class URLSiteNavigationMenuItemType
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_url.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/edit_url.jsp",
+			_servletContext);
 	}
 
 	@Override
@@ -137,13 +137,10 @@ public class URLSiteNavigationMenuItemType
 			SiteNavigationWebKeys.SITE_NAVIGATION_MENU_ITEM,
 			siteNavigationMenuItem);
 
-		_jspRenderer.renderJSP(
-			_servletContext, httpServletRequest, httpServletResponse,
-			"/edit_url.jsp");
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, "/edit_url.jsp",
+			_servletContext);
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;

@@ -9,15 +9,13 @@ import com.liferay.account.admin.web.internal.constants.AccountWebKeys;
 import com.liferay.account.admin.web.internal.display.AccountEntryDisplayFactoryUtil;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Albert Lee
@@ -43,11 +41,8 @@ public abstract class BaseAccountEntryScreenNavigationEntry
 			AccountEntryDisplayFactoryUtil.create(
 				accountEntryId, httpServletRequest));
 
-		jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse, getJspPath());
 	}
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 }

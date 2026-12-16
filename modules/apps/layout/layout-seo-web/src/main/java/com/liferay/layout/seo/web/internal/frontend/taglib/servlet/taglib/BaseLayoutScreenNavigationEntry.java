@@ -8,7 +8,6 @@ package com.liferay.layout.seo.web.internal.frontend.taglib.servlet.taglib;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.layout.admin.constants.LayoutScreenNavigationEntryConstants;
@@ -25,6 +24,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -106,9 +106,9 @@ public abstract class BaseLayoutScreenNavigationEntry
 					(RenderResponse)httpServletRequest.getAttribute(
 						JavaConstants.JAKARTA_PORTLET_RESPONSE))));
 
-		jspRenderer.renderJSP(
-			servletContext, httpServletRequest, httpServletResponse,
-			getJspPath());
+		RequestDispatcherUtil.include(
+			httpServletRequest, httpServletResponse, getJspPath(),
+			servletContext);
 	}
 
 	protected abstract String getJspPath();
@@ -124,9 +124,6 @@ public abstract class BaseLayoutScreenNavigationEntry
 
 	@Reference
 	protected ItemSelector itemSelector;
-
-	@Reference
-	protected JSPRenderer jspRenderer;
 
 	@Reference
 	protected LayoutLocalService layoutLocalService;

@@ -7,8 +7,8 @@ package com.liferay.commerce.product.content.web.internal.render.list;
 
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.content.render.list.CPContentListRenderer;
-import com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,13 +53,10 @@ public class CompareProductsMiniCPContentListRenderer
 			HttpServletResponse httpServletResponse)
 		throws Exception {
 
-		_jspRenderer.renderJSP(
+		RequestDispatcherUtil.include(
 			httpServletRequest, httpServletResponse,
 			"/compare_products_mini/render/view.jsp");
 	}
-
-	@Reference
-	private JSPRenderer _jspRenderer;
 
 	@Reference
 	private Language _language;
