@@ -6,13 +6,17 @@
 package com.liferay.organizations.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
+import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
@@ -21,6 +25,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.OrganizationService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
@@ -176,6 +181,36 @@ public class OrganizationServiceTest {
 			Assert.assertTrue(
 				_userLocalService.hasOrganizationUser(
 					organization.getOrganizationId(), user2.getUserId()));
+
+			User user3 = _organizationService.addOrganizationUserByEmailAddress(
+				RandomTestUtil.randomString() + "@liferay.com",
+				organization.getOrganizationId(),
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), user1.getUserId()));
+
+			AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+				User.class.getName(), user3.getUserId());
+
+			Assert.assertEquals(
+				organizationAdminUser.getUserId(), assetEntry.getUserId());
+
+			Contact contact = user3.getContact();
+
+			Assert.assertEquals(
+				organizationAdminUser.getUserId(), contact.getUserId());
+
+			Role role = _roleLocalService.getRole(
+				user3.getCompanyId(), RoleConstants.OWNER);
+
+			ResourcePermission resourcePermission =
+				_resourcePermissionLocalService.fetchResourcePermission(
+					user3.getCompanyId(), User.class.getName(),
+					ResourceConstants.SCOPE_INDIVIDUAL,
+					String.valueOf(user3.getUserId()), role.getRoleId());
+
+			Assert.assertEquals(
+				organizationAdminUser.getUserId(),
+				resourcePermission.getOwnerId());
 		}
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
@@ -649,6 +684,9 @@ public class OrganizationServiceTest {
 	}
 
 	@Inject
+	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Inject
 	private GroupLocalService _groupLocalService;
 
 	@Inject
@@ -659,6 +697,9 @@ public class OrganizationServiceTest {
 
 	@DeleteAfterTestRun
 	private final List<Organization> _organizations = new ArrayList<>();
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
 
 	@Inject
 	private RoleLocalService _roleLocalService;
