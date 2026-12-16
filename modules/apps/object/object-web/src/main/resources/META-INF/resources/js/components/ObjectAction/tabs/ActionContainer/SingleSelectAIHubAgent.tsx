@@ -4,6 +4,7 @@
  */
 
 import {Option, Text} from '@clayui/core';
+import ClayLabel from '@clayui/label';
 import {SingleSelect} from '@liferay/object-js-components-web';
 import React, {useMemo} from 'react';
 
@@ -20,6 +21,7 @@ interface SingleSelectAIHubAgentProps {
 type AIHubAgentOption = {
 	description?: string;
 	label: string;
+	system?: boolean;
 	value: string;
 };
 
@@ -35,9 +37,10 @@ export function SingleSelectAIHubAgent({
 	const aiHubAgentOptions = useMemo(
 		() =>
 			aiHubAgentDefinitions.map(
-				({description, externalReferenceCode, title}) => ({
+				({description, externalReferenceCode, system, title}) => ({
 					description,
 					label: title,
+					system,
 					value: externalReferenceCode,
 				})
 			),
@@ -97,6 +100,22 @@ export function SingleSelectAIHubAgent({
 						<Text aria-hidden color="secondary" size={2}>
 							{item.description}
 						</Text>
+
+						{item.system ? (
+							<ClayLabel
+								className="align-self-start mt-1"
+								displayType="info"
+							>
+								{Liferay.Language.get('provided-by-liferay')}
+							</ClayLabel>
+						) : (
+							<ClayLabel
+								className="align-self-start mt-1"
+								displayType="secondary"
+							>
+								{Liferay.Language.get('custom')}
+							</ClayLabel>
+						)}
 					</div>
 				</Option>
 			)}
