@@ -86,7 +86,7 @@ public class SaveStepMVCActionCommand extends BaseMVCActionCommand {
 
 			throw new PrincipalException(
 				"Commerce checkout step " + checkoutStepName +
-					" is not active");
+					" is inactive");
 		}
 
 		commerceCheckoutStep.processAction(actionRequest, actionResponse);
