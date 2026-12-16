@@ -1,5 +1,5 @@
-<svg fill="none" height="150" viewBox="0 0 200 150" width="200" xmlns="http://www.w3.org/2000/svg">
-	<rect fill="white" height="150" width="200" />
+<svg fill="none" height="300" viewBox="-50 -36.5 300 225" width="400" xmlns="http://www.w3.org/2000/svg">
+	<rect fill="white" height="225" width="300" x="-50" y="-36.5" />
 	<g filter="url(#filter0_d_49_7088)">
 		<rect fill="#B3CDFF" height="66" rx="4" width="108" x="46" y="33" />
 		<rect height="69" rx="5.5" stroke="#0B5FFF" stroke-opacity="0.4" stroke-width="3" width="111" x="44.5" y="31.5" />
