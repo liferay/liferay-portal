@@ -6,6 +6,7 @@
 {{- end }}
 {{- range $dataPlane := $dataPlanes }}
 {{- $doclibBucketName := printf "%s-dl-%s" $baseName $dataPlane }}
+{{- $isActiveDataPlane := eq $dataPlane $activeDataPlane }}
 {{- if $isCMKKeyReady }}
 ---
 apiVersion: storage.gcp.m.upbound.io/v1beta1
@@ -26,13 +27,13 @@ spec:
         {{- end }}
         forceDestroy: true
         labels:
-            {{- merge (dict "active" (eq $dataPlane $activeDataPlane | toString)) $backupTargetLabels $xr.spec.storage.tags | toYaml | nindent 12 }}
+            {{- merge (dict "active" ($isActiveDataPlane | toString)) $backupTargetLabels $xr.spec.storage.tags | toYaml | nindent 12 }}
         location: {{ $region }}
         storageClass: STANDARD
         uniformBucketLevelAccess: true
         versioning:
             enabled: true
-    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $dataManagementPolicies ((list "*") | toJson) }}
+    managementPolicies: {{ $isActiveDataPlane | ternary $dataManagementPolicies ((list "*") | toJson) }}
 {{- end }}
 {{- if $gsaMember }}
 ---
@@ -53,7 +54,7 @@ spec:
         member: {{ $gsaMember }}
         role: roles/storage.admin
 {{- end }}
-{{- if and (eq $dataPlane $activeDataPlane) $isDoclibReady }}
+{{- if and $isActiveDataPlane $isDoclibReady }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
