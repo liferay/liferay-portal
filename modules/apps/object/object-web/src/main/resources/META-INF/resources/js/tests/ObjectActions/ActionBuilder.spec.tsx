@@ -101,6 +101,31 @@ describe('The ActionBuilder component should', () => {
 		expect(screen.getByLabelText('url', {exact: false})).toBeDisabled();
 	});
 
+	it('display the AI Hub agent inputs without the field management and input method column', () => {
+		renderActionBuilder({
+			companyAdmin: false,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [
+						{
+							businessType: 'Text',
+							inputAsValue: false,
+							label: {en_US: 'text'},
+							name: 'text',
+							value: 'Hello',
+						},
+					],
+				},
+			},
+		});
+
+		expect(screen.getByText('agent-input')).toBeInTheDocument();
+		expect(screen.queryByText('add-fields')).not.toBeInTheDocument();
+		expect(screen.queryByText('input-method')).not.toBeInTheDocument();
+	});
+
 	it('display the enable condition checkbox for the onAfterLogin trigger', () => {
 		renderActionBuilder({
 			companyAdmin: false,
@@ -133,5 +158,30 @@ describe('The ActionBuilder component should', () => {
 		).toBeEnabled();
 		expect(screen.getByLabelText('hosts-allowed')).toHaveValue('127.0.0.1');
 		expect(screen.getByLabelText('hosts-allowed')).toBeEnabled();
+	});
+
+	it('warn when a required AI Hub agent input is empty', () => {
+		renderActionBuilder({
+			companyAdmin: false,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [
+						{
+							businessType: 'Text',
+							inputAsValue: false,
+							label: {en_US: 'text'},
+							name: 'text',
+							value: '',
+						},
+					],
+				},
+			},
+		});
+
+		expect(
+			screen.getByText('required-agent-inputs-must-be-filled')
+		).toBeInTheDocument();
 	});
 });
