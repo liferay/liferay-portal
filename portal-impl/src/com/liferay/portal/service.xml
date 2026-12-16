@@ -161,7 +161,7 @@
 		<column name="indexNameCurrent" type="String" />
 		<column name="indexNameNext" type="String" />
 		<column name="industry" type="String" />
-		<column name="key" type="String" />
+		<column name="key" to-string-masked="true" type="String" />
 		<column name="legalId" type="String" />
 		<column name="legalName" type="String" />
 		<column name="legalType" type="String" />
@@ -1363,7 +1363,7 @@
 
 		<!-- Other fields -->
 
-		<column name="password" type="String" />
+		<column name="password" to-string-masked="true" type="String" />
 
 		<!-- Order -->
 
@@ -1902,7 +1902,7 @@
 		<!-- Other fields -->
 
 		<column name="expirationDate" type="Date" />
-		<column name="value" type="String" />
+		<column name="value" to-string-masked="true" type="String" />
 
 		<!-- Finder methods -->
 
@@ -2373,7 +2373,7 @@
 
 		<column name="classNameId" type="long" />
 		<column name="classPK" type="long" />
-		<column name="key" type="String" />
+		<column name="key" to-string-masked="true" type="String" />
 		<column name="type" type="int" />
 		<column name="emailAddress" type="String" />
 		<column name="extraInfo" type="String" />
@@ -2427,13 +2427,13 @@
 		<!-- Other fields -->
 
 		<column name="contactId" type="long" />
-		<column json-enabled="false" name="password" type="String" />
+		<column json-enabled="false" name="password" to-string-masked="true" type="String" />
 		<column json-enabled="false" name="passwordEncrypted" type="boolean" />
 		<column json-enabled="false" name="passwordReset" type="boolean" />
 		<column json-enabled="false" name="passwordModifiedDate" type="Date" />
-		<column json-enabled="false" name="digest" type="String" />
+		<column json-enabled="false" name="digest" to-string-masked="true" type="String" />
 		<column name="reminderQueryQuestion" type="String" />
-		<column name="reminderQueryAnswer" type="String" />
+		<column name="reminderQueryAnswer" to-string-masked="true" type="String" />
 		<column name="graceLoginCount" type="int" />
 		<column name="screenName" type="String" />
 		<column name="emailAddress" type="String" />
