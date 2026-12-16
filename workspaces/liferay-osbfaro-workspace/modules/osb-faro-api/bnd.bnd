@@ -4,6 +4,7 @@ Bundle-Version: 1.0.0
 Export-Package:\
 	com.liferay.osb.faro.constants,\
 	com.liferay.osb.faro.exception,\
+	com.liferay.osb.faro.helper,\
 	com.liferay.osb.faro.model,\
 	com.liferay.osb.faro.service,\
 	com.liferay.osb.faro.service.persistence,\
