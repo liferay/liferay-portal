@@ -185,6 +185,7 @@ interface ObjectAction {
 }
 
 interface ObjectActionParameters {
+	agentDefinitionExternalReferenceCode?: string;
 	lineCount?: number;
 	notificationTemplateExternalReferenceCode?: string;
 	notificationTemplateId?: number;

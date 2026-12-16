@@ -1,0 +1,105 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import {Option, Text} from '@clayui/core';
+import {SingleSelect} from '@liferay/object-js-components-web';
+import React, {useMemo} from 'react';
+
+import {defaultLanguageId} from '../../../../utils/constants';
+import {ActionError} from '../../ObjectActionContainer';
+
+interface SingleSelectAIHubAgentProps {
+	aiHubAgentDefinitions: AIHubAgentDefinition[];
+	errors: ActionError;
+	setValues: (values: Partial<ObjectAction>) => void;
+	values: Partial<ObjectAction>;
+}
+
+type AIHubAgentOption = {
+	description?: string;
+	label: string;
+	value: string;
+};
+
+export function SingleSelectAIHubAgent({
+	aiHubAgentDefinitions,
+	errors,
+	setValues,
+	values,
+}: SingleSelectAIHubAgentProps) {
+	const agentDefinitionExternalReferenceCode =
+		values.parameters?.agentDefinitionExternalReferenceCode;
+
+	const aiHubAgentOptions = useMemo(
+		() =>
+			aiHubAgentDefinitions.map(
+				({description, externalReferenceCode, title}) => ({
+					description,
+					label: title,
+					value: externalReferenceCode,
+				})
+			),
+		[aiHubAgentDefinitions]
+	);
+
+	return (
+		<SingleSelect<AIHubAgentOption>
+			disabled={values.system || !aiHubAgentOptions.length}
+			error={errors.agentDefinitionExternalReferenceCode}
+			items={aiHubAgentOptions}
+			onSelectionChange={(value) => {
+				if (value === agentDefinitionExternalReferenceCode) {
+					return;
+				}
+
+				const aiHubAgentDefinition = aiHubAgentDefinitions.find(
+					({externalReferenceCode}) => externalReferenceCode === value
+				);
+
+				if (!aiHubAgentDefinition) {
+					return;
+				}
+
+				setValues({
+					parameters: {
+						...values.parameters,
+						agentDefinitionExternalReferenceCode:
+							aiHubAgentDefinition.externalReferenceCode,
+						predefinedValues: (
+							aiHubAgentDefinition.inputVariables ?? []
+						).map(({name}) => ({
+							businessType: 'Text',
+							inputAsValue: false,
+							label: {[defaultLanguageId]: name},
+							name,
+							value: '',
+						})),
+					},
+				});
+			}}
+			placeholder={
+				aiHubAgentOptions.length
+					? Liferay.Language.get('choose-an-agent')
+					: Liferay.Language.get('no-agents-were-found')
+			}
+			required
+			selectedKey={agentDefinitionExternalReferenceCode}
+		>
+			{(item) => (
+				<Option key={item.value} textValue={item.label}>
+					<div className="lfr-objects__object-action-builder-when-option">
+						<Text size={3} weight="semi-bold">
+							{item.label}
+						</Text>
+
+						<Text aria-hidden color="secondary" size={2}>
+							{item.description}
+						</Text>
+					</div>
+				</Option>
+			)}
+		</SingleSelect>
+	);
+}
