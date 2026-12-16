@@ -191,7 +191,6 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
-import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.sites.kernel.util.Sites;
 
@@ -514,7 +513,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			"LPD-77576", "LPD-77852", "LPD-78667", "LPD-79415", "LPD-80061",
 			"LPD-81793", "LPD-83094", "LPD-97454", "LPD-97551", "LPD-101044",
 			"LPD-101791", "LPD-103694", "LPD-110626", "LPD-113027",
-			"LPD-114784", "LPD-116351", "LPD-119896"
+			"LPD-114784", "LPD-116351"
 		}
 	)
 	public void testPutSiteSitePage() throws Exception {
@@ -5788,7 +5787,6 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			PageSpecificationsTestUtil::getPageSetPageSpecifications,
 			SitePage.Type.PAGE_SET_PAGE);
 		_testPutSiteSitePageWithPageSpecificationsWithCustomFields();
-		_testPutSiteSitePageWithPageSpecificationsWithDraftExternalReferenceCodeMismatch();
 		_testPutSiteSitePageWithPageSpecificationsWithWidgetPageSpecification(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 		_testPutSiteSitePageWithPageSpecificationsWithWidgetPageSpecification(
@@ -6031,84 +6029,6 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		Assert.assertEquals(
 			"true", layout.getTypeSettingsProperty(Sites.LAYOUT_UPDATEABLE));
-	}
-
-	private void _testPutSiteSitePageWithPageSpecificationsWithDraftExternalReferenceCodeMismatch()
-		throws Exception {
-
-		SitePage sitePage = _getRandomSitePage(SitePage.Type.CONTENT_PAGE);
-
-		ContentPageSpecification draftContentPageSpecification =
-			PageSpecificationsTestUtil.getContentPageSpecification(
-				null, testGroup.getGroupId(),
-				PageSpecification.Status.APPROVED);
-
-		ContentPageSpecification publishedContentPageSpecification =
-			PageSpecificationsTestUtil.getContentPageSpecification(
-				draftContentPageSpecification.getExternalReferenceCode(),
-				testGroup.getGroupId(), PageSpecification.Status.APPROVED);
-
-		publishedContentPageSpecification.setExternalReferenceCode(
-			sitePage.getExternalReferenceCode());
-
-		sitePage.setPageSpecifications(
-			() -> new PageSpecification[] {
-				publishedContentPageSpecification, draftContentPageSpecification
-			});
-
-		sitePageResource.putSiteSitePage(
-			testGroup.getExternalReferenceCode(),
-			sitePage.getExternalReferenceCode(), false, sitePage);
-
-		Layout layout = _layoutLocalService.getLayoutByExternalReferenceCode(
-			sitePage.getExternalReferenceCode(), testGroup.getGroupId());
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		draftLayout.setExternalReferenceCode(RandomTestUtil.randomString());
-
-		draftLayout = _layoutLocalService.updateLayout(draftLayout);
-
-		SegmentsExperience defaultSegmentsExperience =
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperience(
-				draftLayout.getPlid());
-
-		String defaultSegmentsExperienceExternalReferenceCode =
-			defaultSegmentsExperience.getExternalReferenceCode();
-
-		defaultSegmentsExperience.setExternalReferenceCode(
-			RandomTestUtil.randomString());
-
-		_segmentsExperienceLocalService.updateSegmentsExperience(
-			defaultSegmentsExperience);
-
-		_assertPutSiteSitePageProblemException(
-			"The draft page specification's external reference code does not " +
-				"match the expected value",
-			sitePage);
-
-		try (SafeCloseable safeCloseable =
-				_setExportImportThreadLocalWithSafeCloseable(
-					"_layoutImportInProcess", true)) {
-
-			sitePageResource.putSiteSitePage(
-				testGroup.getExternalReferenceCode(),
-				sitePage.getExternalReferenceCode(), false, sitePage);
-		}
-
-		draftLayout = _layoutLocalService.getLayout(draftLayout.getPlid());
-
-		Assert.assertEquals(
-			draftContentPageSpecification.getExternalReferenceCode(),
-			draftLayout.getExternalReferenceCode());
-
-		defaultSegmentsExperience =
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperience(
-				draftLayout.getPlid());
-
-		Assert.assertEquals(
-			defaultSegmentsExperienceExternalReferenceCode,
-			defaultSegmentsExperience.getExternalReferenceCode());
 	}
 
 	private void
