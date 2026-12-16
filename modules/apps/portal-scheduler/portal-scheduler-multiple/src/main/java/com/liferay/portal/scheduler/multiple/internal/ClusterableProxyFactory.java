@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.ProxyUtil;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import java.util.Map;
@@ -43,32 +44,38 @@ public class ClusterableProxyFactory {
 		public Object invoke(Object proxy, Method method, Object[] arguments)
 			throws Throwable {
 
-			if (!ClusterInvokeThreadLocal.isEnabled()) {
-				return method.invoke(_targetObject, arguments);
-			}
-
-			Clusterable clusterable = _getClusterable(
-				method, _targetObject.getClass());
-
-			if (clusterable == _NULL_CLUSTERABLE) {
-				return method.invoke(_targetObject, arguments);
-			}
-
-			if (clusterable.onMaster()) {
-				if (ClusterMasterExecutorUtil.isMaster()) {
+			try {
+				if (!ClusterInvokeThreadLocal.isEnabled()) {
 					return method.invoke(_targetObject, arguments);
 				}
 
-				return ClusterableInvokerUtil.invokeOnMaster(
+				Clusterable clusterable = _getClusterable(
+					method, _targetObject.getClass());
+
+				if (clusterable == _NULL_CLUSTERABLE) {
+					return method.invoke(_targetObject, arguments);
+				}
+
+				if (clusterable.onMaster()) {
+					if (ClusterMasterExecutorUtil.isMaster()) {
+						return method.invoke(_targetObject, arguments);
+					}
+
+					return ClusterableInvokerUtil.invokeOnMaster(
+						clusterable.acceptor(), _targetObject, method,
+						arguments);
+				}
+
+				Object result = method.invoke(_targetObject, arguments);
+
+				ClusterableInvokerUtil.invokeOnCluster(
 					clusterable.acceptor(), _targetObject, method, arguments);
+
+				return result;
 			}
-
-			Object result = method.invoke(_targetObject, arguments);
-
-			ClusterableInvokerUtil.invokeOnCluster(
-				clusterable.acceptor(), _targetObject, method, arguments);
-
-			return result;
+			catch (InvocationTargetException invocationTargetException) {
+				throw invocationTargetException.getCause();
+			}
 		}
 
 		private ClusterableInvocationHandler(T targetObject) {
