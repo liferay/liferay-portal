@@ -10,6 +10,10 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.headless.admin.user.dto.v1_0.UserAccount;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Product;
 import com.liferay.list.type.entry.util.ListTypeEntryUtil;
@@ -19,12 +23,14 @@ import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.constants.ObjectRelationshipConstants;
+import com.liferay.object.field.builder.AttachmentObjectFieldBuilder;
 import com.liferay.object.field.builder.BooleanObjectFieldBuilder;
 import com.liferay.object.field.builder.DateObjectFieldBuilder;
 import com.liferay.object.field.builder.DecimalObjectFieldBuilder;
 import com.liferay.object.field.builder.MultiselectPicklistObjectFieldBuilder;
 import com.liferay.object.field.builder.PrecisionDecimalObjectFieldBuilder;
 import com.liferay.object.field.builder.TextObjectFieldBuilder;
+import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.field.setting.util.ObjectFieldSettingUtil;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
@@ -37,17 +43,34 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.DateUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -277,6 +300,7 @@ public class ObjectEntryExtensionProviderTest {
 	public void testSetAndGetExtendedProperties() throws Exception {
 		_testSetAndGetExtendedPropertiesWithCommerceProduct();
 		_testSetAndGetExtendedPropertiesWithUserAccount();
+		_testSetAndGetExtendedPropertiesWithUserAccountAttachment();
 	}
 
 	private void _assertPropertyDefinition(
@@ -318,6 +342,37 @@ public class ObjectEntryExtensionProviderTest {
 
 		Assert.assertEquals(
 			customFieldValue, extendedProperties.get(customFieldName));
+	}
+
+	private long _setAndGetAttachmentExtendedProperty(
+			FileEntry fileEntry, String objectFieldName, User user,
+			UserAccount userAccount)
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			_extensionProvider.setExtendedProperties(
+				TestPropsValues.getCompanyId(), user.getUserId(),
+				UserAccount.class.getName(), userAccount,
+				HashMapBuilder.<String, Serializable>put(
+					objectFieldName, fileEntry.getFileEntryId()
+				).put(
+					"date",
+					DateUtil.getDate(
+						RandomTestUtil.nextDate(), "yyyy-MM-dd",
+						LocaleUtil.getSiteDefault())
+				).put(
+					"precisionDecimal", RandomTestUtil.nextDouble()
+				).build());
+		}
+
+		Map<String, Serializable> extendedProperties =
+			_extensionProvider.getExtendedProperties(
+				TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
+				UserAccount.class.getName(), userAccount);
+
+		return GetterUtil.getLong(extendedProperties.get(objectFieldName));
 	}
 
 	private void _testGetExtendedPropertyDefinitionsWithObjectRelationship(
@@ -451,6 +506,146 @@ public class ObjectEntryExtensionProviderTest {
 			).build());
 	}
 
+	private void _testSetAndGetExtendedPropertiesWithUserAccountAttachment()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.fetchObjectDefinitionByClassName(
+				TestPropsValues.getCompanyId(), User.class.getName());
+
+		ObjectField objectField = ObjectFieldUtil.addCustomObjectField(
+			new AttachmentObjectFieldBuilder(
+			).userId(
+				TestPropsValues.getUserId()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"x" + RandomTestUtil.randomString()
+			).objectFieldSettings(
+				Arrays.asList(
+					new ObjectFieldSettingBuilder(
+					).name(
+						ObjectFieldSettingConstants.
+							NAME_ACCEPTED_FILE_EXTENSIONS
+					).value(
+						"txt"
+					).build(),
+					new ObjectFieldSettingBuilder(
+					).name(
+						ObjectFieldSettingConstants.NAME_FILE_SOURCE
+					).value(
+						ObjectFieldSettingConstants.
+							VALUE_USER_COMPUTER_TO_DOCS_AND_MEDIA
+					).build(),
+					new ObjectFieldSettingBuilder(
+					).name(
+						ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE
+					).value(
+						"100"
+					).build(),
+					new ObjectFieldSettingBuilder(
+					).name(
+						ObjectFieldSettingConstants.NAME_SHOW_FILES_IN_LIBRARY
+					).value(
+						StringPool.FALSE
+					).build())
+			).build());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId(), TestPropsValues.getUserId());
+
+		serviceContext.setAddGroupPermissions(false);
+		serviceContext.setAddGuestPermissions(false);
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			DLTestUtil.randomTextFileBytes(), null, null, null, serviceContext);
+
+		FileEntry copyFileEntry = null;
+
+		try {
+			UserAccount userAccount = new UserAccount() {
+				{
+					id = _user.getUserId();
+				}
+			};
+
+			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					"com.liferay.object.rest.internal.vulcan.extension.v1_0." +
+						"ObjectEntryExtensionProvider",
+					LoggerTestUtil.DEBUG)) {
+
+				Assert.assertEquals(
+					0,
+					_setAndGetAttachmentExtendedProperty(
+						fileEntry, objectField.getName(), _user, userAccount));
+
+				Role role = _roleLocalService.getRole(
+					TestPropsValues.getCompanyId(), RoleConstants.USER);
+
+				_resourcePermissionLocalService.setResourcePermissions(
+					TestPropsValues.getCompanyId(), DLFileEntry.class.getName(),
+					ResourceConstants.SCOPE_INDIVIDUAL,
+					String.valueOf(fileEntry.getFileEntryId()),
+					role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+				Assert.assertEquals(
+					0,
+					_setAndGetAttachmentExtendedProperty(
+						fileEntry, objectField.getName(), _user, userAccount));
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"User ", _user.getUserId(), " must have ",
+						ActionKeys.VIEW, " permission for ",
+						DLFileEntry.class.getName(), StringPool.SPACE,
+						fileEntry.getFileEntryId()),
+					logEntry.getMessage());
+
+				logEntry = logEntries.get(1);
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"User ", _user.getUserId(), " must have ",
+						ActionKeys.DOWNLOAD, " permission for ",
+						FileEntry.class.getName(), StringPool.SPACE,
+						fileEntry.getFileEntryId()),
+					logEntry.getMessage());
+
+				Assert.assertEquals(
+					logEntries.toString(), 2, logEntries.size());
+			}
+
+			copyFileEntry = _dlAppLocalService.getFileEntry(
+				_setAndGetAttachmentExtendedProperty(
+					fileEntry, objectField.getName(), TestPropsValues.getUser(),
+					userAccount));
+
+			Assert.assertEquals(
+				StringUtil.read(fileEntry.getContentStream()),
+				StringUtil.read(copyFileEntry.getContentStream()));
+		}
+		finally {
+			if (copyFileEntry != null) {
+				_dlAppLocalService.deleteFileEntry(
+					copyFileEntry.getFileEntryId());
+			}
+
+			_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+
+			_objectFieldLocalService.deleteObjectField(objectField);
+		}
+	}
+
 	private void _testSetExtendedProperties(
 			UserAccount userAccount, Map<String, Serializable> values)
 		throws Exception {
@@ -506,6 +701,9 @@ public class ObjectEntryExtensionProviderTest {
 
 	private static User _user;
 
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
+
 	@Inject(
 		filter = "component.name=com.liferay.object.rest.internal.vulcan.extension.v1_0.ObjectEntryExtensionProvider"
 	)
@@ -513,5 +711,11 @@ public class ObjectEntryExtensionProviderTest {
 
 	@Inject
 	private ObjectFieldLocalService _objectFieldLocalService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 }
