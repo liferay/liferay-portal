@@ -35,7 +35,7 @@ DDMTemplate ddmTemplate = editDDMTemplateDisplayContext.getDDMTemplate();
 	</c:if>
 
 	<c:if test="<%= (ddmTemplate == null) && !editDDMTemplateDisplayContext.autogenerateTemplateKey() %>">
-		<aui:input name="templateKey" />
+		<aui:input maxlength='<%= ModelHintsUtil.getMaxLength(DDMTemplate.class.getName(), "templateKey") %>' name="templateKey" type="text" />
 	</c:if>
 
 	<c:if test="<%= ddmTemplate != null %>">
