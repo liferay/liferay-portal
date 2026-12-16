@@ -118,6 +118,7 @@ public class AddContentItemCommentStrutsActionTest {
 	@Test
 	@TestInfo("LPD-119854")
 	public void testExecute() throws Exception {
+		_testExecuteDeletesNotificationOfDeletedContent();
 		_testExecuteDoesNotCreateAssetSubscription();
 		_testExecuteDoesNotDuplicateSubscription();
 		_testExecuteDoesNotNotifySubscriberWhoOptedOut();
@@ -348,6 +349,72 @@ public class AddContentItemCommentStrutsActionTest {
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(objectEntry.getObjectEntryId()), role.getRoleId(),
 			new String[0]);
+	}
+
+	private void _testExecuteDeletesNotificationOfDeletedContent()
+		throws Exception {
+
+		DepotEntry depotEntry = _addDepotEntry();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			depotEntry, RandomTestUtil.randomString());
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(
+			_groupLocalService.getGroup(
+				TestPropsValues.getCompanyId(), GroupConstants.CMS));
+
+		JSONObject rootJSONObject = _execute(
+			RandomTestUtil.randomString(), layout, objectEntry,
+			TestPropsValues.getUser());
+
+		long rootCommentId = _getRootCommentId(
+			rootJSONObject.getLong("commentId"));
+
+		User subscriber = UserTestUtil.addUser();
+
+		Role subscriberRole = _addViewRole(objectEntry, subscriber);
+
+		_subscriptionLocalService.addSubscription(
+			subscriber.getUserId(), layout.getGroupId(),
+			Comment.class.getName(), rootCommentId);
+
+		_execute(
+			RandomTestUtil.randomString(), layout, objectEntry,
+			TestPropsValues.getUser(), rootCommentId);
+
+		List<UserNotificationEvent> userNotificationEvents =
+			UserNotificationEventTestUtil.getUserNotificationEvents(
+				subscriber.getUserId());
+
+		UserNotificationEvent userNotificationEvent =
+			userNotificationEvents.get(0);
+
+		UserNotificationManagerUtil.interpret(
+			StringPool.BLANK, userNotificationEvent,
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertNotNull(
+			_userNotificationEventLocalService.fetchUserNotificationEvent(
+				userNotificationEvent.getUserNotificationEventId()));
+
+		_objectEntryLocalService.deleteObjectEntry(objectEntry);
+
+		UserNotificationManagerUtil.interpret(
+			StringPool.BLANK, userNotificationEvent,
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertNull(
+			_userNotificationEventLocalService.fetchUserNotificationEvent(
+				userNotificationEvent.getUserNotificationEventId()));
+
+		Assert.assertEquals(
+			userNotificationEvents.toString(), 1,
+			userNotificationEvents.size());
+
+		_depotEntryLocalService.deleteDepotEntry(depotEntry);
+		_layoutLocalService.deleteLayout(layout);
+		_roleLocalService.deleteRole(subscriberRole);
+		_userLocalService.deleteUser(subscriber);
 	}
 
 	private void _testExecuteDoesNotCreateAssetSubscription() throws Exception {
