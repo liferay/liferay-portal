@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -64,6 +65,16 @@ public class BaseModelUADDisplayTest {
 		_uadDisplay = new TestLayoutUADDisplay();
 
 		_uadDisplay.setSearchableFields("name", "keywords", "robots");
+	}
+
+	@Test
+	@TestInfo("LPD-121621")
+	public void testIsUserOwned() throws Exception {
+		Layout layout = _addLayout(_user.getUserId(), _group.getGroupId());
+
+		Assert.assertTrue(_uadDisplay.isUserOwned(layout, _user.getUserId()));
+		Assert.assertFalse(
+			_uadDisplay.isUserOwned(layout, TestPropsValues.getUserId()));
 	}
 
 	@Test
