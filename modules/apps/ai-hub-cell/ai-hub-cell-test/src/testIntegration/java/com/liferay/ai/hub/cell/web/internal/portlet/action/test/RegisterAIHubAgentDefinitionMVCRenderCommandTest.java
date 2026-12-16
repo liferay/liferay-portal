@@ -5,17 +5,21 @@
 
 package com.liferay.ai.hub.cell.web.internal.portlet.action.test;
 
+import com.liferay.ai.hub.cell.client.AIHubCellClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
@@ -51,6 +55,23 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommandTest {
 
 	@Test
 	public void testRender() throws Exception {
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					_mvcRenderCommand, "_aiHubCellClient",
+					ProxyUtil.newProxyInstance(
+						AIHubCellClient.class.getClassLoader(),
+						new Class<?>[] {AIHubCellClient.class},
+						(proxy, method, args) -> false))) {
+
+			AssertUtils.assertFailure(
+				PortletException.class,
+				"AI Hub agent definition registration is not available",
+				() -> _mvcRenderCommand.render(
+					_getMockLiferayPortletRenderRequest(
+						TestPropsValues.getUser()),
+					new MockLiferayPortletRenderResponse()));
+		}
+
 		try {
 			_mvcRenderCommand.render(
 				_getMockLiferayPortletRenderRequest(UserTestUtil.addUser()),
