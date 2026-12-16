@@ -78,6 +78,8 @@ export type {
 	IOrderableTableProps,
 } from './orderable_table/OrderableTable';
 
+export {default as PersonalMenuDropDown} from './personal_menu/PersonalMenuDropDown';
+
 export {default as CollaboratorService} from './share_modal_content/CollaboratorService';
 export type {
 	CollaboratorItem,
