@@ -51,10 +51,14 @@ spec:
                 object.spec.arguments.parameters.all(parameter,
                 parameter.all(field, field in ['name', 'value']) &&
                 has(parameter.name) &&
-                parameter.name in ['activation-code', 'liferay-environment-name'])))
-            message: >-
-                A Workflow that DXP submits may pass only the activation-code and
-                liferay-environment-name parameters, each as a name and a value.
+                (parameter.name == 'activation-code' ||
+                (parameter.name == 'liferay-environment-name' &&
+                has(parameter.value) &&
+                parameter.value == params.metadata.name)))))
+            messageExpression: >-
+                'A Workflow that DXP submits may pass only the activation-code parameter and ' +
+                'a liferay-environment-name of "' + params.metadata.name +
+                '", each as a name and a value.'
             reason: Forbidden
     variables:
         -   expression: "has(params.metadata.annotations) ? params.metadata.annotations : {}"
