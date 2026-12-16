@@ -46,6 +46,14 @@ export type TSite = {
 	templateType?: string;
 };
 
+export type TSitePage = {
+	externalReferenceCode?: string;
+	name_i18n: {[key: string]: string};
+	pageSettings?: {
+		priority?: number;
+	};
+};
+
 export class HeadlessAdminSiteApiHelper {
 	apiHelpers: ApiHelpers | DataApiHelpers;
 	basePath: string;
@@ -94,7 +102,7 @@ export class HeadlessAdminSiteApiHelper {
 	async getPages(
 		siteExternalReferenceCode: string,
 		queryString: string
-	): Promise<any> {
+	): Promise<{items: TSitePage[]}> {
 		return this.apiHelpers.get(
 			`${this.apiHelpers.baseUrl}${this.basePath}/sites/${siteExternalReferenceCode}/site-pages?${queryString}`
 		);

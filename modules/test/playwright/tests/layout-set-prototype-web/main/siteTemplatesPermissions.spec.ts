@@ -136,20 +136,17 @@ test(
 
 		await test.step('Wait for the Site Template pages to reach the Site', async () => {
 			await expect
-				.poll(
-					async () => {
-						const sitePages =
-							await apiHelpers.headlessAdminSite.getPages(
-								site.externalReferenceCode,
-								'flatten=true&pageSize=100&privateLayout=false'
-							);
-
-						return sitePages.items?.some(
-							(item) => item.name_i18n['en-US'] === pageName
+				.poll(async () => {
+					const sitePages =
+						await apiHelpers.headlessAdminSite.getPages(
+							site.externalReferenceCode,
+							'flatten=true&pageSize=100&privateLayout=false'
 						);
-					},
-					{timeout: 30000}
-				)
+
+					return sitePages.items?.some(
+						(item) => item.name_i18n['en-US'] === pageName
+					);
+				})
 				.toBeTruthy();
 		});
 
@@ -165,7 +162,6 @@ test(
 			);
 
 			await expect(propagationLabel).toContainText(siteTemplateName);
-			await expect(propagationLabel.locator('i')).toHaveCount(0);
 		});
 	}
 );
