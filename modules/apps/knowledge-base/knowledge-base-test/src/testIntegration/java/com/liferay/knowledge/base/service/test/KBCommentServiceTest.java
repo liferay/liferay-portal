@@ -102,11 +102,12 @@ public class KBCommentServiceTest {
 	@Test
 	@TestInfo("LPD-118958")
 	public void testGetKBComments() throws Exception {
+
+		// Knowledge base article from a different group
+
 		_group1 = GroupTestUtil.addGroup();
 
 		_user = UserTestUtil.addGroupAdminUser(_group1);
-
-		// KB article from a different group
 
 		_group2 = GroupTestUtil.addGroup();
 
@@ -117,7 +118,7 @@ public class KBCommentServiceTest {
 
 		_assertGetKBComments(kbComment, false);
 
-		// KB article from a different group with update permission
+		// Knowledge base article from a different group with update permission
 
 		Role role = _roleLocalService.getRole(
 			kbArticle.getCompanyId(), RoleConstants.USER);
@@ -130,7 +131,7 @@ public class KBCommentServiceTest {
 
 		_assertGetKBComments(kbComment, true);
 
-		// KB article from the same group
+		// Knowledge base article from the same group
 
 		kbArticle = KBTestUtil.addKBArticle(_group1.getGroupId());
 
