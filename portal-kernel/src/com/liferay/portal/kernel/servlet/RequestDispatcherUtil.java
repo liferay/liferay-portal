@@ -176,6 +176,16 @@ public class RequestDispatcherUtil {
 
 	public static void include(
 			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse, String path)
+		throws IOException {
+
+		include(
+			httpServletRequest, httpServletResponse, path,
+			ServletContextUtil.getServletContext(httpServletRequest));
+	}
+
+	public static void include(
+			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String path,
 			ServletContext servletContext)
 		throws IOException {
