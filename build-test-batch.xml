@@ -9738,7 +9738,7 @@ information. Make sure to commit in all format-javadoc results.
 		<run-modules-integration-test database.type="mysql" database.version="8.4" />
 	</target>
 
-	<target name="modules-integration-opensearch2-postgresql63">
+	<target name="modules-integration-opensearch2-postgresql163">
 		<run-modules-integration-test database.type="postgresql" database.version="16.3" />
 	</target>
 
