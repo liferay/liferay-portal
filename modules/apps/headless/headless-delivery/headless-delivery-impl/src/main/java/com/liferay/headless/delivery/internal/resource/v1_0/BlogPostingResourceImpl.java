@@ -33,6 +33,8 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -375,6 +377,10 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 			FileEntry fileEntry = _dlAppService.getFileEntry(
 				image.getImageId());
 
+			_fileEntryModelResourcePermission.check(
+				PermissionThreadLocal.getPermissionChecker(), fileEntry,
+				ActionKeys.DOWNLOAD);
+
 			return new ImageSelector(
 				FileUtil.getBytes(fileEntry.getContentStream()),
 				fileEntry.getFileName(), fileEntry.getMimeType(),
@@ -493,6 +499,12 @@ public class BlogPostingResourceImpl extends BaseBlogPostingResourceImpl {
 
 	@Reference
 	private ExpandoTableLocalService _expandoTableLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
