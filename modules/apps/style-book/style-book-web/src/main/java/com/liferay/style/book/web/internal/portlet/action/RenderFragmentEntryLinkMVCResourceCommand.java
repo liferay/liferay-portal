@@ -16,6 +16,7 @@ import com.liferay.fragment.renderer.FragmentRendererController;
 import com.liferay.fragment.renderer.FragmentRendererRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
+import com.liferay.fragment.service.FragmentEntryService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -134,7 +135,9 @@ public class RenderFragmentEntryLinkMVCResourceCommand
 		PortletResponseUtil.write(resourceResponse, content);
 	}
 
-	private FragmentEntry _getFragmentEntry(ResourceRequest resourceRequest) {
+	private FragmentEntry _getFragmentEntry(ResourceRequest resourceRequest)
+		throws Exception {
+
 		String fragmentEntryKey = ParamUtil.getString(
 			resourceRequest, "fragmentEntryKey");
 
@@ -150,13 +153,13 @@ public class RenderFragmentEntryLinkMVCResourceCommand
 				ParamUtil.getLong(resourceRequest, "groupId"),
 				fragmentEntryKey);
 
-		if (fragmentEntry == null) {
-			fragmentEntry =
-				_fragmentCollectionContributorRegistry.getFragmentEntry(
-					fragmentEntryKey);
+		if (fragmentEntry != null) {
+			return _fragmentEntryService.fetchFragmentEntry(
+				fragmentEntry.getFragmentEntryId());
 		}
 
-		return fragmentEntry;
+		return _fragmentCollectionContributorRegistry.getFragmentEntry(
+			fragmentEntryKey);
 	}
 
 	@Reference
@@ -168,6 +171,9 @@ public class RenderFragmentEntryLinkMVCResourceCommand
 
 	@Reference
 	private FragmentEntryLocalService _fragmentEntryLocalService;
+
+	@Reference
+	private FragmentEntryService _fragmentEntryService;
 
 	@Reference
 	private FragmentRendererController _fragmentRendererController;
