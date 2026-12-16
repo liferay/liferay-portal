@@ -178,8 +178,6 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 
 		subscriptionSender.setClassName(className);
 		subscriptionSender.setClassPK(classPK);
-		subscriptionSender.setContextAttribute(
-			"[$REPLIER_USER_NAME$]", user.getFullName());
 		subscriptionSender.setCurrentUserId(user.getUserId());
 		subscriptionSender.setEntryTitle(
 			objectEntry.getTitleValue(objectEntry.getDefaultLanguageId()));

@@ -8,6 +8,7 @@ package com.liferay.site.cms.site.initializer.internal.notifications;
 import com.liferay.object.constants.ObjectPortletKeys;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
@@ -17,6 +18,7 @@ import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.Portal;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -78,12 +80,6 @@ public class CommentReplyUserNotificationHandler
 		return _getMessage(userNotificationEvent, serviceContext);
 	}
 
-	private String _getEscapedValue(JSONObject contextJSONObject, String key) {
-		JSONObject valueJSONObject = contextJSONObject.getJSONObject(key);
-
-		return valueJSONObject.getString("escapedValue");
-	}
-
 	private String _getMessage(
 			UserNotificationEvent userNotificationEvent,
 			ServiceContext serviceContext)
@@ -92,12 +88,12 @@ public class CommentReplyUserNotificationHandler
 		JSONObject jsonObject = _jsonFactory.createJSONObject(
 			userNotificationEvent.getPayload());
 
-		JSONObject contextJSONObject = jsonObject.getJSONObject("context");
-
 		return _language.format(
 			serviceContext.getLocale(), "x-replied-to-your-comment-on-x",
 			new String[] {
-				_getEscapedValue(contextJSONObject, "[$REPLIER_USER_NAME$]"),
+				HtmlUtil.escape(
+					_portal.getUserName(
+						jsonObject.getLong("userId"), StringPool.BLANK)),
 				HtmlUtil.escape(jsonObject.getString("entryTitle"))
 			},
 			false);
@@ -111,6 +107,9 @@ public class CommentReplyUserNotificationHandler
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private UserNotificationEventLocalService
