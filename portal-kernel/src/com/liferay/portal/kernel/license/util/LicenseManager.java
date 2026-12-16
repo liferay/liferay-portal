@@ -5,7 +5,6 @@
 
 package com.liferay.portal.kernel.license.util;
 
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.license.LicenseInfo;
 
 import java.util.Date;
@@ -31,8 +30,6 @@ public interface LicenseManager {
 
 	public static final int STATE_PENDING = 7;
 
-	public void checkLicense(String productId);
-
 	public Date getAppExpirationDate(App app);
 
 	public LicenseInfo getLicenseInfo(String productId);
@@ -41,14 +38,10 @@ public interface LicenseManager {
 
 	public Map<String, String> getLicenseProperties(String productId);
 
-	public int getLicenseState(Map<String, String> licenseProperties);
-
 	public int getLicenseState(String productId);
 
 	public boolean isAppEnabled(App app);
 
 	public boolean isFreeTier();
-
-	public void registerLicense(JSONObject jsonObject) throws Exception;
 
 }

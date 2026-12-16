@@ -10,8 +10,6 @@ import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
 import com.liferay.portal.kernel.util.Time;
 
-import java.io.File;
-
 import java.util.Date;
 
 import org.junit.AfterClass;
@@ -49,7 +47,7 @@ public abstract class BaseAppModuleLicenseTestCase extends BaseLicenseTestCase {
 
 				long startTime = System.currentTimeMillis();
 
-				File binaryFile = deployAppLicense(app, startTime, Time.HOUR);
+				deployAppLicense(app, startTime, Time.HOUR);
 
 				assertLicensePropertiesExisted(getProductId(app));
 
@@ -58,15 +56,6 @@ public abstract class BaseAppModuleLicenseTestCase extends BaseLicenseTestCase {
 					getDateString(new Date(startTime + Time.HOUR)),
 					getDateString(
 						LicenseManagerUtil.getAppExpirationDate(app)));
-
-				binaryFile.delete();
-
-				checkLicense(getProductId(app));
-
-				assertLicensePropertiesNotExisted(getProductId(app));
-
-				Assert.assertFalse(LicenseManagerUtil.isAppEnabled(app));
-				Assert.assertNull(LicenseManagerUtil.getAppExpirationDate(app));
 			}
 		}
 	}

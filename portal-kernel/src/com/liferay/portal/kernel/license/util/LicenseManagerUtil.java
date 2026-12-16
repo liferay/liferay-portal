@@ -5,7 +5,6 @@
 
 package com.liferay.portal.kernel.license.util;
 
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.license.LicenseInfo;
 
 import java.util.Date;
@@ -21,10 +20,6 @@ public class LicenseManagerUtil {
 		if (isFreeTier()) {
 			throw new UnsupportedOperationException();
 		}
-	}
-
-	public static void checkLicense(String productId) {
-		_licenseManager.checkLicense(productId);
 	}
 
 	public static Date getAppExpirationDate(App app) {
@@ -47,10 +42,6 @@ public class LicenseManagerUtil {
 		return _licenseManager.getLicenseProperties(productId);
 	}
 
-	public static int getLicenseState(Map<String, String> licenseProperties) {
-		return _licenseManager.getLicenseState(licenseProperties);
-	}
-
 	public static int getLicenseState(String productId) {
 		return _licenseManager.getLicenseState(productId);
 	}
@@ -61,10 +52,6 @@ public class LicenseManagerUtil {
 
 	public static boolean isFreeTier() {
 		return _licenseManager.isFreeTier();
-	}
-
-	public static void registerLicense(JSONObject jsonObject) throws Exception {
-		_licenseManager.registerLicense(jsonObject);
 	}
 
 	public void setLicenseManager(LicenseManager licenseManager) {

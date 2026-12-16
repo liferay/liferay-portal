@@ -8,6 +8,7 @@ package com.liferay.portal.license.test;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
@@ -220,12 +221,6 @@ public abstract class BaseLicenseTestCase implements Serializable {
 			FileUtil.deltree(dir);
 		}
 
-		checkLicense(getPortalProductId());
-
-		for (App app : App.values()) {
-			checkLicense(getProductId(app));
-		}
-
 		resetLifecycleAction();
 
 		return () -> {
@@ -245,12 +240,6 @@ public abstract class BaseLicenseTestCase implements Serializable {
 			}
 
 			try {
-				checkLicense(getPortalProductId());
-
-				for (App app : App.values()) {
-					checkLicense(getProductId(app));
-				}
-
 				resetLifecycleAction();
 			}
 			catch (Exception exception) {
@@ -465,16 +454,6 @@ public abstract class BaseLicenseTestCase implements Serializable {
 			}
 
 			field.set(_lifecycleAction, 0L);
-		}
-	}
-
-	protected static void checkLicense(String productId) throws Exception {
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				_licensePackageName, LoggerTestUtil.ALL)) {
-
-			LicenseManagerUtil.checkLicense(productId);
-
-			_throwLogEntriesException(logCapture, null, LoggerTestUtil.ERROR);
 		}
 	}
 
@@ -740,7 +719,9 @@ public abstract class BaseLicenseTestCase implements Serializable {
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				_licensePackageName, LoggerTestUtil.ALL)) {
 
-			LicenseManagerUtil.registerLicense(
+			ReflectionTestUtil.invoke(
+				LicenseManagerUtil.getLicenseManager(), "registerLicense",
+				new Class<?>[] {JSONObject.class},
 				JSONUtil.put(
 					"licenseXML", "<?xml version=\"1.0\"?>" + licenseXML));
 

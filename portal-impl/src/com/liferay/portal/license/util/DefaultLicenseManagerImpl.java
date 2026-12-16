@@ -5,7 +5,6 @@
 
 package com.liferay.portal.license.util;
 
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.license.LicenseInfo;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManager;
@@ -18,10 +17,6 @@ import java.util.Map;
  * @author Amos Fong
  */
 public class DefaultLicenseManagerImpl implements LicenseManager {
-
-	@Override
-	public void checkLicense(String productId) {
-	}
 
 	@Override
 	public Date getAppExpirationDate(App app) {
@@ -44,11 +39,6 @@ public class DefaultLicenseManagerImpl implements LicenseManager {
 	}
 
 	@Override
-	public int getLicenseState(Map<String, String> licenseProperties) {
-		throw new UnsupportedOperationException();
-	}
-
-	@Override
 	public int getLicenseState(String productId) {
 		throw new UnsupportedOperationException();
 	}
@@ -61,10 +51,6 @@ public class DefaultLicenseManagerImpl implements LicenseManager {
 	@Override
 	public boolean isFreeTier() {
 		return false;
-	}
-
-	@Override
-	public void registerLicense(JSONObject jsonObject) {
 	}
 
 }

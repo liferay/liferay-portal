@@ -7,10 +7,7 @@ package com.liferay.portal.license.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
-import com.liferay.portal.kernel.util.Time;
 
-import org.junit.Assert;
 import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,45 +20,6 @@ public class DXPExpiredLicenseTest extends BaseExpiredLicenseTestCase {
 
 	public static void assume() {
 		Assume.assumeTrue(isReleaseBundle() && !isCMS());
-	}
-
-	@Test
-	public void testFreeAndEnterpriseExpired() throws Exception {
-		assertLicensePropertiesNotExisted(getPortalProductId());
-
-		assertPortalLicenseNotRegistered();
-
-		deployFreeTierPortalLicense(Time.HOUR);
-
-		assertLicensePropertiesExisted(getPortalProductId());
-
-		assertPortalLicenseRegistered();
-
-		Assert.assertTrue(LicenseManagerUtil.isFreeTier());
-
-		deployEnterprisePortalLicense(GRACE_PERIOD + VALIDITY_PERIOD);
-
-		assertLicensePropertiesExisted(getPortalProductId());
-
-		assertPortalLicenseRegistered();
-
-		Assert.assertFalse(LicenseManagerUtil.isFreeTier());
-
-		Thread.sleep(VALIDITY_PERIOD);
-
-		assertLicensePropertiesExisted(getPortalProductId());
-
-		assertPortalLicenseExpired();
-
-		resetLifecycleAction();
-
-		checkLicense(getPortalProductId());
-
-		assertLicensePropertiesExisted(getPortalProductId());
-
-		assertPortalLicenseRegistered();
-
-		Assert.assertTrue(LicenseManagerUtil.isFreeTier());
 	}
 
 	@Test

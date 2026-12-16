@@ -179,7 +179,7 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 		assertBundlesExisted(
 			_getDxpOnlyModuleSymbolicName(), _getEnterpriseAppSymbolicName());
 
-		File binaryFile = deployPortalLicenseUnsafeSupplier.get();
+		deployPortalLicenseUnsafeSupplier.get();
 
 		assertLicensePropertiesExisted(getPortalProductId());
 
@@ -195,19 +195,6 @@ public class DXPModuleLicenseTest extends BaseLicenseTestCase {
 				_getDxpOnlyModuleSymbolicName(),
 				_getEnterpriseAppSymbolicName());
 		}
-
-		binaryFile.delete();
-
-		checkLicense(getPortalProductId());
-
-		assertLicensePropertiesNotExisted(getPortalProductId());
-
-		resetLifecycleAction();
-
-		assertBundlesExisted(
-			_getDxpOnlyModuleSymbolicName(), _getEnterpriseAppSymbolicName());
-
-		assertPortalLicenseNotRegistered();
 	}
 
 	private static SafeCloseable _disableKeyValidatorSafeCloseable;
