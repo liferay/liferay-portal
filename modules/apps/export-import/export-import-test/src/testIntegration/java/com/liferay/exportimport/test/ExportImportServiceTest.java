@@ -11,9 +11,12 @@ import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfi
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalServiceUtil;
 import com.liferay.exportimport.kernel.service.ExportImportServiceUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -25,6 +28,7 @@ import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -32,6 +36,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -146,40 +151,46 @@ public class ExportImportServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118092")
-	public void testImportPortletInfoInBackground() throws Exception {
+	@TestInfo("LPD-119359")
+	public void testImportPortletInfo() throws Exception {
 		Group group = GroupTestUtil.addGroup();
-		Group otherGroup = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			GroupTestUtil.addGroup());
 
 		ExportImportConfiguration exportImportConfiguration =
-			_copyExportImportConfiguration(
-				_addExportImportConfiguration(
-					otherGroup,
-					ExportImportConfigurationSettingsMapFactoryUtil.
-						buildImportPortletSettingsMap(
-							TestPropsValues.getUser(), 0,
-							otherGroup.getGroupId(),
-							RandomTestUtil.randomString(), new HashMap<>()),
-					ExportImportConfigurationConstants.TYPE_IMPORT_PORTLET),
-				ExportImportConfigurationSettingsMapFactoryUtil.
-					buildImportPortletSettingsMap(
-						TestPropsValues.getUser(), 0, group.getGroupId(),
-						RandomTestUtil.randomString(), new HashMap<>()));
+			_addImportPortletExportImportConfiguration(group, layout.getPlid());
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				UserTestUtil.addGroupAdminUser(group))) {
 
 			Assert.assertThrows(
 				PrincipalException.class,
-				() -> ExportImportServiceUtil.importPortletInfoInBackground(
+				() -> ExportImportServiceUtil.importPortletInfo(
 					exportImportConfiguration,
 					FileUtil.createTempFile(new byte[0])));
 			Assert.assertThrows(
 				PrincipalException.class,
-				() -> ExportImportServiceUtil.importPortletInfoInBackground(
+				() -> ExportImportServiceUtil.importPortletInfo(
 					exportImportConfiguration,
 					new UnsyncByteArrayInputStream(new byte[0])));
 		}
+	}
+
+	@Test
+	@TestInfo({"LPD-118092", "LPD-119359"})
+	public void testImportPortletInfoInBackground() throws Exception {
+		_testImportPortletInfoInBackgroundWithOtherGroupConfiguration();
+		_testImportPortletInfoInBackgroundWithOtherGroupLayout();
+	}
+
+	@Test
+	@TestInfo("LPD-119359")
+	public void testValidateImportPortletInfo() throws Exception {
+		_testValidateImportPortletInfoWithControlPanelLayout();
+		_testValidateImportPortletInfoWithGroupLayout();
+		_testValidateImportPortletInfoWithOtherCompanyControlPanelLayout();
+		_testValidateImportPortletInfoWithOtherGroupLayout();
 	}
 
 	private ExportImportConfiguration _addExportImportConfiguration(
@@ -211,6 +222,19 @@ public class ExportImportServiceTest {
 				settingsMap,
 				ServiceContextTestUtil.getServiceContext(
 					_group.getGroupId(), user.getUserId()));
+	}
+
+	private ExportImportConfiguration
+			_addImportPortletExportImportConfiguration(Group group, long plid)
+		throws Exception {
+
+		return _addExportImportConfiguration(
+			group,
+			ExportImportConfigurationSettingsMapFactoryUtil.
+				buildImportPortletSettingsMap(
+					TestPropsValues.getUser(), plid, group.getGroupId(),
+					RandomTestUtil.randomString(), new HashMap<>()),
+			ExportImportConfigurationConstants.TYPE_IMPORT_PORTLET);
 	}
 
 	private User _addUserWithControlPanelPermission(String portletId)
@@ -307,6 +331,149 @@ public class ExportImportServiceTest {
 				PrincipalException.class,
 				() -> ExportImportServiceUtil.exportLayoutsAsFileInBackground(
 					exportImportConfiguration));
+		}
+	}
+
+	private void _testImportPortletInfoInBackgroundWithOtherGroupConfiguration()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+		Group otherGroup = GroupTestUtil.addGroup();
+
+		ExportImportConfiguration exportImportConfiguration =
+			_copyExportImportConfiguration(
+				_addExportImportConfiguration(
+					otherGroup,
+					ExportImportConfigurationSettingsMapFactoryUtil.
+						buildImportPortletSettingsMap(
+							TestPropsValues.getUser(), 0,
+							otherGroup.getGroupId(),
+							RandomTestUtil.randomString(), new HashMap<>()),
+					ExportImportConfigurationConstants.TYPE_IMPORT_PORTLET),
+				ExportImportConfigurationSettingsMapFactoryUtil.
+					buildImportPortletSettingsMap(
+						TestPropsValues.getUser(), 0, group.getGroupId(),
+						RandomTestUtil.randomString(), new HashMap<>()));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupAdminUser(group))) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importPortletInfoInBackground(
+					exportImportConfiguration,
+					FileUtil.createTempFile(new byte[0])));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importPortletInfoInBackground(
+					exportImportConfiguration,
+					new UnsyncByteArrayInputStream(new byte[0])));
+		}
+	}
+
+	private void _testImportPortletInfoInBackgroundWithOtherGroupLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			GroupTestUtil.addGroup());
+
+		ExportImportConfiguration exportImportConfiguration =
+			_addImportPortletExportImportConfiguration(group, layout.getPlid());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupAdminUser(group))) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importPortletInfoInBackground(
+					exportImportConfiguration,
+					FileUtil.createTempFile(new byte[0])));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.importPortletInfoInBackground(
+					exportImportConfiguration,
+					new UnsyncByteArrayInputStream(new byte[0])));
+		}
+	}
+
+	private void _testValidateImportPortletInfo(Group group, long plid)
+		throws Exception {
+
+		ExportImportConfiguration exportImportConfiguration =
+			_addImportPortletExportImportConfiguration(group, plid);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupAdminUser(group))) {
+
+			ExportImportServiceUtil.validateImportPortletInfo(
+				exportImportConfiguration,
+				FileUtil.createTempFile(new byte[0]));
+		}
+		catch (Exception exception) {
+			Assert.assertFalse(exception instanceof PrincipalException);
+		}
+	}
+
+	private void _testValidateImportPortletInfoWithControlPanelLayout()
+		throws Exception {
+
+		_testValidateImportPortletInfo(
+			GroupTestUtil.addGroup(),
+			PortalUtil.getControlPanelPlid(TestPropsValues.getCompanyId()));
+	}
+
+	private void _testValidateImportPortletInfoWithGroupLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(group);
+
+		_testValidateImportPortletInfo(group, layout.getPlid());
+	}
+
+	private void _testValidateImportPortletInfoWithOtherCompanyControlPanelLayout()
+		throws Exception {
+
+		Company company = CompanyTestUtil.addCompany();
+
+		_testValidateImportPortletInfoWithoutPermission(
+			GroupTestUtil.addGroup(),
+			PortalUtil.getControlPanelPlid(company.getCompanyId()));
+	}
+
+	private void _testValidateImportPortletInfoWithOtherGroupLayout()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			GroupTestUtil.addGroup());
+
+		_testValidateImportPortletInfoWithoutPermission(
+			GroupTestUtil.addGroup(), layout.getPlid());
+	}
+
+	private void _testValidateImportPortletInfoWithoutPermission(
+			Group group, long plid)
+		throws Exception {
+
+		ExportImportConfiguration exportImportConfiguration =
+			_addImportPortletExportImportConfiguration(group, plid);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupAdminUser(group))) {
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.validateImportPortletInfo(
+					exportImportConfiguration,
+					FileUtil.createTempFile(new byte[0])));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> ExportImportServiceUtil.validateImportPortletInfo(
+					exportImportConfiguration,
+					new UnsyncByteArrayInputStream(new byte[0])));
 		}
 	}
 
