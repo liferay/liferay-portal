@@ -33,7 +33,9 @@ public class PortalCacheClusterEventCoalesceComparator
 			return -1;
 		}
 
-		if (!Objects.equals(
+		if ((portalCacheClusterEvent1.getCompanyId() !=
+				portalCacheClusterEvent2.getCompanyId()) ||
+			!Objects.equals(
 				portalCacheClusterEvent1.getPortalCacheManagerName(),
 				portalCacheClusterEvent2.getPortalCacheManagerName()) ||
 			!Objects.equals(
