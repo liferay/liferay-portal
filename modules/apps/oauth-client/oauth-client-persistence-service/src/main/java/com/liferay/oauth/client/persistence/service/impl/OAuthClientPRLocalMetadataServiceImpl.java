@@ -187,6 +187,16 @@ public class OAuthClientPRLocalMetadataServiceImpl
 	}
 
 	@Override
+	public int getCompanyOAuthClientPRLocalMetadatasCount(long companyId)
+		throws PortalException {
+
+		_checkCompany(companyId);
+
+		return oAuthClientPRLocalMetadataPersistence.filterCountByCompanyId(
+			companyId);
+	}
+
+	@Override
 	public OAuthClientPRLocalMetadata getOAuthClientPRLocalMetadata(
 			long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientPRLocalMetadata> orderByComparator)

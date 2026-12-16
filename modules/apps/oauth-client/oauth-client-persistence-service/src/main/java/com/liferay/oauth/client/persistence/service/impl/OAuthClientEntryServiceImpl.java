@@ -149,6 +149,15 @@ public class OAuthClientEntryServiceImpl
 	}
 
 	@Override
+	public int getCompanyOAuthClientEntriesCount(long companyId)
+		throws PortalException {
+
+		_checkCompany(companyId);
+
+		return oAuthClientEntryPersistence.filterCountByCompanyId(companyId);
+	}
+
+	@Override
 	public OAuthClientEntry getOAuthClientEntry(
 			long companyId, String authServerWellKnownURI, String clientId)
 		throws PortalException {

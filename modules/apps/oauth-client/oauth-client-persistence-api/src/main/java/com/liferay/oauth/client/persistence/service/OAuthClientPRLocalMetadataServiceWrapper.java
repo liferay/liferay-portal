@@ -123,6 +123,14 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 	}
 
 	@Override
+	public int getCompanyOAuthClientPRLocalMetadatasCount(long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _oAuthClientPRLocalMetadataService.
+			getCompanyOAuthClientPRLocalMetadatasCount(companyId);
+	}
+
+	@Override
 	public com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata
 			getOAuthClientPRLocalMetadata(
 				long companyId, boolean localWellKnownEnabled,
@@ -241,4 +249,4 @@ public class OAuthClientPRLocalMetadataServiceWrapper
 		_oAuthClientPRLocalMetadataService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-70917177
+// LIFERAY-SERVICE-BUILDER-HASH:673829517

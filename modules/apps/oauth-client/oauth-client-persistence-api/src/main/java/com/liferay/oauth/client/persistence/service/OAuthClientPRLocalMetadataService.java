@@ -90,6 +90,10 @@ public interface OAuthClientPRLocalMetadataService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCompanyOAuthClientPRLocalMetadatasCount(long companyId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientPRLocalMetadata getOAuthClientPRLocalMetadata(
 			long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientPRLocalMetadata> orderByComparator)
@@ -141,4 +145,4 @@ public interface OAuthClientPRLocalMetadataService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1825705245
+// LIFERAY-SERVICE-BUILDER-HASH:439015793

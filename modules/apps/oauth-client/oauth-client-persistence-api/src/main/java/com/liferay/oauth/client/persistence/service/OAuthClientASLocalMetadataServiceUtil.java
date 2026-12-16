@@ -111,6 +111,13 @@ public class OAuthClientASLocalMetadataServiceUtil {
 			companyId, start, end);
 	}
 
+	public static int getCompanyOAuthClientASLocalMetadatasCount(long companyId)
+		throws PortalException {
+
+		return getService().getCompanyOAuthClientASLocalMetadatasCount(
+			companyId);
+	}
+
 	public static OAuthClientASLocalMetadata getOAuthClientASLocalMetadata(
 			long companyId, boolean localWellKnownEnabled,
 			OrderByComparator<OAuthClientASLocalMetadata> orderByComparator)
@@ -204,4 +211,4 @@ public class OAuthClientASLocalMetadataServiceUtil {
 			OAuthClientASLocalMetadataService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1240049804
+// LIFERAY-SERVICE-BUILDER-HASH:754317793

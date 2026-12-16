@@ -78,6 +78,10 @@ public interface OAuthClientEntryService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getCompanyOAuthClientEntriesCount(long companyId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public OAuthClientEntry getOAuthClientEntry(
 			long companyId, String authServerWellKnownURI, String clientId)
 		throws PortalException;
@@ -112,4 +116,4 @@ public interface OAuthClientEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1083549671
+// LIFERAY-SERVICE-BUILDER-HASH:1025145424

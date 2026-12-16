@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-int oAuthClientEntriesCount = OAuthClientEntryLocalServiceUtil.getOAuthClientEntriesCount();
+int oAuthClientEntriesCount = OAuthClientEntryServiceUtil.getCompanyOAuthClientEntriesCount(themeDisplay.getCompanyId());
 
 OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementToolbarDisplayContext = new OAuthClientEntriesManagementToolbarDisplayContext(currentURLObj, liferayPortletRequest, liferayPortletResponse);
 %>

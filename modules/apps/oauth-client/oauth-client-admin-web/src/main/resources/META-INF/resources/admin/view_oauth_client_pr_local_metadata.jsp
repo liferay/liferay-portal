@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-int oAuthClientPRLocalMetadatasCount = OAuthClientPRLocalMetadataLocalServiceUtil.getOAuthClientPRLocalMetadatasCount(themeDisplay.getCompanyId());
+int oAuthClientPRLocalMetadatasCount = OAuthClientPRLocalMetadataServiceUtil.getCompanyOAuthClientPRLocalMetadatasCount(themeDisplay.getCompanyId());
 
 OAuthClientPRLocalMetadataManagementToolbarDisplayContext oAuthClientPRLocalMetadataManagementToolbarDisplayContext = new OAuthClientPRLocalMetadataManagementToolbarDisplayContext(currentURLObj, liferayPortletRequest, liferayPortletResponse);
 %>

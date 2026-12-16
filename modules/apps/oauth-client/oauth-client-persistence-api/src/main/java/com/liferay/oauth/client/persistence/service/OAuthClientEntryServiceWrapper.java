@@ -107,6 +107,14 @@ public class OAuthClientEntryServiceWrapper
 	}
 
 	@Override
+	public int getCompanyOAuthClientEntriesCount(long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _oAuthClientEntryService.getCompanyOAuthClientEntriesCount(
+			companyId);
+	}
+
+	@Override
 	public com.liferay.oauth.client.persistence.model.OAuthClientEntry
 			getOAuthClientEntry(
 				long companyId, String authServerWellKnownURI, String clientId)
@@ -188,4 +196,4 @@ public class OAuthClientEntryServiceWrapper
 	private OAuthClientEntryService _oAuthClientEntryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1944099788
+// LIFERAY-SERVICE-BUILDER-HASH:575304588
