@@ -5,13 +5,13 @@
 
 import ClayButton from '@clayui/button';
 import ClayIcon from '@clayui/icon';
-import ClayLabel from '@clayui/label';
 import {navigate} from 'frontend-js-web';
 import React from 'react';
 
 import openScheduleLaunchModalAction from '../../props_transformer/actions/openScheduleLaunchModalAction';
 import {LaunchStatus} from '../../types/Launch';
 import {formatDateTime} from '../../utils/dateTime';
+import StatusLabel from '../StatusLabel';
 
 import type {TimeZoneOption} from '../../utils/dateTime';
 
@@ -36,13 +36,13 @@ export default function LaunchScheduleButton({
 }: Props) {
 	if (scheduledDate) {
 		return (
-			<ClayLabel displayType="info">
+			<StatusLabel displayType="info">
 				{`${Liferay.Language.get('scheduled')}: ${formatDateTime(
 					new Date(scheduledDate).getTime(),
 					Liferay.ThemeDisplay.getBCP47LanguageId(),
 					timeZoneId
 				)}`}
-			</ClayLabel>
+			</StatusLabel>
 		);
 	}
 
