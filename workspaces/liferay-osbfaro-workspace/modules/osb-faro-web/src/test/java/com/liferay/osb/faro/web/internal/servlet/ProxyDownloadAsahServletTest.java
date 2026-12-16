@@ -101,6 +101,12 @@ public class ProxyDownloadAsahServletTest {
 	}
 
 	private void _setUpFaroUser() {
+		_faroUserLocalServiceUtilMockedStatic.when(
+			() -> FaroUserLocalServiceUtil.fetchFaroUser(_GROUP_ID, _USER_ID)
+		).thenReturn(
+			_faroUser
+		);
+
 		Mockito.when(
 			_faroUser.getRoleId()
 		).thenReturn(
@@ -111,12 +117,6 @@ public class ProxyDownloadAsahServletTest {
 			_faroUser.getStatus()
 		).thenReturn(
 			FaroUserConstants.STATUS_APPROVED
-		);
-
-		_faroUserLocalServiceUtilMockedStatic.when(
-			() -> FaroUserLocalServiceUtil.fetchFaroUser(_GROUP_ID, _USER_ID)
-		).thenReturn(
-			_faroUser
 		);
 	}
 
@@ -129,18 +129,18 @@ public class ProxyDownloadAsahServletTest {
 	}
 
 	private void _setUpHttpURLConnection() throws Exception {
-		Mockito.when(
-			_httpURLConnection.getInputStream()
-		).thenReturn(
-			new ByteArrayInputStream(new byte[0])
-		);
-
 		Mockito.doReturn(
 			_httpURLConnection
 		).when(
 			_proxyDownloadAsahServlet
 		).openHttpURLConnection(
 			_httpServletRequest, "/o/proxy/download"
+		);
+
+		Mockito.when(
+			_httpURLConnection.getInputStream()
+		).thenReturn(
+			new ByteArrayInputStream(new byte[0])
 		);
 
 		Mockito.doNothing(
@@ -152,30 +152,30 @@ public class ProxyDownloadAsahServletTest {
 	}
 
 	private void _setUpPermissionChecker() {
-		Mockito.when(
-			_permissionChecker.getUserId()
-		).thenReturn(
-			_USER_ID
-		);
-
 		_permissionThreadLocalMockedStatic.when(
 			PermissionThreadLocal::getPermissionChecker
 		).thenReturn(
 			_permissionChecker
 		);
+
+		Mockito.when(
+			_permissionChecker.getUserId()
+		).thenReturn(
+			_USER_ID
+		);
 	}
 
 	private void _setUpRole(String roleName) {
-		Mockito.when(
-			_role.getName()
-		).thenReturn(
-			roleName
-		);
-
 		_roleLocalServiceUtilMockedStatic.when(
 			() -> RoleLocalServiceUtil.fetchRole(_ROLE_ID)
 		).thenReturn(
 			_role
+		);
+
+		Mockito.when(
+			_role.getName()
+		).thenReturn(
+			roleName
 		);
 	}
 
