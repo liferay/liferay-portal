@@ -72,10 +72,7 @@ public class PortalCacheManagerEventListener implements CacheManagerListener {
 
 	@Override
 	public void stateTransition(Status from, Status to) {
-		if (to == Status.AVAILABLE) {
-			_portalCacheManagerListener.init();
-		}
-		else if (to == Status.UNINITIALIZED) {
+		if (to == Status.UNINITIALIZED) {
 			_portalCacheManagerListener.dispose();
 		}
 	}

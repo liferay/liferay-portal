@@ -103,12 +103,6 @@ public class ManagementService implements CacheManagerListener {
 
 	@Override
 	public void stateTransition(Status fromStatus, Status toStatus) {
-		if (toStatus == Status.UNINITIALIZED) {
-			dispose();
-		}
-		else if (toStatus == Status.AVAILABLE) {
-			init();
-		}
 	}
 
 	private ObjectName _getObjectName(
