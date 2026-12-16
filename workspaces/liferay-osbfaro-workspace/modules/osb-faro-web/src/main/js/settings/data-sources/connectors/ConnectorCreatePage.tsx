@@ -1,8 +1,13 @@
 import BaseEditPage from 'shared/components/base-edit-page';
-import BasePage from 'settings/components/base-page/BasePage';
+import ClayLayout from '@clayui/layout';
 import ConnectorDataSourceForm from './components/ConnectorDataSourceForm';
+import DocumentTitle from 'shared/components/DocumentTitle';
 import Form from 'shared/components/form';
 import Loading from 'shared/components/Loading';
+import MaintenanceAlert from 'shared/components/MaintenanceAlert';
+import NotificationAlertList, {
+	useNotificationsAPI,
+} from 'shared/components/NotificationAlertList';
 import React, {useState} from 'react';
 import RouteNotFound from 'shared/components/RouteNotFound';
 import {addAlert} from 'shared/util/alerts';
@@ -32,6 +37,11 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 		providerType,
 	});
 	const {createConnectorDataSource} = useDataSource({groupId});
+	const {
+		data: notifications,
+		loading: isLoadingNotifications,
+		refetch: refetchNotifications,
+	} = useNotificationsAPI(groupId);
 
 	if (isLoadingConnector) {
 		return <Loading />;
@@ -40,6 +50,10 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 	if (!connector) {
 		return <RouteNotFound />;
 	}
+
+	const title = sub(Liferay.Language.get('add-x'), [
+		connector.name,
+	]) as string;
 
 	const goToList = () => {
 		Liferay.Util.navigate(dataSourcesURL);
@@ -93,9 +107,20 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				/>
 			</BaseEditPage.Toolbar>
 
-			<BasePage
-				pageTitle={sub(Liferay.Language.get('add-x'), [connector.name])}
-			>
+			<ClayLayout.ContainerFluid className="pt-4" size="md">
+				<DocumentTitle
+					title={`${title} - ${Liferay.Language.get('settings')}`}
+				/>
+
+				<NotificationAlertList
+					data={notifications}
+					groupId={groupId}
+					loading={isLoadingNotifications}
+					refetch={refetchNotifications}
+				/>
+
+				<MaintenanceAlert />
+
 				<Form<IConnectorFormValues>
 					initialValues={getInitialValues({
 						authSchemes: connector.authSchemes,
@@ -105,12 +130,12 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				>
 					<ConnectorDataSourceForm
 						authSchemes={connector.authSchemes}
-						connectorName={connector.name}
 						errorMessage={errorMessage}
 						isConnected={false}
+						title={title}
 					/>
 				</Form>
-			</BasePage>
+			</ClayLayout.ContainerFluid>
 		</>
 	);
 };

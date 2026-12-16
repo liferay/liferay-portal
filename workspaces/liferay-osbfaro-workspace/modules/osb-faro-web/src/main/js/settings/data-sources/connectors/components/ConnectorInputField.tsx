@@ -25,6 +25,7 @@ export const ConnectorInputField: React.FC<IConnectorInputFieldProps> = ({
 
 	return (
 		<Form.Input
+			className="connector-input-field mb-3"
 			label={input.label}
 			name={`inputs.${authSchemeKey}.${input.key}`}
 			placeholder={
@@ -32,6 +33,7 @@ export const ConnectorInputField: React.FC<IConnectorInputFieldProps> = ({
 			}
 			required={input.required}
 			secondaryInfo={input.helpText}
+			showSuccess={false}
 			type={input.secret ? 'password' : 'text'}
 			validate={validateRequiredInput}
 		/>

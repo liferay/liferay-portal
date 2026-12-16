@@ -15,10 +15,16 @@ export const AuthSchemePicker: React.FC<IAuthSchemePickerProps> = ({
 	onChange,
 	value,
 }) => (
-	<div className="form-group">
+	<div className="form-group pb-2">
 		<label id="authSchemeLabel">
 			{Liferay.Language.get('authentication-method')}
 		</label>
+
+		<div className="mb-1 text-secondary" id="authSchemeHelpText">
+			{Liferay.Language.get(
+				'select-how-to-authenticate-with-this-connector'
+			)}
+		</div>
 
 		<Picker
 			aria-describedby="authSchemeHelpText"
@@ -31,12 +37,6 @@ export const AuthSchemePicker: React.FC<IAuthSchemePickerProps> = ({
 		>
 			{({key, label}) => <Option key={key}>{label}</Option>}
 		</Picker>
-
-		<div className="form-text" id="authSchemeHelpText">
-			{Liferay.Language.get(
-				'select-how-to-authenticate-with-this-connector'
-			)}
-		</div>
 	</div>
 );
 
