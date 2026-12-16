@@ -205,11 +205,12 @@ describe('ActionLinkRenderer', () => {
 					value={
 						{
 							id: FDS_NAME,
+							isItemSelected: (value: number) =>
+								selectedItemsValue.includes(value),
 							onInfoPanelToggleButtonClick,
 							selectItems,
 							selectable: true,
 							selectedItemsKey: 'id',
-							selectedItemsValue,
 						} as any
 					}
 				>
