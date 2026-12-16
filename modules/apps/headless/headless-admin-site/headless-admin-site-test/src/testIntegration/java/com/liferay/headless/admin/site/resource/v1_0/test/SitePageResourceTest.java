@@ -6220,6 +6220,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		_testPutSiteSitePageWithStagingImportByAnotherUser(serviceContext);
 		_testPutSiteSitePageWithStagingImportWithLastImportUser(serviceContext);
 		_testPutSiteSitePageWithStagingImportWithLayoutUUID();
+		_testPutSiteSitePageWithStagingImportWithParentLayout();
 		_testPutSiteSitePageWithStagingImportWithParentLayoutUUID();
 	}
 
@@ -6404,6 +6405,68 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 				testGroup.getGroupId());
 
 		Assert.assertEquals(liveLayout.getPlid(), importedLiveLayout.getPlid());
+	}
+
+	private void _testPutSiteSitePageWithStagingImportWithParentLayout()
+		throws Exception {
+
+		Layout stagingParentLayout = LayoutTestUtil.addTypePortletLayout(
+			irrelevantGroup);
+
+		Layout stagingChildLayout = LayoutTestUtil.addTypePortletLayout(
+			irrelevantGroup, stagingParentLayout.getPlid());
+
+		SitePage childSitePage = sitePageResource.getSiteSitePage(
+			irrelevantGroup.getExternalReferenceCode(),
+			stagingChildLayout.getExternalReferenceCode());
+
+		SitePage parentSitePage = sitePageResource.getSiteSitePage(
+			irrelevantGroup.getExternalReferenceCode(),
+			stagingParentLayout.getExternalReferenceCode());
+
+		int layoutsCount = _layoutLocalService.getLayoutsCount(
+			testGroup.getGroupId());
+
+		try (SafeCloseable safeCloseable1 =
+				_setExportImportThreadLocalWithSafeCloseable(
+					"_layoutImportInProcess", true);
+			SafeCloseable safeCloseable2 =
+				_setExportImportThreadLocalWithSafeCloseable(
+					"_layoutStagingInProcess", true);
+			SafeCloseable safeCloseable3 =
+				LazyReferencingTestUtil.setLazyReferencingWithSafeCloseable(
+					true)) {
+
+			sitePageResource.putSiteSitePage(
+				testGroup.getExternalReferenceCode(),
+				childSitePage.getExternalReferenceCode(), false, childSitePage);
+
+			sitePageResource.putSiteSitePage(
+				testGroup.getExternalReferenceCode(),
+				parentSitePage.getExternalReferenceCode(), false,
+				parentSitePage);
+		}
+
+		Assert.assertEquals(
+			layoutsCount + 2,
+			_layoutLocalService.getLayoutsCount(testGroup.getGroupId()));
+
+		Layout importedLiveParentLayout =
+			_layoutLocalService.getLayoutByExternalReferenceCode(
+				stagingParentLayout.getExternalReferenceCode(),
+				testGroup.getGroupId());
+
+		Layout importedLiveChildLayout =
+			_layoutLocalService.getLayoutByExternalReferenceCode(
+				stagingChildLayout.getExternalReferenceCode(),
+				testGroup.getGroupId());
+
+		Assert.assertEquals(
+			importedLiveParentLayout.getPlid(),
+			importedLiveChildLayout.getParentPlid());
+
+		Assert.assertEquals(
+			LayoutConstants.TYPE_PORTLET, importedLiveParentLayout.getType());
 	}
 
 	private void _testPutSiteSitePageWithStagingImportWithParentLayoutUUID()
