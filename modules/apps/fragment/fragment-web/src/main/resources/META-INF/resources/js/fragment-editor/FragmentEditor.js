@@ -16,6 +16,7 @@ import {openToast} from 'frontend-js-components-web';
 import {debounce, fetch, navigate, sub} from 'frontend-js-web';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 
+import {EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID} from '../ai_assistant/aiAssistant';
 import CodeMirrorEditor from './CodeMirrorEditor';
 import EmbeddedWidgetsModal from './EmbeddedWidgetsModal';
 import {FieldTypeSelector} from './FieldTypeSelector';
@@ -269,6 +270,9 @@ const FragmentEditor = ({
 											<div className="btn-group-item mr-2">
 												<AIAssistantTriggerButton
 													chatbotExternalReferenceCode="L_EDIT_FRAGMENT_CHATBOT"
+													containerId={
+														EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID
+													}
 													getContext={() => ({
 														configurationSchema,
 														fragmentCSS:
@@ -288,7 +292,6 @@ const FragmentEditor = ({
 													hideLabel
 													instructionDefinitionScope=""
 													presentation="sidebar"
-													pushContainer="#main-content"
 													size="sm"
 												/>
 											</div>
@@ -318,125 +321,142 @@ const FragmentEditor = ({
 				</div>
 			</div>
 
-			<ClayTabs.Content activeIndex={activeTabKeyValue} fade>
-				<ClayTabs.TabPane aria-labelledby="code">
-					<div className="fragment-editor">
-						<div className="html source-editor">
-							<CodeMirrorEditor
-								content={loadedCode.html}
-								customDataAttributes={dataAttributes}
-								customEntities={htmlEditorCustomEntities}
-								customTags={autocompleteTags}
-								mode="html"
-								onChange={(html) =>
-									setCode((current) => ({...current, html}))
-								}
-								readOnly={readOnly}
-							/>
-						</div>
+			<div className="d-flex">
+				<ClayTabs.Content
+					activeIndex={activeTabKeyValue}
+					className="flex-grow-1 overflow-hidden"
+					fade
+				>
+					<ClayTabs.TabPane aria-labelledby="code">
+						<div className="fragment-editor">
+							<div className="html source-editor">
+								<CodeMirrorEditor
+									content={loadedCode.html}
+									customDataAttributes={dataAttributes}
+									customEntities={htmlEditorCustomEntities}
+									customTags={autocompleteTags}
+									mode="html"
+									onChange={(html) =>
+										setCode((current) => ({
+											...current,
+											html,
+										}))
+									}
+									readOnly={readOnly}
+								/>
+							</div>
 
-						<div className="css source-editor">
-							<CodeMirrorEditor
-								content={loadedCode.css}
-								mode="css"
-								onChange={(css) =>
-									setCode((current) => ({...current, css}))
-								}
-								readOnly={readOnly}
-							/>
-						</div>
+							<div className="css source-editor">
+								<CodeMirrorEditor
+									content={loadedCode.css}
+									mode="css"
+									onChange={(css) =>
+										setCode((current) => ({
+											...current,
+											css,
+										}))
+									}
+									readOnly={readOnly}
+								/>
+							</div>
 
-						<div className="javascript source-editor">
-							<CodeMirrorEditor
-								codeFooterText="</script>"
-								codeHeaderHelpText={sub(
-									Liferay.Language.get(
-										'parameter-x-provides-access-to-the-current-fragment-node-use-it-to-manipulate-fragment-components'
-									),
-									['fragmentElement']
-								)}
-								codeHeaderTexts={[
-									'<script type="module">',
-									'const fragmentElement = ...;',
-									'const configuration = ...;',
-								]}
-								content={loadedCode.js}
-								mode="javascript"
-								onChange={(js) =>
-									setCode((current) => ({...current, js}))
-								}
-								readOnly={readOnly}
-							/>
-						</div>
-
-						<FragmentPreview
-							configuration={previewData.configuration}
-							css={previewData.css}
-							html={previewData.html}
-							js={previewData.js}
-							urls={urls}
-						/>
-					</div>
-				</ClayTabs.TabPane>
-
-				<ClayTabs.TabPane aria-labelledby="configuration">
-					<div className="fragment-editor fragment-editor__configuration">
-						<div className="sheet sheet-lg">
-							{showFieldTypes && (
-								<>
-									<FieldTypeSelector
-										availableFieldTypes={
-											availableFieldTypes
-										}
-										description={Liferay.Language.get(
-											'specify-which-field-types-this-fragment-supports'
-										)}
-										fieldTypes={fieldTypes}
-										fragmentConfigurationURL={
-											fragmentConfigurationURL
-										}
-										onChangeFieldTypes={setFieldTypes}
-										readOnly={readOnly}
-										showFragmentConfigurationLink={
-											status !== allowedStatus.draft
-										}
-										title={Liferay.Language.get(
-											'field-types'
-										)}
-									/>
-								</>
-							)}
-
-							<ClayForm.Group>
-								<div className="sheet-section">
-									<h2 className="sheet-subtitle">json</h2>
-
-									{!readOnly && (
-										<p>
-											{Liferay.Language.get(
-												'add-the-json-configuration'
-											)}
-										</p>
+							<div className="javascript source-editor">
+								<CodeMirrorEditor
+									codeFooterText="</script>"
+									codeHeaderHelpText={sub(
+										Liferay.Language.get(
+											'parameter-x-provides-access-to-the-current-fragment-node-use-it-to-manipulate-fragment-components'
+										),
+										['fragmentElement']
 									)}
+									codeHeaderTexts={[
+										'<script type="module">',
+										'const fragmentElement = ...;',
+										'const configuration = ...;',
+									]}
+									content={loadedCode.js}
+									mode="javascript"
+									onChange={(js) =>
+										setCode((current) => ({...current, js}))
+									}
+									readOnly={readOnly}
+								/>
+							</div>
 
-									<CodeMirrorEditor
-										content={loadedCode.configuration}
-										mode="json"
-										onChange={(configuration) =>
-											setCode((current) => ({
-												...current,
-												configuration,
-											}))
-										}
-										readOnly={readOnly}
-										showHeader={false}
-									/>
-								</div>
-							</ClayForm.Group>
+							<FragmentPreview
+								configuration={previewData.configuration}
+								css={previewData.css}
+								html={previewData.html}
+								js={previewData.js}
+								urls={urls}
+							/>
 						</div>
-					</div>
-				</ClayTabs.TabPane>
-			</ClayTabs.Content>
+					</ClayTabs.TabPane>
+
+					<ClayTabs.TabPane aria-labelledby="configuration">
+						<div className="fragment-editor fragment-editor__configuration">
+							<div className="sheet sheet-lg">
+								{showFieldTypes && (
+									<>
+										<FieldTypeSelector
+											availableFieldTypes={
+												availableFieldTypes
+											}
+											description={Liferay.Language.get(
+												'specify-which-field-types-this-fragment-supports'
+											)}
+											fieldTypes={fieldTypes}
+											fragmentConfigurationURL={
+												fragmentConfigurationURL
+											}
+											onChangeFieldTypes={setFieldTypes}
+											readOnly={readOnly}
+											showFragmentConfigurationLink={
+												status !== allowedStatus.draft
+											}
+											title={Liferay.Language.get(
+												'field-types'
+											)}
+										/>
+									</>
+								)}
+
+								<ClayForm.Group>
+									<div className="sheet-section">
+										<h2 className="sheet-subtitle">json</h2>
+
+										{!readOnly && (
+											<p>
+												{Liferay.Language.get(
+													'add-the-json-configuration'
+												)}
+											</p>
+										)}
+
+										<CodeMirrorEditor
+											content={loadedCode.configuration}
+											mode="json"
+											onChange={(configuration) =>
+												setCode((current) => ({
+													...current,
+													configuration,
+												}))
+											}
+											readOnly={readOnly}
+											showHeader={false}
+										/>
+									</div>
+								</ClayForm.Group>
+							</div>
+						</div>
+					</ClayTabs.TabPane>
+				</ClayTabs.Content>
+
+				<div
+					className="cadmin d-flex flex-column flex-shrink-0 fragment-editor__ai-assistant overflow-hidden"
+					id={EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID}
+				/>
+			</div>
 		</div>
 	);
 };

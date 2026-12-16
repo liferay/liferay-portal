@@ -34,6 +34,16 @@
 	}
 
 	@at-root {
+		html#{$cadmin-selector} .cadmin.fragment-editor__ai-assistant {
+			transition: $cadmin-sidenav-transition;
+			width: 0;
+
+			&:not(:empty) {
+				border-left: solid $editorBorderWidth $editorBorderColor;
+				width: 448px;
+			}
+		}
+
 		html body.has-control-menu {
 			padding-bottom: 0;
 		}
