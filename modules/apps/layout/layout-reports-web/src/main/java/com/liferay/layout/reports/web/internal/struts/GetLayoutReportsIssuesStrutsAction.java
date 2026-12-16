@@ -72,9 +72,11 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
 			locale, getClass());
 
-		if (!_hasViewPermission(
-				themeDisplay.getLayout(),
-				themeDisplay.getPermissionChecker())) {
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+		Layout layout = themeDisplay.getLayout();
+
+		if ((groupId != layout.getGroupId()) ||
+			!_hasViewPermission(layout, themeDisplay.getPermissionChecker())) {
 
 			_log.error("You do not have permissions to access this app");
 
@@ -89,8 +91,6 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 		}
 
 		try {
-			long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
-
 			Group group = _groupLocalService.fetchGroup(groupId);
 
 			if (group == null) {

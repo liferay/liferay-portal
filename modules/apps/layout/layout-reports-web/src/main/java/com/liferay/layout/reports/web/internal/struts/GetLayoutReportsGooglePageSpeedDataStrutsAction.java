@@ -236,12 +236,13 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 	}
 
 	private String _getLayoutReportsIssuesURL(
-		long groupId, String url, ThemeDisplay themeDisplay) {
+		Layout layout, ThemeDisplay themeDisplay, String url) {
 
 		return HttpComponentsUtil.addParameters(
 			themeDisplay.getPortalURL() + themeDisplay.getPathMain() +
 				"/layout_reports/get_layout_reports_issues",
-			"groupId", String.valueOf(groupId), "url", url);
+			"groupId", String.valueOf(layout.getGroupId()), "p_l_id",
+			String.valueOf(layout.getPlid()), "url", url);
 	}
 
 	private String _getLocaleURL(
@@ -328,8 +329,7 @@ public class GetLayoutReportsGooglePageSpeedDataStrutsAction
 							StringPool.CLOSE_PARENTHESIS)
 					).put(
 						"layoutReportsIssuesURL",
-						_getLayoutReportsIssuesURL(
-							layout.getGroupId(), url, themeDisplay)
+						_getLayoutReportsIssuesURL(layout, themeDisplay, url)
 					).put(
 						"title", _getTitle(httpServletRequest, layout, locale)
 					).put(
