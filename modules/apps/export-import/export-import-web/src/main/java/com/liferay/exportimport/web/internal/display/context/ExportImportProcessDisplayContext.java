@@ -101,7 +101,8 @@ public class ExportImportProcessDisplayContext {
 			return _backURL;
 		}
 
-		String backURL = ParamUtil.getString(_httpServletRequest, "backURL");
+		String backURL = PortalUtil.escapeRedirect(
+			ParamUtil.getString(_httpServletRequest, "backURL"));
 
 		if (Validator.isBlank(backURL)) {
 			backURL = PortletURLBuilder.createRenderURL(
