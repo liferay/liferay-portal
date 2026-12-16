@@ -82,12 +82,6 @@ public class CORSSupport {
 	public boolean isValidCORSPreflightRequest(
 		Function<String, String> requestHeadersFunction) {
 
-		String origin = requestHeadersFunction.apply(ORIGIN);
-
-		if (!isValidOrigin(origin)) {
-			return false;
-		}
-
 		String accessControlRequestMethod = requestHeadersFunction.apply(
 			ACCESS_CONTROL_REQUEST_METHOD);
 
@@ -95,18 +89,8 @@ public class CORSSupport {
 			return false;
 		}
 
-		String accessControlAllowedMethods = _corsHeaders.get(
-			ACCESS_CONTROL_ALLOW_METHODS);
-
-		if (!StringUtil.equals(accessControlAllowedMethods, StringPool.STAR) &&
-			!ArrayUtil.contains(
-				StringUtil.split(accessControlAllowedMethods),
-				accessControlRequestMethod)) {
-
-			return false;
-		}
-
-		return true;
+		return isValidCORSRequest(
+			accessControlRequestMethod, requestHeadersFunction);
 	}
 
 	public boolean isValidCORSRequest(
