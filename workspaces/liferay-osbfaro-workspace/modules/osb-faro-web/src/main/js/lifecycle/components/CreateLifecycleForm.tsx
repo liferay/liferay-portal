@@ -73,11 +73,11 @@ const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 				),
 			}),
 			run: () =>
-				persistOverviewMetrics(
-					groupId!,
-					channelId!,
-					form.overviewMetrics
-				).then((metrics) =>
+				persistOverviewMetrics({
+					channelId: channelId!,
+					groupId: groupId!,
+					slots: form.overviewMetrics,
+				}).then((metrics) =>
 					API.lifecycle.createLifecycle(
 						buildCreateLifecyclePayload({
 							channelId: channelId!,

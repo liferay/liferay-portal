@@ -11,6 +11,7 @@ import {
 	LIFECYCLE_STAGE_DEFAULT_MAX_DAYS,
 } from 'lifecycle/utils/constants';
 import {ILifecycleStage} from 'shared/api/lifecycle';
+import {normalizeName} from 'lifecycle/utils/lifecycleValidation';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {
 	Operator,
@@ -297,8 +298,6 @@ export const stageConfigsFromLifecycle = (
 
 const DUPLICATE_NAME_NUMBER_REGEX = /\s*\((\d+)\)$/;
 
-const normalizeDuplicateName = (name: string) => name.trim().toLowerCase();
-
 const truncateName = (name: string, maxLength: number) => {
 	let truncatedName = '';
 
@@ -330,7 +329,7 @@ export const buildDuplicateLifecycleName = (
 ) => {
 	const baseName = getDuplicateLifecycleBaseName(name);
 
-	const usedNames = new Set(existingNames.map(normalizeDuplicateName));
+	const usedNames = new Set(existingNames.map(normalizeName));
 
 	for (let number = 1; ; number++) {
 		const suffix = ` (${number})`;
@@ -340,7 +339,7 @@ export const buildDuplicateLifecycleName = (
 			LIFECYCLE_NAME_MAX_LENGTH - suffix.length
 		).trimEnd()}${suffix}`;
 
-		if (!usedNames.has(normalizeDuplicateName(duplicateName))) {
+		if (!usedNames.has(normalizeName(duplicateName))) {
 			return duplicateName;
 		}
 	}

@@ -118,10 +118,14 @@ describe('overview metrics API with the mock flag off', () => {
 	it('creates a metric with the name and description trimmed', () => {
 		const {api} = loadApi(false);
 
-		api.createOverviewMetric(GROUP_ID, CHANNEL_ID, {
-			...METRIC,
-			description: `  ${METRIC.description}  `,
-			name: `  ${METRIC.name}  `,
+		api.createOverviewMetric({
+			channelId: CHANNEL_ID,
+			draft: {
+				...METRIC,
+				description: `  ${METRIC.description}  `,
+				name: `  ${METRIC.name}  `,
+			},
+			groupId: GROUP_ID,
 		});
 
 		expect(sendRequest).toHaveBeenCalledWith({
@@ -137,7 +141,11 @@ describe('overview metrics API with the mock flag off', () => {
 		const {api} = loadApi(false);
 
 		await expect(
-			api.createOverviewMetric(GROUP_ID, CHANNEL_ID, METRIC)
+			api.createOverviewMetric({
+				channelId: CHANNEL_ID,
+				draft: METRIC,
+				groupId: GROUP_ID,
+			})
 		).rejects.toEqual(
 			expect.objectContaining({
 				field: 'name',
@@ -154,7 +162,10 @@ describe('overview metrics API with the mock flag off', () => {
 		const {api} = loadApi(false);
 
 		await expect(
-			api.updateOverviewMetric(GROUP_ID, {...METRIC, id: 'm1'})
+			api.updateOverviewMetric({
+				draft: {...METRIC, id: 'm1'},
+				groupId: GROUP_ID,
+			})
 		).rejects.toEqual(expect.objectContaining({field: 'name'}));
 	});
 
@@ -168,14 +179,21 @@ describe('overview metrics API with the mock flag off', () => {
 		const {api} = loadApi(false);
 
 		await expect(
-			api.createOverviewMetric(GROUP_ID, CHANNEL_ID, METRIC)
+			api.createOverviewMetric({
+				channelId: CHANNEL_ID,
+				draft: METRIC,
+				groupId: GROUP_ID,
+			})
 		).rejects.toBe(failure);
 	});
 
 	it('updates a metric', () => {
 		const {api} = loadApi(false);
 
-		api.updateOverviewMetric(GROUP_ID, {...METRIC, id: 'm1'});
+		api.updateOverviewMetric({
+			draft: {...METRIC, id: 'm1'},
+			groupId: GROUP_ID,
+		});
 
 		expect(sendRequest).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -214,7 +232,7 @@ describe('overview metrics API with the mock flag on', () => {
 			channelId: CHANNEL_ID,
 			groupId: '23',
 		});
-		await api.createOverviewMetric(GROUP_ID, CHANNEL_ID, METRIC);
+		await api.createOverviewMetric({channelId: CHANNEL_ID, draft: METRIC, groupId: GROUP_ID});
 
 		expect(sendRequest).not.toHaveBeenCalled();
 	});
@@ -283,11 +301,7 @@ describe('overview metrics API with the mock flag on', () => {
 	it('creates a custom metric authored by the current user', async () => {
 		const {api, mock} = loadApi(true);
 
-		const created = await api.createOverviewMetric(
-			GROUP_ID,
-			CHANNEL_ID,
-			METRIC
-		);
+		const created = await api.createOverviewMetric({channelId: CHANNEL_ID, draft: METRIC, groupId: GROUP_ID});
 
 		expect(created).toEqual(
 			expect.objectContaining({
@@ -310,10 +324,10 @@ describe('overview metrics API with the mock flag on', () => {
 		const {api} = loadApi(true);
 
 		await expect(
-			api.createOverviewMetric(GROUP_ID, CHANNEL_ID, {
+			api.createOverviewMetric({channelId: CHANNEL_ID, draft: {
 				...METRIC,
 				name: ' enterprise accounts ',
-			})
+			}, groupId: GROUP_ID})
 		).rejects.toEqual(
 			expect.objectContaining({
 				field: 'name',
@@ -328,21 +342,21 @@ describe('overview metrics API with the mock flag on', () => {
 		const {api} = loadApi(true);
 
 		await expect(
-			api.createOverviewMetric(GROUP_ID, CHANNEL_ID, {
+			api.createOverviewMetric({channelId: CHANNEL_ID, draft: {
 				...METRIC,
 				name: 'Total Accounts',
-			})
+			}, groupId: GROUP_ID})
 		).rejects.toEqual(expect.objectContaining({field: 'name'}));
 	});
 
 	it('updates a custom metric and keeps its own name valid', async () => {
 		const {api} = loadApi(true);
 
-		const updated = await api.updateOverviewMetric(GROUP_ID, {
+		const updated = await api.updateOverviewMetric({draft: {
 			...METRIC,
 			id: 'custom-enterprise-accounts',
 			name: 'Enterprise Accounts',
-		});
+		}, groupId: GROUP_ID});
 
 		expect(updated.description).toBe(METRIC.description);
 	});
@@ -351,11 +365,11 @@ describe('overview metrics API with the mock flag on', () => {
 		const {api} = loadApi(true);
 
 		await expect(
-			api.updateOverviewMetric(GROUP_ID, {
+			api.updateOverviewMetric({draft: {
 				...METRIC,
 				id: 'custom-enterprise-accounts',
 				name: 'Inactive Accounts',
-			})
+			}, groupId: GROUP_ID})
 		).rejects.toEqual(expect.objectContaining({field: 'name'}));
 	});
 

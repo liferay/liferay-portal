@@ -60,7 +60,7 @@ const getCard = (title: RegExp) =>
 
 describe('OverviewSection', () => {
 	it('should render the three metric cards in slot order', () => {
-		render(<OverviewSection metrics={METRICS} values={VALUES} />);
+		render(<OverviewSection metrics={METRICS} metricValues={VALUES} />);
 
 		expect(screen.getByText(/^overview$/i)).toBeInTheDocument();
 
@@ -76,7 +76,7 @@ describe('OverviewSection', () => {
 	});
 
 	it('should show the value and the 3 month trend of a suggested metric', () => {
-		render(<OverviewSection metrics={METRICS} values={VALUES} />);
+		render(<OverviewSection metrics={METRICS} metricValues={VALUES} />);
 
 		const card = getCard(/total.accounts/i);
 
@@ -88,7 +88,7 @@ describe('OverviewSection', () => {
 	});
 
 	it('should show only the value of a custom metric, even when it is 0', () => {
-		render(<OverviewSection metrics={METRICS} values={VALUES} />);
+		render(<OverviewSection metrics={METRICS} metricValues={VALUES} />);
 
 		const card = getCard(/at.risk.accounts/i);
 
@@ -99,7 +99,7 @@ describe('OverviewSection', () => {
 	});
 
 	it('should show an error in a failing card and keep the others working', () => {
-		render(<OverviewSection metrics={METRICS} values={VALUES} />);
+		render(<OverviewSection metrics={METRICS} metricValues={VALUES} />);
 
 		expect(
 			within(getCard(/unavailable.accounts/i)).getByText(
@@ -119,7 +119,7 @@ describe('OverviewSection', () => {
 	});
 
 	it('should show an error in every card instead of 0 when the request fails', () => {
-		render(<OverviewSection error metrics={METRICS} values={null} />);
+		render(<OverviewSection error metrics={METRICS} metricValues={null} />);
 
 		expect(screen.getAllByText(/there.was.an.error/i)).toHaveLength(3);
 		expect(screen.queryByText('0')).toBeNull();
@@ -129,7 +129,7 @@ describe('OverviewSection', () => {
 		render(
 			<OverviewSection
 				metrics={METRICS}
-				values={[VALUES[0], VALUES[1], VALUES[1]]}
+				metricValues={[VALUES[0], VALUES[1], VALUES[1]]}
 			/>
 		);
 
@@ -155,8 +155,8 @@ describe('OverviewSection', () => {
 		render(
 			<OverviewSection
 				metrics={METRICS}
+				metricValues={VALUES}
 				onEditMetric={onEditMetric}
-				values={VALUES}
 			/>
 		);
 
@@ -174,7 +174,7 @@ describe('OverviewSection', () => {
 	});
 
 	it('should not offer the Edit Metric action without onEditMetric', () => {
-		render(<OverviewSection metrics={METRICS} values={VALUES} />);
+		render(<OverviewSection metrics={METRICS} metricValues={VALUES} />);
 
 		expect(screen.queryByRole('button', {name: /actions.for/i})).toBeNull();
 	});

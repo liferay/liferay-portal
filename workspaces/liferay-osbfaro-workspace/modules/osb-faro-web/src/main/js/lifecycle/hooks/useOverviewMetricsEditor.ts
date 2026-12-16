@@ -71,7 +71,7 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		}));
 	};
 
-	const changed =
+	const hasUnsavedChanges =
 		!!session &&
 		session.slots.some(
 			(metric, index) => metric !== session.initialSlots[index]
@@ -90,15 +90,15 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 				!session.complete[index]
 		);
 
-		if (invalidIndex !== -1) {
-			setSession({...session, selectedIndex: invalidIndex});
-
-			errorVisibility.showErrors();
-
-			return false;
+		if (invalidIndex === -1) {
+			return true;
 		}
 
-		return true;
+		setSession({...session, selectedIndex: invalidIndex});
+
+		errorVisibility.showErrors();
+
+		return false;
 	};
 
 	return {
@@ -110,8 +110,7 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		blurField: (id: string) =>
 			session &&
 			errorVisibility.blurField(getFieldId(session.selectedIndex, id)),
-		changed,
-		close: () => {
+		closeEditor: () => {
 			setSession(null);
 
 			errorVisibility.reset();
@@ -125,13 +124,14 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 				errorVisibility.saveAttempted &&
 				hasOverviewMetricErrors(metricErrors)
 		),
+		hasUnsavedChanges,
+		isEditorOpen: !!session,
 		isFieldErrorVisible: (id: string) =>
 			!!session &&
 			errorVisibility.isFieldErrorVisible(
 				getFieldId(session.selectedIndex, id)
 			),
-		isOpen: !!session,
-		open: (options: IOpenOptions) => {
+		openEditor: (options: IOpenOptions) => {
 			setSession(createSession(options));
 
 			errorVisibility.reset();

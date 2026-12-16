@@ -85,7 +85,7 @@ const SelectMetricModal: React.FC<ISelectMetricModalProps> = ({
 		];
 	}, [metrics]);
 
-	const items = useMemo(() => {
+	const filteredMetrics = useMemo(() => {
 		const normalizedTerm = term.trim().toLowerCase();
 
 		return sortedMetrics.filter(
@@ -138,7 +138,7 @@ const SelectMetricModal: React.FC<ISelectMetricModalProps> = ({
 						currentMetricId={currentMetricId}
 						error={!!error}
 						loading={loading}
-						metrics={items}
+						metrics={filteredMetrics}
 						onDelete={openDeleteModal}
 						onReload={refetch}
 						onSelect={handleSelect}

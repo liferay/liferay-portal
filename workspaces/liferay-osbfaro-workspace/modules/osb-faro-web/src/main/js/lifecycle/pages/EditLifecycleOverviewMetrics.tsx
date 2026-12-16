@@ -46,7 +46,7 @@ const OverviewMetricsRouteEditor: React.FC<
 
 	return (
 		<>
-			<NavigationWarning when={editor.changed && !leaving} />
+			<NavigationWarning when={editor.hasUnsavedChanges && !leaving} />
 
 			<OverviewMetricsEditor
 				editor={editor}

@@ -14,6 +14,7 @@ import type {
 	IOverviewMetricLifecycle,
 } from 'shared/api/overview-metrics';
 import {isCriteriaComplete} from 'lifecycle/utils/lifecycleOperators';
+import {normalizeName} from 'lifecycle/utils/lifecycleValidation';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
@@ -107,9 +108,7 @@ export const saveAsNewMetric = (
 ): MetricFormValue => {
 	const baseName = metric.name.trim();
 
-	const takenNames = new Set(
-		existingNames.map((name) => name.trim().toLowerCase())
-	);
+	const takenNames = new Set(existingNames.map(normalizeName));
 
 	let name = '';
 
@@ -117,7 +116,7 @@ export const saveAsNewMetric = (
 		let copyNumber = 1;
 
 		while (
-			takenNames.has(getCopyName(baseName, copyNumber).toLowerCase())
+			takenNames.has(normalizeName(getCopyName(baseName, copyNumber)))
 		) {
 			copyNumber++;
 		}

@@ -21,7 +21,7 @@ describe('useOverviewMetricsEditor', () => {
 	it('starts closed when no metrics are given', () => {
 		const {result} = renderHook(() => useOverviewMetricsEditor());
 
-		expect(result.current.isOpen).toBe(false);
+		expect(result.current.isEditorOpen).toBe(false);
 	});
 
 	it('opens on the given card', () => {
@@ -134,11 +134,11 @@ describe('useOverviewMetricsEditor', () => {
 
 		act(() => result.current.select(1));
 
-		expect(result.current.changed).toBe(false);
+		expect(result.current.hasUnsavedChanges).toBe(false);
 
 		act(() => result.current.selectMetric(custom));
 
-		expect(result.current.changed).toBe(true);
+		expect(result.current.hasUnsavedChanges).toBe(true);
 		expect(result.current.slots?.[1]).toBe(custom);
 	});
 
@@ -163,15 +163,18 @@ describe('useOverviewMetricsEditor', () => {
 	it('closes and reopens with fresh state', () => {
 		const {result} = renderEditor();
 
-		act(() => result.current.close());
+		act(() => result.current.closeEditor());
 
-		expect(result.current.isOpen).toBe(false);
+		expect(result.current.isEditorOpen).toBe(false);
 
 		act(() =>
-			result.current.open({card: 1, slots: getDefaultOverviewMetrics()})
+			result.current.openEditor({
+				card: 1,
+				slots: getDefaultOverviewMetrics(),
+			})
 		);
 
 		expect(result.current.selectedIndex).toBe(1);
-		expect(result.current.changed).toBe(false);
+		expect(result.current.hasUnsavedChanges).toBe(false);
 	});
 });

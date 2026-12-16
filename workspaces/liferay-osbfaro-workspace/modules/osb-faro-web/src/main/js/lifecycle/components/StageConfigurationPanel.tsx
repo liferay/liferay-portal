@@ -58,10 +58,10 @@ interface IStageConfigurationPanelProps {
 	isFieldErrorVisible?: (id: string) => boolean;
 	lifecycleName: string;
 	nameTaken?: boolean;
-	onChange: (value: IStageConfig) => void;
+	onChange: (stageConfig: IStageConfig) => void;
 	onFieldBlur?: (id: string) => void;
 	onSelectSummary?: () => void;
-	value: IStageConfig;
+	stageConfig: IStageConfig;
 }
 
 const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
@@ -72,13 +72,11 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 	onChange,
 	onFieldBlur = noop,
 	onSelectSummary,
-	value,
+	stageConfig,
 }) => {
-	const {key} = value;
+	const nameId = `stageName-${stageConfig.key}`;
 
-	const nameId = `stageName-${key}`;
-
-	const descriptionId = `stageDescription-${key}`;
+	const descriptionId = `stageDescription-${stageConfig.key}`;
 
 	const descriptionErrorMessage = getFieldErrorMessage({
 		maxLength: LIFECYCLE_STAGE_DESCRIPTION_MAX_LENGTH,
@@ -86,7 +84,7 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 			'the-description-field-is-required'
 		),
 		showErrors: isFieldErrorVisible(descriptionId),
-		value: value.description,
+		value: stageConfig.description,
 	});
 
 	const nameErrorMessage = getFieldErrorMessage({
@@ -96,10 +94,10 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 		takenMessage: nameTaken
 			? Liferay.Language.get('enter-a-unique-name')
 			: undefined,
-		value: value.name,
+		value: stageConfig.name,
 	});
 
-	const configured = isStageConfigured(value);
+	const configured = isStageConfigured(stageConfig);
 
 	return (
 		<>
@@ -110,7 +108,8 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 						{
 							active: true,
 							label:
-								value.name || Liferay.Language.get('new-stage'),
+								stageConfig.name ||
+								Liferay.Language.get('new-stage'),
 						},
 					]}
 					onClick={onSelectSummary}
@@ -125,11 +124,11 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 					maxLength={LIFECYCLE_STAGE_NAME_MAX_LENGTH}
 					onBlur={() => onFieldBlur(nameId)}
 					onChange={(event) =>
-						onChange({...value, name: event.target.value})
+						onChange({...stageConfig, name: event.target.value})
 					}
 					placeholder={Liferay.Language.get('new-stage')}
 					required
-					value={value.name}
+					value={stageConfig.name}
 				/>
 			</div>
 
@@ -150,10 +149,13 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 					maxLength={LIFECYCLE_STAGE_DESCRIPTION_MAX_LENGTH}
 					onBlur={() => onFieldBlur(descriptionId)}
 					onChange={(event) =>
-						onChange({...value, description: event.target.value})
+						onChange({
+							...stageConfig,
+							description: event.target.value,
+						})
 					}
 					required
-					value={value.description}
+					value={stageConfig.description}
 				/>
 			</LifecycleFieldRow>
 
@@ -187,9 +189,9 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 									'enable-max-time-in-stage'
 								)}
 								onToggle={(maxTimeEnabled) =>
-									onChange({...value, maxTimeEnabled})
+									onChange({...stageConfig, maxTimeEnabled})
 								}
-								toggled={value.maxTimeEnabled}
+								toggled={stageConfig.maxTimeEnabled}
 							/>
 
 							<ClayPopover
@@ -218,21 +220,21 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 									'max-time-in-stage'
 								)}
 								className="w-auto"
-								disabled={!value.maxTimeEnabled}
+								disabled={!stageConfig.maxTimeEnabled}
 								min={1}
 								onChange={(
 									event: React.ChangeEvent<HTMLInputElement>
 								) =>
 									onChange({
-										...value,
+										...stageConfig,
 										maxTimeDays:
 											Number(event.target.value) ||
-											value.maxTimeDays,
+											stageConfig.maxTimeDays,
 									})
 								}
 								sizing="sm"
 								type="number"
-								value={value.maxTimeDays}
+								value={stageConfig.maxTimeDays}
 							/>
 
 							<span className="text-secondary">
@@ -249,14 +251,18 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 					>
 						<CriteriaBuilder
 							addLabel={Liferay.Language.get('add-trigger')}
+							criteria={stageConfig}
 							fields={fields}
 							matchLabel={Liferay.Language.get(
 								'x-of-these-criteria-must-be-met'
 							)}
 							onChange={({conditions, matchLogic}) =>
-								onChange({...value, conditions, matchLogic})
+								onChange({
+									...stageConfig,
+									conditions,
+									matchLogic,
+								})
 							}
-							value={value}
 						/>
 					</StageSection>
 				</Card.Body>

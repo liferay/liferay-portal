@@ -7,15 +7,15 @@ import {
 } from 'lifecycle/utils/stageConfiguration';
 import {render, screen} from '@testing-library/react';
 
-const renderBuilder = (value: ICriteria) => {
+const renderBuilder = (criteria: ICriteria) => {
 	const onChange = jest.fn();
 
 	render(
 		<CriteriaBuilder
 			addLabel="Add Criterion"
+			criteria={criteria}
 			matchLabel="{0} of these criteria are met."
 			onChange={onChange}
-			value={value}
 		/>
 	);
 

@@ -39,13 +39,24 @@ export interface IFetchOverviewMetrics {
 	groupId: string;
 }
 
+export interface ICreateOverviewMetric {
+	channelId: string;
+	draft: IOverviewMetricDraft;
+	groupId: string;
+}
+
+export interface IUpdateOverviewMetric {
+	draft: IOverviewMetricDraft & {id: string};
+	groupId: string;
+}
+
 export interface IDeleteOverviewMetric {
 	groupId: string;
 	metricId: string;
 	replacementMetricId: string;
 }
 
-const buildPayload = ({
+const buildOverviewMetricPayload = ({
 	description,
 	filterMetadata,
 	filterString,
@@ -59,7 +70,7 @@ const buildPayload = ({
 
 const NAME_IS_ALREADY_USED = 'name-is-already-used';
 
-const getPath = (groupId: string) =>
+const getOverviewMetricsPath = (groupId: string) =>
 	`contacts/${groupId}/account-lifecycle-metric`;
 
 const toNameError = (error: Error): never => {
@@ -89,38 +100,38 @@ export const fetchOverviewMetrics = async ({
 	return sendRequest({
 		data: {channelId},
 		method: 'GET',
-		path: getPath(groupId),
+		path: getOverviewMetricsPath(groupId),
 	}).then(({items}) => items);
 };
 
-export const createOverviewMetric = (
-	groupId: string,
-	channelId: string,
-	draft: IOverviewMetricDraft
-): Promise<IOverviewMetricDefinition> => {
+export const createOverviewMetric = ({
+	channelId,
+	draft,
+	groupId,
+}: ICreateOverviewMetric): Promise<IOverviewMetricDefinition> => {
 	if (ENABLE_LIFECYCLE_METRICS_MOCK_DATA) {
 		return mock.create(draft);
 	}
 
 	return sendRequest({
-		data: {accountLifecycleMetric: buildPayload(draft)},
+		data: {accountLifecycleMetric: buildOverviewMetricPayload(draft)},
 		method: 'POST',
-		path: `${getPath(groupId)}?channelId=${channelId}`,
+		path: `${getOverviewMetricsPath(groupId)}?channelId=${channelId}`,
 	}).catch(toNameError);
 };
 
-export const updateOverviewMetric = (
-	groupId: string,
-	draft: IOverviewMetricDraft & {id: string}
-): Promise<IOverviewMetricDefinition> => {
+export const updateOverviewMetric = ({
+	draft,
+	groupId,
+}: IUpdateOverviewMetric): Promise<IOverviewMetricDefinition> => {
 	if (ENABLE_LIFECYCLE_METRICS_MOCK_DATA) {
 		return mock.update(draft);
 	}
 
 	return sendRequest({
-		data: {accountLifecycleMetric: buildPayload(draft)},
+		data: {accountLifecycleMetric: buildOverviewMetricPayload(draft)},
 		method: 'PUT',
-		path: `${getPath(groupId)}/${draft.id}`,
+		path: `${getOverviewMetricsPath(groupId)}/${draft.id}`,
 	}).catch(toNameError);
 };
 
@@ -136,6 +147,6 @@ export const deleteOverviewMetric = ({
 	return sendRequest({
 		data: {replacementMetricId},
 		method: 'DELETE',
-		path: `${getPath(groupId)}/${metricId}`,
+		path: `${getOverviewMetricsPath(groupId)}/${metricId}`,
 	});
 };

@@ -18,20 +18,20 @@ import {sub} from 'shared/util/lang';
 
 interface ICriteriaBuilderProps {
 	addLabel: string;
+	criteria: ICriteria;
 	fields?: ICatalogField[];
 	matchLabel: string;
-	onChange: (value: ICriteria) => void;
-	value: ICriteria;
+	onChange: (criteria: ICriteria) => void;
 }
 
 const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 	addLabel,
+	criteria,
 	fields = [],
 	matchLabel,
 	onChange,
-	value,
 }) => {
-	const {conditions, matchLogic} = value;
+	const {conditions, matchLogic} = criteria;
 
 	const connectorLabel = CONNECTOR_LABEL_BY_MATCH_LOGIC[matchLogic];
 
@@ -54,10 +54,11 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 									? Liferay.Language.get('any')
 									: Liferay.Language.get('all')
 							}
-							onSelectionChange={(key) =>
+							onSelectionChange={(selectedMatchLogic) =>
 								onChange({
-									...value,
-									matchLogic: key as MatchLogic,
+									...criteria,
+									matchLogic:
+										selectedMatchLogic as MatchLogic,
 								})
 							}
 							selectedKey={matchLogic}
@@ -87,7 +88,7 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 							index={conditionIndex + 1}
 							onChange={(patch) =>
 								onChange({
-									...value,
+									...criteria,
 									conditions: conditions.map(
 										(current, currentIndex) =>
 											currentIndex === conditionIndex
@@ -100,7 +101,7 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 								conditionIndex > 0
 									? () =>
 											onChange({
-												...value,
+												...criteria,
 												conditions: removeAtIndex(
 													conditions,
 													conditionIndex
@@ -117,7 +118,7 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 					displayType="secondary"
 					onClick={() =>
 						onChange({
-							...value,
+							...criteria,
 							conditions: [...conditions, createStageCondition()],
 						})
 					}

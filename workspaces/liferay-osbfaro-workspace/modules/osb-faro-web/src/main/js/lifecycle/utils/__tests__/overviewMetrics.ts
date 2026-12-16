@@ -19,7 +19,7 @@ import {OverviewMetricSource} from '../types';
 import {withCriteria} from '../metricForm';
 
 jest.mock('shared/api/overview-metrics', () => ({
-	createOverviewMetric: jest.fn((groupId, channelId, draft) =>
+	createOverviewMetric: jest.fn(({draft}) =>
 		Promise.resolve({
 			...draft,
 			id: 'created',
@@ -27,7 +27,7 @@ jest.mock('shared/api/overview-metrics', () => ({
 			source: 'custom',
 		})
 	),
-	updateOverviewMetric: jest.fn((groupId, draft) =>
+	updateOverviewMetric: jest.fn(({draft}) =>
 		Promise.resolve({...draft, lifecycles: [], source: 'custom'})
 	),
 }));
@@ -124,7 +124,11 @@ describe('persistOverviewMetrics', () => {
 		const [total, newAccounts] = getDefaultOverviewMetrics();
 
 		await expect(
-			persistOverviewMetrics('23', '123', [total, newAccounts, custom])
+			persistOverviewMetrics({
+				channelId: '123',
+				groupId: '23',
+				slots: [total, newAccounts, custom],
+			})
 		).resolves.toEqual([total, newAccounts, custom]);
 
 		expect(createOverviewMetric).not.toHaveBeenCalled();
@@ -134,14 +138,18 @@ describe('persistOverviewMetrics', () => {
 	it('creates a new metric once even when it fills two cards', async () => {
 		const draft = {description: 'Inactive.', name: 'Inactive Accounts'};
 
-		const metrics = await persistOverviewMetrics('23', '123', [
-			draft,
-			draft,
-			custom,
-		]);
+		const metrics = await persistOverviewMetrics({
+			channelId: '123',
+			groupId: '23',
+			slots: [draft, draft, custom],
+		});
 
 		expect(createOverviewMetric).toHaveBeenCalledTimes(1);
-		expect(createOverviewMetric).toHaveBeenCalledWith('23', '123', draft);
+		expect(createOverviewMetric).toHaveBeenCalledWith({
+			channelId: '123',
+			draft,
+			groupId: '23',
+		});
 		expect(metrics.map(({id}) => id)).toEqual(['created', 'created', '7']);
 	});
 
@@ -151,16 +159,19 @@ describe('persistOverviewMetrics', () => {
 			name: 'Accounts in Brazil',
 		});
 
-		await persistOverviewMetrics('23', '123', [
-			draft,
-			custom,
-			getDefaultOverviewMetrics()[2],
-		]);
+		await persistOverviewMetrics({
+			channelId: '123',
+			groupId: '23',
+			slots: [draft, custom, getDefaultOverviewMetrics()[2]],
+		});
 
-		expect(updateOverviewMetric).toHaveBeenCalledWith(
-			'23',
-			expect.objectContaining({id: '7', name: 'Accounts in Brazil'})
-		);
+		expect(updateOverviewMetric).toHaveBeenCalledWith({
+			draft: expect.objectContaining({
+				id: '7',
+				name: 'Accounts in Brazil',
+			}),
+			groupId: '23',
+		});
 		expect(createOverviewMetric).not.toHaveBeenCalled();
 	});
 });

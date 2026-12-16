@@ -255,11 +255,11 @@ describe('Lifecycle metrics API', () => {
 		});
 
 		it('lets a created metric fill a card, counting zero accounts', async () => {
-			const metric = await createOverviewMetric('23', '123', {
+			const metric = await createOverviewMetric({channelId: '123', draft: {
 				description: 'Accounts in Brazil.',
 				filterString: "(account.country eq 'Brazil')",
 				name: 'Brazilian Accounts',
-			});
+			}, groupId: '23'});
 
 			expect(metric.source).toBe(OverviewMetricSource.Custom);
 
@@ -287,10 +287,10 @@ describe('Lifecycle metrics API', () => {
 		});
 
 		it('updates a metric in every lifecycle that uses it', async () => {
-			const metric = await createOverviewMetric('23', '123', {
+			const metric = await createOverviewMetric({channelId: '123', draft: {
 				description: 'Accounts in Chile.',
 				name: 'Chilean Accounts',
-			});
+			}, groupId: '23'});
 
 			await updateLifecycleOverviewMetrics({
 				groupId: '23',
@@ -298,11 +298,11 @@ describe('Lifecycle metrics API', () => {
 				overviewMetricIds: [metric.id, metric.id, 'suggested-new-accounts'],
 			});
 
-			await updateOverviewMetric('23', {
+			await updateOverviewMetric({draft: {
 				description: 'Accounts in Chile and Peru.',
 				id: metric.id,
 				name: 'Andean Accounts',
-			});
+			}, groupId: '23'});
 
 			(sendRequest as jest.Mock).mockResolvedValueOnce({id: '48'});
 

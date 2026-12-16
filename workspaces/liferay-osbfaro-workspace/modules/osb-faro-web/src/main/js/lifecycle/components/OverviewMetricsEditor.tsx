@@ -67,21 +67,40 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 
 	const unsavedChangesModal = useModal();
 
-	const {complete, selectedIndex, selectedMetric, slots} = editor;
+	const {
+		alertCount,
+		alertMessages,
+		blurField,
+		complete,
+		createMetric,
+		dismissAlert,
+		errorCards,
+		hasUnsavedChanges,
+		isFieldErrorVisible,
+		replaceDeletedMetric,
+		select,
+		selectMetric,
+		selectedIndex,
+		selectedMetric,
+		setComplete,
+		slots,
+		updateDraft,
+		validate,
+	} = editor;
 
 	if (!slots || !complete || !selectedMetric) {
 		return null;
 	}
 
-	const handleCreateMetric = () => editor.createMetric();
+	const handleCreateMetric = () => createMetric();
 
-	const handleSelectCard = (index: number) => editor.select(index);
+	const handleSelectCard = (index: number) => select(index);
 
 	const handleSelectExistingMetric = () =>
 		selectMetricModal.onOpenChange(true);
 
 	const cancel = () => {
-		if (editor.changed) {
+		if (hasUnsavedChanges) {
 			unsavedChangesModal.onOpenChange(true);
 		}
 		else {
@@ -90,7 +109,7 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 	};
 
 	const save = () => {
-		if (!editor.validate()) {
+		if (!validate()) {
 			return;
 		}
 
@@ -129,7 +148,7 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 				>
 					<OverviewMetricsPanel
 						complete={complete}
-						errorCards={editor.errorCards}
+						errorCards={errorCards}
 						onSelect={handleSelectCard}
 						selectedIndex={selectedIndex}
 						slots={slots}
@@ -156,9 +175,9 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 					</nav>
 
 					<LifecycleErrorAlert
-						alertCount={editor.alertCount}
-						messages={editor.alertMessages}
-						onClose={() => editor.dismissAlert()}
+						alertCount={alertCount}
+						messages={alertMessages}
+						onClose={() => dismissAlert()}
 					/>
 
 					{isOverviewMetricDefinition(selectedMetric) && suggested ? (
@@ -183,17 +202,17 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 							</div>
 
 							<MetricDefinitionForm
-								isFieldErrorVisible={editor.isFieldErrorVisible}
+								isFieldErrorVisible={isFieldErrorVisible}
 								key={`${selectedIndex}-${getMetricIdentity(selectedMetric)}`}
 								lifecycleExternalReferenceCode={
 									lifecycleExternalReferenceCode
 								}
 								metric={toOverviewMetricDraft(selectedMetric)}
-								onChange={(draft) => editor.updateDraft(draft)}
+								onChange={(draft) => updateDraft(draft)}
 								onCompletenessChange={(complete) =>
-									editor.setComplete(complete)
+									setComplete(complete)
 								}
-								onFieldBlur={(id) => editor.blurField(id)}
+								onFieldBlur={(id) => blurField(id)}
 							/>
 						</>
 					)}
@@ -207,13 +226,13 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 					observer={selectMetricModal.observer}
 					onClose={() => selectMetricModal.onOpenChange(false)}
 					onMetricDeleted={(deletedId, replacement) => {
-						editor.replaceDeletedMetric(deletedId, replacement);
+						replaceDeletedMetric(deletedId, replacement);
 
 						onMetricDeleted?.(deletedId, replacement);
 
 						selectMetricModal.onOpenChange(false);
 					}}
-					onSelect={(metric) => editor.selectMetric(metric)}
+					onSelect={(metric) => selectMetric(metric)}
 				/>
 			)}
 

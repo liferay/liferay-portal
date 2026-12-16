@@ -91,11 +91,15 @@ export const getOverviewMetricSlotName = (metric: OverviewMetricSlot) =>
 		? getOverviewMetricName(metric)
 		: metric.name;
 
-export const persistOverviewMetrics = (
-	groupId: string,
-	channelId: string,
-	slots: OverviewMetricSlots<OverviewMetricSlot>
-) => {
+export const persistOverviewMetrics = ({
+	channelId,
+	groupId,
+	slots,
+}: {
+	channelId: string;
+	groupId: string;
+	slots: OverviewMetricSlots<OverviewMetricSlot>;
+}) => {
 	const requests = new Map<
 		MetricFormValue,
 		Promise<IOverviewMetricDefinition>
@@ -110,8 +114,11 @@ export const persistOverviewMetrics = (
 			requests.set(
 				metric,
 				metric.id
-					? updateOverviewMetric(groupId, {...metric, id: metric.id})
-					: createOverviewMetric(groupId, channelId, metric)
+					? updateOverviewMetric({
+							draft: {...metric, id: metric.id},
+							groupId,
+						})
+					: createOverviewMetric({channelId, draft: metric, groupId})
 			);
 		}
 
@@ -132,7 +139,7 @@ export const saveLifecycleOverviewMetrics = ({
 	lifecycleId: string;
 	slots: OverviewMetricSlots<OverviewMetricSlot>;
 }) =>
-	persistOverviewMetrics(groupId, channelId, slots)
+	persistOverviewMetrics({channelId, groupId, slots})
 		.then((metrics) =>
 			API.lifecycle.updateLifecycleOverviewMetrics({
 				groupId,

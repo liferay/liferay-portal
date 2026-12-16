@@ -79,17 +79,17 @@ const OverviewMetricCard: React.FC<IOverviewMetricCardProps> = ({
 interface IOverviewSectionProps {
 	error?: boolean;
 	loading?: boolean;
+	metricValues?: OverviewMetricSlots<IOverviewMetricValue> | null;
 	metrics: OverviewMetricSlots;
 	onEditMetric?: (card: OverviewMetricCardNumber) => void;
-	values?: OverviewMetricSlots<IOverviewMetricValue> | null;
 }
 
 const OverviewSection: React.FC<IOverviewSectionProps> = ({
 	error = false,
 	loading = false,
+	metricValues,
 	metrics,
 	onEditMetric,
-	values,
 }) => (
 	<>
 		<SectionHeader
@@ -105,7 +105,7 @@ const OverviewSection: React.FC<IOverviewSectionProps> = ({
 					key={`${index}-${metric.id}`}
 					loading={loading}
 					metric={metric}
-					metricValue={values?.find(
+					metricValue={metricValues?.find(
 						({metricId}) => metricId === metric.id
 					)}
 					onEditMetric={onEditMetric}

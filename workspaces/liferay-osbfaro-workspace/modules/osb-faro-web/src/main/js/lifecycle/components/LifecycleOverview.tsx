@@ -20,8 +20,8 @@ const LifecycleOverview: React.FC<ILifecycleOverviewProps> = ({
 			error={error}
 			loading={loading}
 			metrics={metrics}
+			metricValues={metricValues}
 			onEditMetric={onEditMetric}
-			values={metricValues}
 		/>
 	);
 };

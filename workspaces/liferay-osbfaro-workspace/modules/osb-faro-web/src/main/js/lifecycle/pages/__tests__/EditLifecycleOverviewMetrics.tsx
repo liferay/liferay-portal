@@ -519,7 +519,7 @@ describe('EditLifecycleOverviewMetrics', () => {
 		);
 	});
 
-	it('closes the Select a Metric modal after a metric is deleted', () => {
+	it('closes the Select a Metric modal after a metric is deleted', async () => {
 		mockSharedMetricLifecycle();
 
 		renderPage();
@@ -535,7 +535,8 @@ describe('EditLifecycleOverviewMetrics', () => {
 			})
 		);
 
-		expect(screen.queryByRole('dialog')).toBeNull();
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
 		expect(getCard(1)).toHaveTextContent(/total.accounts/i);
 	});
 

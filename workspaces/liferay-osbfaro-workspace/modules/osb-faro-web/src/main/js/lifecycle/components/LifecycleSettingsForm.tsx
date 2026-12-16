@@ -43,6 +43,9 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 }) => {
 	const overviewMetricsEditor = useOverviewMetricsEditor();
 
+	const {closeEditor, hasUnsavedChanges, isEditorOpen, openEditor} =
+		overviewMetricsEditor;
+
 	const {
 		addStage,
 		blurField,
@@ -56,12 +59,10 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 	} = form;
 
 	const navigationWarning = (
-		<NavigationWarning
-			when={form.changed || overviewMetricsEditor.changed}
-		/>
+		<NavigationWarning when={form.changed || hasUnsavedChanges} />
 	);
 
-	if (overviewMetricsEditor.isOpen) {
+	if (isEditorOpen) {
 		return (
 			<>
 				{navigationWarning}
@@ -75,7 +76,7 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 						form.lifecycleName.trim() ||
 						Liferay.Language.get('new-lifecycle')
 					}
-					onCancel={() => overviewMetricsEditor.close()}
+					onCancel={closeEditor}
 					onMetricDeleted={(deletedId, replacement) =>
 						form.setOverviewMetrics((slots) =>
 							replaceDeletedOverviewMetric(
@@ -89,7 +90,7 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 						if (!onSaveOverviewMetrics) {
 							form.setOverviewMetrics(slots);
 
-							overviewMetricsEditor.close();
+							closeEditor();
 
 							return;
 						}
@@ -97,7 +98,7 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 						return onSaveOverviewMetrics(slots).then((saved) => {
 							form.setOverviewMetrics(saved);
 
-							overviewMetricsEditor.close();
+							closeEditor();
 						});
 					}}
 					title={Liferay.Language.get('configure-overview-metrics')}
@@ -171,12 +172,12 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 							nameTaken={form.duplicateStageKeys.includes(
 								selectedStage.key
 							)}
-							onChange={(value) =>
-								form.updateStage(selectedStage.key, value)
+							onChange={(stageConfig) =>
+								form.updateStage(selectedStage.key, stageConfig)
 							}
 							onFieldBlur={blurField}
 							onSelectSummary={() => setSelectedKey(null)}
-							value={selectedStage}
+							stageConfig={selectedStage}
 						/>
 					) : (
 						<LifecycleSummary
@@ -190,7 +191,7 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 							onFieldBlur={blurField}
 							onNameChange={setLifecycleName}
 							onUpdateOverviewMetrics={() =>
-								overviewMetricsEditor.open({
+								openEditor({
 									slots: form.overviewMetrics,
 								})
 							}

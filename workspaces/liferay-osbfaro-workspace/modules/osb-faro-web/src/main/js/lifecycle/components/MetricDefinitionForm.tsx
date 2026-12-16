@@ -223,6 +223,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 					<div className="mt-3">
 						<CriteriaBuilder
 							addLabel={Liferay.Language.get('add-criterion')}
+							criteria={criteria}
 							fields={catalogFields?.items ?? []}
 							matchLabel={Liferay.Language.get(
 								'x-of-these-criteria-are-met'
@@ -235,7 +236,6 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 
 								onChange(withCriteria(metric, nextCriteria));
 							}}
-							value={criteria}
 						/>
 					</div>
 				</Card.Body>

@@ -96,7 +96,7 @@ const renderPanel = (
 			fields={mockFields}
 			lifecycleName="Growth and Retention Hub"
 			onChange={jest.fn()}
-			value={baseValue}
+			stageConfig={baseValue}
 			{...props}
 		/>
 	);
@@ -111,7 +111,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('shows "Configured" once the condition value is selected', () => {
 		renderPanel({
-			value: withCondition(
+			stageConfig: withCondition(
 				{
 					conditionValue: 'true',
 					field: 'HasActivePipeline',
@@ -177,7 +177,7 @@ describe('StageConfigurationPanel', () => {
 		renderPanel({
 			isFieldErrorVisible: () => true,
 			nameTaken: true,
-			value: {...baseValue, name: ''},
+			stageConfig: {...baseValue, name: ''},
 		});
 
 		expect(
@@ -187,7 +187,7 @@ describe('StageConfigurationPanel', () => {
 	});
 
 	it('stops the stage name at the character limit', () => {
-		renderPanel({value: {...baseValue, name: 'a'.repeat(24)}});
+		renderPanel({stageConfig: {...baseValue, name: 'a'.repeat(24)}});
 
 		expect(screen.getByLabelText(/^name/i)).toHaveAttribute(
 			'maxLength',
@@ -199,7 +199,9 @@ describe('StageConfigurationPanel', () => {
 	});
 
 	it('stops the stage description at the character limit', () => {
-		renderPanel({value: {...baseValue, description: 'a'.repeat(120)}});
+		renderPanel({
+			stageConfig: {...baseValue, description: 'a'.repeat(120)},
+		});
 
 		expect(screen.getByLabelText(/^description/i)).toHaveAttribute(
 			'maxLength',
@@ -286,13 +288,15 @@ describe('StageConfigurationPanel', () => {
 	});
 
 	it('renders the selected catalog field display name', () => {
-		renderPanel({value: withCondition({field: 'account.annualRevenue'})});
+		renderPanel({
+			stageConfig: withCondition({field: 'account.annualRevenue'}),
+		});
 
 		expect(screen.getByText(/^annual revenue$/i)).toBeInTheDocument();
 	});
 
 	it('reveals the next condition picker once the previous is filled', () => {
-		renderPanel({value: withCondition({field: 'account.industry'})});
+		renderPanel({stageConfig: withCondition({field: 'account.industry'})});
 
 		expect(screen.getByText('Select Operator')).toBeInTheDocument();
 		expect(screen.queryByLabelText(/value/i)).toBeNull();
@@ -300,7 +304,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('shows a numeric value input for a number field operator', () => {
 		renderPanel({
-			value: withCondition({
+			stageConfig: withCondition({
 				field: 'account.annualRevenue',
 				fieldDataCategory: 'Number',
 				fieldDataType: 'NUMERIC',
@@ -317,7 +321,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('shows a date picker for a date field operator', () => {
 		renderPanel({
-			value: withCondition({
+			stageConfig: withCondition({
 				field: 'account.createdDate',
 				fieldDataCategory: 'Date',
 				fieldDataType: 'DATE',
@@ -342,7 +346,7 @@ describe('StageConfigurationPanel', () => {
 	it('persists a typed date as the condition value', () => {
 		const onChange = jest.fn();
 
-		renderPanel({onChange, value: dateFieldValue});
+		renderPanel({onChange, stageConfig: dateFieldValue});
 
 		fireEvent.change(screen.getByPlaceholderText(/^yyyy-mm-dd$/i), {
 			target: {value: '2026-03-15'},
@@ -360,7 +364,10 @@ describe('StageConfigurationPanel', () => {
 	it('persists a picked day as a yyyy-MM-dd condition value', () => {
 		const onChange = jest.fn();
 
-		const {container} = renderPanel({onChange, value: dateFieldValue});
+		const {container} = renderPanel({
+			onChange,
+			stageConfig: dateFieldValue,
+		});
 
 		fireEvent.click(
 			container.querySelector('[data-testid="date-button"]')!
@@ -382,7 +389,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('shows a text value input for a text field operator', () => {
 		renderPanel({
-			value: withCondition({
+			stageConfig: withCondition({
 				field: 'account.industry',
 				fieldDataCategory: 'Text',
 				fieldDataType: 'STRING',
@@ -399,7 +406,7 @@ describe('StageConfigurationPanel', () => {
 
 		renderPanel({
 			onChange,
-			value: withCondition({
+			stageConfig: withCondition({
 				field: 'account.annualRevenue',
 				fieldDataCategory: 'Number',
 				fieldDataType: 'NUMERIC',
@@ -420,7 +427,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('suppresses the value input for a boolean field', () => {
 		renderPanel({
-			value: withCondition(
+			stageConfig: withCondition(
 				{
 					field: 'account.hasActivePipeline',
 					fieldDataCategory: 'Boolean',
@@ -437,7 +444,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('hides the value input and marks configured for a value-less operator', () => {
 		renderPanel({
-			value: withCondition(
+			stageConfig: withCondition(
 				{
 					field: 'account.annualRevenue',
 					fieldDataCategory: 'Number',
@@ -457,7 +464,7 @@ describe('StageConfigurationPanel', () => {
 
 		renderPanel({
 			onChange,
-			value: withCondition({
+			stageConfig: withCondition({
 				conditionValue: 'true',
 				field: 'account.industry',
 				fieldDataCategory: 'Text',
@@ -554,7 +561,7 @@ describe('StageConfigurationPanel', () => {
 	it('names a selected field that has no label', () => {
 		renderPanel({
 			fields: [...mockFields, unlabeledField],
-			value: withCondition({field: 'accountName'}),
+			stageConfig: withCondition({field: 'accountName'}),
 		});
 
 		expect(screen.getByText('accountName')).toBeInTheDocument();
@@ -577,7 +584,7 @@ describe('StageConfigurationPanel', () => {
 	it('still names a selected field that is no longer offered', () => {
 		renderPanel({
 			fields: [...mockFields, unresolvableField],
-			value: withCondition({field: 'account.uncategorized'}),
+			stageConfig: withCondition({field: 'account.uncategorized'}),
 		});
 
 		expect(screen.getByText('Uncategorized Field')).toBeInTheDocument();
@@ -600,7 +607,9 @@ describe('StageConfigurationPanel', () => {
 	});
 
 	it('joins the conditions with AND while matching on all', () => {
-		renderPanel({value: withConditions([textCondition, textCondition])});
+		renderPanel({
+			stageConfig: withConditions([textCondition, textCondition]),
+		});
 
 		expect(screen.getByText(/^and$/i)).toBeInTheDocument();
 		expect(screen.queryByText(/^or$/i)).toBeNull();
@@ -608,7 +617,7 @@ describe('StageConfigurationPanel', () => {
 
 	it('joins the conditions with OR while matching on any', () => {
 		renderPanel({
-			value: withConditions([textCondition, textCondition], {
+			stageConfig: withConditions([textCondition, textCondition], {
 				matchLogic: MatchLogic.Any,
 			}),
 		});
@@ -618,20 +627,22 @@ describe('StageConfigurationPanel', () => {
 	});
 
 	it('shows no connector while the stage holds a single condition', () => {
-		renderPanel({value: withCondition(textCondition)});
+		renderPanel({stageConfig: withCondition(textCondition)});
 
 		expect(screen.queryByText(/^and$/i)).toBeNull();
 		expect(screen.queryByText(/^or$/i)).toBeNull();
 	});
 
 	it('disables the match logic picker while a stage holds one condition', () => {
-		renderPanel({value: withCondition(textCondition)});
+		renderPanel({stageConfig: withCondition(textCondition)});
 
 		expect(screen.getByLabelText(/match.logic/i)).toBeDisabled();
 	});
 
 	it('enables the match logic picker once a stage holds two conditions', () => {
-		renderPanel({value: withConditions([textCondition, textCondition])});
+		renderPanel({
+			stageConfig: withConditions([textCondition, textCondition]),
+		});
 
 		expect(screen.getByLabelText(/match.logic/i)).toBeEnabled();
 	});
@@ -641,7 +652,7 @@ describe('StageConfigurationPanel', () => {
 
 		renderPanel({
 			onChange,
-			value: withConditions([textCondition, textCondition]),
+			stageConfig: withConditions([textCondition, textCondition]),
 		});
 
 		fireEvent.click(screen.getByLabelText(/match.logic/i));
@@ -653,13 +664,15 @@ describe('StageConfigurationPanel', () => {
 	});
 
 	it('offers no remove control while a stage holds one condition', () => {
-		renderPanel({value: withCondition(textCondition)});
+		renderPanel({stageConfig: withCondition(textCondition)});
 
 		expect(screen.queryByLabelText(/remove/i)).toBeNull();
 	});
 
 	it('offers a remove control on every condition but the first', () => {
-		renderPanel({value: withConditions([textCondition, textCondition])});
+		renderPanel({
+			stageConfig: withConditions([textCondition, textCondition]),
+		});
 
 		expect(screen.getAllByLabelText(/remove/i)).toHaveLength(1);
 	});
@@ -669,7 +682,7 @@ describe('StageConfigurationPanel', () => {
 
 		renderPanel({
 			onChange,
-			value: withConditions([
+			stageConfig: withConditions([
 				textCondition,
 				{...textCondition, conditionValue: 'Finance'},
 			]),
@@ -691,7 +704,7 @@ describe('StageConfigurationPanel', () => {
 
 		renderPanel({
 			onChange,
-			value: withConditions([
+			stageConfig: withConditions([
 				textCondition,
 				{...textCondition, conditionValue: 'Finance'},
 			]),

@@ -47,10 +47,13 @@ interface IMetricOptionProps {
 	onSelect: () => void;
 }
 
-const getMetricSourceText = (
-	{authorName, createDate, source}: IOverviewMetricDefinition,
-	timeZoneId: string
-) => {
+const getMetricSourceText = ({
+	metric: {authorName, createDate, source},
+	timeZoneId,
+}: {
+	metric: IOverviewMetricDefinition;
+	timeZoneId: string;
+}) => {
 	if (source === OverviewMetricSource.Suggested) {
 		return Liferay.Language.get('provided-by-liferay');
 	}
@@ -64,6 +67,12 @@ const getMetricSourceText = (
 		: date || authorName;
 };
 
+const focusElement = (element: Element | null) => {
+	if (element instanceof HTMLElement) {
+		element.focus();
+	}
+};
+
 const MetricOption: React.FC<IMetricOptionProps> = ({
 	current,
 	metric,
@@ -73,20 +82,6 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 	const {timeZoneId} = useTimeZone();
 
 	const description = getOverviewMetricDescription(metric);
-
-	const focusSibling = (
-		event: React.KeyboardEvent<HTMLElement>,
-		direction: 'next' | 'previous'
-	) => {
-		event.preventDefault();
-
-		const sibling =
-			direction === 'next'
-				? event.currentTarget.nextElementSibling
-				: event.currentTarget.previousElementSibling;
-
-		(sibling as HTMLElement | null)?.focus();
-	};
 
 	return (
 		<ClayList.Item
@@ -98,10 +93,14 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 			onClick={onSelect}
 			onKeyDown={(event) => {
 				if (event.key === 'ArrowDown') {
-					focusSibling(event, 'next');
+					event.preventDefault();
+
+					focusElement(event.currentTarget.nextElementSibling);
 				}
 				else if (event.key === 'ArrowUp') {
-					focusSibling(event, 'previous');
+					event.preventDefault();
+
+					focusElement(event.currentTarget.previousElementSibling);
 				}
 				else if (event.key === 'Enter' || event.key === ' ') {
 					event.preventDefault();
@@ -120,7 +119,7 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 				)}
 
 				<span className="text-secondary">
-					{getMetricSourceText(metric, timeZoneId)}
+					{getMetricSourceText({metric, timeZoneId})}
 				</span>
 
 				{current && (
