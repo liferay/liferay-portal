@@ -101,16 +101,20 @@ public class CDNSignedInTest {
 	@Test
 	@TestInfo("LPD-115501")
 	public void testServicePreAction() throws Exception {
-		Assert.assertNull(_getSetCookieHeader(false, null));
-
-		String setCookieHeader = _getSetCookieHeader(false, "true");
-
-		Assert.assertTrue(
-			setCookieHeader,
-			setCookieHeader.contains(CookiesConstants.NAME_SIGNED_IN + "=;"));
-		Assert.assertTrue(
-			setCookieHeader, setCookieHeader.contains("Max-Age=0"));
-		Assert.assertTrue(setCookieHeader, setCookieHeader.contains("Path=/"));
+		_testGetSetCookieHeader(false, Assert::assertNull, null);
+		_testGetSetCookieHeader(
+			false,
+			setCookieHeader -> {
+				Assert.assertTrue(
+					setCookieHeader,
+					setCookieHeader.contains(
+						CookiesConstants.NAME_SIGNED_IN + "=;"));
+				Assert.assertTrue(
+					setCookieHeader, setCookieHeader.contains("Max-Age=0"));
+				Assert.assertTrue(
+					setCookieHeader, setCookieHeader.contains("Path=/"));
+			},
+			"true");
 
 		_testRun(_servicePreAction, true, this::_assertCookie, null);
 		_testRun(_servicePreAction, true, Assert::assertNull, "true");
@@ -125,18 +129,21 @@ public class CDNSignedInTest {
 							"enabled", true
 						).build())) {
 
-			setCookieHeader = _getSetCookieHeader(true, null);
-
-			Assert.assertTrue(
-				setCookieHeader,
-				setCookieHeader.contains(
-					CookiesConstants.NAME_SIGNED_IN + "=true"));
-			Assert.assertTrue(
-				setCookieHeader, setCookieHeader.contains("HttpOnly"));
-			Assert.assertTrue(
-				setCookieHeader, setCookieHeader.contains("SameSite=Lax"));
-
-			Assert.assertNull(_getSetCookieHeader(true, "true"));
+			_testGetSetCookieHeader(
+				true,
+				setCookieHeader -> {
+					Assert.assertTrue(
+						setCookieHeader,
+						setCookieHeader.contains(
+							CookiesConstants.NAME_SIGNED_IN + "=true"));
+					Assert.assertTrue(
+						setCookieHeader, setCookieHeader.contains("HttpOnly"));
+					Assert.assertTrue(
+						setCookieHeader,
+						setCookieHeader.contains("SameSite=Lax"));
+				},
+				null);
+			_testGetSetCookieHeader(true, Assert::assertNull, "true");
 		}
 	}
 
@@ -168,7 +175,7 @@ public class CDNSignedInTest {
 	}
 
 	private void _assertNoCookies() throws Exception {
-		Assert.assertNull(_getSetCookieHeader(false, "true"));
+		_testGetSetCookieHeader(false, Assert::assertNull, "true");
 		_testRun(_loginPostAction, false, Assert::assertNull, null);
 		_testRun(_logoutPostAction, false, Assert::assertNull, "true");
 		_testRun(_servicePreAction, true, Assert::assertNull, null);
@@ -188,7 +195,9 @@ public class CDNSignedInTest {
 			).build());
 	}
 
-	private String _getSetCookieHeader(boolean signedIn, String value)
+	private void _testGetSetCookieHeader(
+			boolean signedIn, UnsafeConsumer<String, Exception> unsafeConsumer,
+			String value)
 		throws Exception {
 
 		Http.Options options = new Http.Options();
@@ -217,14 +226,14 @@ public class CDNSignedInTest {
 
 		String setCookieHeader = response.getHeader("Set-Cookie");
 
-		if ((setCookieHeader == null) ||
+		if ((setCookieHeader != null) &&
 			!setCookieHeader.startsWith(
 				CookiesConstants.NAME_SIGNED_IN + "=")) {
 
-			return null;
+			setCookieHeader = null;
 		}
 
-		return setCookieHeader;
+		unsafeConsumer.accept(setCookieHeader);
 	}
 
 	private void _testRun(
