@@ -86,13 +86,13 @@ import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -1205,9 +1205,10 @@ public class FragmentEntryProcessorHelperImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentEntryProcessorHelperImpl.class);
 
-	private static final Map<Locale, String> _defaultPatterns = new HashMap<>();
+	private static final Map<Locale, String> _defaultPatterns =
+		new ConcurrentHashMap<>();
 	private static final Map<Locale, String> _shortTimeStylePatterns =
-		new HashMap<>();
+		new ConcurrentHashMap<>();
 
 	@Reference
 	private DLFileEntryLocalService _dlFileEntryLocalService;
