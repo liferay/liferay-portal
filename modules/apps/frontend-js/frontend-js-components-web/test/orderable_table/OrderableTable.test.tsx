@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, screen, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -59,6 +59,43 @@ const getMenuItems = () =>
 
 const getRow = (name: string) =>
 	screen.getAllByRole('row').find((row) => row.textContent?.includes(name))!;
+
+// The HTML5 backend of react-dnd reads the data transfer in every drag event
+// and publishes the dragged row in a timer
+
+const dragRow = (name: string, targetName: string) => {
+	const dataTransfer = {
+		dropEffect: 'none',
+		effectAllowed: 'all',
+		files: [],
+		getData: () => '',
+		items: [],
+		setData: () => {},
+		setDragImage: () => {},
+		types: [],
+	};
+
+	jest.useFakeTimers();
+
+	const started = fireEvent.dragStart(getRow(name), {dataTransfer});
+
+	act(() => {
+		jest.runAllTimers();
+	});
+
+	jest.useRealTimers();
+
+	// A browser fires no more drag events once the start is prevented
+
+	if (!started) {
+		return;
+	}
+
+	fireEvent.dragEnter(getRow(targetName), {dataTransfer});
+	fireEvent.dragOver(getRow(targetName), {dataTransfer});
+	fireEvent.drop(getRow(targetName), {dataTransfer});
+	fireEvent.dragEnd(getRow(name), {dataTransfer});
+};
 
 const expectNoDropLine = () =>
 	screen.getAllByRole('row').forEach((row) => {
@@ -118,6 +155,25 @@ describe('OrderableTable', () => {
 			items: [THREE_ITEMS[1], THREE_ITEMS[0], THREE_ITEMS[2]],
 			order: ['two', 'one', 'three'],
 		});
+	});
+
+	it('moves a row by dragging it', () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		dragRow('One', 'Two');
+
+		expect(getRowNames()).toEqual(['Two', 'One', 'Three']);
+		expect(onOrderChange).toHaveBeenCalledWith(
+			expect.objectContaining({order: ['two', 'one', 'three']})
+		);
 	});
 
 	it('moves a row to the end, showing the line below the last row', async () => {
@@ -291,6 +347,61 @@ describe('OrderableTable', () => {
 		expect(onOrderChange).toHaveBeenCalledWith(
 			expect.objectContaining({order: ['four', 'one', 'three', 'two']})
 		);
+	});
+
+	it('does not move rows while searching when told so', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				movableWhileSearching={false}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		const handle = screen.getByRole('button', {name: 'drag-One'});
+
+		expect(handle).not.toHaveAttribute('aria-disabled', 'true');
+
+		await userEvent.type(screen.getByPlaceholderText('search'), 'o');
+
+		expect(getRowNames()).toEqual(['One', 'Two']);
+		expect(handle).toHaveAttribute('aria-disabled', 'true');
+		expect(handle).toHaveAttribute(
+			'title',
+			'clear-the-search-to-arrange-the-order'
+		);
+
+		handle.focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+
+		expect(getRowNames()).toEqual(['One', 'Two']);
+		expect(onOrderChange).not.toHaveBeenCalled();
+
+		dragRow('One', 'Two');
+
+		expect(getRowNames()).toEqual(['One', 'Two']);
+		expect(onOrderChange).not.toHaveBeenCalled();
+
+		await userEvent.click(
+			within(getRow('One')).getByRole('button', {name: 'actions'})
+		);
+
+		expect(getMenuItems()).toEqual([
+			'move-to-top (disabled)',
+			'move-up (disabled)',
+			'move-down (disabled)',
+			'move-to-bottom (disabled)',
+		]);
+
+		await userEvent.keyboard('{Escape}');
+		await userEvent.clear(screen.getByPlaceholderText('search'));
+
+		expect(handle).not.toHaveAttribute('aria-disabled', 'true');
+		expect(handle).not.toHaveAttribute('title');
 	});
 
 	it('highlights the search as text', async () => {
