@@ -19,7 +19,7 @@ public class TestVisibleCompanyConfigurationScreen
 
 	@Override
 	public String getKey() {
-		return "visible-company-configuration-key";
+		return "test-visible-company-configuration-key";
 	}
 
 	@Override

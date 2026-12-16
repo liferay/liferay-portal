@@ -123,7 +123,7 @@ public class ViewConfigurationScreenMVCRenderCommandTest {
 			_getMockLiferayPortletRenderRequest();
 
 		mockLiferayPortletRenderRequest.setParameter(
-			"configurationScreenKey", "visible-company-configuration-key");
+			"configurationScreenKey", "test-visible-company-configuration-key");
 
 		MockLiferayPortletRenderResponse mockLiferayPortletRenderResponse =
 			new MockLiferayPortletRenderResponse();
