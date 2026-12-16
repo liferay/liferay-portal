@@ -56,6 +56,9 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 		Company company = CompanyLocalServiceUtil.getCompany(
 			TestPropsValues.getCompanyId());
 
+		_analyticsAdministratorUser = UserTestUtil.addCompanyUser(
+			company, RoleConstants.ANALYTICS_ADMINISTRATOR);
+
 		ReflectionTestUtil.setFieldValue(
 			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate,
 			"contextCompany", company);
@@ -67,14 +70,11 @@ public class BaseRecommendationBatchEngineTaskItemDelegateTest {
 			_analyticsMostViewedContentRecommendationBatchEngineTaskItemDelegate,
 			"_mostViewedContentRecommendationManager",
 			MostViewedContentRecommendationManager.class);
+		_regularUser = UserTestUtil.addUser();
 		_userContentRecommendationManager = _replaceManager(
 			_analyticsUserContentRecommendationBatchEngineTaskItemDelegate,
 			"_userContentRecommendationManager",
 			UserContentRecommendationManager.class);
-
-		_analyticsAdministratorUser = UserTestUtil.addCompanyUser(
-			company, RoleConstants.ANALYTICS_ADMINISTRATOR);
-		_regularUser = UserTestUtil.addUser();
 	}
 
 	@After
