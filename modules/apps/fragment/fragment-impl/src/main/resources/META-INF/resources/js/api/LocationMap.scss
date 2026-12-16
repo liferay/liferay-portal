@@ -1,10 +1,10 @@
 .location-map {
-	min-height: 150px;
+	isolation: isolate;
 }
 
 .location-map-container {
 	flex-basis: 300px;
-	min-height: 150px;
+	min-height: 0;
 }
 
 .location-map-container .leaflet-marker-icon {

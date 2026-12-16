@@ -212,8 +212,9 @@ public class LocationMapFragmentRenderer implements FragmentRenderer {
 
 			PrintWriter printWriter = httpServletResponse.getWriter();
 
-			printWriter.write("<div><span aria-hidden=\"true\" class=\"");
-			printWriter.write("loading-animation\"></span>");
+			printWriter.write(
+				"<div class=\"h-100\"><span aria-hidden=\"true\" ");
+			printWriter.write("class=\"loading-animation\"></span>");
 
 			ComponentTag componentTag = new ComponentTag();
 

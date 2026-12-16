@@ -1,11 +1,13 @@
+.location-input-content,
 .location-input-form-group,
+.location-input-map,
 .location-input-row {
 	min-height: 0;
 }
 
 .location-input-content > .input-group:last-child {
 	flex: 1 1 300px;
-	min-height: 150px;
+	min-height: 0;
 }
 
 .location-input-content
@@ -14,6 +16,10 @@
 	align-self: stretch;
 	display: flex;
 	flex-direction: column;
+}
+
+.location-input-map {
+	isolation: isolate;
 }
 
 .location-input-map .object-field__location-map {
