@@ -515,14 +515,12 @@ public class ObjectEntryExtensionProviderTest {
 
 		ObjectField objectField = ObjectFieldUtil.addCustomObjectField(
 			new AttachmentObjectFieldBuilder(
-			).userId(
-				TestPropsValues.getUserId()
-			).objectDefinitionId(
-				objectDefinition.getObjectDefinitionId()
 			).labelMap(
 				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
 			).name(
 				"x" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
 			).objectFieldSettings(
 				Arrays.asList(
 					new ObjectFieldSettingBuilder(
@@ -551,6 +549,8 @@ public class ObjectEntryExtensionProviderTest {
 					).value(
 						StringPool.FALSE
 					).build())
+			).userId(
+				TestPropsValues.getUserId()
 			).build());
 
 		ServiceContext serviceContext =
