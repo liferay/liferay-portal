@@ -95,9 +95,9 @@ public class AIHubClientImpl implements AIHubClient {
 
 		Http.Options options = new Http.Options();
 
-		options.addHeader(HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON);
 		options.addHeader(
 			"Accept-Language", LocaleUtil.toBCP47LanguageId(languageId));
+		options.addHeader(HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON);
 		options.addHeader(
 			HttpHeaders.AUTHORIZATION,
 			"Bearer " + accessTokenJSONObject.getString("access_token"));
