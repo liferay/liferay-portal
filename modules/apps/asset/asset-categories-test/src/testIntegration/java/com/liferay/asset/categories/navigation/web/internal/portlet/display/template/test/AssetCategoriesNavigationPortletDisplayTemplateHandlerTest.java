@@ -71,20 +71,20 @@ public class AssetCategoriesNavigationPortletDisplayTemplateHandlerTest {
 			_group.getGroupId(), _portal.getClassNameId(AssetCategory.class),
 			"asset-categories-navigation-multi-column-layout-ftl", true);
 
-		AssetVocabulary vocabulary = AssetTestUtil.addVocabulary(
+		AssetVocabulary assetVocabulary = AssetTestUtil.addVocabulary(
 			_group.getGroupId(),
 			"<b>" + RandomTestUtil.randomString() + "</b>");
 
-		AssetCategory category = _assetCategoryLocalService.addCategory(
+		AssetCategory assetCategory = _assetCategoryLocalService.addCategory(
 			TestPropsValues.getUserId(), _group.getGroupId(),
 			"<b>" + RandomTestUtil.randomString() + "</b>",
-			vocabulary.getVocabularyId(),
+			assetVocabulary.getVocabularyId(),
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
 
 		String content = _portletDisplayTemplate.renderDDMTemplate(
 			_getMockHttpServletRequest(), new MockHttpServletResponse(),
-			ddmTemplate, Collections.singletonList(vocabulary),
+			ddmTemplate, Collections.singletonList(assetVocabulary),
 			HashMapBuilder.<String, Object>put(
 				PortletDisplayTemplateConstants.RENDER_RESPONSE,
 				ProxyUtil.newProxyInstance(
@@ -102,10 +102,11 @@ public class AssetCategoriesNavigationPortletDisplayTemplateHandlerTest {
 			).build());
 
 		Assert.assertTrue(
-			content.contains(HtmlUtil.escape(category.getName())));
+			content.contains(HtmlUtil.escape(assetCategory.getName())));
 		Assert.assertTrue(
 			content.contains(
-				HtmlUtil.escape(vocabulary.getTitle(LocaleUtil.getDefault()))));
+				HtmlUtil.escape(
+					assetVocabulary.getTitle(LocaleUtil.getDefault()))));
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest()
