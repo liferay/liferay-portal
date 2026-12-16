@@ -116,12 +116,13 @@ public class SegmentsExperienceUpgradeProcessTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-113912", "LPD-116680"})
+	@TestInfo({"LPD-113912", "LPD-116678", "LPD-116680"})
 	public void testUpgrade() throws Exception {
 		_testUpgradeFrom3_1_1WithCTCollectionAddedLayout();
 		_testUpgradeWithCTCollectionAddedLayout();
 		_testUpgradeWithCTCollectionAddedLayoutDuplicateSegmentsExperiencePriority();
 		_testUpgradeWithCTCollectionAddedLayoutsAfterFailedUpgrade();
+		_testUpgradeWithCTCollectionAddedSegmentsExperience();
 		_testUpgradeWithCTCollectionDeletedDraftSegmentsExperience();
 		_testUpgradeWithCTCollectionDraftLayout();
 		_testUpgradeWithCTCollectionDraftLayoutPageTemplateStructureRel();
@@ -133,7 +134,9 @@ public class SegmentsExperienceUpgradeProcessTest {
 		_testUpgradeWithCTCollectionSegmentsExperienceWithoutCTEntry();
 		_testUpgradeWithClassPKColumns();
 		_testUpgradeWithPublishedCTCollection();
+		_testUpgradeWithPublishedCTCollectionsDraftSegmentsExperience();
 		_testUpgradeWithScheduledCTCollectionAddedLayout();
+		_testUpgradeWithScheduledCTCollectionAddedSegmentsExperience();
 		_testUpgradeWithoutCTCollectionIdAndSegmentsExperienceIdColumns();
 		_testUpgradeWithoutSegmentsExperienceResourcePermissions();
 	}
@@ -804,6 +807,27 @@ public class SegmentsExperienceUpgradeProcessTest {
 		_assertDraftLayoutSegmentsExperience(layout2);
 	}
 
+	private void _testUpgradeWithCTCollectionAddedSegmentsExperience()
+		throws Exception {
+
+		_addLayout();
+
+		SegmentsExperience segmentsExperience =
+			_addSegmentsExperienceWithoutCTEntry(
+				WorkflowConstants.STATUS_DRAFT);
+
+		_runUpgrade();
+		_runUpgrade();
+
+		_publishCTCollection(
+			_ctCollectionLocalService.getCTCollection(
+				segmentsExperience.getCtCollectionId()));
+
+		Assert.assertNotNull(
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				segmentsExperience.getSegmentsExperienceId()));
+	}
+
 	private void _testUpgradeWithCTCollectionDeletedDraftSegmentsExperience()
 		throws Exception {
 
@@ -1245,6 +1269,101 @@ public class SegmentsExperienceUpgradeProcessTest {
 			_layoutPageTemplateStructureRel2);
 	}
 
+	private void _testUpgradeWithPublishedCTCollectionsDraftSegmentsExperience()
+		throws Exception {
+
+		_addLayout();
+
+		SegmentsExperience segmentsExperience =
+			_segmentsExperienceLocalService.getSegmentsExperience(
+				_draftSegmentsExperienceId2);
+
+		CTCollection ctCollection1 = _addCTCollection();
+
+		_db.runSQL(
+			StringBundler.concat(
+				"update SegmentsExperience set ctCollectionId = ",
+				ctCollection1.getCtCollectionId(),
+				" where segmentsExperienceId = ", _draftSegmentsExperienceId2));
+
+		CTCollection ctCollection2 = _addCTCollection();
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					ctCollection2.getCtCollectionId())) {
+
+			segmentsExperience = (SegmentsExperience)segmentsExperience.clone();
+
+			segmentsExperience.setUuid(PortalUUIDUtil.generate());
+			segmentsExperience.setExternalReferenceCode(
+				PortalUUIDUtil.generate());
+			segmentsExperience.setSegmentsExperienceId(
+				RandomTestUtil.nextLong());
+			segmentsExperience.setNew(true);
+
+			segmentsExperience =
+				_segmentsExperienceLocalService.addSegmentsExperience(
+					segmentsExperience);
+
+			_deleteCTEntry(ctCollection2, segmentsExperience);
+		}
+
+		Layout draftLayout = _layout.fetchDraftLayout();
+
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(
+			draftLayout, segmentsExperience.getSegmentsExperienceId());
+
+		LayoutPageTemplateStructureRel layoutPageTemplateStructureRel =
+			_fetchLayoutPageTemplateStructureRel(
+				draftLayout.getPlid(),
+				segmentsExperience.getSegmentsExperienceId());
+
+		for (CTCollection ctCollection :
+				new CTCollection[] {ctCollection1, ctCollection2}) {
+
+			ctCollection.setStatus(WorkflowConstants.STATUS_APPROVED);
+			ctCollection.setStatusDate(new Date());
+
+			_ctCollectionLocalService.updateCTCollection(ctCollection);
+		}
+
+		_multiVMPool.clear();
+
+		Assert.assertNull(
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				_draftSegmentsExperienceId2));
+
+		_runUpgrade();
+		_runUpgrade();
+
+		SegmentsExperience draftSegmentsExperience =
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				_group.getGroupId(),
+				segmentsExperience.getSegmentsExperienceKey(),
+				draftLayout.getPlid());
+
+		Assert.assertEquals(
+			_draftSegmentsExperienceId2,
+			draftSegmentsExperience.getSegmentsExperienceId());
+
+		_assertSegmentsExperienceId(
+			draftSegmentsExperience.getSegmentsExperienceId(),
+			_fragmentEntryLink2, _layoutPageTemplateStructureRel2);
+
+		Assert.assertNull(
+			_layoutPageTemplateStructureRelLocalService.
+				fetchLayoutPageTemplateStructureRel(
+					layoutPageTemplateStructureRel.
+						getLayoutPageTemplateStructureRelId()));
+
+		fragmentEntryLink = _fragmentEntryLinkLocalService.getFragmentEntryLink(
+			fragmentEntryLink.getFragmentEntryLinkId());
+
+		Assert.assertEquals(
+			draftSegmentsExperience.getSegmentsExperienceId(),
+			fragmentEntryLink.getSegmentsExperienceId());
+	}
+
 	private void _testUpgradeWithScheduledCTCollectionAddedLayout()
 		throws Exception {
 
@@ -1266,6 +1385,29 @@ public class SegmentsExperienceUpgradeProcessTest {
 			TestPropsValues.getUserId(), ctCollection.getCtCollectionId());
 
 		_assertDraftLayoutSegmentsExperience(layout);
+	}
+
+	private void _testUpgradeWithScheduledCTCollectionAddedSegmentsExperience()
+		throws Exception {
+
+		_addLayout();
+
+		SegmentsExperience segmentsExperience =
+			_addSegmentsExperienceWithoutCTEntry(
+				WorkflowConstants.STATUS_SCHEDULED);
+
+		_runUpgrade();
+		_runUpgrade();
+
+		_ctProcessLocalService.addCTProcess(
+			TestPropsValues.getUserId(),
+			segmentsExperience.getCtCollectionId());
+
+		_multiVMPool.clear();
+
+		Assert.assertNotNull(
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				segmentsExperience.getSegmentsExperienceId()));
 	}
 
 	private void _testUpgradeWithoutCTCollectionIdAndSegmentsExperienceIdColumns()
