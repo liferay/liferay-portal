@@ -1,0 +1,40 @@
+release:
+    name: liferay-default
+    namespace: liferay-acme-prd
+suite: Offline Activation Workflow Template
+templates:
+    -   templates/offline-activation-workflowtemplate.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: spec.arguments.parameters[0].value
+                    value: liferay-default
+            -   notExists:
+                    path: spec.arguments.parameters[1].value
+        it: Defaults to this release's environment and leaves the bundle to the submitter
+        set:
+            licensing.enabled: true
+            licensing.offline: true
+            licensing.offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the template unless the environment activates offline
+        set:
+            licensing.enabled: true
+            licensing.offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the template unless the offline activation workflow is enabled
+        set:
+            licensing.enabled: true
+            licensing.offline: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the template when licensing is disabled
+        set:
+            licensing.enabled: false
+            licensing.offline: true
+            licensing.offlineActivationWorkflow.enabled: true

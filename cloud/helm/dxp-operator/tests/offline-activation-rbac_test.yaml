@@ -1,0 +1,10 @@
+suite: Offline Activation ClusterRole
+templates:
+    -   templates/offline-activation-rbac.yaml
+tests:
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the cluster role unless the offline activation workflow is enabled
+        set:
+            offlineActivationWorkflow.enabled: false

@@ -1,0 +1,29 @@
+release:
+    name: liferay-default
+    namespace: liferay-acme-prd
+suite: Offline Activation RBAC
+templates:
+    -   templates/offline-activation-rbac.yaml
+tests:
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the RBAC unless the environment activates offline
+        set:
+            licensing.enabled: true
+            licensing.offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the RBAC when licensing is disabled
+        set:
+            licensing.enabled: false
+            licensing.offline: true
+            licensing.offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the RBAC when the offline activation workflow is disabled
+        set:
+            licensing.enabled: true
+            licensing.offline: true

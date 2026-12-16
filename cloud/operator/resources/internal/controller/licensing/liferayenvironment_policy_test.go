@@ -38,6 +38,8 @@ const (
 
 	inlineWorkflowSpec = `{"entrypoint": "main", "serviceAccountName": "online-activation-service-account", "templates": [{"container": {"image": "busybox"}, "name": "main"}]}`
 
+	offlineDXPUsername = "system:serviceaccount:liferay-workflows-offline:liferay-default"
+
 	operatorUsername = "system:serviceaccount:liferay-system:liferay-dxp-operator"
 
 	parameterMessage = `may pass only the "activation-code" parameter and a "liferay-environment-name" of "dev", each as a name and a value`
@@ -295,6 +297,12 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 			spec:          templateWorkflowSpec,
 			username:      "system:serviceaccount:liferay-workflows-unnamed:liferay-default",
 		},
+		"an activation code from DXP is denied on an offline environment": {
+			message:       `may pass only the "offline-activation-bundle" parameter and a "liferay-environment-name" of "dev", each as a name and a value`,
+			namespaceName: "liferay-workflows-offline",
+			spec:          `{"arguments": {"parameters": [{"name": "activation-code", "value": "test-activation-code"}]}, "workflowTemplateRef": {"name": "offline-activation-workflow-template"}}`,
+			username:      offlineDXPUsername,
+		},
 		"an inline workflow from DXP is denied": {
 			message:       "may set only \"spec.arguments\" and \"spec.workflowTemplateRef\"",
 			namespaceName: "liferay-workflows",
@@ -310,6 +318,11 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 			namespaceName: "liferay-workflows",
 			spec:          inlineWorkflowSpec,
 			username:      operatorUsername,
+		},
+		"an offline workflow template from DXP is admitted": {
+			namespaceName: "liferay-workflows-offline",
+			spec:          `{"arguments": {"parameters": [{"name": "offline-activation-bundle", "value": "bundle.zip"}, {"name": "liferay-environment-name", "value": "dev"}]}, "workflowTemplateRef": {"name": "offline-activation-workflow-template"}}`,
+			username:      offlineDXPUsername,
 		},
 		"an unlisted parameter from DXP is denied": {
 			message:       parameterMessage,
@@ -328,6 +341,18 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 			namespaceName: "liferay-workflows",
 			spec:          `{"workflowTemplateRef": {"name": "backup-workflow-template"}}`,
 			username:      dxpUsername,
+		},
+		"the offline workflow template from DXP is denied on an online environment": {
+			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone`,
+			namespaceName: "liferay-workflows",
+			spec:          `{"arguments": {"parameters": [{"name": "offline-activation-bundle", "value": "bundle.zip"}]}, "workflowTemplateRef": {"name": "offline-activation-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+		"the online workflow template from DXP is denied on an offline environment": {
+			message:       `must reference the WorkflowTemplate "offline-activation-workflow-template" by name alone`,
+			namespaceName: "liferay-workflows-offline",
+			spec:          templateWorkflowSpec,
+			username:      offlineDXPUsername,
 		},
 	}
 
@@ -1085,13 +1110,27 @@ func newWorkflowPolicyFixture(config *rest.Config, t *testing.T) {
 		t.Fatalf("Unable to build a client: %v", error)
 	}
 
-	for namespaceName, annotations := range map[string]map[string]string{
+	for namespaceName, fixture := range map[string]struct {
+		annotations map[string]string
+		offline     bool
+	}{
 		"liferay-workflows": {
-			"licensing.liferay.com/dxp-service-account":                 "liferay-default",
-			"licensing.liferay.com/online-activation-workflow-template": "online-activation-workflow-template",
+			annotations: map[string]string{
+				"licensing.liferay.com/dxp-service-account":                 "liferay-default",
+				"licensing.liferay.com/online-activation-workflow-template": "online-activation-workflow-template",
+			},
+		},
+		"liferay-workflows-offline": {
+			annotations: map[string]string{
+				"licensing.liferay.com/dxp-service-account":                  "liferay-default",
+				"licensing.liferay.com/offline-activation-workflow-template": "offline-activation-workflow-template",
+			},
+			offline: true,
 		},
 		"liferay-workflows-unnamed": {
-			"licensing.liferay.com/dxp-service-account": "liferay-default",
+			annotations: map[string]string{
+				"licensing.liferay.com/dxp-service-account": "liferay-default",
+			},
 		},
 	} {
 		if error := setUpClient.Create(
@@ -1103,7 +1142,8 @@ func newWorkflowPolicyFixture(config *rest.Config, t *testing.T) {
 
 		liferayEnvironment := newLiferayEnvironment("dev", namespaceName)
 
-		liferayEnvironment.Annotations = annotations
+		liferayEnvironment.Annotations = fixture.annotations
+		liferayEnvironment.Spec.Offline = fixture.offline
 
 		if error := setUpClient.Create(
 			context.Background(), liferayEnvironment,

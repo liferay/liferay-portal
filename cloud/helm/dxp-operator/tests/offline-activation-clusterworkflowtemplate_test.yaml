@@ -1,0 +1,42 @@
+suite: Offline Activation ClusterWorkflowTemplate
+templates:
+    -   templates/offline-activation-clusterworkflowtemplate.yaml
+tests:
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Omits the cluster workflow template unless the offline activation workflow is enabled
+        set:
+            offlineActivationWorkflow.enabled: false
+    -   asserts:
+            -   notMatchRegex:
+                    path: spec.templates[2].script.source
+                    pattern: "[{][{]"
+            -   notMatchRegex:
+                    path: spec.templates[3].script.source
+                    pattern: "[{][{]"
+        it: Passes the parameters to the scripts through their environment so that no value becomes script source
+        set:
+            offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   equal:
+                    path: spec.arguments.parameters[0].value
+                    value: liferay-default
+            -   notExists:
+                    path: spec.arguments.parameters[1].value
+        it: Requires the bundle and prefills the environment the chart conventionally names
+        set:
+            offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   equal:
+                    path: spec.templates[0].steps[0][0].name
+                    value: validate
+            -   equal:
+                    path: spec.templates[0].steps[1][0].name
+                    value: request-reconcile
+            -   equal:
+                    path: spec.templates[0].steps[2][0].name
+                    value: wait
+        it: Validates the request before pointing the environment at the bundle and waiting on the outcome
+        set:
+            offlineActivationWorkflow.enabled: true
