@@ -44,6 +44,19 @@ public class AIHubClientImplTest {
 
 	@Before
 	public void setUp() throws Exception {
+		ConfigurationProvider configurationProvider = Mockito.mock(
+			ConfigurationProvider.class);
+
+		Mockito.when(
+			configurationProvider.getCompanyConfiguration(
+				AIHubCellConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_aiHubCellConfiguration
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_aiHubClientImpl, "_configurationProvider", configurationProvider);
+
 		Mockito.when(
 			_aiHubCellConfiguration.clientId()
 		).thenReturn(
@@ -61,19 +74,6 @@ public class AIHubClientImplTest {
 		).thenReturn(
 			_SERVICE_URL
 		);
-
-		ConfigurationProvider configurationProvider = Mockito.mock(
-			ConfigurationProvider.class);
-
-		Mockito.when(
-			configurationProvider.getCompanyConfiguration(
-				AIHubCellConfiguration.class, _COMPANY_ID)
-		).thenReturn(
-			_aiHubCellConfiguration
-		);
-
-		ReflectionTestUtil.setFieldValue(
-			_aiHubClientImpl, "_configurationProvider", configurationProvider);
 
 		ReflectionTestUtil.setFieldValue(_aiHubClientImpl, "_http", _http);
 		ReflectionTestUtil.setFieldValue(
