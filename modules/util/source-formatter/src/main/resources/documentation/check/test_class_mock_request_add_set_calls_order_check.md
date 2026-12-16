@@ -49,10 +49,10 @@ MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 
 ThemeDisplay themeDisplay = new ThemeDisplay();
 
-themeDisplay.setRequest(
-    mockLiferayPortletActionRequest.getHttpServletRequest());
+themeDisplay.setLanguageId(
+    mockLiferayPortletActionRequest.getParameter("languageId"));
 
-mockLiferayPortletActionRequest.addParameter("name", "value");
+mockLiferayPortletActionRequest.addParameter("languageId", "en_US");
 mockLiferayPortletActionRequest.setAttribute(
     WebKeys.THEME_DISPLAY, themeDisplay);
 ```
@@ -65,32 +65,26 @@ MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 
 ThemeDisplay themeDisplay = new ThemeDisplay();
 
-themeDisplay.setRequest(
-    mockLiferayPortletActionRequest.getHttpServletRequest());
+themeDisplay.setLanguageId(
+    mockLiferayPortletActionRequest.getParameter("languageId"));
 
 mockLiferayPortletActionRequest.setAttribute(
     WebKeys.THEME_DISPLAY, themeDisplay);
 
-mockLiferayPortletActionRequest.addParameter("name", "value");
+mockLiferayPortletActionRequest.addParameter("languageId", "en_US");
 ```
 
 ---
 
 The add call stays where it is when moving it could change the result: when a
-setter call or an earlier add call for the same data, such as `setParameter`,
-`addParameter`, or `addParameters`, may write the same key, when a statement in
-between uses the request in another way or through a variable derived from it,
-or when a statement in between uses a name from the add call's arguments:
+setter call for the same data, such as `setParameter` or `setParameters`, may
+write the same key, when a statement in between uses the request in another way
+or through a variable derived from it, or when a statement in between uses a
+name from the add call's arguments:
 
 ```java
 mockHttpServletRequest.setParameter("name", "value1");
 
-mockHttpServletRequest.addParameter("name", "value2");
-```
-
-```java
-mockHttpServletRequest.addParameter("name", "value1");
-mockHttpServletRequest.setMethod("GET");
 mockHttpServletRequest.addParameter("name", "value2");
 ```
 
@@ -121,6 +115,25 @@ mockHttpServletRequest.setMethod("GET");
 String value = "value";
 
 mockHttpServletRequest.addParameter("name", value);
+```
+
+The add call never moves past an earlier add call for the same data, such as
+`addParameter` or `addParameters`, that may write the same key, so it goes right
+after that add call instead:
+
+```java
+mockHttpServletRequest.addParameter("name", "value1");
+
+mockHttpServletRequest.addParameter("name", "value2");
+mockHttpServletRequest.setMethod("GET");
+```
+
+Instead of
+
+```java
+mockHttpServletRequest.addParameter("name", "value1");
+mockHttpServletRequest.setMethod("GET");
+mockHttpServletRequest.addParameter("name", "value2");
 ```
 
 `addHeader` calls are skipped, because headers such as `Content-Type` and
