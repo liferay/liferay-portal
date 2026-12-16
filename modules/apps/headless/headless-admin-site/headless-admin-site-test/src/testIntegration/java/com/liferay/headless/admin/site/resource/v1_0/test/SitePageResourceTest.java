@@ -6480,9 +6480,18 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		Layout stagingChildLayout = LayoutTestUtil.addTypePortletLayout(
 			irrelevantGroup, stagingParentLayout.getPlid());
 
+		Layout stagingLinkToPageLayout =
+			LayoutTestUtil.addTypeLinkToLayoutLayout(
+				irrelevantGroup.getGroupId(),
+				stagingParentLayout.getLayoutId());
+
 		SitePage childSitePage = sitePageResource.getSiteSitePage(
 			irrelevantGroup.getExternalReferenceCode(),
 			stagingChildLayout.getExternalReferenceCode());
+
+		SitePage linkToPageSitePage = sitePageResource.getSiteSitePage(
+			irrelevantGroup.getExternalReferenceCode(),
+			stagingLinkToPageLayout.getExternalReferenceCode());
 
 		SitePage parentSitePage = sitePageResource.getSiteSitePage(
 			irrelevantGroup.getExternalReferenceCode(),
@@ -6507,6 +6516,11 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 			sitePageResource.putSiteSitePage(
 				testGroup.getExternalReferenceCode(),
+				linkToPageSitePage.getExternalReferenceCode(), false,
+				linkToPageSitePage);
+
+			sitePageResource.putSiteSitePage(
+				testGroup.getExternalReferenceCode(),
 				parentSitePage.getExternalReferenceCode(), false,
 				parentSitePage);
 		}
@@ -6524,7 +6538,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 					(exportImportReportEntry.getType() ==
 						ExportImportReportEntryConstants.TYPE_EMPTY)));
 		Assert.assertEquals(
-			layoutsCount + 1,
+			layoutsCount + 2,
 			_layoutLocalService.getLayoutsCount(testGroup.getGroupId()));
 
 		Layout importedLiveChildLayout =
@@ -6535,6 +6549,17 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		Assert.assertEquals(
 			liveParentLayout.getPlid(),
 			importedLiveChildLayout.getParentPlid());
+
+		Layout importedLiveLinkToPageLayout =
+			_layoutLocalService.getLayoutByExternalReferenceCode(
+				stagingLinkToPageLayout.getExternalReferenceCode(),
+				testGroup.getGroupId());
+
+		Layout linkedToLayout =
+			importedLiveLinkToPageLayout.getLinkedToLayout();
+
+		Assert.assertEquals(
+			liveParentLayout.getPlid(), linkedToLayout.getPlid());
 
 		Layout importedLiveParentLayout =
 			_layoutLocalService.getLayoutByExternalReferenceCode(
