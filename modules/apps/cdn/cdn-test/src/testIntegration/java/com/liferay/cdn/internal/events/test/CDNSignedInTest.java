@@ -76,10 +76,8 @@ public class CDNSignedInTest {
 	@TestInfo("LPD-115501")
 	public void testLoginPostAction() throws Exception {
 		_assertCookie(_getCookie(_loginPostAction, false, null));
-
 		_assertCookie(
 			_getCookie(_loginPostAction, false, RandomTestUtil.randomString()));
-
 		Assert.assertNull(_getCookie(_loginPostAction, false, "true"));
 	}
 
@@ -111,7 +109,6 @@ public class CDNSignedInTest {
 		Assert.assertTrue(setCookieHeader, setCookieHeader.contains("Path=/"));
 
 		_assertCookie(_getCookie(_servicePreAction, true, null));
-
 		Assert.assertNull(_getCookie(_servicePreAction, true, "true"));
 
 		try (CompanyConfigurationTemporarySwapper
