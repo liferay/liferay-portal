@@ -7,7 +7,6 @@ package com.liferay.portal.configuration.settings.internal;
 
 import com.liferay.portal.kernel.settings.BaseSettings;
 import com.liferay.portal.kernel.settings.LocationVariableResolver;
-import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.HashMap;
@@ -20,19 +19,10 @@ import java.util.Properties;
  */
 public class PropertiesSettings extends BaseSettings {
 
-	public PropertiesSettings(
-		LocationVariableResolver locationVariableResolver,
-		Properties properties) {
-
-		this(locationVariableResolver, properties, null);
-	}
-
 	@SuppressWarnings("unchecked")
 	public PropertiesSettings(
 		LocationVariableResolver locationVariableResolver,
-		Properties properties, Settings parentSettings) {
-
-		super(parentSettings);
+		Properties properties) {
 
 		_locationVariableResolver = locationVariableResolver;
 
@@ -41,15 +31,6 @@ public class PropertiesSettings extends BaseSettings {
 
 	@Override
 	protected String doGetValue(String key) {
-		return readProperty(key);
-	}
-
-	@Override
-	protected String[] doGetValues(String key) {
-		return StringUtil.split(doGetValue(key));
-	}
-
-	protected String readProperty(String key) {
 		String value = _properties.get(key);
 
 		if (_locationVariableResolver.isLocationVariable(value)) {
@@ -57,6 +38,11 @@ public class PropertiesSettings extends BaseSettings {
 		}
 
 		return value;
+	}
+
+	@Override
+	protected String[] doGetValues(String key) {
+		return StringUtil.split(doGetValue(key));
 	}
 
 	private final LocationVariableResolver _locationVariableResolver;
