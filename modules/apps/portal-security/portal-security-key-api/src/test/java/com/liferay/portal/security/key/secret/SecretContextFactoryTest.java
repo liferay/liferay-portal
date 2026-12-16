@@ -59,7 +59,7 @@ public class SecretContextFactoryTest {
 	}
 
 	@Test
-	public void testFromSettings() {
+	public void testFromSettings() throws Exception {
 		String key = RandomTestUtil.randomString();
 		SettingsLocator settingsLocator = new SystemSettingsLocator(
 			RandomTestUtil.randomString());
@@ -67,6 +67,7 @@ public class SecretContextFactoryTest {
 		SettingsSecretContext settingsSecretContext =
 			SecretContextFactory.fromSettings(key, settingsLocator);
 
+		Assert.assertNull(settingsSecretContext.getGroup());
 		Assert.assertEquals(key, settingsSecretContext.getKey());
 		Assert.assertSame(
 			settingsLocator, settingsSecretContext.getSettingsLocator());

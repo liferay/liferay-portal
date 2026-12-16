@@ -5,8 +5,6 @@
 
 package com.liferay.portal.security.key.internal.secret;
 
-import aQute.bnd.annotation.metatype.Meta;
-
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -25,15 +23,11 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.PortletInstanceSettingsLocator;
-import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.settings.SettingsLocator;
-import com.liferay.portal.kernel.settings.SettingsLocatorHelper;
 import com.liferay.portal.kernel.settings.SystemSettingsLocator;
-import com.liferay.portal.kernel.settings.definition.ConfigurationPidMapping;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -408,8 +402,7 @@ public class SecretResolverImpl implements SecretResolver {
 						GroupServiceSettingsLocator
 							groupServiceSettingsLocator) {
 
-				Group group = _groupLocalService.getGroup(
-					groupServiceSettingsLocator.getGroupId());
+				Group group = settingsSecretContext.getGroup();
 
 				_putGroupScopes(
 					groupServiceSettingsLocator.getConfigurationPid(), group,
@@ -463,9 +456,8 @@ public class SecretResolverImpl implements SecretResolver {
 					portletId);
 
 				_putGroupScopes(
-					configurationPid,
-					_groupLocalService.getGroup(layout.getGroupId()),
-					secretContext.getKey(), secretIdentifiers, portletName);
+					configurationPid, layout.getGroup(), secretContext.getKey(),
+					secretIdentifiers, portletName);
 
 				_putCompanyScopes(
 					layout.getCompanyId(), configurationPid,
@@ -566,22 +558,6 @@ public class SecretResolverImpl implements SecretResolver {
 		String configurationPid, String key,
 		Map<String, Long> secretIdentifiers) {
 
-		ConfigurationPidMapping configurationPidMapping =
-			_settingsLocatorHelper.getConfigurationPidMapping(configurationPid);
-
-		if (configurationPidMapping != null) {
-			Class<?> clazz =
-				configurationPidMapping.getConfigurationBeanClass();
-
-			Meta.OCD ocd = clazz.getAnnotation(Meta.OCD.class);
-
-			if ((clazz.getAnnotation(Settings.Config.class) == null) &&
-				(ocd != null)) {
-
-				configurationPid = ocd.id();
-			}
-		}
-
 		secretIdentifiers.put(
 			SecretIdentifierUtil.getSecretIdentifier(
 				configurationPid, key,
@@ -644,9 +620,6 @@ public class SecretResolverImpl implements SecretResolver {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SecretResolverImpl.class);
 
-	@Reference
-	private GroupLocalService _groupLocalService;
-
 	private volatile KeyManagerConfiguration _keyManagerConfiguration;
 
 	@Reference
@@ -656,8 +629,5 @@ public class SecretResolverImpl implements SecretResolver {
 
 	@Reference
 	private SecretManager _secretManager;
-
-	@Reference
-	private SettingsLocatorHelper _settingsLocatorHelper;
 
 }
