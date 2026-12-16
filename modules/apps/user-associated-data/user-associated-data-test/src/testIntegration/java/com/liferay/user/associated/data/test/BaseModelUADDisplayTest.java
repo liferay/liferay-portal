@@ -72,9 +72,9 @@ public class BaseModelUADDisplayTest {
 	public void testIsUserOwned() throws Exception {
 		Layout layout = _addLayout(_user.getUserId(), _group.getGroupId());
 
-		Assert.assertTrue(_uadDisplay.isUserOwned(layout, _user.getUserId()));
 		Assert.assertFalse(
 			_uadDisplay.isUserOwned(layout, TestPropsValues.getUserId()));
+		Assert.assertTrue(_uadDisplay.isUserOwned(layout, _user.getUserId()));
 	}
 
 	@Test
