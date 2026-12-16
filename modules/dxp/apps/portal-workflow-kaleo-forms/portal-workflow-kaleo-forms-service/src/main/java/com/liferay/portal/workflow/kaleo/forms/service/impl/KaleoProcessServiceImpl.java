@@ -5,6 +5,8 @@
 
 package com.liferay.portal.workflow.kaleo.forms.service.impl;
 
+import com.liferay.dynamic.data.mapping.service.DDMStructureService;
+import com.liferay.dynamic.data.mapping.service.DDMTemplateService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -73,6 +75,9 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId, KaleoFormsActionKeys.ADD_PROCESS);
+
+		_ddmStructureService.getStructure(ddmStructureId);
+		_ddmTemplateService.getTemplate(ddmTemplateId);
 
 		return kaleoProcessLocalService.addKaleoProcess(
 			getUserId(), groupId, ddmStructureId, nameMap, descriptionMap,
@@ -208,11 +213,20 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 		_kaleoProcessModelResourcePermission.check(
 			getPermissionChecker(), kaleoProcessId, ActionKeys.UPDATE);
 
+		_ddmStructureService.getStructure(ddmStructureId);
+		_ddmTemplateService.getTemplate(ddmTemplateId);
+
 		return kaleoProcessLocalService.updateKaleoProcess(
 			kaleoProcessId, ddmStructureId, nameMap, descriptionMap,
 			ddmTemplateId, workflowDefinitionName, workflowDefinitionVersion,
 			kaleoTaskFormPairs, serviceContext);
 	}
+
+	@Reference
+	private DDMStructureService _ddmStructureService;
+
+	@Reference
+	private DDMTemplateService _ddmTemplateService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess)"
