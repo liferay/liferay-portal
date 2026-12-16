@@ -113,10 +113,6 @@ public class BackgroundTaskThreadLocalManagerImpl
 		CTCollectionThreadLocal.setCTCollectionId(
 			GetterUtil.getLong(threadLocalValues.get("ctCollectionId")));
 
-		if (clusterInvoke != null) {
-			ClusterInvokeThreadLocal.setEnabled(clusterInvoke);
-		}
-
 		Locale defaultLocale = (Locale)threadLocalValues.get("defaultLocale");
 
 		if (defaultLocale != null) {
