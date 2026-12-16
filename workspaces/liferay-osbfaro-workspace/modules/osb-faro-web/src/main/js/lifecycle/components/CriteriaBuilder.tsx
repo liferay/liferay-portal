@@ -9,6 +9,7 @@ import {
 import {
 	createStageCondition,
 	ICriteria,
+	IStageCondition,
 	MatchLogic,
 } from 'lifecycle/utils/stageConfiguration';
 import {ICatalogField} from 'shared/api/catalog';
@@ -34,6 +35,31 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 	const {conditions, matchLogic} = criteria;
 
 	const connectorLabel = CONNECTOR_LABEL_BY_MATCH_LOGIC[matchLogic];
+
+	const updateCondition = (
+		conditionIndex: number,
+		patch: Partial<IStageCondition>
+	) =>
+		onChange({
+			...criteria,
+			conditions: conditions.map((current, currentIndex) =>
+				currentIndex === conditionIndex
+					? {...current, ...patch}
+					: current
+			),
+		});
+
+	const addCondition = () =>
+		onChange({
+			...criteria,
+			conditions: [...conditions, createStageCondition()],
+		});
+
+	const removeCondition = (conditionIndex: number) =>
+		onChange({
+			...criteria,
+			conditions: removeAtIndex(conditions, conditionIndex),
+		});
 
 	return (
 		<div className="border overflow-hidden rounded">
@@ -87,26 +113,11 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 							fields={fields}
 							index={conditionIndex + 1}
 							onChange={(patch) =>
-								onChange({
-									...criteria,
-									conditions: conditions.map(
-										(current, currentIndex) =>
-											currentIndex === conditionIndex
-												? {...current, ...patch}
-												: current
-									),
-								})
+								updateCondition(conditionIndex, patch)
 							}
 							onRemove={
 								conditionIndex > 0
-									? () =>
-											onChange({
-												...criteria,
-												conditions: removeAtIndex(
-													conditions,
-													conditionIndex
-												),
-											})
+									? () => removeCondition(conditionIndex)
 									: undefined
 							}
 						/>
@@ -116,12 +127,7 @@ const CriteriaBuilder: React.FC<ICriteriaBuilderProps> = ({
 				<ClayButton
 					className="mt-3"
 					displayType="secondary"
-					onClick={() =>
-						onChange({
-							...criteria,
-							conditions: [...conditions, createStageCondition()],
-						})
-					}
+					onClick={addCondition}
 					size="xs"
 				>
 					<Icon
