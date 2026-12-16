@@ -10,7 +10,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
-import {Launch, getLaunch, listLaunches} from '../api/launches';
+import {Launch, getLaunch, listLaunches} from '../services/launches';
 
 interface Props {
 	launchSetId: number;

@@ -7,8 +7,8 @@ import '@testing-library/jest-dom';
 import {act, render, screen} from '@testing-library/react';
 import React from 'react';
 
-import {LaunchEntryVersion} from '../../../src/main/resources/META-INF/resources/js/api/launches';
 import SelectLaunchEntryVersionModal from '../../../src/main/resources/META-INF/resources/js/components/modals/SelectLaunchEntryVersionModal';
+import {LaunchEntryVersion} from '../../../src/main/resources/META-INF/resources/js/services/launches';
 
 const LAUNCH_ENTRY_VERSIONS: LaunchEntryVersion[] = [
 	{

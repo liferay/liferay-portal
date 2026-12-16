@@ -8,13 +8,13 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React from 'react';
 
+import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
+import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
 import {
 	LaunchEntry,
 	getLaunchEntryVersions,
 	rebaseLaunchEntry,
-} from '../../api/launches';
-import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
-import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
+} from '../../services/launches';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;

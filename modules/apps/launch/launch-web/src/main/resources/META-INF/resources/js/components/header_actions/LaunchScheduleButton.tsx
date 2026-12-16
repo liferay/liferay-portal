@@ -9,8 +9,8 @@ import ClayLabel from '@clayui/label';
 import {navigate} from 'frontend-js-web';
 import React from 'react';
 
-import {LaunchStatus} from '../../api/launches';
 import openScheduleLaunchModalAction from '../../props_transformer/actions/openScheduleLaunchModalAction';
+import {LaunchStatus} from '../../services/launches';
 import {formatDateTime} from '../../utils/dateTime';
 
 import type {TimeZoneOption} from '../../utils/dateTime';

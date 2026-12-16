@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-export type {Launch, LaunchEntry} from './api/launches';
 export {default as LaunchDetailsForm} from './components/LaunchDetailsForm';
 export {default as LaunchPreviewTopbar} from './components/LaunchPreviewTopbar';
 export {default as openAddToLaunchModal} from './components/add_to_launch/openAddToLaunchModal';
@@ -17,3 +16,4 @@ export {default as LaunchScheduleButton} from './components/header_actions/Launc
 export {default as LaunchUnscheduleButton} from './components/header_actions/LaunchUnscheduleButton';
 export {default as LaunchEntriesFDSPropsTransformer} from './props_transformer/LaunchEntriesFDSPropsTransformer';
 export {default as LaunchesFDSPropsTransformer} from './props_transformer/LaunchesFDSPropsTransformer';
+export type {Launch, LaunchEntry} from './services/launches';

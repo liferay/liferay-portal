@@ -10,7 +10,7 @@ import {
 	LaunchEntry,
 	createLaunchEntry,
 	listLaunchIdsForAsset,
-} from '../../api/launches';
+} from '../../services/launches';
 import {openErrorToast, openSuccessToast} from '../../utils/toasts';
 import openLaunchItemSelectorModal from './openLaunchItemSelectorModal';
 

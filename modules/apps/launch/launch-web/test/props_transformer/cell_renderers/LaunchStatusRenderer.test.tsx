@@ -7,8 +7,8 @@ import '@testing-library/jest-dom';
 import {render, screen} from '@testing-library/react';
 import React from 'react';
 
-import {Launch} from '../../../src/main/resources/META-INF/resources/js/api/launches';
 import LaunchStatusRenderer from '../../../src/main/resources/META-INF/resources/js/props_transformer/cell_renderers/LaunchStatusRenderer';
+import {Launch} from '../../../src/main/resources/META-INF/resources/js/services/launches';
 
 const LAUNCH: Launch = {
 	id: 42,

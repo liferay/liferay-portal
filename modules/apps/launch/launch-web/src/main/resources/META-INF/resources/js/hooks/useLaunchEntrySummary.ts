@@ -9,7 +9,7 @@ import {
 	LaunchEntry,
 	LaunchEntrySummary,
 	getLaunchEntrySummary,
-} from '../api/launches';
+} from '../services/launches';
 
 const cache = new Map<string, Promise<LaunchEntrySummary>>();
 

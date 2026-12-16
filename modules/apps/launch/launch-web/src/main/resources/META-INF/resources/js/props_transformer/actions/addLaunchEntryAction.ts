@@ -10,7 +10,7 @@ import {
 	createLaunchEntry,
 	listLaunchEntries,
 	resolveLaunchEntry,
-} from '../../api/launches';
+} from '../../services/launches';
 import getSelectedItemData from '../../utils/getSelectedItemData';
 
 export interface LaunchEntryManagerProps {

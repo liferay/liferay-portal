@@ -6,8 +6,8 @@
 import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 
-import {Launch} from '../../src/main/resources/META-INF/resources/js/api/launches';
 import LaunchesFDSPropsTransformer from '../../src/main/resources/META-INF/resources/js/props_transformer/LaunchesFDSPropsTransformer';
+import {Launch} from '../../src/main/resources/META-INF/resources/js/services/launches';
 
 const IN_PROGRESS_LAUNCH: Launch = {
 	id: 42,

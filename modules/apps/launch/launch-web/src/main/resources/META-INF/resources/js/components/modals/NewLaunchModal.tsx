@@ -10,7 +10,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useState} from 'react';
 
-import {createLaunch} from '../../api/launches';
+import {createLaunch} from '../../services/launches';
 import fillViewLaunchURL from '../../utils/fillViewLaunchURL';
 
 interface Props {

@@ -6,7 +6,7 @@
 import {
 	Launch,
 	getLaunchStatus,
-} from '../../src/main/resources/META-INF/resources/js/api/launches';
+} from '../../src/main/resources/META-INF/resources/js/services/launches';
 
 const LAUNCH: Launch = {
 	id: 1,
