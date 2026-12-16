@@ -12,6 +12,7 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryService;
 import com.liferay.depot.test.util.DepotTestUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -22,6 +23,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -221,6 +223,8 @@ public class DepotEntryServiceTest {
 
 		// Company ID
 
+		_company = CompanyTestUtil.addCompany();
+
 		DepotTestUtil.withRegularUser(
 			(user, role) -> {
 				RoleTestUtil.addResourcePermission(
@@ -233,7 +237,7 @@ public class DepotEntryServiceTest {
 					ServiceContextTestUtil.getServiceContext(
 						TestPropsValues.getGroupId(), user.getUserId());
 
-				serviceContext.setCompanyId(RandomTestUtil.randomLong());
+				serviceContext.setCompanyId(_company.getCompanyId());
 
 				PrincipalThreadLocal.setName(user.getUserId());
 
@@ -280,6 +284,9 @@ public class DepotEntryServiceTest {
 			ServiceContextTestUtil.getServiceContext(
 				TestPropsValues.getGroupId(), user.getUserId()));
 	}
+
+	@DeleteAfterTestRun
+	private Company _company;
 
 	@DeleteAfterTestRun
 	private final List<DepotEntry> _depotEntries = new ArrayList<>();
