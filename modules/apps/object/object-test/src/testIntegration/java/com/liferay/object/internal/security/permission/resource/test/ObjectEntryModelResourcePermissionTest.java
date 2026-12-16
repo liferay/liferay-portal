@@ -19,6 +19,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionSettingLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -44,12 +45,16 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.Serializable;
 
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -223,19 +228,31 @@ public class ObjectEntryModelResourcePermissionTest {
 
 		_deleteIndividualResourcePermissions();
 
-		try {
-			_modelResourcePermission.contains(
-				permissionChecker, _objectEntry, ActionKeys.VIEW);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.object.internal.security.permission.resource." +
+					"ObjectEntryModelResourcePermission",
+				LoggerTestUtil.WARN)) {
 
-			Assert.fail();
-		}
-		catch (IllegalArgumentException illegalArgumentException) {
-			String message = illegalArgumentException.getMessage();
+			Assert.assertFalse(
+				_modelResourcePermission.contains(
+					permissionChecker, _objectEntry, ActionKeys.VIEW));
 
-			Assert.assertTrue(
-				message.startsWith(
-					"Someone may be trying to circumvent the permission " +
-						"checker"));
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"No individual resource permissions exist for ",
+					"{companyId=", TestPropsValues.getCompanyId(), ", name=",
+					_objectDefinition.getClassName(), ", primKey=",
+					_objectEntry.getHeadObjectEntryId(), ", scope=",
+					ResourceConstants.SCOPE_INDIVIDUAL, "}"),
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 

@@ -28,7 +28,10 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.lang.HashUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchResourcePermissionException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -186,7 +189,8 @@ public class ObjectEntryModelResourcePermission
 
 		if (user.isGuestUser()) {
 			return _hasPermission(
-				actionId, objectDefinition, objectEntry, permissionChecker);
+				actionId, false, objectDefinition, objectEntry,
+				permissionChecker);
 		}
 
 		if (_hasScopePermission(
@@ -197,29 +201,15 @@ public class ObjectEntryModelResourcePermission
 				objectEntry.getHeadObjectEntryId(), objectEntry.getUserId(),
 				actionId) ||
 			_hasPermission(
-				actionId, objectDefinition, objectEntry, permissionChecker)) {
+				actionId, true, objectDefinition, objectEntry,
+				permissionChecker)) {
 
 			return true;
 		}
-
-		ModelResourcePermissionLogic<ObjectEntry>
-			objectEntryModelResourcePermissionLogic =
-				_objectEntryModelResourcePermissionLogicSupplier.get();
 
 		if (!objectEntry.isHead()) {
 			objectEntry = _objectEntryLocalService.fetchObjectEntry(
 				objectEntry.getHeadObjectEntryId());
-		}
-
-		if ((!actionId.equals(ActionKeys.VIEW) || objectEntry.isApproved()) &&
-			(objectEntryModelResourcePermissionLogic != null) &&
-			Objects.equals(
-				objectEntryModelResourcePermissionLogic.contains(
-					permissionChecker, objectDefinition.getClassName(),
-					objectEntry, actionId),
-				Boolean.TRUE)) {
-
-			return true;
 		}
 
 		if (!objectDefinition.isAccountEntryRestricted()) {
@@ -317,7 +307,7 @@ public class ObjectEntryModelResourcePermission
 		return false;
 	}
 
-	private boolean _hasPermission(
+	private boolean _hasGroupPermission(
 			String actionId, ObjectDefinition objectDefinition,
 			ObjectEntry objectEntry, PermissionChecker permissionChecker)
 		throws PortalException {
@@ -353,6 +343,42 @@ public class ObjectEntryModelResourcePermission
 					objectEntry.getHeadObjectEntryId(), actionId)) {
 
 				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _hasPermission(
+			String actionId, boolean includeSharing,
+			ObjectDefinition objectDefinition, ObjectEntry objectEntry,
+			PermissionChecker permissionChecker)
+		throws PortalException {
+
+		try {
+			if (_hasGroupPermission(
+					actionId, objectDefinition, objectEntry,
+					permissionChecker)) {
+
+				return true;
+			}
+
+			if (includeSharing) {
+				return _hasSharingPermission(
+					actionId, objectDefinition, objectEntry, permissionChecker);
+			}
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			Throwable throwable = illegalArgumentException.getCause();
+
+			if (!(throwable instanceof NoSuchResourcePermissionException)) {
+				throw illegalArgumentException;
+			}
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"No individual resource permissions exist for " +
+						throwable.getMessage());
 			}
 		}
 
@@ -443,6 +469,35 @@ public class ObjectEntryModelResourcePermission
 		return false;
 	}
 
+	private boolean _hasSharingPermission(
+			String actionId, ObjectDefinition objectDefinition,
+			ObjectEntry objectEntry, PermissionChecker permissionChecker)
+		throws PortalException {
+
+		ModelResourcePermissionLogic<ObjectEntry>
+			objectEntryModelResourcePermissionLogic =
+				_objectEntryModelResourcePermissionLogicSupplier.get();
+
+		if (objectEntryModelResourcePermissionLogic == null) {
+			return false;
+		}
+
+		if (!objectEntry.isHead()) {
+			objectEntry = _objectEntryLocalService.fetchObjectEntry(
+				objectEntry.getHeadObjectEntryId());
+		}
+
+		if (actionId.equals(ActionKeys.VIEW) && !objectEntry.isApproved()) {
+			return false;
+		}
+
+		return Objects.equals(
+			objectEntryModelResourcePermissionLogic.contains(
+				permissionChecker, objectDefinition.getClassName(), objectEntry,
+				actionId),
+			Boolean.TRUE);
+	}
+
 	private boolean _isObjectActionName(
 		String actionId, long objectDefinitionId) {
 
@@ -499,6 +554,9 @@ public class ObjectEntryModelResourcePermission
 			permissionChecker, _modelName, objectEntry.getHeadObjectEntryId(),
 			actionId);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		ObjectEntryModelResourcePermission.class);
 
 	private final AccountEntryLocalService _accountEntryLocalService;
 	private final AccountEntryOrganizationRelLocalService
