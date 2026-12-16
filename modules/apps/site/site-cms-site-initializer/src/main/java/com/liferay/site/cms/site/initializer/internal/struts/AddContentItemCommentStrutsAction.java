@@ -27,8 +27,8 @@ import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.SubscriptionSender;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.site.cms.site.initializer.internal.util.CommentReplySubscriptionSender;
 import com.liferay.site.cms.site.initializer.internal.util.CommentUtil;
 import com.liferay.subscription.service.SubscriptionLocalService;
 
@@ -174,28 +174,33 @@ public class AddContentItemCommentStrutsAction implements StrutsAction {
 		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
 			classPK);
 
-		SubscriptionSender subscriptionSender = new SubscriptionSender();
+		CommentReplySubscriptionSender commentReplySubscriptionSender =
+			new CommentReplySubscriptionSender();
 
-		subscriptionSender.setClassName(className);
-		subscriptionSender.setClassPK(classPK);
-		subscriptionSender.setCurrentUserId(user.getUserId());
-		subscriptionSender.setEntryTitle(
+		commentReplySubscriptionSender.setClassName(className);
+		commentReplySubscriptionSender.setClassPK(classPK);
+		commentReplySubscriptionSender.setCurrentUserId(user.getUserId());
+		commentReplySubscriptionSender.setEntryTitle(
 			objectEntry.getTitleValue(objectEntry.getDefaultLanguageId()));
-		subscriptionSender.setEntryURL(
+		commentReplySubscriptionSender.setEntryURL(
 			CommentUtil.getContentURL(classPK, themeDisplay));
-		subscriptionSender.setGroupId(themeDisplay.getScopeGroupId());
-		subscriptionSender.setMailId(
+		commentReplySubscriptionSender.setGroupId(
+			themeDisplay.getScopeGroupId());
+		commentReplySubscriptionSender.setMailId(
 			"comment_reply", rootComment.getCommentId(),
 			comment.getCommentId());
-		subscriptionSender.setNotificationType(
+		commentReplySubscriptionSender.setNotificationType(
 			UserNotificationDefinition.NOTIFICATION_TYPE_ADD_ENTRY);
-		subscriptionSender.setPortletId(ObjectPortletKeys.CMS_OBJECT_ENTRY);
-		subscriptionSender.setUniqueMailId(false);
+		commentReplySubscriptionSender.setPortletId(
+			ObjectPortletKeys.CMS_OBJECT_ENTRY);
+		commentReplySubscriptionSender.setRootCommentUserId(
+			rootComment.getUserId());
+		commentReplySubscriptionSender.setUniqueMailId(false);
 
-		subscriptionSender.addPersistedSubscribers(
+		commentReplySubscriptionSender.addPersistedSubscribers(
 			Comment.class.getName(), rootComment.getCommentId());
 
-		subscriptionSender.flushNotificationsAsync();
+		commentReplySubscriptionSender.flushNotificationsAsync();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

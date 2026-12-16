@@ -88,8 +88,16 @@ public class CommentReplyUserNotificationHandler
 		JSONObject jsonObject = _jsonFactory.createJSONObject(
 			userNotificationEvent.getPayload());
 
+		String key = "x-replied-in-a-thread-you-follow-on-x";
+
+		if (userNotificationEvent.getUserId() == jsonObject.getLong(
+				"rootCommentUserId")) {
+
+			key = "x-replied-to-your-comment-on-x";
+		}
+
 		return _language.format(
-			serviceContext.getLocale(), "x-replied-to-your-comment-on-x",
+			serviceContext.getLocale(), key,
 			new String[] {
 				HtmlUtil.escape(
 					_portal.getUserName(
