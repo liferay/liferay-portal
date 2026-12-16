@@ -103,14 +103,14 @@ public class TestClassMockRequestAddSetCallsOrderTest extends TestCase {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
-		themeDisplay.setRequest(
-			mockLiferayPortletActionRequest.getHttpServletRequest());
+		themeDisplay.setLanguageId(
+			mockLiferayPortletActionRequest.getParameter("languageId"));
 		themeDisplay.setScopeGroupId(groupId);
 
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
-		mockLiferayPortletActionRequest.addParameter("name", "value");
+		mockLiferayPortletActionRequest.addParameter("languageId", "en_US");
 	}
 
 	public void method11(ThemeDisplay themeDisplay) {
