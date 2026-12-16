@@ -89,7 +89,8 @@ public class StatsClusterRequestExecutorTest {
 
 		String json = StringUtil.read(
 			getClass(),
-			"StatsClusterRequestExecutorTest-testExecuteWithoutNodes.json");
+			"dependencies/StatsClusterRequestExecutorTest." +
+				"testExecuteWithoutNodes.json");
 
 		Mockito.when(
 			elasticsearchTransport.performRequest(

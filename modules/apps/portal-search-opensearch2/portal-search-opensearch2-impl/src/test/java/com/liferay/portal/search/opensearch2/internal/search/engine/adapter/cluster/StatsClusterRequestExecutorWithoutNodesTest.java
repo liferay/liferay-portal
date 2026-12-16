@@ -56,7 +56,8 @@ public class StatsClusterRequestExecutorWithoutNodesTest {
 
 		String json = StringUtil.read(
 			getClass(),
-			"StatsClusterRequestExecutorWithoutNodesTest-testExecute.json");
+			"dependencies/StatsClusterRequestExecutorWithoutNodesTest." +
+				"testExecute.json");
 
 		Mockito.when(
 			openSearchTransport.performRequest(
