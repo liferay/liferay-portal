@@ -3589,6 +3589,25 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			if (repositoryEntry instanceof FileEntry) {
 				FileEntry fileEntry = (FileEntry)repositoryEntry;
 
+				ModelResourcePermission<FileEntry>
+					fileEntryModelResourcePermission =
+						ModelResourcePermissionRegistryUtil.
+							getModelResourcePermission(
+								FileEntry.class.getName());
+
+				if (!fileEntryModelResourcePermission.contains(
+						getPermissionChecker(), fileEntry,
+						ActionKeys.DOWNLOAD)) {
+
+					_log.error(
+						StringBundler.concat(
+							"Unable to copy file entry ",
+							fileEntry.getFileEntryId(), " without ",
+							ActionKeys.DOWNLOAD, " permission"));
+
+					continue;
+				}
+
 				long[] assetCategoryIds = serviceContext.getAssetCategoryIds();
 				String[] assetTagNames = serviceContext.getAssetTagNames();
 				long fileEntryTypeId = ParamUtil.getLong(
