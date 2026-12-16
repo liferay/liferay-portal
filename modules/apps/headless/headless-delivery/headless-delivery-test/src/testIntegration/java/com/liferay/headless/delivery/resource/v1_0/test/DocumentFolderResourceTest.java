@@ -11,6 +11,7 @@ import com.liferay.document.library.test.util.DLAppTestUtil;
 import com.liferay.headless.delivery.client.dto.v1_0.Creator;
 import com.liferay.headless.delivery.client.dto.v1_0.DocumentFolder;
 import com.liferay.headless.delivery.client.permission.Permission;
+import com.liferay.petra.function.UnsafeBiFunction;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.ResourcePermission;
@@ -21,7 +22,9 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.Inject;
@@ -83,10 +86,26 @@ public class DocumentFolderResourceTest
 
 	@Override
 	@Test
+	public void testPatchDocumentFolder() throws Exception {
+		super.testPatchDocumentFolder();
+
+		_testPatchDocumentFolderWithRole();
+	}
+
+	@Override
+	@Test
 	public void testPostDocumentFolderDocumentFolder() throws Exception {
 		super.testPostDocumentFolderDocumentFolder();
 
 		_testPostDocumentFolderDocumentFolderWithPermission();
+	}
+
+	@Override
+	@Test
+	public void testPutDocumentFolder() throws Exception {
+		super.testPutDocumentFolder();
+
+		_testPutDocumentFolderWithRole();
 	}
 
 	@Override
@@ -224,6 +243,12 @@ public class DocumentFolderResourceTest
 			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
 	}
 
+	private void _testPatchDocumentFolderWithRole() throws Exception {
+		_updateDocumentFolderWithRole(
+			testPatchDocumentFolder_addDocumentFolder(),
+			documentFolderResource::patchDocumentFolder);
+	}
+
 	private void _testPostDocumentFolderDocumentFolderWithPermission()
 		throws Exception {
 
@@ -264,11 +289,57 @@ public class DocumentFolderResourceTest
 		Assert.assertTrue(resourcePermission.hasActionId(ActionKeys.VIEW));
 	}
 
+	private void _testPutDocumentFolderWithRole() throws Exception {
+		_updateDocumentFolderWithRole(
+			testPutDocumentFolder_addDocumentFolder(),
+			documentFolderResource::putDocumentFolder);
+	}
+
+	private void _updateDocumentFolderWithRole(
+			DocumentFolder documentFolder,
+			UnsafeBiFunction<Long, DocumentFolder, DocumentFolder, Exception>
+				unsafeBiFunction)
+		throws Exception {
+
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), DLFolder.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(documentFolder.getId()), _role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		documentFolder.setPermissions(
+			new Permission[] {
+				new Permission() {
+					{
+						setActionIds(new String[0]);
+						setRoleExternalReferenceCode(
+							_role.getExternalReferenceCode());
+						setRoleName(_role.getName());
+						setRoleType(_role.getTypeLabel());
+					}
+				}
+			});
+
+		unsafeBiFunction.apply(documentFolder.getId(), documentFolder);
+
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(), DLFolder.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(documentFolder.getId()), _role.getRoleId(),
+				ActionKeys.VIEW));
+	}
+
 	@Inject
 	private RatingsEntryLocalService _ratingsEntryLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@DeleteAfterTestRun
+	private Role _role;
 
 	@Inject
 	private RoleLocalService _roleLocalService;
