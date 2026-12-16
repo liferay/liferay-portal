@@ -81,9 +81,7 @@ public class AuthorizeRestController extends BaseRestController {
 						payloadJSONObject.getString("id")
 				).build();
 
-				delete(
-					getHeadlessServerAuthorization(), "",
-					uriComponents.toUri());
+				delete(getAuthorization(), "", uriComponents.toUri());
 
 				paymentStatus = "8";
 			}

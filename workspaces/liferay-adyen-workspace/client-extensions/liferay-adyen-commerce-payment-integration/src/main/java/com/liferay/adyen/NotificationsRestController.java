@@ -69,7 +69,7 @@ public class NotificationsRestController extends BaseRestController {
 			).build();
 
 			JSONObject n1a0AdyenWebhookJSONObject = new JSONObject(
-				get(getHeadlessServerAuthorization(), uriComponents.toUri()));
+				get(getAuthorization(), uriComponents.toUri()));
 
 			if (!_hasAuthentication(
 					headers.get("authorization"), n1a0AdyenWebhookJSONObject)) {
@@ -128,9 +128,7 @@ public class NotificationsRestController extends BaseRestController {
 			if (StringUtils.isNotBlank(paymentId)) {
 				_updatePayment(errorMessages, json, paymentId, paymentStatus);
 
-				delete(
-					getHeadlessServerAuthorization(), "",
-					uriComponents.toUri());
+				delete(getAuthorization(), "", uriComponents.toUri());
 			}
 		}
 		catch (Exception exception) {
@@ -175,7 +173,7 @@ public class NotificationsRestController extends BaseRestController {
 		).build();
 
 		JSONObject paymentsJSONObject = new JSONObject(
-			get(getHeadlessServerAuthorization(), uriComponents.toUri()));
+			get(getAuthorization(), uriComponents.toUri()));
 
 		JSONArray itemsJSONArray = paymentsJSONObject.getJSONArray("items");
 
@@ -242,7 +240,7 @@ public class NotificationsRestController extends BaseRestController {
 		).build();
 
 		patch(
-			getHeadlessServerAuthorization(),
+			getAuthorization(),
 			new JSONObject(
 			).put(
 				"errorMessages", errorMessages

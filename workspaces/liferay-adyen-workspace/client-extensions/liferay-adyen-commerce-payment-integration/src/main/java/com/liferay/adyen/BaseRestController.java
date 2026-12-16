@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class BaseRestController
 	extends com.liferay.client.extension.util.spring.boot3.BaseRestController {
 
-	protected String getHeadlessServerAuthorization() {
+	protected String getAuthorization() {
 		return _liferayOAuth2AccessTokenManager.getAuthorization(
 			"liferay-adyen-commerce-payment-integration-oahs");
 	}

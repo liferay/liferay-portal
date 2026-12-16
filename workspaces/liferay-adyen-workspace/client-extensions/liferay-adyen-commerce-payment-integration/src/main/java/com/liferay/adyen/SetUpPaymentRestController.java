@@ -108,7 +108,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 				).build();
 
 				post(
-					getHeadlessServerAuthorization(),
+					getAuthorization(),
 					new JSONObject(
 					).put(
 						"externalReferenceCode", transactionCode

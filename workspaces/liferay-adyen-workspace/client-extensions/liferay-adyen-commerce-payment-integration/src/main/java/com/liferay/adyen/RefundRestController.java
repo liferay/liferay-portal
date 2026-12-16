@@ -122,7 +122,7 @@ public class RefundRestController extends BaseRestController {
 				).build();
 
 				post(
-					getHeadlessServerAuthorization(),
+					getAuthorization(),
 					new JSONObject(
 					).put(
 						"externalReferenceCode",

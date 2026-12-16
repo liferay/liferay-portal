@@ -31,7 +31,7 @@ import org.junit.Test;
 public class BaseRestControllerTest {
 
 	@Test
-	public void testGetHeadlessServerAuthorization() throws Exception {
+	public void testGetAuthorization() throws Exception {
 		BaseRestController baseRestController = new BaseRestController();
 
 		String authorization =
@@ -57,7 +57,7 @@ public class BaseRestControllerTest {
 			});
 
 		Assert.assertEquals(
-			authorization, baseRestController.getHeadlessServerAuthorization());
+			authorization, baseRestController.getAuthorization());
 
 		Properties properties = new Properties();
 

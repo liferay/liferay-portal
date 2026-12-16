@@ -46,7 +46,7 @@ public class RefundRestControllerTest {
 		RefundRestController refundRestController = new RefundRestController() {
 
 			@Override
-			protected String getHeadlessServerAuthorization() {
+			protected String getAuthorization() {
 				return headlessServerAuthorization;
 			}
 
