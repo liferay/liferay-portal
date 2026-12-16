@@ -70,7 +70,8 @@ public class StagingConfigurationPortletTest {
 	public void testEditStagingConfigurationByGroupAdmin() throws Exception {
 		User user = UserTestUtil.addGroupAdminUser(_group);
 
-		_editStagingConfiguration(StagingConstants.TYPE_NOT_STAGED, user);
+		_editStagingConfiguration(
+			_group, StagingConstants.TYPE_NOT_STAGED, user);
 
 		Group group = _groupLocalService.getGroup(_group.getGroupId());
 
@@ -78,13 +79,16 @@ public class StagingConfigurationPortletTest {
 	}
 
 	@Test
-	public void testEditStagingConfigurationByUnauthorizedUser()
+	public void testEditStagingConfigurationByOtherGroupAdmin()
 		throws Exception {
 
 		try {
-			User user = UserTestUtil.addUser();
+			_otherGroup = GroupTestUtil.addGroup();
 
-			_editStagingConfiguration(StagingConstants.TYPE_NOT_STAGED, user);
+			User user = UserTestUtil.addGroupAdminUser(_otherGroup);
+
+			_editStagingConfiguration(
+				_otherGroup, StagingConstants.TYPE_NOT_STAGED, user);
 
 			Assert.fail();
 		}
@@ -96,7 +100,8 @@ public class StagingConfigurationPortletTest {
 		Assert.assertTrue(group.isStaged());
 	}
 
-	private void _editStagingConfiguration(int stagingType, User user)
+	private void _editStagingConfiguration(
+			Group scopeGroup, int stagingType, User user)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -109,8 +114,8 @@ public class StagingConfigurationPortletTest {
 		themeDisplay.setLocale(LocaleUtil.US);
 		themeDisplay.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(user));
-		themeDisplay.setScopeGroupId(_group.getGroupId());
-		themeDisplay.setSiteGroupId(_group.getGroupId());
+		themeDisplay.setScopeGroupId(scopeGroup.getGroupId());
+		themeDisplay.setSiteGroupId(scopeGroup.getGroupId());
 		themeDisplay.setUser(user);
 
 		mockLiferayPortletActionRequest.setAttribute(
@@ -136,6 +141,9 @@ public class StagingConfigurationPortletTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
+
+	@DeleteAfterTestRun
+	private Group _otherGroup;
 
 	@Inject(
 		filter = "component.name=com.liferay.staging.configuration.web.internal.portlet.StagingConfigurationPortlet"
