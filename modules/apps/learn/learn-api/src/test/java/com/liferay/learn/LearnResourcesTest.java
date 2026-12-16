@@ -55,8 +55,7 @@ public class LearnResourcesTest {
 
 		for (File file : files) {
 			String url =
-				"https://s3.amazonaws.com/learn-resources.liferay.com/" +
-					file.getName();
+				"https://learn-resources.liferay.com/" + file.getName();
 
 			String failure = _getFailure(url, timeout);
 

@@ -76,7 +76,7 @@ If you want to test your link, you don't have to recompile your module. Point th
 learn.resources.dir=/path/to/liferay-portal/learn-resources/data
 ```
 
-Resources are then read from that directory on every request, so your edits show up immediately. Without the property, resources are read from <https://s3.amazonaws.com/learn-resources.liferay.com> and cached for four hours.
+Resources are then read from that directory on every request, so your edits show up immediately. Without the property, resources are read from <https://learn-resources.liferay.com> and cached for four hours.
 
 Set `learn.resources.mode=off` to disable the Learn tag library.
 

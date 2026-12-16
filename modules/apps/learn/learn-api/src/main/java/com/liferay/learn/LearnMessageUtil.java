@@ -95,8 +95,7 @@ public class LearnMessageUtil {
 				}
 
 				String url = StringBundler.concat(
-					"https://s3.amazonaws.com/learn-resources.liferay.com/",
-					_resource, ".json");
+					"https://learn-resources.liferay.com/", _resource, ".json");
 
 				if (_log.isDebugEnabled()) {
 					_log.debug("Reading " + url);
