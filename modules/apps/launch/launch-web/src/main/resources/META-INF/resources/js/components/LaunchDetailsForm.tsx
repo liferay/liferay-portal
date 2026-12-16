@@ -5,12 +5,11 @@
 
 import ClayButton from '@clayui/button';
 import ClayForm, {ClayInput} from '@clayui/form';
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
 import useRequest from '../hooks/useRequest';
 import LaunchService from '../services/LaunchService';
+import {openErrorToast, openSuccessToast} from '../utils/toasts';
 
 interface Props {
 	launchSetId: number;
@@ -39,10 +38,7 @@ export default function LaunchDetailsForm({
 
 	useEffect(() => {
 		if (loadError) {
-			openToast({
-				message: escapeHTML(loadError),
-				type: 'danger',
-			});
+			openErrorToast(loadError);
 		}
 	}, [loadError]);
 
@@ -56,18 +52,14 @@ export default function LaunchDetailsForm({
 		});
 
 		if (error) {
-			openToast({
-				message: escapeHTML(error),
-				type: 'danger',
-			});
+			openErrorToast(error);
 
 			return;
 		}
 
-		openToast({
-			message: Liferay.Language.get('the-launch-was-saved-successfully'),
-			type: 'success',
-		});
+		openSuccessToast(
+			Liferay.Language.get('the-launch-was-saved-successfully')
+		);
 
 		const url = new URL(window.location.href);
 

@@ -4,14 +4,13 @@
  */
 
 import ClayLink from '@clayui/link';
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React from 'react';
 
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
 import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
 import LaunchEntryService from '../../services/LaunchEntryService';
 import {LaunchEntry} from '../../types/LaunchEntry';
+import {openErrorToast} from '../../utils/toasts';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;
@@ -48,10 +47,7 @@ export default function LaunchEntryBaseVersionRenderer({
 			});
 
 		if (error) {
-			openToast({
-				message: escapeHTML(error),
-				type: 'danger',
-			});
+			openErrorToast(error);
 
 			return;
 		}
@@ -72,10 +68,7 @@ export default function LaunchEntryBaseVersionRenderer({
 				});
 
 				if (error) {
-					openToast({
-						message: escapeHTML(error),
-						type: 'danger',
-					});
+					openErrorToast(error);
 
 					return;
 				}

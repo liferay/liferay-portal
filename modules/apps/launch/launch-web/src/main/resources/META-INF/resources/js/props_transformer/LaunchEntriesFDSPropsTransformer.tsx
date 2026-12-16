@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React from 'react';
 
 import LaunchEntryService from '../services/LaunchEntryService';
 import {LaunchEntry} from '../types/LaunchEntry';
+import {openErrorToast} from '../utils/toasts';
 import addLaunchEntryAction, {
 	LaunchEntryManagerProps,
 } from './actions/addLaunchEntryAction';
@@ -147,10 +146,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 			LaunchEntryService.deleteLaunchEntry(itemData.id).then(
 				({error}) => {
 					if (error) {
-						openToast({
-							message: escapeHTML(error),
-							type: 'danger',
-						});
+						openErrorToast(error);
 
 						return;
 					}

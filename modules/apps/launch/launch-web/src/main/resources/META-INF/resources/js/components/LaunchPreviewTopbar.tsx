@@ -6,13 +6,12 @@
 import ClayButton from '@clayui/button';
 import ClayDropDown from '@clayui/drop-down';
 import ClayIcon from '@clayui/icon';
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
 import useRequest from '../hooks/useRequest';
 import LaunchService from '../services/LaunchService';
 import {Launch} from '../types/Launch';
+import {openErrorToast} from '../utils/toasts';
 
 interface Props {
 	launchSetId: number;
@@ -27,10 +26,7 @@ export default function LaunchPreviewTopbar({launchSetId, noLaunchURL}: Props) {
 
 	useEffect(() => {
 		if (error) {
-			openToast({
-				message: escapeHTML(error),
-				type: 'danger',
-			});
+			openErrorToast(error);
 		}
 	}, [error]);
 
@@ -81,10 +77,7 @@ function LaunchPicker({
 
 		LaunchService.getLaunches().then(({data, error}) => {
 			if (error) {
-				openToast({
-					message: escapeHTML(error),
-					type: 'danger',
-				});
+				openErrorToast(error);
 
 				return;
 			}

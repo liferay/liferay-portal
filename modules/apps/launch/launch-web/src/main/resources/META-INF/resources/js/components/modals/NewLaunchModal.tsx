@@ -6,12 +6,11 @@
 import ClayButton from '@clayui/button';
 import ClayForm, {ClayInput} from '@clayui/form';
 import ClayModal, {useModal} from '@clayui/modal';
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React, {useState} from 'react';
 
 import LaunchService from '../../services/LaunchService';
 import fillViewLaunchURL from '../../utils/fillViewLaunchURL';
+import {openErrorToast} from '../../utils/toasts';
 
 interface Props {
 	onClose: () => void;
@@ -38,10 +37,7 @@ export default function NewLaunchModal({
 		});
 
 		if (error) {
-			openToast({
-				message: escapeHTML(error),
-				type: 'danger',
-			});
+			openErrorToast(error);
 
 			return;
 		}
