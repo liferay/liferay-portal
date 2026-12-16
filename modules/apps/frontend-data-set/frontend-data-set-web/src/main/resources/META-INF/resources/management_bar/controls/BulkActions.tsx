@@ -152,6 +152,7 @@ function BulkActions({
 					items: allItemsSelectedActive ? [] : selectedItems,
 					keyValues: allItemsSelectedActive ? [] : selectedItemsValue,
 					selectAll: allItemsSelectedActive,
+					selectedItemsCount,
 					...(allItemsSelectedActive &&
 						getAdditionalData(globalFDSState.filters, searchParam)),
 				},
