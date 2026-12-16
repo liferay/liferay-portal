@@ -101,7 +101,6 @@ public class KBArticleServiceTest {
 			_role, KBConstants.RESOURCE_NAME_ADMIN,
 			ResourceConstants.SCOPE_GROUP, String.valueOf(_group1.getGroupId()),
 			KBActionKeys.DELETE_KB_ARTICLES);
-
 		RoleTestUtil.addResourcePermission(
 			_role, KBConstants.RESOURCE_NAME_ADMIN,
 			ResourceConstants.SCOPE_GROUP, String.valueOf(_group1.getGroupId()),
