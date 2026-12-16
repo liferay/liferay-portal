@@ -77,7 +77,7 @@ public class CDNSignedInTest {
 				companyConfigurationTemporarySwapper =
 					_getCompanyConfigurationTemporarySwapper(true)) {
 
-			Cookie cookie = _getCookie(null, _loginPostAction, false);
+			Cookie cookie = _getCookie(_loginPostAction, false, null);
 
 			Assert.assertEquals("Lax", cookie.getAttribute("SameSite"));
 			Assert.assertEquals(-1, cookie.getMaxAge());
@@ -86,11 +86,11 @@ public class CDNSignedInTest {
 			Assert.assertTrue(cookie.isHttpOnly());
 
 			cookie = _getCookie(
-				RandomTestUtil.randomString(), _loginPostAction, false);
+				_loginPostAction, false, RandomTestUtil.randomString());
 
 			Assert.assertEquals("true", cookie.getValue());
 
-			Assert.assertNull(_getCookie("true", _loginPostAction, false));
+			Assert.assertNull(_getCookie(_loginPostAction, false, "true"));
 		}
 	}
 
@@ -102,12 +102,12 @@ public class CDNSignedInTest {
 				companyConfigurationTemporarySwapper =
 					_getCompanyConfigurationTemporarySwapper(true)) {
 
-			Cookie cookie = _getCookie("true", _logoutPostAction, true);
+			Cookie cookie = _getCookie(_logoutPostAction, true, "true");
 
 			Assert.assertEquals(0, cookie.getMaxAge());
 			Assert.assertEquals("/", cookie.getPath());
 
-			Assert.assertNull(_getCookie(null, _logoutPostAction, true));
+			Assert.assertNull(_getCookie(_logoutPostAction, true, null));
 		}
 	}
 
@@ -125,11 +125,11 @@ public class CDNSignedInTest {
 
 			Assert.assertTrue(setCookie, setCookie.contains("Max-Age=0"));
 
-			Cookie cookie = _getCookie(null, _servicePreAction, true);
+			Cookie cookie = _getCookie(_servicePreAction, true, null);
 
 			Assert.assertEquals("true", cookie.getValue());
 
-			Assert.assertNull(_getCookie("true", _servicePreAction, true));
+			Assert.assertNull(_getCookie(_servicePreAction, true, "true"));
 		}
 	}
 
@@ -159,9 +159,9 @@ public class CDNSignedInTest {
 
 	private void _assertNoCookies() throws Exception {
 		Assert.assertNull(_getSetCookie("true"));
-		Assert.assertNull(_getCookie(null, _loginPostAction, false));
-		Assert.assertNull(_getCookie("true", _logoutPostAction, false));
-		Assert.assertNull(_getCookie(null, _servicePreAction, true));
+		Assert.assertNull(_getCookie(_loginPostAction, false, null));
+		Assert.assertNull(_getCookie(_logoutPostAction, false, "true"));
+		Assert.assertNull(_getCookie(_servicePreAction, true, null));
 	}
 
 	private CompanyConfigurationTemporarySwapper
@@ -178,8 +178,7 @@ public class CDNSignedInTest {
 			).build());
 	}
 
-	private Cookie _getCookie(
-			String cookieValue, Action action, boolean signedIn)
+	private Cookie _getCookie(Action action, boolean signedIn, String value)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
@@ -188,9 +187,9 @@ public class CDNSignedInTest {
 		mockHttpServletRequest.setAttribute(
 			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
 
-		if (cookieValue != null) {
+		if (value != null) {
 			mockHttpServletRequest.setCookies(
-				new Cookie(CookiesConstants.NAME_SIGNED_IN, cookieValue));
+				new Cookie(CookiesConstants.NAME_SIGNED_IN, value));
 		}
 
 		if (signedIn) {
@@ -207,7 +206,7 @@ public class CDNSignedInTest {
 			CookiesConstants.NAME_SIGNED_IN);
 	}
 
-	private String _getSetCookie(String cookieValue) throws Exception {
+	private String _getSetCookie(String value) throws Exception {
 		URL url = new URL(
 			StringBundler.concat(
 				"http://localhost:", PortalUtil.getPortalServerPort(false),
@@ -218,9 +217,9 @@ public class CDNSignedInTest {
 
 		httpURLConnection.setInstanceFollowRedirects(false);
 
-		if (cookieValue != null) {
+		if (value != null) {
 			httpURLConnection.setRequestProperty(
-				"Cookie", CookiesConstants.NAME_SIGNED_IN + "=" + cookieValue);
+				"Cookie", CookiesConstants.NAME_SIGNED_IN + "=" + value);
 		}
 
 		try (InputStream inputStream = httpURLConnection.getInputStream()) {
