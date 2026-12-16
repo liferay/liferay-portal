@@ -2435,6 +2435,9 @@ public class PropsValues {
 	public static final boolean UPGRADE_REPORT_ENABLED = GetterUtil.getBoolean(
 		PropsUtil.get(PropsKeys.UPGRADE_REPORT_ENABLED));
 
+	public static final String[] UPGRADE_REPORT_OBFUSCATED_PROPERTIES =
+		PropsUtil.getArray(PropsKeys.UPGRADE_REPORT_OBFUSCATED_PROPERTIES);
+
 	public static final long UPGRADE_REPORT_SQL_STATEMENT_THRESHOLD =
 		GetterUtil.getLong(
 			PropsUtil.get(PropsKeys.UPGRADE_REPORT_SQL_STATEMENT_THRESHOLD));

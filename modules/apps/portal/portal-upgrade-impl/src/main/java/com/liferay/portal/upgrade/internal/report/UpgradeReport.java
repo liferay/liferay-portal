@@ -1209,7 +1209,9 @@ public class UpgradeReport {
 			_key = key;
 
 			if (ArrayUtil.contains(
-					PropsValues.ADMIN_OBFUSCATED_PROPERTIES, key)) {
+					PropsValues.ADMIN_OBFUSCATED_PROPERTIES, key) ||
+				ArrayUtil.contains(
+					PropsValues.UPGRADE_REPORT_OBFUSCATED_PROPERTIES, key)) {
 
 				_value = StringPool.EIGHT_STARS;
 			}

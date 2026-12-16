@@ -2792,6 +2792,9 @@ public interface PropsKeys {
 	public static final String UPGRADE_REPORT_ENABLED =
 		"upgrade.report.enabled";
 
+	public static final String UPGRADE_REPORT_OBFUSCATED_PROPERTIES =
+		"upgrade.report.obfuscated.properties";
+
 	public static final String UPGRADE_REPORT_SQL_STATEMENT_THRESHOLD =
 		"upgrade.report.sql.statement.threshold";
 
