@@ -1264,6 +1264,31 @@ public class SitePageResourceImpl
 				childLayout.getPlid(), layout.getPlid());
 		}
 
+		for (Layout linkToPageLayout :
+				_layoutLocalService.getLayouts(
+					emptyLayout.getGroupId(), emptyLayout.isPrivateLayout(),
+					LayoutConstants.TYPE_LINK_TO_LAYOUT)) {
+
+			UnicodeProperties typeSettingsUnicodeProperties =
+				linkToPageLayout.getTypeSettingsProperties();
+
+			if (!Objects.equals(
+					typeSettingsUnicodeProperties.get("linkToLayoutId"),
+					String.valueOf(emptyLayout.getLayoutId()))) {
+
+				continue;
+			}
+
+			typeSettingsUnicodeProperties.put(
+				"linkToLayoutId", String.valueOf(layout.getLayoutId()));
+
+			_layoutService.updateTypeSettings(
+				linkToPageLayout.getGroupId(),
+				linkToPageLayout.isPrivateLayout(),
+				linkToPageLayout.getLayoutId(),
+				typeSettingsUnicodeProperties.toString());
+		}
+
 		EmptyModelManagerUtil.solveEmptyModel(
 			emptyLayout.getExternalReferenceCode(),
 			emptyLayout.getModelClassName(), emptyLayout.getCompanyId(),
