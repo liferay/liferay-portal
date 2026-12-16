@@ -276,11 +276,16 @@ public class AuthenticatedSessionManagerUtil {
 
 		String rememberMeTokenId = CookiesManagerUtil.getCookieValue(
 			CookiesConstants.NAME_REMEMBER_ME_TOKEN_ID, httpServletRequest);
+		String rememberMeTokenValue = CookiesManagerUtil.getCookieValue(
+			CookiesConstants.NAME_REMEMBER_ME_TOKEN_VALUE, httpServletRequest);
 
-		if (Validator.isNotNull(rememberMeTokenId)) {
+		if (Validator.isNotNull(rememberMeTokenId) &&
+			Validator.isNotNull(rememberMeTokenValue)) {
+
 			RememberMeToken rememberMeToken =
 				RememberMeTokenLocalServiceUtil.fetchRememberMeToken(
-					GetterUtil.getLong(rememberMeTokenId));
+					GetterUtil.getLong(rememberMeTokenId),
+					rememberMeTokenValue);
 
 			if (rememberMeToken != null) {
 				RememberMeTokenLocalServiceUtil.deleteRememberMeToken(
