@@ -5,7 +5,9 @@
 
 package com.liferay.portal.upgrade.internal.report;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
@@ -18,6 +20,7 @@ import com.liferay.portal.kernel.upgrade.ReleaseManager;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.recorder.UpgradeLogProgressTracker;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.tools.DBUpgrader;
 import com.liferay.portal.upgrade.PortalUpgradeProcess;
@@ -215,6 +218,59 @@ public class UpgradeReportTest {
 	}
 
 	@Test
+	public void testGetReportDataProperties() throws Exception {
+		List<String> keys = List.of(
+			"cluster.link.auth.value", "jdbc.default.password",
+			"jdbc.default.username", "jdbc.read.password",
+			"mail.session.mail.smtp.password", "mail.session.mail.smtp.user",
+			"passwords.encryption.algorithm");
+		Path tempFilePath = Files.createTempFile(
+			RandomTestUtil.randomString(), ".properties");
+
+		Files.write(
+			tempFilePath,
+			TransformUtil.transform(keys, key -> key + StringPool.EQUAL));
+
+		try (MockedStatic<PropsUtil> propsUtilMockedStatic = Mockito.mockStatic(
+				PropsUtil.class, Mockito.CALLS_REAL_METHODS)) {
+
+			String value = RandomTestUtil.randomString();
+
+			propsUtilMockedStatic.when(
+				() -> PropsUtil.get(Mockito.argThat(keys::contains))
+			).thenReturn(
+				value
+			);
+
+			propsUtilMockedStatic.when(
+				PropsUtil::getLoadedSources
+			).thenReturn(
+				List.of(String.valueOf(tempFilePath.toUri()))
+			);
+
+			Map<String, Object> reportData = ReflectionTestUtil.invoke(
+				new UpgradeReport(), "_getReportData",
+				new Class<?>[] {UpgradeRecorder.class}, _upgradeRecorder);
+
+			List<String> properties = TransformUtil.transform(
+				(List<Object>)reportData.get("properties"), String::valueOf);
+
+			_assertContains(properties, "cluster.link.auth.value=********");
+			_assertContains(properties, "jdbc.default.password=********");
+			_assertContains(properties, "jdbc.default.username=" + value);
+			_assertContains(properties, "jdbc.read.password=********");
+			_assertContains(
+				properties, "mail.session.mail.smtp.password=********");
+			_assertContains(properties, "mail.session.mail.smtp.user=********");
+			_assertContains(
+				properties, "passwords.encryption.algorithm=" + value);
+		}
+		finally {
+			Files.deleteIfExists(tempFilePath);
+		}
+	}
+
+	@Test
 	public void testGetReportDataWhenDLRootDirIsInvalid() throws Exception {
 		Path tempFilePath = Files.createTempFile(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
@@ -394,6 +450,10 @@ public class UpgradeReportTest {
 						currentRow, " rows")),
 				reportDataDiagnostics.get("last.known.progresses"));
 		}
+	}
+
+	private void _assertContains(List<String> properties, String property) {
+		Assert.assertTrue(properties.contains(property));
 	}
 
 	private MockedStatic<DataAccess> _dataAccessMockedStatic;
