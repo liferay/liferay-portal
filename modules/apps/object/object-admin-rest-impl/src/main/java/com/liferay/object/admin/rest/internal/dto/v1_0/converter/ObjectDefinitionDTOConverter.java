@@ -134,6 +134,7 @@ public class ObjectDefinitionDTOConverter
 		}
 
 		String finalRESTContextPath = restContextPath;
+
 		Locale locale = dtoConverterContext.getLocale();
 		User user = dtoConverterContext.getUser();
 
