@@ -59,16 +59,18 @@
 			name="title"
 		>
 			<div class="list-group-title">
-				<%= HtmlUtil.escape(assetLinkEntry.getTitle(locale)) %>
+				<%= HtmlUtil.escape(inputAssetLinksDisplayContext.getAssetLinkEntryTitle(assetLinkEntry)) %>
 			</div>
 
-			<p class="list-group-subtitle">
-				<%= HtmlUtil.escape(inputAssetLinksDisplayContext.getAssetType(assetLinkEntry)) %>
-			</p>
+			<c:if test="<%= inputAssetLinksDisplayContext.isAssetLinkEntryVisible(assetLinkEntry) %>">
+				<p class="list-group-subtitle">
+					<%= HtmlUtil.escape(inputAssetLinksDisplayContext.getAssetType(assetLinkEntry)) %>
+				</p>
 
-			<p class="list-group-subtitle">
-				<liferay-ui:message key="scope" />: <%= HtmlUtil.escape(inputAssetLinksDisplayContext.getGroupDescriptiveName(assetLinkEntry)) %>
-			</p>
+				<p class="list-group-subtitle">
+					<liferay-ui:message key="scope" />: <%= HtmlUtil.escape(inputAssetLinksDisplayContext.getGroupDescriptiveName(assetLinkEntry)) %>
+				</p>
+			</c:if>
 		</liferay-ui:search-container-column-text>
 
 		<liferay-ui:search-container-column-text>

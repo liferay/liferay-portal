@@ -7,11 +7,11 @@ package com.liferay.asset.taglib.internal.display.context;
 
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.ClassType;
 import com.liferay.asset.kernel.model.ClassTypeReader;
 import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
-import com.liferay.asset.kernel.service.AssetEntryServiceUtil;
 import com.liferay.asset.link.model.AssetLink;
 import com.liferay.asset.link.service.AssetLinkLocalServiceUtil;
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
@@ -19,6 +19,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -117,6 +118,17 @@ public class InputAssetLinksDisplayContext {
 		return AssetEntryLocalServiceUtil.getEntry(assetLink.getEntryId1());
 	}
 
+	public String getAssetLinkEntryTitle(AssetEntry assetEntry)
+		throws PortalException {
+
+		if (!isAssetLinkEntryVisible(assetEntry)) {
+			return LanguageUtil.get(
+				_themeDisplay.getLocale(), "restricted-content");
+		}
+
+		return assetEntry.getTitle(_themeDisplay.getLocale());
+	}
+
 	public List<AssetLink> getAssetLinks() throws PortalException {
 		if (_assetLinks == null) {
 			_assetLinks = _createAssetLinks();
@@ -211,6 +223,19 @@ public class InputAssetLinksDisplayContext {
 		return assetEntry.getClassPK();
 	}
 
+	public boolean isAssetLinkEntryVisible(AssetEntry assetEntry)
+		throws PortalException {
+
+		AssetRenderer<?> assetRenderer = assetEntry.getAssetRenderer();
+
+		if (assetRenderer == null) {
+			return false;
+		}
+
+		return assetRenderer.hasViewPermission(
+			_themeDisplay.getPermissionChecker());
+	}
+
 	private List<AssetLink> _createAssetLinks() throws PortalException {
 		String assetLinksSearchContainerPrimaryKeys = ParamUtil.getString(
 			_httpServletRequest, "assetLinksSearchContainerPrimaryKeys");
@@ -244,7 +269,7 @@ public class InputAssetLinksDisplayContext {
 				long assetEntryPrimaryKeyLong = GetterUtil.getLong(
 					assetEntryPrimaryKey);
 
-				AssetEntry assetEntry = AssetEntryServiceUtil.getEntry(
+				AssetEntry assetEntry = AssetEntryLocalServiceUtil.getEntry(
 					assetEntryPrimaryKeyLong);
 
 				AssetLink assetLink = AssetLinkLocalServiceUtil.createAssetLink(
