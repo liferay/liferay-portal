@@ -78,8 +78,32 @@ public class MCPServerAuthVerifierFilter extends AuthVerifierFilter {
 		authorization = authorization.trim();
 
 		if (StringUtil.startsWith(authorization, "Basic ")) {
+			String guestUserId = String.valueOf(
+				_userLocalService.getGuestUserId(companyId));
+
 			super.processFilter(
-				httpServletRequest, httpServletResponse, filterChain);
+				httpServletRequest, httpServletResponse,
+				(servletRequest, servletResponse) -> {
+					HttpServletRequest filteredHttpServletRequest =
+						(HttpServletRequest)servletRequest;
+
+					String remoteUser =
+						filteredHttpServletRequest.getRemoteUser();
+
+					if (Validator.isNull(remoteUser) ||
+						remoteUser.equals(guestUserId)) {
+
+						httpServletResponse.setHeader(
+							HttpHeaders.WWW_AUTHENTICATE,
+							_getChallenge(httpServletRequest));
+						httpServletResponse.setStatus(
+							HttpServletResponse.SC_UNAUTHORIZED);
+
+						return;
+					}
+
+					filterChain.doFilter(servletRequest, servletResponse);
+				});
 
 			return;
 		}
