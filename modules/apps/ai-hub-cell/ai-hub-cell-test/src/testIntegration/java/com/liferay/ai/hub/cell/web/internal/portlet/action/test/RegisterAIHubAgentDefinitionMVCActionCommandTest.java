@@ -94,7 +94,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			TestPropsValues.getCompanyId());
 
 		Assert.assertTrue(user.isEmailAddressVerified());
-		Assert.assertEquals(_NAME, user.getFirstName());
+		Assert.assertEquals(_TITLE, user.getFirstName());
 		Assert.assertEquals("Service Account", user.getLastName());
 		Assert.assertEquals(UserConstants.TYPE_SERVICE_ACCOUNT, user.getType());
 
@@ -222,7 +222,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 						"externalReferenceCode",
 						_agentDefinitionExternalReferenceCode
 					).put(
-						"title", _NAME
+						"title", _TITLE
 					);
 				}
 
@@ -268,7 +268,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 		return mockLiferayPortletActionRequest;
 	}
 
-	private static final String _NAME = RandomTestUtil.randomString();
+	private static final String _TITLE = RandomTestUtil.randomString();
 
 	private String _agentDefinitionExternalReferenceCode =
 		RandomTestUtil.randomString();
