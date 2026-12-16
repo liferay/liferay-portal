@@ -58,9 +58,9 @@ public class OAuth2HttpRequestUtil {
 		String audience =
 			PortalUtil.getPortalURL(httpServletRequest) +
 				httpServletRequest.getRequestURI();
-		List<String> audiences = jwtClaims.getAudiences();
+		List<String> audiencesList = jwtClaims.getAudiences();
 
-		if (audiences.contains(audience)) {
+		if (audiencesList.contains(audience)) {
 			message.put(JwtConstants.EXPECTED_CLAIM_AUDIENCE, audience);
 		}
 	}

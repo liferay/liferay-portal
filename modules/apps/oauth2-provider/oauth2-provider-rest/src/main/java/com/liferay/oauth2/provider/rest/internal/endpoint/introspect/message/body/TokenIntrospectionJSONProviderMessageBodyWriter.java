@@ -98,15 +98,15 @@ public class TokenIntrospectionJSONProviderMessageBodyWriter
 		_append(sb, "active", tokenIntrospection.isActive(), false);
 
 		if (tokenIntrospection.getAud() != null) {
-			List<String> audience = new ArrayList<>(
+			List<String> audiencesList = new ArrayList<>(
 				tokenIntrospection.getAud());
 
-			audience.removeIf(String::isEmpty);
+			audiencesList.removeIf(String::isEmpty);
 
-			if (!audience.isEmpty()) {
+			if (!audiencesList.isEmpty()) {
 				StringBundler audienceSB = new StringBundler(5);
 
-				_append(audienceSB, "aud", audience);
+				_append(audienceSB, "aud", audiencesList);
 
 				sb.append(audienceSB);
 			}

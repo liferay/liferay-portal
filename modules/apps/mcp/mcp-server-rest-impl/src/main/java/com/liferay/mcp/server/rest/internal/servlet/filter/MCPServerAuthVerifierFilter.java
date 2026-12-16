@@ -149,13 +149,15 @@ public class MCPServerAuthVerifierFilter extends AuthVerifierFilter {
 			return;
 		}
 
-		List<String> audiences = oAuth2Authorization.getAudiencesList();
+		List<String> audiencesList = oAuth2Authorization.getAudiencesList();
 
 		String mcpResourceURI = StringBundler.concat(
 			_portal.getPortalURL(httpServletRequest), _portal.getPathContext(),
 			Portal.PATH_MODULE, MCPServerConstants.PATH_MCP);
 
-		if ((audiences == null) || !audiences.contains(mcpResourceURI)) {
+		if ((audiencesList == null) ||
+			!audiencesList.contains(mcpResourceURI)) {
+
 			_sendInvalidTokenChallenge(
 				"Access token is not bound to this MCP server",
 				httpServletRequest, httpServletResponse);

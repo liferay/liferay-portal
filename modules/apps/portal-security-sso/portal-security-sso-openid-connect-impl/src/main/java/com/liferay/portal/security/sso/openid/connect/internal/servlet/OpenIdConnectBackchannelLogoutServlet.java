@@ -124,12 +124,14 @@ public class OpenIdConnectBackchannelLogoutServlet extends HttpServlet {
 
 			OpenIdConnectSession audienceOpenIdConnectSession = null;
 
-			List<String> audiences = jwtClaimsSet.getAudience();
+			List<String> audiencesList = jwtClaimsSet.getAudience();
 
 			for (OpenIdConnectSession openIdConnectSession :
 					openIdConnectSessions) {
 
-				if (audiences.contains(openIdConnectSession.getClientId())) {
+				if (audiencesList.contains(
+						openIdConnectSession.getClientId())) {
+
 					audienceOpenIdConnectSession = openIdConnectSession;
 
 					break;

@@ -71,9 +71,9 @@ public class LiferayRefreshTokenAccessTokenGrantHandler
 				_liferayOAuthDataProvider.getRefreshToken(
 					params.getFirst("refresh_token"));
 
-			List<String> audiences = refreshToken.getAudiences();
+			List<String> audiencesList = refreshToken.getAudiences();
 
-			if (!audiences.containsAll(resources)) {
+			if (!audiencesList.containsAll(resources)) {
 				OAuth2ErrorUtil.reportInvalidRequestError(
 					"The resource parameter is not a granted audience",
 					"invalid_target", Response.Status.BAD_REQUEST);

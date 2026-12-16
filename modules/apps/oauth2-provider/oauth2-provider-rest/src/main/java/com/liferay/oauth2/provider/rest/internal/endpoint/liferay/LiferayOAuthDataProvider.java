@@ -1143,11 +1143,11 @@ public class LiferayOAuthDataProvider
 			}
 		}
 
-		List<String> audiences = (oldRefreshToken.getAudiences() != null) ?
+		List<String> audiencesList = (oldRefreshToken.getAudiences() != null) ?
 			new ArrayList<>(oldRefreshToken.getAudiences()) : null;
 
 		ServerAccessToken serverAccessToken = _createOpaqueServerAccessToken(
-			audiences, client, oldRefreshToken.getClientCodeVerifier(),
+			audiencesList, client, oldRefreshToken.getClientCodeVerifier(),
 			oldRefreshToken.getGrantCode(), oldRefreshToken.getGrantType(),
 			oldRefreshToken.getNonce(), oldRefreshToken.getExtraProperties(),
 			oAuthPermissions, oldRefreshToken.getResponseType(),
@@ -1255,7 +1255,7 @@ public class LiferayOAuthDataProvider
 	}
 
 	private ServerAccessToken _createOpaqueServerAccessToken(
-		List<String> audiences, Client client, String clientCodeVerifier,
+		List<String> audiencesList, Client client, String clientCodeVerifier,
 		String grantCode, String grantType, String nonce,
 		Map<String, String> properties, List<OAuthPermission> oAuthPermissions,
 		String responseType, UserSubject userSubject) {
@@ -1268,7 +1268,7 @@ public class LiferayOAuthDataProvider
 
 		extraProperties.putAll(properties);
 
-		serverAccessToken.setAudiences(audiences);
+		serverAccessToken.setAudiences(audiencesList);
 		serverAccessToken.setClientCodeVerifier(clientCodeVerifier);
 		serverAccessToken.setGrantCode(grantCode);
 		serverAccessToken.setGrantType(grantType);

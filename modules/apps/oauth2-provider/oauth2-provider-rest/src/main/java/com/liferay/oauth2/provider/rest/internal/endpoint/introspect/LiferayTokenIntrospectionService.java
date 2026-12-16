@@ -151,10 +151,10 @@ public class LiferayTokenIntrospectionService extends AbstractTokenService {
 
 		TokenIntrospection tokenIntrospection = new TokenIntrospection(true);
 
-		List<String> audiences = serverAccessToken.getAudiences();
+		List<String> audiencesList = serverAccessToken.getAudiences();
 
-		if (ListUtil.isNotEmpty(audiences)) {
-			tokenIntrospection.setAud(audiences);
+		if (ListUtil.isNotEmpty(audiencesList)) {
+			tokenIntrospection.setAud(audiencesList);
 		}
 
 		Client client = serverAccessToken.getClient();

@@ -59,7 +59,7 @@ public class TokenAudienceTest extends BaseClientTestCase {
 
 		Assert.assertEquals(
 			Collections.singletonList(_RESOURCE_URI),
-			_getAudiences(
+			_getAudiencesList(
 				authorizationCodeTokenJSONObject.getString("access_token")));
 
 		JSONObject refreshTokenJSONObject = _getRefreshTokenJSONObject(
@@ -68,7 +68,8 @@ public class TokenAudienceTest extends BaseClientTestCase {
 
 		Assert.assertEquals(
 			Collections.singletonList(_RESOURCE_URI),
-			_getAudiences(refreshTokenJSONObject.getString("access_token")));
+			_getAudiencesList(
+				refreshTokenJSONObject.getString("access_token")));
 	}
 
 	@Test
@@ -82,7 +83,8 @@ public class TokenAudienceTest extends BaseClientTestCase {
 
 		Assert.assertEquals(
 			Collections.singletonList(_RESOURCE_URI),
-			_getAudiences(refreshTokenJSONObject.getString("access_token")));
+			_getAudiencesList(
+				refreshTokenJSONObject.getString("access_token")));
 	}
 
 	@Test
@@ -128,7 +130,7 @@ public class TokenAudienceTest extends BaseClientTestCase {
 
 		Assert.assertEquals(
 			Collections.singletonList(_RESOURCE_URI),
-			_getAudiences(
+			_getAudiencesList(
 				authorizationCodeTokenJSONObject.getString("access_token")));
 	}
 
@@ -147,7 +149,9 @@ public class TokenAudienceTest extends BaseClientTestCase {
 		return new TokenAudienceTestPreparatorBundleActivator();
 	}
 
-	private List<String> _getAudiences(String accessToken) throws Exception {
+	private List<String> _getAudiencesList(String accessToken)
+		throws Exception {
+
 		WebTarget introspectWebTarget = getIntrospectWebTarget();
 
 		Invocation.Builder invocationBuilder = introspectWebTarget.request();
@@ -280,11 +284,11 @@ public class TokenAudienceTest extends BaseClientTestCase {
 
 		Assert.assertNotNull(accessToken);
 
-		List<String> audiences = _getAudiences(accessToken);
+		List<String> audiencesList = _getAudiencesList(accessToken);
 
-		Assert.assertTrue(audiences.containsAll(resources));
+		Assert.assertTrue(audiencesList.containsAll(resources));
 		Assert.assertEquals(
-			audiences.toString(), resources.size(), audiences.size());
+			audiencesList.toString(), resources.size(), audiencesList.size());
 	}
 
 	private void _testTokenRequestWithInvalidResource(String resource)
