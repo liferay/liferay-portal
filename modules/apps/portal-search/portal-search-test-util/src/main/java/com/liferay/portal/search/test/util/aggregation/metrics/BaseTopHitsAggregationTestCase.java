@@ -102,6 +102,45 @@ public abstract class BaseTopHitsAggregationTestCase
 	}
 
 	@Test
+	public void testTopHitsAggregationWithFetchSourceExclude()
+		throws Exception {
+
+		_addDocument();
+
+		TopHitsAggregation topHitsAggregation = aggregations.topHits("topHits");
+
+		topHitsAggregation.setFetchSourceExclude(new String[] {Field.PRIORITY});
+
+		_assertSourcesMap(topHitsAggregation, Field.USER_NAME);
+	}
+
+	@Test
+	public void testTopHitsAggregationWithFetchSourceFalse() throws Exception {
+		_addDocument();
+
+		TopHitsAggregation topHitsAggregation = aggregations.topHits("topHits");
+
+		topHitsAggregation.setFetchSource(false);
+
+		_assertSourcesMap(topHitsAggregation);
+	}
+
+	@Test
+	public void testTopHitsAggregationWithFetchSourceFalseAndFetchSourceInclude()
+		throws Exception {
+
+		_addDocument();
+
+		TopHitsAggregation topHitsAggregation = aggregations.topHits("topHits");
+
+		topHitsAggregation.setFetchSource(false);
+		topHitsAggregation.setFetchSourceInclude(
+			new String[] {Field.USER_NAME});
+
+		_assertSourcesMap(topHitsAggregation);
+	}
+
+	@Test
 	public void testTopHitsAggregationWithFetchSourceIncludeExclude()
 		throws Exception {
 
