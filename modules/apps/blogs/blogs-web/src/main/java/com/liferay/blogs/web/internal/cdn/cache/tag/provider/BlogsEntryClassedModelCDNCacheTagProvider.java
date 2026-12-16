@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.layout.admin.web.internal.cache.tag.provider;
+package com.liferay.blogs.web.internal.cdn.cache.tag.provider;
 
 import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 
@@ -13,15 +13,15 @@ import org.osgi.service.component.annotations.Component;
  * @author Lourdes Fernández Besada
  */
 @Component(
-	property = "model.class.name=com.liferay.portal.kernel.model.Layout",
+	property = "model.class.name=com.liferay.blogs.model.BlogsEntry",
 	service = ClassedModelCDNCacheTagProvider.class
 )
-public class LayoutClassedModelCDNCacheTagProvider
+public class BlogsEntryClassedModelCDNCacheTagProvider
 	implements ClassedModelCDNCacheTagProvider {
 
 	@Override
 	public String getPrefix() {
-		return "layout";
+		return "blogs-entry";
 	}
 
 }
