@@ -68,6 +68,15 @@ const SECTIONS: React.ComponentProps<typeof CMSSidebar>['sections'] = [
 	},
 ];
 
+const PERSONAL_MENU: React.ComponentProps<typeof CMSSidebar>['personalMenu'] = {
+	color: 3,
+	isImpersonated: false,
+	itemsURL: '/items-url',
+	notificationsCount: 0,
+	showColorSchemeButton: false,
+	userName: 'Test Test',
+};
+
 function getTrigger() {
 	return document.querySelector<HTMLButtonElement>(
 		'.cms-control-menu .sidebar-toggle'
@@ -279,5 +288,21 @@ describe('CMSSidebar', () => {
 		await userEvent.click(trigger);
 
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it('renders the personal menu except in the preview', () => {
+		const {unmount} = renderComponent({personalMenu: PERSONAL_MENU});
+
+		expect(
+			screen.getByRole('button', {name: /x-user-profile/})
+		).toBeInTheDocument();
+
+		unmount();
+
+		renderComponent({personalMenu: PERSONAL_MENU, preview: true});
+
+		expect(
+			screen.queryByRole('button', {name: /x-user-profile/})
+		).not.toBeInTheDocument();
 	});
 });

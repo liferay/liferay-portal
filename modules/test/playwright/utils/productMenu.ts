@@ -8,6 +8,10 @@ import {Locator, Page, expect} from '@playwright/test';
 type ProductMenuState = ReturnType<typeof getProductMenuState>;
 
 function getProductMenuState(element: Element) {
+	if (element.classList.contains('sidenav-transition')) {
+		return 'changing';
+	}
+
 	if (element.classList.contains('open')) {
 		return 'pinned';
 	}

@@ -240,10 +240,6 @@ scopeTest(
 				trigger: productMenuPage.contentAndDataButton,
 			});
 
-			await expect(productMenuPage.productMenuWrapper).not.toHaveClass(
-				/sidenav-transition/
-			);
-
 			await dropdownButton.click();
 
 			await page

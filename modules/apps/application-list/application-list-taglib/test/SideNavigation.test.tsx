@@ -98,11 +98,21 @@ const ITEMS_WITH_SCOPES: Array<SideNavigationItem> = [
 	{...WORKFLOW_ITEM, scope: 'instance'},
 ];
 
+const PERSONAL_MENU = {
+	color: 3,
+	isImpersonated: false,
+	itemsURL: '/items-url',
+	notificationsCount: 0,
+	showColorSchemeButton: false,
+	userName: 'Test Test',
+};
+
 const renderComponent = ({
 	expandedKeys = ['content', 'workflow'],
 	items = ITEMS,
+	personalMenu,
 	selectedPortletId = 'assets',
-} = {}) =>
+}: Partial<React.ComponentProps<typeof SideNavigation>> = {}) =>
 	render(
 		<SideNavigation
 			canonicalName="sideNavigationCanonicalName"
@@ -112,6 +122,7 @@ const renderComponent = ({
 			items={items}
 			label="Applications"
 			navigationItemsURL="navigationItemsURL"
+			personalMenu={personalMenu}
 			selectedPortletId={selectedPortletId}
 			sidebarStateSessionKey="sidebarStateSessionKey"
 			visible
@@ -187,6 +198,14 @@ describe('SideNavigation', () => {
 		renderComponent();
 
 		expect(screen.getByText('Applications')).toBeInTheDocument();
+	});
+
+	it('renders the personal menu', () => {
+		renderComponent({personalMenu: PERSONAL_MENU});
+
+		expect(
+			screen.getByRole('button', {name: /x-user-profile/})
+		).toBeInTheDocument();
 	});
 
 	it('renders each navigation item', () => {

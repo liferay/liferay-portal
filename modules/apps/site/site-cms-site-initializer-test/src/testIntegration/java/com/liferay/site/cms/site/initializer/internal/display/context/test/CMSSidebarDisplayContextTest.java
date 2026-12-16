@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -80,6 +81,7 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 		mockHttpServletRequest = getMockHttpServletRequest(_user);
 	}
 
+	@FeatureFlag("LPD-88120")
 	@Test
 	public void testGetProps() throws Exception {
 		SessionClicks.put(
@@ -100,6 +102,7 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 
 		Assert.assertEquals(
 			Arrays.asList("primary-1", "spaces"), props.get("expandedKeys"));
+		Assert.assertNotNull(props.get("personalMenu"));
 		Assert.assertTrue((Boolean)props.get("visible"));
 
 		_assertSectionKeys(
