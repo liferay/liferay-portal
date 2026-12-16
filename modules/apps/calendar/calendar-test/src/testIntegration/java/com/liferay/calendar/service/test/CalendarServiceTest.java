@@ -6,6 +6,7 @@
 package com.liferay.calendar.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.calendar.exception.NoSuchResourceException;
 import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.service.CalendarLocalService;
@@ -62,6 +63,44 @@ public class CalendarServiceTest {
 	@After
 	public void tearDown() {
 		CalendarStagingTestUtil.cleanUp();
+	}
+
+	@Test
+	public void testAddCalendar() throws Exception {
+		_liveGroup = GroupTestUtil.addGroup();
+		_notStagedGroup = GroupTestUtil.addGroup();
+
+		_adminUser = UserTestUtil.addOmniadminUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_adminUser)) {
+
+			ServiceContext serviceContext = new ServiceContext();
+
+			CalendarResource calendarResource =
+				CalendarResourceUtil.getGroupCalendarResource(
+					_liveGroup.getGroupId(), serviceContext);
+
+			Assert.assertThrows(
+				NoSuchResourceException.class,
+				() -> _calendarService.addCalendar(
+					_notStagedGroup.getGroupId(),
+					calendarResource.getCalendarResourceId(),
+					RandomTestUtil.randomLocaleStringMap(),
+					RandomTestUtil.randomLocaleStringMap(), StringPool.UTC,
+					RandomTestUtil.randomInt(0, 255), false, false, false,
+					serviceContext));
+
+			Calendar calendar = _calendarService.addCalendar(
+				_liveGroup.getGroupId(),
+				calendarResource.getCalendarResourceId(),
+				RandomTestUtil.randomLocaleStringMap(),
+				RandomTestUtil.randomLocaleStringMap(), StringPool.UTC,
+				RandomTestUtil.randomInt(0, 255), false, false, false,
+				serviceContext);
+
+			Assert.assertEquals(_liveGroup.getGroupId(), calendar.getGroupId());
+		}
 	}
 
 	@Test
