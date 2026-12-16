@@ -121,20 +121,19 @@ export default function SidebarHeader({
 							</ClayResultsBar.Item>
 
 							<ClayResultsBar.Item className="results-info">
-								<span
-									className="sidebar-results-text"
-									dangerouslySetInnerHTML={{
-										__html: sub(
-											Liferay.Language.get(
-												'x-related-objects-for-x'
-											),
-											navHistory[0].length,
-											`<strong>"${getParentLabel(
-												navHistory
-											)}"</strong>`
+								<span className="sidebar-results-text">
+									{sub(
+										Liferay.Language.get(
+											'x-related-objects-for-x'
 										),
-									}}
-								/>
+										[
+											navHistory[0].length,
+											<strong key="label">
+												{`"${getParentLabel(navHistory)}"`}
+											</strong>,
+										]
+									)}
+								</span>
 							</ClayResultsBar.Item>
 
 							<ClayResultsBar.Item className="results-close-button">
