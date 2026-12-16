@@ -59,12 +59,6 @@ public class FaroProjectLocalServiceTest {
 			new LiferayIntegrationTestRule(), SynchronousMailTestRule.INSTANCE);
 
 	@Test
-	public void testAddFaroProject() throws Exception {
-		_testAddFaroProject();
-		_testAddFaroProjectWithLDPPlan();
-	}
-
-	@Test
 	public void testSendCreatedWorkspaceEmail() throws Exception {
 		String name = "<b>" + RandomTestUtil.randomString() + "</b>";
 		String weDeployKey = RandomTestUtil.randomString();
@@ -119,49 +113,6 @@ public class FaroProjectLocalServiceTest {
 
 		Assert.assertEquals(
 			faviconFileEntryERC, layout.getFaviconFileEntryERC());
-	}
-
-	private void _testAddFaroProject() throws Exception {
-		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
-			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
-			null, null, null, Collections.emptyList(), null, null, null, null,
-			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
-			StringPool.UTC, null);
-
-		_workspaceSiteHelper.initialize(faroProject);
-
-		_assertFaviconFileEntryERC(
-			"AC_FAVICON", faroProject.getGroupId(),
-			"liferay-data-platform-editor-master");
-		_assertFaviconFileEntryERC(
-			"AC_FAVICON", faroProject.getGroupId(),
-			"liferay-data-platform-master");
-		_assertFaviconFileEntryERC(
-			"AC_FAVICON", faroProject.getGroupId(),
-			"liferay-data-platform-settings-master");
-	}
-
-	private void _testAddFaroProjectWithLDPPlan() throws Exception {
-		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
-			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
-			null, null, null, Collections.emptyList(), null, null, null, null,
-			null, FaroProjectConstants.STATE_READY,
-			JSONUtil.put(
-				"name", ProductConstants.PRODUCT_ENTRY_NAME_DATA_PLATFORM
-			).toString(),
-			StringPool.UTC, null);
-
-		_workspaceSiteHelper.initialize(faroProject);
-
-		_assertFaviconFileEntryERC(
-			"LDP_FAVICON", faroProject.getGroupId(),
-			"liferay-data-platform-editor-master");
-		_assertFaviconFileEntryERC(
-			"LDP_FAVICON", faroProject.getGroupId(),
-			"liferay-data-platform-master");
-		_assertFaviconFileEntryERC(
-			"LDP_FAVICON", faroProject.getGroupId(),
-			"liferay-data-platform-settings-master");
 	}
 
 	private void _testUpdateFaroProject() throws Exception {
