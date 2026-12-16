@@ -64,6 +64,7 @@ public class DetectedAudienceEntryUtilTest {
 
 	@Test
 	public void testGetAudienceEntryERCs() {
+		Assert.assertNull(_getAudienceEntryERCs("%"));
 		Assert.assertArrayEquals(
 			new String[] {"audience1", "audience2"},
 			_getAudienceEntryERCs("%5B%22audience1%22%2C%22audience2%22%5D"));

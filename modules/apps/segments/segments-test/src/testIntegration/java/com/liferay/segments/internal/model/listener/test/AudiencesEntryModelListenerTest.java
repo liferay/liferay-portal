@@ -13,6 +13,9 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -20,6 +23,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -124,6 +128,11 @@ public class AudiencesEntryModelListenerTest {
 		Assert.assertEquals(
 			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			segmentsEntry.getSource());
+		Assert.assertTrue(
+			_segmentsEntryModelResourcePermission.contains(
+				_permissionCheckerFactory.create(
+					UserTestUtil.addUser(_group.getGroupId())),
+				segmentsEntry, ActionKeys.VIEW));
 	}
 
 	private void _testOnAfterCreateWithAudiencesEntrySegmentsEntry()
@@ -298,7 +307,16 @@ public class AudiencesEntryModelListenerTest {
 	private GroupLocalService _groupLocalService;
 
 	@Inject
+	private PermissionCheckerFactory _permissionCheckerFactory;
+
+	@Inject
 	private SegmentsEntryLocalService _segmentsEntryLocalService;
+
+	@Inject(
+		filter = "model.class.name=com.liferay.segments.model.SegmentsEntry"
+	)
+	private ModelResourcePermission<SegmentsEntry>
+		_segmentsEntryModelResourcePermission;
 
 	@Inject
 	private SegmentsExperienceAudienceEntryRelLocalService
