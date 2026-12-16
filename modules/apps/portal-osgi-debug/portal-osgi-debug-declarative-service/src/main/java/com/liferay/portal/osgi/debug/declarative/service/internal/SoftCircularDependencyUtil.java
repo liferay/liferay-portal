@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -85,7 +84,12 @@ public class SoftCircularDependencyUtil {
 		Set<Dependency> fullyVisitedDependencies = new HashSet<>();
 
 		Map<ComponentDescriptionDTO, List<Dependency>> closureNavigationMap =
-			new TreeMap<>(_comparator);
+			new TreeMap<>(
+				(componentDescriptionDTO1, componentDescriptionDTO2) -> {
+					String name = componentDescriptionDTO1.name;
+
+					return name.compareTo(componentDescriptionDTO2.name);
+				});
 
 		while (true) {
 			int size = componentDescriptionDTOs.size();
@@ -327,13 +331,6 @@ public class SoftCircularDependencyUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SoftCircularDependencyUtil.class);
 
-	private static final Comparator<ComponentDescriptionDTO> _comparator =
-		(componentDescriptionDTO1, componentDescriptionDTO2) -> {
-			String name = componentDescriptionDTO1.name;
-
-			return name.compareTo(componentDescriptionDTO2.name);
-		};
-
 	private static class ComponentDescriptionKey {
 
 		@Override
@@ -381,7 +378,7 @@ public class SoftCircularDependencyUtil {
 
 	}
 
-	private static class Dependency implements Comparable<Dependency> {
+	private static class Dependency {
 
 		public void appendToChain(StringBundler sb) {
 			sb.append(_fromComponentDescriptionDTO.implementationClass);
@@ -400,13 +397,6 @@ public class SoftCircularDependencyUtil {
 		}
 
 		@Override
-		public int compareTo(Dependency dependency) {
-			return _comparator.compare(
-				_toComponentDescriptionDTO,
-				dependency._toComponentDescriptionDTO);
-		}
-
-		@Override
 		public boolean equals(Object object) {
 			Dependency dependency = (Dependency)object;
 
@@ -417,14 +407,6 @@ public class SoftCircularDependencyUtil {
 			}
 
 			return false;
-		}
-
-		public ComponentDescriptionDTO getFromComponentDescriptionDTO() {
-			return _fromComponentDescriptionDTO;
-		}
-
-		public ReferenceDTO getReferenceDTO() {
-			return _referenceDTO;
 		}
 
 		public ComponentDescriptionDTO getToComponentDescriptionDTO() {
