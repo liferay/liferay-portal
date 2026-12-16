@@ -143,4 +143,4 @@ public interface ExportImportService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1773703982
+// LIFERAY-SERVICE-BUILDER-HASH:599717637
