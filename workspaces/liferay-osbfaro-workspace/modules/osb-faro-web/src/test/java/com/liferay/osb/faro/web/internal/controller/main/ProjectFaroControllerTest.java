@@ -9,7 +9,6 @@ import com.liferay.batch.engine.pagination.Page;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
 import com.liferay.osb.faro.engine.client.CerebroEngineClient;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
-import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.provisioning.client.ProvisioningClient;
@@ -25,6 +24,7 @@ import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.osb.faro.service.FaroUserLocalServiceUtil;
 import com.liferay.osb.faro.util.FaroProjectUtil;
 import com.liferay.osb.faro.util.FaroPropsValues;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.osb.faro.web.internal.exception.FaroException;
 import com.liferay.osb.faro.web.internal.exception.FaroValidationException;
 import com.liferay.osb.faro.web.internal.model.display.contacts.ProjectDisplay;
@@ -82,9 +82,6 @@ public class ProjectFaroControllerTest {
 		ReflectionTestUtils.setField(
 			_projectFaroController, "_provisioningClient",
 			new ProvisioningClientImpl());
-		ReflectionTestUtils.setField(
-			_projectFaroController, "_workspaceSiteHelper",
-			_workspaceSiteHelper);
 		ReflectionTestUtils.setField(
 			_projectFaroController, "cerebroEngineClient",
 			_cerebroEngineClient);
@@ -822,7 +819,9 @@ public class ProjectFaroControllerTest {
 			_projectFaroController, "contactsEngineClient",
 			Mockito.mock(ContactsEngineClient.class));
 
-		try {
+		try (MockedStatic<WorkspaceSiteUtil> workspaceSiteUtilMockedStatic =
+				Mockito.mockStatic(WorkspaceSiteUtil.class)) {
+
 			ReflectionTestUtils.invokeMethod(
 				_projectFaroController, "_create",
 				RandomTestUtil.randomString(), corpProjectUuid,
@@ -1007,8 +1006,6 @@ public class ProjectFaroControllerTest {
 		FaroUserLocalService.class);
 	private final ProjectFaroController _projectFaroController =
 		new ProjectFaroController();
-	private final WorkspaceSiteHelper _workspaceSiteHelper = Mockito.mock(
-		WorkspaceSiteHelper.class);
 
 	private static class TestPortalCache extends BasePortalCache<String, Long> {
 
