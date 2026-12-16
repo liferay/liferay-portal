@@ -6,6 +6,9 @@
 package com.liferay.document.library.internal.exportimport.data.handler.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.display.page.constants.AssetDisplayPageConstants;
+import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
+import com.liferay.asset.display.page.service.AssetDisplayPageEntryLocalService;
 import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -28,6 +31,7 @@ import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
@@ -35,6 +39,7 @@ import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -50,9 +55,12 @@ import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.RepositoryLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.DateTestUtil;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -64,6 +72,8 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.xml.Element;
+import com.liferay.portal.kernel.xml.Node;
 import com.liferay.portal.repository.portletrepository.PortletRepository;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -489,6 +499,34 @@ public class FileEntryStagedModelDataHandlerTest
 	}
 
 	@Test
+	@TestInfo("LPD-120206")
+	public void testImportFileEntryAssetDisplayPageEntries() throws Exception {
+		FileEntry fileEntry = DLAppTestUtil.addFileEntry(
+			stagingGroup.getGroupId());
+
+		_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+			fileEntry.getUserId(), stagingGroup.getGroupId(),
+			_portal.getClassNameId(FileEntry.class), fileEntry.getFileEntryId(),
+			0, AssetDisplayPageConstants.TYPE_DEFAULT,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId()));
+
+		exportImportStagedModel(fileEntry);
+
+		FileEntry importedFileEntry =
+			_dlAppLocalService.getFileEntryByUuidAndGroupId(
+				fileEntry.getUuid(), liveGroup.getGroupId());
+
+		Assert.assertNotNull(
+			_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
+				liveGroup.getGroupId(), _portal.getClassNameId(FileEntry.class),
+				importedFileEntry.getFileEntryId()));
+
+		_testImportFileEntryAssetDisplayPageEntriesWithAnotherGroup();
+	}
+
+	@Test
+	@TestInfo("LPD-120206")
 	public void testImportFileEntryFriendlyURLEntries() throws Exception {
 		String fileName = "PDF_Test.pdf";
 
@@ -522,6 +560,8 @@ public class FileEntryStagedModelDataHandlerTest
 
 		Assert.assertEquals(
 			"pdf_test-pdf", importedFriendlyURLEntry.getUrlTitle());
+
+		_testImportFileEntryFriendlyURLEntriesWithAnotherGroup();
 	}
 
 	@Test
@@ -947,8 +987,130 @@ public class FileEntryStagedModelDataHandlerTest
 		return _dlAppLocalService.getFileEntry(fileEntry.getFileEntryId());
 	}
 
+	private void _replaceZipEntry(
+			StagedModel stagedModel, StagedModel exportedStagedModel)
+		throws Exception {
+
+		String path = ExportImportPathUtil.getModelPath(exportedStagedModel);
+
+		for (Node node :
+				rootElement.selectNodes(
+					StringBundler.concat(
+						".//*[@path='",
+						ExportImportPathUtil.getModelPath(stagedModel),
+						"']"))) {
+
+			Element element = (Element)node;
+
+			element.addAttribute("path", path);
+		}
+
+		zipWriter.addEntry(path, portletDataContext.toXML(exportedStagedModel));
+	}
+
+	private void _testImportFileEntryAssetDisplayPageEntriesWithAnotherGroup()
+		throws Exception {
+
+		FileEntry stagingFileEntry = DLAppTestUtil.addFileEntry(
+			stagingGroup.getGroupId());
+
+		_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+			stagingFileEntry.getUserId(), stagingGroup.getGroupId(),
+			_portal.getClassNameId(FileEntry.class),
+			stagingFileEntry.getFileEntryId(), 0,
+			AssetDisplayPageConstants.TYPE_DEFAULT,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId()));
+
+		exportStagedModel(stagingFileEntry);
+
+		AssetDisplayPageEntry stagingAssetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
+				stagingGroup.getGroupId(),
+				_portal.getClassNameId(FileEntry.class),
+				stagingFileEntry.getFileEntryId());
+
+		AssetDisplayPageEntry exportedAssetDisplayPageEntry =
+			(AssetDisplayPageEntry)stagingAssetDisplayPageEntry.clone();
+
+		exportedAssetDisplayPageEntry.setCtCollectionId(
+			RandomTestUtil.randomLong());
+
+		_group = GroupTestUtil.addGroup();
+
+		FileEntry fileEntry = DLAppTestUtil.addFileEntry(_group.getGroupId());
+
+		AssetDisplayPageEntry assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+				fileEntry.getUserId(), _group.getGroupId(),
+				_portal.getClassNameId(FileEntry.class),
+				fileEntry.getFileEntryId(), 0,
+				AssetDisplayPageConstants.TYPE_DEFAULT,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		exportedAssetDisplayPageEntry.setAssetDisplayPageEntryId(
+			assetDisplayPageEntry.getAssetDisplayPageEntryId());
+
+		_replaceZipEntry(
+			stagingAssetDisplayPageEntry, exportedAssetDisplayPageEntry);
+
+		importStagedModel(stagingFileEntry);
+
+		assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.getAssetDisplayPageEntry(
+				assetDisplayPageEntry.getAssetDisplayPageEntryId());
+
+		Assert.assertEquals(
+			fileEntry.getFileEntryId(), assetDisplayPageEntry.getClassPK());
+	}
+
+	private void _testImportFileEntryFriendlyURLEntriesWithAnotherGroup()
+		throws Exception {
+
+		FileEntry stagingFileEntry = DLAppTestUtil.addFileEntry(
+			stagingGroup.getGroupId());
+
+		exportStagedModel(stagingFileEntry);
+
+		FriendlyURLEntry stagingFriendlyURLEntry =
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
+				_portal.getClassNameId(FileEntry.class),
+				stagingFileEntry.getFileEntryId());
+
+		FriendlyURLEntry exportedFriendlyURLEntry =
+			(FriendlyURLEntry)stagingFriendlyURLEntry.clone();
+
+		exportedFriendlyURLEntry.setClassPK(RandomTestUtil.randomLong());
+
+		_group = GroupTestUtil.addGroup();
+
+		FileEntry fileEntry = DLAppTestUtil.addFileEntry(_group.getGroupId());
+
+		FriendlyURLEntry friendlyURLEntry =
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntry(
+				_portal.getClassNameId(FileEntry.class),
+				fileEntry.getFileEntryId());
+
+		exportedFriendlyURLEntry.setFriendlyURLEntryId(
+			friendlyURLEntry.getFriendlyURLEntryId());
+
+		_replaceZipEntry(stagingFriendlyURLEntry, exportedFriendlyURLEntry);
+
+		importStagedModel(stagingFileEntry);
+
+		friendlyURLEntry = _friendlyURLEntryLocalService.getFriendlyURLEntry(
+			friendlyURLEntry.getFriendlyURLEntryId());
+
+		Assert.assertEquals(
+			fileEntry.getFileEntryId(), friendlyURLEntry.getClassPK());
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		FileEntryStagedModelDataHandlerTest.class);
+
+	@Inject
+	private AssetDisplayPageEntryLocalService
+		_assetDisplayPageEntryLocalService;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
@@ -970,6 +1132,9 @@ public class FileEntryStagedModelDataHandlerTest
 
 	@Inject
 	private FriendlyURLNormalizer _friendlyURLNormalizer;
+
+	@DeleteAfterTestRun
+	private Group _group;
 
 	@Inject
 	private Portal _portal;
