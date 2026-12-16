@@ -81,7 +81,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 				previousSiblingDetailAST, variableName);
 
 			if (previousMethodCallDetailAST == null) {
-				if (!_containsName(previousSiblingDetailAST, dependentNames)) {
+				if (!_hasName(previousSiblingDetailAST, dependentNames)) {
 					continue;
 				}
 
@@ -145,19 +145,6 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 			getStartLineNumber(firstSetCallDetailAST));
 	}
 
-	private boolean _containsName(DetailAST detailAST, List<String> names) {
-		List<DetailAST> identDetailASTs = getAllChildTokens(
-			detailAST, true, TokenTypes.IDENT);
-
-		for (DetailAST identDetailAST : identDetailASTs) {
-			if (names.contains(identDetailAST.getText())) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	private List<String> _getDependentNames(
 		DetailAST methodCallDetailAST, DetailAST slistDetailAST,
 		String variableName) {
@@ -201,6 +188,19 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		}
 
 		return firstChildDetailAST;
+	}
+
+	private boolean _hasName(DetailAST detailAST, List<String> names) {
+		List<DetailAST> identDetailASTs = getAllChildTokens(
+			detailAST, true, TokenTypes.IDENT);
+
+		for (DetailAST identDetailAST : identDetailASTs) {
+			if (names.contains(identDetailAST.getText())) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private boolean _isOrderDependent(
