@@ -132,6 +132,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 
 		super.testGetAssetLibraryKeywordByExternalReferenceCode();
 
+		_testGetAssetLibraryKeywordByExternalReferenceCodeWithRegularUser();
+
 		String externalReferenceCode = StringUtil.toLowerCase(
 			RandomTestUtil.randomString());
 
@@ -331,6 +333,8 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 		assertEqualsIgnoringOrder(
 			Arrays.asList(keyword1, keyword2), (List<Keyword>)page.getItems());
 		assertValid(page, testGetKeywordsRankedPage_getExpectedActions());
+
+		_testGetKeywordsRankedPageWithRegularUser();
 
 		keywordResource.deleteKeyword(keyword1.getId());
 		keywordResource.deleteKeyword(keyword2.getId());
@@ -839,6 +843,64 @@ public class KeywordResourceTest extends BaseKeywordResourceTestCase {
 
 	private AssetLibrary _randomSpaceAssetLibrary() throws Exception {
 		return _toAssetLibrary(_addDepotEntryGroup(DepotConstants.TYPE_SPACE));
+	}
+
+	private void _testGetAssetLibraryKeywordByExternalReferenceCodeWithRegularUser()
+		throws Exception {
+
+		Long assetLibraryId =
+			testGetAssetLibraryKeywordByExternalReferenceCode_getAssetLibraryId();
+
+		Keyword keyword = testPostAssetLibraryKeyword_addKeyword(
+			randomKeyword());
+
+		Keyword adminKeyword =
+			keywordResource.getAssetLibraryKeywordByExternalReferenceCode(
+				assetLibraryId, keyword.getExternalReferenceCode());
+
+		Assert.assertNotNull(adminKeyword.getCreator());
+
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.updatePassword(
+			user.getUserId(), "test", "test", false, true);
+
+		KeywordResource userKeywordResource = _getKeywordResource(user);
+
+		Keyword userKeyword =
+			userKeywordResource.getAssetLibraryKeywordByExternalReferenceCode(
+				assetLibraryId, keyword.getExternalReferenceCode());
+
+		Assert.assertNull(userKeyword.getCreator());
+
+		_userLocalService.deleteUser(user);
+	}
+
+	private void _testGetKeywordsRankedPageWithRegularUser() throws Exception {
+		Page<Keyword> page = keywordResource.getKeywordsRankedPage(
+			null, testGroup.getGroupId(), Pagination.of(1, 2));
+
+		for (Keyword keyword : page.getItems()) {
+			Assert.assertNotNull(keyword.getCreator());
+		}
+
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.updatePassword(
+			user.getUserId(), "test", "test", false, true);
+
+		KeywordResource userKeywordResource = _getKeywordResource(user);
+
+		page = userKeywordResource.getKeywordsRankedPage(
+			null, testGroup.getGroupId(), Pagination.of(1, 2));
+
+		Assert.assertEquals(2, page.getTotalCount());
+
+		for (Keyword keyword : page.getItems()) {
+			Assert.assertNull(keyword.getCreator());
+		}
+
+		_userLocalService.deleteUser(user);
 	}
 
 	private void _testGetSiteKeywordsPageWithProjectDepotEntry()
