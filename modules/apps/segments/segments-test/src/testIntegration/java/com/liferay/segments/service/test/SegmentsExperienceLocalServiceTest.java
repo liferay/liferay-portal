@@ -6,6 +6,9 @@
 package com.liferay.segments.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.audiences.exception.NoSuchAudiencesEntryException;
+import com.liferay.audiences.model.AudiencesEntry;
+import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
@@ -385,6 +388,41 @@ public class SegmentsExperienceLocalServiceTest {
 						" because it is not a content page",
 				illegalArgumentException.getMessage());
 		}
+	}
+
+	@Test
+	public void testAddSegmentsExperienceWithAudiencesEntrySegmentsEntry()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		AudiencesEntry audiencesEntry = _addAudiencesEntry(
+			group.getExternalReferenceCode());
+
+		Group companyGroup = _groupLocalService.getCompanyGroup(
+			_group.getCompanyId());
+
+		Assert.assertThrows(
+			NoSuchAudiencesEntryException.class,
+			() -> SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(), audiencesEntry.getExternalReferenceCode(),
+				companyGroup.getExternalReferenceCode(), _plid));
+
+		AudiencesEntry siteAudiencesEntry = _addAudiencesEntry(
+			_group.getExternalReferenceCode());
+
+		SegmentsExperience segmentsExperience =
+			SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(),
+				siteAudiencesEntry.getExternalReferenceCode(),
+				companyGroup.getExternalReferenceCode(), _plid);
+
+		Assert.assertEquals(
+			siteAudiencesEntry.getExternalReferenceCode(),
+			segmentsExperience.getSegmentsEntryERC());
+
+		_segmentsExperienceLocalService.deleteSegmentsExperience(
+			segmentsExperience);
 	}
 
 	@Test(
@@ -1271,6 +1309,19 @@ public class SegmentsExperienceLocalServiceTest {
 			"value",
 			actualTypeSettingsUnicodeProperties.getProperty("property"));
 	}
+
+	private AudiencesEntry _addAudiencesEntry(String groupExternalReferenceCode)
+		throws Exception {
+
+		return _audiencesEntryLocalService.addAudiencesEntry(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			"{\"conjunction\": \"AND\", \"rules\": []}",
+			RandomTestUtil.randomString(),
+			new String[] {groupExternalReferenceCode});
+	}
+
+	@Inject
+	private AudiencesEntryLocalService _audiencesEntryLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;
