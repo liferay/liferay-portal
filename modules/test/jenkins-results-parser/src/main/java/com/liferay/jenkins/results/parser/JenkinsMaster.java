@@ -1666,25 +1666,27 @@ public class JenkinsMaster implements JenkinsNode<JenkinsMaster> {
 			Properties properties =
 				JenkinsResultsParserUtil.getBuildProperties();
 
-			_masterRemoteURL = properties.getProperty(
+			_masterRemoteURL = JenkinsResultsParserUtil.getProperty(
+				properties,
 				JenkinsResultsParserUtil.combine(
 					"jenkins.remote.url[", _masterName, "]"));
 
-			String masterURL = properties.getProperty(
+			String masterURL = JenkinsResultsParserUtil.getProperty(
+				properties,
 				JenkinsResultsParserUtil.combine(
 					"jenkins.local.url[", _masterName, "]"));
+
+			if (JenkinsResultsParserUtil.isNullOrEmpty(_masterRemoteURL) ||
+				JenkinsResultsParserUtil.isNullOrEmpty(masterURL)) {
+
+				throw new IllegalArgumentException(masterName + " is unknown");
+			}
 
 			if (masterURL.endsWith("/")) {
 				masterURL = masterURL.substring(0, masterURL.length() - 1);
 			}
 
 			_masterURL = masterURL;
-
-			if (JenkinsResultsParserUtil.isNullOrEmpty(_masterRemoteURL) ||
-				JenkinsResultsParserUtil.isNullOrEmpty(_masterURL)) {
-
-				throw new IllegalArgumentException(masterName + " is unknown");
-			}
 
 			Integer slaveRAM = getSlaveRAMMinimumDefault();
 

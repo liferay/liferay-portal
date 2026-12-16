@@ -1637,41 +1637,7 @@ public class JenkinsResultsParserUtil {
 	}
 
 	public static long getCurrentTimeMillis() {
-		if (!isCINode() || isJenkinsMaster()) {
-			return System.currentTimeMillis();
-		}
-
-		if (_currentTimeMillisDelta == null) {
-			Long remoteCurrentTimeSeconds = null;
-
-			int retry = 0;
-
-			while ((remoteCurrentTimeSeconds == null) && (retry < 3)) {
-				retry++;
-
-				remoteCurrentTimeSeconds = getRemoteCurrentTimeSeconds(
-					getJenkinsMasterName(getHostName(null)));
-
-				if ((remoteCurrentTimeSeconds != null) || (retry >= 3)) {
-					continue;
-				}
-
-				sleep(1000);
-			}
-
-			if (remoteCurrentTimeSeconds != null) {
-				long remoteCurrentTimeMillis = remoteCurrentTimeSeconds * 1000;
-
-				_currentTimeMillisDelta =
-					System.currentTimeMillis() - remoteCurrentTimeMillis;
-			}
-		}
-
-		if (_currentTimeMillisDelta == null) {
-			return System.currentTimeMillis();
-		}
-
-		return System.currentTimeMillis() - _currentTimeMillisDelta;
+		return System.currentTimeMillis();
 	}
 
 	public static String[] getDateStrings(
@@ -7363,7 +7329,6 @@ public class JenkinsResultsParserUtil {
 	private static Boolean _ciNode;
 	private static final Pattern _curlyBraceExpansionPattern = Pattern.compile(
 		"\\{.*?\\}");
-	private static Long _currentTimeMillisDelta;
 	private static final Pattern _dockerFilePattern = Pattern.compile(
 		".*FROM (?<dockerImageName>[^\\s]+)( AS builder)?\\n[\\s\\S]*");
 	private static final Pattern _dockerImageNamePattern = Pattern.compile(
