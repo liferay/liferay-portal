@@ -53,7 +53,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * @author Gianmarco Brunialti Masera
  */
 @RunWith(Arquillian.class)
-public class CDNSignedInMarkerTest {
+public class CDNSignedInTest {
 
 	@ClassRule
 	@Rule
@@ -265,17 +265,17 @@ public class CDNSignedInMarkerTest {
 	private Layout _layout;
 
 	@Inject(
-		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInMarkerLoginPostAction"
+		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInLoginPostAction"
 	)
 	private LifecycleAction _loginPostLifecycleAction;
 
 	@Inject(
-		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInMarkerLogoutPostAction"
+		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInLogoutPostAction"
 	)
 	private LifecycleAction _logoutPostLifecycleAction;
 
 	@Inject(
-		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInMarkerServicePreAction"
+		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInServicePreAction"
 	)
 	private LifecycleAction _servicePreLifecycleAction;
 
