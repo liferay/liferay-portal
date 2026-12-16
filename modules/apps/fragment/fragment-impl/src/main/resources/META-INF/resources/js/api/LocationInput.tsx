@@ -14,6 +14,7 @@ import {unescapeHTML} from 'frontend-js-web';
 import React, {useEffect, useRef, useState} from 'react';
 
 import {focusInput} from './focusInput';
+import {getCurrentLanguageId} from './getCurrentLanguageId';
 import {getTranslationInput} from './getTranslationInput';
 import {registerLocalizedInput} from './registerLocalizedInput';
 import {registerUnlocalizedInput} from './registerUnlocalizedInput';
@@ -106,6 +107,7 @@ export function LocationInput({
 
 		if (!localizable) {
 			registerUnlocalizedInput({
+				availableLanguageIds,
 				changeTextDirection: false,
 				customLocaleChangeHandler: true,
 				defaultLanguageId,
@@ -128,7 +130,11 @@ export function LocationInput({
 			`${id}-translations`
 		)!;
 
-		let currentLanguageId: string = defaultLanguageId;
+		let currentLanguageId: string = getCurrentLanguageId({
+			availableLanguageIds,
+			defaultLanguageId,
+			inputElement: valueInput,
+		});
 
 		const translationInput = (languageId: string) =>
 			getTranslationInput({

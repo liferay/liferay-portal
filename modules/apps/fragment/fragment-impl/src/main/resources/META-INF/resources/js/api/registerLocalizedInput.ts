@@ -6,8 +6,8 @@
 import {
 	EVENT_INPUT_REGISTERED,
 	EVENT_TRANSLATION_STATUS,
-	getSelectedLanguageId,
 } from './LocalizationSelect';
+import {getCurrentLanguageId} from './getCurrentLanguageId';
 import {getTranslationInput} from './getTranslationInput';
 
 type Args = {
@@ -129,13 +129,11 @@ export function registerLocalizedInput({
 		});
 	}
 
-	const form = inputElement?.closest('.lfr-layout-structure-item-form');
-
-	let currentLanguageId =
-		getSelectedLanguageId(form?.id) ||
-		(availableLanguageIds?.includes(Liferay.ThemeDisplay.getLanguageId())
-			? Liferay.ThemeDisplay.getLanguageId()
-			: defaultLanguageId);
+	let currentLanguageId = getCurrentLanguageId({
+		availableLanguageIds,
+		defaultLanguageId,
+		inputElement,
+	});
 
 	if (changeTextDirection) {
 		inputElement?.setAttribute(
