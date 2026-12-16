@@ -1971,8 +1971,8 @@ public class ${entity.name}ModelImpl extends BaseModelImpl<${entity.name}> imple
 				sb.append("\": ");
 
 				Object value = attributeGetterFunction.apply((${entity.name})this);
-				<#if serviceBuilder.isVersionGTE_7_4_0() && entity.toStringMaskedEntityColumns?has_content>
 
+				<#if serviceBuilder.isVersionGTE_7_4_0() && entity.toStringMaskedEntityColumns?has_content>
 					if (<#list entity.toStringMaskedEntityColumns as entityColumn>attributeName.equals("${entityColumn.name}")<#sep> || </#sep></#list>) {
 						value = "********";
 					}
