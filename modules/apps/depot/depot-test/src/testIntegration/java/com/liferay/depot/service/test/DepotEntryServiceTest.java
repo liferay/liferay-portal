@@ -265,6 +265,9 @@ public class DepotEntryServiceTest {
 						TestPropsValues.getUserId()));
 
 				Assert.assertEquals(user.getUserId(), depotEntry.getUserId());
+				Assert.assertTrue(
+					_userLocalService.hasGroupUser(
+						depotEntry.getGroupId(), user.getUserId()));
 				Assert.assertFalse(
 					_userLocalService.hasGroupUser(
 						depotEntry.getGroupId(), TestPropsValues.getUserId()));
