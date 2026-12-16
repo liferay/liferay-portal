@@ -94,6 +94,38 @@ public class ConnectorFaroControllerTest {
 		);
 	}
 
+	@Test
+	public void testGetG2Products() throws Exception {
+		String apiToken = RandomTestUtil.randomString();
+		String dataSourceId = RandomTestUtil.randomString();
+		List<Map<String, Object>> g2Products = List.of(
+			HashMapBuilder.<String, Object>put(
+				"id", RandomTestUtil.randomString()
+			).put(
+				"name", RandomTestUtil.randomString()
+			).build());
+
+		Mockito.when(
+			_contactsEngineClient.getG2Products(
+				_faroProject, apiToken, dataSourceId)
+		).thenReturn(
+			g2Products
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			g2Products,
+			_connectorFaroController.getG2Products(
+				groupId, apiToken, dataSourceId));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
 	private final ConnectorFaroController _connectorFaroController =
 		new ConnectorFaroController();
 	private final ContactsEngineClient _contactsEngineClient = Mockito.mock(
