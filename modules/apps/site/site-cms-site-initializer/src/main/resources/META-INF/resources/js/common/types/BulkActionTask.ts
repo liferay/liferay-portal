@@ -19,6 +19,7 @@ export interface IBulkActionFDSData {
 	keyValues?: number[] | [];
 	searchQuery?: string;
 	selectAll: boolean;
+	selectedItemsCount?: number;
 }
 
 export interface IBulkActionFDSDataItemTransformed {
