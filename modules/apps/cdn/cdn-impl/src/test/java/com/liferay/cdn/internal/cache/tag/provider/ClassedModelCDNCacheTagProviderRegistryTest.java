@@ -51,14 +51,14 @@ public class ClassedModelCDNCacheTagProviderRegistryTest {
 			classedModelCDNCacheTagProviderRegistry, "_serviceTrackerMap",
 			_serviceTrackerMap);
 
-		Assert.assertSame(
-			classedModelCDNCacheTagProvider,
-			classedModelCDNCacheTagProviderRegistry.
-				getClassedModelCDNCacheTagProvider(className));
 		Assert.assertNull(
 			classedModelCDNCacheTagProviderRegistry.
 				getClassedModelCDNCacheTagProvider(
 					RandomTestUtil.randomString()));
+		Assert.assertSame(
+			classedModelCDNCacheTagProvider,
+			classedModelCDNCacheTagProviderRegistry.
+				getClassedModelCDNCacheTagProvider(className));
 	}
 
 	private final ServiceTrackerMap<String, ClassedModelCDNCacheTagProvider>
