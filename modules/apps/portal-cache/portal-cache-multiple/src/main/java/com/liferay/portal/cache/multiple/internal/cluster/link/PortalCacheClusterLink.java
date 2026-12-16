@@ -51,7 +51,8 @@ public class PortalCacheClusterLink {
 
 		Priority[] priorities = portalCacheClusterConfiguration.priorities();
 
-		_portalCacheClusterChannels = new ArrayList<>(priorities.length);
+		List<PortalCacheClusterChannel> portalCacheClusterChannels =
+			new ArrayList<>(priorities.length);
 
 		for (Priority priority : priorities) {
 			PortalCacheClusterChannel portalCacheClusterChannel =
@@ -60,7 +61,22 @@ public class PortalCacheClusterLink {
 						_clusterLink, priority,
 						portalCacheClusterConfiguration.usingCoalescedPipe());
 
-			_portalCacheClusterChannels.add(portalCacheClusterChannel);
+			portalCacheClusterChannels.add(portalCacheClusterChannel);
+		}
+
+		List<PortalCacheClusterChannel> previousPortalCacheClusterChannels =
+			_portalCacheClusterChannels;
+
+		_portalCacheClusterChannels = portalCacheClusterChannels;
+
+		if (previousPortalCacheClusterChannels == null) {
+			return;
+		}
+
+		for (PortalCacheClusterChannel portalCacheClusterChannel :
+				previousPortalCacheClusterChannels) {
+
+			portalCacheClusterChannel.destroy();
 		}
 	}
 
