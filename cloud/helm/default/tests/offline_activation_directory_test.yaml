@@ -1,0 +1,84 @@
+suite: Offline Activation Directory
+templates:
+    -   templates/configmap.yaml
+    -   templates/liferay-init-scripts-cm.yaml
+    -   templates/liferay-network-cm.yaml
+    -   templates/workloads.yaml
+tests:
+    -   asserts:
+            -   contains:
+                    any: true
+                    content:
+                        mountPath: /marketplace
+                        name: liferay-marketplace
+                        readOnly: true
+                        subPathExpr: $(POD_NAMESPACE)
+                    path: spec.template.spec.initContainers[?(@.name=="liferay-marketplace-sync")].volumeMounts
+        documentSelector:
+            path: kind
+            skipEmptyTemplates: true
+            value: StatefulSet
+        it: Keeps the sync sidecar's marketplace mount read only when DXP writes to the same directory
+        set:
+            licensing.enabled: true
+            licensing.offline: true
+            marketplace.enabled: true
+    -   asserts:
+            -   contains:
+                    content:
+                        mountPath: /opt/liferay/offline-activation
+                        name: liferay-marketplace
+                        subPathExpr: $(POD_NAMESPACE)
+                    path: spec.template.spec.containers[0].volumeMounts
+            -   contains:
+                    content:
+                        name: LIFERAY_CONTAINER_OFFLINE_ACTIVATION_DIRECTORY
+                        value: /opt/liferay/offline-activation
+                    path: spec.template.spec.containers[0].env
+        documentSelector:
+            path: kind
+            skipEmptyTemplates: true
+            value: StatefulSet
+        it: Mounts this namespace's marketplace directory read write and names it to DXP when the environment activates offline
+        set:
+            licensing.enabled: true
+            licensing.offline: true
+            marketplace.enabled: true
+    -   asserts:
+            -   notContains:
+                    any: true
+                    content:
+                        mountPath: /opt/liferay/offline-activation
+                    path: spec.template.spec.containers[0].volumeMounts
+            -   notContains:
+                    any: true
+                    content:
+                        name: LIFERAY_CONTAINER_OFFLINE_ACTIVATION_DIRECTORY
+                    path: spec.template.spec.containers[0].env
+        documentSelector:
+            path: kind
+            skipEmptyTemplates: true
+            value: StatefulSet
+        it: Omits the directory unless the environment activates offline
+        set:
+            licensing.enabled: true
+            marketplace.enabled: true
+    -   asserts:
+            -   notContains:
+                    any: true
+                    content:
+                        mountPath: /opt/liferay/offline-activation
+                    path: spec.template.spec.containers[0].volumeMounts
+            -   notContains:
+                    any: true
+                    content:
+                        name: LIFERAY_CONTAINER_OFFLINE_ACTIVATION_DIRECTORY
+                    path: spec.template.spec.containers[0].env
+        documentSelector:
+            path: kind
+            skipEmptyTemplates: true
+            value: StatefulSet
+        it: Omits the directory without a marketplace volume
+        set:
+            licensing.enabled: true
+            licensing.offline: true
