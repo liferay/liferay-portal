@@ -503,9 +503,7 @@ public class ResourceThresholdMonitorTest
 		catch (RuntimeException runtimeException) {
 			Throwable throwable = runtimeException.getCause();
 
-			Assert.assertTrue(
-				String.valueOf(throwable),
-				throwable instanceof IllegalArgumentException);
+			Assert.assertTrue(throwable instanceof IllegalArgumentException);
 		}
 	}
 
