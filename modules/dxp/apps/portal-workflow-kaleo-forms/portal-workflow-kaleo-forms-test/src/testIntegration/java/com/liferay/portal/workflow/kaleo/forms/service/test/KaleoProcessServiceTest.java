@@ -71,7 +71,7 @@ public class KaleoProcessServiceTest {
 			group.getGroupId(), ddmStructure.getStructureId(),
 			PortalUtil.getClassNameId(KaleoProcess.class.getName()));
 
-		_removeViewPermissions(ddmStructure, ddmTemplate);
+		_removeResourcePermissions(ddmStructure, ddmTemplate);
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -120,7 +120,7 @@ public class KaleoProcessServiceTest {
 			group.getGroupId(), ddmStructure.getStructureId(),
 			PortalUtil.getClassNameId(KaleoProcess.class.getName()));
 
-		_removeViewPermissions(ddmStructure, ddmTemplate);
+		_removeResourcePermissions(ddmStructure, ddmTemplate);
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -199,7 +199,7 @@ public class KaleoProcessServiceTest {
 			new String[] {ActionKeys.VIEW}, principalException.actionId);
 	}
 
-	private void _removeViewPermission(
+	private void _removeResourcePermission(
 			long primKey, String resourceName, String roleName)
 		throws Exception {
 
@@ -212,7 +212,7 @@ public class KaleoProcessServiceTest {
 			role.getRoleId(), ActionKeys.VIEW);
 	}
 
-	private void _removeViewPermissions(
+	private void _removeResourcePermissions(
 			DDMStructure ddmStructure, DDMTemplate ddmTemplate)
 		throws Exception {
 
@@ -223,16 +223,16 @@ public class KaleoProcessServiceTest {
 		String templateModelResourceName =
 			_ddmPermissionSupport.getTemplateModelResourceName(className);
 
-		_removeViewPermission(
+		_removeResourcePermission(
 			ddmStructure.getStructureId(), structureModelResourceName,
 			RoleConstants.GUEST);
-		_removeViewPermission(
+		_removeResourcePermission(
 			ddmStructure.getStructureId(), structureModelResourceName,
 			RoleConstants.SITE_MEMBER);
-		_removeViewPermission(
+		_removeResourcePermission(
 			ddmTemplate.getTemplateId(), templateModelResourceName,
 			RoleConstants.GUEST);
-		_removeViewPermission(
+		_removeResourcePermission(
 			ddmTemplate.getTemplateId(), templateModelResourceName,
 			RoleConstants.SITE_MEMBER);
 	}
