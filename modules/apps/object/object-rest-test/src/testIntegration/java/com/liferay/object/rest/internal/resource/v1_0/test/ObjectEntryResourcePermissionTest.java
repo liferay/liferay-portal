@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroupRole;
@@ -46,11 +47,16 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
@@ -169,6 +175,126 @@ public class ObjectEntryResourcePermissionTest
 				Assert.assertFalse(actionsJSONObject3.isNull("updateBatch"));
 			}
 		);
+	}
+
+	@Test
+	public void testGetObjectEntriesPageWithObjectEntryWithoutResourcePermissions()
+		throws Exception {
+
+		ObjectDefinition objectDefinition = getObjectDefinition1();
+
+		String value = RandomTestUtil.randomString();
+
+		ObjectEntry objectEntry1 = ObjectEntryTestUtil.addObjectEntry(
+			objectDefinition, OBJECT_FIELD_NAME_1, value);
+		ObjectEntry objectEntry2 = ObjectEntryTestUtil.addObjectEntry(
+			objectDefinition, OBJECT_FIELD_NAME_1, value);
+		ObjectEntry objectEntry3 = ObjectEntryTestUtil.addObjectEntry(
+			objectDefinition, OBJECT_FIELD_NAME_1, value);
+
+		resourcePermissionLocalService.deleteResourcePermissions(
+			TestPropsValues.getCompanyId(), objectDefinition.getClassName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			objectEntry2.getObjectEntryId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.object.internal.security.permission.resource." +
+					"ObjectEntryModelResourcePermission",
+				LoggerTestUtil.WARN)) {
+
+			String endpoint = StringBundler.concat(
+				objectDefinition.getRESTContextPath(), "?filter=",
+				URLCodec.encodeURL(
+					StringBundler.concat(
+						OBJECT_FIELD_NAME_1, " eq '", value, "'")));
+
+			String allItemsJSON = JSONUtil.put(
+				"items",
+				JSONUtil.putAll(
+					JSONUtil.put("id", objectEntry1.getObjectEntryId()),
+					JSONUtil.put("id", objectEntry2.getObjectEntryId()),
+					JSONUtil.put("id", objectEntry3.getObjectEntryId()))
+			).toString();
+
+			JSONAssert.assertEquals(
+				allItemsJSON,
+				HTTPTestUtil.invokeToString(null, endpoint, Http.Method.GET),
+				JSONCompareMode.STRICT_ORDER);
+			JSONAssert.assertEquals(
+				allItemsJSON,
+				HTTPTestUtil.invokeToString(
+					null, objectDefinition.getRESTContextPath(),
+					Http.Method.GET),
+				JSONCompareMode.STRICT_ORDER);
+
+			addResourcePermission(
+				ActionKeys.VIEW, objectDefinition.getClassName(),
+				roleLocalService.getRole(
+					TestPropsValues.getCompanyId(), RoleConstants.GUEST));
+
+			String guestItemsJSON = JSONUtil.put(
+				"items",
+				JSONUtil.putAll(
+					JSONUtil.put("id", objectEntry1.getObjectEntryId()),
+					JSONUtil.put("id", objectEntry3.getObjectEntryId()))
+			).toString();
+
+			HTTPTestUtil.customize(
+			).withGuest(
+			).apply(
+				() -> {
+					JSONAssert.assertEquals(
+						guestItemsJSON,
+						HTTPTestUtil.invokeToString(
+							null, endpoint, Http.Method.GET),
+						JSONCompareMode.STRICT_ORDER);
+
+					try (ConfigurationTemporarySwapper
+							configurationTemporarySwapper =
+								new ConfigurationTemporarySwapper(
+									"com.liferay.portal.security.permission." +
+										"internal.configuration." +
+											"InlinePermissionConfiguration",
+									MapUtil.<String, Object>singletonDictionary(
+										"sqlCheckEnabled", false))) {
+
+						JSONAssert.assertEquals(
+							guestItemsJSON,
+							HTTPTestUtil.invokeToString(
+								null, objectDefinition.getRESTContextPath(),
+								Http.Method.GET),
+							JSONCompareMode.STRICT_ORDER);
+					}
+
+					JSONObject jsonObject = HTTPTestUtil.invokeToJSONObject(
+						null,
+						objectDefinition.getRESTContextPath() + "/" +
+							objectEntry2.getObjectEntryId(),
+						Http.Method.GET);
+
+					Assert.assertEquals(
+						"NOT_FOUND", jsonObject.getString("status"));
+				}
+			);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			String message = StringBundler.concat(
+				"No individual resource permissions exist for {companyId=",
+				TestPropsValues.getCompanyId(), ", name=",
+				objectDefinition.getClassName(), ", primKey=",
+				objectEntry2.getObjectEntryId(), ", scope=",
+				ResourceConstants.SCOPE_INDIVIDUAL, "}");
+
+			for (LogEntry logEntry : logEntries) {
+				Assert.assertEquals(message, logEntry.getMessage());
+				Assert.assertEquals(
+					LoggerTestUtil.WARN, logEntry.getPriority());
+				Assert.assertNull(logEntry.getThrowable());
+			}
+
+			Assert.assertEquals(logEntries.toString(), 3, logEntries.size());
+		}
 	}
 
 	@Test
