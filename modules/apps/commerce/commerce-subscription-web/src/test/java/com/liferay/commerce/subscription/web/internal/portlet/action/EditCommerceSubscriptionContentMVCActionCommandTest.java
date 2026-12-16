@@ -56,6 +56,22 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 	public void setUp() throws Exception {
 		MockitoAnnotations.initMocks(this);
 
+		CommerceSubscriptionConfiguration commerceSubscriptionConfiguration =
+			Mockito.mock(CommerceSubscriptionConfiguration.class);
+
+		Mockito.when(
+			commerceSubscriptionConfiguration.subscriptionSuspensionAllowed()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_configurationProvider.getSystemConfiguration(
+				CommerceSubscriptionConfiguration.class)
+		).thenReturn(
+			commerceSubscriptionConfiguration
+		);
+
 		PortalUtil portalUtil = new PortalUtil();
 
 		Portal portal = Mockito.mock(Portal.class);
@@ -82,22 +98,6 @@ public class EditCommerceSubscriptionContentMVCActionCommandTest {
 		);
 
 		portalUtil.setPortal(portal);
-
-		CommerceSubscriptionConfiguration commerceSubscriptionConfiguration =
-			Mockito.mock(CommerceSubscriptionConfiguration.class);
-
-		Mockito.when(
-			commerceSubscriptionConfiguration.subscriptionSuspensionAllowed()
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
-			_configurationProvider.getSystemConfiguration(
-				CommerceSubscriptionConfiguration.class)
-		).thenReturn(
-			commerceSubscriptionConfiguration
-		);
 	}
 
 	@Test
