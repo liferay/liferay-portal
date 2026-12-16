@@ -5,13 +5,14 @@
 
 package com.liferay.osb.faro.internal.instance.lifecycle;
 
-import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.portal.instance.lifecycle.InitialRequestPortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.site.initializer.SiteInitializer;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -38,7 +39,7 @@ public class FaroWorkspaceSitesPortalInstanceLifecycleListener
 					companyId)) {
 
 			try {
-				_workspaceSiteHelper.initialize(faroProject);
+				WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 			}
 			catch (Exception exception) {
 				_log.error(
@@ -55,7 +56,9 @@ public class FaroWorkspaceSitesPortalInstanceLifecycleListener
 	@Reference
 	private FaroProjectLocalService _faroProjectLocalService;
 
-	@Reference
-	private WorkspaceSiteHelper _workspaceSiteHelper;
+	@Reference(
+		target = "(site.initializer.key=com.liferay.osb.faro.workspace.site.initializer)"
+	)
+	private SiteInitializer _siteInitializer;
 
 }

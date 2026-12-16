@@ -33,7 +33,6 @@ import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.engine.client.model.credentials.OAuth1Credentials;
 import com.liferay.osb.faro.engine.client.model.credentials.OAuth2Credentials;
 import com.liferay.osb.faro.engine.client.model.credentials.TokenCredentials;
-import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroChannel;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.provisioning.client.ProvisioningClient;
@@ -46,6 +45,7 @@ import com.liferay.osb.faro.service.FaroChannelLocalService;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.osb.faro.util.FaroPropsValues;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -58,6 +58,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.site.initializer.SiteInitializer;
 
 import java.util.Collections;
 import java.util.Date;
@@ -189,7 +190,7 @@ public abstract class DemoCreatorService {
 			_objectMapper.writeValueAsString(faroSubscriptionDisplay), "UTC",
 			null);
 
-		workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, siteInitializer);
 
 		faroProject.setWeDeployKey(FaroPropsValues.FARO_DEFAULT_WE_DEPLOY_KEY);
 
@@ -317,11 +318,13 @@ public abstract class DemoCreatorService {
 	@Reference
 	protected RoleLocalService roleLocalService;
 
-	@Reference
-	protected UserLocalService userLocalService;
+	@Reference(
+		target = "(site.initializer.key=com.liferay.osb.faro.workspace.site.initializer)"
+	)
+	protected SiteInitializer siteInitializer;
 
 	@Reference
-	protected WorkspaceSiteHelper workspaceSiteHelper;
+	protected UserLocalService userLocalService;
 
 	private static final String[][] _USER_INFO = {
 		{"bryan.cheung", RoleConstants.SITE_OWNER},

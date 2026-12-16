@@ -16,7 +16,6 @@ import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.engine.client.model.Workspace;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.exception.EmailAddressDomainException;
-import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroProjectEmailDomain;
 import com.liferay.osb.faro.model.FaroProjectUsageTable;
@@ -35,6 +34,7 @@ import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.osb.faro.util.DateUtil;
 import com.liferay.osb.faro.util.FaroProjectUtil;
 import com.liferay.osb.faro.util.FaroPropsValues;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.osb.faro.web.internal.annotations.Unauthenticated;
 import com.liferay.osb.faro.web.internal.controller.BaseFaroController;
 import com.liferay.osb.faro.web.internal.controller.contacts.DataSourceFaroController;
@@ -85,6 +85,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.site.initializer.SiteInitializer;
 
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -1330,7 +1331,7 @@ public class ProjectFaroController extends BaseFaroController {
 					groupFriendlyURLException.getType()));
 		}
 
-		_workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		if (Objects.equals(corpProjectUuid, FaroPropsValues.FARO_PROJECT_ID) ||
 			Objects.equals(
@@ -1400,7 +1401,7 @@ public class ProjectFaroController extends BaseFaroController {
 					groupFriendlyURLException.getType()));
 		}
 
-		_workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		User user = getUser();
 
@@ -2225,7 +2226,9 @@ public class ProjectFaroController extends BaseFaroController {
 	@Reference
 	private RoleLocalService _roleLocalService;
 
-	@Reference
-	private WorkspaceSiteHelper _workspaceSiteHelper;
+	@Reference(
+		target = "(site.initializer.key=com.liferay.osb.faro.workspace.site.initializer)"
+	)
+	private SiteInitializer _siteInitializer;
 
 }
