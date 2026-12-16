@@ -12,6 +12,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.staging.constants.StagingProcessesPortletKeys;
@@ -67,6 +70,10 @@ public class DeleteBackgroundTasksMVCActionCommand
 		for (long backgroundTaskId : backgroundTaskIds) {
 			BackgroundTask backgroundTask =
 				_backgroundTaskManager.getBackgroundTask(backgroundTaskId);
+
+			GroupPermissionUtil.check(
+				PermissionThreadLocal.getPermissionChecker(),
+				backgroundTask.getGroupId(), ActionKeys.PUBLISH_STAGING);
 
 			if (backgroundTask.isInProgress()) {
 				continue;
