@@ -32,6 +32,7 @@ import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.component.annotations.Component;
@@ -87,6 +88,19 @@ public class EditConfigurationMVCRenderCommand implements MVCRenderCommand {
 
 			if (configurationModel.isFactory() && pid.equals(factoryPid)) {
 				configuration = null;
+			}
+
+			if ((configuration != null) &&
+				!Objects.equals(
+					configuration.getPid(),
+					configurationModel.getFactoryPid()) &&
+				!Objects.equals(
+					configuration.getFactoryPid(),
+					configurationModel.getFactoryPid())) {
+
+				SessionErrors.add(renderRequest, "entryInvalid");
+
+				return "/error.jsp";
 			}
 
 			configurationModel = new ConfigurationModel(
