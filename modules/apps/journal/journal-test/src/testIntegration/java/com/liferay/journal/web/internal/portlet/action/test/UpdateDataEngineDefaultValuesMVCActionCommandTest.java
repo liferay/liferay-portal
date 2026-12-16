@@ -6,11 +6,16 @@
 package com.liferay.journal.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
+import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.servlet.PortletServlet;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.portlet.MockActionRequest;
@@ -18,7 +23,10 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -63,9 +71,7 @@ public class UpdateDataEngineDefaultValuesMVCActionCommandTest {
 	}
 
 	@Test
-	public void testAddArticleDefaultValuesWithoutDisplayDate()
-		throws Exception {
-
+	public void testAddArticleDefaultValues() throws Exception {
 		MockActionRequest mockActionRequest = new MockActionRequest();
 
 		mockActionRequest.addParameter(
@@ -100,6 +106,14 @@ public class UpdateDataEngineDefaultValuesMVCActionCommandTest {
 		calendar.add(Calendar.MONTH, 1);
 
 		Calendar expireCalendar = calendar;
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
+			StringPool.BLANK, RandomTestUtil.randomBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		UploadPortletRequest uploadPortletRequest =
 			UploadTestUtil.createUploadPortletRequest(
@@ -169,6 +183,16 @@ public class UpdateDataEngineDefaultValuesMVCActionCommandTest {
 						"reviewDateYear",
 						Collections.singletonList(
 							String.valueOf(reviewCalendar.get(Calendar.YEAR)))
+					).put(
+						"smallImageId",
+						Collections.singletonList(
+							String.valueOf(fileEntry.getFileEntryId()))
+					).put(
+						"smallImageSource",
+						Collections.singletonList(
+							String.valueOf(
+								JournalArticleConstants.
+									SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA))
 					).build()),
 				null, RandomTestUtil.randomString());
 
@@ -186,7 +210,12 @@ public class UpdateDataEngineDefaultValuesMVCActionCommandTest {
 		Assert.assertEquals(
 			expireCalendar.getTime(), article.getExpirationDate());
 		Assert.assertEquals(reviewCalendar.getTime(), article.getReviewDate());
+		Assert.assertEquals(
+			fileEntry.getFileEntryId(), article.getSmallImageId());
 	}
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;
