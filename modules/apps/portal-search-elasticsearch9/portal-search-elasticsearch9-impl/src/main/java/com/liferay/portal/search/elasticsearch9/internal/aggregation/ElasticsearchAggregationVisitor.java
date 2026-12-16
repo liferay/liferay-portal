@@ -35,8 +35,6 @@ import co.elastic.clients.elasticsearch._types.aggregations.WeightedAverageValue
 import co.elastic.clients.elasticsearch._types.query_dsl.FieldAndFormat;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.search.SourceConfig;
-import co.elastic.clients.elasticsearch.core.search.SourceConfigBuilders;
-import co.elastic.clients.elasticsearch.core.search.SourceFilter;
 import co.elastic.clients.util.NamedValue;
 
 import com.liferay.petra.string.StringPool;
@@ -1392,29 +1390,7 @@ public class ElasticsearchAggregationVisitor
 		SetterUtil.setNotNullInteger(
 			topHitsAggregationBuilder::size, topHitsAggregation.getSize());
 
-		if (topHitsAggregation.getFetchSource() != null) {
-			SourceConfig.Builder sourceConfigBuilder =
-				new SourceConfig.Builder();
-
-			sourceConfigBuilder.fetch(topHitsAggregation.getFetchSource());
-
-			SourceFilter.Builder sourceFilterbuilder =
-				SourceConfigBuilders.filter();
-
-			if (topHitsAggregation.getFetchSourceInclude() != null) {
-				sourceFilterbuilder.includes(
-					Arrays.asList(topHitsAggregation.getFetchSourceInclude()));
-			}
-
-			if (topHitsAggregation.getFetchSourceExclude() != null) {
-				sourceFilterbuilder.excludes(
-					Arrays.asList(topHitsAggregation.getFetchSourceExclude()));
-			}
-
-			sourceConfigBuilder.filter(sourceFilterbuilder.build());
-
-			topHitsAggregationBuilder.source(sourceConfigBuilder.build());
-		}
+		_setSource(topHitsAggregation, topHitsAggregationBuilder);
 
 		ListUtil.isNotEmptyForEach(
 			topHitsAggregation.getSortFields(),
@@ -1630,6 +1606,37 @@ public class ElasticsearchAggregationVisitor
 		}
 
 		return builder.build();
+	}
+
+	private void _setSource(
+		TopHitsAggregation topHitsAggregation,
+		co.elastic.clients.elasticsearch._types.aggregations.TopHitsAggregation.
+			Builder topHitsAggregationBuilder) {
+
+		if ((topHitsAggregation.getFetchSource() == null) &&
+			(topHitsAggregation.getFetchSourceExclude() == null) &&
+			(topHitsAggregation.getFetchSourceInclude() == null)) {
+
+			return;
+		}
+
+		if (!GetterUtil.getBoolean(topHitsAggregation.getFetchSource(), true)) {
+			topHitsAggregationBuilder.source(
+				SourceConfig.of(sourceConfig -> sourceConfig.fetch(false)));
+
+			return;
+		}
+
+		topHitsAggregationBuilder.source(
+			SourceConfig.of(
+				sourceConfig -> sourceConfig.filter(
+					sourceFilter -> sourceFilter.excludes(
+						ListUtil.fromArray(
+							topHitsAggregation.getFetchSourceExclude())
+					).includes(
+						ListUtil.fromArray(
+							topHitsAggregation.getFetchSourceInclude())
+					))));
 	}
 
 	private List<FieldAndFormat> _toFieldAndFormats(List<String> fieldNames) {
