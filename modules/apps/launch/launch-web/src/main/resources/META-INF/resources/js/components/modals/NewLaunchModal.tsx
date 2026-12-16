@@ -29,19 +29,26 @@ export default function NewLaunchModal({
 		onClose: onCloseModal,
 	});
 
-	function handleSubmit(event: React.FormEvent) {
+	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
 
-		LaunchService.postLaunch({description, name})
-			.then((launch) => {
-				window.location.href = fillViewLaunchURL(viewLaunchURL, launch);
-			})
-			.catch((exception: Error) =>
-				openToast({
-					message: escapeHTML(exception.message),
-					type: 'danger',
-				})
-			);
+		const {data: launch, error} = await LaunchService.postLaunch({
+			description,
+			name,
+		});
+
+		if (error) {
+			openToast({
+				message: escapeHTML(error),
+				type: 'danger',
+			});
+
+			return;
+		}
+
+		if (launch) {
+			window.location.href = fillViewLaunchURL(viewLaunchURL, launch);
+		}
 	}
 
 	return (

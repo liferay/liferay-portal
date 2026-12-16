@@ -9,6 +9,7 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
+import useRequest from '../hooks/useRequest';
 import LaunchService from '../services/LaunchService';
 
 interface Props {
@@ -21,48 +22,58 @@ export default function LaunchDetailsForm({
 	portletNamespace,
 }: Props) {
 	const [description, setDescription] = useState('');
-	const [loading, setLoading] = useState(true);
 	const [name, setName] = useState('');
 
-	useEffect(() => {
-		LaunchService.getLaunch(launchSetId)
-			.then((launch) => {
-				setDescription(launch.description ?? '');
-				setName(launch.name);
-			})
-			.catch((exception: Error) =>
-				openToast({
-					message: escapeHTML(exception.message),
-					type: 'danger',
-				})
-			)
-			.finally(() => setLoading(false));
-	}, [launchSetId]);
+	const {
+		data: launch,
+		error: loadError,
+		loading,
+	} = useRequest(LaunchService.getLaunch, launchSetId);
 
-	function handleSubmit(event: React.FormEvent) {
+	useEffect(() => {
+		if (launch) {
+			setDescription(launch.description ?? '');
+			setName(launch.name);
+		}
+	}, [launch]);
+
+	useEffect(() => {
+		if (loadError) {
+			openToast({
+				message: escapeHTML(loadError),
+				type: 'danger',
+			});
+		}
+	}, [loadError]);
+
+	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
 
-		LaunchService.patchLaunch({description, id: launchSetId, name})
-			.then(() => {
-				openToast({
-					message: Liferay.Language.get(
-						'the-launch-was-saved-successfully'
-					),
-					type: 'success',
-				});
+		const {error} = await LaunchService.patchLaunch({
+			description,
+			id: launchSetId,
+			name,
+		});
 
-				const url = new URL(window.location.href);
+		if (error) {
+			openToast({
+				message: escapeHTML(error),
+				type: 'danger',
+			});
 
-				url.searchParams.set(`${portletNamespace}launchSetName`, name);
+			return;
+		}
 
-				window.location.href = url.toString();
-			})
-			.catch((exception: Error) =>
-				openToast({
-					message: escapeHTML(exception.message),
-					type: 'danger',
-				})
-			);
+		openToast({
+			message: Liferay.Language.get('the-launch-was-saved-successfully'),
+			type: 'success',
+		});
+
+		const url = new URL(window.location.href);
+
+		url.searchParams.set(`${portletNamespace}launchSetName`, name);
+
+		window.location.href = url.toString();
 	}
 
 	if (loading) {

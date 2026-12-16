@@ -46,6 +46,7 @@ describe('LaunchDetailsForm', () => {
 		await renderLaunchDetailsForm();
 
 		expect(fetchMock.mock.calls[0][0]).toBe('/o/launch-sets/42');
+		expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
 		expect(screen.getByLabelText(/name/)).toHaveValue('Halloween Campaign');
 		expect(screen.getByLabelText('description')).toHaveValue('Pumpkins');
 	});
@@ -90,6 +91,21 @@ describe('LaunchDetailsForm', () => {
 			description: 'Pumpkins',
 			name: 'Christmas',
 		});
+	});
+
+	it('shows the error message of the server when the launch cannot be saved', async () => {
+		await renderLaunchDetailsForm();
+
+		fetchMock.mockResponseOnce(
+			JSON.stringify({title: 'The name is already in use.'}),
+			{status: 400}
+		);
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		expect(
+			await screen.findByText('The name is already in use.')
+		).toBeInTheDocument();
 	});
 
 	it('shows an error when the launch cannot be saved', async () => {
