@@ -518,24 +518,24 @@ public class SecretResolverImpl implements SecretResolver {
 			ExtendedObjectClassDefinition.Scope.GROUP, group.getGroupId(),
 			secretIdentifiers, settingsId);
 
-		long counterpartGroupId = 0;
+		long groupId = 0;
 
 		if (group.isStagingGroup()) {
-			counterpartGroupId = group.getLiveGroupId();
+			groupId = group.getLiveGroupId();
 		}
 		else {
 			Group stagingGroup = group.getStagingGroup();
 
 			if (stagingGroup != null) {
-				counterpartGroupId = stagingGroup.getGroupId();
+				groupId = stagingGroup.getGroupId();
 			}
 		}
 
-		if (counterpartGroupId > 0) {
+		if (groupId > 0) {
 			secretIdentifiers.put(
 				_getPreferenceSecretIdentifier(
-					key, ExtendedObjectClassDefinition.Scope.GROUP,
-					counterpartGroupId, settingsId),
+					key, ExtendedObjectClassDefinition.Scope.GROUP, groupId,
+					settingsId),
 				group.getCompanyId());
 		}
 	}
