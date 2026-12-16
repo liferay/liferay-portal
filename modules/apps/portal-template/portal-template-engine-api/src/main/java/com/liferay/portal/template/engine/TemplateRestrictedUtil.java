@@ -6,6 +6,7 @@
 package com.liferay.portal.template.engine;
 
 import com.liferay.petra.reflect.AnnotationLocator;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.template.TemplateRestricted;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -48,6 +49,26 @@ public class TemplateRestrictedUtil {
 		return false;
 	}
 
+	private static Set<String> _getExposedMethodNames(Class<?> clazz) {
+		Set<String> exposedMethodNames = new HashSet<>();
+
+		for (Method method : Object.class.getMethods()) {
+			exposedMethodNames.add(method.getName());
+		}
+
+		while (clazz != null) {
+			for (Class<?> interfaceClass : clazz.getInterfaces()) {
+				for (Method method : interfaceClass.getMethods()) {
+					exposedMethodNames.add(method.getName());
+				}
+			}
+
+			clazz = clazz.getSuperclass();
+		}
+
+		return exposedMethodNames;
+	}
+
 	private static final ClassValue<Set<String>> _classValue =
 		new ClassValue<>() {
 
@@ -60,13 +81,24 @@ public class TemplateRestrictedUtil {
 					return null;
 				}
 
+				Set<String> exposedMethodNames = null;
+
+				if (BaseModel.class.isAssignableFrom(clazz) &&
+					!clazz.isInterface()) {
+
+					exposedMethodNames = _getExposedMethodNames(clazz);
+				}
+
 				Set<String> methodNames = new HashSet<>();
 
 				for (Method method : clazz.getMethods()) {
 					templateRestricted = AnnotationLocator.locate(
 						method, clazz, TemplateRestricted.class);
 
-					if (templateRestricted == null) {
+					if ((templateRestricted == null) &&
+						((exposedMethodNames == null) ||
+						 exposedMethodNames.contains(method.getName()))) {
+
 						continue;
 					}
 
