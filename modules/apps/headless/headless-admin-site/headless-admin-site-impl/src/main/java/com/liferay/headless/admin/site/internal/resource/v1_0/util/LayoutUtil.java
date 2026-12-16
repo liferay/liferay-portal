@@ -470,38 +470,24 @@ public class LayoutUtil {
 			PageSpecificationUtil.getSortedContentPageSpecifications(
 				pageSpecifications);
 
+		ContentPageSpecification draftContentPageSpecification =
+			(ContentPageSpecification)sortedContentPageSpecifications[0];
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
 		ContentPageSpecification publishedContentPageSpecification =
 			(ContentPageSpecification)sortedContentPageSpecifications[1];
 
 		if (!Objects.equals(
+				draftLayout.getExternalReferenceCode(),
+				draftContentPageSpecification.getExternalReferenceCode()) ||
+			!Objects.equals(
 				layout.getExternalReferenceCode(),
 				publishedContentPageSpecification.getExternalReferenceCode())) {
 
 			throw new IllegalArgumentException(
 				"The published page specification's external reference code " +
 					"does not match the expected value");
-		}
-
-		ContentPageSpecification draftContentPageSpecification =
-			(ContentPageSpecification)sortedContentPageSpecifications[0];
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		if (!Objects.equals(
-				draftLayout.getExternalReferenceCode(),
-				draftContentPageSpecification.getExternalReferenceCode())) {
-
-			if (!ExportImportThreadLocal.isImportInProcess() ||
-				Validator.isNull(
-					draftContentPageSpecification.getExternalReferenceCode())) {
-
-				throw new IllegalArgumentException(
-					"The draft page specification's external reference code " +
-						"does not match the expected value");
-			}
-
-			draftLayout = _alignDraftLayoutExternalReferenceCodes(
-				draftContentPageSpecification, draftLayout);
 		}
 
 		int draftLayoutStatus = WorkflowConstants.STATUS_APPROVED;
@@ -741,43 +727,6 @@ public class LayoutUtil {
 				"portletSetupUseCustomTitle",
 				Boolean.toString(generalConfig.getUseCustomTitle()));
 		}
-	}
-
-	private static Layout _alignDraftLayoutExternalReferenceCodes(
-		ContentPageSpecification draftContentPageSpecification,
-		Layout draftLayout) {
-
-		SegmentsExperience defaultSegmentsExperience =
-			SegmentsExperienceLocalServiceUtil.fetchDefaultSegmentsExperience(
-				draftLayout.getPlid());
-		PageExperience[] pageExperiences =
-			draftContentPageSpecification.getPageExperiences();
-
-		if ((defaultSegmentsExperience != null) && (pageExperiences != null)) {
-			for (PageExperience pageExperience : pageExperiences) {
-				if (!Objects.equals(
-						pageExperience.getKey(),
-						SegmentsExperienceConstants.KEY_DEFAULT) ||
-					Validator.isNull(
-						pageExperience.getExternalReferenceCode())) {
-
-					continue;
-				}
-
-				defaultSegmentsExperience.setExternalReferenceCode(
-					pageExperience.getExternalReferenceCode());
-
-				SegmentsExperienceLocalServiceUtil.updateSegmentsExperience(
-					defaultSegmentsExperience);
-
-				break;
-			}
-		}
-
-		draftLayout.setExternalReferenceCode(
-			draftContentPageSpecification.getExternalReferenceCode());
-
-		return LayoutLocalServiceUtil.updateLayout(draftLayout);
 	}
 
 	private static Layout _fetchDraftLayout(Layout layout) {
