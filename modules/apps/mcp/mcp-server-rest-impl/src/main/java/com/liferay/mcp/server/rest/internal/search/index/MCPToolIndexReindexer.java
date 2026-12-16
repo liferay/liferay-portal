@@ -29,7 +29,6 @@ public class MCPToolIndexReindexer implements IndexReindexer {
 		}
 
 		_mcpToolIndexWriter.deleteIndex(companyId);
-
 		_mcpToolIndexInvalidator.invalidate(companyId);
 	}
 
