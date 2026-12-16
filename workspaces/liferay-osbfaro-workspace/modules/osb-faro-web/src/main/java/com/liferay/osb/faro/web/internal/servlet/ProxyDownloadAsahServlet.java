@@ -5,6 +5,9 @@
 
 package com.liferay.osb.faro.web.internal.servlet;
 
+import com.liferay.osb.faro.model.FaroProject;
+import com.liferay.osb.faro.util.FaroPermissionChecker;
+import com.liferay.osb.faro.web.internal.util.FaroProjectThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -41,6 +44,16 @@ public class ProxyDownloadAsahServlet extends BaseAsahServlet {
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
+		FaroProject faroProject = FaroProjectThreadLocal.getFaroProject();
+
+		if (!FaroPermissionChecker.isGroupAdmin(faroProject.getGroupId())) {
+			httpServletResponse.sendError(
+				HttpServletResponse.SC_FORBIDDEN,
+				"You do not have the required permissions");
+
+			return;
+		}
+
 		try {
 			HttpURLConnection httpURLConnection = openHttpURLConnection(
 				httpServletRequest, "/o/proxy/download");
@@ -71,6 +84,16 @@ public class ProxyDownloadAsahServlet extends BaseAsahServlet {
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)
 		throws IOException {
+
+		FaroProject faroProject = FaroProjectThreadLocal.getFaroProject();
+
+		if (!FaroPermissionChecker.isGroupAdmin(faroProject.getGroupId())) {
+			httpServletResponse.sendError(
+				HttpServletResponse.SC_FORBIDDEN,
+				"You do not have the required permissions");
+
+			return;
+		}
 
 		try {
 			HttpURLConnection httpURLConnection = openHttpURLConnection(
