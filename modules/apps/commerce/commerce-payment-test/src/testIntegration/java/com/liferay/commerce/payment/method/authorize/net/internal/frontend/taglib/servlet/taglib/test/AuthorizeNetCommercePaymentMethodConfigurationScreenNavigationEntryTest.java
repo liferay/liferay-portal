@@ -123,7 +123,6 @@ public class
 				}
 
 			});
-
 		mockHttpServletRequest.setAttribute(
 			JavaConstants.JAKARTA_PORTLET_CONFIG,
 			PortletConfigFactoryUtil.create(portlet, null));
