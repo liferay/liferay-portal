@@ -71,7 +71,7 @@ public class MFALoginFilter extends BaseFilter {
 		}
 
 		String login = ParamUtil.getString(httpServletRequest, "login");
-		String password = ParamUtil.getString(httpServletRequest, "password");
+		String password = httpServletRequest.getParameter("password");
 
 		if (Validator.isBlank(login) || Validator.isBlank(password) ||
 			AuthenticatedSessionManagerUtil.isPasswordParameterInQueryString(
