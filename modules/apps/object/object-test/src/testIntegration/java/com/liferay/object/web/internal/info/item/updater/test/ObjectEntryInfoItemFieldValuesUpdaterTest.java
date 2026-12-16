@@ -28,6 +28,7 @@ import com.liferay.info.exception.InfoFormValidationException;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.RelatedInfoFieldValue;
+import com.liferay.info.field.type.DateTimeInfoFieldType;
 import com.liferay.info.field.type.FileInfoFieldType;
 import com.liferay.info.field.type.RelationshipInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
@@ -88,6 +89,8 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -96,6 +99,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -106,6 +110,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
@@ -118,9 +123,15 @@ import java.io.Serializable;
 
 import java.math.BigDecimal;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -184,6 +195,8 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 			objectEntry2.getObjectEntryId());
 
 		Assert.assertEquals(values.toString(), value, values.get("baker"));
+
+		_testUpdateFromInfoItemFieldValuesWithDisplayDate();
 	}
 
 	@Test
@@ -1495,6 +1508,76 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
+	private void _testUpdateFromInfoItemFieldValuesWithDisplayDate()
+		throws Exception {
+
+		_user = UserTestUtil.addUser();
+
+		_user.setTimeZoneId("America/Sao_Paulo");
+
+		_user = _userLocalService.updateUser(_user);
+
+		ServiceContext serviceContext =
+			ServiceContextThreadLocal.getServiceContext();
+
+		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
+
+		themeDisplay.setTimeZone(_user.getTimeZone());
+		themeDisplay.setUser(_user);
+
+		// Display date
+
+		LocalDateTime localDateTime = LocalDateTime.now(
+		).minusDays(
+			1
+		).truncatedTo(
+			ChronoUnit.MINUTES
+		);
+
+		_updateFromInfoItemFieldValues(
+			InfoItemFieldValues.builder(
+			).infoFieldValue(
+				new InfoFieldValue<>(
+					InfoField.builder(
+					).infoFieldType(
+						DateTimeInfoFieldType.INSTANCE
+					).namespace(
+						ObjectField.class.getSimpleName()
+					).name(
+						"displayDate"
+					).build(),
+					localDateTime)
+			).build(),
+			objectDefinition2, objectEntry2);
+
+		objectEntry2 = objectEntryLocalService.getObjectEntry(
+			objectEntry2.getObjectEntryId());
+
+		ZonedDateTime zonedDateTime = localDateTime.atZone(
+			ZoneId.of(_user.getTimeZoneId()));
+
+		Date displayDate = objectEntry2.getDisplayDate();
+
+		Assert.assertEquals(zonedDateTime.toInstant(), displayDate.toInstant());
+
+		// No display date
+
+		_updateFromInfoItemFieldValues(
+			geInfoItemFieldValues(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()),
+			objectDefinition2, objectEntry2);
+
+		objectEntry2 = objectEntryLocalService.getObjectEntry(
+			objectEntry2.getObjectEntryId());
+
+		displayDate = objectEntry2.getDisplayDate();
+
+		Assert.assertEquals(zonedDateTime.toInstant(), displayDate.toInstant());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, objectEntry2.getStatus());
+	}
+
 	private void
 			_testUpdateFromInfoItemFieldValuesWithNestedManyToManyObjectRelationship(
 				String storageType)
@@ -1743,6 +1826,9 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 
 	@DeleteAfterTestRun
 	private User _user;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 	private static class TestObjectEntryManager implements ObjectEntryManager {
 
