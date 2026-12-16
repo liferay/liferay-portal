@@ -106,11 +106,6 @@ public class CMSPageBarContentHubUpgradeProcessTest {
 
 		_updateSidebarTitle(editedFragmentEntryLink, title);
 
-		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
-			_upgradeStepRegistrator,
-			"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_14." +
-				"CMSPageBarContentHubUpgradeProcess");
-
 		long userId = fragmentCollection.getUserId();
 
 		fragmentCollection.setUserId(RandomTestUtil.randomLong());
@@ -120,6 +115,11 @@ public class CMSPageBarContentHubUpgradeProcessTest {
 				fragmentCollection);
 
 		try {
+			UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
+				_upgradeStepRegistrator,
+				"com.liferay.site.cms.site.initializer.internal.upgrade." +
+					"v3_0_14.CMSPageBarContentHubUpgradeProcess");
+
 			upgradeProcess.upgrade();
 		}
 		finally {
@@ -145,8 +145,8 @@ public class CMSPageBarContentHubUpgradeProcessTest {
 			String fragmentEntryLinkHTML = fragmentEntryLink.getHtml();
 
 			Assert.assertTrue(fragmentEntryLinkHTML.contains("Content Hub"));
-			Assert.assertTrue(fragmentEntryLinkHTML.contains("content-hub"));
 			Assert.assertFalse(fragmentEntryLinkHTML.contains("Liferay CMS"));
+			Assert.assertTrue(fragmentEntryLinkHTML.contains("content-hub"));
 			Assert.assertFalse(fragmentEntryLinkHTML.contains("waffle"));
 
 			JSONObject editableFragmentEntryProcessorJSONObject =
