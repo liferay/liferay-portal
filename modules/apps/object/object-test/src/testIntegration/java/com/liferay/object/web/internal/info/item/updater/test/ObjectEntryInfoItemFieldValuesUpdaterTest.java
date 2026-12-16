@@ -548,117 +548,34 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 				ObjectRelationshipConstants.DELETION_TYPE_DISASSOCIATE,
 				StringUtil.randomId(),
 				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
-
 		ObjectEntry relatedObjectEntry1 = ObjectEntryTestUtil.addObjectEntry(
 			0, objectDefinition.getObjectDefinitionId(),
 			HashMapBuilder.<String, Serializable>put(
 				"name", RandomTestUtil.randomString()
 			).build());
-
-		_objectRelationshipLocalService.addObjectRelationshipMappingTableValues(
-			TestPropsValues.getUserId(),
-			objectRelationship.getObjectRelationshipId(),
-			objectEntry2.getObjectEntryId(),
-			relatedObjectEntry1.getObjectEntryId(),
-			ServiceContextTestUtil.getServiceContext());
-
-		_updateFromInfoItemFieldValues(
-			_getInfoItemFieldValues(objectRelationship, null),
-			objectDefinition2, objectEntry2);
-
-		_assertManyToManyObjectEntries(
-			objectRelationship, relatedObjectEntry1.getObjectEntryId());
-
 		ObjectEntry relatedObjectEntry2 = ObjectEntryTestUtil.addObjectEntry(
 			0, objectDefinition.getObjectDefinitionId(),
 			HashMapBuilder.<String, Serializable>put(
 				"name", RandomTestUtil.randomString()
 			).build());
 
-		_updateFromInfoItemFieldValues(
-			_getInfoItemFieldValues(
-				objectRelationship,
-				Collections.singletonList(
-					String.valueOf(relatedObjectEntry2.getObjectEntryId()))),
-			objectDefinition2, objectEntry2);
-
-		_assertManyToManyObjectEntries(
-			objectRelationship, relatedObjectEntry2.getObjectEntryId());
-
-		AssertUtils.assertFailure(
-			InfoFormValidationException.InvalidInfoFieldValue.class, null,
-			() -> _updateFromInfoItemFieldValues(
-				_getInfoItemFieldValues(
-					objectRelationship,
-					Collections.singletonList(
-						String.valueOf(RandomTestUtil.randomLong()))),
-				objectDefinition2, objectEntry2));
-
-		_updateFromInfoItemFieldValues(
-			_getInfoItemFieldValues(
-				objectRelationship, Collections.emptyList()),
-			objectDefinition2, objectEntry2);
-
-		_assertManyToManyObjectEntries(objectRelationship);
-
-		_objectRelationshipLocalService.addObjectRelationshipMappingTableValues(
-			TestPropsValues.getUserId(),
-			objectRelationship.getObjectRelationshipId(),
-			objectEntry2.getObjectEntryId(),
-			relatedObjectEntry1.getObjectEntryId(),
-			ServiceContextTestUtil.getServiceContext());
+		_testUpdateFromInfoItemFieldValuesWithManyToManyObjectRelationship(
+			objectDefinition, objectRelationship, relatedObjectEntry1,
+			relatedObjectEntry2, null, TestPropsValues.getUser());
 
 		Role role = _roleLocalService.getRole(
 			TestPropsValues.getCompanyId(), RoleConstants.USER);
 
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), objectDefinition.getClassName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(relatedObjectEntry1.getObjectEntryId()),
-			role.getRoleId(), new String[] {ActionKeys.VIEW});
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), objectDefinition2.getClassName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(objectEntry2.getObjectEntryId()), role.getRoleId(),
-			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
+		_setResourcePermissions(
+			objectDefinition.getClassName(),
+			relatedObjectEntry1.getObjectEntryId(), role, ActionKeys.VIEW);
+		_setResourcePermissions(
+			objectDefinition2.getClassName(), objectEntry2.getObjectEntryId(),
+			role, ActionKeys.UPDATE, ActionKeys.VIEW);
 
-		_user = UserTestUtil.addUser();
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user)) {
-
-			AssertUtils.assertFailure(
-				InfoFormValidationException.InvalidInfoFieldValue.class, null,
-				() -> _updateFromInfoItemFieldValues(
-					_getInfoItemFieldValues(
-						objectRelationship,
-						Collections.singletonList(
-							String.valueOf(
-								relatedObjectEntry2.getObjectEntryId()))),
-					objectDefinition2, objectEntry2));
-
-			_assertManyToManyObjectEntries(
-				objectRelationship, relatedObjectEntry1.getObjectEntryId());
-
-			_resourcePermissionLocalService.setResourcePermissions(
-				TestPropsValues.getCompanyId(), objectDefinition.getClassName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(relatedObjectEntry2.getObjectEntryId()),
-				role.getRoleId(), new String[] {ActionKeys.VIEW});
-
-			_updateFromInfoItemFieldValues(
-				_getInfoItemFieldValues(
-					objectRelationship,
-					Collections.singletonList(
-						String.valueOf(
-							relatedObjectEntry2.getObjectEntryId()))),
-				objectDefinition2, objectEntry2);
-		}
-
-		_assertManyToManyObjectEntries(
-			objectRelationship, relatedObjectEntry2.getObjectEntryId());
-
-		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+		_testUpdateFromInfoItemFieldValuesWithManyToManyObjectRelationship(
+			objectDefinition, objectRelationship, relatedObjectEntry1,
+			relatedObjectEntry2, role, UserTestUtil.addUser());
 	}
 
 	@Test
@@ -1311,6 +1228,16 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 			ObjectEntryManager.class, objectEntryManager, null);
 	}
 
+	private void _setResourcePermissions(
+			String className, long primaryKey, Role role, String... actionIds)
+		throws Exception {
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), className,
+			ResourceConstants.SCOPE_INDIVIDUAL, String.valueOf(primaryKey),
+			role.getRoleId(), actionIds);
+	}
+
 	private void _testUpdateFromInfoItemFieldValuesWithAttachmentObjectField(
 			boolean showFilesInLibrary, String storageDLFolderPath)
 		throws Exception {
@@ -1494,6 +1421,118 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 		}
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+	}
+
+	private void
+			_testUpdateFromInfoItemFieldValuesWithManyToManyObjectRelationship(
+				ObjectDefinition objectDefinition,
+				ObjectRelationship objectRelationship,
+				ObjectEntry relatedObjectEntry1,
+				ObjectEntry relatedObjectEntry2, Role role, User user)
+		throws Exception {
+
+		_objectRelationshipLocalService.addObjectRelationshipMappingTableValues(
+			TestPropsValues.getUserId(),
+			objectRelationship.getObjectRelationshipId(),
+			objectEntry2.getObjectEntryId(),
+			relatedObjectEntry1.getObjectEntryId(),
+			ServiceContextTestUtil.getServiceContext());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_updateFromInfoItemFieldValues(
+				_getInfoItemFieldValues(objectRelationship, null),
+				objectDefinition2, objectEntry2);
+
+			_assertManyToManyObjectEntries(
+				objectRelationship, relatedObjectEntry1.getObjectEntryId());
+
+			if (role != null) {
+				AssertUtils.assertFailure(
+					InfoFormValidationException.InvalidInfoFieldValue.class,
+					null,
+					() -> _updateFromInfoItemFieldValues(
+						_getInfoItemFieldValues(
+							objectRelationship,
+							Collections.singletonList(
+								String.valueOf(
+									relatedObjectEntry2.getObjectEntryId()))),
+						objectDefinition2, objectEntry2));
+
+				_assertManyToManyObjectEntries(
+					objectRelationship, relatedObjectEntry1.getObjectEntryId());
+
+				_setResourcePermissions(
+					objectDefinition.getClassName(),
+					relatedObjectEntry2.getObjectEntryId(), role,
+					ActionKeys.VIEW);
+
+				AssertUtils.assertFailure(
+					InfoFormValidationException.InvalidInfoFieldValue.class,
+					null,
+					() -> _updateFromInfoItemFieldValues(
+						_getInfoItemFieldValues(
+							objectRelationship,
+							Collections.singletonList(
+								String.valueOf(
+									relatedObjectEntry2.getObjectEntryId()))),
+						objectDefinition2, objectEntry2));
+
+				_assertManyToManyObjectEntries(
+					objectRelationship, relatedObjectEntry1.getObjectEntryId());
+
+				_updateFromInfoItemFieldValues(
+					_getInfoItemFieldValues(
+						objectRelationship,
+						Arrays.asList(
+							String.valueOf(
+								relatedObjectEntry1.getObjectEntryId()),
+							String.valueOf(
+								relatedObjectEntry2.getObjectEntryId()))),
+					objectDefinition2, objectEntry2);
+
+				_assertManyToManyObjectEntries(
+					objectRelationship, relatedObjectEntry1.getObjectEntryId(),
+					relatedObjectEntry2.getObjectEntryId());
+
+				_setResourcePermissions(
+					objectDefinition.getClassName(),
+					relatedObjectEntry1.getObjectEntryId(), role,
+					ActionKeys.UPDATE, ActionKeys.VIEW);
+				_setResourcePermissions(
+					objectDefinition.getClassName(),
+					relatedObjectEntry2.getObjectEntryId(), role,
+					ActionKeys.UPDATE, ActionKeys.VIEW);
+			}
+
+			_updateFromInfoItemFieldValues(
+				_getInfoItemFieldValues(
+					objectRelationship,
+					Collections.singletonList(
+						String.valueOf(
+							relatedObjectEntry2.getObjectEntryId()))),
+				objectDefinition2, objectEntry2);
+
+			_assertManyToManyObjectEntries(
+				objectRelationship, relatedObjectEntry2.getObjectEntryId());
+
+			AssertUtils.assertFailure(
+				InfoFormValidationException.InvalidInfoFieldValue.class, null,
+				() -> _updateFromInfoItemFieldValues(
+					_getInfoItemFieldValues(
+						objectRelationship,
+						Collections.singletonList(
+							String.valueOf(RandomTestUtil.randomLong()))),
+					objectDefinition2, objectEntry2));
+
+			_updateFromInfoItemFieldValues(
+				_getInfoItemFieldValues(
+					objectRelationship, Collections.emptyList()),
+				objectDefinition2, objectEntry2);
+
+			_assertManyToManyObjectEntries(objectRelationship);
+		}
 	}
 
 	private void

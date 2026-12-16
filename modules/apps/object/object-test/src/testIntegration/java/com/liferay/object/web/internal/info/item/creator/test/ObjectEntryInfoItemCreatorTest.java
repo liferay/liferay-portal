@@ -106,8 +106,17 @@ public class ObjectEntryInfoItemCreatorTest
 				StringUtil.randomId(),
 				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
 
+		int objectEntriesCount = objectEntryLocalService.getObjectEntriesCount(
+			objectDefinition2.getObjectDefinitionId());
+
 		_assertCreateFromInfoItemFieldValuesFails(
 			objectRelationship, String.valueOf(RandomTestUtil.randomLong()));
+
+		Assert.assertEquals(
+			objectEntriesCount,
+			objectEntryLocalService.getObjectEntriesCount(
+				objectDefinition2.getObjectDefinitionId()));
+
 		_assertCreateFromInfoItemFieldValuesFails(
 			objectRelationship,
 			String.valueOf(objectEntry2.getObjectEntryId()));
@@ -132,9 +141,17 @@ public class ObjectEntryInfoItemCreatorTest
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
+			objectEntriesCount = objectEntryLocalService.getObjectEntriesCount(
+				objectDefinition2.getObjectDefinitionId());
+
 			_assertCreateFromInfoItemFieldValuesFails(
 				objectRelationship,
 				String.valueOf(relatedObjectEntry.getObjectEntryId()));
+
+			Assert.assertEquals(
+				objectEntriesCount,
+				objectEntryLocalService.getObjectEntriesCount(
+					objectDefinition2.getObjectDefinitionId()));
 
 			_resourcePermissionLocalService.setResourcePermissions(
 				TestPropsValues.getCompanyId(),
