@@ -53,13 +53,13 @@ public class EditAssetCategoryFriendlyURLMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
 		long categoryId = ParamUtil.getLong(actionRequest, "categoryId");
 
 		AssetCategory assetCategory = _assetCategoryService.getCategory(
 			categoryId);
-
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
 
 		_assetCategoryModelResourcePermission.check(
 			themeDisplay.getPermissionChecker(), assetCategory,
