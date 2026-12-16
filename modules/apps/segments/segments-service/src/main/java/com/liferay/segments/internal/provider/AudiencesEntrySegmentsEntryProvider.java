@@ -6,7 +6,6 @@
 package com.liferay.segments.internal.provider;
 
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -81,9 +80,9 @@ public class AudiencesEntrySegmentsEntryProvider
 								cookie.substring(_COOKIE_PREFIX.length())))),
 					segmentsEntry.getExternalReferenceCode());
 			}
-			catch (JSONException jsonException) {
+			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {
-					_log.debug(jsonException);
+					_log.debug(exception);
 				}
 
 				return false;
