@@ -20,24 +20,33 @@ import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.layout.response.header.contributor.LayoutResponseHeaderContributor;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import java.util.Objects;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -133,6 +142,14 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			StringUtil.merge(
 				cdnCacheTagBuilderImpl.build(),
 				cdnProvider.getCacheTagHeaderSeparator()));
+
+		if ((cdnConfiguration.cacheControlMaxAge() > 0) &&
+			_isShareable(httpServletResponse, themeDisplay)) {
+
+			httpServletResponse.setHeader(
+				cdnProvider.getCDNCacheControlHeaderName(),
+				_getCDNCacheControlHeaderValue(cdnConfiguration));
+		}
 	}
 
 	private void _addInfoItemCacheTag(
@@ -171,6 +188,50 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			classPKInfoItemIdentifier.getClassPK());
 	}
 
+	private String _getCDNCacheControlHeaderValue(
+		CDNConfiguration cdnConfiguration) {
+
+		StringBundler sb = new StringBundler(6);
+
+		sb.append("max-age=");
+		sb.append(cdnConfiguration.cacheControlMaxAge());
+
+		if (cdnConfiguration.cacheControlStaleWhileRevalidate() > 0) {
+			sb.append(", stale-while-revalidate=");
+			sb.append(cdnConfiguration.cacheControlStaleWhileRevalidate());
+		}
+
+		if (cdnConfiguration.cacheControlStaleIfError() > 0) {
+			sb.append(", stale-if-error=");
+			sb.append(cdnConfiguration.cacheControlStaleIfError());
+		}
+
+		return sb.toString();
+	}
+
+	private boolean _hasCookies(HttpServletResponse httpServletResponse) {
+		if (httpServletResponse instanceof HttpServletResponseWrapper) {
+			HttpServletResponseWrapper httpServletResponseWrapper =
+				(HttpServletResponseWrapper)httpServletResponse;
+
+			return _hasCookies(
+				(HttpServletResponse)httpServletResponseWrapper.getResponse());
+		}
+
+		for (String setCookieHeaderValue :
+				httpServletResponse.getHeaders(HttpHeaders.SET_COOKIE)) {
+
+			String cookieName = StringUtil.extractFirst(
+				setCookieHeaderValue, CharPool.EQUAL);
+
+			if (!_ignoredCookieNames.contains(StringUtil.trim(cookieName))) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private boolean _isCacheable(Layout layout) {
 		if (layout.isDraftLayout() || layout.isPrivateLayout() ||
 			(!layout.isTypeContent() && !layout.isTypeAssetDisplay())) {
@@ -198,6 +259,31 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		return false;
 	}
+
+	private boolean _isShareable(
+		HttpServletResponse httpServletResponse, ThemeDisplay themeDisplay) {
+
+		if ((httpServletResponse.getStatus() != HttpServletResponse.SC_OK) ||
+			themeDisplay.isAddSessionIdToURL() ||
+			_hasCookies(httpServletResponse)) {
+
+			return false;
+		}
+
+		String languageId = themeDisplay.getI18nLanguageId();
+
+		if (Validator.isNull(languageId)) {
+			languageId = LocaleUtil.toLanguageId(
+				themeDisplay.getSiteDefaultLocale());
+		}
+
+		return Objects.equals(themeDisplay.getLanguageId(), languageId);
+	}
+
+	private static final Set<String> _ignoredCookieNames = SetUtil.fromArray(
+		CookiesConstants.NAME_COOKIE_SUPPORT,
+		CookiesConstants.NAME_GUEST_LANGUAGE_ID,
+		CookiesConstants.NAME_JSESSIONID);
 
 	@Reference
 	private CDNProviderRegistry _cdnProviderRegistry;
