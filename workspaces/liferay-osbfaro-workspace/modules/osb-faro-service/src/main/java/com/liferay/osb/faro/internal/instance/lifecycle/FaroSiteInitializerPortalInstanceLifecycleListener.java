@@ -5,7 +5,7 @@
 
 package com.liferay.osb.faro.internal.instance.lifecycle;
 
-import com.liferay.osb.faro.internal.util.SiteInitializerUtil;
+import com.liferay.osb.faro.util.SiteInitializerUtil;
 import com.liferay.portal.instance.lifecycle.InitialRequestPortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.model.Group;
