@@ -120,9 +120,9 @@ public class EntityCacheImpl
 			return null;
 		}
 
-		Map<Serializable, Serializable> localCache = _localCache.get();
+		Map<LocalCacheKey, Serializable> localCache = _localCache.get();
 
-		Serializable localCacheKey = new LocalCacheKey(
+		LocalCacheKey localCacheKey = new LocalCacheKey(
 			clazz.getName(), primaryKey);
 
 		return localCache.get(localCacheKey);
@@ -181,9 +181,9 @@ public class EntityCacheImpl
 
 		Object result = null;
 
-		Map<Serializable, Serializable> localCache = null;
+		Map<LocalCacheKey, Serializable> localCache = null;
 
-		Serializable localCacheKey = null;
+		LocalCacheKey localCacheKey = null;
 
 		if (_isLocalCacheEnabled()) {
 			localCache = _localCache.get();
@@ -436,9 +436,9 @@ public class EntityCacheImpl
 		CacheModel<?> result = baseModel.toCacheModel();
 
 		if (_isLocalCacheEnabled()) {
-			Map<Serializable, Serializable> localCache = _localCache.get();
+			Map<LocalCacheKey, Serializable> localCache = _localCache.get();
 
-			Serializable localCacheKey = new LocalCacheKey(
+			LocalCacheKey localCacheKey = new LocalCacheKey(
 				clazz.getName(), primaryKey);
 
 			localCache.put(localCacheKey, result);
@@ -468,9 +468,9 @@ public class EntityCacheImpl
 		}
 
 		if (_isLocalCacheEnabled()) {
-			Map<Serializable, Serializable> localCache = _localCache.get();
+			Map<LocalCacheKey, Serializable> localCache = _localCache.get();
 
-			Serializable localCacheKey = new LocalCacheKey(
+			LocalCacheKey localCacheKey = new LocalCacheKey(
 				clazz.getName(), primaryKey);
 
 			localCache.remove(localCacheKey);
@@ -511,7 +511,7 @@ public class EntityCacheImpl
 	@Reference
 	private ClusterExecutor _clusterExecutor;
 
-	private ThreadLocal<LRUMap<Serializable, Serializable>> _localCache;
+	private ThreadLocal<LRUMap<LocalCacheKey, Serializable>> _localCache;
 
 	@Reference
 	private MultiVMPool _multiVMPool;
@@ -522,7 +522,7 @@ public class EntityCacheImpl
 	private boolean _valueObjectEntityCacheEnabled;
 	private boolean _valueObjectMVCCEntityCacheEnabled;
 
-	private static class LocalCacheKey implements Serializable {
+	private static class LocalCacheKey {
 
 		public LocalCacheKey(String className, Serializable primaryKey) {
 			_className = className;
@@ -546,8 +546,6 @@ public class EntityCacheImpl
 		public int hashCode() {
 			return (_className.hashCode() * 11) + _primaryKey.hashCode();
 		}
-
-		private static final long serialVersionUID = 1L;
 
 		private final String _className;
 		private final Serializable _primaryKey;
