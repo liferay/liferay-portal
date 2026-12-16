@@ -6,6 +6,7 @@
 package com.liferay.content.site.generator.object.action.executor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.batch.engine.test.util.BatchEngineTestUtil;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.list.type.model.ListTypeDefinition;
@@ -66,6 +67,16 @@ public class CommitCSGGenerationObjectActionExecutorTest {
 
 	@BeforeClass
 	public static void setUpClass() throws Exception {
+		String prefix = ".com.liferay.content.site.generator.internal.batch.";
+
+		BatchEngineTestUtil.processBatchEngineUnits(
+			"com.liferay.content.site.generator.impl",
+			CommitCSGGenerationObjectActionExecutorTest.class,
+			new String[] {
+				prefix + "01.object.folder", prefix + "02.list.type.definition",
+				prefix + "03.object.definition"
+			});
+
 		_generationObjectDefinition =
 			_objectDefinitionLocalService.
 				fetchObjectDefinitionByExternalReferenceCode(
