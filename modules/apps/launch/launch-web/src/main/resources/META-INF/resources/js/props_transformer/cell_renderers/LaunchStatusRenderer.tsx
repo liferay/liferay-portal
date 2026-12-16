@@ -5,10 +5,10 @@
 
 import React from 'react';
 
-import {Launch, getLaunchStatus} from '../api/launches';
-import StatusLabel from '../components/StatusLabel';
+import {Launch, getLaunchStatus} from '../../api/launches';
+import StatusLabel from '../../components/StatusLabel';
 
-export default function LaunchStatusCell({itemData}: {itemData: Launch}) {
+export default function LaunchStatusRenderer({itemData}: {itemData: Launch}) {
 	const launchStatus = getLaunchStatus(itemData);
 
 	if (launchStatus === 'published') {

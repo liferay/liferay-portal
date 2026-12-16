@@ -12,9 +12,9 @@ import {
 	LaunchEntry,
 	getLaunchEntryVersions,
 	rebaseLaunchEntry,
-} from '../api/launches';
-import useLaunchEntrySummary from '../hooks/useLaunchEntrySummary';
-import openSelectLaunchEntryVersionModal from '../modals/openSelectLaunchEntryVersionModal';
+} from '../../api/launches';
+import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
+import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;
@@ -25,7 +25,7 @@ interface Props {
 	published: boolean;
 }
 
-export default function LaunchEntryBaseVersionCell({
+export default function LaunchEntryBaseVersionRenderer({
 	getLaunchEntrySummaryURL,
 	getLaunchEntryVersionsURL,
 	itemData,

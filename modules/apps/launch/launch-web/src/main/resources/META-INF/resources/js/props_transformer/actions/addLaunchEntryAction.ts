@@ -10,8 +10,8 @@ import {
 	createLaunchEntry,
 	listLaunchEntries,
 	resolveLaunchEntry,
-} from '../api/launches';
-import getSelectedItemData from '../utils/getSelectedItemData';
+} from '../../api/launches';
+import getSelectedItemData from '../../utils/getSelectedItemData';
 
 export interface LaunchEntryManagerProps {
 	className: string;
@@ -19,7 +19,7 @@ export interface LaunchEntryManagerProps {
 	label: string;
 }
 
-export default function addLaunchEntry({
+export default function addLaunchEntryAction({
 	itemSelectedEventName,
 	launchEntryManager,
 	launchSetId,

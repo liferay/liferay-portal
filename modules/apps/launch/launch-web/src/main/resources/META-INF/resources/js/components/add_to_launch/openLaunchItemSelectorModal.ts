@@ -10,7 +10,7 @@ import {
 import {openItemSelectorModal} from '@liferay/frontend-js-item-selector-web';
 
 import {Launch} from '../../api/launches';
-import LaunchStatusCell from '../../renderers/LaunchStatusCell';
+import LaunchStatusRenderer from '../../props_transformer/cell_renderers/LaunchStatusRenderer';
 import {WORKFLOW_STATUS} from '../../utils/constants';
 
 const LAUNCH_ITEM_SELECTOR_VIEWS: IFrontendDataSetProps['views'] = [
@@ -75,7 +75,7 @@ export default function openLaunchItemSelectorModal({
 			customRenderers: {
 				tableCell: [
 					{
-						component: LaunchStatusCell,
+						component: LaunchStatusRenderer,
 						name: 'launchStatus',
 						type: 'internal',
 					},

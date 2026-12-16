@@ -5,9 +5,9 @@
 
 import React from 'react';
 
-import {LaunchEntry} from '../api/launches';
-import WorkflowStatusLabel from '../components/WorkflowStatusLabel';
-import useLaunchEntrySummary from '../hooks/useLaunchEntrySummary';
+import {LaunchEntry} from '../../api/launches';
+import WorkflowStatusLabel from '../../components/WorkflowStatusLabel';
+import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;
@@ -15,7 +15,7 @@ interface Props {
 	portletNamespace: string;
 }
 
-export default function LaunchEntryStatusCell({
+export default function LaunchEntryStatusRenderer({
 	getLaunchEntrySummaryURL,
 	itemData,
 	portletNamespace,

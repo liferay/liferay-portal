@@ -7,8 +7,8 @@ import '@testing-library/jest-dom';
 import {render, screen} from '@testing-library/react';
 import React from 'react';
 
-import {Launch} from '../../src/main/resources/META-INF/resources/js/api/launches';
-import LaunchStatusCell from '../../src/main/resources/META-INF/resources/js/renderers/LaunchStatusCell';
+import {Launch} from '../../../src/main/resources/META-INF/resources/js/api/launches';
+import LaunchStatusRenderer from '../../../src/main/resources/META-INF/resources/js/props_transformer/cell_renderers/LaunchStatusRenderer';
 
 const LAUNCH: Launch = {
 	id: 42,
@@ -16,7 +16,7 @@ const LAUNCH: Launch = {
 	status: {code: 2},
 };
 
-describe('LaunchStatusCell', () => {
+describe('LaunchStatusRenderer', () => {
 	it.each([
 		['failed', {publishErrorsCount: 1, status: {code: 2}}],
 		['in-progress', {status: {code: 2}}],
@@ -26,7 +26,7 @@ describe('LaunchStatusCell', () => {
 			{scheduledDate: '2030-10-31T13:00:00Z', status: {code: 7}},
 		],
 	])('renders the %s label', (label, launch) => {
-		render(<LaunchStatusCell itemData={{...LAUNCH, ...launch}} />);
+		render(<LaunchStatusRenderer itemData={{...LAUNCH, ...launch}} />);
 
 		expect(screen.getByText(label)).toBeInTheDocument();
 	});

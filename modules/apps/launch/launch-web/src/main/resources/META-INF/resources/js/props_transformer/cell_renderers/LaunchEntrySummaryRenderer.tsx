@@ -5,8 +5,8 @@
 
 import React from 'react';
 
-import {LaunchEntry} from '../api/launches';
-import useLaunchEntrySummary from '../hooks/useLaunchEntrySummary';
+import {LaunchEntry} from '../../api/launches';
+import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
 
 export type LaunchEntrySummaryField =
 	| 'author'
@@ -22,7 +22,7 @@ interface Props {
 	portletNamespace: string;
 }
 
-export default function LaunchEntrySummaryCell({
+export default function LaunchEntrySummaryRenderer({
 	field,
 	getLaunchEntrySummaryURL,
 	itemData,

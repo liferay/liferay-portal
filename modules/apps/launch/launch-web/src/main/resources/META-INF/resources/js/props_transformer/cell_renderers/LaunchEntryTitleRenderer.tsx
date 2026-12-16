@@ -6,8 +6,8 @@
 import ClayLink from '@clayui/link';
 import React from 'react';
 
-import {LaunchEntry} from '../api/launches';
-import useLaunchEntrySummary from '../hooks/useLaunchEntrySummary';
+import {LaunchEntry} from '../../api/launches';
+import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;
@@ -15,7 +15,7 @@ interface Props {
 	portletNamespace: string;
 }
 
-export default function LaunchEntryTitleCell({
+export default function LaunchEntryTitleRenderer({
 	getLaunchEntrySummaryURL,
 	itemData,
 	portletNamespace,

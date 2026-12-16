@@ -10,7 +10,7 @@ import {navigate} from 'frontend-js-web';
 import React from 'react';
 
 import {LaunchStatus} from '../../api/launches';
-import openScheduleLaunchModal from '../../modals/openScheduleLaunchModal';
+import openScheduleLaunchModalAction from '../../props_transformer/actions/openScheduleLaunchModalAction';
 import {formatDateTime} from '../../utils/dateTime';
 
 import type {TimeZoneOption} from '../../utils/dateTime';
@@ -55,7 +55,7 @@ export default function LaunchScheduleButton({
 			className="text-nowrap"
 			displayType="secondary"
 			onClick={() =>
-				openScheduleLaunchModal({
+				openScheduleLaunchModalAction({
 					launchName,
 					onScheduled: (redirect) => {
 						if (redirect) {
