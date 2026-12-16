@@ -97,14 +97,16 @@ ViewPrpKBArticlesDisplayContext viewPrpKBArticlesDisplayContext = new ViewPrpKBA
 		</c:if>
 	</liferay-ui:search-container-row>
 
-	<c:if test="<%= (viewPrpKBArticlesDisplayContext.getAssetCategoryId() > 0) || Validator.isNotNull(viewPrpKBArticlesDisplayContext.getAssetTagName()) %>">
+	<%
+	AssetCategory assetCategory = viewPrpKBArticlesDisplayContext.getAssetCategory();
+	%>
+
+	<c:if test="<%= (assetCategory != null) || ((viewPrpKBArticlesDisplayContext.getAssetCategoryId() <= 0) && Validator.isNotNull(viewPrpKBArticlesDisplayContext.getAssetTagName())) %>">
 		<div class="alert alert-info">
 			<c:choose>
-				<c:when test="<%= viewPrpKBArticlesDisplayContext.getAssetCategoryId() > 0 %>">
+				<c:when test="<%= assetCategory != null %>">
 
 					<%
-					AssetCategory assetCategory = AssetCategoryLocalServiceUtil.getAssetCategory(viewPrpKBArticlesDisplayContext.getAssetCategoryId());
-
 					AssetVocabulary assetVocabulary = AssetVocabularyLocalServiceUtil.getAssetVocabulary(assetCategory.getVocabularyId());
 					%>
 
