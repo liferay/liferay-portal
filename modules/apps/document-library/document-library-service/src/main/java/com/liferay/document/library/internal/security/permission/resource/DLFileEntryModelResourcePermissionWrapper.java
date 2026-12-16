@@ -231,12 +231,33 @@ public class DLFileEntryModelResourcePermissionWrapper
 
 					return false;
 				}
+
+				return null;
 			}
-			else if (fileVersion.isPending()) {
+
+			if (fileVersion.isPending()) {
 				Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
 					permissionChecker, fileVersion.getCompanyId(),
 					fileVersion.getGroupId(), name,
 					fileVersion.getFileVersionId(), actionId);
+
+				if (hasPermission != null) {
+					return hasPermission;
+				}
+
+				return false;
+			}
+
+			DLFileVersion latestFileVersion = dlFileEntry.getLatestFileVersion(
+				true);
+
+			if (latestFileVersion.isPending() &&
+				!actionId.equals(ActionKeys.VIEW)) {
+
+				Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
+					permissionChecker, latestFileVersion.getCompanyId(),
+					latestFileVersion.getGroupId(), name,
+					latestFileVersion.getFileVersionId(), actionId);
 
 				if (hasPermission != null) {
 					return hasPermission;
