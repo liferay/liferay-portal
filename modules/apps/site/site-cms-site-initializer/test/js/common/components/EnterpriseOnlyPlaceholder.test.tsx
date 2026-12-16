@@ -52,7 +52,7 @@ describe('EnterpriseOnlyPlaceholder', () => {
 		expect(screen.getByText('unlock-the-dashboards')).toBeInTheDocument();
 		expect(
 			screen.getByText(
-				'use-the-inventory-and-content-governance-dashboards-to-monitor-usage,-compliance,-and-content-performance'
+				'use-the-inventory-and-governance-dashboards-to-monitor-usage,-compliance,-and-content-performance'
 			)
 		).toBeInTheDocument();
 
