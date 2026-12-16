@@ -10,26 +10,10 @@ import com.liferay.portal.kernel.cache.PortalCache;
 
 import java.io.Serializable;
 
-import org.ehcache.Cache;
-
 /**
  * @author Shuyang Zhou
  */
 public class EhcacheUnwrapUtil {
-
-	public static Cache<?, ?> getEhcache(PortalCache<?, ?> portalCache) {
-		PortalCache<?, ?> wrappedPortalCache = getWrappedPortalCache(
-			portalCache);
-
-		if (wrappedPortalCache != null) {
-			EhcacheWrapper ehcacheWrapper = (EhcacheWrapper)wrappedPortalCache;
-
-			return ehcacheWrapper.getEhcache();
-		}
-
-		throw new IllegalArgumentException(
-			"Unable to locate Ehcache from " + portalCache);
-	}
 
 	public static <K extends Serializable, V> BaseEhcachePortalCache<K, V>
 		getWrappedPortalCache(PortalCache<K, V> portalCache) {
