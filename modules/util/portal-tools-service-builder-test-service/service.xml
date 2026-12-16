@@ -716,6 +716,17 @@
 			<finder-column name="columnToRename" />
 		</finder>
 	</entity>
+	<entity local-service="false" name="ToStringMaskedEntry" remote-service="false">
+
+		<!-- PK fields -->
+
+		<column name="toStringMaskedEntryId" primary="true" type="long" />
+
+		<!-- Other fields -->
+
+		<column name="toStringMaskedColumn" to-string-masked="true" type="String" />
+		<column name="toStringUnmaskedColumn" type="String" />
+	</entity>
 	<entity local-service="true" name="UADPartialEntry" remote-service="false">
 
 		<!-- PK fields -->
