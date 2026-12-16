@@ -741,10 +741,10 @@ public class ObjectEntryFolderResourceImpl
 				serviceBuilderObjectEntryFolder.getObjectEntryFolderId());
 
 		com.liferay.object.model.ObjectEntryFolder
-			subscribedAncestorServiceBuilderObjectEntryFolder = null;
+			serviceBuilderSubscribedAncestorObjectEntryFolder = null;
 
 		if (featureFlagEnabled) {
-			subscribedAncestorServiceBuilderObjectEntryFolder =
+			serviceBuilderSubscribedAncestorObjectEntryFolder =
 				ObjectEntryFolderSubscriptionUtil.
 					fetchSubscribedAncestorObjectEntryFolder(
 						serviceBuilderObjectEntryFolder,
@@ -754,7 +754,7 @@ public class ObjectEntryFolderResourceImpl
 		boolean subscribed =
 			featureFlagEnabled &&
 			(directlySubscribed ||
-			 (subscribedAncestorServiceBuilderObjectEntryFolder != null) ||
+			 (serviceBuilderSubscribedAncestorObjectEntryFolder != null) ||
 			 ObjectEntryFolderSubscriptionUtil.isSubscribedToObjectEntryFolder(
 				 contextUser.getCompanyId(),
 				 serviceBuilderObjectEntryFolder.getGroupId(),
@@ -762,8 +762,8 @@ public class ObjectEntryFolderResourceImpl
 				 contextUser.getUserId()));
 
 		com.liferay.object.model.ObjectEntryFolder
-			finalSubscribedAncestorServiceBuilderObjectEntryFolder =
-				subscribedAncestorServiceBuilderObjectEntryFolder;
+			finalServiceBuilderSubscribedAncestorObjectEntryFolder =
+				serviceBuilderSubscribedAncestorObjectEntryFolder;
 
 		boolean root = serviceBuilderObjectEntryFolder.isRoot();
 
@@ -928,7 +928,7 @@ public class ObjectEntryFolderResourceImpl
 					() -> {
 						if (!featureFlagEnabled || root ||
 							!directlySubscribed ||
-							(finalSubscribedAncestorServiceBuilderObjectEntryFolder !=
+							(finalServiceBuilderSubscribedAncestorObjectEntryFolder !=
 								null)) {
 
 							return null;
