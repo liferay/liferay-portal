@@ -96,8 +96,9 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			layoutPageTemplateStructureColumnName);
 
 		_addMissingDraftLayoutSegmentsExperiences(
-			fragmentEntryLinkColumnName,
+			fragmentEntryLinkColumnName, hasFragmentEntryLinkCTCollectionId,
 			hasFragmentEntryLinkSegmentsExperienceId,
+			hasLayoutPageTemplateStructureRelCTCollectionId,
 			layoutPageTemplateStructureColumnName);
 
 		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
@@ -427,7 +428,9 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 	private void _addMissingDraftLayoutSegmentsExperiences(
 			String fragmentEntryLinkColumnName,
+			boolean hasFragmentEntryLinkCTCollectionId,
 			boolean hasFragmentEntryLinkSegmentsExperienceId,
+			boolean hasLayoutPageTemplateStructureRelCTCollectionId,
 			String layoutPageTemplateStructureColumnName)
 		throws Exception {
 
@@ -441,7 +444,20 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 					connection, _getInsertSegmentsExperienceSQL());
 			PreparedStatement preparedStatement3 = connection.prepareStatement(
 				"select priority from SegmentsExperience where " +
-					"ctCollectionId = ? and groupId = ? and plid = ?")) {
+					"ctCollectionId = ? and groupId = ? and plid = ?");
+			PreparedStatement preparedStatement4 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					_getUpdateFragmentEntryLinkSQL(
+						fragmentEntryLinkColumnName,
+						hasFragmentEntryLinkCTCollectionId, false));
+			PreparedStatement preparedStatement5 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					_getUpdateLayoutPageTemplateStructureRelSQL(
+						layoutPageTemplateStructureColumnName,
+						hasLayoutPageTemplateStructureRelCTCollectionId,
+						false))) {
 
 			preparedStatement1.setLong(
 				1, PortalUtil.getClassNameId(Layout.class));
@@ -545,6 +561,51 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 					preparedStatement2.addBatch();
 
+					if (ctCollectionId == 0) {
+						long oldSegmentsExperienceId = resultSet.getLong(
+							"segmentsExperienceId");
+
+						if (hasFragmentEntryLinkSegmentsExperienceId) {
+							int index = 1;
+
+							preparedStatement4.setLong(
+								index++, segmentsExperienceId);
+							preparedStatement4.setLong(index++, groupId);
+
+							if (hasFragmentEntryLinkCTCollectionId) {
+								preparedStatement4.setLong(
+									index++,
+									CTConstants.CT_COLLECTION_ID_PRODUCTION);
+							}
+
+							preparedStatement4.setLong(
+								index++, oldSegmentsExperienceId);
+							preparedStatement4.setLong(index, plid);
+
+							preparedStatement4.addBatch();
+						}
+
+						int index = 1;
+
+						preparedStatement5.setLong(
+							index++, segmentsExperienceId);
+
+						if (hasLayoutPageTemplateStructureRelCTCollectionId) {
+							preparedStatement5.setLong(
+								index++,
+								CTConstants.CT_COLLECTION_ID_PRODUCTION);
+						}
+
+						preparedStatement5.setLong(
+							index++, oldSegmentsExperienceId);
+						preparedStatement5.setLong(index++, groupId);
+						preparedStatement5.setLong(index, plid);
+
+						preparedStatement5.addBatch();
+
+						continue;
+					}
+
 					ctEntries.add(
 						_createCTEntry(
 							CTConstants.CT_CHANGE_TYPE_ADDITION, companyId,
@@ -554,6 +615,10 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			}
 
 			preparedStatement2.executeBatch();
+
+			preparedStatement4.executeBatch();
+
+			preparedStatement5.executeBatch();
 
 			for (CTEntry ctEntry : ctEntries) {
 				_ctEntryLocalService.addCTEntry(ctEntry);
@@ -866,9 +931,10 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		boolean hasFragmentEntryLinkSegmentsExperienceId,
 		String layoutPageTemplateStructureColumnName) {
 
-		StringBundler sb = new StringBundler(51);
+		StringBundler sb = new StringBundler(53);
 
 		sb.append("select distinct SegmentsExperience.ctCollectionId, ");
+		sb.append("SegmentsExperience.segmentsExperienceId, ");
 		sb.append("SegmentsExperience.groupId, SegmentsExperience.companyId, ");
 		sb.append("SegmentsExperience.userId, SegmentsExperience.userName, ");
 		sb.append("SegmentsExperience.createDate, ");
@@ -887,10 +953,11 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		sb.append("Layout ctLayout where ctLayout.ctCollectionId = ");
 		sb.append("SegmentsExperience.ctCollectionId and ctLayout.plid = ");
 		sb.append("Layout.plid))) and Layout.classNameId = ? and ");
-		sb.append("Layout.classPK = SegmentsExperience.plid inner join ");
+		sb.append("Layout.classPK = SegmentsExperience.plid left join ");
 		sb.append("CTCollection on CTCollection.ctCollectionId = ");
 		sb.append("SegmentsExperience.ctCollectionId where ");
-		sb.append("CTCollection.status != ? and not exists (select 1 from ");
+		sb.append("(SegmentsExperience.ctCollectionId = 0 or ");
+		sb.append("CTCollection.status != ?) and not exists (select 1 from ");
 		sb.append("SegmentsExperience draftSegmentsExperience where ");
 		sb.append("(draftSegmentsExperience.ctCollectionId = 0 or ");
 		sb.append("draftSegmentsExperience.ctCollectionId = ");
