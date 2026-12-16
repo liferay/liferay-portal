@@ -144,9 +144,7 @@ public class BackgroundTaskFinderImpl
 		sb.append(taskExecutorCriteria);
 
 		if (completed != null) {
-			if (Validator.isNotNull(groupCriteria) &&
-				Validator.isNotNull(taskExecutorCriteria)) {
-
+			if (!groupCriteria.isEmpty() || !taskExecutorCriteria.isEmpty()) {
 				sb.append(" AND ");
 			}
 
