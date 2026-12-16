@@ -35,9 +35,7 @@ public class ChannelResourceImplTest {
 		_testPatchChannel(null);
 	}
 
-	private void _testPatchChannel(String channelId)
-		throws Exception {
-
+	private void _testPatchChannel(String channelId) throws Exception {
 		Channel channel = new Channel();
 
 		channel.setChannelId(channelId);
