@@ -5,28 +5,24 @@
 
 import ClayButton from '@clayui/button';
 import ClayForm, {ClayInput} from '@clayui/form';
-import ClayModal, {useModal} from '@clayui/modal';
+import ClayModal from '@clayui/modal';
 import React, {useState} from 'react';
 
 import LaunchService from '../../services/LaunchService';
 import fillViewLaunchURL from '../../utils/fillViewLaunchURL';
 import {openErrorToast} from '../../utils/toasts';
 
-interface Props {
-	onClose: () => void;
+export interface NewLaunchModalProps {
+	closeModal: () => void;
 	viewLaunchURL: string;
 }
 
 export default function NewLaunchModal({
-	onClose: onCloseModal,
+	closeModal,
 	viewLaunchURL,
-}: Props) {
+}: NewLaunchModalProps) {
 	const [description, setDescription] = useState('');
 	const [name, setName] = useState('');
-
-	const {observer, onClose} = useModal({
-		onClose: onCloseModal,
-	});
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
@@ -48,7 +44,7 @@ export default function NewLaunchModal({
 	}
 
 	return (
-		<ClayModal observer={observer} size="lg">
+		<>
 			<ClayModal.Header>
 				{Liferay.Language.get('new-launch')}
 			</ClayModal.Header>
@@ -89,7 +85,10 @@ export default function NewLaunchModal({
 			<ClayModal.Footer
 				last={
 					<ClayButton.Group spaced>
-						<ClayButton displayType="secondary" onClick={onClose}>
+						<ClayButton
+							displayType="secondary"
+							onClick={closeModal}
+						>
 							{Liferay.Language.get('cancel')}
 						</ClayButton>
 
@@ -99,6 +98,6 @@ export default function NewLaunchModal({
 					</ClayButton.Group>
 				}
 			/>
-		</ClayModal>
+		</>
 	);
 }

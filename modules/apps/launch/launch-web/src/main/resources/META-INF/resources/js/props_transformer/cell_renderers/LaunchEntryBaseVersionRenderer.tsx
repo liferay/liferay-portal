@@ -4,10 +4,11 @@
  */
 
 import ClayLink from '@clayui/link';
+import {openModal} from 'frontend-js-components-web';
 import React from 'react';
 
+import SelectLaunchEntryVersionModal from '../../components/modals/SelectLaunchEntryVersionModal';
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
-import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
 import LaunchEntryService from '../../services/LaunchEntryService';
 import {LaunchEntry} from '../../types/LaunchEntry';
 import {openErrorToast} from '../../utils/toasts';
@@ -56,26 +57,34 @@ export default function LaunchEntryBaseVersionRenderer({
 			return;
 		}
 
-		openSelectLaunchEntryVersionModal({
-			baseVersionKey: itemData.baseVersionKey,
-			launchEntryVersions,
-			onSelect: async (baseVersionKey) => {
-				const {error} = await LaunchEntryService.rebaseLaunchEntry({
-					baseVersionKey,
-					className: itemData.className,
-					classPK: itemData.classPK,
-					id: itemData.id,
-				});
-
-				if (error) {
-					openErrorToast(error);
-
-					return;
-				}
-
-				loadData();
-			},
+		openModal({
+			contentComponent: ({closeModal}: {closeModal: () => void}) => (
+				<SelectLaunchEntryVersionModal
+					baseVersionKey={itemData.baseVersionKey}
+					closeModal={closeModal}
+					launchEntryVersions={launchEntryVersions}
+					onSelect={handleSelect}
+				/>
+			),
+			size: 'lg',
 		});
+	}
+
+	async function handleSelect(baseVersionKey: string) {
+		const {error} = await LaunchEntryService.rebaseLaunchEntry({
+			baseVersionKey,
+			className: itemData.className,
+			classPK: itemData.classPK,
+			id: itemData.id,
+		});
+
+		if (error) {
+			openErrorToast(error);
+
+			return;
+		}
+
+		loadData();
 	}
 
 	if (!launchEntrySummary) {

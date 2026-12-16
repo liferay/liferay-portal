@@ -17,7 +17,10 @@ const VIEW_LAUNCH_URL =
 
 async function renderNewLaunchModal() {
 	render(
-		<NewLaunchModal onClose={jest.fn()} viewLaunchURL={VIEW_LAUNCH_URL} />
+		<NewLaunchModal
+			closeModal={jest.fn()}
+			viewLaunchURL={VIEW_LAUNCH_URL}
+		/>
 	);
 
 	await screen.findByLabelText('name');

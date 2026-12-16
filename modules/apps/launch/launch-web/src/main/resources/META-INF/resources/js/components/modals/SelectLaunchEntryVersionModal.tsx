@@ -4,26 +4,26 @@
  */
 
 import ClayButton from '@clayui/button';
-import ClayModal, {useModal} from '@clayui/modal';
+import ClayModal from '@clayui/modal';
 import ClayTable from '@clayui/table';
 import React, {useState} from 'react';
 
 import {LaunchEntryVersion} from '../../types/LaunchEntry';
 import WorkflowStatusLabel from '../WorkflowStatusLabel';
 
-interface Props {
+export interface SelectLaunchEntryVersionModalProps {
 	baseVersionKey?: string;
+	closeModal: () => void;
 	launchEntryVersions: LaunchEntryVersion[];
-	onClose: () => void;
 	onSelect: (versionKey: string) => void;
 }
 
 export default function SelectLaunchEntryVersionModal({
 	baseVersionKey,
+	closeModal,
 	launchEntryVersions,
-	onClose: onCloseModal,
 	onSelect,
-}: Props) {
+}: SelectLaunchEntryVersionModalProps) {
 	const [versionKey, setVersionKey] = useState(() => {
 		if (
 			baseVersionKey &&
@@ -38,10 +38,8 @@ export default function SelectLaunchEntryVersionModal({
 		return launchEntryVersions[0]?.versionKey ?? '';
 	});
 
-	const {observer, onClose} = useModal({onClose: onCloseModal});
-
 	return (
-		<ClayModal observer={observer} size="lg">
+		<>
 			<ClayModal.Header>
 				{Liferay.Language.get('select-version')}
 			</ClayModal.Header>
@@ -123,7 +121,10 @@ export default function SelectLaunchEntryVersionModal({
 			<ClayModal.Footer
 				last={
 					<ClayButton.Group spaced>
-						<ClayButton displayType="secondary" onClick={onClose}>
+						<ClayButton
+							displayType="secondary"
+							onClick={closeModal}
+						>
 							{Liferay.Language.get('cancel')}
 						</ClayButton>
 
@@ -132,7 +133,7 @@ export default function SelectLaunchEntryVersionModal({
 							onClick={() => {
 								onSelect(versionKey);
 
-								onClose();
+								closeModal();
 							}}
 						>
 							{Liferay.Language.get('add')}
@@ -140,6 +141,6 @@ export default function SelectLaunchEntryVersionModal({
 					</ClayButton.Group>
 				}
 			/>
-		</ClayModal>
+		</>
 	);
 }

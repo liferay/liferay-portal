@@ -3,30 +3,20 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render} from '@liferay/frontend-js-react-web';
+import {openModal} from 'frontend-js-components-web';
 import React from 'react';
 
-import NewLaunchModal from '../../components/modals/NewLaunchModal';
+import NewLaunchModal, {
+	NewLaunchModalProps,
+} from '../../components/modals/NewLaunchModal';
 
-export default function openNewLaunchModalAction({
-	viewLaunchURL,
-}: {
-	viewLaunchURL: string;
-}) {
-	const container = document.createElement('div');
-
-	document.body.appendChild(container);
-
-	const root = render(
-		<NewLaunchModal
-			onClose={() => {
-				root?.unmount();
-
-				container.remove();
-			}}
-			viewLaunchURL={viewLaunchURL}
-		/>,
-		{},
-		container
-	);
+export default function openNewLaunchModalAction(
+	props: Omit<NewLaunchModalProps, 'closeModal'>
+) {
+	openModal({
+		contentComponent: ({closeModal}: {closeModal: () => void}) => (
+			<NewLaunchModal {...props} closeModal={closeModal} />
+		),
+		size: 'lg',
+	});
 }
