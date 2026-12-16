@@ -57,7 +57,48 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	public void testGetCachedLayoutReportsIssues() throws Exception {
+	public void testExecute() throws Exception {
+		_testExecuteWithCachedLayoutReportsIssues();
+		_testExecuteWithLayoutReportsDataProviderException();
+	}
+
+	private JSONObject _serveResource(
+			Layout layout, boolean refreshCache, String url)
+		throws Exception {
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setLayout(layout);
+		themeDisplay.setLocale(LocaleUtil.getDefault());
+		themeDisplay.setPermissionChecker(
+			PermissionThreadLocal.getPermissionChecker());
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+		mockHttpServletRequest.setParameter(
+			"groupId", String.valueOf(layout.getGroupId()));
+		mockHttpServletRequest.setParameter(
+			"refreshCache", String.valueOf(refreshCache));
+		mockHttpServletRequest.setParameter("url", url);
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_getLayoutReportsIssuesStrutsAction.execute(
+			mockHttpServletRequest, mockHttpServletResponse);
+
+		Assert.assertEquals(
+			ContentTypes.APPLICATION_JSON,
+			mockHttpServletResponse.getContentType());
+
+		return JSONFactoryUtil.createJSONObject(
+			mockHttpServletResponse.getContentAsString());
+	}
+
+	private void _testExecuteWithCachedLayoutReportsIssues() throws Exception {
 		LayoutReportsTestUtil.
 			withLayoutReportsGooglePageSpeedGroupConfiguration(
 				RandomTestUtil.randomString(), true,
@@ -96,8 +137,9 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 				});
 	}
 
-	@Test
-	public void testGetLayoutReportsIssuesError() throws Exception {
+	private void _testExecuteWithLayoutReportsDataProviderException()
+		throws Exception {
+
 		LayoutReportsTestUtil.
 			withLayoutReportsGooglePageSpeedGroupConfiguration(
 				"apiKey", true, TestPropsValues.getGroupId(),
@@ -137,43 +179,6 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 							errorJSONObject.getString("status"));
 					}
 				});
-	}
-
-	private JSONObject _serveResource(
-			Layout layout, boolean refreshCache, String url)
-		throws Exception {
-
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
-		mockHttpServletRequest.setParameter(
-			"groupId", String.valueOf(layout.getGroupId()));
-		mockHttpServletRequest.setParameter(
-			"refreshCache", String.valueOf(refreshCache));
-		mockHttpServletRequest.setParameter("url", url);
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setLayout(layout);
-		themeDisplay.setLocale(LocaleUtil.getDefault());
-		themeDisplay.setPermissionChecker(
-			PermissionThreadLocal.getPermissionChecker());
-
-		mockHttpServletRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		MockHttpServletResponse mockHttpServletResponse =
-			new MockHttpServletResponse();
-
-		_getLayoutReportsIssuesStrutsAction.execute(
-			mockHttpServletRequest, mockHttpServletResponse);
-
-		Assert.assertEquals(
-			ContentTypes.APPLICATION_JSON,
-			mockHttpServletResponse.getContentType());
-
-		return JSONFactoryUtil.createJSONObject(
-			mockHttpServletResponse.getContentAsString());
 	}
 
 	@Inject(
