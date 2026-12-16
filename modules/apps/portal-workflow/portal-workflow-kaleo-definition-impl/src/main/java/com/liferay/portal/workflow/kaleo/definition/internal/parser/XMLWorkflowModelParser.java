@@ -157,6 +157,19 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		}
 	}
 
+	private void _addJSONObjectSetting(
+			Element element, String elementName, String settingName,
+			Set<Setting> settings)
+		throws Exception {
+
+		String json = _normalizeJSONObjectJSON(
+			element.elementTextTrim(elementName));
+
+		if (json != null) {
+			settings.add(new Setting(settingName, json));
+		}
+	}
+
 	private void _addTextElement(
 		Element element, String elementName, String text) {
 
@@ -377,6 +390,8 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 			aiDecisionElement, "output-variables", "outputVariables", settings);
 		_addJSONArraySetting(
 			aiDecisionElement, "parameters", "parameters", settings);
+		_addJSONObjectSetting(
+			aiDecisionElement, "progress-message", "progressMessage", settings);
 
 		settings.add(
 			new Setting("prompt", aiDecisionElement.elementTextTrim("prompt")));
@@ -427,6 +442,8 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 			aiHubAgentElement, "input-variables", "inputVariables", settings);
 		_addJSONArraySetting(
 			aiHubAgentElement, "output-variables", "outputVariables", settings);
+		_addJSONObjectSetting(
+			aiHubAgentElement, "progress-message", "progressMessage", settings);
 
 		String timeout = aiHubAgentElement.elementTextTrim("timeout");
 
@@ -727,6 +744,9 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		_addJSONArraySetting(
 			httpRequestElement, "output-variables", "outputVariables",
 			settings);
+		_addJSONObjectSetting(
+			httpRequestElement, "progress-message", "progressMessage",
+			settings);
 
 		String requestBody = httpRequestElement.elementText("request-body");
 
@@ -828,6 +848,8 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		_addJSONArraySetting(
 			llmElement, "output-variables", "outputVariables", settings);
 		_addJSONArraySetting(llmElement, "parameters", "parameters", settings);
+		_addJSONObjectSetting(
+			llmElement, "progress-message", "progressMessage", settings);
 
 		settings.add(
 			new Setting("prompt", llmElement.elementTextTrim("prompt")));
@@ -1057,6 +1079,8 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 
 		_addJSONArraySetting(
 			serviceElement, "output-variables", "outputVariables", settings);
+		_addJSONObjectSetting(
+			serviceElement, "progress-message", "progressMessage", settings);
 
 		serviceNode.setSettings(settings);
 

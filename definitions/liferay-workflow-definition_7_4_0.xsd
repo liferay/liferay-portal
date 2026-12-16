@@ -211,6 +211,7 @@
 						<xs:element minOccurs="0" name="model-provider" type="xs:string" />
 						<xs:element minOccurs="0" name="output-variables" type="xs:string" />
 						<xs:element minOccurs="0" name="parameters" type="xs:string" />
+						<xs:element minOccurs="0" name="progress-message" type="xs:string" />
 						<xs:element name="prompt" type="xs:string" />
 						<xs:element minOccurs="0" name="rag" type="xs:string" />
 						<xs:element minOccurs="0" name="tools" type="xs:string" />
@@ -230,6 +231,7 @@
 						<xs:element name="agent-definition-external-reference-code" type="xs:string" />
 						<xs:element minOccurs="0" name="input-variables" type="xs:string" />
 						<xs:element minOccurs="0" name="output-variables" type="xs:string" />
+						<xs:element minOccurs="0" name="progress-message" type="xs:string" />
 						<xs:element minOccurs="0" name="timeout" type="xs:int" />
 						<xs:element ref="transitions" />
 					</xs:sequence>
@@ -288,6 +290,7 @@
 						<xs:element minOccurs="0" name="http-method" type="xs:string" />
 						<xs:element minOccurs="0" name="input-variables" type="xs:string" />
 						<xs:element minOccurs="0" name="output-variables" type="xs:string" />
+						<xs:element minOccurs="0" name="progress-message" type="xs:string" />
 						<xs:element minOccurs="0" name="request-body" type="xs:string" />
 						<xs:element minOccurs="0" name="timeout" type="xs:int" />
 						<xs:element ref="transitions" />
@@ -348,6 +351,7 @@
 						<xs:element minOccurs="0" name="model-provider" type="xs:string" />
 						<xs:element minOccurs="0" name="output-variables" type="xs:string" />
 						<xs:element minOccurs="0" name="parameters" type="xs:string" />
+						<xs:element minOccurs="0" name="progress-message" type="xs:string" />
 						<xs:element name="prompt" type="xs:string" />
 						<xs:element minOccurs="0" name="rag" type="xs:string" />
 						<xs:element minOccurs="0" name="tools" type="xs:string" />
@@ -367,6 +371,7 @@
 						<xs:element name="java-delegate" type="xs:string" />
 						<xs:element minOccurs="0" ref="labels" />
 						<xs:element minOccurs="0" name="output-variables" type="xs:string" />
+						<xs:element minOccurs="0" name="progress-message" type="xs:string" />
 						<xs:element ref="transitions" />
 					</xs:sequence>
 				</xs:extension>
