@@ -6,6 +6,7 @@
 package com.liferay.cdn.internal.layout.response.header.contributor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
@@ -166,6 +167,30 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		response = _getResponse(location, false);
 
 		Assert.assertNull(response.getHeader("Cache-Tag"));
+		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
+	}
+
+	@Test
+	@TestInfo("LPD-118085")
+	public void testContributeCDNCacheControlHeaderWithForms()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		ContentLayoutTestUtil.addPortletToLayout(
+			draftLayout, DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM);
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		Http.Response response = _getResponse(
+			StringBundler.concat(
+				"http://localhost:", PortalUtil.getPortalServerPort(false),
+				"/web", _group.getFriendlyURL(), layout.getFriendlyURL()),
+			false);
+
+		Assert.assertNotNull(response.getHeader("Cache-Tag"));
 		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 	}
 
