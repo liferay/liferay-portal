@@ -59,6 +59,7 @@ import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+import com.liferay.segments.test.util.SegmentsTestUtil;
 import com.liferay.site.navigation.constants.SiteNavigationConstants;
 import com.liferay.site.navigation.constants.SiteNavigationMenuPortletKeys;
 import com.liferay.site.navigation.model.SiteNavigationMenu;
@@ -127,6 +128,32 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_testContributeContentLayout();
 		_testContributeContentLayoutWithoutDraft();
 		_testContributeUtilityLayout();
+	}
+
+	@Test
+	@TestInfo({"LPD-118071", "LPD-118085"})
+	public void testContributeCDNCacheControlHeader() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			_group, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		String location = StringBundler.concat(
+			"http://localhost:", PortalUtil.getPortalServerPort(false), "/web",
+			_group.getFriendlyURL(), layout.getFriendlyURL());
+
+		Http.Response response = _getResponse(location, false);
+
+		Assert.assertEquals(
+			"max-age=300, stale-while-revalidate=86400, stale-if-error=86400",
+			response.getHeader("CDN-Cache-Control"));
+
+		SegmentsTestUtil.addSegmentsExperience(
+			_group.getGroupId(), layout.getPlid());
+
+		response = _getResponse(location, false);
+
+		Assert.assertNull(response.getHeader("Cache-Tag"));
+		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-107638")
@@ -209,6 +236,20 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private Set<String> _getCacheTags(String location, boolean signedIn)
 		throws Exception {
 
+		Http.Response response = _getResponse(location, signedIn);
+
+		String cacheTagHeaderValue = response.getHeader("Cache-Tag");
+
+		if (cacheTagHeaderValue == null) {
+			return null;
+		}
+
+		return SetUtil.fromArray(StringUtil.split(cacheTagHeaderValue));
+	}
+
+	private Http.Response _getResponse(String location, boolean signedIn)
+		throws Exception {
+
 		Http.Options options = new Http.Options();
 
 		options.setCookieSpec(Http.CookieSpec.IGNORE_COOKIES);
@@ -222,15 +263,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		_http.URLtoString(options);
 
-		Http.Response response = options.getResponse();
-
-		String cacheTagHeaderValue = response.getHeader("Cache-Tag");
-
-		if (cacheTagHeaderValue == null) {
-			return null;
-		}
-
-		return SetUtil.fromArray(StringUtil.split(cacheTagHeaderValue));
+		return options.getResponse();
 	}
 
 	private void _testContributeAssetDisplayLayout() throws Exception {
