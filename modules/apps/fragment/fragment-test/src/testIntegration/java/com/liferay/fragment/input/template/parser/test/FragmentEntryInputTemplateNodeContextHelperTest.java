@@ -115,7 +115,6 @@ import java.util.Map;
 
 import junit.framework.Assert;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -170,16 +169,6 @@ public class FragmentEntryInputTemplateNodeContextHelperTest {
 				"myText", RandomTestUtil.randomString()
 			).build(),
 			ServiceContextTestUtil.getServiceContext());
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		for (ObjectDefinition objectDefinition : _objectDefinitions) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				objectDefinition);
-		}
-
-		_objectDefinitionLocalService.deleteObjectDefinition(_objectDefinition);
 	}
 
 	@Test
@@ -1249,12 +1238,16 @@ public class FragmentEntryInputTemplateNodeContextHelperTest {
 	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
 
 	private final List<ListTypeEntry> _listTypeEntries = new ArrayList<>();
+
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
+	@DeleteAfterTestRun
 	private final List<ObjectDefinition> _objectDefinitions = new ArrayList<>();
+
 	private ObjectEntry _objectEntry;
 
 	@Inject
