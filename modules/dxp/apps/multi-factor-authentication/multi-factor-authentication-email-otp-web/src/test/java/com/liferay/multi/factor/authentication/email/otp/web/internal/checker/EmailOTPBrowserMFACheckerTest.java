@@ -73,6 +73,10 @@ public class EmailOTPBrowserMFACheckerTest {
 
 	@Before
 	public void setUp() {
+		ReflectionTestUtil.setFieldValue(
+			_emailOTPBrowserMFAChecker, "_mfaEmailOTPEntryLocalService",
+			Mockito.mock(MFAEmailOTPEntryLocalService.class));
+
 		Portal portal = Mockito.mock(Portal.class);
 
 		Mockito.when(
@@ -82,10 +86,8 @@ public class EmailOTPBrowserMFACheckerTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_emailOTPBrowserMFAChecker, "_mfaEmailOTPEntryLocalService",
-			Mockito.mock(MFAEmailOTPEntryLocalService.class));
-		ReflectionTestUtil.setFieldValue(
 			_emailOTPBrowserMFAChecker, "_portal", portal);
+
 		ReflectionTestUtil.setFieldValue(
 			_emailOTPBrowserMFAChecker, "_servletContext",
 			Mockito.mock(ServletContext.class, Answers.RETURNS_MOCKS));
