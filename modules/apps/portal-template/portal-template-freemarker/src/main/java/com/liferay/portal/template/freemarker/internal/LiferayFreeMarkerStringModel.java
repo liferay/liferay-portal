@@ -37,13 +37,14 @@ public class LiferayFreeMarkerStringModel extends StringModel {
 
 		String methodOrFieldName = StringUtil.toLowerCase(key);
 
-		for (String restrictedMethodName : _restrictedMethodNames) {
-			if (restrictedMethodName.endsWith(methodOrFieldName)) {
-				throw new InvalidPropertyException(
-					StringBundler.concat(
-						"Denied access to method or field ", key, " of ",
-						object.getClass()));
-			}
+		if (_restrictedMethodNames.contains(methodOrFieldName) ||
+			_restrictedMethodNames.contains("get" + methodOrFieldName) ||
+			_restrictedMethodNames.contains("is" + methodOrFieldName)) {
+
+			throw new InvalidPropertyException(
+				StringBundler.concat(
+					"Denied access to method or field ", key, " of ",
+					object.getClass()));
 		}
 
 		return super.get(key);
