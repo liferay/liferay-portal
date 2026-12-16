@@ -95,7 +95,10 @@ public class CalculateTaxRestControllerTest {
 					).build()
 				).build()
 			).put(
-				"typeSettings", HashMapBuilder.put("apiKey", "sk_test").build()
+				"typeSettings",
+				HashMapBuilder.put(
+					"apiKey", "sk_test"
+				).build()
 			).build());
 
 		return jsonObject.toString();

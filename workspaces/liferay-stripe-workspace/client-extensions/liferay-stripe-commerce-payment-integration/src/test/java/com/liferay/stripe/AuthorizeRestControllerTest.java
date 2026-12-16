@@ -102,15 +102,16 @@ public class AuthorizeRestControllerTest {
 					"languageId", "en_US"
 				).build()
 			).put(
-				"typeSettings", HashMapBuilder.put("apiKey", apiKey).build()
+				"typeSettings",
+				HashMapBuilder.put(
+					"apiKey", apiKey
+				).build()
 			).build());
 
 		return jsonObject.toString();
 	}
 
 	private String _getOrderJSONString(URI uri) {
-		String path = uri.getPath();
-
 		JSONObject jsonObject = new JSONObject(
 			HashMapBuilder.<String, Object>put(
 				"currencyCode", "usd"
@@ -124,7 +125,13 @@ public class AuthorizeRestControllerTest {
 					).put(
 						"name",
 						HashMapBuilder.put(
-							"en_US", path.substring(path.lastIndexOf('/') + 1)
+							"en_US",
+							() -> {
+								String path = uri.getPath();
+
+								return path.substring(
+									path.lastIndexOf('/') + 1);
+							}
 						).build()
 					).put(
 						"quantity", 1
@@ -201,6 +208,7 @@ public class AuthorizeRestControllerTest {
 			}
 
 		};
+
 	private final Jwt _jwt = Jwt.withTokenValue(
 		"token"
 	).header(

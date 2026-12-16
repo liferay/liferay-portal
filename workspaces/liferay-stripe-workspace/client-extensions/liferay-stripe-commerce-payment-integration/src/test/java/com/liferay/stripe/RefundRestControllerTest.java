@@ -93,7 +93,10 @@ public class RefundRestControllerTest {
 					"transactionCode", transactionCode
 				).build()
 			).put(
-				"typeSettings", HashMapBuilder.put("apiKey", apiKey).build()
+				"typeSettings",
+				HashMapBuilder.put(
+					"apiKey", apiKey
+				).build()
 			).build());
 
 		return jsonObject.toString();

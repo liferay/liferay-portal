@@ -93,7 +93,10 @@ public class CaptureRestControllerTest {
 					"transactionCode", "cs_1"
 				).build()
 			).put(
-				"typeSettings", HashMapBuilder.put("apiKey", "sk_test").build()
+				"typeSettings",
+				HashMapBuilder.put(
+					"apiKey", "sk_test"
+				).build()
 			).build());
 
 		ResponseEntity<String> responseEntity = _captureRestController.post(
