@@ -63,7 +63,6 @@ public class JUnitBatchBuildTestrayCaseResultTest
 			_getTestClassReport(
 				_getTestReport(null, "PASSED", testName1),
 				_getTestReport(null, "SKIPPED", testName2)));
-
 		_testGetErrors(
 			null,
 			_getTestClassReport(_getTestReport(null, "SKIPPED", testName1)));
