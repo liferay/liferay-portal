@@ -410,10 +410,7 @@ public class DocumentFolderResourceImpl extends BaseDocumentFolderResourceImpl {
 		).permissions(
 			ModelPermissionsUtil.toModelPermissions(
 				contextCompany.getCompanyId(), documentFolder.getPermissions(),
-				getPermissionCheckerResourceId(documentFolder.getId()),
-				getPermissionCheckerResourceName(documentFolder.getId()),
-				resourceActionLocalService, resourcePermissionLocalService,
-				roleLocalService)
+				DLFolder.class.getName(), roleLocalService)
 		).build();
 	}
 
