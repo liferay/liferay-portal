@@ -133,7 +133,7 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 
 		function <portlet:namespace />getExternalReferenceCode() {
 			return String(
-				'<%= (objectEntry == null) ? "" : objectEntry.getExternalReferenceCode() %>'
+				'<%= (objectEntry == null) ? "" : HtmlUtil.escapeJS(objectEntry.getExternalReferenceCode()) %>'
 			);
 		}
 
