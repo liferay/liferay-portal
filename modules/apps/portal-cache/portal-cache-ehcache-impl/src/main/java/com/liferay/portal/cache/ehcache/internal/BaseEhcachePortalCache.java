@@ -34,7 +34,7 @@ import org.ehcache.expiry.ExpiryPolicy;
  * @author Tina Tian
  */
 public abstract class BaseEhcachePortalCache<K extends Serializable, V>
-	extends BasePortalCache<K, V> implements EhcacheWrapper {
+	extends BasePortalCache<K, V> {
 
 	public BaseEhcachePortalCache(
 		BaseEhcachePortalCacheManager<K, V> baseEhcachePortalCacheManager,
@@ -53,6 +53,8 @@ public abstract class BaseEhcachePortalCache<K extends Serializable, V>
 			PortalCacheCacheEventListener.class.getName() + StringPool.PERIOD +
 				_portalCacheName);
 	}
+
+	public abstract Cache<?, ?> getEhcache();
 
 	@Override
 	public List<K> getKeys() {
