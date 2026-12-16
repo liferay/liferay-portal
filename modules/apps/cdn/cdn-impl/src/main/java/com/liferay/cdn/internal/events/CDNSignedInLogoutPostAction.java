@@ -15,8 +15,8 @@ import org.osgi.service.component.annotations.Component;
  * @author Gianmarco Brunialti Masera
  */
 @Component(property = "key=logout.events.post", service = LifecycleAction.class)
-public class CDNSignedInMarkerLogoutPostAction
-	extends BaseCDNSignedInMarkerAction {
+public class CDNSignedInLogoutPostAction
+	extends BaseCDNSignedInAction {
 
 	@Override
 	protected boolean isSignedIn(HttpServletRequest httpServletRequest) {

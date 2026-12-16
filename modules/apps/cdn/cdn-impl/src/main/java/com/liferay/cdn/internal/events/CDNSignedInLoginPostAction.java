@@ -14,19 +14,13 @@ import org.osgi.service.component.annotations.Component;
 /**
  * @author Gianmarco Brunialti Masera
  */
-@Component(
-	property = "key=servlet.service.events.pre", service = LifecycleAction.class
-)
-public class CDNSignedInMarkerServicePreAction
-	extends BaseCDNSignedInMarkerAction {
+@Component(property = "key=login.events.post", service = LifecycleAction.class)
+public class CDNSignedInLoginPostAction
+	extends BaseCDNSignedInAction {
 
 	@Override
 	protected boolean isSignedIn(HttpServletRequest httpServletRequest) {
-		if (portal.getUserId(httpServletRequest) > 0) {
-			return true;
-		}
-
-		return false;
+		return true;
 	}
 
 }

@@ -25,7 +25,7 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public abstract class BaseCDNSignedInMarkerAction implements LifecycleAction {
+public abstract class BaseCDNSignedInAction implements LifecycleAction {
 
 	@Override
 	public void processLifecycleEvent(LifecycleEvent lifecycleEvent) {
