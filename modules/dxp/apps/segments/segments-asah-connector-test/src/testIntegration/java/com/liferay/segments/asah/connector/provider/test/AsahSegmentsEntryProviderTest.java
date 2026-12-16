@@ -83,7 +83,12 @@ public class AsahSegmentsEntryProviderTest {
 	}
 
 	@Test
-	public void testGetSegmentsEntryIdsWithSignedInUser() throws Exception {
+	public void testGetSegmentsEntryIds() throws Exception {
+		_testGetSegmentsEntryIdsWithSignedInUser();
+		_testGetSegmentsEntryIdsWithSignedInUserAndFilterSegmentEntryIds();
+	}
+
+	private void _testGetSegmentsEntryIdsWithSignedInUser() throws Exception {
 		_user1 = UserTestUtil.addUser(_group.getGroupId());
 		_user2 = UserTestUtil.addUser(_group.getGroupId());
 
@@ -132,8 +137,7 @@ public class AsahSegmentsEntryProviderTest {
 				segmentsEntryIds));
 	}
 
-	@Test
-	public void testGetSegmentsEntryIdsWithSignedInUserAndFilterSegmentEntryIds()
+	private void _testGetSegmentsEntryIdsWithSignedInUserAndFilterSegmentEntryIds()
 		throws Exception {
 
 		_user1 = UserTestUtil.addUser(_group.getGroupId());
