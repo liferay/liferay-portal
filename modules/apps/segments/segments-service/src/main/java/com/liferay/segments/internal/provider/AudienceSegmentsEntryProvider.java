@@ -55,7 +55,10 @@ public class AudienceSegmentsEntryProvider
 		SegmentsEntry segmentsEntry, long[] segmentsEntryIds,
 		Map<String, Object> userAttributes) {
 
-		if (context == null) {
+		if ((context == null) ||
+			!FeatureFlagManagerUtil.isEnabled(
+				segmentsEntry.getCompanyId(), "LPD-86903")) {
+
 			return false;
 		}
 
