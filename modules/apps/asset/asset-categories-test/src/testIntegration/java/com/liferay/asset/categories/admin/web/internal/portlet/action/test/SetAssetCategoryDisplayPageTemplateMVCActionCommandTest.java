@@ -66,9 +66,10 @@ public class SetAssetCategoryDisplayPageTemplateMVCActionCommandTest {
 	@Test
 	@TestInfo("LPD-121526")
 	public void testProcessAction() throws Exception {
-		User user = UserTestUtil.addGroupAdminUser(_group1);
 
 		// With permission
+
+		User user = UserTestUtil.addGroupAdminUser(_group1);
 
 		AssetCategory assetCategory = _addAssetCategory(_group1);
 

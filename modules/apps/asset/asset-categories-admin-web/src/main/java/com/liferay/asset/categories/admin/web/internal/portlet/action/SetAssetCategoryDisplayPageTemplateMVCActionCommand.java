@@ -43,11 +43,11 @@ public class SetAssetCategoryDisplayPageTemplateMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long[] categoryIds = ParamUtil.getLongValues(
-			actionRequest, "categoryIds");
-
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+
+		long[] categoryIds = ParamUtil.getLongValues(
+			actionRequest, "categoryIds");
 
 		for (long categoryId : categoryIds) {
 			_assetCategoryModelResourcePermission.check(
