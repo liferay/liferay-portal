@@ -79,14 +79,6 @@ public class TemplateRestrictedClassesTest {
 			fileSystem.provider(), "${object.getScheme()}");
 
 		_testGetRestrictedClasses(
-			new MockServletConfig() {
-			},
-			"${object.getServletName()}");
-		_testGetRestrictedClasses(
-			new MockServletContext() {
-			},
-			"${object.getServletContextName()}");
-		_testGetRestrictedClasses(
 			new MockHttpServletRequest() {
 			},
 			"${object.getServerName()}");
@@ -99,6 +91,14 @@ public class TemplateRestrictedClassesTest {
 			},
 			"${object.getAttributesScope(\"" + RandomTestUtil.randomString() +
 				"\")}");
+		_testGetRestrictedClasses(
+			new MockServletConfig() {
+			},
+			"${object.getServletName()}");
+		_testGetRestrictedClasses(
+			new MockServletContext() {
+			},
+			"${object.getServletContextName()}");
 	}
 
 	private void _testGetRestrictedClasses(
