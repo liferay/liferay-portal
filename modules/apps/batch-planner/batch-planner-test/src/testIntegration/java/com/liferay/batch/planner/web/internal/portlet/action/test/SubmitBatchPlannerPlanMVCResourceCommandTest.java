@@ -68,24 +68,17 @@ public class SubmitBatchPlannerPlanMVCResourceCommandTest {
 		mockLiferayResourceRequest.setParameter(
 			"p_auth", RandomTestUtil.randomString());
 
-		int count = _batchPlannerPlanLocalService.getBatchPlannerPlansCount();
+		int batchPlannerPlansCount =
+			_batchPlannerPlanLocalService.getBatchPlannerPlansCount();
 
-		for (String cmd : new String[] {Constants.EXPORT, Constants.IMPORT}) {
-			mockLiferayResourceRequest.setParameter(Constants.CMD, cmd);
-
-			PortletException portletException = Assert.assertThrows(
-				PortletException.class,
-				() -> _mvcResourceCommand.serveResource(
-					mockLiferayResourceRequest,
-					new MockLiferayResourceResponse()));
-
-			Assert.assertTrue(
-				portletException.getCause() instanceof
-					PrincipalException.MustHaveValidCSRFToken);
-		}
+		_assertMustHaveValidCSRFToken(
+			mockLiferayResourceRequest, Constants.EXPORT);
+		_assertMustHaveValidCSRFToken(
+			mockLiferayResourceRequest, Constants.IMPORT);
 
 		Assert.assertEquals(
-			count, _batchPlannerPlanLocalService.getBatchPlannerPlansCount());
+			batchPlannerPlansCount,
+			_batchPlannerPlanLocalService.getBatchPlannerPlansCount());
 
 		mockLiferayResourceRequest.setParameter(
 			Constants.CMD, Constants.EXPORT);
@@ -114,6 +107,22 @@ public class SubmitBatchPlannerPlanMVCResourceCommandTest {
 				jsonObject.getLong("externalReferenceCode"));
 
 		Assert.assertTrue(batchPlannerPlan.isExport());
+	}
+
+	private void _assertMustHaveValidCSRFToken(
+			MockLiferayResourceRequest mockLiferayResourceRequest, String cmd)
+		throws Exception {
+
+		mockLiferayResourceRequest.setParameter(Constants.CMD, cmd);
+
+		PortletException portletException = Assert.assertThrows(
+			PortletException.class,
+			() -> _mvcResourceCommand.serveResource(
+				mockLiferayResourceRequest, new MockLiferayResourceResponse()));
+
+		Assert.assertTrue(
+			portletException.getCause() instanceof
+				PrincipalException.MustHaveValidCSRFToken);
 	}
 
 	@Inject
