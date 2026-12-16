@@ -9,6 +9,8 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.VirtualHost;
+import com.liferay.portal.kernel.service.VirtualHostLocalServiceUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -100,10 +102,18 @@ public class CTPreviewURLUtil {
 	}
 
 	public static boolean isDocumentURL(long companyId, String url) {
+		if (_getDocumentURLMatcher(companyId, url) != null) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private static Matcher _getDocumentURLMatcher(long companyId, String url) {
 		Matcher matcher = _documentURLPattern.matcher(url);
 
 		if (!matcher.lookingAt()) {
-			return false;
+			return null;
 		}
 
 		String host = matcher.group(1);
@@ -112,17 +122,32 @@ public class CTPreviewURLUtil {
 			 !PortalUtil.isValidPortalDomain(companyId, host)) ||
 			!Objects.equals(matcher.group(2), PortalUtil.getPathContext())) {
 
-			return false;
+			return null;
 		}
 
-		return true;
+		return matcher;
 	}
 
 	private static String _getPreviewURL(
 		long companyId, long ctCollectionId, String url) {
 
-		if (!isDocumentURL(companyId, url)) {
+		Matcher matcher = _getDocumentURLMatcher(companyId, url);
+
+		if (matcher == null) {
 			return url;
+		}
+
+		String virtualHostname = matcher.group(1);
+
+		if (virtualHostname != null) {
+			VirtualHost virtualHost =
+				VirtualHostLocalServiceUtil.fetchVirtualHost(virtualHostname);
+
+			if ((virtualHost == null) ||
+				(virtualHost.getCompanyId() == companyId)) {
+
+				url = HttpComponentsUtil.removeDomain(url);
+			}
 		}
 
 		String decodedURL = StringUtil.replace(

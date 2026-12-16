@@ -12,6 +12,7 @@ import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.util.CTPreviewURLUtil;
 import com.liferay.portal.kernel.change.tracking.CTCollectionPreviewThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -19,6 +20,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.BufferCacheServletResponse;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.util.Constants;
@@ -114,8 +116,14 @@ public class CTCollectionPreviewFilter extends BasePortalFilter {
 				PermissionThreadLocal.getPermissionChecker();
 
 			if (permissionChecker == null) {
-				permissionChecker = permissionCheckerFactory.create(
-					_portal.getUser(httpServletRequest));
+				User user = _portal.getUser(httpServletRequest);
+
+				if (user == null) {
+					user = _userLocalService.getGuestUser(
+						CompanyThreadLocal.getCompanyId());
+				}
+
+				permissionChecker = permissionCheckerFactory.create(user);
 			}
 
 			if (!_modelResourcePermission.contains(
@@ -189,5 +197,8 @@ public class CTCollectionPreviewFilter extends BasePortalFilter {
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
