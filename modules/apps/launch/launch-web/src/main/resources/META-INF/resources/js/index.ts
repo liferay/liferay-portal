@@ -5,15 +5,15 @@
 
 export type {Launch, LaunchEntry} from './api/launches';
 export {default as LaunchDetailsForm} from './components/LaunchDetailsForm';
-export {default as LaunchPreviewButton} from './components/LaunchPreviewButton';
 export {default as LaunchPreviewTopbar} from './components/LaunchPreviewTopbar';
-export {default as LaunchPublishButton} from './components/LaunchPublishButton';
-export {default as LaunchScheduleButton} from './components/LaunchScheduleButton';
-export {default as LaunchUnscheduleButton} from './components/LaunchUnscheduleButton';
-export {default as openAddToLaunchModal} from './modals/openAddToLaunchModal';
+export {default as openAddToLaunchModal} from './components/add_to_launch/openAddToLaunchModal';
 export type {
 	AddToLaunchAsset,
 	AddToLaunchResult,
-} from './modals/openAddToLaunchModal';
+} from './components/add_to_launch/openAddToLaunchModal';
+export {default as LaunchPreviewButton} from './components/header_actions/LaunchPreviewButton';
+export {default as LaunchPublishButton} from './components/header_actions/LaunchPublishButton';
+export {default as LaunchScheduleButton} from './components/header_actions/LaunchScheduleButton';
+export {default as LaunchUnscheduleButton} from './components/header_actions/LaunchUnscheduleButton';
 export {default as LaunchEntriesFDSPropsTransformer} from './props_transformer/LaunchEntriesFDSPropsTransformer';
 export {default as LaunchesFDSPropsTransformer} from './props_transformer/LaunchesFDSPropsTransformer';

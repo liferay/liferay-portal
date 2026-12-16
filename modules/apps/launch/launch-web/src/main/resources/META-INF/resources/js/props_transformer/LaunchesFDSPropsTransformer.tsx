@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import confirmAndUnscheduleLaunchAction from '../actions/confirmAndUnscheduleLaunchAction';
 import {Launch, getLaunchStatus} from '../api/launches';
 import openNewLaunchModal from '../modals/openNewLaunchModal';
 import openScheduleLaunchModal from '../modals/openScheduleLaunchModal';
 import LaunchStatusCell from '../renderers/LaunchStatusCell';
-import fillViewLaunchURL from '../util/fillViewLaunchURL';
-import {openSuccessToast} from '../util/toasts';
+import fillViewLaunchURL from '../utils/fillViewLaunchURL';
+import {openSuccessToast} from '../utils/toasts';
+import confirmAndUnscheduleLaunchAction from './actions/confirmAndUnscheduleLaunchAction';
 
-import type {TimeZoneOption} from '../util/dateTime';
+import type {TimeZoneOption} from '../utils/dateTime';
 
 interface CreationMenu {
 	primaryItems: Array<{[key: string]: unknown}>;

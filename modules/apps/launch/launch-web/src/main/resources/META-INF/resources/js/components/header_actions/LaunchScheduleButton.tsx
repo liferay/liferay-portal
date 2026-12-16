@@ -9,11 +9,11 @@ import ClayLabel from '@clayui/label';
 import {navigate} from 'frontend-js-web';
 import React from 'react';
 
-import {LaunchStatus} from '../api/launches';
-import openScheduleLaunchModal from '../modals/openScheduleLaunchModal';
-import {formatDateTime} from '../util/dateTime';
+import {LaunchStatus} from '../../api/launches';
+import openScheduleLaunchModal from '../../modals/openScheduleLaunchModal';
+import {formatDateTime} from '../../utils/dateTime';
 
-import type {TimeZoneOption} from '../util/dateTime';
+import type {TimeZoneOption} from '../../utils/dateTime';
 
 interface Props {
 	launchName: string;

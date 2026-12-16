@@ -7,7 +7,7 @@ import '@testing-library/jest-dom';
 import {render, screen} from '@testing-library/react';
 import React from 'react';
 
-import LaunchScheduleButton from '../../src/main/resources/META-INF/resources/js/components/LaunchScheduleButton';
+import LaunchScheduleButton from '../../../src/main/resources/META-INF/resources/js/components/header_actions/LaunchScheduleButton';
 
 const DEFAULT_PROPS = {
 	launchName: 'Halloween Campaign',

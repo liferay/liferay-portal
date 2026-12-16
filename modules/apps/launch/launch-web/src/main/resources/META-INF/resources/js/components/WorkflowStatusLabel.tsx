@@ -5,7 +5,7 @@
 
 import React from 'react';
 
-import {WORKFLOW_STATUS} from '../util/constants';
+import {WORKFLOW_STATUS} from '../utils/constants';
 import StatusLabel from './StatusLabel';
 
 const WORKFLOW_STATUS_LABELS: Record<

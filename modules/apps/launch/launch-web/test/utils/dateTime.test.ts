@@ -7,7 +7,7 @@ import {
 	getDateTimeConfig,
 	getLocalTime,
 	toTimestamp,
-} from '../../src/main/resources/META-INF/resources/js/util/dateTime';
+} from '../../src/main/resources/META-INF/resources/js/utils/dateTime';
 
 describe('dateTime', () => {
 	describe('getDateTimeConfig', () => {

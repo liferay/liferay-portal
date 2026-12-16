@@ -12,17 +12,17 @@ import {FieldBase} from 'frontend-js-components-web';
 import {objectToFormData, sub} from 'frontend-js-web';
 import React, {useId, useRef, useState} from 'react';
 
-import LaunchService from '../services/LaunchService';
+import LaunchService from '../../services/LaunchService';
 import {
 	formatUTCOffset,
 	getDateTimeConfig,
 	getLocalTime,
 	toTimestamp,
-} from '../util/dateTime';
+} from '../../utils/dateTime';
 
 import type {FormEvent} from 'react';
 
-import type {TimeZoneOption} from '../util/dateTime';
+import type {TimeZoneOption} from '../../utils/dateTime';
 
 export interface ScheduleLaunchModalProps {
 	closeModal: () => void;

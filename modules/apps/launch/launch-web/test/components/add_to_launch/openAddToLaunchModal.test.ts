@@ -8,8 +8,8 @@ import fetchMock from 'jest-fetch-mock';
 
 import '@testing-library/jest-dom';
 
-import {Launch} from '../../src/main/resources/META-INF/resources/js/api/launches';
-import openAddToLaunchModal from '../../src/main/resources/META-INF/resources/js/modals/openAddToLaunchModal';
+import {Launch} from '../../../src/main/resources/META-INF/resources/js/api/launches';
+import openAddToLaunchModal from '../../../src/main/resources/META-INF/resources/js/components/add_to_launch/openAddToLaunchModal';
 
 const mockOpenItemSelectorModal = jest.fn();
 

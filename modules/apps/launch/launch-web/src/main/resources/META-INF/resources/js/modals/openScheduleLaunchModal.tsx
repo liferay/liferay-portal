@@ -8,7 +8,7 @@ import React from 'react';
 
 import ScheduleLaunchModal, {
 	ScheduleLaunchModalProps,
-} from '../components/ScheduleLaunchModal';
+} from '../components/modals/ScheduleLaunchModal';
 
 export default function openScheduleLaunchModal(
 	props: Omit<ScheduleLaunchModalProps, 'closeModal'>

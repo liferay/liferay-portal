@@ -6,8 +6,8 @@
 import {openModal} from 'frontend-js-components-web';
 import {escapeHTML, navigate} from 'frontend-js-web';
 
-import LaunchService from '../services/LaunchService';
-import {openErrorToast, openSuccessToast} from '../util/toasts';
+import LaunchService from '../../services/LaunchService';
+import {openErrorToast, openSuccessToast} from '../../utils/toasts';
 
 interface Props {
 	loadData?: () => void;

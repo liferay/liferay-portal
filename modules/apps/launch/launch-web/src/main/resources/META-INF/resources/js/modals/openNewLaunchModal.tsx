@@ -6,7 +6,7 @@
 import {render} from '@liferay/frontend-js-react-web';
 import React from 'react';
 
-import NewLaunchModal from '../components/NewLaunchModal';
+import NewLaunchModal from '../components/modals/NewLaunchModal';
 
 export default function openNewLaunchModal({
 	viewLaunchURL,

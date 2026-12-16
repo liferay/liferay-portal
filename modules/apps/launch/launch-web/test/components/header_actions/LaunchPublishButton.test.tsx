@@ -7,7 +7,7 @@ import '@testing-library/jest-dom';
 import {render, screen} from '@testing-library/react';
 import React from 'react';
 
-import LaunchPublishButton from '../../src/main/resources/META-INF/resources/js/components/LaunchPublishButton';
+import LaunchPublishButton from '../../../src/main/resources/META-INF/resources/js/components/header_actions/LaunchPublishButton';
 
 describe('LaunchPublishButton', () => {
 	it('enables publish and shows the failed label for a failed launch', () => {

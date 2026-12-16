@@ -9,7 +9,7 @@ import userEvent from '@testing-library/user-event';
 import fetchMock from 'jest-fetch-mock';
 import React from 'react';
 
-import ScheduleLaunchModal from '../../src/main/resources/META-INF/resources/js/components/ScheduleLaunchModal';
+import ScheduleLaunchModal from '../../../src/main/resources/META-INF/resources/js/components/modals/ScheduleLaunchModal';
 
 const closeModal = jest.fn();
 const onScheduled = jest.fn();

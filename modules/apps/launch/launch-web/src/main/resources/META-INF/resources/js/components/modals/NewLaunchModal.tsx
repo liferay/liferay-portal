@@ -10,8 +10,8 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React, {useState} from 'react';
 
-import {createLaunch} from '../api/launches';
-import fillViewLaunchURL from '../util/fillViewLaunchURL';
+import {createLaunch} from '../../api/launches';
+import fillViewLaunchURL from '../../utils/fillViewLaunchURL';
 
 interface Props {
 	onClose: () => void;

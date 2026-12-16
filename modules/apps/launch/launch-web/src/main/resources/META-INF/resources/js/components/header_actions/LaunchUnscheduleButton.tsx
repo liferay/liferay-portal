@@ -6,7 +6,7 @@
 import ClayButton from '@clayui/button';
 import React from 'react';
 
-import confirmAndUnscheduleLaunchAction from '../actions/confirmAndUnscheduleLaunchAction';
+import confirmAndUnscheduleLaunchAction from '../../props_transformer/actions/confirmAndUnscheduleLaunchAction';
 
 interface Props {
 	scheduled: boolean;

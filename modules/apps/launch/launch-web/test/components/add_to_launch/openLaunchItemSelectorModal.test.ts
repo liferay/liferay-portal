@@ -11,7 +11,7 @@ import fetchMock from 'jest-fetch-mock';
 
 import '@testing-library/jest-dom';
 
-import openLaunchItemSelectorModal from '../../src/main/resources/META-INF/resources/js/modals/openLaunchItemSelectorModal';
+import openLaunchItemSelectorModal from '../../../src/main/resources/META-INF/resources/js/components/add_to_launch/openLaunchItemSelectorModal';
 
 const LAUNCH = {
 	description: 'Seasonal content',

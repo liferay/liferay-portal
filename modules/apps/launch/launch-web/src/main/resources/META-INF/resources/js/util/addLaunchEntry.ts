@@ -11,7 +11,7 @@ import {
 	listLaunchEntries,
 	resolveLaunchEntry,
 } from '../api/launches';
-import getSelectedItemData from './getSelectedItemData';
+import getSelectedItemData from '../utils/getSelectedItemData';
 
 export interface LaunchEntryManagerProps {
 	className: string;

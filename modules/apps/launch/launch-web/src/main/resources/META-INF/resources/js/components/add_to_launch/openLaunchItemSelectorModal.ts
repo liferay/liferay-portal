@@ -9,9 +9,9 @@ import {
 } from '@liferay/frontend-data-set-web';
 import {openItemSelectorModal} from '@liferay/frontend-js-item-selector-web';
 
-import {Launch} from '../api/launches';
-import LaunchStatusCell from '../renderers/LaunchStatusCell';
-import {WORKFLOW_STATUS} from '../util/constants';
+import {Launch} from '../../api/launches';
+import LaunchStatusCell from '../../renderers/LaunchStatusCell';
+import {WORKFLOW_STATUS} from '../../utils/constants';
 
 const LAUNCH_ITEM_SELECTOR_VIEWS: IFrontendDataSetProps['views'] = [
 	{
