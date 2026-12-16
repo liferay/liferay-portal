@@ -1,0 +1,59 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Samara Xavier
+ */
+public class LPD_121930 {
+
+	public void method(long companyId, String externalReferenceCode) {
+		UserLocalServiceUtil.fetchUserByExternalReferenceCode(
+			123, externalReferenceCode);
+		UserLocalServiceUtil.fetchUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		UserServiceUtil.fetchUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userLocalService.fetchUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userLocalServiceWrapper.fetchUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userService.fetchUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userServiceWrapper.fetchUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+
+		UserLocalServiceUtil.getUserByExternalReferenceCode(
+			123, externalReferenceCode);
+		UserLocalServiceUtil.getUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		UserServiceUtil.getUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userLocalService.getUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userLocalServiceWrapper.getUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userService.getUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+		_userServiceWrapper.getUserByExternalReferenceCode(
+			companyId, externalReferenceCode);
+	}
+
+	@Reference
+	private UserLocalService _userLocalService;
+
+	@Reference
+	private UserLocalServiceWrapper _userLocalServiceWrapper;
+
+	@Reference
+	private UserService _userService;
+
+	@Reference
+	private UserServiceWrapper _userServiceWrapper;
+
+}
