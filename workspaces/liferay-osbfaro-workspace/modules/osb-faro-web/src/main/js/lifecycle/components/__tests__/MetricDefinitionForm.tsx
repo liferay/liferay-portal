@@ -1,11 +1,8 @@
 import * as API from 'shared/api';
 import MetricDefinitionForm from '../MetricDefinitionForm';
 import React from 'react';
-import {
-	createMetricDraft,
-	MetricFormValue,
-	withCriteria,
-} from 'lifecycle/utils/metricForm';
+import {createOverviewMetricDraft} from 'lifecycle/utils/overviewMetrics';
+import {MetricFormValue, withCriteria} from 'lifecycle/utils/metricForm';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {MatchLogic} from 'lifecycle/utils/stageConfiguration';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -21,7 +18,7 @@ const fetchMock = API.overviewMetrics
 	.fetchOverviewMetrics as unknown as jest.Mock;
 
 const renderForm = (
-	metric: MetricFormValue = createMetricDraft(),
+	metric: MetricFormValue = createOverviewMetricDraft(),
 	props: Partial<React.ComponentProps<typeof MetricDefinitionForm>> = {}
 ) => {
 	const onChange = jest.fn();
@@ -69,13 +66,17 @@ describe('MetricDefinitionForm', () => {
 	});
 
 	it('shows the name error from the server', () => {
-		renderForm(createMetricDraft(), {nameError: 'Name already taken'});
+		renderForm(createOverviewMetricDraft(), {
+			nameError: 'Name already taken',
+		});
 
 		expect(screen.getByText(/name already taken/i)).toBeTruthy();
 	});
 
 	it('shows required errors once the field is visited', () => {
-		renderForm(createMetricDraft(), {isFieldErrorVisible: () => true});
+		renderForm(createOverviewMetricDraft(), {
+			isFieldErrorVisible: () => true,
+		});
 
 		expect(screen.getByText(/description field is required/i)).toBeTruthy();
 	});
@@ -95,17 +96,23 @@ describe('MetricDefinitionForm', () => {
 
 		const renderWith = (metric: MetricFormValue) => (
 			<WorkspacePage groupId="123">
-				<MetricDefinitionForm metric={metric} onChange={onChange} />
+				<MetricDefinitionForm
+					key={metric.draftKey}
+					metric={metric}
+					onChange={onChange}
+				/>
 			</WorkspacePage>
 		);
 
 		const {rerender} = render(
-			renderWith({...createMetricDraft(), draftKey: 'first'})
+			renderWith({...createOverviewMetricDraft(), draftKey: 'first'})
 		);
 
 		fireEvent.click(screen.getByRole('button', {name: /add criterion/i}));
 
-		rerender(renderWith({...createMetricDraft(), draftKey: 'second'}));
+		rerender(
+			renderWith({...createOverviewMetricDraft(), draftKey: 'second'})
+		);
 
 		fireEvent.click(screen.getByRole('button', {name: /add criterion/i}));
 
@@ -128,7 +135,7 @@ describe('MetricDefinitionForm', () => {
 		);
 
 		renderForm({
-			...createMetricDraft(),
+			...createOverviewMetricDraft(),
 			id: 'custom-1',
 			name: 'enterprise',
 		});
@@ -151,7 +158,7 @@ describe('MetricDefinitionForm', () => {
 		const {onCompletenessChange} = renderForm(
 			withCriteria(
 				{
-					...createMetricDraft(),
+					...createOverviewMetricDraft(),
 					description: 'Description',
 					name: 'Metric',
 				},
@@ -196,7 +203,7 @@ describe('MetricDefinitionForm', () => {
 			])
 		);
 
-		renderForm({...createMetricDraft(), name: ' total accounts '});
+		renderForm({...createOverviewMetricDraft(), name: ' total accounts '});
 
 		expect(
 			await screen.findByText(/a metric already exists with that name/i)
@@ -217,7 +224,7 @@ describe('MetricDefinitionForm', () => {
 		);
 
 		renderForm({
-			...createMetricDraft(),
+			...createOverviewMetricDraft(),
 			id: 'custom-1',
 			name: 'Enterprise',
 		});
@@ -233,10 +240,10 @@ describe('MetricDefinitionForm', () => {
 		expect(screen.queryByText(/changes apply to all/i)).toBeNull();
 	});
 
-	it('lists the other lifecycles and saves as a new metric', () => {
+	it('lists the other lifecycles and saves as a new metric', async () => {
 		const {onChange} = renderForm(
 			{
-				...createMetricDraft(),
+				...createOverviewMetricDraft(),
 				id: 'custom-1',
 				lifecycles: [
 					{
@@ -258,6 +265,12 @@ describe('MetricDefinitionForm', () => {
 		expect(screen.getByText(/also used in Partner Lifecycle/)).toBeTruthy();
 		expect(screen.queryByText(/Current Lifecycle/)).toBeNull();
 
+		await waitFor(() =>
+			expect(
+				screen.getByRole('button', {name: /save as new metric/i})
+			).toBeEnabled()
+		);
+
 		fireEvent.click(
 			screen.getByRole('button', {name: /save as new metric/i})
 		);
@@ -270,7 +283,7 @@ describe('MetricDefinitionForm', () => {
 	it('joins the other lifecycles with "and" and lets the warning be dismissed', () => {
 		renderForm(
 			{
-				...createMetricDraft(),
+				...createOverviewMetricDraft(),
 				id: 'custom-1',
 				lifecycles: [
 					{externalReferenceCode: 'a-erc', id: 'a', name: 'Account'},
@@ -306,7 +319,7 @@ describe('MetricDefinitionForm', () => {
 
 		const {onChange} = renderForm(
 			{
-				...createMetricDraft(),
+				...createOverviewMetricDraft(),
 				id: 'custom-1',
 				lifecycles: [
 					{externalReferenceCode: 'p-erc', id: 'p', name: 'Partner'},

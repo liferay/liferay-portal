@@ -1,20 +1,16 @@
 import {
+	buildDuplicateLifecycleName,
 	buildStageFilter,
 	buildStageFilterMetadata,
 	criteriaFromRule,
 } from 'lifecycle/utils/lifecyclePayload';
-import {
-	createStageCondition,
-	ICriteria,
-	MatchLogic,
-} from 'lifecycle/utils/stageConfiguration';
+import {ICriteria} from 'lifecycle/utils/stageConfiguration';
 import type {
 	IOverviewMetricDefinition,
 	IOverviewMetricDraft,
 	IOverviewMetricLifecycle,
 } from 'shared/api/overview-metrics';
 import {isCriteriaComplete} from 'lifecycle/utils/lifecycleOperators';
-import {normalizeName} from 'lifecycle/utils/lifecycleValidation';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
@@ -28,20 +24,6 @@ export type MetricFormValue = IOverviewMetricDraft &
 export const getMetricIdentity = ({draftKey, id}: MetricFormValue) =>
 	id ?? draftKey ?? 'new';
 
-export const createMetricDraft = (): IOverviewMetricDraft => ({
-	description: '',
-	name: '',
-});
-
-export const criteriaFromMetric = (metric: IOverviewMetricDraft): ICriteria => {
-	const {conditions, matchLogic} = criteriaFromRule(metric);
-
-	return {
-		conditions: conditions.length ? conditions : [createStageCondition()],
-		matchLogic: matchLogic ?? MatchLogic.All,
-	};
-};
-
 export const withCriteria = (
 	metric: MetricFormValue,
 	criteria: ICriteria
@@ -51,37 +33,11 @@ export const withCriteria = (
 	filterString: buildStageFilter(criteria),
 });
 
-export interface IMetricErrors {
-	criteria?: boolean;
-	description?: boolean;
-	name?: boolean;
-}
-
-export const getMetricErrors = (
-	metric: IOverviewMetricDraft
-): IMetricErrors => {
-	const errors: IMetricErrors = {};
-
-	if (!metric.name.trim()) {
-		errors.name = true;
-	}
-
-	if (!metric.description.trim()) {
-		errors.description = true;
-	}
-
-	if (!isCriteriaComplete(criteriaFromMetric(metric))) {
-		errors.criteria = true;
-	}
-
-	return errors;
-};
-
 export const isMetricComplete = (metric: IOverviewMetricDraft): boolean => {
 	const name = metric.name.trim();
 	const description = metric.description.trim();
 
-	const criteria = criteriaFromMetric(metric);
+	const criteria = criteriaFromRule(metric);
 
 	return (
 		name.length > 0 &&
@@ -92,45 +48,21 @@ export const isMetricComplete = (metric: IOverviewMetricDraft): boolean => {
 	);
 };
 
-const getCopyName = (baseName: string, copyNumber: number) => {
-	const suffix = ` (${copyNumber})`;
-
-	const name = baseName
-		.slice(0, LIFECYCLE_METRIC_NAME_MAX_LENGTH - suffix.length)
-		.trim();
-
-	return `${name}${suffix}`;
-};
-
-export const saveAsNewMetric = (
+export const copyMetric = (
 	metric: MetricFormValue,
 	existingNames: string[] = []
-): MetricFormValue => {
-	const baseName = metric.name.trim();
-
-	const takenNames = new Set(existingNames.map(normalizeName));
-
-	let name = '';
-
-	if (baseName) {
-		let copyNumber = 1;
-
-		while (
-			takenNames.has(normalizeName(getCopyName(baseName, copyNumber)))
-		) {
-			copyNumber++;
-		}
-
-		name = getCopyName(baseName, copyNumber);
-	}
-
-	return {
-		...metric,
-		id: undefined,
-		lifecycles: undefined,
-		name,
-	};
-};
+): MetricFormValue => ({
+	...metric,
+	id: undefined,
+	lifecycles: undefined,
+	name: metric.name.trim()
+		? buildDuplicateLifecycleName(
+				metric.name,
+				existingNames,
+				LIFECYCLE_METRIC_NAME_MAX_LENGTH
+			)
+		: '',
+});
 
 export const getOtherLifecycles = (
 	metric: MetricFormValue,

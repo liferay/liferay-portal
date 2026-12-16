@@ -11,20 +11,18 @@ import {
 	isMetricNameTaken,
 } from 'lifecycle/utils/lifecycleValidation';
 import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
-import {ICriteria} from 'lifecycle/utils/stageConfiguration';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
 } from 'lifecycle/utils/constants';
 import {
-	criteriaFromMetric,
-	getMetricIdentity,
+	copyMetric,
 	getOtherLifecycles,
 	isMetricComplete,
 	MetricFormValue,
-	saveAsNewMetric,
 	withCriteria,
 } from 'lifecycle/utils/metricForm';
+import {criteriaFromRule} from 'lifecycle/utils/lifecyclePayload';
 import {noop} from 'lodash';
 import {joinWithConjunction, sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
@@ -58,20 +56,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 }) => {
 	const {catalogFields} = useAccountCatalogFields();
 
-	const identity = getMetricIdentity(metric);
-
-	const [criteriaState, setCriteriaState] = useState<{
-		criteria: ICriteria;
-		identity: string;
-	}>(() => ({criteria: criteriaFromMetric(metric), identity}));
-
-	let {criteria} = criteriaState;
-
-	if (criteriaState.identity !== identity) {
-		criteria = criteriaFromMetric(metric);
-
-		setCriteriaState({criteria, identity});
-	}
+	const [criteria, setCriteria] = useState(() => criteriaFromRule(metric));
 
 	const {error, loading, metrics} = useOverviewMetrics();
 
@@ -122,10 +107,11 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 				<ClayAlert
 					actions={
 						<ClayButton
+							disabled={!nameIsChecked}
 							displayType="warning"
 							onClick={() =>
 								onChange(
-									saveAsNewMetric(
+									copyMetric(
 										metric,
 										metrics.map(getOverviewMetricName)
 									)
@@ -229,10 +215,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 								'x-of-these-criteria-are-met'
 							)}
 							onChange={(nextCriteria) => {
-								setCriteriaState({
-									criteria: nextCriteria,
-									identity,
-								});
+								setCriteria(nextCriteria);
 
 								onChange(withCriteria(metric, nextCriteria));
 							}}

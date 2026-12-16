@@ -1,16 +1,15 @@
 import {
-	createMetricDraft,
-	criteriaFromMetric,
-	getMetricErrors,
+	copyMetric,
 	getOtherLifecycles,
 	isMetricComplete,
-	saveAsNewMetric,
 	withCriteria,
 } from '../metricForm';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
 } from 'lifecycle/utils/constants';
+import {createOverviewMetricDraft} from 'lifecycle/utils/overviewMetrics';
+import {criteriaFromRule} from 'lifecycle/utils/lifecyclePayload';
 import {MatchLogic} from 'lifecycle/utils/stageConfiguration';
 
 const completeCondition = {
@@ -24,49 +23,20 @@ const completeCondition = {
 
 const buildMetric = (overrides = {}) => ({
 	...withCriteria(
-		{...createMetricDraft(), description: 'Description', name: 'Metric'},
+		{
+			...createOverviewMetricDraft(),
+			description: 'Description',
+			name: 'Metric',
+		},
 		{conditions: [completeCondition], matchLogic: MatchLogic.All}
 	),
 	...overrides,
 });
 
 describe('metricForm', () => {
-	describe('getMetricErrors', () => {
-		it('reports every missing required field of a new draft', () => {
-			expect(getMetricErrors(createMetricDraft())).toEqual({
-				criteria: true,
-				description: true,
-				name: true,
-			});
-		});
-
-		it('reports nothing for a complete metric', () => {
-			expect(getMetricErrors(buildMetric())).toEqual({});
-		});
-
-		it('treats blank text as missing', () => {
-			expect(
-				getMetricErrors(buildMetric({description: '  ', name: ' '}))
-			).toEqual({description: true, name: true});
-		});
-
-		it('reports a half-filled criterion', () => {
-			expect(
-				getMetricErrors(
-					withCriteria(buildMetric(), {
-						conditions: [
-							{...completeCondition, conditionValue: null},
-						],
-						matchLogic: MatchLogic.All,
-					})
-				)
-			).toEqual({criteria: true});
-		});
-	});
-
 	describe('isMetricComplete', () => {
 		it('is incomplete for a new draft', () => {
-			expect(isMetricComplete(createMetricDraft())).toBe(false);
+			expect(isMetricComplete(createOverviewMetricDraft())).toBe(false);
 		});
 
 		it('requires name, description and one complete criterion', () => {
@@ -132,34 +102,28 @@ describe('metricForm', () => {
 		});
 	});
 
-	describe('withCriteria and criteriaFromMetric', () => {
+	describe('withCriteria', () => {
 		it('round-trips the criteria through the filter metadata', () => {
-			const metric = withCriteria(createMetricDraft(), {
+			const metric = withCriteria(createOverviewMetricDraft(), {
 				conditions: [completeCondition],
 				matchLogic: MatchLogic.Any,
 			});
 
 			expect(metric.filterString).toBeTruthy();
 
-			const criteria = criteriaFromMetric(metric);
+			const criteria = criteriaFromRule(metric);
 
 			expect(criteria.matchLogic).toBe(MatchLogic.Any);
 			expect(criteria.conditions[0]).toEqual(
 				expect.objectContaining({conditionValue: 'Acme', field: 'name'})
 			);
 		});
-
-		it('keeps one empty criterion when the metric has none', () => {
-			expect(
-				criteriaFromMetric(createMetricDraft()).conditions
-			).toHaveLength(1);
-		});
 	});
 
-	describe('saveAsNewMetric', () => {
+	describe('copyMetric', () => {
 		it('detaches the metric and suffixes the name', () => {
-			const result = saveAsNewMetric({
-				...createMetricDraft(),
+			const result = copyMetric({
+				...createOverviewMetricDraft(),
 				id: 'custom-1',
 				lifecycles: [
 					{externalReferenceCode: 'a-erc', id: 'a', name: 'A'},
@@ -173,8 +137,8 @@ describe('metricForm', () => {
 		});
 
 		it('picks the lowest copy number that is still free', () => {
-			const result = saveAsNewMetric(
-				{...createMetricDraft(), name: 'Enterprise'},
+			const result = copyMetric(
+				{...createOverviewMetricDraft(), name: 'Enterprise'},
 				['Enterprise', 'enterprise (1)', 'Enterprise (3)']
 			);
 
@@ -182,8 +146,8 @@ describe('metricForm', () => {
 		});
 
 		it('keeps the name within the limit', () => {
-			const result = saveAsNewMetric({
-				...createMetricDraft(),
+			const result = copyMetric({
+				...createOverviewMetricDraft(),
 				name: 'a'.repeat(LIFECYCLE_METRIC_NAME_MAX_LENGTH),
 			});
 
@@ -192,8 +156,8 @@ describe('metricForm', () => {
 		});
 
 		it('leaves no space before the suffix when the cut lands on one', () => {
-			const result = saveAsNewMetric({
-				...createMetricDraft(),
+			const result = copyMetric({
+				...createOverviewMetricDraft(),
 				name: `${'a'.repeat(45)} ${'b'.repeat(4)}`,
 			});
 
@@ -202,7 +166,7 @@ describe('metricForm', () => {
 
 		it('keeps an empty name empty', () => {
 			expect(
-				saveAsNewMetric({...createMetricDraft(), name: '  '}).name
+				copyMetric({...createOverviewMetricDraft(), name: '  '}).name
 			).toBe('');
 		});
 	});
@@ -212,7 +176,7 @@ describe('metricForm', () => {
 			expect(
 				getOtherLifecycles(
 					{
-						...createMetricDraft(),
+						...createOverviewMetricDraft(),
 						lifecycles: [
 							{
 								externalReferenceCode: 'a-erc',
@@ -232,7 +196,9 @@ describe('metricForm', () => {
 		});
 
 		it('returns nothing for a metric without lifecycles', () => {
-			expect(getOtherLifecycles(createMetricDraft(), 'a')).toEqual([]);
+			expect(
+				getOtherLifecycles(createOverviewMetricDraft(), 'a')
+			).toEqual([]);
 		});
 	});
 });

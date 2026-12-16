@@ -326,7 +326,8 @@ export const getDuplicateLifecycleSearchName = (name: string) =>
 
 export const buildDuplicateLifecycleName = (
 	name: string,
-	existingNames: string[] = []
+	existingNames: string[] = [],
+	maxLength = LIFECYCLE_NAME_MAX_LENGTH
 ) => {
 	const baseName = getDuplicateLifecycleBaseName(name);
 
@@ -337,7 +338,7 @@ export const buildDuplicateLifecycleName = (
 
 		const duplicateName = `${truncateName(
 			baseName,
-			LIFECYCLE_NAME_MAX_LENGTH - suffix.length
+			maxLength - suffix.length
 		).trimEnd()}${suffix}`;
 
 		if (!usedNames.has(normalizeName(duplicateName))) {

@@ -8,7 +8,8 @@ import {
 	toNameError,
 	updateOverviewMetric,
 } from 'shared/api/overview-metrics';
-import {criteriaFromMetric, MetricFormValue} from './metricForm';
+import {criteriaFromRule} from './lifecyclePayload';
+import {MetricFormValue} from './metricForm';
 import {uniqBy, uniqueId} from 'lodash';
 import {DEFAULT_OVERVIEW_METRIC_KEYS} from './constants';
 import {getOverviewMetricName} from './lifecycleLabels';
@@ -83,7 +84,7 @@ export const getOverviewMetricErrors = (
 	isOverviewMetricDefinition(metric)
 		? {criteria: false, description: false, name: false}
 		: {
-				criteria: !isStageConfigured(criteriaFromMetric(metric)),
+				criteria: !isStageConfigured(criteriaFromRule(metric)),
 				description: !metric.description.trim(),
 				name: !metric.name.trim(),
 			};
