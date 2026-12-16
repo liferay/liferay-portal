@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, screen, waitFor} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -21,6 +21,19 @@ const DEFAULT_PROPS = {
 	categoryImageUrl: '/images/test-icon.svg',
 	label: 'Control Panel',
 	onOpenChange: () => {},
+};
+
+const PERSONAL_MENU = {
+	color: 3,
+	isImpersonated: false,
+	itemsURL: '/items-url',
+	notificationsCount: 0,
+	showColorSchemeButton: false,
+	userName: 'Test Test',
+};
+
+const fetchMock = fetch as unknown as {
+	mockResponseOnce: (body: string) => void;
 };
 
 function renderWithToggler(
@@ -70,6 +83,36 @@ describe('UnifiedSidebar', () => {
 		render(<UnifiedSidebar {...DEFAULT_PROPS} testId="my-sidebar" />);
 
 		expect(screen.getByTestId('my-sidebar')).toBeInTheDocument();
+	});
+
+	it('renders the personal menu in the footer and closes it with the sidebar', async () => {
+		fetchMock.mockResponseOnce(JSON.stringify([]));
+
+		const {rerender} = render(
+			<UnifiedSidebar
+				{...DEFAULT_PROPS}
+				open
+				personalMenu={PERSONAL_MENU}
+			/>
+		);
+
+		const trigger = screen.getByRole('button', {name: /x-user-profile/});
+
+		expect(trigger.closest('.sidebar-footer')).toBeInTheDocument();
+
+		await userEvent.click(trigger);
+
+		expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+		rerender(
+			<UnifiedSidebar
+				{...DEFAULT_PROPS}
+				open={false}
+				personalMenu={PERSONAL_MENU}
+			/>
+		);
+
+		expect(trigger).toHaveAttribute('aria-expanded', 'false');
 	});
 
 	describe('when the pointer is over the toggle', () => {
@@ -149,6 +192,42 @@ describe('UnifiedSidebar', () => {
 			);
 
 			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+
+		it('keeps the peek while the pointer is in the open personal menu', async () => {
+			fetchMock.mockResponseOnce(
+				JSON.stringify([{href: '/my-profile', label: 'My Profile'}])
+			);
+
+			renderWithToggler({personalMenu: PERSONAL_MENU});
+
+			const panel = screen.getByTestId('unified-sidebar');
+
+			await userEvent.hover(screen.getByLabelText('pin-menu'));
+			await userEvent.click(
+				screen.getByRole('button', {name: /x-user-profile/})
+			);
+
+			const menuItem = await screen.findByRole('menuitem', {
+				name: 'My Profile',
+			});
+
+			expect(panel).not.toContainElement(menuItem);
+
+			await userEvent.hover(menuItem);
+
+			// The peek ends 250 ms after the pointer leaves its area.
+
+			await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+
+			expect(panel).toHaveClass('c-slideout-show');
+
+			await userEvent.keyboard('{Escape}');
+			await userEvent.hover(document.body);
+
+			await waitFor(() =>
+				expect(panel).not.toHaveClass('c-slideout-show')
+			);
 		});
 	});
 
