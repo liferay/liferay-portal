@@ -90,6 +90,10 @@ public class DataSource {
 		return _state;
 	}
 
+	public String getStateMessage() {
+		return _stateMessage;
+	}
+
 	public String getStatus() {
 		return _status;
 	}
@@ -180,6 +184,10 @@ public class DataSource {
 		_state = state;
 	}
 
+	public void setStateMessage(String stateMessage) {
+		_stateMessage = stateMessage;
+	}
+
 	public void setStatus(String status) {
 		_status = status;
 	}
@@ -268,6 +276,7 @@ public class DataSource {
 	private Provider _provider;
 	private Details _sitesSyncDetails;
 	private String _state;
+	private String _stateMessage;
 	private String _status;
 	private Event _subjectOf;
 	private String _url;
