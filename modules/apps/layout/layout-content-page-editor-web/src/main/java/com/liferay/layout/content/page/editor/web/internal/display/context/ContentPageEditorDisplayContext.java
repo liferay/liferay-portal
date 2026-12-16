@@ -1359,7 +1359,7 @@ public class ContentPageEditorDisplayContext {
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
 		else if (FeatureFlagManagerUtil.isEnabled(
-					themeDisplay.getCompanyId(), "LPD-85746")) {
+					themeDisplay.getCompanyId(), "LPD-86903")) {
 
 			segmentsEntries = _segmentsEntryService.getSegmentsEntries(
 				stagingGroupHelper.getStagedPortletGroupId(
