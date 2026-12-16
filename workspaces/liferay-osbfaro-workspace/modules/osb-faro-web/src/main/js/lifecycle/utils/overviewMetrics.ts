@@ -58,21 +58,24 @@ export const createOverviewMetricDraft = (): MetricFormValue => ({
 	name: '',
 });
 
-export const toOverviewMetricDraft = ({
-	description,
-	filterMetadata,
-	filterString,
-	id,
-	lifecycles,
-	name,
-}: OverviewMetricSlot): MetricFormValue => ({
-	description,
-	filterMetadata,
-	filterString,
-	id,
-	lifecycles,
-	name,
-});
+export const toOverviewMetricDraft = (
+	metric: OverviewMetricSlot
+): MetricFormValue => {
+	const {description, filterMetadata, filterString, id, lifecycles, name} =
+		metric;
+
+	return {
+		description,
+		draftKey: isOverviewMetricDefinition(metric)
+			? undefined
+			: metric.draftKey,
+		filterMetadata,
+		filterString,
+		id,
+		lifecycles,
+		name,
+	};
+};
 
 export const getOverviewMetricErrors = (
 	metric: OverviewMetricSlot
