@@ -122,19 +122,19 @@ The add call never moves past an earlier add call for the same data, such as
 after that add call:
 
 ```java
-mockHttpServletRequest.addParameter("name", "value1");
-
 mockHttpServletRequest.addParameter("name", "value2");
+
+mockHttpServletRequest.addParameter("name", "value1");
 mockHttpServletRequest.setMethod("GET");
 
-assertEquals("value1", mockHttpServletRequest.getParameter("name"));
+assertEquals("value2", mockHttpServletRequest.getParameter("name"));
 ```
 
-Instead of moving it past the earlier add call, which changes the first value:
+Instead of moving it past the earlier add call, which breaks the assertion:
 
 ```java
-mockHttpServletRequest.addParameter("name", "value2");
 mockHttpServletRequest.addParameter("name", "value1");
+mockHttpServletRequest.addParameter("name", "value2");
 mockHttpServletRequest.setMethod("GET");
 
 assertEquals("value2", mockHttpServletRequest.getParameter("name"));
