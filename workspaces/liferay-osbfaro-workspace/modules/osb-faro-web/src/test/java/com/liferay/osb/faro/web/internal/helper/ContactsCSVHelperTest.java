@@ -36,15 +36,15 @@ public class ContactsCSVHelperTest {
 	@Before
 	public void setUp() throws Exception {
 		Mockito.when(
-			_dlFileVersion.getRepositoryId()
-		).thenReturn(
-			_REPOSITORY_ID
-		);
-
-		Mockito.when(
 			_dlFileVersionLocalService.getDLFileVersion(_FILE_VERSION_ID)
 		).thenReturn(
 			_dlFileVersion
+		);
+
+		Mockito.when(
+			_dlFileVersion.getRepositoryId()
+		).thenReturn(
+			_REPOSITORY_ID
 		);
 
 		ReflectionTestUtils.setField(
