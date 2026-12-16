@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.portlet.url.builder.ResourceURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 
-import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,7 +70,7 @@ public class ViewListTypeDefinitionsDisplayContext {
 		return Arrays.asList(
 			new FDSActionDropdownItem(
 				PortletURLBuilder.create(
-					getPortletURL()
+					_getPortletURL()
 				).setMVCRenderCommandName(
 					"/list_type_definitions/edit_list_type_definition"
 				).setParameter(
@@ -107,7 +106,7 @@ public class ViewListTypeDefinitionsDisplayContext {
 				"get", "permissions", "modal-permissions"));
 	}
 
-	public PortletURL getPortletURL() throws PortletException {
+	private PortletURL _getPortletURL() throws Exception {
 		return PortletURLUtil.clone(
 			PortletURLUtil.getCurrent(
 				_objectRequestHelper.getLiferayPortletRequest(),
