@@ -1,0 +1,3 @@
+{{- if .Values.dxpOperator.enabled -}}
+{{- include "liferay-platform.operatorApplication" (dict "context" . "key" "dxpOperator" "values" .Values.dxpOperator.values) }}
+{{- end -}}

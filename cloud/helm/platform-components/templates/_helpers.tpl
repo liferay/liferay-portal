@@ -75,6 +75,53 @@ liferay.com/project: liferay-cloud-native
 {{- with $peers }}{{ toYaml . }}{{ end -}}
 {{- end -}}
 
+{{- define "liferay-platform.operatorApplication" -}}
+{{- $config := index .context.Values .key -}}
+{{- $operator := index (include "liferay-platform.operators" .context | fromYaml) .key -}}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-wave: "-100"
+    finalizers:
+        -   resources-finalizer.argocd.argoproj.io
+    labels:
+        {{- include "liferay-platform.labels" .context | nindent 8 }}
+        app.kubernetes.io/name: {{ $operator.name }}
+    name: {{ $operator.name }}
+    namespace: {{ .context.Release.Namespace }}
+spec:
+    destination:
+        namespace: {{ $config.namespace }}
+        server: https://kubernetes.default.svc
+    project: liferay-operator
+    source:
+        {{- include "liferay-platform.chartSource" (dict "chart" $operator.chart "repoURL" $config.repoURL "targetRevision" $config.targetRevision) | nindent 8 }}
+        {{- with .values }}
+        helm:
+            valuesObject:
+                {{- toYaml . | nindent 16 }}
+        {{- end }}
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        {{- with $operator.namespaceLabels }}
+        managedNamespaceMetadata:
+            labels:
+                {{- toYaml . | nindent 16 }}
+        {{- end }}
+        retry:
+            backoff:
+                duration: 30s
+                factor: 2
+                maxDuration: 10m
+            limit: 10
+        syncOptions:
+            -   CreateNamespace=true
+            -   ServerSideApply=true
+{{- end -}}
+
 {{- define "liferay-platform.operators" -}}
 ackPrometheusService:
     name: ack-prometheusservice

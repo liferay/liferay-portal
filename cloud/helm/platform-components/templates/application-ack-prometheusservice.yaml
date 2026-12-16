@@ -1,0 +1,3 @@
+{{- if .Values.ackPrometheusService.enabled -}}
+{{- include "liferay-platform.operatorApplication" (dict "context" . "key" "ackPrometheusService" "values" .Values.ackPrometheusService.values) }}
+{{- end -}}

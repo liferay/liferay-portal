@@ -1,0 +1,41 @@
+release:
+    name: my-release
+    namespace: argocd-system
+set:
+    gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
+suite: ACK Prometheus Service Application
+templates:
+    -   templates/application-ack-prometheusservice.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+                    value: "-100"
+            -   equal:
+                    path: spec.destination.namespace
+                    value: ack-system
+            -   equal:
+                    path: spec.project
+                    value: liferay-operator
+            -   notExists:
+                    path: spec.source.chart
+            -   equal:
+                    path: spec.source.helm.valuesObject.aws.region
+                    value: us-west-2
+            -   equal:
+                    path: spec.source.path
+                    value: .
+            -   equal:
+                    path: spec.source.repoURL
+                    value: oci://public.ecr.aws/aws-controllers-k8s/prometheusservice-chart
+        it: Renders the ACK Prometheus service controller when it is enabled
+        set:
+            ackPrometheusService:
+                enabled: true
+                values:
+                    aws:
+                        region: us-west-2

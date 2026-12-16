@@ -1,0 +1,27 @@
+release:
+    name: my-release
+    namespace: argocd-system
+set:
+    gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
+suite: Argo Workflows Application
+templates:
+    -   templates/application-argo-workflows.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: spec.project
+                    value: liferay-operator
+            -   equal:
+                    path: spec.source.helm.valuesObject.controller.resources.requests.cpu
+                    value: 15m
+            -   equal:
+                    path: spec.source.helm.valuesObject.controller.workflowDefaults.spec.securityContext.runAsUser
+                    value: 8737
+            -   equal:
+                    path: spec.source.helm.valuesObject.executor.image.nonroot
+                    value: true
+        it: Renders Argo Workflows by default

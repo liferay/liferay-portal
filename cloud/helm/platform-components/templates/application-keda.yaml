@@ -1,0 +1,3 @@
+{{- if .Values.keda.enabled -}}
+{{- include "liferay-platform.operatorApplication" (dict "context" . "key" "keda" "values" .Values.keda.values) }}
+{{- end -}}

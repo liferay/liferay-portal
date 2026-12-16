@@ -1,0 +1,27 @@
+release:
+    name: my-release
+    namespace: argocd-system
+set:
+    gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
+suite: ECK Operator Application
+templates:
+    -   templates/application-eck-operator.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: spec.destination.namespace
+                    value: elastic-system
+            -   equal:
+                    path: spec.project
+                    value: liferay-operator
+            -   equal:
+                    path: spec.source.helm.valuesObject.installCRDs
+                    value: true
+            -   equal:
+                    path: spec.syncPolicy.managedNamespaceMetadata.labels["pod-security.kubernetes.io/enforce"]
+                    value: restricted
+        it: Renders the ECK operator by default

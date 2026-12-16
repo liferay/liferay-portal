@@ -9,7 +9,7 @@ set:
                     cidr: 10.0.0.0/16
 suite: Values Schema
 templates:
-    -   templates/operator-applications.yaml
+    -   templates/application-argo-workflows.yaml
 tests:
     -   asserts:
             -   notFailedTemplate: {}

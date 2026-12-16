@@ -1,0 +1,44 @@
+release:
+    name: my-release
+    namespace: argocd-system
+set:
+    gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
+suite: Crossplane Application
+templates:
+    -   templates/application-crossplane.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: metadata.labels["app.kubernetes.io/name"]
+                    value: crossplane
+            -   notExists:
+                    path: metadata.labels["app.kubernetes.io/part-of"]
+            -   equal:
+                    path: metadata.labels["liferay.com/project"]
+                    value: liferay-cloud-native
+            -   equal:
+                    path: spec.project
+                    value: liferay-operator
+            -   equal:
+                    path: spec.source.chart
+                    value: crossplane
+            -   equal:
+                    path: spec.source.helm.valuesObject.resourcesCrossplane.limits.memory
+                    value: 2Gi
+            -   equal:
+                    path: spec.source.helm.valuesObject.securityContextCrossplane.readOnlyRootFilesystem
+                    value: true
+            -   equal:
+                    path: spec.source.repoURL
+                    value: https://charts.crossplane.io/stable
+            -   equal:
+                    path: spec.source.targetRevision
+                    value: 2.4.3
+            -   equal:
+                    path: spec.syncPolicy.managedNamespaceMetadata.labels["pod-security.kubernetes.io/enforce"]
+                    value: restricted
+        it: Renders Crossplane by default

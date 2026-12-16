@@ -1,0 +1,3 @@
+{{- if .Values.eckOperator.enabled -}}
+{{- include "liferay-platform.operatorApplication" (dict "context" . "key" "eckOperator" "values" .Values.eckOperator.values) }}
+{{- end -}}
