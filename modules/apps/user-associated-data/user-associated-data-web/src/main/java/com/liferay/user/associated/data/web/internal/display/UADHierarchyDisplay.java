@@ -11,15 +11,18 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.associated.data.display.UADDisplay;
 import com.liferay.user.associated.data.display.UADHierarchyDeclaration;
 import com.liferay.user.associated.data.web.internal.registry.UADRegistry;
+import com.liferay.user.associated.data.web.internal.util.UADEntityUtil;
 import com.liferay.user.associated.data.web.internal.util.UADLanguageUtil;
 
 import jakarta.portlet.ActionRequest;
@@ -109,10 +112,14 @@ public class UADHierarchyDisplay {
 
 		List<KeyValuePair> parentBreadcrumbs = new ArrayList<>();
 
-		String primaryKey = ParamUtil.getString(
-			httpServletRequest, "parentContainerId");
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
-		Object container = uadDisplay.get(primaryKey);
+		Object container = UADEntityUtil.getEntity(
+			themeDisplay.getCompanyId(),
+			ParamUtil.getString(httpServletRequest, "parentContainerId"),
+			uadDisplay);
 
 		String parentContainerTypeKey = uadDisplay.getParentContainerTypeKey();
 		String parentContainerId = String.valueOf(
@@ -294,10 +301,13 @@ public class UADHierarchyDisplay {
 		UADDisplay<Object> uadDisplay =
 			(UADDisplay<Object>)_uadRegistry.getUADDisplay(className);
 
-		String primaryKey = ParamUtil.getString(
-			actionRequest, "parentContainerId");
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
-		Object container = uadDisplay.get(primaryKey);
+		Object container = UADEntityUtil.getEntity(
+			themeDisplay.getCompanyId(),
+			ParamUtil.getString(actionRequest, "parentContainerId"),
+			uadDisplay);
 
 		String parentContainerId = String.valueOf(
 			uadDisplay.getParentContainerId(container));
@@ -379,6 +389,27 @@ public class UADHierarchyDisplay {
 		).setParameter(
 			"scope", ParamUtil.getString(liferayPortletRequest, "scope")
 		).buildString();
+	}
+
+	public boolean hasContainerItems(
+		Serializable parentContainerId, String parentContainerTypeKey,
+		long userId) {
+
+		if (!ArrayUtil.contains(_containerTypeKeys, parentContainerTypeKey)) {
+			return false;
+		}
+
+		for (UADDisplay<?> containerItemUADDisplay : _uadDisplays) {
+			List<Serializable> containerItemPKs = _getContainerItemPKs(
+				parentContainerTypeKey, parentContainerId,
+				containerItemUADDisplay.getTypeKey(), userId);
+
+			if (!containerItemPKs.isEmpty()) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	public <T> boolean isInTrash(T object)

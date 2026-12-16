@@ -115,6 +115,19 @@ public abstract class BaseModelUADDisplay<T extends BaseModel>
 	}
 
 	@Override
+	public boolean isUserOwned(T baseModel, long userId) {
+		Map<String, Object> modelAttributes = baseModel.getModelAttributes();
+
+		for (String userIdFieldName : doGetUserIdFieldNames()) {
+			if (Objects.equals(modelAttributes.get(userIdFieldName), userId)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	@Override
 	public List<T> search(
 		long userId, long[] groupIds, String keywords, String orderByField,
 		String orderByType, int start, int end) {

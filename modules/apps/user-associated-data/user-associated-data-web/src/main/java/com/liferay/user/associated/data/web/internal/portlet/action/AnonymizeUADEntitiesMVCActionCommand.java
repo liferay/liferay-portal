@@ -7,12 +7,15 @@ package com.liferay.user.associated.data.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
 import com.liferay.user.associated.data.anonymizer.UADAnonymousUserProvider;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
 import com.liferay.user.associated.data.display.UADDisplay;
 import com.liferay.user.associated.data.web.internal.display.UADHierarchyDisplay;
+import com.liferay.user.associated.data.web.internal.util.UADEntityUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -48,11 +51,12 @@ public class AnonymizeUADEntitiesMVCActionCommand
 		User anonymousUser = _uadAnonymousUserProvider.getAnonymousUser(
 			selectedUser.getCompanyId());
 
-		String applicationKey = ParamUtil.getString(
-			actionRequest, "applicationKey");
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		UADHierarchyDisplay uadHierarchyDisplay =
-			uadRegistry.getUADHierarchyDisplay(applicationKey);
+			uadRegistry.getUADHierarchyDisplay(
+				ParamUtil.getString(actionRequest, "applicationKey"));
 
 		for (String entityType : getEntityTypes(actionRequest)) {
 			String[] primaryKeys = getPrimaryKeys(actionRequest, entityType);
@@ -65,8 +69,9 @@ public class AnonymizeUADEntitiesMVCActionCommand
 
 			for (String primaryKey : primaryKeys) {
 				_anonymize(
-					anonymousUser, entityUADAnonymizer, entityUADDisplay,
-					primaryKey, selectedUser.getUserId(), uadHierarchyDisplay);
+					anonymousUser, themeDisplay.getCompanyId(),
+					entityUADAnonymizer, entityUADDisplay, primaryKey,
+					selectedUser.getUserId(), uadHierarchyDisplay);
 			}
 		}
 
@@ -74,14 +79,16 @@ public class AnonymizeUADEntitiesMVCActionCommand
 	}
 
 	private void _anonymize(
-			User anonymousUser, UADAnonymizer<Object> entityUADAnonymizer,
+			User anonymousUser, long companyId,
+			UADAnonymizer<Object> entityUADAnonymizer,
 			UADDisplay<Object> entityUADDisplay, String primaryKey,
 			long selectedUserId, UADHierarchyDisplay uadHierarchyDisplay)
 		throws Exception {
 
-		Object entity = entityUADDisplay.get(primaryKey);
-
 		if (uadHierarchyDisplay != null) {
+			Object entity = UADEntityUtil.getEntity(
+				companyId, primaryKey, entityUADDisplay);
+
 			if (uadHierarchyDisplay.isUserOwned(entity, selectedUserId)) {
 				entityUADAnonymizer.autoAnonymize(
 					entity, selectedUserId, anonymousUser);
@@ -116,7 +123,10 @@ public class AnonymizeUADEntitiesMVCActionCommand
 		}
 		else {
 			entityUADAnonymizer.autoAnonymize(
-				entity, selectedUserId, anonymousUser);
+				UADEntityUtil.getEntity(
+					companyId, primaryKey, selectedUserId, entityUADDisplay,
+					null),
+				selectedUserId, anonymousUser);
 		}
 	}
 

@@ -7,13 +7,16 @@ package com.liferay.user.associated.data.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
 import com.liferay.user.associated.data.display.UADDisplay;
 import com.liferay.user.associated.data.web.internal.display.UADHierarchyDisplay;
+import com.liferay.user.associated.data.web.internal.util.UADEntityUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -43,13 +46,15 @@ public class DeleteUADEntitiesMVCActionCommand extends BaseUADMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		String applicationKey = ParamUtil.getString(
-			actionRequest, "applicationKey");
 		String parentContainerTypeKey = ParamUtil.getString(
 			actionRequest, "parentContainerTypeKey");
+		long selectedUserId = getSelectedUserId(actionRequest);
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		UADHierarchyDisplay uadHierarchyDisplay =
-			uadRegistry.getUADHierarchyDisplay(applicationKey);
+			uadRegistry.getUADHierarchyDisplay(
+				ParamUtil.getString(actionRequest, "applicationKey"));
 
 		String redirect = null;
 
@@ -72,9 +77,9 @@ public class DeleteUADEntitiesMVCActionCommand extends BaseUADMVCActionCommand {
 
 			for (String primaryKey : primaryKeys) {
 				_delete(
-					actionRequest, actionResponse, entityUADAnonymizer,
-					entityUADDisplay, primaryKey,
-					getSelectedUserId(actionRequest), uadHierarchyDisplay);
+					actionRequest, actionResponse, themeDisplay.getCompanyId(),
+					entityUADAnonymizer, entityUADDisplay, primaryKey,
+					selectedUserId, uadHierarchyDisplay);
 			}
 		}
 
@@ -106,14 +111,15 @@ public class DeleteUADEntitiesMVCActionCommand extends BaseUADMVCActionCommand {
 
 	private void _delete(
 			ActionRequest actionRequest, ActionResponse actionResponse,
-			UADAnonymizer<Object> entityUADAnonymizer,
+			long companyId, UADAnonymizer<Object> entityUADAnonymizer,
 			UADDisplay<?> entityUADDisplay, String primaryKey,
 			long selectedUserId, UADHierarchyDisplay uadHierarchyDisplay)
 		throws Exception {
 
-		Object entity = entityUADDisplay.get(primaryKey);
-
 		if (uadHierarchyDisplay != null) {
+			Object entity = UADEntityUtil.getEntity(
+				companyId, primaryKey, entityUADDisplay);
+
 			if (uadHierarchyDisplay.isUserOwned(entity, selectedUserId)) {
 				try {
 					entityUADAnonymizer.delete(entity);
@@ -163,7 +169,10 @@ public class DeleteUADEntitiesMVCActionCommand extends BaseUADMVCActionCommand {
 			}
 		}
 		else {
-			entityUADAnonymizer.delete(entity);
+			entityUADAnonymizer.delete(
+				UADEntityUtil.getEntity(
+					companyId, primaryKey, selectedUserId, entityUADDisplay,
+					null));
 		}
 	}
 

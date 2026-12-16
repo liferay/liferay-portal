@@ -7,9 +7,13 @@ package com.liferay.user.associated.data.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.user.associated.data.anonymizer.UADAnonymousUserProvider;
 import com.liferay.user.associated.data.constants.UserAssociatedDataPortletKeys;
 import com.liferay.user.associated.data.display.UADDisplay;
 import com.liferay.user.associated.data.web.internal.constants.UADWebKeys;
@@ -17,6 +21,8 @@ import com.liferay.user.associated.data.web.internal.display.UADEntity;
 import com.liferay.user.associated.data.web.internal.display.UADHierarchyDisplay;
 import com.liferay.user.associated.data.web.internal.display.UADInfoPanelDisplay;
 import com.liferay.user.associated.data.web.internal.registry.UADRegistry;
+import com.liferay.user.associated.data.web.internal.util.SelectedUserUtil;
+import com.liferay.user.associated.data.web.internal.util.UADEntityUtil;
 
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
@@ -47,6 +53,15 @@ public class InfoPanelMVCResourceCommand extends BaseMVCResourceCommand {
 
 		UADInfoPanelDisplay uadInfoPanelDisplay = new UADInfoPanelDisplay();
 
+		long selectedUserId = SelectedUserUtil.getSelectedUserId(
+			_portal, resourceRequest, _uadAnonymousUserProvider);
+		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		UADHierarchyDisplay uadHierarchyDisplay =
+			_uadRegistry.getUADHierarchyDisplay(
+				ParamUtil.getString(resourceRequest, "applicationKey"));
+
 		List<String> entityTypes = new ArrayList<>();
 
 		Map<String, String[]> parameterMap = resourceRequest.getParameterMap();
@@ -73,7 +88,9 @@ public class InfoPanelMVCResourceCommand extends BaseMVCResourceCommand {
 				resourceRequest, "rowIds" + entityType);
 
 			for (String rowId : rowIds) {
-				Object entity = uadDisplay.get(rowId);
+				Object entity = UADEntityUtil.getEntity(
+					themeDisplay.getCompanyId(), rowId, selectedUserId,
+					uadDisplay, uadHierarchyDisplay);
 
 				UADEntity<Object> uadEntity = new UADEntity(
 					entity, uadDisplay.getPrimaryKey(entity), null, false,
@@ -100,12 +117,6 @@ public class InfoPanelMVCResourceCommand extends BaseMVCResourceCommand {
 			}
 
 			if (Validator.isNull(uadRegistryKey)) {
-				String applicationKey = ParamUtil.getString(
-					resourceRequest, "applicationKey");
-
-				UADHierarchyDisplay uadHierarchyDisplay =
-					_uadRegistry.getUADHierarchyDisplay(applicationKey);
-
 				if (uadHierarchyDisplay != null) {
 					uadRegistryKey =
 						uadHierarchyDisplay.getFirstContainerTypeKey();
@@ -131,6 +142,12 @@ public class InfoPanelMVCResourceCommand extends BaseMVCResourceCommand {
 
 		include(resourceRequest, resourceResponse, "/info_panel.jsp");
 	}
+
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UADAnonymousUserProvider _uadAnonymousUserProvider;
 
 	@Reference
 	private UADRegistry _uadRegistry;
