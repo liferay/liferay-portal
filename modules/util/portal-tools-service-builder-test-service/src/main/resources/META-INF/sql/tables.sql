@@ -363,6 +363,12 @@ create table RenameFinderColumnEntry (
 	columnToRename VARCHAR(75) null
 );
 
+create table ToStringMaskedEntry (
+	toStringMaskedEntryId LONG not null primary key,
+	toStringMaskedColumn VARCHAR(75) null,
+	toStringUnmaskedColumn VARCHAR(75) null
+);
+
 create table UADPartialEntry (
 	uadPartialEntryId LONG not null primary key,
 	userId LONG,
