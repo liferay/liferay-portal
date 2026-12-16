@@ -79,7 +79,8 @@ public class CommerceWishListHttpHelperImpl
 				_portal.getCompanyId(httpServletRequest));
 		}
 
-		String cookieName = _getCookieName(groupId);
+		String cookieName =
+			CommerceWishList.class.getName() + StringPool.POUND + groupId;
 
 		String guestUuid = CookiesManagerUtil.getCookieValue(
 			cookieName, httpServletRequest);
@@ -130,10 +131,6 @@ public class CommerceWishListHttpHelperImpl
 
 		return _commerceWishListItemService.getCommerceWishListItemsCount(
 			commerceWishList.getCommerceWishListId());
-	}
-
-	private String _getCookieName(long groupId) {
-		return CommerceWishList.class.getName() + StringPool.POUND + groupId;
 	}
 
 	@Reference

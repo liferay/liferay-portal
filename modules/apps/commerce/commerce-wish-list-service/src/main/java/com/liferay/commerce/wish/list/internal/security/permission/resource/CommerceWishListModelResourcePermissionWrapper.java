@@ -8,7 +8,11 @@ package com.liferay.commerce.wish.list.internal.security.permission.resource;
 import com.liferay.commerce.wish.list.constants.CommerceWishListConstants;
 import com.liferay.commerce.wish.list.model.CommerceWishList;
 import com.liferay.commerce.wish.list.service.CommerceWishListLocalService;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
+import com.liferay.portal.kernel.security.auth.AccessControlContext;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.BaseModelResourcePermissionWrapper;
@@ -16,6 +20,12 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionFactory;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionLogic;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -66,17 +76,46 @@ public class CommerceWishListModelResourcePermissionWrapper
 				return true;
 			}
 
-			if (actionId.equals(ActionKeys.DELETE) &&
-				!permissionChecker.isSignedIn()) {
-
+			if (commerceWishList.getUserId() != permissionChecker.getUserId()) {
 				return false;
 			}
 
-			if (commerceWishList.getUserId() == permissionChecker.getUserId()) {
+			if (permissionChecker.isSignedIn()) {
 				return true;
 			}
 
-			return false;
+			if (actionId.equals(ActionKeys.DELETE)) {
+				return false;
+			}
+
+			HttpServletRequest httpServletRequest = null;
+
+			AccessControlContext accessControlContext =
+				AccessControlUtil.getAccessControlContext();
+
+			if (accessControlContext != null) {
+				httpServletRequest = accessControlContext.getRequest();
+			}
+
+			if (httpServletRequest == null) {
+				ServiceContext serviceContext =
+					ServiceContextThreadLocal.getServiceContext();
+
+				if (serviceContext != null) {
+					httpServletRequest = serviceContext.getRequest();
+				}
+			}
+
+			if (httpServletRequest == null) {
+				return false;
+			}
+
+			return Objects.equals(
+				commerceWishList.getUuid(),
+				CookiesManagerUtil.getCookieValue(
+					CommerceWishList.class.getName() + StringPool.POUND +
+						commerceWishList.getGroupId(),
+					httpServletRequest));
 		}
 
 	}
