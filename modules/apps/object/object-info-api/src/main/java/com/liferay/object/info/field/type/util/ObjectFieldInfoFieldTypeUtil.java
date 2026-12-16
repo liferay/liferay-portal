@@ -23,7 +23,6 @@ import com.liferay.info.field.type.RelationshipInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.model.ObjectField;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 
 /**
  * @author Eudaldo Alonso
@@ -73,9 +72,7 @@ public class ObjectFieldInfoFieldTypeUtil {
 			return EmailInfoFieldType.INSTANCE;
 		}
 		else if (objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_LOCATION) &&
-				 FeatureFlagManagerUtil.isEnabled(
-					 objectField.getCompanyId(), "LPD-70668")) {
+					ObjectFieldConstants.BUSINESS_TYPE_LOCATION)) {
 
 			return LocationInfoFieldType.INSTANCE;
 		}

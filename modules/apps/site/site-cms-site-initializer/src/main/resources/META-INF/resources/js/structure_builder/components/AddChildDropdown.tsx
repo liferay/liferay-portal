@@ -116,11 +116,7 @@ export default function AddChildDropdown({
 							},
 						]
 					: [],
-				FIELD_TYPES.filter(
-					(type) =>
-						type !== 'location' ||
-						Boolean(Liferay.FeatureFlags['LPD-70668'])
-				).map(
+				FIELD_TYPES.map(
 					(type): Item => ({
 						label: FIELD_TYPE_LABEL[type],
 						onClick: () => addField(type),

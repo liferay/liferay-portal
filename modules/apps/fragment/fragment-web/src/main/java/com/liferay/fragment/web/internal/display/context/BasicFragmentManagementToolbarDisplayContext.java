@@ -330,13 +330,6 @@ public class BasicFragmentManagementToolbarDisplayContext
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
 
 		for (InfoFieldType infoFieldType : _INFO_FIELD_TYPES) {
-			if ((infoFieldType == LocationInfoFieldType.INSTANCE) &&
-				!FeatureFlagManagerUtil.isEnabled(
-					themeDisplay.getCompanyId(), "LPD-70668")) {
-
-				continue;
-			}
-
 			jsonArray.put(
 				JSONUtil.put(
 					"key", infoFieldType.getName()

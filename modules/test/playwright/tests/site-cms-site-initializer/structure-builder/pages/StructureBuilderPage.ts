@@ -27,13 +27,11 @@ export const FIELD_TYPES = [
 	'Boolean',
 	'Upload',
 	'Phone Number',
+	'Location',
 	'Select Related Content',
 ] as const;
 
-// Location stays out of FIELD_TYPES while it is behind the LPD-70668 flag,
-// since the specs that loop over FIELD_TYPES do not turn the flag on.
-
-export type FieldType = (typeof FIELD_TYPES)[number] | 'Location';
+export type FieldType = (typeof FIELD_TYPES)[number];
 
 type Field = {label: string; nth?: number};
 

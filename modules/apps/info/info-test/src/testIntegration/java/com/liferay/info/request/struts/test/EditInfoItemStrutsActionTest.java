@@ -426,7 +426,6 @@ public class EditInfoItemStrutsActionTest {
 		_testAddInfoItemWithInvalidData(null, null, "-9007199254740992");
 	}
 
-	@FeatureFlag("LPD-70668")
 	@Test
 	public void testAddInfoItemLocation() throws Exception {
 		_objectDefinitionLocalService.deleteObjectDefinition(

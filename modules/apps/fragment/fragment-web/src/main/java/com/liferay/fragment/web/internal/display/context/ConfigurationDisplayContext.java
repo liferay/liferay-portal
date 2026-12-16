@@ -27,7 +27,6 @@ import com.liferay.info.field.type.PhoneNumberInfoFieldType;
 import com.liferay.info.field.type.RelationshipInfoFieldType;
 import com.liferay.info.field.type.SelectInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -89,13 +88,6 @@ public class ConfigurationDisplayContext {
 						themeDisplay.getLocale());
 
 				for (InfoFieldType infoFieldType : _INFO_FIELD_TYPES) {
-					if ((infoFieldType == LocationInfoFieldType.INSTANCE) &&
-						!FeatureFlagManagerUtil.isEnabled(
-							themeDisplay.getCompanyId(), "LPD-70668")) {
-
-						continue;
-					}
-
 					formTypes.add(
 						HashMapBuilder.put(
 							"fragmentName",

@@ -26,7 +26,6 @@ import getPageDefinition from '../main/utils/getPageDefinition';
 const test = mergeTests(
 	dataApiHelpersTest,
 	featureFlagsTest({
-		'LPD-70668': {enabled: true},
 		'LPS-178052': {enabled: true},
 	}),
 	isolatedSiteTest,

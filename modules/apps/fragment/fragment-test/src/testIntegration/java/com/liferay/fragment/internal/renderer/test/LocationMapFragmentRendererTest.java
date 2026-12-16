@@ -35,7 +35,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.struts.Definition;
 import com.liferay.portal.struts.TilesUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -62,7 +61,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 /**
  * @author Sandro Chinea
  */
-@FeatureFlag("LPD-70668")
 @RunWith(Arquillian.class)
 public class LocationMapFragmentRendererTest {
 
