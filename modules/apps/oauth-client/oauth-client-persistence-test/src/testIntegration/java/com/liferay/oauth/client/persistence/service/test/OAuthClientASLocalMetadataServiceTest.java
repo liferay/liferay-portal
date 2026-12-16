@@ -90,6 +90,12 @@ public class OAuthClientASLocalMetadataServiceTest {
 					_oAuthClientASLocalMetadataService.
 						getCompanyOAuthClientASLocalMetadata(
 							TestPropsValues.getCompanyId(), 0, 1));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() ->
+					_oAuthClientASLocalMetadataService.
+						getCompanyOAuthClientASLocalMetadatasCount(
+							TestPropsValues.getCompanyId()));
 
 			Assert.assertEquals(
 				Collections.singletonList(_oAuthClientASLocalMetadata),
@@ -101,6 +107,11 @@ public class OAuthClientASLocalMetadataServiceTest {
 				_oAuthClientASLocalMetadataService.
 					getCompanyOAuthClientASLocalMetadata(
 						_company.getCompanyId(), 0, 1));
+			Assert.assertEquals(
+				1,
+				_oAuthClientASLocalMetadataService.
+					getCompanyOAuthClientASLocalMetadatasCount(
+						_company.getCompanyId()));
 		}
 	}
 

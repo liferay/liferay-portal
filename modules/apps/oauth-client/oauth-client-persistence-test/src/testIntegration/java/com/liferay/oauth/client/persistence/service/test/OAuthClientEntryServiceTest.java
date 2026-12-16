@@ -111,6 +111,11 @@ public class OAuthClientEntryServiceTest {
 				PrincipalException.class,
 				() -> _oAuthClientEntryService.getCompanyOAuthClientEntries(
 					TestPropsValues.getCompanyId(), 0, 1));
+			Assert.assertThrows(
+				PrincipalException.class,
+				() ->
+					_oAuthClientEntryService.getCompanyOAuthClientEntriesCount(
+						TestPropsValues.getCompanyId()));
 
 			Assert.assertEquals(
 				Collections.singletonList(_oAuthClientEntry),
@@ -120,6 +125,10 @@ public class OAuthClientEntryServiceTest {
 				Collections.singletonList(_oAuthClientEntry),
 				_oAuthClientEntryService.getCompanyOAuthClientEntries(
 					_company.getCompanyId(), 0, 1));
+			Assert.assertEquals(
+				1,
+				_oAuthClientEntryService.getCompanyOAuthClientEntriesCount(
+					_company.getCompanyId()));
 		}
 	}
 
