@@ -5,6 +5,9 @@
 
 package com.liferay.journal.internal.change.tracking.spi.resolver;
 
+import com.liferay.change.tracking.constants.CTConstants;
+import com.liferay.change.tracking.model.CTEntry;
+import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.spi.resolver.ConstraintResolver;
 import com.liferay.change.tracking.spi.resolver.context.ConstraintResolverContext;
 import com.liferay.journal.model.JournalArticle;
@@ -17,6 +20,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.persistence.change.tracking.CTPersistence;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MathUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.language.LanguageResources;
 
@@ -86,7 +90,9 @@ public abstract class BaseJournalArticleVersionConstraintResolver
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 				ArticleVersionComparator.getInstance(false)),
 			article ->
-				article.getCtCollectionId() == ctArticle.getCtCollectionId());
+				(article.getCtCollectionId() ==
+					ctArticle.getCtCollectionId()) &&
+				_isAddition(article));
 
 		double currentVersion = MathUtil.format(
 			latestVersion + (0.1 * articles.size()), 1, 1);
@@ -106,7 +112,28 @@ public abstract class BaseJournalArticleVersionConstraintResolver
 	}
 
 	@Reference
+	protected CTEntryLocalService ctEntryLocalService;
+
+	@Reference
 	protected JournalArticleLocalService journalArticleLocalService;
+
+	@Reference
+	protected Portal portal;
+
+	private boolean _isAddition(JournalArticle journalArticle) {
+		CTEntry ctEntry = ctEntryLocalService.fetchCTEntry(
+			journalArticle.getCtCollectionId(),
+			portal.getClassNameId(JournalArticle.class),
+			journalArticle.getId());
+
+		if ((ctEntry != null) &&
+			(ctEntry.getChangeType() == CTConstants.CT_CHANGE_TYPE_ADDITION)) {
+
+			return true;
+		}
+
+		return false;
+	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseJournalArticleVersionConstraintResolver.class);
