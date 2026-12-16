@@ -83,7 +83,7 @@ public class ObjectEntryServiceTest {
 	public void testAddOrUpdateObjectEntry() throws Exception {
 		DepotEntry depotEntry1 = _addDepotEntry();
 
-		ObjectEntry objectEntry = _getObjectEntry(depotEntry1);
+		ObjectEntry objectEntry = _fetchObjectEntry(depotEntry1);
 
 		_setUser(_addUser(depotEntry1));
 
@@ -116,7 +116,7 @@ public class ObjectEntryServiceTest {
 	public void testPartialUpdateObjectEntry() throws Exception {
 		DepotEntry depotEntry1 = _addDepotEntry();
 
-		ObjectEntry objectEntry = _getObjectEntry(depotEntry1);
+		ObjectEntry objectEntry = _fetchObjectEntry(depotEntry1);
 
 		_setUser(_addUser(depotEntry1));
 
@@ -297,7 +297,7 @@ public class ObjectEntryServiceTest {
 	public void testUpdateObjectEntry() throws Exception {
 		DepotEntry depotEntry1 = _addDepotEntry();
 
-		ObjectEntry objectEntry = _getObjectEntry(depotEntry1);
+		ObjectEntry objectEntry = _fetchObjectEntry(depotEntry1);
 
 		_setUser(_addUser(depotEntry1));
 
@@ -357,7 +357,7 @@ public class ObjectEntryServiceTest {
 		Assert.assertEquals(objectFieldName, invalidValue.getObjectFieldName());
 	}
 
-	private ObjectEntry _getObjectEntry(DepotEntry depotEntry)
+	private ObjectEntry _fetchObjectEntry(DepotEntry depotEntry)
 		throws Exception {
 
 		Group group = depotEntry.getGroup();
