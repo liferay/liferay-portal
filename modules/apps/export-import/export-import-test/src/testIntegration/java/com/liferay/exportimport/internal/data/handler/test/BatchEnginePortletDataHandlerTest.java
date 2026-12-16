@@ -1794,8 +1794,6 @@ public class BatchEnginePortletDataHandlerTest {
 
 		_assertListTypeDefinition(listTypeDefinition, 1, listTypeEntries[2]);
 
-		// Priority
-
 		_testExportImportListTypeDefinitionsWithPriority();
 	}
 

@@ -299,6 +299,7 @@ public class ListTypeEntryLocalServiceImpl
 		}
 
 		listTypeEntry.setPriority(priority);
+
 		listTypeEntry.setSystem(system);
 		listTypeEntry.setStatus(status);
 
