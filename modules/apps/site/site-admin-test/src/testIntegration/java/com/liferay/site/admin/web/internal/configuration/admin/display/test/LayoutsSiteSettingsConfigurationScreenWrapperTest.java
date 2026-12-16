@@ -346,7 +346,6 @@ public class LayoutsSiteSettingsConfigurationScreenWrapperTest {
 					RandomTestUtil.randomString()
 				).build(),
 				group.getGroupId()));
-
 		Assert.assertThrows(
 			NoSuchLayoutSetPrototypeException.class,
 			() -> _configurationScreen.importProperties(
