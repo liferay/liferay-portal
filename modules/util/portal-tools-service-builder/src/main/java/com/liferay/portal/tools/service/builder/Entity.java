@@ -703,6 +703,18 @@ public class Entity implements Comparable<Entity> {
 		return _table;
 	}
 
+	public List<EntityColumn> getToStringMaskedEntityColumns() {
+		return TransformUtil.transform(
+			_regularEntityColumns,
+			entityColumn -> {
+				if (entityColumn.isToStringMasked()) {
+					return entityColumn;
+				}
+
+				return null;
+			});
+	}
+
 	public List<String> getTransients() {
 		return _transients;
 	}

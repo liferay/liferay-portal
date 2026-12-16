@@ -2980,14 +2980,16 @@ public class ServiceBuilder {
 					this, "ctCollectionId", null, "ctCollectionId", null,
 					"long", true, false, false, null, null, true, true, false,
 					null, null, false, null, null, true, true, false, false,
-					CTColumnResolutionType.STRICT, false, false, null, false));
+					CTColumnResolutionType.STRICT, false, false, null, false,
+					false));
 
 			entityColumns.add(
 				new EntityColumn(
 					this, "ctChangeType", null, "ctChangeType", null, "boolean",
 					false, false, false, null, null, true, true, false, null,
 					null, false, null, null, true, true, false, false,
-					CTColumnResolutionType.STRICT, false, false, null, false));
+					CTColumnResolutionType.STRICT, false, false, null, false,
+					false));
 		}
 
 		String name = entityMapping.getTableName();
@@ -7072,6 +7074,8 @@ public class ServiceBuilder {
 				columnElement.attributeValue("uad-anonymize-field-name"));
 			boolean uadNonanonymizable = GetterUtil.getBoolean(
 				columnElement.attributeValue("uad-nonanonymizable"));
+			boolean toStringMasked = GetterUtil.getBoolean(
+				columnElement.attributeValue("to-string-masked"));
 
 			if (columnName.equals("resourceBlockId") &&
 				!entityName.equals("ResourceBlock")) {
@@ -7089,7 +7093,7 @@ public class ServiceBuilder {
 				columnEntityName, mappingTableName, idType, idParam,
 				convertNull, lazy, localized, colJsonEnabled,
 				ctColumnResolutionType, containerModel, parentContainerModel,
-				uadAnonymizeFieldName, uadNonanonymizable);
+				uadAnonymizeFieldName, uadNonanonymizable, toStringMasked);
 
 			if (primary) {
 				if (!columnType.equals("int") && !columnType.equals("long") &&
@@ -7653,7 +7657,8 @@ public class ServiceBuilder {
 			EntityColumn headEntityColumn = new EntityColumn(
 				this, "head", null, "head", null, "boolean", false, false,
 				false, null, null, null, null, true, false, false, false,
-				CTColumnResolutionType.STRICT, false, false, null, false);
+				CTColumnResolutionType.STRICT, false, false, null, false,
+				false);
 
 			headEntityColumn.setComparator("=");
 			headEntityColumn.setFinderPath(true);

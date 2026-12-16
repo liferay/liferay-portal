@@ -30,7 +30,7 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 			serviceBuilder, name, null, null, null, null, false, false, false,
 			null, null, true, true, false, null, null, false, null, null, true,
 			true, false, false, CTColumnResolutionType.STRICT, false, false,
-			null, false);
+			null, false, false);
 	}
 
 	public EntityColumn(
@@ -39,7 +39,7 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 		this(
 			serviceBuilder, name, null, dbName, null, "String", false, false,
 			false, null, null, null, null, true, false, false, false,
-			CTColumnResolutionType.STRICT, false, false, null, false);
+			CTColumnResolutionType.STRICT, false, false, null, false, false);
 	}
 
 	public EntityColumn(
@@ -52,7 +52,8 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 		String idParam, boolean convertNull, boolean lazy, boolean localized,
 		boolean jsonEnabled, CTColumnResolutionType ctColumnResolutionType,
 		boolean containerModel, boolean parentContainerModel,
-		String uadAnonymizeFieldName, boolean uadNonanonymizable) {
+		String uadAnonymizeFieldName, boolean uadNonanonymizable,
+		boolean toStringMasked) {
 
 		_serviceBuilder = serviceBuilder;
 		_name = name;
@@ -84,6 +85,7 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 		_parentContainerModel = parentContainerModel;
 		_uadAnonymizeFieldName = uadAnonymizeFieldName;
 		_uadNonanonymizable = uadNonanonymizable;
+		_toStringMasked = toStringMasked;
 
 		_finderColumnTypeName = _finderColumnTypeNames.get(type);
 
@@ -107,14 +109,15 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 		boolean lazy, boolean localized, boolean jsonEnabled,
 		CTColumnResolutionType ctColumnResolutionType, boolean containerModel,
 		boolean parentContainerModel, String uadAnonymizeFieldName,
-		boolean uadNonanonymizable) {
+		boolean uadNonanonymizable, boolean toStringMasked) {
 
 		this(
 			serviceBuilder, name, pluralName, dbName, methodName, type, primary,
 			accessor, filterPrimary, ejbName, mappingTable, true, true, false,
 			null, null, false, idType, idParam, convertNull, lazy, localized,
 			jsonEnabled, ctColumnResolutionType, containerModel,
-			parentContainerModel, uadAnonymizeFieldName, uadNonanonymizable);
+			parentContainerModel, uadAnonymizeFieldName, uadNonanonymizable,
+			toStringMasked);
 	}
 
 	@Override
@@ -128,7 +131,7 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 			getIdType(), getIdParam(), isConvertNull(), isLazy(), isLocalized(),
 			isJsonEnabled(), getCTColumnResolutionType(), isContainerModel(),
 			isParentContainerModel(), getUADAnonymizeFieldName(),
-			isUADNonanonymizable());
+			isUADNonanonymizable(), isToStringMasked());
 	}
 
 	@Override
@@ -429,6 +432,10 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 		return false;
 	}
 
+	public boolean isToStringMasked() {
+		return _toStringMasked;
+	}
+
 	public boolean isUADEnabled() {
 		if (Validator.isNotNull(_uadAnonymizeFieldName) ||
 			_uadNonanonymizable) {
@@ -659,6 +666,7 @@ public class EntityColumn implements Cloneable, Comparable<EntityColumn> {
 	private final String _pluralName;
 	private final boolean _primary;
 	private final ServiceBuilder _serviceBuilder;
+	private final boolean _toStringMasked;
 	private final String _type;
 	private final String _uadAnonymizeFieldName;
 	private final boolean _uadNonanonymizable;

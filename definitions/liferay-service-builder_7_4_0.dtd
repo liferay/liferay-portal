@@ -647,6 +647,14 @@ element is true, then the json-enabled value in the column element is true.
 >
 
 <!--
+The to-string-masked value specifies whether or not the toString method of the
+model prints ******** in place of the column value. The default value is false.
+-->
+<!ATTLIST column
+	to-string-masked CDATA #IMPLIED
+>
+
+<!--
 The container-model value specifies whether the column represents the primary
 key of a container model.
 -->
