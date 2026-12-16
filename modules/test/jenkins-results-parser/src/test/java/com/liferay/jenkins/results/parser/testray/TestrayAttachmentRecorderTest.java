@@ -72,6 +72,15 @@ public class TestrayAttachmentRecorderTest
 		JenkinsResultsParserUtil.write(
 			new File(playwrightTestDir, traceZipFilePath), traceZip);
 
+		String playwrightArtifactFilePath = JenkinsResultsParserUtil.combine(
+			"test-results/.playwright-artifacts-",
+			String.valueOf(RandomTestUtil.randomInt()), "/traces/",
+			RandomTestUtil.randomString(), ".jpeg");
+
+		JenkinsResultsParserUtil.write(
+			new File(playwrightTestDir, playwrightArtifactFilePath),
+			RandomTestUtil.randomString());
+
 		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
 			Mockito.mock(PortalWorkspaceGitRepository.class);
 
@@ -116,6 +125,11 @@ public class TestrayAttachmentRecorderTest
 			read(recordedFilesBuildDir, "playwright-report/index.html"));
 		Assert.assertEquals(
 			traceZip, read(recordedFilesBuildDir, traceZipFilePath));
+
+		File recordedPlaywrightArtifactFile = new File(
+			recordedFilesBuildDir, playwrightArtifactFilePath);
+
+		Assert.assertFalse(recordedPlaywrightArtifactFile.exists());
 	}
 
 }
