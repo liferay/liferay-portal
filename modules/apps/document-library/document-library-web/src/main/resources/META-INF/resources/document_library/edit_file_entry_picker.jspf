@@ -22,6 +22,8 @@ DLFilePicker dlFilePicker = dlEditFileEntryDisplayContext.getDLFilePicker(lifera
 				module="{FileEntryPicker} from document-library-web"
 				props='<%=
 					HashMapBuilder.<String, Object>put(
+						"clearFileNameOnRemove", fileEntry == null
+					).put(
 						"maxFileSize", dlEditFileEntryDisplayContext.getMaximumUploadSize()
 					).put(
 						"maxMimeTypeSize", dlEditFileEntryDisplayContext.getAllMimeTypeSizeLimit()

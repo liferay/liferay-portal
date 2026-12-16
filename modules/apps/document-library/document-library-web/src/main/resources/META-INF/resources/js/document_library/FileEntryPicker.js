@@ -12,6 +12,7 @@ import PropTypes from 'prop-types';
 import React, {useEffect, useRef, useState} from 'react';
 
 const FileNamePicker = ({
+	clearFileNameOnRemove,
 	maxFileSize: initialMaxFileSize,
 	maxMimeTypeSize,
 	namespace,
@@ -21,6 +22,7 @@ const FileNamePicker = ({
 	const [inputValue, setInputValue] = useState('');
 	const [fileName, setFileName] = useState('');
 	const [maxFileSizeErrorMessage, setMaxFileSizeErrorMessage] = useState('');
+	const filledFileNameRef = useRef('');
 	const inputFileRef = useRef();
 
 	useEffect(() => {
@@ -65,8 +67,34 @@ const FileNamePicker = ({
 			setMaxFileSizeErrorMessage('');
 			setInputValue(target.value);
 
+			const fileNameInput = document.getElementById(
+				`${namespace}fileName`
+			);
+
+			const previousFileName = fileNameInput?.value;
+
 			window[`${namespace}updateFileNameAndTitle`]();
+
+			if (fileNameInput && fileNameInput.value !== previousFileName) {
+				filledFileNameRef.current = fileNameInput.value;
+			}
 		}
+	};
+
+	const onRemove = () => {
+		const fileNameInput = document.getElementById(`${namespace}fileName`);
+
+		if (
+			clearFileNameOnRemove &&
+			filledFileNameRef.current &&
+			fileNameInput?.value === filledFileNameRef.current
+		) {
+			fileNameInput.value = '';
+		}
+
+		filledFileNameRef.current = '';
+
+		setInputValue('');
 	};
 
 	return (
@@ -94,11 +122,13 @@ const FileNamePicker = ({
 					</small>
 
 					<ClayButtonWithIcon
+						aria-label={Liferay.Language.get('remove')}
 						borderless
 						displayType="secondary"
 						monospaced
-						onClick={() => setInputValue('')}
+						onClick={onRemove}
 						symbol="times-circle-full"
+						title={Liferay.Language.get('remove')}
 					/>
 				</>
 			)}
@@ -128,6 +158,7 @@ const FileNamePicker = ({
 };
 
 FileNamePicker.propTypes = {
+	clearFileNameOnRemove: PropTypes.bool,
 	maxFileSize: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
 		.isRequired,
 	maxMimeTypeSize: PropTypes.objectOf(
