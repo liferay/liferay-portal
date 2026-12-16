@@ -16,6 +16,7 @@ import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.engine.client.model.Workspace;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.exception.EmailAddressDomainException;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroProjectEmailDomain;
 import com.liferay.osb.faro.model.FaroProjectUsageTable;
@@ -1329,6 +1330,8 @@ public class ProjectFaroController extends BaseFaroController {
 					groupFriendlyURLException.getType()));
 		}
 
+		_workspaceSiteHelper.initialize(faroProject);
+
 		if (Objects.equals(corpProjectUuid, FaroPropsValues.FARO_PROJECT_ID) ||
 			Objects.equals(
 				salesforceAccountId, FaroPropsValues.FARO_PROJECT_ID)) {
@@ -1396,6 +1399,8 @@ public class ProjectFaroController extends BaseFaroController {
 				_getFriendlyURLErrorMessage(
 					groupFriendlyURLException.getType()));
 		}
+
+		_workspaceSiteHelper.initialize(faroProject);
 
 		User user = getUser();
 
@@ -2219,5 +2224,8 @@ public class ProjectFaroController extends BaseFaroController {
 
 	@Reference
 	private RoleLocalService _roleLocalService;
+
+	@Reference
+	private WorkspaceSiteHelper _workspaceSiteHelper;
 
 }
