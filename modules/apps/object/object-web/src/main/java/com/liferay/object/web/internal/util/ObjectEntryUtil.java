@@ -83,95 +83,6 @@ import java.util.TreeMap;
  */
 public class ObjectEntryUtil {
 
-	public static Object getValue(
-			Locale locale, ObjectField objectField, Map<String, Object> values)
-		throws Exception {
-
-		Object value = values.get(objectField.getName());
-
-		if (value == null) {
-			return null;
-		}
-
-		if (objectField.compareBusinessType(
-				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
-
-			FileEntry fileEntry = (FileEntry)value;
-
-			DLFileEntry dlFileEntry =
-				DLFileEntryLocalServiceUtil.fetchDLFileEntry(
-					GetterUtil.getLong(fileEntry.getId()));
-
-			if (dlFileEntry == null) {
-				return null;
-			}
-
-			return fileEntry;
-		}
-		else if (objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_DATE)) {
-
-			return DateUtil.parseDate("yyyy-MM-dd", value.toString(), locale);
-		}
-		else if (objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_DATE_TIME)) {
-
-			DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(
-				ObjectFieldUtil.getDateTimePattern(value.toString()));
-
-			return LocalDateTime.parse(value.toString(), dateTimeFormatter);
-		}
-		else if (objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
-
-			List<ListTypeEntry> listTypeEntries = new ArrayList<>();
-
-			for (ListEntry listEntry : (List<ListEntry>)value) {
-				ListTypeEntry listTypeEntry =
-					ListTypeEntryLocalServiceUtil.fetchListTypeEntry(
-						objectField.getListTypeDefinitionId(),
-						listEntry.getKey());
-
-				if (listTypeEntry == null) {
-					continue;
-				}
-
-				listTypeEntries.add(listTypeEntry);
-			}
-
-			return listTypeEntries;
-		}
-		else if (objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
-
-			ListEntry listEntry = (ListEntry)value;
-
-			return ListTypeEntryLocalServiceUtil.fetchListTypeEntry(
-				objectField.getListTypeDefinitionId(), listEntry.getKey());
-		}
-		else if (objectField.compareBusinessType(
-					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
-
-			long primaryKey = GetterUtil.getLong(value);
-
-			if (primaryKey == 0) {
-				return null;
-			}
-
-			ObjectRelationship objectRelationship =
-				ObjectRelationshipLocalServiceUtil.
-					fetchObjectRelationshipByObjectFieldId2(
-						objectField.getObjectFieldId());
-
-			return new KeyValuePair(
-				String.valueOf(primaryKey),
-				ObjectEntryLocalServiceUtil.getTitleValue(
-					objectRelationship.getObjectDefinitionId1(), primaryKey));
-		}
-
-		return value;
-	}
-
 	public static UnsafeConsumer<ObjectEntry, Exception>
 			getRelateObjectEntriesUnsafeConsumer(
 				long companyId, long groupId,
@@ -349,6 +260,95 @@ public class ObjectEntryUtil {
 				relateObjectEntriesUnsafeConsumer.accept(objectEntry);
 			}
 		};
+	}
+
+	public static Object getValue(
+			Locale locale, ObjectField objectField, Map<String, Object> values)
+		throws Exception {
+
+		Object value = values.get(objectField.getName());
+
+		if (value == null) {
+			return null;
+		}
+
+		if (objectField.compareBusinessType(
+				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT)) {
+
+			FileEntry fileEntry = (FileEntry)value;
+
+			DLFileEntry dlFileEntry =
+				DLFileEntryLocalServiceUtil.fetchDLFileEntry(
+					GetterUtil.getLong(fileEntry.getId()));
+
+			if (dlFileEntry == null) {
+				return null;
+			}
+
+			return fileEntry;
+		}
+		else if (objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_DATE)) {
+
+			return DateUtil.parseDate("yyyy-MM-dd", value.toString(), locale);
+		}
+		else if (objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_DATE_TIME)) {
+
+			DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(
+				ObjectFieldUtil.getDateTimePattern(value.toString()));
+
+			return LocalDateTime.parse(value.toString(), dateTimeFormatter);
+		}
+		else if (objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST)) {
+
+			List<ListTypeEntry> listTypeEntries = new ArrayList<>();
+
+			for (ListEntry listEntry : (List<ListEntry>)value) {
+				ListTypeEntry listTypeEntry =
+					ListTypeEntryLocalServiceUtil.fetchListTypeEntry(
+						objectField.getListTypeDefinitionId(),
+						listEntry.getKey());
+
+				if (listTypeEntry == null) {
+					continue;
+				}
+
+				listTypeEntries.add(listTypeEntry);
+			}
+
+			return listTypeEntries;
+		}
+		else if (objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
+
+			ListEntry listEntry = (ListEntry)value;
+
+			return ListTypeEntryLocalServiceUtil.fetchListTypeEntry(
+				objectField.getListTypeDefinitionId(), listEntry.getKey());
+		}
+		else if (objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
+
+			long primaryKey = GetterUtil.getLong(value);
+
+			if (primaryKey == 0) {
+				return null;
+			}
+
+			ObjectRelationship objectRelationship =
+				ObjectRelationshipLocalServiceUtil.
+					fetchObjectRelationshipByObjectFieldId2(
+						objectField.getObjectFieldId());
+
+			return new KeyValuePair(
+				String.valueOf(primaryKey),
+				ObjectEntryLocalServiceUtil.getTitleValue(
+					objectRelationship.getObjectDefinitionId1(), primaryKey));
+		}
+
+		return value;
 	}
 
 	public static ObjectEntry toObjectEntry(
