@@ -59,15 +59,18 @@ public class VerticalCardTagTest {
 			new MockServletContext(), new MockHttpServletRequest(),
 			mockHttpServletResponse);
 
+		VerticalCardTag verticalCardTag = new VerticalCardTag();
+
 		String imageAlt = RandomTestUtil.randomString() + "<>\"'&";
+
+		verticalCardTag.setImageAlt(imageAlt);
+
 		String imageSrc = StringBundler.concat(
 			"/image/journal/article?img_id=", RandomTestUtil.randomString(),
 			"&t=", RandomTestUtil.randomString(), "<>\"'");
 
-		VerticalCardTag verticalCardTag = new VerticalCardTag();
-
-		verticalCardTag.setImageAlt(imageAlt);
 		verticalCardTag.setImageSrc(imageSrc);
+
 		verticalCardTag.setPageContext(mockPageContext);
 		verticalCardTag.setTitle(RandomTestUtil.randomString());
 
