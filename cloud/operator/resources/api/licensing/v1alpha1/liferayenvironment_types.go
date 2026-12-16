@@ -173,6 +173,12 @@ type LiferayEnvironmentStatus struct {
 	// +optional
 	ObservedGeneration int64 `json:"observedGeneration,omitempty"`
 
+	// +optional
+	OfflineRequest string `json:"offlineRequest,omitempty"`
+
+	// +optional
+	OfflineRequestExpiresAt *metav1.Time `json:"offlineRequestExpiresAt,omitempty"`
+
 	// +kubebuilder:validation:Enum=Degraded;Pending;Ready
 	// +optional
 	Phase string `json:"phase,omitempty"`
