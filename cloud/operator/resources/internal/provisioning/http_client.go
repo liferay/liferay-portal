@@ -206,16 +206,30 @@ func OfflineActivationPayload(
 }
 
 func PayloadExpired(payload string) bool {
+	expiresAt, error := PayloadExpiresAt(payload)
+
+	if error != nil {
+		return true
+	}
+
+	if expiresAt.IsZero() {
+		return false
+	}
+
+	return !time.Now().Before(expiresAt)
+}
+
+func PayloadExpiresAt(payload string) (time.Time, error) {
 	segments := strings.Split(payload, ".")
 
 	if len(segments) != 3 {
-		return true
+		return time.Time{}, fmt.Errorf("payload: expected 3 segments, got %d", len(segments))
 	}
 
 	claimsJSON, error := base64.RawURLEncoding.DecodeString(segments[1])
 
 	if error != nil {
-		return true
+		return time.Time{}, fmt.Errorf("payload: decode claims: %w", error)
 	}
 
 	var claims struct {
@@ -223,14 +237,14 @@ func PayloadExpired(payload string) bool {
 	}
 
 	if error := json.Unmarshal(claimsJSON, &claims); error != nil {
-		return true
+		return time.Time{}, fmt.Errorf("payload: parse claims: %w", error)
 	}
 
 	if claims.Exp == 0 {
-		return false
+		return time.Time{}, nil
 	}
 
-	return time.Now().Unix() >= claims.Exp
+	return time.Unix(claims.Exp, 0), nil
 }
 
 func (idleTimeoutConn *idleTimeoutConn) Read(bytes []byte) (int, error) {

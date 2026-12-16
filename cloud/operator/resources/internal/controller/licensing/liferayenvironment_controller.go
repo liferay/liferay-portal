@@ -38,7 +38,7 @@ const (
 	conditionActivated                       = "Activated"
 	conditionAddOnsReady                     = "AddOnsReady"
 	conditionLegacyGracePeriodExpired        = "GracePeriodExpired"
-	contractVersion                          = 1
+	contractVersion                          = 2
 	environmentLabel                         = "licensing.liferay.com/environment"
 	fieldOwner                               = "liferay-dxp-operator"
 	phaseDegraded                            = "Degraded"
@@ -111,6 +111,9 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) Reconcile(
 			context, environmentID, liferayEnvironment, privateKey,
 		)
 	} else {
+		liferayEnvironment.Status.OfflineRequest = ""
+		liferayEnvironment.Status.OfflineRequestExpiresAt = nil
+
 		entitlements, stepOutcome, error = liferayEnvironmentReconciler.handleOnlineActivation(
 			context, environmentID, liferayEnvironment, privateKey,
 		)

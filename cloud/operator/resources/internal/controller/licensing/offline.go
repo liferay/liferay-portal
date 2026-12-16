@@ -181,19 +181,19 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) persistOffline
 	context context.Context,
 	liferayEnvironment *licensingv1alpha1.LiferayEnvironment,
 	payload string,
-) error {
+) (string, error) {
 	secret := &corev1.Secret{}
 
 	if error := liferayEnvironmentReconciler.Get(
 		context, getIdentitySecretKey(liferayEnvironment), secret,
 	); error != nil {
-		return error
+		return "", error
 	}
 
-	existing := secret.Data["offline-request"]
+	existing := string(secret.Data["offline-request"])
 
-	if len(existing) > 0 && !provisioning.PayloadExpired(string(existing)) {
-		return nil
+	if existing != "" && !provisioning.PayloadExpired(existing) {
+		return existing, nil
 	}
 
 	if secret.Data == nil {
@@ -203,14 +203,14 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) persistOffline
 	secret.Data["offline-request"] = []byte(payload)
 
 	if error := liferayEnvironmentReconciler.Update(context, secret); error != nil {
-		return error
+		return "", error
 	}
 
 	logf.FromContext(context).Info(
 		"Offline request was stored in the identity secret", "secret", secret.Name,
 	)
 
-	return nil
+	return payload, nil
 }
 
 func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) publishOfflineRequest(
@@ -238,9 +238,24 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) publishOffline
 		return error
 	}
 
-	return liferayEnvironmentReconciler.persistOfflineRequest(
+	offlineRequest, error := liferayEnvironmentReconciler.persistOfflineRequest(
 		context, liferayEnvironment, offlineActivationPayload,
 	)
+
+	if error != nil {
+		return error
+	}
+
+	offlineRequestExpiresAt, error := provisioning.PayloadExpiresAt(offlineRequest)
+
+	if error != nil {
+		return error
+	}
+
+	liferayEnvironment.Status.OfflineRequest = offlineRequest
+	liferayEnvironment.Status.OfflineRequestExpiresAt = &metav1.Time{Time: offlineRequestExpiresAt}
+
+	return nil
 }
 
 func readManifest(manifestFile *zip.File) (*provisioning.Entitlements, error) {
