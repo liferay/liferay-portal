@@ -6,11 +6,11 @@
 package com.liferay.cdn.internal.events.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.cdn.constants.CDNConstants;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
+import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.events.LifecycleAction;
 import com.liferay.portal.kernel.events.LifecycleEvent;
 import com.liferay.portal.kernel.model.Group;
@@ -197,8 +197,7 @@ public class CDNSignedInMarkerTest {
 
 		if (cookieValue != null) {
 			mockHttpServletRequest.setCookies(
-				new Cookie(
-					CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER, cookieValue));
+				new Cookie(CookiesConstants.NAME_SIGNED_IN, cookieValue));
 		}
 
 		if (signedIn) {
@@ -214,7 +213,7 @@ public class CDNSignedInMarkerTest {
 				mockHttpServletRequest, mockHttpServletResponse));
 
 		return mockHttpServletResponse.getCookie(
-			CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER);
+			CookiesConstants.NAME_SIGNED_IN);
 	}
 
 	private String _getSetCookie(String cookieValue) throws Exception {
@@ -230,8 +229,7 @@ public class CDNSignedInMarkerTest {
 
 		if (cookieValue != null) {
 			httpURLConnection.setRequestProperty(
-				"Cookie",
-				CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER + "=" + cookieValue);
+				"Cookie", CookiesConstants.NAME_SIGNED_IN + "=" + cookieValue);
 		}
 
 		try (InputStream inputStream = httpURLConnection.getInputStream()) {
@@ -248,7 +246,7 @@ public class CDNSignedInMarkerTest {
 
 			for (String setCookie : setCookies) {
 				if (setCookie.startsWith(
-						CDNConstants.COOKIE_NAME_SIGNED_IN_MARKER + "=")) {
+						CookiesConstants.NAME_SIGNED_IN + "=")) {
 
 					return setCookie;
 				}
