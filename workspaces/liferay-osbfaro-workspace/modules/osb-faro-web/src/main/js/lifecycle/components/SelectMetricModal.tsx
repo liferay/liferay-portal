@@ -1,7 +1,7 @@
 import ClayModal, {useModal} from '@clayui/modal';
 import DeleteMetricModal from 'lifecycle/components/DeleteMetricModal';
 import MetricList from 'lifecycle/components/MetricList';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import SearchInput from 'shared/components/SearchInput';
 import {
 	matchesOverviewMetricName,
@@ -10,38 +10,7 @@ import {
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
 import {sub} from 'shared/util/lang';
-import {useDebounce} from 'shared/hooks/useDebounce';
 import {useOverviewMetrics} from 'lifecycle/hooks/useOverviewMetrics';
-
-const SEARCH_DEBOUNCE_DELAY = 300;
-
-interface IMetricSearchProps {
-	onChange: (term: string) => void;
-}
-
-// Keeps the typed value here, so a keystroke re-renders only the input and the
-// list updates once the debounced term settles.
-
-const MetricSearch: React.FC<IMetricSearchProps> = ({onChange}) => {
-	const [search, setSearch] = useState('');
-
-	const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_DELAY);
-
-	useEffect(() => {
-		onChange(debouncedSearch);
-	}, [debouncedSearch, onChange]);
-
-	return (
-		<SearchInput
-			aria-label={Liferay.Language.get('search')}
-			autoFocus
-			className="mb-3"
-			onChange={setSearch}
-			placeholder={Liferay.Language.get('search')}
-			value={search}
-		/>
-	);
-};
 
 interface ISelectMetricModalProps {
 	cardNumber: 1 | 2 | 3;
@@ -68,7 +37,7 @@ const SelectMetricModal: React.FC<ISelectMetricModalProps> = ({
 	const [metricToDelete, setMetricToDelete] =
 		useState<IOverviewMetricDefinition>();
 
-	const [term, setTerm] = useState('');
+	const [search, setSearch] = useState('');
 
 	const {error, loading, metrics, refetch} = useOverviewMetrics();
 
@@ -86,15 +55,17 @@ const SelectMetricModal: React.FC<ISelectMetricModalProps> = ({
 	}, [metrics]);
 
 	const filteredMetrics = useMemo(() => {
-		const normalizedTerm = term.trim().toLowerCase();
+		const normalizedSearch = search.trim().toLowerCase();
 
 		return sortedMetrics.filter(
 			(metric) =>
-				!normalizedTerm ||
-				matchesOverviewMetricName(metric, normalizedTerm) ||
-				(metric.authorName ?? '').toLowerCase().includes(normalizedTerm)
+				!normalizedSearch ||
+				matchesOverviewMetricName(metric, normalizedSearch) ||
+				(metric.authorName ?? '')
+					.toLowerCase()
+					.includes(normalizedSearch)
 		);
-	}, [sortedMetrics, term]);
+	}, [sortedMetrics, search]);
 
 	const handleDeleted = (
 		deletedId: string,
@@ -131,7 +102,14 @@ const SelectMetricModal: React.FC<ISelectMetricModalProps> = ({
 			</ClayModal.Header>
 
 			<ClayModal.Body>
-				<MetricSearch onChange={setTerm} />
+				<SearchInput
+					aria-label={Liferay.Language.get('search')}
+					autoFocus
+					className="mb-3"
+					onChange={setSearch}
+					placeholder={Liferay.Language.get('search')}
+					value={search}
+				/>
 
 				<div className="select-metric-list">
 					<MetricList
