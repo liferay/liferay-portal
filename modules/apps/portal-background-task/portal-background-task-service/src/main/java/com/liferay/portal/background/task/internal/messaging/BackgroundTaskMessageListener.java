@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.ServletContextClassLoaderPool;
 import com.liferay.portal.kernel.util.AggregateClassLoader;
 import com.liferay.portal.kernel.util.InstanceFactory;
-import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 import com.liferay.portal.kernel.util.StackTraceUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -216,13 +215,11 @@ public class BackgroundTaskMessageListener extends BaseMessageListener {
 	}
 
 	private BackgroundTaskExecutor _getBackgroundTaskExecutor(
-		BackgroundTask backgroundTask) {
+		BackgroundTask backgroundTask, ClassLoader classLoader) {
 
 		BackgroundTaskExecutor backgroundTaskExecutor = null;
 
-		String servletContextNames = backgroundTask.getServletContextNames();
-
-		if (Validator.isNull(servletContextNames)) {
+		if (Validator.isNull(backgroundTask.getServletContextNames())) {
 			backgroundTaskExecutor =
 				_backgroundTaskExecutorRegistry.getBackgroundTaskExecutor(
 					backgroundTask.getTaskExecutorClassName());
@@ -236,13 +233,6 @@ public class BackgroundTaskMessageListener extends BaseMessageListener {
 			backgroundTaskExecutor = backgroundTaskExecutor.clone();
 		}
 		else {
-			ClassLoader classLoader = PortalClassLoaderUtil.getClassLoader();
-
-			if (Validator.isNotNull(servletContextNames)) {
-				classLoader = _getAggregatePluginsClassLoader(
-					servletContextNames);
-			}
-
 			try {
 				backgroundTaskExecutor =
 					(BackgroundTaskExecutor)InstanceFactory.newInstance(
@@ -262,26 +252,20 @@ public class BackgroundTaskMessageListener extends BaseMessageListener {
 	private ClassLoader _getBackgroundTaskExecutorClassLoader(
 		BackgroundTask backgroundTask) {
 
-		if (Validator.isNull(backgroundTask.getServletContextNames())) {
+		String servletContextNames = backgroundTask.getServletContextNames();
+
+		if (Validator.isNull(servletContextNames)) {
 			return null;
 		}
 
-		ClassLoader classLoader = PortalClassLoaderUtil.getClassLoader();
-
-		String servletContextNames = backgroundTask.getServletContextNames();
-
-		if (Validator.isNotNull(servletContextNames)) {
-			classLoader = _getAggregatePluginsClassLoader(servletContextNames);
-		}
-
-		return classLoader;
+		return _getAggregatePluginsClassLoader(servletContextNames);
 	}
 
 	private BackgroundTaskExecutor _wrapBackgroundTaskExecutor(
 		BackgroundTask backgroundTask, ClassLoader classLoader) {
 
 		BackgroundTaskExecutor backgroundTaskExecutor =
-			_getBackgroundTaskExecutor(backgroundTask);
+			_getBackgroundTaskExecutor(backgroundTask, classLoader);
 
 		if (classLoader != null) {
 			backgroundTaskExecutor = new ClassLoaderAwareBackgroundTaskExecutor(
