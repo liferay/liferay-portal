@@ -126,13 +126,14 @@ export type CMSFileItemSelectorModalConfig = {
 
 export type SourceSidebarProps = {
 	activeKey: ActiveKey;
-	extensionList: string[];
+	allowURLSource: boolean;
 	onActiveKeyChange: (key: ActiveKey) => void;
 	sites: Site[];
 };
 
 export type CMSFileSelectorModalProps = {
 	allowDragAndDrop: boolean;
+	allowURLSource: boolean;
 	allowedExtensions?: string;
 	cmsFdsFilters: string[];
 	extensionList: string[];

@@ -77,6 +77,7 @@ class HeadlessItemSelector extends Plugin {
 			buttonView.on('execute', () => {
 				openCMSFileSelectorModal({
 					allowDragAndDrop: true,
+					allowURLSource: true,
 					allowedExtensions: ALLOWED_IMAGE_EXTENSIONS_CSV,
 					folderMemoryKey: `${folderMemoryKeyPrefix}:image`,
 					groupId: getItemSelectorGroupId(editor),

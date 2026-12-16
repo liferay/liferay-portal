@@ -39,20 +39,6 @@ import {
 
 const lastActiveKeyMap = new Map<string, ActiveKey>();
 
-const IMAGE_EXTENSIONS = new Set([
-	'avif',
-	'bmp',
-	'gif',
-	'ico',
-	'jpeg',
-	'jpg',
-	'png',
-	'svg',
-	'tif',
-	'tiff',
-	'webp',
-]);
-
 const CMS_FILE_ITEM_SELECTOR_CONFIG: CMSFileItemSelectorModalConfig = {
 	items: [],
 	locator: {
@@ -216,14 +202,10 @@ const FDS_PROPS: Omit<
 
 function SourceSidebar({
 	activeKey,
-	extensionList,
+	allowURLSource,
 	onActiveKeyChange,
 	sites,
 }: SourceSidebarProps) {
-	const showURLSource =
-		!extensionList.length ||
-		extensionList.some((ext) => IMAGE_EXTENSIONS.has(ext.toLowerCase()));
-
 	const sourceItems: Array<{icon: string; key: ActiveKey; label: string}> = [
 		{
 			icon: 'box-container',
@@ -235,7 +217,7 @@ function SourceSidebar({
 			key: `dm-${site.id}` as ActiveKey,
 			label: site.name,
 		})),
-		...(showURLSource
+		...(allowURLSource
 			? [
 					{
 						icon: 'link',
@@ -280,6 +262,7 @@ function SourceSidebar({
 
 function CMSFileSelectorModal({
 	allowDragAndDrop,
+	allowURLSource,
 	allowedExtensions,
 	cmsFdsFilters,
 	extensionList,
@@ -366,7 +349,7 @@ function CMSFileSelectorModal({
 	const sidebar = isSidebarEnabled ? (
 		<SourceSidebar
 			activeKey={activeKey}
-			extensionList={extensionList}
+			allowURLSource={allowURLSource}
 			onActiveKeyChange={setActiveKey}
 			sites={sites}
 		/>
@@ -465,6 +448,7 @@ function CMSFileSelectorModal({
 
 export default function openCMSFileSelectorModal({
 	allowDragAndDrop = false,
+	allowURLSource = false,
 	allowedExtensions,
 	config,
 	fdsProps,
@@ -477,6 +461,7 @@ export default function openCMSFileSelectorModal({
 	siteScoped = false,
 }: {
 	allowDragAndDrop?: boolean;
+	allowURLSource?: boolean;
 	allowedExtensions?: string;
 	config?: Partial<CMSFileItemSelectorModalConfig>;
 	fdsProps?: Partial<CMSFileItemSelectorModalProps['fdsProps']>;
@@ -518,6 +503,7 @@ export default function openCMSFileSelectorModal({
 		CMSFileSelectorModal,
 		{
 			allowDragAndDrop,
+			allowURLSource,
 			allowedExtensions,
 			cmsFdsFilters,
 			extensionList,

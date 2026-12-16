@@ -576,7 +576,11 @@ describe('openCMSFileSelectorModal', () => {
 
 		describe('asset libraries', () => {
 			it('shows asset libraries connected to the groupId in the sidebar', async () => {
-				openModal({groupId: 123, onSelect: jest.fn(), siteScoped: true});
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+					siteScoped: true,
+				});
 
 				await screen.findByRole('dialog');
 
@@ -591,7 +595,11 @@ describe('openCMSFileSelectorModal', () => {
 			it('switches to DL search API when clicking an asset library', async () => {
 				const user = userEvent.setup();
 
-				openModal({groupId: 123, onSelect: jest.fn(), siteScoped: true});
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+					siteScoped: true,
+				});
 
 				await screen.findByRole('dialog');
 
@@ -610,9 +618,8 @@ describe('openCMSFileSelectorModal', () => {
 		});
 
 		describe('URL source', () => {
-			it('hides URL source when only non-image extensions are allowed', async () => {
+			it('hides URL source when allowURLSource is not set', async () => {
 				openModal({
-					allowedExtensions: 'mp4',
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -624,8 +631,9 @@ describe('openCMSFileSelectorModal', () => {
 				expect(screen.queryByText('url')).not.toBeInTheDocument();
 			});
 
-			it('shows URL source when no extension filter is set', async () => {
+			it('shows URL source when allowURLSource is true', async () => {
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -635,8 +643,9 @@ describe('openCMSFileSelectorModal', () => {
 				expect(await screen.findByText('url')).toBeInTheDocument();
 			});
 
-			it('shows URL source when image extensions are allowed', async () => {
+			it('shows URL source when allowURLSource is true and extension filter is set', async () => {
 				openModal({
+					allowURLSource: true,
 					allowedExtensions: 'jpg,png',
 					groupId: 123,
 					onSelect: jest.fn(),
@@ -651,6 +660,7 @@ describe('openCMSFileSelectorModal', () => {
 				const user = userEvent.setup();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -669,6 +679,7 @@ describe('openCMSFileSelectorModal', () => {
 				const onSelect = jest.fn();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect,
 				});
@@ -712,6 +723,7 @@ describe('openCMSFileSelectorModal', () => {
 				const user = userEvent.setup();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
@@ -733,6 +745,7 @@ describe('openCMSFileSelectorModal', () => {
 				const user = userEvent.setup();
 
 				openModal({
+					allowURLSource: true,
 					groupId: 123,
 					onSelect: jest.fn(),
 				});
