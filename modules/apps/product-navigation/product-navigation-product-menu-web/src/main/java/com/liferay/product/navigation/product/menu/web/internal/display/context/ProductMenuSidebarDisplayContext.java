@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.personal.menu.display.context.PersonalMenuSidebarDisplayContext;
 import com.liferay.product.navigation.product.menu.constants.ProductNavigationProductMenuPortletKeys;
 import com.liferay.site.manager.RecentGroupManager;
 
@@ -121,6 +122,16 @@ public class ProductMenuSidebarDisplayContext {
 			}
 		).put(
 			"pageTree", this::_getPageTree
+		).put(
+			"personalMenu",
+			() -> {
+				PersonalMenuSidebarDisplayContext
+					personalMenuSidebarDisplayContext =
+						new PersonalMenuSidebarDisplayContext(
+							_httpServletRequest);
+
+				return personalMenuSidebarDisplayContext.getProps();
+			}
 		).put(
 			"selectedPortletId", _getSelectedPortletId()
 		).put(

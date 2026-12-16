@@ -5,6 +5,7 @@
 
 import {
 	UnifiedSidebar,
+	UnifiedSidebarPersonalMenuProps,
 	useUnifiedSidebarExpandedKeys,
 	useUnifiedSidebarFilter,
 	useUnifiedSidebarItems,
@@ -31,6 +32,7 @@ interface Props {
 		url: string;
 		visible: boolean;
 	};
+	personalMenu?: UnifiedSidebarPersonalMenuProps;
 	selectedPortletId: string;
 	sidebarStateSessionKey: string;
 	staging?: ProductMenuSidebarStagingProps;
@@ -46,6 +48,7 @@ function ProductMenuSidebar({
 	label,
 	navigationItemsURL,
 	pageTree,
+	personalMenu,
 	selectedPortletId,
 	sidebarStateSessionKey,
 	staging,
@@ -141,6 +144,7 @@ function ProductMenuSidebar({
 			}
 			onOpenChange={updateVisible}
 			open={visible}
+			personalMenu={personalMenu}
 			testId="sideNavigation"
 		>
 			{showPageTree ? (
