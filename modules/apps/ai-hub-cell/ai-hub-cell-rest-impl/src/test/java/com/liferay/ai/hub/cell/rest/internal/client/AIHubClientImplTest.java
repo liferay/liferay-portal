@@ -36,7 +36,7 @@ import org.mockito.Mockito;
 /**
  * @author Stefano Motta
  */
-public class AIHubCellClientImplTest {
+public class AIHubClientImplTest {
 
 	@ClassRule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
@@ -73,12 +73,11 @@ public class AIHubCellClientImplTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_aiHubCellClientImpl, "_configurationProvider",
-			configurationProvider);
+			_aiHubClientImpl, "_configurationProvider", configurationProvider);
 
-		ReflectionTestUtil.setFieldValue(_aiHubCellClientImpl, "_http", _http);
+		ReflectionTestUtil.setFieldValue(_aiHubClientImpl, "_http", _http);
 		ReflectionTestUtil.setFieldValue(
-			_aiHubCellClientImpl, "_jsonFactory", _jsonFactory);
+			_aiHubClientImpl, "_jsonFactory", _jsonFactory);
 	}
 
 	@Test
@@ -120,7 +119,7 @@ public class AIHubCellClientImplTest {
 
 			Assert.assertEquals(
 				jsonObject,
-				_aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+				_aiHubClientImpl.getAIHubAgentDefinitionJSONObject(
 					_COMPANY_ID, externalReferenceCode, languageId));
 
 			Http.Options options = optionsList.get(0);
@@ -136,7 +135,7 @@ public class AIHubCellClientImplTest {
 			AssertUtils.assertFailure(
 				NoSuchModelException.class,
 				"No AI Hub resource was found at " + location,
-				() -> _aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+				() -> _aiHubClientImpl.getAIHubAgentDefinitionJSONObject(
 					_COMPANY_ID, externalReferenceCode, languageId));
 
 			_mockHttp(json, optionsList, 500);
@@ -146,7 +145,7 @@ public class AIHubCellClientImplTest {
 				StringBundler.concat(
 					"Request to ", location,
 					" returned response code 500 with body ", json),
-				() -> _aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+				() -> _aiHubClientImpl.getAIHubAgentDefinitionJSONObject(
 					_COMPANY_ID, externalReferenceCode, languageId));
 
 			Mockito.when(
@@ -157,7 +156,7 @@ public class AIHubCellClientImplTest {
 
 			AssertUtils.assertFailure(
 				PortalException.class, "The AI Hub Cell is not configured",
-				() -> _aiHubCellClientImpl.getAIHubAgentDefinitionJSONObject(
+				() -> _aiHubClientImpl.getAIHubAgentDefinitionJSONObject(
 					_COMPANY_ID, externalReferenceCode, languageId));
 
 			Assert.assertEquals(optionsList.toString(), 3, optionsList.size());
@@ -196,7 +195,7 @@ public class AIHubCellClientImplTest {
 			Assert.assertEquals(
 				jsonArray.toString(),
 				String.valueOf(
-					_aiHubCellClientImpl.getAIHubAgentDefinitionsJSONArray(
+					_aiHubClientImpl.getAIHubAgentDefinitionsJSONArray(
 						_COMPANY_ID, languageId)));
 
 			Http.Options options = optionsList.get(0);
@@ -209,8 +208,7 @@ public class AIHubCellClientImplTest {
 
 	@Test
 	public void testIsAIHubCellConfigured() {
-		Assert.assertTrue(
-			_aiHubCellClientImpl.isAIHubCellConfigured(_COMPANY_ID));
+		Assert.assertTrue(_aiHubClientImpl.isAIHubCellConfigured(_COMPANY_ID));
 
 		Mockito.when(
 			_aiHubCellConfiguration.clientId()
@@ -218,8 +216,7 @@ public class AIHubCellClientImplTest {
 			null
 		);
 
-		Assert.assertFalse(
-			_aiHubCellClientImpl.isAIHubCellConfigured(_COMPANY_ID));
+		Assert.assertFalse(_aiHubClientImpl.isAIHubCellConfigured(_COMPANY_ID));
 
 		Mockito.when(
 			_aiHubCellConfiguration.clientId()
@@ -233,8 +230,7 @@ public class AIHubCellClientImplTest {
 			null
 		);
 
-		Assert.assertFalse(
-			_aiHubCellClientImpl.isAIHubCellConfigured(_COMPANY_ID));
+		Assert.assertFalse(_aiHubClientImpl.isAIHubCellConfigured(_COMPANY_ID));
 
 		Mockito.when(
 			_aiHubCellConfiguration.clientSecret()
@@ -248,8 +244,7 @@ public class AIHubCellClientImplTest {
 			null
 		);
 
-		Assert.assertFalse(
-			_aiHubCellClientImpl.isAIHubCellConfigured(_COMPANY_ID));
+		Assert.assertFalse(_aiHubClientImpl.isAIHubCellConfigured(_COMPANY_ID));
 
 		Mockito.when(
 			_aiHubCellConfiguration.serviceURL()
@@ -257,8 +252,7 @@ public class AIHubCellClientImplTest {
 			_SERVICE_URL
 		);
 
-		Assert.assertTrue(
-			_aiHubCellClientImpl.isAIHubCellConfigured(_COMPANY_ID));
+		Assert.assertTrue(_aiHubClientImpl.isAIHubCellConfigured(_COMPANY_ID));
 	}
 
 	private void _mockHttp(
@@ -286,10 +280,9 @@ public class AIHubCellClientImplTest {
 
 	private static final String _SERVICE_URL = RandomTestUtil.randomString();
 
-	private final AIHubCellClientImpl _aiHubCellClientImpl =
-		new AIHubCellClientImpl();
 	private final AIHubCellConfiguration _aiHubCellConfiguration = Mockito.mock(
 		AIHubCellConfiguration.class);
+	private final AIHubClientImpl _aiHubClientImpl = new AIHubClientImpl();
 	private final Http _http = Mockito.mock(Http.class);
 	private final JSONFactory _jsonFactory = Mockito.mock(JSONFactory.class);
 

@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 /**
  * @author Stefano Motta
  */
-public interface AIHubCellClient {
+public interface AIHubClient {
 
 	public JSONObject getAIHubAgentDefinitionJSONObject(
 			long companyId, String externalReferenceCode, String languageId)

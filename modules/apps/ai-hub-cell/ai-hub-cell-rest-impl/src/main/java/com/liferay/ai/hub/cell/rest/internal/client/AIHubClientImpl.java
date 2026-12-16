@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.rest.internal.client;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.configuration.AIHubCellConfiguration;
 import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellAccessTokenWebCacheItem;
 import com.liferay.petra.string.StringBundler;
@@ -30,8 +30,8 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Stefano Motta
  */
-@Component(service = AIHubCellClient.class)
-public class AIHubCellClientImpl implements AIHubCellClient {
+@Component(service = AIHubClient.class)
+public class AIHubClientImpl implements AIHubClient {
 
 	@Override
 	public JSONObject getAIHubAgentDefinitionJSONObject(
@@ -126,7 +126,7 @@ public class AIHubCellClientImpl implements AIHubCellClient {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		AIHubCellClientImpl.class);
+		AIHubClientImpl.class);
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
