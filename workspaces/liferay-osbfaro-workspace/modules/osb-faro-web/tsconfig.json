@@ -6,6 +6,12 @@
 		"esModuleInterop": true,
 		"experimentalDecorators": true,
 		"jsx": "react-jsx",
+		"lib": [
+			"dom",
+			"es2021.intl",
+			"es5",
+			"scripthost"
+		],
 		"module": "esnext",
 		"moduleResolution": "node",
 		"outDir": "build",

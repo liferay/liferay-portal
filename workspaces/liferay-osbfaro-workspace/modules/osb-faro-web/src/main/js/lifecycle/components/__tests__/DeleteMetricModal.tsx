@@ -6,6 +6,7 @@ import {Alert} from 'shared/types';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
+import {useModal} from '@clayui/modal';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/api');
@@ -53,13 +54,21 @@ const CUSTOM: IOverviewMetricDefinition[] = [
 const deleteMock = API.overviewMetrics
 	.deleteOverviewMetric as unknown as jest.Mock;
 
+const OpenDeleteMetricModal = (
+	props: Omit<React.ComponentProps<typeof DeleteMetricModal>, 'observer'>
+) => {
+	const {observer} = useModal({defaultOpen: true});
+
+	return <DeleteMetricModal {...props} observer={observer} />;
+};
+
 const renderModal = () => {
 	const onClose = jest.fn();
 	const onDeleted = jest.fn();
 
 	render(
 		<WorkspacePage groupId="123">
-			<DeleteMetricModal
+			<OpenDeleteMetricModal
 				allMetrics={[...SUGGESTED, ...CUSTOM]}
 				metric={CUSTOM[0]}
 				onClose={onClose}

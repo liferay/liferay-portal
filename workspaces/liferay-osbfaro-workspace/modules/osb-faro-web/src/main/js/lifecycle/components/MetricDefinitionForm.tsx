@@ -6,8 +6,10 @@ import Card from 'shared/components/Card';
 import CriteriaBuilder from 'lifecycle/components/CriteriaBuilder';
 import LifecycleFieldRow from 'lifecycle/components/LifecycleFieldRow';
 import React, {useEffect, useState} from 'react';
-import {getLocale} from 'shared/util/locale';
-import {getFieldErrorMessage} from 'lifecycle/utils/lifecycleValidation';
+import {
+	getFieldErrorMessage,
+	isMetricNameTaken,
+} from 'lifecycle/utils/lifecycleValidation';
 import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
 import {ICriteria} from 'lifecycle/utils/stageConfiguration';
 import {
@@ -24,25 +26,10 @@ import {
 	withCriteria,
 } from 'lifecycle/utils/metricForm';
 import {noop} from 'lodash';
-import {sub} from 'shared/util/lang';
+import {joinWithConjunction, sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
 import {useOverviewMetrics} from 'lifecycle/hooks/useOverviewMetrics';
-
-// `Intl.ListFormat` is missing from the TypeScript lib this module compiles
-// against.
-
-const {ListFormat} = Intl as unknown as {
-	ListFormat: new (
-		locale: string,
-		options: {type: 'conjunction'}
-	) => {format: (items: string[]) => string};
-};
-
-const joinNames = (names: string[]) =>
-	new ListFormat(getLocale(), {type: 'conjunction'}).format(names);
-
-const normalize = (value: string) => value.trim().toLowerCase();
 
 interface IMetricDefinitionFormProps {
 	isFieldErrorVisible?: (id: string) => boolean;
@@ -90,15 +77,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 
 	const nameIsChecked = !loading && !error;
 
-	const nameIsTaken =
-		nameIsChecked &&
-		!!metric.name.trim() &&
-		metrics.some(
-			(item) =>
-				item.id !== metric.id &&
-				normalize(getOverviewMetricName(item)) ===
-					normalize(metric.name)
-		);
+	const nameIsTaken = nameIsChecked && isMetricNameTaken({metric, metrics});
 
 	const complete = isMetricComplete(metric) && nameIsChecked && !nameIsTaken;
 
@@ -167,7 +146,11 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 						Liferay.Language.get(
 							'this-custom-metric-is-also-used-in-x.-changes-apply-to-all-of-them'
 						),
-						[joinNames(otherLifecycles.map(({name}) => name))],
+						[
+							joinWithConjunction(
+								otherLifecycles.map(({name}) => name)
+							),
+						],
 						false
 					)}
 				</ClayAlert>

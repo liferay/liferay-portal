@@ -2,22 +2,19 @@ import {
 	createOverviewMetricDraft,
 	getOverviewMetricErrors,
 	hasOverviewMetricErrors,
-	IOverviewMetricErrors,
 	OverviewMetricSlot,
 	replaceDeletedOverviewMetric,
 } from 'lifecycle/utils/overviewMetrics';
+import {getOverviewMetricErrorMessages} from 'lifecycle/utils/lifecycleValidation';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {MetricFormValue} from 'lifecycle/utils/metricForm';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
+import {useErrorVisibility} from 'lifecycle/hooks/useErrorVisibility';
 import {useState} from 'react';
 
 interface IOverviewMetricsSession {
-	alertCount: number;
-	alertVisible: boolean;
-	blurredFields: OverviewMetricSlots<string[]>;
 	complete: OverviewMetricSlots<boolean>;
 	initialSlots: OverviewMetricSlots<OverviewMetricSlot>;
-	saveAttempted: boolean;
 	selectedIndex: number;
 	slots: OverviewMetricSlots<OverviewMetricSlot>;
 }
@@ -36,31 +33,20 @@ const createSession = ({
 	card = 0,
 	slots,
 }: IOpenOptions): IOverviewMetricsSession => ({
-	alertCount: 0,
-	alertVisible: false,
-	blurredFields: [[], [], []],
 	complete: [true, true, true],
 	initialSlots: slots,
-	saveAttempted: false,
 	selectedIndex: card,
 	slots,
 });
 
-const getErrorMessages = (errors: IOverviewMetricErrors[]) =>
-	[
-		errors.some(({name}) => name) &&
-			Liferay.Language.get(
-				'the-metric-name-field-is-required-and-must-be-filled-out'
-			),
-		errors.some(({description}) => description) &&
-			Liferay.Language.get(
-				'the-metric-description-field-is-required-and-must-be-filled-out'
-			),
-		errors.some(({criteria}) => criteria) &&
-			Liferay.Language.get('at-least-one-criterion-is-required'),
-	].filter(Boolean) as string[];
+// Blurred fields are tracked for every card at once, so their ids start with
+// the index of the card.
+
+const getFieldId = (cardIndex: number, id: string) => `${cardIndex}:${id}`;
 
 export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
+	const errorVisibility = useErrorVisibility();
+
 	const [session, setSession] = useState<IOverviewMetricsSession | null>(
 		() => (initial ? createSession(initial) : null)
 	);
@@ -69,14 +55,13 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		change: (session: IOverviewMetricsSession) => IOverviewMetricsSession
 	) => setSession((previous) => (previous ? change(previous) : previous));
 
-	const replaceSelected = (metric: OverviewMetricSlot, complete: boolean) =>
+	const replaceSelected = (metric: OverviewMetricSlot, complete: boolean) => {
+		if (session) {
+			errorVisibility.unblurFields(getFieldId(session.selectedIndex, ''));
+		}
+
 		update((previous) => ({
 			...previous,
-			blurredFields: setAt(
-				previous.blurredFields,
-				previous.selectedIndex,
-				[]
-			),
 			complete: setAt(
 				previous.complete,
 				previous.selectedIndex,
@@ -84,6 +69,7 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 			),
 			slots: setAt(previous.slots, previous.selectedIndex, metric),
 		}));
+	};
 
 	const changed =
 		!!session &&
@@ -105,13 +91,9 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		);
 
 		if (invalidIndex !== -1) {
-			setSession({
-				...session,
-				alertCount: session.alertCount + 1,
-				alertVisible: true,
-				saveAttempted: true,
-				selectedIndex: invalidIndex,
-			});
+			setSession({...session, selectedIndex: invalidIndex});
+
+			errorVisibility.showErrors();
 
 			return false;
 		}
@@ -120,40 +102,40 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 	};
 
 	return {
-		alertCount: session?.alertCount ?? 0,
-		alertMessages: session?.alertVisible ? getErrorMessages(errors) : [],
+		alertCount: session ? errorVisibility.alertCount : 0,
+		alertMessages:
+			session && errorVisibility.alertVisible
+				? getOverviewMetricErrorMessages(errors)
+				: [],
 		blurField: (id: string) =>
-			update((previous) => {
-				const fields = previous.blurredFields[previous.selectedIndex];
-
-				return fields.includes(id)
-					? previous
-					: {
-							...previous,
-							blurredFields: setAt(
-								previous.blurredFields,
-								previous.selectedIndex,
-								[...fields, id]
-							),
-						};
-			}),
+			session &&
+			errorVisibility.blurField(getFieldId(session.selectedIndex, id)),
 		changed,
-		close: () => setSession(null),
+		close: () => {
+			setSession(null);
+
+			errorVisibility.reset();
+		},
 		complete: session?.complete ?? null,
 		createMetric: () => replaceSelected(createOverviewMetricDraft(), false),
-		dismissAlert: () =>
-			update((previous) => ({...previous, alertVisible: false})),
+		dismissAlert: errorVisibility.dismissAlert,
 		errorCards: errors.map(
 			(metricErrors) =>
-				!!session?.saveAttempted &&
+				!!session &&
+				errorVisibility.saveAttempted &&
 				hasOverviewMetricErrors(metricErrors)
 		),
 		isFieldErrorVisible: (id: string) =>
 			!!session &&
-			(session.saveAttempted ||
-				session.blurredFields[session.selectedIndex].includes(id)),
+			errorVisibility.isFieldErrorVisible(
+				getFieldId(session.selectedIndex, id)
+			),
 		isOpen: !!session,
-		open: (options: IOpenOptions) => setSession(createSession(options)),
+		open: (options: IOpenOptions) => {
+			setSession(createSession(options));
+
+			errorVisibility.reset();
+		},
 		replaceDeletedMetric: (
 			deletedId: string,
 			replacement: IOverviewMetricDefinition

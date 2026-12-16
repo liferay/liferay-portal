@@ -6,7 +6,10 @@ import React from 'react';
 import {ClayInput} from '@clayui/form';
 import {formatDateToTimeZone} from 'shared/util/date';
 import {getFieldErrorMessage} from 'lifecycle/utils/lifecycleValidation';
-import {getStageCountLabel} from 'lifecycle/utils/lifecycleLabels';
+import {
+	getMetricCardLabel,
+	getStageCountLabel,
+} from 'lifecycle/utils/lifecycleLabels';
 import {
 	LIFECYCLE_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_NAME_MAX_LENGTH,
@@ -17,7 +20,6 @@ import {
 } from 'lifecycle/utils/overviewMetrics';
 import {noop} from 'lodash';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
-import {sub} from 'shared/util/lang';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 
 interface ILifecycleSummaryProps {
@@ -132,11 +134,7 @@ const LifecycleSummary: React.FC<ILifecycleSummaryProps> = ({
 			>
 				{overviewMetrics.map((metric, index) => (
 					<ClayInput
-						aria-label={
-							sub(Liferay.Language.get('metric-card-x'), [
-								index + 1,
-							]) as string
-						}
+						aria-label={getMetricCardLabel(index)}
 						className="bg-white mb-2"
 						id={`lifecycleOverviewMetric${index}`}
 						key={index}

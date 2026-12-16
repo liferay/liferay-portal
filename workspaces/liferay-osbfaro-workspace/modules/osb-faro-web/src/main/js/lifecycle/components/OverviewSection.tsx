@@ -1,4 +1,5 @@
 import ClayLayout from '@clayui/layout';
+import type {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import MetricCard from 'shared/components/MetricCard';
 import React from 'react';
 import {
@@ -16,16 +17,72 @@ import {sub} from 'shared/util/lang';
 
 const CARD_MIN_HEIGHT = 140;
 
+const renderTrendLabel = (percentageNode: React.ReactNode) =>
+	sub(Liferay.Language.get('x-vs-last-x-months'), [percentageNode, 3], false);
+
+interface IOverviewMetricCardProps {
+	cardNumber: OverviewMetricCardNumber;
+	error: boolean;
+	loading: boolean;
+	metric: IOverviewMetricDefinition;
+	metricValue?: IOverviewMetricValue;
+	onEditMetric?: (card: OverviewMetricCardNumber) => void;
+}
+
+const OverviewMetricCard: React.FC<IOverviewMetricCardProps> = ({
+	cardNumber,
+	error,
+	loading,
+	metric,
+	metricValue,
+	onEditMetric,
+}) => {
+	const failed = !loading && (error || !metricValue || metricValue.error);
+
+	const trend =
+		metric.source === OverviewMetricSource.Suggested
+			? metricValue?.trend
+			: null;
+
+	return (
+		<ClayLayout.Col lg={4} md={12}>
+			<MetricCard
+				actions={
+					onEditMetric && [
+						{
+							label: Liferay.Language.get('edit-metric'),
+							onClick: () => onEditMetric(cardNumber),
+							symbol: 'pencil',
+						},
+					]
+				}
+				description={getOverviewMetricDescription(metric)}
+				errorMessage={
+					failed
+						? Liferay.Language.get(
+								'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
+							)
+						: undefined
+				}
+				loading={loading}
+				minHeight={CARD_MIN_HEIGHT}
+				renderTrendLabel={trend ? renderTrendLabel : undefined}
+				title={getOverviewMetricName(metric)}
+				trend={trend ?? undefined}
+				trendClassName="text-lowercase"
+				value={metricValue?.value ?? 0}
+			/>
+		</ClayLayout.Col>
+	);
+};
+
 interface IOverviewSectionProps {
 	error?: boolean;
 	loading?: boolean;
-	metrics?: OverviewMetricSlots;
+	metrics: OverviewMetricSlots;
 	onEditMetric?: (card: OverviewMetricCardNumber) => void;
 	values?: OverviewMetricSlots<IOverviewMetricValue> | null;
 }
-
-const renderTrendLabel = (percentageNode: React.ReactNode) =>
-	sub(Liferay.Language.get('x-vs-last-x-months'), [percentageNode, 3], false);
 
 const OverviewSection: React.FC<IOverviewSectionProps> = ({
 	error = false,
@@ -33,80 +90,29 @@ const OverviewSection: React.FC<IOverviewSectionProps> = ({
 	metrics,
 	onEditMetric,
 	values,
-}) => {
-	if (!metrics) {
-		return null;
-	}
+}) => (
+	<>
+		<SectionHeader
+			icon="box-container"
+			title={Liferay.Language.get('overview')}
+		/>
 
-	return (
-		<>
-			<SectionHeader
-				icon="box-container"
-				title={Liferay.Language.get('overview')}
-			/>
-
-			<ClayLayout.Row className="row g-4">
-				{metrics.map((metric, index) => {
-					const cardNumber = (index + 1) as OverviewMetricCardNumber;
-
-					const metricValue = values?.find(
+		<ClayLayout.Row className="row g-4">
+			{metrics.map((metric, index) => (
+				<OverviewMetricCard
+					cardNumber={(index + 1) as OverviewMetricCardNumber}
+					error={error}
+					key={`${index}-${metric.id}`}
+					loading={loading}
+					metric={metric}
+					metricValue={values?.find(
 						({metricId}) => metricId === metric.id
-					);
-
-					const failed =
-						!loading &&
-						(error || !metricValue || metricValue.error);
-
-					const trend =
-						metric.source === OverviewMetricSource.Suggested
-							? metricValue?.trend
-							: null;
-
-					return (
-						<ClayLayout.Col
-							key={`${cardNumber}-${metric.id}`}
-							lg={4}
-							md={12}
-						>
-							<MetricCard
-								actions={
-									onEditMetric && [
-										{
-											label: Liferay.Language.get(
-												'edit-metric'
-											),
-											onClick: () =>
-												onEditMetric(cardNumber),
-											symbol: 'pencil',
-										},
-									]
-								}
-								description={getOverviewMetricDescription(
-									metric
-								)}
-								errorMessage={
-									failed
-										? Liferay.Language.get(
-												'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
-											)
-										: undefined
-								}
-								loading={loading}
-								minHeight={CARD_MIN_HEIGHT}
-								renderTrendLabel={
-									trend ? renderTrendLabel : undefined
-								}
-								title={getOverviewMetricName(metric)}
-								trend={trend ?? undefined}
-								trendClassName="text-lowercase"
-								value={metricValue?.value ?? 0}
-							/>
-						</ClayLayout.Col>
-					);
-				})}
-			</ClayLayout.Row>
-		</>
-	);
-};
+					)}
+					onEditMetric={onEditMetric}
+				/>
+			))}
+		</ClayLayout.Row>
+	</>
+);
 
 export default OverviewSection;

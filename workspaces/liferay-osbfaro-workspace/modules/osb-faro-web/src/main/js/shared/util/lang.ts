@@ -146,3 +146,6 @@ export const getDeviceLabel = (deviceType: string): string =>
 
 export const isJapaneseLang = (value: string): boolean =>
 	/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(value);
+
+export const joinWithConjunction = (items: string[]): string =>
+	new Intl.ListFormat(getLocale(), {type: 'conjunction'}).format(items);

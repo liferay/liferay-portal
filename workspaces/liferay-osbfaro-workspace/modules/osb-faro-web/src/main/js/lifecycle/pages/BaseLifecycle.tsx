@@ -13,11 +13,11 @@ import LifecycleSwitchPanel, {
 } from 'lifecycle/components/LifecycleSwitchPanel';
 import LifecycleChart from 'lifecycle/components/LifecycleChart';
 import LifecycleNotFound from 'lifecycle/components/LifecycleNotFound';
+import LifecycleOverview from 'lifecycle/components/LifecycleOverview';
 import LifecycleSticker from 'lifecycle/components/LifecycleSticker';
 import LifecyclesPage from 'lifecycle/components/LifecyclesPage';
 import TrailingNinetyDayRange from 'shared/components/TrailingNinetyDayRange';
 import Loading from 'shared/components/Loading';
-import OverviewSection from '../components/OverviewSection';
 import React, {useContext, useRef, useState} from 'react';
 import SegmentDropdown from 'shared/components/SegmentDropdown';
 import {ChannelContext} from 'shared/context/channel';
@@ -37,7 +37,7 @@ import {useLifecycleActions} from 'lifecycle/hooks/useLifecycleActions';
 import {useRequest} from 'shared/hooks/useRequest';
 import {useSegmentFilter} from 'shared/hooks/useSegmentFilter';
 import {noop} from 'lodash';
-import {AccountDataStatus, OverviewMetricSlots} from 'lifecycle/utils/types';
+import {AccountDataStatus} from 'lifecycle/utils/types';
 import {getDefaultOverviewMetrics} from 'lifecycle/utils/overviewMetrics';
 import {
 	OverviewMetricCardNumber,
@@ -58,41 +58,6 @@ const ProcessingLifecycleEmptyState = () => (
 		/>
 	</div>
 );
-
-interface ILifecycleOverviewProps {
-	metrics?: OverviewMetricSlots;
-	onEditMetric?: (card: OverviewMetricCardNumber) => void;
-}
-
-const LifecycleOverview = ({
-	metrics,
-	onEditMetric,
-}: ILifecycleOverviewProps) => {
-	const {groupId} = usePageConfig();
-
-	const {filters, lifecycleId} = useLifecycle();
-
-	const {data, error, loading} = useRequest({
-		dataSourceFn: API.lifecycle.fetchOverviewMetricValues,
-		skipRequest: !metrics,
-		variables: {
-			country: filters.countryFilter,
-			groupId: groupId!,
-			industry: filters.industryFilter,
-			lifecycleId,
-		},
-	});
-
-	return (
-		<OverviewSection
-			error={!!error}
-			loading={loading}
-			metrics={metrics}
-			onEditMetric={onEditMetric}
-			values={data}
-		/>
-	);
-};
 
 const LifecycleStagesSection = () => {
 	const {groupId} = usePageConfig();

@@ -4,6 +4,7 @@ import SelectMetricModal from '../SelectMetricModal';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
+import {useModal} from '@clayui/modal';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/api');
@@ -51,15 +52,23 @@ const CUSTOM: IOverviewMetricDefinition[] = [
 const fetchMock = API.overviewMetrics
 	.fetchOverviewMetrics as unknown as jest.Mock;
 
+const OpenSelectMetricModal = (
+	props: Omit<React.ComponentProps<typeof SelectMetricModal>, 'observer'>
+) => {
+	const {observer} = useModal({defaultOpen: true});
+
+	return <SelectMetricModal {...props} observer={observer} />;
+};
+
 const renderModal = (
-	props: Partial<React.ComponentProps<typeof SelectMetricModal>> = {}
+	props: Partial<React.ComponentProps<typeof OpenSelectMetricModal>> = {}
 ) => {
 	const onClose = jest.fn();
 	const onSelect = jest.fn();
 
 	render(
 		<WorkspacePage groupId="123">
-			<SelectMetricModal
+			<OpenSelectMetricModal
 				cardNumber={2}
 				currentMetricId="suggested-total"
 				onClose={onClose}

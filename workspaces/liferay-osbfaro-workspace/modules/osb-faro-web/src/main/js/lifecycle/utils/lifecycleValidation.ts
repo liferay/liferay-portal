@@ -2,9 +2,13 @@ import {
 	isConditionComplete,
 	isStageConfigured,
 } from 'lifecycle/utils/lifecycleOperators';
+import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
 import {ILifecycle} from 'shared/api/lifecycle';
+import type {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
+import type {IOverviewMetricErrors} from 'lifecycle/utils/overviewMetrics';
 import {IStageConfig} from 'lifecycle/utils/stageConfiguration';
 import {LIFECYCLE_STAGES_MAX_COUNT} from 'lifecycle/utils/constants';
+import type {MetricFormValue} from 'lifecycle/utils/metricForm';
 
 export const isAtCharacterLimit = (value: string, maxLength: number) =>
 	value.length >= maxLength;
@@ -43,7 +47,7 @@ export const getFieldErrorMessage = ({
 const normalizeStageName = (name: string) =>
 	name.trim().replace(/\s+/g, ' ').toLowerCase();
 
-const normalizeLifecycleName = (name: string) => name.trim().toLowerCase();
+export const normalizeName = (name: string) => name.trim().toLowerCase();
 
 export const hasLifecycleName = (
 	lifecycles: ILifecycle[],
@@ -53,9 +57,28 @@ export const hasLifecycleName = (
 	lifecycles.some(
 		(lifecycle) =>
 			lifecycle.externalReferenceCode !== excludedLifecycleERC &&
-			normalizeLifecycleName(lifecycle.name ?? '') ===
-				normalizeLifecycleName(name)
+			normalizeName(lifecycle.name ?? '') === normalizeName(name)
 	);
+
+export const isMetricNameTaken = ({
+	metric,
+	metrics,
+}: {
+	metric: MetricFormValue;
+	metrics: IOverviewMetricDefinition[];
+}): boolean => {
+	const normalizedName = normalizeName(metric.name);
+
+	if (!normalizedName) {
+		return false;
+	}
+
+	return metrics.some(
+		(otherMetric) =>
+			otherMetric.id !== metric.id &&
+			normalizeName(getOverviewMetricName(otherMetric)) === normalizedName
+	);
+};
 
 export const getDuplicateStageKeys = (stageConfigs: IStageConfig[]) => {
 	const keysByName = new Map<string, string[]>();
@@ -153,6 +176,22 @@ export const getStageErrorMessages = (
 			: []),
 	];
 };
+
+export const getOverviewMetricErrorMessages = (
+	errors: IOverviewMetricErrors[]
+) =>
+	[
+		errors.some(({name}) => name) &&
+			Liferay.Language.get(
+				'the-metric-name-field-is-required-and-must-be-filled-out'
+			),
+		errors.some(({description}) => description) &&
+			Liferay.Language.get(
+				'the-metric-description-field-is-required-and-must-be-filled-out'
+			),
+		errors.some(({criteria}) => criteria) &&
+			Liferay.Language.get('at-least-one-criterion-is-required'),
+	].filter(Boolean) as string[];
 
 export const getLifecycleErrorMessages = ({
 	description,

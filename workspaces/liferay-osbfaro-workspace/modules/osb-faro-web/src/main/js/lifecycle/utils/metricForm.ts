@@ -13,10 +13,7 @@ import type {
 	IOverviewMetricDraft,
 	IOverviewMetricLifecycle,
 } from 'shared/api/overview-metrics';
-import {
-	isConditionComplete,
-	isStageConfigured,
-} from 'lifecycle/utils/lifecycleOperators';
+import {isCriteriaComplete} from 'lifecycle/utils/lifecycleOperators';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
@@ -59,12 +56,6 @@ export interface IMetricErrors {
 	name?: boolean;
 }
 
-const isCriteriaComplete = (criteria: ICriteria) =>
-	isStageConfigured(criteria) &&
-	criteria.conditions.every(
-		(condition) => !condition.field || isConditionComplete(condition)
-	);
-
 export const getMetricErrors = (
 	metric: IOverviewMetricDraft
 ): IMetricErrors => {
@@ -92,9 +83,9 @@ export const isMetricComplete = (metric: IOverviewMetricDraft): boolean => {
 	const criteria = criteriaFromMetric(metric);
 
 	return (
-		!!name &&
+		name.length > 0 &&
 		name.length <= LIFECYCLE_METRIC_NAME_MAX_LENGTH &&
-		!!description &&
+		description.length > 0 &&
 		description.length <= LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH &&
 		isCriteriaComplete(criteria)
 	);

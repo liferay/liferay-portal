@@ -59,12 +59,6 @@ const getCard = (title: RegExp) =>
 	screen.getByText(title).closest('.card') as HTMLElement;
 
 describe('OverviewSection', () => {
-	it('should render nothing when the lifecycle has no metrics', () => {
-		const {container} = render(<OverviewSection />);
-
-		expect(container).toBeEmptyDOMElement();
-	});
-
 	it('should render the three metric cards in slot order', () => {
 		render(<OverviewSection metrics={METRICS} values={VALUES} />);
 

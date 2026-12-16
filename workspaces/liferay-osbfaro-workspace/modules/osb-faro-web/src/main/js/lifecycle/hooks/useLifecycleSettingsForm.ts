@@ -2,6 +2,7 @@ import * as API from 'shared/api';
 import {Alert} from 'shared/types';
 import {addAlert} from 'shared/util/alerts';
 import {getLifecycleSaveErrorMessage} from 'lifecycle/utils/lifecycleErrors';
+import {serializeLifecycle} from 'lifecycle/utils/serializeLifecycle';
 import {
 	createStageConfig,
 	IStageConfig,
@@ -22,6 +23,7 @@ import {
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {moveItem} from 'shared/util/array';
 import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
+import {useErrorVisibility} from 'lifecycle/hooks/useErrorVisibility';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
@@ -41,33 +43,6 @@ interface ISubmitOptions {
 	run: () => Promise<ILifecycleDetail>;
 	successMessage: (lifecycle: ILifecycleDetail) => string;
 }
-
-const serializeLifecycle = (
-	name: string,
-	description: string,
-	stageConfigs: IStageConfig[],
-	overviewMetrics?: OverviewMetricSlots<OverviewMetricSlot>
-) =>
-	JSON.stringify({
-		description,
-		name,
-		overviewMetrics,
-		stages: stageConfigs.map((stage) => ({
-			conditions: stage.conditions.map(
-				({conditionValue, field, operator}) => ({
-					conditionValue,
-					field,
-					operator,
-				})
-			),
-			description: stage.description,
-			id: stage.id,
-			matchLogic: stage.matchLogic,
-			maxTimeDays: stage.maxTimeDays,
-			maxTimeEnabled: stage.maxTimeEnabled,
-			name: stage.name,
-		})),
-	});
 
 export const useLifecycleSettingsForm = ({
 	description: initialDescription,
@@ -104,13 +79,15 @@ export const useLifecycleSettingsForm = ({
 
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-	const [blurredFields, setBlurredFields] = useState<string[]>([]);
-
-	const [submitAttempted, setSubmitAttempted] = useState(false);
-
-	const [alertCount, setAlertCount] = useState(0);
-
-	const [alertVisible, setAlertVisible] = useState(false);
+	const {
+		alertCount,
+		alertVisible,
+		blurField,
+		dismissAlert,
+		isFieldErrorVisible,
+		markSaveAttempted,
+		showAlert,
+	} = useErrorVisibility();
 
 	const [saving, setSaving] = useState(false);
 
@@ -123,12 +100,12 @@ export const useLifecycleSettingsForm = ({
 	const initialSnapshotRef = useRef<string | null>(null);
 
 	if (initialSnapshotRef.current === null) {
-		initialSnapshotRef.current = serializeLifecycle(
-			lifecycleName,
-			lifecycleDescription,
+		initialSnapshotRef.current = serializeLifecycle({
+			description: lifecycleDescription,
+			name: lifecycleName,
+			overviewMetrics: trackedOverviewMetrics,
 			stageConfigs,
-			trackedOverviewMetrics
-		);
+		});
 	}
 
 	const {catalogError, catalogFields, catalogLoading, refetchCatalog} =
@@ -233,12 +210,12 @@ export const useLifecycleSettingsForm = ({
 
 	const snapshot = useMemo(
 		() =>
-			serializeLifecycle(
-				lifecycleName,
-				lifecycleDescription,
+			serializeLifecycle({
+				description: lifecycleDescription,
+				name: lifecycleName,
+				overviewMetrics: trackedOverviewMetrics,
 				stageConfigs,
-				trackedOverviewMetrics
-			),
+			}),
 		[
 			lifecycleDescription,
 			lifecycleName,
@@ -249,20 +226,10 @@ export const useLifecycleSettingsForm = ({
 
 	const changed = snapshot !== initialSnapshotRef.current;
 
-	const blurField = (id: string) =>
-		setBlurredFields((previous) =>
-			previous.includes(id) ? previous : [...previous, id]
-		);
-
-	const isFieldErrorVisible = (id: string) =>
-		submitAttempted || blurredFields.includes(id);
-
 	const showNameTaken = () => {
 		setNameTaken(true);
 
-		setAlertVisible(true);
-
-		setAlertCount((count) => count + 1);
+		showAlert();
 
 		setSelectedKey(null);
 	};
@@ -290,17 +257,15 @@ export const useLifecycleSettingsForm = ({
 			return Promise.resolve();
 		}
 
-		setSubmitAttempted(true);
+		markSaveAttempted();
 
 		if (lifecycleErrorMessages.length) {
-			setAlertVisible(true);
-
-			setAlertCount((count) => count + 1);
+			showAlert();
 
 			return Promise.resolve();
 		}
 
-		setAlertVisible(false);
+		dismissAlert();
 
 		setSaving(true);
 
@@ -346,7 +311,7 @@ export const useLifecycleSettingsForm = ({
 		catalogFields,
 		catalogLoading,
 		changed: changed && !submitted,
-		dismissAlert: () => setAlertVisible(false),
+		dismissAlert,
 		duplicateStageKeys,
 		isFieldErrorVisible,
 		lifecycleDescription,

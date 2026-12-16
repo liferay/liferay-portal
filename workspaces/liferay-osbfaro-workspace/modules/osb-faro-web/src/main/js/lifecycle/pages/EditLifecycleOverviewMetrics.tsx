@@ -1,4 +1,3 @@
-import * as API from 'shared/api';
 import LifecycleNotFound from 'lifecycle/components/LifecycleNotFound';
 import LifecyclesPage from 'lifecycle/components/LifecyclesPage';
 import Loading from 'shared/components/Loading';
@@ -12,9 +11,9 @@ import {
 import {getOverviewMetricCardIndex} from 'lifecycle/utils/lifecycleRoutes';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
 import {setUriQueryValues} from 'shared/util/url';
+import {useFetchLifecycle} from 'lifecycle/hooks/useFetchLifecycle';
 import {useOverviewMetricsEditor} from 'lifecycle/hooks/useOverviewMetricsEditor';
 import {usePageConfig} from 'shared/context/pageConfig';
-import {useRequest} from 'shared/hooks/useRequest';
 
 interface IOverviewMetricsRouteEditorProps {
 	lifecycle: ILifecycleDetail;
@@ -70,18 +69,10 @@ const OverviewMetricsRouteEditor: React.FC<
 
 const EditLifecycleOverviewMetrics = () => {
 	const {
-		groupId,
 		params: {lifecycleId},
 	} = usePageConfig();
 
-	const {
-		data: lifecycle,
-		error,
-		loading,
-	} = useRequest({
-		dataSourceFn: API.lifecycle.fetchLifecycle,
-		variables: {groupId, lifecycleId},
-	});
+	const {error, lifecycle, loading} = useFetchLifecycle(lifecycleId);
 
 	if (loading) {
 		return (
