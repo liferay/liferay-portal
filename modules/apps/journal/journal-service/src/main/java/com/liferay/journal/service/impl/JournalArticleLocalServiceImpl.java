@@ -800,9 +800,10 @@ public class JournalArticleLocalServiceImpl
 		article.setIndexable(indexable);
 		article.setSmallImage(smallImage);
 
-		if (smallImageSource ==
+		if (smallImage &&
+			(smallImageSource ==
 				JournalArticleConstants.
-					SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA) {
+					SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA)) {
 
 			article.setSmallImageId(smallImageId);
 		}
