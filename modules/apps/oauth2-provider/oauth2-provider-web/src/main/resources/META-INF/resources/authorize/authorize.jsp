@@ -16,7 +16,7 @@ Map<String, String> oAuth2Parameters = oAuth2AuthorizePortletDisplayContext.getO
 
 String replyTo = oAuth2Parameters.get("reply_to");
 
-if (Validator.isNotNull(replyTo) && !replyTo.startsWith(PortalUtil.getPortalURL(request))) {
+if (Validator.isNotNull(replyTo) && !replyTo.startsWith(PortalUtil.getPortalURL(request) + StringPool.SLASH)) {
 	replyTo = PortalUtil.escapeRedirect(replyTo);
 }
 %>
