@@ -161,8 +161,23 @@ public class ObjectEntryRelatedObjectsResourceTest {
 			_objectDefinition3, _OBJECT_FIELD_NAME_2,
 			RandomTestUtil.randomString());
 
+		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
 		_user1 = TestPropsValues.getUser();
-		_user2 = UserTestUtil.addUser(TestPropsValues.getGroupId());
+
+		_user2 = UserTestUtil.addUser(
+			TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
+			RandomTestUtil.randomString(),
+			RandomTestUtil.randomString() + "@liferay.com",
+			RandomTestUtil.randomString(), LocaleUtil.getDefault(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			new long[] {TestPropsValues.getGroupId()},
+			ServiceContextTestUtil.getServiceContext());
+
+		UserLocalServiceUtil.updateEmailAddressVerified(
+			_user2.getUserId(), true);
+
+		UserLocalServiceUtil.addRoleUser(_role.getRoleId(), _user2.getUserId());
 
 		_userSystemObjectDefinitionManager =
 			_systemObjectDefinitionManagerRegistry.
@@ -780,6 +795,19 @@ public class ObjectEntryRelatedObjectsResourceTest {
 				_getEndpoint(
 					_objectDefinition2, relatedObjectEntry.getPrimaryKey()),
 				Http.Method.GET));
+	}
+
+	@Test
+	public void testDeleteObjectEntryWithObjectRelationship() throws Exception {
+		_testDeleteObjectEntryWithObjectRelationship(
+			UserTestUtil.addUser(), _userSystemObjectDefinition,
+			ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+		_testDeleteObjectEntryWithObjectRelationship(
+			_objectEntry2, _objectDefinition2,
+			ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+		_testDeleteObjectEntryWithObjectRelationship(
+			_objectEntry3, _objectDefinition2,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
 	}
 
 	@Test
@@ -1856,7 +1884,9 @@ public class ObjectEntryRelatedObjectsResourceTest {
 		throws Exception {
 
 		_testDisassociateRelatedModel(
-			_objectDefinition1, _objectDefinition2, null);
+			_objectDefinition1, _objectDefinition2, _role, null, _user2);
+		_testDisassociateRelatedModel(
+			_objectDefinition1, _objectDefinition2, null, null, null);
 	}
 
 	@Test
@@ -2034,8 +2064,8 @@ public class ObjectEntryRelatedObjectsResourceTest {
 		_objectDefinitions.add(objectDefinition2);
 
 		_testDisassociateRelatedModel(
-			objectDefinition1, objectDefinition2,
-			String.valueOf(TestPropsValues.getGroupId()));
+			objectDefinition1, objectDefinition2, null,
+			String.valueOf(TestPropsValues.getGroupId()), null);
 	}
 
 	@Test
@@ -2701,6 +2731,29 @@ public class ObjectEntryRelatedObjectsResourceTest {
 			baseModel.getPrimaryKeyObj(), jsonObject.getLong("id"));
 	}
 
+	private void _assertHTTPCode(
+			String endpoint, int expectedHTTPCode, Http.Method method,
+			User user)
+		throws Exception {
+
+		if (user == null) {
+			Assert.assertEquals(
+				expectedHTTPCode,
+				HTTPTestUtil.invokeToHttpCode(null, endpoint, method));
+
+			return;
+		}
+
+		HTTPTestUtil.customize(
+		).withCredentials(
+			user.getEmailAddress(), user.getPasswordUnencrypted()
+		).apply(
+			() -> Assert.assertEquals(
+				expectedHTTPCode,
+				HTTPTestUtil.invokeToHttpCode(null, endpoint, method))
+		);
+	}
+
 	private void _assertPagination(
 			BaseModel<?> baseModel, ObjectRelationship objectRelationship)
 		throws Exception {
@@ -2725,6 +2778,35 @@ public class ObjectEntryRelatedObjectsResourceTest {
 		JSONArray itemsJSONArray = jsonObject.getJSONArray("items");
 
 		Assert.assertEquals(2, itemsJSONArray.length());
+	}
+
+	private void _assertRelatedObjectEntries(
+			ObjectDefinition objectDefinition, ObjectEntry objectEntry,
+			ObjectRelationship objectRelationship, BaseModel<?>... baseModels)
+		throws Exception {
+
+		JSONObject jsonObject = HTTPTestUtil.invokeToJSONObject(
+			null,
+			_getEndpoint(
+				objectRelationship.getName(), objectDefinition,
+				objectEntry.getObjectEntryId()),
+			Http.Method.GET);
+
+		JSONArray itemsJSONArray = jsonObject.getJSONArray("items");
+
+		for (int i = 0; i < baseModels.length; i++) {
+			_assertEquals(baseModels[i], itemsJSONArray.getJSONObject(i));
+		}
+
+		Assert.assertEquals(baseModels.length, itemsJSONArray.length());
+	}
+
+	private void _assertRelatedObjectEntries(
+			ObjectRelationship objectRelationship, BaseModel<?>... baseModels)
+		throws Exception {
+
+		_assertRelatedObjectEntries(
+			_objectDefinition1, _objectEntry1, objectRelationship, baseModels);
 	}
 
 	private void _assertSystemObjectEntry(
@@ -2867,13 +2949,13 @@ public class ObjectEntryRelatedObjectsResourceTest {
 	}
 
 	private void _setResourcePermissions(
-			ObjectEntry objectEntry, Role role, String... actionIds)
+			BaseModel<?> baseModel, Role role, String... actionIds)
 		throws Exception {
 
 		ResourcePermissionLocalServiceUtil.setResourcePermissions(
-			TestPropsValues.getCompanyId(), objectEntry.getModelClassName(),
+			TestPropsValues.getCompanyId(), baseModel.getModelClassName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(objectEntry.getPrimaryKey()), role.getRoleId(),
+			String.valueOf(baseModel.getPrimaryKeyObj()), role.getRoleId(),
 			actionIds);
 	}
 
@@ -2998,9 +3080,56 @@ public class ObjectEntryRelatedObjectsResourceTest {
 		Assert.assertEquals(1, itemsJSONArray.length());
 	}
 
+	private void _testDeleteObjectEntryWithObjectRelationship(
+			BaseModel<?> relatedBaseModel,
+			ObjectDefinition relatedObjectDefinition, String type)
+		throws Exception {
+
+		_setResourcePermissions(_objectEntry1, _role, ActionKeys.VIEW);
+		_setResourcePermissions(relatedBaseModel, _role, ActionKeys.VIEW);
+
+		long relatedPrimaryKey = (Long)relatedBaseModel.getPrimaryKeyObj();
+
+		ObjectRelationship objectRelationship = _addObjectRelationship(
+			_objectDefinition1, relatedObjectDefinition,
+			_objectEntry1.getPrimaryKey(), relatedPrimaryKey, type);
+
+		String endpoint = _getEndpoint(
+			objectRelationship.getName(), relatedPrimaryKey);
+
+		_assertHTTPCode(endpoint, 403, Http.Method.DELETE, _user2);
+
+		_assertRelatedObjectEntries(objectRelationship, relatedBaseModel);
+
+		_setResourcePermissions(
+			_objectEntry1, _role, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+		_assertHTTPCode(endpoint, 403, Http.Method.DELETE, _user2);
+
+		_assertRelatedObjectEntries(objectRelationship, relatedBaseModel);
+
+		_setResourcePermissions(_objectEntry1, _role, ActionKeys.VIEW);
+		_setResourcePermissions(
+			relatedBaseModel, _role, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+		if (type.equals(ObjectRelationshipConstants.TYPE_MANY_TO_MANY)) {
+			_assertHTTPCode(endpoint, 403, Http.Method.DELETE, _user2);
+
+			_assertRelatedObjectEntries(objectRelationship, relatedBaseModel);
+
+			_setResourcePermissions(
+				_objectEntry1, _role, ActionKeys.UPDATE, ActionKeys.VIEW);
+		}
+
+		_assertHTTPCode(endpoint, 204, Http.Method.DELETE, _user2);
+
+		_assertRelatedObjectEntries(objectRelationship);
+	}
+
 	private void _testDisassociateRelatedModel(
 			ObjectDefinition objectDefinition1,
-			ObjectDefinition objectDefinition2, String scopeKey)
+			ObjectDefinition objectDefinition2, Role role, String scopeKey,
+			User user)
 		throws Exception {
 
 		ObjectEntry objectEntry1 = ObjectEntryTestUtil.addObjectEntry(
@@ -3022,53 +3151,55 @@ public class ObjectEntryRelatedObjectsResourceTest {
 			objectEntry1.getPrimaryKey(), objectEntry3.getPrimaryKey(),
 			objectRelationship, TestPropsValues.getUserId());
 
-		JSONObject jsonObject = HTTPTestUtil.invokeToJSONObject(
-			null,
-			_getEndpoint(
-				objectRelationship.getName(), objectDefinition1,
-				objectEntry1.getObjectEntryId()),
-			Http.Method.GET);
-
-		JSONArray itemsJSONArray = jsonObject.getJSONArray("items");
-
-		_assertEquals(objectEntry2, itemsJSONArray.getJSONObject(0));
-		_assertEquals(objectEntry3, itemsJSONArray.getJSONObject(1));
-
-		Assert.assertEquals(
-			itemsJSONArray.toString(), 2, itemsJSONArray.length());
+		_assertRelatedObjectEntries(
+			objectDefinition1, objectEntry1, objectRelationship, objectEntry2,
+			objectEntry3);
 
 		String endpoint = StringBundler.concat(
+			objectDefinition1.getRESTContextPath(),
+			(scopeKey == null) ? StringPool.BLANK : "/scopes/" + scopeKey,
 			"/by-external-reference-code/",
 			objectEntry1.getExternalReferenceCode(), StringPool.SLASH,
 			objectRelationship.getName(), StringPool.SLASH,
 			objectEntry2.getExternalReferenceCode(), "/disassociate");
 
-		if (scopeKey == null) {
-			Assert.assertEquals(
-				204,
-				HTTPTestUtil.invokeToHttpCode(
-					null, objectDefinition1.getRESTContextPath() + endpoint,
-					Http.Method.POST));
-		}
-		else {
-			Assert.assertEquals(
-				204,
-				HTTPTestUtil.invokeToHttpCode(
-					null,
-					StringBundler.concat(
-						objectDefinition1.getRESTContextPath(), "/scopes/",
-						scopeKey, endpoint),
-					Http.Method.POST));
+		if (role != null) {
+			_setResourcePermissions(objectEntry1, role, ActionKeys.VIEW);
+			_setResourcePermissions(objectEntry2, role, ActionKeys.VIEW);
+
+			_assertHTTPCode(endpoint, 403, Http.Method.POST, user);
+
+			_assertRelatedObjectEntries(
+				objectDefinition1, objectEntry1, objectRelationship,
+				objectEntry2, objectEntry3);
+
+			_setResourcePermissions(
+				objectEntry1, role, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+			_assertHTTPCode(endpoint, 403, Http.Method.POST, user);
+
+			_assertRelatedObjectEntries(
+				objectDefinition1, objectEntry1, objectRelationship,
+				objectEntry2, objectEntry3);
+
+			_setResourcePermissions(objectEntry1, role, ActionKeys.VIEW);
+			_setResourcePermissions(
+				objectEntry2, role, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+			_assertHTTPCode(endpoint, 403, Http.Method.POST, user);
+
+			_assertRelatedObjectEntries(
+				objectDefinition1, objectEntry1, objectRelationship,
+				objectEntry2, objectEntry3);
+
+			_setResourcePermissions(
+				objectEntry1, role, ActionKeys.UPDATE, ActionKeys.VIEW);
 		}
 
-		jsonObject = HTTPTestUtil.invokeToJSONObject(
-			null,
-			_getEndpoint(
-				objectRelationship.getName(), objectDefinition1,
-				objectEntry1.getObjectEntryId()),
-			Http.Method.GET);
+		_assertHTTPCode(endpoint, 204, Http.Method.POST, user);
 
-		_assertEquals(objectEntry3, jsonObject.getJSONArray("items"));
+		_assertRelatedObjectEntries(
+			objectDefinition1, objectEntry1, objectRelationship, objectEntry3);
 	}
 
 	private void
@@ -3586,6 +3717,7 @@ public class ObjectEntryRelatedObjectsResourceTest {
 
 	private final List<ObjectRelationship> _objectRelationships =
 		new ArrayList<>();
+	private Role _role;
 
 	@Inject
 	private SystemObjectDefinitionManagerRegistry
