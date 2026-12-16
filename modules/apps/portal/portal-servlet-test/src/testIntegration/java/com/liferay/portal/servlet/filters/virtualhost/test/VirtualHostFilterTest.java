@@ -239,8 +239,6 @@ public class VirtualHostFilterTest {
 				StringPool.SLASH, _getForwardedURL(StringPool.SLASH));
 		}
 
-		// Invalid home URL
-
 		MockHttpServletRequest mockHttpServletRequest =
 			_getMockHttpServletRequest(StringPool.SLASH);
 

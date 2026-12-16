@@ -24,11 +24,6 @@ public class CompanyHomeURLUtilTest {
 
 	@Test
 	public void testIsValidHomeURL() {
-		Assert.assertTrue(
-			CompanyHomeURLUtil.isValidHomeURL(
-				"/web/guest/%E6%97%A5%E6%9C%AC?a=b"));
-		Assert.assertTrue(CompanyHomeURLUtil.isValidHomeURL(null));
-
 		Assert.assertFalse(
 			CompanyHomeURLUtil.isValidHomeURL("/%57eb-inf/web.xml"));
 		Assert.assertFalse(
@@ -40,6 +35,10 @@ public class CompanyHomeURLUtilTest {
 		Assert.assertFalse(
 			CompanyHomeURLUtil.isValidHomeURL("/web\\WEB-INF\\web.xml"));
 		Assert.assertFalse(CompanyHomeURLUtil.isValidHomeURL("web/guest"));
+		Assert.assertTrue(
+			CompanyHomeURLUtil.isValidHomeURL(
+				"/web/guest/%E6%97%A5%E6%9C%AC?a=b"));
+		Assert.assertTrue(CompanyHomeURLUtil.isValidHomeURL(null));
 	}
 
 }
