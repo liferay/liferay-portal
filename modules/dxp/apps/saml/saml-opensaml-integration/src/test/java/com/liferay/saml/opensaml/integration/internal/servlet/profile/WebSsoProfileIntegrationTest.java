@@ -909,13 +909,14 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 
 		String host = RandomTestUtil.randomString();
 
-		String acsURL = StringBundler.concat("http://", host, ".com");
+		String assertionConsumerServiceURL = StringBundler.concat(
+			"http://", host, ".com");
 
 		MockHttpServletRequest mockHttpServletRequest =
 			getMockHttpServletRequest(
 				StringBundler.concat(
 					SSO_URL, "?SAMLRequest=",
-					_buildEncodedSamlRequest(acsURL)));
+					_buildEncodedSamlRequest(assertionConsumerServiceURL)));
 
 		mockHttpServletRequest.setAttribute(
 			SamlWebKeys.SAML_SP_IDP_CONNECTION, samlSpIdpConnection);
@@ -1647,11 +1648,14 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 			samlSsoRequestContexts.size());
 	}
 
-	private String _buildEncodedSamlRequest(String acsURL) throws Exception {
+	private String _buildEncodedSamlRequest(String assertionConsumerServiceURL)
+		throws Exception {
+
 		AuthnRequest authnRequest = OpenSamlUtil.buildAuthnRequest(
 			SP_ENTITY_ID,
 			OpenSamlUtil.buildAssertionConsumerService(
-				SAMLConstants.SAML2_POST_BINDING_URI, -1, false, acsURL),
+				SAMLConstants.SAML2_POST_BINDING_URI, -1, false,
+				assertionConsumerServiceURL),
 			OpenSamlUtil.buildSingleSignOnService(
 				SAMLConstants.SAML2_POST_BINDING_URI, SSO_URL),
 			OpenSamlUtil.buildNameIdPolicy());
