@@ -126,6 +126,8 @@ mockHttpServletRequest.addParameter("name", "value1");
 
 mockHttpServletRequest.addParameter("name", "value2");
 mockHttpServletRequest.setMethod("GET");
+
+assertEquals("value1", mockHttpServletRequest.getParameter("name"));
 ```
 
 Instead of
@@ -134,6 +136,8 @@ Instead of
 mockHttpServletRequest.addParameter("name", "value1");
 mockHttpServletRequest.setMethod("GET");
 mockHttpServletRequest.addParameter("name", "value2");
+
+assertEquals("value1", mockHttpServletRequest.getParameter("name"));
 ```
 
 `addHeader` calls are skipped, because headers such as `Content-Type` and
