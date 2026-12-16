@@ -323,6 +323,8 @@ public class OrganizationServiceImpl extends OrganizationServiceBaseImpl {
 			return user;
 		}
 
+		serviceContext.setUserId(getUserId());
+
 		return organizationLocalService.addOrganizationUserByEmailAddress(
 			emailAddress, organizationId, serviceContext);
 	}
