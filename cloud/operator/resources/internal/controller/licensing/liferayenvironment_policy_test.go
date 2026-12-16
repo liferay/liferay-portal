@@ -3,6 +3,7 @@ package licensing
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -33,11 +34,19 @@ import (
 const (
 	chartDir = "../../../../../helm/dxp-operator"
 
+	dxpUsername = "system:serviceaccount:liferay-workflows:liferay-default"
+
+	inlineWorkflowSpec = `{"entrypoint": "main", "serviceAccountName": "online-activation-service-account", "templates": [{"container": {"image": "busybox"}, "name": "main"}]}`
+
 	operatorUsername = "system:serviceaccount:liferay-system:liferay-dxp-operator"
+
+	parameterMessage = `may pass only the activation-code parameter and a liferay-environment-name of "dev", each as a name and a value.`
 
 	policyEnforcementTimeout = 60 * time.Second
 
 	policyProbeNamespace = "liferay-policy-probe"
+
+	templateWorkflowSpec = `{"arguments": {"parameters": [{"name": "activation-code", "value": "test-activation-code"}, {"name": "liferay-environment-name", "value": "dev"}]}, "workflowTemplateRef": {"name": "online-activation-workflow-template"}}`
 )
 
 func TestAdmissionPolicyDeniesOverLimitReplicas(t *testing.T) {
@@ -243,6 +252,107 @@ func TestAdmissionPolicyRejectsSecondEnvironment(t *testing.T) {
 			"Create after deleting the first environment = %v, want it admitted",
 			error,
 		)
+	}
+}
+
+func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
+	config := startPolicyEnvironment(t)
+
+	newWorkflowPolicyFixture(config, t)
+
+	testCases := map[string]struct {
+		message       string
+		namespaceName string
+		spec          string
+		username      string
+	}{
+		"a cluster workflow template from DXP is denied": {
+			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone.`,
+			namespaceName: "liferay-workflows",
+			spec:          `{"workflowTemplateRef": {"clusterScope": true, "name": "online-activation-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+		"a service account override from DXP is denied": {
+			message:       "may set only spec.arguments and spec.workflowTemplateRef.",
+			namespaceName: "liferay-workflows",
+			spec:          `{"serviceAccountName": "default", "workflowTemplateRef": {"name": "online-activation-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+		"a valueFrom parameter from DXP is denied": {
+			message:       parameterMessage,
+			namespaceName: "liferay-workflows",
+			spec:          `{"arguments": {"parameters": [{"name": "activation-code", "valueFrom": {"configMapKeyRef": {"key": "activationCode", "name": "dev-activation"}}}]}, "workflowTemplateRef": {"name": "online-activation-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+		"a workflow template from DXP is admitted": {
+			namespaceName: "liferay-workflows",
+			spec:          templateWorkflowSpec,
+			username:      dxpUsername,
+		},
+		"a workflow template from DXP is denied when the environment names none": {
+			message:       `The LiferayEnvironment "dev" names no WorkflowTemplate that DXP may submit.`,
+			namespaceName: "liferay-workflows-unnamed",
+			spec:          templateWorkflowSpec,
+			username:      "system:serviceaccount:liferay-workflows-unnamed:liferay-default",
+		},
+		"an inline workflow from DXP is denied": {
+			message:       "may set only spec.arguments and spec.workflowTemplateRef.",
+			namespaceName: "liferay-workflows",
+			spec:          inlineWorkflowSpec,
+			username:      dxpUsername,
+		},
+		"an inline workflow from another service account is admitted": {
+			namespaceName: "liferay-workflows",
+			spec:          inlineWorkflowSpec,
+			username:      "system:serviceaccount:liferay-workflows:online-activation-user-service-account",
+		},
+		"an inline workflow from the operator is admitted": {
+			namespaceName: "liferay-workflows",
+			spec:          inlineWorkflowSpec,
+			username:      operatorUsername,
+		},
+		"an unlisted parameter from DXP is denied": {
+			message:       parameterMessage,
+			namespaceName: "liferay-workflows",
+			spec:          `{"arguments": {"parameters": [{"name": "image", "value": "busybox"}]}, "workflowTemplateRef": {"name": "online-activation-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+		"another environment name from DXP is denied": {
+			message:       parameterMessage,
+			namespaceName: "liferay-workflows",
+			spec:          `{"arguments": {"parameters": [{"name": "activation-code", "value": "test-activation-code"}, {"name": "liferay-environment-name", "value": "prd"}]}, "workflowTemplateRef": {"name": "online-activation-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+		"another workflow template from DXP is denied": {
+			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone.`,
+			namespaceName: "liferay-workflows",
+			spec:          `{"workflowTemplateRef": {"name": "backup-workflow-template"}}`,
+			username:      dxpUsername,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			error := createWorkflow(
+				config, testCase.namespaceName, testCase.spec, t,
+				testCase.username,
+			)
+
+			if testCase.message != "" {
+				if !errors.IsForbidden(error) {
+					t.Errorf("Create error = %v, want a forbidden response", error)
+				} else if !strings.Contains(error.Error(), testCase.message) {
+					t.Errorf(
+						"Create error = %v, want the message %q",
+						error, testCase.message,
+					)
+				}
+			}
+
+			if testCase.message == "" && error != nil {
+				t.Errorf("Create error = %v, want the workflow to be admitted", error)
+			}
+		})
 	}
 }
 
@@ -510,6 +620,71 @@ func awaitPolicyEnforcement(config *rest.Config, t *testing.T) {
 	}
 }
 
+func awaitWorkflowPolicyEnforcement(
+	config *rest.Config, namespaceName string, t *testing.T,
+) {
+	t.Helper()
+
+	deadline := time.Now().Add(policyEnforcementTimeout)
+
+	for {
+		error := createWorkflow(
+			config, namespaceName, inlineWorkflowSpec, t,
+			"system:serviceaccount:"+namespaceName+":liferay-default",
+		)
+
+		if errors.IsForbidden(error) {
+			return
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatalf(
+				"The admission policy admitted an inline workflow from DXP in %s for %v, so it is installed but inert and no assertion below would be meaningful: %v",
+				namespaceName, policyEnforcementTimeout, error,
+			)
+		}
+
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+func createWorkflow(
+	config *rest.Config, namespaceName string, spec string, t *testing.T,
+	username string,
+) error {
+	t.Helper()
+
+	var workflowSpec map[string]any
+
+	if error := json.Unmarshal([]byte(spec), &workflowSpec); error != nil {
+		t.Fatalf("Unable to parse the workflow spec: %v", error)
+	}
+
+	var workflow unstructured.Unstructured
+
+	workflow.SetAPIVersion("argoproj.io/v1alpha1")
+	workflow.SetGenerateName("workflow-")
+	workflow.SetKind("Workflow")
+	workflow.SetNamespace(namespaceName)
+
+	workflow.Object["spec"] = workflowSpec
+
+	workflowConfig := rest.CopyConfig(config)
+
+	workflowConfig.Impersonate = rest.ImpersonationConfig{
+		Groups:   []string{"system:masters"},
+		UserName: username,
+	}
+
+	workflowClient, error := client.New(workflowConfig, client.Options{})
+
+	if error != nil {
+		t.Fatalf("Unable to build a client: %v", error)
+	}
+
+	return workflowClient.Create(context.Background(), &workflow)
+}
+
 func describePolicyState(config *rest.Config, t *testing.T) string {
 	t.Helper()
 
@@ -618,6 +793,7 @@ func installAdmissionPolicy(config *rest.Config, t *testing.T) {
 		"helm", "template", "liferay-dxp-operator", chartDir,
 		"--namespace", "liferay-system",
 		"--show-only", "templates/validating-admission-policy.yaml",
+		"--show-only", "templates/validating-admission-policy-dxp-workflows.yaml",
 		"--show-only", "templates/validating-admission-policy-single-environment.yaml",
 	)
 
@@ -900,6 +1076,45 @@ func newPolicyReconciler(
 	}
 }
 
+func newWorkflowPolicyFixture(config *rest.Config, t *testing.T) {
+	t.Helper()
+
+	setUpClient, error := client.New(config, client.Options{Scheme: newScheme(t)})
+
+	if error != nil {
+		t.Fatalf("Unable to build a client: %v", error)
+	}
+
+	for namespaceName, annotations := range map[string]map[string]string{
+		"liferay-workflows": {
+			"licensing.liferay.com/dxp-service-account":                 "liferay-default",
+			"licensing.liferay.com/online-activation-workflow-template": "online-activation-workflow-template",
+		},
+		"liferay-workflows-unnamed": {
+			"licensing.liferay.com/dxp-service-account": "liferay-default",
+		},
+	} {
+		if error := setUpClient.Create(
+			context.Background(),
+			&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: namespaceName}},
+		); error != nil {
+			t.Fatalf("Unable to create the namespace: %v", error)
+		}
+
+		liferayEnvironment := newLiferayEnvironment("dev", namespaceName)
+
+		liferayEnvironment.Annotations = annotations
+
+		if error := setUpClient.Create(
+			context.Background(), liferayEnvironment,
+		); error != nil {
+			t.Fatalf("Unable to create the environment: %v", error)
+		}
+
+		awaitWorkflowPolicyEnforcement(config, namespaceName, t)
+	}
+}
+
 func newWorkload(
 	namespaceName string, workloadKind licensingv1alpha1.WorkloadKind,
 ) client.Object {
@@ -984,7 +1199,7 @@ func startPolicyEnvironment(t *testing.T) *rest.Config {
 
 	testEnvironment := &envtest.Environment{
 		BinaryAssetsDirectory: assetsDir,
-		CRDDirectoryPaths:     []string{filepath.Join(chartDir, "crds")},
+		CRDDirectoryPaths:     []string{filepath.Join(chartDir, "crds"), "testdata"},
 		ErrorIfCRDPathMissing: true,
 	}
 
