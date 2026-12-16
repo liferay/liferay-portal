@@ -54,15 +54,14 @@ public class CaptureRestController extends BaseRestController {
 			JSONObject typeSettingsJSONObject = jsonObject.getJSONObject(
 				"typeSettings");
 
-			UriComponents captureUriComponents =
-				UriComponentsBuilder.fromUriString(
-					getPayPalURL(typeSettingsJSONObject.getString("mode"))
-				).path(
-					"/v2/checkout/orders"
-				).pathSegment(
-					commercePaymentEntryJSONObject.getString("transactionCode"),
-					"capture"
-				).build();
+			UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+				getPayPalURL(typeSettingsJSONObject.getString("mode"))
+			).path(
+				"/v2/checkout/orders"
+			).pathSegment(
+				commercePaymentEntryJSONObject.getString("transactionCode"),
+				"capture"
+			).build();
 
 			JSONObject captureResponseJSONObject = new JSONObject(
 				post(
@@ -79,7 +78,7 @@ public class CaptureRestController extends BaseRestController {
 					).put(
 						"Prefer", "return=representation"
 					).build(),
-					captureUriComponents.toUri()));
+					uriComponents.toUri()));
 
 			if (Objects.equals(
 					captureResponseJSONObject.getString("status"),
@@ -105,10 +104,9 @@ public class CaptureRestController extends BaseRestController {
 
 				transactionCode = capturesJSONObject.getString("id");
 
-				UriComponents webhookUriComponents =
-					UriComponentsBuilder.fromPath(
-						"/o/c/b9k3paypalwebhooks"
-					).build();
+				uriComponents = UriComponentsBuilder.fromPath(
+					"/o/c/b9k3paypalwebhooks"
+				).build();
 
 				post(
 					getAuthorization(),
@@ -130,7 +128,7 @@ public class CaptureRestController extends BaseRestController {
 						"webhookId",
 						typeSettingsJSONObject.getString("webhookId")
 					).toString(),
-					webhookUriComponents.toUri());
+					uriComponents.toUri());
 			}
 		}
 		catch (Exception exception) {

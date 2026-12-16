@@ -136,7 +136,7 @@ public class NotificationsRestController extends BaseRestController {
 			return;
 		}
 
-		UriComponents paymentUriComponents = UriComponentsBuilder.fromPath(
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
 			"/o/headless-commerce-admin-payment/v1.0/payments/" +
 				b9k3PayPalWebhookJSONObject.getLong("paymentEntryId")
 		).build();
@@ -151,15 +151,14 @@ public class NotificationsRestController extends BaseRestController {
 			).put(
 				"paymentStatus", paymentStatus
 			).toString(),
-			paymentUriComponents.toUri());
+			uriComponents.toUri());
 
-		UriComponents webhookUriComponents = UriComponentsBuilder.fromPath(
+		uriComponents = UriComponentsBuilder.fromPath(
 			"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
 				transactionCode
 		).build();
 
-		delete(
-			getAuthorization(), StringPool.BLANK, webhookUriComponents.toUri());
+		delete(getAuthorization(), StringPool.BLANK, uriComponents.toUri());
 	}
 
 	private static final Log _log = LogFactory.getLog(

@@ -49,7 +49,7 @@ public class RenderRestController extends BaseRestController {
 
 		long orderId = jsonObject.getLong("orderId");
 
-		UriComponents paymentURLUriComponents = UriComponentsBuilder.fromPath(
+		UriComponents uriComponents = UriComponentsBuilder.fromPath(
 			"/o/headless-commerce-delivery-cart/v1.0/carts/" + orderId +
 				"/payment-url"
 		).build();
@@ -61,7 +61,7 @@ public class RenderRestController extends BaseRestController {
 				).put(
 					HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue()
 				).build(),
-				paymentURLUriComponents.toUri()));
+				uriComponents.toUri()));
 
 		if (jsonObject.has("callbackURL")) {
 			sb.append("&callbackURL=");
@@ -77,15 +77,14 @@ public class RenderRestController extends BaseRestController {
 			if (StringUtils.isNotBlank(
 					_getPaymentEntryId(jwt, orderId, transactionCode))) {
 
-				UriComponents webhookUriComponents =
-					UriComponentsBuilder.fromPath(
-						"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
-							transactionCode
-					).build();
+				uriComponents = UriComponentsBuilder.fromPath(
+					"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
+						transactionCode
+				).build();
 
 				delete(
 					getAuthorization(), StringPool.BLANK,
-					webhookUriComponents.toUri());
+					uriComponents.toUri());
 			}
 		}
 

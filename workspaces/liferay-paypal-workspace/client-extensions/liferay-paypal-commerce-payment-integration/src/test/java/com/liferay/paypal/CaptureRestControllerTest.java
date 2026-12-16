@@ -32,7 +32,7 @@ public class CaptureRestControllerTest {
 	public void testPost() {
 		Map<String, String> authorizations = new HashMap<>();
 		Map<String, String> bodies = new HashMap<>();
-		String headlessServerAuthorization =
+		String authorization =
 			"Bearer " + RandomStringUtils.randomAlphanumeric(8);
 
 		CaptureRestController captureRestController =
@@ -40,7 +40,7 @@ public class CaptureRestControllerTest {
 
 				@Override
 				protected String getAuthorization() {
-					return headlessServerAuthorization;
+					return authorization;
 				}
 
 				@Override
@@ -129,7 +129,7 @@ public class CaptureRestControllerTest {
 			"{}",
 			bodies.get("/v2/checkout/orders/" + transactionCode + "/capture"));
 		Assert.assertEquals(
-			headlessServerAuthorization,
+			authorization,
 			authorizations.get("/o/c/b9k3paypalwebhooks"));
 		Assert.assertEquals(
 			"{}",

@@ -130,7 +130,7 @@ public class SetUpPaymentRestControllerTest {
 	public void testPost() {
 		Map<String, String> authorizations = new HashMap<>();
 		Map<String, String> bodies = new HashMap<>();
-		String headlessServerAuthorization =
+		String authorization =
 			"Bearer " + RandomStringUtils.randomAlphanumeric(8);
 		String languageId = RandomStringUtils.randomAlphabetic(5);
 
@@ -180,7 +180,7 @@ public class SetUpPaymentRestControllerTest {
 
 				@Override
 				protected String getAuthorization() {
-					return headlessServerAuthorization;
+					return authorization;
 				}
 
 				@Override
@@ -309,7 +309,7 @@ public class SetUpPaymentRestControllerTest {
 
 		Assert.assertEquals(
 			Collections.singletonMap(
-				"/o/c/b9k3paypalwebhooks", headlessServerAuthorization),
+				"/o/c/b9k3paypalwebhooks", authorization),
 			authorizations);
 	}
 

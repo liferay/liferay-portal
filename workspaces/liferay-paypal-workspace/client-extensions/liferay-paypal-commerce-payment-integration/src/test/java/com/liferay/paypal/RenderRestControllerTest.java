@@ -31,7 +31,7 @@ public class RenderRestControllerTest {
 	@Test
 	public void testPost() {
 		Map<String, String> authorizations = new HashMap<>();
-		String headlessServerAuthorization =
+		String authorization =
 			"Bearer " + RandomStringUtils.randomAlphanumeric(8);
 		String transactionCode1 = RandomStringUtils.randomAlphanumeric(8);
 
@@ -70,7 +70,7 @@ public class RenderRestControllerTest {
 
 			@Override
 			protected String getAuthorization() {
-				return headlessServerAuthorization;
+				return authorization;
 			}
 
 		};
@@ -96,7 +96,7 @@ public class RenderRestControllerTest {
 			).toString());
 
 		Assert.assertEquals(
-			headlessServerAuthorization,
+			authorization,
 			authorizations.get(
 				"/o/c/b9k3paypalwebhooks/by-external-reference-code/" +
 					transactionCode1));

@@ -163,12 +163,11 @@ public class SetUpPaymentRestController extends BaseRestController {
 			JSONObject orderJSONObject = _getOrderJSONObject(
 				jwt, commercePaymentEntryJSONObject.getLong("classPK"));
 
-			UriComponents ordersUriComponents =
-				UriComponentsBuilder.fromUriString(
-					getPayPalURL(typeSettingsJSONObject.getString("mode"))
-				).path(
-					"/v2/checkout/orders"
-				).build();
+			UriComponents uriComponents = UriComponentsBuilder.fromUriString(
+				getPayPalURL(typeSettingsJSONObject.getString("mode"))
+			).path(
+				"/v2/checkout/orders"
+			).build();
 
 			JSONObject ordersResponseJSONObject = new JSONObject(
 				post(
@@ -200,7 +199,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 					).put(
 						"Prefer", "return=representation"
 					).build(),
-					ordersUriComponents.toUri()));
+					uriComponents.toUri()));
 
 			payload = ordersResponseJSONObject.toString();
 
@@ -208,7 +207,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 
 			transactionCode = ordersResponseJSONObject.getString("id");
 
-			UriComponents webhookUriComponents = UriComponentsBuilder.fromPath(
+			uriComponents = UriComponentsBuilder.fromPath(
 				"/o/c/b9k3paypalwebhooks"
 			).build();
 
@@ -231,7 +230,7 @@ public class SetUpPaymentRestController extends BaseRestController {
 				).put(
 					"webhookId", typeSettingsJSONObject.getString("webhookId")
 				).toString(),
-				webhookUriComponents.toUri());
+				uriComponents.toUri());
 		}
 		catch (Exception exception) {
 			errorMessages = ExceptionUtils.getStackTrace(exception);
