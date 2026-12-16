@@ -44,6 +44,7 @@ public interface JSONFactory {
 
 	public JSONObject createJSONObject(String json) throws JSONException;
 
+	@TemplateRestricted
 	public JSONSerializer createJSONSerializer();
 
 	public JSONTransformer createJavaScriptNormalizerJSONTransformer(
@@ -65,15 +66,20 @@ public interface JSONFactory {
 	@TemplateRestricted
 	public <T> T looseDeserialize(String json, Class<T> clazz);
 
+	@TemplateRestricted
 	public String looseSerialize(Object object);
 
+	@TemplateRestricted
 	public String looseSerialize(
 		Object object, JSONTransformer jsonTransformer, Class<?> clazz);
 
+	@TemplateRestricted
 	public String looseSerialize(Object object, String... includes);
 
+	@TemplateRestricted
 	public String looseSerializeDeep(Object object);
 
+	@TemplateRestricted
 	public String looseSerializeDeep(
 		Object object, JSONTransformer jsonTransformer, Class<?> clazz);
 
@@ -81,6 +87,7 @@ public interface JSONFactory {
 
 	public JSONObject safeCreateJSONObject(String json, boolean strict);
 
+	@TemplateRestricted
 	public String serialize(Object object);
 
 	public String serializeThrowable(Throwable throwable);
