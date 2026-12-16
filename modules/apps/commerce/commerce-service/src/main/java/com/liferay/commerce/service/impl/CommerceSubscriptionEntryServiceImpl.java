@@ -68,7 +68,7 @@ public class CommerceSubscriptionEntryServiceImpl
 			OrderByComparator<CommerceSubscriptionEntry> orderByComparator)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		if (userId != getUserId()) {
 			_portletResourcePermission.check(
@@ -85,7 +85,7 @@ public class CommerceSubscriptionEntryServiceImpl
 			long companyId, long groupId, long userId)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		if (userId != getUserId()) {
 			_portletResourcePermission.check(
@@ -105,7 +105,7 @@ public class CommerceSubscriptionEntryServiceImpl
 				Sort sort)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), null,
@@ -157,7 +157,7 @@ public class CommerceSubscriptionEntryServiceImpl
 				deliveryNextIterationDateMinute);
 	}
 
-	private void _checkCompanyId(long companyId) throws PortalException {
+	private void _checkCompany(long companyId) throws PortalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (companyId != permissionChecker.getCompanyId()) {

@@ -168,7 +168,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 			getCompanyOAuthClientPRLocalMetadata(long companyId)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByCompanyId(
 			companyId);
@@ -180,7 +180,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 				long companyId, int start, int end)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -260,7 +260,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		_checkCompanyId(user.getCompanyId());
+		_checkCompany(user.getCompanyId());
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByUserId(userId);
 	}
@@ -272,7 +272,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		_checkCompanyId(user.getCompanyId());
+		_checkCompany(user.getCompanyId());
 
 		return oAuthClientPRLocalMetadataPersistence.filterFindByUserId(
 			userId, start, end);
@@ -315,7 +315,7 @@ public class OAuthClientPRLocalMetadataServiceImpl
 				protectedResourceURI, resourceName, scopesSupported);
 	}
 
-	private void _checkCompanyId(long companyId) throws PortalException {
+	private void _checkCompany(long companyId) throws PortalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (companyId != permissionChecker.getCompanyId()) {

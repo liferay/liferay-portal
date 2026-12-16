@@ -53,7 +53,7 @@ public class OAuthClientEntryServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		_checkCompanyId(user.getCompanyId());
+		_checkCompany(user.getCompanyId());
 
 		return oAuthClientEntryLocalService.addOAuthClientEntry(
 			externalReferenceCode, userId, authRequestParametersJSON,
@@ -132,7 +132,7 @@ public class OAuthClientEntryServiceImpl
 	public List<OAuthClientEntry> getCompanyOAuthClientEntries(long companyId)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		return oAuthClientEntryPersistence.filterFindByCompanyId(companyId);
 	}
@@ -142,7 +142,7 @@ public class OAuthClientEntryServiceImpl
 			long companyId, int start, int end)
 		throws PortalException {
 
-		_checkCompanyId(companyId);
+		_checkCompany(companyId);
 
 		return oAuthClientEntryPersistence.filterFindByCompanyId(
 			companyId, start, end);
@@ -184,7 +184,7 @@ public class OAuthClientEntryServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		_checkCompanyId(user.getCompanyId());
+		_checkCompany(user.getCompanyId());
 
 		return oAuthClientEntryPersistence.filterFindByUserId(userId);
 	}
@@ -196,7 +196,7 @@ public class OAuthClientEntryServiceImpl
 
 		User user = _userLocalService.getUser(userId);
 
-		_checkCompanyId(user.getCompanyId());
+		_checkCompany(user.getCompanyId());
 
 		return oAuthClientEntryPersistence.filterFindByUserId(
 			userId, start, end);
@@ -221,7 +221,7 @@ public class OAuthClientEntryServiceImpl
 			tokenRequestParametersJSON);
 	}
 
-	private void _checkCompanyId(long companyId) throws PortalException {
+	private void _checkCompany(long companyId) throws PortalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (companyId != permissionChecker.getCompanyId()) {
