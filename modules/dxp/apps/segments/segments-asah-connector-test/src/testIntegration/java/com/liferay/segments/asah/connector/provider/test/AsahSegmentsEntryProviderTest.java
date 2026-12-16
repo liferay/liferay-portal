@@ -6,6 +6,7 @@
 package com.liferay.segments.asah.connector.provider.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -13,6 +14,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -85,6 +87,7 @@ public class AsahSegmentsEntryProviderTest {
 	@Test
 	public void testGetSegmentsEntryIds() throws Exception {
 		_testGetSegmentsEntryIdsWithSignedInUser();
+		_testGetSegmentsEntryIdsWithSignedInUserAndAudiences();
 		_testGetSegmentsEntryIdsWithSignedInUserAndFilterSegmentEntryIds();
 	}
 
@@ -135,6 +138,55 @@ public class AsahSegmentsEntryProviderTest {
 					segmentsEntry2.getSegmentsEntryId()
 				},
 				segmentsEntryIds));
+	}
+
+	private void _testGetSegmentsEntryIdsWithSignedInUserAndAudiences()
+		throws Exception {
+
+		_user1 = UserTestUtil.addUser(_group.getGroupId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(),
+			CriteriaSerializer.serialize(new Criteria()),
+			SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND, serviceContext);
+
+		_segmentsEntryRelLocalService.addSegmentsEntryRel(
+			segmentsEntry.getSegmentsEntryId(),
+			_portal.getClassNameId(User.class.getName()), _user1.getUserId(),
+			serviceContext);
+
+		Context context = new Context();
+
+		context.put(Context.SIGNED_IN, Boolean.TRUE);
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-78863", "LPD-86903")) {
+
+			Assert.assertArrayEquals(
+				new long[] {segmentsEntry.getSegmentsEntryId()},
+				_segmentsEntryProvider.getSegmentsEntryIds(
+					_group.getGroupId(), User.class.getName(),
+					_user1.getUserId(), context, new long[0], new long[0]));
+		}
+
+		try (SafeCloseable safeCloseable1 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-78863");
+			SafeCloseable safeCloseable2 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-85746", "LPD-86903")) {
+
+			Assert.assertArrayEquals(
+				new long[0],
+				_segmentsEntryProvider.getSegmentsEntryIds(
+					_group.getGroupId(), User.class.getName(),
+					_user1.getUserId(), context, new long[0], new long[0]));
+		}
 	}
 
 	private void _testGetSegmentsEntryIdsWithSignedInUserAndFilterSegmentEntryIds()
