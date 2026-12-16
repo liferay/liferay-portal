@@ -51,7 +51,7 @@ public class EditConfigurationMVCRenderCommandTest {
 	@Test
 	public void testRender() throws Exception {
 		Configuration configuration = _configurationAdmin.getConfiguration(
-			_FREEMARKER_PID, StringPool.QUESTION);
+			_PID, StringPool.QUESTION);
 
 		configuration.update(
 			HashMapDictionaryBuilder.<String, Object>put(
@@ -64,7 +64,7 @@ public class EditConfigurationMVCRenderCommandTest {
 		mockLiferayPortletRenderRequest.setParameter(
 			"factoryPid",
 			"com.liferay.captcha.configuration.CaptchaConfiguration");
-		mockLiferayPortletRenderRequest.setParameter("pid", _FREEMARKER_PID);
+		mockLiferayPortletRenderRequest.setParameter("pid", _PID);
 
 		Assert.assertEquals(
 			"/error.jsp",
@@ -104,7 +104,7 @@ public class EditConfigurationMVCRenderCommandTest {
 		return themeDisplay;
 	}
 
-	private static final String _FREEMARKER_PID =
+	private static final String _PID =
 		"com.liferay.portal.template.freemarker.configuration." +
 			"FreeMarkerEngineConfiguration";
 
