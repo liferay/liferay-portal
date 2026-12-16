@@ -2967,6 +2967,22 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public List<Map<String, Object>> getG2Products(
+		FaroProject faroProject, String apiToken, String dataSourceId) {
+
+		return post(
+			faroProject, Rels.G2_PRODUCTS,
+			HashMapBuilder.<String, Object>put(
+				"apiToken", apiToken
+			).put(
+				"dataSourceId", dataSourceId
+			).build(),
+			new ParameterizedTypeReference<List<Map<String, Object>>>() {
+			},
+			getUriVariables(faroProject));
+	}
+
+	@Override
 	public long getIdentitiesCount(FaroProject faroProject) {
 		RestTemplate restTemplate = getRestTemplate(faroProject);
 

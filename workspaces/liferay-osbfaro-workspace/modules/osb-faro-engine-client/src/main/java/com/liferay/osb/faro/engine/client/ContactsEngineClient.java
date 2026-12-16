@@ -540,6 +540,9 @@ public interface ContactsEngineClient {
 		FaroProject faroProject, String context, List<String> names, int cur,
 		int delta, List<OrderByField> orderByFields);
 
+	public List<Map<String, Object>> getG2Products(
+		FaroProject faroProject, String apiToken, String dataSourceId);
+
 	public long getIdentitiesCount(FaroProject faroProject);
 
 	public Individual getIndividual(
