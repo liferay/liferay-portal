@@ -465,8 +465,9 @@ public class SecurityTest extends BaseClientTestCase {
 	}
 
 	private String _getFormAction(
+			URI authorizationPageURI,
 			Function<WebTarget, Invocation.Builder> invocationBuilderFunction,
-			String replyTo, URI uri)
+			String replyTo)
 		throws Exception {
 
 		Matcher matcher = _formActionPattern.matcher(
@@ -474,7 +475,8 @@ public class SecurityTest extends BaseClientTestCase {
 				invocationBuilderFunction,
 				new URI(
 					HttpComponentsUtil.setParameter(
-						uri.toString(), "oauth2_reply_to", replyTo))));
+						authorizationPageURI.toString(), "oauth2_reply_to",
+						replyTo))));
 
 		Assert.assertTrue(matcher.find());
 
@@ -572,7 +574,7 @@ public class SecurityTest extends BaseClientTestCase {
 				_user.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD,
 				null);
 
-		URI uri = _getAuthorizationPageURI(
+		URI authorizationPageURI = _getAuthorizationPageURI(
 			webTarget -> webTarget.queryParam(
 				"client_id", _CLIENT_ID_CODE
 			).queryParam(
@@ -587,8 +589,8 @@ public class SecurityTest extends BaseClientTestCase {
 		Assert.assertEquals(
 			authorizeDecisionURI.toString(),
 			_getFormAction(
-				invocationBuilderFunction, authorizeDecisionURI.toString(),
-				uri));
+				authorizationPageURI, invocationBuilderFunction,
+				authorizeDecisionURI.toString()));
 
 		WebTarget portalWebTarget = getWebTarget();
 
@@ -597,13 +599,13 @@ public class SecurityTest extends BaseClientTestCase {
 		Assert.assertEquals(
 			StringPool.BLANK,
 			_getFormAction(
-				invocationBuilderFunction, portalURI + ".example.invalid",
-				uri));
+				authorizationPageURI, invocationBuilderFunction,
+				portalURI + ".example.invalid"));
 		Assert.assertEquals(
 			StringPool.BLANK,
 			_getFormAction(
-				invocationBuilderFunction, portalURI + "@example.invalid",
-				uri));
+				authorizationPageURI, invocationBuilderFunction,
+				portalURI + "@example.invalid"));
 	}
 
 	private void _testUnregisteredClientIdIsRejected(WebTarget webTarget) {
