@@ -27,7 +27,7 @@
 					"type": "string"
 				},
 				"offline": {
-					"description": "Activates from an offline activation bundle instead of the provisioning service.",
+					"description": "Activates from an offline activation bundle instead of the provisioning service. With marketplace.enabled, the DXP container also mounts this namespace's marketplace directory read write at /opt/liferay/offline-activation and finds it in LIFERAY_CONTAINER_OFFLINE_ACTIVATION_DIRECTORY.",
 					"type": "boolean"
 				},
 				"offlineActivationBundle": {

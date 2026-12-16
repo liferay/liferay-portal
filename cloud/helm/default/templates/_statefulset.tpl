@@ -12,6 +12,7 @@
 {{- $marketplace := .statefulset.marketplace | default dict }}
 {{- $marketplaceClaimName := printf "%s-marketplace" (include "liferay.name" .root) }}
 {{- $marketplaceVolumeName := "liferay-marketplace" }}
+{{- $offlineActivation := dict "directory" "/opt/liferay/offline-activation" "enabled" (and $licensing.enabled $licensing.offline $marketplace.enabled) }}
 {{- if and $marketplace.enabled (not $licensing.enabled) }}
 {{- fail "The marketplace sync runs the deploy-sync script that the operator publishes, so licensing.enabled must be true when marketplace.enabled is true" }}
 {{- end }}
@@ -63,13 +64,16 @@ spec:
                     {{- if or (eq .name "") .statefulset.database }}
                     {{- $databaseEnv = include "liferay.database.env" .statefulset | trim }}
                     {{- end }}
-                    {{- if or .statefulset.env $databaseEnv .statefulset.customEnv }}
+                    {{- if or .statefulset.env $databaseEnv .statefulset.customEnv $offlineActivation.enabled }}
                     env:
                         {{- with .statefulset.env }}
                         {{- toYaml . | nindent 22 }}
                         {{- end }}
                         {{- with $databaseEnv }}
                         {{- . | nindent 22 }}
+                        {{- end }}
+                        {{- if $offlineActivation.enabled }}
+                        {{- list (dict "name" "LIFERAY_CONTAINER_OFFLINE_ACTIVATION_DIRECTORY" "value" $offlineActivation.directory) | toYaml | nindent 22 }}
                         {{- end }}
                         {{- range $k, $v := .statefulset.customEnv }}
                         {{- if and $v (gt (len $v) 0) }}
@@ -124,7 +128,7 @@ spec:
                     startupProbe:
                         {{- toYaml . | nindent 22 }}
                     {{- end }}
-                    {{- if or .statefulset.volumeMounts .statefulset.customVolumeMounts}}
+                    {{- if or .statefulset.volumeMounts .statefulset.customVolumeMounts $offlineActivation.enabled }}
                     volumeMounts:
                         {{- with .statefulset.volumeMounts }}
                         {{- toYaml . | nindent 22 }}
@@ -133,6 +137,9 @@ spec:
                         {{- if and (not .name) $rootValues.clientExtensions.delivery.enabled (not $rootValues.configmap.overrideDefaults) }}
                         {{- $agentConfigurationFileName := "com.liferay.portal.k8s.agent.configuration.PortalK8sAgentConfiguration.config" }}
                         {{- toYaml (list (dict "mountPath" (printf "/opt/liferay/osgi/configs/%s" $agentConfigurationFileName) "name" "liferay-configmap" "subPath" $agentConfigurationFileName)) | nindent 22 }}
+                        {{- end }}
+                        {{- if $offlineActivation.enabled }}
+                        {{- list (dict "mountPath" $offlineActivation.directory "name" $marketplaceVolumeName "subPathExpr" "$(POD_NAMESPACE)") | toYaml | nindent 22 }}
                         {{- end }}
                         {{- range $k, $v := .statefulset.customVolumeMounts }}
                         {{- if and $v (gt (len $v) 0) }}
