@@ -127,11 +127,7 @@ public class FaroProjectLocalServiceImpl
 		_faroProjectEmailDomainLocalService.addFaroProjectEmailDomains(
 			groupId, faroProjectId, emailAddressDomains);
 
-		faroProject = faroProjectPersistence.update(faroProject);
-
-		_workspaceSiteHelper.initialize(faroProject);
-
-		return faroProject;
+		return faroProjectPersistence.update(faroProject);
 	}
 
 	@Indexable(type = IndexableType.DELETE)
