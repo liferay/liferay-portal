@@ -99,7 +99,7 @@ public class SegmentsServicePreActionTest {
 		_testProcessLifecycleEvent1();
 		_testProcessLifecycleEvent2();
 		_testProcessLifecycleEventSegmentsExperienceIdsOrder();
-		_testProcessLifecycleEventWithAudienceSegmentsEntry();
+		_testProcessLifecycleEventWithAudiencesEntrySegmentsEntry();
 		_testProcessLifecycleEventWithCachedSegmentsEntryId();
 		_testProcessLifecycleEventWithoutContentLayout();
 		_testProcessLifecycleEventWithoutLayout();
@@ -388,7 +388,7 @@ public class SegmentsServicePreActionTest {
 		}
 	}
 
-	private void _testProcessLifecycleEventWithAudienceSegmentsEntry()
+	private void _testProcessLifecycleEventWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		try (SafeCloseable safeCloseable1 =
@@ -415,7 +415,7 @@ public class SegmentsServicePreActionTest {
 				SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 					RandomTestUtil.randomString(),
 					RandomTestUtil.randomString(), null, null,
-					SegmentsEntryConstants.SOURCE_AUDIENCE,
+					SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 					ServiceContextTestUtil.getServiceContext(
 						_group.getGroupId()));
 

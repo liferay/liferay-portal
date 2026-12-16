@@ -98,7 +98,7 @@ public class SegmentsExperimentLocalServiceTest {
 	@Test
 	public void testAddSegmentsExperiment() throws Exception {
 		_testAddSegmentsExperiment();
-		_testAddSegmentsExperimentWithAudienceSegmentsEntry();
+		_testAddSegmentsExperimentWithAudiencesEntrySegmentsEntry();
 		_testAddSegmentsExperimentWithEmptyName();
 		_testAddSegmentsExperimentWithExistingExperimentInDraft();
 		_testAddSegmentsExperimentWithExistingExperimentInPaused();
@@ -429,7 +429,7 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperimentRels.size());
 	}
 
-	private void _testAddSegmentsExperimentWithAudienceSegmentsEntry()
+	private void _testAddSegmentsExperimentWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		_setUpLayout();
@@ -437,10 +437,10 @@ public class SegmentsExperimentLocalServiceTest {
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), null,
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		SegmentsExperience audienceSegmentsExperience =
+		SegmentsExperience audiencesEntrySegmentsExperience =
 			_publishSegmentsExperience(
 				SegmentsTestUtil.addSegmentsExperience(
 					_group.getGroupId(),
@@ -450,7 +450,7 @@ public class SegmentsExperimentLocalServiceTest {
 		AssertUtils.assertFailure(
 			SegmentsExperimentTypeException.class,
 			"Invalid segments entry type",
-			() -> _addSegmentsExperiment(audienceSegmentsExperience));
+			() -> _addSegmentsExperiment(audiencesEntrySegmentsExperience));
 	}
 
 	private void _testAddSegmentsExperimentWithEmptyName() throws Exception {

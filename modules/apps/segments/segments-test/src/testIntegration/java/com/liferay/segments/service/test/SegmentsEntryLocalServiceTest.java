@@ -153,14 +153,14 @@ public class SegmentsEntryLocalServiceTest {
 
 	@FeatureFlag(enable = false, value = "LPD-78863")
 	@Test
-	public void testAddSegmentsEntryActiveWithFeatureFlagDisabledAudienceSource()
+	public void testAddSegmentsEntryActiveWithFeatureFlagDisabledAudiencesEntrySource()
 		throws Exception {
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(),
 			CriteriaSerializer.serialize(new Criteria()),
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		Assert.assertTrue(segmentsEntry.isActive());
@@ -268,7 +268,7 @@ public class SegmentsEntryLocalServiceTest {
 	@Test
 	public void testSearchSegmentsEntries() throws Exception {
 		_testSearchSegmentsEntries();
-		_testSearchSegmentsEntriesExcludesAudienceSource();
+		_testSearchSegmentsEntriesExcludesAudiencesEntrySource();
 		_testSearchSegmentsEntriesExcludesRealTimeType();
 	}
 
@@ -943,15 +943,17 @@ public class SegmentsEntryLocalServiceTest {
 			segmentsEntries.toString(), 1, segmentsEntries.size());
 	}
 
-	private void _testSearchSegmentsEntriesExcludesAudienceSource()
+	private void _testSearchSegmentsEntriesExcludesAudiencesEntrySource()
 		throws Exception {
 
 		String name = RandomTestUtil.randomString();
 
-		SegmentsEntry audienceSegmentsEntry = SegmentsTestUtil.addSegmentsEntry(
-			RandomTestUtil.randomString(), name, RandomTestUtil.randomString(),
-			null, SegmentsEntryConstants.SOURCE_AUDIENCE,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+		SegmentsEntry audiencesEntrySegmentsEntry =
+			SegmentsTestUtil.addSegmentsEntry(
+				RandomTestUtil.randomString(), name,
+				RandomTestUtil.randomString(), null,
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		SegmentsEntry defaultSegmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), name, RandomTestUtil.randomString(),
@@ -968,7 +970,8 @@ public class SegmentsEntryLocalServiceTest {
 		List<SegmentsEntry> segmentsEntries =
 			baseModelSearchResult.getBaseModels();
 
-		Assert.assertFalse(segmentsEntries.contains(audienceSegmentsEntry));
+		Assert.assertFalse(
+			segmentsEntries.contains(audiencesEntrySegmentsEntry));
 		Assert.assertTrue(segmentsEntries.contains(defaultSegmentsEntry));
 	}
 

@@ -84,7 +84,7 @@ public class SegmentsEntryModelResourcePermissionWrapperTest {
 	}
 
 	@Test
-	public void testContainsWithSourceAudience() throws Exception {
+	public void testContainsWithSourceAudiencesEntry() throws Exception {
 		SegmentsEntry segmentsEntry =
 			_segmentsEntryLocalService.addSegmentsEntry(
 				null, RandomTestUtil.randomString(),
@@ -92,7 +92,7 @@ public class SegmentsEntryModelResourcePermissionWrapperTest {
 					LocaleUtil.getDefault(), RandomTestUtil.randomString()),
 				Collections.singletonMap(
 					LocaleUtil.getDefault(), RandomTestUtil.randomString()),
-				true, null, SegmentsEntryConstants.SOURCE_AUDIENCE,
+				true, null, SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 				SegmentsEntryConstants.TYPE_DEFAULT,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 

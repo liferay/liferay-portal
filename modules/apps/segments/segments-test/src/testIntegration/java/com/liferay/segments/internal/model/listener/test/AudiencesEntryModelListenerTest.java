@@ -67,7 +67,7 @@ public class AudiencesEntryModelListenerTest {
 	@Test
 	public void testOnAfterCreate() throws Exception {
 		_testOnAfterCreate();
-		_testOnAfterCreateWithAudienceSegmentsEntry();
+		_testOnAfterCreateWithAudiencesEntrySegmentsEntry();
 		_testOnAfterCreateWithSegmentsEntry();
 	}
 
@@ -122,16 +122,18 @@ public class AudiencesEntryModelListenerTest {
 			audiencesEntry.getName(),
 			segmentsEntry.getName(LocaleUtil.getSiteDefault()));
 		Assert.assertEquals(
-			SegmentsEntryConstants.SOURCE_AUDIENCE, segmentsEntry.getSource());
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
+			segmentsEntry.getSource());
 	}
 
-	private void _testOnAfterCreateWithAudienceSegmentsEntry()
+	private void _testOnAfterCreateWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		String externalReferenceCode = RandomTestUtil.randomString();
 
 		SegmentsEntry segmentsEntry = _addSegmentsEntry(
-			externalReferenceCode, SegmentsEntryConstants.SOURCE_AUDIENCE);
+			externalReferenceCode,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY);
 
 		AudiencesEntry audiencesEntry = _addAudiencesEntry(
 			externalReferenceCode);

@@ -226,14 +226,14 @@ public class SegmentsExperienceLocalServiceTest {
 
 	@FeatureFlag(enable = false, value = "LPD-78863")
 	@Test
-	public void testAddSegmentsExperienceActiveWithFeatureFlagDisabledAudienceSource()
+	public void testAddSegmentsExperienceActiveWithFeatureFlagDisabledAudiencesEntrySource()
 		throws Exception {
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(),
 			CriteriaSerializer.serialize(new Criteria()),
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		SegmentsExperience segmentsExperience =
@@ -657,7 +657,7 @@ public class SegmentsExperienceLocalServiceTest {
 	}
 
 	@Test
-	public void testDeleteSegmentsExperienceWithAudienceSegmentsEntry()
+	public void testDeleteSegmentsExperienceWithAudiencesEntrySegmentsEntry()
 		throws Exception {
 
 		Group companyGroup = _groupLocalService.getCompanyGroup(
@@ -666,7 +666,7 @@ public class SegmentsExperienceLocalServiceTest {
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), null,
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			ServiceContextTestUtil.getServiceContext(
 				companyGroup.getGroupId()));
 

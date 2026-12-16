@@ -71,11 +71,11 @@ public class SegmentsServiceVerifyProcessTest {
 		SegmentsEntry asahFaroSegmentsEntry = _addActiveSegmentsEntry(
 			SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND);
 
-		SegmentsEntry audienceSegmentsEntry = _addActiveSegmentsEntry(
-			SegmentsEntryConstants.SOURCE_AUDIENCE);
+		SegmentsEntry audiencesEntrySegmentsEntry = _addActiveSegmentsEntry(
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY);
 
-		SegmentsExperience audienceSegmentsExperience =
-			_addActiveSegmentsExperience(audienceSegmentsEntry);
+		SegmentsExperience audiencesEntrySegmentsExperience =
+			_addActiveSegmentsExperience(audiencesEntrySegmentsEntry);
 
 		SegmentsEntry defaultSegmentsEntry = _addActiveSegmentsEntry(
 			SegmentsEntryConstants.SOURCE_DEFAULT);
@@ -90,16 +90,17 @@ public class SegmentsServiceVerifyProcessTest {
 
 		Assert.assertTrue(asahFaroSegmentsEntry.isActive());
 
-		audienceSegmentsEntry = _segmentsEntryLocalService.getSegmentsEntry(
-			audienceSegmentsEntry.getSegmentsEntryId());
+		audiencesEntrySegmentsEntry =
+			_segmentsEntryLocalService.getSegmentsEntry(
+				audiencesEntrySegmentsEntry.getSegmentsEntryId());
 
-		Assert.assertTrue(audienceSegmentsEntry.isActive());
+		Assert.assertTrue(audiencesEntrySegmentsEntry.isActive());
 
-		audienceSegmentsExperience =
+		audiencesEntrySegmentsExperience =
 			_segmentsExperienceLocalService.getSegmentsExperience(
-				audienceSegmentsExperience.getSegmentsExperienceId());
+				audiencesEntrySegmentsExperience.getSegmentsExperienceId());
 
-		Assert.assertTrue(audienceSegmentsExperience.isActive());
+		Assert.assertTrue(audiencesEntrySegmentsExperience.isActive());
 
 		defaultSegmentsEntry = _segmentsEntryLocalService.getSegmentsEntry(
 			defaultSegmentsEntry.getSegmentsEntryId());

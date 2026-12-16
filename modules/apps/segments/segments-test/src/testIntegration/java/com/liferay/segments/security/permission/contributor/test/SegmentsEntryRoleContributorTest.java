@@ -78,7 +78,7 @@ public class SegmentsEntryRoleContributorTest {
 		_testContributeWhenDeletingSegmentsEntry();
 		_testContributeWhenDeletingSegmentsEntryRole();
 		_testContributeWhenDeletingSiteRole();
-		_testContributeWithAudienceSegmentsEntry();
+		_testContributeWithAudiencesEntrySegmentsEntry();
 		_testContributeWithCachedSegmentsEntryId();
 		_testContributeWithDisabledConfiguration();
 		_testContributeWithOrganizationSegmentsEntry();
@@ -365,7 +365,9 @@ public class SegmentsEntryRoleContributorTest {
 			});
 	}
 
-	private void _testContributeWithAudienceSegmentsEntry() throws Exception {
+	private void _testContributeWithAudiencesEntrySegmentsEntry()
+		throws Exception {
+
 		_withConfiguration(
 			true,
 			() -> {
@@ -384,17 +386,17 @@ public class SegmentsEntryRoleContributorTest {
 					String.valueOf(group.getCompanyId()), role.getRoleId(),
 					actionKey);
 
-				SegmentsEntry audienceSegmentsEntry =
+				SegmentsEntry audiencesEntrySegmentsEntry =
 					SegmentsTestUtil.addSegmentsEntry(
 						RandomTestUtil.randomString(),
 						RandomTestUtil.randomString(),
 						RandomTestUtil.randomString(), null,
-						SegmentsEntryConstants.SOURCE_AUDIENCE,
+						SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 						ServiceContextTestUtil.getServiceContext(
 							group.getGroupId()));
 
 				_segmentsEntryRoleLocalService.addSegmentsEntryRole(
-					audienceSegmentsEntry.getSegmentsEntryId(),
+					audiencesEntrySegmentsEntry.getSegmentsEntryId(),
 					role.getRoleId(),
 					ServiceContextTestUtil.getServiceContext());
 
@@ -421,7 +423,9 @@ public class SegmentsEntryRoleContributorTest {
 
 				mockHttpServletRequest.setAttribute(
 					SegmentsWebKeys.SEGMENTS_ENTRY_IDS,
-					new long[] {audienceSegmentsEntry.getSegmentsEntryId()});
+					new long[] {
+						audiencesEntrySegmentsEntry.getSegmentsEntryId()
+					});
 
 				permissionChecker = PermissionCheckerFactoryUtil.create(user);
 

@@ -162,12 +162,12 @@ public class SegmentsEntryProviderRegistryTest {
 		String audiencesEntryERC1 = StringUtil.toLowerCase(
 			RandomTestUtil.randomString());
 
-		SegmentsEntry segmentsEntry1 = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry1 = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC1);
 
 		String audiencesEntryERC2 = RandomTestUtil.randomString();
 
-		SegmentsEntry segmentsEntry2 = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry2 = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC1 + StringPool.COMMA + audiencesEntryERC2);
 
 		long[] segmentsEntryIds = _getSegmentsEntryIds(
@@ -192,7 +192,7 @@ public class SegmentsEntryProviderRegistryTest {
 
 		String audiencesEntryERC3 = RandomTestUtil.randomString();
 
-		SegmentsEntry segmentsEntry3 = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry3 = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC3);
 
 		Assert.assertTrue(
@@ -219,7 +219,7 @@ public class SegmentsEntryProviderRegistryTest {
 
 		String audiencesEntryERC = RandomTestUtil.randomString();
 
-		SegmentsEntry segmentsEntry = _addAudienceSegmentsEntry(
+		SegmentsEntry segmentsEntry = _addAudiencesEntrySegmentsEntry(
 			audiencesEntryERC);
 
 		Assert.assertFalse(
@@ -284,7 +284,8 @@ public class SegmentsEntryProviderRegistryTest {
 					new Context())));
 	}
 
-	private SegmentsEntry _addAudienceSegmentsEntry(String audiencesEntryERC)
+	private SegmentsEntry _addAudiencesEntrySegmentsEntry(
+			String audiencesEntryERC)
 		throws Exception {
 
 		Group companyGroup = _groupLocalService.getCompanyGroup(
@@ -294,7 +295,7 @@ public class SegmentsEntryProviderRegistryTest {
 			audiencesEntryERC, RandomTestUtil.randomString(),
 			RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), true, null,
-			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
 			SegmentsEntryConstants.TYPE_DEFAULT,
 			ServiceContextTestUtil.getServiceContext(
 				companyGroup.getGroupId()));

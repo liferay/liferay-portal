@@ -118,8 +118,8 @@ public class SegmentsFeatureFlagListenerTest {
 			true, SegmentsEntryConstants.SOURCE_DEFAULT);
 		SegmentsEntry asahFaroSegmentsEntry = _addSegmentsEntry(
 			true, SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND);
-		SegmentsEntry audienceSegmentsEntry = _addSegmentsEntry(
-			true, SegmentsEntryConstants.SOURCE_AUDIENCE);
+		SegmentsEntry audiencesEntrySegmentsEntry = _addSegmentsEntry(
+			true, SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY);
 
 		SegmentsExperience segmentsExperience =
 			SegmentsTestUtil.addSegmentsExperience(
@@ -131,10 +131,10 @@ public class SegmentsFeatureFlagListenerTest {
 				_group.getGroupId(),
 				asahFaroSegmentsEntry.getExternalReferenceCode(),
 				_group.getExternalReferenceCode(), layout.getPlid());
-		SegmentsExperience audienceSegmentsExperience =
+		SegmentsExperience audiencesEntrySegmentsExperience =
 			SegmentsTestUtil.addSegmentsExperience(
 				_group.getGroupId(),
-				audienceSegmentsEntry.getExternalReferenceCode(),
+				audiencesEntrySegmentsEntry.getExternalReferenceCode(),
 				_group.getExternalReferenceCode(), layout.getPlid());
 
 		_invokeFeatureFlagListeners(false);
@@ -151,11 +151,11 @@ public class SegmentsFeatureFlagListenerTest {
 
 		Assert.assertTrue(asahSegmentsExperience.isActive());
 
-		audienceSegmentsExperience =
+		audiencesEntrySegmentsExperience =
 			_segmentsExperienceLocalService.getSegmentsExperience(
-				audienceSegmentsExperience.getSegmentsExperienceId());
+				audiencesEntrySegmentsExperience.getSegmentsExperienceId());
 
-		Assert.assertTrue(audienceSegmentsExperience.isActive());
+		Assert.assertTrue(audiencesEntrySegmentsExperience.isActive());
 	}
 
 	private SegmentsEntry _addSegmentsEntry(boolean active, String source)
