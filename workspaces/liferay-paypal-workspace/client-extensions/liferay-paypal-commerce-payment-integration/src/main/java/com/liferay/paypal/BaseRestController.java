@@ -29,6 +29,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class BaseRestController
 	extends com.liferay.client.extension.util.spring.boot3.BaseRestController {
 
+	protected String getAuthorization() {
+		return _liferayOAuth2AccessTokenManager.getAuthorization(
+			"liferay-paypal-commerce-payment-integration-oahs");
+	}
+
 	protected String getAuthorization(JSONObject jsonObject) {
 		UriComponents uriComponents = UriComponentsBuilder.fromUriString(
 			getPayPalURL(jsonObject.getString("mode"))
@@ -56,11 +61,6 @@ public class BaseRestController
 				uriComponents.toUri()));
 
 		return authorizationRequestJSONObject.getString("access_token");
-	}
-
-	protected String getHeadlessServerAuthorization() {
-		return _liferayOAuth2AccessTokenManager.getAuthorization(
-			"liferay-paypal-commerce-payment-integration-oahs");
 	}
 
 	protected String getPayPalURL(String mode) {

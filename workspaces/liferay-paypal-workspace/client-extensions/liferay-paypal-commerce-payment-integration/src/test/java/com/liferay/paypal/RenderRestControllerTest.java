@@ -69,7 +69,7 @@ public class RenderRestControllerTest {
 			}
 
 			@Override
-			protected String getHeadlessServerAuthorization() {
+			protected String getAuthorization() {
 				return headlessServerAuthorization;
 			}
 

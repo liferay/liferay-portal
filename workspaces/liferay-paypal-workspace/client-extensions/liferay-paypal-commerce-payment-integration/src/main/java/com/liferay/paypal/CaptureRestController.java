@@ -111,7 +111,7 @@ public class CaptureRestController extends BaseRestController {
 					).build();
 
 				post(
-					getHeadlessServerAuthorization(),
+					getAuthorization(),
 					new JSONObject(
 					).put(
 						"clientId", typeSettingsJSONObject.getString("clientId")

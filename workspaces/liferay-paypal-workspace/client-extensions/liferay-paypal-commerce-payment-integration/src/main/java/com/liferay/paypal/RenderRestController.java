@@ -84,7 +84,7 @@ public class RenderRestController extends BaseRestController {
 					).build();
 
 				delete(
-					getHeadlessServerAuthorization(), StringPool.BLANK,
+					getAuthorization(), StringPool.BLANK,
 					webhookUriComponents.toUri());
 			}
 		}

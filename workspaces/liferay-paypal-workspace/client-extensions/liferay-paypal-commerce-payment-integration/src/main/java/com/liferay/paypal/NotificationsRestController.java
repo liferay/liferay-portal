@@ -72,7 +72,7 @@ public class NotificationsRestController extends BaseRestController {
 			).build();
 
 			JSONObject b9k3PayPalWebhookJSONObject = new JSONObject(
-				get(getHeadlessServerAuthorization(), uriComponents.toUri()));
+				get(getAuthorization(), uriComponents.toUri()));
 
 			if (!_hasAuthentication(
 					b9k3PayPalWebhookJSONObject, headers, json)) {
@@ -142,7 +142,7 @@ public class NotificationsRestController extends BaseRestController {
 		).build();
 
 		patch(
-			getHeadlessServerAuthorization(),
+			getAuthorization(),
 			new JSONObject(
 			).put(
 				"errorMessages", errorMessages
@@ -159,8 +159,7 @@ public class NotificationsRestController extends BaseRestController {
 		).build();
 
 		delete(
-			getHeadlessServerAuthorization(), StringPool.BLANK,
-			webhookUriComponents.toUri());
+			getAuthorization(), StringPool.BLANK, webhookUriComponents.toUri());
 	}
 
 	private static final Log _log = LogFactory.getLog(

@@ -39,7 +39,7 @@ public class CaptureRestControllerTest {
 			new CaptureRestController() {
 
 				@Override
-				protected String getHeadlessServerAuthorization() {
+				protected String getAuthorization() {
 					return headlessServerAuthorization;
 				}
 
