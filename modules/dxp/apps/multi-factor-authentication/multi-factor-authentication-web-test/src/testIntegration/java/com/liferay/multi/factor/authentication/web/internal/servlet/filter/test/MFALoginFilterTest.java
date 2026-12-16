@@ -8,6 +8,7 @@ package com.liferay.multi.factor.authentication.web.internal.servlet.filter.test
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.multi.factor.authentication.spi.checker.headless.HeadlessMFAChecker;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -84,6 +85,7 @@ public class MFALoginFilterTest {
 		_testDoFilterDoesNotRedirectToVerifyWhenPasswordIsIncorrect();
 		_testDoFilterDoesNotRedirectToVerifyWithoutPostedCredentials();
 		_testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied();
+		_testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace();
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest()
@@ -272,6 +274,59 @@ public class MFALoginFilterTest {
 				Assert.assertNotNull(
 					httpSession.getAttribute("MFA_WEB_DIGEST"));
 				Assert.assertNotNull(httpSession.getAttribute("MFA_WEB_KEY"));
+			}
+			finally {
+				serviceRegistration.unregister();
+			}
+		}
+	}
+
+	private void _testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace()
+		throws Exception {
+
+		String password = StringPool.SPACE + _password;
+
+		_user = _userLocalService.updatePassword(
+			_user.getUserId(), password, password, false, true);
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						_company.getCompanyId(),
+						"com.liferay.multi.factor.authentication.email.otp." +
+							"configuration.MFAEmailOTPConfiguration",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).build())) {
+
+			ServiceRegistration<HeadlessMFAChecker> serviceRegistration =
+				_registerHeadlessMFAChecker(
+					(httpServletRequest, userId) -> false);
+
+			try {
+				MockHttpServletRequest mockHttpServletRequest =
+					_getMockHttpServletRequest();
+
+				mockHttpServletRequest.setParameter("password", password);
+
+				MockHttpServletResponse mockHttpServletResponse =
+					new MockHttpServletResponse();
+				RecordingFilterChain recordingFilterChain =
+					new RecordingFilterChain();
+
+				_mfaLoginFilter.doFilter(
+					mockHttpServletRequest, mockHttpServletResponse,
+					recordingFilterChain);
+
+				Assert.assertFalse(recordingFilterChain._isDoFilterCalled());
+
+				String redirectedURL =
+					mockHttpServletResponse.getRedirectedUrl();
+
+				Assert.assertTrue(
+					redirectedURL.contains(
+						"com_liferay_multi_factor_authentication_web_portlet_" +
+							"MFAVerifyPortlet"));
 			}
 			finally {
 				serviceRegistration.unregister();
