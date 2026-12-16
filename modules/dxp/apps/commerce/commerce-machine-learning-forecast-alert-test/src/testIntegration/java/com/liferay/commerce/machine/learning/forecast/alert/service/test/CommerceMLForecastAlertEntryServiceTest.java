@@ -99,7 +99,6 @@ public class CommerceMLForecastAlertEntryServiceTest {
 						_user1.getCompanyId(), _user1.getUserId(),
 						CommerceMLForecastAlertConstants.STATUS_NEW, -1, -1,
 						-1));
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() ->
@@ -125,7 +124,6 @@ public class CommerceMLForecastAlertEntryServiceTest {
 					getAboveThresholdCommerceMLForecastAlertEntriesCount(
 						_user1.getCompanyId(), _user1.getUserId(),
 						CommerceMLForecastAlertConstants.STATUS_NEW, -1));
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() ->
@@ -150,7 +148,6 @@ public class CommerceMLForecastAlertEntryServiceTest {
 						_user1.getCompanyId(), _user1.getUserId(),
 						CommerceMLForecastAlertConstants.STATUS_NEW, 0, -1,
 						-1));
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() ->
@@ -176,7 +173,6 @@ public class CommerceMLForecastAlertEntryServiceTest {
 					getBelowThresholdCommerceMLForecastAlertEntriesCount(
 						_user1.getCompanyId(), _user1.getUserId(),
 						CommerceMLForecastAlertConstants.STATUS_NEW, 0));
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() ->
@@ -198,7 +194,6 @@ public class CommerceMLForecastAlertEntryServiceTest {
 					getCommerceMLForecastAlertEntries(
 						_user1.getCompanyId(), _user1.getUserId(),
 						CommerceMLForecastAlertConstants.STATUS_NEW, -1, -1));
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() ->
@@ -222,7 +217,6 @@ public class CommerceMLForecastAlertEntryServiceTest {
 					getCommerceMLForecastAlertEntriesCount(
 						_user1.getCompanyId(), _user1.getUserId(),
 						CommerceMLForecastAlertConstants.STATUS_NEW));
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() ->
