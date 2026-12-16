@@ -9,6 +9,9 @@ import classNames from 'classnames';
 import {sub} from 'frontend-js-web';
 import React, {useRef} from 'react';
 
+import UnifiedSidebarPersonalMenu, {
+	UnifiedSidebarPersonalMenuProps,
+} from './UnifiedSidebarPersonalMenu';
 import UnifiedSidebarToggler from './UnifiedSidebarToggler';
 import {useUnifiedSidebarPeek} from './useUnifiedSidebarPeek';
 
@@ -32,6 +35,7 @@ export interface UnifiedSidebarProps {
 	onBack?: () => void;
 	onOpenChange?: (open: boolean) => void;
 	open?: boolean;
+	personalMenu?: UnifiedSidebarPersonalMenuProps;
 	testId?: string;
 	togglerContainer?: Element | null;
 }
@@ -53,6 +57,7 @@ export default function UnifiedSidebar({
 	onBack,
 	onOpenChange,
 	open = false,
+	personalMenu,
 	testId = 'unified-sidebar',
 	togglerContainer,
 }: UnifiedSidebarProps) {
@@ -138,6 +143,15 @@ export default function UnifiedSidebar({
 				</SidePanel.Header>
 
 				{children}
+
+				{personalMenu && (
+					<SidePanel.Footer className="unified-sidebar-footer">
+						<UnifiedSidebarPersonalMenu
+							{...personalMenu}
+							visible={open || peek}
+						/>
+					</SidePanel.Footer>
+				)}
 			</SidePanel>
 		</>
 	);

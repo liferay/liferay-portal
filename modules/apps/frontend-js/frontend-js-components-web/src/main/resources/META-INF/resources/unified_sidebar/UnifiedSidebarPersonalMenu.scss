@@ -1,0 +1,43 @@
+@import './variables';
+@import 'cadmin-variables';
+
+html#{$cadmin-selector} {
+	.unified-sidebar .unified-sidebar-personal-menu-trigger {
+		max-width: 100%;
+
+		&:hover,
+		&[aria-expanded='true'] {
+			background-color: rgb(from #{$cadmin-black} r g b / 0.06);
+		}
+
+		&[aria-expanded='true'] .lexicon-icon-caret-bottom {
+			transform: rotate(180deg);
+		}
+
+		.text-truncate-inline {
+			max-width: calc(100% - 56px);
+		}
+	}
+
+	.unified-sidebar .unified-sidebar-personal-menu-avatar {
+		display: inline-flex;
+		position: relative;
+	}
+
+	.unified-sidebar .unified-sidebar-personal-menu-impersonation {
+		bottom: -0.25rem;
+		font-size: 0.5rem;
+		height: 0.75rem;
+		right: -0.25rem;
+		width: 0.75rem;
+	}
+
+	.c-slideout .unified-sidebar-personal-menu-dropdown-menu {
+		border-radius: 1rem;
+		max-height: 70vh;
+		max-width: none;
+		width: calc(
+			#{$unified-sidebar-width} - 2 * #{$unified-sidebar-footer-padding}
+		);
+	}
+}

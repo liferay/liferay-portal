@@ -1,3 +1,4 @@
+@import './variables';
 @import 'cadmin-variables';
 
 @mixin unified-sidebar-shimmer {
@@ -59,6 +60,12 @@ html#{$cadmin-selector} {
 		.unified-sidebar-header.sidebar-header {
 			background-color: transparent;
 		}
+
+		.unified-sidebar-footer.sidebar-footer {
+			background-color: transparent;
+			border-top-width: 0;
+			padding: $unified-sidebar-footer-padding;
+		}
 	}
 
 	.c-slideout-push .sidebar.unified-sidebar.sidebar-light {
@@ -74,7 +81,7 @@ html#{$cadmin-selector} {
 	// host.
 
 	.unified-sidebar {
-		--cadmin-c-slideout-sidebar-width: var(--unified-sidebar-width, 280px);
+		--cadmin-c-slideout-sidebar-width: #{$unified-sidebar-width};
 		--cadmin-input-border-color: #{$cadmin-gray-400};
 		--input-border-color: var(--gray-400);
 		--skeleton-shimmer-color: #{$cadmin-light-l1};
