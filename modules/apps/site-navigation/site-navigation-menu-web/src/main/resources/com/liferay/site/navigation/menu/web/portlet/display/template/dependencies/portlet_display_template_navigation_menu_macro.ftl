@@ -77,7 +77,7 @@
 
 				<li class="${nav_item_css_class}">
 					<#if navItem.isBrowsable()>
-						<a class="${nav_item_css_class}" href="${navItem.getRegularURL()!""}" ${navItem.getTarget()}>${navItem.getName()}</a>
+						<a class="${nav_item_css_class}" href="${navItem.getURL()}" ${navItem.getTarget()}>${navItem.getName()}</a>
 					<#else>
 						${navItem.getName()}
 					</#if>
