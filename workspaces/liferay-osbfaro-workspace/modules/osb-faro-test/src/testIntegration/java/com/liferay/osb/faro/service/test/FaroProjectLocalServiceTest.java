@@ -10,11 +10,11 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
 import com.liferay.osb.faro.constants.FaroUserConstants;
-import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.provisioning.client.constants.ProductConstants;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.service.FaroUserLocalService;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -35,6 +35,7 @@ import com.liferay.portal.test.mail.MailServiceTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.SynchronousMailTestRule;
+import com.liferay.site.initializer.SiteInitializer;
 
 import jakarta.mail.internet.MimeUtility;
 
@@ -122,7 +123,7 @@ public class FaroProjectLocalServiceTest {
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
 
-		_workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		_assertFaviconFileEntryERC(
 			"AC_FAVICON", faroProject.getGroupId(),
@@ -173,7 +174,7 @@ public class FaroProjectLocalServiceTest {
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
 
-		_workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		faroProject = _faroProjectLocalService.updateSubscription(
 			faroProject.getFaroProjectId(),
@@ -208,7 +209,9 @@ public class FaroProjectLocalServiceTest {
 	@Inject
 	private RoleLocalService _roleLocalService;
 
-	@Inject
-	private WorkspaceSiteHelper _workspaceSiteHelper;
+	@Inject(
+		filter = "site.initializer.key=com.liferay.osb.faro.workspace.site.initializer"
+	)
+	private SiteInitializer _siteInitializer;
 
 }
