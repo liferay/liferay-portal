@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.osb.faro.helper.test;
+package com.liferay.osb.faro.util.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
-import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.provisioning.client.constants.ProductConstants;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.util.WorkspaceSiteUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.site.initializer.SiteInitializer;
 
 import java.util.Collections;
 
@@ -35,7 +36,7 @@ import org.junit.runner.RunWith;
  * @author Eudaldo Alonso
  */
 @RunWith(Arquillian.class)
-public class WorkspaceSiteHelperTest {
+public class WorkspaceSiteUtilTest {
 
 	@ClassRule
 	@Rule
@@ -50,7 +51,7 @@ public class WorkspaceSiteHelperTest {
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
 
-		_workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		_assertFaviconFileEntryERC(
 			"AC_FAVICON", faroProject.getGroupId(),
@@ -74,7 +75,7 @@ public class WorkspaceSiteHelperTest {
 			).toString(),
 			StringPool.UTC, null);
 
-		_workspaceSiteHelper.initialize(faroProject);
+		WorkspaceSiteUtil.initialize(faroProject, _siteInitializer);
 
 		_assertFaviconFileEntryERC(
 			"LDP_FAVICON", faroProject.getGroupId(),
@@ -113,7 +114,9 @@ public class WorkspaceSiteHelperTest {
 	private LayoutPageTemplateEntryLocalService
 		_layoutPageTemplateEntryLocalService;
 
-	@Inject
-	private WorkspaceSiteHelper _workspaceSiteHelper;
+	@Inject(
+		filter = "site.initializer.key=com.liferay.osb.faro.workspace.site.initializer"
+	)
+	private SiteInitializer _siteInitializer;
 
 }
