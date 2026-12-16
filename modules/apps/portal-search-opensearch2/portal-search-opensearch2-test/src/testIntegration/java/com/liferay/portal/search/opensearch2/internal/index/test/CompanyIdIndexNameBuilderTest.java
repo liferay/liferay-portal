@@ -21,7 +21,6 @@ import com.liferay.portal.search.engine.adapter.index.GetIndexIndexResponse;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.search.opensearch2.configuration.OpenSearchConfiguration;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -50,7 +49,7 @@ public class CompanyIdIndexNameBuilderTest {
 	@Test
 	public void testGetIndexNamePrefix() throws Exception {
 		Configuration configuration = _configurationAdmin.getConfiguration(
-			OpenSearchConfiguration.class.getName(), StringPool.QUESTION);
+			_PID, StringPool.QUESTION);
 
 		Dictionary<String, Object> properties = configuration.getProperties();
 
@@ -62,7 +61,7 @@ public class CompanyIdIndexNameBuilderTest {
 
 		try {
 			ConfigurationTestUtil.saveConfiguration(
-				OpenSearchConfiguration.class.getName(),
+				_PID,
 				HashMapDictionaryBuilder.<String, Object>putAll(
 					properties
 				).put(
@@ -75,12 +74,10 @@ public class CompanyIdIndexNameBuilderTest {
 			_deleteIndexes(indexNamePrefix2);
 
 			if (properties == null) {
-				ConfigurationTestUtil.deleteConfiguration(
-					OpenSearchConfiguration.class.getName());
+				ConfigurationTestUtil.deleteConfiguration(_PID);
 			}
 			else {
-				ConfigurationTestUtil.saveConfiguration(
-					OpenSearchConfiguration.class.getName(), properties);
+				ConfigurationTestUtil.saveConfiguration(_PID, properties);
 			}
 		}
 
@@ -116,6 +113,10 @@ public class CompanyIdIndexNameBuilderTest {
 			_searchEngineAdapter.execute(new DeleteIndexRequest(indexNames));
 		}
 	}
+
+	private static final String _PID =
+		"com.liferay.portal.search.opensearch2.configuration." +
+			"OpenSearchConfiguration";
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;

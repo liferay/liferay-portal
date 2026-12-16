@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -52,16 +51,14 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 		_connectionId = RandomTestUtil.randomString();
 
 		_pid = ConfigurationTestUtil.createFactoryConfiguration(
-			OpenSearchConnectionConfiguration.class.getName(),
-			_createProperties(_connectionId));
+			_FACTORY_PID, _createProperties(_connectionId));
 	}
 
 	@After
 	public void tearDown() throws Exception {
 		LocaleThreadLocal.setThemeDisplayLocale(_locale);
 
-		ConfigurationTestUtil.deleteFactoryConfiguration(
-			_pid, OpenSearchConnectionConfiguration.class.getName());
+		ConfigurationTestUtil.deleteFactoryConfiguration(_pid, _FACTORY_PID);
 	}
 
 	@Test
@@ -111,6 +108,10 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 			new String[] {"http://" + RandomTestUtil.randomString()}
 		).build();
 	}
+
+	private static final String _FACTORY_PID =
+		"com.liferay.portal.search.opensearch2.configuration." +
+			"OpenSearchConnectionConfiguration";
 
 	@Inject(
 		filter = "model.class.name=com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration"
