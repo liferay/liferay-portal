@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.template.TemplateException;
 import com.liferay.portal.kernel.template.TemplateManagerUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -30,6 +31,12 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockPageContext;
+import org.springframework.mock.web.MockServletConfig;
+import org.springframework.mock.web.MockServletContext;
+
 /**
  * @author Debora Buriti
  */
@@ -47,6 +54,7 @@ public class TemplateRestrictedClassesTest {
 	}
 
 	@Test
+	@TestInfo({"LPD-106557", "LPD-121031"})
 	public void testGetRestrictedClasses() throws Exception {
 		File tempDirFile = new File(
 			SystemProperties.get(SystemProperties.TMP_DIR));
@@ -69,6 +77,28 @@ public class TemplateRestrictedClassesTest {
 		_testGetRestrictedClasses(fileSystem, "${object.provider()}");
 		_testGetRestrictedClasses(
 			fileSystem.provider(), "${object.getScheme()}");
+
+		_testGetRestrictedClasses(
+			new MockServletConfig() {
+			},
+			"${object.getServletName()}");
+		_testGetRestrictedClasses(
+			new MockServletContext() {
+			},
+			"${object.getServletContextName()}");
+		_testGetRestrictedClasses(
+			new MockHttpServletRequest() {
+			},
+			"${object.getServerName()}");
+		_testGetRestrictedClasses(
+			new MockHttpServletResponse() {
+			},
+			"${object.getCharacterEncoding()}");
+		_testGetRestrictedClasses(
+			new MockPageContext() {
+			},
+			"${object.getAttributesScope(\"" + RandomTestUtil.randomString() +
+				"\")}");
 	}
 
 	private void _testGetRestrictedClasses(
