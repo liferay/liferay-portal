@@ -115,13 +115,21 @@ export function useTabStopKey({
 			?.map((item) => findStoredKey(collection.hasItem, getItemKey(item)))
 			.find((key) => key !== undefined) ?? collection.getFirstItem().key;
 
-	const [tabStopKey, setTabStopKey] = useState<React.Key | undefined>(
-		activeKey ?? firstKey
-	);
+	const registeredActiveKey = findStoredKey(collection.hasItem, activeKey);
+
+	const [nestedActiveKey, setNestedActiveKey] = useState<React.Key>();
 
 	useLayoutEffect(function recheckOnceNestedItemsRegister() {
-		setTabStopKey(findStoredKey(collection.hasItem, activeKey) ?? firstKey);
+		if (registeredActiveKey !== undefined) {
+			return;
+		}
+
+		const key = findStoredKey(collection.hasItem, activeKey);
+
+		if (key !== nestedActiveKey) {
+			setNestedActiveKey(key);
+		}
 	});
 
-	return tabStopKey;
+	return registeredActiveKey ?? nestedActiveKey ?? firstKey;
 }

@@ -7,7 +7,7 @@ import {ClayButtonWithIcon} from '@clayui/button';
 import {useProvider} from '@clayui/provider';
 import {Keys, setElementFullHeight, useId} from '@clayui/shared';
 import classNames from 'classnames';
-import React, {useContext, useLayoutEffect, useRef, useState} from 'react';
+import React, {useContext, useRef, useState} from 'react';
 import {CSSTransition} from 'react-transition-group';
 
 import {Collection} from '../collection';
@@ -106,7 +106,6 @@ export function Item<T extends Record<string, any>>({
 	// was kept on each Item instead of centralized with `expandedKeys`.
 
 	const [expanded, setExpanded] = useState(initialExpanded);
-	const [tabIndex, setTabIndex] = useState<0 | -1>(-1);
 
 	const isOldVersion = typeof initialExpanded !== 'undefined';
 
@@ -116,13 +115,11 @@ export function Item<T extends Record<string, any>>({
 
 	const ariaControlsId = useId();
 
-	useLayoutEffect(() => {
-		const isInitialTabStop = !focusedElement && tabStopKey === keyValue;
-		const isCurrentTabStop =
-			focusedElement && itemRef.current === focusedElement;
+	const isInitialTabStop = !focusedElement && tabStopKey === keyValue;
+	const isCurrentTabStop =
+		!!focusedElement && itemRef.current === focusedElement;
 
-		setTabIndex(isInitialTabStop || isCurrentTabStop ? 0 : -1);
-	}, [focusedElement, keyValue, tabStopKey]);
+	const tabIndex = isInitialTabStop || isCurrentTabStop ? 0 : -1;
 
 	const {'aria-describedby': ariaDescribedby, ...navItemProps} = otherProps;
 
