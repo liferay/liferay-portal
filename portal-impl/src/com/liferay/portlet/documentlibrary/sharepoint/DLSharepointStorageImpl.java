@@ -109,11 +109,11 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 			SharepointRequest sharepointRequest)
 		throws Exception {
 
-		FileEntry fileEntry = getFileEntry(sharepointRequest);
-
 		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
 			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
 				FileEntry.class.getName());
+
+		FileEntry fileEntry = getFileEntry(sharepointRequest);
 
 		fileEntryModelResourcePermission.check(
 			PermissionThreadLocal.getPermissionChecker(), fileEntry,
