@@ -7,7 +7,6 @@ package com.liferay.cdn.internal.events.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
-import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
@@ -22,6 +21,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -30,14 +30,6 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.http.Cookie;
-
-import java.io.InputStream;
-
-import java.net.HttpURLConnection;
-import java.net.URL;
-
-import java.util.List;
-import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -206,50 +198,40 @@ public class CDNSignedInTest {
 	}
 
 	private String _getSetCookie(String value) throws Exception {
-		URL url = new URL(
+		Http.Options options = new Http.Options();
+
+		options.setCookieSpec(Http.CookieSpec.IGNORE_COOKIES);
+		options.setFollowRedirects(false);
+		options.setLocation(
 			StringBundler.concat(
 				"http://localhost:", PortalUtil.getPortalServerPort(false),
 				"/web", _group.getFriendlyURL(), _layout.getFriendlyURL()));
 
-		HttpURLConnection httpURLConnection =
-			(HttpURLConnection)url.openConnection();
-
-		httpURLConnection.setInstanceFollowRedirects(false);
-
 		if (value != null) {
-			httpURLConnection.setRequestProperty(
+			options.addHeader(
 				"Cookie", CookiesConstants.NAME_SIGNED_IN + "=" + value);
 		}
 
-		try (InputStream inputStream = httpURLConnection.getInputStream()) {
-			StreamUtil.toByteArray(inputStream);
+		_http.URLtoString(options);
 
-			Map<String, List<String>> headerFields =
-				httpURLConnection.getHeaderFields();
+		Http.Response response = options.getResponse();
 
-			List<String> setCookies = headerFields.get("Set-Cookie");
+		String setCookie = response.getHeader("Set-Cookie");
 
-			if (setCookies == null) {
-				return null;
-			}
-
-			for (String setCookie : setCookies) {
-				if (setCookie.startsWith(
-						CookiesConstants.NAME_SIGNED_IN + "=")) {
-
-					return setCookie;
-				}
-			}
+		if ((setCookie == null) ||
+			!setCookie.startsWith(CookiesConstants.NAME_SIGNED_IN + "=")) {
 
 			return null;
 		}
-		finally {
-			httpURLConnection.disconnect();
-		}
+
+		return setCookie;
 	}
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private Http _http;
 
 	private Layout _layout;
 
