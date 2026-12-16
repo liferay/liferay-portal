@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Image;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.model.OrgLabor;
+import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CountryService;
@@ -106,7 +107,8 @@ public class OrganizationResourceDTOConverter
 				externalReferenceCode, CompanyThreadLocal.getCompanyId());
 
 		if (organization != null) {
-			return organization;
+			return OrganizationUtil.getOrganization(
+				organization.getOrganizationId());
 		}
 
 		return OrganizationUtil.getOrganization(
@@ -317,9 +319,19 @@ public class OrganizationResourceDTOConverter
 						}
 					});
 				setParentOrganization(
-					() -> organizationResourceDTOConverter.toDTO(
-						dtoConverterContext,
-						organization.getParentOrganization()));
+					() -> {
+						if (organization.getParentOrganizationId() ==
+								OrganizationConstants.
+									DEFAULT_PARENT_ORGANIZATION_ID) {
+
+							return null;
+						}
+
+						return organizationResourceDTOConverter.toDTO(
+							dtoConverterContext,
+							OrganizationUtil.getOrganization(
+								organization.getParentOrganizationId()));
+					});
 				setPermissions(
 					() -> NestedFieldsSupplier.supply(
 						"permissions",
@@ -363,7 +375,7 @@ public class OrganizationResourceDTOConverter
 					() -> NestedFieldsSupplier.supply(
 						"userAccountBriefs",
 						fieldName -> TransformUtil.transformToArray(
-							_userLocalService.getOrganizationUsers(
+							_userService.getOrganizationUsers(
 								organization.getOrganizationId()),
 							UserAccountBriefUtil::toUserAccountBrief,
 							UserAccountBrief.class)));
