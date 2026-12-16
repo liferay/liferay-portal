@@ -12,6 +12,7 @@ import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageViewModePagesTest} from '../../../fixtures/pageViewModePagesTest';
+import {systemSettingsPageTest} from '../../../fixtures/systemSettingsPageTest';
 import {liferayConfig} from '../../../liferay.config';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import fillAndClickOutside from '../../../utils/fillAndClickOutside';
@@ -29,7 +30,8 @@ const test = mergeTests(
 	}),
 	loginTest(),
 	templatesPageTest,
-	pageViewModePagesTest
+	pageViewModePagesTest,
+	systemSettingsPageTest
 );
 
 test(
@@ -250,6 +252,70 @@ test(
 		await expect(
 			page.getByTitle('small-image-source', {exact: true})
 		).toBeVisible();
+	}
+);
+
+test(
+	'Ensure the new template properties show the given template key',
+	{
+		tag: '@LPD-119248',
+	},
+	async ({page, site, systemSettingsPage, templatesPage}) => {
+		await test.step('Allow custom template keys', async () => {
+			await systemSettingsPage.goToConfiguration(
+				'com.liferay.dynamic.data.mapping.configuration.DDMWebConfiguration'
+			);
+
+			await systemSettingsPage.checkOption(
+				'Autogenerate Template Key',
+				false
+			);
+
+			await systemSettingsPage.saveAndWaitForAlert();
+		});
+
+		const templateKey = '&lt;' + getRandomString() + '&gt;';
+
+		try {
+			await test.step('Ensure the information template key is shown as given', async () => {
+				await templatesPage.goto(site.friendlyUrlPath);
+
+				await templatesPage.createInformationTemplate({
+					itemType: 'Blogs Entry',
+					name: getRandomString(),
+				});
+
+				await templatesPage.gotoNewTemplateProperties({
+					siteUrl: site.friendlyUrlPath,
+					tabs1: 'information-templates',
+					templateEntryId: templatesPage.getTemplateEntryId(),
+					templateKey,
+				});
+
+				await expect
+					.soft(page.getByLabel('Template Key'))
+					.toHaveValue(templateKey);
+			});
+
+			await test.step('Ensure the widget template key is shown as given', async () => {
+				await templatesPage.gotoNewTemplateProperties({
+					siteUrl: site.friendlyUrlPath,
+					tabs1: 'widget-templates',
+					templateKey,
+				});
+
+				await expect
+					.soft(page.getByLabel('Template Key'))
+					.toHaveValue(templateKey);
+			});
+		}
+		finally {
+			await systemSettingsPage.goToConfiguration(
+				'com.liferay.dynamic.data.mapping.configuration.DDMWebConfiguration'
+			);
+
+			await systemSettingsPage.resetToDefaultValues();
+		}
 	}
 );
 

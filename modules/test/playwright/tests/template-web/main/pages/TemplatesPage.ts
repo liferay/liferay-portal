@@ -11,6 +11,9 @@ import fillAndClickOutside from '../../../../utils/fillAndClickOutside';
 import {PORTLET_URLS} from '../../../../utils/portletUrls';
 import {waitForAlert} from '../../../../utils/waitForAlert';
 
+const TEMPLATE_NAMESPACE =
+	'_com_liferay_template_web_internal_portlet_TemplatePortlet_';
+
 export class TemplatesPage {
 	readonly page: Page;
 
@@ -156,10 +159,32 @@ export class TemplatesPage {
 		await this.page.waitForURL(/view_widget_templates_usages/);
 	}
 
+	getTemplateEntryId() {
+		return new URL(this.page.url()).searchParams.get(
+			`${TEMPLATE_NAMESPACE}templateEntryId`
+		);
+	}
+
 	async getTemplateKey() {
 		await this.page.getByLabel('Properties').click();
 
 		return await this.page.getByLabel('Template Key').getAttribute('value');
+	}
+
+	async gotoNewTemplateProperties({
+		siteUrl,
+		tabs1,
+		templateEntryId = '',
+		templateKey,
+	}: {
+		siteUrl: Site['friendlyUrlPath'];
+		tabs1: 'information-templates' | 'widget-templates';
+		templateEntryId?: string;
+		templateKey: string;
+	}) {
+		await this.page.goto(
+			`/group${siteUrl}${PORTLET_URLS.templates}&${TEMPLATE_NAMESPACE}mvcRenderCommandName=${encodeURIComponent('/template/edit_ddm_template_properties')}&${TEMPLATE_NAMESPACE}tabs1=${tabs1}&${TEMPLATE_NAMESPACE}templateEntryId=${templateEntryId}&${TEMPLATE_NAMESPACE}templateKey=${encodeURIComponent(templateKey)}`
+		);
 	}
 
 	async gotoNewWidgetTemplate(type: string) {
