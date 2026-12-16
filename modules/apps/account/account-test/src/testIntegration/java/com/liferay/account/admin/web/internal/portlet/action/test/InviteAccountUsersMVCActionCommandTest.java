@@ -225,10 +225,11 @@ public class InviteAccountUsersMVCActionCommandTest {
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _getThemeDisplay());
 
-		String invitationNotificationTemplateExternalReferenceCode =
-			RandomTestUtil.randomString();
 		MockPortletPreferences mockPortletPreferences =
 			new MockPortletPreferences();
+
+		String invitationNotificationTemplateExternalReferenceCode =
+			RandomTestUtil.randomString();
 
 		mockPortletPreferences.setValue(
 			"invitationNotificationTemplateExternalReferenceCode",
