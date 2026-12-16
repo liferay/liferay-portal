@@ -56,7 +56,6 @@ public class ViewLaunchMVCRenderCommand implements MVCRenderCommand {
 
 			SessionErrors.add(
 				renderRequest, PrincipalException.MustHavePermission.class);
-
 			SessionMessages.add(
 				renderRequest,
 				_portal.getPortletId(renderRequest) +
