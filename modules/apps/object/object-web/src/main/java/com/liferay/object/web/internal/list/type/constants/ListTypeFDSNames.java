@@ -12,9 +12,6 @@ import com.liferay.object.constants.ObjectPortletKeys;
  */
 public class ListTypeFDSNames {
 
-	public static final String LIST_TYPE_DEFINITION_ITEMS =
-		ObjectPortletKeys.LIST_TYPE_DEFINITIONS + "-listTypeDefinitionItems";
-
 	public static final String LIST_TYPE_DEFINITIONS =
 		ObjectPortletKeys.LIST_TYPE_DEFINITIONS + "-listTypeDefinitions";
 
