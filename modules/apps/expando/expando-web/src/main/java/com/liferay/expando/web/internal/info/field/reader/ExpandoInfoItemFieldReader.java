@@ -145,7 +145,7 @@ public class ExpandoInfoItemFieldReader implements InfoItemFieldReader {
 				}
 				else if (attributeType == ExpandoColumnConstants.NUMBER_ARRAY) {
 					return StringUtil.merge(
-						ArrayUtil.toStringArray((double[])attributeValue),
+						ArrayUtil.toStringArray((Number[])attributeValue),
 						StringPool.COMMA_AND_SPACE);
 				}
 				else if (attributeType == ExpandoColumnConstants.SHORT_ARRAY) {
