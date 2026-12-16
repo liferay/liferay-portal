@@ -748,6 +748,27 @@
 					"title": "API Key",
 					"type": "string"
 				},
+				"cacheControlMaxAge": {
+					"default": 300,
+					"description": "Set the number of seconds the CDN can cache a guest page that every guest can share. Purges remove the page earlier. Browsers do not read the header, so their caching does not change. Set it to 0 to not send the header. The header is only sent with the cache tags.",
+					"min": 0,
+					"title": "Cache Control Max Age",
+					"type": "number"
+				},
+				"cacheControlStaleIfError": {
+					"default": 86400,
+					"description": "Set the number of seconds the CDN can keep serving a stale guest page when the portal fails to answer. Set it to 0 to leave the directive out.",
+					"min": 0,
+					"title": "Cache Control Stale If Error",
+					"type": "number"
+				},
+				"cacheControlStaleWhileRevalidate": {
+					"default": 86400,
+					"description": "Set the number of seconds the CDN can serve a stale guest page while it fetches a fresh copy. Set it to 0 to leave the directive out.",
+					"min": 0,
+					"title": "Cache Control Stale While Revalidate",
+					"type": "number"
+				},
 				"coalesceWindow": {
 					"default": 2000,
 					"description": "Set the window, in milliseconds, within which purge requests are batched and sent to the CDN together.",
