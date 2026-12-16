@@ -11,28 +11,12 @@ import React from 'react';
 import URLConstants from 'shared/util/url-constants';
 import {createDataSource} from '../mutations';
 import {DYNAMICS, ORACLE} from '../__fixtures__/connectors';
-import {fetchConnector, GetConnectorDetailResponse} from '../queries';
+import {fetchConnector} from '../queries';
 import {fireEvent, render, screen, waitFor} from 'test/render';
 import {mockPageConfig, WorkspacePage} from 'test/mock-page-context';
 
-const renderCreatePage = async (connector: GetConnectorDetailResponse) => {
-	(fetchConnector as jest.Mock).mockResolvedValue(connector);
-
-	render(
-		<ConnectorCreatePage
-			groupId="23"
-			providerType={connector.providerType}
-		/>,
-		{wrapper: WorkspacePage}
-	);
-
-	expect(
-		await screen.findByRole('button', {name: /^connect$/i})
-	).toBeInTheDocument();
-};
-
-const fillInOracle = () => {
-	fireEvent.change(screen.getByLabelText(/Host URL/), {
+const fillInOracle = async () => {
+	fireEvent.change(await screen.findByLabelText(/Host URL/), {
 		target: {value: 'https://example-pod.fa.us2.oraclecloud.com'},
 	});
 	fireEvent.change(screen.getByLabelText(/Password/), {
@@ -45,9 +29,17 @@ describe('ConnectorCreatePage', () => {
 
 	describe('while the user fills in the form', () => {
 		it('the user sees the fields to fill in, with their password hidden', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			expect(screen.getByLabelText(/Host URL/)).toHaveAttribute(
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(await screen.findByLabelText(/Host URL/)).toHaveAttribute(
 				'type',
 				'text'
 			);
@@ -58,15 +50,36 @@ describe('ConnectorCreatePage', () => {
 		});
 
 		it('the user is not asked to choose when there is only one sign-in method', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(
+				await screen.findByLabelText(/Host URL/)
+			).toBeInTheDocument();
 			expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 		});
 
 		it('the user can switch sign-in method and sees its fields', async () => {
-			await renderCreatePage(DYNAMICS);
+			(fetchConnector as jest.Mock).mockResolvedValue(DYNAMICS);
 
-			expect(screen.getByRole('combobox')).toHaveTextContent('OAuth');
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={DYNAMICS.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(await screen.findByRole('combobox')).toHaveTextContent(
+				'OAuth'
+			);
 			expect(
 				screen.getByLabelText(/Organization URL/)
 			).toBeInTheDocument();
@@ -85,17 +98,35 @@ describe('ConnectorCreatePage', () => {
 		});
 
 		it('the user is told what choosing a sign-in method is for', async () => {
-			await renderCreatePage(DYNAMICS);
+			(fetchConnector as jest.Mock).mockResolvedValue(DYNAMICS);
 
-			expect(screen.getByRole('combobox')).toHaveAccessibleDescription(
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={DYNAMICS.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(
+				await screen.findByRole('combobox')
+			).toHaveAccessibleDescription(
 				/^select how to authenticate with this connector\.$/i
 			);
 		});
 
 		it('the user cannot save before they are connected', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fillInOracle();
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
 
 			expect(
 				screen.getByRole('button', {name: /^save$/i})
@@ -103,14 +134,21 @@ describe('ConnectorCreatePage', () => {
 		});
 
 		it('the user can go back to the data sources list', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
 
 			const {dataSourcesURL} = mockPageConfig();
 
-			expect(screen.getByRole('link', {name: /back/i})).toHaveAttribute(
-				'href',
-				dataSourcesURL
-			);
+			expect(
+				await screen.findByRole('link', {name: /back/i})
+			).toHaveAttribute('href', dataSourcesURL);
 			expect(screen.getByRole('link', {name: /cancel/i})).toHaveAttribute(
 				'href',
 				dataSourcesURL
@@ -118,10 +156,18 @@ describe('ConnectorCreatePage', () => {
 		});
 
 		it('the user can open the data sources documentation', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
 
 			expect(
-				screen.getByRole('link', {
+				await screen.findByRole('link', {
 					name: /learn more about data sources\./i,
 				})
 			).toHaveAttribute('href', URLConstants.DataSourceConnection);
@@ -130,9 +176,19 @@ describe('ConnectorCreatePage', () => {
 
 	describe('when the user connects', () => {
 		it('the user is told to fill in the required fields', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			fireEvent.click(
+				await screen.findByRole('button', {name: /^connect$/i})
+			);
 
 			expect(
 				await screen.findByText(
@@ -143,9 +199,17 @@ describe('ConnectorCreatePage', () => {
 		});
 
 		it('the user is told the connection was established', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fillInOracle();
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
 
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
@@ -166,9 +230,17 @@ describe('ConnectorCreatePage', () => {
 				new Error('Internal Server Error')
 			);
 
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fillInOracle();
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
 
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
@@ -188,9 +260,17 @@ describe('ConnectorCreatePage', () => {
 				.mockRejectedValueOnce(new Error('Internal Server Error'))
 				.mockReturnValueOnce(new Promise(() => {}));
 
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fillInOracle();
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
 
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
@@ -220,9 +300,19 @@ describe('ConnectorCreatePage', () => {
 
 	describe("what the user's actions send to the backend", () => {
 		it('the user cannot connect with required fields empty', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			fireEvent.click(
+				await screen.findByRole('button', {name: /^connect$/i})
+			);
 
 			expect(
 				await screen.findByText(/the host url field is required\./i)
@@ -231,9 +321,17 @@ describe('ConnectorCreatePage', () => {
 		});
 
 		it('the user connects with the sign-in details they entered', async () => {
-			await renderCreatePage(ORACLE);
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 
-			fillInOracle();
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
 
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
