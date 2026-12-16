@@ -113,11 +113,11 @@ public class EditInGoogleDocsMVCActionCommandTest {
 	}
 
 	@Test
-	public void testProcessActionRequiresAuthToken() throws Exception {
+	public void testProcessAction() throws Exception {
 		Assert.assertFalse(
-			_isPortletCSRFWhitelisted(DLPortletKeys.DOCUMENT_LIBRARY));
+			_testProcessAction(DLPortletKeys.DOCUMENT_LIBRARY));
 		Assert.assertFalse(
-			_isPortletCSRFWhitelisted(DLPortletKeys.DOCUMENT_LIBRARY_ADMIN));
+			_testProcessAction(DLPortletKeys.DOCUMENT_LIBRARY_ADMIN));
 	}
 
 	private FileEntry _addFileEntry() throws Exception {
@@ -203,7 +203,7 @@ public class EditInGoogleDocsMVCActionCommandTest {
 		return PropsUtil.get("google.drive.integration.client.refresh.token.1");
 	}
 
-	private boolean _isPortletCSRFWhitelisted(String portletId)
+	private boolean _testProcessAction(String portletId)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
