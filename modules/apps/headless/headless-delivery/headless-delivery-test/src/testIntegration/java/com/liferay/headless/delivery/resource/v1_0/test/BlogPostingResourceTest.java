@@ -204,6 +204,7 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 
 	@Override
 	@Test
+	@TestInfo("LPD-121711")
 	public void testPutBlogPosting() throws Exception {
 		super.testPutBlogPosting();
 
@@ -213,6 +214,7 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 		_testPutBlogPostingSuccessTaxonomyCategoryBriefCategorySiteKeyNonnull();
 		_testPutBlogPostingSuccessTaxonomyCategoryBriefCategoryNamei18n();
 		_testPutBlogPostingSuccessTaxonomyCategoryBriefNonsiteBlog();
+		_testPutBlogPostingWithImage();
 	}
 
 	@Override
@@ -750,6 +752,30 @@ public class BlogPostingResourceTest extends BaseBlogPostingResourceTestCase {
 				Arrays.toString(filteredTaxonomyCategoryBriefs), 1,
 				filteredTaxonomyCategoryBriefs.length);
 		}
+	}
+
+	private void _testPutBlogPostingWithImage() throws Exception {
+		BlogPostingResource authorBlogPostingResource =
+			_getAuthorBlogPostingResource();
+
+		BlogPosting blogPosting = authorBlogPostingResource.postSiteBlogPosting(
+			testGroup.getGroupId(), randomBlogPosting());
+
+		BlogPosting putBlogPosting = authorBlogPostingResource.putBlogPosting(
+			blogPosting.getId(),
+			_createBlogPostingWithImage(ActionKeys.DOWNLOAD, ActionKeys.VIEW));
+
+		Assert.assertNotNull(putBlogPosting.getImage());
+
+		Problem.ProblemException problemException = Assert.assertThrows(
+			Problem.ProblemException.class,
+			() -> authorBlogPostingResource.putBlogPosting(
+				blogPosting.getId(),
+				_createBlogPostingWithImage(ActionKeys.VIEW)));
+
+		Problem problem = problemException.getProblem();
+
+		Assert.assertEquals("FORBIDDEN", problem.getStatus());
 	}
 
 	@Inject
