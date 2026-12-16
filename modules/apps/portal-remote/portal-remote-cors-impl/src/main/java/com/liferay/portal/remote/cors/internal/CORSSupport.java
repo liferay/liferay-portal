@@ -84,7 +84,7 @@ public class CORSSupport {
 	public boolean isValidCORSRequest(
 		String httpMethod, Function<String, String> requestHeadersFunction) {
 
-		if (!isValidOrigin(requestHeadersFunction.apply(ORIGIN))) {
+		if (!_isValidOrigin(requestHeadersFunction.apply(ORIGIN))) {
 			return false;
 		}
 
@@ -99,26 +99,6 @@ public class CORSSupport {
 		}
 
 		return true;
-	}
-
-	public boolean isValidOrigin(String origin) {
-		if (Validator.isBlank(origin)) {
-			return false;
-		}
-
-		String accessControlAllowOrigin = _corsHeaders.get(
-			ACCESS_CONTROL_ALLOW_ORIGIN);
-
-		if (Validator.isBlank(accessControlAllowOrigin) ||
-			StringUtil.equals(accessControlAllowOrigin, StringPool.STAR) ||
-			ArrayUtil.contains(
-				StringUtil.split(accessControlAllowOrigin, CharPool.SPACE),
-				origin)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	public void setCORSHeaders(Map<String, String> corsHeaders) {
@@ -142,6 +122,26 @@ public class CORSSupport {
 
 			responseHeadersBiConsumer.accept(key, entry.getValue());
 		}
+	}
+
+	private boolean _isValidOrigin(String origin) {
+		if (Validator.isBlank(origin)) {
+			return false;
+		}
+
+		String accessControlAllowOrigin = _corsHeaders.get(
+			ACCESS_CONTROL_ALLOW_ORIGIN);
+
+		if (Validator.isBlank(accessControlAllowOrigin) ||
+			StringUtil.equals(accessControlAllowOrigin, StringPool.STAR) ||
+			ArrayUtil.contains(
+				StringUtil.split(accessControlAllowOrigin, CharPool.SPACE),
+				origin)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(CORSSupport.class);
