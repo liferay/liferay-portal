@@ -13,7 +13,6 @@ interface DateEntryBaseFieldProps {
 	label: string;
 	locale?: Liferay.Language.Locale;
 	onChange: (value: string) => void;
-	placeholder?: string;
 	required?: boolean;
 	type: 'date' | 'date_time';
 	value: string;
@@ -25,7 +24,6 @@ export function DateEntryBaseField({
 	label,
 	locale = Liferay.ThemeDisplay.getDefaultLanguageId(),
 	onChange,
-	placeholder,
 	required,
 	type,
 	value,
@@ -37,7 +35,6 @@ export function DateEntryBaseField({
 			label={label}
 			locale={locale}
 			onChange={onChange}
-			placeholder={placeholder}
 			required={required}
 			type={type}
 			value={value}
