@@ -6,11 +6,7 @@
 package com.liferay.object.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.object.constants.ObjectDefinitionConstants;
-import com.liferay.object.constants.ObjectEntryFolderConstants;
-import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectRelationshipConstants;
-import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectRelationship;
@@ -19,6 +15,8 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.service.ObjectRelationshipService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.object.test.util.ObjectEntryTestUtil;
+import com.liferay.object.test.util.ObjectRelationshipTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -49,10 +47,6 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Objects;
-
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -76,55 +70,21 @@ public class ObjectRelationshipServiceTest {
 
 	@Before
 	public void setUp() throws Exception {
+		_adminUser = TestPropsValues.getUser();
 		_guestUser = _userLocalService.getGuestUser(
 			TestPropsValues.getCompanyId());
 
-		_objectDefinition1 =
-			_objectDefinitionLocalService.addCustomObjectDefinition(
-				null, TestPropsValues.getUserId(), 0, null, null, true, false,
-				true, false, true, false, false, false, false, null,
-				LocalizedMapUtil.getLocalizedMap("Able"), "Able", null, null,
-				LocalizedMapUtil.getLocalizedMap("Ables"), true,
-				ObjectDefinitionConstants.SCOPE_COMPANY,
-				ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT,
-				Collections.emptyList(),
-				Arrays.asList(
-					ObjectFieldUtil.createObjectField(
-						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-						ObjectFieldConstants.DB_TYPE_STRING,
-						RandomTestUtil.randomString(), StringUtil.randomId())),
-				Collections.emptyList(), new ServiceContext());
+		_objectDefinition1 = ObjectDefinitionTestUtil.publishObjectDefinition();
 
-		_objectDefinition1 =
-			_objectDefinitionLocalService.publishCustomObjectDefinition(
-				TestPropsValues.getUserId(),
-				_objectDefinition1.getObjectDefinitionId());
+		_objectEntry1 = ObjectEntryTestUtil.addObjectEntry(_objectDefinition1);
 
-		_objectDefinition2 =
-			_objectDefinitionLocalService.addCustomObjectDefinition(
-				null, TestPropsValues.getUserId(), 0, null, null, true, false,
-				true, false, true, false, false, false, false, null,
-				LocalizedMapUtil.getLocalizedMap("Baker"), "Baker", null, null,
-				LocalizedMapUtil.getLocalizedMap("Bakers"), true,
-				ObjectDefinitionConstants.SCOPE_COMPANY,
-				ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT,
-				Collections.emptyList(),
-				Arrays.asList(
-					ObjectFieldUtil.createObjectField(
-						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-						ObjectFieldConstants.DB_TYPE_STRING,
-						RandomTestUtil.randomString(), StringUtil.randomId())),
-				Collections.emptyList(), new ServiceContext());
+		_objectDefinition2 = ObjectDefinitionTestUtil.publishObjectDefinition();
 
-		_objectDefinition2 =
-			_objectDefinitionLocalService.publishCustomObjectDefinition(
-				TestPropsValues.getUserId(),
-				_objectDefinition2.getObjectDefinitionId());
+		_objectEntry2 = ObjectEntryTestUtil.addObjectEntry(_objectDefinition2);
 
 		_originalName = PrincipalThreadLocal.getName();
 		_originalPermissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
-		_user = TestPropsValues.getUser();
 	}
 
 	@After
@@ -150,7 +110,7 @@ public class ObjectRelationshipServiceTest {
 						" must have UPDATE permission for"));
 		}
 
-		_testAddObjectRelationship(_user);
+		_testAddObjectRelationship(_adminUser);
 	}
 
 	@Test
@@ -177,7 +137,17 @@ public class ObjectRelationshipServiceTest {
 						" must have UPDATE permission for"));
 		}
 
-		_testDeleteObjectRelationship(_user);
+		_testDeleteObjectRelationship(_adminUser);
+	}
+
+	@Test
+	public void testDeleteObjectRelationshipMappingTableValues()
+		throws Exception {
+
+		_testDeleteObjectRelationshipMappingTableValues(
+			ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+		_testDeleteObjectRelationshipMappingTableValues(
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
 	}
 
 	@Test
@@ -196,7 +166,7 @@ public class ObjectRelationshipServiceTest {
 						" must have VIEW permission for"));
 		}
 
-		_testGetObjectRelationship(_user);
+		_testGetObjectRelationship(_adminUser);
 	}
 
 	@Test
@@ -213,7 +183,7 @@ public class ObjectRelationshipServiceTest {
 						" must have VIEW permission for"));
 		}
 
-		_testGetObjectRelationships(_user);
+		_testGetObjectRelationships(_adminUser);
 	}
 
 	@Test
@@ -232,7 +202,7 @@ public class ObjectRelationshipServiceTest {
 						" must have UPDATE permission for"));
 		}
 
-		_testUpdateObjectRelationship(_user);
+		_testUpdateObjectRelationship(_adminUser);
 	}
 
 	private ObjectRelationship _addObjectRelationship(User user)
@@ -282,32 +252,12 @@ public class ObjectRelationshipServiceTest {
 	private void _testAddObjectRelationshipMappingTableValues(String type)
 		throws Exception {
 
-		ObjectDefinition objectDefinition1 =
-			ObjectDefinitionTestUtil.publishObjectDefinition();
-		ObjectDefinition objectDefinition2 =
-			ObjectDefinitionTestUtil.publishObjectDefinition();
-
 		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.addObjectRelationship(
-				null, TestPropsValues.getUserId(),
-				objectDefinition1.getObjectDefinitionId(),
-				objectDefinition2.getObjectDefinitionId(), 0,
-				ObjectRelationshipConstants.DELETION_TYPE_CASCADE, null, false,
-				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-				StringUtil.randomId(), false, type, null);
-
-		ObjectEntry objectEntry1 = _objectEntryLocalService.addObjectEntry(
-			0, TestPropsValues.getUserId(),
-			objectDefinition1.getObjectDefinitionId(),
-			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
-			null, Collections.emptyMap(),
-			ServiceContextTestUtil.getServiceContext());
-		ObjectEntry objectEntry2 = _objectEntryLocalService.addObjectEntry(
-			0, TestPropsValues.getUserId(),
-			objectDefinition2.getObjectDefinitionId(),
-			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
-			null, Collections.emptyMap(),
-			ServiceContextTestUtil.getServiceContext());
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _objectDefinition1,
+				_objectDefinition2,
+				ObjectRelationshipConstants.DELETION_TYPE_CASCADE,
+				StringUtil.randomId(), type);
 
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 		User user = UserTestUtil.addUser();
@@ -320,28 +270,27 @@ public class ObjectRelationshipServiceTest {
 			PrincipalException.MustHavePermission.class,
 			StringBundler.concat(
 				"User ", user.getUserId(), " must have UPDATE permission for ",
-				objectDefinition2.getClassName(), StringPool.SPACE,
-				objectEntry2.getObjectEntryId()),
+				_objectDefinition2.getClassName(), StringPool.SPACE,
+				_objectEntry2.getObjectEntryId()),
 			() ->
 				_objectRelationshipService.
 					addObjectRelationshipMappingTableValues(
 						objectRelationship.getObjectRelationshipId(),
-						objectEntry1.getObjectEntryId(),
-						objectEntry2.getObjectEntryId(), new ServiceContext()));
+						_objectEntry1.getObjectEntryId(),
+						_objectEntry2.getObjectEntryId(),
+						new ServiceContext()));
 
 		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), objectDefinition2.getClassName(),
+			TestPropsValues.getCompanyId(), _objectDefinition2.getClassName(),
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
 			new String[] {ActionKeys.UPDATE});
 
-		if (Objects.equals(
-				ObjectRelationshipConstants.TYPE_ONE_TO_MANY, type)) {
-
+		if (type.equals(ObjectRelationshipConstants.TYPE_ONE_TO_MANY)) {
 			_objectRelationshipService.addObjectRelationshipMappingTableValues(
 				objectRelationship.getObjectRelationshipId(),
-				objectEntry1.getObjectEntryId(),
-				objectEntry2.getObjectEntryId(), new ServiceContext());
+				_objectEntry1.getObjectEntryId(),
+				_objectEntry2.getObjectEntryId(), new ServiceContext());
 
 			return;
 		}
@@ -350,24 +299,25 @@ public class ObjectRelationshipServiceTest {
 			PrincipalException.MustHavePermission.class,
 			StringBundler.concat(
 				"User ", user.getUserId(), " must have UPDATE permission for ",
-				objectDefinition1.getClassName(), StringPool.SPACE,
-				objectEntry1.getObjectEntryId()),
+				_objectDefinition1.getClassName(), StringPool.SPACE,
+				_objectEntry1.getObjectEntryId()),
 			() ->
 				_objectRelationshipService.
 					addObjectRelationshipMappingTableValues(
 						objectRelationship.getObjectRelationshipId(),
-						objectEntry1.getObjectEntryId(),
-						objectEntry2.getObjectEntryId(), new ServiceContext()));
+						_objectEntry1.getObjectEntryId(),
+						_objectEntry2.getObjectEntryId(),
+						new ServiceContext()));
 
 		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), objectDefinition1.getClassName(),
+			TestPropsValues.getCompanyId(), _objectDefinition1.getClassName(),
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
 			new String[] {ActionKeys.UPDATE});
 
 		_objectRelationshipService.addObjectRelationshipMappingTableValues(
 			objectRelationship.getObjectRelationshipId(),
-			objectEntry1.getObjectEntryId(), objectEntry2.getObjectEntryId(),
+			_objectEntry1.getObjectEntryId(), _objectEntry2.getObjectEntryId(),
 			new ServiceContext());
 	}
 
@@ -390,6 +340,100 @@ public class ObjectRelationshipServiceTest {
 					objectRelationship);
 			}
 		}
+	}
+
+	private void _testDeleteObjectRelationshipMappingTableValues(String type)
+		throws Exception {
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _objectDefinition1,
+				_objectDefinition2,
+				ObjectRelationshipConstants.DELETION_TYPE_CASCADE,
+				StringUtil.randomId(), type);
+
+		_objectRelationshipLocalService.addObjectRelationshipMappingTableValues(
+			TestPropsValues.getUserId(),
+			objectRelationship.getObjectRelationshipId(),
+			_objectEntry1.getObjectEntryId(), _objectEntry2.getObjectEntryId(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.addRoleUser(role.getRoleId(), user);
+
+		_setUser(user);
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", user.getUserId(), " must have UPDATE permission for ",
+				_objectDefinition2.getClassName(), StringPool.SPACE,
+				_objectEntry2.getObjectEntryId()),
+			() ->
+				_objectRelationshipService.
+					deleteObjectRelationshipMappingTableValues(
+						objectRelationship.getObjectRelationshipId(),
+						_objectEntry1.getObjectEntryId(),
+						_objectEntry2.getObjectEntryId()));
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), _objectDefinition2.getClassName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE});
+
+		if (type.equals(ObjectRelationshipConstants.TYPE_ONE_TO_MANY)) {
+			_objectRelationshipService.
+				deleteObjectRelationshipMappingTableValues(
+					objectRelationship.getObjectRelationshipId(),
+					_objectEntry1.getObjectEntryId(),
+					_objectEntry2.getObjectEntryId());
+
+			return;
+		}
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", user.getUserId(), " must have UPDATE permission for ",
+				_objectDefinition1.getClassName(), StringPool.SPACE,
+				_objectEntry1.getObjectEntryId()),
+			() ->
+				_objectRelationshipService.
+					deleteObjectRelationshipMappingTableValues(
+						objectRelationship.getObjectRelationshipId(),
+						_objectEntry1.getObjectEntryId(),
+						_objectEntry2.getObjectEntryId()));
+
+		_setUser(_adminUser);
+
+		Assert.assertEquals(
+			1,
+			_objectEntryLocalService.getManyToManyObjectEntriesCount(
+				0, objectRelationship.getObjectRelationshipId(),
+				_objectEntry1.getObjectEntryId(), true, false, null));
+
+		_setUser(user);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), _objectDefinition1.getClassName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE});
+
+		_objectRelationshipService.deleteObjectRelationshipMappingTableValues(
+			objectRelationship.getObjectRelationshipId(),
+			_objectEntry1.getObjectEntryId(), _objectEntry2.getObjectEntryId());
+
+		_setUser(_adminUser);
+
+		Assert.assertEquals(
+			0,
+			_objectEntryLocalService.getManyToManyObjectEntriesCount(
+				0, objectRelationship.getObjectRelationshipId(),
+				_objectEntry1.getObjectEntryId(), true, false, null));
 	}
 
 	private void _testGetObjectRelationship(User user) throws Exception {
@@ -454,6 +498,7 @@ public class ObjectRelationshipServiceTest {
 		}
 	}
 
+	private User _adminUser;
 	private User _guestUser;
 
 	@DeleteAfterTestRun
@@ -464,6 +509,9 @@ public class ObjectRelationshipServiceTest {
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	private ObjectEntry _objectEntry1;
+	private ObjectEntry _objectEntry2;
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
@@ -479,8 +527,6 @@ public class ObjectRelationshipServiceTest {
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
-
-	private User _user;
 
 	@Inject(type = UserLocalService.class)
 	private UserLocalService _userLocalService;
