@@ -6,7 +6,6 @@
 package com.liferay.frontend.js.audiences;
 
 import com.liferay.portal.kernel.cookies.CookiesManagerUtil;
-import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -36,9 +35,9 @@ public class DetectedAudienceEntryUtil {
 				JSONFactoryUtil.createJSONArray(
 					URLCodec.decodeURL(cookieValue)));
 		}
-		catch (JSONException jsonException) {
+		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
-				_log.debug(jsonException);
+				_log.debug(exception);
 			}
 
 			return null;
