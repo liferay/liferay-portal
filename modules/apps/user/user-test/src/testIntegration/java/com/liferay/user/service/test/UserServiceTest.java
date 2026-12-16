@@ -11,10 +11,13 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.UserPasswordException;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.EmailAddress;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
@@ -43,6 +46,7 @@ import com.liferay.portal.kernel.test.randomizerbumpers.UniqueStringRandomizerBu
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.PrefsPropsTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -383,6 +387,78 @@ public class UserServiceTest {
 	}
 
 	@Test
+	public void testGetGroupUsers() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		User user = UserTestUtil.addGroupUser(group, RoleConstants.SITE_MEMBER);
+
+		user.setGraceLoginCount(RandomTestUtil.randomInt());
+		user.setGoogleUserId(RandomTestUtil.randomString());
+		user.setLdapServerId(RandomTestUtil.randomLong());
+		user.setOpenId(RandomTestUtil.randomString());
+		user.setLoginDate(RandomTestUtil.nextDate());
+		user.setLoginIP(RandomTestUtil.randomString());
+		user.setLastLoginDate(RandomTestUtil.nextDate());
+		user.setLastLoginIP(RandomTestUtil.randomString());
+		user.setLastFailedLoginDate(RandomTestUtil.nextDate());
+		user.setFailedLoginAttempts(RandomTestUtil.randomInt());
+		user.setLockout(true);
+		user.setLockoutDate(RandomTestUtil.nextDate());
+
+		user = _userLocalService.updateUser(user);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+				JSONFactoryUtil.looseSerialize(
+					_getGroupUser(group.getGroupId(), user.getUserId())));
+
+			Assert.assertEquals(
+				user.getEmailAddress(), jsonObject.getString("emailAddress"));
+			Assert.assertEquals(
+				user.getFailedLoginAttempts(),
+				jsonObject.getInt("failedLoginAttempts"));
+			Assert.assertEquals(
+				user.getGoogleUserId(), jsonObject.getString("googleUserId"));
+			Assert.assertEquals(
+				user.getGraceLoginCount(),
+				jsonObject.getInt("graceLoginCount"));
+			Assert.assertFalse(jsonObject.isNull("lastFailedLoginDate"));
+			Assert.assertFalse(jsonObject.isNull("lastLoginDate"));
+			Assert.assertEquals(
+				user.getLastLoginIP(), jsonObject.getString("lastLoginIP"));
+			Assert.assertEquals(
+				user.getLdapServerId(), jsonObject.getLong("ldapServerId"));
+			Assert.assertTrue(jsonObject.getBoolean("lockout"));
+			Assert.assertFalse(jsonObject.isNull("lockoutDate"));
+			Assert.assertFalse(jsonObject.isNull("loginDate"));
+			Assert.assertEquals(
+				user.getLoginIP(), jsonObject.getString("loginIP"));
+			Assert.assertEquals(
+				user.getOpenId(), jsonObject.getString("openId"));
+		}
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(
+					group, RoleConstants.SITE_ADMINISTRATOR))) {
+
+			_testGetGroupUsersWithoutViewPermission(group.getGroupId(), user);
+		}
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE,
+			Group.class.getName(), ResourceConstants.SCOPE_GROUP,
+			String.valueOf(group.getGroupId()), ActionKeys.VIEW_MEMBERS);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(group, role.getName()))) {
+
+			_testGetGroupUsersWithoutViewPermission(group.getGroupId(), user);
+		}
+	}
+
+	@Test
 	public void testGetRoleUserIds() throws Exception {
 		PermissionChecker originalPermissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
@@ -574,6 +650,42 @@ public class UserServiceTest {
 			StringPool.BLANK, RandomTestUtil.randomString(), 0, 0, true,
 			Calendar.JANUARY, 1, 1970, StringPool.BLANK, null, null, null, null,
 			false, serviceContext);
+	}
+
+	private User _getGroupUser(long groupId, long userId) throws Exception {
+		for (User user : _userService.getGroupUsers(groupId)) {
+			if (user.getUserId() == userId) {
+				return user;
+			}
+		}
+
+		throw new AssertionError("User " + userId + " is not a group user");
+	}
+
+	private void _testGetGroupUsersWithoutViewPermission(
+			long groupId, User user)
+		throws Exception {
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			JSONFactoryUtil.looseSerialize(
+				_getGroupUser(groupId, user.getUserId())));
+
+		Assert.assertEquals(
+			StringPool.BLANK, jsonObject.getString("emailAddress"));
+		Assert.assertEquals(0, jsonObject.getInt("failedLoginAttempts"));
+		Assert.assertEquals(
+			StringPool.BLANK, jsonObject.getString("googleUserId"));
+		Assert.assertEquals(0, jsonObject.getInt("graceLoginCount"));
+		Assert.assertTrue(jsonObject.isNull("lastFailedLoginDate"));
+		Assert.assertTrue(jsonObject.isNull("lastLoginDate"));
+		Assert.assertEquals(
+			StringPool.BLANK, jsonObject.getString("lastLoginIP"));
+		Assert.assertEquals(0, jsonObject.getLong("ldapServerId"));
+		Assert.assertFalse(jsonObject.getBoolean("lockout"));
+		Assert.assertTrue(jsonObject.isNull("lockoutDate"));
+		Assert.assertTrue(jsonObject.isNull("loginDate"));
+		Assert.assertEquals(StringPool.BLANK, jsonObject.getString("loginIP"));
+		Assert.assertEquals(StringPool.BLANK, jsonObject.getString("openId"));
 	}
 
 	private User _updateUser(
