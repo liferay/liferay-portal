@@ -7070,12 +7070,12 @@ public class ServiceBuilder {
 				columnElement.attributeValue("container-model"));
 			boolean parentContainerModel = GetterUtil.getBoolean(
 				columnElement.attributeValue("parent-container-model"));
+			boolean toStringMasked = GetterUtil.getBoolean(
+				columnElement.attributeValue("to-string-masked"));
 			String uadAnonymizeFieldName = GetterUtil.getString(
 				columnElement.attributeValue("uad-anonymize-field-name"));
 			boolean uadNonanonymizable = GetterUtil.getBoolean(
 				columnElement.attributeValue("uad-nonanonymizable"));
-			boolean toStringMasked = GetterUtil.getBoolean(
-				columnElement.attributeValue("to-string-masked"));
 
 			if (columnName.equals("resourceBlockId") &&
 				!entityName.equals("ResourceBlock")) {
