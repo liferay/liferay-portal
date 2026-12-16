@@ -337,7 +337,8 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 	private Group _group;
 
 	private Layout _layout;
-	private MockReactRenderer _mockReactRenderer = new MockReactRenderer();
+	private final MockReactRenderer _mockReactRenderer =
+		new MockReactRenderer();
 	private ProductNavigationControlMenuEntry
 		_productNavigationControlMenuEntry;
 
