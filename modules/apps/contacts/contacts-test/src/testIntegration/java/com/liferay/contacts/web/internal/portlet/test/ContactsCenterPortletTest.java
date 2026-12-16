@@ -376,12 +376,13 @@ public class ContactsCenterPortletTest {
 
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _createThemeDisplay(user));
-		mockLiferayResourceRequest.setResourceID(resourceId);
 
 		for (Map.Entry<String, String> entry : parameters.entrySet()) {
 			mockLiferayResourceRequest.setParameter(
 				entry.getKey(), entry.getValue());
 		}
+
+		mockLiferayResourceRequest.setResourceID(resourceId);
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();
