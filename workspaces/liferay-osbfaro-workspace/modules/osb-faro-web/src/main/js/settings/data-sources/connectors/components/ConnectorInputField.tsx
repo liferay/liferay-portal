@@ -1,7 +1,7 @@
 import Form from 'shared/components/form';
 import React from 'react';
 import {ConnectorInput} from '../utils/types';
-import {isMissing} from '../utils/connectorForm';
+import {isRequiredInputMissing} from '../utils/connectorForm';
 import {sub} from 'shared/util/lang';
 
 interface IConnectorInputFieldProps {
@@ -13,8 +13,8 @@ export const ConnectorInputField: React.FC<IConnectorInputFieldProps> = ({
 	authSchemeKey,
 	input,
 }) => {
-	const validate = (value: string) => {
-		if (!isMissing(input, value)) {
+	const validateRequiredInput = (inputValue: string) => {
+		if (!isRequiredInputMissing({input, inputValue})) {
 			return undefined;
 		}
 
@@ -33,7 +33,7 @@ export const ConnectorInputField: React.FC<IConnectorInputFieldProps> = ({
 			required={input.required}
 			secondaryInfo={input.helpText}
 			type={input.secret ? 'password' : 'text'}
-			validate={validate}
+			validate={validateRequiredInput}
 		/>
 	);
 };

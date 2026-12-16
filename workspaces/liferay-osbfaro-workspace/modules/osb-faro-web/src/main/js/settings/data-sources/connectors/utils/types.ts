@@ -28,7 +28,6 @@ export interface ConnectorAuthScheme {
 }
 
 export interface GetDataSourceInputsResponse {
-	authScheme: string;
+	authScheme: AuthSchemeSummary;
 	inputs: ConnectorInput[];
-	name: string;
 }

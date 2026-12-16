@@ -45,9 +45,12 @@ export const ConnectorDataSourceForm: React.FC<
 
 	const isEditing = !!dataSourceInputs;
 
-	const authScheme = findAuthScheme(authSchemes, values.authScheme);
+	const authScheme = findAuthScheme({
+		authSchemeKey: values.authScheme,
+		authSchemes,
+	});
 
-	const inputs = withDataSourceValues(authScheme, dataSourceInputs);
+	const inputs = withDataSourceValues({authScheme, dataSourceInputs});
 
 	const alertMessage = isMissingFields
 		? Liferay.Language.get(
@@ -56,14 +59,14 @@ export const ConnectorDataSourceForm: React.FC<
 		: errorMessage;
 
 	const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-		setIsMissingFields(hasMissingFields(values, inputs));
+		setIsMissingFields(hasMissingFields({inputs, values}));
 
 		handleSubmit(event);
 	};
 
-	const validateName = (value: string) =>
+	const validateDataSourceName = (dataSourceName: string) =>
 		validateRequired(
-			value,
+			dataSourceName,
 			sub(Liferay.Language.get('the-x-field-is-required'), [
 				Liferay.Language.get('data-source-name'),
 			]) as string
@@ -96,7 +99,7 @@ export const ConnectorDataSourceForm: React.FC<
 					name="name"
 					required
 					type="text"
-					validate={validateName}
+					validate={validateDataSourceName}
 				/>
 			</Card>
 
@@ -105,7 +108,9 @@ export const ConnectorDataSourceForm: React.FC<
 					<AuthSchemePicker
 						authSchemes={authSchemes}
 						disabled={isConnected}
-						onChange={(key) => setFieldValue('authScheme', key)}
+						onChange={(authSchemeKey) =>
+							setFieldValue('authScheme', authSchemeKey)
+						}
 						value={values.authScheme}
 					/>
 				)}

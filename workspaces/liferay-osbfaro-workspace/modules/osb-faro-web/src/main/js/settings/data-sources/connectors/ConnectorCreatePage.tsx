@@ -46,10 +46,10 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 	};
 
 	const handleSubmit = async (values: IConnectorFormValues) => {
-		const authScheme = findAuthScheme(
-			connector.authSchemes,
-			values.authScheme
-		);
+		const authScheme = findAuthScheme({
+			authSchemeKey: values.authScheme,
+			authSchemes: connector.authSchemes,
+		});
 
 		try {
 			await createConnectorDataSource({
@@ -97,10 +97,10 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				pageTitle={sub(Liferay.Language.get('add-x'), [connector.name])}
 			>
 				<Form<IConnectorFormValues>
-					initialValues={getInitialValues(
-						connector.authSchemes,
-						connector.name
-					)}
+					initialValues={getInitialValues({
+						authSchemes: connector.authSchemes,
+						name: connector.name,
+					})}
 					onSubmit={handleSubmit}
 				>
 					<ConnectorDataSourceForm
