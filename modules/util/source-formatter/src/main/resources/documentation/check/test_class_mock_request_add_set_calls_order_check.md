@@ -119,7 +119,7 @@ mockHttpServletRequest.addParameter("name", value);
 
 The add call never moves past an earlier add call for the same data, such as
 `addParameter` or `addParameters`, that may write the same key, so it goes right
-after that add call instead:
+after that add call:
 
 ```java
 mockHttpServletRequest.addParameter("name", "value1");
@@ -130,14 +130,14 @@ mockHttpServletRequest.setMethod("GET");
 assertEquals("value1", mockHttpServletRequest.getParameter("name"));
 ```
 
-Instead of
+Instead of moving it past the earlier add call, which changes the first value:
 
 ```java
+mockHttpServletRequest.addParameter("name", "value2");
 mockHttpServletRequest.addParameter("name", "value1");
 mockHttpServletRequest.setMethod("GET");
-mockHttpServletRequest.addParameter("name", "value2");
 
-assertEquals("value1", mockHttpServletRequest.getParameter("name"));
+assertEquals("value2", mockHttpServletRequest.getParameter("name"));
 ```
 
 `addHeader` calls are skipped, because headers such as `Content-Type` and
