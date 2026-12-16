@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.account.item.selector.web.internal;
 
+import com.liferay.account.service.AccountEntryService;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.account.item.selector.CommerceAccountGroupItemSelectorCriterion;
 import com.liferay.commerce.account.item.selector.web.internal.display.context.CommerceAccountGroupItemSelectorViewDisplayContext;
@@ -81,8 +82,8 @@ public class CommerceAccountGroupItemSelectorView
 		CommerceAccountGroupItemSelectorViewDisplayContext
 			commerceAccountGroupItemSelectorViewDisplayContext =
 				new CommerceAccountGroupItemSelectorViewDisplayContext(
-					_accountGroupLocalService, httpServletRequest, portletURL,
-					itemSelectedEventName);
+					_accountEntryService, _accountGroupLocalService,
+					httpServletRequest, portletURL, itemSelectedEventName);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -94,6 +95,9 @@ public class CommerceAccountGroupItemSelectorView
 	private static final List<ItemSelectorReturnType>
 		_supportedItemSelectorReturnTypes = Collections.unmodifiableList(
 			ListUtil.fromArray(new UUIDItemSelectorReturnType()));
+
+	@Reference
+	private AccountEntryService _accountEntryService;
 
 	@Reference
 	private AccountGroupLocalService _accountGroupLocalService;

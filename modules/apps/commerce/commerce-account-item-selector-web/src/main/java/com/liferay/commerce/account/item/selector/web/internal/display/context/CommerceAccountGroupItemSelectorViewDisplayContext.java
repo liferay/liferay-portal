@@ -6,6 +6,7 @@
 package com.liferay.commerce.account.item.selector.web.internal.display.context;
 
 import com.liferay.account.model.AccountGroup;
+import com.liferay.account.service.AccountEntryService;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.account.item.selector.web.internal.display.context.helper.CommerceAccountItemSelectorRequestHelper;
 import com.liferay.commerce.account.item.selector.web.internal.search.CommerceAccountGroupItemSelectorChecker;
@@ -29,10 +30,12 @@ import java.util.List;
 public class CommerceAccountGroupItemSelectorViewDisplayContext {
 
 	public CommerceAccountGroupItemSelectorViewDisplayContext(
+		AccountEntryService accountEntryService,
 		AccountGroupLocalService accountGroupLocalService,
 		HttpServletRequest httpServletRequest, PortletURL portletURL,
 		String itemSelectedEventName) {
 
+		_accountEntryService = accountEntryService;
 		_accountGroupLocalService = accountGroupLocalService;
 		_portletURL = portletURL;
 		_itemSelectedEventName = itemSelectedEventName;
@@ -89,16 +92,14 @@ public class CommerceAccountGroupItemSelectorViewDisplayContext {
 			"accountEntryId");
 
 		if (accountEntryId > 0) {
+			_accountEntryService.getAccountEntry(accountEntryId);
+
 			params.put("accountEntryIds", new long[] {accountEntryId});
 		}
 
-		long permissionUserId = ParamUtil.getLong(
-			_commerceAccountItemSelectorRequestHelper.getRenderRequest(),
-			"permissionUserId");
-
-		if (permissionUserId > 0) {
-			params.put("permissionUserId", permissionUserId);
-		}
+		params.put(
+			"permissionUserId",
+			_commerceAccountItemSelectorRequestHelper.getUserId());
 
 		BaseModelSearchResult<AccountGroup> baseModelSearchResult =
 			_accountGroupLocalService.searchAccountGroups(
@@ -138,6 +139,7 @@ public class CommerceAccountGroupItemSelectorViewDisplayContext {
 			0L);
 	}
 
+	private final AccountEntryService _accountEntryService;
 	private final AccountGroupLocalService _accountGroupLocalService;
 	private final CommerceAccountItemSelectorRequestHelper
 		_commerceAccountItemSelectorRequestHelper;
