@@ -1,11 +1,3 @@
-{{- define "liferay-platform.argocdExternalURL" -}}
-{{- if .Values.argocd.gateway.enabled -}}
-{{- $tls := .Values.argocd.gateway.tls -}}
-{{- $scheme := ternary "https" "http" (or $tls.externalSecretKey $tls.secretName | empty | not) -}}
-{{- printf "%s://%s" $scheme .Values.argocd.gateway.hostname -}}
-{{- end -}}
-{{- end -}}
-
 {{- define "liferay-platform.chartSource" -}}
 {{- if hasPrefix "oci://" .repoURL -}}
 path: .
@@ -53,6 +45,13 @@ annotations:
 {{ end -}}
 externalTrafficPolicy: Local
 type: LoadBalancer
+{{- end -}}
+
+{{- define "liferay-platform.gatewayExternalURL" -}}
+{{- if .enabled -}}
+{{- $scheme := ternary "https" "http" (or .tls.externalSecretKey .tls.secretName | empty | not) -}}
+{{- printf "%s://%s" $scheme .hostname -}}
+{{- end -}}
 {{- end -}}
 
 {{- define "liferay-platform.infrastructureRepositoryRevision" -}}
