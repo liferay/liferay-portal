@@ -165,7 +165,6 @@ import org.osgi.framework.ServiceRegistration;
  * @author Julio Camarero
  * @author Eduardo García
  */
-@FeatureFlag("LPD-82107")
 @RunWith(Arquillian.class)
 @Sync
 public class LayoutSetPrototypePropagationTest
@@ -846,10 +845,9 @@ public class LayoutSetPrototypePropagationTest
 		_testLayoutSetPrototypePropagationWithDefaultVocabulary(false);
 	}
 
-	@FeatureFlag(enable = false, value = "LPD-82107")
 	@Test
 	@TestInfo("LPD-110362")
-	public void testLayoutSetPrototypePropagationWithDefaultVocabularyAndFeatureFlagDisabled()
+	public void testLayoutSetPrototypePropagationWithDefaultVocabularyAndInitialMerge()
 		throws Exception {
 
 		_testLayoutSetPrototypePropagationWithDefaultVocabulary(true);

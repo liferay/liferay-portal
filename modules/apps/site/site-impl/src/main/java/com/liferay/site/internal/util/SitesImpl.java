@@ -587,13 +587,6 @@ public class SitesImpl implements Sites {
 			long[] layoutIds, Map<String, String[]> parameterMap)
 		throws Exception {
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				layoutSetPrototype.getCompanyId(), "LPD-82107")) {
-
-			throw new UnsupportedOperationException(
-				"The site template merge is not available");
-		}
-
 		if (ExportImportThreadLocal.isExportInProcess() ||
 			ExportImportThreadLocal.isImportInProcess() ||
 			ExportImportThreadLocal.isStagingInProcess()) {

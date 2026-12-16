@@ -43,7 +43,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.version.Version;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -74,7 +73,6 @@ import org.junit.runner.RunWith;
  * @author Alberto Chaparro
  * @author Adolfo Pérez
  */
-@FeatureFlag("LPD-82107")
 @RunWith(Arquillian.class)
 @Sync
 public class LayoutUpgradeProcessTest extends BaseCTUpgradeProcessTestCase {

@@ -49,9 +49,6 @@ const testWithPageEditor = mergeTests(
 
 const testWithSiteTemplateSync = mergeTests(
 	dataApiHelpersTest,
-	featureFlagsTest({
-		'LPD-82107': {enabled: true},
-	}),
 	globalMenuPagesTest,
 	layoutSetPrototypePageTest,
 	loginTest(),

@@ -12,7 +12,6 @@ import com.liferay.layout.set.prototype.web.internal.display.context.SiteTemplat
 import com.liferay.layout.set.prototype.web.internal.util.SiteTemplateSyncUtil;
 import com.liferay.portal.kernel.exception.NoSuchLayoutSetPrototypeException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -47,15 +46,6 @@ public class ViewSiteTemplateSyncMVCRenderCommand implements MVCRenderCommand {
 	public String render(
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				_portal.getCompanyId(renderRequest), "LPD-82107")) {
-
-			SessionErrors.add(
-				renderRequest, UnsupportedOperationException.class);
-
-			return "/error.jsp";
-		}
 
 		try {
 			long layoutSetPrototypeId = ParamUtil.getLong(

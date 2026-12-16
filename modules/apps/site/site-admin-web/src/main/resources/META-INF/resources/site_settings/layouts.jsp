@@ -39,14 +39,7 @@ boolean inheritLocalesRequired = layoutSetPrototypeLinkHelper.isInheritLocalesRe
 boolean layoutSetPrototypeLinkEnabledUpdateable = layoutSetPrototypeLinkHelper.isLayoutSetPrototypeLinkEnabledUpdateable(siteGroup, permissionChecker);
 %>
 
-<c:choose>
-	<c:when test='<%= FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-82107") %>'>
-		<div class="sheet-subtitle"><liferay-ui:message key="site-template-sync" /></div>
-	</c:when>
-	<c:otherwise>
-		<div class="sheet-subtitle"><liferay-ui:message key="pages" /></div>
-	</c:otherwise>
-</c:choose>
+<div class="sheet-subtitle"><liferay-ui:message key="site-template-sync" /></div>
 
 <aui:field-wrapper cssClass="form-group">
 	<c:choose>
@@ -99,20 +92,11 @@ boolean layoutSetPrototypeLinkEnabledUpdateable = layoutSetPrototypeLinkHelper.i
 						<liferay-ui:message key="this-site-does-not-have-any-pages" />
 					</p>
 				</c:when>
-				<c:when test='<%= FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-82107") %>'>
-					<c:if test="<%= publicLayoutSetPrototype == null %>">
-						<p class="small text-secondary">
-							<liferay-ui:message key="this-site-is-not-related-to-a-site-template" />
-						</p>
-					</c:if>
+				<c:when test="<%= publicLayoutSetPrototype == null %>">
+					<p class="small text-secondary">
+						<liferay-ui:message key="this-site-is-not-related-to-a-site-template" />
+					</p>
 				</c:when>
-				<c:otherwise>
-					<clay:link
-						href="<%= siteGroup.getDisplayURL(themeDisplay, false) %>"
-						label="open-pages"
-						target="_blank"
-					/>
-				</c:otherwise>
 			</c:choose>
 
 			<c:choose>

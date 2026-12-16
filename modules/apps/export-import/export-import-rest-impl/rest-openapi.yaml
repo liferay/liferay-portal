@@ -2669,7 +2669,6 @@ paths:
                                 $ref: "#/components/schemas/SyncPreview"
             tags:
                 -   SyncPreview
-            x-feature-flag: LPD-82107
     "/site-templates/{siteTemplateId}/sync-processes":
         post:
             description:
@@ -2696,7 +2695,6 @@ paths:
                         application/xml: {}
             tags:
                 -   SyncProcess
-            x-feature-flag: LPD-82107
     "/sites/{siteExternalReferenceCode}/export-preview":
         get:
             description:

@@ -21,9 +21,6 @@ import createSiteTemplate from './utils/createSiteTemplate';
 
 export const test = mergeTests(
 	dataApiHelpersTest,
-	featureFlagsTest({
-		'LPD-82107': {enabled: true},
-	}),
 	globalMenuPagesTest,
 	layoutSetPrototypePageTest,
 	loginTest(),
@@ -35,7 +32,6 @@ export const test = mergeTests(
 const testWithPublications = mergeTests(
 	dataApiHelpersTest,
 	featureFlagsTest({
-		'LPD-82107': {enabled: true},
 		'LPD-104837': {enabled: true},
 	}),
 	globalMenuPagesTest,

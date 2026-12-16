@@ -15,7 +15,6 @@ import com.liferay.exportimport.rest.client.resource.v1_0.SyncPreviewResource;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -27,14 +26,12 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
@@ -52,7 +49,6 @@ import org.junit.runner.RunWith;
  * @author Jaime Leon
  * @author Daniel Raposo
  */
-@FeatureFlag("LPD-82107")
 @RunWith(Arquillian.class)
 public class SyncPreviewResourceTest extends BaseSyncPreviewResourceTestCase {
 
@@ -88,7 +84,6 @@ public class SyncPreviewResourceTest extends BaseSyncPreviewResourceTestCase {
 	@Override
 	@Test
 	public void testGetSiteTemplateSyncPreview() throws Exception {
-		_testGetSiteTemplateSyncPreviewWithFeatureFlagDisabled();
 		_testGetSiteTemplateSyncPreviewWithLookAndFeel();
 		_testGetSiteTemplateSyncPreviewWithoutPermission();
 		_testGetSiteTemplateSyncPreviewWithPermission();
@@ -132,20 +127,6 @@ public class SyncPreviewResourceTest extends BaseSyncPreviewResourceTestCase {
 		}
 
 		return null;
-	}
-
-	private void _testGetSiteTemplateSyncPreviewWithFeatureFlagDisabled()
-		throws Exception {
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-82107")) {
-
-			assertHttpResponseStatusCode(
-				404,
-				syncPreviewResource.getSiteTemplateSyncPreviewHttpResponse(
-					_layoutSetPrototype.getLayoutSetPrototypeId()));
-		}
 	}
 
 	private void _testGetSiteTemplateSyncPreviewWithLookAndFeel()
