@@ -59,6 +59,7 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -317,6 +318,7 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 	public void testGetOrganization() throws Exception {
 		super.testGetOrganization();
 
+		_testGetOrganization();
 		_testGetOrganizationWithNestedFields();
 		_testGetOrganizationWithNumericExternalReferenceCode();
 	}
@@ -1113,7 +1115,7 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 	}
 
 	private OrganizationResource _getOrganizationResource(
-		String password, User user) {
+		String password, User user, String... parameters) {
 
 		return OrganizationResource.builder(
 		).authentication(
@@ -1123,6 +1125,8 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 			PortalUtil.getPortalServerPort(false), "http"
 		).locale(
 			LocaleUtil.getDefault()
+		).parameters(
+			parameters
 		).build();
 	}
 
@@ -1312,6 +1316,45 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 			organizationResource.getOrganization(organization2.getId()));
 	}
 
+	private void _testGetOrganization() throws Exception {
+		Organization organization = _addOrganization(
+			RandomTestUtil.randomString());
+
+		User user = _addUser();
+
+		OrganizationResource organizationResource = _getOrganizationResource(
+			_PASSWORD, user, "fields", "externalReferenceCode,id,name");
+
+		_assertProblemException(
+			"NOT_FOUND",
+			() -> organizationResource.getOrganization(
+				organization.getExternalReferenceCode()));
+		_assertProblemException(
+			"NOT_FOUND",
+			() -> organizationResource.getOrganization(organization.getId()));
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(),
+			com.liferay.portal.kernel.model.Organization.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, organization.getId(),
+			role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		_userLocalService.addRoleUsers(
+			role.getRoleId(), new long[] {user.getUserId()});
+
+		Organization getOrganization = organizationResource.getOrganization(
+			organization.getExternalReferenceCode());
+
+		Assert.assertEquals(organization.getName(), getOrganization.getName());
+
+		getOrganization = organizationResource.getOrganization(
+			organization.getId());
+
+		Assert.assertEquals(organization.getName(), getOrganization.getName());
+	}
+
 	private void _testGetOrganizationChildOrganizationsPageWithNumericExternalReferenceCode()
 		throws Exception {
 
@@ -1362,7 +1405,13 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 		postOrganization.setOrganizationContactInformation(
 			_getRandomOrganizationContactInformation());
 
-		postOrganization = _addOrganization(postOrganization, "0");
+		Organization parentOrganization = _addOrganization(
+			randomOrganization(),
+			String.valueOf(
+				OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID));
+
+		postOrganization = _addOrganization(
+			postOrganization, parentOrganization.getId());
 
 		AccountEntry accountEntry1 = _accountEntryLocalService.addAccountEntry(
 			StringPool.BLANK, TestPropsValues.getUserId(),
@@ -1404,7 +1453,7 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 		_assetEntryAssetCategoryRelLocalService.addAssetEntryAssetCategoryRel(
 			assetEntry.getEntryId(), assetCategory.getCategoryId());
 
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+		Role role1 = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
 		com.liferay.portal.kernel.model.Organization
 			serviceBuilderOrganization =
@@ -1412,13 +1461,13 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 					GetterUtil.getLong(postOrganization.getId()));
 
 		_roleLocalService.addGroupRole(
-			serviceBuilderOrganization.getGroupId(), role.getRoleId());
+			serviceBuilderOrganization.getGroupId(), role1.getRoleId());
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			TestPropsValues.getCompanyId(),
 			com.liferay.portal.kernel.model.Organization.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL, postOrganization.getId(),
-			role.getRoleId(), new String[] {ActionKeys.DELETE});
+			role1.getRoleId(), new String[] {ActionKeys.DELETE});
 
 		User user1 = UserTestUtil.addUser();
 
@@ -1471,11 +1520,12 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 		Assert.assertNotNull(getOrganization.getImageBase64());
 		Assert.assertNotEquals(
 			0, GetterUtil.getLong(getOrganization.getImageId()));
+
+		String[] keywords = getOrganization.getKeywords();
+
 		Assert.assertTrue(
-			ArrayUtil.exists(
-				postOrganization.getKeywords(),
-				keyword -> Objects.equals(
-					keyword, getOrganization.getKeywords()[0])));
+			ArrayUtil.contains(postOrganization.getKeywords(), keywords[0]));
+
 		Assert.assertTrue(
 			Objects.equals(
 				getOrganization.getOrganizationContactInformation(),
@@ -1484,13 +1534,13 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 			ArrayUtil.exists(
 				getOrganization.getPermissions(),
 				permission ->
-					Objects.equals(permission.getRoleName(), role.getName()) &&
+					Objects.equals(permission.getRoleName(), role1.getName()) &&
 					(permission.getActionIds().length == 1) &&
 					Objects.equals(permission.getActionIds()[0], "DELETE")));
 		Assert.assertTrue(
 			ArrayUtil.exists(
 				getOrganization.getRoleBriefs(),
-				groupRole -> groupRole.getId() == role.getRoleId()));
+				groupRole -> groupRole.getId() == role1.getRoleId()));
 		Assert.assertTrue(
 			ArrayUtil.exists(
 				getOrganization.getTaxonomyCategoryBriefs(),
@@ -1507,6 +1557,97 @@ public class OrganizationResourceTest extends BaseOrganizationResourceTestCase {
 				getOrganization.getUserAccountBriefs(),
 				userAccountBrief ->
 					userAccountBrief.getId() == user2.getUserId()));
+
+		User user4 = UserTestUtil.addUser();
+
+		organizationResource.postUserAccountsByEmailAddress(
+			parentOrganization.getId(), null,
+			new String[] {user4.getEmailAddress()});
+
+		String organizationId = String.valueOf(
+			serviceBuilderOrganization.getOrganizationId());
+		User user5 = _addUser();
+
+		organizationResource.postUserAccountsByEmailAddress(
+			organizationId, null, new String[] {user5.getEmailAddress()});
+
+		organizationResource = _getOrganizationResource(
+			_PASSWORD, user5, "fields", "parentOrganization.name");
+
+		assertHttpResponseStatusCode(
+			404,
+			organizationResource.getOrganizationHttpResponse(organizationId));
+
+		Role role2 = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(),
+			com.liferay.portal.kernel.model.Organization.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, parentOrganization.getId(),
+			role2.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		_userLocalService.addRoleUsers(
+			role2.getRoleId(), new long[] {user5.getUserId()});
+
+		getOrganization = organizationResource.getOrganization(organizationId);
+
+		Organization getParentOrganization =
+			getOrganization.getParentOrganization();
+
+		Assert.assertEquals(
+			parentOrganization.getName(), getParentOrganization.getName());
+
+		organizationResource = _getOrganizationResource(
+			_PASSWORD, user5, "fields", "userAccountBriefs", "nestedFields",
+			"userAccountBriefs");
+
+		assertHttpResponseStatusCode(
+			404,
+			organizationResource.getOrganizationHttpResponse(organizationId));
+
+		organizationResource = _getOrganizationResource(
+			_PASSWORD, user5, "fields", "parentOrganization.userAccountBriefs",
+			"nestedFields", "userAccountBriefs", "nestedFieldsDepth", "2");
+
+		assertHttpResponseStatusCode(
+			404,
+			organizationResource.getOrganizationHttpResponse(organizationId));
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(),
+			com.liferay.portal.kernel.model.Organization.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, organizationId,
+			role2.getRoleId(), new String[] {ActionKeys.VIEW_MEMBERS});
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(),
+			com.liferay.portal.kernel.model.Organization.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, parentOrganization.getId(),
+			role2.getRoleId(),
+			new String[] {ActionKeys.VIEW, ActionKeys.VIEW_MEMBERS});
+
+		organizationResource = _getOrganizationResource(
+			_PASSWORD, user5, "fields",
+			"parentOrganization.name,parentOrganization.userAccountBriefs," +
+				"userAccountBriefs",
+			"nestedFields", "userAccountBriefs", "nestedFieldsDepth", "2");
+
+		getOrganization = organizationResource.getOrganization(organizationId);
+
+		Assert.assertTrue(
+			ArrayUtil.exists(
+				getOrganization.getUserAccountBriefs(),
+				userAccountBrief ->
+					userAccountBrief.getId() == user1.getUserId()));
+
+		getParentOrganization = getOrganization.getParentOrganization();
+
+		Assert.assertEquals(
+			parentOrganization.getName(), getParentOrganization.getName());
+		Assert.assertTrue(
+			ArrayUtil.exists(
+				getParentOrganization.getUserAccountBriefs(),
+				userAccountBrief ->
+					userAccountBrief.getId() == user4.getUserId()));
 	}
 
 	private void _testGetOrganizationWithNumericExternalReferenceCode()
