@@ -13,7 +13,7 @@ import ClayModal from '@clayui/modal';
 import ClayMultiSelect from '@clayui/multi-select';
 import ClayPanel from '@clayui/panel';
 import ClaySticker from '@clayui/sticker';
-import {sub} from 'frontend-js-web';
+import {escapeHTML, sub} from 'frontend-js-web';
 import React, {useMemo, useState} from 'react';
 
 import openToast from '../toast/openToast';
@@ -447,7 +447,7 @@ export default function ShareModalContent({
 					collaborators.some(({toBeShared}) => !!toBeShared)
 						? Liferay.Language.get('x-was-shared-successfully')
 						: Liferay.Language.get('x-was-updated-successfully'),
-					title
+					escapeHTML(title)
 				),
 				type: 'success',
 			});
