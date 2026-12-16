@@ -130,7 +130,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 
 		if (variableDefinitionDetailAST != null) {
 			log(
-				detailAST, _MSG_MOVE_ADD_CALL_BELOW_VARIABLE_DEFINITION,
+				detailAST, _MSG_MOVE_ADD_CALL_AFTER_VARIABLE_DEFINITION,
 				variableName + "." + getMethodName(detailAST),
 				getStartLineNumber(detailAST), variableName,
 				getStartLineNumber(variableDefinitionDetailAST));
@@ -139,7 +139,7 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		}
 
 		log(
-			detailAST, _MSG_MOVE_ADD_CALL,
+			detailAST, _MSG_MOVE_ADD_CALL_BEFORE_SETTER_CALL,
 			variableName + "." + getMethodName(detailAST),
 			getStartLineNumber(detailAST),
 			getStartLineNumber(firstSetCallDetailAST));
@@ -216,9 +216,10 @@ public class TestClassMockRequestAddSetCallsOrderCheck
 		return !hasDifferentKeys(methodCallDetailAST1, methodCallDetailAST2);
 	}
 
-	private static final String _MSG_MOVE_ADD_CALL = "add.call.move";
+	private static final String _MSG_MOVE_ADD_CALL_AFTER_VARIABLE_DEFINITION =
+		"add.call.move.after.variable.definition";
 
-	private static final String _MSG_MOVE_ADD_CALL_BELOW_VARIABLE_DEFINITION =
-		"add.call.move.below.variable.definition";
+	private static final String _MSG_MOVE_ADD_CALL_BEFORE_SETTER_CALL =
+		"add.call.move.before.setter.call";
 
 }

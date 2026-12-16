@@ -1045,8 +1045,8 @@
 		<module name="com.liferay.source.formatter.checkstyle.check.TestClassMockRequestAddSetCallsOrderCheck">
 			<property name="category" value="Styling" />
 			<property name="description" value="Checks that an add call on a mock request in a test comes before the setter calls on the same object." />
-			<message key="add.call.move" value="Move the call to &quot;{0}&quot; at line &quot;{1}&quot; before the setter calls starting at line &quot;{2}&quot;" />
-			<message key="add.call.move.below.variable.definition" value="Move the call to &quot;{0}&quot; at line &quot;{1}&quot; below the definition of &quot;{2}&quot; at line &quot;{3}&quot;" />
+			<message key="add.call.move.after.variable.definition" value="Move the call to &quot;{0}&quot; at line &quot;{1}&quot; after the definition of &quot;{2}&quot; at line &quot;{3}&quot;" />
+			<message key="add.call.move.before.setter.call" value="Move the call to &quot;{0}&quot; at line &quot;{1}&quot; before the setter calls starting at line &quot;{2}&quot;" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.TestClassStaticInitializerCheck">
 			<property name="category" value="Bug Prevention" />

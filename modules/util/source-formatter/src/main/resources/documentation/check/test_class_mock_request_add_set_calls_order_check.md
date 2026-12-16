@@ -39,7 +39,7 @@ mockLiferayPortletActionRequest.addParameter(
 
 ---
 
-The add call goes right below the definition of the request when no statement
+The add call goes right after the definition of the request when no statement
 in between uses the request or a name from the add call's arguments. Otherwise,
 it goes right before the setter calls:
 

@@ -1708,7 +1708,7 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"TestClassMockRequestAddSetCallsOrderTest.testjava"
 			).addExpectedMessage(
 				"Move the call to \"mockLiferayPortletActionRequest." +
-					"addParameter\" at line \"34\" below the definition of " +
+					"addParameter\" at line \"34\" after the definition of " +
 						"\"mockLiferayPortletActionRequest\" at line \"24\"",
 				34
 			).addExpectedMessage(
