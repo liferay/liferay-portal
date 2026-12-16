@@ -104,7 +104,7 @@ mockLiferayPortletActionRequest.addParameter("name", "value2");
 ```java
 mockHttpServletRequest.setMethod("GET");
 
-assertEquals("GET", mockHttpServletRequest.getMethod());
+assertNull(mockHttpServletRequest.getParameter("name"));
 
 mockHttpServletRequest.addParameter("name", "value");
 ```
