@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -94,6 +95,8 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			hasFragmentEntryLinkSegmentsExperienceId,
 			hasLayoutPageTemplateStructureRelCTCollectionId,
 			layoutPageTemplateStructureColumnName);
+
+		_updateDraftSegmentsExperiences();
 
 		_addMissingDraftLayoutSegmentsExperiences(
 			fragmentEntryLinkColumnName, hasFragmentEntryLinkCTCollectionId,
@@ -994,6 +997,12 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		return sb.toString();
 	}
 
+	private String _getSelectSegmentsExperiencePrioritySQL() {
+		return "select segmentsExperienceId, priority from " +
+			"SegmentsExperience where ctCollectionId = 0 and groupId = ? and " +
+				"plid = ?";
+	}
+
 	private String _getSelectSegmentsExperienceSQL(
 		String fragmentEntryLinkColumnName,
 		boolean hasFragmentEntryLinkSegmentsExperienceId,
@@ -1108,6 +1117,30 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 		sb.append(" = ?)");
 
 		return sb.toString();
+	}
+
+	private boolean _isSegmentsExperienceChanged(
+			boolean active, String name, int priority, ResultSet resultSet,
+			String segmentsEntryERC, String segmentsEntryScopeERC,
+			String typeSettings)
+		throws Exception {
+
+		if (Objects.equals(
+				segmentsEntryERC,
+				resultSet.getString("draftSegmentsEntryERC")) &&
+			Objects.equals(
+				segmentsEntryScopeERC,
+				resultSet.getString("draftSegmentsEntryScopeERC")) &&
+			Objects.equals(name, resultSet.getString("draftName")) &&
+			(priority == resultSet.getInt("draftPriority")) &&
+			(active == resultSet.getBoolean("draftActive")) &&
+			Objects.equals(
+				typeSettings, resultSet.getString("draftTypeSettings"))) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private void _mergeDuplicateLayoutPageTemplateStructureRels()
@@ -1322,6 +1355,226 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 			preparedStatement2.executeBatch();
 		}
+	}
+
+	private void _updateDraftSegmentsExperiencePriorities(
+			Map<Long, Long> plidGroupIds,
+			Map<Long, Map<Long, Integer>> plidSegmentsExperiencePriorities)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
+				_getSelectSegmentsExperiencePrioritySQL());
+			PreparedStatement preparedStatement2 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					"update SegmentsExperience set priority = ? where " +
+						"ctCollectionId = 0 and segmentsExperienceId = ?")) {
+
+			for (Map.Entry<Long, Map<Long, Integer>> entry :
+					plidSegmentsExperiencePriorities.entrySet()) {
+
+				Map<Long, Integer> draftPriorities = new HashMap<>();
+				int minimumPriority = 0;
+				Set<Integer> priorities = new HashSet<>();
+				Map<Long, Integer> segmentsExperiencePriorities =
+					entry.getValue();
+
+				preparedStatement1.setLong(1, plidGroupIds.get(entry.getKey()));
+				preparedStatement1.setLong(2, entry.getKey());
+
+				try (ResultSet resultSet = preparedStatement1.executeQuery()) {
+					while (resultSet.next()) {
+						int priority = resultSet.getInt("priority");
+						long segmentsExperienceId = resultSet.getLong(
+							"segmentsExperienceId");
+
+						minimumPriority = Math.min(minimumPriority, priority);
+
+						if (segmentsExperiencePriorities.containsKey(
+								segmentsExperienceId)) {
+
+							draftPriorities.put(segmentsExperienceId, priority);
+						}
+						else {
+							priorities.add(priority);
+						}
+					}
+				}
+
+				boolean reverted = true;
+
+				while (reverted) {
+					Set<Map.Entry<Long, Integer>> entries =
+						segmentsExperiencePriorities.entrySet();
+					Set<Integer> takenPriorities = new HashSet<>(priorities);
+
+					reverted = entries.removeIf(
+						segmentsExperiencePriority -> {
+							if (takenPriorities.add(
+									segmentsExperiencePriority.getValue())) {
+
+								return false;
+							}
+
+							priorities.add(
+								draftPriorities.get(
+									segmentsExperiencePriority.getKey()));
+
+							return true;
+						});
+				}
+
+				for (int priority : segmentsExperiencePriorities.values()) {
+					minimumPriority = Math.min(minimumPriority, priority);
+				}
+
+				for (long segmentsExperienceId :
+						segmentsExperiencePriorities.keySet()) {
+
+					preparedStatement2.setInt(1, --minimumPriority);
+					preparedStatement2.setLong(2, segmentsExperienceId);
+
+					preparedStatement2.addBatch();
+				}
+
+				for (Map.Entry<Long, Integer> segmentsExperiencePriority :
+						segmentsExperiencePriorities.entrySet()) {
+
+					preparedStatement2.setInt(
+						1, segmentsExperiencePriority.getValue());
+					preparedStatement2.setLong(
+						2, segmentsExperiencePriority.getKey());
+
+					preparedStatement2.addBatch();
+				}
+			}
+
+			preparedStatement2.executeBatch();
+		}
+	}
+
+	private void _updateDraftSegmentsExperiences() throws Exception {
+		Map<Long, Long> plidGroupIds = new HashMap<>();
+		Map<Long, Map<Long, Integer>> plidSegmentsExperiencePriorities =
+			new HashMap<>();
+
+		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
+				StringBundler.concat(
+					"select SegmentsExperience.groupId, ",
+					"SegmentsExperience.modifiedDate, ",
+					"SegmentsExperience.segmentsEntryERC, ",
+					"SegmentsExperience.segmentsEntryScopeERC, ",
+					"SegmentsExperience.plid, SegmentsExperience.name, ",
+					"SegmentsExperience.priority, SegmentsExperience.active_, ",
+					"SegmentsExperience.typeSettings, ",
+					"draftSegmentsExperience.segmentsExperienceId, ",
+					"draftSegmentsExperience.segmentsEntryERC as ",
+					"draftSegmentsEntryERC, ",
+					"draftSegmentsExperience.segmentsEntryScopeERC as ",
+					"draftSegmentsEntryScopeERC, draftSegmentsExperience.name ",
+					"as draftName, draftSegmentsExperience.priority as ",
+					"draftPriority, draftSegmentsExperience.active_ as ",
+					"draftActive, draftSegmentsExperience.typeSettings as ",
+					"draftTypeSettings from SegmentsExperience inner join ",
+					"CTCollection on CTCollection.ctCollectionId = ",
+					"SegmentsExperience.ctCollectionId inner join Layout on ",
+					"Layout.ctCollectionId = 0 and Layout.plid = ",
+					"SegmentsExperience.plid inner join SegmentsExperience ",
+					"draftSegmentsExperience on ",
+					"draftSegmentsExperience.ctCollectionId = 0 and ",
+					"draftSegmentsExperience.groupId = ",
+					"SegmentsExperience.groupId and ",
+					"draftSegmentsExperience.segmentsExperienceKey = ",
+					"SegmentsExperience.segmentsExperienceKey and ",
+					"draftSegmentsExperience.plid = SegmentsExperience.plid ",
+					"where CTCollection.status = ? and Layout.classNameId = ? ",
+					"and draftSegmentsExperience.modifiedDate <= ",
+					"CTCollection.statusDate and not exists (select 1 from ",
+					"CTEntry where CTEntry.ctCollectionId = ",
+					"SegmentsExperience.ctCollectionId and ",
+					"CTEntry.modelClassNameId = ? and CTEntry.modelClassPK = ",
+					"SegmentsExperience.segmentsExperienceId) order by ",
+					"CTCollection.statusDate desc, ",
+					"SegmentsExperience.ctCollectionId desc"));
+			PreparedStatement preparedStatement2 =
+				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
+					connection,
+					StringBundler.concat(
+						"update SegmentsExperience set modifiedDate = ?, ",
+						"segmentsEntryERC = ?, segmentsEntryScopeERC = ?, ",
+						"name = ?, priority = ?, active_ = ?, typeSettings = ",
+						"? where ctCollectionId = 0 and segmentsExperienceId ",
+						"= ?"))) {
+
+			preparedStatement1.setInt(1, WorkflowConstants.STATUS_APPROVED);
+			preparedStatement1.setLong(
+				2, PortalUtil.getClassNameId(Layout.class));
+			preparedStatement1.setLong(
+				3, PortalUtil.getClassNameId(SegmentsExperience.class));
+
+			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
+				Set<Long> segmentsExperienceIds = new HashSet<>();
+
+				while (resultSet.next()) {
+					long segmentsExperienceId = resultSet.getLong(
+						"segmentsExperienceId");
+
+					if (!segmentsExperienceIds.add(segmentsExperienceId)) {
+						continue;
+					}
+
+					boolean active = resultSet.getBoolean("active_");
+					String name = resultSet.getString("name");
+					int priority = resultSet.getInt("priority");
+					String segmentsEntryERC = resultSet.getString(
+						"segmentsEntryERC");
+					String segmentsEntryScopeERC = resultSet.getString(
+						"segmentsEntryScopeERC");
+					String typeSettings = resultSet.getString("typeSettings");
+
+					if (!_isSegmentsExperienceChanged(
+							active, name, priority, resultSet, segmentsEntryERC,
+							segmentsEntryScopeERC, typeSettings)) {
+
+						continue;
+					}
+
+					int draftPriority = resultSet.getInt("draftPriority");
+
+					if (priority != draftPriority) {
+						long plid = resultSet.getLong("plid");
+
+						plidGroupIds.put(plid, resultSet.getLong("groupId"));
+
+						Map<Long, Integer> segmentsExperiencePriorities =
+							plidSegmentsExperiencePriorities.computeIfAbsent(
+								plid, key -> new LinkedHashMap<>());
+
+						segmentsExperiencePriorities.put(
+							segmentsExperienceId, priority);
+
+						priority = draftPriority;
+					}
+
+					preparedStatement2.setTimestamp(
+						1, resultSet.getTimestamp("modifiedDate"));
+					preparedStatement2.setString(2, segmentsEntryERC);
+					preparedStatement2.setString(3, segmentsEntryScopeERC);
+					preparedStatement2.setString(4, name);
+					preparedStatement2.setInt(5, priority);
+					preparedStatement2.setBoolean(6, active);
+					preparedStatement2.setString(7, typeSettings);
+					preparedStatement2.setLong(8, segmentsExperienceId);
+
+					preparedStatement2.addBatch();
+				}
+			}
+
+			preparedStatement2.executeBatch();
+		}
+
+		_updateDraftSegmentsExperiencePriorities(
+			plidGroupIds, plidSegmentsExperiencePriorities);
 	}
 
 	private void _updateLayoutPageTemplateStructureRels(
