@@ -39,12 +39,13 @@ function mockSubtaskIds(...subtaskIdsList: number[][]) {
 
 function runDeleteTasksBulkAction(
 	tasks: Array<ReturnType<typeof getTask>>,
-	selectAll = false
+	selectAll = false,
+	selectedItemsCount = 0
 ) {
 	return deleteTasksBulkAction({
 		apiURL: '/o/search/v1.0/search',
 		dataSetId: 'tasks',
-		selectedData: {items: tasks, selectAll} as any,
+		selectedData: {items: tasks, selectAll, selectedItemsCount} as any,
 	});
 }
 
@@ -124,11 +125,11 @@ describe('deleteTasksBulkAction', () => {
 		expect(getTitle()).toBe('Delete 2 Tasks');
 	});
 
-	it('shows the delete all title when every task is selected', async () => {
-		await runDeleteTasksBulkAction([getTask(1), getTask(2)], true);
+	it('shows the number of selected tasks when every task is selected', async () => {
+		await runDeleteTasksBulkAction([], true, 77);
 
 		expect(ApiHelper.get).not.toHaveBeenCalled();
-		expect(getTitle()).toBe('delete-all-tasks');
+		expect(getTitle()).toBe('Delete 77 Tasks');
 	});
 
 	it('shows the single task title when the task has no subtasks', async () => {
