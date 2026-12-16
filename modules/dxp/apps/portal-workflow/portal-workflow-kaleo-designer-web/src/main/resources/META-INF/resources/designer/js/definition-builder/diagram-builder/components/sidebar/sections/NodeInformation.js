@@ -7,11 +7,21 @@ import PropTypes from 'prop-types';
 import React, {useContext} from 'react';
 
 import {DefinitionBuilderContext} from '../../../../DefinitionBuilderContext';
+import {isAIHubInstance} from '../../../../util/isAIHubInstance';
 import {DiagramBuilderContext} from '../../../DiagramBuilderContext';
 import {DisabledGroovyScriptAlert} from '../../shared-components/DisabledGroovyScriptAlert';
 import ScriptInput from '../../shared-components/ScriptInput';
 import SidebarPanel from '../SidebarPanel';
 import {NodeInformationBaseSection} from './NodeInformationBaseSection';
+import ProgressMessage from './ProgressMessage';
+
+const PROGRESS_MESSAGE_NODE_TYPES = [
+	'ai-decision',
+	'ai-hub-agent',
+	'http-request',
+	'llm',
+	'service',
+];
 
 export default function NodeInformation({errors, setErrors}) {
 	const {
@@ -52,6 +62,11 @@ export default function NodeInformation({errors, setErrors}) {
 					setSelectedItem={setSelectedItem}
 					setSelectedItemNewId={setSelectedItemNewId}
 				/>
+
+				{isAIHubInstance() &&
+					PROGRESS_MESSAGE_NODE_TYPES.includes(
+						selectedItem?.type
+					) && <ProgressMessage />}
 
 				{selectedItem?.type === 'condition' && (
 					<ScriptInput

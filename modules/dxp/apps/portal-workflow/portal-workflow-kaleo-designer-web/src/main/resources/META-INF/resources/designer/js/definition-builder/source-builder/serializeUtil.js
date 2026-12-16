@@ -595,6 +595,23 @@ function appendXMLLabels(buffer, label) {
 	buffer.push(xmlLabels.close);
 }
 
+function appendXMLProgressMessage(buffer, progressMessage) {
+	const nonemptyProgressMessage = Object.fromEntries(
+		Object.entries(progressMessage || {}).filter(([, value]) => value)
+	);
+
+	if (isObjectEmpty(nonemptyProgressMessage)) {
+		return;
+	}
+
+	buffer.push(
+		XMLUtil.create(
+			'progress-message',
+			cdata(jsonStringify(nonemptyProgressMessage))
+		)
+	);
+}
+
 function appendXMLTransitions(buffer, transitions) {
 	if (transitions.length) {
 		const xmlTransitions = XMLUtil.createObj('transitions');
@@ -758,6 +775,8 @@ function serializeDefinition(xmlNamespace, metadata, nodes, transitions) {
 				);
 			}
 
+			appendXMLProgressMessage(buffer, item.data.progressMessage);
+
 			buffer.push(XMLUtil.create('prompt', cdata(prompt ? prompt : '')));
 			buffer.push(
 				XMLUtil.create('rag', cdata(jsonStringify(item.data.rag || {})))
@@ -795,6 +814,8 @@ function serializeDefinition(xmlNamespace, metadata, nodes, transitions) {
 					)
 				);
 			}
+
+			appendXMLProgressMessage(buffer, item.data.progressMessage);
 
 			if (item.data.timeout) {
 				buffer.push(
@@ -857,6 +878,9 @@ function serializeDefinition(xmlNamespace, metadata, nodes, transitions) {
 					cdata(jsonStringify(item.data.outputVariables || []))
 				)
 			);
+
+			appendXMLProgressMessage(buffer, item.data.progressMessage);
+
 			buffer.push(
 				XMLUtil.create(
 					'request-body',
@@ -893,6 +917,8 @@ function serializeDefinition(xmlNamespace, metadata, nodes, transitions) {
 					cdata(jsonStringify(item.data.outputVariables || []))
 				)
 			);
+
+			appendXMLProgressMessage(buffer, item.data.progressMessage);
 		}
 
 		const nodeTransitions = transitions.filter(

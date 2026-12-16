@@ -133,6 +133,11 @@ DeserializeUtil.prototype = {
 
 					data.parameters = parseJSON(node.parameters, []);
 
+					data.progressMessage = parseJSON(
+						node['progress-message'],
+						{}
+					);
+
 					data.prompt = node.prompt || '';
 
 					data.rag = parseRAG(node.rag);
@@ -154,6 +159,11 @@ DeserializeUtil.prototype = {
 					data.outputVariables = parseJSON(
 						node['output-variables'],
 						[]
+					);
+
+					data.progressMessage = parseJSON(
+						node['progress-message'],
+						{}
 					);
 
 					data.timeout = node.timeout || '';
@@ -191,6 +201,11 @@ DeserializeUtil.prototype = {
 						[]
 					);
 
+					data.progressMessage = parseJSON(
+						node['progress-message'],
+						{}
+					);
+
 					data.requestBody = node['request-body'] || '';
 
 					data.timeout = node.timeout || '';
@@ -209,6 +224,11 @@ DeserializeUtil.prototype = {
 					data.outputVariables = parseJSON(
 						node['output-variables'],
 						[]
+					);
+
+					data.progressMessage = parseJSON(
+						node['progress-message'],
+						{}
 					);
 				}
 

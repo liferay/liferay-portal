@@ -379,6 +379,7 @@ XMLDefinition.prototype = {
 				},
 				'output-variables',
 				'parameters',
+				'progress-message',
 				'question',
 				'rag',
 				'request-body',

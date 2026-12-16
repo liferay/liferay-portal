@@ -19,6 +19,7 @@ export default function LLMNode({
 		newNode,
 		outputVariables,
 		parameters,
+		progressMessage,
 		prompt,
 		rag,
 		tools,
@@ -48,6 +49,7 @@ export default function LLMNode({
 			nodeTypeClassName="llm-node"
 			outputVariables={outputVariables}
 			parameters={parameters}
+			progressMessage={progressMessage}
 			prompt={prompt}
 			rag={rag}
 			tools={tools}

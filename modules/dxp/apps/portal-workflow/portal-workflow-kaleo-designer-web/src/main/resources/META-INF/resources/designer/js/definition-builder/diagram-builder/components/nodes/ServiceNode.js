@@ -17,6 +17,7 @@ export default function ServiceNode({
 		label,
 		newNode,
 		outputVariables,
+		progressMessage,
 	} = {},
 	descriptionSidebar,
 	id,
@@ -40,6 +41,7 @@ export default function ServiceNode({
 			newNode={newNode}
 			nodeTypeClassName="service-node"
 			outputVariables={outputVariables}
+			progressMessage={progressMessage}
 			type="service"
 			{...otherProps}
 		/>

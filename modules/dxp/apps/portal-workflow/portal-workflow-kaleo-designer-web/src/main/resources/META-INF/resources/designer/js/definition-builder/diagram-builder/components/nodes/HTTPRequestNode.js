@@ -17,6 +17,7 @@ export default function HTTPRequestNode({
 		label,
 		newNode,
 		outputVariables,
+		progressMessage,
 		requestBody,
 		timeout,
 		url,
@@ -43,6 +44,7 @@ export default function HTTPRequestNode({
 			newNode={newNode}
 			nodeTypeClassName="http-request-node"
 			outputVariables={outputVariables}
+			progressMessage={progressMessage}
 			requestBody={requestBody}
 			timeout={timeout}
 			type="http-request"
