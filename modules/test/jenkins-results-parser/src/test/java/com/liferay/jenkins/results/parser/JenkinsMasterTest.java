@@ -333,6 +333,12 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 	}
 
 	@Test
+	public void testGetInstance() {
+		_testGetInstance("jenkins.local.url");
+		_testGetInstance("jenkins.remote.url");
+	}
+
+	@Test
 	public void testGetQueueItem() throws Exception {
 		mockURLReaders();
 
@@ -548,6 +554,19 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		properties.setProperty(
 			"jenkins.load.balancer.whitelist",
 			"${jenkins.load.balancer.group[test-9]},test-8-1");
+
+		for (String masterName :
+				new String[] {
+					"test-8-1", "test-9-0", "test-9-1", "test-9-3", "test-9-4"
+				}) {
+
+			properties.setProperty(
+				"jenkins.local.url[" + masterName + "]",
+				RandomTestUtil.randomString());
+			properties.setProperty(
+				"jenkins.remote.url[" + masterName + "]",
+				RandomTestUtil.randomString());
+		}
 
 		JenkinsResultsParserUtil.setBuildProperties(properties);
 
@@ -991,6 +1010,28 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		Assert.assertEquals(cancelled, queueItem.isCancelled());
 		Assert.assertEquals(executableURL, queueItem.getExecutableURL());
 		Assert.assertEquals(queueId, queueItem.getId());
+	}
+
+	private void _testGetInstance(String propertyName) {
+		String masterName = RandomTestUtil.randomString();
+
+		Properties properties = new Properties();
+
+		properties.setProperty(
+			propertyName + "[" + masterName + "]",
+			RandomTestUtil.randomString());
+
+		JenkinsResultsParserUtil.setBuildProperties(properties);
+
+		JenkinsMasterTestUtil.resetCaches();
+
+		RuntimeException runtimeException = Assert.assertThrows(
+			RuntimeException.class,
+			() -> JenkinsMaster.getInstance(masterName));
+
+		Throwable throwable = runtimeException.getCause();
+
+		Assert.assertEquals(masterName + " is unknown", throwable.getMessage());
 	}
 
 	private void _testGetURL(String expectedURL, String masterURL) {
