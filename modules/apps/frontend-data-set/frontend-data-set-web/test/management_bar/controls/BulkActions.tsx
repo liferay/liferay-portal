@@ -39,6 +39,7 @@ const renderBulkActions = (bulkActions: IBulkActionItem[]) =>
 				onClear={() => {}}
 				pageSelectedItemsValue={[1]}
 				selectedItems={[{id: 1}]}
+				selectedItemsCount={1}
 				selectedItemsKey="id"
 				selectedItemsValue={[1]}
 				total={2}
