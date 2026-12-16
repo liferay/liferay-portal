@@ -47,7 +47,6 @@ public abstract class BaseSyncPreviewResourceImpl
 	 *
 	 * curl -X 'GET' 'http://localhost:8080/o/export-import/v1.0/site-templates/{siteTemplateId}/sync-preview'  -u 'test@liferay.com:test'
 	 */
-	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-82107")
 	@io.swagger.v3.oas.annotations.Operation(
 		description = "Retrieves the portlet data handlers and counts for a sync of the specified site template to the sites linked to it."
 	)
@@ -521,4 +520,4 @@ public abstract class BaseSyncPreviewResourceImpl
 		LogFactoryUtil.getLog(BaseSyncPreviewResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1728350439
+// LIFERAY-REST-BUILDER-HASH:-1068745233

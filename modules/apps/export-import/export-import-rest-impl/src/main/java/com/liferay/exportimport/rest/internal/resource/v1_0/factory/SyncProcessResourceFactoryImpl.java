@@ -5,7 +5,6 @@
 
 package com.liferay.exportimport.rest.internal.resource.v1_0.factory;
 
-import com.liferay.exportimport.rest.internal.resource.v1_0.BaseSyncProcessResourceImpl;
 import com.liferay.exportimport.rest.internal.security.permission.LiberalPermissionChecker;
 import com.liferay.exportimport.rest.resource.v1_0.SyncProcessResource;
 import com.liferay.portal.kernel.model.Company;
@@ -27,14 +26,12 @@ import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.FilterParserProvider;
 import com.liferay.portal.odata.sort.SortParserProvider;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
-import com.liferay.portal.vulcan.feature.flag.FeatureFlagChecker;
 
 import jakarta.annotation.Generated;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.lang.reflect.Constructor;
@@ -181,14 +178,6 @@ public class SyncProcessResourceFactoryImpl
 			UriInfo uriInfo, User user)
 		throws Throwable {
 
-		if (!_featureFlagChecker.isEnabled(
-				user.getCompanyId(),
-				BaseSyncProcessResourceImpl.class.getMethod(
-					method.getName(), method.getParameterTypes()))) {
-
-			throw new NotFoundException();
-		}
-
 		String name = PrincipalThreadLocal.getName();
 
 		PrincipalThreadLocal.setName(user.getUserId());
@@ -258,9 +247,6 @@ public class SyncProcessResourceFactoryImpl
 		target = "(result.class.name=com.liferay.portal.kernel.search.filter.Filter)"
 	)
 	private ExpressionConvert<Filter> _expressionConvert;
-
-	@Reference
-	private FeatureFlagChecker _featureFlagChecker;
 
 	@Reference
 	private FilterParserProvider _filterParserProvider;
@@ -339,4 +325,4 @@ public class SyncProcessResourceFactoryImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-533688652
+// LIFERAY-REST-BUILDER-HASH:-309124869

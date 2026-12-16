@@ -47,7 +47,6 @@ public abstract class BaseSyncProcessResourceImpl
 	 *
 	 * curl -X 'POST' 'http://localhost:8080/o/export-import/v1.0/site-templates/{siteTemplateId}/sync-processes' -d $'{"comments": ___, "portletDataHandlers": ___, "ratings": ___}' --header 'Content-Type: application/json' -u 'test@liferay.com:test'
 	 */
-	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-82107")
 	@io.swagger.v3.oas.annotations.Operation(
 		description = "Starts a sync of the specified site template to the sites linked to it, with a background process for each site. A notification reports the result once every site is synced."
 	)
@@ -521,4 +520,4 @@ public abstract class BaseSyncProcessResourceImpl
 		LogFactoryUtil.getLog(BaseSyncProcessResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2018187475
+// LIFERAY-REST-BUILDER-HASH:1568839767
