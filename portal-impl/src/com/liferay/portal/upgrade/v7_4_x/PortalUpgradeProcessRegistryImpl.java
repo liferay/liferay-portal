@@ -888,6 +888,9 @@ public class PortalUpgradeProcessRegistryImpl
 			UpgradeModulesFactory.create(
 				new String[] {"com.liferay.portal.search.elasticsearch9.impl"},
 				null));
+
+		upgradeVersionTreeMap.put(
+			new Version(40, 1, 2), new TicketExpirationDateUpgradeProcess());
 	}
 
 }
