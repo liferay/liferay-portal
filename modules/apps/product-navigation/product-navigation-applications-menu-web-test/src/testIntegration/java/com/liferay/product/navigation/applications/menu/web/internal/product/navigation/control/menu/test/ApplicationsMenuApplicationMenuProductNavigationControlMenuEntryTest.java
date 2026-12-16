@@ -33,6 +33,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
+import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -67,8 +68,35 @@ public class
 
 	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo("LPD-116830")
-	public void testIsShowWithDesignLibraryAdminAccessInControlPanelPermission()
+	@TestInfo({"LPD-116830", "LPD-118570"})
+	public void testIsShow() throws Exception {
+		_testIsShowWithoutPermissions();
+		_testIsShowWithDesignLibraryAdminAccessInControlPanelPermission();
+		_testIsShowWithHiddenMenus();
+	}
+
+	private HttpServletRequest _getHttpServletRequest(
+			PermissionChecker permissionChecker, User user)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setCompany(
+			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
+		themeDisplay.setPermissionChecker(permissionChecker);
+		themeDisplay.setScopeGroupId(_group.getGroupId());
+		themeDisplay.setUser(user);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		return mockHttpServletRequest;
+	}
+
+	private void _testIsShowWithDesignLibraryAdminAccessInControlPanelPermission()
 		throws Exception {
 
 		_role = RoleTestUtil.addRole(
@@ -91,35 +119,32 @@ public class
 					PermissionCheckerFactoryUtil.create(_user), _user)));
 	}
 
-	@FeatureFlag("LPD-57283")
-	@Test
-	@TestInfo("LPD-116830")
-	public void testIsShowWithoutPermissions() throws Exception {
+	private void _testIsShowWithHiddenMenus() throws Exception {
+		User user = TestPropsValues.getUser();
+
+		HttpServletRequest httpServletRequest = _getHttpServletRequest(
+			PermissionCheckerFactoryUtil.create(user), user);
+
+		httpServletRequest.setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR,
+			Boolean.TRUE);
+
+		Assert.assertTrue(
+			_productNavigationControlMenuEntry.isShow(httpServletRequest));
+
+		httpServletRequest.setAttribute(
+			ProductNavigationControlMenuWebKeys.HIDE_APPLICATIONS_MENU,
+			Boolean.TRUE);
+
+		Assert.assertFalse(
+			_productNavigationControlMenuEntry.isShow(httpServletRequest));
+	}
+
+	private void _testIsShowWithoutPermissions() throws Exception {
 		Assert.assertFalse(
 			_productNavigationControlMenuEntry.isShow(
 				_getHttpServletRequest(
 					PermissionCheckerFactoryUtil.create(_user), _user)));
-	}
-
-	private HttpServletRequest _getHttpServletRequest(
-			PermissionChecker permissionChecker, User user)
-		throws Exception {
-
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setCompany(
-			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
-		themeDisplay.setPermissionChecker(permissionChecker);
-		themeDisplay.setScopeGroupId(_group.getGroupId());
-		themeDisplay.setUser(user);
-
-		mockHttpServletRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		return mockHttpServletRequest;
 	}
 
 	@Inject
