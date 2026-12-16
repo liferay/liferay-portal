@@ -247,11 +247,19 @@ public class UpdateDataEngineDefaultValuesMVCActionCommand
 			smallImage = true;
 		}
 
-		String smallImageURL = StringPool.BLANK;
 		File smallFile = null;
+		long smallImageId = 0;
+		String smallImageURL = StringPool.BLANK;
 
 		if (smallImageSource ==
-				JournalArticleConstants.SMALL_IMAGE_SOURCE_URL) {
+				JournalArticleConstants.
+					SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA) {
+
+			smallImageId = ParamUtil.getLong(
+				uploadPortletRequest, "smallImageId");
+		}
+		else if (smallImageSource ==
+					JournalArticleConstants.SMALL_IMAGE_SOURCE_URL) {
 
 			smallImageURL = ParamUtil.getString(
 				uploadPortletRequest, "smallImageURL");
@@ -280,8 +288,8 @@ public class UpdateDataEngineDefaultValuesMVCActionCommand
 				expirationDateDay, expirationDateYear, expirationDateHour,
 				expirationDateMinute, neverExpire, reviewDateMonth,
 				reviewDateDay, reviewDateYear, reviewDateHour, reviewDateMinute,
-				neverReview, indexable, smallImage, 0, smallImageSource,
-				smallImageURL, smallFile, serviceContext);
+				neverReview, indexable, smallImage, smallImageId,
+				smallImageSource, smallImageURL, smallFile, serviceContext);
 		}
 		else if (actionName.equals(
 					"/journal/update_data_engine_default_values")) {
@@ -295,8 +303,9 @@ public class UpdateDataEngineDefaultValuesMVCActionCommand
 				expirationDateMonth, expirationDateDay, expirationDateYear,
 				expirationDateHour, expirationDateMinute, neverExpire,
 				reviewDateMonth, reviewDateDay, reviewDateYear, reviewDateHour,
-				reviewDateMinute, neverReview, indexable, smallImage, 0,
-				smallImageSource, smallImageURL, smallFile, serviceContext);
+				reviewDateMinute, neverReview, indexable, smallImage,
+				smallImageId, smallImageSource, smallImageURL, smallFile,
+				serviceContext);
 		}
 
 		return article;
