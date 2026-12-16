@@ -881,7 +881,7 @@ skip optimizing database index and finder related methods during generation. The
 default value is false.
 -->
 <!ATTLIST finder
-	skip-db-index-optimization-and-finder-generation #IMPLIED
+	skip-db-index-optimization-and-finder-generation CDATA #IMPLIED
 >
 
 <!--
