@@ -8,4 +8,7 @@ export const AI_ASSISTANT_TRIGGER_ID = 'fragmentAIAssistantTrigger';
 export const EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID =
 	'fragmentEditorAIAssistantContainer';
 
+export const EDIT_FRAGMENT_AI_ASSISTANT_TRIGGER_ID =
+	'fragmentEditorAIAssistantTrigger';
+
 export const GENERATE_FRAGMENT_CHATBOT_ERC = 'L_GENERATE_FRAGMENT_CHATBOT';

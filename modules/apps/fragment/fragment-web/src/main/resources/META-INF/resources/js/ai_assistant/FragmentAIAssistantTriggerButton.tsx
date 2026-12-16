@@ -74,12 +74,13 @@ export default function FragmentAIAssistantTriggerButton({
 				fragmentSetExternalReferenceCode,
 				siteExternalReferenceCode,
 			}}
+			defaultExpanded
 			greeting={Liferay.Language.get(
 				'hi-i-can-help-you-generate-fragments'
 			)}
 			hideLabel
 			instructionDefinitionScope=""
-			presentation="sidebar"
+			presentation="dropdown"
 			pushContainer="#main-content"
 			size="sm"
 			triggerId={AI_ASSISTANT_TRIGGER_ID}

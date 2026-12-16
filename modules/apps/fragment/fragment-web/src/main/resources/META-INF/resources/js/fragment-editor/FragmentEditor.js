@@ -16,7 +16,10 @@ import {openToast} from 'frontend-js-components-web';
 import {debounce, fetch, navigate, sub} from 'frontend-js-web';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 
-import {EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID} from '../ai_assistant/aiAssistant';
+import {
+	EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID,
+	EDIT_FRAGMENT_AI_ASSISTANT_TRIGGER_ID,
+} from '../ai_assistant/aiAssistant';
 import CodeMirrorEditor from './CodeMirrorEditor';
 import EmbeddedWidgetsModal from './EmbeddedWidgetsModal';
 import {FieldTypeSelector} from './FieldTypeSelector';
@@ -273,6 +276,7 @@ const FragmentEditor = ({
 													containerId={
 														EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID
 													}
+													defaultExpanded
 													getContext={() => ({
 														configurationSchema,
 														fragmentCSS:
@@ -291,8 +295,11 @@ const FragmentEditor = ({
 													)}
 													hideLabel
 													instructionDefinitionScope=""
-													presentation="sidebar"
+													presentation="dropdown"
 													size="sm"
+													triggerId={
+														EDIT_FRAGMENT_AI_ASSISTANT_TRIGGER_ID
+													}
 												/>
 											</div>
 										)}
