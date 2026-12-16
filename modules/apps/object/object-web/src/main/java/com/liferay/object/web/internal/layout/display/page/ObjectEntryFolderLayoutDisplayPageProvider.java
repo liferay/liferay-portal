@@ -72,12 +72,9 @@ public class ObjectEntryFolderLayoutDisplayPageProvider
 	public LayoutDisplayPageObjectProvider<ObjectEntryFolder>
 		getLayoutDisplayPageObjectProvider(long groupId, String urlTitle) {
 
-		ObjectEntryFolder objectEntryFolder =
+		return getLayoutDisplayPageObjectProvider(
 			_objectEntryFolderLocalService.fetchObjectEntryFolder(
-				GetterUtil.getLong(urlTitle));
-
-		return new ObjectEntryFolderLayoutDisplayPageObjectProvider(
-			_infoItemFriendlyURLProvider, _language, objectEntryFolder);
+				GetterUtil.getLong(urlTitle)));
 	}
 
 	@Override
