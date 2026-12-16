@@ -56,12 +56,10 @@ import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.SearchUtil;
-import com.liferay.portlet.asset.model.impl.AssetTagImpl;
 import com.liferay.portlet.asset.service.permission.AssetTagsPermission;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 
-import java.util.Date;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -115,7 +113,7 @@ public class KeywordResourceImpl
 		throws Exception {
 
 		return _toKeyword(
-			_assetTagLocalService.getAssetTagByExternalReferenceCode(
+			_assetTagService.getAssetTagByExternalReferenceCode(
 				externalReferenceCode, assetLibraryId));
 	}
 
@@ -629,13 +627,7 @@ public class KeywordResourceImpl
 							"group by tagId), 0) AS assetCount",
 					new String[] {"assetCount"}, new Type[] {Type.INTEGER}),
 				"assetCount"));
-		projectionList.add(ProjectionFactoryUtil.property("companyId"));
-		projectionList.add(ProjectionFactoryUtil.property("createDate"));
-		projectionList.add(ProjectionFactoryUtil.property("groupId"));
-		projectionList.add(ProjectionFactoryUtil.property("modifiedDate"));
-		projectionList.add(ProjectionFactoryUtil.property("name"));
 		projectionList.add(ProjectionFactoryUtil.property("tagId"));
-		projectionList.add(ProjectionFactoryUtil.property("userId"));
 
 		return projectionList;
 	}
@@ -773,22 +765,8 @@ public class KeywordResourceImpl
 			assetTagId, projectGroupIds, DepotConstants.TYPE_PROJECT);
 	}
 
-	private AssetTag _toAssetTag(Object[] assetTags) {
-		return new AssetTagImpl() {
-			{
-				if (assetTags[0] != null) {
-					setAssetCount((int)assetTags[0]);
-				}
-
-				setCompanyId((long)assetTags[1]);
-				setCreateDate((Date)assetTags[2]);
-				setGroupId((long)assetTags[3]);
-				setModifiedDate((Date)assetTags[4]);
-				setName((String)assetTags[5]);
-				setTagId((long)assetTags[6]);
-				setUserId((long)assetTags[7]);
-			}
-		};
+	private AssetTag _toAssetTag(Object[] assetTags) throws Exception {
+		return _assetTagService.getTag((long)assetTags[1]);
 	}
 
 	private Keyword _toKeyword(AssetTag assetTag) throws Exception {
