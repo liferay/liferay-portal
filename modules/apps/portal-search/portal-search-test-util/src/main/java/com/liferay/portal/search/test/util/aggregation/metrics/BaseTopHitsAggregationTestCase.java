@@ -6,6 +6,8 @@
 package com.liferay.portal.search.test.util.aggregation.metrics;
 
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.search.aggregation.AggregationResult;
 import com.liferay.portal.search.aggregation.bucket.Bucket;
@@ -99,6 +101,21 @@ public abstract class BaseTopHitsAggregationTestCase
 			});
 	}
 
+	@Test
+	public void testTopHitsAggregationWithFetchSourceIncludeExclude()
+		throws Exception {
+
+		_addDocument();
+
+		TopHitsAggregation topHitsAggregation = aggregations.topHits("topHits");
+
+		topHitsAggregation.setFetchSourceIncludeExclude(
+			new String[] {Field.PRIORITY, Field.USER_NAME},
+			new String[] {Field.PRIORITY});
+
+		_assertSourcesMap(topHitsAggregation, Field.USER_NAME);
+	}
+
 	protected void assertBucket(Bucket bucket, long count, Integer priority) {
 		Assert.assertEquals(count, bucket.getDocCount());
 
@@ -125,6 +142,47 @@ public abstract class BaseTopHitsAggregationTestCase
 			Assert.assertEquals(
 				priority.toString(), sourcesMap.get(Field.PRIORITY));
 		}
+	}
+
+	private void _addDocument() {
+		addDocument(
+			document -> {
+				document.addKeyword(
+					Field.USER_NAME, RandomTestUtil.randomString());
+				document.addNumber(Field.PRIORITY, RandomTestUtil.randomInt());
+			});
+	}
+
+	private void _assertSourcesMap(
+		TopHitsAggregation topHitsAggregation, String... fieldNames) {
+
+		assertSearch(
+			indexingTestHelper -> {
+				indexingTestHelper.defineRequest(
+					searchRequestBuilder -> searchRequestBuilder.addAggregation(
+						topHitsAggregation));
+
+				indexingTestHelper.search();
+
+				TopHitsAggregationResult topHitsAggregationResult =
+					indexingTestHelper.getAggregationResult(topHitsAggregation);
+
+				SearchHits searchHits =
+					topHitsAggregationResult.getSearchHits();
+
+				List<SearchHit> searchHitsList = searchHits.getSearchHits();
+
+				SearchHit searchHit = searchHitsList.get(0);
+
+				Map<String, Object> sourcesMap = searchHit.getSourcesMap();
+
+				Assert.assertEquals(
+					ArrayUtil.contains(fieldNames, Field.PRIORITY),
+					sourcesMap.containsKey(Field.PRIORITY));
+				Assert.assertEquals(
+					ArrayUtil.contains(fieldNames, Field.USER_NAME),
+					sourcesMap.containsKey(Field.USER_NAME));
+			});
 	}
 
 }
