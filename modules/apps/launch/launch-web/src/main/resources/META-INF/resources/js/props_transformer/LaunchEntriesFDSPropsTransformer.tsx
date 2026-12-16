@@ -144,14 +144,20 @@ export default function LaunchEntriesFDSPropsTransformer({
 				return;
 			}
 
-			LaunchEntryService.deleteLaunchEntry(itemData.id)
-				.then(() => loadData())
-				.catch((exception: Error) =>
-					openToast({
-						message: escapeHTML(exception.message),
-						type: 'danger',
-					})
-				);
+			LaunchEntryService.deleteLaunchEntry(itemData.id).then(
+				({error}) => {
+					if (error) {
+						openToast({
+							message: escapeHTML(error),
+							type: 'danger',
+						});
+
+						return;
+					}
+
+					loadData();
+				}
+			);
 		},
 		portletNamespace,
 	};

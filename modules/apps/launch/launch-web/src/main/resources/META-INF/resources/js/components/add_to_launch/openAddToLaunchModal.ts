@@ -44,32 +44,44 @@ export default async function openAddToLaunchModal(
 	busy = true;
 
 	try {
-		const excludeLaunchIds =
+		const {data: excludeLaunchIds, error: listError} =
 			await LaunchEntryService.getLaunchIdsForAsset(asset);
 
-		const launch = await selectLaunch(excludeLaunchIds);
+		if (listError) {
+			openErrorToast(listError);
+
+			return null;
+		}
+
+		const launch = await selectLaunch(excludeLaunchIds ?? []);
 
 		if (!launch) {
 			return null;
 		}
 
-		const launchEntry = await LaunchEntryService.postLaunchEntry({
-			baseVersionKey: asset.classVersion,
-			className: asset.className,
-			classPK: asset.classPK,
-			launchSetId: launch.id,
-		});
+		const {data: launchEntry, error} =
+			await LaunchEntryService.postLaunchEntry({
+				baseVersionKey: asset.classVersion,
+				className: asset.className,
+				classPK: asset.classPK,
+				launchSetId: launch.id,
+			});
+
+		if (error) {
+			openErrorToast(error);
+
+			return null;
+		}
+
+		if (!launchEntry) {
+			return null;
+		}
 
 		openSuccessToast(
 			sub(Liferay.Language.get('the-item-was-added-to-x'), launch.name)
 		);
 
 		return {launch, launchEntry};
-	}
-	catch (error) {
-		openErrorToast((error as Error).message);
-
-		return null;
 	}
 	finally {
 		busy = false;

@@ -5,10 +5,11 @@
 
 import {useEffect, useState} from 'react';
 
+import {RequestResult} from '../services/ApiHelper';
 import LaunchEntryService from '../services/LaunchEntryService';
 import {LaunchEntry, LaunchEntrySummary} from '../types/LaunchEntry';
 
-const cache = new Map<string, Promise<LaunchEntrySummary>>();
+const cache = new Map<string, Promise<RequestResult<LaunchEntrySummary>>>();
 
 export default function useLaunchEntrySummary(
 	launchEntry: LaunchEntry,
@@ -48,16 +49,17 @@ export default function useLaunchEntrySummary(
 
 		let current = true;
 
-		cache
-			.get(key)!
-			.then((summary) => {
-				if (current) {
-					setLaunchEntrySummary(summary);
-				}
-			})
-			.catch(() => {
+		cache.get(key)!.then(({data, error}) => {
+			if (error) {
 				cache.delete(key);
-			});
+
+				return;
+			}
+
+			if (current) {
+				setLaunchEntrySummary(data);
+			}
+		});
 
 		return () => {
 			current = false;

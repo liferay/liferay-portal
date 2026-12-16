@@ -36,41 +36,53 @@ export default function LaunchEntryBaseVersionRenderer({
 		getLaunchEntrySummaryURL
 	);
 
-	function handleClick(event: React.MouseEvent) {
+	async function handleClick(event: React.MouseEvent) {
 		event.preventDefault();
 
-		LaunchEntryService.getLaunchEntryVersions({
-			className: itemData.className,
-			classPK: itemData.classPK,
-			portletNamespace,
-			resourceURL: getLaunchEntryVersionsURL,
-		})
-			.then((launchEntryVersions) =>
-				openSelectLaunchEntryVersionModal({
-					baseVersionKey: itemData.baseVersionKey,
-					launchEntryVersions,
-					onSelect: (baseVersionKey) =>
-						LaunchEntryService.rebaseLaunchEntry({
-							baseVersionKey,
-							className: itemData.className,
-							classPK: itemData.classPK,
-							id: itemData.id,
-						})
-							.then(() => loadData())
-							.catch((exception: Error) =>
-								openToast({
-									message: escapeHTML(exception.message),
-									type: 'danger',
-								})
-							),
-				})
-			)
-			.catch((exception: Error) =>
-				openToast({
-					message: escapeHTML(exception.message),
-					type: 'danger',
-				})
-			);
+		const {data: launchEntryVersions, error} =
+			await LaunchEntryService.getLaunchEntryVersions({
+				className: itemData.className,
+				classPK: itemData.classPK,
+				portletNamespace,
+				resourceURL: getLaunchEntryVersionsURL,
+			});
+
+		if (error) {
+			openToast({
+				message: escapeHTML(error),
+				type: 'danger',
+			});
+
+			return;
+		}
+
+		if (!launchEntryVersions) {
+			return;
+		}
+
+		openSelectLaunchEntryVersionModal({
+			baseVersionKey: itemData.baseVersionKey,
+			launchEntryVersions,
+			onSelect: async (baseVersionKey) => {
+				const {error} = await LaunchEntryService.rebaseLaunchEntry({
+					baseVersionKey,
+					className: itemData.className,
+					classPK: itemData.classPK,
+					id: itemData.id,
+				});
+
+				if (error) {
+					openToast({
+						message: escapeHTML(error),
+						type: 'danger',
+					});
+
+					return;
+				}
+
+				loadData();
+			},
+		});
 	}
 
 	if (!launchEntrySummary) {
