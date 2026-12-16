@@ -132,7 +132,8 @@ public class FacebookConnectImpl implements FacebookConnect {
 			SecretContextFactory.fromSettings(
 				FacebookConnectConfigurationKeys.APP_SECRET,
 				new CompanyServiceSettingsLocator(
-					companyId, FacebookConnectConstants.SERVICE_NAME)),
+					companyId, FacebookConnectConstants.SERVICE_NAME,
+					FacebookConnectConfiguration.class.getName())),
 			facebookConnectConfiguration.appSecret());
 	}
 
