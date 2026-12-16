@@ -13,8 +13,8 @@ import com.liferay.info.item.provider.InfoItemFormProvider;
 import com.liferay.object.info.item.util.ObjectEntryInfoItemUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.related.models.ObjectRelatedModelsProviderRegistry;
 import com.liferay.object.rest.dto.v1_0.Status;
-import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
@@ -23,6 +23,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.object.web.internal.info.item.handler.ObjectEntryInfoItemExceptionRequestHandler;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.exception.InfoFormException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -49,6 +50,7 @@ public class ObjectEntryInfoItemCreator
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectEntryLocalService objectEntryLocalService,
 		ObjectEntryManagerRegistry objectEntryManagerRegistry,
+		ObjectRelatedModelsProviderRegistry objectRelatedModelsProviderRegistry,
 		ObjectScopeProviderRegistry objectScopeProviderRegistry,
 		SystemObjectDefinitionManagerRegistry
 			systemObjectDefinitionManagerRegistry) {
@@ -58,6 +60,8 @@ public class ObjectEntryInfoItemCreator
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectEntryLocalService = objectEntryLocalService;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
+		_objectRelatedModelsProviderRegistry =
+			objectRelatedModelsProviderRegistry;
 		_objectScopeProviderRegistry = objectScopeProviderRegistry;
 		_systemObjectDefinitionManagerRegistry =
 			systemObjectDefinitionManagerRegistry;
@@ -70,22 +74,35 @@ public class ObjectEntryInfoItemCreator
 		throws InfoFormException {
 
 		try {
+			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
+				"yyyy-MM-dd HH:mm");
+
 			ObjectDefinition objectDefinition =
 				_objectDefinitionLocalService.getObjectDefinition(
 					_objectDefinitionId);
-
-			DateFormat dateFormat = DateFormatFactoryUtil.getSimpleDateFormat(
-				"yyyy-MM-dd HH:mm");
 
 			ObjectEntryManager objectEntryManager =
 				_objectEntryManagerRegistry.getObjectEntryManager(
 					objectDefinition.getCompanyId(),
 					objectDefinition.getStorageType());
 
+			String scopeKey = ObjectEntryInfoItemUtil.getScopeKey(
+				groupId, objectDefinition, _objectScopeProviderRegistry);
+
 			ServiceContext serviceContext =
 				ServiceContextThreadLocal.getServiceContext();
 
 			ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
+
+			UnsafeConsumer<ObjectEntry, Exception>
+				relateObjectEntriesUnsafeConsumer =
+					ObjectEntryUtil.getRelateObjectEntriesUnsafeConsumer(
+						themeDisplay.getCompanyId(),
+						(scopeKey == null) ? 0 : groupId, infoItemFieldValues,
+						objectDefinition, _objectRelatedModelsProviderRegistry,
+						0, serviceContext,
+						_systemObjectDefinitionManagerRegistry,
+						themeDisplay.getUserId());
 
 			Map<String, Object> curProperties = _getProperties(
 				infoItemFieldValues, objectDefinition, themeDisplay);
@@ -134,27 +151,12 @@ public class ObjectEntryInfoItemCreator
 									serviceContext.getAssetCategoryIds()));
 						}
 					},
-					ObjectEntryInfoItemUtil.getScopeKey(
-						groupId, objectDefinition,
-						_objectScopeProviderRegistry));
+					scopeKey);
 
-			if (objectDefinition.isDefaultStorageType()) {
-				ObjectEntry addedObjectEntry = ObjectEntryUtil.toObjectEntry(
-					objectDefinition, objectEntry);
-
-				ObjectEntryUtil.relateObjectEntries(
-					DefaultObjectEntryManagerProvider.provide(
-						objectEntryManager),
-					infoItemFieldValues, objectDefinition,
-					addedObjectEntry.getPrimaryKey(), serviceContext,
-					_systemObjectDefinitionManagerRegistry,
-					themeDisplay.getUserId());
-
-				ObjectEntryUtil.relateNestedObjectEntries(
-					themeDisplay.getCompanyId(), addedObjectEntry.getGroupId(),
-					infoItemFieldValues, _objectEntryManagerRegistry,
-					serviceContext, _systemObjectDefinitionManagerRegistry,
-					themeDisplay.getUserId());
+			if (relateObjectEntriesUnsafeConsumer != null) {
+				relateObjectEntriesUnsafeConsumer.accept(
+					ObjectEntryUtil.toObjectEntry(
+						objectDefinition, objectEntry));
 			}
 
 			ObjectEntry serviceBuilderObjectEntry =
@@ -198,6 +200,8 @@ public class ObjectEntryInfoItemCreator
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
+	private final ObjectRelatedModelsProviderRegistry
+		_objectRelatedModelsProviderRegistry;
 	private final ObjectScopeProviderRegistry _objectScopeProviderRegistry;
 	private final SystemObjectDefinitionManagerRegistry
 		_systemObjectDefinitionManagerRegistry;

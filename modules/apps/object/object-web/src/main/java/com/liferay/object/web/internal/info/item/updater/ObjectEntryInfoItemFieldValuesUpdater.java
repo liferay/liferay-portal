@@ -15,10 +15,10 @@ import com.liferay.info.item.updater.InfoItemFieldValuesUpdater;
 import com.liferay.object.info.item.util.ObjectEntryInfoItemUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.related.models.ObjectRelatedModelsProviderRegistry;
 import com.liferay.object.rest.dto.v1_0.Status;
 import com.liferay.object.rest.dto.v1_0.TaxonomyCategoryBrief;
 import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManager;
-import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.rest.manager.v1_0.util.ObjectEntryManagerUtil;
@@ -27,6 +27,7 @@ import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.object.web.internal.info.item.handler.ObjectEntryInfoItemExceptionRequestHandler;
 import com.liferay.object.web.internal.util.ObjectEntryCMSInfoItemFieldValuesUtil;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.InfoFormException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -56,12 +57,15 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 	public ObjectEntryInfoItemFieldValuesUpdater(
 		InfoItemFormProvider<ObjectEntry> infoItemFormProvider,
 		ObjectEntryManagerRegistry objectEntryManagerRegistry,
+		ObjectRelatedModelsProviderRegistry objectRelatedModelsProviderRegistry,
 		ObjectScopeProviderRegistry objectScopeProviderRegistry,
 		SystemObjectDefinitionManagerRegistry
 			systemObjectDefinitionManagerRegistry) {
 
 		_infoItemFormProvider = infoItemFormProvider;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
+		_objectRelatedModelsProviderRegistry =
+			objectRelatedModelsProviderRegistry;
 		_objectScopeProviderRegistry = objectScopeProviderRegistry;
 		_systemObjectDefinitionManagerRegistry =
 			systemObjectDefinitionManagerRegistry;
@@ -96,6 +100,16 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 		ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
 
 		try {
+			UnsafeConsumer<ObjectEntry, Exception>
+				relateObjectEntriesUnsafeConsumer =
+					ObjectEntryUtil.getRelateObjectEntriesUnsafeConsumer(
+						themeDisplay.getCompanyId(), objectEntry.getGroupId(),
+						infoItemFieldValues, objectDefinition,
+						_objectRelatedModelsProviderRegistry,
+						objectEntry.getPrimaryKey(), serviceContext,
+						_systemObjectDefinitionManagerRegistry,
+						themeDisplay.getUserId());
+
 			infoItemFieldValues =
 				ObjectEntryCMSInfoItemFieldValuesUtil.
 					normalizeInfoItemFieldValues(
@@ -228,21 +242,8 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 			ObjectEntry updatedObjectEntry = ObjectEntryUtil.toObjectEntry(
 				objectDefinition, dtoObjectEntry);
 
-			if (objectDefinition.isDefaultStorageType()) {
-				ObjectEntryUtil.relateObjectEntries(
-					DefaultObjectEntryManagerProvider.provide(
-						objectEntryManager),
-					infoItemFieldValues, objectDefinition,
-					updatedObjectEntry.getPrimaryKey(), serviceContext,
-					_systemObjectDefinitionManagerRegistry,
-					themeDisplay.getUserId());
-
-				ObjectEntryUtil.relateNestedObjectEntries(
-					themeDisplay.getCompanyId(),
-					updatedObjectEntry.getGroupId(), infoItemFieldValues,
-					_objectEntryManagerRegistry, serviceContext,
-					_systemObjectDefinitionManagerRegistry,
-					themeDisplay.getUserId());
+			if (relateObjectEntriesUnsafeConsumer != null) {
+				relateObjectEntriesUnsafeConsumer.accept(updatedObjectEntry);
 			}
 
 			return updatedObjectEntry;
@@ -321,6 +322,8 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 
 	private final InfoItemFormProvider<ObjectEntry> _infoItemFormProvider;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
+	private final ObjectRelatedModelsProviderRegistry
+		_objectRelatedModelsProviderRegistry;
 	private final ObjectScopeProviderRegistry _objectScopeProviderRegistry;
 	private final SystemObjectDefinitionManagerRegistry
 		_systemObjectDefinitionManagerRegistry;

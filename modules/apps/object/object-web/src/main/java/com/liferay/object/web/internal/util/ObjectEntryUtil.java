@@ -26,13 +26,12 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.related.models.ObjectRelatedModelsProvider;
+import com.liferay.object.related.models.ObjectRelatedModelsProviderRegistry;
 import com.liferay.object.relationship.util.ObjectRelationshipUtil;
 import com.liferay.object.rest.dto.v1_0.FileEntry;
 import com.liferay.object.rest.dto.v1_0.ListEntry;
 import com.liferay.object.rest.dto.v1_0.Status;
-import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManager;
-import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
-import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryServiceUtil;
@@ -40,7 +39,11 @@ import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.object.web.internal.model.ProxyObjectEntry;
+import com.liferay.petra.function.UnsafeConsumer;
+import com.liferay.petra.function.UnsafeFunction;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -50,12 +53,12 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 
 import java.io.Serializable;
 
@@ -67,10 +70,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -167,127 +172,25 @@ public class ObjectEntryUtil {
 		return value;
 	}
 
-	public static void relateNestedObjectEntries(
-			long companyId, long groupId,
-			InfoItemFieldValues infoItemFieldValues,
-			ObjectEntryManagerRegistry objectEntryManagerRegistry,
-			ServiceContext serviceContext,
-			SystemObjectDefinitionManagerRegistry
-				systemObjectDefinitionManagerRegistry,
-			long userId)
+	public static UnsafeConsumer<ObjectEntry, Exception>
+			getRelateObjectEntriesUnsafeConsumer(
+				long companyId, long groupId,
+				InfoItemFieldValues infoItemFieldValues,
+				ObjectDefinition objectDefinition,
+				ObjectRelatedModelsProviderRegistry
+					objectRelatedModelsProviderRegistry,
+				long primaryKey, ServiceContext serviceContext,
+				SystemObjectDefinitionManagerRegistry
+					systemObjectDefinitionManagerRegistry,
+				long userId)
 		throws Exception {
 
-		Map<String, ObjectDefinition> objectDefinitionMap = new HashMap<>();
-
-		for (InfoFieldValue<Object> infoFieldValue :
-				infoItemFieldValues.getInfoFieldValues()) {
-
-			InfoField infoField = infoFieldValue.getInfoField();
-
-			if (!StringUtil.startsWith(
-					infoField.getUniqueId(),
-					ObjectRelationship.class.getSimpleName()) ||
-				!(infoField.getInfoFieldType() instanceof
-					RelationshipInfoFieldType)) {
-
-				continue;
-			}
-
-			InfoField<RelationshipInfoFieldType>
-				relationshipInfoFieldTypeInfoField =
-					(InfoField<RelationshipInfoFieldType>)infoField;
-
-			if (!relationshipInfoFieldTypeInfoField.getAttribute(
-					RelationshipInfoFieldType.MULTIPLE)) {
-
-				continue;
-			}
-
-			RelatedInfoFieldValue relatedInfoFieldValue =
-				(RelatedInfoFieldValue)infoFieldValue.getValue();
-
-			String[] parts = StringUtil.split(
-				infoField.getUniqueId(), StringPool.POUND);
-
-			Map
-				<RelatedInfoFieldValue.RelatedInfoFieldValueIdentifier,
-				 InfoFieldValue<?>> relatedInfoFieldValues =
-					relatedInfoFieldValue.getRelatedInfoFieldValues();
-
-			for (Map.Entry
-					<RelatedInfoFieldValue.RelatedInfoFieldValueIdentifier,
-					 InfoFieldValue<?>> entry :
-						relatedInfoFieldValues.entrySet()) {
-
-				InfoFieldValue<?> entryInfoFieldValue = entry.getValue();
-
-				if (entryInfoFieldValue == null) {
-					continue;
-				}
-
-				Object value = entryInfoFieldValue.getValue();
-
-				if (!(value instanceof List<?>) ||
-					ListUtil.isEmpty((List<?>)value)) {
-
-					continue;
-				}
-
-				String objectDefinitionName = parts[1];
-
-				ObjectDefinition objectDefinition = objectDefinitionMap.get(
-					objectDefinitionName);
-
-				if (objectDefinition == null) {
-					objectDefinition =
-						ObjectDefinitionLocalServiceUtil.getObjectDefinition(
-							companyId, objectDefinitionName);
-
-					objectDefinitionMap.put(
-						objectDefinitionName, objectDefinition);
-				}
-
-				if (!objectDefinition.isDefaultStorageType()) {
-					continue;
-				}
-
-				RelatedInfoFieldValue.RelatedInfoFieldValueIdentifier
-					relatedInfoFieldValueIdentifier = entry.getKey();
-
-				ObjectEntry objectEntry =
-					ObjectEntryLocalServiceUtil.getObjectEntry(
-						relatedInfoFieldValueIdentifier.
-							getExternalReferenceCode(),
-						groupId, objectDefinition.getObjectDefinitionId());
-
-				_relateObjectEntries(
-					DefaultObjectEntryManagerProvider.provide(
-						objectEntryManagerRegistry.getObjectEntryManager(
-							objectDefinition.getCompanyId(),
-							objectDefinition.getStorageType())),
-					objectDefinition,
-					ObjectRelationshipLocalServiceUtil.getObjectRelationship(
-						objectDefinition.getObjectDefinitionId(),
-						StringUtil.removeSubstring(
-							infoField.getName(),
-							ObjectRelationshipConstants.
-								OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX)),
-					objectEntry.getPrimaryKey(), (List<String>)value,
-					serviceContext, systemObjectDefinitionManagerRegistry,
-					userId);
-			}
+		if (!objectDefinition.isDefaultStorageType()) {
+			return null;
 		}
-	}
 
-	public static void relateObjectEntries(
-			DefaultObjectEntryManager defaultObjectEntryManager,
-			InfoItemFieldValues infoItemFieldValues,
-			ObjectDefinition objectDefinition, long primaryKey,
-			ServiceContext serviceContext,
-			SystemObjectDefinitionManagerRegistry
-				systemObjectDefinitionManagerRegistry,
-			long userId)
-		throws Exception {
+		List<UnsafeConsumer<ObjectEntry, Exception>>
+			relateObjectEntriesUnsafeConsumers = new ArrayList<>();
 
 		for (ObjectRelationship objectRelationship :
 				ObjectRelationshipLocalServiceUtil.getObjectRelationships(
@@ -317,11 +220,135 @@ public class ObjectEntryUtil {
 				continue;
 			}
 
-			_relateObjectEntries(
-				defaultObjectEntryManager, objectDefinition, objectRelationship,
-				primaryKey, (List<String>)value, serviceContext,
-				systemObjectDefinitionManagerRegistry, userId);
+			relateObjectEntriesUnsafeConsumers.add(
+				_getRelateObjectEntriesUnsafeConsumer(
+					objectDefinition, objectEntry -> objectEntry,
+					objectRelatedModelsProviderRegistry, objectRelationship,
+					primaryKey,
+					new HashSet<>(
+						TransformUtil.transform(
+							(List<String>)value, GetterUtil::getLong)),
+					serviceContext, systemObjectDefinitionManagerRegistry,
+					userId));
 		}
+
+		Map<String, ObjectDefinition> relatedObjectDefinitionsMap =
+			new HashMap<>();
+
+		for (InfoFieldValue<Object> infoFieldValue :
+				infoItemFieldValues.getInfoFieldValues()) {
+
+			InfoField infoField = infoFieldValue.getInfoField();
+
+			if (!StringUtil.startsWith(
+					infoField.getUniqueId(),
+					ObjectRelationship.class.getSimpleName()) ||
+				!(infoField.getInfoFieldType() instanceof
+					RelationshipInfoFieldType)) {
+
+				continue;
+			}
+
+			InfoField<RelationshipInfoFieldType>
+				relationshipInfoFieldTypeInfoField =
+					(InfoField<RelationshipInfoFieldType>)infoField;
+
+			if (!relationshipInfoFieldTypeInfoField.getAttribute(
+					RelationshipInfoFieldType.MULTIPLE)) {
+
+				continue;
+			}
+
+			String[] parts = StringUtil.split(
+				infoField.getUniqueId(), StringPool.POUND);
+
+			RelatedInfoFieldValue relatedInfoFieldValue =
+				(RelatedInfoFieldValue)infoFieldValue.getValue();
+
+			Map
+				<RelatedInfoFieldValue.RelatedInfoFieldValueIdentifier,
+				 InfoFieldValue<?>> relatedInfoFieldValues =
+					relatedInfoFieldValue.getRelatedInfoFieldValues();
+
+			for (Map.Entry
+					<RelatedInfoFieldValue.RelatedInfoFieldValueIdentifier,
+					 InfoFieldValue<?>> entry :
+						relatedInfoFieldValues.entrySet()) {
+
+				InfoFieldValue<?> entryInfoFieldValue = entry.getValue();
+
+				if (entryInfoFieldValue == null) {
+					continue;
+				}
+
+				Object value = entryInfoFieldValue.getValue();
+
+				if (!(value instanceof List<?>) ||
+					ListUtil.isEmpty((List<?>)value)) {
+
+					continue;
+				}
+
+				ObjectDefinition relatedObjectDefinition =
+					relatedObjectDefinitionsMap.computeIfAbsent(
+						parts[1],
+						objectDefinitionName ->
+							ObjectDefinitionLocalServiceUtil.
+								fetchObjectDefinition(
+									companyId, objectDefinitionName));
+
+				if ((relatedObjectDefinition == null) ||
+					!relatedObjectDefinition.isDefaultStorageType()) {
+
+					continue;
+				}
+
+				RelatedInfoFieldValue.RelatedInfoFieldValueIdentifier
+					relatedInfoFieldValueIdentifier = entry.getKey();
+
+				ObjectEntry relatedObjectEntry =
+					ObjectEntryLocalServiceUtil.fetchObjectEntry(
+						relatedInfoFieldValueIdentifier.
+							getExternalReferenceCode(),
+						groupId,
+						relatedObjectDefinition.getObjectDefinitionId());
+
+				relateObjectEntriesUnsafeConsumers.add(
+					_getRelateObjectEntriesUnsafeConsumer(
+						relatedObjectDefinition,
+						objectEntry ->
+							ObjectEntryLocalServiceUtil.getObjectEntry(
+								relatedInfoFieldValueIdentifier.
+									getExternalReferenceCode(),
+								objectEntry.getGroupId(),
+								relatedObjectDefinition.
+									getObjectDefinitionId()),
+						objectRelatedModelsProviderRegistry,
+						ObjectRelationshipLocalServiceUtil.
+							getObjectRelationship(
+								relatedObjectDefinition.getObjectDefinitionId(),
+								StringUtil.removeSubstring(
+									infoField.getName(),
+									ObjectRelationshipConstants.
+										OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX)),
+						(relatedObjectEntry == null) ? 0 :
+							relatedObjectEntry.getPrimaryKey(),
+						new HashSet<>(
+							TransformUtil.transform(
+								(List<String>)value, GetterUtil::getLong)),
+						serviceContext, systemObjectDefinitionManagerRegistry,
+						userId));
+			}
+		}
+
+		return objectEntry -> {
+			for (UnsafeConsumer<ObjectEntry, Exception>
+					relateObjectEntriesUnsafeConsumer :
+						relateObjectEntriesUnsafeConsumers) {
+
+				relateObjectEntriesUnsafeConsumer.accept(objectEntry);
+			}
+		};
 	}
 
 	public static ObjectEntry toObjectEntry(
@@ -649,6 +676,144 @@ public class ObjectEntryUtil {
 		}
 	}
 
+	private static void _checkModelResourcePermission(
+			String actionId, ObjectDefinition objectDefinition, long primaryKey,
+			SystemObjectDefinitionManagerRegistry
+				systemObjectDefinitionManagerRegistry)
+		throws Exception {
+
+		if (!objectDefinition.isUnmodifiableSystemObject()) {
+			ObjectEntryServiceUtil.checkModelResourcePermission(
+				objectDefinition.getObjectDefinitionId(), primaryKey, actionId);
+
+			return;
+		}
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		SystemObjectDefinitionManager systemObjectDefinitionManager =
+			systemObjectDefinitionManagerRegistry.
+				getSystemObjectDefinitionManager(objectDefinition.getName());
+
+		if (!systemObjectDefinitionManager.hasModelResourcePermission(
+				objectDefinition.getObjectDefinitionId(), permissionChecker,
+				primaryKey, actionId)) {
+
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, objectDefinition.getClassName(), primaryKey,
+				actionId);
+		}
+	}
+
+	private static UnsafeConsumer<ObjectEntry, Exception>
+			_getRelateObjectEntriesUnsafeConsumer(
+				ObjectDefinition objectDefinition,
+				UnsafeFunction<ObjectEntry, ObjectEntry, Exception>
+					objectEntryUnsafeFunction,
+				ObjectRelatedModelsProviderRegistry
+					objectRelatedModelsProviderRegistry,
+				ObjectRelationship objectRelationship, long primaryKey,
+				Set<Long> relatedObjectEntryIds, ServiceContext serviceContext,
+				SystemObjectDefinitionManagerRegistry
+					systemObjectDefinitionManagerRegistry,
+				long userId)
+		throws Exception {
+
+		try {
+			ObjectDefinition relatedObjectDefinition =
+				ObjectRelationshipUtil.getRelatedObjectDefinition(
+					objectDefinition, objectRelationship);
+
+			for (long relatedObjectEntryId : relatedObjectEntryIds) {
+				_checkModelResourcePermission(
+					ActionKeys.VIEW, relatedObjectDefinition,
+					relatedObjectEntryId,
+					systemObjectDefinitionManagerRegistry);
+			}
+
+			List<Long> missingPrimaryKeys = new ArrayList<>();
+
+			ObjectRelatedModelsProvider<?> objectRelatedModelsProvider =
+				objectRelatedModelsProviderRegistry.
+					getObjectRelatedModelsProvider(
+						relatedObjectDefinition.getClassName(),
+						relatedObjectDefinition.getCompanyId(),
+						objectRelationship.getType());
+
+			if (primaryKey > 0) {
+				missingPrimaryKeys.addAll(
+					TransformUtil.transform(
+						objectRelatedModelsProvider.getRelatedModels(
+							GroupThreadLocal.getGroupId(),
+							objectRelationship.getObjectRelationshipId(), null,
+							false, primaryKey, null, QueryUtil.ALL_POS,
+							QueryUtil.ALL_POS, null),
+						baseModel -> {
+							long relatedPrimaryKey =
+								(Long)baseModel.getPrimaryKeyObj();
+
+							if (relatedObjectEntryIds.contains(
+									relatedPrimaryKey)) {
+
+								return null;
+							}
+
+							return relatedPrimaryKey;
+						}));
+			}
+
+			if (ListUtil.isNotEmpty(missingPrimaryKeys)) {
+				_checkModelResourcePermission(
+					ActionKeys.UPDATE, objectDefinition, primaryKey,
+					systemObjectDefinitionManagerRegistry);
+
+				for (long missingPrimaryKey : missingPrimaryKeys) {
+					_checkModelResourcePermission(
+						ActionKeys.UPDATE, relatedObjectDefinition,
+						missingPrimaryKey,
+						systemObjectDefinitionManagerRegistry);
+				}
+			}
+
+			return objectEntry -> {
+				ObjectEntry curObjectEntry = objectEntryUnsafeFunction.apply(
+					objectEntry);
+
+				for (long missingPrimaryKey : missingPrimaryKeys) {
+					objectRelatedModelsProvider.disassociateRelatedModels(
+						userId, objectRelationship.getObjectRelationshipId(),
+						curObjectEntry.getPrimaryKey(), missingPrimaryKey);
+				}
+
+				for (long relatedObjectEntryId : relatedObjectEntryIds) {
+					try {
+						ObjectRelationshipLocalServiceUtil.
+							addObjectRelationshipMappingTableValues(
+								userId,
+								objectRelationship.getObjectRelationshipId(),
+								curObjectEntry.getPrimaryKey(),
+								relatedObjectEntryId, serviceContext);
+					}
+					catch (NoSuchModelException noSuchModelException) {
+						throw new ObjectEntryValuesException.InvalidValue(
+							noSuchModelException.getMessage(),
+							ObjectRelationshipConstants.
+								OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX +
+									objectRelationship.getName());
+					}
+				}
+			};
+		}
+		catch (NoSuchModelException | PrincipalException exception) {
+			throw new ObjectEntryValuesException.InvalidValue(
+				exception.getMessage(),
+				ObjectRelationshipConstants.
+					OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX +
+						objectRelationship.getName());
+		}
+	}
+
 	private static Object _parseValue(InfoField<?> infoField, Object value) {
 		if (Objects.equals(
 				DateInfoFieldType.INSTANCE, infoField.getInfoFieldType()) &&
@@ -671,90 +836,6 @@ public class ObjectEntryUtil {
 		}
 
 		return value;
-	}
-
-	private static void _relateObjectEntries(
-			DefaultObjectEntryManager defaultObjectEntryManager,
-			ObjectDefinition objectDefinition,
-			ObjectRelationship objectRelationship, long primaryKey,
-			List<String> relatedObjectEntryIds, ServiceContext serviceContext,
-			SystemObjectDefinitionManagerRegistry
-				systemObjectDefinitionManagerRegistry,
-			long userId)
-		throws Exception {
-
-		ObjectDefinition relatedObjectDefinition =
-			ObjectRelationshipUtil.getRelatedObjectDefinition(
-				objectDefinition, objectRelationship);
-
-		SystemObjectDefinitionManager systemObjectDefinitionManager = null;
-
-		if (relatedObjectDefinition.isUnmodifiableSystemObject()) {
-			systemObjectDefinitionManager =
-				systemObjectDefinitionManagerRegistry.
-					getSystemObjectDefinitionManager(
-						relatedObjectDefinition.getName());
-		}
-
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		for (String relatedObjectEntryId : relatedObjectEntryIds) {
-			try {
-				if (systemObjectDefinitionManager == null) {
-					ObjectEntryServiceUtil.checkModelResourcePermission(
-						relatedObjectDefinition.getObjectDefinitionId(),
-						GetterUtil.getLong(relatedObjectEntryId),
-						ActionKeys.VIEW);
-				}
-				else if (!systemObjectDefinitionManager.
-							hasModelResourcePermission(
-								relatedObjectDefinition.getObjectDefinitionId(),
-								permissionChecker,
-								GetterUtil.getLong(relatedObjectEntryId),
-								ActionKeys.VIEW)) {
-
-					throw new PrincipalException.MustHavePermission(
-						permissionChecker,
-						relatedObjectDefinition.getClassName(),
-						GetterUtil.getLong(relatedObjectEntryId),
-						ActionKeys.VIEW);
-				}
-			}
-			catch (NoSuchModelException | PrincipalException exception) {
-				throw new ObjectEntryValuesException.InvalidValue(
-					exception.getMessage(),
-					ObjectRelationshipConstants.
-						OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX +
-							objectRelationship.getName());
-			}
-		}
-
-		defaultObjectEntryManager.disassociateRelatedModels(
-			new DefaultDTOConverterContext(
-				false, null, null, null,
-				LocaleUtil.fromLanguageId(
-					objectDefinition.getDefaultLanguageId(), true, false),
-				null, null),
-			objectDefinition, objectRelationship, primaryKey,
-			relatedObjectDefinition, userId);
-
-		for (String relatedObjectEntryId : relatedObjectEntryIds) {
-			try {
-				ObjectRelationshipLocalServiceUtil.
-					addObjectRelationshipMappingTableValues(
-						userId, objectRelationship.getObjectRelationshipId(),
-						primaryKey, GetterUtil.getLong(relatedObjectEntryId),
-						serviceContext);
-			}
-			catch (NoSuchModelException noSuchModelException) {
-				throw new ObjectEntryValuesException.InvalidValue(
-					noSuchModelException.getMessage(),
-					ObjectRelationshipConstants.
-						OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX +
-							objectRelationship.getName());
-			}
-		}
 	}
 
 }
