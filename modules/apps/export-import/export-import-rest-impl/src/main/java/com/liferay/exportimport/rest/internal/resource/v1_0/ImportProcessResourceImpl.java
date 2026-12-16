@@ -98,7 +98,7 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 
 		if (backgroundTask.isInProgress()) {
 			throw new BadRequestException(
-				"Processes in progress cannot be deleted");
+				"In progress processes cannot be deleted");
 		}
 
 		if (!backgroundTask.isCompleted()) {

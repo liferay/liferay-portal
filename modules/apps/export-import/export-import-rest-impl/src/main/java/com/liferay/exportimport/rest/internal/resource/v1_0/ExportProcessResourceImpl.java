@@ -94,7 +94,7 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 
 		if (backgroundTask.isInProgress()) {
 			throw new BadRequestException(
-				"Processes in progress cannot be deleted");
+				"In progress processes cannot be deleted");
 		}
 
 		_backgroundTaskLocalService.deleteBackgroundTask(backgroundTask);
