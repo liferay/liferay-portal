@@ -676,6 +676,19 @@ test.describe('Site Facet', () => {
 			await searchPage.addPortlet('Search Results', 'Search');
 		});
 
+		await test.step('Disable the limit result count accuracy', async () => {
+			await searchPage.openSearchPortletConfiguration('Search Results');
+
+			await searchPage.selectPortletConfigurationsCheckbox([
+				{
+					label: 'Limit Result Count Accuracy',
+					value: false,
+				},
+			]);
+
+			await searchPage.savePortletConfiguration();
+		});
+
 		await test.step('Configure search bar scope', async () => {
 			await searchPage.openSearchPortletConfiguration('Search Bar', 1);
 
