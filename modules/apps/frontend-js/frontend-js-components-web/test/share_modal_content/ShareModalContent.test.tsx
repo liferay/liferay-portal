@@ -9,6 +9,7 @@ import '@testing-library/jest-dom';
 import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
 import {act, fireEvent, render, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {escapeHTML, sub} from 'frontend-js-web';
 import React from 'react';
 
 import ShareModalContent from '../../src/main/resources/META-INF/resources/share_modal_content/ShareModalContent';
@@ -25,6 +26,7 @@ jest.mock(
 );
 
 jest.mock('frontend-js-web', () => ({
+	...jest.requireActual('frontend-js-web'),
 	dateUtils: {
 		getFirstDayOfWeek: jest.fn(() => 0),
 	},
@@ -296,6 +298,32 @@ describe('ShareModalContent', () => {
 		]);
 
 		expect(mockCloseModal).toHaveBeenCalledTimes(1);
+	});
+
+	it('encodes the content title in the share confirmation message', async () => {
+		const TITLE_WITH_HTML = '<b>Title</b>';
+
+		const user = userEvent.setup({
+			advanceTimers: jest.advanceTimersByTime,
+		});
+
+		const {findByRole, getByLabelText, getByText} = renderComponent({
+			...DEFAULT_PROPS,
+			title: TITLE_WITH_HTML,
+		});
+
+		await user.click(getByLabelText('more-options'));
+		await user.click(
+			await findByRole('menuitem', {name: 'allow-resharing'})
+		);
+		await user.click(getByText('share'));
+
+		await waitFor(() =>
+			expect(sub).toHaveBeenCalledWith(
+				expect.stringMatching(/x-was-(shared|updated)-successfully/),
+				escapeHTML(TITLE_WITH_HTML)
+			)
+		);
 	});
 
 	it('renders the supplied permission options', () => {
