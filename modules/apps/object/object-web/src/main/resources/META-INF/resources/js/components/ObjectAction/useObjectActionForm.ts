@@ -12,7 +12,10 @@ import {
 } from '@liferay/object-js-components-web';
 import {useEffect, useMemo, useState} from 'react';
 
-import {defaultLanguageId} from '../../utils/constants';
+import {
+	AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY,
+	defaultLanguageId,
+} from '../../utils/constants';
 import {ActionError} from './ObjectActionContainer';
 
 interface UseObjectActionFormProps {
@@ -74,6 +77,29 @@ export function useObjectActionForm({
 				errors.objectDefinitionExternalReferenceCode =
 					constantsUtils.REQUIRED_MSG;
 			}
+		}
+		else if (
+			values.objectActionExecutorKey ===
+			AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY
+		) {
+			if (
+				invalidateRequired(
+					values.parameters?.agentDefinitionExternalReferenceCode
+				)
+			) {
+				errors.agentDefinitionExternalReferenceCode =
+					constantsUtils.REQUIRED_MSG;
+			}
+
+			values.parameters?.predefinedValues?.forEach(({name, value}) => {
+				if (invalidateRequired(value)) {
+					if (!errors.predefinedValues) {
+						errors.predefinedValues = {} as any;
+					}
+					errors.predefinedValues![name] =
+						constantsUtils.REQUIRED_MSG;
+				}
+			});
 		}
 
 		if (
