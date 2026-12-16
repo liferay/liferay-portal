@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 /**
@@ -56,7 +57,10 @@ public class CMSPageBarContentHubUpgradeProcess extends UpgradeProcess {
 
 		_portletFileRepository.addPortletFileEntry(
 			null, fragmentCollection.getGroupId(),
-			fragmentCollection.getUserId(), FragmentCollection.class.getName(),
+			PortalUtil.getValidUserId(
+				fragmentCollection.getCompanyId(),
+				fragmentCollection.getUserId()),
+			FragmentCollection.class.getName(),
 			fragmentCollection.getFragmentCollectionId(),
 			FragmentPortletKeys.FRAGMENT,
 			fragmentCollection.getResourcesFolderId(),
