@@ -14,7 +14,10 @@ import {
 import {InputLocalized} from 'frontend-js-components-web';
 import React, {useEffect, useMemo, useState} from 'react';
 
-import {defaultLanguageId} from '../../../utils/constants';
+import {
+	AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY,
+	defaultLanguageId,
+} from '../../../utils/constants';
 import {DisabledGroovyScriptAlert} from '../../DisabledGroovyScriptAlert';
 import {ActionError} from '../ObjectActionContainer';
 import {ActionContainer} from './ActionContainer/ActionContainer';
@@ -45,6 +48,7 @@ interface ActionBuilderProps {
 export interface WarningStates {
 	mandatoryRelationships: boolean;
 	requiredFields: boolean;
+	requiredInputs: boolean;
 }
 
 const triggerKeys = [
@@ -88,6 +92,7 @@ export default function ActionBuilder({
 	const [warningAlerts, setWarningAlerts] = useState<WarningStates>({
 		mandatoryRelationships: false,
 		requiredFields: false,
+		requiredInputs: false,
 	});
 
 	const [currentObjectDefinitionFields, setCurrentObjectDefinitionFields] =
@@ -131,6 +136,20 @@ export default function ActionBuilder({
 		objectFieldsMap,
 		setWarningAlerts,
 	]);
+
+	// Display a warning alert when any AI Hub agent input is empty.
+
+	useEffect(() => {
+		setWarningAlerts((previousWarnings) => ({
+			...previousWarnings,
+			requiredInputs:
+				values.objectActionExecutorKey ===
+					AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY &&
+				!!values.parameters?.predefinedValues?.some(({value}) =>
+					invalidateRequired(value)
+				),
+		}));
+	}, [values.objectActionExecutorKey, values.parameters?.predefinedValues]);
 
 	const closeWarningAlert = (warning: string) => {
 		setWarningAlerts((previousWarnings) => ({
@@ -331,6 +350,19 @@ export default function ActionBuilder({
 				>
 					{Liferay.Language.get(
 						'required-fields-must-have-predefined-values'
+					)}
+				</ClayAlert>
+			)}
+
+			{warningAlerts.requiredInputs && (
+				<ClayAlert
+					className="lfr-objects__side-panel-content-container"
+					displayType="warning"
+					onClose={() => closeWarningAlert('requiredInputs')}
+					title={`${Liferay.Language.get('warning')}:`}
+				>
+					{Liferay.Language.get(
+						'required-agent-inputs-must-be-filled'
 					)}
 				</ClayAlert>
 			)}
