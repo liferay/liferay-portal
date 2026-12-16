@@ -7,7 +7,7 @@ package com.liferay.osb.faro.service.impl;
 
 import com.liferay.mail.kernel.service.MailService;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
-import com.liferay.osb.faro.internal.helper.WorkspaceSiteHelper;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroChannelLocalService;

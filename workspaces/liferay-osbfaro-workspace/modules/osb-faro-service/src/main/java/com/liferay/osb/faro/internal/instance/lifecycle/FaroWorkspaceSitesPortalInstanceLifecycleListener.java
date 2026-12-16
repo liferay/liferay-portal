@@ -5,7 +5,7 @@
 
 package com.liferay.osb.faro.internal.instance.lifecycle;
 
-import com.liferay.osb.faro.internal.helper.WorkspaceSiteHelper;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.portal.instance.lifecycle.InitialRequestPortalInstanceLifecycleListener;

@@ -8,6 +8,7 @@ package com.liferay.osb.faro.internal.helper;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.osb.faro.constants.FaroUserConstants;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.internal.util.SiteInitializerUtil;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
@@ -35,8 +36,9 @@ import org.osgi.service.component.annotations.Reference;
  * @author Eudaldo Alonso
  */
 @Component(service = WorkspaceSiteHelper.class)
-public class WorkspaceSiteHelper {
+public class WorkspaceSiteHelperImpl implements WorkspaceSiteHelper {
 
+	@Override
 	public synchronized void initialize(FaroProject faroProject)
 		throws PortalException {
 
@@ -70,6 +72,7 @@ public class WorkspaceSiteHelper {
 		}
 	}
 
+	@Override
 	public void updateLayoutPermissions(FaroProject faroProject)
 		throws PortalException {
 
@@ -97,6 +100,7 @@ public class WorkspaceSiteHelper {
 		}
 	}
 
+	@Override
 	public void updateMasterLayouts(FaroProject faroProject) {
 		String faviconFileEntryERC = "AC_FAVICON";
 
