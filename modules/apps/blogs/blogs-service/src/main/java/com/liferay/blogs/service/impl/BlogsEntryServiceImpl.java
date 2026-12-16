@@ -7,9 +7,12 @@ package com.liferay.blogs.service.impl;
 
 import com.liferay.blogs.constants.BlogsConstants;
 import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.blogs.model.BlogsEntryTable;
 import com.liferay.blogs.service.base.BlogsEntryServiceBaseImpl;
 import com.liferay.blogs.util.comparator.EntryDisplayDateComparator;
 import com.liferay.blogs.util.comparator.EntryIdComparator;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
@@ -22,6 +25,9 @@ import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.InlineSQLHelper;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -30,6 +36,7 @@ import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.taglib.ui.ImageSelector;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -367,6 +374,20 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	public List<BlogsEntry> getGroupEntries(
 		long groupId, Date displayDate, int status, int start, int end) {
 
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntries(
+				groupId,
+				viewableStatusPredicate.and(
+					BlogsEntryTable.INSTANCE.displayDate.lt(displayDate)
+				).and(
+					_getStatusPredicate(status)
+				),
+				start, end, null);
+		}
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterFindByG_LtD_NotS(
 				groupId, displayDate, WorkflowConstants.STATUS_IN_TRASH, start,
@@ -386,6 +407,16 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	public List<BlogsEntry> getGroupEntries(
 		long groupId, int status, int start, int end) {
 
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntries(
+				groupId,
+				viewableStatusPredicate.and(_getStatusPredicate(status)), start,
+				end, null);
+		}
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterFindByG_NotS(
 				groupId, WorkflowConstants.STATUS_IN_TRASH, start, end);
@@ -399,6 +430,16 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	public List<BlogsEntry> getGroupEntries(
 		long groupId, int status, int start, int end,
 		OrderByComparator<BlogsEntry> orderByComparator) {
+
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntries(
+				groupId,
+				viewableStatusPredicate.and(_getStatusPredicate(status)), start,
+				end, orderByComparator);
+		}
 
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterFindByG_NotS(
@@ -414,6 +455,19 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	public int getGroupEntriesCount(
 		long groupId, Date displayDate, int status) {
 
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntriesCount(
+				groupId,
+				viewableStatusPredicate.and(
+					BlogsEntryTable.INSTANCE.displayDate.lt(displayDate)
+				).and(
+					_getStatusPredicate(status)
+				));
+		}
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterCountByG_LtD_NotS(
 				groupId, displayDate, WorkflowConstants.STATUS_IN_TRASH);
@@ -425,6 +479,15 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Override
 	public int getGroupEntriesCount(long groupId, int status) {
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntriesCount(
+				groupId,
+				viewableStatusPredicate.and(_getStatusPredicate(status)));
+		}
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterCountByG_NotS(
 				groupId, WorkflowConstants.STATUS_IN_TRASH);
@@ -457,6 +520,20 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 		long groupId, long userId, int status, int start, int end,
 		OrderByComparator<BlogsEntry> orderByComparator) {
 
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntries(
+				groupId,
+				viewableStatusPredicate.and(
+					BlogsEntryTable.INSTANCE.userId.eq(userId)
+				).and(
+					_getStatusPredicate(status)
+				),
+				start, end, orderByComparator);
+		}
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterFindByG_U_NotS(
 				groupId, userId, WorkflowConstants.STATUS_IN_TRASH, start, end,
@@ -472,12 +549,39 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 		long groupId, long userId, int[] statuses, int start, int end,
 		OrderByComparator<BlogsEntry> orderByComparator) {
 
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntries(
+				groupId,
+				viewableStatusPredicate.and(
+					BlogsEntryTable.INSTANCE.userId.eq(userId)
+				).and(
+					_getStatusPredicate(statuses)
+				),
+				start, end, orderByComparator);
+		}
+
 		return blogsEntryPersistence.filterFindByG_U_S(
 			groupId, userId, statuses, start, end, orderByComparator);
 	}
 
 	@Override
 	public int getGroupUserEntriesCount(long groupId, long userId, int status) {
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntriesCount(
+				groupId,
+				viewableStatusPredicate.and(
+					BlogsEntryTable.INSTANCE.userId.eq(userId)
+				).and(
+					_getStatusPredicate(status)
+				));
+		}
+
 		if (status == WorkflowConstants.STATUS_ANY) {
 			return blogsEntryPersistence.filterCountByG_U_NotS(
 				groupId, userId, WorkflowConstants.STATUS_IN_TRASH);
@@ -490,6 +594,19 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 	@Override
 	public int getGroupUserEntriesCount(
 		long groupId, long userId, int[] statuses) {
+
+		Predicate viewableStatusPredicate = _getViewableStatusPredicate(
+			groupId);
+
+		if (viewableStatusPredicate != null) {
+			return _getGroupEntriesCount(
+				groupId,
+				viewableStatusPredicate.and(
+					BlogsEntryTable.INSTANCE.userId.eq(userId)
+				).and(
+					_getStatusPredicate(statuses)
+				));
+		}
 
 		return blogsEntryPersistence.filterCountByG_U_S(
 			groupId, userId, statuses);
@@ -774,6 +891,106 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 		return _rssExporter.export(syndFeed);
 	}
 
+	private List<BlogsEntry> _getGroupEntries(
+		long groupId, Predicate predicate, int start, int end,
+		OrderByComparator<BlogsEntry> orderByComparator) {
+
+		return blogsEntryPersistence.dslQuery(
+			DSLQueryFactoryUtil.select(
+				BlogsEntryTable.INSTANCE
+			).from(
+				BlogsEntryTable.INSTANCE
+			).where(
+				_getWherePredicate(groupId, predicate)
+			).orderBy(
+				orderByStep -> {
+					if (orderByComparator == null) {
+						return orderByStep.orderBy(
+							BlogsEntryTable.INSTANCE.displayDate.descending(),
+							BlogsEntryTable.INSTANCE.createDate.descending());
+					}
+
+					return orderByStep.orderBy(
+						BlogsEntryTable.INSTANCE, orderByComparator);
+				}
+			).limit(
+				start, end
+			));
+	}
+
+	private int _getGroupEntriesCount(long groupId, Predicate predicate) {
+		return blogsEntryPersistence.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				BlogsEntryTable.INSTANCE
+			).where(
+				_getWherePredicate(groupId, predicate)
+			));
+	}
+
+	private Predicate _getStatusPredicate(int status) {
+		if (status == WorkflowConstants.STATUS_ANY) {
+			return BlogsEntryTable.INSTANCE.status.neq(
+				WorkflowConstants.STATUS_IN_TRASH);
+		}
+
+		return BlogsEntryTable.INSTANCE.status.eq(status);
+	}
+
+	private Predicate _getStatusPredicate(int[] statuses) {
+		if (ArrayUtil.isEmpty(statuses)) {
+			return null;
+		}
+
+		return BlogsEntryTable.INSTANCE.status.in(ArrayUtil.toArray(statuses));
+	}
+
+	private Predicate _getViewableStatusPredicate(long groupId) {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (permissionChecker == null) {
+			return null;
+		}
+
+		List<Integer> statuses = new ArrayList<>();
+
+		if (!permissionChecker.hasPermission(
+				groupId, BlogsEntry.class.getName(), BlogsEntry.class.getName(),
+				ActionKeys.UPDATE)) {
+
+			statuses.add(WorkflowConstants.STATUS_DRAFT);
+			statuses.add(WorkflowConstants.STATUS_SCHEDULED);
+		}
+
+		if (!permissionChecker.isContentReviewer(
+				permissionChecker.getCompanyId(), groupId)) {
+
+			statuses.add(WorkflowConstants.STATUS_PENDING);
+		}
+
+		if (statuses.isEmpty()) {
+			return null;
+		}
+
+		return BlogsEntryTable.INSTANCE.status.notIn(
+			statuses.toArray(new Integer[0])
+		).or(
+			BlogsEntryTable.INSTANCE.userId.eq(permissionChecker.getUserId())
+		).withParentheses();
+	}
+
+	private Predicate _getWherePredicate(long groupId, Predicate predicate) {
+		return BlogsEntryTable.INSTANCE.groupId.eq(
+			groupId
+		).and(
+			predicate
+		).and(
+			_inlineSQLHelper.getPermissionWherePredicate(
+				BlogsEntry.class, BlogsEntryTable.INSTANCE.entryId, groupId)
+		);
+	}
+
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,
 		policyOption = ReferencePolicyOption.GREEDY,
@@ -796,6 +1013,9 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Reference
 	private HtmlParser _htmlParser;
+
+	@Reference
+	private InlineSQLHelper _inlineSQLHelper;
 
 	@Reference
 	private OrganizationLocalService _organizationLocalService;
