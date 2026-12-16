@@ -554,9 +554,10 @@ public class LayoutServiceTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-106870", "LPD-108338"})
+	@TestInfo({"LPD-106870", "LPD-108338", "LPD-119927"})
 	public void testUpdateTypeSettings() throws Exception {
 		_testUpdateTypeSettingsWithPortletCategory();
+		_testUpdateTypeSettingsWithUpdateLayoutContentPermission();
 		_testUpdateTypeSettingsWithoutPermissions();
 	}
 
@@ -754,6 +755,57 @@ public class LayoutServiceTest {
 			panelSelectedPortlets,
 			layout.getTypeSettingsProperty(
 				LayoutTypePortletConstants.PANEL_SELECTED_PORTLETS));
+	}
+
+	private void _testUpdateTypeSettingsWithUpdateLayoutContentPermission()
+		throws Exception {
+
+		Layout layout = _addTypePortletLayout(
+			RandomTestUtil.randomString(), false, StringPool.BLANK);
+
+		User user = UserTestUtil.addUser();
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			layout.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE});
+
+		String key = RandomTestUtil.randomString();
+		String value = RandomTestUtil.randomString();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_layoutService.updateTypeSettings(
+				layout.getGroupId(), layout.isPrivateLayout(),
+				layout.getLayoutId(), key + StringPool.EQUAL + value);
+		}
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			layout.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			new String[] {ActionKeys.UPDATE_LAYOUT_CONTENT});
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _layoutService.updateTypeSettings(
+					layout.getGroupId(), layout.isPrivateLayout(),
+					layout.getLayoutId(),
+					key + StringPool.EQUAL + RandomTestUtil.randomString()));
+		}
+
+		Layout updatedLayout = _layoutLocalService.getLayout(layout.getPlid());
+
+		Assert.assertEquals(value, updatedLayout.getTypeSettingsProperty(key));
 	}
 
 	private void _testUpdateTypeSettingsWithoutPermissions() throws Exception {
