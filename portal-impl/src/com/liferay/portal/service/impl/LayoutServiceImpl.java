@@ -1793,7 +1793,7 @@ public class LayoutServiceImpl extends LayoutServiceBaseImpl {
 		Layout layout = layoutLocalService.getLayout(
 			groupId, privateLayout, layoutId);
 
-		LayoutPermissionUtil.checkLayoutUpdatePermission(
+		LayoutPermissionUtil.checkLayoutRestrictedUpdatePermission(
 			getPermissionChecker(), layout);
 
 		checkLayoutTypeSettings(layout, layout.getTypeSettings(), typeSettings);
