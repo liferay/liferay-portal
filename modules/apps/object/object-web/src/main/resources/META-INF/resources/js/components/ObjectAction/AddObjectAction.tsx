@@ -9,6 +9,7 @@ import React from 'react';
 import {ObjectActionContainer} from './ObjectActionContainer';
 
 interface AddObjectActionProps {
+	aiHubAgentDefinitions?: AIHubAgentDefinition[];
 	allowScriptContentToBeExecutedOrIncluded: boolean;
 	apiURL: string;
 	companyAdmin: boolean;
@@ -26,6 +27,7 @@ interface AddObjectActionProps {
 }
 
 export default function AddObjectAction({
+	aiHubAgentDefinitions,
 	allowScriptContentToBeExecutedOrIncluded,
 	apiURL,
 	companyAdmin,
@@ -43,6 +45,7 @@ export default function AddObjectAction({
 }: AddObjectActionProps) {
 	return (
 		<ObjectActionContainer
+			aiHubAgentDefinitions={aiHubAgentDefinitions ?? []}
 			allowScriptContentToBeExecutedOrIncluded={
 				allowScriptContentToBeExecutedOrIncluded
 			}

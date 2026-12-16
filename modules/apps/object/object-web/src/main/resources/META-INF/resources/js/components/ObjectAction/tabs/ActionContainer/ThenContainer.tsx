@@ -22,6 +22,7 @@ import {updateUsePreferredLanguageForGuestsParameter} from './updateUsePreferred
 import './ThenContainer.scss';
 
 interface ThenContainerProps {
+	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	disabled: boolean;
 	errors: ActionError;
 	hasUserNotificationHandler: boolean;

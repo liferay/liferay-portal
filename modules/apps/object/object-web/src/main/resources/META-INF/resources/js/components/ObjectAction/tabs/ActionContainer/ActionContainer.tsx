@@ -23,6 +23,7 @@ import {
 import {WarningStates} from '../ActionBuilder';
 import {ThenContainer} from './ThenContainer';
 interface ActionContainerProps {
+	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	companyAdmin: boolean;
 	currentObjectDefinitionFields: ObjectField[];
 	disableGroovyAction: boolean;
@@ -44,6 +45,7 @@ interface ActionContainerProps {
 }
 
 export function ActionContainer({
+	aiHubAgentDefinitions,
 	companyAdmin,
 	currentObjectDefinitionFields,
 	disableGroovyAction,
@@ -236,6 +238,7 @@ export function ActionContainer({
 	return (
 		<Card title={Liferay.Language.get('action')}>
 			<ThenContainer
+				aiHubAgentDefinitions={aiHubAgentDefinitions}
 				disabled={disableGroovyAction}
 				errors={errors}
 				hasUserNotificationHandler={hasUserNotificationHandler}

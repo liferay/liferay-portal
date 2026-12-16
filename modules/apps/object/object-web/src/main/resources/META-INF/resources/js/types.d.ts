@@ -19,6 +19,19 @@ interface AddObjectEntryDefinitions {
 	system?: boolean;
 }
 
+interface AIHubAgentDefinition {
+	description?: string;
+	externalReferenceCode: string;
+	inputVariables?: AIHubAgentDefinitionVariable[];
+	model?: {[key: string]: unknown};
+	title: string;
+}
+
+interface AIHubAgentDefinitionVariable {
+	name: string;
+	type?: string;
+}
+
 interface ObjectActionTriggerExecutorItem {
 	checked?: boolean;
 	description?: string;

@@ -23,6 +23,7 @@ import {ConditionContainer} from './ConditionContainer';
 import './ActionBuilder.scss';
 
 interface ActionBuilderProps {
+	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	companyAdmin: boolean;
 	disableGroovyAction: boolean;
 	errors: ActionError;
@@ -59,6 +60,7 @@ const triggerKeys = [
 ];
 
 export default function ActionBuilder({
+	aiHubAgentDefinitions,
 	companyAdmin,
 	disableGroovyAction,
 	errors,
@@ -346,6 +348,7 @@ export default function ActionBuilder({
 				</ClayAlert>
 			)}
 			<ActionContainer
+				aiHubAgentDefinitions={aiHubAgentDefinitions}
 				companyAdmin={companyAdmin}
 				currentObjectDefinitionFields={currentObjectDefinitionFields}
 				disableGroovyAction={disableGroovyAction}

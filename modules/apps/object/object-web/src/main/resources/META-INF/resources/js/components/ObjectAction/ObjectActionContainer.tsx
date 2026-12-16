@@ -31,6 +31,7 @@ const TABS = [
 ];
 
 interface ObjectActionContainerProps {
+	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	allowScriptContentToBeExecutedOrIncluded: boolean;
 	companyAdmin: boolean;
 	editingObjectAction?: boolean;
@@ -61,6 +62,7 @@ export type ActionError = FormError<ObjectAction & ObjectActionParameters> & {
 };
 
 export function ObjectActionContainer({
+	aiHubAgentDefinitions,
 	allowScriptContentToBeExecutedOrIncluded,
 	companyAdmin,
 	editingObjectAction = false,
@@ -199,6 +201,7 @@ export function ObjectActionContainer({
 
 				<ClayTabs.TabPane>
 					<ActionBuilder
+						aiHubAgentDefinitions={aiHubAgentDefinitions}
 						companyAdmin={companyAdmin}
 						disableGroovyAction={disableGroovyAction}
 						errors={

@@ -9,6 +9,7 @@ import React from 'react';
 import {ObjectActionContainer} from './ObjectActionContainer';
 
 interface EditObjectActionProps {
+	aiHubAgentDefinitions?: AIHubAgentDefinition[];
 	allowScriptContentToBeExecutedOrIncluded: boolean;
 	companyAdmin: boolean;
 	hasUserNotificationHandler: boolean;
@@ -28,6 +29,7 @@ interface EditObjectActionProps {
 }
 
 export default function EditObjectAction({
+	aiHubAgentDefinitions,
 	allowScriptContentToBeExecutedOrIncluded,
 	companyAdmin,
 	hasUserNotificationHandler,
@@ -47,6 +49,7 @@ export default function EditObjectAction({
 }: EditObjectActionProps) {
 	return (
 		<ObjectActionContainer
+			aiHubAgentDefinitions={aiHubAgentDefinitions ?? []}
 			allowScriptContentToBeExecutedOrIncluded={
 				allowScriptContentToBeExecutedOrIncluded
 			}

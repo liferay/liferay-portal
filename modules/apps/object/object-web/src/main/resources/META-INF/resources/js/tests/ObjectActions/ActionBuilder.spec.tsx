@@ -41,6 +41,7 @@ function renderActionBuilder({
 }) {
 	render(
 		<ActionBuilder
+			aiHubAgentDefinitions={[]}
 			companyAdmin={companyAdmin}
 			disableGroovyAction={false}
 			errors={{}}
