@@ -13,6 +13,7 @@ import com.liferay.oauth2.provider.model.OAuth2Authorization;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ScopeGrantLocalService;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.image.ImageToolUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -60,6 +61,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -265,6 +268,8 @@ public class SecurityTest extends BaseClientTestCase {
 				"error_description", "Client Redirect Uri is invalid"
 			).toString(),
 			getBodyAsString(response), true);
+
+		_testPreventOpenRedirectReplyTo();
 	}
 
 	@Test
@@ -405,6 +410,16 @@ public class SecurityTest extends BaseClientTestCase {
 				_user.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD,
 				null);
 
+		return _getPageBodyString(
+			invocationBuilderFunction,
+			_getAuthorizationPageURI(
+				authorizeRequestFunction, invocationBuilderFunction));
+	}
+
+	private URI _getAuthorizationPageURI(
+		Function<WebTarget, WebTarget> authorizeRequestFunction,
+		Function<WebTarget, Invocation.Builder> invocationBuilderFunction) {
+
 		Function<Function<WebTarget, Invocation.Builder>, Response>
 			codeFunction = getCodeFunction(authorizeRequestFunction, true);
 
@@ -418,7 +433,7 @@ public class SecurityTest extends BaseClientTestCase {
 					"from which the authorization page URL is extracted");
 		}
 
-		return _getPageBodyString(invocationBuilderFunction, uri);
+		return uri;
 	}
 
 	private String _getConnectedApplicationPageBodyString() throws Exception {
@@ -447,6 +462,23 @@ public class SecurityTest extends BaseClientTestCase {
 				_user.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD,
 				null),
 			uri);
+	}
+
+	private String _getFormAction(
+			Function<WebTarget, Invocation.Builder> invocationBuilderFunction,
+			String replyTo, URI uri)
+		throws Exception {
+
+		Matcher matcher = _formActionPattern.matcher(
+			_getPageBodyString(
+				invocationBuilderFunction,
+				new URI(
+					HttpComponentsUtil.setParameter(
+						uri.toString(), "oauth2_reply_to", replyTo))));
+
+		Assert.assertTrue(matcher.find());
+
+		return matcher.group(1);
 	}
 
 	private String _getPageBodyString(
@@ -534,6 +566,46 @@ public class SecurityTest extends BaseClientTestCase {
 			getBodyAsString(response), true);
 	}
 
+	private void _testPreventOpenRedirectReplyTo() throws Exception {
+		Function<WebTarget, Invocation.Builder> invocationBuilderFunction =
+			getAuthenticatedInvocationBuilderFunction(
+				_user.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD,
+				null);
+
+		URI uri = _getAuthorizationPageURI(
+			webTarget -> webTarget.queryParam(
+				"client_id", _CLIENT_ID_CODE
+			).queryParam(
+				"response_type", "code"
+			),
+			invocationBuilderFunction);
+
+		WebTarget authorizeDecisionWebTarget = getAuthorizeDecisionWebTarget();
+
+		URI authorizeDecisionURI = authorizeDecisionWebTarget.getUri();
+
+		Assert.assertEquals(
+			authorizeDecisionURI.toString(),
+			_getFormAction(
+				invocationBuilderFunction, authorizeDecisionURI.toString(),
+				uri));
+
+		WebTarget portalWebTarget = getWebTarget();
+
+		URI portalURI = portalWebTarget.getUri();
+
+		Assert.assertEquals(
+			StringPool.BLANK,
+			_getFormAction(
+				invocationBuilderFunction, portalURI + ".example.invalid",
+				uri));
+		Assert.assertEquals(
+			StringPool.BLANK,
+			_getFormAction(
+				invocationBuilderFunction, portalURI + "@example.invalid",
+				uri));
+	}
+
 	private void _testUnregisteredClientIdIsRejected(WebTarget webTarget) {
 		Response response1 = _getPublicClientResponse(
 			_CLIENT_ID_CLIENT_CREDENTIALS, webTarget);
@@ -585,6 +657,9 @@ public class SecurityTest extends BaseClientTestCase {
 	private static final String _PORTLET_ID_OAUTH2_CONNECTED_APPLICATIONS =
 		"com_liferay_oauth2_provider_web_internal_portlet_" +
 			"OAuth2ConnectedApplicationsPortlet";
+
+	private static final Pattern _formActionPattern = Pattern.compile(
+		"<form action=\"([^\"]*)\"[^>]*?OAuth2AuthorizePortlet_fm\"");
 
 	private String _generatedExternalReferenceCode;
 	private long _oAuth2ApplicationId;
