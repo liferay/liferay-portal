@@ -82,6 +82,14 @@
 					"#tag-name": "output-variables"
 				},
 				{
+					"#cdata-value": [
+						"{",
+						"    \"en_US\": \"Progress Message\"",
+						"}"
+					],
+					"#tag-name": "progress-message"
+				},
+				{
 					"#child-nodes": [
 						{
 							"#child-nodes": [

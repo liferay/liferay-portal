@@ -319,6 +319,11 @@ public class WorkflowDefinitionManagerTest extends BaseWorkflowManagerTestCase {
 							"value", "512"
 						)
 					).toString()),
+				_createWorkflowNodeSetting(
+					"progressMessage",
+					JSONUtil.put(
+						"en_US", "Progress Message"
+					).toString()),
 				_createWorkflowNodeSetting("prompt", "Prompt"),
 				_createWorkflowNodeSetting(
 					"tools",
@@ -394,6 +399,11 @@ public class WorkflowDefinitionManagerTest extends BaseWorkflowManagerTestCase {
 						).put(
 							"type", "string"
 						)
+					).toString()),
+				_createWorkflowNodeSetting(
+					"progressMessage",
+					JSONUtil.put(
+						"en_US", "Progress Message"
 					).toString()),
 				_createWorkflowNodeSetting("timeout", "60000")),
 			workflowNode.getWorkflowNodeSettings());
@@ -617,6 +627,11 @@ public class WorkflowDefinitionManagerTest extends BaseWorkflowManagerTestCase {
 						)
 					).toString()),
 				_createWorkflowNodeSetting(
+					"progressMessage",
+					JSONUtil.put(
+						"en_US", "Progress Message"
+					).toString()),
+				_createWorkflowNodeSetting(
 					"requestBody", "{{siteRequestBody}}"),
 				_createWorkflowNodeSetting("timeout", "10000"),
 				_createWorkflowNodeSetting(
@@ -696,6 +711,11 @@ public class WorkflowDefinitionManagerTest extends BaseWorkflowManagerTestCase {
 						).put(
 							"value", "512"
 						)
+					).toString()),
+				_createWorkflowNodeSetting(
+					"progressMessage",
+					JSONUtil.put(
+						"en_US", "Progress Message"
 					).toString()),
 				_createWorkflowNodeSetting("prompt", "Prompt"),
 				_createWorkflowNodeSetting(
@@ -1306,6 +1326,11 @@ public class WorkflowDefinitionManagerTest extends BaseWorkflowManagerTestCase {
 						).put(
 							"type", "string"
 						)
+					).toString()),
+				_createWorkflowNodeSetting(
+					"progressMessage",
+					JSONUtil.put(
+						"en_US", "Progress Message"
 					).toString())),
 			workflowNode.getWorkflowNodeSettings());
 	}

@@ -160,6 +160,14 @@
 				},
 				{
 					"#cdata-value": [
+						"{",
+						"    \"en_US\": \"Progress Message\"",
+						"}"
+					],
+					"#tag-name": "progress-message"
+				},
+				{
+					"#cdata-value": [
 						"{{siteRequestBody}}"
 					],
 					"#tag-name": "request-body"

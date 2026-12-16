@@ -172,6 +172,14 @@
 					"#tag-name": "output-variables"
 				},
 				{
+					"#cdata-value": [
+						"{",
+						"    \"en_US\": \"Progress Message\"",
+						"}"
+					],
+					"#tag-name": "progress-message"
+				},
+				{
 					"#tag-name": "timeout",
 					"#value": "60000"
 				},

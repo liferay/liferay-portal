@@ -175,6 +175,14 @@
 				},
 				{
 					"#cdata-value": [
+						"{",
+						"    \"en_US\": \"Progress Message\"",
+						"}"
+					],
+					"#tag-name": "progress-message"
+				},
+				{
+					"#cdata-value": [
 						"Prompt"
 					],
 					"#tag-name": "prompt"
