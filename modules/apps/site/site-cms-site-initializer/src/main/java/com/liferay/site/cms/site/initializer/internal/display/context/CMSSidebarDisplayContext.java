@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.product.navigation.personal.menu.display.context.PersonalMenuSidebarDisplayContext;
 import com.liferay.site.cms.site.initializer.internal.util.CMSSidebarUtil;
 import com.liferay.site.navigation.taglib.servlet.taglib.util.NavItemUtil;
 
@@ -65,6 +66,16 @@ public class CMSSidebarDisplayContext {
 			"expandedKeysSessionKey", _SESSION_KEY_SIDEBAR_EXPANDED_KEYS
 		).put(
 			"navigationId", "com_liferay_site_cms_site_initializer_sidebar"
+		).put(
+			"personalMenu",
+			() -> {
+				PersonalMenuSidebarDisplayContext
+					personalMenuSidebarDisplayContext =
+						new PersonalMenuSidebarDisplayContext(
+							_httpServletRequest);
+
+				return personalMenuSidebarDisplayContext.getProps();
+			}
 		).put(
 			"preview", _preview
 		).put(

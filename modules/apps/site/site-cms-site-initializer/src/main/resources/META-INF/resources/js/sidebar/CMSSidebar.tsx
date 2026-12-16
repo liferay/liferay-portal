@@ -10,6 +10,7 @@ import {
 	UnifiedSidebarItem,
 	UnifiedSidebarItemContent,
 	UnifiedSidebarNavigation,
+	UnifiedSidebarPersonalMenuProps,
 	UnifiedSidebarSearchInput,
 	countUnifiedSidebarItems,
 	useUnifiedSidebarAnnouncement,
@@ -66,6 +67,7 @@ type PanelProps = {
 	onAddSpace?: (newSpaceURL: string) => void;
 	onOpenChange?: (open: boolean) => void;
 	open: boolean;
+	personalMenu?: UnifiedSidebarPersonalMenuProps;
 	sections: Array<Section>;
 	showBanner: boolean;
 };
@@ -263,6 +265,7 @@ function CMSSidebarPanel({
 	onAddSpace,
 	onOpenChange,
 	open,
+	personalMenu,
 	sections,
 	showBanner,
 }: PanelProps) {
@@ -302,6 +305,7 @@ function CMSSidebarPanel({
 			navigationId={navigationId}
 			onOpenChange={onOpenChange}
 			open={open}
+			personalMenu={personalMenu}
 			testId="cmsSidebar"
 		>
 			<UnifiedSidebar.Top>
@@ -497,6 +501,7 @@ function InteractiveCMSSidebar({
 }
 
 export default function CMSSidebar({
+	personalMenu,
 	preview,
 	sidebarStateSessionKey,
 	visible,
@@ -513,6 +518,7 @@ export default function CMSSidebar({
 	return (
 		<InteractiveCMSSidebar
 			{...panelProps}
+			personalMenu={personalMenu}
 			sidebarStateSessionKey={sidebarStateSessionKey}
 			visible={visible}
 		/>
