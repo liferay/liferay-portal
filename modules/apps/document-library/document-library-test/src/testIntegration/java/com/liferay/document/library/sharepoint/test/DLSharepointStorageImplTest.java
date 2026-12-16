@@ -6,6 +6,7 @@
 package com.liferay.document.library.sharepoint.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
@@ -18,17 +19,25 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -36,6 +45,8 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.InputStream;
 
 import java.lang.reflect.Constructor;
 
@@ -89,6 +100,52 @@ public class DLSharepointStorageImplTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121182")
+	public void testGetDocumentInputStream() throws Exception {
+		Group group = _addGroup(false);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		serviceContext.setAddGroupPermissions(false);
+		serviceContext.setAddGuestPermissions(false);
+		serviceContext.setModelPermissions(
+			ModelPermissionsFactory.create(
+				new String[] {ActionKeys.VIEW}, new String[0],
+				DLFileEntry.class.getName()));
+
+		byte[] bytes = RandomTestUtil.randomBytes();
+		String title = RandomTestUtil.randomString();
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, title,
+			ContentTypes.APPLICATION_OCTET_STREAM, bytes, null, null, null,
+			serviceContext);
+
+		Assert.assertArrayEquals(
+			bytes, FileUtil.getBytes(_getDocumentInputStream(group, title)));
+
+		User user = UserTestUtil.addGroupUser(group, RoleConstants.SITE_MEMBER);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _getDocumentInputStream(group, title));
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.DOWNLOAD},
+				mustHavePermission.actionId);
+			Assert.assertEquals(
+				fileEntry.getFileEntryId(), mustHavePermission.resourceId);
+			Assert.assertEquals(user.getUserId(), mustHavePermission.userId);
+		}
+	}
+
+	@Test
 	@TestInfo("LPD-110190")
 	public void testPutDocument() throws Exception {
 		_testPutDocument(false);
@@ -120,6 +177,15 @@ public class DLSharepointStorageImplTest {
 				TestPropsValues.getCompanyId(), className,
 				ResourceConstants.SCOPE_INDIVIDUAL, String.valueOf(classPK),
 				role.getRoleId(), ActionKeys.VIEW));
+	}
+
+	private InputStream _getDocumentInputStream(Group group, String title)
+		throws Exception {
+
+		return ReflectionTestUtil.invoke(
+			_dlSharepointStorageImpl, "getDocumentInputStream",
+			new Class<?>[] {_sharepointRequestClass},
+			_getSharepointRequest(group, title));
 	}
 
 	private Object _getSharepointRequest(Group group, String name)
