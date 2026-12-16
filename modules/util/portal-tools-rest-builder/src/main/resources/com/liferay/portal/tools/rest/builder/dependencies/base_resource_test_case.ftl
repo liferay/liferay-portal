@@ -236,7 +236,7 @@ public abstract class Base${schemaName}ResourceTestCase {
 
 		<#if generateDepotEntry>
 			irrelevantDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
-				Collections.singletonMap(LocaleUtil.getDefault(), RandomTestUtil.randomString()), null,
+				TestPropsValues.getUserId(), Collections.singletonMap(LocaleUtil.getDefault(), RandomTestUtil.randomString()), null,
 
 				<#if freeMarkerTool.isVersionCompatible(configYAML, 11)>
 					DepotConstants.TYPE_ASSET_LIBRARY,
@@ -250,7 +250,7 @@ public abstract class Base${schemaName}ResourceTestCase {
 				});
 			irrelevantDepotEntryGroup = irrelevantDepotEntry.getGroup();
 			testDepotEntry = DepotEntryLocalServiceUtil.addDepotEntry(
-				Collections.singletonMap(LocaleUtil.getDefault(), RandomTestUtil.randomString()), null,
+				TestPropsValues.getUserId(), Collections.singletonMap(LocaleUtil.getDefault(), RandomTestUtil.randomString()), null,
 
 				<#if freeMarkerTool.isVersionCompatible(configYAML, 11)>
 					DepotConstants.TYPE_ASSET_LIBRARY,
