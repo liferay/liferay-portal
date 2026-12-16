@@ -1,6 +1,6 @@
 # Screen Navigation Entry Key
 
-Flags a `getEntryKey()` override that the branch adds to a screen navigation entry when the override only returns `getCategoryKey()`. `ScreenNavigationEntry.getEntryKey()` is a default method that returns `getCategoryKey()`, so such an override repeats the default and is removed. An override that returns any other key, including a different constant, stays.
+Flags a `getEntryKey()` override that the branch adds to a screen navigation entry when the override only returns `getCategoryKey()`. `ScreenNavigationEntry.getEntryKey()` is a default method that returns `getCategoryKey()`, so such an override repeats the default and should be removed. An override that returns any other key, including a different constant, stays.
 
 ## Source Formatter Candidate
 
@@ -98,7 +98,7 @@ Otherwise, judge each line. A line is a finding when the method belongs to a top
 When any line is a finding, the validation fails. Report the message below to the developer with one row for each finding, giving the path and the line as the finding prints them, and return it as the failure note.
 
 ```markdown
-**A screen navigation entry overrides `getEntryKey()` only to return its category key.** `ScreenNavigationEntry.getEntryKey()` already returns `getCategoryKey()` by default, so remove the override.
+**A screen navigation entry overrides `getEntryKey()` only to return its category key.** `ScreenNavigationEntry.getEntryKey()` already returns `getCategoryKey()` by default, so remove the override. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line |
 | --- | --- |
@@ -107,4 +107,4 @@ When any line is a finding, the validation fails. Report the message below to th
 
 ## Time Estimate
 
-~5-15 sec (static, no build).
+~5-15 sec for the command (static, no build), plus reading each line it prints.
