@@ -12,18 +12,22 @@ import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.permission.ModelPermissions;
+import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
 import com.liferay.portal.kernel.servlet.taglib.ui.ImageSelector;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -145,50 +149,20 @@ public class BlogsEntryImageSelectorHelperTest {
 	}
 
 	@Test
-	@TestInfo("LPD-116075")
-	public void testGetImageSelectorWithDLImageFileEntryWithoutViewPermission()
+	@TestInfo({"LPD-116075", "LPD-121514"})
+	public void testGetImageSelectorWithDLImageFileEntryWithoutPermission()
 		throws Exception {
 
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
-
-		serviceContext.setAddGroupPermissions(false);
-		serviceContext.setAddGuestPermissions(false);
-
-		FileEntry fileEntry = DLAppLocalServiceUtil.addFileEntry(
-			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, _IMAGE_TITLE,
-			MimeTypesUtil.getContentType(_IMAGE_TITLE),
-			FileUtil.getBytes(getInputStream()), null, null, null,
-			serviceContext);
-
-		Object blogsEntryImageSelectorHelper = _constructor.newInstance(
-			0, fileEntry.getFileEntryId(), 0, _IMAGE_CROP_REGION,
-			StringPool.BLANK, StringPool.BLANK);
-
-		User user = UserTestUtil.addUser();
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				user, PermissionCheckerFactoryUtil.create(user))) {
-
-			InvocationTargetException invocationTargetException =
-				Assert.assertThrows(
-					InvocationTargetException.class,
-					() -> _getImageSelectorMethod.invoke(
-						blogsEntryImageSelectorHelper));
-
-			PrincipalException.MustHavePermission mustHavePermission =
-				(PrincipalException.MustHavePermission)
-					invocationTargetException.getCause();
-
-			Assert.assertArrayEquals(
-				new String[] {ActionKeys.VIEW}, mustHavePermission.actionId);
-			Assert.assertEquals(
-				fileEntry.getFileEntryId(), mustHavePermission.resourceId);
-			Assert.assertEquals(
-				DLFileEntry.class.getName(), mustHavePermission.resourceName);
-			Assert.assertEquals(user.getUserId(), mustHavePermission.userId);
-		}
+		_testGetImageSelectorWithDLImageFileEntryWithoutPermission(
+			ActionKeys.DOWNLOAD,
+			ModelPermissionsFactory.create(
+				new String[] {ActionKeys.VIEW}, new String[0],
+				DLFileEntry.class.getName()),
+			FileEntry.class.getName(),
+			UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+		_testGetImageSelectorWithDLImageFileEntryWithoutPermission(
+			ActionKeys.VIEW, null, DLFileEntry.class.getName(),
+			UserTestUtil.addUser());
 	}
 
 	@Test
@@ -292,6 +266,51 @@ public class BlogsEntryImageSelectorHelperTest {
 
 		return classLoader.getResourceAsStream(
 			"com/liferay/blogs/dependencies/test.jpg");
+	}
+
+	private void _testGetImageSelectorWithDLImageFileEntryWithoutPermission(
+			String actionId, ModelPermissions modelPermissions,
+			String resourceName, User user)
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		serviceContext.setAddGroupPermissions(false);
+		serviceContext.setAddGuestPermissions(false);
+		serviceContext.setModelPermissions(modelPermissions);
+
+		FileEntry fileEntry = DLAppLocalServiceUtil.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			FileUtil.getBytes(getInputStream()), null, null, null,
+			serviceContext);
+
+		Object blogsEntryImageSelectorHelper = _constructor.newInstance(
+			0, fileEntry.getFileEntryId(), 0, _IMAGE_CROP_REGION,
+			StringPool.BLANK, StringPool.BLANK);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			InvocationTargetException invocationTargetException =
+				Assert.assertThrows(
+					InvocationTargetException.class,
+					() -> _getImageSelectorMethod.invoke(
+						blogsEntryImageSelectorHelper));
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				(PrincipalException.MustHavePermission)
+					invocationTargetException.getCause();
+
+			Assert.assertArrayEquals(
+				new String[] {actionId}, mustHavePermission.actionId);
+			Assert.assertEquals(
+				fileEntry.getFileEntryId(), mustHavePermission.resourceId);
+			Assert.assertEquals(resourceName, mustHavePermission.resourceName);
+			Assert.assertEquals(user.getUserId(), mustHavePermission.userId);
+		}
 	}
 
 	private static final String _IMAGE_CROP_REGION =
