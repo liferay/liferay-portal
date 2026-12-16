@@ -25,6 +25,7 @@ interface PredefinedValueTableProps {
 	currentObjectDefinitionFields: ObjectField[];
 	disableRequiredChecked?: boolean;
 	errors: {[key: string]: string};
+	fixedInputs?: boolean;
 	objectFieldsMap: Map<string, ObjectField>;
 	predefinedValues?: PredefinedValue[];
 	setValues: (params: Partial<ObjectAction>) => void;
@@ -45,6 +46,7 @@ export default function PredefinedValuesTable({
 	currentObjectDefinitionFields,
 	disableRequiredChecked,
 	errors,
+	fixedInputs,
 	objectFieldsMap,
 	setValues,
 	title,
@@ -132,7 +134,9 @@ export default function PredefinedValuesTable({
 								labels: label,
 							})}
 
-							{objectFieldsMap.get(name)?.required === true && (
+							{(fixedInputs ||
+								objectFieldsMap.get(name)?.required ===
+									true) && (
 								<span className="lfr-object-web__predefined-values-table-reference-mark">
 									<ClayIcon symbol="asterisk" />
 								</span>
@@ -205,6 +209,7 @@ export default function PredefinedValuesTable({
 													});
 												},
 												required:
+													fixedInputs ||
 													objectFieldsMap.get(name)
 														?.required,
 												source: value,
@@ -232,6 +237,7 @@ export default function PredefinedValuesTable({
 	}, [
 		creationLanguageId,
 		errors,
+		fixedInputs,
 		objectFieldsMap,
 		predefinedValues,
 		setValues,
@@ -400,23 +406,24 @@ export default function PredefinedValuesTable({
 					) : (
 						<FrontendDataSet
 							creationMenu={{
-								primaryItems: !values.system
-									? [
-											{
-												href: 'handleAddObjectFields',
-												id: 'handleAddObjectFields',
-												label: Liferay.Language.get(
-													'add-fields'
-												),
-												target: 'event',
-											},
-										]
-									: [],
+								primaryItems:
+									!fixedInputs && !values.system
+										? [
+												{
+													href: 'handleAddObjectFields',
+													id: 'handleAddObjectFields',
+													label: Liferay.Language.get(
+														'add-fields'
+													),
+													target: 'event',
+												},
+											]
+										: [],
 							}}
 							id="PredefinedValuesTable"
 							items={items}
 							itemsActions={
-								!values.system
+								!fixedInputs && !values.system
 									? [
 											{
 												href: 'deletePredefinedValueObjectField',
@@ -434,7 +441,7 @@ export default function PredefinedValuesTable({
 								onActionDropdownItemClick
 							}
 							selectedItemsKey="name"
-							showManagementBar={true}
+							showManagementBar={!fixedInputs}
 							showPagination={false}
 							showSearch={false}
 							views={[
@@ -446,16 +453,25 @@ export default function PredefinedValuesTable({
 										fields: [
 											{
 												fieldName: 'label',
-												label: Liferay.Language.get(
-													'field'
-												),
+												label: fixedInputs
+													? Liferay.Language.get(
+															'input'
+														)
+													: Liferay.Language.get(
+															'field'
+														),
 											},
-											{
-												fieldName: 'inputAsValue',
-												label: Liferay.Language.get(
-													'input-method'
-												),
-											},
+											...(fixedInputs
+												? []
+												: [
+														{
+															fieldName:
+																'inputAsValue',
+															label: Liferay.Language.get(
+																'input-method'
+															),
+														},
+													]),
 											{
 												fieldName: 'newValue',
 												label: Liferay.Language.get(

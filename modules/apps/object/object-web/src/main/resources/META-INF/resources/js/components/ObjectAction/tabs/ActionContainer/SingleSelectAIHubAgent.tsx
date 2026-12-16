@@ -8,8 +8,8 @@ import ClayLabel from '@clayui/label';
 import {SingleSelect} from '@liferay/object-js-components-web';
 import React, {useMemo} from 'react';
 
-import {defaultLanguageId} from '../../../../utils/constants';
 import {ActionError} from '../../ObjectActionContainer';
+import {getAIHubAgentPredefinedValues} from './getAIHubAgentPredefinedValues';
 
 interface SingleSelectAIHubAgentProps {
 	aiHubAgentDefinitions: AIHubAgentDefinition[];
@@ -70,15 +70,8 @@ export function SingleSelectAIHubAgent({
 						...values.parameters,
 						agentDefinitionExternalReferenceCode:
 							aiHubAgentDefinition.externalReferenceCode,
-						predefinedValues: (
-							aiHubAgentDefinition.inputVariables ?? []
-						).map(({name}) => ({
-							businessType: 'Text',
-							inputAsValue: false,
-							label: {[defaultLanguageId]: name},
-							name,
-							value: '',
-						})),
+						predefinedValues:
+							getAIHubAgentPredefinedValues(aiHubAgentDefinition),
 					},
 				});
 			}}

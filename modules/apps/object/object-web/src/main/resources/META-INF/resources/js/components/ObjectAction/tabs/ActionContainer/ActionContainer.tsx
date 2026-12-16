@@ -14,6 +14,7 @@ import {
 } from '@liferay/object-js-components-web';
 import React, {useCallback, useEffect, useState} from 'react';
 
+import {AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY} from '../../../../utils/constants';
 import {ActionError} from '../../ObjectActionContainer';
 import PredefinedValuesTable from '../../PredefinedValuesTable';
 import {
@@ -22,6 +23,7 @@ import {
 } from '../../fetchUtil';
 import {WarningStates} from '../ActionBuilder';
 import {ThenContainer} from './ThenContainer';
+import {getAIHubAgentPredefinedValues} from './getAIHubAgentPredefinedValues';
 interface ActionContainerProps {
 	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	companyAdmin: boolean;
@@ -71,6 +73,12 @@ export function ActionContainer({
 
 	const [creationLanguageId, setCreationLanguageId] =
 		useState<Liferay.Language.Locale>();
+
+	const aiHubAgentDefinition = aiHubAgentDefinitions.find(
+		({externalReferenceCode}) =>
+			externalReferenceCode ===
+			values.parameters?.agentDefinitionExternalReferenceCode
+	);
 
 	const isValidField = (
 		{businessType, name, objectFieldSettings, system}: ObjectField,
@@ -235,6 +243,39 @@ export function ActionContainer({
 		makeFetch();
 	}, [objectDefinitionExternalReferenceCode]);
 
+	// Display one row per current input of the selected AI Hub agent when an
+	// action is edited after the agent's inputs changed.
+
+	useEffect(() => {
+		if (!aiHubAgentDefinition) {
+			return;
+		}
+
+		const predefinedValues = values.parameters?.predefinedValues ?? [];
+
+		const aiHubAgentPredefinedValues = getAIHubAgentPredefinedValues(
+			aiHubAgentDefinition,
+			predefinedValues
+		);
+
+		if (
+			aiHubAgentPredefinedValues.length === predefinedValues.length &&
+			aiHubAgentPredefinedValues.every(
+				(predefinedValue, index) =>
+					predefinedValue === predefinedValues[index]
+			)
+		) {
+			return;
+		}
+
+		setValues({
+			parameters: {
+				...values.parameters,
+				predefinedValues: aiHubAgentPredefinedValues,
+			},
+		});
+	}, [aiHubAgentDefinition, setValues, values.parameters]);
+
 	return (
 		<Card title={Liferay.Language.get('action')}>
 			<ThenContainer
@@ -263,6 +304,30 @@ export function ActionContainer({
 				}
 				values={values}
 			/>
+
+			{values.objectActionExecutorKey ===
+				AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY &&
+				values.parameters?.agentDefinitionExternalReferenceCode && (
+					<PredefinedValuesTable
+						creationLanguageId={
+							creationLanguageId as Liferay.Language.Locale
+						}
+						currentObjectDefinitionFields={
+							currentObjectDefinitionFields
+						}
+						errors={
+							errors.predefinedValues as {
+								[key: string]: string;
+							}
+						}
+						fixedInputs
+						objectFieldsMap={objectFieldsMap}
+						setValues={setValues}
+						title={Liferay.Language.get('inputs')}
+						validateExpressionURL={validateExpressionURL}
+						values={values}
+					/>
+				)}
 
 			{(values.objectActionExecutorKey === 'add-object-entry' ||
 				values.objectActionExecutorKey === 'update-object-entry') &&
