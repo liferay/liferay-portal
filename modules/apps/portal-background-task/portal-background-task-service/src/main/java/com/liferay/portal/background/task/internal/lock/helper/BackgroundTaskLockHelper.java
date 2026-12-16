@@ -31,46 +31,35 @@ public class BackgroundTaskLockHelper {
 			_backgroundTaskExecutorRegistry.getBackgroundTaskExecutor(
 				backgroundTask.getTaskExecutorClassName());
 
-		String lockKey = StringPool.BLANK;
+		int isolationLevel = backgroundTaskExecutor.getIsolationLevel();
 
-		if (backgroundTaskExecutor.getIsolationLevel() ==
-				BackgroundTaskConstants.ISOLATION_LEVEL_CLASS) {
-
-			lockKey = backgroundTask.getTaskExecutorClassName();
-		}
-		else if (backgroundTaskExecutor.getIsolationLevel() ==
-					BackgroundTaskConstants.ISOLATION_LEVEL_COMPANY) {
-
-			lockKey =
-				backgroundTask.getTaskExecutorClassName() + StringPool.POUND +
-					backgroundTask.getCompanyId();
-		}
-		else if (backgroundTaskExecutor.getIsolationLevel() ==
-					BackgroundTaskConstants.ISOLATION_LEVEL_CUSTOM) {
-
-			lockKey = backgroundTaskExecutor.generateLockKey(backgroundTask);
-		}
-		else if (backgroundTaskExecutor.getIsolationLevel() ==
-					BackgroundTaskConstants.ISOLATION_LEVEL_GROUP) {
-
-			lockKey =
-				backgroundTask.getTaskExecutorClassName() + StringPool.POUND +
-					backgroundTask.getGroupId();
-		}
-		else if (backgroundTaskExecutor.getIsolationLevel() ==
-					BackgroundTaskConstants.ISOLATION_LEVEL_TASK_NAME) {
-
-			lockKey =
-				backgroundTask.getTaskExecutorClassName() + StringPool.POUND +
-					backgroundTask.getName();
-		}
-		else {
-			lockKey =
-				backgroundTask.getTaskExecutorClassName() + StringPool.POUND +
-					backgroundTaskExecutor.getIsolationLevel();
+		if (isolationLevel == BackgroundTaskConstants.ISOLATION_LEVEL_CLASS) {
+			return backgroundTask.getTaskExecutorClassName();
 		}
 
-		return lockKey;
+		if (isolationLevel == BackgroundTaskConstants.ISOLATION_LEVEL_COMPANY) {
+			return backgroundTask.getTaskExecutorClassName() +
+				StringPool.POUND + backgroundTask.getCompanyId();
+		}
+
+		if (isolationLevel == BackgroundTaskConstants.ISOLATION_LEVEL_CUSTOM) {
+			return backgroundTaskExecutor.generateLockKey(backgroundTask);
+		}
+
+		if (isolationLevel == BackgroundTaskConstants.ISOLATION_LEVEL_GROUP) {
+			return backgroundTask.getTaskExecutorClassName() +
+				StringPool.POUND + backgroundTask.getGroupId();
+		}
+
+		if (isolationLevel ==
+				BackgroundTaskConstants.ISOLATION_LEVEL_TASK_NAME) {
+
+			return backgroundTask.getTaskExecutorClassName() +
+				StringPool.POUND + backgroundTask.getName();
+		}
+
+		return backgroundTask.getTaskExecutorClassName() + StringPool.POUND +
+			isolationLevel;
 	}
 
 	public boolean isLockedBackgroundTask(BackgroundTask backgroundTask) {
