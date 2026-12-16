@@ -845,6 +845,23 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
 	}
 
+	private Layout _addLayout(Layout stagingLayout) throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				testGroup.getGroupId(), TestPropsValues.getUserId());
+
+		serviceContext.setUuid(stagingLayout.getUuid());
+
+		return _layoutLocalService.addLayout(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			testGroup.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, 0, 0,
+			stagingLayout.getNameMap(), Collections.emptyMap(),
+			Collections.emptyMap(), Collections.emptyMap(),
+			Collections.emptyMap(), LayoutConstants.TYPE_PORTLET, null, false,
+			false, stagingLayout.getFriendlyURLMap(), null, serviceContext);
+	}
+
 	private Layout _addLayout(
 			String type, String typeSettings, ServiceContext serviceContext)
 		throws Exception {
@@ -6363,20 +6380,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		Layout stagingLayout = LayoutTestUtil.addTypePortletLayout(
 			irrelevantGroup);
 
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				testGroup.getGroupId(), TestPropsValues.getUserId());
-
-		serviceContext.setUuid(stagingLayout.getUuid());
-
-		Layout liveLayout = _layoutLocalService.addLayout(
-			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
-			testGroup.getGroupId(), false,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, 0, 0,
-			stagingLayout.getNameMap(), Collections.emptyMap(),
-			Collections.emptyMap(), Collections.emptyMap(),
-			Collections.emptyMap(), LayoutConstants.TYPE_PORTLET, null, false,
-			false, stagingLayout.getFriendlyURLMap(), null, serviceContext);
+		Layout liveLayout = _addLayout(stagingLayout);
 
 		SitePage sitePage = sitePageResource.getSiteSitePage(
 			irrelevantGroup.getExternalReferenceCode(),
@@ -6408,21 +6412,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		Layout stagingParentLayout = LayoutTestUtil.addTypePortletLayout(
 			irrelevantGroup);
 
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				testGroup.getGroupId(), TestPropsValues.getUserId());
-
-		serviceContext.setUuid(stagingParentLayout.getUuid());
-
-		Layout liveParentLayout = _layoutLocalService.addLayout(
-			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
-			testGroup.getGroupId(), false,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, 0, 0,
-			stagingParentLayout.getNameMap(), Collections.emptyMap(),
-			Collections.emptyMap(), Collections.emptyMap(),
-			Collections.emptyMap(), LayoutConstants.TYPE_PORTLET, null, false,
-			false, stagingParentLayout.getFriendlyURLMap(), null,
-			serviceContext);
+		Layout liveParentLayout = _addLayout(stagingParentLayout);
 
 		Layout stagingChildLayout = LayoutTestUtil.addTypePortletLayout(
 			irrelevantGroup, stagingParentLayout.getPlid());
