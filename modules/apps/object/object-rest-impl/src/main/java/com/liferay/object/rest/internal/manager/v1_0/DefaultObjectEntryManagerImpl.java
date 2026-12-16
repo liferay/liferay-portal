@@ -153,6 +153,7 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.util.UniqueUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -2503,7 +2504,9 @@ public class DefaultObjectEntryManagerImpl
 			return StringPool.BLANK;
 		}
 
-		return DateUtil.getDate(date, "yyyy-MM-dd HH:mm", LocaleUtil.US);
+		return DateUtil.getDate(
+			date, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", LocaleUtil.US,
+			TimeZoneUtil.GMT);
 	}
 
 	private int _getEndPosition(Pagination pagination) {
