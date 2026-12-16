@@ -58,6 +58,8 @@ public class CookiesConstants {
 	public static final String NAME_REMEMBER_ME_TOKEN_VALUE =
 		"REMEMBER_ME_TOKEN_VALUE";
 
+	public static final String NAME_SIGNED_IN = "SIGNED_IN";
+
 	public static final String NAME_USER_CONSENT_CONFIGURED =
 		"USER_CONSENT_CONFIGURED";
 
