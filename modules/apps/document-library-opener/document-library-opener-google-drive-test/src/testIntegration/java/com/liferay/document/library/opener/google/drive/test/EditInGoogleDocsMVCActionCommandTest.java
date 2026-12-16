@@ -114,8 +114,7 @@ public class EditInGoogleDocsMVCActionCommandTest {
 
 	@Test
 	public void testProcessAction() throws Exception {
-		Assert.assertFalse(
-			_testProcessAction(DLPortletKeys.DOCUMENT_LIBRARY));
+		Assert.assertFalse(_testProcessAction(DLPortletKeys.DOCUMENT_LIBRARY));
 		Assert.assertFalse(
 			_testProcessAction(DLPortletKeys.DOCUMENT_LIBRARY_ADMIN));
 	}
@@ -203,24 +202,6 @@ public class EditInGoogleDocsMVCActionCommandTest {
 		return PropsUtil.get("google.drive.integration.client.refresh.token.1");
 	}
 
-	private boolean _testProcessAction(String portletId)
-		throws Exception {
-
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
-		mockHttpServletRequest.setParameter(
-			PortalUtil.getPortletNamespace(portletId) +
-				ActionRequest.ACTION_NAME,
-			"/document_library/edit_in_google_docs");
-
-		Portlet portlet = _portletLocalService.getPortletById(
-			_company.getCompanyId(), portletId);
-
-		return AuthTokenWhitelistUtil.isPortletCSRFWhitelisted(
-			mockHttpServletRequest, portlet);
-	}
-
 	private <E extends Exception> void _test(
 			long companyId, long userId, UnsafeRunnable<E> unsafeRunnable)
 		throws Exception {
@@ -262,6 +243,22 @@ public class EditInGoogleDocsMVCActionCommandTest {
 
 			unsafeRunnable.run();
 		}
+	}
+
+	private boolean _testProcessAction(String portletId) throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			PortalUtil.getPortletNamespace(portletId) +
+				ActionRequest.ACTION_NAME,
+			"/document_library/edit_in_google_docs");
+
+		Portlet portlet = _portletLocalService.getPortletById(
+			_company.getCompanyId(), portletId);
+
+		return AuthTokenWhitelistUtil.isPortletCSRFWhitelisted(
+			mockHttpServletRequest, portlet);
 	}
 
 	private static Company _company;
