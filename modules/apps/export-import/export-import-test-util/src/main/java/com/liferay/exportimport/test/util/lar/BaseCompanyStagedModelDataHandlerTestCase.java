@@ -72,29 +72,25 @@ public abstract class BaseCompanyStagedModelDataHandlerTestCase
 		// Site group
 
 		try (SafeCloseable safeCloseable = initImportWithSafeCloseable(
-				stagingGroup, liveGroup)) {
+				stagingGroup, liveGroup);
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.exportimport.internal.lifecycle." +
+					"LoggerExportImportLifecycleListener",
+				LoggerTestUtil.ERROR)) {
 
-			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-					"com.liferay.exportimport.internal.lifecycle." +
-						"LoggerExportImportLifecycleListener",
-					LoggerTestUtil.ERROR)) {
+			AssertUtils.assertFailure(
+				PortletDataException.class,
+				"Unable to import a company scoped element into a site group",
+				() -> StagedModelDataHandlerUtil.importStagedModel(
+					portletDataContext, readExportedStagedModel(stagedModel)));
 
-				AssertUtils.assertFailure(
-					PortletDataException.class,
+			for (LogEntry logEntry : logCapture.getLogEntries()) {
+				Throwable throwable = logEntry.getThrowable();
+
+				Assert.assertEquals(
 					"Unable to import a company scoped element into a site " +
 						"group",
-					() -> StagedModelDataHandlerUtil.importStagedModel(
-						portletDataContext,
-						readExportedStagedModel(stagedModel)));
-
-				for (LogEntry logEntry : logCapture.getLogEntries()) {
-					Throwable throwable = logEntry.getThrowable();
-
-					Assert.assertEquals(
-						"Unable to import a company scoped element into a " +
-							"site group",
-						throwable.getMessage());
-				}
+					throwable.getMessage());
 			}
 		}
 	}
