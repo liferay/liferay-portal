@@ -169,6 +169,7 @@ public class CoalescedPipeTest {
 		Assert.assertEquals(2, coalescedPipe.pendingCount());
 		Assert.assertEquals(2, coalescedPipe.coalescedCount());
 
+		_testPutWithDifferentCompanyIds();
 		_testPutWithTimeToLive();
 	}
 
@@ -210,6 +211,36 @@ public class CoalescedPipeTest {
 		portalCacheClusterEvent.setTimeToLive(timeToLive);
 
 		return portalCacheClusterEvent;
+	}
+
+	private PortalCacheClusterEvent _createPortalCacheClusterEvent(
+		long companyId) {
+
+		PortalCacheClusterEvent portalCacheClusterEvent =
+			new PortalCacheClusterEvent(
+				_PORTAL_CACHE_MANAGER_NAME, _PORTAL_CACHE_NAME, null,
+				PortalCacheClusterEventType.REMOVE_ALL);
+
+		portalCacheClusterEvent.setCompanyId(companyId);
+
+		return portalCacheClusterEvent;
+	}
+
+	private void _testPutWithDifferentCompanyIds() throws InterruptedException {
+		CoalescedPipe<PortalCacheClusterEvent> coalescedPipe =
+			new CoalescedPipe<>(
+				new PortalCacheClusterEventCoalesceComparator());
+
+		coalescedPipe.put(_createPortalCacheClusterEvent(1));
+		coalescedPipe.put(_createPortalCacheClusterEvent(2));
+
+		Assert.assertEquals(2, coalescedPipe.pendingCount());
+		Assert.assertEquals(0, coalescedPipe.coalescedCount());
+
+		coalescedPipe.put(_createPortalCacheClusterEvent(1));
+
+		Assert.assertEquals(2, coalescedPipe.pendingCount());
+		Assert.assertEquals(1, coalescedPipe.coalescedCount());
 	}
 
 	private void _testPutWithTimeToLive() throws InterruptedException {
