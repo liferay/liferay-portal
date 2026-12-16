@@ -5,6 +5,7 @@
 
 package com.liferay.object.rest.internal.vulcan.extension.v1_0;
 
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.field.business.type.ObjectFieldBusinessType;
@@ -20,8 +21,13 @@ import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -241,10 +247,14 @@ public class ObjectEntryExtensionProvider extends BaseObjectExtensionProvider {
 					objectField.getName(), (Serializable)value);
 			}
 
+			long primaryKey = getPrimaryKey(entity, objectDefinition);
+
+			_checkAttachmentPermissions(
+				extendedProperties, objectDefinition, primaryKey);
+
 			_objectEntryLocalService.
 				addOrUpdateExtensionDynamicObjectDefinitionTableValues(
-					userId, objectDefinition,
-					getPrimaryKey(entity, objectDefinition), extendedProperties,
+					userId, objectDefinition, primaryKey, extendedProperties,
 					new ServiceContext() {
 						{
 							setCompanyId(companyId);
@@ -259,8 +269,87 @@ public class ObjectEntryExtensionProvider extends BaseObjectExtensionProvider {
 		}
 	}
 
+	private void _checkAttachmentPermission(
+			Serializable existingValue, Serializable value)
+		throws Exception {
+
+		long fileEntryId = GetterUtil.getLong(value);
+
+		if ((fileEntryId <= 0) ||
+			(fileEntryId == GetterUtil.getLong(existingValue))) {
+
+			return;
+		}
+
+		FileEntry fileEntry = _dlAppService.fetchFileEntry(fileEntryId);
+
+		if (fileEntry != null) {
+			_fileEntryModelResourcePermission.check(
+				PermissionThreadLocal.getPermissionChecker(), fileEntry,
+				ActionKeys.DOWNLOAD);
+		}
+	}
+
+	private void _checkAttachmentPermissions(
+			Map<String, Serializable> extendedProperties,
+			ObjectDefinition objectDefinition, long primaryKey)
+		throws Exception {
+
+		List<ObjectField> objectFields =
+			_objectFieldLocalService.getObjectFieldsByBusinessType(
+				objectDefinition.getObjectDefinitionId(),
+				ObjectFieldConstants.BUSINESS_TYPE_ATTACHMENT);
+
+		if (objectFields.isEmpty()) {
+			return;
+		}
+
+		Map<String, Serializable> existingExtendedProperties =
+			_objectEntryLocalService.
+				getExtensionDynamicObjectDefinitionTableValues(
+					objectDefinition, primaryKey);
+
+		for (ObjectField objectField : objectFields) {
+			_checkAttachmentPermission(
+				existingExtendedProperties.get(objectField.getName()),
+				extendedProperties.get(objectField.getName()));
+
+			if (!objectField.isLocalized() ||
+				!(extendedProperties.get(
+					objectField.getI18nObjectFieldName()) instanceof
+						Map<?, ?> localizedValues)) {
+
+				continue;
+			}
+
+			Map<?, ?> existingLocalizedValues = Collections.emptyMap();
+
+			if (existingExtendedProperties.get(
+					objectField.getI18nObjectFieldName()) instanceof
+						Map<?, ?> map) {
+
+				existingLocalizedValues = map;
+			}
+
+			for (Map.Entry<?, ?> entry : localizedValues.entrySet()) {
+				_checkAttachmentPermission(
+					(Serializable)existingLocalizedValues.get(entry.getKey()),
+					(Serializable)entry.getValue());
+			}
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		ObjectEntryExtensionProvider.class);
+
+	@Reference
+	private DLAppService _dlAppService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
