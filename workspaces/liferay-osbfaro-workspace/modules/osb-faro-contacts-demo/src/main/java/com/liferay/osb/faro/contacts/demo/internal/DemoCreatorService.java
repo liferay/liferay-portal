@@ -33,6 +33,7 @@ import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.engine.client.model.credentials.OAuth1Credentials;
 import com.liferay.osb.faro.engine.client.model.credentials.OAuth2Credentials;
 import com.liferay.osb.faro.engine.client.model.credentials.TokenCredentials;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroChannel;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.provisioning.client.ProvisioningClient;
@@ -188,6 +189,8 @@ public abstract class DemoCreatorService {
 			_objectMapper.writeValueAsString(faroSubscriptionDisplay), "UTC",
 			null);
 
+		workspaceSiteHelper.initialize(faroProject);
+
 		faroProject.setWeDeployKey(FaroPropsValues.FARO_DEFAULT_WE_DEPLOY_KEY);
 
 		String weDeployKey =
@@ -316,6 +319,9 @@ public abstract class DemoCreatorService {
 
 	@Reference
 	protected UserLocalService userLocalService;
+
+	@Reference
+	protected WorkspaceSiteHelper workspaceSiteHelper;
 
 	private static final String[][] _USER_INFO = {
 		{"bryan.cheung", RoleConstants.SITE_OWNER},
