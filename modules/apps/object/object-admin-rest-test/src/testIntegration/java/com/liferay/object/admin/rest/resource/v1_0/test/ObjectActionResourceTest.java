@@ -11,16 +11,14 @@ import com.liferay.object.admin.rest.resource.v1_0.test.util.ObjectDefinitionTes
 import com.liferay.object.constants.ObjectActionExecutorConstants;
 import com.liferay.object.constants.ObjectActionTriggerConstants;
 import com.liferay.object.model.ObjectDefinition;
-import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
-import com.liferay.portal.test.rule.Inject;
 
 import java.util.Collections;
 import java.util.Map;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -40,17 +38,6 @@ public class ObjectActionResourceTest extends BaseObjectActionResourceTestCase {
 
 		_objectDefinition =
 			ObjectDefinitionTestUtil.addCustomObjectDefinition();
-	}
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		if (_objectDefinition != null) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				_objectDefinition.getObjectDefinitionId());
-		}
 	}
 
 	@Ignore
@@ -260,9 +247,7 @@ public class ObjectActionResourceTest extends BaseObjectActionResourceTestCase {
 			expectedDescriptionMap, objectAction.getDescription());
 	}
 
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;
-
-	@Inject
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 }

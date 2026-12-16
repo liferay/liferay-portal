@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.Inject;
@@ -22,7 +23,6 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -40,14 +40,6 @@ public class OAuthClientASLocalMetadataLocalServiceTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
-
-	@After
-	public void tearDown() throws Exception {
-		if (_oAuthClientASLocalMetadata != null) {
-			_oAuthClientASLocalMetadataLocalService.
-				deleteOAuthClientASLocalMetadata(_oAuthClientASLocalMetadata);
-		}
-	}
 
 	@Test
 	public void testAddOAuthClientASLocalMetadata() throws Exception {
@@ -219,6 +211,7 @@ public class OAuthClientASLocalMetadataLocalServiceTest {
 	@Inject
 	private CounterLocalService _counterLocalService;
 
+	@DeleteAfterTestRun
 	private OAuthClientASLocalMetadata _oAuthClientASLocalMetadata;
 
 	@Inject

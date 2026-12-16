@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -71,10 +72,6 @@ public class AnalyticsSettingsManagerTest {
 	public void tearDown() throws Exception {
 		_analyticsSettingsManager.deleteCompanyConfiguration(
 			TestPropsValues.getCompanyId());
-		_groupLocalService.deleteGroup(_commerceChannelGroup1);
-		_groupLocalService.deleteGroup(_commerceChannelGroup2);
-		_groupLocalService.deleteGroup(_siteGroup1);
-		_groupLocalService.deleteGroup(_siteGroup2);
 	}
 
 	@Test
@@ -418,13 +415,19 @@ public class AnalyticsSettingsManagerTest {
 	@Inject
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
+	@DeleteAfterTestRun
 	private Group _commerceChannelGroup1;
+
+	@DeleteAfterTestRun
 	private Group _commerceChannelGroup2;
 
 	@Inject
 	private GroupLocalService _groupLocalService;
 
+	@DeleteAfterTestRun
 	private Group _siteGroup1;
+
+	@DeleteAfterTestRun
 	private Group _siteGroup2;
 
 }

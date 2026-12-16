@@ -12,6 +12,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -33,7 +34,6 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -50,13 +50,6 @@ public class AuditEventLocalServiceTest {
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
-
-	@After
-	public void tearDown() throws Exception {
-		for (AuditEvent auditEvent : _auditEvents) {
-			_auditEventLocalService.deleteAuditEvent(auditEvent);
-		}
-	}
 
 	@Test
 	public void testAddAuditEvent() throws Exception {
@@ -397,6 +390,7 @@ public class AuditEventLocalServiceTest {
 	@Inject
 	private AuditEventLocalService _auditEventLocalService;
 
+	@DeleteAfterTestRun
 	private final List<AuditEvent> _auditEvents = new ArrayList<>();
 
 }

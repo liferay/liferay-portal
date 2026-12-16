@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -29,7 +30,6 @@ import java.net.URLEncoder;
 
 import java.nio.charset.StandardCharsets;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -48,13 +48,6 @@ public class CookiesConsentCheckerResolverImplTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
-
-	@After
-	public void tearDown() throws Exception {
-		if (_group != null) {
-			GroupTestUtil.deleteGroup(_group);
-		}
-	}
 
 	@Test
 	public void testGetCookiesConsentChecker() throws Exception {
@@ -156,6 +149,7 @@ public class CookiesConsentCheckerResolverImplTest {
 	@Inject
 	private CookiesConsentCheckerResolver _cookiesConsentCheckerResolver;
 
+	@DeleteAfterTestRun
 	private Group _group;
 
 }

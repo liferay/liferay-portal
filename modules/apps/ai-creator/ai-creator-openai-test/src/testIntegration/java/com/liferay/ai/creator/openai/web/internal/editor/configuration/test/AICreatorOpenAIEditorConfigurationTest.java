@@ -20,8 +20,8 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -84,8 +84,6 @@ public class AICreatorOpenAIEditorConfigurationTest {
 				_originalAPIKey, _group.getCompanyId(), _originalChatGPTEnabled,
 				_originalOpenAIImageGenerationEnabled, _originalImageModel,
 				_originalImageSizes);
-
-		_groupLocalService.deleteGroup(_group);
 	}
 
 	@Test
@@ -405,10 +403,8 @@ public class AICreatorOpenAIEditorConfigurationTest {
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
+	@DeleteAfterTestRun
 	private Group _group;
-
-	@Inject
-	private GroupLocalService _groupLocalService;
 
 	private String _originalAPIKey;
 	private boolean _originalChatGPTEnabled;

@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -80,13 +81,6 @@ public class ClientExtensionEntryModelListenerTest {
 	@After
 	public void tearDown() throws Exception {
 		_serviceRegistration.unregister();
-
-		for (ClientExtensionEntry clientExtensionEntry :
-				_clientExtensionEntries) {
-
-			_clientExtensionEntryLocalService.deleteClientExtensionEntry(
-				clientExtensionEntry.getClientExtensionEntryId());
-		}
 	}
 
 	@Test
@@ -329,6 +323,8 @@ public class ClientExtensionEntryModelListenerTest {
 
 	private final List<AuditMessage> _auditMessages =
 		new CopyOnWriteArrayList<>();
+
+	@DeleteAfterTestRun
 	private final List<ClientExtensionEntry> _clientExtensionEntries =
 		new ArrayList<>();
 

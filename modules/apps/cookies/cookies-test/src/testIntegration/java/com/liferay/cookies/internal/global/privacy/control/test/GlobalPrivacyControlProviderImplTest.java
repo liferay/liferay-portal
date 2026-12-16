@@ -13,6 +13,7 @@ import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporaryS
 import com.liferay.portal.configuration.test.util.GroupConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -20,7 +21,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -39,13 +39,6 @@ public class GlobalPrivacyControlProviderImplTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
-
-	@After
-	public void tearDown() throws Exception {
-		if (_group != null) {
-			GroupTestUtil.deleteGroup(_group);
-		}
-	}
 
 	@Test
 	public void testIsEnabled() throws Exception {
@@ -232,7 +225,9 @@ public class GlobalPrivacyControlProviderImplTest {
 	@Inject
 	private GlobalPrivacyControlProvider _globalPrivacyControlProvider;
 
+	@DeleteAfterTestRun
 	private Group _group;
+
 	private Layout _layout;
 
 }

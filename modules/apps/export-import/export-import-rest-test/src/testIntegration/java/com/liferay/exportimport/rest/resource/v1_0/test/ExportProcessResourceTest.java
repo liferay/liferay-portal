@@ -100,7 +100,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -134,14 +133,6 @@ public class ExportProcessResourceTest
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
-	}
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		_userLocalService.deleteUser(_user);
 	}
 
 	@Override
@@ -1961,6 +1952,7 @@ public class ExportProcessResourceTest
 	@Inject
 	private StagingGroupHelper _stagingGroupHelper;
 
+	@DeleteAfterTestRun
 	private User _user;
 
 	@Inject

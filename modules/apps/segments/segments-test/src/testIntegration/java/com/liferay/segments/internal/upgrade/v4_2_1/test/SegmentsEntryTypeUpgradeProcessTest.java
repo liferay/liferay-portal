@@ -35,7 +35,6 @@ import java.sql.PreparedStatement;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -65,13 +64,6 @@ public class SegmentsEntryTypeUpgradeProcessTest {
 		_segmentsEntry3 = _addSegmentsEntry(
 			SegmentsEntryConstants.SOURCE_ASAH_FARO_BACKEND,
 			SegmentsEntryConstants.TYPE_REAL_TIME);
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_segmentsEntryLocalService.deleteSegmentsEntry(_segmentsEntry1);
-		_segmentsEntryLocalService.deleteSegmentsEntry(_segmentsEntry2);
-		_segmentsEntryLocalService.deleteSegmentsEntry(_segmentsEntry3);
 	}
 
 	@Test
@@ -157,8 +149,13 @@ public class SegmentsEntryTypeUpgradeProcessTest {
 	@DeleteAfterTestRun
 	private Group _group;
 
+	@DeleteAfterTestRun
 	private SegmentsEntry _segmentsEntry1;
+
+	@DeleteAfterTestRun
 	private SegmentsEntry _segmentsEntry2;
+
+	@DeleteAfterTestRun
 	private SegmentsEntry _segmentsEntry3;
 
 	@Inject

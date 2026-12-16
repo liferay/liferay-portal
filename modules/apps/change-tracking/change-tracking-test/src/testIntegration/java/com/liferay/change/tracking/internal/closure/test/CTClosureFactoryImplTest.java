@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.model.change.tracking.CTModel;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.Inject;
@@ -69,8 +70,6 @@ public class CTClosureFactoryImplTest {
 	@After
 	public void tearDown() throws Exception {
 		CTSampleTestUtil.reset();
-
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection);
 	}
 
 	@Test
@@ -449,6 +448,7 @@ public class CTClosureFactoryImplTest {
 	@Inject
 	private CTClosureFactory _ctClosureFactory;
 
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
 
 	@Inject

@@ -16,6 +16,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -30,7 +31,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -54,22 +54,6 @@ public class ObjectRelationshipResourceTest
 			ObjectDefinitionTestUtil.addCustomObjectDefinition();
 		_objectDefinition2 =
 			ObjectDefinitionTestUtil.addCustomObjectDefinition();
-	}
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		if (_objectDefinition1 != null) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				_objectDefinition1.getObjectDefinitionId());
-		}
-
-		if (_objectDefinition2 != null) {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				_objectDefinition2.getObjectDefinitionId());
-		}
 	}
 
 	@Ignore
@@ -489,7 +473,10 @@ public class ObjectRelationshipResourceTest
 			expectedDescriptionMap, objectRelationship.getDescription());
 	}
 
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition1;
+
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition2;
 
 	@Inject

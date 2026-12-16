@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.service.TeamLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserGroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -28,7 +29,6 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -45,24 +45,6 @@ public class TeamStagedModelDataHandlerTest
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		if (_siteMemberUser != null) {
-			UserLocalServiceUtil.deleteUser(_siteMemberUser);
-		}
-
-		if (_user != null) {
-			UserLocalServiceUtil.deleteUser(_user);
-		}
-
-		if (_userGroup != null) {
-			UserGroupLocalServiceUtil.deleteUserGroup(_userGroup);
-		}
-	}
 
 	@Override
 	protected StagedModel addStagedModel(
@@ -153,8 +135,13 @@ public class TeamStagedModelDataHandlerTest
 			teamUserGroups.toString(), 1, teamUserGroups.size());
 	}
 
+	@DeleteAfterTestRun
 	private User _siteMemberUser;
+
+	@DeleteAfterTestRun
 	private User _user;
+
+	@DeleteAfterTestRun
 	private UserGroup _userGroup;
 
 }

@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.service.ImageLocalService;
 import com.liferay.portal.kernel.service.ImageService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -51,8 +52,6 @@ public class ImageServiceTest {
 	@After
 	public void tearDown() throws Exception {
 		UserTestUtil.setUser(TestPropsValues.getUser());
-
-		_imageLocalService.deleteImage(_image.getImageId());
 	}
 
 	@Test
@@ -86,6 +85,7 @@ public class ImageServiceTest {
 	@Inject
 	private CounterLocalService _counterLocalService;
 
+	@DeleteAfterTestRun
 	private Image _image;
 
 	@Inject
