@@ -5,6 +5,7 @@
 
 package com.liferay.portal.configuration.cluster.internal;
 
+import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.persistence.InMemoryOnlyConfigurationThreadLocal;
@@ -38,7 +39,7 @@ public class ConfigurationSynchronousConfigurationListener
 
 	@Override
 	public void configurationEvent(ConfigurationEvent configurationEvent) {
-		if (ConfigurationThreadLocal.isLocalUpdate() ||
+		if (_localUpdate.get() ||
 			InMemoryOnlyConfigurationThreadLocal.isInMemoryOnly()) {
 
 			return;
@@ -88,8 +89,8 @@ public class ConfigurationSynchronousConfigurationListener
 		Dictionary<String, ?> dictionary =
 			(Dictionary<String, ?>)_reloadablePersistenceManager.reload(pid);
 
-		try {
-			ConfigurationThreadLocal.setLocalUpdate(true);
+		try (SafeCloseable safeCloseable = _localUpdate.setWithSafeCloseable(
+				true)) {
 
 			Configuration[] configurations =
 				_configurationAdmin.listConfigurations(
@@ -131,14 +132,16 @@ public class ConfigurationSynchronousConfigurationListener
 				}
 			}
 		}
-		finally {
-			ConfigurationThreadLocal.setLocalUpdate(false);
-		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ConfigurationSynchronousConfigurationListener.class.getName());
 
+	private static final CentralizedThreadLocal<Boolean> _localUpdate =
+		new CentralizedThreadLocal<>(
+			ConfigurationSynchronousConfigurationListener.class +
+				"._localUpdate",
+			() -> Boolean.FALSE, false);
 	private static final MethodKey _onNotifyMethodKey = new MethodKey(
 		ConfigurationSynchronousConfigurationListener.class, "_onNotify",
 		long.class, String.class, int.class);
