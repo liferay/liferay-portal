@@ -10,6 +10,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
 import com.liferay.osb.faro.constants.FaroUserConstants;
+import com.liferay.osb.faro.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.provisioning.client.constants.ProductConstants;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
@@ -127,6 +128,8 @@ public class FaroProjectLocalServiceTest {
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
 
+		_workspaceSiteHelper.initialize(faroProject);
+
 		_assertFaviconFileEntryERC(
 			"AC_FAVICON", faroProject.getGroupId(),
 			"liferay-data-platform-editor-master");
@@ -148,6 +151,8 @@ public class FaroProjectLocalServiceTest {
 			).toString(),
 			StringPool.UTC, null);
 
+		_workspaceSiteHelper.initialize(faroProject);
+
 		_assertFaviconFileEntryERC(
 			"LDP_FAVICON", faroProject.getGroupId(),
 			"liferay-data-platform-editor-master");
@@ -165,6 +170,8 @@ public class FaroProjectLocalServiceTest {
 			null, null, null, Collections.emptyList(), null, null, null, null,
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
+
+		_workspaceSiteHelper.initialize(faroProject);
 
 		_assertFaviconFileEntryERC(
 			"AC_FAVICON", faroProject.getGroupId(),
@@ -215,6 +222,8 @@ public class FaroProjectLocalServiceTest {
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
 
+		_workspaceSiteHelper.initialize(faroProject);
+
 		faroProject = _faroProjectLocalService.updateSubscription(
 			faroProject.getFaroProjectId(),
 			JSONUtil.put(
@@ -247,5 +256,8 @@ public class FaroProjectLocalServiceTest {
 
 	@Inject
 	private RoleLocalService _roleLocalService;
+
+	@Inject
+	private WorkspaceSiteHelper _workspaceSiteHelper;
 
 }
