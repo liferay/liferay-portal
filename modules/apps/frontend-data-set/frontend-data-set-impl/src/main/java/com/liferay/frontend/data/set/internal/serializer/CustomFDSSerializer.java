@@ -1147,8 +1147,6 @@ public class CustomFDSSerializer implements FDSSerializer {
 		ObjectDefinition objectDefinition, ObjectEntry objectEntry,
 		Predicate<ObjectEntry> predicate, String relationshipName) {
 
-		Collection<ObjectEntry> objectEntries = null;
-
 		DefaultObjectEntryManager defaultObjectEntryManager =
 			DefaultObjectEntryManagerProvider.provide(
 				_objectEntryManagerRegistry.getObjectEntryManager(
@@ -1169,13 +1167,16 @@ public class CustomFDSSerializer implements FDSSerializer {
 						relationshipName),
 					Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS));
 
-			objectEntries = relatedObjectEntriesPage.getItems();
+			Collection<ObjectEntry> objectEntries =
+				relatedObjectEntriesPage.getItems();
 
 			if (predicate != null) {
 				objectEntries.removeIf(
 					predicateObjectEntry -> !predicate.test(
 						predicateObjectEntry));
 			}
+
+			return objectEntries;
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -1189,7 +1190,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
 		}
 
-		return objectEntries;
+		return Collections.emptyList();
 	}
 
 	private JSONObject _getSchemaJSONObject(
