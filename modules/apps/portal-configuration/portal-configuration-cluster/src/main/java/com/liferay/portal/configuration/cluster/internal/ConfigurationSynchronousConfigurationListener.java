@@ -38,18 +38,8 @@ public class ConfigurationSynchronousConfigurationListener
 
 	@Override
 	public void configurationEvent(ConfigurationEvent configurationEvent) {
-		try {
-			if (ConfigurationThreadLocal.isLocalUpdate() ||
-				InMemoryOnlyConfigurationThreadLocal.isInMemoryOnly()) {
-
-				return;
-			}
-		}
-		catch (Exception exception) {
-			_log.error(
-				"Unable to determine if configuration is ephemeral for " +
-					configurationEvent.getPid(),
-				exception);
+		if (ConfigurationThreadLocal.isLocalUpdate() ||
+			InMemoryOnlyConfigurationThreadLocal.isInMemoryOnly()) {
 
 			return;
 		}
