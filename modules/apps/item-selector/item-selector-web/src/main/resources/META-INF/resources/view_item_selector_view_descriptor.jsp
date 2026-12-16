@@ -148,7 +148,7 @@ SearchContainer<Object> searchContainer = itemSelectorViewDescriptorRendererDisp
 							<c:choose>
 								<c:when test="<%= Validator.isNotNull(itemDescriptor.getUserName()) %>">
 									<span class="text-default">
-										<liferay-ui:message arguments="<%= new String[] {itemDescriptor.getUserName(), modifiedDateDescription} %>" key="x-modified-x-ago" />
+										<liferay-ui:message arguments="<%= new String[] {HtmlUtil.escape(itemDescriptor.getUserName()), modifiedDateDescription} %>" key="x-modified-x-ago" />
 									</span>
 								</c:when>
 								<c:otherwise>
