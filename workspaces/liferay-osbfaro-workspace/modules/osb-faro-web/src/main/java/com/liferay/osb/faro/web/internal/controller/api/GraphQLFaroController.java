@@ -5,7 +5,7 @@
 
 package com.liferay.osb.faro.web.internal.controller.api;
 
-import com.liferay.oauth2.provider.scope.RequiresNoScope;
+import com.liferay.oauth2.provider.scope.RequiresScope;
 import com.liferay.osb.faro.engine.client.constants.OSBAsahHeaderConstants;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.TokenUtil;
@@ -14,6 +14,7 @@ import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroChannelLocalService;
 import com.liferay.osb.faro.util.FaroPermissionChecker;
 import com.liferay.osb.faro.util.FaroPropsValues;
+import com.liferay.osb.faro.web.internal.application.ApiApplication;
 import com.liferay.osb.faro.web.internal.context.GroupInfo;
 import com.liferay.osb.faro.web.internal.controller.BaseFaroController;
 import com.liferay.osb.faro.web.internal.util.JSONUtil;
@@ -60,7 +61,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = GraphQLFaroController.class)
 @Path("/graphql")
 @Produces(MediaType.APPLICATION_JSON)
-@RequiresNoScope
+@RequiresScope(ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING)
 public class GraphQLFaroController extends BaseFaroController {
 
 	@Consumes(MediaType.APPLICATION_JSON)
