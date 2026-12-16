@@ -833,7 +833,22 @@ public class TestrayAttachmentRecorder {
 					playwrightTestDir, "test-results");
 
 				if (playwrightTestResultsDir.exists()) {
-					_copyToRecordedFilesBuildDir(playwrightTestResultsDir);
+					try {
+						JenkinsResultsParserUtil.copy(
+							playwrightTestResultsDir,
+							new File(
+								_getRecordedFilesBuildDir(),
+								playwrightTestResultsDir.getName()),
+							null,
+							JenkinsResultsParserUtil.toPathMatchers(
+								null,
+								JenkinsResultsParserUtil.combine(
+									"**", File.separator,
+									".playwright-artifacts-*")));
+					}
+					catch (IOException ioException) {
+						throw new RuntimeException(ioException);
+					}
 				}
 
 				return;
