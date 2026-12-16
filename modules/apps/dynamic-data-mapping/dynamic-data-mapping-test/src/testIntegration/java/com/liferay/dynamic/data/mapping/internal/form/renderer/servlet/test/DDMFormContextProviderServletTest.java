@@ -6,10 +6,20 @@
 package com.liferay.dynamic.data.mapping.internal.form.renderer.servlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.dynamic.data.mapping.constants.DDMFormConstants;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.upload.UploadException;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -42,6 +52,75 @@ public class DDMFormContextProviderServletTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	public void testDoPost() throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.addPreferredLocale(LocaleUtil.US);
+		mockHttpServletRequest.setAttribute(
+			WebKeys.CURRENT_URL, "http://" + RandomTestUtil.randomString());
+
+		User user = UserTestUtil.addUser();
+
+		mockHttpServletRequest.setAttribute(WebKeys.USER, user);
+		mockHttpServletRequest.setAttribute(WebKeys.USER_ID, user.getUserId());
+
+		mockHttpServletRequest.setMethod("POST");
+		mockHttpServletRequest.setParameter("languageId", "en_US");
+		mockHttpServletRequest.setParameter("returnFullContext", "true");
+
+		Group group = GroupTestUtil.addGroup();
+
+		mockHttpServletRequest.setParameter(
+			"serializedFormContext",
+			JSONUtil.put(
+				"groupId", group.getGroupId()
+			).put(
+				"pages",
+				JSONUtil.put(
+					JSONUtil.put(
+						"description", RandomTestUtil.randomString()
+					).put(
+						"rows",
+						JSONUtil.put(
+							JSONUtil.put(
+								"columns",
+								JSONUtil.put(
+									JSONUtil.put(
+										"fields",
+										JSONUtil.put(
+											JSONUtil.put(
+												"fieldName",
+												RandomTestUtil.randomString()
+											).put(
+												"type", "document_library"
+											))
+									).put(
+										"size", 12
+									))))
+					).put(
+						"title", RandomTestUtil.randomString()
+					))
+			).put(
+				"rules", JSONUtil.putAll()
+			).toString());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			_ddmFormContextProviderServlet.service(
+				mockHttpServletRequest, new MockHttpServletResponse());
+		}
+
+		Assert.assertNull(
+			_portletFileRepository.fetchPortletRepository(
+				group.getGroupId(), DDMFormConstants.SERVICE_NAME));
+
+		_groupLocalService.deleteGroup(group);
+		_userLocalService.deleteUser(user);
+	}
 
 	@Test
 	public void testThemeDisplayIsPresent()
@@ -130,9 +209,18 @@ public class DDMFormContextProviderServletTest {
 	private Servlet _ddmFormContextProviderServlet;
 
 	@Inject
+	private GroupLocalService _groupLocalService;
+
+	@Inject
 	private JSONFactory _jsonFactory;
 
 	@Inject
 	private Language _language;
+
+	@Inject
+	private PortletFileRepository _portletFileRepository;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
