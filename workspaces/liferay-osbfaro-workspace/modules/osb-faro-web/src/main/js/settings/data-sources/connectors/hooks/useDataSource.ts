@@ -6,9 +6,7 @@ export const useDataSource = ({groupId}: {groupId: string}) => {
 		inputs: {[key: string]: string};
 		name: string;
 		providerType: string;
-	}) => {
-		return createDataSource({...values, groupId});
-	};
+	}) => createDataSource({...values, groupId});
 
 	return {
 		createConnectorDataSource,

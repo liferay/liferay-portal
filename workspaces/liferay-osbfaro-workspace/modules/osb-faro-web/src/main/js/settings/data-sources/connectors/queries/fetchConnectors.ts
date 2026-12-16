@@ -1,5 +1,12 @@
 import sendRequest from 'shared/util/request';
-import {GetConnectorResponse} from '../utils/types';
+import {AuthSchemeSummary} from '../utils/types';
+
+export interface GetConnectorResponse {
+	authSchemes: AuthSchemeSummary[];
+	fieldSelectionEnabled: boolean;
+	name: string;
+	providerType: string;
+}
 
 export const fetchConnectors = ({
 	groupId,

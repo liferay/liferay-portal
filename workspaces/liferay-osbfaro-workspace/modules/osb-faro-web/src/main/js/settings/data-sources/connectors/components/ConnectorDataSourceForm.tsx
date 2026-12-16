@@ -122,7 +122,7 @@ export const ConnectorDataSourceForm: React.FC<
 
 				<ClayButton
 					disabled={isSubmitting}
-					displayType="primary"
+					displayType={isEditing ? 'primary' : 'secondary'}
 					type="submit"
 				>
 					{isEditing

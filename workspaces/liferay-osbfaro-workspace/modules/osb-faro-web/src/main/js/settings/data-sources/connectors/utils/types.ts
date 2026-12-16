@@ -10,13 +10,6 @@ export interface AuthSchemeSummary {
 	type: AuthSchemeType;
 }
 
-export interface GetConnectorResponse {
-	authSchemes: AuthSchemeSummary[];
-	fieldSelectionEnabled: boolean;
-	name: string;
-	providerType: string;
-}
-
 export interface ConnectorInput {
 	hasValue: boolean;
 	helpText?: string;
@@ -32,14 +25,6 @@ export interface ConnectorAuthScheme {
 	key: string;
 	label: string;
 	type: AuthSchemeType;
-}
-
-export interface GetConnectorDetailResponse {
-	authSchemes: ConnectorAuthScheme[];
-	entities: unknown[];
-	fieldSelectionEnabled: boolean;
-	name: string;
-	providerType: string;
 }
 
 export interface GetDataSourceInputsResponse {

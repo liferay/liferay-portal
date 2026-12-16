@@ -51,8 +51,6 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 			values.authScheme
 		);
 
-		setErrorMessage(undefined);
-
 		try {
 			await createConnectorDataSource({
 				authScheme: authScheme.key,
@@ -88,6 +86,11 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				title={Liferay.Language.get('add-data-source')}
 			>
 				<BaseEditPage.Toolbar.Cancel href={dataSourcesURL} />
+
+				<BaseEditPage.Toolbar.Save
+					disabled
+					label={Liferay.Language.get('save')}
+				/>
 			</BaseEditPage.Toolbar>
 
 			<BasePage
