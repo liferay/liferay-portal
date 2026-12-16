@@ -5,7 +5,6 @@
 
 package com.liferay.mcp.server.rest.internal.search.index;
 
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 import com.liferay.portal.search.spi.reindexer.IndexReindexer;
@@ -31,9 +30,7 @@ public class MCPToolIndexReindexer implements IndexReindexer {
 
 		_mcpToolIndexWriter.deleteIndex(companyId);
 
-		if (FeatureFlagManagerUtil.isEnabled(companyId, "LPD-63311")) {
-			_mcpToolIndexInvalidator.invalidate(companyId);
-		}
+		_mcpToolIndexInvalidator.invalidate(companyId);
 	}
 
 	@Reference

@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,7 +37,6 @@ import org.junit.runner.RunWith;
 /**
  * @author Petteri Karttunen
  */
-@FeatureFlag("LPD-63311")
 @RunWith(Arquillian.class)
 public class ToolSearchResultResourceTest
 	extends BaseToolSearchResultResourceTestCase {

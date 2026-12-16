@@ -36,7 +36,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
@@ -56,7 +55,6 @@ import org.skyscreamer.jsonassert.JSONAssert;
 /**
  * @author Alejandro Tardín
  */
-@FeatureFlag("LPD-63311")
 @RunWith(Arquillian.class)
 public class ToolResourceTest extends BaseToolResourceTestCase {
 

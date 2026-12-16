@@ -38,7 +38,6 @@ import java.util.Map;
  * @author Alejandro Tardín
  * @generated
  */
-@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-63311")
 @Generated("")
 @jakarta.ws.rs.Path("/v1.0")
 public abstract class BaseToolResourceImpl implements ToolResource {
@@ -592,4 +591,4 @@ public abstract class BaseToolResourceImpl implements ToolResource {
 		LogFactoryUtil.getLog(BaseToolResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1506224472
+// LIFERAY-REST-BUILDER-HASH:1421658625

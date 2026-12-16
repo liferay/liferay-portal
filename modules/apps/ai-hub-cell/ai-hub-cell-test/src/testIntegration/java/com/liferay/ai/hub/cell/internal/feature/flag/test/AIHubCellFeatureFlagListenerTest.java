@@ -33,7 +33,6 @@ import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.security.service.access.policy.model.SAPEntry;
 import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -231,9 +230,7 @@ public class AIHubCellFeatureFlagListenerTest {
 		}
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-63311"), @FeatureFlag("LPD-65213")}
-	)
+	@FeatureFlag("LPD-65213")
 	@Test
 	public void testOnValueMCPOAuth2Application() throws Exception {
 		try (CompanyConfigurationTemporarySwapper
@@ -274,7 +271,7 @@ public class AIHubCellFeatureFlagListenerTest {
 					mcpOAuth2Application);
 
 			_featureFlagListener.onValue(
-				TestPropsValues.getCompanyId(), "LPD-63311", true);
+				TestPropsValues.getCompanyId(), "LPD-62272", true);
 
 			OAuth2Application updatedMCPOAuth2Application =
 				_fetchMCPOAuth2Application();
@@ -288,12 +285,7 @@ public class AIHubCellFeatureFlagListenerTest {
 		}
 	}
 
-	@FeatureFlags(
-		featureFlags = {
-			@FeatureFlag("LPD-63311"),
-			@FeatureFlag(enable = false, value = "LPD-65213")
-		}
-	)
+	@FeatureFlag(enable = false, value = "LPD-65213")
 	@Test
 	public void testOnValueMCPOAuth2ApplicationWhenFeatureFlagIsDisabled()
 		throws Exception {
@@ -311,7 +303,7 @@ public class AIHubCellFeatureFlagListenerTest {
 			_deleteMCPOAuth2Application();
 
 			_featureFlagListener.onValue(
-				TestPropsValues.getCompanyId(), "LPD-63311", true);
+				TestPropsValues.getCompanyId(), "LPD-62272", true);
 
 			Assert.assertNull(_fetchMCPOAuth2Application());
 		}

@@ -103,10 +103,7 @@ import org.skyscreamer.jsonassert.JSONAssert;
  */
 @DataGuard(scope = DataGuard.Scope.METHOD)
 @FeatureFlags(
-	featureFlags = {
-		@FeatureFlag("LPD-63311"), @FeatureFlag("LPD-63415"),
-		@FeatureFlag("LPD-63416")
-	}
+	featureFlags = {@FeatureFlag("LPD-63415"), @FeatureFlag("LPD-63416")}
 )
 @RunWith(Arquillian.class)
 public class MCPServerServletTest {

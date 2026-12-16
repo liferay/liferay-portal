@@ -13,7 +13,6 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -77,14 +76,6 @@ public class DataMaskWriterInterceptor implements WriterInterceptor {
 			return;
 		}
 
-		long companyId = _portal.getCompanyId(_httpServletRequest);
-
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-63311")) {
-			writerInterceptorContext.proceed();
-
-			return;
-		}
-
 		String header = _httpServletRequest.getHeader("X-Liferay-Data-Masks");
 
 		if (Validator.isNull(header)) {
@@ -106,7 +97,7 @@ public class DataMaskWriterInterceptor implements WriterInterceptor {
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
 				fetchObjectDefinitionByExternalReferenceCode(
-					"L_DATA_MASK", companyId);
+					"L_DATA_MASK", _portal.getCompanyId(_httpServletRequest));
 
 		if (objectDefinition == null) {
 			writerInterceptorContext.proceed();

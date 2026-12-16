@@ -20,7 +20,6 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -163,10 +162,6 @@ public class ToolSetUtil {
 		boolean includeRequiredInputSchema,
 		Map<String, String> restrictFieldsMap, String search) {
 
-		long companyId = PortalUtil.getCompanyId(httpServletRequest);
-
-		FeatureFlagManagerUtil.checkEnabled(companyId, "LPD-63311");
-
 		SearchCapabilities searchCapabilities =
 			_searchCapabilitiesSnapshot.get();
 
@@ -183,6 +178,8 @@ public class ToolSetUtil {
 		}
 
 		_validateSearch(search);
+
+		long companyId = PortalUtil.getCompanyId(httpServletRequest);
 
 		try {
 			MCPToolIndexWriter mcpToolIndexWriter =

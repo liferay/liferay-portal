@@ -39,7 +39,6 @@ import java.util.Map;
  * @author Alejandro Tardín
  * @generated
  */
-@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-63311")
 @Generated("")
 @jakarta.ws.rs.Path("/v1.0")
 public abstract class BaseToolSearchResultResourceImpl
@@ -534,4 +533,4 @@ public abstract class BaseToolSearchResultResourceImpl
 		LogFactoryUtil.getLog(BaseToolSearchResultResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1969146350
+// LIFERAY-REST-BUILDER-HASH:-2028879627

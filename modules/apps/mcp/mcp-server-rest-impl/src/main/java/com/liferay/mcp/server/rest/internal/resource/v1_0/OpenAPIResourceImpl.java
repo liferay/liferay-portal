@@ -36,7 +36,6 @@ import org.osgi.service.component.annotations.Reference;
  * @author Alejandro Tardín
  * @generated
  */
-@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-63311")
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/openapi.properties",
 	service = OpenAPIResourceImpl.class
@@ -99,4 +98,4 @@ public class OpenAPIResourceImpl {
 	};
 
 }
-// LIFERAY-REST-BUILDER-HASH:-861837765
+// LIFERAY-REST-BUILDER-HASH:891374036
