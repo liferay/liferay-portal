@@ -1,6 +1,6 @@
 {{- $backup := $xr.spec.backup }}
-{{- if not $env.backupRestoreRole }}
-{{- fail "The \"backupRestoreRole\" value of the \"environment-config\" EnvironmentConfig is empty, so the backup restore identity has no role to bind" }}
+{{- if not $env.projectId }}
+{{- fail "The \"projectId\" value of the \"environment-config\" EnvironmentConfig is empty, so the backup restore role name has no project to name" }}
 {{- end }}
 {{- if not (hasPrefix (printf "%s-" $projectId) $xr.metadata.name) }}
 {{- fail (printf "The name of this LiferayInfrastructure, %q, does not start with its project id %q followed by a hyphen, so the backup restore condition would not match its own database instances" $xr.metadata.name $projectId) }}

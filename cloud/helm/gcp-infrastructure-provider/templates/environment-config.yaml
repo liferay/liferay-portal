@@ -1,6 +1,6 @@
 apiVersion: apiextensions.crossplane.io/v1beta1
 data:
-    backupRestoreRole: {{ .Values.deploymentContext.backupRestoreRole | quote }}
+    backupRestoreRole: {{ .Values.deploymentContext.backupRestoreRole | default (printf "projects/%s/roles/liferaycloud.backup_restore" .Values.deploymentContext.projectId) | quote }}
     databaseEngine: {{ .Values.database.engine | quote }}
     deploymentName: {{ .Values.deploymentContext.deploymentName | quote }}
     projectId: {{ .Values.deploymentContext.projectId | quote }}

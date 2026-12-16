@@ -5,7 +5,6 @@ set:
     database:
         engine: postgresql
     deploymentContext:
-        backupRestoreRole: organizations/000000000000/roles/liferaycloud.test.backup_restore
         deploymentName: liferay-test
         projectId: liferay-test-project
         projectNumber: "000000000000"
@@ -19,11 +18,27 @@ tests:
             -   equal:
                     path: data
                     value:
-                        backupRestoreRole: organizations/000000000000/roles/liferaycloud.test.backup_restore
+                        backupRestoreRole: projects/liferay-test-project/roles/liferaycloud.backup_restore
                         databaseEngine: postgresql
                         deploymentName: liferay-test
                         projectId: liferay-test-project
                         projectNumber: "000000000000"
                         region: us-central1
                         vpcName: liferay-test-vpc
-        it: Renders the deployment context the compositions consume
+        it: Names the backup restore role after the project it is created in
+    -   asserts:
+            -   equal:
+                    path: data.backupRestoreRole
+                    value: organizations/000000000000/roles/liferaycloud.test.backup_restore
+        it: Prefers a backup restore role the operator names explicitly
+        set:
+            deploymentContext:
+                backupRestoreRole: organizations/000000000000/roles/liferaycloud.test.backup_restore
+    -   asserts:
+            -   equal:
+                    path: data.backupRestoreRole
+                    value: projects/another-test-project/roles/liferaycloud.backup_restore
+        it: Tracks the project id in the backup restore role name
+        set:
+            deploymentContext:
+                projectId: another-test-project

@@ -48,20 +48,20 @@ tests:
             -   documentIndex: 0
                 matchRegex:
                     path: spec.pipeline[1].input.inline.template
-                    pattern: if not .env.backupRestoreRole
+                    pattern: if not .env.projectId
             -   documentIndex: 0
                 matchRegex:
                     path: spec.pipeline[1].input.inline.template
-                    pattern: fail .*backupRestoreRole
+                    pattern: fail .*backup restore role name has no project to name
             -   documentIndex: 0
                 notMatchRegex:
                     path: spec.pipeline[1].input.inline.template
-                    pattern: liferay_backup_restore
+                    pattern: liferaycloud.backup_restore
             -   documentIndex: 0
                 notMatchRegex:
                     path: spec.pipeline[1].input.inline.template
                     pattern: backupRestoreRole := dig
-        it: Fails the composition when the backup restore role is not configured
+        it: Fails the composition when the backup restore role name cannot be built
     -   asserts:
             -   documentIndex: 0
                 matchRegex:
