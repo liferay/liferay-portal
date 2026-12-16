@@ -51,8 +51,7 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 			FilterContributorRegistryUtil.getFilterContributors(
 				_getManagementToolbarKey(renderRequest)));
 		renderRequest.setAttribute(
-			UsersAdminWebKeys.
-				SERVICE_ACCOUNT_MANAGEMENT_TOOLBAR_CREATION_MENU_CONTRIBUTORS,
+			UsersAdminWebKeys.SERVICE_ACCOUNT_CREATION_MENU_CONTRIBUTORS,
 			_serviceAccountCreationMenuContributorServiceTrackerList.toArray(
 				new ServiceAccountCreationMenuContributor[0]));
 		renderRequest.setAttribute(
