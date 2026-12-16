@@ -158,18 +158,6 @@ public class NestedPortletsPortlet extends MVCPortlet {
 			NestedPortletsWebKeys.TEMPLATE_CONTENT + portletDisplay.getId(),
 			templateContent);
 
-		Map<String, Object> vmVariables =
-			(Map<String, Object>)renderRequest.getAttribute(
-				WebKeys.FTL_VARIABLES + portletDisplay.getId());
-
-		if (vmVariables != null) {
-			vmVariables.putAll(columnIds);
-		}
-		else {
-			renderRequest.setAttribute(
-				WebKeys.FTL_VARIABLES + portletDisplay.getId(), columnIds);
-		}
-
 		super.include(viewTemplate, renderRequest, renderResponse);
 	}
 

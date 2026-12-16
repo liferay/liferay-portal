@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.SetUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.template.TemplatePortletPreferences;
 import com.liferay.portal.template.engine.TemplateContextHelper;
@@ -57,24 +56,6 @@ public class FreeMarkerTemplateContextHelper extends TemplateContextHelper {
 		HttpServletRequest httpServletRequest) {
 
 		super.prepare(contextObjects, httpServletRequest);
-
-		// Insert custom ftl variables
-
-		Map<String, Object> ftlVariables =
-			(Map<String, Object>)httpServletRequest.getAttribute(
-				WebKeys.FTL_VARIABLES);
-
-		if (ftlVariables != null) {
-			for (Map.Entry<String, Object> entry : ftlVariables.entrySet()) {
-				String key = entry.getKey();
-
-				if (Validator.isNull(key)) {
-					continue;
-				}
-
-				contextObjects.put(key, entry.getValue());
-			}
-		}
 
 		// Custom template context contributors
 
