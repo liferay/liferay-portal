@@ -75,6 +75,19 @@ describe('FileEntryPicker', () => {
 		expect(fileNameInput).toHaveValue('');
 	});
 
+	it('clears the file name filled in from a file replaced before removal', async () => {
+		const fileNameInput = renderFileEntryPicker();
+
+		await selectFile('first.pdf');
+		await selectFile('second.pdf');
+
+		expect(fileNameInput).toHaveValue('first.pdf');
+
+		await removeFile();
+
+		expect(fileNameInput).toHaveValue('');
+	});
+
 	it('keeps a file name typed before selecting the file', async () => {
 		const fileNameInput = renderFileEntryPicker();
 
