@@ -7,8 +7,11 @@ package com.liferay.segments.asah.connector.internal.provider;
 
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -93,7 +96,12 @@ public class AsahSegmentsEntryProvider implements SegmentsEntryProvider {
 		long groupId, String className, long classPK, Context context,
 		long[] filterSegmentsEntryIds, long[] segmentsEntryIds) {
 
-		if (context == null) {
+		if ((context == null) ||
+			(!FeatureFlagManagerUtil.isEnabled(
+				CompanyConstants.SYSTEM, "LPD-78863") &&
+			 FeatureFlagManagerUtil.isEnabled(
+				 CompanyThreadLocal.getCompanyId(), "LPD-86903"))) {
+
 			return new long[0];
 		}
 
