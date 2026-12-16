@@ -10,7 +10,7 @@ import {navigate} from 'frontend-js-web';
 import React from 'react';
 
 import openScheduleLaunchModalAction from '../../props_transformer/actions/openScheduleLaunchModalAction';
-import {LaunchStatus} from '../../services/launches';
+import {LaunchStatus} from '../../types/Launch';
 import {formatDateTime} from '../../utils/dateTime';
 
 import type {TimeZoneOption} from '../../utils/dateTime';

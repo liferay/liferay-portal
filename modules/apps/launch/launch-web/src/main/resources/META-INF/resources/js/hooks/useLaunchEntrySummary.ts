@@ -5,11 +5,8 @@
 
 import {useEffect, useState} from 'react';
 
-import {
-	LaunchEntry,
-	LaunchEntrySummary,
-	getLaunchEntrySummary,
-} from '../services/launches';
+import {getLaunchEntrySummary} from '../services/launches';
+import {LaunchEntry, LaunchEntrySummary} from '../types/LaunchEntry';
 
 const cache = new Map<string, Promise<LaunchEntrySummary>>();
 

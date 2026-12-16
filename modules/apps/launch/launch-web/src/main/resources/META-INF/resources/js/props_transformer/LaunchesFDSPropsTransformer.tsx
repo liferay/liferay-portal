@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {Launch, getLaunchStatus} from '../services/launches';
+import {Launch} from '../types/Launch';
 import fillViewLaunchURL from '../utils/fillViewLaunchURL';
+import getLaunchStatus from '../utils/getLaunchStatus';
 import {openSuccessToast} from '../utils/toasts';
 import confirmAndUnscheduleLaunchAction from './actions/confirmAndUnscheduleLaunchAction';
 import openNewLaunchModalAction from './actions/openNewLaunchModalAction';

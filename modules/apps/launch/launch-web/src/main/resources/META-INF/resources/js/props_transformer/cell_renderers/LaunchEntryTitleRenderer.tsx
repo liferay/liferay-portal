@@ -7,7 +7,7 @@ import ClayLink from '@clayui/link';
 import React from 'react';
 
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
-import {LaunchEntry} from '../../services/launches';
+import {LaunchEntry} from '../../types/LaunchEntry';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;

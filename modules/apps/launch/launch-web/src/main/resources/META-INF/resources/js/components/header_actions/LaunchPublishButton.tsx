@@ -9,7 +9,7 @@ import ClayLabel from '@clayui/label';
 import {openConfirmModal} from 'frontend-js-components-web';
 import React, {useRef} from 'react';
 
-import {LaunchStatus} from '../../services/launches';
+import {LaunchStatus} from '../../types/Launch';
 
 interface Props {
 	launchStatus: LaunchStatus;

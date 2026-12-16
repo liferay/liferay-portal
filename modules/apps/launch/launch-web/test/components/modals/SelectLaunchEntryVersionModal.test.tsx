@@ -8,7 +8,7 @@ import {act, render, screen} from '@testing-library/react';
 import React from 'react';
 
 import SelectLaunchEntryVersionModal from '../../../src/main/resources/META-INF/resources/js/components/modals/SelectLaunchEntryVersionModal';
-import {LaunchEntryVersion} from '../../../src/main/resources/META-INF/resources/js/services/launches';
+import {LaunchEntryVersion} from '../../../src/main/resources/META-INF/resources/js/types/LaunchEntry';
 
 const LAUNCH_ENTRY_VERSIONS: LaunchEntryVersion[] = [
 	{

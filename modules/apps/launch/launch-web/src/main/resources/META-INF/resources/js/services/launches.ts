@@ -5,6 +5,13 @@
 
 import {fetch} from 'frontend-js-web';
 
+import {Launch} from '../types/Launch';
+import {
+	LaunchEntry,
+	LaunchEntrySummary,
+	LaunchEntryVersion,
+} from '../types/LaunchEntry';
+
 const DEFAULT_HEADERS = {
 	'Content-Type': 'application/json',
 };
@@ -25,76 +32,6 @@ async function readJSON(response: Response, message: string) {
 	catch (error) {
 		throw new Error(message);
 	}
-}
-
-export interface Launch {
-	dateModified?: string;
-	description?: string;
-	id: number;
-	name: string;
-	publishErrorsCount?: number | string;
-	scheduledDate?: string;
-	status?: {code: number};
-}
-
-export type LaunchStatus = 'failed' | 'open' | 'published' | 'scheduled';
-
-const WORKFLOW_STATUS_APPROVED = 0;
-
-const WORKFLOW_STATUS_DRAFT = 2;
-
-const WORKFLOW_STATUS_SCHEDULED = 7;
-
-export function getLaunchStatus(launch: Launch): LaunchStatus {
-	if (launch.status?.code === WORKFLOW_STATUS_APPROVED) {
-		return 'published';
-	}
-
-	if (launch.status?.code === WORKFLOW_STATUS_SCHEDULED) {
-		return 'scheduled';
-	}
-
-	if (
-		launch.status?.code === WORKFLOW_STATUS_DRAFT &&
-		Number(launch.publishErrorsCount) > 0
-	) {
-		return 'failed';
-	}
-
-	return 'open';
-}
-
-export function isPublished(launch: Launch): boolean {
-	return getLaunchStatus(launch) === 'published';
-}
-
-export interface LaunchEntry {
-	baseVersionKey: string;
-	className: string;
-	classPK: number;
-	draftId: number;
-	id: number;
-	r_launchSetToLaunchEntries_l_launchSetId: number;
-	versionKey?: string;
-}
-
-export interface LaunchEntrySummary {
-	author: string;
-	editURL: string | null;
-	modified: string;
-	space: string;
-	status: number;
-	title: string;
-	type: string;
-	version: string;
-}
-
-export interface LaunchEntryVersion {
-	label: string;
-	modified: string;
-	status: number;
-	userName: string;
-	versionKey: string;
 }
 
 export async function createLaunch({

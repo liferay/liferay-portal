@@ -7,7 +7,8 @@ import {openToast} from 'frontend-js-components-web';
 import {escapeHTML} from 'frontend-js-web';
 import React from 'react';
 
-import {LaunchEntry, deleteLaunchEntry} from '../services/launches';
+import {deleteLaunchEntry} from '../services/launches';
+import {LaunchEntry} from '../types/LaunchEntry';
 import addLaunchEntryAction, {
 	LaunchEntryManagerProps,
 } from './actions/addLaunchEntryAction';

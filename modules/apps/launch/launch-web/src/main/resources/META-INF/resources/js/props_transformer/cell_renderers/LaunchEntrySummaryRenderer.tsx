@@ -6,7 +6,7 @@
 import React from 'react';
 
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
-import {LaunchEntry} from '../../services/launches';
+import {LaunchEntry} from '../../types/LaunchEntry';
 
 export type LaunchEntrySummaryField =
 	| 'author'

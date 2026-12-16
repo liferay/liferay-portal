@@ -16,4 +16,5 @@ export {default as LaunchScheduleButton} from './components/header_actions/Launc
 export {default as LaunchUnscheduleButton} from './components/header_actions/LaunchUnscheduleButton';
 export {default as LaunchEntriesFDSPropsTransformer} from './props_transformer/LaunchEntriesFDSPropsTransformer';
 export {default as LaunchesFDSPropsTransformer} from './props_transformer/LaunchesFDSPropsTransformer';
-export type {Launch, LaunchEntry} from './services/launches';
+export type {Launch} from './types/Launch';
+export type {LaunchEntry} from './types/LaunchEntry';

@@ -7,7 +7,7 @@ import {render} from '@liferay/frontend-js-react-web';
 import React from 'react';
 
 import SelectLaunchEntryVersionModal from '../components/modals/SelectLaunchEntryVersionModal';
-import {LaunchEntryVersion} from '../services/launches';
+import {LaunchEntryVersion} from '../types/LaunchEntry';
 
 export default function openSelectLaunchEntryVersionModal({
 	baseVersionKey,

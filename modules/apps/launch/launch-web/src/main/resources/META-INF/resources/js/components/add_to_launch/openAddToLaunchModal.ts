@@ -6,11 +6,11 @@
 import {sub} from 'frontend-js-web';
 
 import {
-	Launch,
-	LaunchEntry,
 	createLaunchEntry,
 	listLaunchIdsForAsset,
 } from '../../services/launches';
+import {Launch} from '../../types/Launch';
+import {LaunchEntry} from '../../types/LaunchEntry';
 import {openErrorToast, openSuccessToast} from '../../utils/toasts';
 import openLaunchItemSelectorModal from './openLaunchItemSelectorModal';
 

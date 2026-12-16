@@ -11,10 +11,10 @@ import React from 'react';
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
 import openSelectLaunchEntryVersionModal from '../../modals/openSelectLaunchEntryVersionModal';
 import {
-	LaunchEntry,
 	getLaunchEntryVersions,
 	rebaseLaunchEntry,
 } from '../../services/launches';
+import {LaunchEntry} from '../../types/LaunchEntry';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;

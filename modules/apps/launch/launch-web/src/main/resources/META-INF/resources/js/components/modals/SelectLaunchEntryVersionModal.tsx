@@ -8,7 +8,7 @@ import ClayModal, {useModal} from '@clayui/modal';
 import ClayTable from '@clayui/table';
 import React, {useState} from 'react';
 
-import {LaunchEntryVersion} from '../../services/launches';
+import {LaunchEntryVersion} from '../../types/LaunchEntry';
 import WorkflowStatusLabel from '../WorkflowStatusLabel';
 
 interface Props {

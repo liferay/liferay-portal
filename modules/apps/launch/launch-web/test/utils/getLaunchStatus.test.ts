@@ -3,10 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {
-	Launch,
-	getLaunchStatus,
-} from '../../src/main/resources/META-INF/resources/js/services/launches';
+import {Launch} from '../../src/main/resources/META-INF/resources/js/types/Launch';
+import getLaunchStatus from '../../src/main/resources/META-INF/resources/js/utils/getLaunchStatus';
 
 const LAUNCH: Launch = {
 	id: 1,

@@ -10,7 +10,7 @@ import {
 import {openItemSelectorModal} from '@liferay/frontend-js-item-selector-web';
 
 import LaunchStatusRenderer from '../../props_transformer/cell_renderers/LaunchStatusRenderer';
-import {Launch} from '../../services/launches';
+import {Launch} from '../../types/Launch';
 import {WORKFLOW_STATUS} from '../../utils/constants';
 
 const LAUNCH_ITEM_SELECTOR_VIEWS: IFrontendDataSetProps['views'] = [

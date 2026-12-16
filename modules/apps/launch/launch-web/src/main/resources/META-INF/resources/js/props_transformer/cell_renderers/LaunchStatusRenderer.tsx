@@ -6,7 +6,8 @@
 import React from 'react';
 
 import StatusLabel from '../../components/StatusLabel';
-import {Launch, getLaunchStatus} from '../../services/launches';
+import {Launch} from '../../types/Launch';
+import getLaunchStatus from '../../utils/getLaunchStatus';
 
 export default function LaunchStatusRenderer({itemData}: {itemData: Launch}) {
 	const launchStatus = getLaunchStatus(itemData);

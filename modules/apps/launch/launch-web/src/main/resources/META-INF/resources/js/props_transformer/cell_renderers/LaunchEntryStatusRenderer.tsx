@@ -7,7 +7,7 @@ import React from 'react';
 
 import WorkflowStatusLabel from '../../components/WorkflowStatusLabel';
 import useLaunchEntrySummary from '../../hooks/useLaunchEntrySummary';
-import {LaunchEntry} from '../../services/launches';
+import {LaunchEntry} from '../../types/LaunchEntry';
 
 interface Props {
 	getLaunchEntrySummaryURL: string;
