@@ -36,9 +36,7 @@ public class BCryptCryptoHashProviderFactory
 			Map<String, ?> cryptoHashProviderProperties)
 		throws CryptoHashException {
 
-		if ((cryptoHashProviderProperties == null) ||
-			cryptoHashProviderProperties.isEmpty()) {
-
+		if (cryptoHashProviderProperties == null) {
 			return new BCryptCryptoHashProvider(Collections.emptyMap());
 		}
 
