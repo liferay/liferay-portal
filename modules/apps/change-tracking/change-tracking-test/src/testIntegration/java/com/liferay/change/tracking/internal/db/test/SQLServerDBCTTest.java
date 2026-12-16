@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -69,8 +70,6 @@ public class SQLServerDBCTTest {
 	@After
 	public void tearDown() throws Exception {
 		CTSampleTestUtil.reset();
-
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection);
 	}
 
 	@Test
@@ -241,6 +240,7 @@ public class SQLServerDBCTTest {
 
 	private static final int _BATCH_SIZE_QUERY_PROCESSOR = 65536;
 
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
 
 	@Inject

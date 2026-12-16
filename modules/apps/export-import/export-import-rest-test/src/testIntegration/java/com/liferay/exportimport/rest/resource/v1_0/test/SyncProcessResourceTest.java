@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -43,7 +42,6 @@ import com.liferay.sites.kernel.util.Sites;
 
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -99,14 +97,6 @@ public class SyncProcessResourceTest extends BaseSyncProcessResourceTestCase {
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
-	}
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		_userLocalService.deleteUser(_user);
 	}
 
 	@Override
@@ -339,9 +329,8 @@ public class SyncProcessResourceTest extends BaseSyncProcessResourceTestCase {
 	private Sites _sites;
 
 	private SyncProcessResource _syncProcessResource;
-	private User _user;
 
-	@Inject
-	private UserLocalService _userLocalService;
+	@DeleteAfterTestRun
+	private User _user;
 
 }

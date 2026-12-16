@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -39,7 +40,6 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import java.util.Arrays;
 import java.util.Collections;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -94,13 +94,6 @@ public class CommentResourceTest {
 		_siteObjectEntry = ObjectEntryTestUtil.addObjectEntry(
 			_siteScopedObjectDefinition, _OBJECT_FIELD_NAME,
 			_OBJECT_FIELD_VALUE);
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_objectDefinitionLocalService.deleteObjectDefinition(_objectDefinition);
-		_objectDefinitionLocalService.deleteObjectDefinition(
-			_siteScopedObjectDefinition);
 	}
 
 	@FeatureFlag("LPD-43996")
@@ -664,6 +657,7 @@ public class CommentResourceTest {
 
 	private static long _testGroupId;
 
+	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;
 
 	@Inject
@@ -678,6 +672,8 @@ public class CommentResourceTest {
 	private ObjectScopeProviderRegistry _objectScopeProviderRegistry;
 
 	private ObjectEntry _siteObjectEntry;
+
+	@DeleteAfterTestRun
 	private ObjectDefinition _siteScopedObjectDefinition;
 
 }

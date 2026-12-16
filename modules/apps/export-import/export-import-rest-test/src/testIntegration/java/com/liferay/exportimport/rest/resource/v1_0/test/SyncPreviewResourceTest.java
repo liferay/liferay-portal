@@ -40,7 +40,6 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.util.Arrays;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -84,14 +83,6 @@ public class SyncPreviewResourceTest extends BaseSyncPreviewResourceTestCase {
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
-	}
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		_userLocalService.deleteUser(_user);
 	}
 
 	@Override
@@ -236,6 +227,8 @@ public class SyncPreviewResourceTest extends BaseSyncPreviewResourceTestCase {
 	private Role _role;
 
 	private SyncPreviewResource _syncPreviewResource;
+
+	@DeleteAfterTestRun
 	private User _user;
 
 	@Inject

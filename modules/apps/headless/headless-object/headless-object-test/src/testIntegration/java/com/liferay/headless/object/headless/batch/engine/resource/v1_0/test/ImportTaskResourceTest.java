@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -30,7 +31,6 @@ import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -74,11 +74,6 @@ public class ImportTaskResourceTest {
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		GroupTestUtil.deleteGroup(_testGroup);
 	}
 
 	@Test
@@ -245,6 +240,8 @@ public class ImportTaskResourceTest {
 	private ObjectEntryFolderResource _objectEntryFolderResource;
 	private Company _testCompany;
 	private User _testCompanyAdminUser;
+
+	@DeleteAfterTestRun
 	private Group _testGroup;
 
 }

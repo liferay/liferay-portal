@@ -72,6 +72,7 @@ import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -197,10 +198,6 @@ public class CommerceOrderSplitTest {
 
 			_commerceOrderLocalService.deleteCommerceOrders(
 				commerceChannel.getGroupId());
-		}
-
-		for (ObjectAction objectAction : _objectActions) {
-			_objectActionLocalService.deleteObjectAction(objectAction);
 		}
 	}
 
@@ -1158,6 +1155,7 @@ public class CommerceOrderSplitTest {
 	@Inject
 	private ObjectActionLocalService _objectActionLocalService;
 
+	@DeleteAfterTestRun
 	private final List<ObjectAction> _objectActions = new ArrayList<>();
 
 	@Inject

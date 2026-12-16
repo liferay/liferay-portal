@@ -22,6 +22,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -40,7 +41,6 @@ import java.io.Serializable;
 
 import java.util.Date;
 
-import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Before;
@@ -97,11 +97,6 @@ public class PIMConnectorContainerResponseFilterTest {
 
 		_objectEntryPath = StringBundler.concat(
 			_restContextPath, "/", _objectEntry.getObjectEntryId());
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_objectEntryLocalService.deleteObjectEntry(_objectEntry);
 	}
 
 	@Test
@@ -241,6 +236,7 @@ public class PIMConnectorContainerResponseFilterTest {
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
+	@DeleteAfterTestRun
 	private ObjectEntry _objectEntry;
 
 	@Inject

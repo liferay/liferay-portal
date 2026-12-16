@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.test.performance.PerformanceTimer;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -35,7 +36,6 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -63,13 +63,6 @@ public class CTProcessLocalServicePerformanceTest {
 			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
 			0, RandomTestUtil.randomString(), null);
 		_group = GroupTestUtil.addGroup();
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection);
-
-		GroupTestUtil.deleteGroup(_group);
 	}
 
 	@Test
@@ -146,6 +139,7 @@ public class CTProcessLocalServicePerformanceTest {
 			journalArticle.getTitle(), ctJournalArticle.getTitle());
 	}
 
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
 
 	@Inject
@@ -154,6 +148,7 @@ public class CTProcessLocalServicePerformanceTest {
 	@Inject
 	private CTProcessLocalService _ctProcessLocalService;
 
+	@DeleteAfterTestRun
 	private Group _group;
 
 	@Inject

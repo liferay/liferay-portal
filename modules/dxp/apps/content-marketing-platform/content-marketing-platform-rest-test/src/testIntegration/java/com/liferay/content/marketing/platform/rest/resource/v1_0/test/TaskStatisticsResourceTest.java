@@ -13,6 +13,7 @@ import com.liferay.content.marketing.platform.test.util.CMPTestUtil;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -27,7 +28,6 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.io.Serializable;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -70,14 +70,6 @@ public class TaskStatisticsResourceTest
 			"2025-01-31",
 			CMPTestUtil.addCMPTaskObjectEntry(_cmpProjectObjectEntry2),
 			"inProgress");
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		_objectEntryLocalService.deleteObjectEntry(_cmpProjectObjectEntry1);
-		_objectEntryLocalService.deleteObjectEntry(_cmpProjectObjectEntry2);
 	}
 
 	@Override
@@ -224,7 +216,10 @@ public class TaskStatisticsResourceTest
 			200, taskStatisticsResource.getTaskStatisticsHttpResponse());
 	}
 
+	@DeleteAfterTestRun
 	private ObjectEntry _cmpProjectObjectEntry1;
+
+	@DeleteAfterTestRun
 	private ObjectEntry _cmpProjectObjectEntry2;
 
 	@Inject

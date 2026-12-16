@@ -8,7 +8,6 @@ package com.liferay.fragment.internal.portlet.action.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.model.FragmentCollection;
-import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.test.util.FragmentEntryTestUtil;
 import com.liferay.fragment.test.util.FragmentTestUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -48,7 +47,6 @@ import java.io.File;
 
 import java.nio.file.Files;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -72,14 +70,6 @@ public class ExportFragmentCollectionsMVCResourceCommandTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		if (_fragmentCollection != null) {
-			_fragmentCollectionLocalService.deleteFragmentCollection(
-				_fragmentCollection.getFragmentCollectionId());
-		}
 	}
 
 	@Test
@@ -232,10 +222,8 @@ public class ExportFragmentCollectionsMVCResourceCommandTest {
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
+	@DeleteAfterTestRun
 	private FragmentCollection _fragmentCollection;
-
-	@Inject
-	private FragmentCollectionLocalService _fragmentCollectionLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;

@@ -83,7 +83,6 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -122,14 +121,6 @@ public class ImportPreviewResourceTest
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
-	}
-
-	@After
-	@Override
-	public void tearDown() throws Exception {
-		super.tearDown();
-
-		_userLocalService.deleteUser(_user);
 	}
 
 	@Override
@@ -902,6 +893,7 @@ public class ImportPreviewResourceTest
 	@Inject
 	private StagingGroupHelper _stagingGroupHelper;
 
+	@DeleteAfterTestRun
 	private User _user;
 
 	@Inject

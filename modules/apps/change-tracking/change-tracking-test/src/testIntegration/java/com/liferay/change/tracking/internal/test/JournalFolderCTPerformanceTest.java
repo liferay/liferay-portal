@@ -43,7 +43,6 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.util.List;
 
-import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Before;
@@ -130,11 +129,6 @@ public class JournalFolderCTPerformanceTest {
 		_user = UserTestUtil.addUser(_group.getGroupId());
 
 		UserTestUtil.setUser(_user);
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_ctCollectionLocalService.deleteCTCollection(_ctCollection);
 	}
 
 	@Test
@@ -230,6 +224,7 @@ public class JournalFolderCTPerformanceTest {
 	@Inject
 	private static Portal _portal;
 
+	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
 
 	@Inject
