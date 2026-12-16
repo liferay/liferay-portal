@@ -9,6 +9,7 @@ import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBMessageConstants;
 import com.liferay.message.boards.constants.MBThreadConstants;
 import com.liferay.message.boards.exception.LockedThreadException;
+import com.liferay.message.boards.exception.NoSuchCategoryException;
 import com.liferay.message.boards.exception.NoSuchThreadException;
 import com.liferay.message.boards.internal.util.MBUtil;
 import com.liferay.message.boards.model.MBCategory;
@@ -123,6 +124,16 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			boolean anonymous, double priority, boolean allowPingbacks,
 			ServiceContext serviceContext)
 		throws PortalException {
+
+		if (categoryId != MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
+			MBCategory category = _mbCategoryPersistence.findByPrimaryKey(
+				categoryId);
+
+			if (category.getGroupId() != groupId) {
+				throw new NoSuchCategoryException(
+					"{categoryId=" + categoryId + "}");
+			}
+		}
 
 		ModelResourcePermissionUtil.check(
 			_categoryModelResourcePermission, getPermissionChecker(), groupId,
