@@ -15,7 +15,10 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
+import com.liferay.portal.kernel.security.auth.AccessControlContext;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.verifier.AuthVerifierResult;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.Portal;
@@ -78,20 +81,17 @@ public class MCPServerAuthVerifierFilter extends AuthVerifierFilter {
 		authorization = authorization.trim();
 
 		if (StringUtil.startsWith(authorization, "Basic ")) {
-			String guestUserId = String.valueOf(
-				_userLocalService.getGuestUserId(companyId));
-
 			super.processFilter(
 				httpServletRequest, httpServletResponse,
 				(servletRequest, servletResponse) -> {
-					HttpServletRequest filteredHttpServletRequest =
-						(HttpServletRequest)servletRequest;
+					AccessControlContext accessControlContext =
+						AccessControlUtil.getAccessControlContext();
 
-					String remoteUser =
-						filteredHttpServletRequest.getRemoteUser();
+					AuthVerifierResult authVerifierResult =
+						accessControlContext.getAuthVerifierResult();
 
-					if (Validator.isNull(remoteUser) ||
-						remoteUser.equals(guestUserId)) {
+					if (authVerifierResult.getState() !=
+							AuthVerifierResult.State.SUCCESS) {
 
 						httpServletResponse.setHeader(
 							HttpHeaders.WWW_AUTHENTICATE,
