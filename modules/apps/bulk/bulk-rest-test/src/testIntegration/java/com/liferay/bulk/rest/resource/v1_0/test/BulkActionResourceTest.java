@@ -851,14 +851,38 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 
 		bulkAction.setType(BulkAction.Type.DELETE_OBJECT_BULK_SELECTION_ACTION);
 
+		_setResourcePermissions(
+			objectEntry.getModelClassName(), objectEntry.getObjectEntryId(),
+			RoleConstants.USER, ActionKeys.VIEW);
+		_setResourcePermissions(
+			objectEntryFolder2.getModelClassName(),
+			objectEntryFolder2.getObjectEntryFolderId(), RoleConstants.USER,
+			ActionKeys.VIEW);
+
+		Page<BulkActionItem> viewablePage =
+			bulkActionResource.postBulkActionItemPreviewPage(
+				false, null, null, Pagination.of(1, 10), "name:desc",
+				bulkAction);
+
+		Assert.assertEquals(2, viewablePage.getTotalCount());
+
+		_setResourcePermissions(
+			objectEntry.getModelClassName(), objectEntry.getObjectEntryId(),
+			RoleConstants.USER);
+		_setResourcePermissions(
+			objectEntryFolder2.getModelClassName(),
+			objectEntryFolder2.getObjectEntryFolderId(), RoleConstants.USER);
+
 		Page<BulkActionItem> page1 =
 			bulkActionResource.postBulkActionItemPreviewPage(
 				false, null, null, Pagination.of(1, 10), "name:desc",
 				bulkAction);
 
-		List<BulkActionItem> items1 = ListUtil.fromCollection(page1.getItems());
+		List<BulkActionItem> bulkActionItems1 = ListUtil.fromCollection(
+			page1.getItems());
 
-		Assert.assertEquals(items1.toString(), 0, items1.size());
+		Assert.assertEquals(
+			bulkActionItems1.toString(), 0, bulkActionItems1.size());
 
 		Assert.assertEquals(0, page1.getTotalCount());
 
@@ -870,9 +894,11 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 				true, null, null, Pagination.of(1, 10), "name:desc",
 				bulkAction);
 
-		List<BulkActionItem> items2 = ListUtil.fromCollection(page2.getItems());
+		List<BulkActionItem> bulkActionItems2 = ListUtil.fromCollection(
+			page2.getItems());
 
-		Assert.assertEquals(items2.toString(), 0, items2.size());
+		Assert.assertEquals(
+			bulkActionItems2.toString(), 0, bulkActionItems2.size());
 
 		Assert.assertEquals(0, page2.getTotalCount());
 
