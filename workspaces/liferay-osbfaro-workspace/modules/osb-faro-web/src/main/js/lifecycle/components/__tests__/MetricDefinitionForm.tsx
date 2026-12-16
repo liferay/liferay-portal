@@ -1,10 +1,8 @@
-import * as API from 'shared/api';
 import MetricDefinitionForm from '../MetricDefinitionForm';
 import React from 'react';
 import {createOverviewMetricDraft} from 'lifecycle/utils/overviewMetrics';
-import {MetricFormValue, withCriteria} from 'lifecycle/utils/metricForm';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {MatchLogic} from 'lifecycle/utils/stageConfiguration';
+import {MetricFormValue} from 'lifecycle/utils/metricForm';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 import {OverviewMetricSource} from 'lifecycle/utils/types';
 
@@ -14,45 +12,27 @@ jest.mock('shared/util/alerts', () => ({
 	addAlert: jest.fn(),
 }));
 
-const fetchMock = API.overviewMetrics
-	.fetchOverviewMetrics as unknown as jest.Mock;
-
 const renderForm = (
 	metric: MetricFormValue = createOverviewMetricDraft(),
 	props: Partial<React.ComponentProps<typeof MetricDefinitionForm>> = {}
 ) => {
 	const onChange = jest.fn();
-	const onCompletenessChange = jest.fn();
 
 	render(
 		<WorkspacePage groupId="123">
 			<MetricDefinitionForm
+				existingMetrics={[]}
 				metric={metric}
 				onChange={onChange}
-				onCompletenessChange={onCompletenessChange}
 				{...props}
 			/>
 		</WorkspacePage>
 	);
 
-	return {onChange, onCompletenessChange};
+	return {onChange};
 };
 
 describe('MetricDefinitionForm', () => {
-	beforeEach(() => {
-		fetchMock.mockImplementation(() => Promise.resolve([]));
-	});
-
-	afterEach(() => {
-		fetchMock.mockReset();
-	});
-
-	it('reports an incomplete metric', () => {
-		const {onCompletenessChange} = renderForm();
-
-		expect(onCompletenessChange).toHaveBeenCalledWith(false);
-	});
-
 	it('updates the description', () => {
 		const {onChange} = renderForm();
 
@@ -89,6 +69,7 @@ describe('MetricDefinitionForm', () => {
 		const renderWith = (metric: MetricFormValue) => (
 			<WorkspacePage groupId="123">
 				<MetricDefinitionForm
+					existingMetrics={[]}
 					key={metric.draftKey}
 					metric={metric}
 					onChange={onChange}
@@ -113,115 +94,72 @@ describe('MetricDefinitionForm', () => {
 		expect(JSON.parse(filterMetadata).conditions).toHaveLength(2);
 	});
 
-	it('reports a taken name as an incomplete metric', async () => {
-		fetchMock.mockImplementation(() =>
-			Promise.resolve([
-				{
-					description: 'Existing',
-					id: 'custom-2',
-					lifecycles: [],
-					name: 'Enterprise',
-					source: OverviewMetricSource.Custom,
-				},
-			])
+	it('shows an error when another metric has the same name', () => {
+		renderForm(
+			{
+				...createOverviewMetricDraft(),
+				id: 'custom-1',
+				name: 'enterprise',
+			},
+			{
+				existingMetrics: [
+					{
+						description: 'Existing',
+						id: 'custom-2',
+						lifecycles: [],
+						name: 'Enterprise',
+						source: OverviewMetricSource.Custom,
+					},
+				],
+			}
 		);
 
-		renderForm({
-			...createOverviewMetricDraft(),
-			id: 'custom-1',
-			name: 'enterprise',
-		});
-
 		expect(
-			await screen.findByText(/a metric already exists with that name/i)
+			screen.getByText(/a metric already exists with that name/i)
 		).toBeTruthy();
 	});
 
-	it('waits for the metric list before reporting a complete metric', async () => {
-		let resolveCheck: (metrics: unknown) => void = () => {};
-
-		fetchMock.mockImplementation(
-			() =>
-				new Promise((resolve) => {
-					resolveCheck = resolve;
-				})
+	it('shows an error when a suggested metric has the same name', () => {
+		renderForm(
+			{...createOverviewMetricDraft(), name: ' total accounts '},
+			{
+				existingMetrics: [
+					{
+						description: '',
+						id: 'suggested-total-accounts',
+						key: 'total-accounts',
+						lifecycles: [],
+						name: '',
+						source: OverviewMetricSource.Suggested,
+					},
+				],
+			}
 		);
-
-		const {onCompletenessChange} = renderForm(
-			withCriteria(
-				{
-					...createOverviewMetricDraft(),
-					description: 'Description',
-					name: 'Metric',
-				},
-				{
-					conditions: [
-						{
-							conditionValue: 'Acme',
-							field: 'name',
-							fieldDataCategory: 'Text',
-							fieldDataType: 'STRING',
-							key: 'condition-1',
-							operator: 'is',
-						},
-					],
-					matchLogic: MatchLogic.All,
-				}
-			)
-		);
-
-		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-
-		expect(onCompletenessChange).not.toHaveBeenCalledWith(true);
-
-		resolveCheck([]);
-
-		await waitFor(() =>
-			expect(onCompletenessChange).toHaveBeenCalledWith(true)
-		);
-	});
-
-	it('reports a name taken by a suggested metric', async () => {
-		fetchMock.mockImplementation(() =>
-			Promise.resolve([
-				{
-					description: '',
-					id: 'suggested-total-accounts',
-					key: 'total-accounts',
-					lifecycles: [],
-					name: '',
-					source: OverviewMetricSource.Suggested,
-				},
-			])
-		);
-
-		renderForm({...createOverviewMetricDraft(), name: ' total accounts '});
 
 		expect(
-			await screen.findByText(/a metric already exists with that name/i)
+			screen.getByText(/a metric already exists with that name/i)
 		).toBeTruthy();
 	});
 
-	it('does not treat the metric itself as a duplicate', async () => {
-		fetchMock.mockImplementation(() =>
-			Promise.resolve([
-				{
-					description: 'Existing',
-					id: 'custom-1',
-					lifecycles: [],
-					name: 'Enterprise',
-					source: OverviewMetricSource.Custom,
-				},
-			])
+	it('does not treat the metric itself as a duplicate', () => {
+		renderForm(
+			{
+				...createOverviewMetricDraft(),
+				id: 'custom-1',
+				name: 'Enterprise',
+			},
+			{
+				existingMetrics: [
+					{
+						description: 'Existing',
+						id: 'custom-1',
+						lifecycles: [],
+						name: 'Enterprise',
+						source: OverviewMetricSource.Custom,
+					},
+				],
+			}
 		);
-
-		renderForm({
-			...createOverviewMetricDraft(),
-			id: 'custom-1',
-			name: 'Enterprise',
-		});
-
-		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 
 		expect(screen.queryByText(/a metric already exists/i)).toBeNull();
 	});
@@ -232,7 +170,7 @@ describe('MetricDefinitionForm', () => {
 		expect(screen.queryByText(/changes apply to all/i)).toBeNull();
 	});
 
-	it('lists the other lifecycles and saves as a new metric', async () => {
+	it('lists the other lifecycles and saves as a new metric', () => {
 		const {onChange} = renderForm(
 			{
 				...createOverviewMetricDraft(),
@@ -256,12 +194,6 @@ describe('MetricDefinitionForm', () => {
 
 		expect(screen.getByText(/also used in Partner Lifecycle/)).toBeTruthy();
 		expect(screen.queryByText(/Current Lifecycle/)).toBeNull();
-
-		await waitFor(() =>
-			expect(
-				screen.getByRole('button', {name: /save as new metric/i})
-			).toBeEnabled()
-		);
 
 		fireEvent.click(
 			screen.getByRole('button', {name: /save as new metric/i})
@@ -296,19 +228,7 @@ describe('MetricDefinitionForm', () => {
 		expect(screen.queryByText(/also used in/)).toBeNull();
 	});
 
-	it('numbers the copy after the names already taken', async () => {
-		fetchMock.mockImplementation(() =>
-			Promise.resolve([
-				{
-					description: 'Copy',
-					id: 'custom-2',
-					lifecycles: [],
-					name: 'Enterprise (1)',
-					source: OverviewMetricSource.Custom,
-				},
-			])
-		);
-
+	it('numbers the copy after the names already taken', () => {
 		const {onChange} = renderForm(
 			{
 				...createOverviewMetricDraft(),
@@ -318,21 +238,26 @@ describe('MetricDefinitionForm', () => {
 				],
 				name: 'Enterprise',
 			},
-			{lifecycleExternalReferenceCode: 'current-erc'}
+			{
+				existingMetrics: [
+					{
+						description: 'Copy',
+						id: 'custom-2',
+						lifecycles: [],
+						name: 'Enterprise (1)',
+						source: OverviewMetricSource.Custom,
+					},
+				],
+				lifecycleExternalReferenceCode: 'current-erc',
+			}
 		);
 
-		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		fireEvent.click(
+			screen.getByRole('button', {name: /save as new metric/i})
+		);
 
-		await screen.findByRole('button', {name: /save as new metric/i});
-
-		await waitFor(() => {
-			fireEvent.click(
-				screen.getByRole('button', {name: /save as new metric/i})
-			);
-
-			expect(onChange).toHaveBeenCalledWith(
-				expect.objectContaining({name: 'Enterprise (2)'})
-			);
-		});
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({name: 'Enterprise (2)'})
+		);
 	});
 });

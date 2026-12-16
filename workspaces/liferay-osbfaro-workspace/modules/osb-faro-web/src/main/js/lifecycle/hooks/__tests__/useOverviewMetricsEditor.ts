@@ -39,7 +39,7 @@ describe('useOverviewMetricsEditor', () => {
 		let valid = false;
 
 		act(() => {
-			valid = result.current.validate();
+			valid = result.current.validate([true, true, true]);
 		});
 
 		expect(valid).toBe(true);
@@ -78,14 +78,14 @@ describe('useOverviewMetricsEditor', () => {
 		let valid = true;
 
 		act(() => {
-			valid = result.current.validate();
+			valid = result.current.validate([true, true, false]);
 		});
 
 		expect(valid).toBe(false);
 		expect(result.current.selectedIndex).toBe(2);
 	});
 
-	it('blocks saving while the form reports a card as incomplete', () => {
+	it('blocks saving while a card is not complete', () => {
 		const {result} = renderHook(() =>
 			useOverviewMetricsEditor({
 				slots: [
@@ -96,20 +96,14 @@ describe('useOverviewMetricsEditor', () => {
 			})
 		);
 
-		act(() => {
-			result.current.select(1);
-			result.current.select(2);
-			result.current.select(0);
-			result.current.setComplete(false);
-		});
-
 		let valid = true;
 
 		act(() => {
-			valid = result.current.validate();
+			valid = result.current.validate([false, true, true]);
 		});
 
 		expect(valid).toBe(false);
+		expect(result.current.selectedIndex).toBe(0);
 		expect(result.current.alertMessages).toEqual([]);
 	});
 

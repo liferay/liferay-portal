@@ -52,68 +52,58 @@ jest.mock('lifecycle/components/SelectMetricModal', () => ({
 }));
 
 jest.mock('lifecycle/components/MetricDefinitionForm', () => {
-	const {useEffect} = jest.requireActual('react');
-
 	const {withCriteria} = jest.requireActual('lifecycle/utils/metricForm');
 
 	return ({
 		metric,
 		onChange,
-		onCompletenessChange,
 	}: {
 		metric: {description: string; name: string};
 		onChange: (metric: object) => void;
-		onCompletenessChange: (complete: boolean) => void;
-	}) => {
-		useEffect(() => {
-			onCompletenessChange(!!metric.name && !!metric.description);
-		}, [metric, onCompletenessChange]);
+	}) => (
+		<>
+			<label htmlFor="name">{'Name'}</label>
+			<input
+				id="name"
+				onChange={(event) =>
+					onChange({...metric, name: event.target.value})
+				}
+				value={metric.name}
+			/>
 
-		return (
-			<>
-				<label htmlFor="name">{'Name'}</label>
-				<input
-					id="name"
-					onChange={(event) =>
-						onChange({...metric, name: event.target.value})
-					}
-					value={metric.name}
-				/>
+			<label htmlFor="description">{'Description'}</label>
+			<input
+				id="description"
+				onChange={(event) =>
+					onChange({...metric, description: event.target.value})
+				}
+				value={metric.description}
+			/>
 
-				<label htmlFor="description">{'Description'}</label>
-				<input
-					id="description"
-					onChange={(event) =>
-						onChange({...metric, description: event.target.value})
-					}
-					value={metric.description}
-				/>
-
-				<button
-					onClick={() =>
-						onChange(
-							withCriteria(metric, {
-								conditions: [
-									{
-										conditionValue: 'Acme',
-										field: 'name',
-										fieldDataCategory: 'Text',
-										fieldDataType: 'STRING',
-										key: 'condition-1',
-										operator: 'is',
-									},
-								],
-								matchLogic: 'all',
-							})
-						)
-					}
-					type="button"
-				>
-					{'Add Criterion'}
-				</button>
-			</>
-		);
-	};
+			<button
+				onClick={() =>
+					onChange(
+						withCriteria(metric, {
+							conditions: [
+								{
+									conditionValue: 'Acme',
+									field: 'name',
+									fieldDataCategory: 'Text',
+									fieldDataType: 'STRING',
+									key: 'condition-1',
+									operator: 'is',
+								},
+							],
+							matchLogic: 'all',
+						})
+					)
+				}
+				type="button"
+			>
+				{'Add Criterion'}
+			</button>
+		</>
+	);
 });
 
 const LifecycleSettingsFormHarness = ({

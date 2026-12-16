@@ -6,12 +6,13 @@ import Card from 'shared/components/Card';
 import CriteriaBuilder from 'lifecycle/components/CriteriaBuilder';
 import ErrorDisplay from 'shared/components/ErrorDisplay';
 import LifecycleFieldRow from 'lifecycle/components/LifecycleFieldRow';
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
 	getFieldErrorMessage,
 	isMetricNameTaken,
 } from 'lifecycle/utils/lifecycleValidation';
 import {getOverviewMetricName} from 'lifecycle/utils/lifecycleLabels';
+import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
 import {
 	LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_METRIC_NAME_MAX_LENGTH,
@@ -19,7 +20,6 @@ import {
 import {
 	copyMetric,
 	getOtherLifecycles,
-	isMetricComplete,
 	MetricFormValue,
 	withCriteria,
 } from 'lifecycle/utils/metricForm';
@@ -28,15 +28,14 @@ import {noop} from 'lodash';
 import {joinWithConjunction, sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
-import {useOverviewMetrics} from 'lifecycle/hooks/useOverviewMetrics';
 
 interface IMetricDefinitionFormProps {
 	isFieldErrorVisible?: (id: string) => boolean;
 	lifecycleExternalReferenceCode?: string;
 	metric: MetricFormValue;
+	existingMetrics: IOverviewMetricDefinition[];
 	nameAction?: React.ReactNode;
 	onChange: (metric: MetricFormValue) => void;
-	onCompletenessChange?: (complete: boolean) => void;
 	onFieldBlur?: (id: string) => void;
 }
 
@@ -47,10 +46,10 @@ const DESCRIPTION_ID = 'overviewMetricDescription';
 const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 	isFieldErrorVisible = () => false,
 	lifecycleExternalReferenceCode,
+	existingMetrics,
 	metric,
 	nameAction,
 	onChange,
-	onCompletenessChange = noop,
 	onFieldBlur = noop,
 }) => {
 	const {catalogError, catalogFields, refetchCatalog} =
@@ -58,17 +57,7 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 
 	const [criteria, setCriteria] = useState(() => criteriaFromRule(metric));
 
-	const {error, loading, metrics} = useOverviewMetrics();
-
-	const nameIsChecked = !loading && !error;
-
-	const nameIsTaken = nameIsChecked && isMetricNameTaken({metric, metrics});
-
-	const complete = isMetricComplete(metric) && nameIsChecked && !nameIsTaken;
-
-	useEffect(() => {
-		onCompletenessChange(complete);
-	}, [complete, onCompletenessChange]);
+	const nameIsTaken = isMetricNameTaken({metric, metrics: existingMetrics});
 
 	const [warningDismissed, setWarningDismissed] = useState(false);
 
@@ -105,13 +94,14 @@ const MetricDefinitionForm: React.FC<IMetricDefinitionFormProps> = ({
 				<ClayAlert
 					actions={
 						<ClayButton
-							disabled={!nameIsChecked}
 							displayType="warning"
 							onClick={() =>
 								onChange(
 									copyMetric(
 										metric,
-										metrics.map(getOverviewMetricName)
+										existingMetrics.map(
+											getOverviewMetricName
+										)
 									)
 								)
 							}

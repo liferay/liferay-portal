@@ -3,7 +3,9 @@ import Breadcrumbs from 'shared/components/Breadcrumbs';
 import ChangeMetricMenu from 'lifecycle/components/ChangeMetricMenu';
 import ClayLabel from '@clayui/label';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
+import ErrorDisplay from 'shared/components/ErrorDisplay';
 import LifecycleErrorAlert from 'lifecycle/components/LifecycleErrorAlert';
+import Loading from 'shared/components/Loading';
 import MetricDefinitionForm from 'lifecycle/components/MetricDefinitionForm';
 import OverviewMetricsPanel from 'lifecycle/components/OverviewMetricsPanel';
 import React, {useState} from 'react';
@@ -19,11 +21,13 @@ import {
 	OverviewMetricSlot,
 	toOverviewMetricDraft,
 } from 'lifecycle/utils/overviewMetrics';
-import {getMetricIdentity} from 'lifecycle/utils/metricForm';
+import {getMetricIdentity, isMetricComplete} from 'lifecycle/utils/metricForm';
+import {isMetricNameTaken} from 'lifecycle/utils/lifecycleValidation';
 import {OverviewMetricCardNumber} from 'lifecycle/utils/lifecycleRoutes';
 import {OverviewMetricsEditor as OverviewMetricsEditorState} from 'lifecycle/hooks/useOverviewMetricsEditor';
 import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {useModal} from '@clayui/modal';
+import {useOverviewMetrics} from 'lifecycle/hooks/useOverviewMetrics';
 import ValidationError from 'shared/util/ValidationError';
 
 const getMetricTypeLabel = (metric: OverviewMetricSlot) => {
@@ -64,6 +68,8 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 }) => {
 	const [saving, setSaving] = useState(false);
 
+	const {error, loading, metrics, refetch} = useOverviewMetrics();
+
 	const selectMetricModal = useModal();
 
 	const unsavedChangesModal = useModal();
@@ -71,27 +77,48 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 	const {
 		alertCount,
 		alertMessages,
+		alertVisible,
 		blurField,
-		complete,
 		createMetric,
 		dismissAlert,
 		errorCards,
 		hasUnsavedChanges,
 		isFieldErrorVisible,
 		replaceDeletedMetric,
+		saveAttempted,
 		select,
 		selectMetric,
 		selectedIndex,
 		selectedMetric,
-		setComplete,
 		slots,
 		updateDraft,
 		validate,
 	} = editor;
 
-	if (!slots || !complete || !selectedMetric) {
+	if (!slots || !selectedMetric) {
 		return null;
 	}
+
+	const nameTakenCards = slots.map(
+		(metric) =>
+			!isOverviewMetricDefinition(metric) &&
+			isMetricNameTaken({metric, metrics})
+	);
+
+	const completeCards = slots.map(
+		(metric, index) =>
+			isOverviewMetricDefinition(metric) ||
+			(isMetricComplete(metric) && !nameTakenCards[index])
+	) as OverviewMetricSlots<boolean>;
+
+	const nameTakenAlertMessages =
+		alertVisible && nameTakenCards.includes(true)
+			? [
+					Liferay.Language.get(
+						'a-metric-already-exists-with-that-name.-please-enter-a-different-name'
+					),
+				]
+			: [];
 
 	const handleCreateMetric = () => createMetric();
 
@@ -110,7 +137,7 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 	};
 
 	const save = async () => {
-		if (!validate()) {
+		if (!validate(completeCards)) {
 			return;
 		}
 
@@ -155,8 +182,12 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 					position="left"
 				>
 					<OverviewMetricsPanel
-						complete={complete}
-						errorCards={errorCards}
+						complete={completeCards}
+						errorCards={errorCards.map(
+							(failed, index) =>
+								failed ||
+								(saveAttempted && nameTakenCards[index])
+						)}
 						onSelect={handleSelectCard}
 						selectedIndex={selectedIndex}
 						slots={slots}
@@ -184,7 +215,7 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 
 					<LifecycleErrorAlert
 						alertCount={alertCount}
-						messages={alertMessages}
+						messages={[...alertMessages, ...nameTakenAlertMessages]}
 						onClose={() => dismissAlert()}
 					/>
 
@@ -209,19 +240,25 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 								/>
 							</div>
 
-							<MetricDefinitionForm
-								isFieldErrorVisible={isFieldErrorVisible}
-								key={`${selectedIndex}-${getMetricIdentity(selectedMetric)}`}
-								lifecycleExternalReferenceCode={
-									lifecycleExternalReferenceCode
-								}
-								metric={toOverviewMetricDraft(selectedMetric)}
-								onChange={(draft) => updateDraft(draft)}
-								onCompletenessChange={(complete) =>
-									setComplete(complete)
-								}
-								onFieldBlur={(id) => blurField(id)}
-							/>
+							{loading && <Loading />}
+
+							{error && <ErrorDisplay onReload={refetch} />}
+
+							{!loading && !error && (
+								<MetricDefinitionForm
+									existingMetrics={metrics}
+									isFieldErrorVisible={isFieldErrorVisible}
+									key={`${selectedIndex}-${getMetricIdentity(selectedMetric)}`}
+									lifecycleExternalReferenceCode={
+										lifecycleExternalReferenceCode
+									}
+									metric={toOverviewMetricDraft(
+										selectedMetric
+									)}
+									onChange={(draft) => updateDraft(draft)}
+									onFieldBlur={(id) => blurField(id)}
+								/>
+							)}
 						</>
 					)}
 				</BaseEditPage.Main>

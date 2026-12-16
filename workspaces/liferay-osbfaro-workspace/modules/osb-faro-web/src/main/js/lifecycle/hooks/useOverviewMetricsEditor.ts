@@ -13,7 +13,6 @@ import {useErrorVisibility} from 'lifecycle/hooks/useErrorVisibility';
 import {useState} from 'react';
 
 interface IOverviewMetricsSession {
-	complete: OverviewMetricSlots<boolean>;
 	initialSlots: OverviewMetricSlots<OverviewMetricSlot>;
 	selectedIndex: number;
 	slots: OverviewMetricSlots<OverviewMetricSlot>;
@@ -33,7 +32,6 @@ const createSession = ({
 	card = 0,
 	slots,
 }: IOpenOptions): IOverviewMetricsSession => ({
-	complete: [true, true, true],
 	initialSlots: slots,
 	selectedIndex: card,
 	slots,
@@ -55,18 +53,13 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		change: (session: IOverviewMetricsSession) => IOverviewMetricsSession
 	) => setSession((previous) => (previous ? change(previous) : previous));
 
-	const replaceSelected = (metric: OverviewMetricSlot, complete: boolean) => {
+	const replaceSelected = (metric: OverviewMetricSlot) => {
 		if (session) {
 			errorVisibility.unblurFields(getFieldId(session.selectedIndex, ''));
 		}
 
 		update((previous) => ({
 			...previous,
-			complete: setAt(
-				previous.complete,
-				previous.selectedIndex,
-				complete
-			),
 			slots: setAt(previous.slots, previous.selectedIndex, metric),
 		}));
 	};
@@ -79,15 +72,14 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 
 	const errors = session ? session.slots.map(getOverviewMetricErrors) : [];
 
-	const validate = () => {
+	const validate = (completeCards: OverviewMetricSlots<boolean>) => {
 		if (!session) {
 			return false;
 		}
 
 		const invalidIndex = errors.findIndex(
 			(metricErrors, index) =>
-				hasOverviewMetricErrors(metricErrors) ||
-				!session.complete[index]
+				hasOverviewMetricErrors(metricErrors) || !completeCards[index]
 		);
 
 		if (invalidIndex === -1) {
@@ -107,6 +99,7 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 			session && errorVisibility.alertVisible
 				? getOverviewMetricErrorMessages(errors)
 				: [],
+		alertVisible: !!session && errorVisibility.alertVisible,
 		blurField: (id: string) =>
 			session &&
 			errorVisibility.blurField(getFieldId(session.selectedIndex, id)),
@@ -115,8 +108,7 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 
 			errorVisibility.reset();
 		},
-		complete: session?.complete ?? null,
-		createMetric: () => replaceSelected(createOverviewMetricDraft(), false),
+		createMetric: () => replaceSelected(createOverviewMetricDraft()),
 		dismissAlert: errorVisibility.dismissAlert,
 		errorCards: errors.map(
 			(metricErrors) =>
@@ -142,15 +134,13 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		) =>
 			update((previous) => ({
 				...previous,
-				complete: previous.slots.map((metric, index) =>
-					metric.id === deletedId ? true : previous.complete[index]
-				) as OverviewMetricSlots<boolean>,
 				slots: replaceDeletedOverviewMetric(
 					previous.slots,
 					deletedId,
 					replacement
 				),
 			})),
+		saveAttempted: !!session && errorVisibility.saveAttempted,
 		select: (index: number) =>
 			update((previous) => ({
 				...previous,
@@ -159,20 +149,7 @@ export const useOverviewMetricsEditor = (initial?: IOpenOptions) => {
 		selectedIndex: session?.selectedIndex ?? 0,
 		selectedMetric: session ? session.slots[session.selectedIndex] : null,
 		selectMetric: (metric: IOverviewMetricDefinition) =>
-			replaceSelected(metric, true),
-		setComplete: (complete: boolean) =>
-			update((previous) =>
-				previous.complete[previous.selectedIndex] === complete
-					? previous
-					: {
-							...previous,
-							complete: setAt(
-								previous.complete,
-								previous.selectedIndex,
-								complete
-							),
-						}
-			),
+			replaceSelected(metric),
 		slots: session?.slots ?? null,
 		updateDraft: (draft: MetricFormValue) =>
 			update((previous) => ({

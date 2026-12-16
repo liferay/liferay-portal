@@ -34,24 +34,16 @@ jest.mock('lifecycle/utils/overviewMetrics', () => ({
 const mockFormProps = jest.fn();
 
 jest.mock('lifecycle/components/MetricDefinitionForm', () => {
-	const {useEffect} = jest.requireActual('react');
-
 	const {withCriteria} = jest.requireActual('lifecycle/utils/metricForm');
 
 	return (props: {
 		isFieldErrorVisible: (id: string) => boolean;
 		metric: {description: string; name: string};
 		onChange: (metric: object) => void;
-		onCompletenessChange: (complete: boolean) => void;
 	}) => {
-		const {isFieldErrorVisible, metric, onChange, onCompletenessChange} =
-			props;
+		const {isFieldErrorVisible, metric, onChange} = props;
 
 		mockFormProps(props);
-
-		useEffect(() => {
-			onCompletenessChange(!!metric.name && !!metric.description);
-		}, [metric, onCompletenessChange]);
 
 		return (
 			<>
