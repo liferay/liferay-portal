@@ -350,12 +350,12 @@ public class FragmentCollectionImpl extends FragmentCollectionBaseImpl {
 			return false;
 		}
 
-		int fileEntriesCount =
+		int count =
 			DLAppServiceUtil.getFoldersAndFileEntriesAndFileShortcutsCount(
 				repository.getRepositoryId(), resourcesFolderId,
 				WorkflowConstants.STATUS_APPROVED, false);
 
-		if (fileEntriesCount <= 0) {
+		if (count <= 0) {
 			return false;
 		}
 
