@@ -130,6 +130,69 @@ describe('OrderableTable', () => {
 		expect(screen.getByPlaceholderText('search')).toBeInTheDocument();
 	});
 
+	it('announces the new position and the total after a move', async () => {
+		render(<OrderableTable {...DEFAULT_PROPS} items={THREE_ITEMS} />);
+
+		expect(screen.queryByText(/moved-to-position/)).not.toBeInTheDocument();
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+
+		// The Liferay.Util.sub mock joins the item, its position and the total
+
+		expect(
+			screen.getByText('One,2,3-moved-to-position-x-of-x').parentElement
+		).toHaveAttribute('aria-live', 'polite');
+	});
+
+	it('announces a repeated move again after the order is reset outside', async () => {
+		const {rerender} = render(
+			<OrderableTable {...DEFAULT_PROPS} items={THREE_ITEMS} />
+		);
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+
+		const announcement = screen.getByText(
+			'One,2,3-moved-to-position-x-of-x'
+		);
+
+		rerender(
+			<OrderableTable {...DEFAULT_PROPS} items={[...THREE_ITEMS]} />
+		);
+
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+
+		// Screen readers only announce a live region when its content changes
+
+		expect(screen.getByText('One,2,3-moved-to-position-x-of-x')).not.toBe(
+			announcement
+		);
+	});
+
+	it('announces the position in the whole list after a move while searching', async () => {
+		render(<OrderableTable {...DEFAULT_PROPS} items={THREE_ITEMS} />);
+
+		await userEvent.type(screen.getByPlaceholderText('search'), 't');
+
+		expect(getRowNames()).toEqual(['Two', 'Three']);
+
+		screen.getByRole('button', {name: 'drag-Two'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
+
+		expect(getRowNames()).toEqual(['Three', 'Two']);
+		expect(
+			screen.getByText('Two,3,3-moved-to-position-x-of-x')
+		).toBeInTheDocument();
+	});
+
 	it('moves a row with the keyboard, showing where it will land', async () => {
 		const onOrderChange = jest.fn();
 

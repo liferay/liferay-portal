@@ -594,6 +594,7 @@ function OrderableTable<T extends object>({
 	showSearch = true,
 	title,
 }: IOrderableTableProps<T>) {
+	const [announcement, setAnnouncement] = useState({count: 0, text: ''});
 	const [items, setItems] = useState(initialItems);
 	const [query, setQuery] = useState('');
 
@@ -700,6 +701,14 @@ function OrderableTable<T extends object>({
 					</ManagementToolbar.Container>
 				)}
 
+				<span aria-live="polite" className="sr-only">
+
+					{/* A new element for each move, so that repeating the
+					same text is announced again */}
+
+					<span key={announcement.count}>{announcement.text}</span>
+				</span>
+
 				{visibleItems.length ? (
 
 					// @ts-ignore
@@ -736,6 +745,24 @@ function OrderableTable<T extends object>({
 								);
 
 								setItems(orderedItems);
+
+								const movedItem = visibleItems[draggedIndex];
+
+								setAnnouncement(({count}) => ({
+									count: count + 1,
+									text: Liferay.Util.sub(
+										Liferay.Language.get(
+											'x-moved-to-position-x-of-x'
+										),
+										(getItemLabel ?? defaultGetItemLabel)(
+											movedItem
+										),
+										String(
+											orderedItems.indexOf(movedItem) + 1
+										),
+										String(orderedItems.length)
+									),
+								}));
 
 								onOrderChange({
 									items: orderedItems,
