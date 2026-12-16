@@ -1198,6 +1198,12 @@ public class OAuth2AuthorizationModelImpl
 			Object value = attributeGetterFunction.apply(
 				(OAuth2Authorization)this);
 
+			if (attributeName.equals("accessTokenContent") ||
+				attributeName.equals("refreshTokenContent")) {
+
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1380,4 +1386,4 @@ public class OAuth2AuthorizationModelImpl
 	private OAuth2Authorization _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1668081045
+// LIFERAY-SERVICE-BUILDER-HASH:-2124946353

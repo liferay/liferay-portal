@@ -818,6 +818,10 @@ public class TicketModelImpl
 
 			Object value = attributeGetterFunction.apply((Ticket)this);
 
+			if (attributeName.equals("key")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -959,4 +963,4 @@ public class TicketModelImpl
 	private Ticket _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1545459266
+// LIFERAY-SERVICE-BUILDER-HASH:-582179537

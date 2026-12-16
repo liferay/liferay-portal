@@ -1377,6 +1377,12 @@ public class MBMailingListModelImpl
 
 			Object value = attributeGetterFunction.apply((MBMailingList)this);
 
+			if (attributeName.equals("inPassword") ||
+				attributeName.equals("outPassword")) {
+
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1587,4 +1593,4 @@ public class MBMailingListModelImpl
 	private MBMailingList _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1191932757
+// LIFERAY-SERVICE-BUILDER-HASH:1100312703

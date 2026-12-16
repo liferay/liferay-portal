@@ -1470,6 +1470,10 @@ public class OAuth2ApplicationModelImpl
 			Object value = attributeGetterFunction.apply(
 				(OAuth2Application)this);
 
+			if (attributeName.equals("clientSecret")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1678,4 +1682,4 @@ public class OAuth2ApplicationModelImpl
 	private OAuth2Application _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-588697975
+// LIFERAY-SERVICE-BUILDER-HASH:-3067060

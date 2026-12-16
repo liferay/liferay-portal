@@ -769,6 +769,12 @@ public class SharepointOAuth2TokenEntryModelImpl
 			Object value = attributeGetterFunction.apply(
 				(SharepointOAuth2TokenEntry)this);
 
+			if (attributeName.equals("accessToken") ||
+				attributeName.equals("refreshToken")) {
+
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -891,4 +897,4 @@ public class SharepointOAuth2TokenEntryModelImpl
 	private SharepointOAuth2TokenEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:41362703
+// LIFERAY-SERVICE-BUILDER-HASH:637228669

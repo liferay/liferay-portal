@@ -628,6 +628,10 @@ public class PasswordTrackerModelImpl
 
 			Object value = attributeGetterFunction.apply((PasswordTracker)this);
 
+			if (attributeName.equals("password")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -748,4 +752,4 @@ public class PasswordTrackerModelImpl
 	private PasswordTracker _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1913455649
+// LIFERAY-SERVICE-BUILDER-HASH:-165147074

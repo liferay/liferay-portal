@@ -1221,6 +1221,10 @@ public class OAuthClientEntryModelImpl
 			Object value = attributeGetterFunction.apply(
 				(OAuthClientEntry)this);
 
+			if (attributeName.equals("infoJSON")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1400,4 +1404,4 @@ public class OAuthClientEntryModelImpl
 	private OAuthClientEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-706136256
+// LIFERAY-SERVICE-BUILDER-HASH:1885283410

@@ -942,6 +942,10 @@ public class MFATimeBasedOTPEntryModelImpl
 			Object value = attributeGetterFunction.apply(
 				(MFATimeBasedOTPEntry)this);
 
+			if (attributeName.equals("sharedSecret")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1088,4 +1092,4 @@ public class MFATimeBasedOTPEntryModelImpl
 	private MFATimeBasedOTPEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:257099336
+// LIFERAY-SERVICE-BUILDER-HASH:-1071185119

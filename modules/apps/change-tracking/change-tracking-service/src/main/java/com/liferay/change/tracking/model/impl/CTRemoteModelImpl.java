@@ -785,6 +785,10 @@ public class CTRemoteModelImpl
 
 			Object value = attributeGetterFunction.apply((CTRemote)this);
 
+			if (attributeName.equals("clientSecret")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -914,4 +918,4 @@ public class CTRemoteModelImpl
 	private CTRemote _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-786056954
+// LIFERAY-SERVICE-BUILDER-HASH:1713715771

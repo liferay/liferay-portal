@@ -856,6 +856,10 @@ public class MemberRequestModelImpl
 
 			Object value = attributeGetterFunction.apply((MemberRequest)this);
 
+			if (attributeName.equals("key")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1001,4 +1005,4 @@ public class MemberRequestModelImpl
 	private MemberRequest _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1988582216
+// LIFERAY-SERVICE-BUILDER-HASH:186639851

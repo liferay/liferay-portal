@@ -1075,6 +1075,10 @@ public class SourceModelImpl
 
 			Object value = attributeGetterFunction.apply((Source)this);
 
+			if (attributeName.equals("driverPassword")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1229,4 +1233,4 @@ public class SourceModelImpl
 	private Source _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1199074704
+// LIFERAY-SERVICE-BUILDER-HASH:-168391115

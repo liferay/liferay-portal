@@ -657,6 +657,10 @@ public class RememberMeTokenModelImpl
 
 			Object value = attributeGetterFunction.apply((RememberMeToken)this);
 
+			if (attributeName.equals("value")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -769,4 +773,4 @@ public class RememberMeTokenModelImpl
 	private RememberMeToken _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-241840315
+// LIFERAY-SERVICE-BUILDER-HASH:1057666848

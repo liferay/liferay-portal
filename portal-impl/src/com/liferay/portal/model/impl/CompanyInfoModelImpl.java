@@ -975,6 +975,10 @@ public class CompanyInfoModelImpl
 
 			Object value = attributeGetterFunction.apply((CompanyInfo)this);
 
+			if (attributeName.equals("key")) {
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1141,4 +1145,4 @@ public class CompanyInfoModelImpl
 	private CompanyInfo _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1174498965
+// LIFERAY-SERVICE-BUILDER-HASH:807645384

@@ -2143,6 +2143,13 @@ public class UserModelImpl extends BaseModelImpl<User> implements UserModel {
 
 			Object value = attributeGetterFunction.apply((User)this);
 
+			if (attributeName.equals("password") ||
+				attributeName.equals("digest") ||
+				attributeName.equals("reminderQueryAnswer")) {
+
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -2493,4 +2500,4 @@ public class UserModelImpl extends BaseModelImpl<User> implements UserModel {
 	private User _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-571214198
+// LIFERAY-SERVICE-BUILDER-HASH:-806609329

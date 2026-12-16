@@ -985,6 +985,13 @@ public class OpenIdConnectSessionModelImpl
 			Object value = attributeGetterFunction.apply(
 				(OpenIdConnectSession)this);
 
+			if (attributeName.equals("accessToken") ||
+				attributeName.equals("idToken") ||
+				attributeName.equals("refreshToken")) {
+
+				value = "********";
+			}
+
 			if (value == null) {
 				sb.append("null");
 			}
@@ -1125,4 +1132,4 @@ public class OpenIdConnectSessionModelImpl
 	private OpenIdConnectSession _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:196220211
+// LIFERAY-SERVICE-BUILDER-HASH:387749152
