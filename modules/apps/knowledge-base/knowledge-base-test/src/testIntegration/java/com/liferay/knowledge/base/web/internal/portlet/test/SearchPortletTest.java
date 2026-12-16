@@ -6,6 +6,10 @@
 package com.liferay.knowledge.base.web.internal.portlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.knowledge.base.constants.KBFolderConstants;
 import com.liferay.knowledge.base.constants.KBPortletKeys;
 import com.liferay.knowledge.base.service.KBArticleLocalService;
@@ -54,7 +58,7 @@ public class SearchPortletTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	@TestInfo({"LPD-119841", "LPD-119893"})
+	@TestInfo({"LPD-119841", "LPD-119893", "LPD-121177"})
 	public void testDoRender() throws Exception {
 		_group = GroupTestUtil.addGroup();
 
@@ -88,6 +92,21 @@ public class SearchPortletTest {
 			TestPropsValues.getUserId(), layout,
 			KBPortletKeys.KNOWLEDGE_BASE_SEARCH, "column-1", null);
 
+		String body = _getBody(layout, "tag", tagName);
+
+		Assert.assertFalse(body.contains(_user.getFirstName()));
+		Assert.assertTrue(body.contains(HtmlUtil.escape(_user.getFullName())));
+		Assert.assertFalse(body.contains(title));
+		Assert.assertTrue(body.contains(HtmlUtil.escape(title)));
+
+		_testDoRenderWithAssetCategory(false, layout);
+		_testDoRenderWithAssetCategory(true, layout);
+	}
+
+	private String _getBody(
+			Layout layout, String parameterName, String parameterValue)
+		throws Exception {
+
 		PortletContainerTestUtil.Response response =
 			PortletContainerTestUtil.request(
 				PortletURLBuilder.create(
@@ -97,16 +116,49 @@ public class SearchPortletTest {
 						KBPortletKeys.KNOWLEDGE_BASE_SEARCH, layout.getPlid(),
 						PortletRequest.RENDER_PHASE)
 				).setParameter(
-					"tag", tagName
+					parameterName, parameterValue
 				).buildString());
 
-		String body = response.getBody();
-
-		Assert.assertFalse(body.contains(_user.getFirstName()));
-		Assert.assertTrue(body.contains(HtmlUtil.escape(_user.getFullName())));
-		Assert.assertFalse(body.contains(title));
-		Assert.assertTrue(body.contains(HtmlUtil.escape(title)));
+		return response.getBody();
 	}
+
+	private void _testDoRenderWithAssetCategory(
+			boolean addGuestPermissions, Layout layout)
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		serviceContext.setAddGuestPermissions(addGuestPermissions);
+
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(), serviceContext);
+
+		AssetCategory assetCategory = _assetCategoryLocalService.addCategory(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			RandomTestUtil.randomString(), assetVocabulary.getVocabularyId(),
+			serviceContext);
+
+		String body = _getBody(
+			layout, "categoryId",
+			String.valueOf(assetCategory.getCategoryId()));
+
+		Assert.assertTrue(body.contains("kb-search-header"));
+		Assert.assertEquals(
+			addGuestPermissions,
+			body.contains(assetCategory.getTitle(LocaleUtil.getDefault())));
+		Assert.assertEquals(
+			addGuestPermissions,
+			body.contains(assetVocabulary.getTitle(LocaleUtil.getDefault())));
+	}
+
+	@Inject
+	private AssetCategoryLocalService _assetCategoryLocalService;
+
+	@Inject
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Inject
 	private ClassNameLocalService _classNameLocalService;
