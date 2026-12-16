@@ -31,8 +31,40 @@
 					"type": "boolean"
 				},
 				"offlineActivationBundle": {
-					"description": "File name of the offline activation bundle in the environment's marketplace directory.",
+					"description": "File name of the offline activation bundle in the environment's marketplace directory. Leave it empty when the offline activation workflow sets the bundle, because every sync restores this value over the one the workflow set.",
 					"type": "string"
+				},
+				"offlineActivationWorkflow": {
+					"additionalProperties": false,
+					"description": "Argo workflow that points the LiferayEnvironment at an offline activation bundle on the marketplace volume. Requires licensing.offline.",
+					"properties": {
+						"clusterRoleName": {
+							"description": "ClusterRole the workflow service account is bound to.",
+							"type": "string"
+						},
+						"clusterWorkflowTemplateName": {
+							"description": "ClusterWorkflowTemplate the workflow runs.",
+							"type": "string"
+						},
+						"enabled": {
+							"description": "Creates the offline activation workflow and its RBAC. Leave licensing.offlineActivationBundle empty when it is enabled.",
+							"type": "boolean"
+						},
+						"serviceAccountName": {
+							"description": "Service account the workflow runs as.",
+							"type": "string"
+						},
+						"ttlSecondsAfterCompletion": {
+							"description": "Seconds a finished workflow is kept before it is deleted.",
+							"minimum": 0,
+							"type": "integer"
+						},
+						"workflowTemplateName": {
+							"description": "WorkflowTemplate that DXP and users submit.",
+							"type": "string"
+						}
+					},
+					"type": "object"
 				},
 				"onlineActivationWorkflow": {
 					"additionalProperties": false,

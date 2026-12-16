@@ -1,0 +1,34 @@
+{{- if and .Values.licensing.enabled .Values.licensing.offline .Values.licensing.offlineActivationWorkflow.enabled -}}
+{{- $offlineActivationWorkflow := .Values.licensing.offlineActivationWorkflow -}}
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+    labels:
+        {{- include "liferay.labels" . | nindent 8 }}
+    name: {{ $offlineActivationWorkflow.workflowTemplateName }}
+    namespace: {{ include "liferay.namespace" . }}
+spec:
+    arguments:
+        parameters:
+            -   description:
+                    The LiferayEnvironment to activate in this namespace.
+                name: liferay-environment-name
+                value: {{ include "liferay.name" . }}
+            -   description:
+                    File name of the offline activation bundle in this namespace's directory on the marketplace volume.
+                name: offline-activation-bundle
+    entrypoint: main
+    podGC:
+        strategy: OnWorkflowSuccess
+    serviceAccountName: {{ $offlineActivationWorkflow.serviceAccountName }}
+    templates:
+        -   name: main
+            steps:
+                -   -   name: activate
+                        templateRef:
+                            clusterScope: true
+                            name: {{ $offlineActivationWorkflow.clusterWorkflowTemplateName }}
+                            template: main
+    ttlStrategy:
+        secondsAfterCompletion: {{ $offlineActivationWorkflow.ttlSecondsAfterCompletion }}
+{{- end -}}
