@@ -10,7 +10,9 @@ import com.liferay.portal.kernel.model.RoleConstants;
 
 import jakarta.annotation.security.RolesAllowed;
 
+import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -50,6 +52,20 @@ public class ConnectorFaroController extends BaseFaroController {
 
 		return contactsEngineClient.getConnectors(
 			faroProjectLocalService.getFaroProjectByGroupId(groupId));
+	}
+
+	@Path("/g2/products")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public List<Map<String, Object>> getG2Products(
+			@PathParam("groupId") long groupId,
+			@FormParam("apiToken") String apiToken,
+			@FormParam("dataSourceId") String dataSourceId)
+		throws Exception {
+
+		return contactsEngineClient.getG2Products(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), apiToken,
+			dataSourceId);
 	}
 
 }
