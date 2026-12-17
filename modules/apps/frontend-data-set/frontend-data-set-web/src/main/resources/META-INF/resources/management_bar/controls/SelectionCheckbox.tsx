@@ -49,7 +49,7 @@ const SelectionCheckbox = ({
 				title={
 					selectedItemsValue.length
 						? Liferay.Language.get('clear-selection')
-						: Liferay.Language.get('select-items')
+						: label
 				}
 			>
 				<span className="sr-only" id="itemsSelectorLabel">
