@@ -142,9 +142,11 @@ public class FieldMappingFaroController extends BaseFaroController {
 		}
 
 		if (Objects.equals(context, FieldMappingConstants.CONTEXT_ACCOUNT)) {
+			FaroProject faroProject =
+				faroProjectLocalService.getFaroProjectByGroupId(groupId);
+
 			List<DataSource> dataSources = contactsEngineClient.getDataSources(
-				faroProjectLocalService.getFaroProjectByGroupId(groupId),
-				channelId, LiferayProvider.TYPE);
+				faroProject, channelId, LiferayProvider.TYPE);
 
 			if (dataSources.isEmpty()) {
 				return new FaroResultsDisplay();
@@ -168,6 +170,10 @@ public class FieldMappingFaroController extends BaseFaroController {
 
 				fieldMappings.add(fieldMapping);
 			}
+
+			fieldMappings.addAll(
+				FieldMappingUtil.getCalculatedFieldMappings(
+					contactsEngineClient, faroProject));
 
 			Results<FieldMapping> results = new Results<>(
 				fieldMappings, fieldMappings.size());
