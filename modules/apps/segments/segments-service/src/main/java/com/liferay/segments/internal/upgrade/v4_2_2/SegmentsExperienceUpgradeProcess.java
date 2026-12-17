@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -224,6 +225,11 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 			hasLayoutPageTemplateStructureRelCTCollectionId);
 
 		_addSegmentsExperienceResources();
+
+		_addSegmentsExperienceDeletionCTEntries(
+			fragmentEntryLinkColumnName, hasFragmentEntryLinkCTCollectionId,
+			hasFragmentEntryLinkSegmentsExperienceId,
+			hasLayoutPageTemplateStructureRelCTCollectionId);
 	}
 
 	private void _addCTEntries() throws Exception {
@@ -286,6 +292,84 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 							resultSet.getLong("segmentsExperienceId"),
 							modelMvccVersion, resultSet.getLong("userId")));
 				}
+			}
+		}
+	}
+
+	private void _addDeletionCTEntries(
+			long companyId, long ctCollectionId, String modelClassName,
+			String primaryKeyColumnName, String sql, String tableName,
+			long userId, long... parameters)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement1 = connection.prepareStatement(
+				sql);
+			PreparedStatement preparedStatement2 =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					connection,
+					StringBundler.concat(
+						"delete from ", tableName,
+						" where ctCollectionId = ? and ", primaryKeyColumnName,
+						" = ?"))) {
+
+			for (int i = 0; i < parameters.length; i++) {
+				preparedStatement1.setLong(i + 1, parameters[i]);
+			}
+
+			List<CTEntry> ctEntries = new ArrayList<>();
+			Set<Long> ctEntryIds = new HashSet<>();
+
+			try (ResultSet resultSet = preparedStatement1.executeQuery()) {
+				long modelClassNameId = PortalUtil.getClassNameId(
+					modelClassName);
+
+				while (resultSet.next()) {
+					long modelClassPK = resultSet.getLong(primaryKeyColumnName);
+
+					CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
+						ctCollectionId, modelClassNameId, modelClassPK);
+
+					if (ctEntry != null) {
+						if (ctEntry.getChangeType() ==
+								CTConstants.CT_CHANGE_TYPE_DELETION) {
+
+							continue;
+						}
+
+						preparedStatement2.setLong(1, ctCollectionId);
+						preparedStatement2.setLong(2, modelClassPK);
+
+						preparedStatement2.addBatch();
+
+						if (ctEntry.getChangeType() ==
+								CTConstants.CT_CHANGE_TYPE_ADDITION) {
+
+							ctEntries.add(ctEntry);
+						}
+						else {
+							ctEntryIds.add(ctEntry.getCtEntryId());
+						}
+
+						continue;
+					}
+
+					_ctEntryLocalService.addCTEntry(
+						_createCTEntry(
+							CTConstants.CT_CHANGE_TYPE_DELETION, companyId,
+							ctCollectionId, modelClassNameId, modelClassPK,
+							resultSet.getLong("mvccVersion"), userId));
+				}
+			}
+
+			preparedStatement2.executeBatch();
+
+			for (CTEntry ctEntry : ctEntries) {
+				_ctEntryLocalService.deleteCTEntry(ctEntry, true);
+			}
+
+			for (long ctEntryId : ctEntryIds) {
+				_ctEntryLocalService.updateChangeType(
+					ctEntryId, CTConstants.CT_CHANGE_TYPE_DELETION);
 			}
 		}
 	}
@@ -625,6 +709,129 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 			for (CTEntry ctEntry : ctEntries) {
 				_ctEntryLocalService.addCTEntry(ctEntry);
+			}
+		}
+	}
+
+	private void _addSegmentsExperienceDeletionCTEntries(
+			String fragmentEntryLinkColumnName,
+			boolean hasFragmentEntryLinkCTCollectionId,
+			boolean hasFragmentEntryLinkSegmentsExperienceId,
+			boolean hasLayoutPageTemplateStructureRelCTCollectionId)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				StringBundler.concat(
+					"select CTEntry.ctCollectionId, ",
+					"draftSegmentsExperience.segmentsExperienceId, ",
+					"draftSegmentsExperience.groupId, ",
+					"draftSegmentsExperience.companyId, CTEntry.userId, ",
+					"draftSegmentsExperience.plid from CTEntry inner join ",
+					"CTCollection on CTCollection.ctCollectionId = ",
+					"CTEntry.ctCollectionId inner join SegmentsExperience ",
+					"publishedSegmentsExperience on ",
+					"publishedSegmentsExperience.ctCollectionId = 0 and ",
+					"publishedSegmentsExperience.segmentsExperienceId = ",
+					"CTEntry.modelClassPK inner join Layout on ",
+					"Layout.ctCollectionId = 0 and Layout.classPK = ",
+					"publishedSegmentsExperience.plid inner join ",
+					"SegmentsExperience draftSegmentsExperience on ",
+					"draftSegmentsExperience.ctCollectionId = 0 and ",
+					"draftSegmentsExperience.groupId = ",
+					"publishedSegmentsExperience.groupId and ",
+					"draftSegmentsExperience.segmentsExperienceKey = ",
+					"publishedSegmentsExperience.segmentsExperienceKey and ",
+					"draftSegmentsExperience.plid = Layout.plid where ",
+					"CTCollection.status in (?, ?, ?, ?, ?) and ",
+					"Layout.classNameId = ? and CTEntry.modelClassNameId = ? ",
+					"and CTEntry.changeType = ? and not exists (select 1 from ",
+					"CTEntry draftCTEntry where draftCTEntry.ctCollectionId = ",
+					"CTEntry.ctCollectionId and draftCTEntry.modelClassNameId ",
+					"= ? and draftCTEntry.modelClassPK = ",
+					"draftSegmentsExperience.segmentsExperienceId and ",
+					"draftCTEntry.changeType = ?)"))) {
+
+			_setCTCollectionStatuses(preparedStatement);
+
+			preparedStatement.setLong(
+				6, PortalUtil.getClassNameId(Layout.class));
+
+			long segmentsExperienceClassNameId = PortalUtil.getClassNameId(
+				SegmentsExperience.class);
+
+			preparedStatement.setLong(7, segmentsExperienceClassNameId);
+
+			preparedStatement.setInt(8, CTConstants.CT_CHANGE_TYPE_DELETION);
+			preparedStatement.setLong(9, segmentsExperienceClassNameId);
+			preparedStatement.setInt(10, CTConstants.CT_CHANGE_TYPE_DELETION);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					long companyId = resultSet.getLong("companyId");
+					long ctCollectionId = resultSet.getLong("ctCollectionId");
+					long groupId = resultSet.getLong("groupId");
+					long segmentsExperienceId = resultSet.getLong(
+						"segmentsExperienceId");
+					long userId = resultSet.getLong("userId");
+
+					if (hasFragmentEntryLinkCTCollectionId &&
+						hasFragmentEntryLinkSegmentsExperienceId) {
+
+						_addDeletionCTEntries(
+							companyId, ctCollectionId,
+							"com.liferay.fragment.model.FragmentEntryLink",
+							"fragmentEntryLinkId",
+							StringBundler.concat(
+								"select mvccVersion, fragmentEntryLinkId from ",
+								"FragmentEntryLink where ctCollectionId in ",
+								"(0, ?) and groupId = ? and ",
+								"segmentsExperienceId = ? and ",
+								fragmentEntryLinkColumnName, " = ?"),
+							"FragmentEntryLink", userId, ctCollectionId,
+							groupId, segmentsExperienceId,
+							resultSet.getLong("plid"));
+					}
+
+					if (hasLayoutPageTemplateStructureRelCTCollectionId) {
+						_addDeletionCTEntries(
+							companyId, ctCollectionId,
+							LayoutPageTemplateStructureRel.class.getName(),
+							"lPageTemplateStructureRelId",
+							StringBundler.concat(
+								"select mvccVersion, ",
+								"lPageTemplateStructureRelId from ",
+								"LayoutPageTemplateStructureRel where ",
+								"ctCollectionId in (0, ?) and groupId = ? and ",
+								"segmentsExperienceId = ?"),
+							"LayoutPageTemplateStructureRel", userId,
+							ctCollectionId, groupId, segmentsExperienceId);
+					}
+
+					_addDeletionCTEntries(
+						companyId, ctCollectionId,
+						ResourcePermission.class.getName(),
+						"resourcePermissionId",
+						StringBundler.concat(
+							"select mvccVersion, resourcePermissionId from ",
+							"ResourcePermission where ctCollectionId in (0, ",
+							"?) and companyId = ? and name = '",
+							SegmentsExperience.class.getName(),
+							"' and scope = ",
+							ResourceConstants.SCOPE_INDIVIDUAL,
+							" and primKeyId = ?"),
+						"ResourcePermission", userId, ctCollectionId, companyId,
+						segmentsExperienceId);
+
+					_addDeletionCTEntries(
+						companyId, ctCollectionId,
+						SegmentsExperience.class.getName(),
+						"segmentsExperienceId",
+						StringBundler.concat(
+							"select mvccVersion, segmentsExperienceId from ",
+							"SegmentsExperience where ctCollectionId = 0 and ",
+							"segmentsExperienceId = ?"),
+						"SegmentsExperience", userId, segmentsExperienceId);
+				}
 			}
 		}
 	}
