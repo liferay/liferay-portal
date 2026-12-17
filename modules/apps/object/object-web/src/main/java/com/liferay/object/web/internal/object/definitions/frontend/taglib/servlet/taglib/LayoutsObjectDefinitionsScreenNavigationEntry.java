@@ -45,12 +45,6 @@ public class LayoutsObjectDefinitionsScreenNavigationEntry
 	}
 
 	@Override
-	public String getScreenNavigationKey() {
-		return ObjectDefinitionsScreenNavigationEntryConstants.
-			SCREEN_NAVIGATION_KEY_OBJECT_DEFINITION;
-	}
-
-	@Override
 	public boolean isVisible(User user, ObjectDefinition objectDefinition) {
 		return !objectDefinition.isUnmodifiableSystemObject();
 	}
