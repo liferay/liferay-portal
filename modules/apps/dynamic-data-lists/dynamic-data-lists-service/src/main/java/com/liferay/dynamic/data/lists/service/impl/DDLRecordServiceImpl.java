@@ -140,7 +140,7 @@ public class DDLRecordServiceImpl extends DDLRecordServiceBaseImpl {
 	 */
 	@Override
 	public List<DDLRecord> getRecords(long recordSetId) throws PortalException {
-		_ddlRecordSetModelResourcePermission.contains(
+		_ddlRecordSetModelResourcePermission.check(
 			getPermissionChecker(), recordSetId, ActionKeys.VIEW);
 
 		return ddlRecordLocalService.getRecords(recordSetId);
