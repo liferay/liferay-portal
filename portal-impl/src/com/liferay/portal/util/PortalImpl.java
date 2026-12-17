@@ -8416,21 +8416,28 @@ public class PortalImpl implements Portal {
 			return null;
 		}
 
-		Long userIdObj = (Long)httpSession.getAttribute(WebKeys.USER_ID);
+		try {
+			Long userIdObj = (Long)httpSession.getAttribute(WebKeys.USER_ID);
 
-		if (userIdObj == null) {
-			return null;
+			if (userIdObj == null) {
+				return null;
+			}
+
+			User user = (User)httpSession.getAttribute(WebKeys.USER);
+
+			if ((user == null) ||
+				(user.getCompanyId() == getCompanyId(httpServletRequest))) {
+
+				return userIdObj;
+			}
+
+			_invalidateSession(httpSession, user);
 		}
-
-		User user = (User)httpSession.getAttribute(WebKeys.USER);
-
-		if ((user == null) ||
-			(user.getCompanyId() == getCompanyId(httpServletRequest))) {
-
-			return userIdObj;
+		catch (IllegalStateException illegalStateException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(illegalStateException);
+			}
 		}
-
-		_invalidateSession(httpSession, user);
 
 		return null;
 	}
@@ -8556,14 +8563,22 @@ public class PortalImpl implements Portal {
 	}
 
 	private void _invalidateSession(HttpSession httpSession, User user) {
-		if (_log.isDebugEnabled()) {
-			_log.debug(
-				StringBundler.concat(
-					"Invalidating session ", httpSession.getId(), " of user ",
-					user.getUserId(), " from company ", user.getCompanyId()));
-		}
+		try {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Invalidating session ", httpSession.getId(),
+						" of user ", user.getUserId(), " from company ",
+						user.getCompanyId()));
+			}
 
-		httpSession.invalidate();
+			httpSession.invalidate();
+		}
+		catch (IllegalStateException illegalStateException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(illegalStateException);
+			}
+		}
 	}
 
 	private boolean _isChangeLanguageGroupFriendlyURL(
