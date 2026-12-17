@@ -68,6 +68,7 @@ dependencies {
 	testIntegrationImplementation project(":apps:site:site-api")
 	testIntegrationImplementation project(":apps:social:social-activity-test-util")
 	testIntegrationImplementation project(":apps:static:portal-configuration:portal-configuration-metatype-api")
+	testIntegrationImplementation project(":apps:static:portal-osgi-web:portal-osgi-web-portlet-container-test-util")
 	testIntegrationImplementation project(":apps:static:portal:portal-upgrade-api")
 	testIntegrationImplementation project(":apps:subscription:subscription-api")
 	testIntegrationImplementation project(":apps:subscription:subscription-test-util")
