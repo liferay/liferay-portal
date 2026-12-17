@@ -180,7 +180,6 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		}
 
 		List<String> messages = new ArrayList<>();
-
 		PlaintextPasswordHasher plaintextPasswordHasher =
 			new PlaintextPasswordHasher(
 				_passwordTrackerLocalService, _userLocalService);

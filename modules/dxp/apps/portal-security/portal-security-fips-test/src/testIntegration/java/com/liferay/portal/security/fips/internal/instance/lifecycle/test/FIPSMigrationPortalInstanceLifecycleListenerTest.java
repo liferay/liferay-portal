@@ -96,9 +96,6 @@ public class FIPSMigrationPortalInstanceLifecycleListenerTest {
 
 		_portalInstanceRegistered();
 
-		Assert.assertNull(
-			_rememberMeTokenLocalService.fetchRememberMeToken(
-				rememberMeToken.getRememberMeTokenId()));
 		Assert.assertNotNull(
 			_ticketLocalService.fetchTicket(emailAddressTicket.getTicketId()));
 		Assert.assertNull(
@@ -111,6 +108,9 @@ public class FIPSMigrationPortalInstanceLifecycleListenerTest {
 				onDemandUserLoginTicket.getTicketId()));
 		Assert.assertNull(
 			_ticketLocalService.fetchTicket(passwordTicket.getTicketId()));
+		Assert.assertNull(
+			_rememberMeTokenLocalService.fetchRememberMeToken(
+				rememberMeToken.getRememberMeTokenId()));
 
 		jsonObjects = FIPSTestUtil.getAuditLogFieldsJSONObjects(
 			TestPropsValues.getCompanyId(), "sign-in-tokens-deleted");
