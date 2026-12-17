@@ -65,8 +65,6 @@ public class LaunchSetDetailsProviderTest {
 			launchSetObjectEntry.getObjectEntryId(),
 			launchSetDetails.getLaunchSetId());
 		Assert.assertEquals(name, launchSetDetails.getName());
-		Assert.assertEquals(
-			WorkflowConstants.STATUS_DRAFT, launchSetDetails.getStatus());
 	}
 
 	private ObjectEntry _addLaunchSetObjectEntry(String name) throws Exception {
