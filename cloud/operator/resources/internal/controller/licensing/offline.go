@@ -192,10 +192,10 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) persistOffline
 		return "", error
 	}
 
-	existing := string(secret.Data["offline-request"])
+	offlineRequest := string(secret.Data["offline-request"])
 
-	if existing != "" && !provisioning.PayloadExpired(existing) {
-		return existing, nil
+	if offlineRequest != "" && !provisioning.PayloadExpired(offlineRequest) {
+		return offlineRequest, nil
 	}
 
 	if secret.Data == nil {

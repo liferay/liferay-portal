@@ -607,20 +607,20 @@ func TestReconcileOfflinePublishesRequestOnStatus(t *testing.T) {
 
 	reconcile(liferayEnvironmentReconciler, t)
 
-	first := assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
+	firstLiferayEnvironment := assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
 
 	reconcile(liferayEnvironmentReconciler, t)
 
-	second := assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
+	secondLiferayEnvironment := assertOfflineRequestStatus(liferayEnvironmentReconciler, t)
 
-	if second.Status.OfflineRequest != first.Status.OfflineRequest {
-		t.Error("Status.OfflineRequest changed on re-reconcile, want it stable")
+	if secondLiferayEnvironment.Status.OfflineRequest != firstLiferayEnvironment.Status.OfflineRequest {
+		t.Error("Status.OfflineRequest changed on another reconcile, want it stable")
 	}
 
-	if !second.Status.OfflineRequestExpiresAt.Equal(first.Status.OfflineRequestExpiresAt) {
+	if !secondLiferayEnvironment.Status.OfflineRequestExpiresAt.Equal(firstLiferayEnvironment.Status.OfflineRequestExpiresAt) {
 		t.Errorf(
-			"Status.OfflineRequestExpiresAt = %v, want %v unchanged on re-reconcile",
-			second.Status.OfflineRequestExpiresAt, first.Status.OfflineRequestExpiresAt,
+			"Status.OfflineRequestExpiresAt = %v, want %v unchanged on another reconcile",
+			secondLiferayEnvironment.Status.OfflineRequestExpiresAt, firstLiferayEnvironment.Status.OfflineRequestExpiresAt,
 		)
 	}
 }
@@ -733,12 +733,12 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 				)
 			}
 
-			environment := pendingEnvironment()
-			environment.Annotations = map[string]string{
+			liferayEnvironment := pendingEnvironment()
+			liferayEnvironment.Annotations = map[string]string{
 				activationRequestedByAnnotation: "offline-activation-abc12",
 			}
-			environment.Spec.Offline = true
-			environment.Spec.OfflineActivationBundle = testCase.offlineActivationBundle
+			liferayEnvironment.Spec.Offline = true
+			liferayEnvironment.Spec.OfflineActivationBundle = testCase.offlineActivationBundle
 
 			liferayEnvironmentReconciler, _ := reconcileOfflineActivationBundle(
 				marketplaceMountPath, t,
@@ -757,10 +757,10 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 						Replicas: pointerInt32(3),
 					},
 				},
-				environment,
+				liferayEnvironment,
 			)
 
-			liferayEnvironment := getEnvironment(liferayEnvironmentReconciler, t)
+			liferayEnvironment = getEnvironment(liferayEnvironmentReconciler, t)
 
 			if liferayEnvironment.Status.LastActivationRequest != testCase.expectedLastActivationRequest {
 				t.Errorf(
@@ -977,9 +977,9 @@ func TestReconcileOfflineRequestStatusFollowsReplacement(t *testing.T) {
 	reconcile(liferayEnvironmentReconciler, t)
 
 	expiredOfflineRequest := base64.RawURLEncoding.EncodeToString(
-		[]byte(`{"alg":"RS256","typ":"JWT"}`),
+		[]byte(`{"alg": "RS256", "typ": "JWT"}`),
 	) + "." + base64.RawURLEncoding.EncodeToString(
-		[]byte(`{"exp":1}`),
+		[]byte(`{"exp": 1}`),
 	) + ".signature"
 
 	secret := getSecret("dev-identity", liferayEnvironmentReconciler, t)
