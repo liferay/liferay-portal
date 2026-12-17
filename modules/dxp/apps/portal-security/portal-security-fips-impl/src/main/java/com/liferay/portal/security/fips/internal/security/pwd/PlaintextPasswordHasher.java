@@ -7,6 +7,7 @@ package com.liferay.portal.security.fips.internal.security.pwd;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.Disjunction;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.PasswordTracker;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
 import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -87,8 +89,7 @@ public class PlaintextPasswordHasher {
 
 		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> dynamicQuery.add(
-				RestrictionsFactoryUtil.like(
-					"password", _PASSWORD_PREFIX_NONE + StringPool.PERCENT)));
+				_getPlaintextPasswordDisjunction()));
 		actionableDynamicQuery.setCompanyId(companyId);
 
 		return actionableDynamicQuery;
@@ -109,7 +110,34 @@ public class PlaintextPasswordHasher {
 			return password.substring(_PASSWORD_PREFIX_NONE.length());
 		}
 
+		if (PasswordEncryptor.TYPE_NONE.equals(
+				PropsValues.PASSWORDS_ENCRYPTION_ALGORITHM_LEGACY) &&
+			!StringUtil.startsWith(password, StringPool.OPEN_CURLY_BRACE)) {
+
+			return password;
+		}
+
 		return null;
+	}
+
+	private Disjunction _getPlaintextPasswordDisjunction() {
+		Disjunction disjunction = RestrictionsFactoryUtil.disjunction();
+
+		disjunction.add(
+			RestrictionsFactoryUtil.like(
+				"password", _PASSWORD_PREFIX_NONE + "_%"));
+
+		if (PasswordEncryptor.TYPE_NONE.equals(
+				PropsValues.PASSWORDS_ENCRYPTION_ALGORITHM_LEGACY)) {
+
+			disjunction.add(
+				RestrictionsFactoryUtil.not(
+					RestrictionsFactoryUtil.like(
+						"password",
+						StringPool.OPEN_CURLY_BRACE + StringPool.PERCENT)));
+		}
+
+		return disjunction;
 	}
 
 	private ActionableDynamicQuery _getUserActionableDynamicQuery(
@@ -120,13 +148,15 @@ public class PlaintextPasswordHasher {
 
 		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
+				Disjunction disjunction = _getPlaintextPasswordDisjunction();
+
+				disjunction.add(
+					RestrictionsFactoryUtil.eq("passwordEncrypted", false));
+
+				dynamicQuery.add(disjunction);
+
 				dynamicQuery.add(
 					RestrictionsFactoryUtil.like("password", "_%"));
-				dynamicQuery.add(
-					RestrictionsFactoryUtil.or(
-						RestrictionsFactoryUtil.eq("passwordEncrypted", false),
-						RestrictionsFactoryUtil.like(
-							"password", _PASSWORD_PREFIX_NONE + "_%")));
 				dynamicQuery.add(
 					RestrictionsFactoryUtil.ne(
 						"type", UserConstants.TYPE_GUEST));
