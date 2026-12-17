@@ -37,45 +37,45 @@ public class SafePNGInputStream extends InputStream {
 			_readForwardByteCount = _PNG_SIGNATURE.length;
 		}
 
-		if (!_png) {
-			return _bufferedInputStream.read();
-		}
-
-		if (_readForwardByteCount > 0) {
-			_readForwardByteCount--;
-
-			return _bufferedInputStream.read();
-		}
-
-		_bufferedInputStream.mark(_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE);
-
-		long chunkLength = _readChunkLength();
-
-		if (chunkLength == -1) {
-			_bufferedInputStream.reset();
-
-			return _bufferedInputStream.read();
-		}
-
-		PNGChunkType pngChunkType = _getPNGChunkType();
-
-		if (pngChunkType == PNGChunkType.OTHER) {
-			return _readPreservedChunk(chunkLength);
-		}
-
-		long bytesToSkip = chunkLength + _CRC_SIZE;
-
-		while (bytesToSkip > 0) {
-			long skipped = _bufferedInputStream.skip(bytesToSkip);
-
-			if (skipped <= 0) {
-				break;
+		while (true) {
+			if (!_png) {
+				return _bufferedInputStream.read();
 			}
 
-			bytesToSkip -= skipped;
-		}
+			if (_readForwardByteCount > 0) {
+				_readForwardByteCount--;
 
-		return read();
+				return _bufferedInputStream.read();
+			}
+
+			_bufferedInputStream.mark(_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE);
+
+			long chunkLength = _readChunkLength();
+
+			if (chunkLength == -1) {
+				_bufferedInputStream.reset();
+
+				return _bufferedInputStream.read();
+			}
+
+			PNGChunkType pngChunkType = _getPNGChunkType();
+
+			if (pngChunkType == PNGChunkType.OTHER) {
+				return _readPreservedChunk(chunkLength);
+			}
+
+			long bytesToSkip = chunkLength + _CRC_SIZE;
+
+			while (bytesToSkip > 0) {
+				long skipped = _bufferedInputStream.skip(bytesToSkip);
+
+				if (skipped <= 0) {
+					break;
+				}
+
+				bytesToSkip -= skipped;
+			}
+		}
 	}
 
 	private void _detectPNGSignature() throws IOException {
