@@ -2,6 +2,7 @@ import ConnectorOverview from '../ConnectorOverview';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import {ConnectorConfig, Entity} from '../types';
+import {IntegrationType} from 'settings/components/data-source/types';
 import {DataSource} from 'shared/util/records';
 import {DataSourceStates, DataSourceStatuses} from 'shared/util/constants';
 import {fetch} from 'shared/api/data-source';
@@ -100,6 +101,7 @@ const buildConfig = (
 	displayName: 'Acme',
 	endpointPath: '/api/acme',
 	entities: [],
+	integrationType: IntegrationType.Webhook,
 	languages: {
 		connectDescription: 'connectDescription',
 		connectTitle: 'connectTitle',

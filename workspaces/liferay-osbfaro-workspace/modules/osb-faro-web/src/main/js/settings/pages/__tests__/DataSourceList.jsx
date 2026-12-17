@@ -9,7 +9,6 @@ import DataSourceList, {
 	ConfiguredEntitiesRenderer,
 	DataSourceName,
 	disableRow,
-	sourceFormatter,
 	StatusRenderer
 } from '../DataSourceList';
 import mockStore, {mockStoreData} from 'test/mock-store';
@@ -37,32 +36,6 @@ describe('DataSourceList exports', () => {
 			expect(disableRow({state: DataSourceStates.Disconnected})).toBe(
 				false
 			);
-		});
-	});
-
-	describe('sourceFormatter', () => {
-		it.each([
-			['.CSV', DataSourceTypes.Csv],
-			['Liferay Portal', DataSourceTypes.Liferay],
-			['Marketo Campaign', DataSourceTypes.MarketoCampaign],
-			['Salesforce', DataSourceTypes.Salesforce]
-		])('renders %s for standalone data sources', (label, providerType) => {
-			expect(sourceFormatter(providerType)).toBe(label);
-		});
-
-		it.each([
-			['Demandbase', DataSourceTypes.Demandbase],
-			['HubSpot', DataSourceTypes.Hubspot],
-			['Marketo Event Stream', DataSourceTypes.MarketoEventStream]
-		])(
-			'renders %s for connectors registered in the 3rd-party connector framework',
-			(label, providerType) => {
-				expect(sourceFormatter(providerType)).toBe(label);
-			}
-		);
-
-		it('renders an empty string when the providerType is unknown', () => {
-			expect(sourceFormatter('NOT_A_REGISTERED_CONNECTOR')).toBe('');
 		});
 	});
 
@@ -314,7 +287,33 @@ describe('DataSourceList', () => {
 			expect(headers[index]).toHaveTextContent(header);
 		});
 
+		expect(screen.getByText(/^\.csv$/i)).toBeInTheDocument();
 		expect(screen.getByText(/^csv$/i)).toBeInTheDocument();
+	});
+
+	it('uses Liferay Portal in the Source column and Liferay DXP in the Add Data Source menu', async () => {
+		API.dataSource.search.mockImplementation(({states = []}) =>
+			Promise.resolve(
+				states.length
+					? {items: [], total: 0}
+					: {items: [data.mockLiferayDataSource(1)], total: 1}
+			)
+		);
+
+		render(
+			<Provider store={mockStore()}>
+				<WorkspacePage friendlyURL='/data-sources' ldpEnabled>
+					<DataSourceList />
+				</WorkspacePage>
+			</Provider>
+		);
+
+		expect(await screen.findByText(/^liferay portal$/i)).toBeInTheDocument();
+
+		fireEvent.click(screen.getByText(/^add data source$/i));
+
+		expect(screen.getByText(/^liferay dxp$/i)).toBeInTheDocument();
+		expect(screen.getAllByText(/^liferay portal$/i)).toHaveLength(1);
 	});
 
 	it('renders the date added in the workspace time zone', async () => {

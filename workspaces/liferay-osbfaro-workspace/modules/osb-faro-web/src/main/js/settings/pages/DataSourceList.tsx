@@ -26,12 +26,13 @@ import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {fromJS} from 'immutable';
 import {get} from 'lodash';
 import {getConfiguredEntities} from 'settings/components/data-source/getConfiguredEntities';
-import {
-	getConnectorConfig,
-	listAvailableConnectors,
-} from 'settings/components/3rd-party-connector/registry';
 import {getDataSourceStatusDisplay} from 'settings/components/data-source/getDataSourceStatusDisplay';
+import {
+	getDataSourceDescriptor,
+	listStandaloneDescriptors,
+} from 'settings/components/data-source/getDataSourceDescriptor';
 import {getDataSourceTypeLabel} from 'settings/components/data-source/getDataSourceTypeLabel';
+import {listAvailableConnectors} from 'settings/components/3rd-party-connector/registry';
 import {sub} from 'shared/util/lang';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {useRequest} from 'shared/hooks/useRequest';
@@ -39,29 +40,6 @@ import {useConnectors} from 'settings/data-sources/connectors/hooks/useConnector
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
-
-interface StandaloneDataSourceDescriptor {
-	label: string;
-	requiresLDP?: boolean;
-	type: DataSourceTypes;
-}
-
-const STANDALONE_DATA_SOURCES: StandaloneDataSourceDescriptor[] = [
-	{
-		label: Liferay.Language.get('liferay-dxp'),
-		type: DataSourceTypes.Liferay,
-	},
-	{
-		label: Liferay.Language.get('marketo-campaign'),
-		requiresLDP: true,
-		type: DataSourceTypes.MarketoCampaign,
-	},
-	{
-		label: Liferay.Language.get('salesforce'),
-		requiresLDP: true,
-		type: DataSourceTypes.Salesforce,
-	},
-];
 
 interface ICellProps {
 	data: {[key: string]: any};
@@ -166,21 +144,6 @@ const getAlertMessage = (
 		return Liferay.Language.get(
 			'some-of-your-authorization-tokens-have-expired.-please-contact-your-oauth-administrator-to-reauthorize'
 		);
-	}
-};
-
-export const sourceFormatter = (type: DataSourceTypes): string => {
-	switch (type) {
-		case DataSourceTypes.Csv:
-			return Liferay.Language.get('.csv');
-		case DataSourceTypes.Liferay:
-			return Liferay.Language.get('liferay-portal');
-		case DataSourceTypes.MarketoCampaign:
-			return Liferay.Language.get('marketo-campaign');
-		case DataSourceTypes.Salesforce:
-			return Liferay.Language.get('salesforce');
-		default:
-			return getConnectorConfig(type)?.displayName ?? '';
 	}
 };
 
@@ -305,23 +268,22 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 		},
 	}));
 
-	const dataSourceItems = STANDALONE_DATA_SOURCES.filter(
-		({requiresLDP}) => !requiresLDP || ldpEnabled
-	).map(({label, type}) => ({
-		label,
-		onClick: () => {
-			Liferay.Util.navigate(
-				setUriQueryValues({id: type}, dataSourceOnboardingURL)
-			);
-		},
-	}));
+	const dataSourceItems = listStandaloneDescriptors()
+		.filter(
+			({OnboardingPage, requiresLDP}) =>
+				OnboardingPage && (!requiresLDP || ldpEnabled)
+		)
+		.map(({label, menuLabel, type}) => ({
+			label: menuLabel ?? label,
+			onClick: () => {
+				Liferay.Util.navigate(
+					setUriQueryValues({id: type}, dataSourceOnboardingURL)
+				);
+			},
+		}));
 
 	const apiConnectorItems = (connectors ?? [])
-		.filter(
-			({providerType}) =>
-				!getConnectorConfig(providerType) &&
-				!STANDALONE_DATA_SOURCES.some(({type}) => type === providerType)
-		)
+		.filter(({providerType}) => !getDataSourceDescriptor(providerType))
 		.map(({name, providerType}) => ({
 			label: name,
 			onClick: () => {
@@ -433,7 +395,8 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 						},
 						{
 							accessor: PROVIDER_TYPE,
-							dataFormatter: sourceFormatter,
+							dataFormatter: (type: DataSourceTypes) =>
+								getDataSourceDescriptor(type)?.label ?? '',
 							label: Liferay.Language.get('source'),
 						},
 						{

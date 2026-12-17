@@ -1,4 +1,5 @@
 import {ComponentType} from 'react';
+import {IntegrationType} from 'settings/components/data-source/types';
 
 export enum Entity {
 	Accounts = 'accounts',
@@ -53,6 +54,7 @@ export interface ConnectorConfig {
 	entities: ConnectorEntityDescriptor[];
 
 	helpUrl?: string;
+	integrationType: IntegrationType;
 	languages: Languages;
 	requiresLDP?: boolean;
 	singleton?: boolean;

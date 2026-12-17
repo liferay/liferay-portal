@@ -1,15 +1,17 @@
-import {DataSourceTypes} from 'shared/util/constants';
+import {getDataSourceDescriptor} from './getDataSourceDescriptor';
+import {IntegrationType} from './types';
 
-const TYPE_LABELS: Record<DataSourceTypes, string> = {
-	[DataSourceTypes.Csv]: Liferay.Language.get('csv'),
-	[DataSourceTypes.Demandbase]: Liferay.Language.get('webhook'),
-	[DataSourceTypes.Hubspot]: Liferay.Language.get('webhook'),
-	[DataSourceTypes.Liferay]: Liferay.Language.get('native'),
-	[DataSourceTypes.MarketoCampaign]: Liferay.Language.get('app-connector'),
-	[DataSourceTypes.MarketoEventStream]: Liferay.Language.get('webhook'),
-	[DataSourceTypes.Salesforce]: Liferay.Language.get('app-connector'),
+const INTEGRATION_TYPE_LABELS: Record<IntegrationType, string> = {
+	[IntegrationType.AppConnector]: Liferay.Language.get('app-connector'),
+	[IntegrationType.Csv]: Liferay.Language.get('csv'),
+	[IntegrationType.Native]: Liferay.Language.get('native'),
+	[IntegrationType.Webhook]: Liferay.Language.get('webhook'),
 };
 
 export function getDataSourceTypeLabel(providerType?: string): string {
-	return TYPE_LABELS[providerType as DataSourceTypes] ?? '';
+	const descriptor = getDataSourceDescriptor(providerType);
+
+	return descriptor
+		? INTEGRATION_TYPE_LABELS[descriptor.integrationType]
+		: '';
 }

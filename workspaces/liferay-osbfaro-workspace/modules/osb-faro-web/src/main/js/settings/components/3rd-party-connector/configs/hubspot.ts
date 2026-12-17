@@ -1,6 +1,7 @@
 import {buildLanguages} from '../buildLanguages';
 import {ConnectorConfig, Entity} from '../types';
 import {DataSourceTypes} from 'shared/util/constants';
+import {IntegrationType} from 'settings/components/data-source/types';
 import {fetchConnectorEntityCount} from 'shared/api/connector';
 
 const SLUG = 'hubspot';
@@ -17,6 +18,7 @@ const hubspotConfig: ConnectorConfig = {
 				fetchConnectorEntityCount(Entity.Events, params),
 		},
 	],
+	integrationType: IntegrationType.Webhook,
 	languages: buildLanguages(displayName),
 	requiresLDP: true,
 	singleton: true,

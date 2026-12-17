@@ -22,7 +22,7 @@ export class Edit extends React.Component {
 
 		if (Page) {
 			return (
-				<Page
+				<EditPage
 					{...omitDefinedProps(otherProps, Edit.propTypes)}
 					dataSource={dataSource}
 				/>

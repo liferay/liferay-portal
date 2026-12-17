@@ -9,6 +9,7 @@ jest.mock('shared/api/connector', () => ({
 import ConnectorAuth from '../ConnectorAuth';
 import React from 'react';
 import {ConnectorConfig} from '../types';
+import {IntegrationType} from 'settings/components/data-source/types';
 import {
 	createConnector,
 	generateConnectorToken,
@@ -23,6 +24,7 @@ const buildConfig = (
 	displayName: 'Acme',
 	endpointPath: '/api/acme_accounts',
 	entities: [],
+	integrationType: IntegrationType.Webhook,
 	languages: {
 		connectDescription: 'desc',
 		connectTitle: 'Connect Acme',

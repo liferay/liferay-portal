@@ -1,5 +1,6 @@
 import {ConnectorAuthStep} from '../../steps/ConnectorAuthStep';
 import {ConnectorConfig} from '../../types';
+import {IntegrationType} from 'settings/components/data-source/types';
 import {render} from '@testing-library/react';
 import {updateSearchParams} from 'settings/components/base-page/utis';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -31,6 +32,7 @@ const buildConfig = (
 	displayName: 'Acme',
 	endpointPath: '/api/acme',
 	entities: [],
+	integrationType: IntegrationType.Webhook,
 	languages: {
 		connectDescription: 'connectDescription',
 		connectTitle: 'connectTitle',
