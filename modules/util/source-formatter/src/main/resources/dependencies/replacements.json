@@ -6800,6 +6800,18 @@
 		"to": "getUserByExternalReferenceCode(param#1#, param#0#)"
 	},
 	{
+		"classNames": [
+			"DLStore",
+			"DLStoreUtil"
+		],
+		"from": "hasFile(long paramName, long paramName, String paramName)",
+		"issueKey": "LPD-122620",
+		"newImports": [
+			"com.liferay.document.library.kernel.store.Store"
+		],
+		"to": "hasFile(param#0#, param#1#, param#2#, Store.VERSION_DEFAULT)"
+	},
+	{
 		"from": "regex:MultiVMPoolUtil\\s*.\\s*getPortalCache\\(\\s*(?<prefixMethodName>[\\s\\S]*?)\\)",
 		"issueKey": "LPS-153962",
 		"newImports": [
