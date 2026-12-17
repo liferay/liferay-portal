@@ -469,11 +469,11 @@ public class AIHubClientImplTest {
 		throws Exception {
 
 		Assert.assertEquals(
-			"Bearer " + expectedAccessToken,
-			options.getHeader(HttpHeaders.AUTHORIZATION));
-		Assert.assertEquals(
 			expectedUserToken,
 			options.getHeader("Liferay-AI-Hub-Cell-On-Behalf-Of"));
+		Assert.assertEquals(
+			"Bearer " + expectedAccessToken,
+			options.getHeader(HttpHeaders.AUTHORIZATION));
 		Assert.assertEquals(
 			expectedServiceURL + "/o/ai-hub/v1.0/agent-instances",
 			options.getLocation());
