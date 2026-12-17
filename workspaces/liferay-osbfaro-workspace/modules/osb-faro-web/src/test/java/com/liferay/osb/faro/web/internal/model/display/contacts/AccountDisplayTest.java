@@ -43,8 +43,6 @@ public class AccountDisplayTest {
 			ReflectionTestUtil.getFieldValue(
 				accountDisplay, "_lifecycleStages"));
 
-		// Starred
-
 		account = new Account();
 
 		account.setStarred(true);
