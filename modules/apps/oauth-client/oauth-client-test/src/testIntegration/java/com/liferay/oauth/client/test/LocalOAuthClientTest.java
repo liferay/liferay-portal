@@ -67,13 +67,13 @@ public class LocalOAuthClientTest {
 
 		Assert.assertTrue(
 			Validator.isNotNull(jsonObject.getString("access_token")));
-		_assertAudiences(
+		_assertAudiencesList(
 			Collections.singletonList("http://client/homepage"), jsonObject);
 
 		List<String> audiencesList = Arrays.asList(
 			"http://client/homepage", "http://client/o/mcp");
 
-		_assertAudiences(
+		_assertAudiencesList(
 			audiencesList,
 			JSONFactoryUtil.createJSONObject(
 				_localOAuthClient.requestTokens(
@@ -83,7 +83,7 @@ public class LocalOAuthClientTest {
 			oAuth2Application);
 	}
 
-	private void _assertAudiences(
+	private void _assertAudiencesList(
 			List<String> expectedAudiencesList, JSONObject jsonObject)
 		throws Exception {
 

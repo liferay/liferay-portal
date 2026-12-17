@@ -48,7 +48,7 @@ public interface BearerTokenProvider {
 	public static class AccessToken {
 
 		public AccessToken(
-			OAuth2Application oAuth2Application, List<String> audiences,
+			OAuth2Application oAuth2Application, List<String> audiencesList,
 			String clientCodeVerifier, long expiresIn,
 			Map<String, String> extraProperties, String grantCode,
 			String grantType, long issuedAt, String issuer, String nonce,
@@ -57,7 +57,7 @@ public interface BearerTokenProvider {
 			String tokenType, long userId, String userName) {
 
 			_oAuth2Application = oAuth2Application;
-			_audiences = audiences;
+			_audiencesList = audiencesList;
 			_clientCodeVerifier = clientCodeVerifier;
 			_expiresIn = expiresIn;
 			_extraProperties = extraProperties;
@@ -77,7 +77,7 @@ public interface BearerTokenProvider {
 		}
 
 		public List<String> getAudiences() {
-			return _audiences;
+			return _audiencesList;
 		}
 
 		public String getClientCodeVerifier() {
@@ -148,8 +148,8 @@ public interface BearerTokenProvider {
 			return _userName;
 		}
 
-		public void setAudiences(List<String> audiences) {
-			_audiences = audiences;
+		public void setAudiences(List<String> audiencesList) {
+			_audiencesList = audiencesList;
 		}
 
 		public void setClientCodeVerifier(String clientCodeVerifier) {
@@ -220,7 +220,7 @@ public interface BearerTokenProvider {
 			_userName = userName;
 		}
 
-		private List<String> _audiences;
+		private List<String> _audiencesList;
 		private String _clientCodeVerifier;
 		private long _expiresIn;
 		private Map<String, String> _extraProperties;
@@ -244,13 +244,13 @@ public interface BearerTokenProvider {
 	public static class RefreshToken {
 
 		public RefreshToken(
-			OAuth2Application oAuth2Application, List<String> audiences,
+			OAuth2Application oAuth2Application, List<String> audiencesList,
 			String clientCodeVerifier, long expiresIn, String grantType,
 			long issuedAt, List<String> scopes, String tokenKey,
 			String tokenType, long userId, String userName) {
 
 			_oAuth2Application = oAuth2Application;
-			_audiences = audiences;
+			_audiencesList = audiencesList;
 			_clientCodeVerifier = clientCodeVerifier;
 			_expiresIn = expiresIn;
 			_grantType = grantType;
@@ -263,7 +263,7 @@ public interface BearerTokenProvider {
 		}
 
 		public List<String> getAudiences() {
-			return _audiences;
+			return _audiencesList;
 		}
 
 		public String getClientCodeVerifier() {
@@ -306,8 +306,8 @@ public interface BearerTokenProvider {
 			return _userName;
 		}
 
-		public void setAudiences(List<String> audiences) {
-			_audiences = audiences;
+		public void setAudiences(List<String> audiencesList) {
+			_audiencesList = audiencesList;
 		}
 
 		public void setClientCodeVerifier(String clientCodeVerifier) {
@@ -350,7 +350,7 @@ public interface BearerTokenProvider {
 			_userName = userName;
 		}
 
-		private List<String> _audiences;
+		private List<String> _audiencesList;
 		private String _clientCodeVerifier;
 		private long _expiresIn;
 		private String _grantType;

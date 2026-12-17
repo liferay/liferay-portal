@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -56,9 +57,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -125,7 +124,7 @@ public class AuthorizationTokenResourceTest
 		_testPostAuthorizationTokenWithPortalSession();
 	}
 
-	private void _assertAudiences(
+	private void _assertAudiencesList(
 			String accessToken, List<String> expectedAudiencesList)
 		throws Exception {
 
@@ -145,23 +144,23 @@ public class AuthorizationTokenResourceTest
 	}
 
 	private List<String> _getAudiencesList() throws Exception {
-		Set<String> audiences = new LinkedHashSet<>();
+		List<String> audiencesList = new ArrayList<>();
 
-		audiences.add(_getHomePageURL());
-		audiences.add(
+		audiencesList.add(_getHomePageURL());
+		audiencesList.add(
 			StringBundler.concat(
 				PortalUtil.getPortalURL(
 					testCompany.getVirtualHostname(),
 					PortalUtil.getPortalServerPort(true), true),
 				PortalUtil.getPathContext(), Portal.PATH_MODULE, "/mcp"));
-		audiences.add(
+		audiencesList.add(
 			StringBundler.concat(
 				testCompany.getPortalURL(
 					GroupConstants.DEFAULT_PARENT_GROUP_ID),
 				PortalUtil.getPathContext(), Portal.PATH_MODULE, "/mcp"));
-		audiences.add(_getMCPURL());
+		audiencesList.add(_getMCPURL());
 
-		return new ArrayList<>(audiences);
+		return ListUtil.unique(audiencesList);
 	}
 
 	private String _getAuthToken() throws Exception {
@@ -318,7 +317,7 @@ public class AuthorizationTokenResourceTest
 		String accessToken = jsonObject.getString("accessToken");
 
 		Assert.assertEquals(accessToken, jsonObject.getString("userToken"));
-		_assertAudiences(accessToken, Arrays.asList(_getHomePageURL()));
+		_assertAudiencesList(accessToken, Arrays.asList(_getHomePageURL()));
 
 		OAuth2Authorization oAuth2Authorization =
 			_oAuth2AuthorizationLocalService.
@@ -400,7 +399,7 @@ public class AuthorizationTokenResourceTest
 
 			JSONObject jsonObject = _postAuthorizationTokenWithPortalSession();
 
-			_assertAudiences(
+			_assertAudiencesList(
 				jsonObject.getString("accessToken"),
 				Arrays.asList(_getHomePageURL()));
 		}
@@ -452,7 +451,7 @@ public class AuthorizationTokenResourceTest
 
 		String accessToken = jsonObject.getString("accessToken");
 
-		_assertAudiences(accessToken, Arrays.asList(_getHomePageURL()));
+		_assertAudiencesList(accessToken, Arrays.asList(_getHomePageURL()));
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
@@ -490,7 +489,7 @@ public class AuthorizationTokenResourceTest
 		String accessToken = jsonObject1.getString("accessToken");
 
 		Assert.assertEquals(accessToken, jsonObject1.getString("userToken"));
-		_assertAudiences(accessToken, _getAudiencesList());
+		_assertAudiencesList(accessToken, _getAudiencesList());
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
@@ -505,7 +504,7 @@ public class AuthorizationTokenResourceTest
 			JSONObject jsonObject2 = _postAuthorizationTokenWithMCPServer(
 				accessToken);
 
-			_assertAudiences(
+			_assertAudiencesList(
 				jsonObject2.getString("accessToken"),
 				Arrays.asList(_getHomePageURL()));
 		}
@@ -521,7 +520,7 @@ public class AuthorizationTokenResourceTest
 
 		Assert.assertNotEquals(
 			accessToken, jsonObject3.getString("accessToken"));
-		_assertAudiences(
+		_assertAudiencesList(
 			jsonObject3.getString("accessToken"), _getAudiencesList());
 	}
 

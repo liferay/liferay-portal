@@ -138,8 +138,8 @@ public class AIHubAgentNodeExecutorTest {
 	public void testDoExecute() throws Exception {
 		List<Callable<?>> callables = new ArrayList<>();
 		Class<?> clazz = getClass();
-		List<String> portalURLs = new ArrayList<>();
 		List<Http.Options> optionsList = new ArrayList<>();
+		List<String> portalURLs = new ArrayList<>();
 
 		try (AutoCloseable autoCloseable1 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(

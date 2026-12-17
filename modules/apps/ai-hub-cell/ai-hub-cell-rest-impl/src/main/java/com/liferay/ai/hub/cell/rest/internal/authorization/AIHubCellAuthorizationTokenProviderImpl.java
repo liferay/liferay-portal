@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.VirtualHostLocalService;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
@@ -35,9 +36,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -78,10 +77,10 @@ public class AIHubCellAuthorizationTokenProviderImpl
 				oAuth2Application.getHomePageURL());
 		}
 
-		Set<String> audiences = new LinkedHashSet<>();
+		List<String> audiencesList = new ArrayList<>();
 
-		audiences.add(oAuth2Application.getHomePageURL());
-		audiences.add(
+		audiencesList.add(oAuth2Application.getHomePageURL());
+		audiencesList.add(
 			_getMCPServerURL(
 				_portal.getPortalURL(
 					company.getVirtualHostname(),
@@ -90,7 +89,7 @@ public class AIHubCellAuthorizationTokenProviderImpl
 		if (!StringUtil.equalsIgnoreCase(
 				Http.HTTPS, PropsUtil.get(PropsKeys.WEB_SERVER_PROTOCOL))) {
 
-			audiences.add(
+			audiencesList.add(
 				_getMCPServerURL(
 					_portal.getPortalURL(
 						company.getVirtualHostname(),
@@ -98,7 +97,7 @@ public class AIHubCellAuthorizationTokenProviderImpl
 		}
 
 		if (Validator.isNull(portalURL)) {
-			return new ArrayList<>(audiences);
+			return ListUtil.unique(audiencesList);
 		}
 
 		VirtualHost virtualHost = _virtualHostLocalService.fetchVirtualHost(
@@ -107,12 +106,12 @@ public class AIHubCellAuthorizationTokenProviderImpl
 		if ((virtualHost == null) ||
 			(virtualHost.getCompanyId() != company.getCompanyId())) {
 
-			return new ArrayList<>(audiences);
+			return ListUtil.unique(audiencesList);
 		}
 
-		audiences.add(_getMCPServerURL(portalURL));
+		audiencesList.add(_getMCPServerURL(portalURL));
 
-		return new ArrayList<>(audiences);
+		return ListUtil.unique(audiencesList);
 	}
 
 	private JSONObject _getAuthorizationTokenJSONObject(
