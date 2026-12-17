@@ -125,7 +125,7 @@ public class FIPSOSGiCommandsTest {
 				message.startsWith(
 					StringBundler.concat(
 						"Company ", TestPropsValues.getCompanyId(),
-						": 1 plaintext passwords remain. Run ",
+						" has 1 plaintext passwords remaining. Run ",
 						"\"fips:hashPlaintextPasswords\".\nThe following ",
 						"stored hash formats were found:\n")));
 		}
@@ -285,7 +285,7 @@ public class FIPSOSGiCommandsTest {
 			Assert.assertEquals(
 				StringBundler.concat(
 					"Company ", TestPropsValues.getCompanyId(),
-					": 0 plaintext passwords remain"),
+					" has 0 plaintext passwords remaining"),
 				_hashPlaintextPasswords());
 		}
 
@@ -311,7 +311,7 @@ public class FIPSOSGiCommandsTest {
 			Assert.assertEquals(
 				StringBundler.concat(
 					"Company ", TestPropsValues.getCompanyId(),
-					": 0 plaintext passwords remain"),
+					" has 0 plaintext passwords remaining"),
 				_hashPlaintextPasswords());
 		}
 

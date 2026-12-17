@@ -63,8 +63,8 @@ public class FIPSMigrationPortalInstanceLifecycleListener
 		if (plaintextPasswordsCount > 0) {
 			throw new PortalException(
 				StringBundler.concat(
-					"Company ", companyId, ": ", plaintextPasswordsCount,
-					" plaintext passwords remain. Run ",
+					"Company ", companyId, " has ", plaintextPasswordsCount,
+					" plaintext passwords remaining. Run ",
 					"\"fips:hashPlaintextPasswords\" with FIPS mode ",
 					"disabled."));
 		}

@@ -76,9 +76,9 @@ public class FIPSOSGiCommands implements OSGiCommands {
 				if (plaintextPasswordsCount > 0) {
 					sb.append("Company ");
 					sb.append(companyId);
-					sb.append(": ");
+					sb.append(" has ");
 					sb.append(plaintextPasswordsCount);
-					sb.append(" plaintext passwords remain. Run ");
+					sb.append(" plaintext passwords remaining. Run ");
 					sb.append("\"fips:hashPlaintextPasswords\".\n");
 				}
 			});
@@ -195,10 +195,10 @@ public class FIPSOSGiCommands implements OSGiCommands {
 
 				messages.add(
 					StringBundler.concat(
-						"Company ", companyId, ": ",
+						"Company ", companyId, " has ",
 						plaintextPasswordHasher.getPlaintextPasswordsCount(
 							companyId),
-						" plaintext passwords remain"));
+						" plaintext passwords remaining"));
 			});
 
 		return StringUtil.merge(messages, StringPool.NEW_LINE);
