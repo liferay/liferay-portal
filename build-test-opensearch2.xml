@@ -10,6 +10,91 @@
 	<property name="opensearch.analysis-stempel.zip.url" value="https://artifacts.opensearch.org/releases/plugins/analysis-stempel/${opensearch.version}/analysis-stempel-${opensearch.version}.zip" />
 	<property name="opensearch.dir" value="${app.server.parent.dir}/opensearch-${opensearch.version}" />
 
+	<macrodef name="configure-opensearch-second-cluster-properties">
+		<sequential>
+			<echo file="${opensearch.dir}-2/config/opensearch.yml">cluster.name: LiferayOpenSearchClusterTwo
+discovery.type: single-node
+http.port: 9202
+indices.query.bool.max_clause_count: 4096
+plugins.security.disabled: true
+transport.port: 9500-9600</echo>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="configure-portal-second-connection-osgi-properties">
+		<attribute name="connection.name" />
+
+		<sequential>
+			<echo file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration~@{connection.name}.config">active="true"
+connectionId="@{connection.name}"
+networkHostAddresses=["http://localhost:9202"]</echo>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="prepare-additional-opensearch-bundles">
+		<attribute name="total.bundles" />
+
+		<sequential>
+			<delete dir="${opensearch.dir}-1" />
+
+			<move
+				file="${opensearch.dir}"
+				tofile="${opensearch.dir}-1"
+			/>
+
+			<var name="opensearch.bundle.copy.count" value="0" />
+
+			<math
+				datatype="int"
+				operand1="@{total.bundles}"
+				operand2="1"
+				operation="-"
+				result="opensearch.bundle.copy.count"
+			/>
+
+			<var name="opensearch.bundle.counter" value="1" />
+
+			<antelope:repeat count="${opensearch.bundle.copy.count}">
+				<math
+					datatype="int"
+					operand1="${opensearch.bundle.counter}"
+					operand2="1"
+					operation="+"
+					result="opensearch.bundle.counter"
+				/>
+
+				<delete dir="${opensearch.dir}-${opensearch.bundle.counter}" />
+
+				<copy
+					todir="${opensearch.dir}-${opensearch.bundle.counter}"
+				>
+					<fileset
+						dir="${opensearch.dir}-1"
+					/>
+				</copy>
+			</antelope:repeat>
+		</sequential>
+	</macrodef>
+
+	<macrodef name="start-opensearch-with-multiple-connections">
+		<sequential>
+			<prepare-additional-opensearch-bundles total.bundles="2" />
+
+			<configure-opensearch-second-cluster-properties />
+
+			<antcall target="start-opensearch-node">
+				<param name="opensearch.bundle.number" value="1" />
+			</antcall>
+
+			<antcall target="start-opensearch-node">
+				<param name="opensearch.bundle.number" value="2" />
+				<param name="opensearch.port" value="9202" />
+			</antcall>
+
+			<configure-portal-second-connection-osgi-properties connection.name="connection2" />
+		</sequential>
+	</macrodef>
+
 	<target name="start-opensearch">
 		<ant antfile="build-test.xml" target="deploy-osgi-apps">
 			<property name="osgi.app.includes" value="portal-search-opensearch2" />
@@ -196,13 +281,13 @@ plugins.security.disabled: true</echo>
 "com.liferay.portal.search.learning.to.rank.impl"\
 ]</echo>
 
-		<echo file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration-REMOTE.config">active="true"
+		<echo file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration~REMOTE.config">active="true"
 connectionId="REMOTE"</echo>
 
 		<if>
 			<istrue value="${opensearch.security.enabled}" />
 			<then>
-				<echo append="true" file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration-REMOTE.config">
+				<echo append="true" file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration~REMOTE.config">
 authenticationEnabled="true"
 httpSSLEnabled="true"
 networkHostAddresses=["https://localhost:9200"]
@@ -219,56 +304,32 @@ username="admin"</echo>
 		<if>
 			<istrue value="${opensearch.multiple.connections}" />
 			<then>
-				<delete dir="${opensearch.dir}-2" />
-
-				<copy
-					todir="${opensearch.dir}-2"
-				>
-					<fileset
-						dir="${opensearch.dir}"
-					/>
-				</copy>
-
-				<chmod
-					maxparallel="10"
-					perm="a+rwx"
-					type="both"
-				>
-					<fileset
-						dir="${opensearch.dir}-2"
-					/>
-				</chmod>
-
-				<echo file="${opensearch.dir}-2/config/opensearch.yml">cluster.name: LiferayOpenSearchClusterTwo
-discovery.type: single-node
-http.port: 9202
-indices.query.bool.max_clause_count: 4096
-plugins.security.disabled: true
-transport.port: 9500-9600</echo>
-
-				<echo file="${liferay.home}/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration-connection2.config">active="true"
-connectionId="connection2"
-networkHostAddresses=["http://localhost:9202"]</echo>
-
-				<exec dir="${opensearch.dir}-2/bin" executable="/bin/bash" osfamily="unix">
-					<arg value="-c" />
-					<arg if:set="env.JENKINS_HOME" value="sudo -H -u shutdown bash -c './opensearch -d -p pid-opensearch'" />
-					<arg unless:set="env.JENKINS_HOME" value="./opensearch -d -p pid-opensearch" />
-				</exec>
-
-				<waitfor maxwait="120" maxwaitunit="second" timeoutproperty="opensearch.second.server.not.started">
-					<socket port="9202" server="localhost" />
-				</waitfor>
-
-				<print-files dir="${opensearch.dir}-2/logs/" exclude="*_*" include="LiferayOpenSearchCluster*.log" />
-
-				<fail if="opensearch.second.server.not.started" message="OpenSearch server on port 9202 failed to initialize." />
+				<start-opensearch-with-multiple-connections />
 			</then>
+			<else>
+				<antcall target="start-opensearch-node" unless:true="${skip.server.startup}" />
+			</else>
 		</if>
+	</target>
 
+	<target name="start-opensearch-node">
 		<lstopwatch action="start" name="start.opensearch.node" />
 
-		<exec dir="${opensearch.dir}/bin" executable="/bin/bash" osfamily="unix">
+		<condition else="${opensearch.dir}" property="opensearch.start.dir" value="${opensearch.dir}-${opensearch.bundle.number}">
+			<isset property="opensearch.bundle.number" />
+		</condition>
+
+		<chmod
+			maxparallel="10"
+			perm="a+rwx"
+			type="both"
+		>
+			<fileset
+				dir="${opensearch.start.dir}"
+			/>
+		</chmod>
+
+		<exec dir="${opensearch.start.dir}/bin" executable="/bin/bash" osfamily="unix">
 			<arg value="-c" />
 			<arg if:set="env.JENKINS_HOME" value="sudo -H -u shutdown bash -c './opensearch -d -p pid-opensearch'" />
 			<arg unless:set="env.JENKINS_HOME" value="./opensearch -d -p pid-opensearch" />
@@ -280,7 +341,7 @@ networkHostAddresses=["http://localhost:9202"]</echo>
 			<socket port="${opensearch.port}" server="localhost" />
 		</waitfor>
 
-		<print-files dir="${opensearch.dir}/logs/" exclude="*_*" include="LiferayOpenSearchCluster*.log" />
+		<print-files dir="${opensearch.start.dir}/logs/" exclude="*_*" include="LiferayOpenSearchCluster*.log" />
 
 		<lstopwatch action="total" name="start.opensearch.node" />
 
@@ -288,31 +349,23 @@ networkHostAddresses=["http://localhost:9202"]</echo>
 	</target>
 
 	<target name="stop-opensearch">
+		<condition else="${opensearch.dir}" property="opensearch.stop.dir" value="${opensearch.dir}-${opensearch.bundle.number}">
+			<isset property="opensearch.bundle.number" />
+		</condition>
+
 		<if>
-			<available file="${opensearch.dir}/pid-opensearch" />
+			<available file="${opensearch.stop.dir}/pid-opensearch" />
 			<then>
-				<exec dir="${opensearch.dir}" executable="/bin/bash" osfamily="unix">
+				<exec dir="${opensearch.stop.dir}" executable="/bin/bash" osfamily="unix">
 					<arg value="-c" />
 					<arg value="pkill -F pid-opensearch" />
 				</exec>
 			</then>
 			<else>
-				<echo>The OpenSearch server in ${opensearch.dir} has already been stopped</echo>
+				<echo>The OpenSearch server in ${opensearch.stop.dir} has already been stopped</echo>
 			</else>
 		</if>
 
-		<if>
-			<available file="${opensearch.dir}-2/pid-opensearch" />
-			<then>
-				<exec dir="${opensearch.dir}-2" executable="/bin/bash" osfamily="unix">
-					<arg value="-c" />
-					<arg value="pkill -F pid-opensearch" />
-				</exec>
-
-				<print-files dir="${opensearch.dir}-2/logs/" exclude="*_*" include="LiferayOpenSearchCluster*.log" />
-			</then>
-		</if>
-
-		<print-files dir="${opensearch.dir}/logs/" exclude="*_*" include="LiferayOpenSearchCluster*.log" />
+		<print-files dir="${opensearch.stop.dir}/logs/" exclude="*_*" include="LiferayOpenSearchCluster*.log" />
 	</target>
 </project>

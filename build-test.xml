@@ -9241,7 +9241,33 @@ ${docker.start.error}</fail>
 			<if>
 				<contains string="${suite.search.engine}" substring="opensearch2" />
 				<then>
-					<ant antfile="build-test-opensearch2.xml" target="stop-opensearch" />
+					<get-testcase-property property.name="opensearch.multiple.connections" />
+
+					<if>
+						<isset property="opensearch.multiple.connections" />
+						<then>
+							<property name="opensearch.total.bundles" value="2" />
+
+							<var name="opensearch.bundle.count" value="${opensearch.total.bundles}" />
+
+							<antelope:repeat count="${opensearch.total.bundles}">
+								<ant antfile="build-test-opensearch2.xml" target="stop-opensearch">
+									<property name="opensearch.bundle.number" value="${opensearch.bundle.count}" />
+								</ant>
+
+								<math
+									datatype="int"
+									operand1="${opensearch.bundle.count}"
+									operand2="1"
+									operation="-"
+									result="opensearch.bundle.count"
+								/>
+							</antelope:repeat>
+						</then>
+						<else>
+							<ant antfile="build-test-opensearch2.xml" target="stop-opensearch" />
+						</else>
+					</if>
 				</then>
 				<elseif>
 					<or>
