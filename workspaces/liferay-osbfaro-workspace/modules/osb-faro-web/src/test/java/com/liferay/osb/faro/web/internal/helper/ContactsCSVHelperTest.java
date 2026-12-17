@@ -18,7 +18,11 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import java.nio.charset.StandardCharsets;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -103,6 +107,35 @@ public class ContactsCSVHelperTest {
 		).getContentStream(
 			Mockito.anyBoolean()
 		);
+	}
+
+	@Test
+	public void testGetNextHeaderName() {
+		String header = RandomTestUtil.randomString();
+		Map<String, Integer> headerIndexes = new HashMap<>();
+		Set<String> previousHeaders = new HashSet<>();
+
+		Assert.assertEquals(
+			header,
+			_contactsCSVHelper.getNextHeaderName(
+				header, headerIndexes, previousHeaders));
+
+		previousHeaders.add(header);
+
+		Assert.assertEquals(
+			header + " (2)",
+			_contactsCSVHelper.getNextHeaderName(
+				header, headerIndexes, previousHeaders));
+
+		previousHeaders.add(header + " (2)");
+		previousHeaders.add(header + " (3)");
+
+		Assert.assertEquals(
+			header + " (4)",
+			_contactsCSVHelper.getNextHeaderName(
+				header, headerIndexes, previousHeaders));
+
+		Assert.assertEquals(Integer.valueOf(4), headerIndexes.get(header));
 	}
 
 	private void _setUpPortletRepository(long repositoryId) throws Exception {
