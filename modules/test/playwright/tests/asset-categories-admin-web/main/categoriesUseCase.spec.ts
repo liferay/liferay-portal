@@ -570,6 +570,36 @@ test(
 			{actionIds: ['VIEW'], roleName: 'Guest'}
 		);
 
+		// Create a category in another site
+
+		const otherSite = await apiHelpers.headlessAdminSite.postSite({
+			membershipType: 'private',
+			name: getRandomString(),
+		});
+
+		const otherSiteVocabulary =
+			await apiHelpers.headlessAdminTaxonomy.postSiteTaxonomyVocabulary({
+				name: getRandomString(),
+				siteId: otherSite.id,
+			});
+
+		const otherSiteCategory =
+			await apiHelpers.headlessAdminTaxonomy.postTaxonomyVocabularyTaxonomyCategory(
+				{
+					name: getRandomString(),
+					vocabularyId: otherSiteVocabulary.id,
+				}
+			);
+
+		await apiHelpers.headlessAdminTaxonomy.putTaxonomyCategoriesTaxonomyCategoryPermissions(
+			otherSiteCategory.id,
+			{actionIds: ['VIEW'], roleName: 'Guest'}
+		);
+		await apiHelpers.headlessAdminTaxonomy.putTaxonomyVocabulariesTaxonomyVocabularyPermissions(
+			otherSiteVocabulary.id,
+			{actionIds: ['VIEW'], roleName: 'Guest'}
+		);
+
 		// Create a page with a Category Filter and a Breadcrumb
 
 		const layoutTitle = getRandomString();
@@ -612,6 +642,13 @@ test(
 
 		await expect(breadcrumb).toContainText(layoutTitle);
 		await expect(breadcrumb).not.toContainText(hiddenCategory.name);
+
+		await guestPage.goto(
+			`${layoutURL}?p_r_p_categoryId=${otherSiteCategory.id}`
+		);
+
+		await expect(breadcrumb).toContainText(layoutTitle);
+		await expect(breadcrumb).not.toContainText(otherSiteCategory.name);
 
 		await guestContext.close();
 	}

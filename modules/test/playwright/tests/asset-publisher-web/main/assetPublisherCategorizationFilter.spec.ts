@@ -50,6 +50,36 @@ test(
 			{actionIds: ['VIEW'], roleName: 'Guest'}
 		);
 
+		// Create a category in another site
+
+		const otherSite = await apiHelpers.headlessAdminSite.postSite({
+			membershipType: 'private',
+			name: getRandomString(),
+		});
+
+		const otherSiteVocabulary =
+			await apiHelpers.headlessAdminTaxonomy.postSiteTaxonomyVocabulary({
+				name: getRandomString(),
+				siteId: otherSite.id,
+			});
+
+		const otherSiteCategory =
+			await apiHelpers.headlessAdminTaxonomy.postTaxonomyVocabularyTaxonomyCategory(
+				{
+					name: getRandomString(),
+					vocabularyId: otherSiteVocabulary.id,
+				}
+			);
+
+		await apiHelpers.headlessAdminTaxonomy.putTaxonomyCategoriesTaxonomyCategoryPermissions(
+			otherSiteCategory.id,
+			{actionIds: ['VIEW'], roleName: 'Guest'}
+		);
+		await apiHelpers.headlessAdminTaxonomy.putTaxonomyVocabulariesTaxonomyVocabularyPermissions(
+			otherSiteVocabulary.id,
+			{actionIds: ['VIEW'], roleName: 'Guest'}
+		);
+
 		// Create a page with an Asset Publisher and a categorized blog entry
 
 		const blogPosting = await apiHelpers.headlessDelivery.postBlog(
@@ -109,6 +139,24 @@ test(
 
 			expect(content).not.toContain(hiddenCategory.name.toLowerCase());
 			expect(content).not.toContain(vocabulary.name.toLowerCase());
+		});
+
+		await test.step('Check the category of another site', async () => {
+			await guestPage.goto(
+				`${layoutURL}?p_r_p_categoryId=${otherSiteCategory.id}`
+			);
+
+			await expect(
+				guestPage.locator('.portlet-asset-publisher')
+			).toBeVisible();
+			await expect(heading).toHaveCount(0);
+
+			const content = (await guestPage.content()).toLowerCase();
+
+			expect(content).not.toContain(otherSiteCategory.name.toLowerCase());
+			expect(content).not.toContain(
+				otherSiteVocabulary.name.toLowerCase()
+			);
 		});
 
 		await guestContext.close();
