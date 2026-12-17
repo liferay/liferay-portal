@@ -105,6 +105,23 @@ describe('The SingleSelectAIHubAgent component should', () => {
 		expect(screen.getByText('no-agents-were-found')).toBeInTheDocument();
 	});
 
+	it('display an error when the selected agent is no longer available', () => {
+		renderSingleSelectAIHubAgent({
+			aiHubAgentDefinitions,
+			values: {
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'deactivated-agent',
+				},
+			},
+		});
+
+		expect(
+			screen.getByText(
+				'the-selected-agent-is-no-longer-available.-please-choose-another-agent'
+			)
+		).toBeInTheDocument();
+	});
+
 	it('keep the typed inputs when the same agent is picked again', async () => {
 		const setValues = jest.fn();
 

@@ -123,7 +123,15 @@ describe('The ActionBuilder component should', () => {
 				objectActionExecutorKey: 'ai-hub-agent',
 				parameters: {
 					agentDefinitionExternalReferenceCode: 'fix-spelling',
-					predefinedValues: [],
+					predefinedValues: [
+						{
+							businessType: 'Text',
+							inputAsValue: false,
+							label: {en_US: 'text'},
+							name: 'text',
+							value: '',
+						},
+					],
 				},
 			},
 		});
@@ -212,6 +220,30 @@ describe('The ActionBuilder component should', () => {
 		).toBeEnabled();
 		expect(screen.getByLabelText('hosts-allowed')).toHaveValue('127.0.0.1');
 		expect(screen.getByLabelText('hosts-allowed')).toBeEnabled();
+	});
+
+	it('hide the AI Hub agent inputs when the agent has none', () => {
+		renderActionBuilder({
+			aiHubAgentDefinitions: [
+				{
+					...aiHubAgentDefinitions[0],
+					inputVariables: [],
+				},
+			],
+			companyAdmin: false,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [],
+				},
+			},
+		});
+
+		expect(
+			screen.getByText('Fixes the spelling and grammar of a text.')
+		).toBeInTheDocument();
+		expect(screen.queryByText('agent-inputs')).not.toBeInTheDocument();
 	});
 
 	it('load the current inputs of the AI Hub agent and keep their saved values', () => {
