@@ -136,11 +136,8 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({groupId}) => {
 		},
 	});
 
-	const {
-		loading: isLoadingNotifications,
-		notifications,
-		refetch: refetchNotifications,
-	} = useNotificationsAPI(groupId);
+	const {isLoadingNotifications, notifications, refetchNotifications} =
+		useNotificationsAPI(groupId);
 
 	const {currentUser, eventDefinitionsURL} = config;
 

@@ -337,11 +337,8 @@ const Header: React.FC<IHeaderProps> & {
 	Section: typeof Section;
 	TitleSection: typeof TitleSection;
 } = ({breadcrumbs, children, fluid, groupId}) => {
-	const {
-		loading: isLoadingNotifications,
-		notifications,
-		refetch: refetchNotifications,
-	} = useNotificationsAPI(groupId);
+	const {isLoadingNotifications, notifications, refetchNotifications} =
+		useNotificationsAPI(groupId);
 
 	if (fluid) {
 		return (

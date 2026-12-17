@@ -88,13 +88,13 @@ describe('CustomEventList', () => {
 		mockCurrentUser();
 
 		useNotificationsAPI.mockImplementation(() => ({
-			loading: false,
+			isLoadingNotifications: false,
 			notifications: range(1).map(i =>
 				data.mockNotification(i, {
 					subtype: NotificationSubtypes.BlockedEventsLimit
 				})
 			),
-			refetch: () => {}
+			refetchNotifications: () => {}
 		}));
 
 		const {container} = render(

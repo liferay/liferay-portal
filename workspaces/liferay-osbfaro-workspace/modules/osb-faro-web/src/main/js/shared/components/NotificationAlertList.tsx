@@ -96,11 +96,7 @@ const notificationStrategies = new Map<string, Function>([
 ]);
 
 export const useNotificationsAPI = (groupId: string) => {
-	const {
-		data: notifications,
-		loading,
-		refetch,
-	} = useRequest({
+	const {data, loading, refetch} = useRequest({
 		dataSourceFn: ({groupId, type}) =>
 			API.notifications.fetchNotifications({groupId, type}),
 		variables: {
@@ -109,7 +105,11 @@ export const useNotificationsAPI = (groupId: string) => {
 		},
 	});
 
-	return {loading, notifications, refetch};
+	return {
+		isLoadingNotifications: loading,
+		notifications: data,
+		refetchNotifications: refetch,
+	};
 };
 
 const NotificationAlertList: React.FC<INotificationAlertListProps> = ({
