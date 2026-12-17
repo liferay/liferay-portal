@@ -26,16 +26,16 @@ public class TalendDispatchDisplayContextTest {
 
 	@Test
 	public void testGetTalendArchiveFileName() {
-		_assertGetTalendArchiveFileName(
+		_testGetTalendArchiveFileName(
 			"&lt;b&gt;job&lt;/b&gt;.zip", "<b>job</b>.zip");
 
 		String talendArchiveFileName = RandomTestUtil.randomString();
 
-		_assertGetTalendArchiveFileName(
+		_testGetTalendArchiveFileName(
 			talendArchiveFileName, talendArchiveFileName);
 	}
 
-	private void _assertGetTalendArchiveFileName(
+	private void _testGetTalendArchiveFileName(
 		String expectedTalendArchiveFileName, String talendArchiveFileName) {
 
 		TalendDispatchDisplayContext talendDispatchDisplayContext =
