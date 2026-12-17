@@ -83,6 +83,7 @@ describe('filterBulkActions', () => {
 					query: '',
 				},
 				allItemsSelectedActive: false,
+				excludedKeyValues: [],
 				selectedItems,
 			});
 		});
@@ -111,6 +112,7 @@ describe('filterBulkActions', () => {
 					query: '',
 				},
 				allItemsSelectedActive: true,
+				excludedKeyValues: [],
 				selectedItems,
 			});
 		});
@@ -163,6 +165,7 @@ describe('filterBulkActions', () => {
 					query: '',
 				},
 				allItemsSelectedActive: false,
+				excludedKeyValues: [],
 				selectedItems,
 			});
 		});
@@ -223,6 +226,36 @@ describe('filterBulkActions', () => {
 
 			expect(original.data).toBe(originalDataReference);
 			expect(original.data).not.toHaveProperty('disabled');
+		});
+	});
+
+	describe('when items are unchecked after Select All', () => {
+		it('passes the unchecked items to the isVisible callback only while Select All is active', () => {
+			const isVisibleFn = jest.fn().mockReturnValue(true);
+
+			filterBulkActions({
+				allItemsSelectedActive: true,
+				bulkActions: [{isVisible: isVisibleFn}],
+				globalFDSState,
+				selectAllExclusionItemsValue: [2],
+				selectedItems,
+			});
+
+			expect(isVisibleFn).toHaveBeenLastCalledWith(
+				expect.objectContaining({excludedKeyValues: [2]})
+			);
+
+			filterBulkActions({
+				allItemsSelectedActive: false,
+				bulkActions: [{isVisible: isVisibleFn}],
+				globalFDSState,
+				selectAllExclusionItemsValue: [2],
+				selectedItems,
+			});
+
+			expect(isVisibleFn).toHaveBeenLastCalledWith(
+				expect.objectContaining({excludedKeyValues: []})
+			);
 		});
 	});
 });

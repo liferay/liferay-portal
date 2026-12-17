@@ -12,6 +12,13 @@ import FrontendDataSetContext from '../../../src/main/resources/META-INF/resourc
 import BulkActions from '../../../src/main/resources/META-INF/resources/management_bar/controls/BulkActions';
 import {IBulkActionItem} from '../../../src/main/resources/META-INF/resources/utils/types';
 
+const mockPostForm = jest.fn();
+
+jest.mock('frontend-js-web', () => ({
+	...jest.requireActual('frontend-js-web'),
+	postForm: (...args: Array<any>) => mockPostForm(...args),
+}));
+
 const baseContext = {
 	actionParameterName: undefined,
 	allItemsSelectedActive: false,
@@ -29,15 +36,22 @@ const baseContext = {
 	sidePanelId: undefined,
 };
 
-const renderBulkActions = (bulkActions: IBulkActionItem[]) =>
+const renderBulkActions = (
+	bulkActions: IBulkActionItem[],
+	context = {},
+	selectAllExclusionItemsValue: Array<number> = []
+) =>
 	render(
-		<FrontendDataSetContext.Provider value={baseContext as any}>
+		<FrontendDataSetContext.Provider
+			value={{...baseContext, ...context} as any}
+		>
 			<BulkActions
 				bulkActions={bulkActions}
 				handleSelectAll={() => {}}
 				items={[{id: 1}, {id: 2}]}
 				onClear={() => {}}
 				pageSelectedItemsValue={[1]}
+				selectAllExclusionItemsValue={selectAllExclusionItemsValue}
 				selectedItems={[{id: 1}]}
 				selectedItemsCount={1}
 				selectedItemsKey="id"
@@ -126,5 +140,39 @@ describe('BulkActions className propagation', () => {
 		expect(screen.getByRole('menuitem', {name: /delete/i})).not.toHaveClass(
 			'text-danger'
 		);
+	});
+});
+
+describe('BulkActions form post', () => {
+	it('posts the items unchecked after Select All with the form', async () => {
+		const form = document.createElement('form');
+
+		form.id = 'fm';
+
+		document.body.appendChild(form);
+
+		renderBulkActions(
+			[{data: {highlighted: true, id: 'delete'}, label: 'Delete'}],
+			{
+				allItemsSelectedActive: true,
+				formId: 'fm',
+				onBulkActionItemClick: undefined,
+			},
+			[2]
+		);
+
+		await userEvent.click(screen.getByRole('button', {name: /delete/i}));
+
+		expect(mockPostForm).toHaveBeenCalledWith(
+			form,
+			expect.objectContaining({
+				data: expect.objectContaining({
+					excludedKeyValues: '2',
+					selectAll: true,
+				}),
+			})
+		);
+
+		form.remove();
 	});
 });
