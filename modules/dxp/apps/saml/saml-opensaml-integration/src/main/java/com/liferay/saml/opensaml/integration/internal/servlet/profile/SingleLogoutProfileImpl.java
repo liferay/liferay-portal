@@ -44,6 +44,7 @@ import com.liferay.saml.runtime.exception.UnsolicitedLogoutResponseException;
 import com.liferay.saml.runtime.exception.UnsupportedBindingException;
 import com.liferay.saml.runtime.servlet.profile.SingleLogoutProfile;
 import com.liferay.saml.util.JspUtil;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -350,7 +351,8 @@ public class SingleLogoutProfileImpl
 			try {
 				SamlIdpSsoSession samlIdpSsoSession =
 					_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
-						samlSsoSessionId);
+						SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+							samlSsoSessionId));
 
 				if (samlIdpSsoSession != null) {
 					_samlIdpSsoSessionLocalService.deleteSamlIdpSsoSession(
@@ -542,7 +544,7 @@ public class SingleLogoutProfileImpl
 		else {
 			_sendAsyncLogoutRequest(
 				httpServletResponse, messageContext,
-				samlSloContext.getSamlSsoSessionId());
+				samlSloContext.getSamlIdpSsoSessionKey());
 		}
 	}
 
@@ -903,7 +905,15 @@ public class SingleLogoutProfileImpl
 			(SamlSloContext)httpSession.getAttribute(
 				SamlWebKeys.SAML_SLO_CONTEXT);
 
+		String samlIdpSsoSessionKey = null;
+
 		String samlSsoSessionId = getSamlSsoSessionId(httpServletRequest);
+
+		if (Validator.isNotNull(samlSsoSessionId)) {
+			samlIdpSsoSessionKey =
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoSessionId);
+		}
 
 		if (messageContext != null) {
 			InOutOperationContext<LogoutRequest, ?> inOutOperationContext =
@@ -920,20 +930,22 @@ public class SingleLogoutProfileImpl
 			if (!sessionIndexes.isEmpty()) {
 				SessionIndex sessionIndex = sessionIndexes.get(0);
 
-				samlSsoSessionId = sessionIndex.getSessionIndex();
+				samlIdpSsoSessionKey = sessionIndex.getSessionIndex();
 			}
 		}
 
-		if ((samlSloContext == null) && Validator.isNotNull(samlSsoSessionId)) {
+		if ((samlSloContext == null) &&
+			Validator.isNotNull(samlIdpSsoSessionKey)) {
+
 			SamlIdpSsoSession samlIdpSsoSession =
 				_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
-					samlSsoSessionId);
+					samlIdpSsoSessionKey);
 
 			if (samlIdpSsoSession != null) {
 				samlSloContext = new SamlSloContext(
 					samlIdpSsoSession, messageContext);
 
-				samlSloContext.setSamlSsoSessionId(samlSsoSessionId);
+				samlSloContext.setSamlIdpSsoSessionKey(samlIdpSsoSessionKey);
 
 				if (messageContext != null) {
 					SAMLBindingContext samlBindingContext =
@@ -1373,7 +1385,7 @@ public class SingleLogoutProfileImpl
 	private void _sendAsyncLogoutRequest(
 			HttpServletResponse httpServletResponse,
 			MessageContext<LogoutRequest> messageContext,
-			String samlSsoSessionId)
+			String samlIdpSsoSessionKey)
 		throws Exception {
 
 		LogoutRequest logoutRequest = OpenSamlUtil.buildLogoutRequest();
@@ -1398,7 +1410,7 @@ public class SingleLogoutProfileImpl
 
 		logoutRequest.setVersion(SAMLVersion.VERSION_20);
 
-		_addSessionIndex(logoutRequest, samlSsoSessionId);
+		_addSessionIndex(logoutRequest, samlIdpSsoSessionKey);
 
 		messageContext.setMessage(logoutRequest);
 
@@ -1574,7 +1586,8 @@ public class SingleLogoutProfileImpl
 
 		logoutRequest.setVersion(SAMLVersion.VERSION_20);
 
-		_addSessionIndex(logoutRequest, samlSloContext.getSamlSsoSessionId());
+		_addSessionIndex(
+			logoutRequest, samlSloContext.getSamlIdpSsoSessionKey());
 
 		InOutOperationContext<LogoutResponse, LogoutRequest>
 			inOutOperationContext = messageContext.getSubcontext(

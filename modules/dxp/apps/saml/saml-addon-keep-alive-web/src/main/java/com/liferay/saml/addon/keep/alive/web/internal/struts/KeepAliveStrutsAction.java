@@ -27,6 +27,7 @@ import com.liferay.saml.persistence.service.SamlIdpSpSessionLocalService;
 import com.liferay.saml.persistence.service.SamlIdpSsoSessionLocalService;
 import com.liferay.saml.persistence.service.SamlPeerBindingLocalService;
 import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -121,8 +122,14 @@ public class KeepAliveStrutsAction implements StrutsAction {
 		String samlSsoSessionId = CookiesManagerUtil.getCookieValue(
 			SamlWebKeys.SAML_SSO_SESSION_ID, httpServletRequest);
 
+		if (Validator.isNull(samlSsoSessionId)) {
+			return Collections.emptyList();
+		}
+
 		SamlIdpSsoSession samlIdpSsoSession =
-			_samlIdpSsoSessionLocalService.fetchSamlIdpSso(samlSsoSessionId);
+			_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoSessionId));
 
 		if (samlIdpSsoSession == null) {
 			return Collections.emptyList();

@@ -122,6 +122,10 @@ public class SamlSloContext implements Serializable {
 		return _relayState;
 	}
 
+	public String getSamlIdpSsoSessionKey() {
+		return _samlIdpSsoSessionKey;
+	}
+
 	public SamlSloRequestInfo getSamlSloRequestInfo(String entityId) {
 		return _samlRequestInfos.get(entityId);
 	}
@@ -132,10 +136,6 @@ public class SamlSloContext implements Serializable {
 
 	public Set<String> getSamlSpEntityIds() {
 		return _samlRequestInfos.keySet();
-	}
-
-	public String getSamlSsoSessionId() {
-		return _samlSsoSessionId;
 	}
 
 	public User getUser() {
@@ -159,8 +159,8 @@ public class SamlSloContext implements Serializable {
 		_relayState = relayState;
 	}
 
-	public void setSamlSsoSessionId(String samlSsoSessionId) {
-		_samlSsoSessionId = samlSsoSessionId;
+	public void setSamlIdpSsoSessionKey(String samlIdpSsoSessionKey) {
+		_samlIdpSsoSessionKey = samlIdpSsoSessionKey;
 	}
 
 	public void setUserId(long userId) {
@@ -187,9 +187,9 @@ public class SamlSloContext implements Serializable {
 
 	private final MessageContext<?> _messageContext;
 	private String _relayState;
+	private String _samlIdpSsoSessionKey;
 	private final Map<String, SamlSloRequestInfo> _samlRequestInfos =
 		new ConcurrentHashMap<>();
-	private String _samlSsoSessionId;
 	private long _userId;
 
 }

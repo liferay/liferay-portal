@@ -17,6 +17,7 @@ import com.liferay.saml.constants.SamlWebKeys;
 import com.liferay.saml.persistence.model.SamlIdpSsoSession;
 import com.liferay.saml.persistence.service.SamlIdpSsoSessionLocalService;
 import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -65,7 +66,8 @@ public class WebSsoAutoLogin extends BaseAutoLogin {
 
 			SamlIdpSsoSession samlIdpSsoSession =
 				_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
-					samlSsoSessionId);
+					SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+						samlSsoSessionId));
 
 			if ((samlIdpSsoSession == null) || samlIdpSsoSession.isExpired()) {
 				return null;

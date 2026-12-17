@@ -73,6 +73,7 @@ import com.liferay.saml.runtime.exception.SignatureException;
 import com.liferay.saml.runtime.exception.StatusException;
 import com.liferay.saml.runtime.exception.SubjectException;
 import com.liferay.saml.runtime.servlet.profile.WebSsoProfile;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -1017,7 +1018,9 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		SamlIdpSsoSession samlIdpSsoSession =
 			_samlIdpSsoSessionLocalService.addSamlIdpSsoSession(
-				samlSsoRequestContext.getSamlSsoSessionId(), serviceContext);
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoRequestContext.getSamlSsoSessionId()),
+				serviceContext);
 
 		MessageContext<?> messageContext =
 			samlSsoRequestContext.getSAMLMessageContext();
@@ -1559,7 +1562,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		authnStatement.setAuthnInstant(assertion.getIssueInstant());
 		authnStatement.setSessionIndex(
-			samlSsoRequestContext.getSamlSsoSessionId());
+			SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+				samlSsoRequestContext.getSamlSsoSessionId()));
 
 		return authnStatement;
 	}
@@ -1725,7 +1729,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 			SamlIdpSsoSession samlIdpSsoSession =
 				_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
-					samlSsoSessionId);
+					SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+						samlSsoSessionId));
 
 			if (samlIdpSsoSession != null) {
 				sessionExpired = samlIdpSsoSession.isExpired();
@@ -2275,7 +2280,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 		SamlIdpSsoSession samlIdpSsoSession =
 			_samlIdpSsoSessionLocalService.updateModifiedDate(
-				samlSsoRequestContext.getSamlSsoSessionId());
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoRequestContext.getSamlSsoSessionId()));
 
 		MessageContext<?> messageContext =
 			samlSsoRequestContext.getSAMLMessageContext();
