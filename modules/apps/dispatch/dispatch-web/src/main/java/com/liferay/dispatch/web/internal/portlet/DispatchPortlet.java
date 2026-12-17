@@ -12,7 +12,11 @@ import com.liferay.dispatch.metadata.DispatchTriggerMetadataProvider;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.DispatchTriggerLocalService;
 import com.liferay.dispatch.web.internal.display.context.DispatchTriggerDisplayContext;
+import com.liferay.dispatch.web.internal.security.permisison.resource.DispatchTriggerPermission;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -67,9 +71,16 @@ public class DispatchPortlet extends MVCPortlet {
 				_dispatchTriggerLocalService.fetchDispatchTrigger(
 					dispatchTriggerId);
 
-			if (dispatchTrigger != null) {
-				renderRequest.setAttribute(
-					DispatchWebKeys.DISPATCH_TRIGGER, dispatchTrigger);
+			try {
+				if ((dispatchTrigger != null) &&
+					_contains(dispatchTrigger, renderRequest)) {
+
+					renderRequest.setAttribute(
+						DispatchWebKeys.DISPATCH_TRIGGER, dispatchTrigger);
+				}
+			}
+			catch (PortalException portalException) {
+				throw new PortletException(portalException);
 			}
 		}
 
@@ -82,6 +93,22 @@ public class DispatchPortlet extends MVCPortlet {
 			WebKeys.PORTLET_DISPLAY_CONTEXT, dispatchTriggerDisplayContext);
 
 		super.render(renderRequest, renderResponse);
+	}
+
+	private boolean _contains(
+			DispatchTrigger dispatchTrigger, RenderRequest renderRequest)
+		throws PortalException {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if (dispatchTrigger.getCompanyId() != themeDisplay.getCompanyId()) {
+			return false;
+		}
+
+		return DispatchTriggerPermission.contains(
+			themeDisplay.getPermissionChecker(), dispatchTrigger,
+			ActionKeys.VIEW);
 	}
 
 	@Reference
