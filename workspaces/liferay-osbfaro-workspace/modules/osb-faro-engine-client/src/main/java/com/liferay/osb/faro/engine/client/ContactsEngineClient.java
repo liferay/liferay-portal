@@ -744,6 +744,9 @@ public interface ContactsEngineClient {
 		Credentials credentials, Event event, Map<String, String> inputs,
 		String name, Provider provider, String status, String url, long userId);
 
+	public void retryDataSourceMarketoActivitiesImport(
+		FaroProject faroProject, String id);
+
 	public void setEngineURL(String engineURL);
 
 	public Map<String, Object> testDataSourceConnection(

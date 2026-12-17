@@ -310,6 +310,19 @@ public class ContactsEngineClientImplTest {
 	}
 
 	@Test
+	public void testRetryDataSourceMarketoActivitiesImport() {
+		String id = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.retryDataSourceMarketoActivitiesImport(
+			_faroProject, id);
+
+		Assert.assertEquals(id, _uriVariables.get("id"));
+
+		Assert.assertEquals(
+			Rels.DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY, _type);
+	}
+
+	@Test
 	public void testUpdateAccountLifecycleMetricDefinition() {
 		AccountLifecycleMetricDefinition accountLifecycleMetricDefinition =
 			new AccountLifecycleMetricDefinition();

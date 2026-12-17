@@ -1568,6 +1568,17 @@ public class DataSourceFaroController extends BaseFaroController {
 				DataSource.Status.ACTIVE.toString(), null, getUserId()));
 	}
 
+	@Path("/{id}/marketo-activities-import/retry")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public void retryDataSourceMarketoActivitiesImport(
+			@PathParam("groupId") long groupId, @PathParam("id") String id)
+		throws Exception {
+
+		contactsEngineClient.retryDataSourceMarketoActivitiesImport(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id);
+	}
+
 	@Override
 	public FaroResultsDisplay search(
 			long groupId, FaroSearchContext faroSearchContext)

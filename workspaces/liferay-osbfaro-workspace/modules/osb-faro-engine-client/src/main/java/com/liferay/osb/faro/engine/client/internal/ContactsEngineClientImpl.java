@@ -4083,6 +4083,15 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public void retryDataSourceMarketoActivitiesImport(
+		FaroProject faroProject, String id) {
+
+		post(
+			faroProject, Rels.DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY, null,
+			Void.class, getUriVariables(faroProject, id));
+	}
+
+	@Override
 	public Map<String, Object> testDataSourceConnection(
 		FaroProject faroProject, String id) {
 

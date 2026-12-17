@@ -50,6 +50,37 @@ public class DataSourceEntityTest {
 	}
 
 	@Test
+	public void testReadValueWithMarketoActivitiesImport() throws Exception {
+		boolean enabled = RandomTestUtil.randomBoolean();
+		String errorMessage = RandomTestUtil.randomString();
+		String status = RandomTestUtil.randomString();
+
+		String json = JSONUtil.put(
+			"enabled", enabled
+		).put(
+			"marketoActivitiesImport",
+			JSONUtil.put(
+				"errorMessage", errorMessage
+			).put(
+				"status", status
+			)
+		).toString();
+
+		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
+			json, DataSourceEntity.class);
+
+		MarketoActivitiesImport marketoActivitiesImport =
+			dataSourceEntity.getMarketoActivitiesImport();
+
+		Assert.assertEquals(
+			errorMessage, marketoActivitiesImport.getErrorMessage());
+		Assert.assertEquals(status, marketoActivitiesImport.getStatus());
+
+		JSONAssert.assertEquals(
+			json, _objectMapper.writeValueAsString(dataSourceEntity), true);
+	}
+
+	@Test
 	public void testWriteValueAsString() throws Exception {
 		DataSourceEntity dataSourceEntity = new DataSourceEntity();
 

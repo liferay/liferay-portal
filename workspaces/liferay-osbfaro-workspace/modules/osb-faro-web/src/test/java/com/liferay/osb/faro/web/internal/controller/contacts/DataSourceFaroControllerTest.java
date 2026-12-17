@@ -1094,6 +1094,27 @@ public class DataSourceFaroControllerTest {
 		);
 	}
 
+	@Test
+	public void testRetryDataSourceMarketoActivitiesImport() throws Exception {
+		long groupId = RandomTestUtil.randomLong();
+		String id = RandomTestUtil.randomString();
+
+		_dataSourceFaroController.retryDataSourceMarketoActivitiesImport(
+			groupId, id);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).retryDataSourceMarketoActivitiesImport(
+			_faroProject, id
+		);
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
 	private Field _createField(String name, String sourceName, String value) {
 		return new Field() {
 			{

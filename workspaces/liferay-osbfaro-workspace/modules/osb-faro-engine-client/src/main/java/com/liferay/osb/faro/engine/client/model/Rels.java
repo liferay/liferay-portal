@@ -159,6 +159,9 @@ public interface Rels {
 
 	public static final String DATA_SOURCE_INPUTS = "data-source-inputs";
 
+	public static final String DATA_SOURCE_MARKETO_ACTIVITIES_IMPORT_RETRY =
+		"data-source-marketo-activities-import-retry";
+
 	public static final String DATA_SOURCE_METRICS_ACCOUNTS_COUNT =
 		"data-source-metrics-accounts-count";
 
