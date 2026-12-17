@@ -448,6 +448,42 @@ describe('utils', () => {
 			expect(property.get('name')).toEqual('lifecycleStatus');
 		});
 
+		it('should return the referenced calculated field Property when provided with a calculated field Criterion', () => {
+			const criterion = data.generateCriterion({
+				operatorName: AccountsFilter,
+				propertyName: 'g2/intentScore',
+				value: fromJS({
+					criterionGroup: {
+						conjunctionName: And,
+						criteriaGroupId: 'group_0',
+						items: [
+							{
+								operatorName: GT,
+								propertyName: 'g2/intentScore',
+								value: 50,
+							},
+						],
+					},
+				}),
+			});
+
+			const mockProperty = new Property({
+				entityName: 'Account',
+				id: 'g2/intentScore',
+				label: 'G2 Intent Score',
+				name: 'g2/intentScore',
+				propertyKey: 'account',
+				type: 'account-number',
+			});
+
+			const property = utils.findPropertyByCriterion(
+				criterion,
+				Map({account: Map({g2: Map({intentScore: mockProperty})})})
+			);
+
+			expect(property).toBe(mockProperty);
+		});
+
 		it('should return the session url Property when provided with a session url Criterion', () => {
 			const criterion = data.generateCriterion({
 				operatorName: SessionsFilter,
