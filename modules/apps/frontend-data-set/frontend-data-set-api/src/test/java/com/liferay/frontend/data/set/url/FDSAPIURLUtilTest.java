@@ -5,7 +5,10 @@
 
 package com.liferay.frontend.data.set.url;
 
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.util.Collections;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -21,6 +24,22 @@ public class FDSAPIURLUtilTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testGetTokenNames() {
+		Assert.assertEquals(
+			Collections.emptySet(),
+			FDSAPIURLUtil.getTokenNames("/o/app/endpoint"));
+		Assert.assertEquals(
+			Collections.emptySet(),
+			FDSAPIURLUtil.getTokenNames("/o/app/{siteId/endpoint"));
+		Assert.assertEquals(
+			SetUtil.fromArray("endpointId", "siteId"),
+			FDSAPIURLUtil.getTokenNames(
+				"/o/app/{siteId}/endpoint/{endpointId}/{siteId}"));
+		Assert.assertEquals(
+			Collections.emptySet(), FDSAPIURLUtil.getTokenNames(null));
+	}
 
 	@Test
 	public void testHasTokens() {

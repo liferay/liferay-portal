@@ -7,6 +7,8 @@ package com.liferay.frontend.data.set.url;
 
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,6 +16,22 @@ import java.util.regex.Pattern;
  * @author Juanjo Fernandez
  */
 public class FDSAPIURLUtil {
+
+	public static Set<String> getTokenNames(String apiURL) {
+		Set<String> tokenNames = new HashSet<>();
+
+		if (Validator.isNull(apiURL)) {
+			return tokenNames;
+		}
+
+		Matcher matcher = _pattern.matcher(apiURL);
+
+		while (matcher.find()) {
+			tokenNames.add(matcher.group(1));
+		}
+
+		return tokenNames;
+	}
 
 	public static boolean hasTokens(String apiURL) {
 		if (Validator.isNull(apiURL)) {

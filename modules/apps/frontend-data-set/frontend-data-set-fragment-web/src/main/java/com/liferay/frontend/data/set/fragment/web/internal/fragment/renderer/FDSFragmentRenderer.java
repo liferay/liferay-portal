@@ -64,8 +64,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -212,7 +210,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 				externalReferenceCode, httpServletRequest, true,
 				tokenResolutionsJSONObject);
 
-			Set<String> unresolvedTokenNames = _getTokenNames(
+			Set<String> unresolvedTokenNames = FDSAPIURLUtil.getTokenNames(
 				resolvedFDSAPIURL);
 
 			if (!unresolvedTokenNames.isEmpty()) {
@@ -290,9 +288,9 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 	private Set<String> _getAutoResolvedTokenNames(
 		String apiURL, String autoResolvedAPIURL) {
 
-		Set<String> tokenNames = _getTokenNames(apiURL);
+		Set<String> tokenNames = FDSAPIURLUtil.getTokenNames(apiURL);
 
-		tokenNames.removeAll(_getTokenNames(autoResolvedAPIURL));
+		tokenNames.removeAll(FDSAPIURLUtil.getTokenNames(autoResolvedAPIURL));
 
 		return tokenNames;
 	}
@@ -533,18 +531,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 		return selectionFilterTokenResolutionsJSONObject;
 	}
 
-	private Set<String> _getTokenNames(String apiURL) {
-		Set<String> tokenNames = new HashSet<>();
-
-		Matcher matcher = _pattern.matcher(apiURL);
-
-		while (matcher.find()) {
-			tokenNames.add(matcher.group(1));
-		}
-
-		return tokenNames;
-	}
-
 	private JSONObject _getTokenResolutionsJSONObject(
 		String apiURL, JSONObject apiURLTokenMappingsJSONObject,
 		String autoResolvedAPIURL, HttpServletRequest httpServletRequest) {
@@ -554,7 +540,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 		Set<String> autoResolvedTokenNames = _getAutoResolvedTokenNames(
 			apiURL, autoResolvedAPIURL);
 
-		for (String tokenName : _getTokenNames(apiURL)) {
+		for (String tokenName : FDSAPIURLUtil.getTokenNames(apiURL)) {
 			String tokenValue = _getTokenValue(
 				apiURLTokenMappingsJSONObject, httpServletRequest, tokenName);
 
@@ -773,8 +759,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSFragmentRenderer.class);
-
-	private static final Pattern _pattern = Pattern.compile("\\{(.*?)\\}");
 
 	@Reference
 	private ObjectDefinitionLocalService _dataSetObjectDefinitionLocalService;
