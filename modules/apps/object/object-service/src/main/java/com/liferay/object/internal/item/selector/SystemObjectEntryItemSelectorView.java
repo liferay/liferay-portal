@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -79,8 +78,7 @@ public class SystemObjectEntryItemSelectorView
 		ObjectRelatedModelsProviderRegistry objectRelatedModelsProviderRegistry,
 		Portal portal,
 		SystemObjectDefinitionManagerRegistry
-			systemObjectDefinitionManagerRegistry,
-		UserLocalService userLocalService) {
+			systemObjectDefinitionManagerRegistry) {
 
 		_dtoConverterRegistry = dtoConverterRegistry;
 		_itemSelector = itemSelector;
@@ -94,7 +92,6 @@ public class SystemObjectEntryItemSelectorView
 		_portal = portal;
 		_systemObjectDefinitionManagerRegistry =
 			systemObjectDefinitionManagerRegistry;
-		_userLocalService = userLocalService;
 	}
 
 	@Override
@@ -146,7 +143,7 @@ public class SystemObjectEntryItemSelectorView
 				_dtoConverterRegistry, (HttpServletRequest)servletRequest,
 				infoItemItemSelectorCriterion, _objectDefinition,
 				_objectRelatedModelsProviderRegistry, portletURL,
-				_systemObjectDefinitionManagerRegistry, _userLocalService));
+				_systemObjectDefinitionManagerRegistry));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -168,7 +165,6 @@ public class SystemObjectEntryItemSelectorView
 	private final Portal _portal;
 	private final SystemObjectDefinitionManagerRegistry
 		_systemObjectDefinitionManagerRegistry;
-	private final UserLocalService _userLocalService;
 
 	private class SystemObjectEntryItemDescriptor
 		implements ItemSelectorViewDescriptor.ItemDescriptor {
@@ -177,15 +173,13 @@ public class SystemObjectEntryItemSelectorView
 			BaseModel<?> baseModel, DTOConverterRegistry dtoConverterRegistry,
 			HttpServletRequest httpServletRequest,
 			SystemObjectDefinitionManagerRegistry
-				systemObjectDefinitionManagerRegistry,
-			UserLocalService userLocalService) {
+				systemObjectDefinitionManagerRegistry) {
 
 			_baseModel = baseModel;
 			_dtoConverterRegistry = dtoConverterRegistry;
 			_httpServletRequest = httpServletRequest;
 			_systemObjectDefinitionManagerRegistry =
 				systemObjectDefinitionManagerRegistry;
-			_userLocalService = userLocalService;
 
 			_themeDisplay = (ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -302,7 +296,6 @@ public class SystemObjectEntryItemSelectorView
 		private final SystemObjectDefinitionManagerRegistry
 			_systemObjectDefinitionManagerRegistry;
 		private final ThemeDisplay _themeDisplay;
-		private final UserLocalService _userLocalService;
 
 	}
 
@@ -318,8 +311,7 @@ public class SystemObjectEntryItemSelectorView
 				objectRelatedModelsProviderRegistry,
 			PortletURL portletURL,
 			SystemObjectDefinitionManagerRegistry
-				systemObjectDefinitionManagerRegistry,
-			UserLocalService userLocalService) {
+				systemObjectDefinitionManagerRegistry) {
 
 			_dtoConverterRegistry = dtoConverterRegistry;
 			_httpServletRequest = httpServletRequest;
@@ -330,7 +322,6 @@ public class SystemObjectEntryItemSelectorView
 			_portletURL = portletURL;
 			_systemObjectDefinitionManagerRegistry =
 				systemObjectDefinitionManagerRegistry;
-			_userLocalService = userLocalService;
 
 			_portletRequest = (PortletRequest)httpServletRequest.getAttribute(
 				JavaConstants.JAKARTA_PORTLET_REQUEST);
@@ -347,7 +338,7 @@ public class SystemObjectEntryItemSelectorView
 		public ItemDescriptor getItemDescriptor(BaseModel<?> baseModel) {
 			return new SystemObjectEntryItemDescriptor(
 				baseModel, _dtoConverterRegistry, _httpServletRequest,
-				_systemObjectDefinitionManagerRegistry, _userLocalService);
+				_systemObjectDefinitionManagerRegistry);
 		}
 
 		@Override
@@ -428,7 +419,6 @@ public class SystemObjectEntryItemSelectorView
 		private final SystemObjectDefinitionManagerRegistry
 			_systemObjectDefinitionManagerRegistry;
 		private final ThemeDisplay _themeDisplay;
-		private final UserLocalService _userLocalService;
 
 	}
 

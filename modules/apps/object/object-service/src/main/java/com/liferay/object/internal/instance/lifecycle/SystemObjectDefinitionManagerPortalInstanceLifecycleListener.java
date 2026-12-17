@@ -328,7 +328,7 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 					_itemSelectorViewDescriptorRenderer, objectDefinition,
 					_objectDefinitionLocalService, _objectFieldLocalService,
 					_objectRelatedModelsProviderRegistry, _portal,
-					_systemObjectDefinitionManagerRegistry, _userLocalService),
+					_systemObjectDefinitionManagerRegistry),
 				HashMapDictionaryBuilder.<String, Object>put(
 					"item.selector.view.order", 500
 				).build());
