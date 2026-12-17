@@ -27,8 +27,10 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.IconItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.VerticalNavItemList;
+import com.liferay.headless.admin.fragment.constant.v1_0.FieldType;
 import com.liferay.marketplace.constants.MarketplaceActionKeys;
 import com.liferay.marketplace.constants.MarketplacePortletKeys;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
@@ -105,6 +107,12 @@ public class FragmentDisplayContext {
 
 				return fragmentEntryValidator.getConfigurationJSONSchemaJSON();
 			}
+		).put(
+			"fieldTypes",
+			() -> StringUtil.merge(
+				TransformUtil.transformToList(
+					FieldType.values(), FieldType::getValue),
+				StringPool.COMMA_AND_SPACE)
 		).put(
 			"fragmentPortletNamespace", _renderResponse.getNamespace()
 		).put(

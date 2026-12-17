@@ -31,6 +31,7 @@ function getFragment(
 
 type Props = {
 	configurationSchema?: string;
+	fieldTypes?: string;
 	fragmentPortletNamespace: string;
 	fragmentSetExternalReferenceCode?: string;
 	siteExternalReferenceCode: string;
@@ -38,6 +39,7 @@ type Props = {
 
 export default function FragmentAIAssistantTriggerButton({
 	configurationSchema,
+	fieldTypes,
 	fragmentPortletNamespace,
 	fragmentSetExternalReferenceCode,
 	siteExternalReferenceCode,
@@ -77,6 +79,7 @@ export default function FragmentAIAssistantTriggerButton({
 			chatbotExternalReferenceCode={GENERATE_FRAGMENT_CHATBOT_ERC}
 			context={{
 				configurationSchema,
+				fieldTypes,
 				fragmentSetExternalReferenceCode,
 				siteExternalReferenceCode,
 			}}
