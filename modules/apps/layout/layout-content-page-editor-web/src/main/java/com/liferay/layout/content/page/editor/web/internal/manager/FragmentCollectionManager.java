@@ -60,6 +60,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -68,7 +69,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -186,8 +186,8 @@ public class FragmentCollectionManager {
 		}
 
 		if (SetUtil.isNotEmpty(highlightedFragmentEntryKeys)) {
-			Map<String, Map<String, Object>> highlightedFragmentMaps =
-				new TreeMap<>();
+			List<Map<String, Object>> highlightedFragmentMaps =
+				new ArrayList<>();
 
 			for (Map<String, Object> fragmentCollectionMap :
 					allFragmentCollectionMapsList) {
@@ -206,18 +206,22 @@ public class FragmentCollectionManager {
 						continue;
 					}
 
-					highlightedFragmentMaps.put(
-						(String)fragmentEntryMap.get("name"), fragmentEntryMap);
+					highlightedFragmentMaps.add(fragmentEntryMap);
 				}
 			}
 
 			if (!highlightedFragmentMaps.isEmpty()) {
+				highlightedFragmentMaps.sort(
+					Comparator.comparing(
+						highlightedFragmentMap ->
+							(String)highlightedFragmentMap.get("name")));
+
 				allFragmentCollectionMapsList.add(
 					0,
 					HashMapBuilder.<String, Object>put(
 						"fragmentCollectionId", "highlighted"
 					).put(
-						"fragmentEntries", highlightedFragmentMaps.values()
+						"fragmentEntries", highlightedFragmentMaps
 					).put(
 						"name",
 						() -> _language.get(
