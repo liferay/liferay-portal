@@ -54,88 +54,9 @@ public class FIPSOSGiCommands implements OSGiCommands {
 	public String check() throws Exception {
 		StringBundler sb = new StringBundler();
 
-		try {
-			FIPSModeValidator.validatePortalConfiguration();
-		}
-		catch (FIPSModeValidationException fipsModeValidationException) {
-			sb.append(fipsModeValidationException.getMessage());
-			sb.append(StringPool.NEW_LINE);
-		}
+		sb.append(_getBootBlockers());
 
-		_companyLocalService.forEachCompanyId(
-			companyId -> {
-				long plaintextPasswordsCount =
-					PlaintextPasswordUtil.getPlaintextPasswordsCount(companyId);
-
-				if (plaintextPasswordsCount > 0) {
-					sb.append("Company ");
-					sb.append(companyId);
-					sb.append(" has ");
-					sb.append(plaintextPasswordsCount);
-					sb.append(" plaintext passwords remaining. Run ");
-					sb.append("\"fips:hashPlaintextPasswords\".\n");
-				}
-			});
-
-		if (sb.index() == 0) {
-			sb.append("No FIPS boot blockers were found\n");
-		}
-
-		Map<String, Integer> passwordHashCounts = new LinkedHashMap<>();
-
-		_companyLocalService.forEachCompanyId(
-			companyId -> {
-				Predicate predicate = UserTable.INSTANCE.companyId.eq(
-					companyId
-				).and(
-					UserTable.INSTANCE.type.neq(UserConstants.TYPE_GUEST)
-				);
-
-				Predicate hashedPredicate = predicate.and(
-					UserTable.INSTANCE.passwordEncrypted.eq(true)
-				).and(
-					UserTable.INSTANCE.password.like("_%")
-				);
-
-				int otherPrefixCount = _getCount(
-					hashedPredicate.and(
-						UserTable.INSTANCE.password.like("{%")));
-
-				for (String algorithm : _ALGORITHMS) {
-					int count = _getCount(
-						hashedPredicate.and(
-							DSLFunctionFactoryUtil.lower(
-								UserTable.INSTANCE.password
-							).like(
-								StringBundler.concat(
-									"{", StringUtil.toLowerCase(algorithm),
-									"}%")
-							)));
-
-					passwordHashCounts.merge(algorithm, count, Integer::sum);
-
-					otherPrefixCount -= count;
-				}
-
-				passwordHashCounts.merge(
-					"Another Prefix", otherPrefixCount, Integer::sum);
-				passwordHashCounts.merge(
-					"No Prefix",
-					_getCount(
-						hashedPredicate.and(
-							UserTable.INSTANCE.password.notLike("{%"))),
-					Integer::sum);
-				passwordHashCounts.merge(
-					"Not Hashed",
-					_getCount(
-						predicate.and(
-							UserTable.INSTANCE.passwordEncrypted.eq(false))),
-					Integer::sum);
-			});
-
-		Collection<Integer> values = passwordHashCounts.values();
-
-		values.removeIf(count -> count == 0);
+		Map<String, Integer> passwordHashCounts = _getPasswordHashCounts();
 
 		if (!passwordHashCounts.isEmpty()) {
 			sb.append("The following stored hash formats were found:\n");
@@ -195,6 +116,39 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		return StringUtil.merge(messages, StringPool.NEW_LINE);
 	}
 
+	private String _getBootBlockers() throws Exception {
+		StringBundler sb = new StringBundler();
+
+		try {
+			FIPSModeValidator.validatePortalConfiguration();
+		}
+		catch (FIPSModeValidationException fipsModeValidationException) {
+			sb.append(fipsModeValidationException.getMessage());
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		_companyLocalService.forEachCompanyId(
+			companyId -> {
+				long plaintextPasswordsCount =
+					PlaintextPasswordUtil.getPlaintextPasswordsCount(companyId);
+
+				if (plaintextPasswordsCount > 0) {
+					sb.append("Company ");
+					sb.append(companyId);
+					sb.append(" has ");
+					sb.append(plaintextPasswordsCount);
+					sb.append(" plaintext passwords remaining. Run ");
+					sb.append("\"fips:hashPlaintextPasswords\".\n");
+				}
+			});
+
+		if (sb.index() == 0) {
+			return "No FIPS boot blockers were found\n";
+		}
+
+		return sb.toString();
+	}
+
 	private int _getCount(Predicate predicate) {
 		return _userLocalService.dslQueryCount(
 			DSLQueryFactoryUtil.count(
@@ -203,6 +157,66 @@ public class FIPSOSGiCommands implements OSGiCommands {
 			).where(
 				predicate
 			));
+	}
+
+	private Map<String, Integer> _getPasswordHashCounts() {
+		Map<String, Integer> passwordHashCounts = new LinkedHashMap<>();
+
+		_companyLocalService.forEachCompanyId(
+			companyId -> {
+				Predicate predicate = UserTable.INSTANCE.companyId.eq(
+					companyId
+				).and(
+					UserTable.INSTANCE.type.neq(UserConstants.TYPE_GUEST)
+				);
+
+				Predicate hashedPredicate = predicate.and(
+					UserTable.INSTANCE.passwordEncrypted.eq(true)
+				).and(
+					UserTable.INSTANCE.password.like("_%")
+				);
+
+				int otherPrefixCount = _getCount(
+					hashedPredicate.and(
+						UserTable.INSTANCE.password.like("{%")));
+
+				for (String algorithm : _ALGORITHMS) {
+					int count = _getCount(
+						hashedPredicate.and(
+							DSLFunctionFactoryUtil.lower(
+								UserTable.INSTANCE.password
+							).like(
+								StringBundler.concat(
+									"{", StringUtil.toLowerCase(algorithm),
+									"}%")
+							)));
+
+					passwordHashCounts.merge(algorithm, count, Integer::sum);
+
+					otherPrefixCount -= count;
+				}
+
+				passwordHashCounts.merge(
+					"Another Prefix", otherPrefixCount, Integer::sum);
+				passwordHashCounts.merge(
+					"No Prefix",
+					_getCount(
+						hashedPredicate.and(
+							UserTable.INSTANCE.password.notLike("{%"))),
+					Integer::sum);
+				passwordHashCounts.merge(
+					"Not Hashed",
+					_getCount(
+						predicate.and(
+							UserTable.INSTANCE.passwordEncrypted.eq(false))),
+					Integer::sum);
+			});
+
+		Collection<Integer> values = passwordHashCounts.values();
+
+		values.removeIf(count -> count == 0);
+
+		return passwordHashCounts;
 	}
 
 	private static final String[] _ALGORITHMS = {
