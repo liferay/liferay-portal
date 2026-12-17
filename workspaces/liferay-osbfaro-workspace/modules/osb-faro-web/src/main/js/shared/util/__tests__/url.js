@@ -1,4 +1,5 @@
 import {
+	isHttpURL,
 	removeUriQueryParam,
 	setUriFilterValues,
 	setUriQueryValue,
@@ -65,4 +66,39 @@ describe('removeUriQueryParam', () => {
 
 		expect(removeURI).toEqual('/project/33551/touchpoints/');
 	});
+});
+
+describe('isHttpURL', () => {
+	it.each([
+		'http://www.liferay.com',
+		'https://www.liferay.com/page?a=b#c',
+		'HTTPS://www.liferay.com',
+	])('returns true for %s', (value) => {
+		expect(isHttpURL(value)).toBe(true);
+	});
+
+	it.each([
+		'javascript:alert(1)',
+		'JavaScript:alert(1)',
+		' javascript:alert(1)',
+		'java\tscript:alert(1)',
+		'data:text/html,<script>alert(1)</script>',
+		'ftp://www.liferay.com',
+	])('returns false for %s', (value) => {
+		expect(isHttpURL(value)).toBe(false);
+	});
+
+	it.each(['/relative/path', ''])(
+		'returns false for the relative value "%s"',
+		(value) => {
+			expect(isHttpURL(value)).toBe(false);
+		}
+	);
+
+	it.each([undefined, null, 1])(
+		'returns false for the non-string value %p',
+		(value) => {
+			expect(isHttpURL(value)).toBe(false);
+		}
+	);
 });

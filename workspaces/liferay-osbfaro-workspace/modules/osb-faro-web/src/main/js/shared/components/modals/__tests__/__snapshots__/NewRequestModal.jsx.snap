@@ -311,15 +311,12 @@ exports[`NewRequestModal renders 1`] = `
                             class="mt-2 text-secondary"
                           >
                             Please upload files in CSV format. A sample file can be found 
-                            <a
-                              class=""
-                              download="example_user_request.csv"
-                              href="data:text/octet-stream;charset=utf-8,user@example.com
-user1@example.com
-user2@example.com"
+                            <button
+                              class="button-root p-0 btn btn-link"
+                              type="button"
                             >
                               here
-                            </a>
+                            </button>
                             .
                           </div>
                         </div>

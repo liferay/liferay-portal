@@ -304,6 +304,7 @@ exports[`PagePathCard should filter by the selected account 1`] = `
                     34K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Liferay+Home+Page&touchpoint=https%3A%2F%2Fwww.liferay.com"
                     title="Go to Dashboard Page"
@@ -687,6 +688,7 @@ exports[`PagePathCard should filter by the selected account 1`] = `
                     10K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+1&touchpoint=https%3A%2F%2Fwww.site1.com"
                     title="Go to Dashboard Page"
@@ -769,6 +771,7 @@ exports[`PagePathCard should filter by the selected account 1`] = `
                     10K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+2&touchpoint=https%3A%2F%2Fwww.site2.com"
                     title="Go to Dashboard Page"
@@ -851,6 +854,7 @@ exports[`PagePathCard should filter by the selected account 1`] = `
                     5K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+3&touchpoint=https%3A%2F%2Fwww.site3.com"
                     title="Go to Dashboard Page"
@@ -1302,6 +1306,7 @@ exports[`PagePathCard should filter by the selected segment 1`] = `
                     34K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Liferay+Home+Page&touchpoint=https%3A%2F%2Fwww.liferay.com"
                     title="Go to Dashboard Page"
@@ -1685,6 +1690,7 @@ exports[`PagePathCard should filter by the selected segment 1`] = `
                     10K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+1&touchpoint=https%3A%2F%2Fwww.site1.com"
                     title="Go to Dashboard Page"
@@ -1767,6 +1773,7 @@ exports[`PagePathCard should filter by the selected segment 1`] = `
                     10K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+2&touchpoint=https%3A%2F%2Fwww.site2.com"
                     title="Go to Dashboard Page"
@@ -1849,6 +1856,7 @@ exports[`PagePathCard should filter by the selected segment 1`] = `
                     5K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+3&touchpoint=https%3A%2F%2Fwww.site3.com"
                     title="Go to Dashboard Page"
@@ -2300,6 +2308,7 @@ exports[`PagePathCard should render 1`] = `
                     34K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Liferay+Home+Page&touchpoint=https%3A%2F%2Fwww.liferay.com"
                     title="Go to Dashboard Page"
@@ -2683,6 +2692,7 @@ exports[`PagePathCard should render 1`] = `
                     10K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+1&touchpoint=https%3A%2F%2Fwww.site1.com"
                     title="Go to Dashboard Page"
@@ -2765,6 +2775,7 @@ exports[`PagePathCard should render 1`] = `
                     10K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+2&touchpoint=https%3A%2F%2Fwww.site2.com"
                     title="Go to Dashboard Page"
@@ -2847,6 +2858,7 @@ exports[`PagePathCard should render 1`] = `
                     5K
                   </text>
                   <a
+                    class=""
                     data-tooltip-align="right"
                     href="/page-overview?rangeKey=30&title=Site+3&touchpoint=https%3A%2F%2Fwww.site3.com"
                     title="Go to Dashboard Page"

@@ -109,6 +109,7 @@ exports[`WorkspacesErrorDisplay should render 1`] = `
             </li>
             <li>
               <a
+                class=""
                 href="https://www.liferay.com/products/dxp"
               >
                 Learn more about Liferay DXP.
