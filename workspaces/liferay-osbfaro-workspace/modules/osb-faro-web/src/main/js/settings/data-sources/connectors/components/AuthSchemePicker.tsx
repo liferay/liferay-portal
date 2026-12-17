@@ -21,9 +21,13 @@ export const AuthSchemePicker: React.FC<IAuthSchemePickerProps> = ({
 		</label>
 
 		<div className="mb-1 text-secondary" id="authSchemeHelpText">
-			{Liferay.Language.get(
-				'select-how-to-authenticate-with-this-connector'
-			)}
+			{disabled
+				? Liferay.Language.get(
+						'this-is-the-auth-method-used-for-this-connection'
+					)
+				: Liferay.Language.get(
+						'select-how-to-authenticate-with-this-connector'
+					)}
 		</div>
 
 		<Picker

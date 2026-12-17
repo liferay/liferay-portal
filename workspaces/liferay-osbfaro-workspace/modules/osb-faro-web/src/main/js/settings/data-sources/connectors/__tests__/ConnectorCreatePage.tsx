@@ -190,11 +190,12 @@ describe('ConnectorCreatePage', () => {
 				await screen.findByRole('button', {name: /^connect$/i})
 			);
 
-			expect(
-				await screen.findByText(
-					/please fill the required fields before continuing\./i
-				)
-			).toBeInTheDocument();
+			const alert = await screen.findByText(
+				/fill in these required fields before continuing/i
+			);
+
+			expect(alert).toHaveTextContent(/host url/i);
+			expect(alert).toHaveTextContent(/password/i);
 			expect(createDataSource).not.toHaveBeenCalled();
 		});
 

@@ -1,9 +1,9 @@
 import sendRequest from 'shared/util/request';
-import {ConnectorAuthScheme} from '../utils/types';
+import {ConnectorAuthScheme, ConnectorEntity} from '../utils/types';
 
 export interface GetConnectorResponse {
 	authSchemes: ConnectorAuthScheme[];
-	entities: unknown[];
+	entities: ConnectorEntity[];
 	fieldSelectionEnabled: boolean;
 	name: string;
 	providerType: string;

@@ -1,3 +1,4 @@
+import ConnectorDataSourceView from 'settings/data-sources/connectors/ConnectorDataSourceView';
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import PropTypes from 'prop-types';
 import React, {ComponentType} from 'react';
@@ -31,7 +32,7 @@ export class View extends React.Component<IViewProps> {
 			);
 		}
 
-		return null;
+		return <ConnectorDataSourceView dataSource={dataSource} />;
 	}
 }
 
