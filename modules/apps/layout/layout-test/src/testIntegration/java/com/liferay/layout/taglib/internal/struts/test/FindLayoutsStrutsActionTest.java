@@ -82,7 +82,6 @@ public class FindLayoutsStrutsActionTest {
 
 	private void _testExecuteIncludeDraftLayouts() throws Exception {
 		Group group = GroupTestUtil.addGroup();
-
 		String name = RandomTestUtil.randomString();
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(group, name);
