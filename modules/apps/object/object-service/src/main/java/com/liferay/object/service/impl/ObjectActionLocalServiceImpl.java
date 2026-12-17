@@ -248,12 +248,9 @@ public class ObjectActionLocalServiceImpl
 				objectDefinition.getObjectDefinitionId(), entry.getKey());
 
 			if (objectAction != null) {
-				if (!objectDefinition.isEnableObjectEntrySubscription()) {
-					objectActionLocalService.updateActive(objectAction, false);
-				}
-				else {
-					objectActionLocalService.updateActive(objectAction, true);
-				}
+				objectActionLocalService.updateActive(
+					objectAction,
+					objectDefinition.isEnableObjectEntrySubscription());
 			}
 			else if (objectDefinition.isEnableObjectEntrySubscription()) {
 				String notificationTemplateExternalReferenceCode =
