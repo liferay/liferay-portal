@@ -52,7 +52,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.util.LayoutTypeControllerTracker;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -535,9 +534,7 @@ public class MillerColumnsDisplayContext {
 						_themeDisplay.getPermissionChecker(), launchSetId,
 						ActionKeys.VIEW)) {
 
-					return new LaunchSetDetails(
-						0, restrictedLaunchSetName,
-						WorkflowConstants.STATUS_ANY);
+					return new LaunchSetDetails(0, restrictedLaunchSetName);
 				}
 
 				return _launchSetDetailsProvider.fetchLaunchSetDetails(

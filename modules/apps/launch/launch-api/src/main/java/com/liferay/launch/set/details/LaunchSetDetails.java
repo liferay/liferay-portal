@@ -10,10 +10,9 @@ package com.liferay.launch.set.details;
  */
 public class LaunchSetDetails {
 
-	public LaunchSetDetails(long launchSetId, String name, int status) {
+	public LaunchSetDetails(long launchSetId, String name) {
 		_launchSetId = launchSetId;
 		_name = name;
-		_status = status;
 	}
 
 	public long getLaunchSetId() {
@@ -24,12 +23,7 @@ public class LaunchSetDetails {
 		return _name;
 	}
 
-	public int getStatus() {
-		return _status;
-	}
-
 	private final long _launchSetId;
 	private final String _name;
-	private final int _status;
 
 }

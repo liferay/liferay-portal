@@ -29,8 +29,7 @@ public class LaunchSetDetailsProviderImpl implements LaunchSetDetailsProvider {
 		}
 
 		return new LaunchSetDetails(
-			launchSetId, MapUtil.getString(objectEntry.getValues(), "name"),
-			objectEntry.getStatus());
+			launchSetId, MapUtil.getString(objectEntry.getValues(), "name"));
 	}
 
 }

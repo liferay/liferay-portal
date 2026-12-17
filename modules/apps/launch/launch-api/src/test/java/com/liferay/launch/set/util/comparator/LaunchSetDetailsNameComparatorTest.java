@@ -7,7 +7,6 @@ package com.liferay.launch.set.util.comparator;
 
 import com.liferay.launch.set.details.LaunchSetDetails;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -28,9 +27,9 @@ public class LaunchSetDetailsNameComparatorTest {
 	@Test
 	public void testCompare() {
 		LaunchSetDetails launchSetDetails1 = new LaunchSetDetails(
-			RandomTestUtil.randomLong(), "a", WorkflowConstants.STATUS_DRAFT);
+			RandomTestUtil.randomLong(), "a");
 		LaunchSetDetails launchSetDetails2 = new LaunchSetDetails(
-			RandomTestUtil.randomLong(), "B", WorkflowConstants.STATUS_DRAFT);
+			RandomTestUtil.randomLong(), "B");
 
 		Assert.assertEquals(
 			-1,
@@ -47,9 +46,7 @@ public class LaunchSetDetailsNameComparatorTest {
 			0,
 			LaunchSetDetailsNameComparator.INSTANCE.compare(
 				launchSetDetails1,
-				new LaunchSetDetails(
-					RandomTestUtil.randomLong(), "A",
-					WorkflowConstants.STATUS_DRAFT)));
+				new LaunchSetDetails(RandomTestUtil.randomLong(), "A")));
 	}
 
 }
