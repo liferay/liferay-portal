@@ -315,8 +315,7 @@ public abstract class BaseWorkspace implements Workspace {
 		);
 
 		try {
-			jsonObject.put(
-				"workspace_repository_dir_names",
+			String workspaceRepositoryDirNames =
 				JenkinsResultsParserUtil.removeDuplicates(
 					",",
 					JenkinsResultsParserUtil.getProperty(
@@ -324,7 +323,18 @@ public abstract class BaseWorkspace implements Workspace {
 						"workspace.repository.dir.names",
 						_primaryWorkspaceGitRepository.getName(),
 						_primaryWorkspaceGitRepository.getUpstreamBranchName(),
-						jobName)));
+						jobName));
+
+			if (!JenkinsResultsParserUtil.isPortalPrivateEnabled(
+					_primaryWorkspaceGitRepository.getUpstreamBranchName())) {
+
+				workspaceRepositoryDirNames =
+					_removePortalPrivateRepositoryDirName(
+						workspaceRepositoryDirNames);
+			}
+
+			jsonObject.put(
+				"workspace_repository_dir_names", workspaceRepositoryDirNames);
 		}
 		catch (IOException ioException) {
 			throw new RuntimeException(ioException);
@@ -368,6 +378,45 @@ public abstract class BaseWorkspace implements Workspace {
 		JenkinsResultsParserUtil.getNewThreadPoolExecutor(16, true);
 
 	protected final JSONObject jsonObject;
+
+	private String _removePortalPrivateRepositoryDirName(
+		String workspaceRepositoryDirNames) {
+
+		if (JenkinsResultsParserUtil.isNullOrEmpty(
+				workspaceRepositoryDirNames)) {
+
+			return workspaceRepositoryDirNames;
+		}
+
+		String portalPrivateRepositoryDirName =
+			JenkinsResultsParserUtil.getGitDirectoryName(
+				"liferay-portal-ee", "master-private");
+
+		if (portalPrivateRepositoryDirName.equals(
+				_primaryWorkspaceGitRepository.getDirectoryName())) {
+
+			return workspaceRepositoryDirNames;
+		}
+
+		List<String> workspaceRepositoryDirNamesList = new ArrayList<>();
+
+		for (String workspaceRepositoryDirName :
+				workspaceRepositoryDirNames.split(",")) {
+
+			workspaceRepositoryDirName = workspaceRepositoryDirName.trim();
+
+			if (workspaceRepositoryDirName.equals(
+					portalPrivateRepositoryDirName)) {
+
+				continue;
+			}
+
+			workspaceRepositoryDirNamesList.add(workspaceRepositoryDirName);
+		}
+
+		return JenkinsResultsParserUtil.join(
+			",", workspaceRepositoryDirNamesList);
+	}
 
 	private void _validateKeys() {
 		for (String requiredKey : _REQUIRED_KEYS) {
