@@ -12,7 +12,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.web.internal.object.definitions.constants.ObjectDefinitionsScreenNavigationEntryConstants;
 import com.liferay.object.web.internal.object.definitions.display.context.ObjectDefinitionsFieldsDisplayContext;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -43,11 +42,6 @@ public class FieldsObjectDefinitionsScreenNavigationEntry
 	@Override
 	public String getJspPath() {
 		return "/object_definitions/object_definition/fields.jsp";
-	}
-
-	@Override
-	public boolean isVisible(User user, ObjectDefinition context) {
-		return super.isVisible(user, context);
 	}
 
 	@Override
