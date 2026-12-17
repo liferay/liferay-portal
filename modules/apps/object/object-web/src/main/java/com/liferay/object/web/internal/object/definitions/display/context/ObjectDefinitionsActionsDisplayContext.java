@@ -268,15 +268,6 @@ public class ObjectDefinitionsActionsDisplayContext
 		return objectActionTriggersJSONArray;
 	}
 
-	@Override
-	public ObjectDefinition getObjectDefinition() {
-		HttpServletRequest httpServletRequest =
-			objectRequestHelper.getRequest();
-
-		return (ObjectDefinition)httpServletRequest.getAttribute(
-			ObjectWebKeys.OBJECT_DEFINITION);
-	}
-
 	public String getObjectDefinitionsRelationshipsURL() {
 		return ResourceURLBuilder.createResourceURL(
 			objectRequestHelper.getLiferayPortletResponse()

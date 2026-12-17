@@ -84,15 +84,6 @@ public class ObjectDefinitionsDetailsDisplayContext
 			).build());
 	}
 
-	@Override
-	public ObjectDefinition getObjectDefinition() {
-		HttpServletRequest httpServletRequest =
-			objectRequestHelper.getRequest();
-
-		return (ObjectDefinition)httpServletRequest.getAttribute(
-			ObjectWebKeys.OBJECT_DEFINITION);
-	}
-
 	public List<ObjectField> getObjectFields() {
 		HttpServletRequest httpServletRequest =
 			objectRequestHelper.getRequest();
