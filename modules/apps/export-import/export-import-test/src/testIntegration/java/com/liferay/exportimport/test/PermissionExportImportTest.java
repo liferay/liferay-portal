@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.Resource;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
@@ -29,6 +30,7 @@ import com.liferay.portal.kernel.service.ResourceLocalServiceUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -80,6 +82,24 @@ public class PermissionExportImportTest {
 	@Before
 	public void setUp() throws Exception {
 		UserTestUtil.setUser(TestPropsValues.getUser());
+	}
+
+	@Test
+	public void testCheckRoles() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		User user = UserTestUtil.addGroupAdminUser(group);
+
+		try {
+			_testCheckRoles(true, group, TestPropsValues.getUser());
+			_testCheckRoles(false, group, user);
+			_testCheckRolesWithExistingRole(group, user);
+		}
+		finally {
+			UserLocalServiceUtil.deleteUser(user);
+
+			GroupTestUtil.deleteGroup(group);
+		}
 	}
 
 	@Test
@@ -432,6 +452,29 @@ public class PermissionExportImportTest {
 		}
 	}
 
+	private Element _createPortletElement(String roleName) {
+		Element portletElement = SAXReaderUtil.createElement("portlet");
+
+		Element permissionsElement = portletElement.addElement("permissions");
+
+		Element roleElement = permissionsElement.addElement("role");
+
+		roleElement.addAttribute("description", RandomTestUtil.randomString());
+		roleElement.addAttribute("name", roleName);
+		roleElement.addAttribute("title", roleName);
+		roleElement.addAttribute(
+			"type", String.valueOf(RoleConstants.TYPE_REGULAR));
+		roleElement.addAttribute("uuid", RandomTestUtil.randomString());
+
+		for (String actionId : _ACTION_IDS) {
+			Element actionKeyElement = roleElement.addElement("action-key");
+
+			actionKeyElement.addText(actionId);
+		}
+
+		return portletElement;
+	}
+
 	private ZipWriter _createZipWriter() throws Exception {
 		ZipWriter zipWriter = new ZipWriter();
 
@@ -444,6 +487,66 @@ public class PermissionExportImportTest {
 		zipWriter.addEntry("/manifest.xml", document.asXML());
 
 		return zipWriter;
+	}
+
+	private void _importPortletPermissions(
+			Group group, Layout layout, Element portletElement, User user)
+		throws Exception {
+
+		_permissionImporter.checkRoles(
+			group.getCompanyId(), group.getGroupId(), user.getUserId(),
+			portletElement);
+
+		_permissionImporter.importPortletPermissions(
+			group.getCompanyId(), group.getGroupId(), user.getUserId(), layout,
+			portletElement, _PORTLET_ID);
+	}
+
+	private void _testCheckRoles(boolean addRole, Group group, User user)
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(group, true);
+		String roleName = RandomTestUtil.randomString();
+
+		_importPortletPermissions(
+			group, layout, _createPortletElement(roleName), user);
+
+		Role role = RoleLocalServiceUtil.fetchRole(
+			group.getCompanyId(), roleName);
+
+		if (!addRole) {
+			Assert.assertNull(role);
+
+			return;
+		}
+
+		Assert.assertEquals(RoleConstants.TYPE_REGULAR, role.getType());
+
+		validateImportedPortletPermissions(
+			group, role,
+			PortletPermissionUtil.getPrimaryKey(layout.getPlid(), _PORTLET_ID));
+
+		RoleLocalServiceUtil.deleteRole(role);
+	}
+
+	private void _testCheckRolesWithExistingRole(Group group, User user)
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(group, true);
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		try {
+			_importPortletPermissions(
+				group, layout, _createPortletElement(role.getName()), user);
+
+			validateImportedPortletPermissions(
+				group, role,
+				PortletPermissionUtil.getPrimaryKey(
+					layout.getPlid(), _PORTLET_ID));
+		}
+		finally {
+			RoleLocalServiceUtil.deleteRole(role);
+		}
 	}
 
 	private void _testPortletGuestPermissionsExportImport(
