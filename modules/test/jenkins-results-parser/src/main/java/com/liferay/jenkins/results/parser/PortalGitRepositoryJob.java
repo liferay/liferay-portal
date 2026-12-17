@@ -53,7 +53,24 @@ public abstract class PortalGitRepositoryJob
 				_getPortalUpstreamBranchName(jsonObject)));
 	}
 
-	private PortalGitWorkingDirectory _getBasePortalGitWorkingDirectory(
+	private String _getPortalUpstreamBranchName(JSONObject jsonObject) {
+		JSONObject branchJSONObject = jsonObject.optJSONObject("branch");
+
+		if (branchJSONObject != null) {
+			String portalUpstreamBranchName = branchJSONObject.optString(
+				"upstream_branch_name");
+
+			if (!JenkinsResultsParserUtil.isNullOrEmpty(
+					portalUpstreamBranchName)) {
+
+				return portalUpstreamBranchName;
+			}
+		}
+
+		return getUpstreamBranchName();
+	}
+
+	private PortalGitWorkingDirectory _getPrivatePortalGitWorkingDirectory(
 		PortalGitWorkingDirectory portalGitWorkingDirectory) {
 
 		if (!JenkinsResultsParserUtil.isCINode()) {
@@ -98,23 +115,6 @@ public abstract class PortalGitRepositoryJob
 		}
 	}
 
-	private String _getPortalUpstreamBranchName(JSONObject jsonObject) {
-		JSONObject branchJSONObject = jsonObject.optJSONObject("branch");
-
-		if (branchJSONObject != null) {
-			String portalUpstreamBranchName = branchJSONObject.optString(
-				"upstream_branch_name");
-
-			if (!JenkinsResultsParserUtil.isNullOrEmpty(
-					portalUpstreamBranchName)) {
-
-				return portalUpstreamBranchName;
-			}
-		}
-
-		return getUpstreamBranchName();
-	}
-
 	private void _initialize(
 		PortalGitWorkingDirectory portalGitWorkingDirectory) {
 
@@ -133,19 +133,14 @@ public abstract class PortalGitRepositoryJob
 
 		gitWorkingDirectory = portalGitWorkingDirectory;
 
-		PortalGitWorkingDirectory basePortalGitWorkingDirectory =
-			_getBasePortalGitWorkingDirectory(portalGitWorkingDirectory);
+		PortalGitWorkingDirectory privatePortalGitWorkingDirectory =
+			_getPrivatePortalGitWorkingDirectory(portalGitWorkingDirectory);
 
-		if (basePortalGitWorkingDirectory != null) {
-			if (basePortalGitWorkingDirectory.isPrivate() &&
-				!portalGitWorkingDirectory.isPrivate()) {
+		if (privatePortalGitWorkingDirectory != null) {
+			privatePortalGitWorkingDirectory.setPublicPortalGitWorkingDirectory(
+				portalGitWorkingDirectory);
 
-				basePortalGitWorkingDirectory.
-					setPublicPortalGitWorkingDirectory(
-						portalGitWorkingDirectory);
-			}
-
-			gitWorkingDirectory = basePortalGitWorkingDirectory;
+			gitWorkingDirectory = privatePortalGitWorkingDirectory;
 		}
 
 		checkGitRepositoryDir();
