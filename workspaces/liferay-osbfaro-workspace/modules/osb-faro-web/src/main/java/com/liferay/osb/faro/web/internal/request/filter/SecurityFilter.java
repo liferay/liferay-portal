@@ -33,6 +33,7 @@ import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.annotation.Priority;
 import jakarta.annotation.security.PermitAll;
@@ -139,6 +140,10 @@ public class SecurityFilter implements ContainerRequestFilter {
 		MultivaluedMap<String, String> params = uriInfo.getPathParameters();
 
 		String groupKey = params.getFirst("groupId");
+
+		if (Validator.isNull(groupKey)) {
+			return 0;
+		}
 
 		Group group = GroupLocalServiceUtil.fetchFriendlyURLGroup(
 			PortalUtil.getDefaultCompanyId(), StringPool.SLASH + groupKey);
