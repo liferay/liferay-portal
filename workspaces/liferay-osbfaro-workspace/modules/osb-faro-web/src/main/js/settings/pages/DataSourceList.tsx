@@ -25,7 +25,7 @@ import {DataSourceStates, DataSourceTypes, Sizes} from 'shared/util/constants';
 import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {fromJS} from 'immutable';
 import {get} from 'lodash';
-import {getConfiguredEntities} from 'settings/components/data-source/getConfiguredEntities';
+import {getConfiguredEntitiesCount} from 'settings/components/data-source/getConfiguredEntitiesCount';
 import {getDataSourceStatusDisplay} from 'settings/components/data-source/getDataSourceStatusDisplay';
 import {
 	getDataSourceDescriptor,
@@ -84,11 +84,11 @@ export const StatusRenderer: React.FC<ICellProps> = ({data}) => {
 };
 
 export const ConfiguredEntitiesRenderer: React.FC<ICellProps> = ({data}) => {
-	const configuredEntities = getConfiguredEntities(
+	const configuredEntitiesCount = getConfiguredEntitiesCount(
 		new DataSource(fromJS(data))
 	);
 
-	return <td>{configuredEntities}</td>;
+	return <td>{configuredEntitiesCount}</td>;
 };
 
 const dateFormatter = (date: string, timeZoneId: string): string =>

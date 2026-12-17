@@ -2,6 +2,11 @@ import React, {ComponentProps, lazy} from 'react';
 import {ConnectorConfig} from 'settings/components/3rd-party-connector/types';
 import {DataSourceDescriptor, IntegrationType} from './types';
 import {DataSourceTypes} from 'shared/util/constants';
+import {
+	getLiferayConfiguredEntities,
+	getMarketoCampaignConfiguredEntities,
+	getSalesforceConfiguredEntities,
+} from './configuredEntities';
 import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
 
 const ConfigureCSV = lazy(
@@ -35,6 +40,7 @@ const SalesforceOverview = lazy(
 
 const STANDALONE_DESCRIPTORS: DataSourceDescriptor[] = [
 	{
+		getConfiguredEntities: getLiferayConfiguredEntities,
 		integrationType: IntegrationType.Native,
 		label: Liferay.Language.get('liferay-portal'),
 		menuLabel: Liferay.Language.get('liferay-dxp'),
@@ -43,6 +49,7 @@ const STANDALONE_DESCRIPTORS: DataSourceDescriptor[] = [
 		type: DataSourceTypes.Liferay,
 	},
 	{
+		getConfiguredEntities: getMarketoCampaignConfiguredEntities,
 		integrationType: IntegrationType.AppConnector,
 		label: Liferay.Language.get('marketo-campaign'),
 		OnboardingPage: ConnectMarketoCampaign,
@@ -51,6 +58,7 @@ const STANDALONE_DESCRIPTORS: DataSourceDescriptor[] = [
 		type: DataSourceTypes.MarketoCampaign,
 	},
 	{
+		getConfiguredEntities: getSalesforceConfiguredEntities,
 		integrationType: IntegrationType.AppConnector,
 		label: Liferay.Language.get('salesforce'),
 		OnboardingPage: ConnectSalesforce,
@@ -77,6 +85,10 @@ function getConnectorDescriptor(config: ConnectorConfig): DataSourceDescriptor {
 
 	if (!descriptor) {
 		descriptor = {
+			getConfiguredEntities: () =>
+				Object.fromEntries(
+					config.entities.map(({entity}) => [entity, true])
+				),
 			integrationType: config.integrationType,
 			label: config.displayName,
 			OnboardingPage: ConnectConnector,

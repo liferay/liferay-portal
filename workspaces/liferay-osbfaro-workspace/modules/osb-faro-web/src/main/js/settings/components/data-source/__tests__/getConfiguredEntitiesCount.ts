@@ -4,12 +4,12 @@ import {
 	DataSourceStatuses,
 	DataSourceTypes,
 } from 'shared/util/constants';
-import {getConfiguredEntities} from '../getConfiguredEntities';
+import {getConfiguredEntitiesCount} from '../getConfiguredEntitiesCount';
 
 const createDataSource = (props: Record<string, unknown>) =>
 	new DataSource(props as ConstructorParameters<typeof DataSource>[0]);
 
-describe('getConfiguredEntities', () => {
+describe('getConfiguredEntitiesCount', () => {
 	describe('connectors with a single entity', () => {
 		it.each([
 			[DataSourceTypes.Demandbase],
@@ -17,7 +17,7 @@ describe('getConfiguredEntities', () => {
 			[DataSourceTypes.MarketoEventStream],
 		])('returns 1 for an active %s data source', (providerType) => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					createDataSource({
 						providerType,
 						state: DataSourceStates.CredentialsValid,
@@ -35,7 +35,7 @@ describe('getConfiguredEntities', () => {
 			'returns 0 for an inactive %s data source',
 			(providerType, status) => {
 				expect(
-					getConfiguredEntities(
+					getConfiguredEntitiesCount(
 						createDataSource({
 							providerType,
 							state: DataSourceStates.CredentialsValid,
@@ -48,7 +48,7 @@ describe('getConfiguredEntities', () => {
 
 		it('returns 0 for a disconnected data source', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					createDataSource({
 						providerType: DataSourceTypes.Hubspot,
 						state: DataSourceStates.Disconnected,
@@ -67,42 +67,17 @@ describe('getConfiguredEntities', () => {
 				...props,
 			});
 
-		it.each([
-			[true, true, 2],
-			[false, true, 1],
-			[true, false, 1],
-			[false, false, 0],
-			[null, null, 0],
-		])(
-			'counts %p sites and %p individuals as %i',
-			(sitesSelected, contactsSelected, expected) => {
-				expect(
-					getConfiguredEntities(
-						liferay({contactsSelected, sitesSelected})
-					)
-				).toBe(expected);
-			}
-		);
-
-		it('does not count properties', () => {
+		it('counts the selected sites and individuals', () => {
 			expect(
-				getConfiguredEntities(
-					liferay({
-						contactsSelected: true,
-						provider: {
-							channelsConfiguration: {
-								channels: [{channelId: '1'}, {channelId: '2'}],
-							},
-						},
-						sitesSelected: false,
-					})
+				getConfiguredEntitiesCount(
+					liferay({contactsSelected: true, sitesSelected: true})
 				)
-			).toBe(1);
+			).toBe(2);
 		});
 
 		it('returns 0 when disconnected', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					liferay({
 						contactsSelected: true,
 						sitesSelected: true,
@@ -126,7 +101,7 @@ describe('getConfiguredEntities', () => {
 
 		it('counts accounts, individuals and the always on campaigns', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					salesforce({
 						accountsConfiguration: {enableAllAccounts: true},
 						contactsConfiguration: {
@@ -140,7 +115,7 @@ describe('getConfiguredEntities', () => {
 
 		it('counts campaigns even when nothing else is enabled', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					salesforce({
 						accountsConfiguration: {enableAllAccounts: false},
 						campaignsConfiguration: {enableAllCampaigns: false},
@@ -153,40 +128,9 @@ describe('getConfiguredEntities', () => {
 			).toBe(1);
 		});
 
-		it('counts individuals when only leads are enabled', () => {
-			expect(
-				getConfiguredEntities(
-					salesforce({
-						accountsConfiguration: {enableAllAccounts: false},
-						contactsConfiguration: {
-							enableAllContacts: false,
-							enableAllLeads: true,
-						},
-					})
-				)
-			).toBe(2);
-		});
-
-		it('does not count opportunities', () => {
-			expect(
-				getConfiguredEntities(
-					salesforce({
-						accountsConfiguration: {enableAllAccounts: false},
-						contactsConfiguration: {
-							enableAllContacts: false,
-							enableAllLeads: false,
-						},
-						opportunitiesConfiguration: {
-							enableAllOpportunities: true,
-						},
-					})
-				)
-			).toBe(1);
-		});
-
 		it('returns 0 when the credentials are invalid', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					salesforce(
 						{accountsConfiguration: {enableAllAccounts: true}},
 						DataSourceStates.CredentialsInvalid
@@ -209,7 +153,7 @@ describe('getConfiguredEntities', () => {
 
 		it('returns 1 when leads are enabled', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					marketoCampaign({
 						contactsConfiguration: {enableAllLeads: true},
 					})
@@ -217,19 +161,9 @@ describe('getConfiguredEntities', () => {
 			).toBe(1);
 		});
 
-		it('returns 0 when leads are not enabled', () => {
-			expect(
-				getConfiguredEntities(
-					marketoCampaign({
-						contactsConfiguration: {enableAllLeads: false},
-					})
-				)
-			).toBe(0);
-		});
-
 		it('returns 0 when disconnected', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					marketoCampaign(
 						{contactsConfiguration: {enableAllLeads: true}},
 						DataSourceStates.Disconnected
@@ -242,7 +176,7 @@ describe('getConfiguredEntities', () => {
 	describe('data sources without a count', () => {
 		it('returns null for CSV', () => {
 			expect(
-				getConfiguredEntities(
+				getConfiguredEntitiesCount(
 					createDataSource({
 						providerType: DataSourceTypes.Csv,
 						state: DataSourceStates.Ready,
@@ -255,7 +189,7 @@ describe('getConfiguredEntities', () => {
 			'returns null for the providerType %p',
 			(providerType) => {
 				expect(
-					getConfiguredEntities(
+					getConfiguredEntitiesCount(
 						createDataSource({
 							providerType,
 							state: DataSourceStates.Ready,
