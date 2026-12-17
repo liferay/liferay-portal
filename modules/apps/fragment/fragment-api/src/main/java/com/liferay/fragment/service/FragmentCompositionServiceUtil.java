@@ -73,6 +73,14 @@ public class FragmentCompositionServiceUtil {
 			groupId, fragmentCompositionKey);
 	}
 
+	public static FragmentComposition getFragmentComposition(
+			long groupId, String fragmentCompositionKey)
+		throws PortalException {
+
+		return getService().getFragmentComposition(
+			groupId, fragmentCompositionKey);
+	}
+
 	public static FragmentComposition
 			getFragmentCompositionByExternalReferenceCode(
 				String externalReferenceCode, long groupId)
@@ -193,4 +201,4 @@ public class FragmentCompositionServiceUtil {
 			FragmentCompositionService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:720490518
+// LIFERAY-SERVICE-BUILDER-HASH:-874718733

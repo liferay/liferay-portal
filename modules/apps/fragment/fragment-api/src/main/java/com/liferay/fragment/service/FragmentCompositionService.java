@@ -70,6 +70,11 @@ public interface FragmentCompositionService extends BaseService {
 		long groupId, String fragmentCompositionKey);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public FragmentComposition getFragmentComposition(
+			long groupId, String fragmentCompositionKey)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public FragmentComposition getFragmentCompositionByExternalReferenceCode(
 			String externalReferenceCode, long groupId)
 		throws PortalException;
@@ -136,4 +141,4 @@ public interface FragmentCompositionService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1975666850
+// LIFERAY-SERVICE-BUILDER-HASH:-2086227777

@@ -243,6 +243,48 @@ public class FragmentCompositionServiceHttp {
 	}
 
 	public static com.liferay.fragment.model.FragmentComposition
+			getFragmentComposition(
+				HttpPrincipal httpPrincipal, long groupId,
+				String fragmentCompositionKey)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				FragmentCompositionServiceUtil.class, "getFragmentComposition",
+				_getFragmentCompositionParameterTypes5);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, groupId, fragmentCompositionKey);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.fragment.model.FragmentComposition)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
+	public static com.liferay.fragment.model.FragmentComposition
 			getFragmentCompositionByExternalReferenceCode(
 				HttpPrincipal httpPrincipal, String externalReferenceCode,
 				long groupId)
@@ -252,7 +294,7 @@ public class FragmentCompositionServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class,
 				"getFragmentCompositionByExternalReferenceCode",
-				_getFragmentCompositionByExternalReferenceCodeParameterTypes5);
+				_getFragmentCompositionByExternalReferenceCodeParameterTypes6);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, groupId);
@@ -293,7 +335,7 @@ public class FragmentCompositionServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class, "getFragmentCompositions",
-				_getFragmentCompositionsParameterTypes6);
+				_getFragmentCompositionsParameterTypes7);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCollectionId);
@@ -336,7 +378,7 @@ public class FragmentCompositionServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class, "getFragmentCompositions",
-				_getFragmentCompositionsParameterTypes7);
+				_getFragmentCompositionsParameterTypes8);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCollectionId, start, end);
@@ -379,7 +421,7 @@ public class FragmentCompositionServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class, "getFragmentCompositions",
-				_getFragmentCompositionsParameterTypes8);
+				_getFragmentCompositionsParameterTypes9);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, fragmentCollectionId, status);
@@ -425,7 +467,7 @@ public class FragmentCompositionServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class, "getFragmentCompositions",
-				_getFragmentCompositionsParameterTypes9);
+				_getFragmentCompositionsParameterTypes10);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, fragmentCollectionId, start, end,
@@ -472,7 +514,7 @@ public class FragmentCompositionServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class, "getFragmentCompositions",
-				_getFragmentCompositionsParameterTypes10);
+				_getFragmentCompositionsParameterTypes11);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, fragmentCollectionId, name, start, end,
@@ -515,7 +557,7 @@ public class FragmentCompositionServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class,
 				"getFragmentCompositionsCount",
-				_getFragmentCompositionsCountParameterTypes11);
+				_getFragmentCompositionsCountParameterTypes12);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCollectionId);
@@ -557,7 +599,7 @@ public class FragmentCompositionServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class, "moveFragmentComposition",
-				_moveFragmentCompositionParameterTypes12);
+				_moveFragmentCompositionParameterTypes13);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCompositionId, fragmentCollectionId);
@@ -600,7 +642,7 @@ public class FragmentCompositionServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class,
 				"updateFragmentComposition",
-				_updateFragmentCompositionParameterTypes13);
+				_updateFragmentCompositionParameterTypes14);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCompositionId, previewFileEntryId);
@@ -644,7 +686,7 @@ public class FragmentCompositionServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class,
 				"updateFragmentComposition",
-				_updateFragmentCompositionParameterTypes14);
+				_updateFragmentCompositionParameterTypes15);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCompositionId, fragmentCollectionId, name,
@@ -688,7 +730,7 @@ public class FragmentCompositionServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class,
 				"updateFragmentComposition",
-				_updateFragmentCompositionParameterTypes15);
+				_updateFragmentCompositionParameterTypes16);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCompositionId, name);
@@ -732,7 +774,7 @@ public class FragmentCompositionServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				FragmentCompositionServiceUtil.class,
 				"updateFragmentComposition",
-				_updateFragmentCompositionParameterTypes16);
+				_updateFragmentCompositionParameterTypes17);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, fragmentCompositionId, name, description, data,
@@ -783,45 +825,47 @@ public class FragmentCompositionServiceHttp {
 		new Class[] {long.class};
 	private static final Class<?>[] _fetchFragmentCompositionParameterTypes4 =
 		new Class[] {long.class, String.class};
+	private static final Class<?>[] _getFragmentCompositionParameterTypes5 =
+		new Class[] {long.class, String.class};
 	private static final Class<?>[]
-		_getFragmentCompositionByExternalReferenceCodeParameterTypes5 =
+		_getFragmentCompositionByExternalReferenceCodeParameterTypes6 =
 			new Class[] {String.class, long.class};
-	private static final Class<?>[] _getFragmentCompositionsParameterTypes6 =
-		new Class[] {long.class};
 	private static final Class<?>[] _getFragmentCompositionsParameterTypes7 =
-		new Class[] {long.class, int.class, int.class};
+		new Class[] {long.class};
 	private static final Class<?>[] _getFragmentCompositionsParameterTypes8 =
-		new Class[] {long.class, long.class, int.class};
+		new Class[] {long.class, int.class, int.class};
 	private static final Class<?>[] _getFragmentCompositionsParameterTypes9 =
+		new Class[] {long.class, long.class, int.class};
+	private static final Class<?>[] _getFragmentCompositionsParameterTypes10 =
 		new Class[] {
 			long.class, long.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
-	private static final Class<?>[] _getFragmentCompositionsParameterTypes10 =
+	private static final Class<?>[] _getFragmentCompositionsParameterTypes11 =
 		new Class[] {
 			long.class, long.class, String.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getFragmentCompositionsCountParameterTypes11 = new Class[] {
+		_getFragmentCompositionsCountParameterTypes12 = new Class[] {
 			long.class
 		};
-	private static final Class<?>[] _moveFragmentCompositionParameterTypes12 =
-		new Class[] {long.class, long.class};
-	private static final Class<?>[] _updateFragmentCompositionParameterTypes13 =
+	private static final Class<?>[] _moveFragmentCompositionParameterTypes13 =
 		new Class[] {long.class, long.class};
 	private static final Class<?>[] _updateFragmentCompositionParameterTypes14 =
+		new Class[] {long.class, long.class};
+	private static final Class<?>[] _updateFragmentCompositionParameterTypes15 =
 		new Class[] {
 			long.class, long.class, String.class, String.class, String.class,
 			long.class, int.class
 		};
-	private static final Class<?>[] _updateFragmentCompositionParameterTypes15 =
-		new Class[] {long.class, String.class};
 	private static final Class<?>[] _updateFragmentCompositionParameterTypes16 =
+		new Class[] {long.class, String.class};
+	private static final Class<?>[] _updateFragmentCompositionParameterTypes17 =
 		new Class[] {
 			long.class, String.class, String.class, String.class, long.class,
 			int.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1215940433
+// LIFERAY-SERVICE-BUILDER-HASH:-173758425

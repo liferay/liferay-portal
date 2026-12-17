@@ -79,6 +79,15 @@ public class FragmentCompositionServiceWrapper
 	}
 
 	@Override
+	public FragmentComposition getFragmentComposition(
+			long groupId, String fragmentCompositionKey)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _fragmentCompositionService.getFragmentComposition(
+			groupId, fragmentCompositionKey);
+	}
+
+	@Override
 	public FragmentComposition getFragmentCompositionByExternalReferenceCode(
 			String externalReferenceCode, long groupId)
 		throws com.liferay.portal.kernel.exception.PortalException {
@@ -221,4 +230,4 @@ public class FragmentCompositionServiceWrapper
 	private FragmentCompositionService _fragmentCompositionService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1701210746
+// LIFERAY-SERVICE-BUILDER-HASH:1441412610
