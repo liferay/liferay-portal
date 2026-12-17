@@ -4,13 +4,12 @@
  */
 
 import ClayForm, {ClayInput} from '@clayui/form';
-import ClayIcon from '@clayui/icon';
-import {PopoverTooltip} from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
 import PropTypes from 'prop-types';
 import React, {useEffect, useState} from 'react';
 
 import CurrentLanguageFlag from './CurrentLanguageFlag';
+import ImageDescriptionLabel from './ImageDescriptionLabel';
 
 export function ImageSelectorDescription({
 	imageDescription,
@@ -21,7 +20,6 @@ export function ImageSelectorDescription({
 		useState();
 
 	const imageDescriptionInputId = useId();
-	const tooltipId = useId();
 
 	useEffect(() => {
 		if (imageDescriptionInputElement) {
@@ -31,29 +29,10 @@ export function ImageSelectorDescription({
 
 	return (
 		<ClayForm.Group>
-			<label
-				className={showLabel ? null : 'sr-only'}
+			<ImageDescriptionLabel
 				htmlFor={imageDescriptionInputId}
-			>
-				<span>{Liferay.Language.get('image-description')}</span>
-
-				{showLabel && (
-					<PopoverTooltip
-						content={Liferay.Language.get(
-							'this-value-is-used-for-alt-text'
-						)}
-						header={Liferay.Language.get('image-description')}
-						id={tooltipId}
-						trigger={
-							<ClayIcon
-								aria-label={Liferay.Language.get('show-more')}
-								className="ml-2"
-								symbol="question-circle-full"
-							/>
-						}
-					/>
-				)}
-			</label>
+				showLabel={showLabel}
+			/>
 
 			<ClayInput.Group small>
 				<ClayInput.GroupItem>

@@ -4,8 +4,6 @@
  */
 
 import ClayForm, {ClaySelect, ClaySelectWithOption} from '@clayui/form';
-import ClayIcon from '@clayui/icon';
-import {PopoverTooltip} from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
 import {sub} from 'frontend-js-web';
 import React, {useEffect, useMemo, useState} from 'react';
@@ -18,6 +16,7 @@ import {
 	MappingFieldSet,
 	MappingFields,
 } from '../../types/MappingField';
+import ImageDescriptionLabel from './ImageDescriptionLabel';
 
 const SOURCE_OPTIONS = {
 	field: {
@@ -54,7 +53,6 @@ export function ImageDescriptionFieldSelector({
 
 	const fieldInputId = useId();
 	const sourceInputId = useId();
-	const tooltipId = useId();
 
 	if (!fields || (!fields.length && !altFieldId)) {
 		return null;
@@ -70,26 +68,7 @@ export function ImageDescriptionFieldSelector({
 		<>
 			{allowManual && (
 				<ClayForm.Group small>
-					<label htmlFor={sourceInputId}>
-						<span>{Liferay.Language.get('image-description')}</span>
-
-						<PopoverTooltip
-							content={Liferay.Language.get(
-								'this-value-is-used-for-alt-text'
-							)}
-							header={Liferay.Language.get('image-description')}
-							id={tooltipId}
-							trigger={
-								<ClayIcon
-									aria-label={Liferay.Language.get(
-										'show-more'
-									)}
-									className="ml-2"
-									symbol="question-circle-full"
-								/>
-							}
-						/>
-					</label>
+					<ImageDescriptionLabel htmlFor={sourceInputId} />
 
 					<ClaySelectWithOption
 						id={sourceInputId}
