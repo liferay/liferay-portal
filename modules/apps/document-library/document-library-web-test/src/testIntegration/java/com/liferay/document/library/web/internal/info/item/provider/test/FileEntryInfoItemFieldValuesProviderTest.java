@@ -6,8 +6,15 @@
 package com.liferay.document.library.web.internal.info.item.provider.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppService;
+import com.liferay.expando.kernel.model.ExpandoColumn;
+import com.liferay.expando.kernel.model.ExpandoColumnConstants;
+import com.liferay.expando.kernel.model.ExpandoTable;
+import com.liferay.expando.kernel.service.ExpandoTableLocalService;
+import com.liferay.expando.test.util.ExpandoTestUtil;
 import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.type.TextInfoFieldType;
@@ -19,11 +26,16 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -95,7 +107,8 @@ public class FileEntryInfoItemFieldValuesProviderTest {
 	}
 
 	@Test
-	public void testGetInfoItemFieldValues() throws PortalException {
+	@TestInfo("LPD-121487")
+	public void testGetInfoItemFieldValues() throws Exception {
 		FileEntry fileEntry = _dlAppService.addFileEntry(
 			null, _group.getGroupId(),
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
@@ -125,10 +138,68 @@ public class FileEntryInfoItemFieldValuesProviderTest {
 
 		Assert.assertEquals(
 			fileEntry.getModifiedDate(), publishDateInfoFieldValue.getValue());
+
+		_testGetInfoItemFieldValuesWithCheckedOutFileEntry();
+	}
+
+	private void _testGetInfoItemFieldValuesWithCheckedOutFileEntry()
+		throws Exception {
+
+		_expandoTable = _expandoTableLocalService.addDefaultTable(
+			TestPropsValues.getCompanyId(), DLFileEntry.class.getName());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		FileEntry fileEntry = _dlAppService.addFileEntry(
+			null, _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(),
+			MimeTypes.MIME_APPLICATION_OCTET_STREAM,
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			StringPool.BLANK, (byte[])null, null, null, null, serviceContext);
+
+		ExpandoColumn expandoColumn = ExpandoTestUtil.addColumn(
+			_expandoTable, RandomTestUtil.randomString(),
+			ExpandoColumnConstants.STRING);
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+		String value = RandomTestUtil.randomString();
+
+		ExpandoTestUtil.addValue(
+			_expandoTable, expandoColumn, fileVersion.getFileVersionId(),
+			value);
+
+		_dlAppService.checkOutFileEntry(
+			fileEntry.getFileEntryId(), serviceContext);
+
+		DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
+
+		DLFileVersion dlFileVersion = dlFileEntry.getLatestFileVersion(true);
+
+		ExpandoTestUtil.addValue(
+			_expandoTable, expandoColumn, dlFileVersion.getFileVersionId(),
+			RandomTestUtil.randomString());
+
+		InfoItemFieldValues infoItemFieldValues =
+			_infoItemFieldValuesProvider.getInfoItemFieldValues(fileEntry);
+
+		InfoFieldValue<Object> infoFieldValue =
+			infoItemFieldValues.getInfoFieldValue(
+				"_CUSTOM_FIELD_" + expandoColumn.getName());
+
+		Assert.assertEquals(
+			value, infoFieldValue.getValue(LocaleUtil.getDefault()));
 	}
 
 	@Inject
 	private DLAppService _dlAppService;
+
+	@DeleteAfterTestRun
+	private ExpandoTable _expandoTable;
+
+	@Inject
+	private ExpandoTableLocalService _expandoTableLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;
