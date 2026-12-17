@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -412,7 +413,7 @@ public class AuthorizationTokenResourceTest
 
 		User user = TestPropsValues.getUser();
 
-		OAuth2Application oAuth2Application =
+		_oAuth2Application =
 			_oAuth2ApplicationLocalService.addOAuth2Application(
 				user.getCompanyId(), user.getUserId(), user.getFullName(),
 				List.of(GrantType.CLIENT_CREDENTIALS), "client_secret_post",
@@ -430,9 +431,9 @@ public class AuthorizationTokenResourceTest
 		options.setBody(
 			StringBundler.concat(
 				"client_id=",
-				URLCodec.encodeURL(oAuth2Application.getClientId()),
+				URLCodec.encodeURL(_oAuth2Application.getClientId()),
 				"&client_secret=",
-				URLCodec.encodeURL(oAuth2Application.getClientSecret()),
+				URLCodec.encodeURL(_oAuth2Application.getClientSecret()),
 				"&grant_type=client_credentials"),
 			ContentTypes.APPLICATION_X_WWW_FORM_URLENCODED, StringPool.UTF8);
 		options.setLocation(_getPortalURL() + "/o/oauth2/token");
@@ -529,6 +530,9 @@ public class AuthorizationTokenResourceTest
 
 	@Inject
 	private Http _http;
+
+	@DeleteAfterTestRun
+	private OAuth2Application _oAuth2Application;
 
 	@Inject
 	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
