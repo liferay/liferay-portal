@@ -9,12 +9,15 @@ import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.portlet.data.handler.util.ExportImportGroupedModelUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.comment.Discussion;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupedModel;
 import com.liferay.portal.kernel.model.PersistedModel;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.PersistedModelLocalService;
@@ -106,6 +109,8 @@ public class RatingsEntryStagedModelDataHandler
 		long newClassPK = MapUtil.getLong(
 			relatedClassPKs, entry.getClassPK(), entry.getClassPK());
 
+		PersistedModel persistedModel = null;
+
 		try {
 			PersistedModelLocalService persistedModelLocalService =
 				PersistedModelLocalServiceRegistryUtil.
@@ -126,10 +131,14 @@ public class RatingsEntryStagedModelDataHandler
 				if (ListUtil.isEmpty(persistedModels)) {
 					return;
 				}
+
+				persistedModel = persistedModels.get(0);
 			}
 			else {
 				try {
-					persistedModelLocalService.getPersistedModel(newClassPK);
+					persistedModel =
+						persistedModelLocalService.getPersistedModel(
+							newClassPK);
 				}
 				catch (NoSuchModelException noSuchModelException) {
 					if (Objects.equals(
@@ -145,8 +154,9 @@ public class RatingsEntryStagedModelDataHandler
 										"com.liferay.message.boards.model." +
 											"MBMessage");
 
-						mbMessagePersistedModelLocalService.getPersistedModel(
-							newClassPK);
+						persistedModel =
+							mbMessagePersistedModelLocalService.
+								getPersistedModel(newClassPK);
 					}
 					else {
 						throw noSuchModelException;
@@ -159,6 +169,24 @@ public class RatingsEntryStagedModelDataHandler
 				_log.warn(
 					"Unable to import ratings entry " + entry.getEntryId(),
 					portalException);
+			}
+
+			return;
+		}
+
+		if (!(persistedModel instanceof GroupedModel groupedModel) ||
+			((groupedModel.getGroupId() !=
+				portletDataContext.getScopeGroupId()) &&
+			 !ExportImportGroupedModelUtil.
+				 isReferenceInLayoutGroupWithinExportScope(
+					 portletDataContext, groupedModel))) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to import ratings entry ", entry.getEntryId(),
+						" because ", entry.getClassName(), " ", newClassPK,
+						" is outside the import scope"));
 			}
 
 			return;
