@@ -22,13 +22,15 @@ import React, {useEffect, useMemo, useState} from 'react';
 import './PredefinedValuesTable.scss';
 
 interface PredefinedValueTableProps {
+	allRequired?: boolean;
 	creationLanguageId: Liferay.Language.Locale;
 	currentObjectDefinitionFields: ObjectField[];
 	description?: string;
 	disableRequiredChecked?: boolean;
 	errors: {[key: string]: string};
 	fieldLabel?: string;
-	fixedInputs?: boolean;
+	hideFieldManagement?: boolean;
+	hideInputMethod?: boolean;
 	objectFieldsMap: Map<string, ObjectField>;
 	predefinedValues?: PredefinedValue[];
 	setValues: (params: Partial<ObjectAction>) => void;
@@ -45,13 +47,15 @@ interface PredefinedValueTableItem {
 }
 
 export default function PredefinedValuesTable({
+	allRequired,
 	creationLanguageId,
 	currentObjectDefinitionFields,
 	description,
 	disableRequiredChecked,
 	errors,
 	fieldLabel = Liferay.Language.get('field'),
-	fixedInputs,
+	hideFieldManagement,
+	hideInputMethod,
 	objectFieldsMap,
 	setValues,
 	title,
@@ -139,7 +143,7 @@ export default function PredefinedValuesTable({
 								labels: label,
 							})}
 
-							{(fixedInputs ||
+							{(allRequired ||
 								objectFieldsMap.get(name)?.required ===
 									true) && (
 								<span className="lfr-object-web__predefined-values-table-reference-mark">
@@ -214,7 +218,7 @@ export default function PredefinedValuesTable({
 													});
 												},
 												required:
-													fixedInputs ||
+													allRequired ||
 													objectFieldsMap.get(name)
 														?.required,
 												source: value,
@@ -240,9 +244,9 @@ export default function PredefinedValuesTable({
 			}
 		);
 	}, [
+		allRequired,
 		creationLanguageId,
 		errors,
-		fixedInputs,
 		objectFieldsMap,
 		predefinedValues,
 		setValues,
@@ -423,7 +427,7 @@ export default function PredefinedValuesTable({
 						<FrontendDataSet
 							creationMenu={{
 								primaryItems:
-									!fixedInputs && !values.system
+									!hideFieldManagement && !values.system
 										? [
 												{
 													href: 'handleAddObjectFields',
@@ -439,7 +443,7 @@ export default function PredefinedValuesTable({
 							id="PredefinedValuesTable"
 							items={items}
 							itemsActions={
-								!fixedInputs && !values.system
+								!hideFieldManagement && !values.system
 									? [
 											{
 												href: 'deletePredefinedValueObjectField',
@@ -457,7 +461,7 @@ export default function PredefinedValuesTable({
 								onActionDropdownItemClick
 							}
 							selectedItemsKey="name"
-							showManagementBar={!fixedInputs}
+							showManagementBar={!hideFieldManagement}
 							showPagination={false}
 							showSearch={false}
 							views={[
@@ -471,7 +475,7 @@ export default function PredefinedValuesTable({
 												fieldName: 'label',
 												label: fieldLabel,
 											},
-											...(fixedInputs
+											...(hideInputMethod
 												? []
 												: [
 														{

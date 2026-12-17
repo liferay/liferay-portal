@@ -317,6 +317,7 @@ export function ActionContainer({
 						)}
 
 						<PredefinedValuesTable
+							allRequired
 							creationLanguageId={
 								creationLanguageId as Liferay.Language.Locale
 							}
@@ -332,7 +333,8 @@ export function ActionContainer({
 								}
 							}
 							fieldLabel={Liferay.Language.get('agent-input')}
-							fixedInputs
+							hideFieldManagement
+							hideInputMethod
 							objectFieldsMap={objectFieldsMap}
 							setValues={setValues}
 							title={Liferay.Language.get('agent-inputs')}
