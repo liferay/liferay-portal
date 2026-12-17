@@ -541,6 +541,83 @@ test(
 );
 
 test(
+	'The Category Filter widget adds the selected category to the breadcrumb',
+	{tag: '@LPD-120963'},
+	async ({apiHelpers, browser, site}) => {
+
+		// Create a visible and a hidden category
+
+		const vocabulary =
+			await apiHelpers.headlessAdminTaxonomy.postSiteTaxonomyVocabulary({
+				name: getRandomString(),
+				siteId: site.id,
+			});
+
+		const [hiddenCategory, visibleCategory] = await Promise.all(
+			[getRandomString(), getRandomString()].map((name) =>
+				apiHelpers.headlessAdminTaxonomy.postTaxonomyVocabularyTaxonomyCategory(
+					{name, vocabularyId: vocabulary.id}
+				)
+			)
+		);
+
+		await apiHelpers.headlessAdminTaxonomy.putTaxonomyCategoriesTaxonomyCategoryPermissions(
+			visibleCategory.id,
+			{actionIds: ['VIEW'], roleName: 'Guest'}
+		);
+		await apiHelpers.headlessAdminTaxonomy.putTaxonomyVocabulariesTaxonomyVocabularyPermissions(
+			vocabulary.id,
+			{actionIds: ['VIEW'], roleName: 'Guest'}
+		);
+
+		// Create a page with a Category Filter and a Breadcrumb
+
+		const layoutTitle = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getWidgetDefinition({
+					id: getRandomString(),
+					widgetName:
+						'com_liferay_asset_categories_navigation_web_portlet_AssetCategoriesNavigationPortlet',
+				}),
+				getWidgetDefinition({
+					id: getRandomString(),
+					widgetName:
+						'com_liferay_site_navigation_breadcrumb_web_portlet_SiteNavigationBreadcrumbPortlet',
+				}),
+			]),
+			siteId: site.id,
+			title: layoutTitle,
+		});
+
+		// Check the breadcrumb as a visitor
+
+		const guestContext = await browser.newContext();
+
+		const guestPage = await guestContext.newPage();
+
+		const breadcrumb = guestPage.locator('.portlet-breadcrumb');
+		const layoutURL = `/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`;
+
+		await guestPage.goto(
+			`${layoutURL}?p_r_p_categoryId=${visibleCategory.id}`
+		);
+
+		await expect(breadcrumb).toContainText(visibleCategory.name);
+
+		await guestPage.goto(
+			`${layoutURL}?p_r_p_categoryId=${hiddenCategory.id}`
+		);
+
+		await expect(breadcrumb).toContainText(layoutTitle);
+		await expect(breadcrumb).not.toContainText(hiddenCategory.name);
+
+		await guestContext.close();
+	}
+);
+
+test(
 	'A dynamic collection filtered by global categories lists only the blog entries with all of them',
 	{tag: '@LPD-112477'},
 	async ({apiHelpers, collectionsPage, page, site}) => {
