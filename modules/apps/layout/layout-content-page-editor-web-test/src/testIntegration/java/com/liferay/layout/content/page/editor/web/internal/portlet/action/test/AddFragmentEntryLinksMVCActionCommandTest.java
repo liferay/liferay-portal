@@ -150,6 +150,7 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 				_group, TestPropsValues.getUserId()));
 
 		_testDoTransactionalCommand();
+		_testDoTransactionalCommandWithDeletedFragmentComposition();
 		_testDoTransactionalCommandWithFormStyledLayoutStructureItem();
 		_testDoTransactionalCommandWithFragmentDropZoneLayoutStructureItem();
 		_testDoTransactionalCommandWithInputFragmentEntryLink();
@@ -660,8 +661,22 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 		}
 	}
 
+	private void _testDoTransactionalCommandWithDeletedFragmentComposition()
+		throws Exception {
+
+		FragmentComposition fragmentComposition = _addFragmentComposition(
+			StringPool.BLANK, RandomTestUtil.randomString(), 1);
+
+		_fragmentCompositionLocalService.deleteFragmentComposition(
+			fragmentComposition);
+
+		_testDoTransactionalCommandWithException(
+			fragmentComposition.getFragmentCompositionKey(),
+			"the-fragment-can-no-longer-be-added-because-it-has-been-deleted");
+	}
+
 	private void _testDoTransactionalCommandWithException(
-			String fragmentCompositionKey)
+			String fragmentCompositionKey, String key)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -684,10 +699,7 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 				mockLiferayPortletActionRequest, exception);
 
 			Assert.assertEquals(
-				_language.get(
-					_portal.getSiteDefaultLocale(_group),
-					"this-form-component-can-only-be-placed-inside-a-mapped-" +
-						"form-container"),
+				_language.get(_portal.getSiteDefaultLocale(_group), key),
 				jsonObject.getString("error"));
 
 			Assert.assertEquals(jsonObject.toString(), 1, jsonObject.length());
@@ -763,7 +775,9 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 				ServiceContextThreadLocal.getServiceContext());
 
 		_testDoTransactionalCommandWithException(
-			fragmentComposition.getFragmentCompositionKey());
+			fragmentComposition.getFragmentCompositionKey(),
+			"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
+				"container");
 	}
 
 	private void _testDoTransactionalCommandWithFragmentDropZoneLayoutStructureItem()
@@ -784,7 +798,9 @@ public class AddFragmentEntryLinksMVCActionCommandTest {
 			FragmentConstants.TYPE_INPUT, "<div></div>", 1);
 
 		_testDoTransactionalCommandWithException(
-			fragmentComposition.getFragmentCompositionKey());
+			fragmentComposition.getFragmentCompositionKey(),
+			"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
+				"container");
 
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
