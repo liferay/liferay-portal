@@ -94,7 +94,7 @@ public class ObjectFieldServiceImpl extends ObjectFieldServiceBaseImpl {
 			getPermissionChecker(), objectField.getObjectDefinitionId(),
 			ActionKeys.VIEW);
 
-		return objectFieldPersistence.findByPrimaryKey(objectFieldId);
+		return objectField;
 	}
 
 	@Override

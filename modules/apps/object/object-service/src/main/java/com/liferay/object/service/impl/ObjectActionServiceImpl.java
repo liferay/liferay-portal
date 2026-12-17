@@ -89,7 +89,7 @@ public class ObjectActionServiceImpl extends ObjectActionServiceBaseImpl {
 			getPermissionChecker(), objectAction.getObjectDefinitionId(),
 			ActionKeys.VIEW);
 
-		return objectActionPersistence.findByPrimaryKey(objectActionId);
+		return objectAction;
 	}
 
 	@Override
