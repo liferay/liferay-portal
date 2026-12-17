@@ -23,7 +23,7 @@ interface AIHubAgentDefinition {
 	description?: string;
 	externalReferenceCode: string;
 	inputVariables?: AIHubAgentDefinitionVariable[];
-	model?: {[key: string]: unknown};
+	model?: {name?: string; [key: string]: unknown};
 	system?: boolean;
 	title: string;
 }

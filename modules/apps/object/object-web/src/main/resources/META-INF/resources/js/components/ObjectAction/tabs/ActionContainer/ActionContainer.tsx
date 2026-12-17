@@ -22,6 +22,7 @@ import {
 	fetchObjectDefinitionFields,
 } from '../../fetchUtil';
 import {WarningStates} from '../ActionBuilder';
+import {AIHubAgentCard} from './AIHubAgentCard';
 import {ThenContainer} from './ThenContainer';
 import {getAIHubAgentPredefinedValues} from './getAIHubAgentPredefinedValues';
 interface ActionContainerProps {
@@ -308,25 +309,33 @@ export function ActionContainer({
 			{values.objectActionExecutorKey ===
 				AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY &&
 				values.parameters?.agentDefinitionExternalReferenceCode && (
-					<PredefinedValuesTable
-						creationLanguageId={
-							creationLanguageId as Liferay.Language.Locale
-						}
-						currentObjectDefinitionFields={
-							currentObjectDefinitionFields
-						}
-						errors={
-							errors.predefinedValues as {
-								[key: string]: string;
+					<>
+						{aiHubAgentDefinition && (
+							<AIHubAgentCard
+								aiHubAgentDefinition={aiHubAgentDefinition}
+							/>
+						)}
+
+						<PredefinedValuesTable
+							creationLanguageId={
+								creationLanguageId as Liferay.Language.Locale
 							}
-						}
-						fixedInputs
-						objectFieldsMap={objectFieldsMap}
-						setValues={setValues}
-						title={Liferay.Language.get('inputs')}
-						validateExpressionURL={validateExpressionURL}
-						values={values}
-					/>
+							currentObjectDefinitionFields={
+								currentObjectDefinitionFields
+							}
+							errors={
+								errors.predefinedValues as {
+									[key: string]: string;
+								}
+							}
+							fixedInputs
+							objectFieldsMap={objectFieldsMap}
+							setValues={setValues}
+							title={Liferay.Language.get('inputs')}
+							validateExpressionURL={validateExpressionURL}
+							values={values}
+						/>
+					</>
 				)}
 
 			{(values.objectActionExecutorKey === 'add-object-entry' ||
