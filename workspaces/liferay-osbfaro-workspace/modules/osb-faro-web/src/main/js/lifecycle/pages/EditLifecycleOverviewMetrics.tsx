@@ -72,7 +72,7 @@ const EditLifecycleOverviewMetrics = () => {
 		params: {lifecycleId},
 	} = usePageConfig();
 
-	const {error, lifecycle, loading} = useFetchLifecycle(lifecycleId);
+	const {error, lifecycle, loading} = useFetchLifecycle({lifecycleId});
 
 	if (loading) {
 		return (

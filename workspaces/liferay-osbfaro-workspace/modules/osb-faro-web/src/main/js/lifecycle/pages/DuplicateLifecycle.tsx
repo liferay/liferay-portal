@@ -10,6 +10,7 @@ import {
 	getDuplicateLifecycleSearchName,
 } from 'lifecycle/utils/lifecyclePayload';
 import {LifecycleAccountDataEmptyState} from 'lifecycle/components/LifecycleEmptyStates';
+import {useFetchLifecycle} from 'lifecycle/hooks/useFetchLifecycle';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useRequest} from 'shared/hooks/useRequest';
 import {AccountDataStatus} from 'lifecycle/utils/types';
@@ -29,13 +30,10 @@ const DuplicateLifecycle = () => {
 		useLifecycleAccountData();
 
 	const {
-		data: lifecycle,
 		error: lifecycleError,
+		lifecycle,
 		loading: lifecycleLoading,
-	} = useRequest({
-		dataSourceFn: API.lifecycle.fetchLifecycle,
-		variables: {groupId: groupId!, lifecycleId: sourceLifecycleId!},
-	});
+	} = useFetchLifecycle({lifecycleId: sourceLifecycleId});
 
 	const {data: lifecyclesPage, loading: lifecyclesPageLoading} = useRequest({
 		dataSourceFn: API.lifecycle.fetchLifecyclesPage,

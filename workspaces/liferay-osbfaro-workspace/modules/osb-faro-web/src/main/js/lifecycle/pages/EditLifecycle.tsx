@@ -11,9 +11,9 @@ import {
 	buildUpdateLifecyclePayload,
 	stageConfigsFromLifecycle,
 } from 'lifecycle/utils/lifecyclePayload';
+import {useFetchLifecycle} from 'lifecycle/hooks/useFetchLifecycle';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useLifecycleSettingsForm} from 'lifecycle/hooks/useLifecycleSettingsForm';
-import {useRequest} from 'shared/hooks/useRequest';
 import {AccountDataStatus} from 'lifecycle/utils/types';
 import {saveLifecycleOverviewMetrics} from 'lifecycle/utils/overviewMetrics';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -95,7 +95,6 @@ const EditLifecycleForm: React.FC<IEditLifecycleFormProps> = ({lifecycle}) => {
 const EditLifecycle = () => {
 	const {
 		currentUser,
-		groupId,
 		params: {lifecycleId},
 	} = usePageConfig();
 
@@ -103,13 +102,10 @@ const EditLifecycle = () => {
 		useLifecycleAccountData();
 
 	const {
-		data: lifecycle,
 		error: lifecycleError,
+		lifecycle,
 		loading: lifecycleLoading,
-	} = useRequest({
-		dataSourceFn: API.lifecycle.fetchLifecycle,
-		variables: {groupId: groupId!, lifecycleId: lifecycleId!},
-	});
+	} = useFetchLifecycle({lifecycleId});
 
 	if (accountDataStatus === AccountDataStatus.Loading || lifecycleLoading) {
 		return (

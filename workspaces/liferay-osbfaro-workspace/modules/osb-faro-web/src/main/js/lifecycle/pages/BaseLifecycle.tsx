@@ -32,6 +32,7 @@ import {
 } from 'lifecycle/components/LifecycleEmptyStates';
 import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {SectionHeader} from 'shared/components/SectionHeader';
+import {useFetchLifecycle} from 'lifecycle/hooks/useFetchLifecycle';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useLifecycleActions} from 'lifecycle/hooks/useLifecycleActions';
 import {useRequest} from 'shared/hooks/useRequest';
@@ -158,15 +159,10 @@ const BaseLifecycle = () => {
 		lifecycleIdParam ?? defaultLifecycles?.[0]?.externalReferenceCode;
 
 	const {
-		data: lifecycle,
 		error: lifecycleError,
+		lifecycle,
 		loading: lifecycleLoading,
-	} = useRequest({
-		dataSourceFn: API.lifecycle.fetchLifecycle,
-		resetStateIfSkipingRequest: true,
-		skipRequest: !lifecycleId,
-		variables: {groupId: groupId!, lifecycleId: lifecycleId!},
-	});
+	} = useFetchLifecycle({lifecycleId});
 
 	const switchButtonRef = useRef<HTMLButtonElement>(null);
 

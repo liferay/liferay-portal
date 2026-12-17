@@ -1,4 +1,3 @@
-import * as API from 'shared/api';
 import Card from 'shared/components/Card';
 import ClayPanel from '@clayui/panel';
 import ClayTabs from '@clayui/tabs';
@@ -20,11 +19,10 @@ import {
 } from 'shared/api/lifecycle';
 import {PageActions} from 'shared/components/base-page/Header';
 import {SidePanel, Text} from '@clayui/core';
+import {useFetchLifecycle} from 'lifecycle/hooks/useFetchLifecycle';
 import {useLifecycleActions} from 'lifecycle/hooks/useLifecycleActions';
-import {useRequest} from 'shared/hooks/useRequest';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 import {sortBy} from 'lodash';
-import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IField {
 	label: string;
@@ -135,19 +133,18 @@ const LifecycleDetailsPanel: React.FC<ILifecycleDetailsPanelProps> = ({
 	onDelete,
 	onView,
 }) => {
-	const {groupId} = usePageConfig();
-
 	const [activeTab, setActiveTab] = useState(0);
 
 	const {timeZoneId} = useTimeZone();
 
-	const {data, error, loading, refetch} = useRequest({
-		dataSourceFn: API.lifecycle.fetchLifecycle,
-		skipRequest: !!openLifecycle,
-		variables: {groupId: groupId!, lifecycleId},
-	});
+	const {
+		error,
+		lifecycle: fetchedLifecycle,
+		loading,
+		refetch,
+	} = useFetchLifecycle({lifecycleId, skipRequest: !!openLifecycle});
 
-	const lifecycle = openLifecycle ?? data;
+	const lifecycle = openLifecycle ?? fetchedLifecycle;
 
 	const {actions, deleteLifecycleModal, manageNotificationsModal} =
 		useLifecycleActions({
