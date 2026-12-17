@@ -22,11 +22,9 @@ import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.security.fips.FIPSApplicationStateMachineUtil;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
-import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.RememberMeTokenLocalService;
 import com.liferay.portal.kernel.service.TicketLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordHasher;
+import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -54,12 +52,8 @@ public class SignInTokenPortalInstanceLifecycleListener
 	private void _checkPlaintextPasswords(long companyId)
 		throws PortalException {
 
-		PlaintextPasswordHasher plaintextPasswordHasher =
-			new PlaintextPasswordHasher(
-				_passwordTrackerLocalService, _userLocalService);
-
 		long plaintextPasswordsCount =
-			plaintextPasswordHasher.getPlaintextPasswordsCount(companyId);
+			PlaintextPasswordUtil.getPlaintextPasswordsCount(companyId);
 
 		if (plaintextPasswordsCount > 0) {
 			throw new PortalException(
@@ -145,15 +139,9 @@ public class SignInTokenPortalInstanceLifecycleListener
 		"fipsSignInTokensDeleted";
 
 	@Reference
-	private PasswordTrackerLocalService _passwordTrackerLocalService;
-
-	@Reference
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;
 
 	@Reference
 	private TicketLocalService _ticketLocalService;
-
-	@Reference
-	private UserLocalService _userLocalService;
 
 }

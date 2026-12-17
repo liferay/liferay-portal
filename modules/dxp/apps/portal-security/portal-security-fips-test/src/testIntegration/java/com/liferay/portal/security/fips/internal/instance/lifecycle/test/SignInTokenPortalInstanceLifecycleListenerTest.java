@@ -17,11 +17,9 @@ import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.RememberMeTokenLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.TicketLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -154,17 +152,11 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 			FIPSTestUtil.createSignInTokenPortalInstanceLifecycleListener();
 
 		ReflectionTestUtil.setFieldValue(
-			portalInstanceLifecycleListener, "_passwordTrackerLocalService",
-			_passwordTrackerLocalService);
-		ReflectionTestUtil.setFieldValue(
 			portalInstanceLifecycleListener, "_rememberMeTokenLocalService",
 			_rememberMeTokenLocalService);
 		ReflectionTestUtil.setFieldValue(
 			portalInstanceLifecycleListener, "_ticketLocalService",
 			_ticketLocalService);
-		ReflectionTestUtil.setFieldValue(
-			portalInstanceLifecycleListener, "_userLocalService",
-			_userLocalService);
 
 		portalInstanceLifecycleListener.portalInstanceRegistered(
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
@@ -177,17 +169,11 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 	private ExpandoColumnLocalService _expandoColumnLocalService;
 
 	@Inject
-	private PasswordTrackerLocalService _passwordTrackerLocalService;
-
-	@Inject
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;
 
 	private SafeCloseable _safeCloseable;
 
 	@Inject
 	private TicketLocalService _ticketLocalService;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

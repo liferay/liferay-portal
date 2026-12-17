@@ -20,12 +20,11 @@ import com.liferay.portal.kernel.security.fips.FIPSModeValidationException;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordHasher;
+import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -63,15 +62,10 @@ public class FIPSOSGiCommands implements OSGiCommands {
 			sb.append(StringPool.NEW_LINE);
 		}
 
-		PlaintextPasswordHasher plaintextPasswordHasher =
-			new PlaintextPasswordHasher(
-				_passwordTrackerLocalService, _userLocalService);
-
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
 				long plaintextPasswordsCount =
-					plaintextPasswordHasher.getPlaintextPasswordsCount(
-						companyId);
+					PlaintextPasswordUtil.getPlaintextPasswordsCount(companyId);
 
 				if (plaintextPasswordsCount > 0) {
 					sb.append("Company ");
@@ -180,14 +174,11 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		}
 
 		List<String> messages = new ArrayList<>();
-		PlaintextPasswordHasher plaintextPasswordHasher =
-			new PlaintextPasswordHasher(
-				_passwordTrackerLocalService, _userLocalService);
 
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
 				try {
-					plaintextPasswordHasher.hashPlaintextPasswords(companyId);
+					PlaintextPasswordUtil.hashPlaintextPasswords(companyId);
 				}
 				catch (Exception exception) {
 					_log.error(exception);
@@ -196,7 +187,7 @@ public class FIPSOSGiCommands implements OSGiCommands {
 				messages.add(
 					StringBundler.concat(
 						"Company ", companyId, " has ",
-						plaintextPasswordHasher.getPlaintextPasswordsCount(
+						PlaintextPasswordUtil.getPlaintextPasswordsCount(
 							companyId),
 						" plaintext passwords remaining"));
 			});
@@ -228,9 +219,6 @@ public class FIPSOSGiCommands implements OSGiCommands {
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private PasswordTrackerLocalService _passwordTrackerLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;

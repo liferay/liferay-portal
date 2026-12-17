@@ -17,8 +17,8 @@ import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
-import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.PasswordTrackerLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -28,17 +28,9 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * @author Manuele Castro
  */
-public class PlaintextPasswordHasher {
+public class PlaintextPasswordUtil {
 
-	public PlaintextPasswordHasher(
-		PasswordTrackerLocalService passwordTrackerLocalService,
-		UserLocalService userLocalService) {
-
-		_passwordTrackerLocalService = passwordTrackerLocalService;
-		_userLocalService = userLocalService;
-	}
-
-	public long getPlaintextPasswordsCount(long companyId)
+	public static long getPlaintextPasswordsCount(long companyId)
 		throws PortalException {
 
 		ActionableDynamicQuery passwordTrackerActionableDynamicQuery =
@@ -50,7 +42,9 @@ public class PlaintextPasswordHasher {
 			userActionableDynamicQuery.performCount();
 	}
 
-	public void hashPlaintextPasswords(long companyId) throws PortalException {
+	public static void hashPlaintextPasswords(long companyId)
+		throws PortalException {
+
 		AtomicLong deletedPasswordTrackersCount = new AtomicLong();
 
 		ActionableDynamicQuery passwordTrackerActionableDynamicQuery =
@@ -58,7 +52,7 @@ public class PlaintextPasswordHasher {
 
 		passwordTrackerActionableDynamicQuery.setPerformActionMethod(
 			(PasswordTracker passwordTracker) -> {
-				_passwordTrackerLocalService.deletePasswordTracker(
+				PasswordTrackerLocalServiceUtil.deletePasswordTracker(
 					passwordTracker);
 
 				deletedPasswordTrackersCount.incrementAndGet();
@@ -84,11 +78,11 @@ public class PlaintextPasswordHasher {
 		}
 	}
 
-	private ActionableDynamicQuery _getPasswordTrackerActionableDynamicQuery(
-		long companyId) {
+	private static ActionableDynamicQuery
+		_getPasswordTrackerActionableDynamicQuery(long companyId) {
 
 		ActionableDynamicQuery actionableDynamicQuery =
-			_passwordTrackerLocalService.getActionableDynamicQuery();
+			PasswordTrackerLocalServiceUtil.getActionableDynamicQuery();
 
 		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> dynamicQuery.add(
@@ -98,7 +92,7 @@ public class PlaintextPasswordHasher {
 		return actionableDynamicQuery;
 	}
 
-	private String _getPlaintextPassword(User user) {
+	private static String _getPlaintextPassword(User user) {
 		if (user == null) {
 			return null;
 		}
@@ -123,7 +117,7 @@ public class PlaintextPasswordHasher {
 		return null;
 	}
 
-	private Disjunction _getPlaintextPasswordDisjunction() {
+	private static Disjunction _getPlaintextPasswordDisjunction() {
 		Disjunction disjunction = RestrictionsFactoryUtil.disjunction();
 
 		disjunction.add(
@@ -143,11 +137,11 @@ public class PlaintextPasswordHasher {
 		return disjunction;
 	}
 
-	private ActionableDynamicQuery _getUserActionableDynamicQuery(
+	private static ActionableDynamicQuery _getUserActionableDynamicQuery(
 		long companyId) {
 
 		ActionableDynamicQuery actionableDynamicQuery =
-			_userLocalService.getActionableDynamicQuery();
+			UserLocalServiceUtil.getActionableDynamicQuery();
 
 		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> {
@@ -169,11 +163,11 @@ public class PlaintextPasswordHasher {
 		return actionableDynamicQuery;
 	}
 
-	private void _hashPlaintextPassword(
+	private static void _hashPlaintextPassword(
 			AtomicLong hashedPasswordsCount, long userId)
 		throws PortalException {
 
-		User user = _userLocalService.fetchUser(userId);
+		User user = UserLocalServiceUtil.fetchUser(userId);
 
 		String plaintextPassword = _getPlaintextPassword(user);
 
@@ -184,12 +178,12 @@ public class PlaintextPasswordHasher {
 		user.setPassword(PasswordEncryptorUtil.encrypt(plaintextPassword));
 		user.setPasswordEncrypted(true);
 
-		_userLocalService.updateUser(user);
+		UserLocalServiceUtil.updateUser(user);
 
 		hashedPasswordsCount.incrementAndGet();
 	}
 
-	private void _writeFIPSAuditEvent(
+	private static void _writeFIPSAuditEvent(
 		long companyId, long deletedPasswordTrackersCount,
 		long hashedPasswordsCount) {
 
@@ -213,8 +207,5 @@ public class PlaintextPasswordHasher {
 	private static final String _PASSWORD_PREFIX_NONE =
 		StringPool.OPEN_CURLY_BRACE + PasswordEncryptor.TYPE_NONE +
 			StringPool.CLOSE_CURLY_BRACE;
-
-	private final PasswordTrackerLocalService _passwordTrackerLocalService;
-	private final UserLocalService _userLocalService;
 
 }
