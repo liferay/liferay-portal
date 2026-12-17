@@ -293,7 +293,7 @@ public class ObjectEntryCMSInfoItemFieldValuesUtil {
 
 		long tempFileEntryId = GetterUtil.getLong(value);
 
-		if ((tempFileEntryId <= 0) || !_isTempFileEntryId(tempFileEntryId)) {
+		if (!_isTempFileEntryId(tempFileEntryId)) {
 			return value;
 		}
 
