@@ -14,10 +14,12 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
@@ -333,9 +335,7 @@ public class ConfigurationProviderImpl implements ConfigurationProvider {
 		throws ConfigurationException {
 
 		_deleteFactoryConfiguration(
-			ConfigurationFilterStringUtil.getGroupScopedFilterString(
-				companyId, groupId, pid, null),
-			pid);
+			_getGroupScopedFilterString(companyId, groupId, pid), pid);
 	}
 
 	private String _getCompanyScopedFilterString(long companyId, String pid)
@@ -375,6 +375,16 @@ public class ConfigurationProviderImpl implements ConfigurationProvider {
 			throw new ConfigurationException(
 				"Unable to retrieve factory configuration " + pid, exception);
 		}
+	}
+
+	private String _getGroupScopedFilterString(
+		long companyId, long groupId, String pid) {
+
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		return ConfigurationFilterStringUtil.getGroupScopedFilterString(
+			companyId, groupId, pid,
+			(group == null) ? null : group.getExternalReferenceCode());
 	}
 
 	private <T> String _getSettingsId(Class<T> clazz) {
@@ -445,9 +455,8 @@ public class ConfigurationProviderImpl implements ConfigurationProvider {
 			Dictionary<String, Object> properties)
 		throws ConfigurationException {
 
-		String filterString =
-			ConfigurationFilterStringUtil.getGroupScopedFilterString(
-				companyId, groupId, pid, null);
+		String filterString = _getGroupScopedFilterString(
+			companyId, groupId, pid);
 
 		properties.put(
 			ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
@@ -521,5 +530,8 @@ public class ConfigurationProviderImpl implements ConfigurationProvider {
 
 	@Reference
 	private ConfigurationAdmin _configurationAdmin;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 }
