@@ -1,7 +1,8 @@
 import * as API from 'shared/api';
 import * as data from 'test/data';
+import Loading from 'shared/components/Loading';
 import mockStore from 'test/mock-store';
-import React from 'react';
+import React, {Suspense} from 'react';
 import {CredentialTypes} from 'shared/util/constants';
 import {DataSource} from 'shared/util/records';
 import {Provider} from 'react-redux';
@@ -18,7 +19,9 @@ jest.mock('shared/hooks/useRequest', () => ({
 const DefaultComponent = ({dataSource}) => (
 	<Provider store={mockStore()}>
 		<WorkspacePage params={{id: '24'}}>
-			<View dataSource={dataSource} groupId='23' id='24' />
+			<Suspense fallback={<Loading />}>
+				<View dataSource={dataSource} groupId='23' id='24' />
+			</Suspense>
 		</WorkspacePage>
 	</Provider>
 );

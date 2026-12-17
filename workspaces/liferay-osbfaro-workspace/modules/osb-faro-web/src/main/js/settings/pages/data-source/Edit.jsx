@@ -1,14 +1,9 @@
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import React from 'react';
 import {compose, withDataSource} from 'shared/hoc';
-import {ConfigureCSV} from './ConfigureCSV';
 import {DataSource} from 'shared/util/records';
-import {DataSourceTypes} from 'shared/util/constants';
+import {getDataSourceDescriptor} from 'settings/components/data-source/getDataSourceDescriptor';
 import {PropTypes} from 'prop-types';
-
-const PAGE_MAP = {
-	[DataSourceTypes.Csv]: ConfigureCSV
-};
 
 export class Edit extends React.Component {
 	static propTypes = {
@@ -18,9 +13,10 @@ export class Edit extends React.Component {
 	render() {
 		const {dataSource, ...otherProps} = this.props;
 
-		const Page = PAGE_MAP[dataSource.providerType];
+		const EditPage = getDataSourceDescriptor(dataSource.providerType)
+			?.EditPage;
 
-		if (Page) {
+		if (EditPage) {
 			return (
 				<EditPage
 					{...omitDefinedProps(otherProps, Edit.propTypes)}
