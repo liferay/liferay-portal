@@ -1154,14 +1154,10 @@ com/liferay/commerce/discount/service/persistence/impl/CommerceDiscountUsageEntr
 com/liferay/commerce/discount/service/persistence/impl/CommerceDiscountUsageEntryPersistenceImpl.getSelectSQL()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/target/CommerceDiscountTarget.getKey()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/target/CommerceDiscountTarget.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
-com/liferay/commerce/discount/util/comparator/CommerceDiscountCommerceAccountGroupRelCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/discount/util/comparator/CommerceDiscountCommerceAccountGroupRelCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/util/comparator/CommerceDiscountCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/util/comparator/CommerceDiscountCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/util/comparator/CommerceDiscountRelCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/util/comparator/CommerceDiscountRelCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/discount/util/comparator/CommerceDiscountRuleCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/discount/util/comparator/CommerceDiscountRuleCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/web/internal/application/list/CommerceDiscountPanelApp.getPortletId()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/web/internal/custom/attributes/CommerceDiscountCustomAttributesDisplay.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/discount/web/internal/custom/attributes/CommerceDiscountCustomAttributesDisplay.getIconCssClass()Ljava/lang/String;:SAFE
