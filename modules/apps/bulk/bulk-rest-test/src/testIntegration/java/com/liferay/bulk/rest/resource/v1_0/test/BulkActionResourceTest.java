@@ -28,6 +28,8 @@ import com.liferay.bulk.rest.client.dto.v1_0.GeneratePIMProductVariantsBulkSelec
 import com.liferay.bulk.rest.client.dto.v1_0.PermissionObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.ResetPermissionObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.SelectionScope;
+import com.liferay.bulk.rest.client.dto.v1_0.SubscribeObjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.UnsubscribeObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.pagination.Page;
 import com.liferay.bulk.rest.client.pagination.Pagination;
 import com.liferay.bulk.rest.client.problem.Problem;
@@ -84,6 +86,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.SubscriptionLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalServiceUtil;
 import com.liferay.portal.kernel.service.persistence.GroupUtil;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
@@ -106,6 +109,7 @@ import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
@@ -169,7 +173,9 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 		_user = UserTestUtil.addUser();
 	}
 
-	@FeatureFlag("LPD-96666")
+	@FeatureFlags(
+		featureFlags = {@FeatureFlag("LPD-96666"), @FeatureFlag("LPD-103654")}
+	)
 	@Override
 	@Test
 	public void testPostBulkAction() throws Exception {
@@ -188,7 +194,9 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 		_testPostBulkActionWithTypePermission();
 		_testPostBulkActionWithTypePermissionSingleRole();
 		_testPostBulkActionWithTypeResetPermission();
+		_testPostBulkActionWithTypeSubscribe();
 		_testPostBulkActionWithTypeTaxonomyCategory();
+		_testPostBulkActionWithTypeUnsubscribe();
 	}
 
 	@Override
@@ -2315,6 +2323,61 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 			ObjectActionKeys.ADD_OBJECT_ENTRY_FOLDER, ActionKeys.SUBSCRIBE);
 	}
 
+	private void _testPostBulkActionWithTypeSubscribe() throws Exception {
+		BulkAction bulkAction = new SubscribeObjectBulkSelectionAction();
+
+		bulkAction.setType(
+			BulkAction.Type.SUBSCRIBE_OBJECT_BULK_SELECTION_ACTION);
+
+		ObjectEntryFolder objectEntryFolder1 =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry1.getGroupId());
+
+		ObjectEntryFolder objectEntryFolder2 =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry1.getGroupId(),
+				objectEntryFolder1.getObjectEntryFolderId());
+
+		ObjectEntryFolder objectEntryFolder3 =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry1.getGroupId());
+
+		ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
+			_depotEntry1.getGroupId(), _cmsBasicWebContentObjectDefinition,
+			objectEntryFolder3.getObjectEntryFolderId(),
+			_getObjectEntryValues());
+
+		bulkAction.setBulkActionItems(
+			_toBulkActionItems(
+				_cmsBasicWebContentObjectDefinition, objectEntry,
+				objectEntryFolder2, objectEntryFolder1));
+
+		BulkActionTask bulkActionTask = _postBulkAction(bulkAction);
+
+		ObjectEntry bulkActionObjectEntry =
+			_objectEntryLocalService.getObjectEntry(bulkActionTask.getId());
+
+		Map<String, Serializable> values = bulkActionObjectEntry.getValues();
+
+		Assert.assertEquals(0, values.get("numberOfFailedItems"));
+
+		Assert.assertTrue(
+			_subscriptionLocalService.isSubscribed(
+				objectEntry.getCompanyId(), TestPropsValues.getUserId(),
+				objectEntry.getModelClassName(),
+				objectEntry.getObjectEntryId()));
+		Assert.assertTrue(
+			_subscriptionLocalService.isSubscribed(
+				objectEntryFolder1.getCompanyId(), TestPropsValues.getUserId(),
+				objectEntryFolder1.getModelClassName(),
+				objectEntryFolder1.getObjectEntryFolderId()));
+		Assert.assertFalse(
+			_subscriptionLocalService.isSubscribed(
+				objectEntryFolder2.getCompanyId(), TestPropsValues.getUserId(),
+				objectEntryFolder2.getModelClassName(),
+				objectEntryFolder2.getObjectEntryFolderId()));
+	}
+
 	private void _testPostBulkActionWithTypeTaxonomyCategory()
 		throws Exception {
 
@@ -2363,6 +2426,58 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 			_assetCategoryLocalService.getCategoryIds(
 				_cmsBasicWebContentObjectDefinition.getClassName(),
 				objectEntry.getObjectEntryId()));
+	}
+
+	private void _testPostBulkActionWithTypeUnsubscribe() throws Exception {
+		BulkAction bulkAction = new UnsubscribeObjectBulkSelectionAction();
+
+		bulkAction.setType(
+			BulkAction.Type.UNSUBSCRIBE_OBJECT_BULK_SELECTION_ACTION);
+
+		ObjectEntryFolder objectEntryFolder1 =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry1.getGroupId());
+
+		ObjectEntryFolder objectEntryFolder2 =
+			ObjectEntryFolderTestUtil.addObjectEntryFolder(
+				_depotEntry1.getGroupId());
+
+		ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
+			_depotEntry1.getGroupId(), _cmsBasicWebContentObjectDefinition,
+			objectEntryFolder2.getObjectEntryFolderId(),
+			_getObjectEntryValues());
+
+		_objectEntryFolderLocalService.subscribeObjectEntryFolder(
+			TestPropsValues.getUserId(), _depotEntry1.getGroupId(),
+			objectEntryFolder1.getObjectEntryFolderId());
+		_objectEntryLocalService.subscribeObjectEntry(
+			TestPropsValues.getUserId(), _depotEntry1.getGroupId(),
+			objectEntry.getObjectEntryId());
+
+		bulkAction.setBulkActionItems(
+			_toBulkActionItems(
+				_cmsBasicWebContentObjectDefinition, objectEntry,
+				objectEntryFolder1));
+
+		BulkActionTask bulkActionTask = _postBulkAction(bulkAction);
+
+		ObjectEntry bulkActionObjectEntry =
+			_objectEntryLocalService.getObjectEntry(bulkActionTask.getId());
+
+		Map<String, Serializable> values = bulkActionObjectEntry.getValues();
+
+		Assert.assertEquals(0, values.get("numberOfFailedItems"));
+
+		Assert.assertFalse(
+			_subscriptionLocalService.isSubscribed(
+				objectEntry.getCompanyId(), TestPropsValues.getUserId(),
+				objectEntry.getModelClassName(),
+				objectEntry.getObjectEntryId()));
+		Assert.assertFalse(
+			_subscriptionLocalService.isSubscribed(
+				objectEntryFolder1.getCompanyId(), TestPropsValues.getUserId(),
+				objectEntryFolder1.getModelClassName(),
+				objectEntryFolder1.getObjectEntryFolderId()));
 	}
 
 	private BulkActionItem _toBulkActionItem(
@@ -2526,6 +2641,10 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 	private RoleLocalService _roleLocalService;
 
 	private ServiceContext _serviceContext;
+
+	@Inject
+	private SubscriptionLocalService _subscriptionLocalService;
+
 	private User _user;
 
 }
