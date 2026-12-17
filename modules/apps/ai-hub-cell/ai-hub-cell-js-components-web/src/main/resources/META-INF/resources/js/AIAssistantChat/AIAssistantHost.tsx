@@ -112,7 +112,7 @@ const AIAssistantHost: React.FC = () => {
 		anchorRef.current = element;
 
 		setAnchorElement(element);
-	}, [anchorId]);
+	}, [anchorId, showDropdown]);
 
 	useEffect(() => {
 		if (!containerId || !isOpen || showDropdown) {
@@ -134,7 +134,7 @@ const AIAssistantHost: React.FC = () => {
 		triggerElementRef.current = triggerId
 			? document.getElementById(triggerId)
 			: null;
-	}, [triggerId]);
+	}, [showDropdown, triggerId]);
 
 	useEffect(() => {
 		if (showSidebar) {
