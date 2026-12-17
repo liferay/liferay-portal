@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.notifications.UserNotificationDefinition;
 import com.liferay.portal.kernel.notifications.UserNotificationFeedEntry;
 import com.liferay.portal.kernel.notifications.UserNotificationManagerUtil;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.UserNotificationDeliveryLocalService;
@@ -285,6 +286,43 @@ public class NotificationsPortletTest {
 		);
 
 		Mockito.verifyNoMoreInteractions(actionResponse);
+	}
+
+	@Test
+	public void testMarkNotificationAsReadWithUserNotificationEventOfAnotherUser()
+		throws Exception {
+
+		UserNotificationEvent userNotificationEvent =
+			_addUserNotificationEvent();
+
+		userNotificationEvent.setUserId(RandomTestUtil.randomLong());
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest();
+
+		mockLiferayPortletActionRequest.setParameter(
+			"userNotificationEventId",
+			String.valueOf(userNotificationEvent.getUserNotificationEventId()));
+
+		ActionResponse actionResponse = Mockito.mock(ActionResponse.class);
+
+		Assert.assertThrows(
+			PrincipalException.class,
+			() -> ReflectionTestUtil.invoke(
+				_notificationsPortlet, "_markAsRead",
+				new Class<?>[] {
+					String.class, ActionRequest.class, ActionResponse.class,
+					ThemeDisplay.class
+				},
+				"markNotificationAsRead", mockLiferayPortletActionRequest,
+				actionResponse,
+				mockLiferayPortletActionRequest.getAttribute(
+					WebKeys.THEME_DISPLAY)));
+
+		Mockito.verifyNoInteractions(
+			_userNotificationEventBulkSelectionFactory);
+		_userNotificationManagerUtilMockedStatic.verifyNoInteractions();
+		Mockito.verifyNoInteractions(actionResponse);
 	}
 
 	@Test
