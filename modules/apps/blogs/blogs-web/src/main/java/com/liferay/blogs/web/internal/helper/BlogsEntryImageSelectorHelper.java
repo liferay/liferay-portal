@@ -41,14 +41,14 @@ public class BlogsEntryImageSelectorHelper {
 			(_imageFileEntryId != _oldImageFileEntryId)) {
 
 			if (_imageFileEntryId != 0) {
-				FileEntry fileEntry = DLAppServiceUtil.getFileEntry(
-					_imageFileEntryId);
-
 				ModelResourcePermission<FileEntry>
 					fileEntryModelResourcePermission =
 						ModelResourcePermissionRegistryUtil.
 							getModelResourcePermission(
 								FileEntry.class.getName());
+
+				FileEntry fileEntry = DLAppServiceUtil.getFileEntry(
+					_imageFileEntryId);
 
 				fileEntryModelResourcePermission.check(
 					PermissionThreadLocal.getPermissionChecker(), fileEntry,
