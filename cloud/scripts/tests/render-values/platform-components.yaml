@@ -14,8 +14,8 @@ argoWorkflows:
             rbac:
                 admin: >-
                     'Admins' in groups
-                editor: >-
-                    'Editors' in groups
+                runner: >-
+                    'Runners' in groups
                 viewer: "true"
 argocd:
     gateway:

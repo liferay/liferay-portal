@@ -83,10 +83,10 @@ tests:
                     viewer: "true"
     -   asserts:
             -   failedTemplate:
-                    errorPattern: argoWorkflows.gateway.sso.rbac.editor
+                    errorPattern: argoWorkflows.gateway.sso.rbac.runner
         it: Rejects an Argo Workflows SSO role without a rule
         set:
-            argoWorkflows.gateway.sso.rbac.editor: ""
+            argoWorkflows.gateway.sso.rbac.runner: ""
     -   asserts:
             -   failedTemplate:
                     errorPattern: apiServerSources/kubernetes-endpoints

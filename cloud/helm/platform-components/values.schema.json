@@ -287,12 +287,12 @@
 									"description": "Argo Workflows rule expression that grants each role, for example \"'Platform Admins' in groups\" or \"true\" for anyone signed in. Every role applies in all namespaces, because workflow pods run in the environment namespaces, and also reads pods, pod logs and events there.",
 									"properties": {
 										"admin": {
-											"description": "Rule expression that grants the admin role, bound to the argo-workflows-admin ClusterRole.",
+											"description": "Rule expression that grants the admin role, bound to the argo-workflows-admin ClusterRole, which also creates, changes and deletes workflow templates. A template sets the service account its pods run as, so this role is equivalent to cluster-admin and belongs only to platform operators.",
 											"minLength": 1,
 											"type": "string"
 										},
-										"editor": {
-											"description": "Rule expression that grants the editor role, bound to the argo-workflows-edit ClusterRole, which creates, changes and deletes workflows and their templates.",
+										"runner": {
+											"description": "Rule expression that grants the runner role, bound to the argo-workflows-sso-runner ClusterRole, which runs, resubmits and stops workflows from the existing templates and only reads the templates.",
 											"minLength": 1,
 											"type": "string"
 										},
@@ -380,7 +380,7 @@
 					"type": "string"
 				},
 				"values": {
-					"description": "Helm values passed to the Argo Workflows chart.",
+					"description": "Helm values passed to the Argo Workflows chart. By default, the controller only runs workflows that reference a workflow template, and rejects workflows that override the template's service account, volumes or pod spec.",
 					"type": "object"
 				}
 			},
