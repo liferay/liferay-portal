@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowNodeManager;
@@ -127,22 +126,18 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 					executionContext.getServiceContext())));
 	}
 
-	private String _getMCPServerURL(ExecutionContext executionContext) {
+	private String _getPortalURL(ExecutionContext executionContext) {
 		Map<String, Serializable> workflowContext =
 			executionContext.getWorkflowContext();
 
 		Serializable serializable = workflowContext.get(
 			WorkflowConstants.CONTEXT_SERVICE_CONTEXT);
 
-		if (!(serializable instanceof ServiceContext serviceContext) ||
-			Validator.isNull(serviceContext.getPortalURL())) {
-
+		if (!(serializable instanceof ServiceContext serviceContext)) {
 			return null;
 		}
 
-		return StringBundler.concat(
-			serviceContext.getPortalURL(), _portal.getPathContext(),
-			Portal.PATH_MODULE, "/mcp");
+		return serviceContext.getPortalURL();
 	}
 
 	private JSONObject _getResponseBodyJSONObject(Http.Options options)
@@ -180,7 +175,7 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 			_aiHubCellAuthorizationTokenProvider.
 				getMCPAuthorizationTokenJSONObject(
 					kaleoInstanceToken.getCompanyId(),
-					_getMCPServerURL(executionContext),
+					_getPortalURL(executionContext),
 					kaleoInstanceToken.getUserId());
 
 		options.addHeader(
@@ -284,9 +279,6 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 	private KaleoNodeSettingLocalService _kaleoNodeSettingLocalService;
 
 	private NoticeableExecutorService _noticeableExecutorService;
-
-	@Reference
-	private Portal _portal;
 
 	@Reference
 	private PortalExecutorManager _portalExecutorManager;

@@ -8,7 +8,6 @@ package com.liferay.ai.hub.cell.rest.internal.resource.v1_0;
 import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
 import com.liferay.ai.hub.cell.rest.dto.v1_0.AuthorizationToken;
 import com.liferay.ai.hub.cell.rest.resource.v1_0.AuthorizationTokenResource;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -62,9 +61,7 @@ public class AuthorizationTokenResourceImpl
 		return _aiHubCellAuthorizationTokenProvider.
 			getMCPAuthorizationTokenJSONObject(
 				contextCompany.getCompanyId(),
-				StringBundler.concat(
-					_portal.getPortalURL(contextHttpServletRequest),
-					_portal.getPathContext(), Portal.PATH_MODULE, "/mcp"),
+				_portal.getPortalURL(contextHttpServletRequest),
 				contextUser.getUserId());
 	}
 

@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowNodeManager;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -58,7 +57,6 @@ public class AIHubAgentNodeExecutorTest {
 		_setUpKaleoNode();
 		_setUpKaleoNodeSettingLocalService();
 		_setUpNoticeableExecutorService();
-		_setUpPortal();
 		_setUpWorkflowNodeManager();
 	}
 
@@ -81,7 +79,7 @@ public class AIHubAgentNodeExecutorTest {
 		// Service context with a portal URL
 
 		_testDoExecute(
-			"http://localhost:9081/portal/o/mcp", new ServiceContext(),
+			"http://localhost:9081", new ServiceContext(),
 			HashMapBuilder.<String, Serializable>put(
 				WorkflowConstants.CONTEXT_SERVICE_CONTEXT, serviceContext
 			).build());
@@ -188,19 +186,6 @@ public class AIHubAgentNodeExecutorTest {
 			noticeableExecutorService);
 	}
 
-	private void _setUpPortal() {
-		Portal portal = Mockito.mock(Portal.class);
-
-		Mockito.when(
-			portal.getPathContext()
-		).thenReturn(
-			"/portal"
-		);
-
-		ReflectionTestUtil.setFieldValue(
-			_aiHubAgentNodeExecutor, "_portal", portal);
-	}
-
 	private void _setUpWorkflowNodeManager() {
 		ReflectionTestUtil.setFieldValue(
 			_aiHubAgentNodeExecutor, "_workflowNodeManager",
@@ -208,7 +193,7 @@ public class AIHubAgentNodeExecutorTest {
 	}
 
 	private void _testDoExecute(
-			String expectedMCPServerURL, ServiceContext serviceContext,
+			String expectedPortalURL, ServiceContext serviceContext,
 			Map<String, Serializable> workflowContext)
 		throws Exception {
 
@@ -224,7 +209,7 @@ public class AIHubAgentNodeExecutorTest {
 		Mockito.verify(
 			_aiHubCellAuthorizationTokenProvider
 		).getMCPAuthorizationTokenJSONObject(
-			_kaleoInstanceToken.getCompanyId(), expectedMCPServerURL,
+			_kaleoInstanceToken.getCompanyId(), expectedPortalURL,
 			_kaleoInstanceToken.getUserId()
 		);
 

@@ -59,15 +59,15 @@ public class AIHubCellAuthorizationTokenProviderImpl
 
 	@Override
 	public JSONObject getMCPAuthorizationTokenJSONObject(
-			long companyId, String mcpServerURL, long userId)
+			long companyId, String portalURL, long userId)
 		throws PortalException {
 
 		return _getAuthorizationTokenJSONObject(
-			companyId, true, mcpServerURL, userId);
+			companyId, true, portalURL, userId);
 	}
 
 	private List<String> _getAudiencesList(
-		Company company, boolean mcpServer, String mcpServerURL,
+		Company company, boolean mcpServer, String portalURL,
 		OAuth2Application oAuth2Application) {
 
 		if (!mcpServer ||
@@ -81,21 +81,28 @@ public class AIHubCellAuthorizationTokenProviderImpl
 		Set<String> audiences = new LinkedHashSet<>();
 
 		audiences.add(oAuth2Application.getHomePageURL());
-		audiences.add(_getMCPServerURL(company.getVirtualHostname(), true));
+		audiences.add(
+			_getMCPServerURL(
+				_portal.getPortalURL(
+					company.getVirtualHostname(),
+					_portal.getPortalServerPort(true), true)));
 
 		if (!StringUtil.equalsIgnoreCase(
 				Http.HTTPS, PropsUtil.get(PropsKeys.WEB_SERVER_PROTOCOL))) {
 
 			audiences.add(
-				_getMCPServerURL(company.getVirtualHostname(), false));
+				_getMCPServerURL(
+					_portal.getPortalURL(
+						company.getVirtualHostname(),
+						_portal.getPortalServerPort(false), false)));
 		}
 
-		if (Validator.isNull(mcpServerURL)) {
+		if (Validator.isNull(portalURL)) {
 			return new ArrayList<>(audiences);
 		}
 
 		VirtualHost virtualHost = _virtualHostLocalService.fetchVirtualHost(
-			HttpComponentsUtil.getDomain(mcpServerURL));
+			HttpComponentsUtil.getDomain(portalURL));
 
 		if ((virtualHost == null) ||
 			(virtualHost.getCompanyId() != company.getCompanyId())) {
@@ -103,13 +110,13 @@ public class AIHubCellAuthorizationTokenProviderImpl
 			return new ArrayList<>(audiences);
 		}
 
-		audiences.add(mcpServerURL);
+		audiences.add(_getMCPServerURL(portalURL));
 
 		return new ArrayList<>(audiences);
 	}
 
 	private JSONObject _getAuthorizationTokenJSONObject(
-			long companyId, boolean mcpServer, String mcpServerURL, long userId)
+			long companyId, boolean mcpServer, String portalURL, long userId)
 		throws PortalException {
 
 		AIHubCellConfiguration aiHubCellConfiguration =
@@ -130,7 +137,7 @@ public class AIHubCellAuthorizationTokenProviderImpl
 
 			String userToken = AIHubCellUserTokenWebCacheItem.get(
 				_getAudiencesList(
-					company, mcpServer, mcpServerURL, oAuth2Application),
+					company, mcpServer, portalURL, oAuth2Application),
 				_localOAuthClient, oAuth2Application,
 				_oAuth2AuthorizationLocalService, userId);
 
@@ -178,18 +185,16 @@ public class AIHubCellAuthorizationTokenProviderImpl
 
 				return AIHubCellUserTokenWebCacheItem.get(
 					_getAudiencesList(
-						company, mcpServer, mcpServerURL, oAuth2Application),
+						company, mcpServer, portalURL, oAuth2Application),
 					_localOAuthClient, oAuth2Application,
 					_oAuth2AuthorizationLocalService, userId);
 			}
 		);
 	}
 
-	private String _getMCPServerURL(String hostname, boolean secure) {
+	private String _getMCPServerURL(String portalURL) {
 		return StringBundler.concat(
-			_portal.getPortalURL(
-				hostname, _portal.getPortalServerPort(secure), secure),
-			_portal.getPathContext(), Portal.PATH_MODULE, "/mcp");
+			portalURL, _portal.getPathContext(), Portal.PATH_MODULE, "/mcp");
 	}
 
 	@Reference

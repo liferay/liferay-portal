@@ -21,7 +21,7 @@ public interface AIHubCellAuthorizationTokenProvider {
 		throws PortalException;
 
 	public JSONObject getMCPAuthorizationTokenJSONObject(
-			long companyId, String mcpServerURL, long userId)
+			long companyId, String portalURL, long userId)
 		throws PortalException;
 
 }

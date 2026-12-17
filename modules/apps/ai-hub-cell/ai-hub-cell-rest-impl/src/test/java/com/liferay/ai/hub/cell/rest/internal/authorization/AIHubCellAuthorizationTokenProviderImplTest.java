@@ -402,23 +402,23 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 
 		String localServiceURL = StringBundler.concat(
 			"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt());
-		String mcpServerURL = "http://" + virtualHost.getHostname() + "/o/mcp";
+		String portalURL = "http://" + virtualHost.getHostname();
 
 		_testGetMCPAuthorizationTokenJSONObject(
-			false, Collections.singletonList(_HOME_PAGE_URL), mcpServerURL,
+			false, Collections.singletonList(_HOME_PAGE_URL), portalURL,
 			localServiceURL);
 		_testGetMCPAuthorizationTokenJSONObject(
 			true,
 			Arrays.asList(
 				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
-				_PORTAL_URL + "/o/mcp", mcpServerURL),
-			mcpServerURL, "http://" + RandomTestUtil.randomString() + ".com");
+				_PORTAL_URL + "/o/mcp", portalURL + "/o/mcp"),
+			portalURL, "http://" + RandomTestUtil.randomString() + ".com");
 		_testGetMCPAuthorizationTokenJSONObject(
 			true,
 			Arrays.asList(
 				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
-				_PORTAL_URL + "/o/mcp", mcpServerURL),
-			mcpServerURL, localServiceURL);
+				_PORTAL_URL + "/o/mcp", portalURL + "/o/mcp"),
+			portalURL, localServiceURL);
 
 		_testGetMCPAuthorizationTokenJSONObject(
 			true,
@@ -426,14 +426,14 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
 				_PORTAL_URL + "/o/mcp"),
 			StringBundler.concat(
-				"http://", RandomTestUtil.randomString(), ".com/o/mcp"),
+				"http://", RandomTestUtil.randomString(), ".com"),
 			localServiceURL);
 		_testGetMCPAuthorizationTokenJSONObject(
 			true,
 			Arrays.asList(
 				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
 				_PORTAL_URL + "/o/mcp"),
-			_PORTAL_URL + "/o/mcp", localServiceURL);
+			_PORTAL_URL, localServiceURL);
 		_testGetMCPAuthorizationTokenJSONObject(
 			true,
 			Arrays.asList(
@@ -441,11 +441,11 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 				_PORTAL_URL + "/o/mcp"),
 			null, localServiceURL);
 
-		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherCompany();
-		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherPort();
-		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfUpperCaseHostname();
 		_testGetMCPAuthorizationTokenJSONObjectWithPortalInstanceProtocol();
-		_testGetMCPAuthorizationTokenJSONObjectWithSecureMCPServerURL();
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalURLOfAnotherCompany();
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalURLOfAnotherPort();
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalURLOfUpperCaseHostname();
+		_testGetMCPAuthorizationTokenJSONObjectWithSecurePortalURL();
 		_testGetMCPAuthorizationTokenJSONObjectWithWebServerProtocol();
 	}
 
@@ -481,7 +481,7 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 
 	private void _testGetMCPAuthorizationTokenJSONObject(
 			boolean enabled, List<String> expectedAudiencesList,
-			String mcpServerURL, String serviceURL)
+			String portalURL, String serviceURL)
 		throws Exception {
 
 		Mockito.when(
@@ -527,62 +527,10 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 			JSONObject jsonObject =
 				_aiHubCellAuthorizationTokenProviderImpl.
 					getMCPAuthorizationTokenJSONObject(
-						_COMPANY_ID, mcpServerURL, _USER_ID);
+						_COMPANY_ID, portalURL, _USER_ID);
 
 			Assert.assertEquals(userToken, jsonObject.getString("userToken"));
 		}
-	}
-
-	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
-			String mcpServerURL)
-		throws Exception {
-
-		_testGetMCPAuthorizationTokenJSONObject(
-			true,
-			Arrays.asList(
-				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
-				_PORTAL_URL + "/o/mcp", mcpServerURL),
-			mcpServerURL,
-			StringBundler.concat(
-				"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt()));
-	}
-
-	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherCompany()
-		throws Exception {
-
-		VirtualHost virtualHost = _mockVirtualHost(RandomTestUtil.randomLong());
-
-		_testGetMCPAuthorizationTokenJSONObject(
-			true,
-			Arrays.asList(
-				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
-				_PORTAL_URL + "/o/mcp"),
-			StringBundler.concat(
-				"http://", virtualHost.getHostname(), "/o/mcp"),
-			StringBundler.concat(
-				"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt()));
-	}
-
-	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherPort()
-		throws Exception {
-
-		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
-
-		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
-			StringBundler.concat(
-				"http://", virtualHost.getHostname(), ":",
-				RandomTestUtil.randomInt(), "/o/mcp"));
-	}
-
-	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfUpperCaseHostname()
-		throws Exception {
-
-		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
-
-		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
-			StringBundler.concat(
-				"http://", StringUtil.toUpperCase(virtualHost.getHostname()),
-				"/o/mcp"));
 	}
 
 	private void _testGetMCPAuthorizationTokenJSONObjectWithPortalInstanceProtocol()
@@ -606,13 +554,62 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 		}
 	}
 
-	private void _testGetMCPAuthorizationTokenJSONObjectWithSecureMCPServerURL()
+	private void _testGetMCPAuthorizationTokenJSONObjectWithPortalURL(
+			String portalURL)
+		throws Exception {
+
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp", portalURL + "/o/mcp"),
+			portalURL,
+			StringBundler.concat(
+				"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt()));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithPortalURLOfAnotherCompany()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(RandomTestUtil.randomLong());
+
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp"),
+			"http://" + virtualHost.getHostname(),
+			StringBundler.concat(
+				"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt()));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithPortalURLOfAnotherPort()
 		throws Exception {
 
 		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
 
-		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
-			"https://" + virtualHost.getHostname() + "/o/mcp");
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalURL(
+			StringBundler.concat(
+				"http://", virtualHost.getHostname(), ":",
+				RandomTestUtil.randomInt()));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithPortalURLOfUpperCaseHostname()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
+
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalURL(
+			"http://" + StringUtil.toUpperCase(virtualHost.getHostname()));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithSecurePortalURL()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
+
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalURL(
+			"https://" + virtualHost.getHostname());
 	}
 
 	private void _testGetMCPAuthorizationTokenJSONObjectWithWebServerProtocol()
