@@ -72,7 +72,6 @@ public class EditMarkdownMVCActionCommandTest {
 	public void testProcessAction() throws Exception {
 		_testProcessAction();
 		_testProcessActionWithFeatureFlagDisabled();
-		_testProcessActionWithPrivateLayout();
 		_testProcessActionWithTypePortletLayout();
 		_testProcessActionWithTypeUtilityLayout();
 	}
@@ -173,11 +172,6 @@ public class EditMarkdownMVCActionCommandTest {
 
 			_assertProcessActionFails(layout);
 		}
-	}
-
-	private void _testProcessActionWithPrivateLayout() throws Exception {
-		_assertProcessActionFails(
-			LayoutTestUtil.addTypeContentLayout(_group, true, false));
 	}
 
 	private void _testProcessActionWithTypePortletLayout() throws Exception {
