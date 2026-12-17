@@ -6,6 +6,7 @@
 package com.liferay.portal.vulcan.internal.configuration.persistence.listener.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
@@ -62,13 +63,13 @@ public class VulcanCompanyConfigurationModelListenerTest {
 	@Test
 	public void testOnBeforeSave() throws Exception {
 		_addConfiguration(
-			_FACTORY_PID_COMPANY, TestPropsValues.getCompanyId(), _path);
+			TestPropsValues.getCompanyId(), _FACTORY_PID_COMPANY, _path);
 
 		Configuration systemConfiguration = _addConfiguration(
-			_FACTORY_PID_SYSTEM, null, _path);
+			null, _FACTORY_PID_SYSTEM, _path);
 
 		Configuration companyConfiguration = _addConfiguration(
-			_FACTORY_PID_COMPANY, TestPropsValues.getCompanyId(), _path);
+			TestPropsValues.getCompanyId(), _FACTORY_PID_COMPANY, _path);
 
 		_assertConfigurations(_FACTORY_PID_COMPANY, companyConfiguration);
 
@@ -78,9 +79,9 @@ public class VulcanCompanyConfigurationModelListenerTest {
 	@Test
 	public void testOnBeforeSaveWithPathContainingWildcard() throws Exception {
 		Configuration configuration1 = _addConfiguration(
-			_FACTORY_PID_COMPANY, TestPropsValues.getCompanyId(), _path);
+			TestPropsValues.getCompanyId(), _FACTORY_PID_COMPANY, _path);
 		Configuration configuration2 = _addConfiguration(
-			_FACTORY_PID_COMPANY, TestPropsValues.getCompanyId(),
+			TestPropsValues.getCompanyId(), _FACTORY_PID_COMPANY,
 			_path + StringPool.STAR);
 
 		_assertConfigurations(
@@ -89,15 +90,15 @@ public class VulcanCompanyConfigurationModelListenerTest {
 
 	@Test
 	public void testOnBeforeSaveWithoutCompanyId() throws Exception {
-		_addConfiguration(_FACTORY_PID_SYSTEM, null, _path);
+		_addConfiguration(null, _FACTORY_PID_SYSTEM, _path);
 
 		Configuration systemConfiguration = _addConfiguration(
-			_FACTORY_PID_SYSTEM, null, _path);
+			null, _FACTORY_PID_SYSTEM, _path);
 
 		_assertConfigurations(_FACTORY_PID_SYSTEM, systemConfiguration);
 
 		Configuration companyConfiguration = _addConfiguration(
-			_FACTORY_PID_COMPANY, null, _path);
+			null, _FACTORY_PID_COMPANY, _path);
 
 		_assertConfigurations(_FACTORY_PID_COMPANY, companyConfiguration);
 
@@ -105,7 +106,7 @@ public class VulcanCompanyConfigurationModelListenerTest {
 	}
 
 	private Configuration _addConfiguration(
-			String factoryPid, Long companyId, String path)
+			Long companyId, String factoryPid, String path)
 		throws Exception {
 
 		Configuration configuration =
@@ -127,19 +128,16 @@ public class VulcanCompanyConfigurationModelListenerTest {
 			String factoryPid, Configuration... expectedConfigurations)
 		throws Exception {
 
-		List<String> expectedPids = new ArrayList<>();
-
-		for (Configuration expectedConfiguration : expectedConfigurations) {
-			expectedPids.add(expectedConfiguration.getPid());
-		}
+		List<String> expectedPids = TransformUtil.transformToList(
+			expectedConfigurations, Configuration::getPid);
 
 		expectedPids.sort(null);
-
-		List<String> actualPids = new ArrayList<>();
 
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
 				"(&(path=", _path, "*)(service.factoryPid=", factoryPid, "))"));
+
+		List<String> actualPids = new ArrayList<>();
 
 		if (configurations != null) {
 			for (Configuration configuration : configurations) {
