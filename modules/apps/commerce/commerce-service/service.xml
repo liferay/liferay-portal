@@ -984,7 +984,6 @@
 		<exception>CommerceOrderTypeExpirationDate</exception>
 		<exception>CommerceOrderTypeName</exception>
 		<exception>CommerceOrderValidator</exception>
-		<exception>CommercePaymentEngine</exception>
 		<exception>CommerceShipmentExpectedDate</exception>
 		<exception>CommerceShipmentItemQuantity</exception>
 		<exception>CommerceShipmentShippingDate</exception>
@@ -992,9 +991,7 @@
 		<exception>CommerceShippingEngine</exception>
 		<exception>CommerceShippingMethodEngineKey</exception>
 		<exception>CommerceShippingMethodName</exception>
-		<exception>CommerceSubscriptionCPInstanceId</exception>
 		<exception>CommerceSubscriptionEntryNextIterationDate</exception>
-		<exception>CommerceSubscriptionEntryStartDate</exception>
 		<exception>CommerceSubscriptionEntrySubscriptionStatus</exception>
 		<exception>CommerceSubscriptionType</exception>
 		<exception>CPDefinitionInventoryAllowedOrderQuantities</exception>
@@ -1003,7 +1000,6 @@
 		<exception>CPDefinitionInventoryMultipleOrderQuantity</exception>
 		<exception>CPDefinitionInventoryQuantity</exception>
 		<exception>DuplicateCommerceOrderItem</exception>
-		<exception>DuplicateCommerceOrderNote</exception>
 		<exception>DuplicateCommerceOrderTypeRel</exception>
 		<exception>DuplicateCommerceShipment</exception>
 		<exception>DuplicateCommerceShipmentItem</exception>
