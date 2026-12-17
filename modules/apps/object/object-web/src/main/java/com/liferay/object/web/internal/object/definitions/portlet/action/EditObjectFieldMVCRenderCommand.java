@@ -6,7 +6,6 @@
 package com.liferay.object.web.internal.object.definitions.portlet.action;
 
 import com.liferay.depot.service.DepotEntryLocalService;
-import com.liferay.list.type.service.ListTypeDefinitionService;
 import com.liferay.object.constants.ObjectPortletKeys;
 import com.liferay.object.constants.ObjectWebKeys;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
@@ -64,7 +63,6 @@ public class EditObjectFieldMVCRenderCommand implements MVCRenderCommand {
 				new ObjectDefinitionsFieldsDisplayContext(
 					_depotEntryLocalService,
 					_portal.getHttpServletRequest(renderRequest),
-					_listTypeDefinitionService,
 					_objectDefinitionModelResourcePermission,
 					_objectFieldBusinessTypeRegistry,
 					_objectFolderLocalService));
@@ -78,9 +76,6 @@ public class EditObjectFieldMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
-
-	@Reference
-	private ListTypeDefinitionService _listTypeDefinitionService;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

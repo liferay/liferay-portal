@@ -9,7 +9,6 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.list.type.service.ListTypeDefinitionService;
 import com.liferay.map.util.MapProviderHelperUtil;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.field.business.type.ObjectFieldBusinessType;
@@ -17,12 +16,9 @@ import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectFolderLocalService;
-import com.liferay.object.web.internal.object.definitions.display.context.util.ObjectFieldUtil;
-import com.liferay.object.web.internal.util.ObjectFieldBusinessTypeUtil;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
@@ -31,10 +27,8 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeFormatter;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -46,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -59,7 +52,6 @@ public class ObjectDefinitionsFieldsDisplayContext
 	public ObjectDefinitionsFieldsDisplayContext(
 		DepotEntryLocalService depotEntryLocalService,
 		HttpServletRequest httpServletRequest,
-		ListTypeDefinitionService listTypeDefinitionService,
 		ModelResourcePermission<ObjectDefinition>
 			objectDefinitionModelResourcePermission,
 		ObjectFieldBusinessTypeRegistry objectFieldBusinessTypeRegistry,
@@ -70,7 +62,6 @@ public class ObjectDefinitionsFieldsDisplayContext
 			objectFolderLocalService);
 
 		_depotEntryLocalService = depotEntryLocalService;
-		_listTypeDefinitionService = listTypeDefinitionService;
 		_objectFieldBusinessTypeRegistry = objectFieldBusinessTypeRegistry;
 	}
 
@@ -185,25 +176,6 @@ public class ObjectDefinitionsFieldsDisplayContext
 			"OpenStreetMap");
 	}
 
-	public List<Map<String, String>> getObjectFieldBusinessTypeMaps(
-		Locale locale) {
-
-		return ObjectFieldBusinessTypeUtil.getObjectFieldBusinessTypeMaps(
-			locale,
-			ListUtil.filter(
-				_objectFieldBusinessTypeRegistry.getObjectFieldBusinessTypes(),
-				objectFieldBusinessType ->
-					objectFieldBusinessType.isVisible(getObjectDefinition()) &&
-					!StringUtil.equals(
-						objectFieldBusinessType.getName(),
-						ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)));
-	}
-
-	public JSONObject getObjectFieldJSONObject(ObjectField objectField) {
-		return ObjectFieldUtil.toJSONObject(
-			_listTypeDefinitionService, objectField);
-	}
-
 	public boolean hasDepotEntry() {
 		HttpServletRequest httpServletRequest =
 			objectRequestHelper.getRequest();
@@ -241,7 +213,6 @@ public class ObjectDefinitionsFieldsDisplayContext
 	}
 
 	private final DepotEntryLocalService _depotEntryLocalService;
-	private final ListTypeDefinitionService _listTypeDefinitionService;
 	private final ObjectFieldBusinessTypeRegistry
 		_objectFieldBusinessTypeRegistry;
 
