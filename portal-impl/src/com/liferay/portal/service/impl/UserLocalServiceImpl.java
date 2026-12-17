@@ -1678,8 +1678,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		}
 
 		if (user == null) {
-			user = userPersistence.fetchByPrimaryKey(
-				GetterUtil.getLong(userName));
+			user = userPersistence.fetchByC_U(
+				companyId, GetterUtil.getLong(userName));
 		}
 
 		if ((user == null) || !isUserAllowedToAuthenticate(user)) {
