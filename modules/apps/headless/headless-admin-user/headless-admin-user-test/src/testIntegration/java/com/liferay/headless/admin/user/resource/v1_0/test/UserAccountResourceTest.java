@@ -2164,12 +2164,12 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 		JSONObject[] jsonObjects = new JSONObject[1];
 
 		httpTestUtilCustomizer.apply(
-			() -> jsonObjects[0] = HTTPTestUtil.invokeToJSONObject(
-				JSONUtil.put(
-					"query", graphQLField.toString()
-				).toString(),
-				"graphql", Http.Method.POST)
-		);
+			() ->
+				jsonObjects[0] = HTTPTestUtil.invokeToJSONObject(
+					JSONUtil.put(
+						"query", graphQLField.toString()
+					).toString(),
+					"graphql", Http.Method.POST));
 
 		return jsonObjects[0];
 	}
@@ -3523,9 +3523,7 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 		}
 	}
 
-	private void _testPostUserAccountWithGraphQL()
-		throws Exception {
-
+	private void _testPostUserAccountWithGraphQL() throws Exception {
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
 
@@ -3606,7 +3604,8 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 									"alternateName",
 									userAccount.getAlternateName()
 								).put(
-									"emailAddress", userAccount.getEmailAddress()
+									"emailAddress",
+									userAccount.getEmailAddress()
 								).put(
 									"familyName", userAccount.getFamilyName()
 								).put(
