@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.template.react.renderer.ComponentDescriptor;
 import com.liferay.portal.template.react.renderer.ReactRenderer;
 import com.liferay.product.navigation.control.menu.BaseProductNavigationControlMenuEntry;
@@ -153,7 +152,7 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 	private JSONObject _getDraftLayoutJSONObject(
 		boolean disabled, Layout draftLayout,
 		HttpServletRequest httpServletRequest, String label,
-		int launchSetStatus, ThemeDisplay themeDisplay) {
+		ThemeDisplay themeDisplay) {
 
 		boolean active = draftLayout.getPlid() == themeDisplay.getPlid();
 
@@ -175,8 +174,6 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 			"label", label
 		).put(
 			"launchSetId", draftLayout.getLaunchSetId()
-		).put(
-			"launchSetStatus", launchSetStatus
 		);
 	}
 
@@ -200,8 +197,7 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 			JSONUtil.put(
 				_getDraftLayoutJSONObject(
 					false, draftLayout, httpServletRequest,
-					_language.get(httpServletRequest, "main"),
-					WorkflowConstants.STATUS_ANY, themeDisplay)),
+					_language.get(httpServletRequest, "main"), themeDisplay)),
 			_getLaunchSetDraftLayoutsJSONArray(
 				layout.getClassPK(), httpServletRequest, themeDisplay));
 	}
@@ -267,8 +263,6 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 						disabled, draftLayout, httpServletRequest,
 						disabled ? restrictedLaunchSetLabel :
 							launchSetDetails.getName(),
-						disabled ? WorkflowConstants.STATUS_ANY :
-							launchSetDetails.getStatus(),
 						themeDisplay);
 				});
 
