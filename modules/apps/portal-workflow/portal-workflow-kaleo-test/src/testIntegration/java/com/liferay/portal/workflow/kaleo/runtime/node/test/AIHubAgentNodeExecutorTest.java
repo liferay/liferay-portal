@@ -137,8 +137,7 @@ public class AIHubAgentNodeExecutorTest {
 
 		try (AutoCloseable autoCloseable1 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_nodeExecutor, "_aiHubClient",
-					_getAIHubClient(argsList));
+					_nodeExecutor, "_aiHubClient", _getAIHubClient(argsList));
 			AutoCloseable autoCloseable2 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					_nodeExecutor, "_noticeableExecutorService",
