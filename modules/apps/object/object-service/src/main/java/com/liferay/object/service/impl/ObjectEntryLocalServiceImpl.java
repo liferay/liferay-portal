@@ -6500,10 +6500,12 @@ public class ObjectEntryLocalServiceImpl
 			return new Expression<?>[0];
 		}
 
-		List<Expression<?>> selectExpressions = new ArrayList<>(
-			dynamicObjectDefinitionLocalizationTable.getObjectFieldColumns());
+		List<Column<DynamicObjectDefinitionLocalizationTable, ?>>
+			objectFieldColumns =
+				dynamicObjectDefinitionLocalizationTable.
+					getObjectFieldColumns();
 
-		return selectExpressions.toArray(new Expression<?>[0]);
+		return objectFieldColumns.toArray(new Expression<?>[0]);
 	}
 
 	private Expression<?>[] _getSelectExpressions(
@@ -9341,12 +9343,10 @@ public class ObjectEntryLocalServiceImpl
 				listTypeEntryKey);
 		}
 		catch (NoSuchListTypeEntryException noSuchListTypeEntryException) {
-			if (Validator.isNotNull(listTypeEntryKey)) {
-				_handle(
-					new ObjectEntryValuesException.ListTypeEntry(
-						objectField.getName()),
-					validationErrors);
-			}
+			_handle(
+				new ObjectEntryValuesException.ListTypeEntry(
+					objectField.getName()),
+				validationErrors);
 
 			if (_log.isDebugEnabled()) {
 				_log.debug(noSuchListTypeEntryException);
@@ -9415,30 +9415,24 @@ public class ObjectEntryLocalServiceImpl
 			return;
 		}
 
-		boolean invalidObjectStateTransition = true;
-
 		for (ObjectState nextObjectState :
 				_objectStateLocalService.getNextObjectStates(
 					sourceObjectState.getObjectStateId())) {
 
-			if (nextObjectState.getListTypeEntryId() !=
+			if (nextObjectState.getListTypeEntryId() ==
 					targetObjectState.getListTypeEntryId()) {
 
-				continue;
+				return;
 			}
-
-			invalidObjectStateTransition = false;
 		}
 
-		if (invalidObjectStateTransition) {
-			Locale locale = _getLocale(userId);
+		Locale locale = _getLocale(userId);
 
-			_handle(
-				new ObjectEntryValuesException.InvalidObjectStateTransition(
-					originalListTypeEntry.getName(locale), sourceObjectState,
-					listTypeEntry.getName(locale), targetObjectState),
-				validationErrors);
-		}
+		_handle(
+			new ObjectEntryValuesException.InvalidObjectStateTransition(
+				originalListTypeEntry.getName(locale), sourceObjectState,
+				listTypeEntry.getName(locale), targetObjectState),
+			validationErrors);
 	}
 
 	private void _validateOneToOneObjectRelationship(
@@ -9670,14 +9664,6 @@ public class ObjectEntryLocalServiceImpl
 		}
 	}
 
-	private void _validateTextMaxLength280(
-			ObjectField objectField, List<ValidationError> validationErrors,
-			String value)
-		throws PortalException {
-
-		_validateTextMaxLength(280, value, objectField, validationErrors);
-	}
-
 	private void _validateUniqueValues(
 			long groupId, ObjectDefinition objectDefinition, Long objectEntryId,
 			ObjectField objectField, long userId,
@@ -9793,8 +9779,9 @@ public class ObjectEntryLocalServiceImpl
 		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_ENCRYPTED)) {
 
-			_validateTextMaxLength280(
-				objectField, validationErrors, GetterUtil.getString(value));
+			_validateTextMaxLength(
+				280, GetterUtil.getString(value), objectField,
+				validationErrors);
 		}
 		else if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT)) {
