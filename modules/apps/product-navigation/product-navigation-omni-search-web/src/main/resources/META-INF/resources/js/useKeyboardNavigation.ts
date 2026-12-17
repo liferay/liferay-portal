@@ -32,13 +32,31 @@ export default function useKeyboardNavigation(
 	useEventListener(
 		'keydown',
 		(event) => {
-			const {ctrlKey, key, metaKey} = event as KeyboardEvent;
+			const {ctrlKey, key, metaKey, target} = event as KeyboardEvent;
 
-			if ((ctrlKey || metaKey) && key.toLowerCase() === 'k') {
-				event.preventDefault();
-
-				onOpen();
+			if (!((ctrlKey || metaKey) && key.toLowerCase() === 'k')) {
+				return;
 			}
+
+			// Always swallow the key so the browser does not act on it
+			// (Chrome and Firefox focus the address bar on Ctrl+K). The
+			// editor's own Ctrl+K handler still fires because propagation
+			// is not stopped.
+
+			event.preventDefault();
+
+			if (
+				target instanceof HTMLElement &&
+				(target instanceof HTMLInputElement ||
+					target instanceof HTMLTextAreaElement ||
+					target.closest(
+						'[contenteditable]:not([contenteditable="false"])'
+					))
+			) {
+				return;
+			}
+
+			onOpen();
 		},
 		true,
 		document
