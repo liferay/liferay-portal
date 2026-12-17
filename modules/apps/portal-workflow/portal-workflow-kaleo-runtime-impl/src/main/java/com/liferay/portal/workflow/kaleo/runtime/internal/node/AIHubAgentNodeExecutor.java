@@ -173,9 +173,9 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 
 		JSONObject responseBodyJSONObject =
 			_aiHubClient.postAIHubAgentInstanceAsUser(
-				kaleoInstanceToken.getCompanyId(), contextJSONObject,
 				kaleoNodeSettingValues.get(
 					"agentDefinitionExternalReferenceCode"),
+				kaleoInstanceToken.getCompanyId(), contextJSONObject,
 				_getPortalURL(executionContext),
 				GetterUtil.getInteger(
 					kaleoNodeSettingValues.get("timeout"), 120000),

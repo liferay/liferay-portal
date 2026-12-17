@@ -97,7 +97,7 @@ public class AIHubAgentNodeExecutorTest {
 	private void _setUpAIHubClient() throws Exception {
 		Mockito.when(
 			_aiHubClient.postAIHubAgentInstanceAsUser(
-				Mockito.anyLong(), Mockito.any(), Mockito.any(), Mockito.any(),
+				Mockito.any(), Mockito.anyLong(), Mockito.any(), Mockito.any(),
 				Mockito.anyInt(), Mockito.anyLong())
 		).thenReturn(
 			_jsonFactory.createJSONObject()
@@ -186,7 +186,7 @@ public class AIHubAgentNodeExecutorTest {
 		Mockito.verify(
 			_aiHubClient
 		).postAIHubAgentInstanceAsUser(
-			Mockito.eq(companyId), Mockito.any(), Mockito.any(),
+			Mockito.any(), Mockito.eq(companyId), Mockito.any(),
 			Mockito.eq(expectedPortalURL), Mockito.eq(120000),
 			Mockito.eq(userId)
 		);
