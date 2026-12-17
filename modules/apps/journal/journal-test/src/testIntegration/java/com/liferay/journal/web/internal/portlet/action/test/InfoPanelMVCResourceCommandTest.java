@@ -189,6 +189,7 @@ public class InfoPanelMVCResourceCommandTest {
 
 		themeDisplay.setLifecycleRender(true);
 		themeDisplay.setRequest(mockHttpServletRequest);
+		themeDisplay.setTimeZone(user.getTimeZone());
 		themeDisplay.setUser(user);
 
 		mockHttpServletRequest.setAttribute(
