@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-String refererPortletName = ParamUtil.getString(request, "refererPortletName");
+String refererPortletName = HtmlUtil.escapeAttribute(ParamUtil.getString(request, "refererPortletName"));
 %>
 
 <clay:sheet-section>
