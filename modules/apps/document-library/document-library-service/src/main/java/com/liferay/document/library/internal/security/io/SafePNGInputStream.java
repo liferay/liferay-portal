@@ -29,6 +29,32 @@ public class SafePNGInputStream extends InputStream {
 
 	@Override
 	public int read() throws IOException {
+		if (_ioException != null) {
+			throw _ioException;
+		}
+
+		try {
+			return _read();
+		}
+		catch (IOException ioException) {
+			_ioException = ioException;
+
+			throw ioException;
+		}
+	}
+
+	private boolean _isFilteredChunk(int chunkType) {
+		if ((chunkType == _CHUNK_TYPE_ICCP) ||
+			(chunkType == _CHUNK_TYPE_ITXT) ||
+			(chunkType == _CHUNK_TYPE_ZTXT)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private int _read() throws IOException {
 		if (_bytes == null) {
 			_bytes = _readBytes(_PNG_SIGNATURE.length);
 
@@ -74,17 +100,6 @@ public class SafePNGInputStream extends InputStream {
 				_remainingChunkLength = chunkLength;
 			}
 		}
-	}
-
-	private boolean _isFilteredChunk(int chunkType) {
-		if ((chunkType == _CHUNK_TYPE_ICCP) ||
-			(chunkType == _CHUNK_TYPE_ITXT) ||
-			(chunkType == _CHUNK_TYPE_ZTXT)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private byte[] _readBytes(int length) throws IOException {
@@ -141,6 +156,7 @@ public class SafePNGInputStream extends InputStream {
 	private final BufferedInputStream _bufferedInputStream;
 	private byte[] _bytes;
 	private int _index;
+	private IOException _ioException;
 	private boolean _png;
 	private long _remainingChunkLength;
 
