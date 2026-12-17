@@ -6,9 +6,11 @@
 package com.liferay.dynamic.data.mapping.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.dynamic.data.mapping.constants.DDMActionKeys;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.security.permission.DDMPermissionSupport;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.service.persistence.DDMStructureUtil;
@@ -18,12 +20,19 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -35,6 +44,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -45,6 +55,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.TransactionalTestRule;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.After;
@@ -89,6 +100,50 @@ public class DDMStructureServiceTest extends BaseDDMServiceTestCase {
 		PermissionThreadLocal.setPermissionChecker(_originalPermissionChecker);
 
 		PrincipalThreadLocal.setName(_originalName);
+	}
+
+	@Test
+	public void testCopyStructure() throws Exception {
+		DDMStructure ddmStructure = addStructure(
+			_group, _classNameId, RandomTestUtil.randomString());
+
+		_ddmStructures.add(ddmStructure);
+
+		Role role = _roleLocalService.getRole(
+			ddmStructure.getCompanyId(), RoleConstants.GUEST);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			ddmStructure.getCompanyId(),
+			_ddmPermissionSupport.getStructureModelResourceName(
+				DDL_RECORD_SET_CLASS_NAME),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(ddmStructure.getStructureId()), role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		PrincipalException.MustHavePermission principalException =
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _ddmStructureService.copyStructure(
+					ddmStructure.getStructureId(), serviceContext));
+
+		Assert.assertArrayEquals(
+			new String[] {DDMActionKeys.ADD_STRUCTURE},
+			principalException.actionId);
+
+		principalException = Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _ddmStructureService.copyStructure(
+				ddmStructure.getStructureId(),
+				Collections.singletonMap(
+					LocaleUtil.getDefault(), RandomTestUtil.randomString()),
+				Collections.emptyMap(), serviceContext));
+
+		Assert.assertArrayEquals(
+			new String[] {DDMActionKeys.ADD_STRUCTURE},
+			principalException.actionId);
 	}
 
 	@Test
@@ -661,6 +716,9 @@ public class DDMStructureServiceTest extends BaseDDMServiceTestCase {
 	private long _classNameId;
 
 	@Inject
+	private DDMPermissionSupport _ddmPermissionSupport;
+
+	@Inject
 	private DDMStructureLocalService _ddmStructureLocalService;
 
 	@Inject
@@ -674,6 +732,12 @@ public class DDMStructureServiceTest extends BaseDDMServiceTestCase {
 
 	private String _originalName;
 	private PermissionChecker _originalPermissionChecker;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@DeleteAfterTestRun
 	private User _siteAdminUser;
