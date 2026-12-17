@@ -323,15 +323,19 @@ export function ActionContainer({
 							currentObjectDefinitionFields={
 								currentObjectDefinitionFields
 							}
+							description={Liferay.Language.get(
+								'map-each-input-to-an-entry-field-with-an-expression'
+							)}
 							errors={
 								errors.predefinedValues as {
 									[key: string]: string;
 								}
 							}
+							fieldLabel={Liferay.Language.get('agent-input')}
 							fixedInputs
 							objectFieldsMap={objectFieldsMap}
 							setValues={setValues}
-							title={Liferay.Language.get('inputs')}
+							title={Liferay.Language.get('agent-inputs')}
 							validateExpressionURL={validateExpressionURL}
 							values={values}
 						/>

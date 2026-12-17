@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {Text} from '@clayui/core';
 import {ClayCheckbox} from '@clayui/form';
 import ClayIcon from '@clayui/icon';
 import ClayLoadingIndicator from '@clayui/loading-indicator';
@@ -23,8 +24,10 @@ import './PredefinedValuesTable.scss';
 interface PredefinedValueTableProps {
 	creationLanguageId: Liferay.Language.Locale;
 	currentObjectDefinitionFields: ObjectField[];
+	description?: string;
 	disableRequiredChecked?: boolean;
 	errors: {[key: string]: string};
+	fieldLabel?: string;
 	fixedInputs?: boolean;
 	objectFieldsMap: Map<string, ObjectField>;
 	predefinedValues?: PredefinedValue[];
@@ -44,8 +47,10 @@ interface PredefinedValueTableItem {
 export default function PredefinedValuesTable({
 	creationLanguageId,
 	currentObjectDefinitionFields,
+	description,
 	disableRequiredChecked,
 	errors,
+	fieldLabel = Liferay.Language.get('field'),
 	fixedInputs,
 	objectFieldsMap,
 	setValues,
@@ -394,6 +399,17 @@ export default function PredefinedValuesTable({
 		<>
 			<Card
 				className="lfr-object-web__predefined-values-card"
+				customHeader={
+					description ? (
+						<div className="d-flex flex-column">
+							<h3 className="lfr-objects__card-title">{title}</h3>
+
+							<Text color="secondary" size={3}>
+								{description}
+							</Text>
+						</div>
+					) : undefined
+				}
 				title={title ?? Liferay.Language.get('predefined-values')}
 				viewMode="no-margin"
 			>
@@ -453,13 +469,7 @@ export default function PredefinedValuesTable({
 										fields: [
 											{
 												fieldName: 'label',
-												label: fixedInputs
-													? Liferay.Language.get(
-															'input'
-														)
-													: Liferay.Language.get(
-															'field'
-														),
+												label: fieldLabel,
 											},
 											...(fixedInputs
 												? []
