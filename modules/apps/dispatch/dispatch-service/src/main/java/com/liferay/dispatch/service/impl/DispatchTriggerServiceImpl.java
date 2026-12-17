@@ -13,10 +13,13 @@ import com.liferay.dispatch.service.base.DispatchTriggerServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 
 import java.util.List;
@@ -44,9 +47,17 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 			String name)
 		throws PortalException {
 
+		PermissionChecker permissionChecker = getPermissionChecker();
+
 		_portletResourcePermission.check(
-			getPermissionChecker(), GroupConstants.DEFAULT_LIVE_GROUP_ID,
+			permissionChecker, GroupConstants.DEFAULT_LIVE_GROUP_ID,
 			DispatchActionKeys.ADD_DISPATCH_TRIGGER);
+
+		User user = _userLocalService.getUser(userId);
+
+		if (user.getCompanyId() != permissionChecker.getCompanyId()) {
+			throw new PrincipalException();
+		}
 
 		return dispatchTriggerLocalService.addDispatchTrigger(
 			externalReferenceCode, userId, dispatchTaskExecutorType,
@@ -154,5 +165,8 @@ public class DispatchTriggerServiceImpl extends DispatchTriggerServiceBaseImpl {
 		target = "(resource.name=" + DispatchConstants.RESOURCE_NAME + ")"
 	)
 	private PortletResourcePermission _portletResourcePermission;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
