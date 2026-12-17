@@ -12,6 +12,7 @@ import com.liferay.batch.planner.constants.BatchPlannerPortletKeys;
 import com.liferay.batch.planner.internal.notifications.BatchPlannerNotificationSender;
 import com.liferay.batch.planner.model.BatchPlannerPlan;
 import com.liferay.batch.planner.service.BatchPlannerPlanLocalService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -38,6 +39,10 @@ public class BatchEngineImportTaskModelListener
 	@Override
 	public void onAfterRemove(BatchEngineImportTask batchEngineImportTask)
 		throws ModelListenerException {
+
+		if (_fetchBatchPlannerPlan(batchEngineImportTask) == null) {
+			return;
+		}
 
 		try {
 			_batchPlannerPlanLocalService.deactivateBatchPlannerPlan(
@@ -78,6 +83,44 @@ public class BatchEngineImportTaskModelListener
 	protected void activate() {
 		_batchPlannerNotificationSender.setUserNotificationEventLocalService(
 			_userNotificationEventLocalService);
+	}
+
+	private BatchPlannerPlan _fetchBatchPlannerPlan(
+		BatchEngineImportTask batchEngineImportTask) {
+
+		BatchPlannerPlan batchPlannerPlan =
+			_batchPlannerPlanLocalService.fetchBatchPlannerPlan(
+				GetterUtil.getLong(
+					batchEngineImportTask.getExternalReferenceCode()));
+
+		if (batchPlannerPlan == null) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"No batch planner plan was found for ID " +
+						batchEngineImportTask.getExternalReferenceCode());
+			}
+
+			return null;
+		}
+
+		if ((batchEngineImportTask.getCompanyId() !=
+				batchPlannerPlan.getCompanyId()) ||
+			(batchEngineImportTask.getUserId() !=
+				batchPlannerPlan.getUserId())) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Batch planner plan ",
+						batchPlannerPlan.getBatchPlannerPlanId(),
+						" does not match batch engine import task ",
+						batchEngineImportTask.getBatchEngineImportTaskId()));
+			}
+
+			return null;
+		}
+
+		return batchPlannerPlan;
 	}
 
 	private String _getFileName(String externalURL) {
@@ -129,18 +172,10 @@ public class BatchEngineImportTaskModelListener
 	private BatchPlannerPlan _updateStatus(
 		BatchEngineImportTask batchEngineImportTask) {
 
-		BatchPlannerPlan batchPlannerPlan =
-			_batchPlannerPlanLocalService.fetchBatchPlannerPlan(
-				GetterUtil.getLong(
-					batchEngineImportTask.getExternalReferenceCode()));
+		BatchPlannerPlan batchPlannerPlan = _fetchBatchPlannerPlan(
+			batchEngineImportTask);
 
 		if (batchPlannerPlan == null) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"No batch planner plan found for ID " +
-						batchEngineImportTask.getExternalReferenceCode());
-			}
-
 			return null;
 		}
 
