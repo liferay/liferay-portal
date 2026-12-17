@@ -51,6 +51,16 @@ describe('DraftLayoutSelector', () => {
 		).toHaveTextContent('Main');
 	});
 
+	it('renders a tooltip on the trigger', () => {
+		render(<DraftLayoutSelector draftLayouts={[MAIN_DRAFT]} />);
+
+		expect(
+			screen.getByTitle(
+				'select-whether-to-edit-the-main-draft-or-one-from-a-launch'
+			)
+		).toBe(screen.getByLabelText('select-draft'));
+	});
+
 	it('does not render a divider when there is a single draft', async () => {
 		render(<DraftLayoutSelector draftLayouts={[MAIN_DRAFT]} />);
 

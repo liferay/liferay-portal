@@ -59,6 +59,9 @@ export default function DraftLayoutSelector({draftLayouts}: Props) {
 					className="draft-layout-selector form-control-select text-left text-truncate"
 					displayType="secondary"
 					size="sm"
+					title={Liferay.Language.get(
+						'select-whether-to-edit-the-main-draft-or-one-from-a-launch'
+					)}
 				>
 					<DraftIcon launchSetId={current.launchSetId} />
 
