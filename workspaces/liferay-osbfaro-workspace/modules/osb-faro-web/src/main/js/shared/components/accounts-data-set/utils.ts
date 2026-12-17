@@ -79,6 +79,11 @@ const DATA_CATEGORY_RENDERERS: {[dataCategory: string]: string} = {
 	number: 'numberRenderer',
 };
 
+const G2_INTENT_VIEW_FIXED_FIELD_NAMES = new Set([
+	'accountName',
+	'lifecycleStage',
+]);
+
 const buildViewField = (field: ICatalogField): IViewField => ({
 	contentRenderer:
 		DATA_CATEGORY_RENDERERS[(field.dataCategory ?? '').toLowerCase()] ??
@@ -120,16 +125,44 @@ export const buildViews = (fieldCatalog?: ICatalogField[]) => {
 		return [defaultView];
 	}
 
-	return [
+	const allAttributesViewFields = [
+		...ALL_ATTRIBUTES_VIEW_FIELDS,
+		...catalogFields,
+	];
+
+	const views = [
 		defaultView,
 		{
 			contentRenderer: 'table',
 			label: Liferay.Language.get('all-attributes'),
 			name: 'allAttributes',
 			schema: {
-				fields: [...ALL_ATTRIBUTES_VIEW_FIELDS, ...catalogFields],
+				fields: allAttributesViewFields,
 			},
 			thumbnail: 'table',
 		},
 	];
+
+	const g2ViewFields = catalogFields.filter(({fieldName}) =>
+		fieldName.startsWith('g2/')
+	);
+
+	if (g2ViewFields.length) {
+		views.push({
+			contentRenderer: 'table',
+			label: Liferay.Language.get('g2-intent'),
+			name: 'g2Intent',
+			schema: {
+				fields: [
+					...allAttributesViewFields.filter(({fieldName}) =>
+						G2_INTENT_VIEW_FIXED_FIELD_NAMES.has(fieldName)
+					),
+					...g2ViewFields,
+				],
+			},
+			thumbnail: 'table',
+		});
+	}
+
+	return views;
 };
