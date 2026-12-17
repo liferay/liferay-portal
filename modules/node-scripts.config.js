@@ -10,7 +10,7 @@
  */
 
 module.exports = {
-	hash: '991e8f2b16fa71487e4ded81ab4abc5160c80775b555a14f22ab946805ddccc7',
+	hash: '352e2a8c0d6bb57561c2d12bba2639518c9f63e47a7151144ffe43964f3cb6c0',
 	imports: {
 		'@liferay/accessibility-menu-web': [],
 		'@liferay/accessibility-settings-state-web': [],
@@ -227,7 +227,6 @@ module.exports = {
 		'@liferay/layout-content-web': [],
 		'@liferay/layout-js-components-web': [],
 		'@liferay/layout-locked-layouts-web': [],
-		'@liferay/layout-markdown-web': [],
 		'@liferay/layout-page-template-admin-web': [],
 		'@liferay/layout-page-template-item-selector-web': [],
 		'@liferay/layout-type-controller-embedded': [],
@@ -440,6 +439,7 @@ module.exports = {
 		'knowledge-base-web': [],
 		'layout-admin-web': [],
 		'layout-dynamic-data-mapping-form-field-type': [],
+		'layout-markdown-web': [],
 		'layout-reports-web': [],
 		'layout-seo-web': [],
 		'layout-set-prototype-web': [],

@@ -11,7 +11,7 @@
 		"react": "18.2.0"
 	},
 	"main": "js/index.ts",
-	"name": "@liferay/layout-markdown-web",
+	"name": "layout-markdown-web",
 	"scripts": {
 		"build": "node-scripts build",
 		"checkFormat": "node-scripts format --check",

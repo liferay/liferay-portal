@@ -167,7 +167,6 @@ export default [
 	'@liferay/layout-content-web',
 	'@liferay/layout-js-components-web',
 	'@liferay/layout-locked-layouts-web',
-	'@liferay/layout-markdown-web',
 	'@liferay/layout-page-template-admin-web',
 	'@liferay/layout-page-template-item-selector-web',
 	'@liferay/layout-type-controller-embedded',
