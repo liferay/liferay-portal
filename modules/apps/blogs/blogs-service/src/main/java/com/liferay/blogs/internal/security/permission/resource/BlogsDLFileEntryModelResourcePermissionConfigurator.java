@@ -6,6 +6,8 @@
 package com.liferay.blogs.internal.security.permission.resource;
 
 import com.liferay.blogs.constants.BlogsConstants;
+import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -56,14 +58,44 @@ public class BlogsDLFileEntryModelResourcePermissionConfigurator
 					return null;
 				}
 
-				return _portletResourcePermission.contains(
-					permissionChecker, dlFileEntry.getGroupId(),
-					ActionKeys.ADD_ENTRY);
+				if (!_portletResourcePermission.contains(
+						permissionChecker, dlFileEntry.getGroupId(),
+						ActionKeys.ADD_ENTRY)) {
+
+					return false;
+				}
+
+				if (permissionChecker.hasOwnerPermission(
+						dlFileEntry.getCompanyId(), DLFileEntry.class.getName(),
+						dlFileEntry.getFileEntryId(), dlFileEntry.getUserId(),
+						actionId)) {
+
+					return true;
+				}
+
+				BlogsEntry blogsEntry = _blogsEntryLocalService.fetchBlogsEntry(
+					dlFileEntry.getClassPK());
+
+				if (blogsEntry != null) {
+					return _blogsEntryModelResourcePermission.contains(
+						permissionChecker, blogsEntry, actionId);
+				}
+
+				return permissionChecker.hasPermission(
+					dlFileEntry.getGroupId(), BlogsEntry.class.getName(),
+					BlogsEntry.class.getName(), actionId);
 			});
 	}
 
 	private static final Set<String> _delegableActionIds = SetUtil.fromArray(
 		ActionKeys.DELETE, ActionKeys.UPDATE);
+
+	@Reference
+	private BlogsEntryLocalService _blogsEntryLocalService;
+
+	@Reference(target = "(model.class.name=com.liferay.blogs.model.BlogsEntry)")
+	private ModelResourcePermission<BlogsEntry>
+		_blogsEntryModelResourcePermission;
 
 	@Reference(target = "(resource.name=" + BlogsConstants.RESOURCE_NAME + ")")
 	private PortletResourcePermission _portletResourcePermission;
