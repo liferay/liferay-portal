@@ -63,6 +63,8 @@ components:
                     ResetPermissionObjectBulkSelectionAction: "#/components/schemas/ResetPermissionObjectBulkSelectionAction"
                     RestoreObjectBulkSelectionAction: "#/components/schemas/RestoreObjectBulkSelectionAction"
                     StatusObjectBulkSelectionAction: "#/components/schemas/StatusObjectBulkSelectionAction"
+                    SubscribeObjectBulkSelectionAction: "#/components/schemas/SubscribeObjectBulkSelectionAction"
+                    UnsubscribeObjectBulkSelectionAction: "#/components/schemas/UnsubscribeObjectBulkSelectionAction"
                     UpdateExpirationDateObjectBulkSelectionAction: "#/components/schemas/UpdateExpirationDateObjectBulkSelectionAction"
                     UpdateObjectValuesBulkSelectionAction: "#/components/schemas/UpdateObjectValuesBulkSelectionAction"
                     UpdateReviewDateObjectBulkSelectionAction: "#/components/schemas/UpdateReviewDateObjectBulkSelectionAction"
@@ -96,6 +98,8 @@ components:
                         -   RestoreObjectBulkSelectionAction
                         -   StatusObjectBulkSelectionAction
                         -   EditObjectCategoriesBulkSelectionAction
+                        -   SubscribeObjectBulkSelectionAction
+                        -   UnsubscribeObjectBulkSelectionAction
                         -   UpdateExpirationDateObjectBulkSelectionAction
                         -   UpdateObjectValuesBulkSelectionAction
                         -   UpdateReviewDateObjectBulkSelectionAction
@@ -319,6 +323,9 @@ components:
                 -   properties:
                         status:
                             type: string
+        SubscribeObjectBulkSelectionAction:
+            allOf:
+                -   $ref: "#/components/schemas/BulkAction"
         TaxonomyCategory:
             properties:
                 taxonomyCategoryId:
@@ -356,6 +363,9 @@ components:
                 taxonomyVocabularyId:
                     format: int64
                     type: integer
+        UnsubscribeObjectBulkSelectionAction:
+            allOf:
+                -   $ref: "#/components/schemas/BulkAction"
         UpdateExpirationDateObjectBulkSelectionAction:
             allOf:
                 -   $ref: "#/components/schemas/BulkAction"
