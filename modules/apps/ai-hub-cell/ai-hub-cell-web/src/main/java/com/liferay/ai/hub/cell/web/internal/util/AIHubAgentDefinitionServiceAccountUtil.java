@@ -14,10 +14,10 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 public class AIHubAgentDefinitionServiceAccountUtil {
 
 	public static String getExternalReferenceCode(
-		String agentDefinitionExternalReferenceCode) {
+		String aiHubAgentDefinitionExternalReferenceCode) {
 
 		return "AI_HUB_AGENT_DEFINITION_" +
-			agentDefinitionExternalReferenceCode;
+			aiHubAgentDefinitionExternalReferenceCode;
 	}
 
 	public static boolean isEnabled(AIHubClient aiHubClient, long companyId) {

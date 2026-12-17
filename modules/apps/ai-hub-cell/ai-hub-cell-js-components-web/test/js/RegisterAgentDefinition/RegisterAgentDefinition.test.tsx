@@ -101,7 +101,7 @@ describe('RegisterAgentDefinition', () => {
 		expect(url).toBe(REGISTER_AI_HUB_AGENT_DEFINITION_URL);
 		expect(
 			(init?.body as FormData).get(
-				`${PORTLET_NAMESPACE}agentDefinitionExternalReferenceCode`
+				`${PORTLET_NAMESPACE}aiHubAgentDefinitionExternalReferenceCode`
 			)
 		).toBe('ERC_2');
 	});

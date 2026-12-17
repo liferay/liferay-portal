@@ -32,8 +32,8 @@ export default function RegisterAgentDefinition({
 	submitButtonId,
 }: RegisterAgentDefinitionProps) {
 	const [
-		agentDefinitionExternalReferenceCode,
-		setAgentDefinitionExternalReferenceCode,
+		aiHubAgentDefinitionExternalReferenceCode,
+		setAIHubAgentDefinitionExternalReferenceCode,
 	] = useState(agentDefinitions?.[0]?.externalReferenceCode ?? '');
 	const [errorMessage, setErrorMessage] = useState<string | null>(
 		agentDefinitions === null
@@ -66,7 +66,7 @@ export default function RegisterAgentDefinition({
 
 		try {
 			await registerAgentDefinition(
-				agentDefinitionExternalReferenceCode,
+				aiHubAgentDefinitionExternalReferenceCode,
 				portletNamespace,
 				registerAIHubAgentDefinitionURL
 			);
@@ -83,7 +83,7 @@ export default function RegisterAgentDefinition({
 		}
 	}
 
-	const id = `${portletNamespace}agentDefinitionExternalReferenceCode`;
+	const id = `${portletNamespace}aiHubAgentDefinitionExternalReferenceCode`;
 
 	return (
 		<ClayForm className="p-3" onSubmit={handleSubmit}>
@@ -105,7 +105,7 @@ export default function RegisterAgentDefinition({
 						disabled={submitting}
 						id={id}
 						onChange={(event) =>
-							setAgentDefinitionExternalReferenceCode(
+							setAIHubAgentDefinitionExternalReferenceCode(
 								event.target.value
 							)
 						}
@@ -114,7 +114,7 @@ export default function RegisterAgentDefinition({
 							value: agentDefinition.externalReferenceCode,
 						}))}
 						required
-						value={agentDefinitionExternalReferenceCode}
+						value={aiHubAgentDefinitionExternalReferenceCode}
 					/>
 				</FieldBase>
 			) : (

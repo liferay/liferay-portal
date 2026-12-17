@@ -61,7 +61,8 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 			User user = _addUser(
 				actionRequest,
 				ParamUtil.getString(
-					actionRequest, "agentDefinitionExternalReferenceCode"));
+					actionRequest,
+					"aiHubAgentDefinitionExternalReferenceCode"));
 
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
@@ -99,7 +100,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 
 	private User _addUser(
 			ActionRequest actionRequest,
-			String agentDefinitionExternalReferenceCode)
+			String aiHubAgentDefinitionExternalReferenceCode)
 		throws Exception {
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
@@ -115,15 +116,9 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 				"AI Hub agent definition registration is not available");
 		}
 
-		JSONObject agentDefinitionJSONObject =
-			_aiHubClient.getAIHubAgentDefinitionJSONObject(
-				themeDisplay.getCompanyId(),
-				agentDefinitionExternalReferenceCode,
-				themeDisplay.getLanguageId());
-
 		String externalReferenceCode =
 			AIHubAgentDefinitionServiceAccountUtil.getExternalReferenceCode(
-				agentDefinitionExternalReferenceCode);
+				aiHubAgentDefinitionExternalReferenceCode);
 
 		User user = _userLocalService.fetchUserByExternalReferenceCode(
 			externalReferenceCode, themeDisplay.getCompanyId());
@@ -134,20 +129,27 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 					" already exists");
 		}
 
-		String friendlyURL = FriendlyURLNormalizerUtil.normalize(
-			agentDefinitionExternalReferenceCode);
-
-		String screenName = "ai-hub-agent-definition-" + friendlyURL;
+		JSONObject aiHubAgentDefinitionJSONObject =
+			_aiHubClient.getAIHubAgentDefinitionJSONObject(
+				themeDisplay.getCompanyId(),
+				aiHubAgentDefinitionExternalReferenceCode,
+				themeDisplay.getLanguageId());
 
 		Company company = themeDisplay.getCompany();
+
+		String friendlyURL = FriendlyURLNormalizerUtil.normalize(
+			aiHubAgentDefinitionExternalReferenceCode);
+
+		String screenName = "ai-hub-agent-definition-" + friendlyURL;
 
 		user = _userLocalService.addUser(
 			themeDisplay.getUserId(), company.getCompanyId(), true, null, null,
 			false, screenName, screenName + StringPool.AT + company.getMx(),
-			company.getLocale(), agentDefinitionJSONObject.getString("title"),
-			StringPool.BLANK, "Service Account", 0, 0, true, Calendar.JANUARY,
-			1, 1970, StringPool.BLANK, UserConstants.TYPE_SERVICE_ACCOUNT, null,
-			null, null, null, false, new ServiceContext());
+			company.getLocale(),
+			aiHubAgentDefinitionJSONObject.getString("title"), StringPool.BLANK,
+			"Service Account", 0, 0, true, Calendar.JANUARY, 1, 1970,
+			StringPool.BLANK, UserConstants.TYPE_SERVICE_ACCOUNT, null, null,
+			null, null, false, new ServiceContext());
 
 		user.setExternalReferenceCode(externalReferenceCode);
 		user.setEmailAddressVerified(true);

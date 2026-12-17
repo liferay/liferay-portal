@@ -85,12 +85,13 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 	public void testProcessAction() throws Exception {
 		_mvcActionCommand.processAction(
 			_getMockLiferayPortletActionRequest(
-				_agentDefinitionExternalReferenceCode,
+				_aiHubAgentDefinitionExternalReferenceCode,
 				TestPropsValues.getUser()),
 			new MockLiferayPortletActionResponse());
 
 		User user = _userLocalService.fetchUserByExternalReferenceCode(
-			"AI_HUB_AGENT_DEFINITION_" + _agentDefinitionExternalReferenceCode,
+			"AI_HUB_AGENT_DEFINITION_" +
+				_aiHubAgentDefinitionExternalReferenceCode,
 			TestPropsValues.getCompanyId());
 
 		Assert.assertTrue(user.isEmailAddressVerified());
@@ -103,7 +104,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 
 		_mvcActionCommand.processAction(
 			_getMockLiferayPortletActionRequest(
-				_agentDefinitionExternalReferenceCode,
+				_aiHubAgentDefinitionExternalReferenceCode,
 				TestPropsValues.getUser()),
 			mockLiferayPortletActionResponse);
 
@@ -111,7 +112,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			user,
 			_userLocalService.fetchUserByExternalReferenceCode(
 				"AI_HUB_AGENT_DEFINITION_" +
-					_agentDefinitionExternalReferenceCode,
+					_aiHubAgentDefinitionExternalReferenceCode,
 				TestPropsValues.getCompanyId()));
 
 		MockHttpServletResponse mockHttpServletResponse =
@@ -129,19 +130,19 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 					"RegisterAIHubAgentDefinitionMVCActionCommand",
 				LoggerTestUtil.ERROR)) {
 
-			String agentDefinitionExternalReferenceCode =
+			String aiHubAgentDefinitionExternalReferenceCode =
 				RandomTestUtil.randomString();
 
 			_mvcActionCommand.processAction(
 				_getMockLiferayPortletActionRequest(
-					agentDefinitionExternalReferenceCode,
+					aiHubAgentDefinitionExternalReferenceCode,
 					TestPropsValues.getUser()),
 				new MockLiferayPortletActionResponse());
 
 			Assert.assertNull(
 				_userLocalService.fetchUserByExternalReferenceCode(
 					"AI_HUB_AGENT_DEFINITION_" +
-						agentDefinitionExternalReferenceCode,
+						aiHubAgentDefinitionExternalReferenceCode,
 					TestPropsValues.getCompanyId()));
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
@@ -149,21 +150,22 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
-				agentDefinitionExternalReferenceCode, logEntry.getMessage());
+				aiHubAgentDefinitionExternalReferenceCode,
+				logEntry.getMessage());
 
-			_agentDefinitionExternalReferenceCode =
+			_aiHubAgentDefinitionExternalReferenceCode =
 				RandomTestUtil.randomString();
 
 			_mvcActionCommand.processAction(
 				_getMockLiferayPortletActionRequest(
-					_agentDefinitionExternalReferenceCode,
+					_aiHubAgentDefinitionExternalReferenceCode,
 					UserTestUtil.addUser()),
 				new MockLiferayPortletActionResponse());
 
 			Assert.assertNull(
 				_userLocalService.fetchUserByExternalReferenceCode(
 					"AI_HUB_AGENT_DEFINITION_" +
-						_agentDefinitionExternalReferenceCode,
+						_aiHubAgentDefinitionExternalReferenceCode,
 					TestPropsValues.getCompanyId()));
 
 			logEntry = logEntries.get(1);
@@ -182,7 +184,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 
 				_mvcActionCommand.processAction(
 					_getMockLiferayPortletActionRequest(
-						_agentDefinitionExternalReferenceCode,
+						_aiHubAgentDefinitionExternalReferenceCode,
 						TestPropsValues.getUser()),
 					new MockLiferayPortletActionResponse());
 			}
@@ -190,7 +192,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			Assert.assertNull(
 				_userLocalService.fetchUserByExternalReferenceCode(
 					"AI_HUB_AGENT_DEFINITION_" +
-						_agentDefinitionExternalReferenceCode,
+						_aiHubAgentDefinitionExternalReferenceCode,
 					TestPropsValues.getCompanyId()));
 
 			logEntry = logEntries.get(2);
@@ -216,11 +218,11 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 						method.getName(),
 						"getAIHubAgentDefinitionJSONObject") &&
 					Objects.equals(
-						args[1], _agentDefinitionExternalReferenceCode)) {
+						args[1], _aiHubAgentDefinitionExternalReferenceCode)) {
 
 					return JSONUtil.put(
 						"externalReferenceCode",
-						_agentDefinitionExternalReferenceCode
+						_aiHubAgentDefinitionExternalReferenceCode
 					).put(
 						"title", _TITLE
 					);
@@ -231,7 +233,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			String agentDefinitionExternalReferenceCode, User user)
+			String aiHubAgentDefinitionExternalReferenceCode, User user)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -260,8 +262,8 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		mockLiferayPortletActionRequest.setParameter(
-			"agentDefinitionExternalReferenceCode",
-			agentDefinitionExternalReferenceCode);
+			"aiHubAgentDefinitionExternalReferenceCode",
+			aiHubAgentDefinitionExternalReferenceCode);
 		mockLiferayPortletActionRequest.setPortletSession(
 			new MockPortletSession());
 
@@ -270,7 +272,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 
 	private static final String _TITLE = RandomTestUtil.randomString();
 
-	private String _agentDefinitionExternalReferenceCode =
+	private String _aiHubAgentDefinitionExternalReferenceCode =
 		RandomTestUtil.randomString();
 	private AutoCloseable _autoCloseable;
 

@@ -8,15 +8,15 @@ import {fetch} from 'frontend-js-web';
 export class RegisterAgentDefinitionError extends Error {}
 
 export async function registerAgentDefinition(
-	agentDefinitionExternalReferenceCode: string,
+	aiHubAgentDefinitionExternalReferenceCode: string,
 	portletNamespace: string,
 	registerAIHubAgentDefinitionURL: string
 ): Promise<void> {
 	const formData = new FormData();
 
 	formData.append(
-		`${portletNamespace}agentDefinitionExternalReferenceCode`,
-		agentDefinitionExternalReferenceCode
+		`${portletNamespace}aiHubAgentDefinitionExternalReferenceCode`,
+		aiHubAgentDefinitionExternalReferenceCode
 	);
 
 	const response = await fetch(registerAIHubAgentDefinitionURL, {
