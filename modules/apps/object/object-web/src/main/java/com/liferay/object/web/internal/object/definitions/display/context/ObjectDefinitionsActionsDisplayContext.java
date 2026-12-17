@@ -138,14 +138,6 @@ public class ObjectDefinitionsActionsDisplayContext
 				ObjectFieldConstants.BUSINESS_TYPE_AGGREGATION));
 	}
 
-	public ObjectActionExecutor getObjectActionExecutor() {
-		ObjectAction objectAction = getObjectAction();
-
-		return _objectActionExecutorRegistry.getObjectActionExecutor(
-			objectAction.getCompanyId(),
-			objectAction.getObjectActionExecutorKey());
-	}
-
 	public JSONArray getObjectActionExecutorsJSONArray() {
 		JSONArray objectActionExecutorsJSONArray =
 			_jsonFactory.createJSONArray();
