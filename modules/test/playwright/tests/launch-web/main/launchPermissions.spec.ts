@@ -5,7 +5,7 @@
 
 import {expect, mergeTests} from '@playwright/test';
 
-import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
+import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {launchPagesTest} from '../../../fixtures/launchPagesTest';
 import {loginTest} from '../../../fixtures/loginTest';
@@ -14,28 +14,18 @@ import getRandomString from '../../../utils/getRandomString';
 import {performUserSwitchViaApi} from '../../../utils/performLogin';
 
 const test = mergeTests(
-	apiHelpersTest,
+	dataApiHelpersTest,
 	featureFlagsTest({
 		'LPD-72278': {enabled: true},
 	}),
 	launchPagesTest,
 	loginTest()
-).extend<{launchSetIds: number[]}>({
-	launchSetIds: async ({apiHelpers}, use) => {
-		const launchSetIds: number[] = [];
-
-		await use(launchSetIds);
-
-		for (const launchSetId of launchSetIds) {
-			await apiHelpers.launch.deleteLaunchSet(launchSetId);
-		}
-	},
-});
+);
 
 test(
 	'Hides the New Launch button without permission to add launches',
 	{tag: ['@LPD-122282']},
-	async ({apiHelpers, launchSetIds, launchesPage, page}) => {
+	async ({apiHelpers, launchesPage, page}) => {
 
 		// Add a launch
 
@@ -43,7 +33,11 @@ test(
 
 		const launchSet = await apiHelpers.launch.createLaunchSet(launchName);
 
-		launchSetIds.push(launchSet.id);
+		apiHelpers.data.push({
+			applicationName: 'launch-sets',
+			id: launchSet.id,
+			type: 'objectEntry',
+		});
 
 		// Check as an administrator
 
