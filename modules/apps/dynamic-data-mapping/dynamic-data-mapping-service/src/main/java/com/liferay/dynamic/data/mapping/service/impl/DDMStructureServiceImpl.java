@@ -138,7 +138,7 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 			getPermissionChecker(), sourceStructure, ActionKeys.VIEW);
 
 		_ddmPermissionSupport.checkAddStructurePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceStructure.getGroupId(),
 			sourceStructure.getClassNameId());
 
 		return ddmStructureLocalService.copyStructure(
@@ -158,7 +158,7 @@ public class DDMStructureServiceImpl extends DDMStructureServiceBaseImpl {
 			getPermissionChecker(), sourceStructure, ActionKeys.VIEW);
 
 		_ddmPermissionSupport.checkAddStructurePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceStructure.getGroupId(),
 			sourceStructure.getClassNameId());
 
 		return ddmStructureLocalService.copyStructure(
