@@ -288,6 +288,24 @@ public class ConfigurationFilterStringUtilTest {
 			).build());
 
 		filterString = ConfigurationFilterStringUtil.getGroupScopedFilterString(
+			companyId, groupId, null);
+
+		_test(
+			false, filterString,
+			HashMapBuilder.<String, Serializable>put(
+				"companyId", companyId
+			).put(
+				"siteExternalReferenceCode", "any"
+			).build());
+		_test(
+			true, filterString,
+			HashMapBuilder.<String, Serializable>put(
+				"companyId", companyId
+			).put(
+				"groupId", groupId
+			).build());
+
+		filterString = ConfigurationFilterStringUtil.getGroupScopedFilterString(
 			companyId, groupId, "(*)\\");
 
 		_test(
