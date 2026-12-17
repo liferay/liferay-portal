@@ -5,13 +5,10 @@
 
 package com.liferay.portal.license.util;
 
-import com.liferay.portal.kernel.license.LicenseInfo;
+import com.liferay.portal.kernel.license.AppEntitlement;
+import com.liferay.portal.kernel.license.PortalEntitlement;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManager;
-
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
 
 /**
  * @author Amos Fong
@@ -19,28 +16,18 @@ import java.util.Map;
 public class DefaultLicenseManagerImpl implements LicenseManager {
 
 	@Override
-	public Date getAppExpirationDate(App app) {
+	public AppEntitlement getAppEntitlement(App app) {
 		return null;
 	}
 
 	@Override
-	public LicenseInfo getLicenseInfo(String productId) {
+	public AppEntitlement getAppEntitlement(String productId) {
 		return null;
 	}
 
 	@Override
-	public List<Map<String, String>> getLicenseProperties() {
+	public PortalEntitlement getPortalEntitlement() {
 		return null;
-	}
-
-	@Override
-	public Map<String, String> getLicenseProperties(String productId) {
-		return null;
-	}
-
-	@Override
-	public int getLicenseState(String productId) {
-		throw new UnsupportedOperationException();
 	}
 
 	@Override

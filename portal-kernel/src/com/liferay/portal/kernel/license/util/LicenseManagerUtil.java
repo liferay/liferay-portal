@@ -5,11 +5,8 @@
 
 package com.liferay.portal.kernel.license.util;
 
-import com.liferay.portal.kernel.license.LicenseInfo;
-
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import com.liferay.portal.kernel.license.AppEntitlement;
+import com.liferay.portal.kernel.license.PortalEntitlement;
 
 /**
  * @author Amos Fong
@@ -22,28 +19,20 @@ public class LicenseManagerUtil {
 		}
 	}
 
-	public static Date getAppExpirationDate(App app) {
-		return _licenseManager.getAppExpirationDate(app);
+	public static AppEntitlement getAppEntitlement(App app) {
+		return _licenseManager.getAppEntitlement(app);
 	}
 
-	public static LicenseInfo getLicenseInfo(String productId) {
-		return _licenseManager.getLicenseInfo(productId);
+	public static AppEntitlement getAppEntitlement(String productId) {
+		return _licenseManager.getAppEntitlement(productId);
 	}
 
 	public static LicenseManager getLicenseManager() {
 		return _licenseManager;
 	}
 
-	public static List<Map<String, String>> getLicenseProperties() {
-		return _licenseManager.getLicenseProperties();
-	}
-
-	public static Map<String, String> getLicenseProperties(String productId) {
-		return _licenseManager.getLicenseProperties(productId);
-	}
-
-	public static int getLicenseState(String productId) {
-		return _licenseManager.getLicenseState(productId);
+	public static PortalEntitlement getPortalEntitlement() {
+		return _licenseManager.getPortalEntitlement();
 	}
 
 	public static boolean isAppEnabled(App app) {

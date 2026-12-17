@@ -5,15 +5,15 @@
 
 package com.liferay.portal.kernel.license.util;
 
-import com.liferay.portal.kernel.license.LicenseInfo;
+import com.liferay.portal.kernel.license.AppEntitlement;
+import com.liferay.portal.kernel.license.PortalEntitlement;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Amos Fong
  */
+@ProviderType
 public interface LicenseManager {
 
 	public static final int STATE_ABSENT = 1;
@@ -30,15 +30,11 @@ public interface LicenseManager {
 
 	public static final int STATE_PENDING = 7;
 
-	public Date getAppExpirationDate(App app);
+	public AppEntitlement getAppEntitlement(App app);
 
-	public LicenseInfo getLicenseInfo(String productId);
+	public AppEntitlement getAppEntitlement(String productId);
 
-	public List<Map<String, String>> getLicenseProperties();
-
-	public Map<String, String> getLicenseProperties(String productId);
-
-	public int getLicenseState(String productId);
+	public PortalEntitlement getPortalEntitlement();
 
 	public boolean isAppEnabled(App app);
 
