@@ -41,7 +41,7 @@ public class KBTemplateUserNameComparator
 
 		if (value == 0) {
 			String title1 = kbTemplate1.getTitle();
-			String title2 = kbTemplate1.getTitle();
+			String title2 = kbTemplate2.getTitle();
 
 			value = title1.compareToIgnoreCase(title2);
 		}
