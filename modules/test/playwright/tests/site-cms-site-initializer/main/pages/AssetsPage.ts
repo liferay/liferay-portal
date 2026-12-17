@@ -312,7 +312,7 @@ export class AssetsPage {
 	}
 
 	async selectAllItems(spanMultiplePages: boolean) {
-		await this.page.getByTitle('Select Items').click();
+		await this.page.getByTitle('Select All Items on the Page').click();
 
 		if (spanMultiplePages) {
 			const selectAllLink = this.page.getByRole('button', {

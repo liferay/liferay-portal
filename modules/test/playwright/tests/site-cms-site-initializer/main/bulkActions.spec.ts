@@ -2005,7 +2005,7 @@ test(
 		await assetsPage.gotoFiles();
 		await assetsPage.changeVisualizationMode('Table');
 
-		await page.getByTitle('Select Items').click();
+		await page.getByTitle('Select All Items on the Page').click();
 
 		const selectAllLink = page.getByRole('button', {
 			exact: true,
@@ -2067,7 +2067,7 @@ test(
 		await assetsPage.gotoFiles();
 		await assetsPage.changeVisualizationMode('Table');
 
-		await page.getByTitle('Select Items').click();
+		await page.getByTitle('Select All Items on the Page').click();
 
 		const selectAllLink = page.getByRole('button', {
 			exact: true,

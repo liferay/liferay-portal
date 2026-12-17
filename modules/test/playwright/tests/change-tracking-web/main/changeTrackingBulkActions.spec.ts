@@ -64,7 +64,7 @@ test('LPD-26363 Can delete ctEntries in bulk', async ({
 
 	await clickAndExpectToBeVisible({
 		autoClick: true,
-		target: page.getByTitle('Select Items'),
+		target: page.getByTitle('Select All Items on the Page'),
 		trigger: changeTrackingPage.frontendDataSetEntries.getByText(
 			file.title
 		),
@@ -126,7 +126,7 @@ test('LPD-46060 Can move ctEntries in bulk', async ({
 
 	await clickAndExpectToBeVisible({
 		autoClick: true,
-		target: page.getByTitle('Select Items'),
+		target: page.getByTitle('Select All Items on the Page'),
 		trigger: changeTrackingPage.frontendDataSetEntries.getByText(
 			file.title
 		),
@@ -241,7 +241,7 @@ test.describe('Bulk actions in publications with incomplete status tests', () =>
 
 		await clickAndExpectToBeVisible({
 			autoClick: true,
-			target: page.getByTitle('Select Items'),
+			target: page.getByTitle('Select All Items on the Page'),
 			trigger:
 				changeTrackingPage.frontendDataSetEntries.getByText(
 					journalTitle

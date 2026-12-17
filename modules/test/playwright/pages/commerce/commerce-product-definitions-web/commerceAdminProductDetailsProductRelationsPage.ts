@@ -74,7 +74,7 @@ export class CommerceAdminProductDetailsProductRelationsPage extends CommerceDND
 			exact: true,
 			name: 'Product Relations',
 		});
-		this.selectItemsInput = page.locator('input[title="Select Items"]');
+		this.selectItemsInput = page.getByTitle('Select All Items on the Page');
 		this.addIncompatibleInBundleProduct = page.getByRole('menuitem', {
 			exact: true,
 			name: 'Add Incompatible in Bundle Product',

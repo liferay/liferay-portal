@@ -188,7 +188,7 @@ export class DataSetPage {
 	async selectAll() {
 		await clickAndExpectToBeVisible({
 			target: this.page.getByText('All Selected'),
-			trigger: this.page.getByTitle('Select Items'),
+			trigger: this.page.getByTitle('Select All Items on the Page'),
 		});
 	}
 }
