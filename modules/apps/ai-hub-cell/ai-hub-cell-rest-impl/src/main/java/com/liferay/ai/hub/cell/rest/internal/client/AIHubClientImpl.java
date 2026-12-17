@@ -102,10 +102,6 @@ public class AIHubClientImpl implements AIHubClient {
 			throw new PortalException("The AI Hub Cell is not configured");
 		}
 
-		AIHubCellConfiguration aiHubCellConfiguration =
-			_configurationProvider.getCompanyConfiguration(
-				AIHubCellConfiguration.class, companyId);
-
 		OAuth2Application oAuth2Application =
 			_oAuth2ApplicationLocalService.
 				getOAuth2ApplicationByExternalReferenceCode(
@@ -115,6 +111,10 @@ public class AIHubClientImpl implements AIHubClient {
 			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
 				aiHubAgentDefinitionExternalReferenceCode, companyId,
 				_userLocalService);
+
+		AIHubCellConfiguration aiHubCellConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				AIHubCellConfiguration.class, companyId);
 
 		JSONObject accessTokenJSONObject = AIHubCellAccessTokenWebCacheItem.get(
 			aiHubCellConfiguration, companyId);

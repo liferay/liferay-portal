@@ -352,12 +352,12 @@ public class AIHubClientImplTest {
 
 			User user = Mockito.mock(User.class);
 
-			long agentUserId = RandomTestUtil.randomLong();
+			long userId = RandomTestUtil.randomLong();
 
 			Mockito.when(
 				user.getUserId()
 			).thenReturn(
-				agentUserId
+				userId
 			);
 
 			aiHubAgentDefinitionServiceAccountUtilMockedStatic.when(
@@ -385,7 +385,7 @@ public class AIHubClientImplTest {
 				() -> AIHubCellUserTokenWebCacheItem.get(
 					Collections.singletonList(homePageURL), _localOAuthClient,
 					oAuth2Application, _oAuth2AuthorizationLocalService,
-					agentUserId)
+					userId)
 			).thenReturn(
 				agentUserToken
 			);
@@ -397,9 +397,9 @@ public class AIHubClientImplTest {
 					contextJSONObject, timeout));
 
 			_assertOptions(
-				clientCredentialsAccessToken,
-				aiHubAgentDefinitionExternalReferenceCode, contextJSONObject,
-				_SERVICE_URL, timeout, agentUserToken, optionsList.get(0));
+				aiHubAgentDefinitionExternalReferenceCode,
+				clientCredentialsAccessToken, contextJSONObject, _SERVICE_URL,
+				timeout, agentUserToken, optionsList.get(0));
 
 			Assert.assertEquals(optionsList.toString(), 1, optionsList.size());
 		}
@@ -454,7 +454,7 @@ public class AIHubClientImplTest {
 				contextJSONObject, portalURL, timeout, userId));
 
 		_assertOptions(
-			accessToken, aiHubAgentDefinitionExternalReferenceCode,
+			aiHubAgentDefinitionExternalReferenceCode, accessToken,
 			contextJSONObject, serviceURL, timeout, userToken,
 			optionsList.get(0));
 
@@ -462,10 +462,10 @@ public class AIHubClientImplTest {
 	}
 
 	private void _assertOptions(
-			String expectedAccessToken,
 			String expectedAIHubAgentDefinitionExternalReferenceCode,
-			JSONObject expectedContextJSONObject, String expectedServiceURL,
-			int expectedTimeout, String expectedUserToken, Http.Options options)
+			String expectedAccessToken, JSONObject expectedContextJSONObject,
+			String expectedServiceURL, int expectedTimeout,
+			String expectedUserToken, Http.Options options)
 		throws Exception {
 
 		Assert.assertEquals(
