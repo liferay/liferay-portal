@@ -1,8 +1,8 @@
 # Delete After Test Run
 
-Flags an integration test that deletes a fixture model by hand at the end of an `@After` method when the field could carry `@DeleteAfterTestRun` instead. `LiferayIntegrationTestRule` processes that annotation after every `@After` method has run, so the annotation does the same delete and the teardown code and its service reference can go. A delete stays explicit when moving it would change the order in which the models are deleted.
+Flags an integration test that deletes a fixture model by hand at the end of an `@After` method when the field could carry `@DeleteAfterTestRun` instead. `LiferayIntegrationTestRule` processes that annotation after every `@After` method has run, so the annotation does the same delete, and the teardown code and its service reference can go. A delete stays explicit when moving it would change the order in which the models are deleted.
 
-The scan reads only `.java` files under `/src/testIntegration/` or `/test/integration/`, and skips a file that holds `@generated`. It reads an `@After` method declared `public void <name>()`, with an optional `throws` clause, and these private instance fields of the class, which may be `final` and may carry annotations: a field of type `X`, `List<X>`, `Collection<X>`, `Set<X>`, or `X[]` holds the model `X`.
+The scan reads only `.java` files under `src/testIntegration` or `test/integration` and skips a file that holds `@generated`. It reads an `@After` method declared `public void <name>()`, with an optional `throws` clause, and these private instance fields of the class, which may be `final` and may carry annotations: a field of type `X`, `Collection<X>`, `List<X>`, `Set<X>`, or `X[]` holds the model `X`.
 
 A statement of the method is a convertible delete of a field `_f` with model `X` when it is one of the shapes below, where `<service>` is a `_<name>LocalService` field, a `<Name>LocalServiceUtil` class, or `GroupTestUtil`, and `X` is both the model of the field and the name after `delete`. A `Company` delete is never convertible.
 
@@ -16,7 +16,7 @@ The movable set is the longest run of convertible deletes at the end of the meth
 - The method does not end up empty while it has `@Override`.
 - When the class has an `extends` clause, the first statement of the method is `super.<name>();`.
 
-The validation judges the branch, not the repository. It reports a method only when the branch changes a line of it, or adds the file.
+The validation judges the branch, not the repository. It reports a method only when the branch changes a line of it or adds the file.
 
 ## Source Formatter Candidate
 
@@ -49,302 +49,6 @@ SCAN='
 		}
 	}
 
-	function before(a, b,    ra, rb) {
-		if (fmodel[a] == fmodel[b]) {
-			return a < b
-		}
-
-		ra = rank[fmodel[a]] + 0
-		rb = rank[fmodel[b]] + 0
-
-		if ((ra == 0) && (rb == 0)) {
-			return 0
-		}
-
-		return ra < rb
-	}
-
-	function getModel(type) {
-		if (type ~ /^(List|Collection|Set)<[A-Za-z0-9_]+>$/) {
-			sub(/^[A-Za-z]+</, "", type)
-			sub(/>$/, "", type)
-
-			return type
-		}
-
-		if (type ~ /^[A-Za-z0-9_]+\[\]$/) {
-			sub(/\[\]$/, "", type)
-
-			return type
-		}
-
-		if (type ~ /^[A-Za-z0-9_]+$/) {
-			return type
-		}
-
-		return ""
-	}
-
-	function getRow(position,    text) {
-		text = substr(all, 1, position)
-
-		return 1 + gsub(/\n/, "", text)
-	}
-
-	function parseAnnotations(text,    i, level, name, c) {
-		split("", annotations)
-
-		count = 0
-
-		gsub(/#/, " ", text)
-		sub(/^[[:space:]]+/, "", text)
-
-		while (substr(text, 1, 1) == "@") {
-			match(text, /^@[A-Za-z0-9_$.]+/)
-
-			name = substr(text, 2, RLENGTH - 1)
-
-			sub(/^.*\./, "", name)
-
-			annotations[++count] = name
-			text = substr(text, RLENGTH + 1)
-
-			sub(/^[[:space:]]+/, "", text)
-
-			if (substr(text, 1, 1) == "(") {
-				level = 0
-
-				for (i = 1; i <= length(text); i++) {
-					c = substr(text, i, 1)
-
-					if (c == "(") {
-						level++
-					}
-					else if ((c == ")") && (--level == 0)) {
-						break
-					}
-				}
-
-				text = substr(text, i + 1)
-
-				sub(/^[[:space:]]+/, "", text)
-			}
-		}
-
-		return text
-	}
-
-	function hasAnnotation(name,    i) {
-		for (i = 1; i <= count; i++) {
-			if (annotations[i] == name) {
-				return 1
-			}
-		}
-
-		return 0
-	}
-
-	function readCall(call,    rest) {
-		if (call !~ /^(_[A-Za-z0-9_]+LocalService|[A-Za-z0-9_]+LocalServiceUtil|GroupTestUtil)\.delete[A-Za-z0-9_]+\([A-Za-z_][A-Za-z0-9_]*(\.get[A-Za-z0-9_]+Id\(\))?\);$/) {
-			return 0
-		}
-
-		rest = call
-
-		sub(/^[A-Za-z0-9_]+\.delete/, "", rest)
-
-		callModel = rest
-
-		sub(/\(.*$/, "", callModel)
-
-		rest = substr(rest, length(callModel) + 2)
-
-		callArgument = rest
-
-		sub(/[^A-Za-z0-9_].*$/, "", callArgument)
-
-		callGetter = ""
-
-		if (rest ~ /\.get/) {
-			callGetter = rest
-
-			sub(/^[A-Za-z0-9_]+\.get/, "", callGetter)
-			sub(/Id\(\).*$/, "", callGetter)
-		}
-
-		return 1
-	}
-
-	function removeCommentsAndLiterals(line,    c, i, j, size, text) {
-		if (!block && !comment && (line !~ /["\/\047]/)) {
-			return line
-		}
-
-		size = length(line)
-		text = ""
-
-		for (i = 1; i <= size; i++) {
-			if (comment) {
-				j = index(substr(line, i), "*/")
-
-				if (j == 0) {
-					return text
-				}
-
-				comment = 0
-				i += j
-			}
-			else if (block) {
-				j = index(substr(line, i), "\"\"\"")
-
-				if (j == 0) {
-					return text
-				}
-
-				block = 0
-				i += j + 1
-				text = text " "
-			}
-			else if (substr(line, i, 2) == "//") {
-				return text "#"
-			}
-			else if (substr(line, i, 2) == "/*") {
-				comment = 1
-				i++
-				text = text "#"
-			}
-			else if (substr(line, i, 3) == "\"\"\"") {
-				block = 1
-				i += 2
-			}
-			else {
-				c = substr(line, i, 1)
-
-				if ((c == "\"") || (c == "\047")) {
-					for (j = i + 1; (j <= size) && (substr(line, j, 1) != c); j++) {
-						if (substr(line, j, 1) == "\\") {
-							j++
-						}
-					}
-
-					c = " "
-					i = j
-				}
-
-				text = text c
-			}
-		}
-
-		return text
-	}
-
-	function setField(name, model) {
-		if (!(name in findex) || (model == "Company") || (fmodel[findex[name]] != model) || fstatic[findex[name]]) {
-			return 0
-		}
-
-		matched = findex[name]
-
-		return 1
-	}
-
-	function readStatement(statement,    inner, name, type, variable) {
-		matched = 0
-
-		if (statement ~ /^if \(_[A-Za-z0-9_]+ != null\) \{ .* \}$/) {
-			name = statement
-
-			sub(/^if \(/, "", name)
-			sub(/ != null\).*$/, "", name)
-
-			inner = statement
-
-			sub(/^if \([^)]*\) \{ /, "", inner)
-			sub(/ \}$/, "", inner)
-
-			if (!readCall(inner) || (callArgument != name)) {
-				return 0
-			}
-
-			return setField(name, callModel)
-		}
-
-		if (statement ~ /^for \([A-Za-z0-9_]+ [A-Za-z_][A-Za-z0-9_]* : _[A-Za-z0-9_]+\) \{ .* \}$/) {
-			type = statement
-
-			sub(/^for \(/, "", type)
-			sub(/ .*$/, "", type)
-
-			variable = statement
-
-			sub(/^for \([A-Za-z0-9_]+ /, "", variable)
-			sub(/ .*$/, "", variable)
-
-			name = statement
-
-			sub(/^[^:]*: /, "", name)
-			sub(/\).*$/, "", name)
-
-			inner = statement
-
-			sub(/^for \([^)]*\) \{ /, "", inner)
-			sub(/ \}$/, "", inner)
-
-			if (!readCall(inner) || (callArgument != variable) || (callModel != type)) {
-				return 0
-			}
-
-			return setField(name, type)
-		}
-
-		if (!readCall(statement) || (callArgument !~ /^_/)) {
-			return 0
-		}
-
-		if ((callGetter != "") && (callGetter != callModel)) {
-			return 0
-		}
-
-		return setField(callArgument, callModel)
-	}
-
-	function splitStatements(body,    brace, c, i, paren, size, text) {
-		statementCount = 0
-
-		brace = 0
-		paren = 0
-		size = length(body)
-		text = ""
-
-		for (i = 1; i <= size; i++) {
-			c = substr(body, i, 1)
-			text = text c
-
-			if (c == "(") {
-				paren++
-			}
-			else if (c == ")") {
-				paren--
-			}
-			else if (c == "{") {
-				brace++
-			}
-			else if ((c == "}") || (c == ";")) {
-				if (c == "}") {
-					brace--
-				}
-
-				if ((paren == 0) && (brace == 0)) {
-					addStatement(text)
-
-					text = ""
-				}
-			}
-		}
-
-		addStatement(text)
-	}
-
 	function addStatement(text) {
 		gsub(/[[:space:]]+/, " ", text)
 		sub(/^ /, "", text)
@@ -360,7 +64,22 @@ SCAN='
 		}
 	}
 
-	function evaluate(k,    i, j, d, first, moved, names, run, text) {
+	function before(a, b,    ra, rb) {
+		if (fmodel[a] == fmodel[b]) {
+			return a < b
+		}
+
+		ra = rank[fmodel[a]] + 0
+		rb = rank[fmodel[b]] + 0
+
+		if ((ra == 0) && (rb == 0)) {
+			return 0
+		}
+
+		return ra < rb
+	}
+
+	function evaluate(k,    d, i, j, moved, names, run, text) {
 		splitStatements(mbody[k])
 
 		for (i = 1; i <= statementCount; i++) {
@@ -447,6 +166,117 @@ SCAN='
 		return substr(names, 3)
 	}
 
+	function getModel(type) {
+		if (type ~ /^(Collection|List|Set)<[A-Za-z0-9_]+>$/) {
+			sub(/^[A-Za-z]+</, "", type)
+			sub(/>$/, "", type)
+
+			return type
+		}
+
+		if (type ~ /^[A-Za-z0-9_]+\[\]$/) {
+			sub(/\[\]$/, "", type)
+
+			return type
+		}
+
+		if (type ~ /^[A-Za-z0-9_]+$/) {
+			return type
+		}
+
+		return ""
+	}
+
+	function getRow(position,    text) {
+		text = substr(all, 1, position)
+
+		return 1 + gsub(/\n/, "", text)
+	}
+
+	function hasAnnotation(name,    i) {
+		for (i = 1; i <= count; i++) {
+			if (annotations[i] == name) {
+				return 1
+			}
+		}
+
+		return 0
+	}
+
+	function parseAnnotations(text,    c, i, level, name) {
+		split("", annotations)
+
+		count = 0
+
+		gsub(/#/, " ", text)
+		sub(/^[[:space:]]+/, "", text)
+
+		while (substr(text, 1, 1) == "@") {
+			match(text, /^@[A-Za-z0-9_$.]+/)
+
+			name = substr(text, 2, RLENGTH - 1)
+
+			sub(/^.*\./, "", name)
+
+			annotations[++count] = name
+			text = substr(text, RLENGTH + 1)
+
+			sub(/^[[:space:]]+/, "", text)
+
+			if (substr(text, 1, 1) == "(") {
+				level = 0
+
+				for (i = 1; i <= length(text); i++) {
+					c = substr(text, i, 1)
+
+					if (c == "(") {
+						level++
+					}
+					else if ((c == ")") && (--level == 0)) {
+						break
+					}
+				}
+
+				text = substr(text, i + 1)
+
+				sub(/^[[:space:]]+/, "", text)
+			}
+		}
+
+		return text
+	}
+
+	function readCall(call,    rest) {
+		if (call !~ /^(_[A-Za-z0-9_]+LocalService|[A-Za-z0-9_]+LocalServiceUtil|GroupTestUtil)\.delete[A-Za-z0-9_]+\([A-Za-z_][A-Za-z0-9_]*(\.get[A-Za-z0-9_]+Id\(\))?\);$/) {
+			return 0
+		}
+
+		rest = call
+
+		sub(/^[A-Za-z0-9_]+\.delete/, "", rest)
+
+		callModel = rest
+
+		sub(/\(.*$/, "", callModel)
+
+		rest = substr(rest, length(callModel) + 2)
+
+		callArgument = rest
+
+		sub(/[^A-Za-z0-9_].*$/, "", callArgument)
+
+		callGetter = ""
+
+		if (rest ~ /\.get/) {
+			callGetter = rest
+
+			sub(/^[A-Za-z0-9_]+\.get/, "", callGetter)
+			sub(/Id\(\).*$/, "", callGetter)
+		}
+
+		return 1
+	}
+
 	function readMember(from, to, open, equals,    head, name, text, type) {
 		if (open && !equals) {
 			head = parseAnnotations(substr(all, from, open - from))
@@ -474,9 +304,9 @@ SCAN='
 
 			nmethods++
 
+			mbody[nmethods] = substr(all, open + 1, to - open - 1)
 			mname[nmethods] = name
 			mover[nmethods] = hasAnnotation("Override")
-			mbody[nmethods] = substr(all, open + 1, to - open - 1)
 
 			text = substr(all, from, to - from + 1)
 
@@ -513,7 +343,7 @@ SCAN='
 		fdat[nfields] = hasAnnotation("DeleteAfterTestRun")
 		fstatic[nfields] = 0
 
-		while (head ~ /^(final|static|volatile|transient) /) {
+		while (head ~ /^(final|static|transient|volatile) /) {
 			if (head ~ /^static /) {
 				fstatic[nfields] = 1
 			}
@@ -527,12 +357,182 @@ SCAN='
 		sub(/^.* /, "", name)
 		sub(/ [^ ]*$/, "", type)
 
-		fname[nfields] = name
 		fmodel[nfields] = (type == head) ? "" : getModel(type)
+		fname[nfields] = name
 
 		if (!(name in findex)) {
 			findex[name] = nfields
 		}
+	}
+
+	function readStatement(statement,    inner, name, type, variable) {
+		matched = 0
+
+		if (statement ~ /^if \(_[A-Za-z0-9_]+ != null\) \{ .* \}$/) {
+			name = statement
+
+			sub(/^if \(/, "", name)
+			sub(/ != null\).*$/, "", name)
+
+			inner = statement
+
+			sub(/^if \([^)]*\) \{ /, "", inner)
+			sub(/ \}$/, "", inner)
+
+			if (!readCall(inner) || (callArgument != name)) {
+				return 0
+			}
+
+			return setField(name, callModel)
+		}
+
+		if (statement ~ /^for \([A-Za-z0-9_]+ [A-Za-z_][A-Za-z0-9_]* : _[A-Za-z0-9_]+\) \{ .* \}$/) {
+			type = statement
+
+			sub(/^for \(/, "", type)
+			sub(/ .*$/, "", type)
+
+			variable = statement
+
+			sub(/^for \([A-Za-z0-9_]+ /, "", variable)
+			sub(/ .*$/, "", variable)
+
+			name = statement
+
+			sub(/^[^:]*: /, "", name)
+			sub(/\).*$/, "", name)
+
+			inner = statement
+
+			sub(/^for \([^)]*\) \{ /, "", inner)
+			sub(/ \}$/, "", inner)
+
+			if (!readCall(inner) || (callArgument != variable) || (callModel != type)) {
+				return 0
+			}
+
+			return setField(name, type)
+		}
+
+		if (!readCall(statement) || (callArgument !~ /^_/)) {
+			return 0
+		}
+
+		if ((callGetter != "") && (callGetter != callModel)) {
+			return 0
+		}
+
+		return setField(callArgument, callModel)
+	}
+
+	function removeCommentsAndLiterals(line,    c, i, j, size, text) {
+		if (!block && !comment && (line !~ /["\/\047]/)) {
+			return line
+		}
+
+		size = length(line)
+		text = ""
+
+		for (i = 1; i <= size; i++) {
+			if (comment) {
+				j = index(substr(line, i), "*/")
+
+				if (j == 0) {
+					return text
+				}
+
+				comment = 0
+				i += j
+			}
+			else if (block) {
+				j = index(substr(line, i), "\"\"\"")
+
+				if (j == 0) {
+					return text
+				}
+
+				block = 0
+				i += j + 1
+				text = text " "
+			}
+			else if (substr(line, i, 2) == "//") {
+				return text "#"
+			}
+			else if (substr(line, i, 2) == "/*") {
+				comment = 1
+				i++
+				text = text "#"
+			}
+			else if (substr(line, i, 3) == "\"\"\"") {
+				block = 1
+				i += 2
+			}
+			else {
+				c = substr(line, i, 1)
+
+				if ((c == "\"") || (c == "\047")) {
+					for (j = i + 1; (j <= size) && (substr(line, j, 1) != c); j++) {
+						if (substr(line, j, 1) == "\\") {
+							j++
+						}
+					}
+
+					c = " "
+					i = j
+				}
+
+				text = text c
+			}
+		}
+
+		return text
+	}
+
+	function setField(name, model) {
+		if (!(name in findex) || (model == "Company") || (fmodel[findex[name]] != model) || fstatic[findex[name]]) {
+			return 0
+		}
+
+		matched = findex[name]
+
+		return 1
+	}
+
+	function splitStatements(body,    brace, c, i, paren, size, text) {
+		statementCount = 0
+
+		brace = 0
+		paren = 0
+		size = length(body)
+		text = ""
+
+		for (i = 1; i <= size; i++) {
+			c = substr(body, i, 1)
+			text = text c
+
+			if (c == "(") {
+				paren++
+			}
+			else if (c == ")") {
+				paren--
+			}
+			else if (c == "{") {
+				brace++
+			}
+			else if ((c == "}") || (c == ";")) {
+				if (c == "}") {
+					brace--
+				}
+
+				if ((paren == 0) && (brace == 0)) {
+					addStatement(text)
+
+					text = ""
+				}
+			}
+		}
+
+		addStatement(text)
 	}
 
 	{
@@ -551,10 +551,10 @@ SCAN='
 		size = length(all)
 
 		brace = 0
-		paren = 0
-		from = 1
 		equals = 0
+		from = 1
 		open = 0
+		paren = 0
 
 		for (i = 1; i <= size; i++) {
 			c = substr(all, i, 1)
@@ -702,14 +702,14 @@ Run the command from `${REPO_ROOT}`, with the branch checked out and the working
 
 When `${FINDINGS}` is empty, the branch leaves no touched teardown that deletes a fixture model `@DeleteAfterTestRun` could delete, so the validation passes.
 
-Otherwise, a line without `candidate,` is a finding as printed. A line with it is a candidate, not a finding. Read the method it names and apply the rules at the top of this file by hand. The candidate is a finding when the trailing run of the method deletes, through the local service of the model, a private instance field that holds that model, and the order of the rules holds. A delete that is not of a held model, such as a configuration, a file, a service, or a `Company`, is not a finding.
+Otherwise, a line without `candidate,` is a finding as printed. A line with it is a candidate, not a finding. Read the method it names and apply the rules at the top of this file by hand. The candidate is a finding when the trailing run of the method deletes, through the local service of the model, a private instance field that holds that model, and the order that the rules require holds. A delete of anything other than a held model, such as a configuration, a file, a service, or a `Company`, is not a finding.
 
 When every line is a candidate and none is a finding, the validation passes.
 
 When any line is a finding, the validation fails. Report the message below to the developer with one row for each finding and return it as the failure note.
 
 ```markdown
-**A test deletes its fixtures by hand in `@After` that `@DeleteAfterTestRun` can delete.** Annotate each field with `@DeleteAfterTestRun` and remove its delete from the `@After` method. Remove the method too when nothing else is left in it and it has no `@Override`, and remove the service reference when nothing else uses it. The annotation deletes after every `@After` method has run, so a delete that must happen earlier, or that the order of models does not allow, stays in the method. For additional questions, use #t-core-infrastructure on Slack.
+**A test deletes by hand in `@After` the fixtures that `@DeleteAfterTestRun` can delete.** Annotate each field with `@DeleteAfterTestRun` and remove its delete from the `@After` method. Remove the method too when nothing else is left in it and it has no `@Override`, and remove the service reference when nothing else uses it. The annotation deletes after every `@After` method has run, so a delete that must happen earlier, or that the order of models does not allow, stays in the method. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Method | Fields |
 | --- | --- | --- | --- |
