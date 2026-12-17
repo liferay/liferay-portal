@@ -25,12 +25,14 @@ import com.liferay.portal.search.web.internal.upgrade.v1_0_0.UpgradePortletPrefe
 import com.liferay.portal.search.web.internal.upgrade.v2_0_0.SearchPortletUpgradeProcess;
 import com.liferay.portal.search.web.internal.upgrade.v2_1_0.CategoryFacetPortletUpgradeProcess;
 import com.liferay.portal.search.web.internal.upgrade.v2_1_2.DateFacetDDMTemplateUpgradeProcess;
+import com.liferay.portal.search.web.internal.upgrade.v2_1_3.SearchResultsPortletInstanceConfigurationUpgradeProcess;
 import com.liferay.portal.search.web.internal.user.facet.constants.UserFacetPortletKeys;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.portlet.display.template.upgrade.BaseUpgradePortletPreferences;
 
 import jakarta.portlet.PortletPreferences;
 
+import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -109,10 +111,18 @@ public class SearchWebUpgradeStepRegistrator implements UpgradeStepRegistrator {
 
 		registry.register(
 			"2.1.1", "2.1.2", new DateFacetDDMTemplateUpgradeProcess());
+
+		registry.register(
+			"2.1.2", "2.1.3",
+			new SearchResultsPortletInstanceConfigurationUpgradeProcess(
+				_configurationAdmin));
 	}
 
 	@Reference
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
+
+	@Reference
+	private ConfigurationAdmin _configurationAdmin;
 
 	@Reference
 	private ConfigurationUpgradeStepFactory _configurationUpgradeStepFactory;
