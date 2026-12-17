@@ -13,13 +13,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public abstract class InterwikiLinkNode extends LinkNode {
 
-	public InterwikiLinkNode() {
-	}
-
-	public InterwikiLinkNode(String title) {
-		_title = title;
-	}
-
 	@Override
 	public abstract void accept(ASTVisitor astVisitor);
 
