@@ -386,9 +386,7 @@ public class ObjectValidationRuleLocalServiceImpl
 
 		objectValidationRule.setObjectValidationRuleSettings(
 			_updateObjectValidationRuleSettings(
-				objectValidationRuleSettings,
-				_objectDefinitionPersistence.fetchByPrimaryKey(
-					objectValidationRule.getObjectDefinitionId()),
+				objectValidationRuleSettings, objectDefinition,
 				objectValidationRule));
 
 		return objectValidationRule;
