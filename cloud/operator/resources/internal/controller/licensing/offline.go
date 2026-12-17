@@ -255,7 +255,11 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) publishOffline
 	}
 
 	liferayEnvironment.Status.OfflineRequest = offlineRequest
-	liferayEnvironment.Status.OfflineRequestExpiresAt = &metav1.Time{Time: offlineRequestExpiresAt}
+	liferayEnvironment.Status.OfflineRequestExpiresAt = nil
+
+	if !offlineRequestExpiresAt.IsZero() {
+		liferayEnvironment.Status.OfflineRequestExpiresAt = &metav1.Time{Time: offlineRequestExpiresAt}
+	}
 
 	return nil
 }
