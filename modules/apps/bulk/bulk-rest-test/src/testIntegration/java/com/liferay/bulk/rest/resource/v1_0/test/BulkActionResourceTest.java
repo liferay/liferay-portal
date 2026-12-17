@@ -720,6 +720,16 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 			"FOLDER", null);
 
 		Assert.assertEquals(items.toString(), 1, items.size());
+
+		page = bulkActionResource.postBulkActionItemPreviewPage(
+			false, objectEntryFolder2.getName(),
+			StringBundler.concat(
+				"entryClassPK ne ", objectEntryFolder2.getObjectEntryFolderId(),
+				" and folderId eq ",
+				objectEntryFolder1.getObjectEntryFolderId()),
+			Pagination.of(1, 10), null, bulkAction);
+
+		Assert.assertEquals(0, page.getTotalCount());
 	}
 
 	private void _testPostBulkActionItemPreviewPageWithTrashedItems()
