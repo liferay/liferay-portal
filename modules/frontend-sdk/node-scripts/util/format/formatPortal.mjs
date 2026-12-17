@@ -19,6 +19,7 @@ import formatPackageJSONExplicitVersions from './formatters/formatPackageJSONExp
 import formatPackageJSONFiles from './formatters/formatPackageJSONFiles.mjs';
 import formatPackageJSONForbidAlloyUI from './formatters/formatPackageJSONForbidAlloyUI.mjs';
 import formatPackageJSONForbidNestedWorkspaces from './formatters/formatPackageJSONForbidNestedWorkspaces.mjs';
+import formatPackageJSONForbidOptionalDependencies from './formatters/formatPackageJSONForbidOptionalDependencies.mjs';
 import formatPackageJSONTypesLocation from './formatters/formatPackageJSONTypesLocation.mjs';
 import formatPackageJSONTypesPackages from './formatters/formatPackageJSONTypesPackages.mjs';
 import formatPackageJSONVersionAlignment from './formatters/formatPackageJSONVersionAlignment.mjs';
@@ -100,6 +101,12 @@ export default async function formatPortal(check, files) {
 		}
 
 		if (!(await formatPackageJSONForbidNestedWorkspaces(packageJSONs))) {
+			checksPassed = false;
+		}
+
+		if (
+			!(await formatPackageJSONForbidOptionalDependencies(packageJSONs))
+		) {
 			checksPassed = false;
 		}
 
