@@ -1181,4 +1181,4 @@ public class SocialRequestModelImpl
 	private SocialRequest _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1946852287
+// LIFERAY-SERVICE-BUILDER-HASH:-685101871

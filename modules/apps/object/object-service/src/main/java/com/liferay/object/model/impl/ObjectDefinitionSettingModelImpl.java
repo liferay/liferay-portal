@@ -1016,4 +1016,4 @@ public class ObjectDefinitionSettingModelImpl
 	private ObjectDefinitionSetting _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:327696336
+// LIFERAY-SERVICE-BUILDER-HASH:-893059576

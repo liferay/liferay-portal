@@ -1789,4 +1789,4 @@ public class AuditEventModelImpl
 	private AuditEvent _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1375027948
+// LIFERAY-SERVICE-BUILDER-HASH:-1217738680

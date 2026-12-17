@@ -761,4 +761,4 @@ public class RegionLocalizationModelImpl
 	private RegionLocalization _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1771593965
+// LIFERAY-SERVICE-BUILDER-HASH:277901777

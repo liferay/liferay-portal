@@ -1876,4 +1876,4 @@ public class LayoutPageTemplateEntryModelImpl
 	private LayoutPageTemplateEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1160934109
+// LIFERAY-SERVICE-BUILDER-HASH:52521199

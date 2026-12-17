@@ -1618,4 +1618,4 @@ public class FragmentCompositionModelImpl
 	private FragmentComposition _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-117422575
+// LIFERAY-SERVICE-BUILDER-HASH:2099683807

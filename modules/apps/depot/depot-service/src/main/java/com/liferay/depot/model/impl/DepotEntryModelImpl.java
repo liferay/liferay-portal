@@ -944,4 +944,4 @@ public class DepotEntryModelImpl
 	private DepotEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1164404695
+// LIFERAY-SERVICE-BUILDER-HASH:1251586391

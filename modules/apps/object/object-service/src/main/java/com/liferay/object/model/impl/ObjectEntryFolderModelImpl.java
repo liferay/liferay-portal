@@ -1439,4 +1439,4 @@ public class ObjectEntryFolderModelImpl
 	private ObjectEntryFolder _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1999930490
+// LIFERAY-SERVICE-BUILDER-HASH:1037829460

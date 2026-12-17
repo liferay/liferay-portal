@@ -1022,4 +1022,4 @@ public class WorkflowInstanceLinkModelImpl
 	private WorkflowInstanceLink _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-608944747
+// LIFERAY-SERVICE-BUILDER-HASH:2122819805

@@ -1200,4 +1200,4 @@ public class SiteNavigationMenuModelImpl
 	private SiteNavigationMenu _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1280744394
+// LIFERAY-SERVICE-BUILDER-HASH:1951946846

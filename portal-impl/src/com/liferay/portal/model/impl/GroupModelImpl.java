@@ -1997,4 +1997,4 @@ public class GroupModelImpl extends BaseModelImpl<Group> implements GroupModel {
 	private Group _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1375888203
+// LIFERAY-SERVICE-BUILDER-HASH:-1595164079

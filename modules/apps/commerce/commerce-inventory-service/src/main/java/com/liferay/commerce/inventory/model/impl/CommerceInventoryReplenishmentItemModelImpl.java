@@ -1230,4 +1230,4 @@ public class CommerceInventoryReplenishmentItemModelImpl
 	private CommerceInventoryReplenishmentItem _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-835858124
+// LIFERAY-SERVICE-BUILDER-HASH:-1559461022

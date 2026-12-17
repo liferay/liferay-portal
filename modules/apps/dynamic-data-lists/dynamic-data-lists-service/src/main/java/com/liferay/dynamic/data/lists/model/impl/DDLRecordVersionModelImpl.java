@@ -1267,4 +1267,4 @@ public class DDLRecordVersionModelImpl
 	private DDLRecordVersion _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:68908611
+// LIFERAY-SERVICE-BUILDER-HASH:51218247

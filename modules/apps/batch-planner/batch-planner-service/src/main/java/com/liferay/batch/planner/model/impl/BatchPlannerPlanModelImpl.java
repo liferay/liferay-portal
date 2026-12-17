@@ -1241,4 +1241,4 @@ public class BatchPlannerPlanModelImpl
 	private BatchPlannerPlan _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1442583559
+// LIFERAY-SERVICE-BUILDER-HASH:-552258013

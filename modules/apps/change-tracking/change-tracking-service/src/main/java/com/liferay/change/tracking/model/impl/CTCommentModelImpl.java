@@ -807,4 +807,4 @@ public class CTCommentModelImpl
 	private CTComment _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1946081936
+// LIFERAY-SERVICE-BUILDER-HASH:1872808638

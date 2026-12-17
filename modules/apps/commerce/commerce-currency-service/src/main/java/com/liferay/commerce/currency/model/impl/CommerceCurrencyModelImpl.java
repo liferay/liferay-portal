@@ -1724,4 +1724,4 @@ public class CommerceCurrencyModelImpl
 	private CommerceCurrency _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-552281070
+// LIFERAY-SERVICE-BUILDER-HASH:2094859942

@@ -902,4 +902,4 @@ public class DDMFieldAttributeModelImpl
 	private DDMFieldAttribute _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1493715916
+// LIFERAY-SERVICE-BUILDER-HASH:1685141948

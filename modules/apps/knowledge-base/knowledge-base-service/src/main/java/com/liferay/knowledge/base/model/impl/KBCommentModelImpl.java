@@ -1178,4 +1178,4 @@ public class KBCommentModelImpl
 	private KBComment _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1934868448
+// LIFERAY-SERVICE-BUILDER-HASH:1515959078

@@ -872,4 +872,4 @@ public class SegmentsEntryRoleModelImpl
 	private SegmentsEntryRole _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:768638351
+// LIFERAY-SERVICE-BUILDER-HASH:-1413039635

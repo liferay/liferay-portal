@@ -1188,4 +1188,4 @@ public class ObjectViewModelImpl
 	private ObjectView _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1014648798
+// LIFERAY-SERVICE-BUILDER-HASH:-1365426562

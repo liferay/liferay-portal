@@ -1376,4 +1376,4 @@ public class CommerceShipmentModelImpl
 	private CommerceShipment _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:836503292
+// LIFERAY-SERVICE-BUILDER-HASH:1840689628

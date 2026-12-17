@@ -976,4 +976,4 @@ public class MBBanModelImpl extends BaseModelImpl<MBBan> implements MBBanModel {
 	private MBBan _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1162059240
+// LIFERAY-SERVICE-BUILDER-HASH:-1309826134

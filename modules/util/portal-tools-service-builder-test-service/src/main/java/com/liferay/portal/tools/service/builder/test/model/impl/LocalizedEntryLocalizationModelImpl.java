@@ -760,4 +760,4 @@ public class LocalizedEntryLocalizationModelImpl
 	private LocalizedEntryLocalization _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1653557321
+// LIFERAY-SERVICE-BUILDER-HASH:586328415

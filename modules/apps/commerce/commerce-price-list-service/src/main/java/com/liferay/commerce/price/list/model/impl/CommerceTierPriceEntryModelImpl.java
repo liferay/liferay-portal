@@ -1688,4 +1688,4 @@ public class CommerceTierPriceEntryModelImpl
 	private CommerceTierPriceEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1165163668
+// LIFERAY-SERVICE-BUILDER-HASH:-447109040

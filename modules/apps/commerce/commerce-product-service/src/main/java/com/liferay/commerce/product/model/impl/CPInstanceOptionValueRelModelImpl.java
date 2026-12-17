@@ -1097,4 +1097,4 @@ public class CPInstanceOptionValueRelModelImpl
 	private CPInstanceOptionValueRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:582690180
+// LIFERAY-SERVICE-BUILDER-HASH:727585880

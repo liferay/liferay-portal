@@ -1081,4 +1081,4 @@ public class CommerceWishListModelImpl
 	private CommerceWishList _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:394429348
+// LIFERAY-SERVICE-BUILDER-HASH:-1070553018

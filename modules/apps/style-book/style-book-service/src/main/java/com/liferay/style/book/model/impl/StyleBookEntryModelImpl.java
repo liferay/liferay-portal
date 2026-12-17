@@ -1462,4 +1462,4 @@ public class StyleBookEntryModelImpl
 	private StyleBookEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1168539878
+// LIFERAY-SERVICE-BUILDER-HASH:306971702

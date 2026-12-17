@@ -646,4 +646,4 @@ public class CTMessageModelImpl
 	private CTMessage _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:850549887
+// LIFERAY-SERVICE-BUILDER-HASH:835304017

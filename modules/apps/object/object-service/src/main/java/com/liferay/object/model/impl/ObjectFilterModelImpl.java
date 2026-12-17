@@ -987,4 +987,4 @@ public class ObjectFilterModelImpl
 	private ObjectFilter _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1007174365
+// LIFERAY-SERVICE-BUILDER-HASH:2039667471

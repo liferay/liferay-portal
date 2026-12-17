@@ -977,4 +977,4 @@ public class CommerceAddressRestrictionModelImpl
 	private CommerceAddressRestriction _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1837356177
+// LIFERAY-SERVICE-BUILDER-HASH:-1359445633

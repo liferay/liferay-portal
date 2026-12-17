@@ -1099,4 +1099,4 @@ public class SocialActivityCounterModelImpl
 	private SocialActivityCounter _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-126441414
+// LIFERAY-SERVICE-BUILDER-HASH:54639130

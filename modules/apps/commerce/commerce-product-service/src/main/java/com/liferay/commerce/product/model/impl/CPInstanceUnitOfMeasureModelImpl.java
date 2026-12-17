@@ -1539,4 +1539,4 @@ public class CPInstanceUnitOfMeasureModelImpl
 	private CPInstanceUnitOfMeasure _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2045458207
+// LIFERAY-SERVICE-BUILDER-HASH:1086673249

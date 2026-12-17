@@ -1646,4 +1646,4 @@ public class DDLRecordSetModelImpl
 	private DDLRecordSet _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:646126244
+// LIFERAY-SERVICE-BUILDER-HASH:1218971656

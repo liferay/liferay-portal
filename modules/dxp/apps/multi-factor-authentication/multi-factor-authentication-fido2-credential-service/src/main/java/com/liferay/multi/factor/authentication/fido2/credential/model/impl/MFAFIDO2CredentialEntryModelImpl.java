@@ -1001,4 +1001,4 @@ public class MFAFIDO2CredentialEntryModelImpl
 	private MFAFIDO2CredentialEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2144221685
+// LIFERAY-SERVICE-BUILDER-HASH:-437886675

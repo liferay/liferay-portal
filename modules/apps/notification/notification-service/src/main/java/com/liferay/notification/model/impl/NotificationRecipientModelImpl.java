@@ -950,4 +950,4 @@ public class NotificationRecipientModelImpl
 	private NotificationRecipient _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1528398265
+// LIFERAY-SERVICE-BUILDER-HASH:-1410892275

@@ -789,4 +789,4 @@ public class CTPreferencesModelImpl
 	private CTPreferences _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:685965428
+// LIFERAY-SERVICE-BUILDER-HASH:1209371134

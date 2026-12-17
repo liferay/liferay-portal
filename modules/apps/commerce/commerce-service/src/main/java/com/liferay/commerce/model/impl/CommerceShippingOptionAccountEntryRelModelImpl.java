@@ -1055,4 +1055,4 @@ public class CommerceShippingOptionAccountEntryRelModelImpl
 	private CommerceShippingOptionAccountEntryRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1804140187
+// LIFERAY-SERVICE-BUILDER-HASH:1836970157

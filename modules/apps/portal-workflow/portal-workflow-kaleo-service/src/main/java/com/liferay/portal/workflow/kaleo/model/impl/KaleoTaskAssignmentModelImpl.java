@@ -1318,4 +1318,4 @@ public class KaleoTaskAssignmentModelImpl
 	private KaleoTaskAssignment _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1198150930
+// LIFERAY-SERVICE-BUILDER-HASH:661901040

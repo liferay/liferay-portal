@@ -1724,4 +1724,4 @@ public class CommerceAddressModelImpl
 	private CommerceAddress _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2137141897
+// LIFERAY-SERVICE-BUILDER-HASH:-1734840977

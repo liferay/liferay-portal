@@ -1774,4 +1774,4 @@ public class CommerceOrderTypeModelImpl
 	private CommerceOrderType _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:99287951
+// LIFERAY-SERVICE-BUILDER-HASH:-1413183699

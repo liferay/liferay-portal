@@ -1151,4 +1151,4 @@ public class MBSuspiciousActivityModelImpl
 	private MBSuspiciousActivity _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2136889446
+// LIFERAY-SERVICE-BUILDER-HASH:-1592136914

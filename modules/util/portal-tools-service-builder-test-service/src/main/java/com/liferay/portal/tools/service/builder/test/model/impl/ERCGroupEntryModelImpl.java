@@ -734,4 +734,4 @@ public class ERCGroupEntryModelImpl
 	private ERCGroupEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1043507649
+// LIFERAY-SERVICE-BUILDER-HASH:1421398627

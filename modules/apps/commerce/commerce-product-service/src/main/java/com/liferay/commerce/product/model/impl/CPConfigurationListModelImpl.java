@@ -1566,4 +1566,4 @@ public class CPConfigurationListModelImpl
 	private CPConfigurationList _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:633942113
+// LIFERAY-SERVICE-BUILDER-HASH:198130407

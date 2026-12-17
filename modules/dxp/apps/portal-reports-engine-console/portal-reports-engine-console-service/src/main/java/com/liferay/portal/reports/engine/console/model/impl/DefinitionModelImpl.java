@@ -1350,4 +1350,4 @@ public class DefinitionModelImpl
 	private Definition _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-151255619
+// LIFERAY-SERVICE-BUILDER-HASH:-1638908489

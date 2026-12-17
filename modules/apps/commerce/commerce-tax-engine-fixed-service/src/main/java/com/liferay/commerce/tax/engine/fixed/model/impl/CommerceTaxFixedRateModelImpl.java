@@ -929,4 +929,4 @@ public class CommerceTaxFixedRateModelImpl
 	private CommerceTaxFixedRate _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-109740842
+// LIFERAY-SERVICE-BUILDER-HASH:-1481537400

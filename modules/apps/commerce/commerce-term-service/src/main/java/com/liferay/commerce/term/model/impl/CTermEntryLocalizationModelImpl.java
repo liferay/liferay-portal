@@ -773,4 +773,4 @@ public class CTermEntryLocalizationModelImpl
 	private CTermEntryLocalization _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1436513201
+// LIFERAY-SERVICE-BUILDER-HASH:1306077721

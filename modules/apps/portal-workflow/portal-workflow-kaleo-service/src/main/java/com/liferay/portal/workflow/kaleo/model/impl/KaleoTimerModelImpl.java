@@ -1219,4 +1219,4 @@ public class KaleoTimerModelImpl
 	private KaleoTimer _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1410407570
+// LIFERAY-SERVICE-BUILDER-HASH:-589263752

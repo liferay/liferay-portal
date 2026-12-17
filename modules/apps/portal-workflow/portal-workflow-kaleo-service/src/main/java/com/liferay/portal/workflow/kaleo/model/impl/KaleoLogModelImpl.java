@@ -1779,4 +1779,4 @@ public class KaleoLogModelImpl
 	private KaleoLog _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-722188907
+// LIFERAY-SERVICE-BUILDER-HASH:1198286751

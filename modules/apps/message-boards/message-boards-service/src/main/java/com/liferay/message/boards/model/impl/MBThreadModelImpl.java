@@ -1562,4 +1562,4 @@ public class MBThreadModelImpl
 	private MBThread _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:134494247
+// LIFERAY-SERVICE-BUILDER-HASH:-361132849

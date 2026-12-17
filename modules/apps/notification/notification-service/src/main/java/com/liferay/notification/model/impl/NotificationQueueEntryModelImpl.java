@@ -1215,4 +1215,4 @@ public class NotificationQueueEntryModelImpl
 	private NotificationQueueEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1759487333
+// LIFERAY-SERVICE-BUILDER-HASH:404498797

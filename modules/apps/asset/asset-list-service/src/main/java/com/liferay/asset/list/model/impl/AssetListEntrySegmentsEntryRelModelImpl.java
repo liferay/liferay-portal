@@ -1168,4 +1168,4 @@ public class AssetListEntrySegmentsEntryRelModelImpl
 	private AssetListEntrySegmentsEntryRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-786910612
+// LIFERAY-SERVICE-BUILDER-HASH:1642245966

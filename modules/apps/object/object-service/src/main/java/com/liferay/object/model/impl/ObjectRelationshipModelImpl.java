@@ -1901,4 +1901,4 @@ public class ObjectRelationshipModelImpl
 	private ObjectRelationship _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1066944893
+// LIFERAY-SERVICE-BUILDER-HASH:245156305

@@ -1003,4 +1003,4 @@ public class CommerceShippingFixedOptionQualifierModelImpl
 	private CommerceShippingFixedOptionQualifier _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1856140072
+// LIFERAY-SERVICE-BUILDER-HASH:-1486030166

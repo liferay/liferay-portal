@@ -936,4 +936,4 @@ public class PortletPreferenceValueModelImpl
 	private PortletPreferenceValue _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:878673072
+// LIFERAY-SERVICE-BUILDER-HASH:-1212737220

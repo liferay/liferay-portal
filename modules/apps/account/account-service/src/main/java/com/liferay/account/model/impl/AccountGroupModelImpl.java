@@ -1116,4 +1116,4 @@ public class AccountGroupModelImpl
 	private AccountGroup _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1474653917
+// LIFERAY-SERVICE-BUILDER-HASH:1896775637

@@ -1106,4 +1106,4 @@ public class CommerceInventoryAuditModelImpl
 	private CommerceInventoryAudit _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:250931227
+// LIFERAY-SERVICE-BUILDER-HASH:635885953

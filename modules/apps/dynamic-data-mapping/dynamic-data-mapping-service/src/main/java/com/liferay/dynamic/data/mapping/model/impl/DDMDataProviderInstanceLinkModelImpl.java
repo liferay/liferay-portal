@@ -720,4 +720,4 @@ public class DDMDataProviderInstanceLinkModelImpl
 	private DDMDataProviderInstanceLink _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1926699088
+// LIFERAY-SERVICE-BUILDER-HASH:114047892

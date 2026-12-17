@@ -1386,4 +1386,4 @@ public class ListTypeEntryModelImpl
 	private ListTypeEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:904732065
+// LIFERAY-SERVICE-BUILDER-HASH:1562410899

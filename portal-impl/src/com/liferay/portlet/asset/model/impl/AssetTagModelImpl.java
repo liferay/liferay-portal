@@ -1091,4 +1091,4 @@ public class AssetTagModelImpl
 	private AssetTag _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1995621866
+// LIFERAY-SERVICE-BUILDER-HASH:-433668000

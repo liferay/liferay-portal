@@ -821,4 +821,4 @@ public class RecentLayoutBranchModelImpl
 	private RecentLayoutBranch _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1302046183
+// LIFERAY-SERVICE-BUILDER-HASH:-1236179613

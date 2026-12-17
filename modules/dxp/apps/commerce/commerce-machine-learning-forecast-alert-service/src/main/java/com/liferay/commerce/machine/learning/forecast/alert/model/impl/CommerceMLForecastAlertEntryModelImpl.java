@@ -1104,4 +1104,4 @@ public class CommerceMLForecastAlertEntryModelImpl
 	private CommerceMLForecastAlertEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:763056730
+// LIFERAY-SERVICE-BUILDER-HASH:-1103696094

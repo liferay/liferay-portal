@@ -1692,4 +1692,4 @@ public class WorkflowMetricsSLADefinitionModelImpl
 	private WorkflowMetricsSLADefinition _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:536000805
+// LIFERAY-SERVICE-BUILDER-HASH:-1334725249

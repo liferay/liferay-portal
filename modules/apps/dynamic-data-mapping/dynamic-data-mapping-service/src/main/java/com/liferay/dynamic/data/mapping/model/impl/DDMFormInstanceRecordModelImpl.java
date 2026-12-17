@@ -1314,4 +1314,4 @@ public class DDMFormInstanceRecordModelImpl
 	private DDMFormInstanceRecord _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1811279800
+// LIFERAY-SERVICE-BUILDER-HASH:1408460996

@@ -843,4 +843,4 @@ public class PatcherTicketHintModelImpl
 	private PatcherTicketHint _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-194747090
+// LIFERAY-SERVICE-BUILDER-HASH:-2026773482

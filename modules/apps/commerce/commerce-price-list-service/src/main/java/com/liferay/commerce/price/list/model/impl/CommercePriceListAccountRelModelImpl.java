@@ -1090,4 +1090,4 @@ public class CommercePriceListAccountRelModelImpl
 	private CommercePriceListAccountRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1649196997
+// LIFERAY-SERVICE-BUILDER-HASH:-866494459

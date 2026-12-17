@@ -1728,4 +1728,4 @@ public class DDMStructureVersionModelImpl
 	private DDMStructureVersion _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1914058280
+// LIFERAY-SERVICE-BUILDER-HASH:-2060491398

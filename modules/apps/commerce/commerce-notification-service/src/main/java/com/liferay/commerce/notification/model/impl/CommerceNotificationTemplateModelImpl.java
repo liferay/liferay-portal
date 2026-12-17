@@ -1928,4 +1928,4 @@ public class CommerceNotificationTemplateModelImpl
 	private CommerceNotificationTemplate _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:392131301
+// LIFERAY-SERVICE-BUILDER-HASH:1874850079

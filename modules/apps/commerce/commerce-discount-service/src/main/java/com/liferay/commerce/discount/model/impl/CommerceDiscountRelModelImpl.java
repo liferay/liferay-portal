@@ -975,4 +975,4 @@ public class CommerceDiscountRelModelImpl
 	private CommerceDiscountRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:368374763
+// LIFERAY-SERVICE-BUILDER-HASH:-7292515

@@ -1284,4 +1284,4 @@ public class AssetListEntryModelImpl
 	private AssetListEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1260876584
+// LIFERAY-SERVICE-BUILDER-HASH:-950808734

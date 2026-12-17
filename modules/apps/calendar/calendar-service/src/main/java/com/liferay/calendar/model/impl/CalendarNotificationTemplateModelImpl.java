@@ -1311,4 +1311,4 @@ public class CalendarNotificationTemplateModelImpl
 	private CalendarNotificationTemplate _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-432715032
+// LIFERAY-SERVICE-BUILDER-HASH:-969474480

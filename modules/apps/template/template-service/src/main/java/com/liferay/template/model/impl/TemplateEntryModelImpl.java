@@ -1169,4 +1169,4 @@ public class TemplateEntryModelImpl
 	private TemplateEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1819005481
+// LIFERAY-SERVICE-BUILDER-HASH:-697167439

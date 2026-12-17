@@ -1507,4 +1507,4 @@ public class JournalFeedModelImpl
 	private JournalFeed _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1479720580
+// LIFERAY-SERVICE-BUILDER-HASH:1576348614

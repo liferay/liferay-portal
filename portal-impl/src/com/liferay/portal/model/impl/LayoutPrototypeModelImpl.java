@@ -1343,4 +1343,4 @@ public class LayoutPrototypeModelImpl
 	private LayoutPrototype _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-446755205
+// LIFERAY-SERVICE-BUILDER-HASH:1148868743

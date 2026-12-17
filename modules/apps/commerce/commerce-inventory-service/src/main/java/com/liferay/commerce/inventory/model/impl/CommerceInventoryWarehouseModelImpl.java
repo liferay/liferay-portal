@@ -1821,4 +1821,4 @@ public class CommerceInventoryWarehouseModelImpl
 	private CommerceInventoryWarehouse _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1289910890
+// LIFERAY-SERVICE-BUILDER-HASH:1744841378

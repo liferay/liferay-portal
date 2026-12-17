@@ -764,4 +764,4 @@ public class UserGroupGroupRoleModelImpl
 	private UserGroupGroupRole _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1567615806
+// LIFERAY-SERVICE-BUILDER-HASH:1221800800

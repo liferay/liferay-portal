@@ -928,4 +928,4 @@ public class ListTypeModelImpl
 	private ListType _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:200438138
+// LIFERAY-SERVICE-BUILDER-HASH:-2135977960

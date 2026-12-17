@@ -1332,4 +1332,4 @@ public class ClientExtensionEntryRelModelImpl
 	private ClientExtensionEntryRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1685644370
+// LIFERAY-SERVICE-BUILDER-HASH:2126096198

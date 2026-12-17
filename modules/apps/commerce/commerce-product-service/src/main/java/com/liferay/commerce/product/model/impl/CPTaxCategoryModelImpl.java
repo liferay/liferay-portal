@@ -1327,4 +1327,4 @@ public class CPTaxCategoryModelImpl
 	private CPTaxCategory _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:209165891
+// LIFERAY-SERVICE-BUILDER-HASH:38154913

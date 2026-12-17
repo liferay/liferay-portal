@@ -3007,4 +3007,4 @@ public class CPDefinitionModelImpl
 	private CPDefinition _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1088897790
+// LIFERAY-SERVICE-BUILDER-HASH:-1629516096

@@ -851,4 +851,4 @@ public class OAuth2ScopeGrantModelImpl
 	private OAuth2ScopeGrant _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:759665443
+// LIFERAY-SERVICE-BUILDER-HASH:867167103

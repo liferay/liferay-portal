@@ -631,4 +631,4 @@ public class RedundantIndexEntryModelImpl
 	private RedundantIndexEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:702762118
+// LIFERAY-SERVICE-BUILDER-HASH:-559105994

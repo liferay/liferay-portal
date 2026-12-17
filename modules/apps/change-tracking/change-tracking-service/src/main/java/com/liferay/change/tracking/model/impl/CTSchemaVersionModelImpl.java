@@ -623,4 +623,4 @@ public class CTSchemaVersionModelImpl
 	private CTSchemaVersion _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-287137674
+// LIFERAY-SERVICE-BUILDER-HASH:-188835360

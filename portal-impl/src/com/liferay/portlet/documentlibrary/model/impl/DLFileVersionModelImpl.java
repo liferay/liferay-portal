@@ -2047,4 +2047,4 @@ public class DLFileVersionModelImpl
 	private DLFileVersion _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-238050742
+// LIFERAY-SERVICE-BUILDER-HASH:-1770237420

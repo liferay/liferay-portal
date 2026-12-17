@@ -2041,4 +2041,4 @@ public class CPAttachmentFileEntryModelImpl
 	private CPAttachmentFileEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1440160882
+// LIFERAY-SERVICE-BUILDER-HASH:1439477438

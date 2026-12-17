@@ -887,4 +887,4 @@ public class AnnouncementsDeliveryModelImpl
 	private AnnouncementsDelivery _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:256890931
+// LIFERAY-SERVICE-BUILDER-HASH:-1943480335

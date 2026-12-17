@@ -1076,4 +1076,4 @@ public class CSDiagramSettingModelImpl
 	private CSDiagramSetting _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1565386183
+// LIFERAY-SERVICE-BUILDER-HASH:1284576395

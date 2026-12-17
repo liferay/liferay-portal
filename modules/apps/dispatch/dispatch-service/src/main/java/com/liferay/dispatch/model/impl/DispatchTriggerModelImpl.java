@@ -1425,4 +1425,4 @@ public class DispatchTriggerModelImpl
 	private DispatchTrigger _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1443264763
+// LIFERAY-SERVICE-BUILDER-HASH:1826035081

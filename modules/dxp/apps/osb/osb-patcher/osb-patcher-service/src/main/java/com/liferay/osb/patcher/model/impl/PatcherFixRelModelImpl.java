@@ -661,4 +661,4 @@ public class PatcherFixRelModelImpl
 	private PatcherFixRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1259487010
+// LIFERAY-SERVICE-BUILDER-HASH:-704611542

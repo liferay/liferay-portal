@@ -1486,4 +1486,4 @@ public class CPOptionCategoryModelImpl
 	private CPOptionCategory _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1290002624
+// LIFERAY-SERVICE-BUILDER-HASH:-527044602

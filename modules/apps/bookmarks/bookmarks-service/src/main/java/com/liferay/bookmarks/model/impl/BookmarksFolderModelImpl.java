@@ -1461,4 +1461,4 @@ public class BookmarksFolderModelImpl
 	private BookmarksFolder _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1194587505
+// LIFERAY-SERVICE-BUILDER-HASH:-261919031

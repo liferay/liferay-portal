@@ -895,4 +895,4 @@ public class PortalPreferenceValueModelImpl
 	private PortalPreferenceValue _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:279881095
+// LIFERAY-SERVICE-BUILDER-HASH:1001575591

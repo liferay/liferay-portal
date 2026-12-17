@@ -1312,4 +1312,4 @@ public class KaleoNotificationModelImpl
 	private KaleoNotification _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-747789154
+// LIFERAY-SERVICE-BUILDER-HASH:-506854038

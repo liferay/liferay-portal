@@ -1172,4 +1172,4 @@ public class AssetDisplayPageEntryModelImpl
 	private AssetDisplayPageEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:109537494
+// LIFERAY-SERVICE-BUILDER-HASH:491086846

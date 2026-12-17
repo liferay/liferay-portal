@@ -1551,4 +1551,4 @@ public class DLFileEntryTypeModelImpl
 	private DLFileEntryType _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1660242781
+// LIFERAY-SERVICE-BUILDER-HASH:-1889869631

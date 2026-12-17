@@ -969,4 +969,4 @@ public class LockModelImpl extends BaseModelImpl<Lock> implements LockModel {
 	private Lock _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:704487777
+// LIFERAY-SERVICE-BUILDER-HASH:265638071

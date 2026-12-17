@@ -1492,4 +1492,4 @@ public class DLFileShortcutModelImpl
 	private DLFileShortcut _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2074127333
+// LIFERAY-SERVICE-BUILDER-HASH:1464884973

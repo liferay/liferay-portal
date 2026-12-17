@@ -763,4 +763,4 @@ public class FriendlyURLEntryMappingModelImpl
 	private FriendlyURLEntryMapping _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-779916767
+// LIFERAY-SERVICE-BUILDER-HASH:106916659

@@ -700,4 +700,4 @@ public class DLSyncEventModelImpl
 	private DLSyncEvent _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1996534808
+// LIFERAY-SERVICE-BUILDER-HASH:323642758

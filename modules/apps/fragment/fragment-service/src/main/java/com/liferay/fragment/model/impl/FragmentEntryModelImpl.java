@@ -1987,4 +1987,4 @@ public class FragmentEntryModelImpl
 	private FragmentEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1207162075
+// LIFERAY-SERVICE-BUILDER-HASH:-2006758289

@@ -935,4 +935,4 @@ public class CommerceTermEntryRelModelImpl
 	private CommerceTermEntryRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:665666117
+// LIFERAY-SERVICE-BUILDER-HASH:-99140785

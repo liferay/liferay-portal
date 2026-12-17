@@ -893,4 +893,4 @@ public class BatchEngineImportTaskErrorModelImpl
 	private BatchEngineImportTaskError _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1330289187
+// LIFERAY-SERVICE-BUILDER-HASH:-1332102495

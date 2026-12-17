@@ -1938,4 +1938,4 @@ public class KaleoDefinitionVersionModelImpl
 	private KaleoDefinitionVersion _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-471961956
+// LIFERAY-SERVICE-BUILDER-HASH:-1556354984

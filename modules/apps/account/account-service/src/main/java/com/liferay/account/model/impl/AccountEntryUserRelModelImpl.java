@@ -700,4 +700,4 @@ public class AccountEntryUserRelModelImpl
 	private AccountEntryUserRel _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:999043375
+// LIFERAY-SERVICE-BUILDER-HASH:1970086945

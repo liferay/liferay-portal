@@ -1583,4 +1583,4 @@ public class ObjectValidationRuleModelImpl
 	private ObjectValidationRule _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1239952727
+// LIFERAY-SERVICE-BUILDER-HASH:1064136675

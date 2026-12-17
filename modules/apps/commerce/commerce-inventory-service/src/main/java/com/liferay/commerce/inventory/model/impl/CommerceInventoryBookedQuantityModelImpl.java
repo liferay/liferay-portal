@@ -1075,4 +1075,4 @@ public class CommerceInventoryBookedQuantityModelImpl
 	private CommerceInventoryBookedQuantity _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-88205764
+// LIFERAY-SERVICE-BUILDER-HASH:1591743080

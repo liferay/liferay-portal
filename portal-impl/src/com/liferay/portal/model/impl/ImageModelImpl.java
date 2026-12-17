@@ -775,4 +775,4 @@ public class ImageModelImpl extends BaseModelImpl<Image> implements ImageModel {
 	private Image _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:259388064
+// LIFERAY-SERVICE-BUILDER-HASH:1660758658

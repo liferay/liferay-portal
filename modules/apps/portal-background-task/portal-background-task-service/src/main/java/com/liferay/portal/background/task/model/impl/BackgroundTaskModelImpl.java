@@ -1208,4 +1208,4 @@ public class BackgroundTaskModelImpl
 	private BackgroundTask _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1912883309
+// LIFERAY-SERVICE-BUILDER-HASH:-2117139127

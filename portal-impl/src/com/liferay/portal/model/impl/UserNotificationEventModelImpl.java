@@ -1137,4 +1137,4 @@ public class UserNotificationEventModelImpl
 	private UserNotificationEvent _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-905995298
+// LIFERAY-SERVICE-BUILDER-HASH:436108122

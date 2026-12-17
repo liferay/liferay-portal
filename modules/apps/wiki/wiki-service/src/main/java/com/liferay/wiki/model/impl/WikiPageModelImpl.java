@@ -1826,4 +1826,4 @@ public class WikiPageModelImpl
 	private WikiPage _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1338466717
+// LIFERAY-SERVICE-BUILDER-HASH:-255168861

@@ -1078,4 +1078,4 @@ public class CPDefinitionGroupedEntryModelImpl
 	private CPDefinitionGroupedEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-97659385
+// LIFERAY-SERVICE-BUILDER-HASH:-1303876345

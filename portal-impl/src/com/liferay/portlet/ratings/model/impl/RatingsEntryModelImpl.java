@@ -1027,4 +1027,4 @@ public class RatingsEntryModelImpl
 	private RatingsEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-663649329
+// LIFERAY-SERVICE-BUILDER-HASH:-970885339

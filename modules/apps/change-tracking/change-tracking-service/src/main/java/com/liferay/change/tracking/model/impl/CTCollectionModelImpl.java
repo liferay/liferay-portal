@@ -1288,4 +1288,4 @@ public class CTCollectionModelImpl
 	private CTCollection _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1724200380
+// LIFERAY-SERVICE-BUILDER-HASH:738291582

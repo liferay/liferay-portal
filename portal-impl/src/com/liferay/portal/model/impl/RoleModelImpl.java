@@ -1572,4 +1572,4 @@ public class RoleModelImpl extends BaseModelImpl<Role> implements RoleModel {
 	private Role _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-165960579
+// LIFERAY-SERVICE-BUILDER-HASH:-871814457

@@ -1100,4 +1100,4 @@ public class CPDVirtualSettingFileEntryModelImpl
 	private CPDVirtualSettingFileEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-736809521
+// LIFERAY-SERVICE-BUILDER-HASH:610087437

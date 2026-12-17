@@ -759,4 +759,4 @@ public class OAuth2ApplicationScopeAliasesModelImpl
 	private OAuth2ApplicationScopeAliases _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1179598463
+// LIFERAY-SERVICE-BUILDER-HASH:1085530755

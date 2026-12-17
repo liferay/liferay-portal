@@ -1004,4 +1004,4 @@ public class MicroblogsEntryModelImpl
 	private MicroblogsEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1142169365
+// LIFERAY-SERVICE-BUILDER-HASH:-1847233435

@@ -1370,4 +1370,4 @@ public class CommerceTaxMethodModelImpl
 	private CommerceTaxMethod _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1514547795
+// LIFERAY-SERVICE-BUILDER-HASH:-928182051

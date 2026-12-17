@@ -2042,4 +2042,4 @@ public class KBArticleModelImpl
 	private KBArticle _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1623390175
+// LIFERAY-SERVICE-BUILDER-HASH:-523415839

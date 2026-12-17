@@ -931,4 +931,4 @@ public class AkismetEntryModelImpl
 	private AkismetEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-228193106
+// LIFERAY-SERVICE-BUILDER-HASH:-878184098

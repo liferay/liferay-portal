@@ -1407,4 +1407,4 @@ public class WikiNodeModelImpl
 	private WikiNode _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:870467333
+// LIFERAY-SERVICE-BUILDER-HASH:471941355

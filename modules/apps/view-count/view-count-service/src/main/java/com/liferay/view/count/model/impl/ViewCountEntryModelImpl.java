@@ -630,4 +630,4 @@ public class ViewCountEntryModelImpl
 	private ViewCountEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:708321621
+// LIFERAY-SERVICE-BUILDER-HASH:653986681

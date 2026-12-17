@@ -824,4 +824,4 @@ public class JournalArticleLocalizationModelImpl
 	private JournalArticleLocalization _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-192115615
+// LIFERAY-SERVICE-BUILDER-HASH:-749789263

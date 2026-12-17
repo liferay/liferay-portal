@@ -773,4 +773,4 @@ public class CTSChildModelImpl
 	private CTSChild _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-767851402
+// LIFERAY-SERVICE-BUILDER-HASH:-89101298

@@ -1728,4 +1728,4 @@ public class CommercePriceModifierModelImpl
 	private CommercePriceModifier _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:83478889
+// LIFERAY-SERVICE-BUILDER-HASH:-559781409
