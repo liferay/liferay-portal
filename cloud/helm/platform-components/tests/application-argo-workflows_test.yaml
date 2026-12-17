@@ -84,6 +84,9 @@ tests:
                     path: spec.source.helm.valuesObject.controller.workflowDefaults.spec.securityContext.runAsUser
                     value: 8737
             -   equal:
+                    path: spec.source.helm.valuesObject.controller.workflowRestrictions.templateReferencing
+                    value: Strict
+            -   equal:
                     path: spec.source.helm.valuesObject.executor.image.nonroot
                     value: true
         it: Renders Argo Workflows by default

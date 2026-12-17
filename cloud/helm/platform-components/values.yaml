@@ -50,6 +50,8 @@ argoWorkflows:
                         runAsUser: 8737
                         seccompProfile:
                             type: RuntimeDefault
+            workflowRestrictions:
+                templateReferencing: Strict
         executor:
             image:
                 nonroot: true
