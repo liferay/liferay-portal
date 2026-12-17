@@ -45,6 +45,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
@@ -112,6 +113,7 @@ public class ContentDashboardAdminPortletTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119979")
 	public void testGetAuditGraphTitle() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -160,6 +162,8 @@ public class ContentDashboardAdminPortletTest {
 			_assetCategoryLocalService.deleteCategory(assetCategory);
 			_assetCategoryLocalService.deleteCategory(childAssetCategory);
 		}
+
+		_testGetAuditGraphTitleWithHTMLAssetVocabularyTitles();
 	}
 
 	@Test
@@ -1718,6 +1722,62 @@ public class ContentDashboardAdminPortletTest {
 				"com.liferay.content.dashboard.web.internal.display.context." +
 					"ContentDashboardAdminDisplayContext"),
 			"isSwapConfigurationEnabled", new Class<?>[0]);
+	}
+
+	private void _testGetAuditGraphTitleWithHTMLAssetVocabularyTitles()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId());
+
+		String title1 = RandomTestUtil.randomString();
+
+		AssetVocabulary assetVocabulary1 =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				"<b>" + title1 + "</b>", serviceContext);
+
+		String title2 = RandomTestUtil.randomString();
+
+		AssetVocabulary assetVocabulary2 =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				"<i>" + title2 + "</i>", serviceContext);
+
+		AssetCategory assetCategory1 = _assetCategoryLocalService.addCategory(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			RandomTestUtil.randomString(), assetVocabulary1.getVocabularyId(),
+			serviceContext);
+		AssetCategory assetCategory2 = _assetCategoryLocalService.addCategory(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			RandomTestUtil.randomString(), assetVocabulary2.getVocabularyId(),
+			serviceContext);
+
+		JournalTestUtil.addArticle(
+			_group.getGroupId(), 0,
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId(),
+				new long[] {
+					assetCategory1.getCategoryId(),
+					assetCategory2.getCategoryId()
+				}));
+
+		Assert.assertEquals(
+			String.format(
+				"Content per &lt;b&gt;%s&lt;/b&gt; and &lt;i&gt;%s&lt;/i&gt;",
+				title1, title2),
+			_getAuditGraphTitle(
+				_getMockLiferayPortletRenderRequest(
+					assetVocabulary1, assetVocabulary2)));
+		Assert.assertEquals(
+			String.format("Content per &lt;b&gt;%s&lt;/b&gt;", title1),
+			_getAuditGraphTitle(
+				_getMockLiferayPortletRenderRequest(
+					new String[] {
+						String.valueOf(assetVocabulary1.getVocabularyId())
+					},
+					LocaleUtil.US)));
 	}
 
 	@Inject
