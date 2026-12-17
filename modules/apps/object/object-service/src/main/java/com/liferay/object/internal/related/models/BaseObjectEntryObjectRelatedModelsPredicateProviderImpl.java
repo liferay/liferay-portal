@@ -18,7 +18,6 @@ import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
-import com.liferay.petra.sql.dsl.base.BaseTable;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.FromStep;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -170,12 +169,6 @@ public abstract class BaseObjectEntryObjectRelatedModelsPredicateProviderImpl
 		}
 
 		return null;
-	}
-
-	protected <T extends BaseTable<T>> Column<?, ?> getPKObjectFieldColumn(
-		BaseTable<T> baseTable, String pkObjectFieldDBColumnName) {
-
-		return baseTable.getColumn(pkObjectFieldDBColumnName);
 	}
 
 	protected final ObjectDefinition objectDefinition;

@@ -45,10 +45,12 @@ public class ObjectEntryMtoMObjectRelatedModelsPredicateProviderImpl
 			Predicate predicate, ObjectDefinition relatedObjectDefinition)
 		throws PortalException {
 
-		Column<?, ?> dynamicObjectDefinitionTableColumn =
-			getPKObjectFieldColumn(
-				getDynamicObjectDefinitionTable(objectDefinition),
-				objectDefinition.getPKObjectFieldDBColumnName());
+		DynamicObjectDefinitionTable dynamicObjectDefinitionTable =
+			getDynamicObjectDefinitionTable(objectDefinition);
+
+		Column<DynamicObjectDefinitionTable, Long>
+			dynamicObjectDefinitionTableColumn =
+				dynamicObjectDefinitionTable.getPrimaryKeyColumn();
 
 		DynamicObjectRelationshipMappingTable
 			dynamicObjectRelationshipMappingTable =
@@ -77,10 +79,8 @@ public class ObjectEntryMtoMObjectRelatedModelsPredicateProviderImpl
 			).where(
 				dynamicObjectRelationshipMappingTableColumn.in(
 					DSLQueryFactoryUtil.select(
-						getPKObjectFieldColumn(
-							relatedDynamicObjectDefinitionTable,
-							relatedObjectDefinition.
-								getPKObjectFieldDBColumnName())
+						relatedDynamicObjectDefinitionTable.
+							getPrimaryKeyColumn()
 					).from(
 						relatedDynamicObjectDefinitionTable
 					).innerJoinON(
