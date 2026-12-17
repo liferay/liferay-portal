@@ -1514,8 +1514,8 @@ public class LiferayOAuthDataProvider
 			return _userLocalService.getUserByScreenName(companyId, subject);
 		}
 
-		return _userLocalService.getUser(
-			GetterUtil.getLong(userSubject.getId()));
+		return _userLocalService.getUserById(
+			companyId, GetterUtil.getLong(userSubject.getId()));
 	}
 
 	private void _init() {

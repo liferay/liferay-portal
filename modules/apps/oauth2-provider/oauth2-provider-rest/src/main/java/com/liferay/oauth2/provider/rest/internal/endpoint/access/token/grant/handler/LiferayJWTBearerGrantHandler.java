@@ -367,7 +367,7 @@ public class LiferayJWTBearerGrantHandler extends BaseAccessTokenGrantHandler {
 				User user = userLocalService.fetchUserById(
 					GetterUtil.getLong(subject));
 
-				if (user == null) {
+				if ((user == null) || (user.getCompanyId() != companyId)) {
 					return null;
 				}
 
