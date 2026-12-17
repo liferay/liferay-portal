@@ -7,8 +7,6 @@ package com.liferay.object.web.internal.object.entries.portlet.action;
 
 import com.liferay.object.exception.ObjectEntryGroupIdException;
 import com.liferay.object.exception.ObjectEntryValuesException;
-import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.service.ObjectRelationshipService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -27,12 +25,8 @@ public class EditObjectEntryRelatedModelMVCActionCommand
 	extends BaseMVCActionCommand {
 
 	public EditObjectEntryRelatedModelMVCActionCommand(
-		ObjectDefinitionLocalService objectDefinitionLocalService,
-		ObjectRelationshipLocalService objectRelationshipLocalService,
 		ObjectRelationshipService objectRelationshipService) {
 
-		_objectDefinitionLocalService = objectDefinitionLocalService;
-		_objectRelationshipLocalService = objectRelationshipLocalService;
 		_objectRelationshipService = objectRelationshipService;
 	}
 
@@ -89,9 +83,6 @@ public class EditObjectEntryRelatedModelMVCActionCommand
 		}
 	}
 
-	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
-	private final ObjectRelationshipLocalService
-		_objectRelationshipLocalService;
 	private final ObjectRelationshipService _objectRelationshipService;
 
 }

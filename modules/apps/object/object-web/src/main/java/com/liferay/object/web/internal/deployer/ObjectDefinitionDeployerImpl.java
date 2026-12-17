@@ -589,8 +589,6 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 			_bundleContext.registerService(
 				MVCActionCommand.class,
 				new EditObjectEntryRelatedModelMVCActionCommand(
-					_objectDefinitionLocalService,
-					_objectRelationshipLocalService,
 					_objectRelationshipService),
 				HashMapDictionaryBuilder.<String, Object>put(
 					"jakarta.portlet.name", objectDefinition.getPortletId()
