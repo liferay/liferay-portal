@@ -7,7 +7,6 @@ package com.liferay.object.internal.field.business.type;
 
 import com.liferay.dynamic.data.mapping.expression.CreateExpressionRequest;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionException;
-import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.field.business.type.ObjectFieldBusinessType;
@@ -105,7 +104,7 @@ public class FormulaObjectFieldBusinessType
 		}
 
 		try {
-			_ddmExpressionFactory.createExpression(
+			ddmExpressionFactory.createExpression(
 				CreateExpressionRequest.Builder.newBuilder(
 					script
 				).build());
@@ -114,9 +113,6 @@ public class FormulaObjectFieldBusinessType
 			throw new ScriptingException(ddmExpressionException);
 		}
 	}
-
-	@Reference
-	private DDMExpressionFactory _ddmExpressionFactory;
 
 	@Reference
 	private Language _language;

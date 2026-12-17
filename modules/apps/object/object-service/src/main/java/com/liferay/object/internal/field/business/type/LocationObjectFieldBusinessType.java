@@ -21,7 +21,6 @@ import com.liferay.object.rest.dto.v1_0.Coordinates;
 import com.liferay.object.rest.dto.v1_0.Location;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -94,7 +93,7 @@ public class LocationObjectFieldBusinessType
 			(Map<String, Serializable>)locationMap.get("coordinates");
 
 		if (MapUtil.isNotEmpty(coordinatesMap)) {
-			return Location.toDTO(_jsonFactory.looseSerializeDeep(locationMap));
+			return Location.toDTO(jsonFactory.looseSerializeDeep(locationMap));
 		}
 
 		if (Validator.isNull(MapUtil.getString(locationMap, "address"))) {
@@ -204,7 +203,7 @@ public class LocationObjectFieldBusinessType
 					GetterUtil.getLong(groupId));
 			}
 			else if (value instanceof String) {
-				JSONObject jsonObject = _jsonFactory.createJSONObject(
+				JSONObject jsonObject = jsonFactory.createJSONObject(
 					(String)value);
 
 				return _getValue(
@@ -301,9 +300,6 @@ public class LocationObjectFieldBusinessType
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private Language _language;
