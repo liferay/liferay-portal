@@ -367,6 +367,23 @@ describe('EditLifecycleOverviewMetrics', () => {
 		);
 	});
 
+	it('keeps the name input focused while a new metric is typed', () => {
+		renderPage();
+
+		createNewMetric();
+
+		const nameInput = screen.getByLabelText(/^name$/i);
+
+		nameInput.focus();
+
+		fireEvent.change(nameInput, {target: {value: 'I'}});
+		fireEvent.change(nameInput, {target: {value: 'In'}});
+
+		expect(screen.getByLabelText(/^name$/i)).toBe(nameInput);
+		expect(nameInput).toHaveFocus();
+		expect(nameInput).toHaveValue('In');
+	});
+
 	describe('validation', () => {
 		const queryErrorAlert = () =>
 			screen

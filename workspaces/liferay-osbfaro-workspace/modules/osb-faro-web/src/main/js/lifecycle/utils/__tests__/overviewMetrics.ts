@@ -4,7 +4,6 @@ import {
 	updateOverviewMetric,
 } from 'shared/api/overview-metrics';
 import {
-	createOverviewMetricDraft,
 	getDefaultOverviewMetrics,
 	getOverviewMetricErrors,
 	getOverviewMetricSlotName,
@@ -63,12 +62,6 @@ describe('toOverviewMetricDraft', () => {
 			lifecycles,
 			name: custom.name,
 		});
-	});
-
-	it('keeps the draft key of a new metric', () => {
-		const draft = createOverviewMetricDraft();
-
-		expect(toOverviewMetricDraft(draft).draftKey).toBe(draft.draftKey);
 	});
 });
 
