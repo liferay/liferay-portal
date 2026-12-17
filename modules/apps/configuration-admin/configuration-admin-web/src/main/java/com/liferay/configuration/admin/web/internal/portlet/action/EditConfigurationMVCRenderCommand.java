@@ -6,6 +6,7 @@
 package com.liferay.configuration.admin.web.internal.portlet.action;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
+import com.liferay.configuration.admin.util.ConfigurationPidUtil;
 import com.liferay.configuration.admin.web.internal.constants.ConfigurationAdminWebKeys;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationEntry;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationModelConfigurationEntry;
@@ -92,7 +93,7 @@ public class EditConfigurationMVCRenderCommand implements MVCRenderCommand {
 
 			if ((configuration != null) &&
 				!Objects.equals(
-					configuration.getPid(),
+					ConfigurationPidUtil.getRawPid(configuration.getPid()),
 					configurationModel.getFactoryPid()) &&
 				!Objects.equals(
 					configuration.getFactoryPid(),

@@ -8,6 +8,7 @@ package com.liferay.configuration.admin.web.internal.portlet.action.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -50,7 +51,34 @@ public class EditConfigurationMVCRenderCommandTest {
 
 	@Test
 	public void testRender() throws Exception {
-		Configuration configuration = _configurationAdmin.getConfiguration(
+		Configuration configuration =
+			_configurationAdmin.createFactoryConfiguration(
+				"com.liferay.captcha.configuration.CaptchaConfiguration.scoped",
+				StringPool.QUESTION);
+
+		configuration.update(
+			HashMapDictionaryBuilder.<String, Object>put(
+				ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+				TestPropsValues.getCompanyId()
+			).put(
+				"marker", RandomTestUtil.randomString()
+			).build());
+
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			_getMockLiferayPortletRenderRequest();
+
+		mockLiferayPortletRenderRequest.setParameter(
+			"pid", "com.liferay.captcha.configuration.CaptchaConfiguration");
+
+		Assert.assertEquals(
+			"/edit_configuration.jsp",
+			_mvcRenderCommand.render(
+				mockLiferayPortletRenderRequest,
+				new MockLiferayPortletRenderResponse()));
+
+		configuration.delete();
+
+		configuration = _configurationAdmin.getConfiguration(
 			_PID, StringPool.QUESTION);
 
 		configuration.update(
@@ -58,8 +86,7 @@ public class EditConfigurationMVCRenderCommandTest {
 				"marker", RandomTestUtil.randomString()
 			).build());
 
-		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
-			_getMockLiferayPortletRenderRequest();
+		mockLiferayPortletRenderRequest = _getMockLiferayPortletRenderRequest();
 
 		mockLiferayPortletRenderRequest.setParameter(
 			"factoryPid",
@@ -100,6 +127,7 @@ public class EditConfigurationMVCRenderCommandTest {
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 		themeDisplay.setLocale(LocaleUtil.US);
+		themeDisplay.setUser(TestPropsValues.getUser());
 
 		return themeDisplay;
 	}
