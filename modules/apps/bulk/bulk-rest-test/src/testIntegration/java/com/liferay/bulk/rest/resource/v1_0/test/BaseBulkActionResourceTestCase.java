@@ -35,6 +35,8 @@ import com.liferay.bulk.rest.client.dto.v1_0.PermissionObjectBulkSelectionAction
 import com.liferay.bulk.rest.client.dto.v1_0.ResetPermissionObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.RestoreObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.StatusObjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.SubscribeObjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.UnsubscribeObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.UpdateExpirationDateObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.UpdateObjectValuesBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.UpdateReviewDateObjectBulkSelectionAction;
@@ -2277,6 +2279,26 @@ public abstract class BaseBulkActionResourceTestCase {
 				return bulkAction;
 			},
 			() -> {
+				SubscribeObjectBulkSelectionAction bulkAction =
+					new SubscribeObjectBulkSelectionAction();
+
+				bulkAction.setType(
+					BulkAction.Type.create(
+						"SubscribeObjectBulkSelectionAction"));
+
+				return bulkAction;
+			},
+			() -> {
+				UnsubscribeObjectBulkSelectionAction bulkAction =
+					new UnsubscribeObjectBulkSelectionAction();
+
+				bulkAction.setType(
+					BulkAction.Type.create(
+						"UnsubscribeObjectBulkSelectionAction"));
+
+				return bulkAction;
+			},
+			() -> {
 				UpdateExpirationDateObjectBulkSelectionAction bulkAction =
 					new UpdateExpirationDateObjectBulkSelectionAction();
 
@@ -2553,4 +2575,4 @@ public abstract class BaseBulkActionResourceTestCase {
 		_bulkActionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1841065536
+// LIFERAY-REST-BUILDER-HASH:1272301964

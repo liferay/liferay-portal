@@ -27,6 +27,8 @@ import com.liferay.bulk.rest.client.dto.v1_0.PermissionObjectBulkSelectionAction
 import com.liferay.bulk.rest.client.dto.v1_0.ResetPermissionObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.RestoreObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.StatusObjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.SubscribeObjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.UnsubscribeObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.UpdateExpirationDateObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.UpdateObjectValuesBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.UpdateReviewDateObjectBulkSelectionAction;
@@ -182,6 +184,16 @@ public class BulkActionSerDes {
 			if (typeString.equals("StatusObjectBulkSelectionAction")) {
 				return StatusObjectBulkSelectionActionSerDes.toJSON(
 					(StatusObjectBulkSelectionAction)bulkAction);
+			}
+
+			if (typeString.equals("SubscribeObjectBulkSelectionAction")) {
+				return SubscribeObjectBulkSelectionActionSerDes.toJSON(
+					(SubscribeObjectBulkSelectionAction)bulkAction);
+			}
+
+			if (typeString.equals("UnsubscribeObjectBulkSelectionAction")) {
+				return UnsubscribeObjectBulkSelectionActionSerDes.toJSON(
+					(UnsubscribeObjectBulkSelectionAction)bulkAction);
 			}
 
 			if (typeString.equals(
@@ -391,6 +403,14 @@ public class BulkActionSerDes {
 					return StatusObjectBulkSelectionAction.toDTO(json);
 				}
 
+				if (typeString.equals("SubscribeObjectBulkSelectionAction")) {
+					return SubscribeObjectBulkSelectionAction.toDTO(json);
+				}
+
+				if (typeString.equals("UnsubscribeObjectBulkSelectionAction")) {
+					return UnsubscribeObjectBulkSelectionAction.toDTO(json);
+				}
+
 				if (typeString.equals(
 						"UpdateExpirationDateObjectBulkSelectionAction")) {
 
@@ -540,4 +560,4 @@ public class BulkActionSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-983054193
+// LIFERAY-REST-BUILDER-HASH:1364785083
