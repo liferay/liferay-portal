@@ -7,18 +7,20 @@ package com.liferay.layout.markdown.web.internal.portlet.action;
 
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
-import com.liferay.layout.markdown.web.internal.util.LayoutMarkdownUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
-import com.liferay.staging.StagingGroupHelper;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -43,9 +45,21 @@ public class EditMarkdownMVCActionCommand extends BaseMVCActionCommand {
 		Layout layout = _layoutService.getLayout(
 			ParamUtil.getLong(actionRequest, "plid"));
 
-		if (!LayoutMarkdownUtil.isSupported(layout, _stagingGroupHelper)) {
+		if (!FeatureFlagManagerUtil.isEnabled(
+				layout.getCompanyId(), "LPD-100037")) {
+
 			throw new PortalException(
-				"Markdown is not supported for layout " + layout.getPlid());
+				"Markdown is not enabled for company " + layout.getCompanyId());
+		}
+
+		if (layout.isDraftLayout()) {
+			throw new PortalException(
+				"Layout " + layout.getPlid() + " is a draft layout");
+		}
+
+		if (!Objects.equals(layout.getType(), LayoutConstants.TYPE_CONTENT)) {
+			throw new PortalException(
+				"Layout " + layout.getPlid() + " is not a content page");
 		}
 
 		UnicodeProperties typeSettingsUnicodeProperties =
@@ -67,8 +81,5 @@ public class EditMarkdownMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private LayoutService _layoutService;
-
-	@Reference
-	private StagingGroupHelper _stagingGroupHelper;
 
 }
