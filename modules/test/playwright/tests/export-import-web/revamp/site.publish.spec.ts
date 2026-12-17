@@ -54,7 +54,7 @@ test(
 
 test(
 	'Can publish to live through the new publish page',
-	{tag: '@LPD-116053'},
+	{tag: ['@LPD-116053', '@LPD-119987']},
 	async ({apiHelpers, exportImportPage, page, pageEditorPage, site}) => {
 		const layout = await apiHelpers.jsonWebServicesLayout.addLayout({
 			groupId: site.id,
@@ -120,6 +120,63 @@ test(
 			await expect(page).toHaveURL(/tabs1=processes/);
 			await expect(exportImportPage.taskStatusLabel(name)).toBeVisible();
 		});
+
+		const NAMESPACE =
+			'_com_liferay_staging_processes_web_portlet_StagingProcessesPortlet_';
+
+		const gotoNewPublishPage = async ({
+			backURL,
+			currentURL,
+		}: {backURL?: string; currentURL?: string} = {}) => {
+			const searchParams = new URLSearchParams({
+				p_p_id: 'com_liferay_staging_processes_web_portlet_StagingProcessesPortlet',
+				[NAMESPACE + 'groupId']: String(site.id),
+				[NAMESPACE + 'mvcRenderCommandName']:
+					'/staging_processes/view_new_publish',
+			});
+
+			if (backURL) {
+				searchParams.set(NAMESPACE + 'backURL', backURL);
+			}
+
+			if (currentURL) {
+				searchParams.set('currentURL', currentURL);
+			}
+
+			await page.goto(
+				`/group${site.friendlyUrlPath}-staging/~/control_panel/manage?${searchParams.toString()}`
+			);
+		};
+
+		const cancelLink = page.getByRole('link', {name: 'Cancel'});
+
+		for (const {params, title} of [
+			{
+				params: {},
+				title: 'Cancel falls back to the staging processes without a back URL',
+			},
+			{
+				params: {backURL: 'invalid:url'},
+				title: 'Cancel falls back to the staging processes with an invalid back URL',
+			},
+			{
+				params: {currentURL: 'invalid:url'},
+				title: 'Cancel falls back to the staging processes with an invalid current URL',
+			},
+		]) {
+			await test.step(title, async () => {
+				await gotoNewPublishPage(params);
+
+				await expect(cancelLink).toHaveAttribute(
+					'href',
+					/p_p_id=com_liferay_staging_processes_web_portlet_StagingProcessesPortlet/
+				);
+				await expect(cancelLink).not.toHaveAttribute(
+					'href',
+					/view_new_publish/
+				);
+			});
+		}
 	}
 );
 
