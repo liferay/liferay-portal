@@ -40,7 +40,7 @@ const (
 
 	operatorUsername = "system:serviceaccount:liferay-system:liferay-dxp-operator"
 
-	parameterMessage = `may pass only the activation-code parameter and a liferay-environment-name of "dev", each as a name and a value.`
+	parameterMessage = `may pass only the "activation-code" parameter and a "liferay-environment-name" of "dev", each as a name and a value`
 
 	policyEnforcementTimeout = 60 * time.Second
 
@@ -267,13 +267,13 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 		username      string
 	}{
 		"a cluster workflow template from DXP is denied": {
-			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone.`,
+			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone`,
 			namespaceName: "liferay-workflows",
 			spec:          `{"workflowTemplateRef": {"clusterScope": true, "name": "online-activation-workflow-template"}}`,
 			username:      dxpUsername,
 		},
 		"a service account override from DXP is denied": {
-			message:       "may set only spec.arguments and spec.workflowTemplateRef.",
+			message:       "may set only \"spec.arguments\" and \"spec.workflowTemplateRef\"",
 			namespaceName: "liferay-workflows",
 			spec:          `{"serviceAccountName": "default", "workflowTemplateRef": {"name": "online-activation-workflow-template"}}`,
 			username:      dxpUsername,
@@ -290,13 +290,13 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 			username:      dxpUsername,
 		},
 		"a workflow template from DXP is denied when the environment names none": {
-			message:       `The LiferayEnvironment "dev" names no WorkflowTemplate that DXP may submit.`,
+			message:       `The LiferayEnvironment "dev" names no WorkflowTemplate that DXP may submit`,
 			namespaceName: "liferay-workflows-unnamed",
 			spec:          templateWorkflowSpec,
 			username:      "system:serviceaccount:liferay-workflows-unnamed:liferay-default",
 		},
 		"an inline workflow from DXP is denied": {
-			message:       "may set only spec.arguments and spec.workflowTemplateRef.",
+			message:       "may set only \"spec.arguments\" and \"spec.workflowTemplateRef\"",
 			namespaceName: "liferay-workflows",
 			spec:          inlineWorkflowSpec,
 			username:      dxpUsername,
@@ -324,7 +324,7 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 			username:      dxpUsername,
 		},
 		"another workflow template from DXP is denied": {
-			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone.`,
+			message:       `must reference the WorkflowTemplate "online-activation-workflow-template" by name alone`,
 			namespaceName: "liferay-workflows",
 			spec:          `{"workflowTemplateRef": {"name": "backup-workflow-template"}}`,
 			username:      dxpUsername,

@@ -28,8 +28,8 @@ spec:
                 !variables.isDXP ||
                 object.spec.all(field, field in ['arguments', 'workflowTemplateRef'])
             message: >-
-                A Workflow that DXP submits may set only spec.arguments and
-                spec.workflowTemplateRef.
+                A Workflow that DXP submits may set only "spec.arguments" and
+                "spec.workflowTemplateRef"
             reason: Forbidden
         -   expression: >-
                 !variables.isDXP ||
@@ -40,9 +40,9 @@ spec:
             messageExpression: >-
                 variables.workflowTemplateName == '' ?
                 'The LiferayEnvironment "' + params.metadata.name +
-                '" names no WorkflowTemplate that DXP may submit.' :
+                '" names no WorkflowTemplate that DXP may submit' :
                 'A Workflow that DXP submits must reference the WorkflowTemplate "' +
-                variables.workflowTemplateName + '" by name alone.'
+                variables.workflowTemplateName + '" by name alone'
             reason: Forbidden
         -   expression: >-
                 !variables.isDXP || !has(object.spec.arguments) ||
@@ -56,9 +56,9 @@ spec:
                 has(parameter.value) &&
                 parameter.value == params.metadata.name)))))
             messageExpression: >-
-                'A Workflow that DXP submits may pass only the activation-code parameter and ' +
-                'a liferay-environment-name of "' + params.metadata.name +
-                '", each as a name and a value.'
+                'A Workflow that DXP submits may pass only the "activation-code" parameter and ' +
+                'a "liferay-environment-name" of "' + params.metadata.name +
+                '", each as a name and a value'
             reason: Forbidden
     variables:
         -   expression: "has(params.metadata.annotations) ? params.metadata.annotations : {}"
