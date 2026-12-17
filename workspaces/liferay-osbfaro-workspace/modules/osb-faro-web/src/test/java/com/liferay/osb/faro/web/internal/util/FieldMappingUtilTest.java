@@ -54,7 +54,8 @@ public class FieldMappingUtilTest {
 		FieldMapping fieldMapping = fieldMappings.get(0);
 
 		Assert.assertEquals("example", fieldMapping.getContext());
-		Assert.assertEquals("Example Intent Score", fieldMapping.getDisplayName());
+		Assert.assertEquals(
+			"Example Intent Score", fieldMapping.getDisplayName());
 		Assert.assertEquals("input-field", fieldMapping.getDisplayType());
 		Assert.assertEquals("example/intentScore", fieldMapping.getFieldName());
 		Assert.assertEquals("Number", fieldMapping.getFieldType());
@@ -63,9 +64,11 @@ public class FieldMappingUtilTest {
 		fieldMapping = fieldMappings.get(1);
 
 		Assert.assertEquals("example", fieldMapping.getContext());
-		Assert.assertEquals("example/lastSeenDate", fieldMapping.getDisplayName());
+		Assert.assertEquals(
+			"example/lastSeenDate", fieldMapping.getDisplayName());
 		Assert.assertEquals("input-field", fieldMapping.getDisplayType());
-		Assert.assertEquals("example/lastSeenDate", fieldMapping.getFieldName());
+		Assert.assertEquals(
+			"example/lastSeenDate", fieldMapping.getFieldName());
 		Assert.assertEquals("Date", fieldMapping.getFieldType());
 		Assert.assertEquals("account", fieldMapping.getOwnerType());
 	}

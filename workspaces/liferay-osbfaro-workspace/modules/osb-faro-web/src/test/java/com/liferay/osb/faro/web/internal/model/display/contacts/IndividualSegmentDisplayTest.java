@@ -59,8 +59,8 @@ public class IndividualSegmentDisplayTest {
 		Map<String, FieldMappingDisplay> exampleFieldMappingDisplays =
 			accountFieldMappingDisplays.get("example");
 
-		FieldMappingDisplay fieldMappingDisplay = exampleFieldMappingDisplays.get(
-			"intentScore");
+		FieldMappingDisplay fieldMappingDisplay =
+			exampleFieldMappingDisplays.get("intentScore");
 
 		Assert.assertEquals(
 			"example",
