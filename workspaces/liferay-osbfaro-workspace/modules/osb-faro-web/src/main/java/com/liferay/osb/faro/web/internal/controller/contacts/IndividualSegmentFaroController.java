@@ -53,6 +53,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
@@ -170,12 +171,18 @@ public class IndividualSegmentFaroController extends BaseFaroController {
 		FaroProject faroProject =
 			faroProjectLocalService.getFaroProjectByGroupId(groupId);
 
-		IndividualSegmentDisplay individualSegmentDisplay =
-			new IndividualSegmentDisplay(
-				contactsEngineClient.getIndividualSegment(
-					faroProject, id, includeReferencedObjects));
+		IndividualSegment individualSegment =
+			contactsEngineClient.getIndividualSegment(
+				faroProject, id, includeReferencedObjects);
 
-		if (includeReferencedObjects) {
+		IndividualSegmentDisplay individualSegmentDisplay =
+			new IndividualSegmentDisplay(individualSegment);
+
+		if (includeReferencedObjects &&
+			Objects.equals(
+				individualSegment.getSegmentCategory(),
+				IndividualSegment.Category.ACCOUNT.name())) {
+
 			individualSegmentDisplay.addCalculatedFieldMappings(
 				FieldMappingUtil.getCalculatedFieldMappings(
 					contactsEngineClient, faroProject));
