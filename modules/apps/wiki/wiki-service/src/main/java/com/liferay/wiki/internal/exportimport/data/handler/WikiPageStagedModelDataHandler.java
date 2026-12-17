@@ -14,6 +14,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelModifiedDateComparator;
+import com.liferay.exportimport.portlet.data.handler.util.ExportImportGroupedModelUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -34,6 +35,7 @@ import com.liferay.portlet.documentlibrary.lar.FileEntryUtil;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.model.WikiPageResource;
+import com.liferay.wiki.service.WikiNodeLocalService;
 import com.liferay.wiki.service.WikiPageLocalService;
 import com.liferay.wiki.service.WikiPageResourceLocalService;
 
@@ -201,6 +203,25 @@ public class WikiPageStagedModelDataHandler
 
 		long nodeId = MapUtil.getLong(
 			nodeIds, page.getNodeId(), page.getNodeId());
+
+		WikiNode wikiNode = _wikiNodeLocalService.fetchWikiNode(nodeId);
+
+		if ((wikiNode == null) ||
+			((wikiNode.getGroupId() != portletDataContext.getScopeGroupId()) &&
+			 !ExportImportGroupedModelUtil.
+				 isReferenceInLayoutGroupWithinExportScope(
+					 portletDataContext, wikiNode))) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Skipping wiki page ", page.getPageId(),
+						" because node ", nodeId,
+						" is outside the import scope"));
+			}
+
+			return;
+		}
 
 		WikiPage importedPage = null;
 
@@ -420,6 +441,9 @@ public class WikiPageStagedModelDataHandler
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		WikiPageStagedModelDataHandler.class);
+
+	@Reference
+	private WikiNodeLocalService _wikiNodeLocalService;
 
 	@Reference(target = "(model.class.name=com.liferay.wiki.model.WikiPage)")
 	private ExportImportContentProcessor<String>
