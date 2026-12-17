@@ -388,11 +388,7 @@ public class ObjectEntryLocalServiceImpl
 			ObjectEntryConstants.TYPE_DRAFT, version,
 			WorkflowConstants.STATUS_DRAFT, values);
 
-		_updateAsset(
-			userId, draftObjectEntry, serviceContext.getAssetCategoryIds(),
-			serviceContext.getAssetTagNames(),
-			serviceContext.getAssetLinkEntryIds(),
-			serviceContext.getAssetPriority(), serviceContext);
+		_updateAsset(draftObjectEntry, serviceContext, userId);
 
 		return draftObjectEntry;
 	}
@@ -563,11 +559,7 @@ public class ObjectEntryLocalServiceImpl
 				objectEntry = objectEntryPersistence.update(objectEntry);
 
 				_updateAsset(
-					serviceContext.getUserId(), objectEntry,
-					serviceContext.getAssetCategoryIds(),
-					serviceContext.getAssetTagNames(),
-					serviceContext.getAssetLinkEntryIds(),
-					serviceContext.getAssetPriority(), serviceContext);
+					objectEntry, serviceContext, serviceContext.getUserId());
 			}
 			finally {
 				AssetVocabularyThreadLocal.setSkipRequiredCategoryValidation(
@@ -2762,11 +2754,7 @@ public class ObjectEntryLocalServiceImpl
 
 			try {
 				_updateAsset(
-					serviceContext.getUserId(), objectEntry,
-					serviceContext.getAssetCategoryIds(),
-					serviceContext.getAssetTagNames(),
-					serviceContext.getAssetLinkEntryIds(),
-					serviceContext.getAssetPriority(), serviceContext);
+					objectEntry, serviceContext, serviceContext.getUserId());
 			}
 			finally {
 				serviceContext.setIndexingEnabled(indexingEnabled);
@@ -8569,9 +8557,7 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	private void _updateAsset(
-			long userId, ObjectEntry objectEntry, long[] assetCategoryIds,
-			String[] assetTagNames, long[] assetLinkEntryIds, Double priority,
-			ServiceContext serviceContext)
+			ObjectEntry objectEntry, ServiceContext serviceContext, long userId)
 		throws PortalException {
 
 		ObjectDefinition objectDefinition =
@@ -8613,6 +8599,10 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
+		long[] assetCategoryIds = serviceContext.getAssetCategoryIds();
+		long[] assetLinkEntryIds = serviceContext.getAssetLinkEntryIds();
+		String[] assetTagNames = serviceContext.getAssetTagNames();
+
 		boolean originalSkipRequiredCategoryValidation =
 			AssetVocabularyThreadLocal.isSkipRequiredCategoryValidation();
 
@@ -8633,7 +8623,8 @@ public class ObjectEntryLocalServiceImpl
 				assetTagNames, true, objectEntry.isApproved(), null, null,
 				objectEntry.getPublishDate(), objectEntry.getExpirationDate(),
 				mimeType, title, String.valueOf(objectEntry.getObjectEntryId()),
-				null, null, null, 0, 0, priority, serviceContext);
+				null, null, null, 0, 0, serviceContext.getAssetPriority(),
+				serviceContext);
 
 			if (assetLinkEntryIds != null) {
 				_assetLinkLocalService.updateLinks(
@@ -8880,12 +8871,7 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		_updateAsset(
-			serviceContext.getUserId(), objectEntry,
-			serviceContext.getAssetCategoryIds(),
-			serviceContext.getAssetTagNames(),
-			serviceContext.getAssetLinkEntryIds(),
-			serviceContext.getAssetPriority(), serviceContext);
+		_updateAsset(objectEntry, serviceContext, serviceContext.getUserId());
 
 		if (move) {
 			_updateLatestObjectEntryVersion(
