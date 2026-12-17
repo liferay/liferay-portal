@@ -91,8 +91,8 @@ public class PermissionExportImportTest {
 		User user = UserTestUtil.addGroupAdminUser(group);
 
 		try {
-			_testCheckRoles(true, group, TestPropsValues.getUser());
 			_testCheckRoles(false, group, user);
+			_testCheckRoles(true, group, TestPropsValues.getUser());
 			_testCheckRolesWithExistingRole(group, user);
 		}
 		finally {
