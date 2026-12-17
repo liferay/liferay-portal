@@ -63,13 +63,13 @@ public class DLFileShortcutCTDisplayRendererTest {
 	public void testGetDownloadInputStream() throws Exception {
 		Group group = GroupTestUtil.addGroup();
 
+		String content = RandomTestUtil.randomString();
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(group.getGroupId());
 
 		serviceContext.setAddGroupPermissions(false);
 		serviceContext.setAddGuestPermissions(false);
-
-		String content = RandomTestUtil.randomString();
 
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), group.getGroupId(),
