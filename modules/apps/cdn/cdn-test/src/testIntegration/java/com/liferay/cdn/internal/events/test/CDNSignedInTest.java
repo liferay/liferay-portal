@@ -225,11 +225,11 @@ public class CDNSignedInTest {
 		_testGetSetCookieHeader(
 			false,
 			setCookieHeader -> {
+				Assert.assertTrue(setCookieHeader.contains("Max-Age=0"));
+				Assert.assertTrue(setCookieHeader.contains("Path=/"));
 				Assert.assertTrue(
 					setCookieHeader.contains(
 						CookiesConstants.NAME_SIGNED_IN + "=;"));
-				Assert.assertTrue(setCookieHeader.contains("Max-Age=0"));
-				Assert.assertTrue(setCookieHeader.contains("Path=/"));
 			},
 			"true");
 	}
@@ -248,10 +248,10 @@ public class CDNSignedInTest {
 			_testGetSetCookieHeader(
 				true,
 				setCookieHeader -> {
+					Assert.assertTrue(setCookieHeader.contains("HttpOnly"));
 					Assert.assertTrue(
 						setCookieHeader.contains(
 							CookiesConstants.NAME_SIGNED_IN + "=true"));
-					Assert.assertTrue(setCookieHeader.contains("HttpOnly"));
 					Assert.assertTrue(setCookieHeader.contains("SameSite=Lax"));
 				},
 				null);
