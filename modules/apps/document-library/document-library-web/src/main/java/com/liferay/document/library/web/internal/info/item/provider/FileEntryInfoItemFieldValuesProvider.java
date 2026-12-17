@@ -11,7 +11,6 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
-import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.document.library.util.DLFileEntryTypeUtil;
@@ -181,11 +180,9 @@ public class FileEntryInfoItemFieldValuesProvider
 		if (fileEntry.getModel() instanceof DLFileEntry) {
 			DLFileEntry dlFileEntry = (DLFileEntry)fileEntry.getModel();
 
-			DLFileVersion dlFileVersion = dlFileEntry.getLatestFileVersion(
-				true);
-
 			return _expandoInfoItemFieldSetProvider.getInfoFieldValues(
-				DLFileEntryConstants.getClassName(), dlFileVersion);
+				DLFileEntryConstants.getClassName(),
+				dlFileEntry.getFileVersion());
 		}
 
 		return Collections.emptyList();
