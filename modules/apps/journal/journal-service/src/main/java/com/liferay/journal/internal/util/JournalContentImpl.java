@@ -29,7 +29,9 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
+import com.liferay.portal.kernel.security.auth.GuestOrUserUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -181,6 +183,10 @@ public class JournalContentImpl implements JournalContent {
 		String languageId, int page, PortletRequestModel portletRequestModel,
 		ThemeDisplay themeDisplay) {
 
+		if (!_hasViewPermission(article, themeDisplay)) {
+			return null;
+		}
+
 		StopWatch stopWatch = new StopWatch();
 
 		stopWatch.start();
@@ -203,20 +209,6 @@ public class JournalContentImpl implements JournalContent {
 		}
 
 		if (themeDisplay != null) {
-			try {
-				if (!_journalArticleModelResourcePermission.contains(
-						themeDisplay.getPermissionChecker(), article,
-						ActionKeys.VIEW)) {
-
-					return null;
-				}
-			}
-			catch (Exception exception) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(exception);
-				}
-			}
-
 			LayoutSet layoutSet = themeDisplay.getLayoutSet();
 
 			layoutSetId = layoutSet.getLayoutSetId();
@@ -544,6 +536,32 @@ public class JournalContentImpl implements JournalContent {
 		}
 
 		return serviceContext.getThemeDisplay();
+	}
+
+	private boolean _hasViewPermission(
+		JournalArticle article, ThemeDisplay themeDisplay) {
+
+		try {
+			PermissionChecker permissionChecker = null;
+
+			if (themeDisplay != null) {
+				permissionChecker = themeDisplay.getPermissionChecker();
+			}
+
+			if (permissionChecker == null) {
+				permissionChecker = GuestOrUserUtil.getPermissionChecker();
+			}
+
+			return _journalArticleModelResourcePermission.contains(
+				permissionChecker, article, ActionKeys.VIEW);
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+
+			return false;
+		}
 	}
 
 	private static final String _NONCE_PLACEHOLDER =
