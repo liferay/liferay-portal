@@ -59,7 +59,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.Serializable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -153,7 +152,7 @@ public class GetImageDescriptionFieldsMVCResourceCommandTest {
 		Assert.assertTrue(keys.contains("FileEntry_title"));
 
 		Assert.assertEquals(
-			Arrays.asList("FileEntry_description"),
+			Collections.singletonList("FileEntry_description"),
 			_getDefaultKeys(
 				_getImageDescriptionFieldsJSONArray(
 					fileEntry1.getFileEntryId())));
@@ -214,7 +213,7 @@ public class GetImageDescriptionFieldsMVCResourceCommandTest {
 		Assert.assertTrue(cmsKeys.contains("ObjectField_title"));
 
 		Assert.assertEquals(
-			Arrays.asList("ObjectField_title"),
+			Collections.singletonList("ObjectField_title"),
 			_getDefaultKeys(
 				_getImageDescriptionFieldsJSONArray(
 					GetterUtil.getLong(values.get("file")))));
