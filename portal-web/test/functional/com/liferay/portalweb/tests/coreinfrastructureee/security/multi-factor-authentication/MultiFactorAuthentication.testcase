@@ -601,10 +601,14 @@ definition {
 				userPassword = PropsUtil.get("default.admin.password"));
 		}
 
-		task ("Disable OTP at able.com") {
+		task ("Disable OTP and MFA at able.com") {
 			MultiFactorAuthentication.openToConfigInInstanceSettings(baseURL = "http://www.able.com:8080");
 
 			MultiFactorAuthentication.configureOTP(enableOtp = "false");
+
+			MultiFactorAuthentication.configureMFA(
+				baseURL = "http://www.able.com:8080",
+				enableMfa = "false");
 		}
 
 		task ("Log out and login at able.com") {
@@ -1256,10 +1260,14 @@ definition {
 			Notifications.markAsReadViaManagementBar(selectAll = "true");
 		}
 
-		task ("Go to able.com and disable OTP") {
+		task ("Go to able.com and disable OTP and MFA") {
 			MultiFactorAuthentication.openToConfigInInstanceSettings(baseURL = "http://www.able.com:8080");
 
 			MultiFactorAuthentication.configureOTP(enableOtp = "false");
+
+			MultiFactorAuthentication.configureMFA(
+				baseURL = "http://www.able.com:8080",
+				enableMfa = "false");
 		}
 
 		task ("Disable MFA") {
