@@ -85,6 +85,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
@@ -104,6 +105,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -577,15 +579,17 @@ public class ContentManagerImpl implements ContentManager {
 		return _generateUniqueLayoutClassedModelUsageKey(
 			layoutClassedModelUsage.getClassExternalReferenceCode(),
 			layoutClassedModelUsage.getClassNameId(),
-			layoutClassedModelUsage.getClassPK());
+			layoutClassedModelUsage.getClassPK(), null);
 	}
 
 	private String _generateUniqueLayoutClassedModelUsageKey(
-		String classExternalReferenceCode, long classNameId, long classPK) {
+		String classExternalReferenceCode, long classNameId, long classPK,
+		String scopeExternalReferenceCode) {
 
 		return StringBundler.concat(
 			classNameId, StringPool.DASH, classPK, StringPool.DASH,
-			classExternalReferenceCode);
+			classExternalReferenceCode, StringPool.DASH,
+			GetterUtil.getString(scopeExternalReferenceCode));
 	}
 
 	private JSONObject _getActionsJSONObject(
@@ -602,7 +606,7 @@ public class ContentManagerImpl implements ContentManager {
 		InfoItemReference infoItemReference = _getInfoItemIdentifier(
 			layoutClassedModelUsage.getClassExternalReferenceCode(),
 			layoutClassedModelUsage.getClassName(),
-			layoutClassedModelUsage.getClassPK());
+			layoutClassedModelUsage.getClassPK(), null);
 
 		boolean hasUpdatePermission = false;
 
@@ -1116,7 +1120,8 @@ public class ContentManagerImpl implements ContentManager {
 	}
 
 	private InfoItemReference _getInfoItemIdentifier(
-		String classExternalReferenceCode, String className, long classPK) {
+		String classExternalReferenceCode, String className, long classPK,
+		String scopeExternalReferenceCode) {
 
 		InfoItemIdentifier infoItemIdentifier = null;
 
@@ -1125,7 +1130,7 @@ public class ContentManagerImpl implements ContentManager {
 		}
 		else {
 			infoItemIdentifier = new ERCInfoItemIdentifier(
-				classExternalReferenceCode);
+				classExternalReferenceCode, scopeExternalReferenceCode);
 		}
 
 		return new InfoItemReference(className, infoItemIdentifier);
@@ -1221,7 +1226,7 @@ public class ContentManagerImpl implements ContentManager {
 					_getInfoItemIdentifier(
 						layoutClassedModelUsage.getClassExternalReferenceCode(),
 						layoutClassedModelUsage.getClassName(),
-						layoutClassedModelUsage.getClassPK()));
+						layoutClassedModelUsage.getClassPK(), null));
 
 			if (layoutDisplayPageObjectProvider == null) {
 				_layoutClassedModelUsageLocalService.
@@ -1271,10 +1276,13 @@ public class ContentManagerImpl implements ContentManager {
 		long classPK = jsonObject.getLong("classPK");
 		String externalReferenceCode = jsonObject.getString(
 			"externalReferenceCode");
+		String scopeExternalReferenceCode = jsonObject.getString(
+			"scopeExternalReferenceCode");
 
 		String uniqueLayoutClassedModelUsageKey =
 			_generateUniqueLayoutClassedModelUsageKey(
-				externalReferenceCode, classNameId, classPK);
+				externalReferenceCode, classNameId, classPK,
+				scopeExternalReferenceCode);
 
 		if (((classPK <= 0) && Validator.isNull(externalReferenceCode)) ||
 			uniqueLayoutClassedModelUsageKeys.contains(
@@ -1294,13 +1302,23 @@ public class ContentManagerImpl implements ContentManager {
 			return;
 		}
 
+		if ((classPK <= 0) && Validator.isNotNull(scopeExternalReferenceCode)) {
+			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
+				scopeExternalReferenceCode, CompanyThreadLocal.getCompanyId());
+
+			if (group == null) {
+				return;
+			}
+		}
+
 		uniqueLayoutClassedModelUsageKeys.add(uniqueLayoutClassedModelUsageKey);
 
 		LayoutDisplayPageObjectProvider<?> layoutDisplayPageObjectProvider =
 			layoutDisplayPageProvider.getLayoutDisplayPageObjectProvider(
 				ScopeUtil.getScopeGroupId(groupId),
 				_getInfoItemIdentifier(
-					externalReferenceCode, className, classPK));
+					externalReferenceCode, className, classPK,
+					scopeExternalReferenceCode));
 
 		if (layoutDisplayPageObjectProvider == null) {
 			return;
@@ -2051,6 +2069,9 @@ public class ContentManagerImpl implements ContentManager {
 
 	@Reference
 	private FragmentRendererRegistry _fragmentRendererRegistry;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private InfoEditURLProviderRegistry _infoEditURLProviderRegistry;
