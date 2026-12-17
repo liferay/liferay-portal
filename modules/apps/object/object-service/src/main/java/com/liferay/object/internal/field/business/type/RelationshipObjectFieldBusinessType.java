@@ -141,14 +141,6 @@ public class RelationshipObjectFieldBusinessType
 					externalReferenceCode, groupId,
 					objectDefinition.getObjectDefinitionId());
 
-				if (!Objects.equals(
-						objectDefinition.getObjectDefinitionId(),
-						objectEntry.getObjectDefinitionId())) {
-
-					throw new ObjectEntryValuesException.InvalidValue(
-						objectField.getName());
-				}
-
 				return objectEntry.getObjectEntryId();
 			}
 			catch (Exception exception) {
