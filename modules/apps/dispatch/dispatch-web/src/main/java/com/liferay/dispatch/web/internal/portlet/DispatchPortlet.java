@@ -73,7 +73,7 @@ public class DispatchPortlet extends MVCPortlet {
 
 			try {
 				if ((dispatchTrigger != null) &&
-					_contains(dispatchTrigger, renderRequest)) {
+					_hasViewPermission(dispatchTrigger, renderRequest)) {
 
 					renderRequest.setAttribute(
 						DispatchWebKeys.DISPATCH_TRIGGER, dispatchTrigger);
@@ -95,7 +95,7 @@ public class DispatchPortlet extends MVCPortlet {
 		super.render(renderRequest, renderResponse);
 	}
 
-	private boolean _contains(
+	private boolean _hasViewPermission(
 			DispatchTrigger dispatchTrigger, RenderRequest renderRequest)
 		throws PortalException {
 

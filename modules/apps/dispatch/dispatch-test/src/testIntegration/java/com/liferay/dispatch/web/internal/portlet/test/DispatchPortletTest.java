@@ -70,15 +70,15 @@ public class DispatchPortletTest {
 			TestDispatchTaskExecutor.DISPATCH_TASK_EXECUTOR_TYPE_TEST, null,
 			RandomTestUtil.randomString(), false);
 
-		Assert.assertNull(
-			_render(
-				_company, UserTestUtil.getAdminUser(_company.getCompanyId())));
-
 		Assert.assertEquals(
 			_dispatchTrigger,
 			_render(
 				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
 				TestPropsValues.getUser()));
+
+		Assert.assertNull(
+			_render(
+				_company, UserTestUtil.getAdminUser(_company.getCompanyId())));
 	}
 
 	private DispatchTrigger _render(Company company, User user)
