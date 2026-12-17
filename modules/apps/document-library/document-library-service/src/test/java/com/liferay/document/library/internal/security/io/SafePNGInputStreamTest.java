@@ -12,6 +12,8 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 
 import org.junit.Assert;
@@ -28,6 +30,35 @@ public class SafePNGInputStreamTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testChunksAreFilteredOutWithShortReadsAndNoSkip()
+		throws Exception {
+
+		SafePNGInputStream safePNGInputStream = new SafePNGInputStream(
+			new BufferedInputStream(
+				new UnsyncByteArrayInputStream(
+					ArrayUtil.append(
+						_PNG_SIGNATURE, _ZTXT_CHUNK, _MISC_CHUNK1))) {
+
+				@Override
+				public int read(byte[] bytes, int offset, int length)
+					throws IOException {
+
+					return super.read(bytes, offset, Math.min(length, 3));
+				}
+
+				@Override
+				public long skip(long skip) {
+					return 0;
+				}
+
+			});
+
+		Assert.assertArrayEquals(
+			ArrayUtil.append(_PNG_SIGNATURE, _MISC_CHUNK1),
+			_getBytes(safePNGInputStream));
+	}
 
 	@Test
 	public void testChunksOtherThanZTXTArePreserved() throws Exception {
@@ -100,6 +131,33 @@ public class SafePNGInputStreamTest {
 	}
 
 	@Test
+	public void testReadFailsAfterIOException() throws Exception {
+		SafePNGInputStream safePNGInputStream = new SafePNGInputStream(
+			new BufferedInputStream(
+				new UnsyncByteArrayInputStream(_PNG_SIGNATURE)) {
+
+				@Override
+				public int read(byte[] bytes, int offset, int length)
+					throws IOException {
+
+					if (_thrown) {
+						return super.read(bytes, offset, length);
+					}
+
+					_thrown = true;
+
+					throw new IOException();
+				}
+
+				private boolean _thrown;
+
+			});
+
+		Assert.assertThrows(IOException.class, safePNGInputStream::read);
+		Assert.assertThrows(IOException.class, safePNGInputStream::read);
+	}
+
+	@Test
 	public void testRemainingChunksOrderIsPreserved() throws Exception {
 		InputStream inputStream = _createInputStream(
 			_PNG_SIGNATURE, _MISC_CHUNK1, _ZTXT_CHUNK, _COMPRESSED_ITXT_CHUNK,
@@ -129,19 +187,11 @@ public class SafePNGInputStreamTest {
 	}
 
 	@Test
-	public void testUncompressedITXTChunksArePreserved() throws Exception {
-		InputStream inputStream = _createInputStream(
-			_PNG_SIGNATURE, _UNCOMPRESSED_ITXT_CHUNK);
-
-		byte[] bytes =
-			new byte[_PNG_SIGNATURE.length + _UNCOMPRESSED_ITXT_CHUNK.length];
-
-		inputStream.read(bytes);
-
+	public void testUncompressedITXTChunksAreFilteredOut() throws Exception {
 		Assert.assertArrayEquals(
-			ArrayUtil.append(_PNG_SIGNATURE, _UNCOMPRESSED_ITXT_CHUNK), bytes);
-
-		Assert.assertEquals(-1, inputStream.read());
+			_PNG_SIGNATURE,
+			_getBytes(
+				_createInputStream(_PNG_SIGNATURE, _UNCOMPRESSED_ITXT_CHUNK)));
 	}
 
 	@Test
