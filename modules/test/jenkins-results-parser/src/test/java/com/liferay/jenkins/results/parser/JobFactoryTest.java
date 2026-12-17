@@ -270,7 +270,7 @@ public class JobFactoryTest extends com.liferay.jenkins.results.parser.Test {
 
 			gitWorkingDirectoryFactoryMockedStatic.verify(
 				() -> GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-					portalUpstreamBranchName));
+					portalUpstreamBranchName, "liferay-portal"));
 		}
 	}
 
