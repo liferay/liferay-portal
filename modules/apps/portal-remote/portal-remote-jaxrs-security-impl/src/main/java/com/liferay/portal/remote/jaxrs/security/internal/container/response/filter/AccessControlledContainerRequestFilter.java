@@ -16,7 +16,6 @@ import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.Request;
 
 import java.io.IOException;
 
@@ -106,9 +105,6 @@ public class AccessControlledContainerRequestFilter
 
 	private final AccessControlAdvisor _accessControlAdvisor =
 		new AccessControlAdvisorImpl();
-
-	@Context
-	private Request _request;
 
 	@Context
 	private ResourceInfo _resourceInfo;
