@@ -1,7 +1,6 @@
 import * as API from 'shared/api';
 import ClayButton from '@clayui/button';
 import ClayModal from '@clayui/modal';
-import ClayLink from '@clayui/link';
 import ClayMultiSelect from '@clayui/multi-select';
 import FileDropTarget from 'shared/components/FileDropTarget';
 import Form from 'shared/components/form';
@@ -11,6 +10,7 @@ import Loading, {Align} from 'shared/components/Loading';
 import ModalAutoFocus from 'shared/components/ModalAutoFocus';
 import React, {useEffect, useRef, useState} from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
+import {downloadDataAsFile} from 'shared/util/util';
 import {FormikValues} from 'formik';
 import {NetworkStatus} from '@clayui/data-provider';
 import {paginationDefaults} from 'shared/util/pagination';
@@ -346,18 +346,24 @@ const NewRequestModal: React.FC<INewRequestModalProps> = ({
 															'please-upload-files-in-csv-format.-a-sample-file-can-be-found-x'
 														),
 														[
-															<ClayLink
-																download="example_user_request.csv"
-
-																// @ts-ignore
-																externalLink
-																href={`data:text/octet-stream;charset=utf-8,${SAMPLE_CSV}`}
+															<ClayButton
+																className="button-root p-0"
+																displayType="link"
 																key="EXAMPLE_FILE"
+																onClick={() =>
+																	downloadDataAsFile(
+																		{
+																			data: SAMPLE_CSV,
+																			name: 'example_user_request.csv',
+																			type: 'text/octet-stream;charset=utf-8',
+																		}
+																	)
+																}
 															>
 																{Liferay.Language.get(
 																	'here'
 																).toLowerCase()}
-															</ClayLink>,
+															</ClayButton>,
 														],
 														false
 													)}
