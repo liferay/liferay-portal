@@ -34,7 +34,7 @@ public class Sort extends com.liferay.portal.kernel.search.Sort {
 	public String toString() {
 		return StringBundler.concat(
 			"{objectDefinition=", _objectDefinition, ", originalSort=",
-			_originalSort);
+			_originalSort, "}");
 	}
 
 	private final ObjectDefinition _objectDefinition;
