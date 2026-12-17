@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.oauth.client.persistence.configuration.OAuthClientCompanyConfiguration;
 import com.liferay.oauth.client.persistence.constants.OAuthClientEntryConstants;
 import com.liferay.oauth.client.persistence.model.OAuthClientEntry;
+import com.liferay.oauth.client.persistence.service.OAuthClientEntryLocalService;
 import com.liferay.oauth.client.persistence.service.OAuthClientEntryService;
 import com.liferay.oauth.client.test.util.OpenIdConnectProviderHttpServer;
 import com.liferay.petra.lang.SafeCloseable;
@@ -95,6 +96,30 @@ public class OAuthClientEntryServiceTest {
 
 	@Test
 	public void testGetCompanyOAuthClientEntries() throws Exception {
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						OAuthClientCompanyConfiguration.class.getName(),
+						HashMapDictionaryBuilder.<String, Object>put(
+							"authServerLocalNetworkAccessEnabled", true
+						).build())) {
+
+			_defaultCompanyOAuthClientEntry =
+				_oAuthClientEntryLocalService.addOAuthClientEntry(
+					null, TestPropsValues.getUserId(), null,
+					_openIdConnectProviderHttpServer.getURL(), null,
+					JSONUtil.put(
+						"client_id", RandomTestUtil.randomString()
+					).put(
+						"client_secret", RandomTestUtil.randomString()
+					).toString(),
+					null, OAuthClientEntryConstants.METADATA_CACHE_TIME_DEFAULT,
+					OAuthClientEntryConstants.OIDC_USER_INFO_MAPPER_JSON,
+					OAuthClientEntryConstants.TOKEN_CONNECTION_TIMEOUT_DEFAULT,
+					null);
+		}
+
 		try (SafeCloseable safeCloseable =
 				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
 					_company.getCompanyId());
@@ -184,7 +209,13 @@ public class OAuthClientEntryServiceTest {
 		_companyConfigurationTemporarySwapper;
 
 	@DeleteAfterTestRun
+	private OAuthClientEntry _defaultCompanyOAuthClientEntry;
+
+	@DeleteAfterTestRun
 	private OAuthClientEntry _oAuthClientEntry;
+
+	@Inject
+	private OAuthClientEntryLocalService _oAuthClientEntryLocalService;
 
 	@Inject
 	private OAuthClientEntryService _oAuthClientEntryService;
