@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.model.UserNotificationEvent;
 import com.liferay.portal.kernel.notifications.BaseUserNotificationHandler;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import org.osgi.service.component.annotations.Component;
@@ -47,9 +48,10 @@ public class BackgroundTaskUserNotificationHandler
 				_language.format(
 					serviceContext.getLocale(), "background-task-has-failed",
 					new String[] {
-						jsonObject.getString("name"),
+						HtmlUtil.escape(jsonObject.getString("name")),
 						jsonObject.getString("taskExecutorClassName")
-					}),
+					},
+					false),
 				_language.get(serviceContext.getLocale(), "background-task")
 			});
 	}
