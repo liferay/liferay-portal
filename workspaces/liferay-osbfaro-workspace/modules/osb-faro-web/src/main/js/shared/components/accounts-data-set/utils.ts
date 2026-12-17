@@ -76,6 +76,7 @@ const ALL_ATTRIBUTES_VIEW_FIELD_NAMES = new Set(
 
 const DATA_CATEGORY_RENDERERS: {[dataCategory: string]: string} = {
 	date: 'dateRenderer',
+	number: 'numberRenderer',
 };
 
 const buildViewField = (field: ICatalogField): IViewField => ({
@@ -84,7 +85,7 @@ const buildViewField = (field: ICatalogField): IViewField => ({
 		'textRenderer',
 	fieldName: field.name,
 	label: getCatalogFieldLabel(field),
-	sortable: false,
+	sortable: field.parentField === 'calculatedFields',
 });
 
 const buildCatalogFields = (fieldCatalog: ICatalogField[]): IViewField[] => {

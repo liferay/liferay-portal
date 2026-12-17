@@ -175,6 +175,11 @@ const AccountsDataSet: React.FC<IAccountsDataSetProps> = ({
 					),
 					dateRenderer: ({value}: {value: string}) =>
 						columns.dateRenderer({itemData: {}, value}),
+					numberRenderer: ({value}: {value?: number | string}) => (
+						<div>
+							<DataValue type="number" value={value} />
+						</div>
+					),
 					textRenderer: columns.textRenderer,
 				}}
 				defaultSort={{key: 'lastActive'}}
