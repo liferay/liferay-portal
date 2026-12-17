@@ -297,6 +297,22 @@ public class PortalImplTest {
 		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
 
 		Assert.assertTrue(mockHttpSession.isInvalid());
+
+		MockHttpSession invalidMockHttpSession = mockHttpSession;
+
+		mockHttpServletRequest = new MockHttpServletRequest() {
+
+			@Override
+			public HttpSession getSession(boolean create) {
+				return invalidMockHttpSession;
+			}
+
+		};
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
+
+		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
 	}
 
 	@Test
