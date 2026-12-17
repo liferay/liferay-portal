@@ -7,8 +7,8 @@ package com.liferay.dynamic.data.lists.web.internal.webdav;
 
 import com.liferay.dynamic.data.lists.constants.DDLPortletKeys;
 import com.liferay.dynamic.data.lists.model.DDLRecordSet;
-import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
-import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
+import com.liferay.dynamic.data.mapping.service.DDMStructureService;
+import com.liferay.dynamic.data.mapping.service.DDMTemplateService;
 import com.liferay.dynamic.data.mapping.webdav.DDMWebDAV;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -106,9 +106,11 @@ public class DDLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 		throws Exception {
 
 		return TransformUtil.transform(
-			_ddmStructureLocalService.getStructures(
-				webDAVRequest.getGroupId(),
-				_portal.getClassNameId(DDLRecordSet.class)),
+			_ddmStructureService.getStructures(
+				webDAVRequest.getCompanyId(),
+				new long[] {webDAVRequest.getGroupId()},
+				_portal.getClassNameId(DDLRecordSet.class),
+				WorkflowConstants.STATUS_ANY),
 			ddmStructure -> _ddmWebDAV.toResource(
 				webDAVRequest, ddmStructure, getRootPath(), true));
 	}
@@ -117,7 +119,7 @@ public class DDLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 		throws Exception {
 
 		return TransformUtil.transform(
-			_ddmTemplateLocalService.getTemplatesByStructureClassNameId(
+			_ddmTemplateService.getTemplatesByStructureClassNameId(
 				webDAVRequest.getGroupId(),
 				_portal.getClassNameId(DDLRecordSet.class),
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
@@ -127,10 +129,10 @@ public class DDLWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 	}
 
 	@Reference
-	private DDMStructureLocalService _ddmStructureLocalService;
+	private DDMStructureService _ddmStructureService;
 
 	@Reference
-	private DDMTemplateLocalService _ddmTemplateLocalService;
+	private DDMTemplateService _ddmTemplateService;
 
 	@Reference
 	private DDMWebDAV _ddmWebDAV;

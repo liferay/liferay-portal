@@ -5,7 +5,7 @@
 
 package com.liferay.journal.web.internal.webdav;
 
-import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
+import com.liferay.dynamic.data.mapping.service.DDMTemplateService;
 import com.liferay.dynamic.data.mapping.webdav.DDMWebDAV;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
@@ -126,7 +126,7 @@ public class JournalWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 		throws Exception {
 
 		return TransformUtil.transform(
-			_ddmTemplateLocalService.getTemplatesByStructureClassNameId(
+			_ddmTemplateService.getTemplatesByStructureClassNameId(
 				webDAVRequest.getGroupId(),
 				_portal.getClassNameId(JournalArticle.class),
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
@@ -136,7 +136,7 @@ public class JournalWebDAVStorageImpl extends BaseWebDAVStorageImpl {
 	}
 
 	@Reference
-	private DDMTemplateLocalService _ddmTemplateLocalService;
+	private DDMTemplateService _ddmTemplateService;
 
 	@Reference
 	private DDMWebDAV _ddmWebDAV;
