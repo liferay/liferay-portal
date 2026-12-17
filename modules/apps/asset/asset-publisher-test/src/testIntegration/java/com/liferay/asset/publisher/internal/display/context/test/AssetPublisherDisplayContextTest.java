@@ -43,6 +43,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -53,6 +54,7 @@ import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -94,6 +96,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portlet.PortletPreferencesImpl;
+import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 import com.liferay.portlet.test.MockLiferayPortletContext;
 import com.liferay.segments.constants.SegmentsEntryConstants;
 
@@ -480,26 +483,60 @@ public class AssetPublisherDisplayContextTest {
 	@Test
 	@TestInfo("LPD-120963")
 	public void testSetPageKeywords() throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext();
+		Group otherGroup = GroupTestUtil.addGroup();
 
-		AssetVocabulary assetVocabulary =
-			_assetVocabularyLocalService.addVocabulary(
-				TestPropsValues.getUserId(), _group.getGroupId(),
-				RandomTestUtil.randomString(), serviceContext);
+		otherGroup.setType(GroupConstants.TYPE_SITE_PRIVATE);
 
-		AssetCategory assetCategory = _assetCategoryLocalService.addCategory(
-			TestPropsValues.getUserId(), _group.getGroupId(),
-			RandomTestUtil.randomString(), assetVocabulary.getVocabularyId(),
-			serviceContext);
+		otherGroup = _groupLocalService.updateGroup(otherGroup);
+
+		AssetCategory assetCategory = _addAssetCategory(_group.getGroupId());
+		AssetCategory companyAssetCategory = _addAssetCategory(
+			_company.getGroupId());
+		AssetCategory otherGroupAssetCategory = _addAssetCategory(
+			otherGroup.getGroupId());
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_userLocalService.getGuestUser(_group.getCompanyId()))) {
 
+			Assert.assertTrue(
+				AssetCategoryPermission.contains(
+					PermissionThreadLocal.getPermissionChecker(),
+					otherGroupAssetCategory, ActionKeys.VIEW));
+
 			_testSetPageKeywords(
-				assetCategory,
-				StringUtil.toLowerCase(
-					assetCategory.getTitle(LocaleUtil.getSiteDefault())));
+				assetCategory, _getPageKeywords(assetCategory));
+			_testSetPageKeywords(
+				companyAssetCategory, _getPageKeywords(companyAssetCategory));
+			_testSetPageKeywords(otherGroupAssetCategory, null);
+
+			_depotEntry = _addDepotEntry(DepotConstants.TYPE_ASSET_LIBRARY);
+
+			AssetCategory depotAssetCategory = _addAssetCategory(
+				_depotEntry.getGroupId());
+
+			_testSetPageKeywords(depotAssetCategory, null);
+
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				_depotEntry.getDepotEntryId(), _group.getGroupId());
+
+			_testSetPageKeywords(
+				depotAssetCategory, _getPageKeywords(depotAssetCategory));
+
+			Group cmsGroup = _groupLocalService.getGroup(
+				_group.getCompanyId(), GroupConstants.CMS);
+
+			AssetCategory cmsAssetCategory = _addAssetCategory(
+				cmsGroup.getGroupId());
+
+			_testSetPageKeywords(cmsAssetCategory, null);
+
+			DepotEntry depotEntry = _addDepotEntry(DepotConstants.TYPE_SPACE);
+
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				depotEntry.getDepotEntryId(), _group.getGroupId());
+
+			_testSetPageKeywords(
+				cmsAssetCategory, _getPageKeywords(cmsAssetCategory));
 
 			Role role = _roleLocalService.getRole(
 				_group.getCompanyId(), RoleConstants.GUEST);
@@ -512,6 +549,20 @@ public class AssetPublisherDisplayContextTest {
 
 			_testSetPageKeywords(assetCategory, null);
 		}
+	}
+
+	private AssetCategory _addAssetCategory(long groupId) throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), groupId,
+				RandomTestUtil.randomString(), serviceContext);
+
+		return _assetCategoryLocalService.addCategory(
+			TestPropsValues.getUserId(), groupId, RandomTestUtil.randomString(),
+			assetVocabulary.getVocabularyId(), serviceContext);
 	}
 
 	private AssetEntry _addAssetEntry() throws Exception {
@@ -551,6 +602,14 @@ public class AssetPublisherDisplayContextTest {
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
 			"{\"conjunction\": \"AND\", \"rules\": []}",
 			RandomTestUtil.randomString(), null);
+	}
+
+	private DepotEntry _addDepotEntry(int type) throws Exception {
+		return _depotEntryLocalService.addDepotEntry(
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			null, type, ServiceContextTestUtil.getServiceContext());
 	}
 
 	private JournalArticle _addJournalArticle(
@@ -679,6 +738,11 @@ public class AssetPublisherDisplayContextTest {
 		}
 
 		return null;
+	}
+
+	private String _getPageKeywords(AssetCategory assetCategory) {
+		return StringUtil.toLowerCase(
+			assetCategory.getTitle(LocaleUtil.getSiteDefault()));
 	}
 
 	private PortletPreferences _getPortletPreferences(
