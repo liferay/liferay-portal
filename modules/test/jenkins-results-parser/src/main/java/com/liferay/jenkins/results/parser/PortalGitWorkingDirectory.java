@@ -75,28 +75,6 @@ public class PortalGitWorkingDirectory extends GitWorkingDirectory {
 		return archiveFile;
 	}
 
-	public File createBasePortalCache(String fileName) {
-		GitUtil.ExecutionResult executionResult = executeBashCommands(
-			3, GitUtil.MILLIS_RETRY_DELAY, 1000 * 60 * 30,
-			JenkinsResultsParserUtil.combine(
-				"zip --quiet --recurse-paths --symlinks ", fileName,
-				" $(git ls-files --directory --exclude-standard ",
-				"--no-empty-directory --others)",
-				" $(git ls-files --directory --exclude-standard --ignored ",
-				"--no-empty-directory --others)",
-				" --exclude 'working.dir.*.properties'"));
-
-		if (executionResult.getExitValue() != 0) {
-			throw new GitWorkingDirectoryRuntimeException(
-				this,
-				JenkinsResultsParserUtil.combine(
-					"Unable to create the base portal cache ", fileName, "\n",
-					executionResult.getStandardError()));
-		}
-
-		return new File(getWorkingDirectory(), fileName);
-	}
-
 	public File createYarnCache(String fileName) {
 		setUpYarn();
 

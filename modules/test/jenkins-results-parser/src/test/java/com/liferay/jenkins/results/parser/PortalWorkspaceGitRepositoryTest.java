@@ -21,7 +21,6 @@ import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 
-import org.mockito.InOrder;
 import org.mockito.Mockito;
 
 /**
@@ -146,50 +145,6 @@ public class PortalWorkspaceGitRepositoryTest
 		_testSetUpAdditionalCaches(true, "suite-0", null);
 		_testSetUpAdditionalCaches(true, null, "job");
 		_testSetUpAdditionalCaches(true, null, "job-0");
-	}
-
-	@Test
-	public void testSetUpAdditionalCachesPinsBasePortal() throws Exception {
-		Properties buildProperties = new Properties();
-
-		buildProperties.setProperty(
-			"cloud.ci.s3.bucket.base.portal.caches.path",
-			RandomTestUtil.randomString());
-
-		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
-
-		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository =
-			Mockito.mock(PortalWorkspaceGitRepository.class);
-
-		String sha = RandomTestUtil.randomSHA();
-
-		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
-			_newPortalWorkspaceGitRepository(sha);
-
-		portalWorkspaceGitRepository.setBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository);
-
-		portalWorkspaceGitRepository.setPrimaryPortalBranchPrivate(true);
-
-		File buildWorkingDirFile = new File(
-			portalWorkspaceGitRepository.getDirectory(),
-			"build-working-dir.xml");
-
-		buildWorkingDirFile.createNewFile();
-
-		portalWorkspaceGitRepository.setUpAdditionalCaches();
-
-		InOrder inOrder = Mockito.inOrder(basePortalWorkspaceGitRepository);
-
-		inOrder.verify(
-			basePortalWorkspaceGitRepository
-		).setSenderBranchSHA(
-			sha
-		);
-
-		inOrder.verify(
-			basePortalWorkspaceGitRepository
-		).getSenderBranchSHA();
 	}
 
 	@Test
