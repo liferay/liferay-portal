@@ -69,7 +69,13 @@ public class SortParserImpl implements SortParser {
 		List<SortField> sortFields = new ArrayList<>();
 
 		for (String string : StringUtil.split(sortString)) {
-			sortFields.add(getSortField(string));
+			SortField sortField = getSortField(string);
+
+			if (sortField == null) {
+				continue;
+			}
+
+			sortFields.add(sortField);
 		}
 
 		return sortFields;
