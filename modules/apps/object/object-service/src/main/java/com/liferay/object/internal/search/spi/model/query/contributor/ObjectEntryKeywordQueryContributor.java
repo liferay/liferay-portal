@@ -9,6 +9,7 @@ import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectView;
+import com.liferay.object.model.ObjectViewColumn;
 import com.liferay.object.model.bag.ObjectFieldBag;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectViewLocalService;
@@ -54,7 +55,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -89,7 +89,7 @@ public class ObjectEntryKeywordQueryContributor
 		SearchContext searchContext =
 			keywordQueryContributorHelper.getSearchContext();
 
-		AtomicBoolean addObjectEntryTitle = new AtomicBoolean(true);
+		boolean addObjectEntryTitle = true;
 		List<ObjectField> objectFields = null;
 
 		if (GetterUtil.getBoolean(
@@ -100,22 +100,31 @@ public class ObjectEntryKeywordQueryContributor
 					_objectDefinition.getObjectDefinitionId());
 
 			if (defaultObjectView != null) {
-				addObjectEntryTitle.set(false);
+				addObjectEntryTitle = false;
 
-				objectFields = TransformUtil.transform(
-					defaultObjectView.getObjectViewColumns(),
-					objectViewColumn -> {
-						String objectFieldName =
-							objectViewColumn.getObjectFieldName();
+				objectFields = new ArrayList<>();
 
-						if (Objects.equals(objectFieldName, "id")) {
-							addObjectEntryTitle.set(true);
-						}
+				for (ObjectViewColumn objectViewColumn :
+						defaultObjectView.getObjectViewColumns()) {
 
-						return _objectFieldLocalService.fetchObjectField(
+					String objectFieldName =
+						objectViewColumn.getObjectFieldName();
+
+					if (Objects.equals(objectFieldName, "id")) {
+						addObjectEntryTitle = true;
+					}
+
+					ObjectField objectField =
+						_objectFieldLocalService.fetchObjectField(
 							defaultObjectView.getObjectDefinitionId(),
 							objectFieldName);
-					});
+
+					if (objectField == null) {
+						continue;
+					}
+
+					objectFields.add(objectField);
+				}
 			}
 		}
 
@@ -184,7 +193,7 @@ public class ObjectEntryKeywordQueryContributor
 			}
 		}
 		else {
-			if (addObjectEntryTitle.get()) {
+			if (addObjectEntryTitle) {
 				if (defaultLocale != null) {
 					_addTerm(
 						booleanQuery, defaultLocalizedTitleFieldName, keywords);
@@ -207,7 +216,7 @@ public class ObjectEntryKeywordQueryContributor
 			}
 
 			for (String token : _tokenizeKeywords(keywords)) {
-				if (addObjectEntryTitle.get() && !Validator.isBlank(token)) {
+				if (addObjectEntryTitle && !Validator.isBlank(token)) {
 					booleanQuery.add(
 						new TermQuery(Field.ENTRY_CLASS_PK, token),
 						BooleanClauseOccur.SHOULD);
