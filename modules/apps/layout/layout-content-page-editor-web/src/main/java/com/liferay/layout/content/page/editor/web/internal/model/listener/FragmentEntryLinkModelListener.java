@@ -22,6 +22,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ClassName;
@@ -69,7 +70,9 @@ public class FragmentEntryLinkModelListener
 			fragmentEntryLink.getPlid());
 
 		try {
-			_deleteDDMTemplateLinks(fragmentEntryLink);
+			_deleteDDMTemplateLinks(
+				fragmentEntryLink.getEditableValuesJSONObject(),
+				fragmentEntryLink.getFragmentEntryLinkId());
 
 			_commentManager.deleteDiscussion(
 				FragmentEntryLink.class.getName(),
@@ -95,6 +98,16 @@ public class FragmentEntryLinkModelListener
 		throws ModelListenerException {
 
 		_contentManager.updateLayoutClassedModelUsage(fragmentEntryLink);
+
+		try {
+			_deleteDDMTemplateLinks(
+				_jsonFactory.safeCreateJSONObject(
+					originalFragmentEntryLink.getEditableValues(), false),
+				originalFragmentEntryLink.getFragmentEntryLinkId());
+		}
+		catch (PortalException portalException) {
+			throw new ModelListenerException(portalException);
+		}
 
 		_updateDDMTemplateLink(fragmentEntryLink);
 	}
@@ -180,33 +193,23 @@ public class FragmentEntryLinkModelListener
 		}
 	}
 
-	private void _deleteDDMTemplateLinks(FragmentEntryLink fragmentEntryLink)
+	private void _deleteDDMTemplateLinks(
+			JSONObject editableValuesJSONObject, long fragmentEntryLinkId)
 		throws PortalException {
 
 		_ddmTemplateLinkLocalService.deleteTemplateLink(
 			_portal.getClassNameId(FragmentEntryLink.class.getName()),
-			fragmentEntryLink.getFragmentEntryLinkId());
+			fragmentEntryLinkId);
 
-		JSONObject jsonObject = fragmentEntryLink.getEditableValuesJSONObject();
-
-		Iterator<String> keysIterator = jsonObject.keys();
-
-		while (keysIterator.hasNext()) {
-			String key = keysIterator.next();
-
-			JSONObject editableProcessorJSONObject = jsonObject.getJSONObject(
-				key);
+		for (String key : editableValuesJSONObject.keySet()) {
+			JSONObject editableProcessorJSONObject =
+				editableValuesJSONObject.getJSONObject(key);
 
 			if (editableProcessorJSONObject == null) {
 				continue;
 			}
 
-			Iterator<String> editableKeysIterator =
-				editableProcessorJSONObject.keys();
-
-			while (editableKeysIterator.hasNext()) {
-				String editableKey = editableKeysIterator.next();
-
+			for (String editableKey : editableProcessorJSONObject.keySet()) {
 				String compositeClassName =
 					ResourceActionsUtil.getCompositeModelName(
 						FragmentEntryLink.class.getName(), editableKey);
@@ -219,8 +222,7 @@ public class FragmentEntryLinkModelListener
 				}
 
 				_ddmTemplateLinkLocalService.deleteTemplateLink(
-					className.getClassNameId(),
-					fragmentEntryLink.getFragmentEntryLinkId());
+					className.getClassNameId(), fragmentEntryLinkId);
 			}
 		}
 	}
@@ -324,6 +326,9 @@ public class FragmentEntryLinkModelListener
 
 	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
+
+	@Reference
+	private JSONFactory _jsonFactory;
 
 	@Reference
 	private LayoutClassedModelUsageLocalService
