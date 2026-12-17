@@ -156,7 +156,7 @@ What CI does is declared in the `env` directory of the project (`tests/<componen
 
 `yarn local:setup <component>/<variant>` and `yarn local:teardown <component>/<variant>` automate part of this: they handle the properties, both lists and the `deploy` directory, but not `osgi/configs` or a project's own `set_up.sh`. Both also rewrite the bundle's `portal-ext.properties`, so back it up first.
 
-A developer's bundle also carries state from earlier work that CI's does not, and any of it can break specs that pass in CI: properties such as `search.container.page.default.delta`, OSGi configurations, data that earlier runs left behind (such as extra entries of a sample object, which changes what later runs count), and the locale of the portal's JVM, which sets the language of server-rendered names such as the language names in translation menus. Since telling which of it matters for a spec is hard, run specs against the state CI sets up, and leave the bundle as it was found:
+A developer's bundle also carries state from earlier work that CI's does not, and any of it can break specs that pass in CI: properties such as `search.container.page.default.delta`, OSGi configurations, data that earlier runs left behind (such as extra entries of a sample object, which changes what later runs count), and the locale of the portal's JVM, which sets the language of server rendered names such as the language names in translation menus. Since telling which of it matters for a spec is hard, run specs against the state CI sets up, and leave the bundle as it was found:
 
 1. Back up the bundle's `portal-ext.properties` and `osgi/configs`.
 
@@ -166,6 +166,6 @@ A developer's bundle also carries state from earlier work that CI's does not, an
 
 1. After the run, restore the backed up files, undeploy what the setup deployed, and restart Tomcat if it was running before.
 
-This does not clean the database. When a spec counts or lists entries, check for leftovers from earlier runs, or run it on a bundle with a fresh database. A feature flag set in `portal-ext.properties` only applies to companies created afterwards, because existing companies keep the value stored when they were created, so enable it for an existing company through the UI or the API.
+This does not clean the database. When a spec counts or lists entries, check for leftovers from earlier runs, or run it on a bundle with a fresh database. A feature flag set in `portal-ext.properties` only applies to companies created afterward, because existing companies keep the value stored when they were created, so enable it for an existing company through the UI or the API.
 
 When a local failure might still come from the environment, run the same spec on `master` with the same bundle. A spec that also fails there is not caused by the change.
