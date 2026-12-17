@@ -32,7 +32,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Marco Leo
@@ -185,13 +184,6 @@ public class ObjectDefinitionsRelationshipsDisplayContext
 		).put(
 			"type", objectRelationship.getType()
 		);
-	}
-
-	public Set<String> getObjectRelationshipTypes(
-		ObjectDefinition objectDefinition) {
-
-		return ObjectRelationshipUtil.getObjectRelationshipTypes(
-			objectDefinition, _systemObjectDefinitionManagerRegistry);
 	}
 
 	public String getRESTContextPath(ObjectDefinition objectDefinition) {
