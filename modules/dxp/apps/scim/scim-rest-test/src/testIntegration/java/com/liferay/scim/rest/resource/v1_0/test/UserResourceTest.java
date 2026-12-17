@@ -18,8 +18,10 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.EmailAddressLocalService;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
@@ -35,8 +37,12 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.scim.rest.client.dto.v1_0.Address;
 import com.liferay.scim.rest.client.dto.v1_0.MultiValuedAttribute;
@@ -46,6 +52,7 @@ import com.liferay.scim.rest.client.dto.v1_0.PatchOp;
 import com.liferay.scim.rest.client.dto.v1_0.User;
 import com.liferay.scim.rest.client.dto.v1_0.UserSchemaExtension;
 import com.liferay.scim.rest.client.http.HttpInvoker;
+import com.liferay.scim.rest.client.resource.v1_0.UserResource;
 import com.liferay.scim.rest.resource.v1_0.test.util.ScimTestUtil;
 import com.liferay.scim.rest.util.ScimClientUtil;
 
@@ -359,6 +366,65 @@ public class UserResourceTest extends BaseUserResourceTestCase {
 			userResource.putV2UserHttpResponse(user2.getId(), user2);
 
 		assertEquals(user2, User.toDTO(httpResponse.getContent()));
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, com.liferay.portal.kernel.model.User.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()), ActionKeys.UPDATE);
+		RoleTestUtil.addResourcePermission(
+			role, com.liferay.portal.kernel.model.User.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()), ActionKeys.VIEW);
+
+		String password = RandomTestUtil.randomString();
+
+		portalUser = UserTestUtil.addUser(testCompany, password);
+
+		_userLocalService.addRoleUsers(
+			role.getRoleId(), new long[] {portalUser.getUserId()});
+
+		user2.setActive(false);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"org.wso2.charon3.core.protocol.endpoints." +
+					"AbstractResourceManager",
+				LoggerTestUtil.OFF)) {
+
+			UserResource userResource = UserResource.builder(
+			).authentication(
+				portalUser.getEmailAddress(), password
+			).endpoint(
+				testCompany.getVirtualHostname(),
+				PortalUtil.getPortalServerPort(false), "http"
+			).locale(
+				LocaleUtil.getDefault()
+			).build();
+
+			assertHttpResponseStatusCode(
+				500, userResource.putV2UserHttpResponse(user2.getId(), user2));
+
+			com.liferay.portal.kernel.model.User portalUser2 =
+				_userLocalService.getUser(GetterUtil.getLong(user2.getId()));
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_APPROVED, portalUser2.getStatus());
+
+			_userLocalService.updateStatus(
+				portalUser2.getUserId(), WorkflowConstants.STATUS_INACTIVE,
+				new ServiceContext());
+
+			user2.setActive(true);
+
+			assertHttpResponseStatusCode(
+				500, userResource.putV2UserHttpResponse(user2.getId(), user2));
+
+			portalUser2 = _userLocalService.getUser(portalUser2.getUserId());
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_INACTIVE, portalUser2.getStatus());
+		}
 
 		ScimTestUtil.saveSCIMClientId(
 			com.liferay.portal.kernel.model.User.class.getName(),
