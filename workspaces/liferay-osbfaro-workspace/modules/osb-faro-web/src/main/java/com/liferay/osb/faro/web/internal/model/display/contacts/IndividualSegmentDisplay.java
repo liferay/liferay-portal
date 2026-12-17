@@ -27,7 +27,9 @@ import com.liferay.osb.faro.engine.client.model.SegmentActivation;
 import com.liferay.osb.faro.web.internal.constants.FaroConstants;
 import com.liferay.osb.faro.web.internal.model.display.main.FaroEntityDisplay;
 import com.liferay.osb.faro.web.internal.util.JSONUtil;
+import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Collections;
 import java.util.Date;
@@ -154,6 +156,28 @@ public class IndividualSegmentDisplay implements FaroEntityDisplay {
 		Author author = individualSegment.getAuthor();
 
 		_userName = author.getName();
+	}
+
+	public void addCalculatedFieldMappings(List<FieldMapping> fieldMappings) {
+		Map<String, Map<String, Map<String, Object>>> fieldMappingMaps =
+			(Map<String, Map<String, Map<String, Object>>>)
+				_referencedObjects.computeIfAbsent(
+					"fieldMappings", key -> new HashMap<>());
+
+		for (FieldMapping fieldMapping : fieldMappings) {
+			Map<String, Map<String, Object>> ownerFieldMappingMap =
+				fieldMappingMaps.computeIfAbsent(
+					fieldMapping.getOwnerType(), key -> new HashMap<>());
+
+			Map<String, Object> fieldMappingMap =
+				ownerFieldMappingMap.computeIfAbsent(
+					fieldMapping.getContext(), key -> new HashMap<>());
+
+			fieldMappingMap.put(
+				StringUtil.extractLast(
+					fieldMapping.getFieldName(), CharPool.SLASH),
+				new FieldMappingDisplay(fieldMapping));
+		}
 	}
 
 	@Override

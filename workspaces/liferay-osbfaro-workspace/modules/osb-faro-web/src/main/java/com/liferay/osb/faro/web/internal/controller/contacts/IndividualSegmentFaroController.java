@@ -27,6 +27,7 @@ import com.liferay.osb.faro.web.internal.model.display.contacts.IndividualSegmen
 import com.liferay.osb.faro.web.internal.model.display.contacts.IndividualSegmentMembershipChangeDisplay;
 import com.liferay.osb.faro.web.internal.param.FaroParam;
 import com.liferay.osb.faro.web.internal.search.FaroSearchContext;
+import com.liferay.osb.faro.web.internal.util.FieldMappingUtil;
 import com.liferay.osb.faro.web.internal.util.IndividualSegmentUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.RoleConstants;
@@ -166,10 +167,21 @@ public class IndividualSegmentFaroController extends BaseFaroController {
 				includeReferencedObjects)
 		throws Exception {
 
-		return new IndividualSegmentDisplay(
-			contactsEngineClient.getIndividualSegment(
-				faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
-				includeReferencedObjects));
+		FaroProject faroProject =
+			faroProjectLocalService.getFaroProjectByGroupId(groupId);
+
+		IndividualSegmentDisplay individualSegmentDisplay =
+			new IndividualSegmentDisplay(
+				contactsEngineClient.getIndividualSegment(
+					faroProject, id, includeReferencedObjects));
+
+		if (includeReferencedObjects) {
+			individualSegmentDisplay.addCalculatedFieldMappings(
+				FieldMappingUtil.getCalculatedFieldMappings(
+					contactsEngineClient, faroProject));
+		}
+
+		return individualSegmentDisplay;
 	}
 
 	@GET
