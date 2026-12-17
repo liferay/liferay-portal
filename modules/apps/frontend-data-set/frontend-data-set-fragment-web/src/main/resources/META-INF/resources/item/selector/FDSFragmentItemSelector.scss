@@ -1,3 +1,7 @@
+.container-view:has(.data-set-item-selector) {
+	padding-bottom: 90px;
+}
+
 .data-set-item-selector {
 	.modal-body {
 		padding-bottom: 90px;

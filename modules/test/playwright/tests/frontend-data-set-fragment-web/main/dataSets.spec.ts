@@ -318,6 +318,53 @@ test(
 	}
 );
 
+test(
+	'The last item selector menu entry can be clicked when the "Data Set Views" entry is open',
+	{tag: '@LPD-122563'},
+	async ({layout, page, pageEditorPage}) => {
+		const itemSelector = page.frameLocator('iframe[title="Select"]');
+		const saveButton = itemSelector.getByRole('button', {
+			exact: true,
+			name: 'Save',
+		});
+
+		await test.step('Open the item selector to map a heading', async () => {
+			await pageEditorPage.goto(layout);
+
+			await pageEditorPage.addFragment('Basic Components', 'Heading');
+
+			await pageEditorPage.selectEditable(
+				await pageEditorPage.getFragmentId('Heading'),
+				'element-text'
+			);
+
+			await pageEditorPage.selectItemMappingButton.click();
+		});
+
+		await test.step('Open the "Data Set Views" entry', async () => {
+			await itemSelector
+				.getByRole('menuitem', {exact: true, name: 'Data Set Views'})
+				.click();
+
+			await expect(saveButton).toBeInViewport();
+		});
+
+		await test.step('Click the last menu entry while the footer stays visible', async () => {
+			const lastMenuItem = itemSelector.getByRole('menuitem').last();
+
+			const name = (await lastMenuItem.innerText()).trim();
+
+			await lastMenuItem.hover({timeout: 5000});
+
+			await expect(saveButton).toBeInViewport();
+
+			await lastMenuItem.click({timeout: 5000});
+
+			await expect(itemSelector.locator('.sheet-title')).toHaveText(name);
+		});
+	}
+);
+
 test('An unauthorized user accessing a page with a data set fragment', async ({
 	dataSetFragmentPage,
 	dataSetManagerApiHelpers,
