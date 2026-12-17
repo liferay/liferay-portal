@@ -116,16 +116,8 @@ public class PLOLanguageOverrideProvider implements LanguageOverrideProvider {
 			return Collections.enumeration(_overrideMap.keySet());
 		}
 
-		public boolean isEmpty() {
-			return _overrideMap.isEmpty();
-		}
-
 		public void put(String key, String value) {
 			_overrideMap.put(key, value);
-		}
-
-		public void remove(String key) {
-			_overrideMap.remove(key);
 		}
 
 		@Override
