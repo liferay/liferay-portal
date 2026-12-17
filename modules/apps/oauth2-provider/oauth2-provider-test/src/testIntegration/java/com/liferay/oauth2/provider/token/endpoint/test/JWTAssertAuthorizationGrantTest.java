@@ -12,7 +12,11 @@ import com.liferay.oauth2.provider.internal.test.util.JWTAssertionUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Base64;
@@ -38,12 +42,16 @@ public class JWTAssertAuthorizationGrantTest
 	extends BaseAuthorizationGrantTestCase {
 
 	@Test
+	@TestInfo("LPD-120860")
 	public void testGrant() throws Exception {
 		User user = UserTestUtil.getAdminUser(TestPropsValues.getCompanyId());
 
 		_testGrant(TEST_CLIENT_ID_1, user.getUuid());
+		_testGrant(TEST_CLIENT_ID_4, String.valueOf(user.getUserId()));
 		_testGrant(TEST_CLIENT_ID_5, user.getEmailAddress());
 		_testGrant(TEST_CLIENT_ID_6, user.getScreenName());
+
+		_testGrantWithUserFromAnotherCompany();
 	}
 
 	@Test
@@ -143,6 +151,18 @@ public class JWTAssertAuthorizationGrantTest
 			user.getScreenName(), jsonObject.getString("username"));
 	}
 
+	private void _testGrantWithUserFromAnotherCompany() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		User user = UserTestUtil.addUser(_company);
+
+		JSONObject jsonObject = _getTokenResponseJSONObject(
+			getTokenWebTarget(), TEST_CLIENT_ID_4,
+			String.valueOf(user.getUserId()));
+
+		Assert.assertEquals("invalid_grant", jsonObject.getString("error"));
+	}
+
 	private void _testGrantWithoutClaim(String claimName) throws Exception {
 		User user = UserTestUtil.getAdminUser(TestPropsValues.getCompanyId());
 
@@ -161,6 +181,9 @@ public class JWTAssertAuthorizationGrantTest
 		Assert.assertEquals("invalid_grant", jsonObject.getString("error"));
 	}
 
+	@DeleteAfterTestRun
+	private Company _company;
+
 	private class JWTBearerGrantTestPreparatorBundleActivator
 		extends BaseTokenEndpointTestCase.TestPreparatorBundleActivator {
 
@@ -176,6 +199,17 @@ public class JWTAssertAuthorizationGrantTest
 					JWTAssertionUtil.JWKS
 				).put(
 					"oauth2.in.assertion.user.auth.type", "UUID"
+				).build());
+			createFactoryConfiguration(
+				"com.liferay.oauth2.provider.rest.internal.configuration." +
+					"OAuth2InAssertionConfiguration",
+				HashMapDictionaryBuilder.<String, Object>put(
+					"oauth2.in.assertion.issuer", TEST_CLIENT_ID_4
+				).put(
+					"oauth2.in.assertion.signature.json.web.key.set",
+					JWTAssertionUtil.JWKS
+				).put(
+					"oauth2.in.assertion.user.auth.type", "userId"
 				).build());
 			createFactoryConfiguration(
 				"com.liferay.oauth2.provider.rest.internal.configuration." +
