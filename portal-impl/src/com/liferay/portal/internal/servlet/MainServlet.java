@@ -56,6 +56,7 @@ import com.liferay.portal.kernel.service.LayoutTemplateLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.InactiveRequestHandler;
+import com.liferay.portal.kernel.servlet.PersistentHttpServletRequestWrapper;
 import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.template.TemplateManager;
 import com.liferay.portal.kernel.upgrade.ReleaseManager;
@@ -114,6 +115,8 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.io.InputStream;
+
+import java.security.Principal;
 
 import java.sql.Connection;
 
@@ -523,6 +526,11 @@ public class MainServlet extends HttpServlet {
 
 		long userId = PortalUtil.getUserId(httpServletRequest);
 
+		if (userId <= 0) {
+			httpServletRequest = _hideRemoteUserOfAnotherCompany(
+				httpServletRequest, companyId);
+		}
+
 		String remoteUser = _getRemoteUser(httpServletRequest, userId);
 
 		try {
@@ -767,6 +775,65 @@ public class MainServlet extends HttpServlet {
 		}
 
 		return remoteUser;
+	}
+
+	private long _getRemoteUserId(long companyId, String remoteUser) {
+		if (!PropsValues.PORTAL_JAAS_ENABLE) {
+			return GetterUtil.getLong(remoteUser);
+		}
+
+		try {
+			return JAASHelper.getJAASUserId(companyId, remoteUser);
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to sign in ", remoteUser, " in company ",
+						companyId, " using JAAS: ", exception.getMessage()),
+					exception);
+			}
+		}
+
+		return 0;
+	}
+
+	private HttpServletRequest _hideRemoteUserOfAnotherCompany(
+		HttpServletRequest httpServletRequest, long companyId) {
+
+		String remoteUser = httpServletRequest.getRemoteUser();
+
+		if (remoteUser == null) {
+			return httpServletRequest;
+		}
+
+		User user = UserLocalServiceUtil.fetchUserById(
+			_getRemoteUserId(companyId, remoteUser));
+
+		if ((user == null) || (user.getCompanyId() == companyId)) {
+			return httpServletRequest;
+		}
+
+		if (_log.isDebugEnabled()) {
+			_log.debug(
+				StringBundler.concat(
+					"Ignoring remote user ", remoteUser, " of company ",
+					user.getCompanyId(), " in company ", companyId));
+		}
+
+		return new PersistentHttpServletRequestWrapper(httpServletRequest) {
+
+			@Override
+			public String getRemoteUser() {
+				return null;
+			}
+
+			@Override
+			public Principal getUserPrincipal() {
+				return null;
+			}
+
+		};
 	}
 
 	private ModuleConfig _init() throws ServletException {
@@ -1024,23 +1091,7 @@ public class MainServlet extends HttpServlet {
 			return userId;
 		}
 
-		if (PropsValues.PORTAL_JAAS_ENABLE) {
-			try {
-				userId = JAASHelper.getJAASUserId(companyId, remoteUser);
-			}
-			catch (Exception exception) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							"Unable to sign in ", remoteUser, " in company ",
-							companyId, " using JAAS: ", exception.getMessage()),
-						exception);
-				}
-			}
-		}
-		else {
-			userId = GetterUtil.getLong(remoteUser);
-		}
+		userId = _getRemoteUserId(companyId, remoteUser);
 
 		User user = UserLocalServiceUtil.getUserById(userId);
 
