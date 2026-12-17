@@ -97,6 +97,9 @@ public class EditMarkdownMVCActionCommandTest {
 	private void _processAction(Layout layout, boolean markdownEnabled)
 		throws Exception {
 
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			new MockLiferayPortletActionRequest();
+
 		Layout controlPanelLayout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
@@ -113,9 +116,6 @@ public class EditMarkdownMVCActionCommandTest {
 		themeDisplay.setScopeGroupId(_group.getGroupId());
 		themeDisplay.setSiteGroupId(_group.getGroupId());
 		themeDisplay.setUser(TestPropsValues.getUser());
-
-		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			new MockLiferayPortletActionRequest();
 
 		mockLiferayPortletActionRequest.setAttribute(
 			JavaConstants.JAKARTA_PORTLET_CONFIG,
