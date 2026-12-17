@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Http;
@@ -104,7 +106,13 @@ public class AcceptLanguageContextProviderTest {
 	@Test
 	public void testCreateContextWithAuthenticatedUser() throws Exception {
 		User user = UserTestUtil.addUser(
-			_group.getGroupId(), LocaleUtil.BRAZIL);
+			_company.getCompanyId(), _user.getUserId(),
+			RandomTestUtil.randomString(), LocaleUtil.BRAZIL,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			new long[] {_group.getGroupId()},
+			ServiceContextTestUtil.getServiceContext(
+				_company.getCompanyId(), _group.getGroupId(),
+				_user.getUserId()));
 
 		_testCreateContext(Http.Method.GET, user, LocaleUtil.BRAZIL);
 		_testCreateContext(Http.Method.POST, user, LocaleUtil.BRAZIL);
