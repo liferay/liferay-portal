@@ -84,7 +84,7 @@ public class MFALoginFilterTest {
 		_testDoFilterDoesNotRedirectToVerifyWhenMFAIsSatisfied();
 		_testDoFilterDoesNotRedirectToVerifyWhenPasswordIsIncorrect();
 		_testDoFilterDoesNotRedirectToVerifyWithoutPostedCredentials();
-		_testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied();
+		_testDoFilterRedirectsToVerify(_getMockHttpServletRequest());
 		_testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace();
 	}
 
@@ -278,12 +278,6 @@ public class MFALoginFilterTest {
 				serviceRegistration.unregister();
 			}
 		}
-	}
-
-	private void _testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied()
-		throws Exception {
-
-		_testDoFilterRedirectsToVerify(_getMockHttpServletRequest());
 	}
 
 	private void _testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace()
