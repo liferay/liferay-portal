@@ -93,13 +93,10 @@ public class ImportObjectDefinitionMVCActionCommand
 				"type",
 				"ObjectDefinitionNameException." + clazz.getSimpleName());
 		}
-		else if (exception instanceof ObjectDefinitionScopeException) {
-			return JSONUtil.put("title", exception.getMessage());
-		}
-		else if (exception instanceof ObjectDefinitionStatusException) {
-			return JSONUtil.put("title", exception.getMessage());
-		}
-		else if (exception instanceof ObjectRelationshipEdgeException) {
+		else if (exception instanceof ObjectDefinitionScopeException ||
+				 exception instanceof ObjectDefinitionStatusException ||
+				 exception instanceof ObjectRelationshipEdgeException) {
+
 			return JSONUtil.put("title", exception.getMessage());
 		}
 		else if (exception instanceof ObjectViewColumnFieldNameException) {
