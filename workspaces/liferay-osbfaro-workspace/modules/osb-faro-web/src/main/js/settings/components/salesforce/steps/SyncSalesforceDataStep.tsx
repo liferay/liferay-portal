@@ -3,6 +3,8 @@ import React, {useEffect, useState} from 'react';
 import SalesforceEntities from 'settings/components/salesforce/SalesforceEntities';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
+import {Entity} from 'settings/components/3rd-party-connector/types';
+import {getSalesforceConfiguredEntities} from 'settings/components/data-source/configuredEntities';
 import {Text} from '@clayui/core';
 import {updateSalesforce} from 'shared/api/data-source';
 import {useWizardPage} from '../../base-page/WizardPageContext';
@@ -27,21 +29,11 @@ const SyncSalesforceDataStep = ({
 
 	useEffect(() => {
 		if (dataSource) {
-			const accounts = dataSource.provider?.getIn([
-				'accountsConfiguration',
-				'enableAllAccounts',
-			]);
+			const configuredEntities =
+				getSalesforceConfiguredEntities(dataSource);
 
-			const contactsConfiguration = dataSource.provider?.get(
-				'contactsConfiguration'
-			);
-
-			const individuals =
-				contactsConfiguration?.get('enableAllContacts') &&
-				contactsConfiguration?.get('enableAllLeads');
-
-			setEnabledAccounts(accounts);
-			setEnabledIndividuals(individuals);
+			setEnabledAccounts(configuredEntities[Entity.Accounts]);
+			setEnabledIndividuals(configuredEntities[Entity.Individuals]);
 		}
 	}, []);
 

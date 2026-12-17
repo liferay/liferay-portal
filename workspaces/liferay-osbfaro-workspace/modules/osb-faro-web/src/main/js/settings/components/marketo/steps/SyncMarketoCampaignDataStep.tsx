@@ -3,6 +3,8 @@ import MarketoCampaignEntities from 'settings/components/marketo/MarketoCampaign
 import React, {useEffect, useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
+import {Entity} from 'settings/components/3rd-party-connector/types';
+import {getMarketoCampaignConfiguredEntities} from 'settings/components/data-source/configuredEntities';
 import {Text} from '@clayui/core';
 import {updateMarketoCampaign} from 'shared/api/data-source';
 import {useWizardPage} from '../../base-page/WizardPageContext';
@@ -26,13 +28,11 @@ const SyncMarketoCampaignDataStep = ({
 
 	useEffect(() => {
 		if (dataSource) {
-			const contactsConfiguration = dataSource.provider?.get(
-				'contactsConfiguration'
+			setEnabledIndividuals(
+				getMarketoCampaignConfiguredEntities(dataSource)[
+					Entity.Individuals
+				]
 			);
-
-			const individuals = contactsConfiguration?.get('enableAllLeads');
-
-			setEnabledIndividuals(individuals);
 		}
 	}, []);
 

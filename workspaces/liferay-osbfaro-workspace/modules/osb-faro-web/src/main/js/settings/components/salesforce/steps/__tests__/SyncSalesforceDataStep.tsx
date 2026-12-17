@@ -5,17 +5,22 @@ import {SyncSalesforceDataStep} from '../SyncSalesforceDataStep';
 import {updateSalesforce} from 'shared/api/data-source';
 import {WorkspacePage} from 'test/mock-page-context';
 
+const mockSalesforceProvider = (
+	enableAllContacts: boolean,
+	enableAllLeads: boolean
+) =>
+	fromJS({
+		accountsConfiguration: {enableAllAccounts: true},
+		contactsConfiguration: {enableAllContacts, enableAllLeads},
+	});
+
+let mockProvider = mockSalesforceProvider(true, true);
+
 jest.mock('settings/components/base-page/WizardPageContext', () => ({
 	useWizardPage: () => ({
 		dataSource: {
 			id: '42',
-			provider: fromJS({
-				accountsConfiguration: {enableAllAccounts: true},
-				contactsConfiguration: {
-					enableAllContacts: true,
-					enableAllLeads: true,
-				},
-			}),
+			provider: mockProvider,
 		},
 	}),
 }));
@@ -28,6 +33,10 @@ const getCheckboxes = () =>
 	document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
 
 describe('SyncSalesforceDataStep', () => {
+	beforeEach(() => {
+		mockProvider = mockSalesforceProvider(true, true);
+	});
+
 	it('renders the campaigns item checked and disabled without a synced count', () => {
 		render(
 			<SyncSalesforceDataStep onNext={jest.fn()} onPrev={jest.fn()} />,
@@ -79,5 +88,40 @@ describe('SyncSalesforceDataStep', () => {
 			groupId: '23',
 			id: '42',
 		});
+	});
+
+	it.each([
+		[true, false],
+		[false, true],
+		[true, true],
+	])(
+		'checks individuals when contacts is %p and leads is %p',
+		(enableAllContacts, enableAllLeads) => {
+			mockProvider = mockSalesforceProvider(
+				enableAllContacts,
+				enableAllLeads
+			);
+
+			render(
+				<SyncSalesforceDataStep
+					onNext={jest.fn()}
+					onPrev={jest.fn()}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(getCheckboxes()[1].checked).toBe(true);
+		}
+	);
+
+	it('leaves individuals unchecked when neither contacts nor leads is enabled', () => {
+		mockProvider = mockSalesforceProvider(false, false);
+
+		render(
+			<SyncSalesforceDataStep onNext={jest.fn()} onPrev={jest.fn()} />,
+			{wrapper: WorkspacePage}
+		);
+
+		expect(getCheckboxes()[1].checked).toBe(false);
 	});
 });

@@ -4,6 +4,8 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesforce/steps/AssignIndividualsDataToChannelsStep';
 import {ConnectSalesforceStep} from 'settings/components/salesforce/steps/ConnectSalesforceStep';
+import {Entity} from 'settings/components/3rd-party-connector/types';
+import {getSalesforceConfiguredEntities} from 'settings/components/data-source/configuredEntities';
 import {sub} from 'shared/util/lang';
 import {SyncSalesforceDataStep} from 'settings/components/salesforce/steps/SyncSalesforceDataStep';
 import {updateSalesforce} from 'shared/api/data-source';
@@ -38,20 +40,13 @@ const getSteps = (ldpEnabled: boolean): Step[] => [
 			<AssignIndividualsDataToPropertiesStep
 				{...props}
 				onSubmit={(dataSource) => {
-					const accountsEnabled = dataSource.provider?.getIn([
-						'accountsConfiguration',
-						'enableAllAccounts',
-					]);
+					const configuredEntities =
+						getSalesforceConfiguredEntities(dataSource);
 
-					const contactsConfiguration = dataSource.provider?.get(
-						'contactsConfiguration'
-					);
-
-					const individualsEnabled =
-						contactsConfiguration?.get('enableAllContacts') &&
-						contactsConfiguration?.get('enableAllLeads');
-
-					if (accountsEnabled || individualsEnabled) {
+					if (
+						configuredEntities[Entity.Accounts] ||
+						configuredEntities[Entity.Individuals]
+					) {
 						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(

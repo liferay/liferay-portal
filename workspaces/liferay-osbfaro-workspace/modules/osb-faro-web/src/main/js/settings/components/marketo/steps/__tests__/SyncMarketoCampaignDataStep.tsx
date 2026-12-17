@@ -1,6 +1,7 @@
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {fireEvent, render, waitFor} from '@testing-library/react';
+import {fromJS} from 'immutable';
 import {SyncMarketoCampaignDataStep} from '../SyncMarketoCampaignDataStep';
 import {updateMarketoCampaign} from 'shared/api/data-source';
 import React from 'react';
@@ -20,14 +21,10 @@ jest.mock('shared/api/data-source', () => ({
 	updateMarketoCampaign: jest.fn(),
 }));
 
-const immutableMap = (values: {[key: string]: any}) => ({
-	get: (key: string) => values[key],
-});
-
 const mockDataSource = (enableAllLeads: boolean) => ({
 	id: '42',
-	provider: immutableMap({
-		contactsConfiguration: immutableMap({enableAllLeads}),
+	provider: fromJS({
+		contactsConfiguration: {enableAllLeads},
 	}),
 });
 

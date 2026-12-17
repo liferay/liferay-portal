@@ -4,6 +4,7 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesforce/steps/AssignIndividualsDataToChannelsStep';
 import {ConnectLiferayDXPStep} from 'settings/components/liferay/steps/ConnectLiferayDXPStep';
+import {getLiferayConfiguredEntities} from 'settings/components/data-source/configuredEntities';
 import {ReviewSyncedDataStep} from 'settings/components/liferay/steps/ReviewSyncedDataStep';
 import {updateLiferay} from 'shared/api/data-source';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -33,8 +34,9 @@ const getSteps = (ldpEnabled: boolean): Step[] => [
 				{...props}
 				onSubmit={(dataSource) => {
 					if (
-						dataSource?.sitesSelected ||
-						dataSource?.contactsSelected
+						Object.values(
+							getLiferayConfiguredEntities(dataSource)
+						).some(Boolean)
 					) {
 						addAlert({
 							alertType: Alert.Types.Success,

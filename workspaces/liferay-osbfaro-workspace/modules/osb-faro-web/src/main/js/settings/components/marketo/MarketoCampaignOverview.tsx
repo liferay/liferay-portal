@@ -22,6 +22,7 @@ import {Entity} from '../3rd-party-connector/types';
 import {fetch, updateMarketoCampaign} from 'shared/api/data-source';
 import {fetchConnectorEntityCount} from 'shared/api/connector';
 import {getDataSourceDisplayObject} from 'shared/util/data-sources';
+import {getMarketoCampaignConfiguredEntities} from '../data-source/configuredEntities';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useDisconnectDataSource} from '../data-source/utils';
@@ -60,10 +61,8 @@ const MarketoCampaignOverview: React.FC<IMarketoCampaignOverviewProps> = ({
 
 	const dataSourceActive = dataSource.status === DataSourceStatuses.Active;
 
-	const enableAllLeads = dataSource.provider?.getIn(
-		['contactsConfiguration', 'enableAllLeads'],
-		false
-	);
+	const individualsConfigured =
+		getMarketoCampaignConfiguredEntities(dataSource)[Entity.Individuals];
 
 	const handleUpdateDataSource = async () => {
 		try {
@@ -111,14 +110,14 @@ const MarketoCampaignOverview: React.FC<IMarketoCampaignOverviewProps> = ({
 				[Liferay.Language.get('marketo')]
 			) as string;
 		}
-		else if (enableAllLeads) {
+		else if (individualsConfigured) {
 			connectionAlert.message = Liferay.Language.get(
 				'all-data-coming-from-this-data-source-is-up-to-date.-there-are-no-errors-to-report'
 			);
 		}
 
 		setAlert(connectionAlert);
-	}, [ldpEnabled, dataSourceActive, enableAllLeads]);
+	}, [ldpEnabled, dataSourceActive, individualsConfigured]);
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
 		groupId,
@@ -320,10 +319,7 @@ const SyncedIndividuals = ({
 	const MARKETO_LEADS_ENTITY = Entity.Users;
 
 	const [enabledIndividuals, setEnabledIndividuals] = useState(
-		dataSource.provider?.getIn(
-			['contactsConfiguration', 'enableAllLeads'],
-			false
-		)
+		getMarketoCampaignConfiguredEntities(dataSource)[Entity.Individuals]
 	);
 
 	const hasChangesRef = useRef<boolean | null>(null);

@@ -4,6 +4,8 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesforce/steps/AssignIndividualsDataToChannelsStep';
 import {ConnectMarketoCampaignStep} from 'settings/components/marketo/steps/ConnectMarketoCampaignStep';
+import {Entity} from 'settings/components/3rd-party-connector/types';
+import {getMarketoCampaignConfiguredEntities} from 'settings/components/data-source/configuredEntities';
 import {sub} from 'shared/util/lang';
 import {SyncMarketoCampaignDataStep} from 'settings/components/marketo/steps/SyncMarketoCampaignDataStep';
 import {updateMarketoCampaign} from 'shared/api/data-source';
@@ -34,14 +36,11 @@ const steps: Step[] = [
 			<AssignIndividualsDataToPropertiesStep
 				{...props}
 				onSubmit={(dataSource) => {
-					const contactsConfiguration = dataSource.provider?.get(
-						'contactsConfiguration'
-					);
-
-					const individualsEnabled =
-						contactsConfiguration?.get('enableAllLeads');
-
-					if (individualsEnabled) {
+					if (
+						getMarketoCampaignConfiguredEntities(dataSource)[
+							Entity.Individuals
+						]
+					) {
 						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(

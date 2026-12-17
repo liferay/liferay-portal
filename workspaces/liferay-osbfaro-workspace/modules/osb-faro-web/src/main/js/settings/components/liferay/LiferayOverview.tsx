@@ -15,6 +15,7 @@ import {CopyInputValue} from '../CopyInputValue';
 import {DataSource} from 'shared/util/records';
 import {DataSourceEditableTitle} from '../data-source/DataSourceEditableTitle';
 import {DataSourceStatuses} from 'shared/util/constants';
+import {Entity} from '../3rd-party-connector/types';
 import {
 	fetch,
 	fetchChannelsMetric,
@@ -22,6 +23,7 @@ import {
 	updateLiferay,
 } from 'shared/api/data-source';
 import {getDataSourceDisplayObject} from 'shared/util/data-sources';
+import {getLiferayConfiguredEntities} from '../data-source/configuredEntities';
 import {ReviewSyncedDataFragment} from './ReviewSyncedDataFragment';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
@@ -66,6 +68,11 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	});
 
 	const dataSourceActive = dataSource.status === DataSourceStatuses.Active;
+
+	const configuredEntities = getLiferayConfiguredEntities(dataSource);
+
+	const individualsConfigured = configuredEntities[Entity.Individuals];
+	const sitesConfigured = configuredEntities[Entity.Sites];
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
 		groupId,
@@ -125,14 +132,20 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 				[Liferay.Language.get('liferay-dxp')]
 			) as string;
 		}
-		else if (dataSource?.sitesSelected || dataSource?.contactsSelected) {
+		else if (sitesConfigured || individualsConfigured) {
 			alert.message = Liferay.Language.get(
 				'all-data-coming-from-this-data-source-is-up-to-date.-there-are-no-errors-to-report'
 			);
 		}
 
 		setAlert(alert);
-	}, [ldpEnabled, dataSource, dataSourceActive, isAdmin]);
+	}, [
+		ldpEnabled,
+		dataSourceActive,
+		individualsConfigured,
+		isAdmin,
+		sitesConfigured,
+	]);
 
 	let _tokenRequest: ReturnType<typeof setTimeout> | undefined;
 
@@ -348,8 +361,8 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 			<Card title={Liferay.Language.get('synced-data')}>
 				<ReviewSyncedDataFragment
 					channelsMetric={channelsMetric}
-					contactsSelected={dataSource.contactsSelected}
-					sitesSelected={dataSource.sitesSelected}
+					contactsSelected={individualsConfigured}
+					sitesSelected={sitesConfigured}
 				/>
 			</Card>
 

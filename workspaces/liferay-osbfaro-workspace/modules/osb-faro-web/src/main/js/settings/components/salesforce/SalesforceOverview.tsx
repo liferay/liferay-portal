@@ -22,6 +22,7 @@ import {Entity} from '../3rd-party-connector/types';
 import {fetch, updateSalesforce} from 'shared/api/data-source';
 import {fetchConnectorEntityCount} from 'shared/api/connector';
 import {getDataSourceDisplayObject} from 'shared/util/data-sources';
+import {getSalesforceConfiguredEntities} from '../data-source/configuredEntities';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useDisconnectDataSource} from '../data-source/utils';
@@ -60,20 +61,10 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 
 	const dataSourceActive = dataSource.status === DataSourceStatuses.Active;
 
-	const enabledAllAccounts = dataSource.provider?.getIn(
-		['accountsConfiguration', 'enableAllAccounts'],
-		false
-	);
+	const configuredEntities = getSalesforceConfiguredEntities(dataSource);
 
-	const enabledAllContacts = dataSource.provider?.getIn(
-		['contactsConfiguration', 'enableAllContacts'],
-		false
-	);
-
-	const enableAllLeads = dataSource.provider?.getIn(
-		['contactsConfiguration', 'enableAllLeads'],
-		false
-	);
+	const accountsConfigured = configuredEntities[Entity.Accounts];
+	const individualsConfigured = configuredEntities[Entity.Individuals];
 
 	const handleUpdateDataSource = async () => {
 		try {
@@ -121,7 +112,7 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 				[Liferay.Language.get('salesforce')]
 			) as string;
 		}
-		else if (enabledAllAccounts || enabledAllContacts || enableAllLeads) {
+		else if (accountsConfigured || individualsConfigured) {
 			alert.message = Liferay.Language.get(
 				'all-data-coming-from-this-data-source-is-up-to-date.-there-are-no-errors-to-report'
 			);
@@ -131,9 +122,8 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 	}, [
 		ldpEnabled,
 		dataSourceActive,
-		enableAllLeads,
-		enabledAllAccounts,
-		enabledAllContacts,
+		accountsConfigured,
+		individualsConfigured,
 	]);
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
@@ -346,21 +336,11 @@ const SyncedDataSection = ({
 	}) => void;
 }) => {
 	const [enabledAllAccounts, setEnabledAllAccounts] = useState(
-		dataSource.provider?.getIn(
-			['accountsConfiguration', 'enableAllAccounts'],
-			false
-		)
+		getSalesforceConfiguredEntities(dataSource)[Entity.Accounts]
 	);
 
 	const [enabledAllIndividuals, setEnabledAllIndividuals] = useState(
-		dataSource.provider?.getIn(
-			['contactsConfiguration', 'enableAllContacts'],
-			false
-		) ||
-			dataSource.provider?.getIn(
-				['contactsConfiguration', 'enableAllLeads'],
-				false
-			)
+		getSalesforceConfiguredEntities(dataSource)[Entity.Individuals]
 	);
 
 	const accountsCountResponse = useRequest({
