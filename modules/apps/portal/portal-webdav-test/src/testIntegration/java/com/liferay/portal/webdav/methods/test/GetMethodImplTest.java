@@ -62,28 +62,28 @@ public class GetMethodImplTest {
 			FileEntry htmlFileEntry = _addFileEntry(
 				ContentTypes.TEXT_HTML, "html", group);
 
-			_assertGet(
+			_testProcess(
 				HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT, null, htmlFileEntry,
 				group, false, user);
 
 			FileEntry plainTextHTMLFileEntry = _addFileEntry(
 				ContentTypes.TEXT_PLAIN, "html", group);
 
-			_assertGet(
+			_testProcess(
 				HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT, null,
 				plainTextHTMLFileEntry, group, false, user);
-			_assertGet(
+			_testProcess(
 				HttpHeaders.CONTENT_DISPOSITION_ATTACHMENT, null,
 				plainTextHTMLFileEntry, group, true, user);
 
 			FileEntry pdfFileEntry = _addFileEntry(
 				ContentTypes.APPLICATION_PDF, "pdf", group);
 
-			_assertGet(
+			_testProcess(
 				HttpHeaders.CONTENT_DISPOSITION_INLINE,
 				"bytes 0-1/" + pdfFileEntry.getSize(), pdfFileEntry, group,
 				true, user);
-			_assertGet(
+			_testProcess(
 				HttpHeaders.CONTENT_DISPOSITION_INLINE, null, pdfFileEntry,
 				group, false, user);
 		}
@@ -111,7 +111,7 @@ public class GetMethodImplTest {
 			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
 	}
 
-	private void _assertGet(
+	private void _testProcess(
 			String expectedContentDispositionType, String expectedContentRange,
 			FileEntry fileEntry, Group group, boolean range, User user)
 		throws Exception {
