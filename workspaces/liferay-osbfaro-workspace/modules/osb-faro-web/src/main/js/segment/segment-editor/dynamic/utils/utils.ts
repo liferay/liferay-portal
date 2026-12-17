@@ -418,7 +418,7 @@ export const findPropertyByCriterion = (
 			operatorName as unknown as CustomFunctionOperators | NotOperators
 		)
 	) {
-		if (getPropertyContextFromRaw(propertyName) !== FieldContexts.Custom) {
+		if (!getPropertyContextFromRaw(propertyName)) {
 			const [accountPropertyName] = (propertyName ?? '').split('@');
 
 			return ACCOUNT_PROPERTIES.find(
