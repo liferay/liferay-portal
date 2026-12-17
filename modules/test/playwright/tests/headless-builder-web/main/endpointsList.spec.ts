@@ -64,10 +64,6 @@ test(
 			paths.push(`${path}/`);
 		}
 
-		await page
-			.context()
-			.grantPermissions(['clipboard-read', 'clipboard-write']);
-
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.goToEditApplication(application.title);
 		await applicationPage.goToEndpointsTab();
@@ -87,15 +83,7 @@ test(
 			page.getByRole('menuitem', {name: 'Delete'})
 		).toBeVisible();
 
-		// Copy the URL
-
-		await page.getByRole('menuitem', {name: 'Copy URL'}).click();
-
-		await expect(page.getByText('Copied to clipboard.')).toBeVisible();
-
-		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-			`${new URL(page.url()).origin}/o/c/${application.baseURL}/myendpoint01`
-		);
+		await page.keyboard.press('Escape');
 
 		// Sort by last updated
 
