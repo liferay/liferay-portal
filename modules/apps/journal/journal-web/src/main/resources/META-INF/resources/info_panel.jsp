@@ -16,13 +16,13 @@ if (ListUtil.isEmpty(folders) && ListUtil.isEmpty(articles)) {
 
 	folders = new ArrayList<JournalFolder>();
 
-	JournalFolder journalFolder = JournalFolderLocalServiceUtil.fetchFolder(folderId);
+	JournalFolder folder = JournalFolderLocalServiceUtil.fetchFolder(folderId);
 
-	if ((journalFolder != null) && !JournalFolderPermission.contains(permissionChecker, journalFolder, ActionKeys.VIEW)) {
-		journalFolder = null;
+	if ((folder != null) && !JournalFolderPermission.contains(permissionChecker, folder, ActionKeys.VIEW)) {
+		folder = null;
 	}
 
-	folders.add(journalFolder);
+	folders.add(folder);
 }
 
 Map<String, Object> componentContext = journalDisplayContext.getComponentContext();
