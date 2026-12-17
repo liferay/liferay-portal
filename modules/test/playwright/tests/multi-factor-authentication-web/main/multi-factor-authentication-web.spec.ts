@@ -157,6 +157,11 @@ test(
 					'Enable email one-time password. Enabling it also enables multi-factor authentication. It is strongly advised that other forms of user authentication that only support a single factor are disabled.'
 				);
 				await expect(
+					emailOneTimePasswordConfigurationPage.failedAttemptsAllowed
+				).toHaveAccessibleDescription(
+					'Set the number of verification attempts allowed before blocking for the retry timeout.'
+				);
+				await expect(
 					emailOneTimePasswordConfigurationPage.oneTimePasswordLength
 				).toHaveAccessibleDescription(
 					'Set the length of a one-time password.'
@@ -167,19 +172,14 @@ test(
 					'Set the allowed time in seconds between one-time password requests.'
 				);
 				await expect(
-					page.getByLabel('Template for Email "From" Field')
-				).toHaveAccessibleDescription(
-					'Set the sender address on the one-time password email.'
-				);
-				await expect(
-					emailOneTimePasswordConfigurationPage.failedAttemptsAllowed
-				).toHaveAccessibleDescription(
-					'Set the number of verification attempts allowed before blocking for the retry timeout.'
-				);
-				await expect(
 					emailOneTimePasswordConfigurationPage.retryTimeout
 				).toHaveAccessibleDescription(
 					'Set the time in seconds to block requests after reaching the limit for failed attempts allowed.'
+				);
+				await expect(
+					page.getByLabel('Template for Email "From" Field')
+				).toHaveAccessibleDescription(
+					'Set the sender address on the one-time password email.'
 				);
 			});
 		}

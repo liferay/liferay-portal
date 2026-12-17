@@ -68,6 +68,7 @@ test(
 		// disabled, so the session can reach the setup page without a code
 
 		let userContext = await browser.newContext();
+
 		let userPage = await userContext.newPage();
 
 		await performLoginViaApi({
@@ -181,7 +182,6 @@ test(
 			await expect(
 				userPage.locator('[id$="sendEmailButton"]')
 			).toBeVisible();
-
 			await expect(
 				userPage.getByLabel('Time-Based One-Time Password')
 			).toBeHidden();

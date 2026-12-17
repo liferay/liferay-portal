@@ -8,10 +8,9 @@ import {createHmac} from 'crypto';
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 function decodeBase32(value: string): Buffer {
-	const bytes: number[] = [];
-
 	let bits = 0;
 	let buffer = 0;
+	const bytes: number[] = [];
 
 	for (const character of value.replace(/=+$/, '').toUpperCase()) {
 		const index = BASE32_ALPHABET.indexOf(character);
@@ -20,8 +19,8 @@ function decodeBase32(value: string): Buffer {
 			throw new Error(`Invalid Base32 character "${character}"`);
 		}
 
-		buffer = (buffer << 5) | index;
 		bits += 5;
+		buffer = (buffer << 5) | index;
 
 		if (bits >= 8) {
 			bits -= 8;
