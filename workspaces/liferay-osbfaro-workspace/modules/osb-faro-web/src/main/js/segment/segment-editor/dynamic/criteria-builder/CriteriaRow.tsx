@@ -472,6 +472,7 @@ class CriteriaRow extends React.Component<
 			[PropertyTypes.Campaign]: CampaignInput,
 			[PropertyTypes.Vocabulary]: VocabularyInput,
 			[PropertyTypes.AccountDate]: AccountInput,
+			[PropertyTypes.AccountBoolean]: CustomBooleanInput,
 			[PropertyTypes.AccountSelectText]: AccountSelectInput,
 			[PropertyTypes.AccountNumber]: AccountInput,
 			[PropertyTypes.AccountText]: AccountInput,

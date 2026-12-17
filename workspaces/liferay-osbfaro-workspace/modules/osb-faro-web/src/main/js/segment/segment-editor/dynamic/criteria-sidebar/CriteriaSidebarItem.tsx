@@ -22,6 +22,7 @@ const TYPE_ICON_MAP = {
 	[PropertyTypes.Boolean]: 'check',
 	[PropertyTypes.Campaign]: 'check',
 	[PropertyTypes.AccountDate]: 'date',
+	[PropertyTypes.AccountBoolean]: 'check',
 	[PropertyTypes.AccountSelectText]: 'text',
 	[PropertyTypes.AccountNumber]: 'integer',
 	[PropertyTypes.AccountText]: 'text',

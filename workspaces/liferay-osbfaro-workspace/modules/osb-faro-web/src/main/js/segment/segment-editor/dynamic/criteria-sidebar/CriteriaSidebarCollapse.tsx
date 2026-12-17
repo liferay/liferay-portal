@@ -194,6 +194,7 @@ export const getDefaultValue = (property: Property): any => {
 				{key: 'operator', value: RelationalOperators.GE},
 				{key: 'value', value: 1},
 			]);
+		case PropertyTypes.AccountBoolean:
 		case PropertyTypes.OrganizationBoolean:
 			return createCustomValueMap([
 				{

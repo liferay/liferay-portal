@@ -78,6 +78,11 @@ const ACCOUNT_PROPERTIES = List(
 			type: PropertyTypes.AccountNumber,
 		},
 		{
+			label: Liferay.Language.get('starred'),
+			name: 'starred',
+			type: PropertyTypes.AccountBoolean,
+		},
+		{
 			label: Liferay.Language.get('state'),
 			name: 'state',
 			type: PropertyTypes.AccountText,
@@ -89,5 +94,9 @@ const ACCOUNT_PROPERTIES = List(
 		},
 	].map(createAccountProperty)
 );
+
+export const STARRED_ACCOUNT_PROPERTY = ACCOUNT_PROPERTIES.find(
+	(property: Property | undefined) => property?.name === 'starred'
+) as Property;
 
 export default ACCOUNT_PROPERTIES;

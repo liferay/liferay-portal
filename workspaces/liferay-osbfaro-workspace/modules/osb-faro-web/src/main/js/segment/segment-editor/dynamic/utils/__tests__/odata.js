@@ -714,6 +714,13 @@ describe('odata', () => {
 			testConversionToAndFrom(testQuery);
 		});
 
+		it('should be able to translate a query string with a starred account to map and back to string', () => {
+			const testQuery =
+				"(accounts.filter(filter='(starred eq ''true'')'))";
+
+			testConversionToAndFrom(testQuery);
+		});
+
 		it('should be able to translate a query string with a lifecycle stage to map and back to string', () => {
 			const testQuery =
 				"(accounts.filter(filter='(lifecycleStatus eq ''1002'')'))";

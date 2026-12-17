@@ -416,6 +416,30 @@ describe('getCriterionLabel', () => {
 			);
 		});
 
+		it('should read whether an account is starred', () => {
+			expect(
+				getCriterionLabel(
+					makeNestedCriterion(
+						CustomFunctionOperators.AccountsFilter,
+						{
+							propertyName: 'starred',
+							value: 'true',
+						}
+					),
+					makeAccountProperty({
+						label: 'Starred',
+						name: 'starred',
+						type: PropertyTypes.AccountBoolean,
+					})
+				)
+			).toBe(
+				`Account Starred ${getOperatorLabel(
+					PropertyTypes.Boolean,
+					EQ
+				)} true`
+			);
+		});
+
 		it('should read an account number as is', () => {
 			expect(
 				getCriterionLabel(

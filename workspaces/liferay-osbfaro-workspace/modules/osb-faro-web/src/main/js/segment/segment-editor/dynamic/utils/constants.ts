@@ -125,6 +125,7 @@ export enum RelationalOperators {
  */
 
 export enum PropertyTypes {
+	AccountBoolean = 'account-boolean',
 	AccountDate = 'account-date',
 	AccountNumber = 'account-number',
 	AccountSelectText = 'account-select-text',
@@ -192,6 +193,13 @@ export const SUPPORTED_CONJUNCTION_OPTIONS = [
 
 export const SUPPORTED_OPERATORS_MAP = {
 	[PropertyTypes.AccountDate]: [
+		{
+			key: CustomFunctionOperators.AccountsFilter,
+			label: Liferay.Language.get('is').toLowerCase(),
+			name: CustomFunctionOperators.AccountsFilter,
+		},
+	],
+	[PropertyTypes.AccountBoolean]: [
 		{
 			key: CustomFunctionOperators.AccountsFilter,
 			label: Liferay.Language.get('is').toLowerCase(),
@@ -543,6 +551,7 @@ export const DATELESS_SESSION_PROPERTY_TYPES = [
 ];
 
 export const SUPPORTED_PROPERTY_TYPES_MAP = {
+	[PropertyTypes.AccountBoolean]: [CustomFunctionOperators.AccountsFilter],
 	[PropertyTypes.AccountDate]: [CustomFunctionOperators.AccountsFilter],
 	[PropertyTypes.AccountNumber]: [CustomFunctionOperators.AccountsFilter],
 	[PropertyTypes.AccountSelectText]: [

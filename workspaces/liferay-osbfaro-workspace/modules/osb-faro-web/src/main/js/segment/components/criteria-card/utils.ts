@@ -22,6 +22,7 @@ export function getOperatorLabel(
 		| typeof GEOLOCATION_OPTIONS;
 
 	switch (type) {
+		case PropertyTypes.AccountBoolean:
 		case PropertyTypes.AccountDate:
 		case PropertyTypes.AccountNumber:
 		case PropertyTypes.AccountText:

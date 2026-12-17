@@ -45,6 +45,7 @@ const TYPES_WITHOUT_VALUE_LABEL: string[] = [
  * criterion and only its value inside.
  */
 const NESTED_COMPARISON_TYPES: string[] = [
+	PropertyTypes.AccountBoolean,
 	PropertyTypes.AccountDate,
 	PropertyTypes.AccountNumber,
 	PropertyTypes.AccountSelectText,

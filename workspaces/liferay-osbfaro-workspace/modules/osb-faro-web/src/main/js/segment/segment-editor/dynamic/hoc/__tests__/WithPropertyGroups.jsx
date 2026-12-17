@@ -28,7 +28,50 @@ const TestComponent = ({propertyGroupsIList}) => (
 	</div>
 );
 
+const AccountPropertiesComponent = ({propertyGroupsIList}) => (
+	<ul>
+		{propertyGroupsIList
+			.filter((propertyGroup) => propertyGroup?.propertyKey === 'account')
+			.flatMap(({propertySubgroups}) => propertySubgroups)
+			.flatMap(({properties}) => properties)
+			.map(({id, name}) => (
+				<li key={id}>{name}</li>
+			))}
+	</ul>
+);
+
+const renderAccountProperties = async (segmentCategory) => {
+	const WrappedComponent = withPropertyGroups(AccountPropertiesComponent);
+
+	const {container} = render(
+		<WorkspacePage>
+			<WrappedComponent
+				channelId='123'
+				groupId='123'
+				segmentCategory={segmentCategory}
+				type='BATCH'
+			/>
+		</WorkspacePage>
+	);
+
+	jest.runAllTimers();
+
+	await waitForLoadingToBeRemoved(container);
+};
+
 describe('WithPropertyGroups', () => {
+	it('should offer whether an account is starred in account segments', async () => {
+		await renderAccountProperties('ACCOUNT');
+
+		expect(screen.getByText('starred')).toBeInTheDocument();
+	});
+
+	it('should not offer whether an account is starred in individual segments', async () => {
+		await renderAccountProperties('INDIVIDUAL');
+
+		expect(screen.queryByText('starred')).not.toBeInTheDocument();
+	});
+
 	it('should pass propertyGroups to the WrappedComponent', async () => {
 		API.fieldMappings.search.mockReturnValueOnce(
 			Promise.resolve({
@@ -143,7 +186,7 @@ describe('WithPropertyGroups', () => {
 	});
 
 	it.each([
-		['ACCOUNT', 'Account-0: 2'],
+		['ACCOUNT', 'Account-0: 3'],
 		['INDIVIDUAL', 'Account-0: 1'],
 	])(
 		'should only offer calculated account fields in account segments (%s)',

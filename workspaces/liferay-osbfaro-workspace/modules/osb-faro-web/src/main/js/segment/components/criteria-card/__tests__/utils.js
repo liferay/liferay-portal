@@ -16,6 +16,7 @@ describe('utils', () => {
 	describe('getOperatorLabel', () => {
 		it.each`
 			operatorKey                | type                                 | retVal
+			${EQ}                      | ${PropertyTypes.AccountBoolean}      | ${Liferay.Language.get('is').toLowerCase()}
 			${EQ}                      | ${PropertyTypes.AccountText}         | ${Liferay.Language.get('is').toLowerCase()}
 			${ActivitiesFilterByCount} | ${PropertyTypes.Behavior}            | ${Liferay.Language.get('has').toLowerCase()}
 			${EQ}                      | ${PropertyTypes.SessionGeolocation}  | ${Liferay.Language.get('was').toLowerCase()}
