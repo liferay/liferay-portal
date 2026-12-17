@@ -45,16 +45,16 @@ public class BackgroundTaskUserNotificationHandlerTest {
 		_assertInterpret(
 			StringBundler.concat(
 				"<div class=\"title\">Background Task</div><div class=",
+				"\"body\">Background task ", name, " (", taskExecutorClassName,
+				") failed during execution. Please retrigger.</div>"),
+			name, taskExecutorClassName);
+		_assertInterpret(
+			StringBundler.concat(
+				"<div class=\"title\">Background Task</div><div class=",
 				"\"body\">Background task &lt;div&gt;", name, "&lt;/div&gt; (",
 				taskExecutorClassName,
 				") failed during execution. Please retrigger.</div>"),
 			"<div>" + name + "</div>", taskExecutorClassName);
-		_assertInterpret(
-			StringBundler.concat(
-				"<div class=\"title\">Background Task</div><div class=",
-				"\"body\">Background task ", name, " (", taskExecutorClassName,
-				") failed during execution. Please retrigger.</div>"),
-			name, taskExecutorClassName);
 	}
 
 	private void _assertInterpret(
