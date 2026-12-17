@@ -20,6 +20,8 @@ import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.pagination.InfoPage;
+import com.liferay.info.pagination.Pagination;
+import com.liferay.info.sort.Sort;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.test.util.JournalTestUtil;
@@ -38,17 +40,26 @@ import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -68,7 +79,9 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProviderTest {
 	@ClassRule
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
-		new LiferayIntegrationTestRule();
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(),
+			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Before
 	public void setUp() throws Exception {
@@ -76,6 +89,7 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProviderTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120966")
 	public void testGetRelatedItemsInfoPage() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -218,6 +232,118 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProviderTest {
 		Assert.assertTrue(pageItems.contains(assetCategory1));
 		Assert.assertTrue(pageItems.contains(assetCategory2));
 		Assert.assertEquals(pageItems.toString(), 2, pageItems.size());
+
+		_testGetRelatedItemsInfoPageWithGuestUser(
+			relatedInfoItemCollectionProvider);
+	}
+
+	private AssetCategory _addAssetCategory(
+			AssetVocabulary assetVocabulary, ServiceContext serviceContext)
+		throws Exception {
+
+		return _assetCategoryLocalService.addCategory(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			RandomTestUtil.randomString(), assetVocabulary.getVocabularyId(),
+			serviceContext);
+	}
+
+	private void _assertGetCollectionInfoPage(
+		AssetEntry assetEntry, List<AssetCategory> expectedAssetCategories,
+		int expectedTotalCount, Pagination pagination,
+		RelatedInfoItemCollectionProvider<AssetEntry, AssetCategory>
+			relatedInfoItemCollectionProvider,
+		boolean reverse) {
+
+		CollectionQuery collectionQuery = new CollectionQuery();
+
+		collectionQuery.setPagination(pagination);
+		collectionQuery.setRelatedItemObject(assetEntry);
+		collectionQuery.setSort(new Sort("assetCategoryId", reverse));
+
+		InfoPage<AssetCategory> infoPage =
+			relatedInfoItemCollectionProvider.getCollectionInfoPage(
+				collectionQuery);
+
+		Assert.assertEquals(expectedAssetCategories, infoPage.getPageItems());
+		Assert.assertEquals(expectedTotalCount, infoPage.getTotalCount());
+	}
+
+	private void _removeGuestViewPermission(AssetCategory assetCategory)
+		throws Exception {
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, AssetCategory.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(assetCategory.getCategoryId()), ActionKeys.VIEW);
+	}
+
+	private void _testGetRelatedItemsInfoPageWithGuestUser(
+			RelatedInfoItemCollectionProvider<AssetEntry, AssetCategory>
+				relatedInfoItemCollectionProvider)
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId());
+
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.addVocabulary(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(), serviceContext);
+
+		AssetCategory assetCategory1 = _addAssetCategory(
+			assetVocabulary, serviceContext);
+		AssetCategory assetCategory2 = _addAssetCategory(
+			assetVocabulary, serviceContext);
+		AssetCategory assetCategory3 = _addAssetCategory(
+			assetVocabulary, serviceContext);
+		AssetCategory assetCategory4 = _addAssetCategory(
+			assetVocabulary, serviceContext);
+		AssetCategory assetCategory5 = _addAssetCategory(
+			assetVocabulary, serviceContext);
+
+		serviceContext.setAssetCategoryIds(
+			new long[] {
+				assetCategory1.getCategoryId(), assetCategory2.getCategoryId(),
+				assetCategory3.getCategoryId(), assetCategory4.getCategoryId(),
+				assetCategory5.getCategoryId()
+			});
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID, serviceContext);
+
+		AssetEntry assetEntry = _assetEntryLocalService.fetchEntry(
+			_portal.getClassNameId(JournalArticle.class.getName()),
+			journalArticle.getResourcePrimKey());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_userLocalService.getGuestUser(_group.getCompanyId()))) {
+
+			_assertGetCollectionInfoPage(
+				assetEntry,
+				Arrays.asList(
+					assetCategory1, assetCategory2, assetCategory3,
+					assetCategory4, assetCategory5),
+				5, Pagination.of(20, 0), relatedInfoItemCollectionProvider,
+				false);
+
+			_removeGuestViewPermission(assetCategory2);
+			_removeGuestViewPermission(assetCategory4);
+
+			_assertGetCollectionInfoPage(
+				assetEntry, Arrays.asList(assetCategory1, assetCategory3), 3,
+				Pagination.of(2, 0), relatedInfoItemCollectionProvider, false);
+			_assertGetCollectionInfoPage(
+				assetEntry, Arrays.asList(assetCategory5, assetCategory3), 3,
+				Pagination.of(2, 0), relatedInfoItemCollectionProvider, true);
+			_assertGetCollectionInfoPage(
+				assetEntry, Collections.singletonList(assetCategory1), 3,
+				Pagination.of(4, 2), relatedInfoItemCollectionProvider, true);
+			_assertGetCollectionInfoPage(
+				assetEntry, Collections.singletonList(assetCategory5), 3,
+				Pagination.of(4, 2), relatedInfoItemCollectionProvider, false);
+		}
 	}
 
 	@Inject
@@ -253,5 +379,8 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProviderTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
