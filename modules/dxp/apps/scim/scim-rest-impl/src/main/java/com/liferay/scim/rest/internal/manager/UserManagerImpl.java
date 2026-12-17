@@ -1357,7 +1357,7 @@ public class UserManagerImpl implements UserManager {
 		}
 
 		if (portalUser.isActive() != scimUser.isActive()) {
-			portalUser = _userLocalService.updateStatus(
+			portalUser = _userService.updateStatus(
 				portalUser.getUserId(),
 				scimUser.isActive() ? WorkflowConstants.STATUS_APPROVED :
 					WorkflowConstants.STATUS_INACTIVE,
