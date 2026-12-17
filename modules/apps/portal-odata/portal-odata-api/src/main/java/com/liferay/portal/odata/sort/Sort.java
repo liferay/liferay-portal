@@ -19,18 +19,6 @@ import java.util.List;
  */
 public class Sort {
 
-	public static final Sort EMPTY_SORT = new Sort();
-
-	/**
-	 * Returns an empty sort.
-	 *
-	 * @return the empty sort
-	 * @review
-	 */
-	public static Sort emptySort() {
-		return EMPTY_SORT;
-	}
-
 	/**
 	 * Creates a new sort from the sort fields.
 	 *
@@ -53,10 +41,6 @@ public class Sort {
 	 */
 	public List<SortField> getSortFields() {
 		return _sortFields;
-	}
-
-	private Sort() {
-		_sortFields = Collections.emptyList();
 	}
 
 	private final List<SortField> _sortFields;

@@ -19,18 +19,6 @@ import com.liferay.portal.odata.filter.expression.Expression;
  */
 public class Filter {
 
-	public static final Filter EMPTY_FILTER = new Filter();
-
-	/**
-	 * Returns an empty filter.
-	 *
-	 * @return the empty filter
-	 * @review
-	 */
-	public static Filter emptyFilter() {
-		return EMPTY_FILTER;
-	}
-
 	/**
 	 * Creates a new filter, given an OData {@code Expression}.
 	 *
@@ -58,10 +46,6 @@ public class Filter {
 	@Override
 	public String toString() {
 		return StringBundler.concat("{_expression=", _expression, "}");
-	}
-
-	private Filter() {
-		_expression = null;
 	}
 
 	private final Expression _expression;
