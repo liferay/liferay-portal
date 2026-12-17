@@ -658,7 +658,16 @@ public class UserLocalServiceTest {
 		Assert.assertEquals(
 			user.getUserId(),
 			_authenticateForDigest(
-				DigesterUtil.MD5, method, nonce, password, uriString, user));
+				DigesterUtil.MD5, user.getCompanyId(), method, nonce, password,
+				uriString, user));
+
+		_company = CompanyTestUtil.addCompany();
+
+		Assert.assertEquals(
+			0,
+			_authenticateForDigest(
+				DigesterUtil.MD5, _company.getCompanyId(), method, nonce,
+				password, uriString, user));
 
 		try (SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
@@ -667,13 +676,13 @@ public class UserLocalServiceTest {
 			Assert.assertEquals(
 				0,
 				_authenticateForDigest(
-					DigesterUtil.MD5, method, nonce, password, uriString,
-					user));
+					DigesterUtil.MD5, user.getCompanyId(), method, nonce,
+					password, uriString, user));
 			Assert.assertEquals(
 				user.getUserId(),
 				_authenticateForDigest(
-					DigesterUtil.SHA_256, method, nonce, password, uriString,
-					user));
+					DigesterUtil.SHA_256, user.getCompanyId(), method, nonce,
+					password, uriString, user));
 		}
 	}
 
@@ -2828,8 +2837,8 @@ public class UserLocalServiceTest {
 	}
 
 	private long _authenticateForDigest(
-			String algorithm, String method, String nonce, String password,
-			String uriString, User user)
+			String algorithm, long companyId, String method, String nonce,
+			String password, String uriString, User user)
 		throws Exception {
 
 		user = _userLocalService.getUser(user.getUserId());
@@ -2845,8 +2854,8 @@ public class UserLocalServiceTest {
 		String ha2 = DigesterUtil.digestHex(algorithm, method, uriString);
 
 		return _userLocalService.authenticateForDigest(
-			user.getCompanyId(), String.valueOf(user.getUserId()),
-			Portal.PORTAL_REALM, nonce, method, uriString,
+			companyId, String.valueOf(user.getUserId()), Portal.PORTAL_REALM,
+			nonce, method, uriString,
 			DigesterUtil.digestHex(algorithm, ha1, nonce, ha2));
 	}
 
