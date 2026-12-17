@@ -13,9 +13,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class TableDataNode extends TableCellNode {
 
-	public TableDataNode() {
-	}
-
 	public TableDataNode(CollectionNode collectionNode) {
 		super(collectionNode);
 	}

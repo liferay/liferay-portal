@@ -6,20 +6,12 @@
 package com.liferay.wiki.engine.creole.internal.parser.ast.table;
 
 import com.liferay.wiki.engine.creole.internal.parser.ast.BaseParentableNode;
-import com.liferay.wiki.engine.creole.internal.parser.ast.CollectionNode;
 import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
 
 /**
  * @author Miguel Pastor
  */
 public class TableNode extends BaseParentableNode {
-
-	public TableNode() {
-	}
-
-	public TableNode(CollectionNode collectionNode) {
-		super(collectionNode);
-	}
 
 	@Override
 	public void accept(ASTVisitor astVisitor) {
