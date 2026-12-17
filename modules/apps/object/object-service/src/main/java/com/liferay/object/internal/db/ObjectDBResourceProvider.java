@@ -131,7 +131,8 @@ public class ObjectDBResourceProvider implements DBResourceProvider {
 		}
 	}
 
-	private Map<Long, ObjectDefinition> _getObjectDefinitions(long companyId)
+	private Map<Long, ObjectDefinition> _getObjectDefinitions(
+			long companyId, Connection connection)
 		throws PortalException {
 
 		try {
@@ -159,7 +160,7 @@ public class ObjectDBResourceProvider implements DBResourceProvider {
 			}
 		}
 
-		try (Connection connection = DataAccess.getConnection()) {
+		try {
 			DBInspector dbInspector = new DBInspector(connection);
 
 			boolean hasModifiableColumn = dbInspector.hasColumn(
@@ -332,7 +333,7 @@ public class ObjectDBResourceProvider implements DBResourceProvider {
 			}
 
 			Map<Long, ObjectDefinition> objectDefinitions =
-				_getObjectDefinitions(companyId);
+				_getObjectDefinitions(companyId, connection);
 
 			for (ObjectDefinition objectDefinition :
 					objectDefinitions.values()) {
