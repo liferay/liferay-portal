@@ -80,6 +80,81 @@ test(
 );
 
 test(
+	'Merge Site Pages Variation back link',
+	{
+		tag: '@LPD-121453',
+	},
+	async ({apiHelpers, page, site, stagingConfigurationPage}) => {
+
+		// Create a widget page
+
+		const layout = await apiHelpers.jsonWebServicesLayout.addLayout({
+			groupId: site.id,
+			options: {
+				type: 'portlet',
+			},
+			title: getRandomString(),
+		});
+
+		// Enable staging with page versioning
+
+		await stagingConfigurationPage.gotoStagingConfiguration(
+			site.friendlyUrlPath
+		);
+
+		await stagingConfigurationPage.enableLocalStaging({versioning: true});
+
+		// Get the merge URL of the main variation
+
+		await page.goto(
+			`/web${site.friendlyUrlPath}-staging${layout.friendlyURL}`
+		);
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: page.getByRole('menuitem', {name: 'Site Pages Variation'}),
+			trigger: page.getByLabel('Show Staging Version Options'),
+		});
+
+		const mergeURL = new URL(
+			await page
+				.frameLocator('iframe[title="Site Pages Variation"]')
+				.locator('a[href*="merge_layout_set_branch"]')
+				.first()
+				.getAttribute('href'),
+			page.url()
+		);
+
+		const redirectParameterName =
+			'_com_liferay_staging_bar_web_portlet_StagingBarPortlet_redirect';
+
+		// Assert the back link goes to the redirect page
+
+		await page.goto(mergeURL.toString());
+
+		await expect(page.locator('.portlet-icon-back')).toHaveAttribute(
+			'href',
+			mergeURL.searchParams.get(redirectParameterName)
+		);
+
+		// Assert there is no back link without a valid redirect page
+
+		mergeURL.searchParams.set(
+			redirectParameterName,
+			`javascript:${getRandomString()}`
+		);
+
+		await page.goto(mergeURL.toString());
+
+		await expect(
+			page.getByRole('heading', {name: 'Merge Site Pages Variation'})
+		).toBeVisible();
+
+		await expect(page.locator('.portlet-icon-back')).toHaveCount(0);
+	}
+);
+
+test(
 	'Site Pages Variation in content pages',
 	{
 		tag: '@LPS-125755',
