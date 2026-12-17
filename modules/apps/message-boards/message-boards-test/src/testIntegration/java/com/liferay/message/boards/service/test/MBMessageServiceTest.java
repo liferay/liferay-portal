@@ -326,8 +326,7 @@ public class MBMessageServiceTest {
 		serviceContext.setAddGuestPermissions(false);
 
 		MBCategory category = MBCategoryServiceUtil.addCategory(
-			null, TestPropsValues.getUserId(),
-			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			null, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			serviceContext);
 
@@ -762,8 +761,7 @@ public class MBMessageServiceTest {
 		serviceContext.setCreateDate(null);
 
 		MBCategory category = MBCategoryServiceUtil.addCategory(
-			null, TestPropsValues.getUserId(),
-			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			null, MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			serviceContext);
 
