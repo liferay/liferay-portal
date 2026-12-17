@@ -104,6 +104,12 @@ const mapResultToProps = (
 	const individualCriteriaEnabled =
 		type === SegmentTypes.Batch && !isAccountSegment;
 
+	const accountProperties = accountMappings.items
+		.filter(
+			({context}) => isAccountSegment || context === FieldContexts.Account
+		)
+		.map(convertFieldMappingToAccountProperty);
+
 	const individualDemographicProperties =
 		individualDemographicsMappings.items.map(
 			convertFieldMappingToIndividualProperty
@@ -152,11 +158,7 @@ const mapResultToProps = (
 					propertyKey: FieldOwnerTypes.Account,
 					propertySubgroups: List([
 						new PropertySubgroup({
-							properties: List(
-								accountMappings.items.map(
-									convertFieldMappingToAccountProperty
-								)
-							),
+							properties: List(accountProperties),
 						}),
 					]),
 				}),
