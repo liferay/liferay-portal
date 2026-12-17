@@ -75,6 +75,21 @@ describe('parseContentDraftsMessage', () => {
 		expect(text).toBe('I created the fragment as a draft:');
 	});
 
+	it('extracts form fragment edit links', () => {
+		const {drafts} = parseContentDraftsMessage(
+			'[Email Field](/c/portal/fragment/edit_fragment_entry?externalReferenceCode=123&siteExternalReferenceCode=L_GUEST&type=FormFragment)'
+		);
+
+		expect(drafts).toEqual([
+			{
+				editURL:
+					'/c/portal/fragment/edit_fragment_entry?externalReferenceCode=123&siteExternalReferenceCode=L_GUEST&type=FormFragment',
+				symbol: 'forms',
+				title: 'Email Field',
+			},
+		]);
+	});
+
 	it('ignores links that do not point to a content edit page', () => {
 		const {drafts, text} = parseContentDraftsMessage(
 			'See the [documentation](https://liferay.com/docs) for details.'

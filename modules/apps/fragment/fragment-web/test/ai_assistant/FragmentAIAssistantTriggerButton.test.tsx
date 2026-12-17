@@ -73,13 +73,27 @@ describe('FragmentAIAssistantTriggerButton', () => {
 			}
 		);
 
+		(Liferay as any).destroyComponents = jest.fn();
 		(Liferay as any).Portlet = {refresh: jest.fn()};
 	});
 
 	afterEach(() => {
 		(Liferay.on as jest.Mock).mockReset();
 
+		delete (Liferay as any).destroyComponents;
 		delete (Liferay as any).Portlet;
+	});
+
+	it('destroys the fragment entries components before refreshing the portlet', () => {
+		renderComponent();
+
+		fire(CONTENT_CHANGED_EVENT, {data: undefined});
+
+		const [filter] = (Liferay.destroyComponents as jest.Mock).mock.calls[0];
+
+		expect(filter({get: () => '_namespace_fragmentEntries'})).toBe(true);
+		expect(filter({get: () => '_namespace_fragmentSets'})).toBe(false);
+		expect(filter({})).toBe(false);
 	});
 
 	it('does not refresh the portlet when the fragment belongs to another fragment set', () => {
