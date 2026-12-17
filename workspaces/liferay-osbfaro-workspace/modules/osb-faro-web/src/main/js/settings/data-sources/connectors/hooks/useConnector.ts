@@ -15,7 +15,7 @@ export const useConnector = ({
 
 	return {
 		connector: data,
-		error,
+		hasConnectorError: error,
 		isLoadingConnector: loading,
 	};
 };

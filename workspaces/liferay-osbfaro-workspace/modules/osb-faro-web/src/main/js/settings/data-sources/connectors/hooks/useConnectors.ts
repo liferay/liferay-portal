@@ -9,7 +9,7 @@ export const useConnectors = ({groupId}: {groupId: string}) => {
 
 	return {
 		connectors: data,
-		error,
+		hasConnectorsError: error,
 		isLoadingConnectors: loading,
 	};
 };
