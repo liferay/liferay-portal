@@ -35,7 +35,21 @@ jest.mock('frontend-js-web', () => {
 	};
 });
 
-const renderComponent = ({hasWorkflow = false, isNew = false} = {}) => {
+const getSubmitControls = () => [
+	...screen.getAllByRole('button', {name: 'save-as-draft'}),
+	screen.getByRole('button', {name: /publish-x/}),
+	screen.getByRole('button', {name: 'publish-options'}),
+];
+
+const renderComponent = ({
+	hasUpdatePermission,
+	hasWorkflow = false,
+	isNew = false,
+}: {
+	hasUpdatePermission?: boolean;
+	hasWorkflow?: boolean;
+	isNew?: boolean;
+} = {}) => {
 	return render(
 		<>
 			<ContentEditorToolbar
@@ -44,6 +58,7 @@ const renderComponent = ({hasWorkflow = false, isNew = false} = {}) => {
 				displayDate="2025-10-31T13:00"
 				getPreviewDataURL="getPreviewDataURL"
 				groupId={0}
+				hasUpdatePermission={hasUpdatePermission}
 				hasWorkflow={hasWorkflow}
 				headerTitle="New Content edit"
 				isNew={isNew}
@@ -115,12 +130,49 @@ describe('ContentEditorToolbar', () => {
 		};
 	});
 
+	it('disables the save and publish controls when the user cannot update the content', () => {
+		renderComponent({hasUpdatePermission: false});
+
+		getSubmitControls().forEach((control) =>
+			expect(control).toBeDisabled()
+		);
+
+		screen
+			.getAllByRole('button', {name: /preview/})
+			.forEach((button) => expect(button).toBeEnabled());
+	});
+
+	it('does not publish the content pressing ctrl + alt + Enter when the user cannot update it', () => {
+		renderComponent({hasUpdatePermission: false});
+
+		const submitSpy = jest.fn((event: Event) => event.preventDefault());
+
+		screen.getByTestId('form').addEventListener('submit', submitSpy);
+
+		document.body.dispatchEvent(
+			new KeyboardEvent('keydown', {
+				altKey: true,
+				bubbles: true,
+				ctrlKey: true,
+				key: 'Enter',
+			})
+		);
+
+		expect(submitSpy).not.toHaveBeenCalled();
+	});
+
 	it('does not render ObjectEntry_displayDate hidden input when there is no selected date', () => {
 		renderComponent();
 
 		expect(
 			document.querySelector('input[name="ObjectEntry_displayDate"]')
 		).not.toBeInTheDocument();
+	});
+
+	it('enables the save and publish controls when the update permission is not provided', () => {
+		renderComponent();
+
+		getSubmitControls().forEach((control) => expect(control).toBeEnabled());
 	});
 
 	it('publishes the content pressing ctrl + alt + Enter', () => {

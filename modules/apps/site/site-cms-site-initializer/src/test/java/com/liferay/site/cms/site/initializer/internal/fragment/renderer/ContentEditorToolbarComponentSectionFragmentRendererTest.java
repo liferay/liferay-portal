@@ -13,6 +13,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -20,6 +21,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -74,6 +76,9 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 		ReflectionTestUtil.setFieldValue(
 			_contentEditorToolbarComponentSectionFragmentRenderer,
 			"_objectDefinitionLocalService", _objectDefinitionLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_contentEditorToolbarComponentSectionFragmentRenderer,
+			"_objectEntryService", _objectEntryService);
 		ReflectionTestUtil.setFieldValue(
 			_contentEditorToolbarComponentSectionFragmentRenderer,
 			"_objectFieldLocalService", _objectFieldLocalService);
@@ -176,6 +181,13 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 			_objectEntry.getObjectDefinitionId()
 		).thenReturn(
 			_OBJECT_DEFINITION_ID
+		);
+
+		Mockito.when(
+			_objectEntryService.getModelResourcePermission(
+				_OBJECT_DEFINITION_ID)
+		).thenReturn(
+			_modelResourcePermission
 		);
 
 		String businessType = RandomTestUtil.randomString();
@@ -294,6 +306,9 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 		_layoutPageTemplateEntryLocalService;
 
 	@Mock
+	private ModelResourcePermission<ObjectEntry> _modelResourcePermission;
+
+	@Mock
 	private ObjectDefinition _objectDefinition;
 
 	@Mock
@@ -301,6 +316,9 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 
 	@Mock
 	private ObjectEntry _objectEntry;
+
+	@Mock
+	private ObjectEntryService _objectEntryService;
 
 	@Mock
 	private ObjectField _objectField;

@@ -18,14 +18,24 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -89,9 +99,10 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 	}
 
 	@Test
+	@TestInfo("LPD-122811")
 	public void testGetProps() throws Exception {
 		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest();
+			_getMockHttpServletRequest(TestPropsValues.getUser());
 
 		Map<String, Object> props = _getProps(mockHttpServletRequest);
 
@@ -106,9 +117,11 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 		headerTitle = (String)props.get("headerTitle");
 
 		Assert.assertTrue(headerTitle.startsWith("New "));
+
+		_testGetPropsHasUpdatePermission();
 	}
 
-	private MockHttpServletRequest _getMockHttpServletRequest()
+	private MockHttpServletRequest _getMockHttpServletRequest(User user)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
@@ -172,8 +185,10 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 		themeDisplay.setLayout(
 			_layoutLocalService.getLayout(_layoutPageTemplateEntry.getPlid()));
 		themeDisplay.setLocale(LocaleUtil.getDefault());
+		themeDisplay.setPermissionChecker(
+			PermissionCheckerFactoryUtil.create(user));
 		themeDisplay.setSiteGroupId(_group.getGroupId());
-		themeDisplay.setUser(TestPropsValues.getUser());
+		themeDisplay.setUser(user);
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
@@ -190,6 +205,32 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 				FragmentRendererContext.class, HttpServletRequest.class
 			},
 			null, httpServletRequest);
+	}
+
+	private void _testGetPropsHasUpdatePermission() throws Exception {
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, _objectDefinition.getClassName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), ActionKeys.VIEW);
+
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.addRoleUser(role.getRoleId(), user);
+
+		Map<String, Object> props = _getProps(_getMockHttpServletRequest(user));
+
+		Assert.assertFalse((boolean)props.get("hasUpdatePermission"));
+
+		RoleTestUtil.addResourcePermission(
+			role, _objectDefinition.getClassName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), ActionKeys.UPDATE);
+
+		props = _getProps(_getMockHttpServletRequest(user));
+
+		Assert.assertTrue((boolean)props.get("hasUpdatePermission"));
 	}
 
 	@Inject
@@ -219,5 +260,8 @@ public class ContentEditorToolbarComponentSectionFragmentRendererTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
