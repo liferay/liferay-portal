@@ -11,17 +11,26 @@ import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.model.UserTable;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidationException;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordHasher;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.felix.service.command.Descriptor;
@@ -33,7 +42,11 @@ import org.osgi.service.component.annotations.Reference;
  * @author Jorge García Jiménez
  */
 @Component(
-	property = {"osgi.command.function=check", "osgi.command.scope=fips"},
+	property = {
+		"osgi.command.function=check",
+		"osgi.command.function=hashPlaintextPasswords",
+		"osgi.command.scope=fips"
+	},
 	service = OSGiCommands.class
 )
 public class FIPSOSGiCommands implements OSGiCommands {
@@ -135,6 +148,42 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		return sb.toString();
 	}
 
+	@Descriptor("Hash plaintext passwords with the configured algorithm")
+	public String hashPlaintextPasswords() throws PortalException {
+		try {
+			FIPSModeValidator.validatePasswordsEncryptionAlgorithm(
+				PropsUtil.get(PropsKeys.PASSWORDS_ENCRYPTION_ALGORITHM));
+		}
+		catch (SecurityException securityException) {
+			return securityException.getMessage();
+		}
+
+		List<String> messages = new ArrayList<>();
+
+		PlaintextPasswordHasher plaintextPasswordHasher =
+			new PlaintextPasswordHasher(
+				_passwordTrackerLocalService, _userLocalService);
+
+		_companyLocalService.forEachCompanyId(
+			companyId -> {
+				try {
+					plaintextPasswordHasher.hashPlaintextPasswords(companyId);
+				}
+				catch (Exception exception) {
+					_log.error(exception);
+				}
+
+				messages.add(
+					StringBundler.concat(
+						"Company ", companyId, ": ",
+						plaintextPasswordHasher.getPlaintextPasswordsCount(
+							companyId),
+						" plaintext passwords remain"));
+			});
+
+		return StringUtil.merge(messages, StringPool.NEW_LINE);
+	}
+
 	private int _getCount(Predicate predicate) {
 		return _userLocalService.dslQueryCount(
 			DSLQueryFactoryUtil.count(
@@ -154,8 +203,14 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		PasswordEncryptor.TYPE_SSHA, PasswordEncryptor.TYPE_UFC_CRYPT
 	};
 
+	private static final Log _log = LogFactoryUtil.getLog(
+		FIPSOSGiCommands.class);
+
 	@Reference
 	private CompanyLocalService _companyLocalService;
+
+	@Reference
+	private PasswordTrackerLocalService _passwordTrackerLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;
