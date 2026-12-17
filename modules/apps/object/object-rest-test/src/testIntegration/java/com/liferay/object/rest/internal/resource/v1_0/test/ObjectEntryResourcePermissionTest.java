@@ -202,12 +202,6 @@ public class ObjectEntryResourcePermissionTest
 					"ObjectEntryModelResourcePermission",
 				LoggerTestUtil.WARN)) {
 
-			String endpoint = StringBundler.concat(
-				objectDefinition.getRESTContextPath(), "?filter=",
-				URLCodec.encodeURL(
-					StringBundler.concat(
-						OBJECT_FIELD_NAME_1, " eq '", value, "'")));
-
 			String allItemsJSON = JSONUtil.put(
 				"items",
 				JSONUtil.putAll(
@@ -215,6 +209,11 @@ public class ObjectEntryResourcePermissionTest
 					JSONUtil.put("id", objectEntry2.getObjectEntryId()),
 					JSONUtil.put("id", objectEntry3.getObjectEntryId()))
 			).toString();
+			String endpoint = StringBundler.concat(
+				objectDefinition.getRESTContextPath(), "?filter=",
+				URLCodec.encodeURL(
+					StringBundler.concat(
+						OBJECT_FIELD_NAME_1, " eq '", value, "'")));
 
 			JSONAssert.assertEquals(
 				allItemsJSON,
