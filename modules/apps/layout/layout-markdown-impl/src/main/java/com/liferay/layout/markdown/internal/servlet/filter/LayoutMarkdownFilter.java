@@ -153,7 +153,7 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 				companyId, requestURI.substring(pathFriendlyURL.length()));
 
 			if ((layout == null) || layout.isDraftLayout() ||
-				!layout.isPublished() || layout.isSystem() ||
+				layout.isSystem() || !layout.isPublished() ||
 				!Objects.equals(
 					layout.getType(), LayoutConstants.TYPE_CONTENT) ||
 				!GetterUtil.getBoolean(
