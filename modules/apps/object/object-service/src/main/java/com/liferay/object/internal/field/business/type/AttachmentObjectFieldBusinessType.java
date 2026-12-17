@@ -218,9 +218,9 @@ public class AttachmentObjectFieldBusinessType
 						dlFileEntryUnsafeSupplierValue));
 				setThumbnailURL(
 					() -> _toValue(
-						dlFileEntry -> _getThumbnailURL(
-							dlFileEntry, objectField),
-						dlFileEntryUnsafeSupplierValue));
+						liferayFileEntry -> _getThumbnailURL(
+							liferayFileEntry, objectField),
+						liferayFileEntryUnsafeSupplierValue));
 			}
 		};
 	}
@@ -734,14 +734,14 @@ public class AttachmentObjectFieldBusinessType
 	}
 
 	private String _getThumbnailURL(
-			DLFileEntry dlFileEntry, ObjectField objectField)
+			LiferayFileEntry liferayFileEntry, ObjectField objectField)
 		throws Exception {
 
 		return NestedFieldsSupplier.supply(
 			objectField.getName() + ".thumbnailURL",
 			fieldName -> {
 				String thumbnailURL = _dlURLHelper.getThumbnailSrc(
-					new LiferayFileEntry(dlFileEntry), null);
+					liferayFileEntry, null);
 
 				if (Validator.isNull(thumbnailURL)) {
 					return null;
