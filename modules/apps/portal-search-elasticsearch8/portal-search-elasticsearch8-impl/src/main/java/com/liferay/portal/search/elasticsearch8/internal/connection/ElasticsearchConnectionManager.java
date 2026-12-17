@@ -335,10 +335,10 @@ public class ElasticsearchConnectionManager
 	protected ProxyConfig createProxyConfig() {
 		ProxyConfig.Builder proxyConfigBuilder = ProxyConfig.builder(http);
 
-		return proxyConfigBuilder.networkAddresses(
-			elasticsearchConfigurationWrapper.networkHostAddresses()
-		).host(
+		return proxyConfigBuilder.host(
 			elasticsearchConfigurationWrapper.proxyHost()
+		).networkAddresses(
+			elasticsearchConfigurationWrapper.networkHostAddresses()
 		).password(
 			elasticsearchConfigurationWrapper.proxyPassword()
 		).port(
