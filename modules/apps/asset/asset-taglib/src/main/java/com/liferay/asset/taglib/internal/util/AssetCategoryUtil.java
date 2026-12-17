@@ -10,6 +10,7 @@ import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 
 import jakarta.portlet.PortletURL;
 
@@ -71,6 +73,13 @@ public class AssetCategoryUtil {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
+
+		if (!AssetCategoryPermission.contains(
+				themeDisplay.getPermissionChecker(), assetCategory,
+				ActionKeys.VIEW)) {
+
+			return;
+		}
 
 		List<AssetCategory> ancestorAssetCategories =
 			assetCategory.getAncestors();

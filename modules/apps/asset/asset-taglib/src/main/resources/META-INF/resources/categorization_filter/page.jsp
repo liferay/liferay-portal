@@ -30,6 +30,10 @@ String assetVocabularyTitle = null;
 if (assetCategoryId != 0) {
 	assetCategory = AssetCategoryLocalServiceUtil.fetchAssetCategory(assetCategoryId);
 
+	if ((assetCategory != null) && !AssetCategoryPermission.contains(permissionChecker, assetCategory, ActionKeys.VIEW)) {
+		assetCategory = null;
+	}
+
 	if (assetCategory != null) {
 		assetCategoryTitle = HtmlUtil.escape(assetCategory.getTitle(locale));
 
