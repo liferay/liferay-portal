@@ -136,7 +136,7 @@ export function ObjectActionContainer({
 	};
 
 	const {errors, handleChange, handleSubmit, setValues, values} =
-		useObjectActionForm({initialValues, onSubmit});
+		useObjectActionForm({aiHubAgentDefinitions, initialValues, onSubmit});
 
 	const disableGroovyAction =
 		!allowScriptContentToBeExecutedOrIncluded &&

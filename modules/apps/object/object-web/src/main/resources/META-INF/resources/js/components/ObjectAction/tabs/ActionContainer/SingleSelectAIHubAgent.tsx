@@ -47,6 +47,13 @@ export function SingleSelectAIHubAgent({
 		[aiHubAgentDefinitions]
 	);
 
+	const aiHubAgentDefinitionMissing =
+		!!agentDefinitionExternalReferenceCode &&
+		!aiHubAgentDefinitions.some(
+			({externalReferenceCode}) =>
+				externalReferenceCode === agentDefinitionExternalReferenceCode
+		);
+
 	return (
 		<>
 			<span className="text-lowercase">
@@ -55,7 +62,14 @@ export function SingleSelectAIHubAgent({
 
 			<SingleSelect<AIHubAgentOption>
 				disabled={values.system || !aiHubAgentOptions.length}
-				error={errors.agentDefinitionExternalReferenceCode}
+				error={
+					errors.agentDefinitionExternalReferenceCode ??
+					(aiHubAgentDefinitionMissing
+						? Liferay.Language.get(
+								'the-selected-agent-is-no-longer-available.-please-choose-another-agent'
+							)
+						: undefined)
+				}
 				items={aiHubAgentOptions}
 				onSelectionChange={(value) => {
 					if (value === agentDefinitionExternalReferenceCode) {

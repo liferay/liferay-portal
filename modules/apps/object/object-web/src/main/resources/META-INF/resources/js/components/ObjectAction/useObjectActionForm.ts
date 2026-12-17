@@ -19,11 +19,13 @@ import {
 import {ActionError} from './ObjectActionContainer';
 
 interface UseObjectActionFormProps {
+	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	initialValues: Partial<ObjectAction>;
 	onSubmit: (field: ObjectAction) => void;
 }
 
 export function useObjectActionForm({
+	aiHubAgentDefinitions,
 	initialValues,
 	onSubmit,
 }: UseObjectActionFormProps) {
@@ -82,13 +84,24 @@ export function useObjectActionForm({
 			values.objectActionExecutorKey ===
 			AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY
 		) {
-			if (
-				invalidateRequired(
-					values.parameters?.agentDefinitionExternalReferenceCode
+			const agentDefinitionExternalReferenceCode =
+				values.parameters?.agentDefinitionExternalReferenceCode;
+
+			if (invalidateRequired(agentDefinitionExternalReferenceCode)) {
+				errors.agentDefinitionExternalReferenceCode =
+					constantsUtils.REQUIRED_MSG;
+			}
+			else if (
+				!aiHubAgentDefinitions.some(
+					({externalReferenceCode}) =>
+						externalReferenceCode ===
+						agentDefinitionExternalReferenceCode
 				)
 			) {
 				errors.agentDefinitionExternalReferenceCode =
-					constantsUtils.REQUIRED_MSG;
+					Liferay.Language.get(
+						'the-selected-agent-is-no-longer-available.-please-choose-another-agent'
+					);
 			}
 
 			values.parameters?.predefinedValues?.forEach(({name, value}) => {
