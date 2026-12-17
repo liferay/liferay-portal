@@ -14,9 +14,11 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 
 `\.java$ &! ^(modules/third-party|workspaces)/`
 
+The match leaves out `modules/third-party`, whose sources follow their upstream projects, and `workspaces`, whose projects compile against released versions of `JSPRenderer`.
+
 ## Command
 
-This check is static and needs no build. It walks each changed Java file that the branch keeps and that imports `com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer`, names it by its fully qualified name, or sits in its package, and reports each added line of the branch diff that names `JSPRenderer` as a whole word. Another class named `JSPRenderer` in another package does not match. Code under `workspaces` is not matched, because it compiles against released versions of `JSPRenderer`.
+This check is static and needs no build. It walks each changed Java file that the branch keeps and that imports `com.liferay.frontend.taglib.servlet.taglib.util.JSPRenderer`, names it by its fully qualified name, or sits in its package, and reports each added line of the branch diff that names `JSPRenderer` as a whole word. A class named `JSPRenderer` in another package does not match.
 
 The check uses `command grep` so each file is searched by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults. Each finding prints as `<path>:<line>:<added line>`.
 
@@ -40,9 +42,8 @@ FINDINGS=$(
 					/^@@ / {
 						split($3, range, ",")
 
-						line = substr(range[1], 2) + 0
-
 						hunk = 1
+						line = substr(range[1], 2) + 0
 
 						next
 					}
@@ -74,7 +75,7 @@ Otherwise, every line is a finding. The validation fails. Report the message bel
 ```markdown
 **A class uses `JSPRenderer` to include a JSP.** Call `RequestDispatcherUtil.include` from `portal-kernel` instead, and drop the `JSPRenderer` field and its `@Reference`.
 
-| File | Line | Added line |
+| File | Line | Added Line |
 | --- | --- | --- |
 | <file> | <line> | <added line> |
 ```
