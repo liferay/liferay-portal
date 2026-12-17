@@ -8,7 +8,6 @@ package com.liferay.object.internal.search.spi.model.index.contributor;
 import com.liferay.object.model.ObjectValidationRule;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
 
@@ -44,9 +43,6 @@ public class ObjectValidationRuleModelDocumentContributor
 
 		document.remove(Field.USER_NAME);
 	}
-
-	@Reference
-	protected ClassNameLocalService classNameLocalService;
 
 	@Reference
 	private Localization _localization;
