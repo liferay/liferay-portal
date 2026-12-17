@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -151,6 +152,13 @@ public class FindLayoutsStrutsAction implements StrutsAction {
 					WebKeys.THEME_DISPLAY);
 
 			for (Layout layout : layouts) {
+				if (!layout.isPublished() &&
+					!_layoutPermission.containsLayoutPreviewDraftPermission(
+						themeDisplay.getPermissionChecker(), layout)) {
+
+					continue;
+				}
+
 				jsonArray.put(
 					JSONUtil.put(
 						"disabled",
@@ -228,5 +236,8 @@ public class FindLayoutsStrutsAction implements StrutsAction {
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
+
+	@Reference
+	private LayoutPermission _layoutPermission;
 
 }
