@@ -326,11 +326,17 @@ public class NotificationsPortlet extends MVCPortlet {
 			ActionResponse actionResponse, ThemeDisplay themeDisplay)
 		throws Exception {
 
-		markAsRead(actionRequest, actionName);
-
 		UserNotificationEvent userNotificationEvent =
 			_userNotificationEventLocalService.fetchUserNotificationEvent(
 				ParamUtil.getLong(actionRequest, "userNotificationEventId"));
+
+		if ((userNotificationEvent != null) &&
+			(userNotificationEvent.getUserId() != themeDisplay.getUserId())) {
+
+			throw new PrincipalException();
+		}
+
+		markAsRead(actionRequest, actionName);
 
 		if (userNotificationEvent == null) {
 			_sendRedirect(actionRequest, actionResponse);
