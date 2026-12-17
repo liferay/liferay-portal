@@ -5,7 +5,12 @@
 
 package com.liferay.portal.vulcan.internal.configuration.persistence.listener;
 
+import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.vulcan.internal.configuration.VulcanCompanyConfiguration;
+
+import java.util.Dictionary;
 
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
@@ -25,6 +30,24 @@ public class VulcanCompanyConfigurationModelListener
 	@Activate
 	protected void activate() {
 		init(_configurationAdmin);
+	}
+
+	@Override
+	protected String getFilterString(
+		Dictionary<String, Object> dictionary, String path) {
+
+		Object companyId = dictionary.get(
+			ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey());
+
+		if (companyId == null) {
+			return null;
+		}
+
+		return String.format(
+			"(&(path=%s)(service.factoryPid=%s)(%s=%d))", path,
+			VulcanCompanyConfiguration.class.getName(),
+			ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+			GetterUtil.getLong(companyId));
 	}
 
 	@Reference

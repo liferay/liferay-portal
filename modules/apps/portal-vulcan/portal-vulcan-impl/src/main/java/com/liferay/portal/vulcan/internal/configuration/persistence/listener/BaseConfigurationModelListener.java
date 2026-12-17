@@ -5,15 +5,12 @@
 
 package com.liferay.portal.vulcan.internal.configuration.persistence.listener;
 
-import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
-import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.vulcan.internal.configuration.VulcanCompanyConfiguration;
-import com.liferay.portal.vulcan.internal.configuration.VulcanConfiguration;
 
 import java.util.Dictionary;
 
@@ -23,7 +20,7 @@ import org.osgi.service.cm.ConfigurationAdmin;
 /**
  * @author Carlos Correa
  */
-public class BaseConfigurationModelListener
+public abstract class BaseConfigurationModelListener
 	implements ConfigurationModelListener {
 
 	@Override
@@ -35,7 +32,12 @@ public class BaseConfigurationModelListener
 
 			_validatePathExists(path);
 
-			_validateUniqueConfiguration(path, dictionary);
+			String filterString = getFilterString(
+				dictionary, SystemBundleUtil.escapeFilterValue(path));
+
+			if (filterString != null) {
+				_validateUniqueConfiguration(dictionary, filterString);
+			}
 		}
 		catch (Exception exception) {
 			throw new ConfigurationModelListenerException(
@@ -43,6 +45,9 @@ public class BaseConfigurationModelListener
 				getClass(), dictionary);
 		}
 	}
+
+	protected abstract String getFilterString(
+		Dictionary<String, Object> dictionary, String path);
 
 	protected void init(ConfigurationAdmin configurationAdmin) {
 		_configurationAdmin = configurationAdmin;
@@ -88,29 +93,6 @@ public class BaseConfigurationModelListener
 
 			configuration.delete();
 		}
-	}
-
-	private void _validateUniqueConfiguration(
-			String path, Dictionary<String, Object> dictionary)
-		throws Exception {
-
-		String filterString = String.format(
-			"(&(path=%s)(service.factoryPid=%s))", path,
-			VulcanConfiguration.class.getName());
-
-		_validateUniqueConfiguration(dictionary, filterString);
-
-		if (dictionary.get("companyId") == null) {
-			return;
-		}
-
-		filterString = String.format(
-			"(&(path=%s)(service.factoryPid=%s)(%s=%d))", path,
-			VulcanCompanyConfiguration.class.getName(),
-			ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
-			GetterUtil.getLong(dictionary.get("companyId")));
-
-		_validateUniqueConfiguration(dictionary, filterString);
 	}
 
 	private ConfigurationAdmin _configurationAdmin;

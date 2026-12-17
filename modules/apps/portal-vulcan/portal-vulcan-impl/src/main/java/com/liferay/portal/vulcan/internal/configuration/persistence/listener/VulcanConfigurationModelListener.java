@@ -6,6 +6,9 @@
 package com.liferay.portal.vulcan.internal.configuration.persistence.listener;
 
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
+import com.liferay.portal.vulcan.internal.configuration.VulcanConfiguration;
+
+import java.util.Dictionary;
 
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
@@ -25,6 +28,15 @@ public class VulcanConfigurationModelListener
 	@Activate
 	protected void activate() {
 		init(_configurationAdmin);
+	}
+
+	@Override
+	protected String getFilterString(
+		Dictionary<String, Object> dictionary, String path) {
+
+		return String.format(
+			"(&(path=%s)(service.factoryPid=%s))", path,
+			VulcanConfiguration.class.getName());
 	}
 
 	@Reference
