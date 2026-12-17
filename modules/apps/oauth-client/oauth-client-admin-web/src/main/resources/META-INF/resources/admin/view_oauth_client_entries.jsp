@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-int oAuthClientEntriesCount = OAuthClientEntryServiceUtil.getCompanyOAuthClientEntriesCount(themeDisplay.getCompanyId());
+int companyOAuthClientEntriesCount = OAuthClientEntryServiceUtil.getCompanyOAuthClientEntriesCount(themeDisplay.getCompanyId());
 
 OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementToolbarDisplayContext = new OAuthClientEntriesManagementToolbarDisplayContext(currentURLObj, liferayPortletRequest, liferayPortletResponse);
 %>
@@ -17,8 +17,8 @@ OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementTo
 	actionDropdownItems="<%= oAuthClientEntriesManagementToolbarDisplayContext.getActionDropdownItems() %>"
 	additionalProps="<%= oAuthClientEntriesManagementToolbarDisplayContext.getAdditionalProps() %>"
 	creationMenu="<%= oAuthClientEntriesManagementToolbarDisplayContext.getCreationMenu() %>"
-	disabled="<%= oAuthClientEntriesCount == 0 %>"
-	itemsTotal="<%= oAuthClientEntriesCount %>"
+	disabled="<%= companyOAuthClientEntriesCount == 0 %>"
+	itemsTotal="<%= companyOAuthClientEntriesCount %>"
 	orderDropdownItems="<%= oAuthClientEntriesManagementToolbarDisplayContext.getOrderByDropdownItems() %>"
 	searchContainerId="oAuthClientEntrySearchContainer"
 	selectable="<%= true %>"
@@ -37,7 +37,7 @@ OAuthClientEntriesManagementToolbarDisplayContext oAuthClientEntriesManagementTo
 		id="oAuthClientEntrySearchContainer"
 		iteratorURL="<%= currentURLObj %>"
 		rowChecker="<%= new EmptyOnClickRowChecker(renderResponse) %>"
-		total="<%= oAuthClientEntriesCount %>"
+		total="<%= companyOAuthClientEntriesCount %>"
 	>
 		<liferay-ui:search-container-results
 			results="<%= OAuthClientEntryServiceUtil.getCompanyOAuthClientEntries(themeDisplay.getCompanyId()) %>"

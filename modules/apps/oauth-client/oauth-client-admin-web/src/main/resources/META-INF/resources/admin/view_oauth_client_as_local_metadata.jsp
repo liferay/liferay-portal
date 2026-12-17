@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-int oAuthClientASLocalMetadatasCount = OAuthClientASLocalMetadataServiceUtil.getCompanyOAuthClientASLocalMetadatasCount(themeDisplay.getCompanyId());
+int companyOAuthClientASLocalMetadatasCount = OAuthClientASLocalMetadataServiceUtil.getCompanyOAuthClientASLocalMetadatasCount(themeDisplay.getCompanyId());
 
 OAuthClientASLocalMetadataManagementToolbarDisplayContext oAuthClientASLocalMetadataManagementToolbarDisplayContext = new OAuthClientASLocalMetadataManagementToolbarDisplayContext(currentURLObj, liferayPortletRequest, liferayPortletResponse);
 %>
@@ -17,8 +17,8 @@ OAuthClientASLocalMetadataManagementToolbarDisplayContext oAuthClientASLocalMeta
 	actionDropdownItems="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getActionDropdownItems() %>"
 	additionalProps="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getAdditionalProps() %>"
 	creationMenu="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getCreationMenu() %>"
-	disabled="<%= oAuthClientASLocalMetadatasCount == 0 %>"
-	itemsTotal="<%= oAuthClientASLocalMetadatasCount %>"
+	disabled="<%= companyOAuthClientASLocalMetadatasCount == 0 %>"
+	itemsTotal="<%= companyOAuthClientASLocalMetadatasCount %>"
 	orderDropdownItems="<%= oAuthClientASLocalMetadataManagementToolbarDisplayContext.getOrderByDropdownItems() %>"
 	searchContainerId="oAuthClientASLocalMetadataSearchContainer"
 	selectable="<%= true %>"

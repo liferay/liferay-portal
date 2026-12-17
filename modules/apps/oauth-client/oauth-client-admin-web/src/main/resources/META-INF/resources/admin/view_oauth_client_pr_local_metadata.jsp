@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-int oAuthClientPRLocalMetadatasCount = OAuthClientPRLocalMetadataServiceUtil.getCompanyOAuthClientPRLocalMetadatasCount(themeDisplay.getCompanyId());
+int companyOAuthClientPRLocalMetadatasCount = OAuthClientPRLocalMetadataServiceUtil.getCompanyOAuthClientPRLocalMetadatasCount(themeDisplay.getCompanyId());
 
 OAuthClientPRLocalMetadataManagementToolbarDisplayContext oAuthClientPRLocalMetadataManagementToolbarDisplayContext = new OAuthClientPRLocalMetadataManagementToolbarDisplayContext(currentURLObj, liferayPortletRequest, liferayPortletResponse);
 %>
@@ -17,8 +17,8 @@ OAuthClientPRLocalMetadataManagementToolbarDisplayContext oAuthClientPRLocalMeta
 	actionDropdownItems="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getActionDropdownItems() %>"
 	additionalProps="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getAdditionalProps() %>"
 	creationMenu="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getCreationMenu() %>"
-	disabled="<%= oAuthClientPRLocalMetadatasCount == 0 %>"
-	itemsTotal="<%= oAuthClientPRLocalMetadatasCount %>"
+	disabled="<%= companyOAuthClientPRLocalMetadatasCount == 0 %>"
+	itemsTotal="<%= companyOAuthClientPRLocalMetadatasCount %>"
 	orderDropdownItems="<%= oAuthClientPRLocalMetadataManagementToolbarDisplayContext.getOrderByDropdownItems() %>"
 	propsTransformer="{OAuthClientPRLocalMetadatasManagementToolbarPropsTransformer} from oauth-client-admin-web"
 	searchContainerId="oAuthClientPRLocalMetadataSearchContainer"
@@ -42,7 +42,7 @@ OAuthClientPRLocalMetadataManagementToolbarDisplayContext oAuthClientPRLocalMeta
 			id="oAuthClientPRLocalMetadataSearchContainer"
 			iteratorURL="<%= currentURLObj %>"
 			rowChecker="<%= new EmptyOnClickRowChecker(renderResponse) %>"
-			total="<%= oAuthClientPRLocalMetadatasCount %>"
+			total="<%= companyOAuthClientPRLocalMetadatasCount %>"
 		>
 			<liferay-ui:search-container-results
 				results="<%= OAuthClientPRLocalMetadataServiceUtil.getCompanyOAuthClientPRLocalMetadata(themeDisplay.getCompanyId(), searchContainer.getStart(), searchContainer.getEnd()) %>"
