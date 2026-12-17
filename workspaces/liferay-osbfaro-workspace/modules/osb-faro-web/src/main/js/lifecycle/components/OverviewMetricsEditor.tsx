@@ -273,6 +273,8 @@ const OverviewMetricsEditor: React.FC<IOverviewMetricsEditorProps> = ({
 					onMetricDeleted={(deletedId, replacement) => {
 						replaceDeletedMetric(deletedId, replacement);
 
+						refetch();
+
 						onMetricDeleted?.(deletedId, replacement);
 
 						selectMetricModal.onOpenChange(false);

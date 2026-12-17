@@ -160,7 +160,7 @@ const mockLifecycleRequest = (lifecycleRequest: object) =>
 	mockedUseRequest.mockImplementation(({dataSourceFn}) =>
 		dataSourceFn === API.lifecycle.fetchLifecycle
 			? lifecycleRequest
-			: {data: [], error: false, loading: false}
+			: {data: [], error: false, loading: false, refetch: jest.fn()}
 	);
 
 const mockSharedMetricLifecycle = () =>

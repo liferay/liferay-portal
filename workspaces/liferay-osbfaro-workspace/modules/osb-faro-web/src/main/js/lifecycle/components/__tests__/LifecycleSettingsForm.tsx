@@ -135,7 +135,11 @@ describe('LifecycleSettingsForm', () => {
 	beforeEach(() => {
 		setBodyWidth(1440);
 
-		(useRequest as jest.Mock).mockReturnValue({data: [], loading: false});
+		(useRequest as jest.Mock).mockReturnValue({
+			data: [],
+			loading: false,
+			refetch: jest.fn(),
+		});
 	});
 
 	afterEach(() => resetBodyWidth());
