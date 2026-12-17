@@ -64,10 +64,6 @@ public class OrganizationTypeConfigurationModelListener
 		Configuration configuration = _configurationAdmin.getConfiguration(
 			pid, StringPool.QUESTION);
 
-		if (configuration == null) {
-			return;
-		}
-
 		Dictionary<String, Object> properties = configuration.getProperties();
 
 		if ((properties == null) ||
