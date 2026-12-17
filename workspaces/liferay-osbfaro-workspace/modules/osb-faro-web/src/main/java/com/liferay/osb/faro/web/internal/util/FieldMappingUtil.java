@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
@@ -38,20 +39,26 @@ public class FieldMappingUtil {
 		Results<CatalogField> results = contactsEngineClient.getCatalogFields(
 			faroProject, "FILTER", null, "account", 1, 200, "displayName:asc");
 
-		Set<String> calculatedFieldTypes = Set.of(
-			FieldMappingConstants.TYPE_DATE, FieldMappingConstants.TYPE_NUMBER,
-			FieldMappingConstants.TYPE_TEXT);
-
 		return TransformUtil.transform(
 			results.getItems(),
 			catalogField -> {
-				String dataCategory = catalogField.getDataCategory();
 				String name = catalogField.getName();
 
 				if (!Objects.equals(
 						catalogField.getParentField(), "calculatedFields") ||
-					!calculatedFieldTypes.contains(dataCategory) ||
 					!name.contains(StringPool.SLASH)) {
+
+					return null;
+				}
+
+				String dataCategory = catalogField.getDataCategory();
+
+				if (!Objects.equals(
+						dataCategory, FieldMappingConstants.TYPE_DATE) &&
+					!Objects.equals(
+						dataCategory, FieldMappingConstants.TYPE_NUMBER) &&
+					!Objects.equals(
+						dataCategory, FieldMappingConstants.TYPE_TEXT)) {
 
 					return null;
 				}
@@ -61,14 +68,8 @@ public class FieldMappingUtil {
 				fieldMapping.setContext(
 					StringUtil.extractFirst(name, CharPool.SLASH));
 
-				String displayName = catalogField.getDisplayName();
-
-				if (displayName == null) {
-					displayName = name;
-				}
-
-				fieldMapping.setDisplayName(displayName);
-
+				fieldMapping.setDisplayName(
+					GetterUtil.getString(catalogField.getDisplayName(), name));
 				fieldMapping.setDisplayType("input-field");
 				fieldMapping.setFieldName(name);
 				fieldMapping.setFieldType(dataCategory);
