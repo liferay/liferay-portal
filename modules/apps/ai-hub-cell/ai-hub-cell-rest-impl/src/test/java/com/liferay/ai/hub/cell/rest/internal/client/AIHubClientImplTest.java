@@ -336,6 +336,25 @@ public class AIHubClientImplTest {
 				Assert.assertSame(noSuchUserException1, noSuchUserException2);
 			}
 
+			OAuth2Application oAuth2Application = Mockito.mock(
+				OAuth2Application.class);
+
+			String homePageURL = RandomTestUtil.randomString();
+
+			Mockito.when(
+				oAuth2Application.getHomePageURL()
+			).thenReturn(
+				homePageURL
+			);
+
+			Mockito.when(
+				_oAuth2ApplicationLocalService.
+					getOAuth2ApplicationByExternalReferenceCode(
+						"AI-HUB-CELL", _COMPANY_ID)
+			).thenReturn(
+				oAuth2Application
+			);
+
 			User user = Mockito.mock(User.class);
 
 			long agentUserId = RandomTestUtil.randomLong();
@@ -363,25 +382,6 @@ public class AIHubClientImplTest {
 					_aiHubCellConfiguration, _COMPANY_ID)
 			).thenReturn(
 				JSONUtil.put("access_token", clientCredentialsAccessToken)
-			);
-
-			OAuth2Application oAuth2Application = Mockito.mock(
-				OAuth2Application.class);
-
-			String homePageURL = RandomTestUtil.randomString();
-
-			Mockito.when(
-				oAuth2Application.getHomePageURL()
-			).thenReturn(
-				homePageURL
-			);
-
-			Mockito.when(
-				_oAuth2ApplicationLocalService.
-					getOAuth2ApplicationByExternalReferenceCode(
-						"AI-HUB-CELL", _COMPANY_ID)
-			).thenReturn(
-				oAuth2Application
 			);
 
 			String agentUserToken = RandomTestUtil.randomString();
