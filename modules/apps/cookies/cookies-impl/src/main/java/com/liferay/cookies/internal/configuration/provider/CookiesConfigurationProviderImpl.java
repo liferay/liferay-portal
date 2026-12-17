@@ -256,7 +256,7 @@ public class CookiesConfigurationProviderImpl
 
 		Configuration configuration =
 			_getCookiesPreferenceHandlingGroupConfiguration(
-				themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId());
+				themeDisplay.getScopeGroup());
 
 		if (configuration != null) {
 			pid = configuration.getPid();
@@ -536,16 +536,16 @@ public class CookiesConfigurationProviderImpl
 	}
 
 	private Configuration _getCookiesPreferenceHandlingGroupConfiguration(
-			long companyId, long groupId)
+			Group group)
 		throws ConfigurationException {
 
 		try {
 			Configuration[] configuration =
 				_configurationAdmin.listConfigurations(
 					ConfigurationFilterStringUtil.getGroupScopedFilterString(
-						companyId, groupId,
+						group.getCompanyId(), group.getGroupId(),
 						CookiesPreferenceHandlingConfiguration.class.getName(),
-						null));
+						group.getExternalReferenceCode()));
 
 			if (configuration != null) {
 				return configuration[0];
@@ -584,9 +584,12 @@ public class CookiesConfigurationProviderImpl
 				company.getWebId());
 		}
 
+		Group group = _groupLocalService.fetchGroup(scopePK);
+
 		return ConfigurationFilterStringUtil.getGroupScopedFilterString(
 			CompanyThreadLocal.getCompanyId(), scopePK,
-			CookiesPreferenceHandlingConfiguration.class.getName(), null);
+			CookiesPreferenceHandlingConfiguration.class.getName(),
+			(group == null) ? null : group.getExternalReferenceCode());
 	}
 
 	@Reference
