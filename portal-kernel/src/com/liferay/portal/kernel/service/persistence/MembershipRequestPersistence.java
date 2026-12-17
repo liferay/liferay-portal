@@ -220,6 +220,55 @@ public interface MembershipRequestPersistence
 	public int countByG_S(long groupId, long statusId);
 
 	/**
+	 * Returns the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; or throws a <code>NoSuchMembershipRequestException</code> if it could not be found.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the matching membership request
+	 * @throws NoSuchMembershipRequestException if a matching membership request could not be found
+	 */
+	public MembershipRequest findByG_U_A(
+			long groupId, long userId, long answeredMembershipRequestId)
+		throws NoSuchMembershipRequestException;
+
+	/**
+	 * Returns the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching membership request, or <code>null</code> if a matching membership request could not be found
+	 */
+	public MembershipRequest fetchByG_U_A(
+		long groupId, long userId, long answeredMembershipRequestId,
+		boolean useFinderCache);
+
+	/**
+	 * Removes the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; from the database.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the membership request that was removed
+	 */
+	public MembershipRequest removeByG_U_A(
+			long groupId, long userId, long answeredMembershipRequestId)
+		throws NoSuchMembershipRequestException;
+
+	/**
+	 * Returns the number of membership requests where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the number of matching membership requests
+	 */
+	public int countByG_U_A(
+		long groupId, long userId, long answeredMembershipRequestId);
+
+	/**
 	 * Returns an ordered range of all the membership requests where groupId = &#63; and userId = &#63; and statusId = &#63;.
 	 *
 	 * <p>
@@ -327,6 +376,20 @@ public interface MembershipRequestPersistence
 	 * @return the membership request, or <code>null</code> if a membership request with the primary key could not be found
 	 */
 	public MembershipRequest fetchByPrimaryKey(long membershipRequestId);
+
+	/**
+	 * Returns the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the matching membership request, or <code>null</code> if a matching membership request could not be found
+	 */
+	public default MembershipRequest fetchByG_U_A(
+		long groupId, long userId, long answeredMembershipRequestId) {
+
+		return fetchByG_U_A(groupId, userId, answeredMembershipRequestId, true);
+	}
 
 	/**
 	 * Returns all the membership requests where groupId = &#63;.
@@ -552,4 +615,4 @@ public interface MembershipRequestPersistence
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1776757244
+// LIFERAY-SERVICE-BUILDER-HASH:-434343004

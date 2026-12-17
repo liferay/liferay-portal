@@ -878,6 +878,7 @@ create table MembershipRequest (
 	companyId LONG,
 	userId LONG,
 	createDate DATE null,
+	answeredMembershipRequestId LONG,
 	comments STRING null,
 	replyComments STRING null,
 	replyDate DATE null,

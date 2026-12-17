@@ -1026,6 +1026,7 @@
 		<field name="companyId" type="long" />
 		<field name="userId" type="long" />
 		<field name="createDate" type="Date" />
+		<field name="answeredMembershipRequestId" type="long" />
 		<field name="comments" type="String">
 			<hint-collection name="TEXTAREA" />
 		</field>

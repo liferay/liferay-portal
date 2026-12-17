@@ -66,6 +66,7 @@ public class MembershipRequestModelImpl
 		{"mvccVersion", Types.BIGINT}, {"membershipRequestId", Types.BIGINT},
 		{"groupId", Types.BIGINT}, {"companyId", Types.BIGINT},
 		{"userId", Types.BIGINT}, {"createDate", Types.TIMESTAMP},
+		{"answeredMembershipRequestId", Types.BIGINT},
 		{"comments", Types.VARCHAR}, {"replyComments", Types.VARCHAR},
 		{"replyDate", Types.TIMESTAMP}, {"replierUserId", Types.BIGINT},
 		{"statusId", Types.BIGINT}
@@ -81,6 +82,7 @@ public class MembershipRequestModelImpl
 		TABLE_COLUMNS_MAP.put("companyId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("userId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("createDate", Types.TIMESTAMP);
+		TABLE_COLUMNS_MAP.put("answeredMembershipRequestId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("comments", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("replyComments", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("replyDate", Types.TIMESTAMP);
@@ -89,7 +91,7 @@ public class MembershipRequestModelImpl
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table MembershipRequest (mvccVersion LONG default 0 not null,membershipRequestId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,createDate DATE null,comments STRING null,replyComments STRING null,replyDate DATE null,replierUserId LONG,statusId LONG)";
+		"create table MembershipRequest (mvccVersion LONG default 0 not null,membershipRequestId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,createDate DATE null,answeredMembershipRequestId LONG,comments STRING null,replyComments STRING null,replyDate DATE null,replierUserId LONG,statusId LONG)";
 
 	public static final String TABLE_SQL_DROP = "drop table MembershipRequest";
 
@@ -129,26 +131,32 @@ public class MembershipRequestModelImpl
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long GROUPID_COLUMN_BITMASK = 1L;
+	public static final long ANSWEREDMEMBERSHIPREQUESTID_COLUMN_BITMASK = 1L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long STATUSID_COLUMN_BITMASK = 2L;
+	public static final long GROUPID_COLUMN_BITMASK = 2L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long USERID_COLUMN_BITMASK = 4L;
+	public static final long STATUSID_COLUMN_BITMASK = 4L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long USERID_COLUMN_BITMASK = 8L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
 	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long CREATEDATE_COLUMN_BITMASK = 8L;
+	public static final long CREATEDATE_COLUMN_BITMASK = 16L;
 
 	public static final long LOCK_EXPIRATION_TIME = GetterUtil.getLong(
 		com.liferay.portal.kernel.util.PropsUtil.get(
@@ -264,6 +272,9 @@ public class MembershipRequestModelImpl
 			attributeGetterFunctions.put(
 				"createDate", MembershipRequest::getCreateDate);
 			attributeGetterFunctions.put(
+				"answeredMembershipRequestId",
+				MembershipRequest::getAnsweredMembershipRequestId);
+			attributeGetterFunctions.put(
 				"comments", MembershipRequest::getComments);
 			attributeGetterFunctions.put(
 				"replyComments", MembershipRequest::getReplyComments);
@@ -315,6 +326,10 @@ public class MembershipRequestModelImpl
 				"createDate",
 				(BiConsumer<MembershipRequest, Date>)
 					MembershipRequest::setCreateDate);
+			attributeSetterBiConsumers.put(
+				"answeredMembershipRequestId",
+				(BiConsumer<MembershipRequest, Long>)
+					MembershipRequest::setAnsweredMembershipRequestId);
 			attributeSetterBiConsumers.put(
 				"comments",
 				(BiConsumer<MembershipRequest, String>)
@@ -464,6 +479,33 @@ public class MembershipRequestModelImpl
 		}
 
 		_createDate = createDate;
+	}
+
+	@JSON
+	@Override
+	public long getAnsweredMembershipRequestId() {
+		return _answeredMembershipRequestId;
+	}
+
+	@Override
+	public void setAnsweredMembershipRequestId(
+		long answeredMembershipRequestId) {
+
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_answeredMembershipRequestId = answeredMembershipRequestId;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public long getOriginalAnsweredMembershipRequestId() {
+		return GetterUtil.getLong(
+			this.<Long>getColumnOriginalValue("answeredMembershipRequestId"));
 	}
 
 	@JSON
@@ -640,6 +682,8 @@ public class MembershipRequestModelImpl
 		membershipRequestImpl.setCompanyId(getCompanyId());
 		membershipRequestImpl.setUserId(getUserId());
 		membershipRequestImpl.setCreateDate(getCreateDate());
+		membershipRequestImpl.setAnsweredMembershipRequestId(
+			getAnsweredMembershipRequestId());
 		membershipRequestImpl.setComments(getComments());
 		membershipRequestImpl.setReplyComments(getReplyComments());
 		membershipRequestImpl.setReplyDate(getReplyDate());
@@ -668,6 +712,8 @@ public class MembershipRequestModelImpl
 			this.<Long>getColumnOriginalValue("userId"));
 		membershipRequestImpl.setCreateDate(
 			this.<Date>getColumnOriginalValue("createDate"));
+		membershipRequestImpl.setAnsweredMembershipRequestId(
+			this.<Long>getColumnOriginalValue("answeredMembershipRequestId"));
 		membershipRequestImpl.setComments(
 			this.<String>getColumnOriginalValue("comments"));
 		membershipRequestImpl.setReplyComments(
@@ -775,6 +821,9 @@ public class MembershipRequestModelImpl
 			membershipRequestCacheModel.createDate = Long.MIN_VALUE;
 		}
 
+		membershipRequestCacheModel.answeredMembershipRequestId =
+			getAnsweredMembershipRequestId();
+
 		membershipRequestCacheModel.comments = getComments();
 
 		String comments = membershipRequestCacheModel.comments;
@@ -872,6 +921,7 @@ public class MembershipRequestModelImpl
 	private long _companyId;
 	private long _userId;
 	private Date _createDate;
+	private long _answeredMembershipRequestId;
 	private String _comments;
 	private String _replyComments;
 	private Date _replyDate;
@@ -912,6 +962,8 @@ public class MembershipRequestModelImpl
 		_columnOriginalValues.put("companyId", _companyId);
 		_columnOriginalValues.put("userId", _userId);
 		_columnOriginalValues.put("createDate", _createDate);
+		_columnOriginalValues.put(
+			"answeredMembershipRequestId", _answeredMembershipRequestId);
 		_columnOriginalValues.put("comments", _comments);
 		_columnOriginalValues.put("replyComments", _replyComments);
 		_columnOriginalValues.put("replyDate", _replyDate);
@@ -942,15 +994,17 @@ public class MembershipRequestModelImpl
 
 		columnBitmasks.put("createDate", 32L);
 
-		columnBitmasks.put("comments", 64L);
+		columnBitmasks.put("answeredMembershipRequestId", 64L);
 
-		columnBitmasks.put("replyComments", 128L);
+		columnBitmasks.put("comments", 128L);
 
-		columnBitmasks.put("replyDate", 256L);
+		columnBitmasks.put("replyComments", 256L);
 
-		columnBitmasks.put("replierUserId", 512L);
+		columnBitmasks.put("replyDate", 512L);
 
-		columnBitmasks.put("statusId", 1024L);
+		columnBitmasks.put("replierUserId", 1024L);
+
+		columnBitmasks.put("statusId", 2048L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
@@ -959,4 +1013,4 @@ public class MembershipRequestModelImpl
 	private MembershipRequest _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-994638289
+// LIFERAY-SERVICE-BUILDER-HASH:-882208914

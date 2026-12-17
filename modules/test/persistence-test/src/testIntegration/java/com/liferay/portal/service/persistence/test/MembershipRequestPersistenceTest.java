@@ -12,11 +12,13 @@ import com.liferay.portal.kernel.dao.orm.DynamicQueryFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
+import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.exception.NoSuchMembershipRequestException;
 import com.liferay.portal.kernel.model.MembershipRequest;
 import com.liferay.portal.kernel.service.MembershipRequestLocalServiceUtil;
 import com.liferay.portal.kernel.service.persistence.MembershipRequestPersistence;
 import com.liferay.portal.kernel.service.persistence.MembershipRequestUtil;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
@@ -119,6 +121,9 @@ public class MembershipRequestPersistenceTest {
 
 		newMembershipRequest.setCreateDate(RandomTestUtil.nextDate());
 
+		newMembershipRequest.setAnsweredMembershipRequestId(
+			RandomTestUtil.nextLong());
+
 		newMembershipRequest.setComments(RandomTestUtil.randomString());
 
 		newMembershipRequest.setReplyComments(RandomTestUtil.randomString());
@@ -154,6 +159,9 @@ public class MembershipRequestPersistenceTest {
 		Assert.assertEquals(
 			Time.getShortTimestamp(existingMembershipRequest.getCreateDate()),
 			Time.getShortTimestamp(newMembershipRequest.getCreateDate()));
+		Assert.assertEquals(
+			existingMembershipRequest.getAnsweredMembershipRequestId(),
+			newMembershipRequest.getAnsweredMembershipRequestId());
 		Assert.assertEquals(
 			existingMembershipRequest.getComments(),
 			newMembershipRequest.getComments());
@@ -194,6 +202,15 @@ public class MembershipRequestPersistenceTest {
 	}
 
 	@Test
+	public void testCountByG_U_A() throws Exception {
+		_persistence.countByG_U_A(
+			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(),
+			RandomTestUtil.nextLong());
+
+		_persistence.countByG_U_A(0L, 0L, 0L);
+	}
+
+	@Test
 	public void testCountByG_U_S() throws Exception {
 		_persistence.countByG_U_S(
 			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(),
@@ -229,8 +246,9 @@ public class MembershipRequestPersistenceTest {
 		return OrderByComparatorFactoryUtil.create(
 			"MembershipRequest", "mvccVersion", true, "membershipRequestId",
 			true, "groupId", true, "companyId", true, "userId", true,
-			"createDate", true, "comments", true, "replyComments", true,
-			"replyDate", true, "replierUserId", true, "statusId", true);
+			"createDate", true, "answeredMembershipRequestId", true, "comments",
+			true, "replyComments", true, "replyDate", true, "replierUserId",
+			true, "statusId", true);
 	}
 
 	@Test
@@ -453,6 +471,76 @@ public class MembershipRequestPersistenceTest {
 		Assert.assertEquals(0, result.size());
 	}
 
+	@Test
+	public void testResetOriginalValues() throws Exception {
+		MembershipRequest newMembershipRequest = addMembershipRequest();
+
+		_persistence.clearCache();
+
+		_assertOriginalValues(
+			_persistence.findByPrimaryKey(
+				newMembershipRequest.getPrimaryKey()));
+	}
+
+	@Test
+	public void testResetOriginalValuesWithDynamicQueryLoadFromDatabase()
+		throws Exception {
+
+		_testResetOriginalValuesWithDynamicQuery(true);
+	}
+
+	@Test
+	public void testResetOriginalValuesWithDynamicQueryLoadFromSession()
+		throws Exception {
+
+		_testResetOriginalValuesWithDynamicQuery(false);
+	}
+
+	private void _testResetOriginalValuesWithDynamicQuery(boolean clearSession)
+		throws Exception {
+
+		MembershipRequest newMembershipRequest = addMembershipRequest();
+
+		if (clearSession) {
+			Session session = _persistence.openSession();
+
+			session.flush();
+
+			session.clear();
+		}
+
+		DynamicQuery dynamicQuery = DynamicQueryFactoryUtil.forClass(
+			MembershipRequest.class, _dynamicQueryClassLoader);
+
+		dynamicQuery.add(
+			RestrictionsFactoryUtil.eq(
+				"membershipRequestId",
+				newMembershipRequest.getMembershipRequestId()));
+
+		List<MembershipRequest> result = _persistence.findWithDynamicQuery(
+			dynamicQuery);
+
+		_assertOriginalValues(result.get(0));
+	}
+
+	private void _assertOriginalValues(MembershipRequest membershipRequest) {
+		Assert.assertEquals(
+			Long.valueOf(membershipRequest.getGroupId()),
+			ReflectionTestUtil.<Long>invoke(
+				membershipRequest, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "groupId"));
+		Assert.assertEquals(
+			Long.valueOf(membershipRequest.getUserId()),
+			ReflectionTestUtil.<Long>invoke(
+				membershipRequest, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "userId"));
+		Assert.assertEquals(
+			Long.valueOf(membershipRequest.getAnsweredMembershipRequestId()),
+			ReflectionTestUtil.<Long>invoke(
+				membershipRequest, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "answeredMembershipRequestId"));
+	}
+
 	protected MembershipRequest addMembershipRequest() throws Exception {
 		long pk = RandomTestUtil.nextLong();
 
@@ -465,6 +553,9 @@ public class MembershipRequestPersistenceTest {
 		membershipRequest.setUserId(RandomTestUtil.nextLong());
 
 		membershipRequest.setCreateDate(RandomTestUtil.nextDate());
+
+		membershipRequest.setAnsweredMembershipRequestId(
+			RandomTestUtil.nextLong());
 
 		membershipRequest.setComments(RandomTestUtil.randomString());
 
@@ -487,4 +578,4 @@ public class MembershipRequestPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1424465155
+// LIFERAY-SERVICE-BUILDER-HASH:142154254

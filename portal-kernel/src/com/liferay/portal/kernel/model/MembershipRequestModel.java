@@ -149,6 +149,21 @@ public interface MembershipRequestModel
 	public void setCreateDate(Date createDate);
 
 	/**
+	 * Returns the answered membership request ID of this membership request.
+	 *
+	 * @return the answered membership request ID of this membership request
+	 */
+	public long getAnsweredMembershipRequestId();
+
+	/**
+	 * Sets the answered membership request ID of this membership request.
+	 *
+	 * @param answeredMembershipRequestId the answered membership request ID of this membership request
+	 */
+	public void setAnsweredMembershipRequestId(
+		long answeredMembershipRequestId);
+
+	/**
 	 * Returns the comments of this membership request.
 	 *
 	 * @return the comments of this membership request
@@ -242,4 +257,4 @@ public interface MembershipRequestModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-649223033
+// LIFERAY-SERVICE-BUILDER-HASH:2076978572

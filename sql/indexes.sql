@@ -246,6 +246,7 @@ create unique index IX_BF6DBF8A on ListType (companyId, type_[$COLUMN_LENGTH:75$
 create index IX_56E29D16 on ListType (uuid_[$COLUMN_LENGTH:75$]);
 
 create index IX_C28C72EC on MembershipRequest (groupId, statusId);
+create unique index IX_D566B3C2 on MembershipRequest (groupId, userId, answeredMembershipRequestId);
 create index IX_35AA8FA6 on MembershipRequest (groupId, userId, statusId);
 create index IX_66D70879 on MembershipRequest (userId);
 

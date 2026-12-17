@@ -38,6 +38,8 @@ public class MembershipRequestWrapper
 		attributes.put("companyId", getCompanyId());
 		attributes.put("userId", getUserId());
 		attributes.put("createDate", getCreateDate());
+		attributes.put(
+			"answeredMembershipRequestId", getAnsweredMembershipRequestId());
 		attributes.put("comments", getComments());
 		attributes.put("replyComments", getReplyComments());
 		attributes.put("replyDate", getReplyDate());
@@ -85,6 +87,13 @@ public class MembershipRequestWrapper
 			setCreateDate(createDate);
 		}
 
+		Long answeredMembershipRequestId = (Long)attributes.get(
+			"answeredMembershipRequestId");
+
+		if (answeredMembershipRequestId != null) {
+			setAnsweredMembershipRequestId(answeredMembershipRequestId);
+		}
+
 		String comments = (String)attributes.get("comments");
 
 		if (comments != null) {
@@ -119,6 +128,16 @@ public class MembershipRequestWrapper
 	@Override
 	public MembershipRequest cloneWithOriginalValues() {
 		return wrap(model.cloneWithOriginalValues());
+	}
+
+	/**
+	 * Returns the answered membership request ID of this membership request.
+	 *
+	 * @return the answered membership request ID of this membership request
+	 */
+	@Override
+	public long getAnsweredMembershipRequestId() {
+		return model.getAnsweredMembershipRequestId();
 	}
 
 	/**
@@ -264,6 +283,18 @@ public class MembershipRequestWrapper
 	@Override
 	public void persist() {
 		model.persist();
+	}
+
+	/**
+	 * Sets the answered membership request ID of this membership request.
+	 *
+	 * @param answeredMembershipRequestId the answered membership request ID of this membership request
+	 */
+	@Override
+	public void setAnsweredMembershipRequestId(
+		long answeredMembershipRequestId) {
+
+		model.setAnsweredMembershipRequestId(answeredMembershipRequestId);
 	}
 
 	/**
@@ -419,4 +450,4 @@ public class MembershipRequestWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1059555893
+// LIFERAY-SERVICE-BUILDER-HASH:1620024687

@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.service.persistence.MembershipRequestUtil;
 import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
 import com.liferay.portal.kernel.service.persistence.impl.CollectionPersistenceFinder;
 import com.liferay.portal.kernel.service.persistence.impl.FinderColumn;
+import com.liferay.portal.kernel.service.persistence.impl.UniquePersistenceFinder;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.model.impl.MembershipRequestImpl;
@@ -328,6 +329,85 @@ public class MembershipRequestPersistenceImpl
 	public int countByG_S(long groupId, long statusId) {
 		return _collectionPersistenceFinderByG_S.count(
 			FinderCacheUtil.getFinderCache(), new Object[] {groupId, statusId});
+	}
+
+	private UniquePersistenceFinder
+		<MembershipRequest, NoSuchMembershipRequestException>
+			_uniquePersistenceFinderByG_U_A;
+
+	/**
+	 * Returns the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; or throws a <code>NoSuchMembershipRequestException</code> if it could not be found.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the matching membership request
+	 * @throws NoSuchMembershipRequestException if a matching membership request could not be found
+	 */
+	@Override
+	public MembershipRequest findByG_U_A(
+			long groupId, long userId, long answeredMembershipRequestId)
+		throws NoSuchMembershipRequestException {
+
+		return _uniquePersistenceFinderByG_U_A.find(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {groupId, userId, answeredMembershipRequestId});
+	}
+
+	/**
+	 * Returns the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching membership request, or <code>null</code> if a matching membership request could not be found
+	 */
+	@Override
+	public MembershipRequest fetchByG_U_A(
+		long groupId, long userId, long answeredMembershipRequestId,
+		boolean useFinderCache) {
+
+		return _uniquePersistenceFinderByG_U_A.fetch(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {groupId, userId, answeredMembershipRequestId},
+			useFinderCache);
+	}
+
+	/**
+	 * Removes the membership request where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63; from the database.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the membership request that was removed
+	 */
+	@Override
+	public MembershipRequest removeByG_U_A(
+			long groupId, long userId, long answeredMembershipRequestId)
+		throws NoSuchMembershipRequestException {
+
+		MembershipRequest membershipRequest = findByG_U_A(
+			groupId, userId, answeredMembershipRequestId);
+
+		return remove(membershipRequest);
+	}
+
+	/**
+	 * Returns the number of membership requests where groupId = &#63; and userId = &#63; and answeredMembershipRequestId = &#63;.
+	 *
+	 * @param groupId the group ID
+	 * @param userId the user ID
+	 * @param answeredMembershipRequestId the answered membership request ID
+	 * @return the number of matching membership requests
+	 */
+	@Override
+	public int countByG_U_A(
+		long groupId, long userId, long answeredMembershipRequestId) {
+
+		return _uniquePersistenceFinderByG_U_A.count(
+			FinderCacheUtil.getFinderCache(),
+			new Object[] {groupId, userId, answeredMembershipRequestId});
 	}
 
 	private CollectionPersistenceFinder
@@ -707,6 +787,32 @@ public class MembershipRequestPersistenceImpl
 				"membershipRequest.", "statusId", FinderColumn.Type.LONG, "=",
 				true, true, MembershipRequest::getStatusId));
 
+		_uniquePersistenceFinderByG_U_A = new UniquePersistenceFinder<>(
+			this,
+			createUniqueFinderPath(
+				FINDER_CLASS_NAME_ENTITY, "fetchByG_U_A",
+				new String[] {
+					Long.class.getName(), Long.class.getName(),
+					Long.class.getName()
+				},
+				new String[] {
+					"groupId", "userId", "answeredMembershipRequestId"
+				},
+				0, 0, false, MembershipRequest::getGroupId,
+				MembershipRequest::getUserId,
+				MembershipRequest::getAnsweredMembershipRequestId),
+			_SQL_SELECT_MEMBERSHIPREQUEST_WHERE, "",
+			new FinderColumn<>(
+				"membershipRequest.", "groupId", FinderColumn.Type.LONG, "=",
+				true, true, MembershipRequest::getGroupId),
+			new FinderColumn<>(
+				"membershipRequest.", "userId", FinderColumn.Type.LONG, "=",
+				true, true, MembershipRequest::getUserId),
+			new FinderColumn<>(
+				"membershipRequest.", "answeredMembershipRequestId",
+				FinderColumn.Type.LONG, "=", true, true,
+				MembershipRequest::getAnsweredMembershipRequestId));
+
 		_collectionPersistenceFinderByG_U_S = new CollectionPersistenceFinder<>(
 			this,
 			new FinderPath(
@@ -772,4 +878,4 @@ public class MembershipRequestPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-732588969
+// LIFERAY-SERVICE-BUILDER-HASH:2017028555
