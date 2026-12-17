@@ -57,6 +57,12 @@ export default function FragmentAIAssistantTriggerButton({
 					return;
 				}
 
+				Liferay.destroyComponents((component) =>
+					String(component.get?.('id')).startsWith(
+						`${fragmentPortletNamespace}fragmentEntries`
+					)
+				);
+
 				Liferay.Portlet.refresh(`#p_p_id${fragmentPortletNamespace}`);
 			}
 		);
