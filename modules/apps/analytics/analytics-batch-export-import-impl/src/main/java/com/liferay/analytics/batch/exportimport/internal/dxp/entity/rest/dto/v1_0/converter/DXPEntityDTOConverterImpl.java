@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.persistence.GroupPersistence;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -521,7 +520,7 @@ public class DXPEntityDTOConverterImpl implements DXPEntityDTOConverter {
 		List<Group> userSiteGroups = new ArrayList<>();
 
 		for (long userGroupId : user.getGroupIds()) {
-			Group group = _groupPersistence.findByPrimaryKey(userGroupId);
+			Group group = _groupLocalService.getGroup(userGroupId);
 
 			if (!group.isSite()) {
 				continue;
@@ -648,9 +647,6 @@ public class DXPEntityDTOConverterImpl implements DXPEntityDTOConverter {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private GroupPersistence _groupPersistence;
 
 	@Reference
 	private JSONFactory _jsonFactory;
