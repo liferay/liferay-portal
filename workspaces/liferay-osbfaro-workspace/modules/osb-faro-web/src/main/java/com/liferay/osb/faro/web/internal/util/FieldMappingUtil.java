@@ -67,7 +67,6 @@ public class FieldMappingUtil {
 
 				fieldMapping.setContext(
 					StringUtil.extractFirst(name, CharPool.SLASH));
-
 				fieldMapping.setDisplayName(
 					GetterUtil.getString(catalogField.getDisplayName(), name));
 				fieldMapping.setDisplayType("input-field");
