@@ -35,6 +35,8 @@ import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PrefsProps;
+import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -144,7 +146,7 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 				cdnProvider.getCacheTagHeaderSeparator()));
 
 		if ((cdnConfiguration.cacheControlMaxAge() > 0) &&
-			_isShareable(httpServletResponse, themeDisplay)) {
+			_isShareable(httpServletResponse, layout, themeDisplay)) {
 
 			httpServletResponse.setHeader(
 				cdnProvider.getCDNCacheControlHeaderName(),
@@ -261,7 +263,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 	}
 
 	private boolean _isShareable(
-		HttpServletResponse httpServletResponse, ThemeDisplay themeDisplay) {
+		HttpServletResponse httpServletResponse, Layout layout,
+		ThemeDisplay themeDisplay) {
 
 		if ((httpServletResponse.getStatus() != HttpServletResponse.SC_OK) ||
 			themeDisplay.isAddSessionIdToURL() ||
@@ -273,6 +276,14 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		String languageId = themeDisplay.getI18nLanguageId();
 
 		if (Validator.isNull(languageId)) {
+			int localePrependFriendlyURLStyle = _prefsProps.getInteger(
+				layout.getCompanyId(),
+				PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE);
+
+			if (localePrependFriendlyURLStyle == 0) {
+				return false;
+			}
+
 			languageId = LocaleUtil.toLanguageId(
 				themeDisplay.getSiteDefaultLocale());
 		}
@@ -301,6 +312,9 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 	@Reference
 	private LayoutClassedModelUsageLocalService
 		_layoutClassedModelUsageLocalService;
+
+	@Reference
+	private PrefsProps _prefsProps;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;

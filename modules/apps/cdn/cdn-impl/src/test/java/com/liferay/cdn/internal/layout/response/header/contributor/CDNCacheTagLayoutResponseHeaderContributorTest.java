@@ -23,6 +23,8 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PrefsProps;
+import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -75,6 +77,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			"_layoutClassedModelUsageLocalService",
 			_layoutClassedModelUsageLocalService);
 		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor, "_prefsProps",
+			_prefsProps);
+		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_segmentsExperienceLocalService", _segmentsExperienceLocalService);
 
@@ -90,6 +95,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		).thenReturn(
 			Collections.emptyList()
 		);
+
+		_setLocalePrependFriendlyURLStyle(3);
 
 		Mockito.when(
 			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
@@ -177,12 +184,19 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			cdnCacheControlHeaderValue,
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
+		_setLocalePrependFriendlyURLStyle(0);
+
+		Assert.assertNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
 		_themeDisplay.setI18nLanguageId("es_ES");
 		_themeDisplay.setLanguageId("es_ES");
 
 		Assert.assertEquals(
 			cdnCacheControlHeaderValue,
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
+		_setLocalePrependFriendlyURLStyle(3);
 
 		_themeDisplay.setI18nLanguageId("en_US");
 
@@ -566,6 +580,18 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 	}
 
+	private void _setLocalePrependFriendlyURLStyle(
+		int localePrependFriendlyURLStyle) {
+
+		Mockito.when(
+			_prefsProps.getInteger(
+				Mockito.anyLong(),
+				Mockito.eq(PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE))
+		).thenReturn(
+			localePrependFriendlyURLStyle
+		);
+	}
+
 	private void _setUpLayout() {
 		Mockito.when(
 			_layout.getCompanyId()
@@ -638,6 +664,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private final MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest(
 			HttpMethods.GET, RandomTestUtil.randomString());
+	private final PrefsProps _prefsProps = Mockito.mock(PrefsProps.class);
 	private final SegmentsExperienceLocalService
 		_segmentsExperienceLocalService = Mockito.mock(
 			SegmentsExperienceLocalService.class);
