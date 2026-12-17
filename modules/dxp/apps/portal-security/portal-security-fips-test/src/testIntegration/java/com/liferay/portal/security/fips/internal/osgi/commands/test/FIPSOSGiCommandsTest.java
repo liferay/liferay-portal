@@ -8,9 +8,15 @@ package com.liferay.portal.security.fips.internal.osgi.commands.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.PasswordTracker;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.Authenticator;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
+import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -21,8 +27,15 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.security.fips.test.util.FIPSTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -141,9 +154,183 @@ public class FIPSOSGiCommandsTest {
 					"key for company ", TestPropsValues.getCompanyId(), ": ")));
 	}
 
+	@Test
+	public void testHashPlaintextPasswords() throws Exception {
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					PasswordEncryptorUtil.class,
+					"_PASSWORDS_ENCRYPTION_ALGORITHM",
+					"PBKDF2WITHHMACSHA256/256/1300000");
+			SafeCloseable safeCloseable1 = CompanyThreadLocal.lock(
+				TestPropsValues.getCompanyId());
+			SafeCloseable safeCloseable2 =
+				FIPSTestUtil.swapPasswordsWithSafeCloseable(
+					TestPropsValues.getCompanyId())) {
+
+			_testHashPlaintextPasswords();
+		}
+	}
+
+	private PasswordTracker _addPasswordTracker(String password, User user) {
+		PasswordTracker passwordTracker =
+			_passwordTrackerLocalService.createPasswordTracker(
+				RandomTestUtil.nextLong());
+
+		passwordTracker.setCompanyId(user.getCompanyId());
+		passwordTracker.setUserId(user.getUserId());
+		passwordTracker.setCreateDate(new Date());
+		passwordTracker.setPassword(password);
+
+		return _passwordTrackerLocalService.addPasswordTracker(passwordTracker);
+	}
+
+	private User _addUser(String password, boolean passwordEncrypted)
+		throws Exception {
+
+		User user = UserTestUtil.addUser();
+
+		_users.add(user);
+
+		return _updateUser(password, passwordEncrypted, user);
+	}
+
+	private void _assertPassword(String password, User user) throws Exception {
+		user = _userLocalService.getUser(user.getUserId());
+
+		Assert.assertTrue(user.isPasswordEncrypted());
+		Assert.assertFalse(StringUtil.startsWith(user.getPassword(), "{NONE}"));
+
+		Assert.assertEquals(
+			Authenticator.SUCCESS,
+			_userLocalService.authenticateByUserId(
+				user.getCompanyId(), user.getUserId(), password,
+				Collections.emptyMap(), Collections.emptyMap(), null));
+	}
+
+	private void _assertUnchangedPassword(User user) throws Exception {
+		User updatedUser = _userLocalService.getUser(user.getUserId());
+
+		Assert.assertEquals(user.getPassword(), updatedUser.getPassword());
+		Assert.assertEquals(
+			user.isPasswordEncrypted(), updatedUser.isPasswordEncrypted());
+	}
+
 	private String _check() {
 		return ReflectionTestUtil.invoke(
 			_fipsOSGiCommands, "check", new Class<?>[0]);
+	}
+
+	private String _hashPlaintextPasswords() {
+		return ReflectionTestUtil.invoke(
+			_fipsOSGiCommands, "hashPlaintextPasswords", new Class<?>[0]);
+	}
+
+	private void _testHashPlaintextPasswords() throws Exception {
+		User guestUser = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
+
+		String password1 = RandomTestUtil.randomString();
+
+		User user1 = _addUser(password1, false);
+
+		String password2 = RandomTestUtil.randomString();
+
+		User user2 = _addUser("{NONE}" + password2, true);
+
+		String password3 = RandomTestUtil.randomString();
+
+		User user3 = _addUser(password3, true);
+
+		PasswordTracker passwordTracker = _addPasswordTracker(
+			"{NONE}" + RandomTestUtil.randomString(), user1);
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"PASSWORDS_ENCRYPTION_ALGORITHM", "NONE", false)) {
+
+			Assert.assertEquals(
+				"Algorithm \"NONE\" is not allowed in FIPS mode",
+				_hashPlaintextPasswords());
+		}
+
+		List<JSONObject> jsonObjects =
+			FIPSTestUtil.getAuditLogFieldsJSONObjects(
+				TestPropsValues.getCompanyId(), "plaintext-passwords-hashed");
+
+		int size = jsonObjects.size();
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"PASSWORDS_ENCRYPTION_ALGORITHM",
+					"PBKDF2WithHmacSHA256/256/1300000", false)) {
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"Company ", TestPropsValues.getCompanyId(),
+					": 0 plaintext passwords remain"),
+				_hashPlaintextPasswords());
+		}
+
+		Assert.assertNull(
+			_passwordTrackerLocalService.fetchPasswordTracker(
+				passwordTracker.getPasswordTrackerId()));
+
+		_assertPassword(password1, user1);
+		_assertPassword(password2, user2);
+		_assertUnchangedPassword(user3);
+
+		user1 = _updateUser(StringPool.BLANK, false, user1);
+		user2 = _updateUser("{NONE}", true, user2);
+
+		try (SafeCloseable safeCloseable1 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"PASSWORDS_ENCRYPTION_ALGORITHM",
+					"PBKDF2WithHmacSHA256/256/1300000", false);
+			SafeCloseable safeCloseable2 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"PASSWORDS_ENCRYPTION_ALGORITHM_LEGACY", "NONE")) {
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"Company ", TestPropsValues.getCompanyId(),
+					": 0 plaintext passwords remain"),
+				_hashPlaintextPasswords());
+		}
+
+		_assertPassword(password3, user3);
+		_assertUnchangedPassword(guestUser);
+		_assertUnchangedPassword(user1);
+		_assertUnchangedPassword(user2);
+
+		jsonObjects = FIPSTestUtil.getAuditLogFieldsJSONObjects(
+			TestPropsValues.getCompanyId(), "plaintext-passwords-hashed");
+
+		JSONObject jsonObject = jsonObjects.get(size);
+
+		Assert.assertEquals(
+			1, jsonObject.getLong("deleted-password-trackers-count"));
+		Assert.assertEquals(2, jsonObject.getLong("hashed-passwords-count"));
+
+		jsonObject = jsonObjects.get(size + 1);
+
+		Assert.assertEquals(
+			0, jsonObject.getLong("deleted-password-trackers-count"));
+		Assert.assertEquals(1, jsonObject.getLong("hashed-passwords-count"));
+
+		Assert.assertEquals(
+			jsonObjects.toString(), size + 2, jsonObjects.size());
+	}
+
+	private User _updateUser(
+			String password, boolean passwordEncrypted, User user)
+		throws Exception {
+
+		user = _userLocalService.getUser(user.getUserId());
+
+		user.setPassword(password);
+		user.setPasswordEncrypted(passwordEncrypted);
+
+		return _userLocalService.updateUser(user);
 	}
 
 	private static final String _KEY_MANAGER_CONFIGURATION_PID =
@@ -156,10 +343,16 @@ public class FIPSOSGiCommandsTest {
 	)
 	private Object _fipsOSGiCommands;
 
+	@Inject
+	private PasswordTrackerLocalService _passwordTrackerLocalService;
+
 	@DeleteAfterTestRun
 	private User _user;
 
 	@Inject
 	private UserLocalService _userLocalService;
+
+	@DeleteAfterTestRun
+	private final List<User> _users = new ArrayList<>();
 
 }
