@@ -25,12 +25,13 @@ import {DataSourceStates, DataSourceTypes, Sizes} from 'shared/util/constants';
 import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {fromJS} from 'immutable';
 import {get} from 'lodash';
+import {getConfiguredEntities} from 'settings/components/data-source/getConfiguredEntities';
 import {
 	getConnectorConfig,
 	listAvailableConnectors,
 } from 'settings/components/3rd-party-connector/registry';
-import {getConnectorStatusDisplay} from 'settings/components/3rd-party-connector/getConnectorStatusDisplay';
-import {getDataSourceDisplayObject} from 'shared/util/data-sources';
+import {getDataSourceStatusDisplay} from 'settings/components/data-source/getDataSourceStatusDisplay';
+import {getDataSourceTypeLabel} from 'settings/components/data-source/getDataSourceTypeLabel';
 import {sub} from 'shared/util/lang';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {useRequest} from 'shared/hooks/useRequest';
@@ -93,9 +94,7 @@ export const DataSourceName: React.FC<IDataSourceNameProps> = ({
 export const StatusRenderer: React.FC<ICellProps> = ({data}) => {
 	const dataSource = new DataSource(fromJS(data));
 
-	const {display, label} = getConnectorConfig(data.providerType)
-		? getConnectorStatusDisplay(dataSource)
-		: getDataSourceDisplayObject(dataSource);
+	const {display, label} = getDataSourceStatusDisplay(dataSource);
 
 	return (
 		<td>
@@ -104,6 +103,14 @@ export const StatusRenderer: React.FC<ICellProps> = ({data}) => {
 			</ClayLabel>
 		</td>
 	);
+};
+
+export const ConfiguredEntitiesRenderer: React.FC<ICellProps> = ({data}) => {
+	const configuredEntities = getConfiguredEntities(
+		new DataSource(fromJS(data))
+	);
+
+	return <td>{configuredEntities}</td>;
 };
 
 const dateFormatter = (date: string, timeZoneId: string): string =>
@@ -162,7 +169,7 @@ const getAlertMessage = (
 	}
 };
 
-export const typeFormatter = (type: DataSourceTypes): string => {
+export const sourceFormatter = (type: DataSourceTypes): string => {
 	switch (type) {
 		case DataSourceTypes.Csv:
 			return Liferay.Language.get('.csv');
@@ -422,16 +429,27 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 										dataSourceURL
 									),
 							},
-							label: Liferay.Language.get('data-source-name'),
+							label: Liferay.Language.get('name'),
 						},
 						{
 							accessor: PROVIDER_TYPE,
-							dataFormatter: typeFormatter,
+							dataFormatter: sourceFormatter,
+							label: Liferay.Language.get('source'),
+						},
+						{
+							accessor: PROVIDER_TYPE,
+							dataFormatter: getDataSourceTypeLabel,
 							label: Liferay.Language.get('type'),
+							sortable: false,
 						},
 						{
 							cellRenderer: StatusRenderer,
-							label: Liferay.Language.get('status'),
+							label: Liferay.Language.get('connection-status'),
+							sortable: false,
+						},
+						{
+							cellRenderer: ConfiguredEntitiesRenderer,
+							label: Liferay.Language.get('configured-entities'),
 							sortable: false,
 						},
 						{
