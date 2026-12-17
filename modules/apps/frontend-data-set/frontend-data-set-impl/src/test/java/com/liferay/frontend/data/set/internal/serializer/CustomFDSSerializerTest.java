@@ -673,7 +673,7 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 
 		// No filter
 
-		_mockSerializeFilters(FDS_NAMES[0]);
+		_mockSerializeFilters(FDS_NAMES[0], null);
 
 		JSONAssert.assertEquals(
 			"[]",
@@ -794,7 +794,175 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 			).toString(),
 			JSONCompareMode.STRICT);
 
-		_testSerializeFiltersWithTokenResolutions();
+		_resetFDSSerializer();
+
+		// Selection filter from an item proxy
+
+		String apiURL = RandomTestUtil.randomString();
+		String externalReferenceCode = RandomTestUtil.randomString();
+		SystemFDSSerializer systemFDSSerializer = Mockito.mock(
+			SystemFDSSerializer.class);
+		JSONObject tokenResolutionsJSONObject = JSONUtil.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		Mockito.when(
+			systemFDSSerializer.serializeFilters(
+				Mockito.eq(FDS_NAMES[1]), Mockito.eq(httpServletRequest),
+				Mockito.argThat(
+					selectionFilterTokenResolutionsJSONObject ->
+						JSONUtil.equals(
+							selectionFilterTokenResolutionsJSONObject,
+							JSONUtil.put(
+								FIELD_NAMES[0], tokenResolutionsJSONObject))))
+		).thenReturn(
+			JSONUtil.putAll(
+				JSONUtil.put(
+					"apiURL", apiURL
+				).put(
+					"id", FIELD_NAMES[0]
+				))
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_customFDSSerializer, "_systemFDSSerializer", systemFDSSerializer);
+
+		_mockSerializeFilters(
+			externalReferenceCode, FDS_NAMES[0],
+			HashMapBuilder.<String, Object>put(
+				"fieldName", FIELD_NAMES[0]
+			).put(
+				"r_dataSetToDataSetSelectionFilters_l_dataSetERC", FDS_NAMES[1]
+			).put(
+				"sourceType", "ITEM_PROXY"
+			).build());
+
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put("apiURL", apiURL)
+			).toString(),
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest,
+				JSONUtil.put(externalReferenceCode, tokenResolutionsJSONObject)
+			).toString(),
+			JSONCompareMode.LENIENT);
+
+		_resetFDSSerializer();
+
+		// Selection filter with a source
+
+		_mockSerializeFilters(
+			FDS_NAMES[0],
+			HashMapBuilder.<String, Object>put(
+				"fieldName", FIELD_NAMES[0]
+			).put(
+				"preselectedValues", "[]"
+			).put(
+				"source", "/o/app/items"
+			).put(
+				"sourceType", "API_REST_APPLICATION"
+			).build());
+
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put("apiURL", "/o/app/items")
+			).toString(),
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest
+			).toString(),
+			JSONCompareMode.LENIENT);
+
+		_resetFDSSerializer();
+
+		// Selection filter with a source with tokens
+
+		_mockSerializeFilters(
+			FDS_NAMES[0],
+			HashMapBuilder.<String, Object>put(
+				"fieldName", FIELD_NAMES[0]
+			).put(
+				"preselectedValues", "[]"
+			).put(
+				"source", "/o/app/items/{itemId}"
+			).put(
+				"sourceType", "API_REST_APPLICATION"
+			).build());
+
+		JSONAssert.assertEquals(
+			"[]",
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest
+			).toString(),
+			JSONCompareMode.STRICT);
+
+		_resetFDSSerializer();
+
+		// Selection filter with an endpoint with tokens
+
+		_mockSerializeFilters(
+			externalReferenceCode, FDS_NAMES[0],
+			HashMapBuilder.<String, Object>put(
+				"fieldName", FIELD_NAMES[0]
+			).put(
+				"preselectedValues", "[]"
+			).put(
+				"restApplication", REST_APPLICATION
+			).put(
+				"restEndpoint", "/scopes/{scopeKey}/items/{itemId}"
+			).put(
+				"restSchema", REST_SCHEMA
+			).put(
+				"sourceType", "API_REST_APPLICATION"
+			).build());
+
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put(
+					"apiURL",
+					StringBundler.concat(
+						"/o", REST_APPLICATION, "/scopes/", SCOPE_GROUP_ID,
+						"/items/42"))
+			).toString(),
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest,
+				JSONUtil.put(
+					externalReferenceCode, JSONUtil.put("itemId", "42"))
+			).toString(),
+			JSONCompareMode.LENIENT);
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				JSONUtil.put(
+					"apiURL", "/o" + REST_APPLICATION + "/scopes//items/42")
+			).toString(),
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest,
+				JSONUtil.put(
+					externalReferenceCode,
+					JSONUtil.put(
+						"itemId", "42"
+					).put(
+						"scopeKey", StringPool.BLANK
+					))
+			).toString(),
+			JSONCompareMode.LENIENT);
+		JSONAssert.assertEquals(
+			"[]",
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest,
+				JSONUtil.put(
+					externalReferenceCode,
+					JSONUtil.put(
+						"itemId", RandomTestUtil.randomString()
+					).put(
+						"scopeKey", JSONFactoryUtil.createJSONObject()
+					))
+			).toString(),
+			JSONCompareMode.STRICT);
+		JSONAssert.assertEquals(
+			"[]",
+			_customFDSSerializer.serializeFilters(
+				FDS_NAMES[0], httpServletRequest
+			).toString(),
+			JSONCompareMode.STRICT);
 	}
 
 	@Test
@@ -1113,9 +1281,7 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 			_customFDSSerializer, "_systemFDSSerializer", systemFDSSerializer);
 
 		String externalReferenceCode = RandomTestUtil.randomString();
-
-		ObjectEntry itemProxyObjectEntry = _createItemProxyObjectEntry(
-			RandomTestUtil.randomString());
+		String itemProxyExternalReferenceCode = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_customFDSSerializer.getRelatedObjectEntries(
@@ -1123,17 +1289,41 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 				Mockito.any(), Mockito.eq("dataSetToDataSetSelectionFilters"))
 		).thenReturn(
 			ListUtil.fromArray(
-				_createSelectionFilterObjectEntry(
-					externalReferenceCode, REST_APPLICATION,
-					"/scopes/{scopeKey}/items/{itemId}",
-					"API_REST_APPLICATION"),
-				itemProxyObjectEntry,
-				_createSelectionFilterObjectEntry(
-					RandomTestUtil.randomString(), null, null,
-					"OBJECT_PICKLIST"),
-				_createSelectionFilterObjectEntry(
-					RandomTestUtil.randomString(), REST_APPLICATION, null,
-					"API_REST_APPLICATION"))
+				_createObjectEntry(
+					externalReferenceCode,
+					HashMapBuilder.<String, Object>put(
+						"restApplication", REST_APPLICATION
+					).put(
+						"restEndpoint", "/scopes/{scopeKey}/items/{itemId}"
+					).put(
+						"restSchema", REST_SCHEMA
+					).put(
+						"sourceType", "API_REST_APPLICATION"
+					).build()),
+				_createObjectEntry(
+					itemProxyExternalReferenceCode,
+					HashMapBuilder.<String, Object>put(
+						"fieldName", FIELD_NAMES[0]
+					).put(
+						"r_dataSetToDataSetSelectionFilters_l_dataSetERC",
+						FDS_NAMES[1]
+					).put(
+						"sourceType", "ITEM_PROXY"
+					).build()),
+				_createObjectEntry(
+					RandomTestUtil.randomString(),
+					HashMapBuilder.<String, Object>put(
+						"sourceType", "OBJECT_PICKLIST"
+					).build()),
+				_createObjectEntry(
+					RandomTestUtil.randomString(),
+					HashMapBuilder.<String, Object>put(
+						"restApplication", REST_APPLICATION
+					).put(
+						"restSchema", REST_SCHEMA
+					).put(
+						"sourceType", "API_REST_APPLICATION"
+					).build()))
 		);
 
 		Mockito.when(
@@ -1147,7 +1337,7 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 				externalReferenceCode,
 				"/o" + REST_APPLICATION + "/scopes/{scopeKey}/items/{itemId}"
 			).put(
-				itemProxyObjectEntry.getExternalReferenceCode(), itemProxyAPIURL
+				itemProxyExternalReferenceCode, itemProxyAPIURL
 			).build(),
 			_customFDSSerializer.serializeSelectionFilterAPIURLs(
 				FDS_NAMES[0], httpServletRequest, false, null));
@@ -1158,16 +1348,14 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 					"/o", REST_APPLICATION, "/scopes/", SCOPE_GROUP_ID,
 					"/items/42")
 			).put(
-				itemProxyObjectEntry.getExternalReferenceCode(),
-				itemProxyResolvedAPIURL
+				itemProxyExternalReferenceCode, itemProxyResolvedAPIURL
 			).build(),
 			_customFDSSerializer.serializeSelectionFilterAPIURLs(
 				FDS_NAMES[0], httpServletRequest, true,
 				JSONUtil.put(
 					externalReferenceCode, JSONUtil.put("itemId", "42")
 				).put(
-					itemProxyObjectEntry.getExternalReferenceCode(),
-					tokenResolutionsJSONObject
+					itemProxyExternalReferenceCode, tokenResolutionsJSONObject
 				)));
 	}
 
@@ -1986,17 +2174,13 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 		return false;
 	}
 
-	private ObjectEntry _createItemProxyObjectEntry(
-		String externalReferenceCode) {
+	private ObjectEntry _createObjectEntry(
+		String externalReferenceCode, Map<String, Object> properties) {
 
-		ObjectEntry objectEntry = _createSelectionFilterObjectEntry(
-			externalReferenceCode, null, null, "ITEM_PROXY");
+		ObjectEntry objectEntry = new ObjectEntry();
 
-		Map<String, Object> properties = objectEntry.getProperties();
-
-		properties.put("fieldName", FIELD_NAMES[0]);
-		properties.put(
-			"r_dataSetToDataSetSelectionFilters_l_dataSetERC", FDS_NAMES[1]);
+		objectEntry.setExternalReferenceCode(externalReferenceCode);
+		objectEntry.setProperties(properties);
 
 		return objectEntry;
 	}
@@ -2011,29 +2195,6 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 		objectEntry.setProperties(
 			HashMapBuilder.<String, Object>put(
 				"target", fdsEntryItemImportPolicy.toString()
-			).build());
-
-		return objectEntry;
-	}
-
-	private ObjectEntry _createSelectionFilterObjectEntry(
-		String externalReferenceCode, String restApplication,
-		String restEndpoint, String sourceType) {
-
-		ObjectEntry objectEntry = new ObjectEntry();
-
-		objectEntry.setExternalReferenceCode(externalReferenceCode);
-		objectEntry.setProperties(
-			HashMapBuilder.<String, Object>put(
-				"active", true
-			).put(
-				"restApplication", restApplication
-			).put(
-				"restEndpoint", restEndpoint
-			).put(
-				"restSchema", REST_SCHEMA
-			).put(
-				"sourceType", sourceType
 			).build());
 
 		return objectEntry;
@@ -2206,15 +2367,13 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 	private void _mockSerializeFilters(
 		String fdsName, Map<String, Object> properties) {
 
-		ObjectEntry objectEntry = new ObjectEntry();
-
-		objectEntry.setProperties(properties);
-
-		_mockSerializeFilters(fdsName, objectEntry);
+		_mockSerializeFilters(
+			RandomTestUtil.randomString(), fdsName, properties);
 	}
 
 	private void _mockSerializeFilters(
-		String fdsName, ObjectEntry... objectEntries) {
+		String externalReferenceCode, String fdsName,
+		Map<String, Object> properties) {
 
 		ReflectionTestUtil.setFieldValue(
 			_customFDSSerializer, "_fdsAPIURLResolverRegistry",
@@ -2230,6 +2389,13 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 				Mockito.any())
 		).thenCallRealMethod();
 
+		List<ObjectEntry> objectEntries = new ArrayList<>();
+
+		if (properties != null) {
+			objectEntries.add(
+				_createObjectEntry(externalReferenceCode, properties));
+		}
+
 		Mockito.when(
 			_customFDSSerializer.getSortedRelatedObjectEntries(
 				Mockito.eq(fdsName), Mockito.eq(httpServletRequest),
@@ -2238,7 +2404,7 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 				Mockito.eq("dataSetToDataSetDateFilters"),
 				Mockito.eq("dataSetToDataSetSelectionFilters"))
 		).thenReturn(
-			ListUtil.fromArray(objectEntries)
+			objectEntries
 		);
 	}
 
@@ -2698,147 +2864,6 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 		ReflectionTestUtil.setFieldValue(
 			_customFDSSerializer, "_fdsAPIURLResolverRegistry",
 			fdsAPIURLResolverRegistry);
-	}
-
-	private void _testSerializeFiltersWithTokenResolutions() throws Exception {
-		String externalReferenceCode = RandomTestUtil.randomString();
-
-		ObjectEntry objectEntry = _createSelectionFilterObjectEntry(
-			externalReferenceCode, REST_APPLICATION,
-			"/scopes/{scopeKey}/items/{itemId}", "API_REST_APPLICATION");
-
-		Map<String, Object> properties = objectEntry.getProperties();
-
-		properties.put("preselectedValues", "[]");
-
-		_mockSerializeFilters(FDS_NAMES[0], objectEntry);
-
-		// All tokens resolved
-
-		JSONArray jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest,
-			JSONUtil.put(externalReferenceCode, JSONUtil.put("itemId", "42")));
-
-		JSONObject jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals(
-			StringBundler.concat(
-				"/o", REST_APPLICATION, "/scopes/", SCOPE_GROUP_ID,
-				"/items/42"),
-			jsonObject.getString("apiURL"));
-
-		// Item proxy
-
-		String apiURL = RandomTestUtil.randomString();
-		JSONObject tokenResolutionsJSONObject = JSONUtil.put(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString());
-
-		SystemFDSSerializer systemFDSSerializer = Mockito.mock(
-			SystemFDSSerializer.class);
-
-		Mockito.when(
-			systemFDSSerializer.serializeFilters(
-				Mockito.eq(FDS_NAMES[1]), Mockito.eq(httpServletRequest),
-				Mockito.argThat(
-					selectionFilterTokenResolutionsJSONObject ->
-						JSONUtil.equals(
-							selectionFilterTokenResolutionsJSONObject,
-							JSONUtil.put(
-								FIELD_NAMES[0], tokenResolutionsJSONObject))))
-		).thenReturn(
-			JSONUtil.putAll(
-				JSONUtil.put(
-					"apiURL", apiURL
-				).put(
-					"id", FIELD_NAMES[0]
-				))
-		);
-
-		ReflectionTestUtil.setFieldValue(
-			_customFDSSerializer, "_systemFDSSerializer", systemFDSSerializer);
-
-		ObjectEntry itemProxyObjectEntry = _createItemProxyObjectEntry(
-			RandomTestUtil.randomString());
-
-		_mockSerializeFilters(FDS_NAMES[0], itemProxyObjectEntry);
-
-		jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest,
-			JSONUtil.put(
-				itemProxyObjectEntry.getExternalReferenceCode(),
-				tokenResolutionsJSONObject));
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals(apiURL, jsonObject.getString("apiURL"));
-
-		// Source
-
-		ObjectEntry sourceObjectEntry = _createSelectionFilterObjectEntry(
-			RandomTestUtil.randomString(), null, null, "API_REST_APPLICATION");
-
-		Map<String, Object> sourceProperties =
-			sourceObjectEntry.getProperties();
-
-		sourceProperties.put("preselectedValues", "[]");
-		sourceProperties.put("source", "/o/app/items");
-
-		_mockSerializeFilters(FDS_NAMES[0], sourceObjectEntry);
-
-		jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest);
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals("/o/app/items", jsonObject.getString("apiURL"));
-
-		sourceProperties.put("source", "/o/app/items/{itemId}");
-
-		jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest);
-
-		Assert.assertEquals(0, jsonArray.length());
-
-		// Token mapped manually and left empty
-
-		_mockSerializeFilters(FDS_NAMES[0], objectEntry);
-
-		jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest,
-			JSONUtil.put(
-				externalReferenceCode,
-				JSONUtil.put(
-					"itemId", RandomTestUtil.randomString()
-				).put(
-					"scopeKey", JSONFactoryUtil.createJSONObject()
-				)));
-
-		Assert.assertEquals(0, jsonArray.length());
-
-		// Token mapped to an empty string
-
-		jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest,
-			JSONUtil.put(
-				externalReferenceCode,
-				JSONUtil.put(
-					"itemId", "42"
-				).put(
-					"scopeKey", StringPool.BLANK
-				)));
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals(
-			"/o" + REST_APPLICATION + "/scopes//items/42",
-			jsonObject.getString("apiURL"));
-
-		// Unresolved token
-
-		jsonArray = _customFDSSerializer.serializeFilters(
-			FDS_NAMES[0], httpServletRequest);
-
-		Assert.assertEquals(0, jsonArray.length());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
