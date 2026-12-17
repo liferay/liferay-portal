@@ -115,6 +115,19 @@ public class FIPSOSGiCommandsTest {
 					"The JVM's security providers, SecureRandom provider, " +
 						"and TLS and certificate revocation properties are " +
 							"checked only when FIPS mode boots"));
+
+			_updateUser(RandomTestUtil.randomString(), false, _user);
+
+			message = _check();
+
+			Assert.assertTrue(
+				message,
+				message.startsWith(
+					StringBundler.concat(
+						"Company ", TestPropsValues.getCompanyId(),
+						": 1 plaintext passwords remain. Run ",
+						"\"fips:hashPlaintextPasswords\".\nThe following ",
+						"stored hash formats were found:\n")));
 		}
 
 		try (SafeCloseable safeCloseable =
