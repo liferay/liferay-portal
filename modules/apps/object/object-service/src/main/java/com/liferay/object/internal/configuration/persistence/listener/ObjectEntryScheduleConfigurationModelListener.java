@@ -5,7 +5,7 @@
 
 package com.liferay.object.internal.configuration.persistence.listener;
 
-import com.liferay.object.configuration.ObjectConfiguration;
+import com.liferay.object.configuration.ObjectEntryScheduleConfiguration;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -41,7 +41,7 @@ public class ObjectEntryScheduleConfigurationModelListener
 						getClass()),
 					"the-object-entry-check-interval-field-cannot-be-less-" +
 						"than-1"),
-				ObjectConfiguration.class, getClass(), properties);
+				ObjectEntryScheduleConfiguration.class, getClass(), properties);
 		}
 	}
 
