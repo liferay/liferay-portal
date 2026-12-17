@@ -14,8 +14,11 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -24,10 +27,12 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.Serializable;
 
+import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
@@ -138,6 +143,8 @@ public class ConfigurationProviderTest {
 			groupId2);
 
 		Assert.assertEquals(0, _getFactoryConfigurationsCount(filterString));
+
+		_testDeleteGroupConfigurationWithSiteExternalReferenceCode();
 	}
 
 	@Test
@@ -210,6 +217,7 @@ public class ConfigurationProviderTest {
 	public void testSaveGroupConfiguration() throws Exception {
 		_testSaveGroupConfiguration();
 		_testSaveGroupConfigurationWithMultipleCompanies();
+		_testSaveGroupConfigurationWithSiteExternalReferenceCode();
 	}
 
 	@Test
@@ -302,6 +310,21 @@ public class ConfigurationProviderTest {
 		ConfigurationTestUtil.saveConfiguration(configuration, _properties);
 	}
 
+	private String _createSiteExternalReferenceCodeConfiguration(Group group)
+		throws Exception {
+
+		return ConfigurationTestUtil.createFactoryConfiguration(
+			_PID + ".scoped",
+			HashMapDictionaryBuilder.<String, Object>put(
+				ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+				group.getCompanyId()
+			).put(
+				"key1", "siteExternalReferenceCodeValue1"
+			).put(
+				"siteExternalReferenceCode", group.getExternalReferenceCode()
+			).build());
+	}
+
 	private Configuration _getConfiguration(String pid) throws Exception {
 		Configuration configuration = _configurationAdmin.getConfiguration(
 			pid, StringPool.QUESTION);
@@ -354,6 +377,32 @@ public class ConfigurationProviderTest {
 		}
 
 		return configurations.length;
+	}
+
+	private void _testDeleteGroupConfigurationWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Group group1 = GroupTestUtil.addGroup();
+
+		_groups.add(group1);
+
+		Group group2 = GroupTestUtil.addGroup();
+
+		_groups.add(group2);
+
+		String pid = _createSiteExternalReferenceCodeConfiguration(group2);
+
+		try {
+			_configurationProvider.deleteGroupConfiguration(
+				TestConfiguration.class, group1.getCompanyId(),
+				group1.getGroupId());
+
+			Assert.assertEquals(1, _getConfigurationsCount(pid));
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(
+				pid, _PID + ".scoped");
+		}
 	}
 
 	private void _testSaveGroupConfiguration() throws Exception {
@@ -456,6 +505,64 @@ public class ConfigurationProviderTest {
 			groupId);
 	}
 
+	private void _testSaveGroupConfigurationWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Group group1 = GroupTestUtil.addGroup();
+
+		_groups.add(group1);
+
+		Group group2 = GroupTestUtil.addGroup();
+
+		_groups.add(group2);
+
+		String pid = _createSiteExternalReferenceCodeConfiguration(group2);
+
+		try {
+			_configurationProvider.saveGroupConfiguration(
+				TestConfiguration.class, group1.getCompanyId(),
+				group1.getGroupId(),
+				HashMapDictionaryBuilder.<String, Object>put(
+					"key1", "groupValue1"
+				).build());
+
+			Configuration configuration = _configurationAdmin.getConfiguration(
+				pid, StringPool.QUESTION);
+
+			Dictionary<String, Object> properties =
+				configuration.getProperties();
+
+			Assert.assertNull(
+				properties.get(
+					ExtendedObjectClassDefinition.Scope.GROUP.
+						getPropertyKey()));
+			Assert.assertEquals(
+				"siteExternalReferenceCodeValue1", properties.get("key1"));
+			Assert.assertEquals(
+				group2.getExternalReferenceCode(),
+				properties.get("siteExternalReferenceCode"));
+
+			configuration = _getFactoryConfiguration(
+				ConfigurationFilterStringUtil.getGroupScopedFilterString(
+					group1.getCompanyId(), group1.getGroupId(), _PID,
+					group1.getExternalReferenceCode()));
+
+			Assert.assertNotEquals(pid, configuration.getPid());
+
+			_assertFactoryPropertyValues(
+				HashMapDictionaryBuilder.<String, Object>put(
+					"key1", "groupValue1"
+				).build(),
+				configuration.getProperties(),
+				ExtendedObjectClassDefinition.Scope.GROUP.getPropertyKey(),
+				group1.getGroupId());
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(
+				pid, _PID + ".scoped");
+		}
+	}
+
 	private static final String _PID = "test.pid";
 
 	@Inject
@@ -465,6 +572,10 @@ public class ConfigurationProviderTest {
 	private ConfigurationProvider _configurationProvider;
 
 	private final Map<String, Configuration> _configurations = new HashMap<>();
+
+	@DeleteAfterTestRun
+	private final List<Group> _groups = new ArrayList<>();
+
 	private Dictionary<String, Object> _properties;
 
 	@Meta.OCD(id = "test.pid")
