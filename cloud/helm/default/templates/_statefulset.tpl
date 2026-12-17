@@ -139,7 +139,7 @@ spec:
                         {{- toYaml (list (dict "mountPath" (printf "/opt/liferay/osgi/configs/%s" $agentConfigurationFileName) "name" "liferay-configmap" "subPath" $agentConfigurationFileName)) | nindent 22 }}
                         {{- end }}
                         {{- if $offlineActivation.enabled }}
-                        {{- list (dict "mountPath" $offlineActivation.directory "name" $marketplaceVolumeName "subPathExpr" "$(POD_NAMESPACE)") | toYaml | nindent 22 }}
+                        {{- list (dict "mountPath" $offlineActivation.directory "name" $marketplaceVolumeName "subPath" (include "liferay.namespace" .root)) | toYaml | nindent 22 }}
                         {{- end }}
                         {{- range $k, $v := .statefulset.customVolumeMounts }}
                         {{- if and $v (gt (len $v) 0) }}

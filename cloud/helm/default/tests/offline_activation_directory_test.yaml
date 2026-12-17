@@ -1,3 +1,6 @@
+release:
+    name: liferay-default
+    namespace: liferay-acme-prd
 suite: Offline Activation Directory
 templates:
     -   templates/configmap.yaml
@@ -28,7 +31,7 @@ tests:
                     content:
                         mountPath: /opt/liferay/offline-activation
                         name: liferay-marketplace
-                        subPathExpr: $(POD_NAMESPACE)
+                        subPath: liferay-acme-prd
                     path: spec.template.spec.containers[0].volumeMounts
             -   contains:
                     content:
