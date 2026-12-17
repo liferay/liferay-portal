@@ -12,17 +12,23 @@ import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.Table;
+import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.petra.sql.dsl.query.GroupByStep;
 import com.liferay.petra.sql.dsl.query.JoinStep;
 import com.liferay.petra.sql.dsl.spi.ast.BaseASTNode;
 import com.liferay.petra.sql.dsl.spi.query.From;
+import com.liferay.petra.sql.dsl.spi.query.GroupBy;
 import com.liferay.petra.sql.dsl.spi.query.Join;
+import com.liferay.petra.sql.dsl.spi.query.Select;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.util.Collection;
 import java.util.Stack;
 
 /**
@@ -40,6 +46,30 @@ public abstract class BaseSortDSLQueryVisitor {
 
 	public abstract DSLQuery visit(DSLQuery dslQuery, Sort sort)
 		throws PortalException;
+
+	protected DSLQuery addGroupBy(DSLQuery dslQuery) {
+		Stack<BaseASTNode> allBaseASTNodes = getAllBaseASTNodes(
+			GroupByStep.class, dslQuery);
+
+		if (ListUtil.exists(allBaseASTNodes, GroupBy.class::isInstance)) {
+			return dslQuery;
+		}
+
+		GroupByStep groupByStep = (GroupByStep)allBaseASTNodes.pop();
+
+		Stack<BaseASTNode> selectAllBaseASTNodes = getAllBaseASTNodes(
+			Select.class, dslQuery);
+
+		Select select = (Select)selectAllBaseASTNodes.pop();
+
+		Collection<? extends Expression<?>> expressions =
+			select.getExpressions();
+
+		BaseASTNode baseASTNode = (BaseASTNode)groupByStep.groupBy(
+			expressions.toArray(new Expression[0]));
+
+		return updateParents(baseASTNode, allBaseASTNodes);
+	}
 
 	protected DSLQuery addLeftJoin(
 		Column<?, Long> column1, Column<?, Long> column2, DSLQuery dslQuery,

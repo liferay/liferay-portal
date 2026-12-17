@@ -12,19 +12,10 @@ import com.liferay.object.relationship.util.ObjectRelationshipUtil;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.Column;
-import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
-import com.liferay.petra.sql.dsl.query.GroupByStep;
-import com.liferay.petra.sql.dsl.spi.ast.BaseASTNode;
-import com.liferay.petra.sql.dsl.spi.query.GroupBy;
-import com.liferay.petra.sql.dsl.spi.query.Select;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-
-import java.util.Collection;
-import java.util.Stack;
 
 /**
  * @author Carlos Correa
@@ -72,27 +63,7 @@ public class ObjectEntry1ToMRelationshipSortDSLQueryVisitor
 				null, dslQuery, dynamicObjectDefinitionTable);
 		}
 
-		Stack<BaseASTNode> allBaseASTNodes = getAllBaseASTNodes(
-			GroupByStep.class, dslQuery);
-
-		if (ListUtil.exists(allBaseASTNodes, GroupBy.class::isInstance)) {
-			return dslQuery;
-		}
-
-		GroupByStep groupByStep = (GroupByStep)allBaseASTNodes.pop();
-
-		Stack<BaseASTNode> selectAllBaseASTNodes = getAllBaseASTNodes(
-			Select.class, dslQuery);
-
-		Select select = (Select)selectAllBaseASTNodes.pop();
-
-		Collection<? extends Expression<?>> expressions =
-			select.getExpressions();
-
-		BaseASTNode baseASTNode = (BaseASTNode)groupByStep.groupBy(
-			expressions.toArray(new Expression[0]));
-
-		return updateParents(baseASTNode, allBaseASTNodes);
+		return addGroupBy(dslQuery);
 	}
 
 }
