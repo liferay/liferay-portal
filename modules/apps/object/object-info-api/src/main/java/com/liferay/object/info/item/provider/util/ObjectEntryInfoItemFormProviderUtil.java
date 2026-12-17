@@ -454,7 +454,7 @@ public class ObjectEntryInfoItemFormProviderUtil {
 							new NoSuchObjectDefinitionException(
 								String.valueOf(
 									objectRelationship.
-										getObjectDefinitionId1())));
+										getObjectDefinitionId2())));
 
 						continue;
 					}
