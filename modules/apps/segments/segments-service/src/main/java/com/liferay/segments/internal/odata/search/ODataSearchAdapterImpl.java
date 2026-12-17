@@ -223,10 +223,6 @@ public class ODataSearchAdapterImpl implements ODataSearchAdapter {
 
 		Filter filter = new Filter(filterParser.parse(filterString));
 
-		if (filter == Filter.emptyFilter()) {
-			return null;
-		}
-
 		try {
 			return _expressionConvert.convert(
 				filter.getExpression(), locale, entityModel);
