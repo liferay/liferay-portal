@@ -107,7 +107,7 @@ public class AIHubClientImpl implements AIHubClient {
 				getOAuth2ApplicationByExternalReferenceCode(
 					"AI-HUB-CELL", companyId);
 
-		User user =
+		User serviceAccountUser =
 			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
 				aiHubAgentDefinitionExternalReferenceCode, companyId,
 				_userLocalService);
@@ -126,7 +126,8 @@ public class AIHubClientImpl implements AIHubClient {
 			AIHubCellUserTokenWebCacheItem.get(
 				Collections.singletonList(oAuth2Application.getHomePageURL()),
 				_localOAuthClient, oAuth2Application,
-				_oAuth2AuthorizationLocalService, user.getUserId()));
+				_oAuth2AuthorizationLocalService,
+				serviceAccountUser.getUserId()));
 	}
 
 	@Override
