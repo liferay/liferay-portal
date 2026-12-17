@@ -65,17 +65,17 @@ describe('The Actions component should', () => {
 			/>
 		);
 
-		const aiHubAgentRow = (
-			await screen.findByText('Translate to Spanish')
-		).closest('tr') as HTMLElement;
+		const aiHubAgentRow = await screen.findByRole('row', {
+			name: /Translate to Spanish/,
+		});
 
 		expect(
 			within(aiHubAgentRow).getByText('ai-hub-agent')
 		).toBeInTheDocument();
 
-		const notificationRow = screen
-			.getByText('Notify the Author')
-			.closest('tr') as HTMLElement;
+		const notificationRow = screen.getByRole('row', {
+			name: /Notify the Author/,
+		});
 
 		expect(
 			within(notificationRow).queryByText('ai-hub-agent')

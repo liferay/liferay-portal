@@ -116,6 +116,26 @@ describe('The ActionBuilder component should', () => {
 		expect(screen.getByLabelText('url', {exact: false})).toBeDisabled();
 	});
 
+	it('display the AI Hub agent inputs table with its name and description', () => {
+		renderActionBuilder({
+			companyAdmin: false,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [],
+				},
+			},
+		});
+
+		expect(screen.getByText('agent-inputs')).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				'map-each-input-to-an-entry-field-with-an-expression'
+			)
+		).toBeInTheDocument();
+	});
+
 	it('display the AI Hub agent inputs without the field management and input method column', () => {
 		renderActionBuilder({
 			companyAdmin: false,
@@ -141,24 +161,15 @@ describe('The ActionBuilder component should', () => {
 		expect(screen.queryByText('input-method')).not.toBeInTheDocument();
 	});
 
-	it('display the AI Hub agent inputs table with its name and description', () => {
+	it('display the enable condition checkbox for the onAfterLogin trigger', () => {
 		renderActionBuilder({
 			companyAdmin: false,
 			values: {
-				objectActionExecutorKey: 'ai-hub-agent',
-				parameters: {
-					agentDefinitionExternalReferenceCode: 'fix-spelling',
-					predefinedValues: [],
-				},
+				objectActionTriggerKey: 'onAfterLogin',
 			},
 		});
 
-		expect(screen.getByText('agent-inputs')).toBeInTheDocument();
-		expect(
-			screen.getByText(
-				'map-each-input-to-an-entry-field-with-an-expression'
-			)
-		).toBeInTheDocument();
+		expect(screen.getByText('enable-condition')).toBeInTheDocument();
 	});
 
 	it('display the picked AI Hub agent with its model', () => {
@@ -178,6 +189,29 @@ describe('The ActionBuilder component should', () => {
 			screen.getByText('Fixes the spelling and grammar of a text.')
 		).toBeInTheDocument();
 		expect(screen.getByText('Example Model')).toBeInTheDocument();
+	});
+
+	it('display the webhook network access settings for administrators', () => {
+		renderActionBuilder({
+			companyAdmin: true,
+			values: {
+				objectActionExecutorKey: 'webhook',
+				parameters: {
+					url: 'http://127.0.0.1/webhook',
+					urlHostsAllowed: '127.0.0.1',
+					urlLocalNetworkAccessEnabled: true,
+				},
+			},
+		});
+
+		expect(
+			screen.getByLabelText('allow-local-network-access')
+		).toBeChecked();
+		expect(
+			screen.getByLabelText('allow-local-network-access')
+		).toBeEnabled();
+		expect(screen.getByLabelText('hosts-allowed')).toHaveValue('127.0.0.1');
+		expect(screen.getByLabelText('hosts-allowed')).toBeEnabled();
 	});
 
 	it('load the current inputs of the AI Hub agent and keep their saved values', () => {
@@ -232,40 +266,6 @@ describe('The ActionBuilder component should', () => {
 				],
 			},
 		});
-	});
-
-	it('display the enable condition checkbox for the onAfterLogin trigger', () => {
-		renderActionBuilder({
-			companyAdmin: false,
-			values: {
-				objectActionTriggerKey: 'onAfterLogin',
-			},
-		});
-
-		expect(screen.getByText('enable-condition')).toBeInTheDocument();
-	});
-
-	it('display the webhook network access settings for administrators', () => {
-		renderActionBuilder({
-			companyAdmin: true,
-			values: {
-				objectActionExecutorKey: 'webhook',
-				parameters: {
-					url: 'http://127.0.0.1/webhook',
-					urlHostsAllowed: '127.0.0.1',
-					urlLocalNetworkAccessEnabled: true,
-				},
-			},
-		});
-
-		expect(
-			screen.getByLabelText('allow-local-network-access')
-		).toBeChecked();
-		expect(
-			screen.getByLabelText('allow-local-network-access')
-		).toBeEnabled();
-		expect(screen.getByLabelText('hosts-allowed')).toHaveValue('127.0.0.1');
-		expect(screen.getByLabelText('hosts-allowed')).toBeEnabled();
 	});
 
 	it('warn when a required AI Hub agent input is empty', () => {
