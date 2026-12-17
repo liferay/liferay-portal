@@ -63,17 +63,14 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
+		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		Locale locale = themeDisplay.getLocale();
-
-		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-			locale, getClass());
-
-		long groupId = ParamUtil.getLong(httpServletRequest, "groupId");
 		Layout layout = themeDisplay.getLayout();
+		Locale locale = themeDisplay.getLocale();
 
 		if ((groupId != layout.getGroupId()) ||
 			!_hasViewPermission(layout, themeDisplay.getPermissionChecker())) {
@@ -89,6 +86,9 @@ public class GetLayoutReportsIssuesStrutsAction implements StrutsAction {
 
 			return null;
 		}
+
+		ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+			locale, getClass());
 
 		try {
 			Group group = _groupLocalService.fetchGroup(groupId);

@@ -69,6 +69,9 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 			long groupId, Layout layout, boolean refreshCache, String url)
 		throws Exception {
 
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setLayout(layout);
@@ -76,11 +79,9 @@ public class GetLayoutReportsIssuesStrutsActionTest {
 		themeDisplay.setPermissionChecker(
 			PermissionThreadLocal.getPermissionChecker());
 
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest();
-
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
+
 		mockHttpServletRequest.setParameter("groupId", String.valueOf(groupId));
 		mockHttpServletRequest.setParameter(
 			"refreshCache", String.valueOf(refreshCache));
