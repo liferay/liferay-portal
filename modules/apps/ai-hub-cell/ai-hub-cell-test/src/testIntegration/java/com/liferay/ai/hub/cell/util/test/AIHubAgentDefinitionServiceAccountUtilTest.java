@@ -73,7 +73,8 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 				"AI_HUB_AGENT_DEFINITION_", externalReferenceCode1,
 				", companyId=", TestPropsValues.getCompanyId(), "}"),
 			() -> AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode1, TestPropsValues.getCompanyId()));
+				externalReferenceCode1, TestPropsValues.getCompanyId(),
+				_userLocalService));
 
 		User user1 = _userLocalService.updateExternalReferenceCode(
 			UserTestUtil.addUser(),
@@ -83,7 +84,8 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 			PortalException.class,
 			"User " + user1.getUserId() + " is not a service account",
 			() -> AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode1, TestPropsValues.getCompanyId()));
+				externalReferenceCode1, TestPropsValues.getCompanyId(),
+				_userLocalService));
 
 		String externalReferenceCode2 = RandomTestUtil.randomString();
 		String screenName = StringUtil.toLowerCase(
@@ -103,7 +105,8 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 		Assert.assertEquals(
 			user2,
 			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode2, TestPropsValues.getCompanyId()));
+				externalReferenceCode2, TestPropsValues.getCompanyId(),
+				_userLocalService));
 
 		_userLocalService.updateStatus(
 			user2.getUserId(), WorkflowConstants.STATUS_INACTIVE,
@@ -113,7 +116,8 @@ public class AIHubAgentDefinitionServiceAccountUtilTest {
 			PortalException.class,
 			"Service account " + user2.getUserId() + " is inactive",
 			() -> AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
-				externalReferenceCode2, TestPropsValues.getCompanyId()));
+				externalReferenceCode2, TestPropsValues.getCompanyId(),
+				_userLocalService));
 	}
 
 	@Test

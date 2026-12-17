@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -100,6 +101,8 @@ public class AIHubClientImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_aiHubClientImpl, "_oAuth2AuthorizationLocalService",
 			_oAuth2AuthorizationLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_aiHubClientImpl, "_userLocalService", _userLocalService);
 	}
 
 	@Test
@@ -320,7 +323,7 @@ public class AIHubClientImplTest {
 					AIHubAgentDefinitionServiceAccountUtil.
 						getServiceAccountUser(
 							aiHubAgentDefinitionExternalReferenceCode,
-							_COMPANY_ID)
+							_COMPANY_ID, _userLocalService)
 			).thenThrow(
 				noSuchUserException1
 			);
@@ -370,7 +373,7 @@ public class AIHubClientImplTest {
 					AIHubAgentDefinitionServiceAccountUtil.
 						getServiceAccountUser(
 							aiHubAgentDefinitionExternalReferenceCode,
-							_COMPANY_ID)
+							_COMPANY_ID, _userLocalService)
 			).thenReturn(
 				user
 			);
@@ -539,5 +542,7 @@ public class AIHubClientImplTest {
 	private final OAuth2AuthorizationLocalService
 		_oAuth2AuthorizationLocalService = Mockito.mock(
 			OAuth2AuthorizationLocalService.class);
+	private final UserLocalService _userLocalService = Mockito.mock(
+		UserLocalService.class);
 
 }

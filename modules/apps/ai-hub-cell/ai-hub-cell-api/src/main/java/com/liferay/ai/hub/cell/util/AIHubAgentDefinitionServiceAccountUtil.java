@@ -10,7 +10,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
-import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserLocalService;
 
 /**
  * @author Stefano Motta
@@ -25,10 +25,11 @@ public class AIHubAgentDefinitionServiceAccountUtil {
 	}
 
 	public static User getServiceAccountUser(
-			String aiHubAgentDefinitionExternalReferenceCode, long companyId)
+			String aiHubAgentDefinitionExternalReferenceCode, long companyId,
+			UserLocalService userLocalService)
 		throws PortalException {
 
-		User user = UserLocalServiceUtil.getUserByExternalReferenceCode(
+		User user = userLocalService.getUserByExternalReferenceCode(
 			getExternalReferenceCode(aiHubAgentDefinitionExternalReferenceCode),
 			companyId);
 
