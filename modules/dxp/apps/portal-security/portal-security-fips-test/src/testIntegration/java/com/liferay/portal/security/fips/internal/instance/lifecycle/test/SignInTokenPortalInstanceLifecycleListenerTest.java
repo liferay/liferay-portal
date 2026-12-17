@@ -8,7 +8,6 @@ package com.liferay.portal.security.fips.internal.instance.lifecycle.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Company;
@@ -16,17 +15,22 @@ import com.liferay.portal.kernel.model.RememberMeToken;
 import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.RememberMeTokenLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.TicketLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.security.fips.test.util.FIPSTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import java.lang.reflect.Constructor;
 
 import java.util.Date;
 import java.util.List;
@@ -38,6 +42,8 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.osgi.framework.Bundle;
 
 /**
  * @author Manuele Castro
@@ -52,13 +58,22 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_safeCloseable = FIPSTestUtil.swapPasswordsWithSafeCloseable(
-			TestPropsValues.getCompanyId());
+		User user = _userLocalService.getUser(TestPropsValues.getUserId());
+
+		_password = user.getPassword();
+
+		user.setPassword("{}");
+
+		_userLocalService.updateUser(user);
 	}
 
 	@After
-	public void tearDown() {
-		_safeCloseable.close();
+	public void tearDown() throws Exception {
+		User user = _userLocalService.getUser(TestPropsValues.getUserId());
+
+		user.setPassword(_password);
+
+		_userLocalService.updateUser(user);
 	}
 
 	@Test
@@ -148,8 +163,17 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 	}
 
 	private void _portalInstanceRegistered() throws Exception {
+		Bundle bundle = BundleUtil.getBundle(
+			BundleContextTestUtil.getBundleContext(
+				SignInTokenPortalInstanceLifecycleListenerTest.class),
+			"com.liferay.portal.security.fips.impl");
+
+		Class<?> clazz = bundle.loadClass(_CLASS_NAME);
+
+		Constructor<?> constructor = clazz.getConstructor();
+
 		PortalInstanceLifecycleListener portalInstanceLifecycleListener =
-			FIPSTestUtil.createSignInTokenPortalInstanceLifecycleListener();
+			(PortalInstanceLifecycleListener)constructor.newInstance();
 
 		ReflectionTestUtil.setFieldValue(
 			portalInstanceLifecycleListener, "_rememberMeTokenLocalService",
@@ -162,18 +186,25 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 	}
 
+	private static final String _CLASS_NAME =
+		"com.liferay.portal.security.fips.internal.instance.lifecycle." +
+			"SignInTokenPortalInstanceLifecycleListener";
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private ExpandoColumnLocalService _expandoColumnLocalService;
 
+	private String _password;
+
 	@Inject
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;
 
-	private SafeCloseable _safeCloseable;
-
 	@Inject
 	private TicketLocalService _ticketLocalService;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }

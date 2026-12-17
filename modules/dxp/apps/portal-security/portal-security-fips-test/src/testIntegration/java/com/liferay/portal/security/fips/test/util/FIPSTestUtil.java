@@ -11,21 +11,14 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
-import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
 import com.liferay.portal.kernel.test.util.FIPSModeTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 
-import java.lang.reflect.Constructor;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
@@ -42,22 +35,6 @@ import org.osgi.util.tracker.ServiceTracker;
  * @author Lucas Miranda
  */
 public class FIPSTestUtil {
-
-	public static PortalInstanceLifecycleListener
-			createSignInTokenPortalInstanceLifecycleListener()
-		throws Exception {
-
-		Bundle bundle = BundleUtil.getBundle(
-			BundleContextTestUtil.getBundleContext(FIPSTestUtil.class),
-			"com.liferay.portal.security.fips.impl");
-
-		Class<?> clazz = bundle.loadClass(
-			_CLASS_NAME_SIGN_IN_TOKEN_PORTAL_INSTANCE_LIFECYCLE_LISTENER);
-
-		Constructor<?> constructor = clazz.getConstructor();
-
-		return (PortalInstanceLifecycleListener)constructor.newInstance();
-	}
 
 	public static SafeCloseable enableFIPSModeWithSafeCloseable()
 		throws Exception {
@@ -136,44 +113,6 @@ public class FIPSTestUtil {
 		}
 	}
 
-	public static SafeCloseable swapPasswordsWithSafeCloseable(long companyId)
-		throws Exception {
-
-		List<User> users = new ArrayList<>();
-
-		ActionableDynamicQuery actionableDynamicQuery =
-			UserLocalServiceUtil.getActionableDynamicQuery();
-
-		actionableDynamicQuery.setCompanyId(companyId);
-		actionableDynamicQuery.setPerformActionMethod(
-			(User user) -> {
-				if (user.isGuestUser()) {
-					return;
-				}
-
-				users.add((User)user.clone());
-
-				user.setPassword("{}");
-				user.setPasswordEncrypted(true);
-
-				UserLocalServiceUtil.updateUser(user);
-			});
-
-		actionableDynamicQuery.performActions();
-
-		return () -> {
-			for (User user : users) {
-				User currentUser = UserLocalServiceUtil.fetchUser(
-					user.getUserId());
-
-				currentUser.setPassword(user.getPassword());
-				currentUser.setPasswordEncrypted(user.isPasswordEncrypted());
-
-				UserLocalServiceUtil.updateUser(currentUser);
-			}
-		};
-	}
-
 	private static void _setGatedComponentsEnabled(boolean enabled)
 		throws Exception {
 
@@ -207,7 +146,9 @@ public class FIPSTestUtil {
 				if (componentDescriptionDTO.defaultEnabled ||
 					Objects.equals(
 						componentDescriptionDTO.name,
-						_CLASS_NAME_SIGN_IN_TOKEN_PORTAL_INSTANCE_LIFECYCLE_LISTENER)) {
+						"com.liferay.portal.security.fips.internal.instance." +
+							"lifecycle." +
+								"SignInTokenPortalInstanceLifecycleListener")) {
 
 					continue;
 				}
@@ -232,10 +173,5 @@ public class FIPSTestUtil {
 		"com.liferay.portal.security.fips.impl",
 		"com.liferay.portal.security.fips.web"
 	};
-
-	private static final String
-		_CLASS_NAME_SIGN_IN_TOKEN_PORTAL_INSTANCE_LIFECYCLE_LISTENER =
-			"com.liferay.portal.security.fips.internal.instance.lifecycle." +
-				"SignInTokenPortalInstanceLifecycleListener";
 
 }

@@ -42,6 +42,7 @@ import java.util.List;
 
 import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -58,14 +59,44 @@ public class FIPSOSGiCommandsTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
 
+	@Before
+	public void setUp() throws Exception {
+		User user = _userLocalService.getUser(TestPropsValues.getUserId());
+
+		_password = user.getPassword();
+
+		user.setPassword("{}");
+
+		_userLocalService.updateUser(user);
+	}
+
 	@After
 	public void tearDown() throws Exception {
 		ConfigurationTestUtil.deleteConfiguration(
 			_KEY_MANAGER_CONFIGURATION_PID);
+
+		User user = _userLocalService.getUser(TestPropsValues.getUserId());
+
+		user.setPassword(_password);
+
+		_userLocalService.updateUser(user);
 	}
 
 	@Test
 	public void testCheck() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					PasswordEncryptorUtil.class,
+					"_PASSWORDS_ENCRYPTION_ALGORITHM", "MD5")) {
+
+			String password = RandomTestUtil.randomString(14);
+
+			_userLocalService.updatePassword(
+				_user.getUserId(), password, password, false, true);
+		}
+
 		try (SafeCloseable safeCloseable1 =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"COMPANY_ENCRYPTION_ALGORITHM", "AES", false);
@@ -86,23 +117,7 @@ public class FIPSOSGiCommandsTest {
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"TUNNELING_SERVLET_ENCRYPTION_ALGORITHM", "AES");
 			SafeCloseable safeCloseable7 = CompanyThreadLocal.lock(
-				TestPropsValues.getCompanyId());
-			SafeCloseable safeCloseable8 =
-				FIPSTestUtil.swapPasswordsWithSafeCloseable(
-					TestPropsValues.getCompanyId())) {
-
-			_user = UserTestUtil.addUser();
-
-			try (AutoCloseable autoCloseable =
-					ReflectionTestUtil.setFieldValueWithAutoCloseable(
-						PasswordEncryptorUtil.class,
-						"_PASSWORDS_ENCRYPTION_ALGORITHM", "MD5")) {
-
-				String password = RandomTestUtil.randomString(14);
-
-				_userLocalService.updatePassword(
-					_user.getUserId(), password, password, false, true);
-			}
+				TestPropsValues.getCompanyId())) {
 
 			String message = _check();
 
@@ -182,11 +197,8 @@ public class FIPSOSGiCommandsTest {
 					PasswordEncryptorUtil.class,
 					"_PASSWORDS_ENCRYPTION_ALGORITHM",
 					"PBKDF2WITHHMACSHA256/256/1300000");
-			SafeCloseable safeCloseable1 = CompanyThreadLocal.lock(
-				TestPropsValues.getCompanyId());
-			SafeCloseable safeCloseable2 =
-				FIPSTestUtil.swapPasswordsWithSafeCloseable(
-					TestPropsValues.getCompanyId())) {
+			SafeCloseable safeCloseable = CompanyThreadLocal.lock(
+				TestPropsValues.getCompanyId())) {
 
 			_testHashPlaintextPasswords();
 		}
@@ -257,6 +269,9 @@ public class FIPSOSGiCommandsTest {
 
 		User user1 = _addUser(password1, false);
 
+		PasswordTracker passwordTracker = _addPasswordTracker(
+			"{NONE}" + RandomTestUtil.randomString(), user1);
+
 		String password2 = RandomTestUtil.randomString();
 
 		User user2 = _addUser("{NONE}" + password2, true);
@@ -264,9 +279,6 @@ public class FIPSOSGiCommandsTest {
 		String password3 = RandomTestUtil.randomString();
 
 		User user3 = _addUser(password3, true);
-
-		PasswordTracker passwordTracker = _addPasswordTracker(
-			"{NONE}" + RandomTestUtil.randomString(), user1);
 
 		try (SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
@@ -366,6 +378,8 @@ public class FIPSOSGiCommandsTest {
 		type = Inject.NoType.class
 	)
 	private Object _fipsOSGiCommands;
+
+	private String _password;
 
 	@Inject
 	private PasswordTrackerLocalService _passwordTrackerLocalService;
