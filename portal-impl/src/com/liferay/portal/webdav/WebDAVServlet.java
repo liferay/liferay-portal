@@ -95,6 +95,14 @@ public class WebDAVServlet extends HttpServlet {
 
 				User user = UserLocalServiceUtil.getUserById(userId);
 
+				if (user.getCompanyId() != PortalUtil.getCompanyId(
+						httpServletRequest)) {
+
+					status = HttpServletResponse.SC_UNAUTHORIZED;
+
+					return;
+				}
+
 				permissionChecker = PermissionCheckerFactoryUtil.create(user);
 
 				PermissionThreadLocal.setPermissionChecker(permissionChecker);

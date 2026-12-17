@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.auth.http.HttpAuthorizationHeader;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -120,7 +121,9 @@ public abstract class BaseAuthFilter extends BasePortalFilter {
 		else {
 			User user2 = UserLocalServiceUtil.getUser(user1.getUserId());
 
-			if (!user2.isActive()) {
+			if (!user2.isActive() ||
+				(user2.getCompanyId() != CompanyThreadLocal.getCompanyId())) {
+
 				httpSession.invalidate();
 
 				HttpAuthManagerUtil.generateChallenge(
@@ -184,7 +187,9 @@ public abstract class BaseAuthFilter extends BasePortalFilter {
 		else {
 			User user2 = UserLocalServiceUtil.getUser(user1.getUserId());
 
-			if (_isDigestModified(httpSession) || !user2.isActive()) {
+			if (_isDigestModified(httpSession) || !user2.isActive() ||
+				(user2.getCompanyId() != CompanyThreadLocal.getCompanyId())) {
+
 				httpSession.invalidate();
 
 				HttpAuthManagerUtil.generateChallenge(
