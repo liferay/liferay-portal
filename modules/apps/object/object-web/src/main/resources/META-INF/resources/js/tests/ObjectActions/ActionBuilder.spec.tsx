@@ -32,16 +32,31 @@ beforeEach(() => {
 	);
 });
 
+const aiHubAgentDefinitions: AIHubAgentDefinition[] = [
+	{
+		description: 'Fixes the spelling and grammar of a text.',
+		externalReferenceCode: 'fix-spelling',
+		inputVariables: [{name: 'text'}, {name: 'language'}],
+		model: {name: 'Example Model'},
+		system: true,
+		title: 'Fix Spelling and Grammar',
+	},
+];
+
 function renderActionBuilder({
+	aiHubAgentDefinitions = [],
 	companyAdmin,
+	setValues = jest.fn(),
 	values,
 }: {
+	aiHubAgentDefinitions?: AIHubAgentDefinition[];
 	companyAdmin: boolean;
+	setValues?: jest.Mock;
 	values: Partial<ObjectAction>;
 }) {
 	render(
 		<ActionBuilder
-			aiHubAgentDefinitions={[]}
+			aiHubAgentDefinitions={aiHubAgentDefinitions}
 			companyAdmin={companyAdmin}
 			disableGroovyAction={false}
 			errors={{}}
@@ -55,7 +70,7 @@ function renderActionBuilder({
 			objectDefinitionsRelationshipsURL=""
 			objectFields={[]}
 			scriptManagementConfigurationPortletURL=""
-			setValues={jest.fn()}
+			setValues={setValues}
 			systemObject={false}
 			validateExpressionURL=""
 			values={values}
@@ -124,6 +139,99 @@ describe('The ActionBuilder component should', () => {
 		expect(screen.getByText('agent-input')).toBeInTheDocument();
 		expect(screen.queryByText('add-fields')).not.toBeInTheDocument();
 		expect(screen.queryByText('input-method')).not.toBeInTheDocument();
+	});
+
+	it('display the AI Hub agent inputs table with its name and description', () => {
+		renderActionBuilder({
+			companyAdmin: false,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [],
+				},
+			},
+		});
+
+		expect(screen.getByText('agent-inputs')).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				'map-each-input-to-an-entry-field-with-an-expression'
+			)
+		).toBeInTheDocument();
+	});
+
+	it('display the picked AI Hub agent with its model', () => {
+		renderActionBuilder({
+			aiHubAgentDefinitions,
+			companyAdmin: false,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [],
+				},
+			},
+		});
+
+		expect(
+			screen.getByText('Fixes the spelling and grammar of a text.')
+		).toBeInTheDocument();
+		expect(screen.getByText('Example Model')).toBeInTheDocument();
+	});
+
+	it('load the current inputs of the AI Hub agent and keep their saved values', () => {
+		const setValues = jest.fn();
+
+		renderActionBuilder({
+			aiHubAgentDefinitions,
+			companyAdmin: false,
+			setValues,
+			values: {
+				objectActionExecutorKey: 'ai-hub-agent',
+				parameters: {
+					agentDefinitionExternalReferenceCode: 'fix-spelling',
+					predefinedValues: [
+						{
+							businessType: 'Text',
+							inputAsValue: false,
+							label: {en_US: 'tone'},
+							name: 'tone',
+							value: 'formal',
+						},
+						{
+							businessType: 'Text',
+							inputAsValue: false,
+							label: {en_US: 'text'},
+							name: 'text',
+							value: 'Hello',
+						},
+					],
+				},
+			},
+		});
+
+		expect(setValues).toHaveBeenCalledWith({
+			parameters: {
+				agentDefinitionExternalReferenceCode: 'fix-spelling',
+				predefinedValues: [
+					{
+						businessType: 'Text',
+						inputAsValue: false,
+						label: {en_US: 'text'},
+						name: 'text',
+						value: 'Hello',
+					},
+					{
+						businessType: 'Text',
+						inputAsValue: false,
+						label: {en_US: 'language'},
+						name: 'language',
+						value: '',
+					},
+				],
+			},
+		});
 	});
 
 	it('display the enable condition checkbox for the onAfterLogin trigger', () => {

@@ -47,6 +47,14 @@ function renderSingleSelectAIHubAgent({
 }
 
 describe('The SingleSelectAIHubAgent component should', () => {
+	it('ask to choose an agent', () => {
+		renderSingleSelectAIHubAgent({aiHubAgentDefinitions});
+
+		expect(screen.getByRole('combobox')).toHaveTextContent(
+			'choose-an-agent'
+		);
+	});
+
 	it('create one input per agent input and keep the other parameters', async () => {
 		const setValues = jest.fn();
 
