@@ -33,7 +33,9 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -49,6 +51,17 @@ public class FIPSMigrationPortalInstanceLifecycleListenerTest {
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Before
+	public void setUp() throws Exception {
+		_safeCloseable = FIPSTestUtil.swapPasswordsWithSafeCloseable(
+			TestPropsValues.getCompanyId());
+	}
+
+	@After
+	public void tearDown() {
+		_safeCloseable.close();
+	}
 
 	@Test
 	public void testPortalInstanceRegistered() throws Exception {
@@ -153,15 +166,8 @@ public class FIPSMigrationPortalInstanceLifecycleListenerTest {
 			portalInstanceLifecycleListener, "_userLocalService",
 			_userLocalService);
 
-		Company company = _companyLocalService.getCompany(
-			TestPropsValues.getCompanyId());
-
-		try (SafeCloseable safeCloseable =
-				FIPSTestUtil.swapPasswordsWithSafeCloseable(
-					company.getCompanyId())) {
-
-			portalInstanceLifecycleListener.portalInstanceRegistered(company);
-		}
+		portalInstanceLifecycleListener.portalInstanceRegistered(
+			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 	}
 
 	@Inject
@@ -175,6 +181,8 @@ public class FIPSMigrationPortalInstanceLifecycleListenerTest {
 
 	@Inject
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;
+
+	private SafeCloseable _safeCloseable;
 
 	@Inject
 	private TicketLocalService _ticketLocalService;
