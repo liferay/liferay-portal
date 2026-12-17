@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.PortletRequest;
@@ -42,12 +41,11 @@ public class GetViewListTypeDefinitionsURLMVCResourceCommand
 			resourceRequest, resourceResponse,
 			JSONUtil.put(
 				"url",
-				PortletURLBuilder.create(
+				String.valueOf(
 					_portal.getControlPanelPortletURL(
 						resourceRequest,
 						ObjectPortletKeys.LIST_TYPE_DEFINITIONS,
-						PortletRequest.RENDER_PHASE)
-				).buildString()));
+						PortletRequest.RENDER_PHASE))));
 	}
 
 	@Reference
