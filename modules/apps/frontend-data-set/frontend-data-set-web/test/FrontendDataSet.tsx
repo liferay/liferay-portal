@@ -285,6 +285,26 @@ describe('FrontendDataSet', () => {
 		expect(screen.getByText('newer')).toBeInTheDocument();
 	});
 
+	it('says what the selection checkbox does in its title', async () => {
+		fetch.mockResponse(itemsResponse(['Blue', 'Red']));
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				id={id}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await screen.findByText('Red');
+
+		await userEvent.click(screen.getByTitle('select-all-x-on-the-page'));
+
+		expect(screen.getByTitle('clear-selection')).toBeInTheDocument();
+	});
+
 	it('renders client extension cells when a view without fields follows the table', async () => {
 		fetch.mockResponse(itemsResponse(['Blue']));
 
