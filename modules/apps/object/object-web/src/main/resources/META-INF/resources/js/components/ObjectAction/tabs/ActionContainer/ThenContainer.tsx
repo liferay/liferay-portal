@@ -38,7 +38,7 @@ interface ThenContainerProps {
 	objectDefinitionId: number;
 	objectDefinitionsRelationshipsURL: string;
 	setAddObjectEntryDefinitions: (values: AddObjectEntryDefinitions[]) => void;
-	setCurrentObjectDefinitionFields: (values: ObjectField[]) => void;
+	setTargetObjectFields: (values: ObjectField[]) => void;
 	setValues: (values: Partial<ObjectAction>) => void;
 	systemObject: boolean;
 	updateObjectDefinitionParameters: (
@@ -65,7 +65,7 @@ export function ThenContainer({
 	objectDefinitionId,
 	objectDefinitionsRelationshipsURL,
 	setAddObjectEntryDefinitions,
-	setCurrentObjectDefinitionFields,
+	setTargetObjectFields,
 	setValues,
 	systemObject,
 	updateObjectDefinitionParameters,
@@ -138,7 +138,7 @@ export function ThenContainer({
 				systemObject,
 				values,
 				isValidField,
-				setCurrentObjectDefinitionFields,
+				setTargetObjectFields,
 				setValues
 			);
 		}
@@ -191,7 +191,7 @@ export function ThenContainer({
 						}
 						onSelectionChange={(value) => {
 							if (values.objectActionExecutorKey !== value) {
-								setCurrentObjectDefinitionFields([]);
+								setTargetObjectFields([]);
 
 								return setValues({
 									objectActionExecutorKey: value as string,

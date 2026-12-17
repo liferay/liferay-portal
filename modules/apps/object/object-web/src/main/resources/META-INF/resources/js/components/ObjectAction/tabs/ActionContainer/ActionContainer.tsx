@@ -28,7 +28,6 @@ import {getAIHubAgentPredefinedValues} from './getAIHubAgentPredefinedValues';
 interface ActionContainerProps {
 	aiHubAgentDefinitions: AIHubAgentDefinition[];
 	companyAdmin: boolean;
-	currentObjectDefinitionFields: ObjectField[];
 	disableGroovyAction: boolean;
 	errors: ActionError;
 	hasUserNotificationHandler: boolean;
@@ -38,11 +37,12 @@ interface ActionContainerProps {
 	objectDefinitionExternalReferenceCode: string;
 	objectDefinitionId: number;
 	objectDefinitionsRelationshipsURL: string;
-	objectFieldsMap: Map<string, ObjectField>;
-	setCurrentObjectDefinitionFields: (values: ObjectField[]) => void;
+	setTargetObjectFields: (values: ObjectField[]) => void;
 	setValues: (values: Partial<ObjectAction>) => void;
 	setWarningAlerts: (value: React.SetStateAction<WarningStates>) => void;
 	systemObject: boolean;
+	targetObjectFields: ObjectField[];
+	targetObjectFieldsMap: Map<string, ObjectField>;
 	validateExpressionURL: string;
 	values: Partial<ObjectAction>;
 }
@@ -50,7 +50,6 @@ interface ActionContainerProps {
 export function ActionContainer({
 	aiHubAgentDefinitions,
 	companyAdmin,
-	currentObjectDefinitionFields,
 	disableGroovyAction,
 	errors,
 	hasUserNotificationHandler,
@@ -60,11 +59,12 @@ export function ActionContainer({
 	objectDefinitionExternalReferenceCode,
 	objectDefinitionId,
 	objectDefinitionsRelationshipsURL,
-	objectFieldsMap,
-	setCurrentObjectDefinitionFields,
+	setTargetObjectFields,
 	setValues,
 	setWarningAlerts,
 	systemObject,
+	targetObjectFields,
+	targetObjectFieldsMap,
 	validateExpressionURL,
 	values,
 }: ActionContainerProps) {
@@ -170,7 +170,7 @@ export function ActionContainer({
 				}
 			});
 
-			setCurrentObjectDefinitionFields(validFields);
+			setTargetObjectFields(validFields);
 
 			const normalizedParameters = {...values.parameters};
 
@@ -217,7 +217,7 @@ export function ActionContainer({
 				systemObject,
 				values,
 				isValidField,
-				setCurrentObjectDefinitionFields,
+				setTargetObjectFields,
 				setValues
 			);
 		}
@@ -295,9 +295,7 @@ export function ActionContainer({
 					objectDefinitionsRelationshipsURL
 				}
 				setAddObjectEntryDefinitions={setAddObjectEntryDefinitions}
-				setCurrentObjectDefinitionFields={
-					setCurrentObjectDefinitionFields
-				}
+				setTargetObjectFields={setTargetObjectFields}
 				setValues={setValues}
 				systemObject={systemObject}
 				updateObjectDefinitionParameters={
@@ -322,9 +320,6 @@ export function ActionContainer({
 								creationLanguageId={
 									creationLanguageId as Liferay.Language.Locale
 								}
-								currentObjectDefinitionFields={
-									currentObjectDefinitionFields
-								}
 								description={Liferay.Language.get(
 									'map-each-input-to-an-entry-field-with-an-expression'
 								)}
@@ -336,8 +331,9 @@ export function ActionContainer({
 								fieldLabel={Liferay.Language.get('agent-input')}
 								hideFieldManagement
 								hideInputMethod
-								objectFieldsMap={objectFieldsMap}
 								setValues={setValues}
+								targetObjectFields={targetObjectFields}
+								targetObjectFieldsMap={targetObjectFieldsMap}
 								title={Liferay.Language.get('agent-inputs')}
 								validateExpressionURL={validateExpressionURL}
 								values={values}
@@ -353,9 +349,6 @@ export function ActionContainer({
 						creationLanguageId={
 							creationLanguageId as Liferay.Language.Locale
 						}
-						currentObjectDefinitionFields={
-							currentObjectDefinitionFields
-						}
 						disableRequiredChecked={
 							values.objectActionExecutorKey ===
 							'update-object-entry'
@@ -365,8 +358,9 @@ export function ActionContainer({
 								[key: string]: string;
 							}
 						}
-						objectFieldsMap={objectFieldsMap}
 						setValues={setValues}
+						targetObjectFields={targetObjectFields}
+						targetObjectFieldsMap={targetObjectFieldsMap}
 						title={
 							values.objectActionExecutorKey ===
 							'update-object-entry'

@@ -24,16 +24,16 @@ import './PredefinedValuesTable.scss';
 interface PredefinedValueTableProps {
 	allRequired?: boolean;
 	creationLanguageId: Liferay.Language.Locale;
-	currentObjectDefinitionFields: ObjectField[];
 	description?: string;
 	disableRequiredChecked?: boolean;
 	errors: {[key: string]: string};
 	fieldLabel?: string;
 	hideFieldManagement?: boolean;
 	hideInputMethod?: boolean;
-	objectFieldsMap: Map<string, ObjectField>;
 	predefinedValues?: PredefinedValue[];
 	setValues: (params: Partial<ObjectAction>) => void;
+	targetObjectFields: ObjectField[];
+	targetObjectFieldsMap: Map<string, ObjectField>;
 	title?: string;
 	validateExpressionURL: string;
 	values: Partial<ObjectAction>;
@@ -49,15 +49,15 @@ interface PredefinedValueTableItem {
 export default function PredefinedValuesTable({
 	allRequired,
 	creationLanguageId,
-	currentObjectDefinitionFields,
 	description,
 	disableRequiredChecked,
 	errors,
 	fieldLabel = Liferay.Language.get('field'),
 	hideFieldManagement,
 	hideInputMethod,
-	objectFieldsMap,
 	setValues,
+	targetObjectFields,
+	targetObjectFieldsMap,
 	title,
 	validateExpressionURL,
 	values,
@@ -144,7 +144,7 @@ export default function PredefinedValuesTable({
 							})}
 
 							{(allRequired ||
-								objectFieldsMap.get(name)?.required ===
+								targetObjectFieldsMap.get(name)?.required ===
 									true) && (
 								<span className="lfr-object-web__predefined-values-table-reference-mark">
 									<ClayIcon symbol="asterisk" />
@@ -219,8 +219,9 @@ export default function PredefinedValuesTable({
 												},
 												required:
 													allRequired ||
-													objectFieldsMap.get(name)
-														?.required,
+													targetObjectFieldsMap.get(
+														name
+													)?.required,
 												source: value,
 												validateExpressionURL,
 											}
@@ -247,9 +248,9 @@ export default function PredefinedValuesTable({
 		allRequired,
 		creationLanguageId,
 		errors,
-		objectFieldsMap,
 		predefinedValues,
 		setValues,
+		targetObjectFieldsMap,
 		validateExpressionURL,
 		values.parameters,
 		values.system,
@@ -267,10 +268,10 @@ export default function PredefinedValuesTable({
 
 			predefinedValues?.forEach(({name}) => {
 				if (
-					objectFieldsMap.has(name) ||
-					objectFieldsMap.get(name)?.required
+					targetObjectFieldsMap.has(name) ||
+					targetObjectFieldsMap.get(name)?.required
 				) {
-					const objectField = objectFieldsMap.get(name);
+					const objectField = targetObjectFieldsMap.get(name);
 					objectFields.push(objectField as ObjectField);
 				}
 			});
@@ -285,7 +286,7 @@ export default function PredefinedValuesTable({
 		}) => {
 			const {name} = itemData;
 
-			if (objectFieldsMap.get(name)?.required) {
+			if (targetObjectFieldsMap.get(name)?.required) {
 				openToast({
 					message: Liferay.Language.get(
 						'required-fields-cannot-be-deleted'
@@ -320,15 +321,12 @@ export default function PredefinedValuesTable({
 					}),
 				getName: ({name}: ObjectField) => name,
 				header: Liferay.Language.get('add-fields'),
-				items: currentObjectDefinitionFields
-					.filter(
-						(currentObjectDefinitionField) =>
-							!currentObjectDefinitionField.localized
-					)
-					.map((currentObjectDefinitionField) => ({
-						...currentObjectDefinitionField,
+				items: targetObjectFields
+					.filter((targetObjectField) => !targetObjectField.localized)
+					.map((targetObjectField) => ({
+						...targetObjectField,
 						disableCheckbox:
-							currentObjectDefinitionField.required &&
+							targetObjectField.required &&
 							!disableRequiredChecked,
 					})),
 				onSave: (items: ObjectField[]) => {
@@ -383,11 +381,11 @@ export default function PredefinedValuesTable({
 		};
 	}, [
 		creationLanguageId,
-		currentObjectDefinitionFields,
 		disableRequiredChecked,
-		objectFieldsMap,
 		predefinedValues,
 		setValues,
+		targetObjectFields,
+		targetObjectFieldsMap,
 		values.parameters,
 	]);
 

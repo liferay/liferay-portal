@@ -85,7 +85,7 @@ export async function fetchObjectDefinitionFields(
 		{businessType, name, objectFieldSettings, system}: ObjectField,
 		isObjectActionSystem?: boolean
 	) => boolean,
-	setCurrentObjectDefinitionFields: (values: ObjectField[]) => void,
+	setTargetObjectFields: (values: ObjectField[]) => void,
 	setValues: (values: Partial<ObjectAction>) => void
 ) {
 	let definitionId = objectDefinitionId;
@@ -113,7 +113,7 @@ export async function fetchObjectDefinitionFields(
 		});
 	}
 
-	setCurrentObjectDefinitionFields(validFields);
+	setTargetObjectFields(validFields);
 
 	const {predefinedValues = []} = values.parameters as ObjectActionParameters;
 
