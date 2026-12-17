@@ -219,6 +219,28 @@ public class SortParserImplTest {
 	}
 
 	@Test
+	public void testParseBlankField() {
+		List<SortField> sortFields = _sortParserImpl.parse(
+			"fieldExternal1, ,fieldExternal2");
+
+		SortField sortField1 = sortFields.get(0);
+
+		Assert.assertEquals(
+			"fieldInternal1",
+			sortField1.getSortableFieldName(LocaleUtil.getDefault()));
+
+		SortField sortField2 = sortFields.get(1);
+
+		Assert.assertEquals(
+			"fieldInternal2",
+			sortField2.getSortableFieldName(LocaleUtil.getDefault()));
+
+		Assert.assertEquals(
+			"Two sort fields should be obtained: " + sortFields, 2,
+			sortFields.size());
+	}
+
+	@Test
 	public void testParseEmpty() {
 		List<SortField> sortFields = _sortParserImpl.parse("");
 
