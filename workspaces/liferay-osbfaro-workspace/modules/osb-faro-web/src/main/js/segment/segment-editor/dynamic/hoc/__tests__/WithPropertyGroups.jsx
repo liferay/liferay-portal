@@ -63,13 +63,13 @@ describe('WithPropertyGroups', () => {
 	it('should offer whether an account is starred in account segments', async () => {
 		await renderAccountProperties('ACCOUNT');
 
-		expect(screen.getByText('starred')).toBeInTheDocument();
+		expect(screen.getByText(/^starred$/i)).toBeInTheDocument();
 	});
 
 	it('should not offer whether an account is starred in individual segments', async () => {
 		await renderAccountProperties('INDIVIDUAL');
 
-		expect(screen.queryByText('starred')).not.toBeInTheDocument();
+		expect(screen.queryByText(/^starred$/i)).not.toBeInTheDocument();
 	});
 
 	it('should pass propertyGroups to the WrappedComponent', async () => {

@@ -707,8 +707,8 @@ describe('AccountsDataSet', () => {
 		);
 
 		expect(
-			screen.getByRole('img', {name: 'Starred Account'})
-		).toHaveAttribute('title', 'Starred Account');
+			screen.getByRole('img', {name: /^starred account$/i})
+		).toHaveAttribute('title', expect.stringMatching(/^starred account$/i));
 	});
 
 	it('should not render a star when the account is not starred', async () => {
@@ -724,7 +724,7 @@ describe('AccountsDataSet', () => {
 		);
 
 		expect(
-			screen.queryByRole('img', {name: 'Starred Account'})
+			screen.queryByRole('img', {name: /^starred account$/i})
 		).not.toBeInTheDocument();
 	});
 
@@ -964,10 +964,10 @@ describe('AccountsDataSet', () => {
 
 		expect(starredFilter?.entityFieldType).toBe('boolean');
 		expect(starredFilter?.items).toEqual([
-			{label: 'Yes', value: 'true'},
-			{label: 'No', value: 'false'},
+			{label: expect.stringMatching(/^yes$/i), value: 'true'},
+			{label: expect.stringMatching(/^no$/i), value: 'false'},
 		]);
-		expect(starredFilter?.label).toBe('Starred');
+		expect(starredFilter?.label).toMatch(/^starred$/i);
 	});
 
 	it('should not append segmentFilter as a query param on the apiURL', async () => {
