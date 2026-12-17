@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.model.PasswordTracker;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.Authenticator;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
 import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -29,6 +30,8 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.security.fips.test.util.FIPSTestUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -233,8 +236,12 @@ public class FIPSOSGiCommandsTest {
 	}
 
 	private String _check() {
-		return ReflectionTestUtil.invoke(
-			_fipsOSGiCommands, "check", new Class<?>[0]);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				FIPSModeValidator.class.getName(), LoggerTestUtil.OFF)) {
+
+			return ReflectionTestUtil.invoke(
+				_fipsOSGiCommands, "check", new Class<?>[0]);
+		}
 	}
 
 	private String _hashPlaintextPasswords() {
