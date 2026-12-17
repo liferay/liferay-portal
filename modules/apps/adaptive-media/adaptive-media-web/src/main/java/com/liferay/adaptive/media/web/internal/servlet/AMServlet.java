@@ -131,7 +131,10 @@ public class AMServlet extends HttpServlet {
 			String fileName = adaptiveMedia.getValue(
 				AMAttribute.getFileNameAMAttribute());
 
-			if (download) {
+			if (download ||
+				ServletResponseUtil.isBrowserExecutableContentType(
+					contentType, fileName)) {
+
 				ServletResponseUtil.sendFile(
 					httpServletRequest, httpServletResponse, fileName,
 					adaptiveMedia.getInputStream(), contentLength, contentType,
