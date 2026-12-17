@@ -42,15 +42,14 @@ public class AccountDisplayTest {
 			lifecycleStages,
 			ReflectionTestUtil.getFieldValue(
 				accountDisplay, "_lifecycleStages"));
-	}
 
-	@Test
-	public void testAccountDisplayWithStarred() {
-		Account account = new Account();
+		// Starred
+
+		account = new Account();
 
 		account.setStarred(true);
 
-		AccountDisplay accountDisplay = new AccountDisplay(account);
+		accountDisplay = new AccountDisplay(account);
 
 		Assert.assertEquals(
 			Boolean.TRUE,
