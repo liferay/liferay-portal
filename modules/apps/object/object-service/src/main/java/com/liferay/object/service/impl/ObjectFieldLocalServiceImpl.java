@@ -1949,7 +1949,7 @@ public class ObjectFieldLocalServiceImpl
 
 			_validateLabelLocale(labelMap, objectFieldDefaultLocale);
 
-			if (Validator.isNull(labelMap.get(locale))) {
+			if ((labelMap != null) && Validator.isNull(labelMap.get(locale))) {
 				labelMap.put(locale, labelMap.get(objectFieldDefaultLocale));
 			}
 		}
@@ -2037,6 +2037,8 @@ public class ObjectFieldLocalServiceImpl
 		if (Validator.isNull(name)) {
 			_handleException(
 				new ObjectFieldNameException.MustNotBeNull(), "name", name);
+
+			return;
 		}
 
 		char[] nameCharArray = name.toCharArray();
