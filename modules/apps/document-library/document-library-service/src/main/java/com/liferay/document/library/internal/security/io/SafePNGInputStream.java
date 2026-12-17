@@ -64,17 +64,7 @@ public class SafePNGInputStream extends InputStream {
 				return _readPreservedChunk(chunkLength);
 			}
 
-			long bytesToSkip = chunkLength + _CRC_SIZE;
-
-			while (bytesToSkip > 0) {
-				long skipped = _bufferedInputStream.skip(bytesToSkip);
-
-				if (skipped <= 0) {
-					break;
-				}
-
-				bytesToSkip -= skipped;
-			}
+			_skip(chunkLength + _CRC_SIZE);
 		}
 	}
 
@@ -142,6 +132,24 @@ public class SafePNGInputStream extends InputStream {
 			_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE + chunkLength + _CRC_SIZE - 1;
 
 		return _bufferedInputStream.read();
+	}
+
+	private void _skip(long length) throws IOException {
+		while (length > 0) {
+			long skipped = _bufferedInputStream.skip(length);
+
+			if (skipped > 0) {
+				length -= skipped;
+
+				continue;
+			}
+
+			if (_bufferedInputStream.read() == -1) {
+				return;
+			}
+
+			length--;
+		}
 	}
 
 	private static final int _CHUNK_ID_SIZE = 4;
