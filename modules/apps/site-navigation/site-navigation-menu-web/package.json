@@ -5,9 +5,6 @@
 	},
 	"main": "js/index.js",
 	"name": "site-navigation-menu-web",
-	"optionalDependencies": {
-		"fsevents": "^1.2.7"
-	},
 	"scripts": {
 		"build": "node-scripts build",
 		"checkFormat": "node-scripts format --check",

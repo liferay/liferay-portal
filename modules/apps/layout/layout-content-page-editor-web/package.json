@@ -58,9 +58,6 @@
 	},
 	"main": "js/index.js",
 	"name": "@liferay/layout-content-page-editor-web",
-	"optionalDependencies": {
-		"fsevents": "^1.2.7"
-	},
 	"scripts": {
 		"build": "node-scripts build",
 		"checkFormat": "node-scripts format --check",
