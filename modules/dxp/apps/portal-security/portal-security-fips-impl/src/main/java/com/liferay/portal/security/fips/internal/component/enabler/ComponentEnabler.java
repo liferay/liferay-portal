@@ -10,8 +10,8 @@ import com.liferay.portal.security.fips.internal.configuration.persistence.liste
 import com.liferay.portal.security.fips.internal.crypto.officer.model.listener.PasswordPolicyModelListener;
 import com.liferay.portal.security.fips.internal.crypto.officer.model.listener.RoleModelListener;
 import com.liferay.portal.security.fips.internal.events.LoginPostAction;
-import com.liferay.portal.security.fips.internal.instance.lifecycle.FIPSMigrationPortalInstanceLifecycleListener;
 import com.liferay.portal.security.fips.internal.instance.lifecycle.FIPSPortalInstanceLifecycleListener;
+import com.liferay.portal.security.fips.internal.instance.lifecycle.SignInTokenPortalInstanceLifecycleListener;
 import com.liferay.portal.security.fips.internal.security.auth.CryptoOfficerAuthFailure;
 import com.liferay.portal.security.fips.internal.servlet.filter.FIPSSessionFilter;
 
@@ -34,8 +34,6 @@ public class ComponentEnabler {
 		componentContext.enableComponent(
 			CryptoOfficerAuthFailure.class.getName());
 		componentContext.enableComponent(
-			FIPSMigrationPortalInstanceLifecycleListener.class.getName());
-		componentContext.enableComponent(
 			FIPSPortalInstanceLifecycleListener.class.getName());
 		componentContext.enableComponent(
 			FIPSSessionConfigurationModelListener.class.getName());
@@ -44,6 +42,8 @@ public class ComponentEnabler {
 		componentContext.enableComponent(
 			PasswordPolicyModelListener.class.getName());
 		componentContext.enableComponent(RoleModelListener.class.getName());
+		componentContext.enableComponent(
+			SignInTokenPortalInstanceLifecycleListener.class.getName());
 	}
 
 }

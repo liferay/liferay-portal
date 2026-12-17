@@ -44,7 +44,7 @@ import org.osgi.util.tracker.ServiceTracker;
 public class FIPSTestUtil {
 
 	public static PortalInstanceLifecycleListener
-			createFIPSMigrationPortalInstanceLifecycleListener()
+			createSignInTokenPortalInstanceLifecycleListener()
 		throws Exception {
 
 		Bundle bundle = BundleUtil.getBundle(
@@ -52,7 +52,7 @@ public class FIPSTestUtil {
 			"com.liferay.portal.security.fips.impl");
 
 		Class<?> clazz = bundle.loadClass(
-			_CLASS_NAME_FIPS_MIGRATION_PORTAL_INSTANCE_LIFECYCLE_LISTENER);
+			_CLASS_NAME_SIGN_IN_TOKEN_PORTAL_INSTANCE_LIFECYCLE_LISTENER);
 
 		Constructor<?> constructor = clazz.getConstructor();
 
@@ -207,7 +207,7 @@ public class FIPSTestUtil {
 				if (componentDescriptionDTO.defaultEnabled ||
 					Objects.equals(
 						componentDescriptionDTO.name,
-						_CLASS_NAME_FIPS_MIGRATION_PORTAL_INSTANCE_LIFECYCLE_LISTENER)) {
+						_CLASS_NAME_SIGN_IN_TOKEN_PORTAL_INSTANCE_LIFECYCLE_LISTENER)) {
 
 					continue;
 				}
@@ -234,8 +234,8 @@ public class FIPSTestUtil {
 	};
 
 	private static final String
-		_CLASS_NAME_FIPS_MIGRATION_PORTAL_INSTANCE_LIFECYCLE_LISTENER =
+		_CLASS_NAME_SIGN_IN_TOKEN_PORTAL_INSTANCE_LIFECYCLE_LISTENER =
 			"com.liferay.portal.security.fips.internal.instance.lifecycle." +
-				"FIPSMigrationPortalInstanceLifecycleListener";
+				"SignInTokenPortalInstanceLifecycleListener";
 
 }

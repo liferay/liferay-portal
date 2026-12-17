@@ -45,7 +45,7 @@ import org.junit.runner.RunWith;
  * @author Manuele Castro
  */
 @RunWith(Arquillian.class)
-public class FIPSMigrationPortalInstanceLifecycleListenerTest {
+public class SignInTokenPortalInstanceLifecycleListenerTest {
 
 	@ClassRule
 	@Rule
@@ -151,7 +151,7 @@ public class FIPSMigrationPortalInstanceLifecycleListenerTest {
 
 	private void _portalInstanceRegistered() throws Exception {
 		PortalInstanceLifecycleListener portalInstanceLifecycleListener =
-			FIPSTestUtil.createFIPSMigrationPortalInstanceLifecycleListener();
+			FIPSTestUtil.createSignInTokenPortalInstanceLifecycleListener();
 
 		ReflectionTestUtil.setFieldValue(
 			portalInstanceLifecycleListener, "_passwordTrackerLocalService",

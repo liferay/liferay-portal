@@ -35,7 +35,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Manuele Castro
  */
 @Component(enabled = false, service = PortalInstanceLifecycleListener.class)
-public class FIPSMigrationPortalInstanceLifecycleListener
+public class SignInTokenPortalInstanceLifecycleListener
 	extends BasePortalInstanceLifecycleListener
 	implements EveryNodeEveryStartup {
 
