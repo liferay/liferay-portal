@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -220,18 +221,30 @@ public class JobFactory {
 
 		PortalGitWorkingDirectory portalGitWorkingDirectory = null;
 
+		String baseGitRepositoryName = topLevelBuild.getBaseGitRepositoryName();
+
 		if (JenkinsResultsParserUtil.isCINode()) {
+			String portalGitRepositoryName = "liferay-portal";
+
+			if ((topLevelBuild instanceof PullRequestPortalTopLevelBuild ||
+				 topLevelBuild instanceof SourceFormatBuild) &&
+				Objects.equals(baseGitRepositoryName, "liferay-portal-ee") &&
+				Objects.equals(portalUpstreamBranchName, "master")) {
+
+				portalGitRepositoryName = "liferay-portal-ee";
+			}
+
 			portalGitWorkingDirectory =
 				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-					portalUpstreamBranchName);
+					portalUpstreamBranchName, portalGitRepositoryName);
 		}
 
 		return _newJob(
 			topLevelBuild.getBuildProfile(), topLevelBuild.getJobName(), null,
 			portalGitWorkingDirectory, portalHotfixRelease,
 			portalUpstreamBranchName, topLevelBuild.getProjectNames(),
-			topLevelBuild.getBaseGitRepositoryName(),
-			topLevelBuild.getTestSuiteName(), topLevelBuild.getBranchName());
+			baseGitRepositoryName, topLevelBuild.getTestSuiteName(),
+			topLevelBuild.getBranchName());
 	}
 
 	public static Job newJob(BuildData buildData) {

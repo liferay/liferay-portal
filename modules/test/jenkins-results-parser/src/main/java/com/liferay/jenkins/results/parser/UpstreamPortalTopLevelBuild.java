@@ -22,6 +22,30 @@ public class UpstreamPortalTopLevelBuild
 	}
 
 	@Override
+	public String getBaseGitRepositoryName() {
+		String branchName = getBranchName();
+
+		if (branchName.equals("master")) {
+			try {
+				String portalRepositoryName =
+					JenkinsResultsParserUtil.getBuildProperty(
+						"portal.repository", branchName);
+
+				if (!JenkinsResultsParserUtil.isNullOrEmpty(
+						portalRepositoryName)) {
+
+					return portalRepositoryName;
+				}
+			}
+			catch (IOException ioException) {
+				System.out.println(ioException.getMessage());
+			}
+		}
+
+		return super.getBaseGitRepositoryName();
+	}
+
+	@Override
 	public String getBranchName() {
 		String portalUpstreamBranchName = getParameterValue(
 			"PORTAL_UPSTREAM_BRANCH_NAME");

@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -168,7 +169,11 @@ public class RelevantRule implements Comparable<RelevantRule> {
 
 		JobProperty.Type jobPropertyType = JobProperty.Type.DEFAULT_TEST_DIR;
 
-		if (!_filePath.endsWith("liferay-portal/test.properties")) {
+		if (!_filePath.endsWith("liferay-portal/test.properties") &&
+			!(Objects.equals(
+				_gitWorkingDirectory.getUpstreamBranchName(), "master") &&
+			  _filePath.endsWith("liferay-portal-ee/test.properties"))) {
+
 			jobPropertyType = JobProperty.Type.MODULE_TEST_DIR;
 		}
 

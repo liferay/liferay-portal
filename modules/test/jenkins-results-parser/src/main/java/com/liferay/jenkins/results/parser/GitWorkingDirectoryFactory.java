@@ -162,8 +162,15 @@ public class GitWorkingDirectoryFactory {
 	public static PortalGitWorkingDirectory newPortalGitWorkingDirectory(
 		String upstreamBranchName) {
 
+		return newPortalGitWorkingDirectory(
+			upstreamBranchName, "liferay-portal");
+	}
+
+	public static PortalGitWorkingDirectory newPortalGitWorkingDirectory(
+		String upstreamBranchName, String gitRepositoryName) {
+
 		return (PortalGitWorkingDirectory)newGitWorkingDirectory(
-			upstreamBranchName, (File)null, "liferay-portal");
+			upstreamBranchName, (File)null, gitRepositoryName);
 	}
 
 	public static SubrepositoryGitWorkingDirectory

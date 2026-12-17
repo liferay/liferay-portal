@@ -57,6 +57,26 @@ public class PullRequestPortalTopLevelBuild
 	}
 
 	@Override
+	public String getBaseGitRepositoryName() {
+		String jobName = getJobName();
+		String pullRequestURL = getParameterValue("PULL_REQUEST_URL");
+
+		if (jobName.startsWith("test-portal-acceptance-pullrequest") &&
+			(pullRequestURL != null)) {
+
+			if (pullRequestURL.contains("/liferay-portal-ee/pull/")) {
+				return "liferay-portal-ee";
+			}
+
+			if (pullRequestURL.contains("/liferay-portal/pull/")) {
+				return "liferay-portal";
+			}
+		}
+
+		return super.getBaseGitRepositoryName();
+	}
+
+	@Override
 	public String getBranchName() {
 		String branchName = getParameterValue("GITHUB_UPSTREAM_BRANCH_NAME");
 
@@ -97,7 +117,7 @@ public class PullRequestPortalTopLevelBuild
 
 		String pullRequestURL = getParameterValue("PULL_REQUEST_URL");
 
-		if (pullRequestURL == null) {
+		if (JenkinsResultsParserUtil.isNullOrEmpty(pullRequestURL)) {
 			StringBuilder sb = new StringBuilder();
 
 			sb.append("https://github.com/");

@@ -111,15 +111,28 @@ public class RelevantRuleValidation {
 			JSONObject jsonObject)
 		throws IOException {
 
-		Properties properties = JenkinsResultsParserUtil.getBuildProperties();
+		PortalGitWorkingDirectory portalGitWorkingDirectory = null;
 
-		File portalDir = new File(
-			properties.getProperty("portal.dir[" + upstreamBranchName + "]"));
+		if (Objects.equals(repositoryName, "liferay-portal-ee") &&
+			Objects.equals(upstreamBranchName, "master")) {
 
-		PortalGitWorkingDirectory portalGitWorkingDirectory =
-			(PortalGitWorkingDirectory)
-				GitWorkingDirectoryFactory.newGitWorkingDirectory(
-					upstreamBranchName, portalDir, repositoryName);
+			portalGitWorkingDirectory =
+				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+					upstreamBranchName, repositoryName);
+		}
+		else {
+			Properties properties =
+				JenkinsResultsParserUtil.getBuildProperties();
+
+			portalGitWorkingDirectory =
+				(PortalGitWorkingDirectory)
+					GitWorkingDirectoryFactory.newGitWorkingDirectory(
+						upstreamBranchName,
+						new File(
+							properties.getProperty(
+								"portal.dir[" + upstreamBranchName + "]")),
+						repositoryName);
+		}
 
 		PortalAcceptancePullRequestJob portalAcceptancePullRequestJob =
 			(PortalAcceptancePullRequestJob)JobFactory.newJob(
@@ -131,7 +144,10 @@ public class RelevantRuleValidation {
 		RelevantRuleEngine relevantRuleEngine = RelevantRuleEngine.getInstance(
 			portalAcceptancePullRequestJob);
 
-		for (Path testPropertiesPath : _findTestPropertiesPaths(portalDir)) {
+		for (Path testPropertiesPath :
+				_findTestPropertiesPaths(
+					portalGitWorkingDirectory.getWorkingDirectory())) {
+
 			Properties testProperties = JenkinsResultsParserUtil.getProperties(
 				testPropertiesPath.toFile());
 
