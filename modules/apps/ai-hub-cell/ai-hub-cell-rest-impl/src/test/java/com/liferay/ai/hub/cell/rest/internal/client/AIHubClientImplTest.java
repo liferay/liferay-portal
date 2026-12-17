@@ -315,9 +315,6 @@ public class AIHubClientImplTest {
 				RandomTestUtil.randomString(), RandomTestUtil.randomString());
 			int timeout = RandomTestUtil.randomInt();
 
-			NoSuchUserException noSuchUserException1 =
-				new NoSuchUserException();
-
 			aiHubAgentDefinitionServiceAccountUtilMockedStatic.when(
 				() ->
 					AIHubAgentDefinitionServiceAccountUtil.
@@ -325,19 +322,14 @@ public class AIHubClientImplTest {
 							aiHubAgentDefinitionExternalReferenceCode,
 							_COMPANY_ID, _userLocalService)
 			).thenThrow(
-				noSuchUserException1
+				new NoSuchUserException()
 			);
 
-			try {
-				_aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
+			AssertUtils.assertFailure(
+				NoSuchUserException.class, null,
+				() -> _aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
 					aiHubAgentDefinitionExternalReferenceCode, _COMPANY_ID,
-					contextJSONObject, timeout);
-
-				Assert.fail();
-			}
-			catch (NoSuchUserException noSuchUserException2) {
-				Assert.assertSame(noSuchUserException1, noSuchUserException2);
-			}
+					contextJSONObject, timeout));
 
 			OAuth2Application oAuth2Application = Mockito.mock(
 				OAuth2Application.class);
