@@ -38,7 +38,7 @@ public class KBObjectsViewCountComparator<T> extends OrderByComparator<T> {
 		double viewCount2 = getViewCount(t2);
 
 		String title1 = getName(t1);
-		String title2 = getName(t1);
+		String title2 = getName(t2);
 
 		if ((t1 instanceof KBFolder) && (t2 instanceof KBFolder)) {
 			value = title1.compareToIgnoreCase(title2);
