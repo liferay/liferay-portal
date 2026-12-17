@@ -224,16 +224,12 @@ public class PortalWorkspace extends BaseWorkspace {
 
 	protected PortalWorkspace(JSONObject jsonObject) {
 		super(jsonObject);
-
-		_setBasePortalWorkspaceGitRepository();
 	}
 
 	protected PortalWorkspace(
 		String primaryRepositoryName, String upstreamBranchName) {
 
 		super(primaryRepositoryName, upstreamBranchName);
-
-		_setBasePortalWorkspaceGitRepository();
 	}
 
 	protected PortalWorkspace(
@@ -241,8 +237,6 @@ public class PortalWorkspace extends BaseWorkspace {
 		String jobName) {
 
 		super(primaryRepositoryName, upstreamBranchName, jobName);
-
-		_setBasePortalWorkspaceGitRepository();
 	}
 
 	protected void copyLiferayOSBAsahRepositoryToModule() {
@@ -629,30 +623,6 @@ public class PortalWorkspace extends BaseWorkspace {
 			workspaceGitRepository.getUpstreamBranchName(), "_",
 			workspaceGitRepository.getBaseBranchSHAShort(), "_",
 			workspaceGitRepository.getSenderBranchSHAShort());
-	}
-
-	private void _setBasePortalWorkspaceGitRepository() {
-		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository =
-			getBasePortalWorkspaceGitRepository();
-		PortalWorkspaceGitRepository privatePortalWorkspaceGitRepository =
-			getPrivatePortalWorkspaceGitRepository();
-
-		if ((basePortalWorkspaceGitRepository == null) ||
-			(privatePortalWorkspaceGitRepository == null)) {
-
-			return;
-		}
-
-		privatePortalWorkspaceGitRepository.setBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository);
-
-		WorkspaceGitRepository primaryWorkspaceGitRepository =
-			getPrimaryWorkspaceGitRepository();
-
-		privatePortalWorkspaceGitRepository.setPrimaryPortalBranchPrivate(
-			Objects.equals(
-				primaryWorkspaceGitRepository.getDirectoryName(),
-				privatePortalWorkspaceGitRepository.getDirectoryName()));
 	}
 
 	private boolean _updateWorkspaceGitRepository(

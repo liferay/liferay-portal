@@ -69,10 +69,13 @@ public class UpstreamPortalTopLevelBuildTest
 
 		String branchName = RandomTestUtil.randomString() + "-private";
 
-		_testGetWorkspaceWithPortalBase(branchName, false, "build");
-		_testGetWorkspaceWithPortalBase(branchName, true, null);
-		_testGetWorkspaceWithPortalBase(branchName, true, "build");
-		_testGetWorkspaceWithPortalBase(branchName, true, "controller");
+		_testGetWorkspaceWithPortalBase(branchName, null, "build");
+		_testGetWorkspaceWithPortalBase(
+			branchName, "liferay-portal-master-private", "build");
+		_testGetWorkspaceWithPortalBase(branchName, "liferay-portal", null);
+		_testGetWorkspaceWithPortalBase(branchName, "liferay-portal", "build");
+		_testGetWorkspaceWithPortalBase(
+			branchName, "liferay-portal", "controller");
 	}
 
 	private UpstreamPortalTopLevelBuild _getUpstreamPortalTopLevelBuild(
@@ -129,7 +132,7 @@ public class UpstreamPortalTopLevelBuildTest
 	}
 
 	private void _testGetWorkspaceWithPortalBase(
-		String branchName, boolean hasBasePortalWorkspaceGitRepository,
+		String branchName, String basePortalDirectoryName,
 		String parameterSource) {
 
 		Map<String, Workspace> workspaces = ReflectionTestUtil.getFieldValue(
@@ -144,6 +147,12 @@ public class UpstreamPortalTopLevelBuildTest
 			Mockito.mock(PortalWorkspaceGitRepository.class);
 
 		Mockito.doReturn(
+			"liferay-portal-master-private"
+		).when(
+			portalWorkspaceGitRepository
+		).getDirectoryName();
+
+		Mockito.doReturn(
 			portalWorkspaceGitRepository
 		).when(
 			portalWorkspace
@@ -151,15 +160,21 @@ public class UpstreamPortalTopLevelBuildTest
 
 		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository = null;
 
-		if (hasBasePortalWorkspaceGitRepository) {
+		if (basePortalDirectoryName != null) {
 			basePortalWorkspaceGitRepository = Mockito.mock(
 				PortalWorkspaceGitRepository.class);
+
+			Mockito.doReturn(
+				basePortalDirectoryName
+			).when(
+				basePortalWorkspaceGitRepository
+			).getDirectoryName();
 		}
 
 		Mockito.doReturn(
 			basePortalWorkspaceGitRepository
 		).when(
-			portalWorkspaceGitRepository
+			portalWorkspace
 		).getBasePortalWorkspaceGitRepository();
 
 		UpstreamPortalTopLevelBuild upstreamPortalTopLevelBuild =
@@ -228,7 +243,7 @@ public class UpstreamPortalTopLevelBuildTest
 			Mockito.any()
 		);
 
-		if (!hasBasePortalWorkspaceGitRepository) {
+		if (!Objects.equals(basePortalDirectoryName, "liferay-portal")) {
 			Mockito.verify(
 				upstreamPortalTopLevelBuild, Mockito.never()
 			).getParameterValue(
@@ -245,7 +260,8 @@ public class UpstreamPortalTopLevelBuildTest
 		}
 
 		if (parameterBuild == null) {
-			Mockito.verifyNoInteractions(basePortalWorkspaceGitRepository);
+			Mockito.verifyNoMoreInteractions(
+				Mockito.ignoreStubs(basePortalWorkspaceGitRepository));
 
 			return;
 		}

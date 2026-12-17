@@ -320,69 +320,6 @@ public class PortalWorkspaceTest
 	}
 
 	@Test
-	public void testSetBasePortalWorkspaceGitRepository() {
-		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository =
-			_mockPortalWorkspaceGitRepository("liferay-portal", "master");
-		PortalWorkspaceGitRepository privatePortalWorkspaceGitRepository =
-			_mockPortalWorkspaceGitRepository(
-				"liferay-portal-master-private", "master-private");
-
-		_testSetBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository,
-			privatePortalWorkspaceGitRepository,
-			privatePortalWorkspaceGitRepository);
-
-		Mockito.verify(
-			privatePortalWorkspaceGitRepository
-		).setBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository
-		);
-
-		Mockito.verify(
-			privatePortalWorkspaceGitRepository
-		).setPrimaryPortalBranchPrivate(
-			true
-		);
-
-		privatePortalWorkspaceGitRepository = _mockPortalWorkspaceGitRepository(
-			"liferay-portal-master-private", "master-private");
-
-		_testSetBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository, basePortalWorkspaceGitRepository,
-			privatePortalWorkspaceGitRepository);
-
-		Mockito.verify(
-			privatePortalWorkspaceGitRepository
-		).setBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository
-		);
-
-		Mockito.verify(
-			privatePortalWorkspaceGitRepository
-		).setPrimaryPortalBranchPrivate(
-			false
-		);
-
-		privatePortalWorkspaceGitRepository = Mockito.mock(
-			PortalWorkspaceGitRepository.class);
-
-		_testSetBasePortalWorkspaceGitRepository(
-			null, privatePortalWorkspaceGitRepository,
-			privatePortalWorkspaceGitRepository);
-
-		Mockito.verifyNoMoreInteractions(privatePortalWorkspaceGitRepository);
-
-		basePortalWorkspaceGitRepository = Mockito.mock(
-			PortalWorkspaceGitRepository.class);
-
-		_testSetBasePortalWorkspaceGitRepository(
-			basePortalWorkspaceGitRepository, basePortalWorkspaceGitRepository,
-			null);
-
-		Mockito.verifyNoMoreInteractions(basePortalWorkspaceGitRepository);
-	}
-
-	@Test
 	public void testSetBuildProfile() {
 		PortalWorkspace portalWorkspace = Mockito.mock(PortalWorkspace.class);
 
@@ -750,36 +687,6 @@ public class PortalWorkspaceTest
 		testSame(
 			portalWorkspaceGitRepository,
 			portalWorkspace.getPortalWorkspaceGitRepository());
-	}
-
-	private void _testSetBasePortalWorkspaceGitRepository(
-		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository,
-		WorkspaceGitRepository primaryWorkspaceGitRepository,
-		PortalWorkspaceGitRepository privatePortalWorkspaceGitRepository) {
-
-		PortalWorkspace portalWorkspace = Mockito.mock(PortalWorkspace.class);
-
-		Mockito.doReturn(
-			basePortalWorkspaceGitRepository
-		).when(
-			portalWorkspace
-		).getBasePortalWorkspaceGitRepository();
-
-		Mockito.doReturn(
-			primaryWorkspaceGitRepository
-		).when(
-			portalWorkspace
-		).getPrimaryWorkspaceGitRepository();
-
-		Mockito.doReturn(
-			privatePortalWorkspaceGitRepository
-		).when(
-			portalWorkspace
-		).getPrivatePortalWorkspaceGitRepository();
-
-		ReflectionTestUtil.invoke(
-			portalWorkspace, "_setBasePortalWorkspaceGitRepository",
-			new Class<?>[0]);
 	}
 
 }

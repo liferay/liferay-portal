@@ -95,10 +95,6 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 		return _appServerProperties;
 	}
 
-	public PortalWorkspaceGitRepository getBasePortalWorkspaceGitRepository() {
-		return _basePortalWorkspaceGitRepository;
-	}
-
 	public String getLiferayFacesAlloyURL() {
 		return _getLiferayFacesURL(
 			"liferay-faces-alloy", "liferay.faces.alloy.branch");
@@ -140,18 +136,6 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 	public String getPortalPrivateRepositoryDirName() {
 		return JenkinsResultsParserUtil.getGitDirectoryName(
 			"liferay-portal-ee", "master-private");
-	}
-
-	public void setBasePortalWorkspaceGitRepository(
-		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository) {
-
-		_basePortalWorkspaceGitRepository = basePortalWorkspaceGitRepository;
-	}
-
-	public void setPrimaryPortalBranchPrivate(
-		boolean primaryPortalBranchPrivate) {
-
-		_primaryPortalBranchPrivate = primaryPortalBranchPrivate;
 	}
 
 	public void setUpPortalProfile() {
@@ -734,8 +718,6 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 	}
 
 	private Properties _appServerProperties;
-	private PortalWorkspaceGitRepository _basePortalWorkspaceGitRepository;
-	private boolean _primaryPortalBranchPrivate;
 	private boolean _setUpBinariesCache;
 	private boolean _setUpYarn;
 	private boolean _setUpYarnCache;
