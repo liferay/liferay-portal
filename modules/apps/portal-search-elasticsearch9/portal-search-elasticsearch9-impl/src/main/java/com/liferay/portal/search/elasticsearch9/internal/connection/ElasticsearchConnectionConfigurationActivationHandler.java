@@ -87,10 +87,10 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 
 		ProxyConfig.Builder proxyConfigBuilder = ProxyConfig.builder(http);
 
-		return proxyConfigBuilder.networkAddresses(
-			elasticsearchConnectionConfiguration.networkHostAddresses()
-		).host(
+		return proxyConfigBuilder.host(
 			elasticsearchConnectionConfiguration.proxyHost()
+		).networkAddresses(
+			elasticsearchConnectionConfiguration.networkHostAddresses()
 		).password(
 			_secretResolver.resolve(
 				CompanyConstants.SYSTEM,
