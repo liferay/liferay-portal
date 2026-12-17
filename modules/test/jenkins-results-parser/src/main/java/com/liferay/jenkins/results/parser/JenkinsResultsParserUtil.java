@@ -4261,6 +4261,17 @@ public class JenkinsResultsParserUtil {
 		return SystemUtils.IS_OS_MAC_OSX;
 	}
 
+	public static boolean isPortalPrivateEnabled(String upstreamBranchName) {
+		try {
+			return !Objects.equals(
+				getBuildProperty("portal.private.enabled", upstreamBranchName),
+				"false");
+		}
+		catch (IOException ioException) {
+			return true;
+		}
+	}
+
 	public static boolean isPoshiFile(File file) {
 		Matcher poshiFileNamePatternMatcher = _poshiFileNamePattern.matcher(
 			file.getName());
