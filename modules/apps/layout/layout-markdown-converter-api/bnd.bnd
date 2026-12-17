@@ -1,4 +1,0 @@
-Bundle-Name: Liferay Layout Markdown Converter API
-Bundle-SymbolicName: com.liferay.layout.markdown.converter.api
-Bundle-Version: 1.0.0
-Export-Package: com.liferay.layout.markdown.converter
