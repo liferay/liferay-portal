@@ -26,7 +26,9 @@ const mockCountResponses = countResponses => {
 			return {data: 10, loading: false};
 		}
 
-		return countResponses[dataSourceFn(variables)];
+		return (
+			countResponses[dataSourceFn(variables)] ?? {data: [], loading: false}
+		);
 	});
 };
 

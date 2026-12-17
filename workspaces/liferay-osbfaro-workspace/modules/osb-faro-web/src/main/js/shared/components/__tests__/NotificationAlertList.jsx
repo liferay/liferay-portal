@@ -15,9 +15,9 @@ jest.mock('shared/hooks/useTimeZone', () => ({
 }));
 
 const defaultProps = {
-	data: range(1).map(i => data.mockNotification(i)),
 	groupId: '23',
 	loading: false,
+	notifications: range(1).map(i => data.mockNotification(i)),
 	refetch: () => {}
 };
 

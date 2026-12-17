@@ -14,13 +14,13 @@ import {setUriQueryValues} from 'shared/util/url';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface INotificationAlertListProps {
-	data: {
+	groupId: string;
+	loading?: boolean;
+	notifications: {
 		id: string;
 		modifiedTime: string;
 		subtype: NotificationSubtypes;
 	}[];
-	groupId: string;
-	loading?: boolean;
 	refetch?: () => void;
 	stripe?: boolean;
 	subtypes?: NotificationSubtypes[];
@@ -96,7 +96,11 @@ const notificationStrategies = new Map<string, Function>([
 ]);
 
 export const useNotificationsAPI = (groupId: string) => {
-	const response = useRequest({
+	const {
+		data: notifications,
+		loading,
+		refetch,
+	} = useRequest({
 		dataSourceFn: ({groupId, type}) =>
 			API.notifications.fetchNotifications({groupId, type}),
 		variables: {
@@ -105,20 +109,20 @@ export const useNotificationsAPI = (groupId: string) => {
 		},
 	});
 
-	return response;
+	return {loading, notifications, refetch};
 };
 
 const NotificationAlertList: React.FC<INotificationAlertListProps> = ({
-	data = [],
 	groupId,
 	loading,
+	notifications = [],
 	refetch,
 	stripe = false,
 	subtypes = [NotificationSubtypes.TimeZoneChanged],
 }) => {
 	const {eventDefinitionsURL} = usePageConfig();
 
-	if (loading || !data?.length) return null;
+	if (loading || !notifications?.length) return null;
 
 	const removeNotification = (notificationId: string) => {
 		API.notifications
@@ -164,7 +168,7 @@ const NotificationAlertList: React.FC<INotificationAlertListProps> = ({
 
 	return (
 		<EmbeddedAlertList
-			alerts={data.filter(filterSubtypes).map(transformData)}
+			alerts={notifications.filter(filterSubtypes).map(transformData)}
 			className="notification-alert-list-root"
 		/>
 	);

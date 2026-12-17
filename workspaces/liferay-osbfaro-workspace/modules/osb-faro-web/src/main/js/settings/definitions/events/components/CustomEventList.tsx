@@ -136,7 +136,11 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({groupId}) => {
 		},
 	});
 
-	const notificationResponse = useNotificationsAPI(groupId);
+	const {
+		loading: isLoadingNotifications,
+		notifications,
+		refetch: refetchNotifications,
+	} = useNotificationsAPI(groupId);
 
 	const {currentUser, eventDefinitionsURL} = config;
 
@@ -242,8 +246,10 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({groupId}) => {
 			<>
 				<div className="mx-4">
 					<NotificationAlertList
-						{...notificationResponse}
 						groupId={groupId}
+						loading={isLoadingNotifications}
+						notifications={notifications}
+						refetch={refetchNotifications}
 						subtypes={[NotificationSubtypes.BlockedEventsLimit]}
 					/>
 				</div>
@@ -467,7 +473,7 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({groupId}) => {
 
 								removeAlert(LIMIT_REACHED_ALERT_ID);
 
-								notificationResponse.refetch();
+								refetchNotifications();
 							})
 							.catch(() =>
 								addAlert({

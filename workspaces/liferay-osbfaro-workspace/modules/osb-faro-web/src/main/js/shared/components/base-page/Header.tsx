@@ -337,7 +337,11 @@ const Header: React.FC<IHeaderProps> & {
 	Section: typeof Section;
 	TitleSection: typeof TitleSection;
 } = ({breadcrumbs, children, fluid, groupId}) => {
-	const notificationResponse = useNotificationsAPI(groupId);
+	const {
+		loading: isLoadingNotifications,
+		notifications,
+		refetch: refetchNotifications,
+	} = useNotificationsAPI(groupId);
 
 	if (fluid) {
 		return (
@@ -356,8 +360,10 @@ const Header: React.FC<IHeaderProps> & {
 				</div>
 
 				<NotificationAlertList
-					{...notificationResponse}
 					groupId={groupId}
+					loading={isLoadingNotifications}
+					notifications={notifications}
+					refetch={refetchNotifications}
 					stripe
 				/>
 			</header>
@@ -377,8 +383,10 @@ const Header: React.FC<IHeaderProps> & {
 			</div>
 
 			<NotificationAlertList
-				{...notificationResponse}
 				groupId={groupId}
+				loading={isLoadingNotifications}
+				notifications={notifications}
+				refetch={refetchNotifications}
 				stripe
 			/>
 		</header>
