@@ -87,9 +87,9 @@ public class MainServletTest {
 			httpServletRequest = _hideRemoteUserOfAnotherCompany(
 				companyId, remoteUser);
 
+			Assert.assertNull(PortalUtil.getUser(httpServletRequest));
 			Assert.assertNull(httpServletRequest.getRemoteUser());
 			Assert.assertNull(httpServletRequest.getUserPrincipal());
-			Assert.assertNull(PortalUtil.getUser(httpServletRequest));
 		}
 		finally {
 			UserLocalServiceUtil.setService(userLocalService);
