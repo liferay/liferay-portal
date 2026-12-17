@@ -9,6 +9,9 @@
 
 <%
 EditStyleBookEntryDisplayContext editStyleBookEntryDisplayContext = (EditStyleBookEntryDisplayContext)request.getAttribute(EditStyleBookEntryDisplayContext.class.getName());
+
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_APPLICATIONS_MENU, Boolean.TRUE);
+request.setAttribute(ProductNavigationControlMenuWebKeys.HIDE_NAVIGATION_SIDEBAR, Boolean.TRUE);
 %>
 
 <div>

@@ -27,6 +27,7 @@ page import="com.liferay.portal.kernel.servlet.SessionMessages" %><%@
 page import="com.liferay.portal.kernel.util.HashMapBuilder" %><%@
 page import="com.liferay.portal.kernel.util.ListUtil" %><%@
 page import="com.liferay.portal.kernel.util.PortalUtil" %><%@
+page import="com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuWebKeys" %><%@
 page import="com.liferay.style.book.constants.StyleBookPortletKeys" %><%@
 page import="com.liferay.style.book.exception.DuplicateStyleBookEntryKeyException" %><%@
 page import="com.liferay.style.book.exception.StyleBookEntryFileException" %><%@
