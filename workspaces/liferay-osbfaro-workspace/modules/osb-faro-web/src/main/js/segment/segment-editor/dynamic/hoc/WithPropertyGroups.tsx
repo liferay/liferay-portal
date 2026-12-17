@@ -106,7 +106,8 @@ const mapResultToProps = (
 
 	const accountProperties = accountMappings.items
 		.filter(
-			({context}) => isAccountSegment || context === FieldContexts.Account
+			({context}: {context: string}) =>
+				isAccountSegment || context === FieldContexts.Account
 		)
 		.map(convertFieldMappingToAccountProperty);
 
