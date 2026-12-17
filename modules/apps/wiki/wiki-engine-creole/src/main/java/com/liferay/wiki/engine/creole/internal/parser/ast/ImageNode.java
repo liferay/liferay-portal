@@ -12,15 +12,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class ImageNode extends URLNode {
 
-	public ImageNode() {
-	}
-
-	public ImageNode(CollectionNode altCollectionNode, String uri) {
-		super(uri);
-
-		_altCollectionNode = altCollectionNode;
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

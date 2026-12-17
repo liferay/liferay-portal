@@ -12,13 +12,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class LineNode extends BaseParentableNode {
 
-	public LineNode() {
-	}
-
-	public LineNode(CollectionNode collectionNode) {
-		super(collectionNode);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);
