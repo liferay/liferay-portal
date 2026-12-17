@@ -63,18 +63,6 @@ public class SafePNGInputStream extends InputStream {
 			return _readPreservedChunk(chunkLength);
 		}
 
-		if (pngChunkType == PNGChunkType.ITXT) {
-			byte[] data = new byte[3];
-
-			int count = _bufferedInputStream.read(data);
-
-			if ((count != 3) || (data[2] == 0)) {
-				return _readPreservedChunk(chunkLength);
-			}
-
-			chunkLength -= 3;
-		}
-
 		long bytesToSkip = chunkLength + _CRC_SIZE;
 
 		while (bytesToSkip > 0) {
