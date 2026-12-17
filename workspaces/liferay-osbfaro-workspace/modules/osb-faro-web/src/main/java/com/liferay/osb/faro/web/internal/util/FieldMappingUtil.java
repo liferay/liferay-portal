@@ -38,42 +38,45 @@ public class FieldMappingUtil {
 		Results<CatalogField> results = contactsEngineClient.getCatalogFields(
 			faroProject, "FILTER", null, "account", 1, 200, "displayName:asc");
 
-		List<FieldMapping> fieldMappings = new ArrayList<>();
+		Set<String> calculatedFieldTypes = Set.of(
+			FieldMappingConstants.TYPE_DATE, FieldMappingConstants.TYPE_NUMBER,
+			FieldMappingConstants.TYPE_TEXT);
 
-		for (CatalogField catalogField : results.getItems()) {
-			String dataCategory = catalogField.getDataCategory();
-			String name = catalogField.getName();
+		return TransformUtil.transform(
+			results.getItems(),
+			catalogField -> {
+				String dataCategory = catalogField.getDataCategory();
+				String name = catalogField.getName();
 
-			if (!Objects.equals(
-					catalogField.getParentField(), "calculatedFields") ||
-				!_calculatedFieldTypes.contains(dataCategory) ||
-				!name.contains(StringPool.SLASH)) {
+				if (!Objects.equals(
+						catalogField.getParentField(), "calculatedFields") ||
+					!calculatedFieldTypes.contains(dataCategory) ||
+					!name.contains(StringPool.SLASH)) {
 
-				continue;
-			}
+					return null;
+				}
 
-			FieldMapping fieldMapping = new FieldMapping();
+				FieldMapping fieldMapping = new FieldMapping();
 
-			fieldMapping.setContext(
-				StringUtil.extractFirst(name, CharPool.SLASH));
+				fieldMapping.setContext(
+					StringUtil.extractFirst(name, CharPool.SLASH));
 
-			String displayName = catalogField.getDisplayName();
+				String displayName = catalogField.getDisplayName();
 
-			if (displayName == null) {
-				displayName = name;
-			}
+				if (displayName == null) {
+					displayName = name;
+				}
 
-			fieldMapping.setDisplayName(displayName);
+				fieldMapping.setDisplayName(displayName);
 
-			fieldMapping.setDisplayType("input-field");
-			fieldMapping.setFieldName(name);
-			fieldMapping.setFieldType(dataCategory);
-			fieldMapping.setOwnerType(FieldMappingConstants.OWNER_TYPE_ACCOUNT);
+				fieldMapping.setDisplayType("input-field");
+				fieldMapping.setFieldName(name);
+				fieldMapping.setFieldType(dataCategory);
+				fieldMapping.setOwnerType(
+					FieldMappingConstants.OWNER_TYPE_ACCOUNT);
 
-			fieldMappings.add(fieldMapping);
-		}
-
-		return fieldMappings;
+				return fieldMapping;
+			});
 	}
 
 	public static String getDisplayName(FieldMapping fieldMapping) {
@@ -137,9 +140,5 @@ public class FieldMappingUtil {
 
 		return newFieldMappingMaps;
 	}
-
-	private static final Set<String> _calculatedFieldTypes = Set.of(
-		FieldMappingConstants.TYPE_DATE, FieldMappingConstants.TYPE_NUMBER,
-		FieldMappingConstants.TYPE_TEXT);
 
 }

@@ -28,14 +28,14 @@ public class FieldMappingUtilTest {
 		List<CatalogField> catalogFields = List.of(
 			_createCatalogField("Text", null, "accountName", null),
 			_createCatalogField(
-				"Number", "G2 Intent Score", "g2/intentScore",
+				"Number", "Example Intent Score", "example/intentScore",
 				"calculatedFields"),
 			_createCatalogField(
-				"Date", null, "g2/lastSeenDate", "calculatedFields"),
+				"Date", null, "example/lastSeenDate", "calculatedFields"),
 			_createCatalogField(
 				"Number", null, "intentScore", "calculatedFields"),
 			_createCatalogField(
-				"Boolean", null, "salesforce/isActive", "calculatedFields"));
+				"Boolean", null, "example/isActive", "calculatedFields"));
 
 		Mockito.when(
 			_contactsEngineClient.getCatalogFields(
@@ -53,19 +53,19 @@ public class FieldMappingUtilTest {
 
 		FieldMapping fieldMapping = fieldMappings.get(0);
 
-		Assert.assertEquals("g2", fieldMapping.getContext());
-		Assert.assertEquals("G2 Intent Score", fieldMapping.getDisplayName());
+		Assert.assertEquals("example", fieldMapping.getContext());
+		Assert.assertEquals("Example Intent Score", fieldMapping.getDisplayName());
 		Assert.assertEquals("input-field", fieldMapping.getDisplayType());
-		Assert.assertEquals("g2/intentScore", fieldMapping.getFieldName());
+		Assert.assertEquals("example/intentScore", fieldMapping.getFieldName());
 		Assert.assertEquals("Number", fieldMapping.getFieldType());
 		Assert.assertEquals("account", fieldMapping.getOwnerType());
 
 		fieldMapping = fieldMappings.get(1);
 
-		Assert.assertEquals("g2", fieldMapping.getContext());
-		Assert.assertEquals("g2/lastSeenDate", fieldMapping.getDisplayName());
+		Assert.assertEquals("example", fieldMapping.getContext());
+		Assert.assertEquals("example/lastSeenDate", fieldMapping.getDisplayName());
 		Assert.assertEquals("input-field", fieldMapping.getDisplayType());
-		Assert.assertEquals("g2/lastSeenDate", fieldMapping.getFieldName());
+		Assert.assertEquals("example/lastSeenDate", fieldMapping.getFieldName());
 		Assert.assertEquals("Date", fieldMapping.getFieldType());
 		Assert.assertEquals("account", fieldMapping.getOwnerType());
 	}

@@ -29,17 +29,17 @@ public class IndividualSegmentDisplayTest {
 
 		individualSegment.setAuthor(new Author());
 
-		IndividualSegmentDisplay individualSegmentDisplay =
-			new IndividualSegmentDisplay(individualSegment);
-
 		FieldMapping fieldMapping = new FieldMapping();
 
-		fieldMapping.setContext("g2");
-		fieldMapping.setDisplayName("G2 Intent Score");
+		fieldMapping.setContext("example");
+		fieldMapping.setDisplayName("Example Intent Score");
 		fieldMapping.setDisplayType("input-field");
-		fieldMapping.setFieldName("g2/intentScore");
+		fieldMapping.setFieldName("example/intentScore");
 		fieldMapping.setFieldType("Number");
 		fieldMapping.setOwnerType("account");
+
+		IndividualSegmentDisplay individualSegmentDisplay =
+			new IndividualSegmentDisplay(individualSegment);
 
 		individualSegmentDisplay.addCalculatedFieldMappings(
 			List.of(fieldMapping));
@@ -56,20 +56,20 @@ public class IndividualSegmentDisplayTest {
 		Map<String, Map<String, FieldMappingDisplay>>
 			accountFieldMappingDisplays = fieldMappingDisplays.get("account");
 
-		Map<String, FieldMappingDisplay> g2FieldMappingDisplays =
-			accountFieldMappingDisplays.get("g2");
+		Map<String, FieldMappingDisplay> exampleFieldMappingDisplays =
+			accountFieldMappingDisplays.get("example");
 
-		FieldMappingDisplay fieldMappingDisplay = g2FieldMappingDisplays.get(
+		FieldMappingDisplay fieldMappingDisplay = exampleFieldMappingDisplays.get(
 			"intentScore");
 
 		Assert.assertEquals(
-			"g2",
+			"example",
 			ReflectionTestUtil.getFieldValue(fieldMappingDisplay, "_context"));
 		Assert.assertEquals(
-			"G2 Intent Score",
+			"Example Intent Score",
 			ReflectionTestUtil.getFieldValue(
 				fieldMappingDisplay, "_displayName"));
-		Assert.assertEquals("g2/intentScore", fieldMappingDisplay.getId());
+		Assert.assertEquals("example/intentScore", fieldMappingDisplay.getId());
 		Assert.assertEquals(
 			"Number",
 			ReflectionTestUtil.getFieldValue(fieldMappingDisplay, "_rawType"));
