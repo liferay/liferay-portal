@@ -170,7 +170,8 @@ public class ListTypeDefinitionLocalServiceImpl
 			listTypeDefinitionPersistence.findByPrimaryKey(
 				listTypeDefinitionId);
 
-		return deleteListTypeDefinition(listTypeDefinition);
+		return listTypeDefinitionLocalService.deleteListTypeDefinition(
+			listTypeDefinition);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
