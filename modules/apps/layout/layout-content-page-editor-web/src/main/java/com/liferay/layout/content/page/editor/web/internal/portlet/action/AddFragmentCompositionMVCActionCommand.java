@@ -169,7 +169,8 @@ public class AddFragmentCompositionMVCActionCommand
 					themeDisplay.getScopeGroup(), FragmentPortletKeys.FRAGMENT,
 					0, 0, PortletRequest.RENDER_PHASE)
 			).setParameter(
-				"fragmentCollectionId", fragmentCollectionId
+				"fragmentCollectionId",
+				fragmentCollection.getFragmentCollectionId()
 			).buildString()
 		).put(
 			"valid", true
