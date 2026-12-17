@@ -161,111 +161,9 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 			return;
 		}
 
-		Element replaceableElement = elements.get(0);
+		_replaceImageElement(configJSONObject, elements.get(0), value);
 
-		long fileEntryId = 0;
-
-		if (JSONUtil.isJSONObject(value)) {
-			try {
-				JSONObject jsonObject = _jsonFactory.createJSONObject(value);
-
-				fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
-					0, jsonObject);
-				value = jsonObject.getString("url");
-			}
-			catch (JSONException jsonException) {
-				_log.error(
-					"Unable to parse JSON value " + value, jsonException);
-
-				value = StringPool.BLANK;
-			}
-		}
-		else {
-			fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
-				0, configJSONObject);
-		}
-
-		value = value.trim();
-
-		if (fileEntryId > 0) {
-			String imagePreviewURL = _getImagePreviewURL(fileEntryId);
-
-			if (Validator.isNotNull(imagePreviewURL)) {
-				value = imagePreviewURL;
-			}
-
-			replaceableElement.attr(
-				"data-fileentryid", String.valueOf(fileEntryId));
-
-			if ((configJSONObject != null) &&
-				configJSONObject.has("imageConfiguration")) {
-
-				_setImageConfiguration(
-					replaceableElement,
-					configJSONObject.getJSONObject("imageConfiguration"));
-			}
-		}
-
-		Matcher matcher = _pattern.matcher(replaceableElement.attr("src"));
-
-		if (Validator.isNotNull(value) && !matcher.matches()) {
-			replaceableElement.attr("src", HtmlUtil.unescape(value));
-		}
-
-		if (configJSONObject == null) {
-			return;
-		}
-
-		String alt = configJSONObject.getString("alt");
-
-		if (Validator.isNotNull(alt) && JSONUtil.isJSONObject(alt)) {
-			JSONObject altJSONObject = configJSONObject.getJSONObject("alt");
-
-			String languageId = LocaleUtil.toLanguageId(
-				LocaleThreadLocal.getThemeDisplayLocale());
-
-			if (!altJSONObject.has(languageId)) {
-				languageId = LocaleUtil.toLanguageId(
-					LocaleThreadLocal.getSiteDefaultLocale());
-			}
-
-			alt = altJSONObject.getString(languageId);
-		}
-
-		if (Validator.isNotNull(alt)) {
-			replaceableElement.attr(
-				"alt", StringUtil.trim(HtmlUtil.unescape(alt)));
-		}
-
-		if (configJSONObject.getBoolean("lazyLoading")) {
-			replaceableElement.attr("loading", "lazy");
-		}
-
-		String imageLink = configJSONObject.getString("imageLink");
-
-		if (Validator.isNull(imageLink)) {
-			return;
-		}
-
-		String imageTarget = configJSONObject.getString("imageTarget");
-
-		if (StringUtil.equalsIgnoreCase(imageTarget, "_parent") ||
-			StringUtil.equalsIgnoreCase(imageTarget, "_top")) {
-
-			imageTarget = "_self";
-		}
-
-		Element linkElement = new Element("a");
-
-		linkElement.attr("href", imageLink);
-
-		if (Validator.isNotNull(imageTarget)) {
-			linkElement.attr("target", imageTarget);
-		}
-
-		linkElement.html(element.html());
-
-		element.html(linkElement.outerHtml());
+		_setImageLink(configJSONObject, element);
 	}
 
 	@Override
@@ -273,18 +171,6 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 			Element element, String value, JSONObject configJSONObject,
 			FragmentEntryProcessorContext fragmentEntryProcessorContext)
 		throws PortalException {
-
-		replace(element, value, configJSONObject);
-
-		if (configJSONObject == null) {
-			return;
-		}
-
-		String altFieldId = configJSONObject.getString("altFieldId");
-
-		if (Validator.isNull(altFieldId)) {
-			return;
-		}
 
 		List<Element> elements = element.getElementsByTag("img");
 
@@ -294,38 +180,14 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 
 		Element replaceableElement = elements.get(0);
 
-		long fileEntryId = GetterUtil.getLong(
-			replaceableElement.attr("data-fileentryid"));
+		long fileEntryId = _replaceImageElement(
+			configJSONObject, replaceableElement, value);
 
-		if (fileEntryId <= 0) {
-			return;
-		}
+		_setAltFieldValue(
+			configJSONObject, fileEntryId, fragmentEntryProcessorContext,
+			replaceableElement);
 
-		InfoItemReference infoItemReference =
-			_fragmentEntryProcessorHelper.getImageFieldsInfoItemReference(
-				fileEntryId);
-
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-			(ClassPKInfoItemIdentifier)
-				infoItemReference.getInfoItemIdentifier();
-
-		Object altFieldValue = _fragmentEntryProcessorHelper.getFieldValue(
-			JSONUtil.put(
-				"classNameId",
-				_portal.getClassNameId(infoItemReference.getClassName())
-			).put(
-				"classPK", classPKInfoItemIdentifier.getClassPK()
-			).put(
-				"fieldId", altFieldId
-			),
-			new HashMap<>(), fragmentEntryProcessorContext);
-
-		if (altFieldValue != null) {
-			replaceableElement.attr(
-				"alt",
-				StringUtil.trim(
-					HtmlUtil.unescape(GetterUtil.getString(altFieldValue))));
-		}
+		_setImageLink(configJSONObject, element);
 	}
 
 	@Override
@@ -384,6 +246,133 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		return StringPool.BLANK;
 	}
 
+	private long _replaceImageElement(
+		JSONObject configJSONObject, Element replaceableElement, String value) {
+
+		long fileEntryId = 0;
+
+		if (JSONUtil.isJSONObject(value)) {
+			try {
+				JSONObject jsonObject = _jsonFactory.createJSONObject(value);
+
+				fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
+					0, jsonObject);
+				value = jsonObject.getString("url");
+			}
+			catch (JSONException jsonException) {
+				_log.error(
+					"Unable to parse JSON value " + value, jsonException);
+
+				value = StringPool.BLANK;
+			}
+		}
+		else {
+			fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
+				0, configJSONObject);
+		}
+
+		value = value.trim();
+
+		if (fileEntryId > 0) {
+			String imagePreviewURL = _getImagePreviewURL(fileEntryId);
+
+			if (Validator.isNotNull(imagePreviewURL)) {
+				value = imagePreviewURL;
+			}
+
+			replaceableElement.attr(
+				"data-fileentryid", String.valueOf(fileEntryId));
+
+			if ((configJSONObject != null) &&
+				configJSONObject.has("imageConfiguration")) {
+
+				_setImageConfiguration(
+					replaceableElement,
+					configJSONObject.getJSONObject("imageConfiguration"));
+			}
+		}
+
+		Matcher matcher = _pattern.matcher(replaceableElement.attr("src"));
+
+		if (Validator.isNotNull(value) && !matcher.matches()) {
+			replaceableElement.attr("src", HtmlUtil.unescape(value));
+		}
+
+		if (configJSONObject == null) {
+			return fileEntryId;
+		}
+
+		String alt = configJSONObject.getString("alt");
+
+		if (Validator.isNotNull(alt) && JSONUtil.isJSONObject(alt)) {
+			JSONObject altJSONObject = configJSONObject.getJSONObject("alt");
+
+			String languageId = LocaleUtil.toLanguageId(
+				LocaleThreadLocal.getThemeDisplayLocale());
+
+			if (!altJSONObject.has(languageId)) {
+				languageId = LocaleUtil.toLanguageId(
+					LocaleThreadLocal.getSiteDefaultLocale());
+			}
+
+			alt = altJSONObject.getString(languageId);
+		}
+
+		if (Validator.isNotNull(alt)) {
+			replaceableElement.attr(
+				"alt", StringUtil.trim(HtmlUtil.unescape(alt)));
+		}
+
+		if (configJSONObject.getBoolean("lazyLoading")) {
+			replaceableElement.attr("loading", "lazy");
+		}
+
+		return fileEntryId;
+	}
+
+	private void _setAltFieldValue(
+			JSONObject configJSONObject, long fileEntryId,
+			FragmentEntryProcessorContext fragmentEntryProcessorContext,
+			Element replaceableElement)
+		throws PortalException {
+
+		if ((configJSONObject == null) || (fileEntryId <= 0)) {
+			return;
+		}
+
+		String altFieldId = configJSONObject.getString("altFieldId");
+
+		if (Validator.isNull(altFieldId)) {
+			return;
+		}
+
+		InfoItemReference infoItemReference =
+			_fragmentEntryProcessorHelper.getImageFieldsInfoItemReference(
+				fileEntryId);
+
+		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
+			(ClassPKInfoItemIdentifier)
+				infoItemReference.getInfoItemIdentifier();
+
+		Object altFieldValue = _fragmentEntryProcessorHelper.getFieldValue(
+			JSONUtil.put(
+				"classNameId",
+				_portal.getClassNameId(infoItemReference.getClassName())
+			).put(
+				"classPK", classPKInfoItemIdentifier.getClassPK()
+			).put(
+				"fieldId", altFieldId
+			),
+			new HashMap<>(), fragmentEntryProcessorContext);
+
+		if (altFieldValue != null) {
+			replaceableElement.attr(
+				"alt",
+				StringUtil.trim(
+					HtmlUtil.unescape(GetterUtil.getString(altFieldValue))));
+		}
+	}
+
 	private void _setImageConfiguration(
 		Element element, JSONObject imageConfigurationJSONObject) {
 
@@ -401,6 +390,38 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 				"data-" + viewportSize.getViewportSizeId() + "-configuration",
 				imageConfiguration);
 		}
+	}
+
+	private void _setImageLink(JSONObject configJSONObject, Element element) {
+		if (configJSONObject == null) {
+			return;
+		}
+
+		String imageLink = configJSONObject.getString("imageLink");
+
+		if (Validator.isNull(imageLink)) {
+			return;
+		}
+
+		String imageTarget = configJSONObject.getString("imageTarget");
+
+		if (StringUtil.equalsIgnoreCase(imageTarget, "_parent") ||
+			StringUtil.equalsIgnoreCase(imageTarget, "_top")) {
+
+			imageTarget = "_self";
+		}
+
+		Element linkElement = new Element("a");
+
+		linkElement.attr("href", imageLink);
+
+		if (Validator.isNotNull(imageTarget)) {
+			linkElement.attr("target", imageTarget);
+		}
+
+		linkElement.html(element.html());
+
+		element.html(linkElement.outerHtml());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
