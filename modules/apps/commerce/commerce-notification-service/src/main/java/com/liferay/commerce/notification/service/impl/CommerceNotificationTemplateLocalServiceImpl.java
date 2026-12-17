@@ -15,6 +15,7 @@ import com.liferay.commerce.notification.service.base.CommerceNotificationTempla
 import com.liferay.commerce.notification.type.CommerceNotificationType;
 import com.liferay.commerce.notification.type.CommerceNotificationTypeRegistry;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -48,18 +49,20 @@ public class CommerceNotificationTemplateLocalServiceImpl
 
 	@Override
 	public CommerceNotificationTemplate addCommerceNotificationTemplate(
-			long userId, long groupId, String name, String description,
-			String from, Map<Locale, String> fromNameMap, String to, String cc,
-			String bcc, String type, boolean enabled,
-			Map<Locale, String> subjectMap, Map<Locale, String> bodyMap,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long userId, long groupId,
+			String name, String description, String from,
+			Map<Locale, String> fromNameMap, String to, String cc, String bcc,
+			String type, boolean enabled, Map<Locale, String> subjectMap,
+			Map<Locale, String> bodyMap, ServiceContext serviceContext)
 		throws PortalException {
 
 		// Commerce notification template
 
 		User user = _userLocalService.getUser(userId);
 
-		_validate(name, from, type);
+		if (!_emptyModelManager.isEmptyModel()) {
+			_validate(name, from, type);
+		}
 
 		long commerceNotificationTemplateId = counterLocalService.increment();
 
@@ -67,6 +70,8 @@ public class CommerceNotificationTemplateLocalServiceImpl
 			commerceNotificationTemplatePersistence.create(
 				commerceNotificationTemplateId);
 
+		commerceNotificationTemplate.setExternalReferenceCode(
+			externalReferenceCode);
 		commerceNotificationTemplate.setGroupId(groupId);
 		commerceNotificationTemplate.setCompanyId(user.getCompanyId());
 		commerceNotificationTemplate.setUserId(user.getUserId());
@@ -82,8 +87,16 @@ public class CommerceNotificationTemplateLocalServiceImpl
 		commerceNotificationTemplate.setEnabled(enabled);
 		commerceNotificationTemplate.setSubjectMap(subjectMap);
 		commerceNotificationTemplate.setBodyMap(bodyMap);
-		commerceNotificationTemplate.setStatus(
-			WorkflowConstants.STATUS_APPROVED);
+
+		if (_emptyModelManager.isEmptyModel()) {
+			commerceNotificationTemplate.setStatus(
+				WorkflowConstants.STATUS_EMPTY);
+		}
+		else {
+			commerceNotificationTemplate.setStatus(
+				WorkflowConstants.STATUS_APPROVED);
+		}
+
 		commerceNotificationTemplate.setExpandoBridgeAttributes(serviceContext);
 
 		commerceNotificationTemplate =
@@ -177,6 +190,33 @@ public class CommerceNotificationTemplateLocalServiceImpl
 	}
 
 	@Override
+	public CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId, long companyId,
+				long userId)
+		throws PortalException {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(companyId);
+		serviceContext.setScopeGroupId(groupId);
+		serviceContext.setUserId(userId);
+
+		return _emptyModelManager.getOrAddEmptyModel(
+			CommerceNotificationTemplate.class, companyId,
+			() ->
+				commerceNotificationTemplateLocalService.
+					addCommerceNotificationTemplate(
+						externalReferenceCode, userId, groupId,
+						externalReferenceCode, null, null, null, null, null,
+						null, null, false, null, null, serviceContext),
+			externalReferenceCode,
+			this::fetchCommerceNotificationTemplateByExternalReferenceCode,
+			this::getCommerceNotificationTemplateByExternalReferenceCode,
+			CommerceNotificationTemplate.class.getName());
+	}
+
+	@Override
 	public CommerceNotificationTemplate updateCommerceNotificationTemplate(
 			long commerceNotificationTemplateId, String name,
 			String description, String from, Map<Locale, String> fromNameMap,
@@ -202,6 +242,13 @@ public class CommerceNotificationTemplateLocalServiceImpl
 		commerceNotificationTemplate.setEnabled(enabled);
 		commerceNotificationTemplate.setSubjectMap(subjectMap);
 		commerceNotificationTemplate.setBodyMap(bodyMap);
+		commerceNotificationTemplate.setStatus(
+			_emptyModelManager.solveEmptyModel(
+				commerceNotificationTemplate.getExternalReferenceCode(),
+				commerceNotificationTemplate.getModelClassName(),
+				commerceNotificationTemplate.getCompanyId(), 0,
+				commerceNotificationTemplate.getStatus(),
+				() -> WorkflowConstants.STATUS_APPROVED));
 		commerceNotificationTemplate.setExpandoBridgeAttributes(serviceContext);
 
 		return commerceNotificationTemplatePersistence.update(
@@ -237,6 +284,9 @@ public class CommerceNotificationTemplateLocalServiceImpl
 
 	@Reference
 	private CommerceNotificationTypeRegistry _commerceNotificationTypeRegistry;
+
+	@Reference
+	private EmptyModelManager _emptyModelManager;
 
 	@Reference
 	private ExpandoRowLocalService _expandoRowLocalService;

@@ -12,6 +12,7 @@ import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -53,8 +54,9 @@ public class CommerceNotificationTemplateServiceImpl
 
 		return commerceNotificationTemplateLocalService.
 			addCommerceNotificationTemplate(
-				getUserId(), groupId, name, description, from, fromNameMap, to,
-				cc, bcc, type, enabled, subjectMap, bodyMap, serviceContext);
+				null, getUserId(), groupId, name, description, from,
+				fromNameMap, to, cc, bcc, type, enabled, subjectMap, bodyMap,
+				serviceContext);
 	}
 
 	/**
@@ -87,6 +89,25 @@ public class CommerceNotificationTemplateServiceImpl
 
 		commerceNotificationTemplateLocalService.
 			deleteCommerceNotificationTemplate(commerceNotificationTemplateId);
+	}
+
+	@Override
+	public CommerceNotificationTemplate
+			fetchCommerceNotificationTemplateByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws PortalException {
+
+		CommerceNotificationTemplate commerceNotificationTemplate =
+			commerceNotificationTemplatePersistence.fetchByERC_C(
+				externalReferenceCode, companyId);
+
+		if (commerceNotificationTemplate != null) {
+			_commerceNotificationTemplateResourcePermission.check(
+				getPermissionChecker(), commerceNotificationTemplate,
+				ActionKeys.VIEW);
+		}
+
+		return commerceNotificationTemplate;
 	}
 
 	@Override
@@ -137,6 +158,34 @@ public class CommerceNotificationTemplateServiceImpl
 
 		return commerceNotificationTemplatePersistence.filterCountByG_E(
 			groupId, enabled);
+	}
+
+	@Override
+	public CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		CommerceNotificationTemplate commerceNotificationTemplate =
+			commerceNotificationTemplateService.
+				fetchCommerceNotificationTemplateByExternalReferenceCode(
+					externalReferenceCode, permissionChecker.getCompanyId());
+
+		if (commerceNotificationTemplate != null) {
+			return commerceNotificationTemplate;
+		}
+
+		_portletResourcePermission.check(
+			permissionChecker, groupId,
+			CommerceNotificationActionKeys.ADD_COMMERCE_NOTIFICATION_TEMPLATE);
+
+		return commerceNotificationTemplateLocalService.
+			getOrAddEmptyCommerceNotificationTemplate(
+				externalReferenceCode, groupId,
+				permissionChecker.getCompanyId(),
+				permissionChecker.getUserId());
 	}
 
 	@Override

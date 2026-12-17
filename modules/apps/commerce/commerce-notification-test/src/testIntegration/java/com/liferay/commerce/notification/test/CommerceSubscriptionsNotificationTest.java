@@ -135,7 +135,7 @@ public class CommerceSubscriptionsNotificationTest {
 
 		_commerceNotificationTemplateLocalService.
 			addCommerceNotificationTemplate(
-				_user.getUserId(), _commerceOrder.getGroupId(),
+				null, _user.getUserId(), _commerceOrder.getGroupId(),
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 				RandomTestUtil.randomString(),
 				RandomTestUtil.randomLocaleStringMap(),

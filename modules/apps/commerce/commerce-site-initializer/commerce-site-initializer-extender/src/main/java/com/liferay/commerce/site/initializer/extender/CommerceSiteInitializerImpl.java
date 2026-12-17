@@ -498,7 +498,7 @@ public class CommerceSiteInitializerImpl implements CommerceSiteInitializer {
 
 		_commerceNotificationTemplateLocalService.
 			addCommerceNotificationTemplate(
-				serviceContext.getUserId(), commerceChannel.getGroupId(),
+				null, serviceContext.getUserId(), commerceChannel.getGroupId(),
 				commerceNotificationTemplateJSONObject.getString("name"),
 				commerceNotificationTemplateJSONObject.getString("description"),
 				commerceNotificationTemplateJSONObject.getString("from"),

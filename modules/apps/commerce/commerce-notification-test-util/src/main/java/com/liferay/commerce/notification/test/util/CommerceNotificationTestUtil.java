@@ -23,10 +23,10 @@ public class CommerceNotificationTestUtil {
 
 		return CommerceNotificationTemplateLocalServiceUtil.
 			addCommerceNotificationTemplate(
-				serviceContext.getUserId(), serviceContext.getScopeGroupId(),
-				name, description, from, RandomTestUtil.randomLocaleStringMap(),
-				to, null, null, type, true,
-				RandomTestUtil.randomLocaleStringMap(),
+				null, serviceContext.getUserId(),
+				serviceContext.getScopeGroupId(), name, description, from,
+				RandomTestUtil.randomLocaleStringMap(), to, null, null, type,
+				true, RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(), serviceContext);
 	}
 
@@ -37,9 +37,10 @@ public class CommerceNotificationTestUtil {
 
 		return CommerceNotificationTemplateLocalServiceUtil.
 			addCommerceNotificationTemplate(
-				serviceContext.getUserId(), serviceContext.getScopeGroupId(),
-				name, description, from, RandomTestUtil.randomLocaleStringMap(),
-				to, cc, bcc, type, true, RandomTestUtil.randomLocaleStringMap(),
+				null, serviceContext.getUserId(),
+				serviceContext.getScopeGroupId(), name, description, from,
+				RandomTestUtil.randomLocaleStringMap(), to, cc, bcc, type, true,
+				RandomTestUtil.randomLocaleStringMap(),
 				RandomTestUtil.randomLocaleStringMap(), serviceContext);
 	}
 

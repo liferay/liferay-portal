@@ -20,6 +20,7 @@ import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.search.Sort;
@@ -73,10 +74,17 @@ public class CommerceNotificationEntryFDSDataProvider
 							commerceNotificationQueueEntry.
 								getCommerceNotificationTemplateId());
 
+				String type = StringPool.BLANK;
+
 				CommerceNotificationType commerceNotificationType =
 					_commerceNotificationTypeRegistry.
 						getCommerceNotificationType(
 							commerceNotificationTemplate.getType());
+
+				if (commerceNotificationType != null) {
+					type = commerceNotificationType.getLabel(
+						themeDisplay.getLocale());
+				}
 
 				return new NotificationEntry(
 					commerceNotificationQueueEntry.getFromName(),
@@ -85,9 +93,7 @@ public class CommerceNotificationEntryFDSDataProvider
 					commerceNotificationQueueEntry.getPriority(),
 					_getSent(
 						commerceNotificationQueueEntry, httpServletRequest),
-					commerceNotificationQueueEntry.getToName(),
-					commerceNotificationType.getLabel(
-						themeDisplay.getLocale()));
+					commerceNotificationQueueEntry.getToName(), type);
 			});
 	}
 
