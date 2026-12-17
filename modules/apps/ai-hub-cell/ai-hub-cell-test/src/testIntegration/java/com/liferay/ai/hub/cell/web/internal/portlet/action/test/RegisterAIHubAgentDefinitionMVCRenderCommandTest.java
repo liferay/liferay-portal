@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.portlet.action.test;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -57,10 +57,10 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommandTest {
 	public void testRender() throws Exception {
 		try (AutoCloseable autoCloseable =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_mvcRenderCommand, "_aiHubCellClient",
+					_mvcRenderCommand, "_aiHubClient",
 					ProxyUtil.newProxyInstance(
-						AIHubCellClient.class.getClassLoader(),
-						new Class<?>[] {AIHubCellClient.class},
+						AIHubClient.class.getClassLoader(),
+						new Class<?>[] {AIHubClient.class},
 						(proxy, method, args) -> false))) {
 
 			AssertUtils.assertFailure(

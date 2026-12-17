@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.display.context;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -30,11 +30,11 @@ import java.util.Map;
 public class RegisterAIHubAgentDefinitionDisplayContext {
 
 	public RegisterAIHubAgentDefinitionDisplayContext(
-		AIHubCellClient aiHubCellClient, HttpServletRequest httpServletRequest,
+		AIHubClient aiHubClient, HttpServletRequest httpServletRequest,
 		LiferayPortletResponse liferayPortletResponse,
 		UserLocalService userLocalService) {
 
-		_aiHubCellClient = aiHubCellClient;
+		_aiHubClient = aiHubClient;
 		_httpServletRequest = httpServletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 		_userLocalService = userLocalService;
@@ -67,7 +67,7 @@ public class RegisterAIHubAgentDefinitionDisplayContext {
 	private List<Map<String, String>> _getAIHubAgentDefinitions() {
 		try {
 			return JSONUtil.toList(
-				_aiHubCellClient.getAIHubAgentDefinitionsJSONArray(
+				_aiHubClient.getAIHubAgentDefinitionsJSONArray(
 					_themeDisplay.getCompanyId(),
 					_themeDisplay.getLanguageId()),
 				jsonObject -> {
@@ -101,7 +101,7 @@ public class RegisterAIHubAgentDefinitionDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		RegisterAIHubAgentDefinitionDisplayContext.class);
 
-	private final AIHubCellClient _aiHubCellClient;
+	private final AIHubClient _aiHubClient;
 	private final HttpServletRequest _httpServletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final ThemeDisplay _themeDisplay;

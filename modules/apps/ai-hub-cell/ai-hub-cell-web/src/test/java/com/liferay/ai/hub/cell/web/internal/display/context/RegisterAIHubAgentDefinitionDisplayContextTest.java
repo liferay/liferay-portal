@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.display.context;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
@@ -110,14 +110,14 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 
 		_registerAIHubAgentDefinitionDisplayContext =
 			new RegisterAIHubAgentDefinitionDisplayContext(
-				_aiHubCellClient, httpServletRequest, liferayPortletResponse,
+				_aiHubClient, httpServletRequest, liferayPortletResponse,
 				_userLocalService);
 	}
 
 	@Test
 	public void testGetProps() throws Exception {
 		Mockito.when(
-			_aiHubCellClient.getAIHubAgentDefinitionsJSONArray(
+			_aiHubClient.getAIHubAgentDefinitionsJSONArray(
 				_COMPANY_ID, _LANGUAGE_ID)
 		).thenReturn(
 			JSONUtil.putAll(
@@ -164,7 +164,7 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 			props.get("submitButtonId"));
 
 		Mockito.when(
-			_aiHubCellClient.getAIHubAgentDefinitionsJSONArray(
+			_aiHubClient.getAIHubAgentDefinitionsJSONArray(
 				Mockito.anyLong(), Mockito.anyString())
 		).thenThrow(
 			new Exception(RandomTestUtil.randomString())
@@ -200,8 +200,7 @@ public class RegisterAIHubAgentDefinitionDisplayContextTest {
 
 	private static final String _TITLE_3 = RandomTestUtil.randomString();
 
-	private final AIHubCellClient _aiHubCellClient = Mockito.mock(
-		AIHubCellClient.class);
+	private final AIHubClient _aiHubClient = Mockito.mock(AIHubClient.class);
 	private RegisterAIHubAgentDefinitionDisplayContext
 		_registerAIHubAgentDefinitionDisplayContext;
 	private final UserLocalService _userLocalService = Mockito.mock(

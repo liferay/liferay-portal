@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.portlet.action.test;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -73,7 +73,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 	@Before
 	public void setUp() throws Exception {
 		_autoCloseable = ReflectionTestUtil.setFieldValueWithAutoCloseable(
-			_mvcActionCommand, "_aiHubCellClient", _getAIHubCellClient());
+			_mvcActionCommand, "_aiHubClient", _getAIHubClient());
 	}
 
 	@After
@@ -174,10 +174,10 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 
 			try (AutoCloseable autoCloseable =
 					ReflectionTestUtil.setFieldValueWithAutoCloseable(
-						_mvcActionCommand, "_aiHubCellClient",
+						_mvcActionCommand, "_aiHubClient",
 						ProxyUtil.newProxyInstance(
-							AIHubCellClient.class.getClassLoader(),
-							new Class<?>[] {AIHubCellClient.class},
+							AIHubClient.class.getClassLoader(),
+							new Class<?>[] {AIHubClient.class},
 							(proxy, method, args) -> false))) {
 
 				_mvcActionCommand.processAction(
@@ -203,10 +203,10 @@ public class RegisterAIHubAgentDefinitionMVCActionCommandTest {
 		}
 	}
 
-	private AIHubCellClient _getAIHubCellClient() {
-		return (AIHubCellClient)ProxyUtil.newProxyInstance(
-			AIHubCellClient.class.getClassLoader(),
-			new Class<?>[] {AIHubCellClient.class},
+	private AIHubClient _getAIHubClient() {
+		return (AIHubClient)ProxyUtil.newProxyInstance(
+			AIHubClient.class.getClassLoader(),
+			new Class<?>[] {AIHubClient.class},
 			(proxy, method, args) -> {
 				if (Objects.equals(method.getName(), "isAIHubCellConfigured")) {
 					return true;

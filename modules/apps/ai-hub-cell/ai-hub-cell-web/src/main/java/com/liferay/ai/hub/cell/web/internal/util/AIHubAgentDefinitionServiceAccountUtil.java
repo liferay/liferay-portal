@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.util;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 
 /**
@@ -20,12 +20,10 @@ public class AIHubAgentDefinitionServiceAccountUtil {
 			agentDefinitionExternalReferenceCode;
 	}
 
-	public static boolean isEnabled(
-		AIHubCellClient aiHubCellClient, long companyId) {
-
+	public static boolean isEnabled(AIHubClient aiHubClient, long companyId) {
 		if (FeatureFlagManagerUtil.isEnabled(companyId, "LPD-62272") &&
 			FeatureFlagManagerUtil.isEnabled(companyId, "LPD-108682") &&
-			aiHubCellClient.isAIHubCellConfigured(companyId)) {
+			aiHubClient.isAIHubCellConfigured(companyId)) {
 
 			return true;
 		}

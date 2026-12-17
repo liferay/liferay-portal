@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.portlet.action;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.web.internal.display.context.RegisterAIHubAgentDefinitionDisplayContext;
 import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
@@ -63,7 +63,7 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommand
 			renderRequest);
 
 		if (!AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-				_aiHubCellClient, _portal.getCompanyId(httpServletRequest))) {
+				_aiHubClient, _portal.getCompanyId(httpServletRequest))) {
 
 			throw new PortletException(
 				"AI Hub agent definition registration is not available");
@@ -72,7 +72,7 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommand
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			new RegisterAIHubAgentDefinitionDisplayContext(
-				_aiHubCellClient, httpServletRequest,
+				_aiHubClient, httpServletRequest,
 				_portal.getLiferayPortletResponse(renderResponse),
 				_userLocalService));
 
@@ -93,7 +93,7 @@ public class RegisterAIHubAgentDefinitionMVCRenderCommand
 	}
 
 	@Reference
-	private AIHubCellClient _aiHubCellClient;
+	private AIHubClient _aiHubClient;
 
 	@Reference
 	private Portal _portal;

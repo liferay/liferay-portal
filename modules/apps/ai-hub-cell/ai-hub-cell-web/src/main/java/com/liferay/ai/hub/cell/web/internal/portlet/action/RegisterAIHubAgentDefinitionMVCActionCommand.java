@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.portlet.action;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.DuplicateUserExternalReferenceCodeException;
@@ -109,14 +109,14 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 			themeDisplay.getPermissionChecker(), ActionKeys.ADD_USER);
 
 		if (!AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-				_aiHubCellClient, themeDisplay.getCompanyId())) {
+				_aiHubClient, themeDisplay.getCompanyId())) {
 
 			throw new PortalException(
 				"AI Hub agent definition registration is not available");
 		}
 
 		JSONObject agentDefinitionJSONObject =
-			_aiHubCellClient.getAIHubAgentDefinitionJSONObject(
+			_aiHubClient.getAIHubAgentDefinitionJSONObject(
 				themeDisplay.getCompanyId(),
 				agentDefinitionExternalReferenceCode,
 				themeDisplay.getLanguageId());
@@ -159,7 +159,7 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 		RegisterAIHubAgentDefinitionMVCActionCommand.class);
 
 	@Reference
-	private AIHubCellClient _aiHubCellClient;
+	private AIHubClient _aiHubClient;
 
 	@Reference
 	private Language _language;

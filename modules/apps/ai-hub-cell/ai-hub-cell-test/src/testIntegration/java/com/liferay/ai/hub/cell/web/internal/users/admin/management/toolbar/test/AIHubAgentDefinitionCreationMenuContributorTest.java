@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.users.admin.management.toolbar.test;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.portal.kernel.model.User;
@@ -58,10 +58,10 @@ public class AIHubAgentDefinitionCreationMenuContributorTest {
 	public void testGetDropdownItems() throws Exception {
 		try (AutoCloseable autoCloseable =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_serviceAccountCreationMenuContributor, "_aiHubCellClient",
+					_serviceAccountCreationMenuContributor, "_aiHubClient",
 					ProxyUtil.newProxyInstance(
-						AIHubCellClient.class.getClassLoader(),
-						new Class<?>[] {AIHubCellClient.class},
+						AIHubClient.class.getClassLoader(),
+						new Class<?>[] {AIHubClient.class},
 						(proxy, method, args) -> true))) {
 
 			List<DropdownItem> dropdownItems =

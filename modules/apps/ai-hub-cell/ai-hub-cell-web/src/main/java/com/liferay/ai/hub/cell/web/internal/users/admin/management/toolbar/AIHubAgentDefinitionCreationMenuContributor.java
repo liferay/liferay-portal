@@ -5,7 +5,7 @@
 
 package com.liferay.ai.hub.cell.web.internal.users.admin.management.toolbar;
 
-import com.liferay.ai.hub.cell.client.AIHubCellClient;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
@@ -48,7 +48,7 @@ public class AIHubAgentDefinitionCreationMenuContributor
 				WebKeys.THEME_DISPLAY);
 
 		if (!AIHubAgentDefinitionServiceAccountUtil.isEnabled(
-				_aiHubCellClient, _portal.getCompanyId(httpServletRequest)) ||
+				_aiHubClient, _portal.getCompanyId(httpServletRequest)) ||
 			!PortalPermissionUtil.contains(
 				themeDisplay.getPermissionChecker(), ActionKeys.ADD_USER)) {
 
@@ -94,7 +94,7 @@ public class AIHubAgentDefinitionCreationMenuContributor
 	}
 
 	@Reference
-	private AIHubCellClient _aiHubCellClient;
+	private AIHubClient _aiHubClient;
 
 	@Reference
 	private Portal _portal;
