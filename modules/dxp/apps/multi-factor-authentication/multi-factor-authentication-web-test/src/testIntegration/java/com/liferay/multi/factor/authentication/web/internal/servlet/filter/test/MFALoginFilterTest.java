@@ -226,7 +226,8 @@ public class MFALoginFilterTest {
 		}
 	}
 
-	private void _testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied()
+	private void _testDoFilterRedirectsToVerify(
+			MockHttpServletRequest mockHttpServletRequest)
 		throws Exception {
 
 		try (CompanyConfigurationTemporarySwapper
@@ -244,8 +245,6 @@ public class MFALoginFilterTest {
 					(httpServletRequest, userId) -> false);
 
 			try {
-				MockHttpServletRequest mockHttpServletRequest =
-					_getMockHttpServletRequest();
 				MockHttpServletResponse mockHttpServletResponse =
 					new MockHttpServletResponse();
 				RecordingFilterChain recordingFilterChain =
@@ -281,6 +280,12 @@ public class MFALoginFilterTest {
 		}
 	}
 
+	private void _testDoFilterRedirectsToVerifyWhenMFAIsNotSatisfied()
+		throws Exception {
+
+		_testDoFilterRedirectsToVerify(_getMockHttpServletRequest());
+	}
+
 	private void _testDoFilterRedirectsToVerifyWhenPasswordHasLeadingSpace()
 		throws Exception {
 
@@ -289,49 +294,12 @@ public class MFALoginFilterTest {
 		_user = _userLocalService.updatePassword(
 			_user.getUserId(), password, password, false, true);
 
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					new CompanyConfigurationTemporarySwapper(
-						_company.getCompanyId(),
-						"com.liferay.multi.factor.authentication.email.otp." +
-							"configuration.MFAEmailOTPConfiguration",
-						HashMapDictionaryBuilder.<String, Object>put(
-							"enabled", true
-						).build())) {
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
 
-			ServiceRegistration<HeadlessMFAChecker> serviceRegistration =
-				_registerHeadlessMFAChecker(
-					(httpServletRequest, userId) -> false);
+		mockHttpServletRequest.setParameter("password", password);
 
-			try {
-				MockHttpServletRequest mockHttpServletRequest =
-					_getMockHttpServletRequest();
-
-				mockHttpServletRequest.setParameter("password", password);
-
-				MockHttpServletResponse mockHttpServletResponse =
-					new MockHttpServletResponse();
-				RecordingFilterChain recordingFilterChain =
-					new RecordingFilterChain();
-
-				_mfaLoginFilter.doFilter(
-					mockHttpServletRequest, mockHttpServletResponse,
-					recordingFilterChain);
-
-				Assert.assertFalse(recordingFilterChain._isDoFilterCalled());
-
-				String redirectedURL =
-					mockHttpServletResponse.getRedirectedUrl();
-
-				Assert.assertTrue(
-					redirectedURL.contains(
-						"com_liferay_multi_factor_authentication_web_portlet_" +
-							"MFAVerifyPortlet"));
-			}
-			finally {
-				serviceRegistration.unregister();
-			}
-		}
+		_testDoFilterRedirectsToVerify(mockHttpServletRequest);
 	}
 
 	private Company _company;
