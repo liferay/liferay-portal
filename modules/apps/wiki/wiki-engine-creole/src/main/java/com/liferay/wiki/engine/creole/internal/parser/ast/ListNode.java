@@ -12,19 +12,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class ListNode extends BaseListNode {
 
-	public ListNode() {
-	}
-
-	public ListNode(BaseParentableNode baseParentableNode) {
-		super(baseParentableNode, null);
-	}
-
-	public ListNode(
-		BaseParentableNode baseParentableNode, CollectionNode collectionNode) {
-
-		super(baseParentableNode, collectionNode);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

@@ -12,17 +12,8 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class UnorderedListNode extends BaseListNode {
 
-	public UnorderedListNode() {
-	}
-
 	public UnorderedListNode(BaseParentableNode baseParentableNode) {
 		super(baseParentableNode, null);
-	}
-
-	public UnorderedListNode(
-		BaseParentableNode baseParentableNode, CollectionNode collectionNode) {
-
-		super(baseParentableNode, collectionNode);
 	}
 
 	@Override
