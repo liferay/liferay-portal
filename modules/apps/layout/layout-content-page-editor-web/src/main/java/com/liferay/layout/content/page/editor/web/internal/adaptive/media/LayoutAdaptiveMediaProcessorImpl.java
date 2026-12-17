@@ -48,15 +48,7 @@ public class LayoutAdaptiveMediaProcessorImpl
 
 		Document document = Jsoup.parse(processedContent);
 
-		try {
-			_replaceCSSProperties(document);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to process adaptive media content", exception);
-			}
-		}
+		_replaceCSSProperties(document);
 
 		Element bodyElement = document.body();
 
@@ -113,9 +105,7 @@ public class LayoutAdaptiveMediaProcessorImpl
 		return sb.toString();
 	}
 
-	private void _replaceCSSProperties(Document document)
-		throws PortalException {
-
+	private void _replaceCSSProperties(Document document) {
 		Elements styledElements = document.select("*[style]");
 
 		for (Element styledElement : styledElements) {
@@ -134,10 +124,22 @@ public class LayoutAdaptiveMediaProcessorImpl
 
 				String cssClass = _getCSSClass(fileEntryId, styledElement);
 
-				styledElement.addClass(cssClass);
+				try {
+					sb.append(
+						_getMediaQuery(
+							StringPool.PERIOD + cssClass, fileEntryId));
+				}
+				catch (Exception exception) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"Unable to process adaptive media content",
+							exception);
+					}
 
-				sb.append(
-					_getMediaQuery(StringPool.PERIOD + cssClass, fileEntryId));
+					continue;
+				}
+
+				styledElement.addClass(cssClass);
 			}
 
 			if (sb.length() <= 0) {
