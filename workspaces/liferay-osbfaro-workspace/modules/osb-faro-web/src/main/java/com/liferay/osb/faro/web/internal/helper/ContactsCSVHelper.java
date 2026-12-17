@@ -48,9 +48,12 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -90,14 +93,16 @@ public class ContactsCSVHelper {
 			UnsyncBufferedWriter unsyncBufferedWriter =
 				new UnsyncBufferedWriter(writer)) {
 
-			List<String> previousHeaders = new ArrayList<>();
+			Map<String, Integer> headerIndexes = new HashMap<>();
+			Set<String> previousHeaders = new HashSet<>();
 
 			String[] headers = StringUtil.split(
 				unsyncBufferedReader.readLine());
 
 			for (int i = 0; i < headers.length; i++) {
 				unsyncBufferedWriter.write(
-					getNextHeaderName(previousHeaders, headers[i]));
+					getNextHeaderName(
+						headers[i], headerIndexes, previousHeaders));
 
 				if (i != (headers.length - 1)) {
 					unsyncBufferedWriter.write(StringPool.COMMA);
@@ -169,7 +174,7 @@ public class ContactsCSVHelper {
 				headers = record.headers();
 			}
 
-			List<String> processedHeaders = new ArrayList<>();
+			Set<String> processedHeaders = new HashSet<>();
 
 			while (processedHeaders.size() != headers.length) {
 				String[] values = csvParser.parseNext();
@@ -289,12 +294,15 @@ public class ContactsCSVHelper {
 		return dlFileEntry.getLatestFileVersion(true);
 	}
 
-	protected String getNextHeaderName(List<String> headers, String header) {
-		if (!headers.contains(header)) {
+	protected String getNextHeaderName(
+		String header, Map<String, Integer> headerIndexes,
+		Set<String> previousHeaders) {
+
+		if (!previousHeaders.contains(header)) {
 			return header;
 		}
 
-		for (int i = 2;; i++) {
+		for (int i = headerIndexes.getOrDefault(header, 2);; i++) {
 			StringBundler sb = new StringBundler(5);
 
 			sb.append(header);
@@ -303,7 +311,9 @@ public class ContactsCSVHelper {
 			sb.append(i);
 			sb.append(StringPool.CLOSE_PARENTHESIS);
 
-			if (!headers.contains(sb.toString())) {
+			if (!previousHeaders.contains(sb.toString())) {
+				headerIndexes.put(header, i);
+
 				return sb.toString();
 			}
 		}
