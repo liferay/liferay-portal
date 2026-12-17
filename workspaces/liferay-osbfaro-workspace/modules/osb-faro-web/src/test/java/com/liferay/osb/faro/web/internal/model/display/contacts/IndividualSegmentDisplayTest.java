@@ -6,6 +6,7 @@
 package com.liferay.osb.faro.web.internal.model.display.contacts;
 
 import com.liferay.osb.faro.engine.client.model.Author;
+import com.liferay.osb.faro.engine.client.model.FieldMapping;
 import com.liferay.osb.faro.engine.client.model.IndividualSegment;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -21,6 +22,58 @@ import org.junit.Test;
  * @author Eudaldo Alonso
  */
 public class IndividualSegmentDisplayTest {
+
+	@Test
+	public void testAddCalculatedFieldMappings() {
+		IndividualSegment individualSegment = new IndividualSegment();
+
+		individualSegment.setAuthor(new Author());
+
+		IndividualSegmentDisplay individualSegmentDisplay =
+			new IndividualSegmentDisplay(individualSegment);
+
+		FieldMapping fieldMapping = new FieldMapping();
+
+		fieldMapping.setContext("g2");
+		fieldMapping.setDisplayName("G2 Intent Score");
+		fieldMapping.setDisplayType("input-field");
+		fieldMapping.setFieldName("g2/intentScore");
+		fieldMapping.setFieldType("Number");
+		fieldMapping.setOwnerType("account");
+
+		individualSegmentDisplay.addCalculatedFieldMappings(
+			List.of(fieldMapping));
+
+		Map<String, Object> referencedObjects =
+			ReflectionTestUtil.getFieldValue(
+				individualSegmentDisplay, "_referencedObjects");
+
+		Map<String, Map<String, Map<String, FieldMappingDisplay>>>
+			fieldMappingDisplays =
+				(Map<String, Map<String, Map<String, FieldMappingDisplay>>>)
+					referencedObjects.get("fieldMappings");
+
+		Map<String, Map<String, FieldMappingDisplay>>
+			accountFieldMappingDisplays = fieldMappingDisplays.get("account");
+
+		Map<String, FieldMappingDisplay> g2FieldMappingDisplays =
+			accountFieldMappingDisplays.get("g2");
+
+		FieldMappingDisplay fieldMappingDisplay = g2FieldMappingDisplays.get(
+			"intentScore");
+
+		Assert.assertEquals(
+			"g2",
+			ReflectionTestUtil.getFieldValue(fieldMappingDisplay, "_context"));
+		Assert.assertEquals(
+			"G2 Intent Score",
+			ReflectionTestUtil.getFieldValue(
+				fieldMappingDisplay, "_displayName"));
+		Assert.assertEquals("g2/intentScore", fieldMappingDisplay.getId());
+		Assert.assertEquals(
+			"Number",
+			ReflectionTestUtil.getFieldValue(fieldMappingDisplay, "_rawType"));
+	}
 
 	@Test
 	public void testIndividualSegmentDisplay() {
