@@ -15,4 +15,5 @@ dependencies {
 	compileOnly project(":core:petra:petra-sql-dsl-api")
 	compileOnly project(":core:petra:petra-string")
 	compileOnly project(":dxp:apps:akismet:akismet-api")
+	testImplementation project(":apps:static:portal-configuration:portal-configuration-persistence-api")
 }
