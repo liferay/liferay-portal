@@ -44,6 +44,9 @@ import com.liferay.asset.util.LinkedAssetEntryIdsUtil;
 import com.liferay.asset.util.comparator.AssetRendererFactoryTypeNameComparator;
 import com.liferay.asset.util.comparator.ClassTypeNameComparator;
 import com.liferay.data.engine.field.type.util.LocalizedValueUtil;
+import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.service.DepotEntryLocalServiceUtil;
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.document.library.kernel.document.conversion.DocumentConversionUtil;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -87,6 +90,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
@@ -99,6 +103,7 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
@@ -2133,6 +2138,8 @@ public class AssetPublisherDisplayContext {
 					getAssetCategoryId());
 
 			if ((assetCategory != null) &&
+				ArrayUtil.contains(
+					_getAssetCategoryGroupIds(), assetCategory.getGroupId()) &&
 				AssetCategoryPermission.contains(
 					_themeDisplay.getPermissionChecker(), assetCategory,
 					ActionKeys.VIEW)) {
@@ -2260,6 +2267,38 @@ public class AssetPublisherDisplayContext {
 		).setWindowState(
 			LiferayWindowState.POP_UP
 		).buildString();
+	}
+
+	private long[] _getAssetCategoryGroupIds() throws PortalException {
+		long[] assetCategoryGroupIds =
+			SiteConnectedGroupGroupProviderUtil.
+				getCurrentAndAncestorSiteAndDepotGroupIds(
+					ArrayUtil.append(
+						getGroupIds(), _themeDisplay.getSiteGroupId()));
+
+		for (long assetCategoryGroupId : assetCategoryGroupIds) {
+			DepotEntry depotEntry =
+				DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
+					assetCategoryGroupId);
+
+			if ((depotEntry == null) ||
+				(depotEntry.getType() != DepotConstants.TYPE_SPACE)) {
+
+				continue;
+			}
+
+			Group cmsGroup = GroupLocalServiceUtil.fetchGroup(
+				depotEntry.getCompanyId(), GroupConstants.CMS);
+
+			if (cmsGroup == null) {
+				break;
+			}
+
+			return ArrayUtil.append(
+				assetCategoryGroupIds, cmsGroup.getGroupId());
+		}
+
+		return assetCategoryGroupIds;
 	}
 
 	private String[] _getAudienceEntryERCs() {
