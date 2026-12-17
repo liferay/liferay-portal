@@ -44,10 +44,6 @@ public class HeadingNode
 		return _level;
 	}
 
-	public void setLevel(int level) {
-		_level = level;
-	}
-
-	private int _level;
+	private final int _level;
 
 }

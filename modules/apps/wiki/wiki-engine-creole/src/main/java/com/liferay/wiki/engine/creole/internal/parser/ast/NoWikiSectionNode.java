@@ -25,10 +25,6 @@ public class NoWikiSectionNode extends ASTNode {
 		return _content;
 	}
 
-	public void setContent(String content) {
-		_content = content;
-	}
-
-	private String _content;
+	private final String _content;
 
 }
