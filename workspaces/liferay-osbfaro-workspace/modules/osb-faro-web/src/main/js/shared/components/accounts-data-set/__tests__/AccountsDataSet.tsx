@@ -129,6 +129,7 @@ const mockStagesLoading = () => {
 
 type FakeFilter = {
 	apiURL?: string;
+	entityFieldType?: string;
 	id: string;
 	items?: Array<{label: string; value: string}>;
 	label?: string;
@@ -140,7 +141,7 @@ type FakeFilter = {
 
 type FakeCustomDataRenderers = {
 	accountNameRenderer: (props: {
-		itemData: {id: string | number};
+		itemData: {id: string | number; starred?: boolean};
 		value: string;
 	}) => React.ReactElement;
 	accountLifecycleStageRenderer: (props: {
@@ -693,6 +694,40 @@ describe('AccountsDataSet', () => {
 		);
 	});
 
+	it('should render a star after the name of a starred account', async () => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		render(
+			lastCustomDataRenderers!.accountNameRenderer({
+				itemData: {id: 'abc', starred: true},
+				value: 'Acme Corp',
+			})
+		);
+
+		expect(
+			screen.getByRole('img', {name: 'Starred Account'})
+		).toHaveAttribute('title', 'Starred Account');
+	});
+
+	it('should not render a star when the account is not starred', async () => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		render(
+			lastCustomDataRenderers!.accountNameRenderer({
+				itemData: {id: 'abc', starred: false},
+				value: 'Acme Corp',
+			})
+		);
+
+		expect(
+			screen.queryByRole('img', {name: 'Starred Account'})
+		).not.toBeInTheDocument();
+	});
+
 	it('should render the no data value when the account has no recent activities count', async () => {
 		await renderAccountsDataSet(
 			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
@@ -918,6 +953,21 @@ describe('AccountsDataSet', () => {
 		);
 
 		expect(activitiesCountFilter).toBeUndefined();
+	});
+
+	it('should offer a Starred filter that sends a boolean', async () => {
+		await renderAccountsDataSet(
+			<AccountsDataSet apiURL="fake-url" channelId="123" groupId="23" />
+		);
+
+		const starredFilter = lastFilters?.find((f) => f.id === 'starred');
+
+		expect(starredFilter?.entityFieldType).toBe('boolean');
+		expect(starredFilter?.items).toEqual([
+			{label: 'Yes', value: 'true'},
+			{label: 'No', value: 'false'},
+		]);
+		expect(starredFilter?.label).toBe('Starred');
 	});
 
 	it('should not append segmentFilter as a query param on the apiURL', async () => {

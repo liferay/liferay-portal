@@ -1,4 +1,5 @@
 import Card from 'shared/components/Card';
+import ClayIcon from '@clayui/icon';
 import DataValue from 'shared/components/DataValue';
 import Loading from 'shared/components/Loading';
 import React from 'react';
@@ -159,14 +160,33 @@ const AccountsDataSet: React.FC<IAccountsDataSetProps> = ({
 						itemData,
 						value,
 					}: {
-						itemData: {id: string | number};
+						itemData: {id: string | number; starred?: boolean};
 						value: string;
-					}) =>
-						columns.nameAndLinkRenderer({
-							itemData,
-							url: accountURL,
-							value,
-						}),
+					}) => (
+						<span className="align-items-center d-inline-flex">
+							{columns.nameAndLinkRenderer({
+								itemData,
+								url: accountURL,
+								value,
+							})}
+
+							{itemData.starred && (
+								<span
+									aria-label={Liferay.Language.get(
+										'starred-account'
+									)}
+									className="ml-2 text-secondary"
+									data-tooltip-align="top"
+									role="img"
+									title={Liferay.Language.get(
+										'starred-account'
+									)}
+								>
+									<ClayIcon symbol="star" />
+								</span>
+							)}
+						</span>
+					),
 					activitiesCountRenderer: columns.countRenderer,
 					annualRevenueRenderer: ({value}: {value?: number}) => (
 						<div>
@@ -282,6 +302,16 @@ const AccountsDataSet: React.FC<IAccountsDataSetProps> = ({
 							segmentFilter,
 							segmentName
 						),
+						type: 'selection',
+					},
+					{
+						entityFieldType: 'boolean',
+						id: 'starred',
+						items: [
+							{label: Liferay.Language.get('yes'), value: 'true'},
+							{label: Liferay.Language.get('no'), value: 'false'},
+						],
+						label: Liferay.Language.get('starred'),
 						type: 'selection',
 					},
 				]}
