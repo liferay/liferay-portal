@@ -108,7 +108,7 @@ public class DisplayPageDisplayContext {
 					LayoutPageTemplateEntryServiceUtil.
 						getLayoutPageCollectionsAndLayoutPageTemplateEntries(
 							_themeDisplay.getScopeGroupId(),
-							_ALL_LAYOUT_PAGE_TEMPLATE_COLLECTIONS_ID, 0, 0,
+							_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_ALL, 0, 0,
 							getKeywords(),
 							LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
 							-1, displayPagesSearchContainer.getStart(),
@@ -117,7 +117,7 @@ public class DisplayPageDisplayContext {
 				LayoutPageTemplateEntryServiceUtil.
 					getLayoutPageCollectionsAndLayoutPageTemplateEntriesCount(
 						_themeDisplay.getScopeGroupId(),
-						_ALL_LAYOUT_PAGE_TEMPLATE_COLLECTIONS_ID, 0, 0,
+						_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_ALL, 0, 0,
 						getKeywords(),
 						LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE, -1));
 
@@ -498,7 +498,7 @@ public class DisplayPageDisplayContext {
 		return false;
 	}
 
-	private static final long _ALL_LAYOUT_PAGE_TEMPLATE_COLLECTIONS_ID = -1;
+	private static final long _LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_ALL = -1;
 
 	private Map<Long, Long[]> _allowedClassNameIdsMap;
 	private Map<Long, Long[]> _classNameIdsMap;
