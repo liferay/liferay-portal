@@ -12,13 +12,21 @@ import com.liferay.exportimport.kernel.staging.MergeLayoutPrototypesThreadLocal;
 import com.liferay.exportimport.lar.PermissionImporter;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.CentralizedThreadLocal;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.Team;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.TeamLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.permission.PortalPermissionUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.KeyValuePair;
@@ -176,6 +184,22 @@ public class PermissionImporterImpl implements PermissionImporter {
 			return role;
 		}
 
+		PermissionChecker permissionChecker = _permissionCheckerFactory.create(
+			_userLocalService.getUser(userId));
+
+		if (!PortalPermissionUtil.contains(
+				permissionChecker, ActionKeys.ADD_ROLE)) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Skipping role ", name, " because user ", userId,
+						" cannot add roles"));
+			}
+
+			return null;
+		}
+
 		String title = roleElement.attributeValue("title");
 
 		Map<Locale, String> titleMap = _localization.getLocalizationMap(title);
@@ -239,15 +263,24 @@ public class PermissionImporterImpl implements PermissionImporter {
 			roleIdsToActionIds);
 	}
 
+	private static final Log _log = LogFactoryUtil.getLog(
+		PermissionImporterImpl.class);
+
 	private CentralizedThreadLocal<LayoutCache> _layoutCacheThreadLocal;
 
 	@Reference
 	private Localization _localization;
 
 	@Reference
+	private PermissionCheckerFactory _permissionCheckerFactory;
+
+	@Reference
 	private RoleLocalService _roleLocalService;
 
 	@Reference
 	private TeamLocalService _teamLocalService;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
