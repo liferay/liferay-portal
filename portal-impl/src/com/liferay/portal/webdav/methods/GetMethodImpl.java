@@ -48,7 +48,8 @@ public class GetMethodImpl implements Method {
 			if (inputStream != null) {
 				try {
 					if (ServletResponseUtil.isBrowserExecutableContentType(
-							resource.getContentType())) {
+							resource.getContentType(),
+							resource.getDisplayName())) {
 
 						ServletResponseUtil.sendFile(
 							webDAVRequest.getHttpServletRequest(),
