@@ -6,6 +6,7 @@
 package com.liferay.layout.content.page.editor.web.internal.portlet.action;
 
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
+import com.liferay.fragment.exception.NoSuchCompositionException;
 import com.liferay.fragment.exception.NoSuchEntryException;
 import com.liferay.fragment.listener.FragmentEntryLinkListener;
 import com.liferay.fragment.listener.FragmentEntryLinkListenerRegistry;
@@ -122,7 +123,9 @@ public class AddFragmentEntryLinksMVCActionCommand
 						themeDisplay.getLocale())
 				});
 		}
-		else if (exception instanceof NoSuchEntryException) {
+		else if (exception instanceof NoSuchCompositionException ||
+				 exception instanceof NoSuchEntryException) {
+
 			errorMessage =
 				"the-fragment-can-no-longer-be-added-because-it-has-been-" +
 					"deleted";
@@ -153,7 +156,7 @@ public class AddFragmentEntryLinksMVCActionCommand
 				long groupId = ParamUtil.getLong(actionRequest, "groupId");
 
 				fragmentComposition =
-					_fragmentCompositionService.fetchFragmentComposition(
+					_fragmentCompositionService.getFragmentComposition(
 						groupId, fragmentEntryKey);
 			}
 
