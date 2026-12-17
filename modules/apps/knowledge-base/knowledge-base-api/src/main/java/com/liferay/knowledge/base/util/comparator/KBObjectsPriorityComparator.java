@@ -38,7 +38,7 @@ public class KBObjectsPriorityComparator<T> extends OrderByComparator<T> {
 		double priority2 = getPriority(t2);
 
 		String title1 = getTitle(t1);
-		String title2 = getTitle(t1);
+		String title2 = getTitle(t2);
 
 		if ((t1 instanceof KBFolder) && (t2 instanceof KBFolder)) {
 			value = title1.compareToIgnoreCase(title2);
