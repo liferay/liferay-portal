@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -37,7 +36,6 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.staging.StagingGroupHelper;
 
 import jakarta.portlet.PortletRequest;
 
@@ -52,24 +50,20 @@ import java.util.Map;
 public class LayoutMarkdownDisplayContext {
 
 	public LayoutMarkdownDisplayContext(
-		Language language, Layout layout, LayoutLocalService layoutLocalService,
-		LayoutPermission layoutPermission,
+		Language language, Layout layout, LayoutPermission layoutPermission,
 		LiferayPortletRequest liferayPortletRequest,
 		LiferayPortletResponse liferayPortletResponse,
 		PermissionCheckerFactory permissionCheckerFactory, Portal portal,
-		PrefsProps prefsProps, StagingGroupHelper stagingGroupHelper,
-		UserLocalService userLocalService) {
+		PrefsProps prefsProps, UserLocalService userLocalService) {
 
 		_language = language;
 		_layout = layout;
-		_layoutLocalService = layoutLocalService;
 		_layoutPermission = layoutPermission;
 		_liferayPortletRequest = liferayPortletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 		_permissionCheckerFactory = permissionCheckerFactory;
 		_portal = portal;
 		_prefsProps = prefsProps;
-		_stagingGroupHelper = stagingGroupHelper;
 		_userLocalService = userLocalService;
 	}
 
@@ -78,25 +72,18 @@ public class LayoutMarkdownDisplayContext {
 	}
 
 	public Map<String, Object> getMarkdownSettingsProps() throws Exception {
-		Layout liveLayout = _fetchLiveLayout();
-
-		long groupId = _layout.getGroupId();
-
-		if (liveLayout != null) {
-			groupId = liveLayout.getGroupId();
-		}
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)_liferayPortletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
 		return HashMapBuilder.<String, Object>put(
-			"availableLocales", _getAvailableLocales(groupId, themeDisplay)
+			"availableLocales", _getAvailableLocales(themeDisplay)
 		).put(
 			"defaultLanguageId",
-			LocaleUtil.toLanguageId(_portal.getSiteDefaultLocale(groupId))
+			LocaleUtil.toLanguageId(
+				_portal.getSiteDefaultLocale(_layout.getGroupId()))
 		).put(
-			"guestViewable", _isGuestViewable(liveLayout)
+			"guestViewable", _isGuestViewable()
 		).put(
 			"llmsTxtURL", _getLLMSTxtURL()
 		).put(
@@ -105,14 +92,11 @@ public class LayoutMarkdownDisplayContext {
 				_layout.getTypeSettingsProperty(
 					LayoutTypeSettingsConstants.KEY_MARKDOWN_ENABLED))
 		).put(
-			"markdownURLs", _getMarkdownURLs(liveLayout, themeDisplay)
+			"markdownURLs", _getMarkdownURLs(themeDisplay)
 		).put(
 			"namespace", _liferayPortletResponse.getNamespace()
 		).put(
-			"published", (liveLayout != null) && liveLayout.isPublished()
-		).put(
-			"remoteLive",
-			_stagingGroupHelper.isRemoteStagingGroup(_layout.getGroup())
+			"published", _layout.isPublished()
 		).build();
 	}
 
@@ -120,27 +104,11 @@ public class LayoutMarkdownDisplayContext {
 		return _layout.getPlid();
 	}
 
-	private Layout _fetchLiveLayout() {
-		Group group = _layout.getGroup();
-
-		if (_stagingGroupHelper.isLocalStagingGroup(group)) {
-			return _layoutLocalService.fetchLayoutByUuidAndGroupId(
-				_layout.getUuid(), group.getLiveGroupId(),
-				_layout.isPrivateLayout());
-		}
-
-		if (_stagingGroupHelper.isRemoteStagingGroup(group)) {
-			return null;
-		}
-
-		return _layout;
-	}
-
 	private List<Map<String, Object>> _getAvailableLocales(
-		long groupId, ThemeDisplay themeDisplay) {
+		ThemeDisplay themeDisplay) {
 
 		return TransformUtil.transform(
-			_language.getAvailableLocales(groupId),
+			_language.getAvailableLocales(_layout.getGroupId()),
 			locale -> {
 				String w3cLanguageId = LocaleUtil.toW3cLanguageId(locale);
 
@@ -220,28 +188,23 @@ public class LayoutMarkdownDisplayContext {
 			canonicalURL.substring(index), ".md");
 	}
 
-	private Map<String, String> _getMarkdownURLs(
-			Layout layout, ThemeDisplay themeDisplay)
+	private Map<String, String> _getMarkdownURLs(ThemeDisplay themeDisplay)
 		throws Exception {
 
 		Map<String, String> markdownURLs = new HashMap<>();
 
-		if (layout == null) {
-			return markdownURLs;
-		}
-
 		String canonicalURL = _portal.getCanonicalURL(
-			_portal.getLayoutFullURL(layout, themeDisplay), themeDisplay,
-			layout, true, false);
+			_portal.getLayoutFullURL(_layout, themeDisplay), themeDisplay,
+			_layout, true, false);
 
 		int localePrependFriendlyURLStyle = _prefsProps.getInteger(
 			themeDisplay.getCompanyId(),
 			PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE);
 
 		Locale siteDefaultLocale = _portal.getSiteDefaultLocale(
-			layout.getGroupId());
+			_layout.getGroupId());
 
-		String siteDefaultFriendlyURL = layout.getFriendlyURL(
+		String siteDefaultFriendlyURL = _layout.getFriendlyURL(
 			siteDefaultLocale);
 
 		String groupURL = canonicalURL;
@@ -252,10 +215,10 @@ public class LayoutMarkdownDisplayContext {
 		}
 
 		for (Locale locale :
-				_language.getAvailableLocales(layout.getGroupId())) {
+				_language.getAvailableLocales(_layout.getGroupId())) {
 
 			String markdownURL = _getMarkdownURL(
-				groupURL.concat(layout.getFriendlyURL(locale)), locale,
+				groupURL.concat(_layout.getFriendlyURL(locale)), locale,
 				localePrependFriendlyURLStyle, siteDefaultLocale);
 
 			if (markdownURL == null) {
@@ -268,27 +231,21 @@ public class LayoutMarkdownDisplayContext {
 		return markdownURLs;
 	}
 
-	private boolean _isGuestViewable(Layout layout) throws Exception {
-		if (layout == null) {
-			return false;
-		}
-
+	private boolean _isGuestViewable() throws Exception {
 		return _layoutPermission.contains(
 			_permissionCheckerFactory.create(
-				_userLocalService.getGuestUser(layout.getCompanyId())),
-			layout, ActionKeys.VIEW);
+				_userLocalService.getGuestUser(_layout.getCompanyId())),
+			_layout, ActionKeys.VIEW);
 	}
 
 	private final Language _language;
 	private final Layout _layout;
-	private final LayoutLocalService _layoutLocalService;
 	private final LayoutPermission _layoutPermission;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private final PermissionCheckerFactory _permissionCheckerFactory;
 	private final Portal _portal;
 	private final PrefsProps _prefsProps;
-	private final StagingGroupHelper _stagingGroupHelper;
 	private final UserLocalService _userLocalService;
 
 }

@@ -25,7 +25,6 @@ export default function MarkdownSettings({
 	markdownURLs,
 	namespace,
 	published,
-	remoteLive,
 }: IProps) {
 	const [markdownEnabled, setMarkdownEnabled] = useState(
 		initialMarkdownEnabled
@@ -43,12 +42,7 @@ export default function MarkdownSettings({
 
 	let warningMessage: string | undefined;
 
-	if (remoteLive) {
-		warningMessage = Liferay.Language.get(
-			'the-markdown-url-is-available-on-the-remote-live-site-after-publishing'
-		);
-	}
-	else if (!published) {
+	if (!published) {
 		warningMessage = Liferay.Language.get(
 			'this-page-is-not-published-yet.-its-markdown-url-does-not-work-until-the-page-is-published'
 		);
@@ -148,9 +142,6 @@ export default function MarkdownSettings({
 							<ClayInput.GroupItem prepend>
 								<ClayInput
 									id={`${namespace}markdownURL`}
-									placeholder={Liferay.Language.get(
-										'the-markdown-url-for-this-language-is-not-available-on-the-live-site'
-									)}
 									readOnly
 									type="text"
 									value={markdownURL}
@@ -160,7 +151,6 @@ export default function MarkdownSettings({
 							<ClayInput.GroupItem append shrink>
 								<ClayButtonWithIcon
 									aria-label={Liferay.Language.get('copy')}
-									disabled={!markdownURL}
 									displayType="secondary"
 									onClick={handleCopy}
 									symbol={copied ? 'check' : 'copy'}
@@ -196,5 +186,4 @@ interface IProps {
 	markdownURLs: Record<string, string>;
 	namespace: string;
 	published: boolean;
-	remoteLive: boolean;
 }
