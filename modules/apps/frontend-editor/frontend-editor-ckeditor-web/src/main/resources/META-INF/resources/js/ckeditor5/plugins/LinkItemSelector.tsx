@@ -200,6 +200,11 @@ function LinkDialog({
 	);
 }
 
+type DoubleClickEvent = {
+	args: [data: ViewDocumentDomEventData<MouseEvent>];
+	name: 'dblclick';
+};
+
 class DoubleClickObserver extends DomEventObserver<'dblclick'> {
 	get domEventType() {
 		return 'dblclick' as const;
@@ -340,10 +345,10 @@ class LinkItemSelector extends Plugin {
 
 		view.addObserver(DoubleClickObserver);
 
-		this.listenTo<any>(
+		this.listenTo<DoubleClickEvent>(
 			view.document,
 			'dblclick',
-			(event: any, data: ViewDocumentDomEventData<MouseEvent>) => {
+			(event, data) => {
 				if (!linkCommand.isEnabled) {
 					return;
 				}
