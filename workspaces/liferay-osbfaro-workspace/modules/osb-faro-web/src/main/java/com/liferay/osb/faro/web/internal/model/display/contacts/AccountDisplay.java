@@ -54,6 +54,7 @@ public class AccountDisplay {
 
 		_modifiedDate = account.getModifiedDate();
 		_numberOfEmployees = account.getNumberOfEmployees();
+		_starred = account.getStarred();
 		_website = account.getWebsite();
 	}
 
@@ -132,6 +133,7 @@ public class AccountDisplay {
 	private Date _modifiedDate;
 
 	private Integer _numberOfEmployees;
+	private Boolean _starred;
 	private String _website;
 
 }

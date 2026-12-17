@@ -85,6 +85,10 @@ public class Account {
 		return _numberOfEmployees;
 	}
 
+	public Boolean getStarred() {
+		return _starred;
+	}
+
 	public String getWebsite() {
 		return _website;
 	}
@@ -153,6 +157,10 @@ public class Account {
 
 	public void setNumberOfEmployees(Integer numberOfEmployees) {
 		_numberOfEmployees = numberOfEmployees;
+	}
+
+	public void setStarred(Boolean starred) {
+		_starred = starred;
 	}
 
 	public void setWebsite(String website) {
@@ -340,6 +348,7 @@ public class Account {
 	private List<LifecycleStage> _lifecycleStages;
 	private Date _modifiedDate;
 	private Integer _numberOfEmployees;
+	private Boolean _starred;
 	private String _website;
 
 }

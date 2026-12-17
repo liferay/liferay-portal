@@ -44,6 +44,19 @@ public class AccountDisplayTest {
 				accountDisplay, "_lifecycleStages"));
 	}
 
+	@Test
+	public void testAccountDisplayWithStarred() {
+		Account account = new Account();
+
+		account.setStarred(true);
+
+		AccountDisplay accountDisplay = new AccountDisplay(account);
+
+		Assert.assertEquals(
+			Boolean.TRUE,
+			ReflectionTestUtil.getFieldValue(accountDisplay, "_starred"));
+	}
+
 	private Account.LifecycleStage _getLifecycleStage() {
 		Account.LifecycleStage lifecycleStage = new Account.LifecycleStage();
 
