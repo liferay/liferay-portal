@@ -20,7 +20,9 @@ public class ObjectActionAuditModelListener
 
 	@Override
 	protected String[] getAttributeNames() {
-		return new String[] {"active", "name", "parameters"};
+		return new String[] {
+			"active", "conditionExpression", "name", "parameters"
+		};
 	}
 
 	@Override
