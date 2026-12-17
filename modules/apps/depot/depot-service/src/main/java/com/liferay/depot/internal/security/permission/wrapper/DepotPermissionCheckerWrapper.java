@@ -336,7 +336,11 @@ public class DepotPermissionCheckerWrapper extends PermissionCheckerWrapper {
 						return true;
 					}
 
-					if (!_supportedRoleActionIds.contains(actionId)) {
+					if (!_supportedRoleActionIds.contains(actionId) ||
+						((groupId == 0) &&
+						 StringUtil.equals(
+							 actionId, ActionKeys.ASSIGN_MEMBERS))) {
+
 						return null;
 					}
 
