@@ -77,11 +77,11 @@ public interface CommerceNotificationTemplateLocalService
 		CommerceNotificationTemplate commerceNotificationTemplate);
 
 	public CommerceNotificationTemplate addCommerceNotificationTemplate(
-			long userId, long groupId, String name, String description,
-			String from, Map<Locale, String> fromNameMap, String to, String cc,
-			String bcc, String type, boolean enabled,
-			Map<Locale, String> subjectMap, Map<Locale, String> bodyMap,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long userId, long groupId,
+			String name, String description, String from,
+			Map<Locale, String> fromNameMap, String to, String cc, String bcc,
+			String type, boolean enabled, Map<Locale, String> subjectMap,
+			Map<Locale, String> bodyMap, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -333,6 +333,13 @@ public interface CommerceNotificationTemplateLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId, long companyId,
+				long userId)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -371,4 +378,4 @@ public interface CommerceNotificationTemplateLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-606498500
+// LIFERAY-SERVICE-BUILDER-HASH:105875675

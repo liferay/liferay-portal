@@ -74,6 +74,16 @@ public class CommerceNotificationTemplateServiceUtil {
 			commerceNotificationTemplateId);
 	}
 
+	public static CommerceNotificationTemplate
+			fetchCommerceNotificationTemplateByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws PortalException {
+
+		return getService().
+			fetchCommerceNotificationTemplateByExternalReferenceCode(
+				externalReferenceCode, companyId);
+	}
+
 	public static CommerceNotificationTemplate getCommerceNotificationTemplate(
 			long commerceNotificationTemplateId)
 		throws PortalException {
@@ -118,6 +128,15 @@ public class CommerceNotificationTemplateServiceUtil {
 			groupId, enabled);
 	}
 
+	public static CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		return getService().getOrAddEmptyCommerceNotificationTemplate(
+			externalReferenceCode, groupId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -154,4 +173,4 @@ public class CommerceNotificationTemplateServiceUtil {
 			CommerceNotificationTemplateService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1373076700
+// LIFERAY-SERVICE-BUILDER-HASH:1940770614

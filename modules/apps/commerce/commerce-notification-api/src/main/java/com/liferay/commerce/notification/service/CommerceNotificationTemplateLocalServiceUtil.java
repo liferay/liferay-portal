@@ -58,17 +58,19 @@ public class CommerceNotificationTemplateLocalServiceUtil {
 	}
 
 	public static CommerceNotificationTemplate addCommerceNotificationTemplate(
-			long userId, long groupId, String name, String description,
-			String from, Map<java.util.Locale, String> fromNameMap, String to,
-			String cc, String bcc, String type, boolean enabled,
+			String externalReferenceCode, long userId, long groupId,
+			String name, String description, String from,
+			Map<java.util.Locale, String> fromNameMap, String to, String cc,
+			String bcc, String type, boolean enabled,
 			Map<java.util.Locale, String> subjectMap,
 			Map<java.util.Locale, String> bodyMap,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addCommerceNotificationTemplate(
-			userId, groupId, name, description, from, fromNameMap, to, cc, bcc,
-			type, enabled, subjectMap, bodyMap, serviceContext);
+			externalReferenceCode, userId, groupId, name, description, from,
+			fromNameMap, to, cc, bcc, type, enabled, subjectMap, bodyMap,
+			serviceContext);
 	}
 
 	/**
@@ -398,6 +400,16 @@ public class CommerceNotificationTemplateLocalServiceUtil {
 		return getService().getIndexableActionableDynamicQuery();
 	}
 
+	public static CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId, long companyId,
+				long userId)
+		throws PortalException {
+
+		return getService().getOrAddEmptyCommerceNotificationTemplate(
+			externalReferenceCode, groupId, companyId, userId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -461,4 +473,4 @@ public class CommerceNotificationTemplateLocalServiceUtil {
 			CommerceNotificationTemplateLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1638437488
+// LIFERAY-SERVICE-BUILDER-HASH:-1741767290

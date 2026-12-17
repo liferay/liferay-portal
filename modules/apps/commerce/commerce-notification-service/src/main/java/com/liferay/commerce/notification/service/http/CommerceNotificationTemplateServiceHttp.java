@@ -188,6 +188,51 @@ public class CommerceNotificationTemplateServiceHttp {
 
 	public static
 		com.liferay.commerce.notification.model.CommerceNotificationTemplate
+				fetchCommerceNotificationTemplateByExternalReferenceCode(
+					HttpPrincipal httpPrincipal, String externalReferenceCode,
+					long companyId)
+			throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				CommerceNotificationTemplateServiceUtil.class,
+				"fetchCommerceNotificationTemplateByExternalReferenceCode",
+				_fetchCommerceNotificationTemplateByExternalReferenceCodeParameterTypes3);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, externalReferenceCode, companyId);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.commerce.notification.model.
+				CommerceNotificationTemplate)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
+	public static
+		com.liferay.commerce.notification.model.CommerceNotificationTemplate
 				getCommerceNotificationTemplate(
 					HttpPrincipal httpPrincipal,
 					long commerceNotificationTemplateId)
@@ -197,7 +242,7 @@ public class CommerceNotificationTemplateServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceNotificationTemplateServiceUtil.class,
 				"getCommerceNotificationTemplate",
-				_getCommerceNotificationTemplateParameterTypes3);
+				_getCommerceNotificationTemplateParameterTypes4);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceNotificationTemplateId);
@@ -245,7 +290,7 @@ public class CommerceNotificationTemplateServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceNotificationTemplateServiceUtil.class,
 				"getCommerceNotificationTemplates",
-				_getCommerceNotificationTemplatesParameterTypes4);
+				_getCommerceNotificationTemplatesParameterTypes5);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, enabled, start, end, orderByComparator);
@@ -294,7 +339,7 @@ public class CommerceNotificationTemplateServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceNotificationTemplateServiceUtil.class,
 				"getCommerceNotificationTemplates",
-				_getCommerceNotificationTemplatesParameterTypes5);
+				_getCommerceNotificationTemplatesParameterTypes6);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, start, end, orderByComparator);
@@ -337,7 +382,7 @@ public class CommerceNotificationTemplateServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceNotificationTemplateServiceUtil.class,
 				"getCommerceNotificationTemplatesCount",
-				_getCommerceNotificationTemplatesCountParameterTypes6);
+				_getCommerceNotificationTemplatesCountParameterTypes7);
 
 			MethodHandler methodHandler = new MethodHandler(methodKey, groupId);
 
@@ -377,7 +422,7 @@ public class CommerceNotificationTemplateServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceNotificationTemplateServiceUtil.class,
 				"getCommerceNotificationTemplatesCount",
-				_getCommerceNotificationTemplatesCountParameterTypes7);
+				_getCommerceNotificationTemplatesCountParameterTypes8);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, enabled);
@@ -412,6 +457,51 @@ public class CommerceNotificationTemplateServiceHttp {
 
 	public static
 		com.liferay.commerce.notification.model.CommerceNotificationTemplate
+				getOrAddEmptyCommerceNotificationTemplate(
+					HttpPrincipal httpPrincipal, String externalReferenceCode,
+					long groupId)
+			throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				CommerceNotificationTemplateServiceUtil.class,
+				"getOrAddEmptyCommerceNotificationTemplate",
+				_getOrAddEmptyCommerceNotificationTemplateParameterTypes9);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, externalReferenceCode, groupId);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.commerce.notification.model.
+				CommerceNotificationTemplate)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
+	public static
+		com.liferay.commerce.notification.model.CommerceNotificationTemplate
 				updateCommerceNotificationTemplate(
 					HttpPrincipal httpPrincipal,
 					long commerceNotificationTemplateId, String name,
@@ -429,7 +519,7 @@ public class CommerceNotificationTemplateServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceNotificationTemplateServiceUtil.class,
 				"updateCommerceNotificationTemplate",
-				_updateCommerceNotificationTemplateParameterTypes8);
+				_updateCommerceNotificationTemplateParameterTypes10);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceNotificationTemplateId, name, description,
@@ -488,29 +578,35 @@ public class CommerceNotificationTemplateServiceHttp {
 			long.class
 		};
 	private static final Class<?>[]
-		_getCommerceNotificationTemplateParameterTypes3 = new Class[] {
+		_fetchCommerceNotificationTemplateByExternalReferenceCodeParameterTypes3 =
+			new Class[] {String.class, long.class};
+	private static final Class<?>[]
+		_getCommerceNotificationTemplateParameterTypes4 = new Class[] {
 			long.class
 		};
 	private static final Class<?>[]
-		_getCommerceNotificationTemplatesParameterTypes4 = new Class[] {
+		_getCommerceNotificationTemplatesParameterTypes5 = new Class[] {
 			long.class, boolean.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getCommerceNotificationTemplatesParameterTypes5 = new Class[] {
+		_getCommerceNotificationTemplatesParameterTypes6 = new Class[] {
 			long.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[]
-		_getCommerceNotificationTemplatesCountParameterTypes6 = new Class[] {
+		_getCommerceNotificationTemplatesCountParameterTypes7 = new Class[] {
 			long.class
 		};
 	private static final Class<?>[]
-		_getCommerceNotificationTemplatesCountParameterTypes7 = new Class[] {
+		_getCommerceNotificationTemplatesCountParameterTypes8 = new Class[] {
 			long.class, boolean.class
 		};
 	private static final Class<?>[]
-		_updateCommerceNotificationTemplateParameterTypes8 = new Class[] {
+		_getOrAddEmptyCommerceNotificationTemplateParameterTypes9 =
+			new Class[] {String.class, long.class};
+	private static final Class<?>[]
+		_updateCommerceNotificationTemplateParameterTypes10 = new Class[] {
 			long.class, String.class, String.class, String.class,
 			java.util.Map.class, String.class, String.class, String.class,
 			String.class, boolean.class, java.util.Map.class,
@@ -519,4 +615,4 @@ public class CommerceNotificationTemplateServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1934858617
+// LIFERAY-SERVICE-BUILDER-HASH:-859926665

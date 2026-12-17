@@ -71,6 +71,12 @@ public interface CommerceNotificationTemplateService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceNotificationTemplate
+			fetchCommerceNotificationTemplateByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public CommerceNotificationTemplate getCommerceNotificationTemplate(
 			long commerceNotificationTemplateId)
 		throws PortalException;
@@ -96,6 +102,12 @@ public interface CommerceNotificationTemplateService extends BaseService {
 			long groupId, boolean enabled)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -112,4 +124,4 @@ public interface CommerceNotificationTemplateService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:580550240
+// LIFERAY-SERVICE-BUILDER-HASH:-389563210

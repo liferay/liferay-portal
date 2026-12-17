@@ -81,6 +81,17 @@ public class CommerceNotificationTemplateServiceWrapper
 
 	@Override
 	public com.liferay.commerce.notification.model.CommerceNotificationTemplate
+			fetchCommerceNotificationTemplateByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceNotificationTemplateService.
+			fetchCommerceNotificationTemplateByExternalReferenceCode(
+				externalReferenceCode, companyId);
+	}
+
+	@Override
+	public com.liferay.commerce.notification.model.CommerceNotificationTemplate
 			getCommerceNotificationTemplate(long commerceNotificationTemplateId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -135,6 +146,17 @@ public class CommerceNotificationTemplateServiceWrapper
 			getCommerceNotificationTemplatesCount(groupId, enabled);
 	}
 
+	@Override
+	public com.liferay.commerce.notification.model.CommerceNotificationTemplate
+			getOrAddEmptyCommerceNotificationTemplate(
+				String externalReferenceCode, long groupId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceNotificationTemplateService.
+			getOrAddEmptyCommerceNotificationTemplate(
+				externalReferenceCode, groupId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -182,4 +204,4 @@ public class CommerceNotificationTemplateServiceWrapper
 		_commerceNotificationTemplateService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-351529764
+// LIFERAY-SERVICE-BUILDER-HASH:-726500446
