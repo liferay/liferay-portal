@@ -509,16 +509,16 @@ public class OpenAPIUtil {
 		ExternalSchemaResolutionState externalSchemaResolutionState,
 		Schema schema, String schemaName) {
 
-		String existingDocumentPath =
+		String declaringDocumentPath =
 			externalSchemaResolutionState.getDeclaringDocumentPath(schemaName);
 
-		if ((existingDocumentPath != null) &&
-			!existingDocumentPath.equals(documentPath)) {
+		if ((declaringDocumentPath != null) &&
+			!declaringDocumentPath.equals(documentPath)) {
 
 			throw new IllegalStateException(
 				StringBundler.concat(
 					"External schema ", schemaName, " is declared in both ",
-					existingDocumentPath, " and ", documentPath));
+					declaringDocumentPath, " and ", documentPath));
 		}
 
 		externalSchemaResolutionState.put(documentPath, schema, schemaName);
