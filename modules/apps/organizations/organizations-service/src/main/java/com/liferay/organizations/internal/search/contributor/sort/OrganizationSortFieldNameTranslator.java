@@ -25,10 +25,7 @@ public class OrganizationSortFieldNameTranslator
 
 	@Override
 	public String getSortFieldName(String orderByCol) {
-		if (orderByCol.equals("name")) {
-			return "name";
-		}
-		else if (orderByCol.equals("type")) {
+		if (orderByCol.equals("type")) {
 			return Field.getSortableFieldName("type_String");
 		}
 
