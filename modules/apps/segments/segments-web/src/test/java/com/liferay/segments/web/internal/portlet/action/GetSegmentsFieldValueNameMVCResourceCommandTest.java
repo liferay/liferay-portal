@@ -135,6 +135,13 @@ public class GetSegmentsFieldValueNameMVCResourceCommandTest {
 		long companyId, boolean groupUser, boolean resolved, long userCompanyId,
 		boolean viewPermission) {
 
+		String fieldValue = RandomTestUtil.randomString();
+		String fieldValueName = RandomTestUtil.randomString();
+		Locale locale = LocaleUtil.getDefault();
+
+		SegmentsFieldCustomizer segmentsFieldCustomizer =
+			_createSegmentsFieldCustomizer(fieldValue, fieldValueName, locale);
+
 		User user = Mockito.mock(User.class);
 
 		Mockito.when(
@@ -150,13 +157,6 @@ public class GetSegmentsFieldValueNameMVCResourceCommandTest {
 		).thenReturn(
 			userId
 		);
-
-		String fieldValue = RandomTestUtil.randomString();
-		String fieldValueName = RandomTestUtil.randomString();
-		Locale locale = LocaleUtil.getDefault();
-
-		SegmentsFieldCustomizer segmentsFieldCustomizer =
-			_createSegmentsFieldCustomizer(fieldValue, fieldValueName, locale);
 
 		Mockito.when(
 			segmentsFieldCustomizer.getClassedModel(fieldValue)
