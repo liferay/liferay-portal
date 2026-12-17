@@ -21,6 +21,8 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.VirtualHost;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -66,8 +68,8 @@ public class AIHubCellAuthorizationTokenProviderImpl
 	}
 
 	private List<String> _getAudiencesList(
-		Company company, boolean mcpServer, String portalURL,
-		OAuth2Application oAuth2Application) {
+		Company company, boolean mcpServer, OAuth2Application oAuth2Application,
+		String portalURL) {
 
 		if (!mcpServer ||
 			!FeatureFlagManagerUtil.isEnabled(
@@ -100,8 +102,11 @@ public class AIHubCellAuthorizationTokenProviderImpl
 			return ListUtil.unique(audiencesList);
 		}
 
-		VirtualHost virtualHost = _virtualHostLocalService.fetchVirtualHost(
+		String domain = StringUtil.toLowerCase(
 			HttpComponentsUtil.getDomain(portalURL));
+
+		VirtualHost virtualHost = _virtualHostLocalService.fetchVirtualHost(
+			domain);
 
 		if ((virtualHost == null) ||
 			(virtualHost.getCompanyId() != company.getCompanyId())) {
@@ -109,7 +114,31 @@ public class AIHubCellAuthorizationTokenProviderImpl
 			return ListUtil.unique(audiencesList);
 		}
 
-		audiencesList.add(_getMCPServerURL(portalURL));
+		boolean secure = HttpComponentsUtil.isSecure(portalURL);
+
+		String domainPortalURL = _portal.getPortalURL(domain, -1, secure);
+
+		if (!StringUtil.equalsIgnoreCase(domainPortalURL, portalURL)) {
+			domainPortalURL = _portal.getPortalURL(
+				domain, _portal.getPortalServerPort(secure), secure);
+		}
+
+		if (!StringUtil.equalsIgnoreCase(domainPortalURL, portalURL)) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Unable to add portal URL \"", portalURL,
+						"\" to the audiences because it is not an address of ",
+						"the portal. Check the property \"",
+						secure ? PropsKeys.WEB_SERVER_HTTPS_PORT :
+							PropsKeys.WEB_SERVER_HTTP_PORT,
+						"\"."));
+			}
+
+			return ListUtil.unique(audiencesList);
+		}
+
+		audiencesList.add(_getMCPServerURL(domainPortalURL));
 
 		return ListUtil.unique(audiencesList);
 	}
@@ -136,7 +165,7 @@ public class AIHubCellAuthorizationTokenProviderImpl
 
 			String userToken = AIHubCellUserTokenWebCacheItem.get(
 				_getAudiencesList(
-					company, mcpServer, portalURL, oAuth2Application),
+					company, mcpServer, oAuth2Application, portalURL),
 				_localOAuthClient, oAuth2Application,
 				_oAuth2AuthorizationLocalService, userId);
 
@@ -184,7 +213,7 @@ public class AIHubCellAuthorizationTokenProviderImpl
 
 				return AIHubCellUserTokenWebCacheItem.get(
 					_getAudiencesList(
-						company, mcpServer, portalURL, oAuth2Application),
+						company, mcpServer, oAuth2Application, portalURL),
 					_localOAuthClient, oAuth2Application,
 					_oAuth2AuthorizationLocalService, userId);
 			}
@@ -195,6 +224,9 @@ public class AIHubCellAuthorizationTokenProviderImpl
 		return StringBundler.concat(
 			portalURL, _portal.getPathContext(), Portal.PATH_MODULE, "/mcp");
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AIHubCellAuthorizationTokenProviderImpl.class);
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
