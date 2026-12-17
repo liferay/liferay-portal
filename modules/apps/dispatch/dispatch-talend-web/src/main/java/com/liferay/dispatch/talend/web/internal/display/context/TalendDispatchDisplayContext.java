@@ -7,6 +7,7 @@ package com.liferay.dispatch.talend.web.internal.display.context;
 
 import com.liferay.dispatch.metadata.DispatchTriggerMetadata;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 
 import java.util.Map;
 
@@ -25,7 +26,8 @@ public class TalendDispatchDisplayContext {
 		Map<String, String> attributes =
 			_dispatchTriggerMetadata.getAttributes();
 
-		return GetterUtil.getString(attributes.get("talend-archive-file-name"));
+		return HtmlUtil.escape(
+			GetterUtil.getString(attributes.get("talend-archive-file-name")));
 	}
 
 	private final DispatchTriggerMetadata _dispatchTriggerMetadata;
