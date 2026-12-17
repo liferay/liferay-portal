@@ -49,29 +49,26 @@ public class GetObjectFieldDeleteInfoMVCResourceCommand
 			_objectDefinitionLocalService.fetchObjectDefinition(
 				objectField.getObjectDefinitionId());
 
+		boolean deleteLastPublishedObjectDefinitionObjectField =
+			_deleteLastPublishedObjectDefinitionObjectField(
+				objectDefinition, objectField);
+
+		boolean deleteObjectFieldObjectValidationRuleSetting =
+			_deleteObjectFieldObjectValidationRuleSetting(objectField);
+
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
 			JSONUtil.put(
 				"deleteLastPublishedObjectDefinitionObjectField",
-				_deleteLastPublishedObjectDefinitionObjectField(
-					objectDefinition, objectField)
+				deleteLastPublishedObjectDefinitionObjectField
 			).put(
 				"deleteObjectFieldObjectValidationRuleSetting",
-				_deleteObjectFieldObjectValidationRuleSetting(objectField)
+				deleteObjectFieldObjectValidationRuleSetting
 			).put(
 				"showObjectFieldDeletionConfirmationModal",
-				() -> {
-					if (objectDefinition.isApproved() &&
-						_deleteLastPublishedObjectDefinitionObjectField(
-							objectDefinition, objectField) &&
-						_deleteObjectFieldObjectValidationRuleSetting(
-							objectField)) {
-
-						return true;
-					}
-
-					return false;
-				}
+				objectDefinition.isApproved() &&
+				deleteLastPublishedObjectDefinitionObjectField &&
+				deleteObjectFieldObjectValidationRuleSetting
 			));
 	}
 
