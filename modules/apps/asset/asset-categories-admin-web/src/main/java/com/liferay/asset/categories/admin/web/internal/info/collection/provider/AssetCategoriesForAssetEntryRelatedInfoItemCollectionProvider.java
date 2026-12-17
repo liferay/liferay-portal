@@ -16,8 +16,14 @@ import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
 import com.liferay.info.sort.Sort;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 
 import java.util.Collections;
 import java.util.List;
@@ -46,13 +52,11 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProvider
 
 		AssetEntry assetEntry = (AssetEntry)relatedItem;
 
-		Pagination pagination = collectionQuery.getPagination();
-
 		List<AssetEntryAssetCategoryRel> assetEntryAssetCategoryRels =
 			_assetEntryAssetCategoryRelLocalService.
 				getAssetEntryAssetCategoryRelsByAssetEntryId(
-					assetEntry.getEntryId(), pagination.getStart(),
-					pagination.getEnd(),
+					assetEntry.getEntryId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS,
 					new OrderByComparator<AssetEntryAssetCategoryRel>() {
 
 						@Override
@@ -93,26 +97,32 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProvider
 
 					});
 
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
 		List<AssetCategory> assetCategories = TransformUtil.transform(
 			assetEntryAssetCategoryRels,
 			assetEntryAssetCategoryRel -> {
-				AssetCategory category =
+				AssetCategory assetCategory =
 					_assetCategoryLocalService.fetchCategory(
 						assetEntryAssetCategoryRel.getAssetCategoryId());
 
-				if (category != null) {
-					return category;
+				if ((assetCategory != null) &&
+					AssetCategoryPermission.contains(
+						permissionChecker, assetCategory, ActionKeys.VIEW)) {
+
+					return assetCategory;
 				}
 
 				return null;
 			});
 
+		Pagination pagination = collectionQuery.getPagination();
+
 		return InfoPage.of(
-			assetCategories, pagination,
-			() ->
-				_assetEntryAssetCategoryRelLocalService.
-					getAssetEntryAssetCategoryRelsCount(
-						assetEntry.getEntryId()));
+			ListUtil.subList(
+				assetCategories, pagination.getStart(), pagination.getEnd()),
+			pagination, assetCategories.size());
 	}
 
 	@Override
