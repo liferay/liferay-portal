@@ -205,11 +205,11 @@ public class AIHubClientImpl implements AIHubClient {
 
 		Http.Options options = new Http.Options();
 
+		options.addHeader("Liferay-AI-Hub-Cell-On-Behalf-Of", userToken);
 		options.addHeader(HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON);
 		options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
 		options.addHeader(
 			HttpHeaders.CONTENT_TYPE, ContentTypes.APPLICATION_JSON);
-		options.addHeader("Liferay-AI-Hub-Cell-On-Behalf-Of", userToken);
 		options.setBody(
 			JSONUtil.put(
 				"agentDefinitionExternalReferenceCode", externalReferenceCode
