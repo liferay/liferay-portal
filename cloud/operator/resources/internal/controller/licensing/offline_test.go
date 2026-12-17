@@ -675,22 +675,47 @@ func TestReconcileOfflineRejectsInvalidBundle(t *testing.T) {
 }
 
 func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
+	licenseXML := virtualClusterLicenseXML(
+		"Friday, March 2, 2029 12:00:00 AM GMT", 3, "dev-namespace-uid",
+	)
+
 	testCases := map[string]struct {
+		bundleFiles                   map[string]string
 		expectedLastActivationRequest string
+		expectedPhase                 string
 		offlineActivationBundle       string
-		writeBundle                   bool
 	}{
 		"a bundle that does not exist": {
 			expectedLastActivationRequest: "offline-activation-abc12",
+			expectedPhase:                 "Pending",
+			offlineActivationBundle:       "bundle.zip",
+		},
+		"a valid bundle": {
+			bundleFiles: map[string]string{
+				"manifest.json": fmt.Sprintf(
+					`{
+						"add-ons": [],
+						"licenseXML": %q,
+						"maxClusterNodes": 3
+					}`,
+					base64.StdEncoding.EncodeToString([]byte(licenseXML)),
+				),
+			},
+			expectedLastActivationRequest: "offline-activation-abc12",
+			expectedPhase:                 "Ready",
 			offlineActivationBundle:       "bundle.zip",
 		},
 		"an invalid bundle": {
+			bundleFiles: map[string]string{
+				"add-ons/app.lpkg": "PK-fake-lpkg",
+			},
 			expectedLastActivationRequest: "offline-activation-abc12",
+			expectedPhase:                 "Degraded",
 			offlineActivationBundle:       "bundle.zip",
-			writeBundle:                   true,
 		},
 		"no bundle": {
 			expectedLastActivationRequest: "",
+			expectedPhase:                 "Pending",
 		},
 	}
 
@@ -698,11 +723,9 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			marketplaceMountPath := t.TempDir()
 
-			if testCase.writeBundle {
+			if testCase.bundleFiles != nil {
 				writeOfflineActivationBundle(
-					map[string]string{
-						"add-ons/app.lpkg": "PK-fake-lpkg",
-					},
+					testCase.bundleFiles,
 					filepath.Join(
 						marketplaceMountPath, "liferay-dev", testCase.offlineActivationBundle,
 					),
@@ -725,17 +748,32 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 						UID:  "dev-namespace-uid",
 					},
 				},
+				&appsv1.StatefulSet{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "dev-liferay",
+						Namespace: "liferay-dev",
+					},
+					Spec: appsv1.StatefulSetSpec{
+						Replicas: pointerInt32(3),
+					},
+				},
 				environment,
 			)
 
-			lastActivationRequest := getEnvironment(
-				liferayEnvironmentReconciler, t,
-			).Status.LastActivationRequest
+			liferayEnvironment := getEnvironment(liferayEnvironmentReconciler, t)
 
-			if lastActivationRequest != testCase.expectedLastActivationRequest {
+			if liferayEnvironment.Status.LastActivationRequest != testCase.expectedLastActivationRequest {
 				t.Errorf(
 					"Status.LastActivationRequest = %q, want %q",
-					lastActivationRequest, testCase.expectedLastActivationRequest,
+					liferayEnvironment.Status.LastActivationRequest,
+					testCase.expectedLastActivationRequest,
+				)
+			}
+
+			if liferayEnvironment.Status.Phase != testCase.expectedPhase {
+				t.Errorf(
+					"Phase = %q, want %q",
+					liferayEnvironment.Status.Phase, testCase.expectedPhase,
 				)
 			}
 		})
