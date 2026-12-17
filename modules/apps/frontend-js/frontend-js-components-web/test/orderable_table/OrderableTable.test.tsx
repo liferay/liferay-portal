@@ -48,6 +48,15 @@ const getRowNames = () =>
 		.getAllByRole('button', {name: /^drag-/})
 		.map((button) => button.getAttribute('aria-label')!.slice(5));
 
+const getMenuItems = () =>
+	screen
+		.getAllByRole('menuitem')
+		.map((item) =>
+			item.hasAttribute('disabled')
+				? `${item.textContent} (disabled)`
+				: item.textContent
+		);
+
 const getRow = (name: string) =>
 	screen.getAllByRole('row').find((row) => row.textContent?.includes(name))!;
 
@@ -371,9 +380,12 @@ describe('OrderableTable', () => {
 
 		await openMenu('One');
 
-		expect(
-			screen.getAllByRole('menuitem').map((item) => item.textContent)
-		).toEqual(['move-down', 'move-to-bottom']);
+		expect(getMenuItems()).toEqual([
+			'move-to-top (disabled)',
+			'move-up (disabled)',
+			'move-down',
+			'move-to-bottom',
+		]);
 
 		await userEvent.click(
 			screen.getByRole('menuitem', {name: 'move-to-bottom'})
@@ -388,18 +400,22 @@ describe('OrderableTable', () => {
 
 		await openMenu('Three');
 
-		// Move to Top and Move to Bottom would repeat Move Up and Move Down
-
-		expect(
-			screen.getAllByRole('menuitem').map((item) => item.textContent)
-		).toEqual(['move-up', 'move-down']);
+		expect(getMenuItems()).toEqual([
+			'move-to-top',
+			'move-up',
+			'move-down',
+			'move-to-bottom',
+		]);
 
 		await userEvent.keyboard('{Escape}');
 		await openMenu('One');
 
-		expect(
-			screen.getAllByRole('menuitem').map((item) => item.textContent)
-		).toEqual(['move-to-top', 'move-up']);
+		expect(getMenuItems()).toEqual([
+			'move-to-top',
+			'move-up',
+			'move-down (disabled)',
+			'move-to-bottom (disabled)',
+		]);
 
 		await userEvent.click(
 			screen.getByRole('menuitem', {name: 'move-to-top'})
@@ -410,7 +426,24 @@ describe('OrderableTable', () => {
 		expect(onOrderChange).toHaveBeenCalledTimes(2);
 	});
 
-	it('shows the moves before the row actions', async () => {
+	it('does nothing when a disabled move is clicked', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable {...DEFAULT_PROPS} onOrderChange={onOrderChange} />
+		);
+
+		await userEvent.click(
+			within(getRow('One')).getByRole('button', {name: 'actions'})
+		);
+		await userEvent.click(screen.getByRole('menuitem', {name: 'move-up'}));
+		await userEvent.keyboard('{Escape}');
+
+		expect(getRowNames()).toEqual(['One', 'Two']);
+		expect(onOrderChange).not.toHaveBeenCalled();
+	});
+
+	it('shows the row actions before the moves', async () => {
 		render(
 			<OrderableTable
 				{...DEFAULT_PROPS}
@@ -422,9 +455,13 @@ describe('OrderableTable', () => {
 			within(getRow('Two')).getByRole('button', {name: 'actions'})
 		);
 
-		expect(
-			screen.getAllByRole('menuitem').map((item) => item.textContent)
-		).toEqual(['move-up', 'Remove']);
+		expect(getMenuItems()).toEqual([
+			'Remove',
+			'move-to-top',
+			'move-up',
+			'move-down (disabled)',
+			'move-to-bottom (disabled)',
+		]);
 	});
 
 	it('shows no moves for items that cannot move', async () => {

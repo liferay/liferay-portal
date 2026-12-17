@@ -180,38 +180,37 @@ function Row<T extends object>({
 			(action) => !action.isVisible || action.isVisible({item})
 		) ?? [];
 
-	const moveActions = movable
-		? [
-				{
-					icon: 'order-arrow-up',
-					label: Liferay.Language.get('move-to-top'),
+	const lastIndex = itemsCount - 1;
 
-					// Only offered when it differs from Move Up
-
-					targetIndex: index > 1 ? 0 : -1,
-				},
-				{
-					icon: 'angle-up',
-					label: Liferay.Language.get('move-up'),
-					targetIndex: index - 1,
-				},
-				{
-					icon: 'angle-down',
-					label: Liferay.Language.get('move-down'),
-					targetIndex: index + 1,
-				},
-				{
-					icon: 'order-arrow-down',
-					label: Liferay.Language.get('move-to-bottom'),
-					targetIndex: index < itemsCount - 2 ? itemsCount - 1 : -1,
-				},
-			].filter(
-				({targetIndex}) =>
-					targetIndex !== index &&
-					targetIndex >= 0 &&
-					targetIndex < itemsCount
-			)
-		: [];
+	const moveActions =
+		movable && itemsCount > 1
+			? [
+					{
+						disabled: index === 0,
+						icon: 'order-arrow-up',
+						label: Liferay.Language.get('move-to-top'),
+						targetIndex: 0,
+					},
+					{
+						disabled: index === 0,
+						icon: 'angle-up',
+						label: Liferay.Language.get('move-up'),
+						targetIndex: index - 1,
+					},
+					{
+						disabled: index === lastIndex,
+						icon: 'angle-down',
+						label: Liferay.Language.get('move-down'),
+						targetIndex: index + 1,
+					},
+					{
+						disabled: index === lastIndex,
+						icon: 'order-arrow-down',
+						label: Liferay.Language.get('move-to-bottom'),
+						targetIndex: lastIndex,
+					},
+				]
+			: [];
 
 	const hasMenuItems = !!moveActions.length || !!visibleActions.length;
 
@@ -297,32 +296,6 @@ function Row<T extends object>({
 							}
 						>
 							<ClayDropDown.ItemList>
-								{moveActions.map(
-									({
-										icon,
-										label: actionLabel,
-										targetIndex,
-									}) => (
-										<ClayDropDown.Item
-											key={actionLabel}
-											onClick={() =>
-												onMoveTo(targetIndex)
-											}
-										>
-											<span className="pr-2">
-												<ClayIcon symbol={icon} />
-											</span>
-
-											{actionLabel}
-										</ClayDropDown.Item>
-									)
-								)}
-
-								{!!moveActions.length &&
-									!!visibleActions.length && (
-										<ClayDropDown.Divider />
-									)}
-
 								{visibleActions.map(
 									({icon, label: actionLabel, onClick}) => (
 										<ClayDropDown.Item
@@ -334,6 +307,34 @@ function Row<T extends object>({
 													<ClayIcon symbol={icon} />
 												</span>
 											)}
+
+											{actionLabel}
+										</ClayDropDown.Item>
+									)
+								)}
+
+								{!!visibleActions.length &&
+									!!moveActions.length && (
+										<ClayDropDown.Divider />
+									)}
+
+								{moveActions.map(
+									({
+										disabled,
+										icon,
+										label: actionLabel,
+										targetIndex,
+									}) => (
+										<ClayDropDown.Item
+											disabled={disabled}
+											key={actionLabel}
+											onClick={() =>
+												onMoveTo(targetIndex)
+											}
+										>
+											<span className="pr-2">
+												<ClayIcon symbol={icon} />
+											</span>
 
 											{actionLabel}
 										</ClayDropDown.Item>
