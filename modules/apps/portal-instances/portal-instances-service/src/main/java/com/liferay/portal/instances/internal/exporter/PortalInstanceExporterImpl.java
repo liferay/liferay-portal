@@ -22,9 +22,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.nio.charset.StandardCharsets;
 
-import java.util.ArrayList;
 import java.util.Dictionary;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -73,8 +71,6 @@ public class PortalInstanceExporterImpl implements PortalInstanceExporter {
 			return;
 		}
 
-		List<ScopedConfiguration> scopedConfigurations = new ArrayList<>();
-
 		Map<String, String> configurations = DBPartitionUtil.getConfigurations(
 			CompanyConstants.SYSTEM);
 
@@ -82,27 +78,15 @@ public class PortalInstanceExporterImpl implements PortalInstanceExporter {
 			ScopedConfiguration scopedConfiguration = _getScopedConfiguration(
 				entry.getKey(), entry.getValue());
 
-			if (scopedConfiguration == null) {
-				continue;
-			}
-
-			if (Objects.equals(
+			if ((scopedConfiguration == null) ||
+				(!Objects.equals(
 					scopedConfiguration.getScope(),
-					ExtendedObjectClassDefinition.Scope.PORTLET_INSTANCE)) {
-
-				scopedConfigurations.add(scopedConfiguration);
+					ExtendedObjectClassDefinition.Scope.PORTLET_INSTANCE) &&
+				 !_isApplicable(companyId, scopedConfiguration))) {
 
 				continue;
 			}
 
-			if (!_isApplicable(companyId, scopedConfiguration)) {
-				continue;
-			}
-
-			scopedConfigurations.add(scopedConfiguration);
-		}
-
-		for (ScopedConfiguration scopedConfiguration : scopedConfigurations) {
 			DBPartitionUtil.exportConfiguration(
 				companyId, scopedConfiguration.getConfigurationId(),
 				scopedConfiguration.getDictionaryString());
