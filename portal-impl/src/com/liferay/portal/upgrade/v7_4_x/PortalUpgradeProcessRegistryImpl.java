@@ -879,6 +879,9 @@ public class PortalUpgradeProcessRegistryImpl
 		upgradeVersionTreeMap.put(
 			new Version(40, 0, 0),
 			UpgradeProcessFactory.dropTables("SocialActivityAchievement"));
+
+		upgradeVersionTreeMap.put(
+			new Version(40, 1, 0), new MembershipRequestUpgradeProcess());
 	}
 
 }

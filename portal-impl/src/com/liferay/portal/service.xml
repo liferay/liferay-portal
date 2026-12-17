@@ -1123,6 +1123,7 @@
 
 		<!-- Other fields -->
 
+		<column name="answeredMembershipRequestId" type="long" />
 		<column name="comments" type="String" />
 		<column name="replyComments" type="String" />
 		<column name="replyDate" type="Date" />
@@ -1146,6 +1147,11 @@
 		<finder name="G_S" return-type="Collection">
 			<finder-column name="groupId" />
 			<finder-column name="statusId" />
+		</finder>
+		<finder name="G_U_A" return-type="MembershipRequest" unique="true">
+			<finder-column name="groupId" />
+			<finder-column name="userId" />
+			<finder-column name="answeredMembershipRequestId" />
 		</finder>
 		<finder name="G_U_S" return-type="Collection">
 			<finder-column name="groupId" />
