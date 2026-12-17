@@ -7,10 +7,13 @@ package com.liferay.depot.internal.search.spi.model.permission.contributor;
 
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.constants.DepotRolesConstants;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.model.DepotEntryGroupRel;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -20,6 +23,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.UserBag;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.search.spi.model.permission.contributor.SearchPermissionFilterContributor;
 
@@ -42,15 +46,15 @@ public class DepotEntrySearchPermissionFilterContributor
 		try {
 			_contribute(booleanFilter, companyId, userId, permissionChecker);
 		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
+		catch (Exception exception) {
+			_log.error(exception);
 		}
 	}
 
 	private void _contribute(
 			BooleanFilter booleanFilter, long companyId, long userId,
 			PermissionChecker permissionChecker)
-		throws PortalException {
+		throws Exception {
 
 		if (userId == 0) {
 			return;
@@ -79,6 +83,9 @@ public class DepotEntrySearchPermissionFilterContributor
 		if (!groupRolesTermsFilter.isEmpty()) {
 			booleanFilter.add(groupRolesTermsFilter, BooleanClauseOccur.SHOULD);
 		}
+
+		_contributeConnectedSiteMember(
+			booleanFilter, companyId, permissionChecker);
 
 		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57283")) {
 			return;
@@ -111,8 +118,48 @@ public class DepotEntrySearchPermissionFilterContributor
 		}
 	}
 
+	private void _contributeConnectedSiteMember(
+			BooleanFilter booleanFilter, long companyId,
+			PermissionChecker permissionChecker)
+		throws Exception {
+
+		Role role = _roleLocalService.fetchRole(
+			companyId, DepotRolesConstants.ASSET_LIBRARY_CONNECTED_SITE_MEMBER);
+
+		if (role == null) {
+			return;
+		}
+
+		TermsFilter termsFilter = new TermsFilter(Field.GROUP_ROLE_ID);
+
+		UserBag userBag = permissionChecker.getUserBag();
+
+		for (long userGroupId : userBag.getUserGroupIds()) {
+			for (DepotEntryGroupRel depotEntryGroupRel :
+					_depotEntryGroupRelLocalService.getDepotEntryGroupRels(
+						userGroupId, DepotConstants.TYPE_ANY, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS)) {
+
+				DepotEntry depotEntry = _depotEntryLocalService.getDepotEntry(
+					depotEntryGroupRel.getDepotEntryId());
+
+				termsFilter.addValue(
+					StringBundler.concat(
+						depotEntry.getGroupId(), StringPool.DASH,
+						role.getRoleId()));
+			}
+		}
+
+		if (!termsFilter.isEmpty()) {
+			booleanFilter.add(termsFilter, BooleanClauseOccur.SHOULD);
+		}
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		DepotEntrySearchPermissionFilterContributor.class);
+
+	@Reference
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
