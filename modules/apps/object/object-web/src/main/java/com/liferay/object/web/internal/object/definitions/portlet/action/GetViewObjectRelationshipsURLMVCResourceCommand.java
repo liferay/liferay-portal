@@ -50,7 +50,7 @@ public class GetViewObjectRelationshipsURLMVCResourceCommand
 			return;
 		}
 
-		_objectRequestHelper = new ObjectRequestHelper(
+		ObjectRequestHelper objectRequestHelper = new ObjectRequestHelper(
 			_portal.getHttpServletRequest(resourceRequest));
 
 		JSONPortletResponseUtil.writeJSON(
@@ -60,9 +60,9 @@ public class GetViewObjectRelationshipsURLMVCResourceCommand
 				PortletURLBuilder.create(
 					PortletURLUtil.clone(
 						PortletURLUtil.getCurrent(
-							_objectRequestHelper.getLiferayPortletRequest(),
-							_objectRequestHelper.getLiferayPortletResponse()),
-						_objectRequestHelper.getLiferayPortletResponse())
+							objectRequestHelper.getLiferayPortletRequest(),
+							objectRequestHelper.getLiferayPortletResponse()),
+						objectRequestHelper.getLiferayPortletResponse())
 				).setParameter(
 					"objectDefinitionId",
 					objectDefinition.getObjectDefinitionId()
@@ -71,8 +71,6 @@ public class GetViewObjectRelationshipsURLMVCResourceCommand
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
-
-	private ObjectRequestHelper _objectRequestHelper;
 
 	@Reference
 	private Portal _portal;
