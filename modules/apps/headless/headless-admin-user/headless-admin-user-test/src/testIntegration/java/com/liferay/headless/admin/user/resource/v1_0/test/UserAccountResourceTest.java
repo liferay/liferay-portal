@@ -56,6 +56,7 @@ import com.liferay.headless.admin.user.client.serdes.v1_0.UserAccountSerDes;
 import com.liferay.list.type.entry.util.ListTypeEntryUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
+import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.constants.ObjectValidationRuleConstants;
 import com.liferay.object.field.builder.MultiselectPicklistObjectFieldBuilder;
 import com.liferay.object.field.util.ObjectFieldUtil;
@@ -65,6 +66,7 @@ import com.liferay.object.model.ObjectValidationRule;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectValidationRuleLocalService;
+import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -1191,6 +1193,7 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 		_testPostUserAccountWithCaptcha();
 		_testPostUserAccountWithCompanySecurityStrangersDisabled();
 		_testPostUserAccountWithGender();
+		_testPostUserAccountWithGraphQL();
 		_testPostUserAccountWithImageExternalReferenceCode();
 		_testPostUserAccountWithObjectValidationRule();
 	}
@@ -2151,6 +2154,24 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 			role,
 			_getUserAccountRoleBriefs(
 				userAccountResource.getUserAccount(user.getUserId())));
+	}
+
+	private JSONObject _invokeGraphQL(
+			GraphQLField graphQLField,
+			HTTPTestUtil.HTTPTestUtilCustomizer httpTestUtilCustomizer)
+		throws Exception {
+
+		JSONObject[] jsonObjects = new JSONObject[1];
+
+		httpTestUtilCustomizer.apply(
+			() -> jsonObjects[0] = HTTPTestUtil.invokeToJSONObject(
+				JSONUtil.put(
+					"query", graphQLField.toString()
+				).toString(),
+				"graphql", Http.Method.POST)
+		);
+
+		return jsonObjects[0];
 	}
 
 	private EmailAddress _randomEmailAddress() throws Exception {
@@ -3499,6 +3520,115 @@ public class UserAccountResourceTest extends BaseUserAccountResourceTestCase {
 				Boolean.FALSE.toString());
 
 			portletPreferences.store();
+		}
+	}
+
+	private void _testPostUserAccountWithGraphQL()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		RoleTestUtil.addResourcePermission(
+			RoleConstants.USER, objectDefinition.getResourceName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(objectDefinition.getCompanyId()),
+			ObjectActionKeys.ADD_OBJECT_ENTRY);
+
+		SAPEntry sapEntry = _sapEntryLocalService.addSAPEntry(
+			TestPropsValues.getUserId(),
+			StringUtil.merge(
+				new String[] {
+					"com.liferay.headless.admin.user.internal.resource.v1_0." +
+						"UserAccountResourceImpl#postUserAccount",
+					"com.liferay.object.rest.internal.resource.v1_0." +
+						"ObjectEntryResourceImpl#*",
+					"com.liferay.object.service.ObjectEntryServiceImpl#" +
+						"addObjectEntry"
+				},
+				StringPool.NEW_LINE),
+			true, true, RandomTestUtil.randomString(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.captcha.configuration.CaptchaConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"createAccountCaptchaEnabled", false
+					).build())) {
+
+			String createObjectEntryFieldName =
+				"create" + objectDefinition.getShortName();
+
+			GraphQLField graphQLField = new GraphQLField(
+				"c",
+				new GraphQLField(
+					createObjectEntryFieldName,
+					HashMapBuilder.<String, Object>put(
+						objectDefinition.getShortName(),
+						"{able: \"" + RandomTestUtil.randomString() + "\"}"
+					).build(),
+					new GraphQLField("id")));
+
+			String password = RandomTestUtil.randomString();
+			User user = UserTestUtil.addUser();
+
+			_userLocalService.updatePassword(
+				user.getUserId(), password, password, false, true);
+
+			JSONObject jsonObject = _invokeGraphQL(
+				new GraphQLField("mutation", graphQLField),
+				HTTPTestUtil.customize(
+				).withCredentials(
+					user.getEmailAddress(), password
+				));
+
+			Assert.assertNotNull(
+				jsonObject.toString(),
+				JSONUtil.getValue(
+					jsonObject, "JSONObject/data", "JSONObject/c",
+					"JSONObject/" + createObjectEntryFieldName, "Object/id"));
+
+			UserAccount userAccount = randomUserAccount();
+
+			jsonObject = _invokeGraphQL(
+				new GraphQLField(
+					"mutation",
+					new GraphQLField(
+						"createUserAccount",
+						HashMapBuilder.<String, Object>put(
+							"userAccount",
+							getGraphQLValue(
+								HashMapBuilder.<String, Object>put(
+									"alternateName",
+									userAccount.getAlternateName()
+								).put(
+									"emailAddress", userAccount.getEmailAddress()
+								).put(
+									"familyName", userAccount.getFamilyName()
+								).put(
+									"givenName", userAccount.getGivenName()
+								).build())
+						).build(),
+						new GraphQLField("id")),
+					graphQLField),
+				HTTPTestUtil.customize(
+				).withGuest());
+
+			Assert.assertNotNull(
+				_userLocalService.fetchUserByEmailAddress(
+					testCompany.getCompanyId(), userAccount.getEmailAddress()));
+
+			jsonObject = (JSONObject)JSONUtil.getValue(
+				jsonObject, "JSONObject/data", "JSONObject/c");
+
+			Assert.assertTrue(jsonObject.isNull(createObjectEntryFieldName));
+		}
+		finally {
+			_sapEntryLocalService.deleteSAPEntry(sapEntry);
 		}
 	}
 
