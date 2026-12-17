@@ -41,7 +41,9 @@ public class IconOptionsTag extends IncludeTag {
 	@Override
 	public int doEndTag() throws JspException {
 		if (ListUtil.isEmpty(getPortletConfigurationIcons())) {
-			return SKIP_PAGE;
+			doClearTag();
+
+			return EVAL_PAGE;
 		}
 
 		return super.doEndTag();
