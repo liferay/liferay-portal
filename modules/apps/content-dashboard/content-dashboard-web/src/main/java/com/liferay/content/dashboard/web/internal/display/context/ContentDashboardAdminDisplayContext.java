@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -148,12 +149,14 @@ public class ContentDashboardAdminDisplayContext {
 
 		if (vocabularyNames.size() == 2) {
 			return ResourceBundleUtil.getString(
-				_resourceBundle, "content-per-x-and-x", vocabularyNames.get(0),
-				vocabularyNames.get(1));
+				_resourceBundle, "content-per-x-and-x",
+				HtmlUtil.escape(vocabularyNames.get(0)),
+				HtmlUtil.escape(vocabularyNames.get(1)));
 		}
 		else if (vocabularyNames.size() == 1) {
 			return ResourceBundleUtil.getString(
-				_resourceBundle, "content-per-x", vocabularyNames.get(0));
+				_resourceBundle, "content-per-x",
+				HtmlUtil.escape(vocabularyNames.get(0)));
 		}
 
 		return ResourceBundleUtil.getString(_resourceBundle, "content");
