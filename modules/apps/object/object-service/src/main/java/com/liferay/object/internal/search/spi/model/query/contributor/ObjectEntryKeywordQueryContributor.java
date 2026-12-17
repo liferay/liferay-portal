@@ -654,6 +654,32 @@ public class ObjectEntryKeywordQueryContributor
 		return fieldNames.toArray(new String[0]);
 	}
 
+	private int[] _getStartAndEnd(String keywords) {
+		int quoteStart = keywords.indexOf(CharPool.QUOTE);
+		int rangeStart = keywords.indexOf(CharPool.OPEN_BRACKET);
+
+		if (quoteStart == QueryUtil.ALL_POS) {
+			return new int[] {
+				rangeStart,
+				keywords.indexOf(CharPool.CLOSE_BRACKET, rangeStart + 1)
+			};
+		}
+		else if (rangeStart == QueryUtil.ALL_POS) {
+			return new int[] {
+				quoteStart, keywords.indexOf(CharPool.QUOTE, quoteStart + 1)
+			};
+		}
+		else if (quoteStart < rangeStart) {
+			return new int[] {
+				quoteStart, keywords.indexOf(CharPool.QUOTE, quoteStart + 1)
+			};
+		}
+
+		return new int[] {
+			rangeStart, keywords.indexOf(CharPool.CLOSE_BRACKET, rangeStart + 1)
+		};
+	}
+
 	private String _getTextObjectFieldGroupKey(ObjectField objectField) {
 		return StringBundler.concat(
 			objectField.getBusinessType(), StringPool.POUND,
@@ -770,11 +796,92 @@ public class ObjectEntryKeywordQueryContributor
 		return false;
 	}
 
-	private List<String> _tokenizeKeywords(String keywords) {
-		KeywordTokenizer keywordTokenizer = new KeywordTokenizer();
+	private String[] _split(String keywords) {
+		if (Objects.equals(keywords, StringPool.NULL)) {
+			return new String[] {keywords};
+		}
 
-		return keywordTokenizer.tokenize(keywords);
+		return StringUtil.split(keywords, CharPool.SPACE);
 	}
+
+	private void _tokenize(
+		int end, String keywords, int start, List<String> tokens) {
+
+		if ((start == QueryUtil.ALL_POS) || (end == QueryUtil.ALL_POS)) {
+			keywords = keywords.trim();
+
+			if (!keywords.isEmpty()) {
+				_tokenizeBySpace(keywords, tokens);
+			}
+
+			return;
+		}
+
+		String token = keywords.substring(0, start);
+
+		token = token.trim();
+
+		if (!token.isEmpty()) {
+			_tokenizeBySpace(token, tokens);
+		}
+
+		token = keywords.substring(start, end + 1);
+
+		token = token.trim();
+
+		if (!token.isEmpty()) {
+			if (StringUtil.startsWith(token, CharPool.QUOTE)) {
+				token = StringUtil.unquote(token);
+			}
+
+			tokens.add(token);
+		}
+
+		if ((end + 1) > keywords.length()) {
+			return;
+		}
+
+		keywords = keywords.substring(end + 1);
+
+		keywords = keywords.trim();
+
+		if (keywords.isEmpty()) {
+			return;
+		}
+
+		int[] startAndEnd = _getStartAndEnd(keywords);
+
+		_tokenize(startAndEnd[1], keywords, startAndEnd[0], tokens);
+	}
+
+	private void _tokenizeBySpace(String keywords, List<String> tokens) {
+		String[] keywordTokens = _split(keywords);
+
+		for (String keywordToken : keywordTokens) {
+			String token = keywordToken.trim();
+
+			if (token.isEmpty()) {
+				continue;
+			}
+
+			tokens.add(token);
+		}
+	}
+
+	private List<String> _tokenizeKeywords(String keywords) {
+		keywords = StringUtil.replace(
+			keywords, _IDEOGRAPHIC_SPACE, CharPool.SPACE);
+
+		List<String> tokens = new ArrayList<>();
+
+		int[] startAndEnd = _getStartAndEnd(keywords);
+
+		_tokenize(startAndEnd[1], keywords, startAndEnd[0], tokens);
+
+		return tokens;
+	}
+
+	private static final char _IDEOGRAPHIC_SPACE = '\u3000';
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ObjectEntryKeywordQueryContributor.class);
@@ -785,127 +892,5 @@ public class ObjectEntryKeywordQueryContributor
 	private final ObjectFieldLocalService _objectFieldLocalService;
 	private final ObjectViewLocalService _objectViewLocalService;
 	private final SearchLocalizationHelper _searchLocalizationHelper;
-
-	private class KeywordTokenizer {
-
-		public List<String> tokenize(String keywords) {
-			keywords = _normalizeWhitespace(keywords);
-
-			List<String> tokens = new ArrayList<>();
-
-			int[] startAndEnd = getStartAndEnd(keywords);
-
-			tokenize(keywords, tokens, startAndEnd[0], startAndEnd[1]);
-
-			return tokens;
-		}
-
-		protected int[] getStartAndEnd(String keywords) {
-			int quoteStart = keywords.indexOf(CharPool.QUOTE);
-			int rangeStart = keywords.indexOf(CharPool.OPEN_BRACKET);
-
-			if (quoteStart == QueryUtil.ALL_POS) {
-				return new int[] {
-					rangeStart,
-					keywords.indexOf(CharPool.CLOSE_BRACKET, rangeStart + 1)
-				};
-			}
-			else if (rangeStart == QueryUtil.ALL_POS) {
-				return new int[] {
-					quoteStart, keywords.indexOf(CharPool.QUOTE, quoteStart + 1)
-				};
-			}
-			else if (quoteStart < rangeStart) {
-				return new int[] {
-					quoteStart, keywords.indexOf(CharPool.QUOTE, quoteStart + 1)
-				};
-			}
-
-			return new int[] {
-				rangeStart,
-				keywords.indexOf(CharPool.CLOSE_BRACKET, rangeStart + 1)
-			};
-		}
-
-		protected String[] split(String keywords) {
-			if (Objects.equals(keywords, StringPool.NULL)) {
-				return new String[] {keywords};
-			}
-
-			return StringUtil.split(keywords, CharPool.SPACE);
-		}
-
-		protected void tokenize(
-			String keywords, List<String> tokens, int start, int end) {
-
-			if ((start == QueryUtil.ALL_POS) || (end == QueryUtil.ALL_POS)) {
-				keywords = keywords.trim();
-
-				if (!keywords.isEmpty()) {
-					tokenizeBySpace(keywords, tokens);
-				}
-
-				return;
-			}
-
-			String token = keywords.substring(0, start);
-
-			token = token.trim();
-
-			if (!token.isEmpty()) {
-				tokenizeBySpace(token, tokens);
-			}
-
-			token = keywords.substring(start, end + 1);
-
-			token = token.trim();
-
-			if (!token.isEmpty()) {
-				if (StringUtil.startsWith(token, CharPool.QUOTE)) {
-					token = StringUtil.unquote(token);
-				}
-
-				tokens.add(token);
-			}
-
-			if ((end + 1) > keywords.length()) {
-				return;
-			}
-
-			keywords = keywords.substring(end + 1);
-
-			keywords = keywords.trim();
-
-			if (keywords.isEmpty()) {
-				return;
-			}
-
-			int[] startAndEnd = getStartAndEnd(keywords);
-
-			tokenize(keywords, tokens, startAndEnd[0], startAndEnd[1]);
-		}
-
-		protected void tokenizeBySpace(String keywords, List<String> tokens) {
-			String[] keywordTokens = split(keywords);
-
-			for (String keywordToken : keywordTokens) {
-				String token = keywordToken.trim();
-
-				if (token.isEmpty()) {
-					continue;
-				}
-
-				tokens.add(token);
-			}
-		}
-
-		private String _normalizeWhitespace(String keywords) {
-			return StringUtil.replace(
-				keywords, _IDEOGRAPHIC_SPACE, CharPool.SPACE);
-		}
-
-		private static final char _IDEOGRAPHIC_SPACE = '\u3000';
-
-	}
 
 }
