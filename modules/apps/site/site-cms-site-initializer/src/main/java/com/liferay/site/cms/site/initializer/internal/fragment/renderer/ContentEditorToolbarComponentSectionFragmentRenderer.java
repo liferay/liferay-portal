@@ -14,10 +14,13 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
@@ -158,6 +161,17 @@ public class ContentEditorToolbarComponentSectionFragmentRenderer
 				"/cms/get_preview_data?objectEntryId=",
 				objectEntry.getObjectEntryId())
 		).put(
+			"hasUpdatePermission",
+			() -> {
+				ModelResourcePermission<ObjectEntry> modelResourcePermission =
+					_objectEntryService.getModelResourcePermission(
+						objectEntry.getObjectDefinitionId());
+
+				return modelResourcePermission.contains(
+					themeDisplay.getPermissionChecker(), objectEntry,
+					ActionKeys.UPDATE);
+			}
+		).put(
 			"hasWorkflow",
 			() -> {
 				if (objectDefinition == null) {
@@ -276,6 +290,9 @@ public class ContentEditorToolbarComponentSectionFragmentRenderer
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Reference
+	private ObjectEntryService _objectEntryService;
 
 	@Reference
 	private ObjectFieldLocalService _objectFieldLocalService;
