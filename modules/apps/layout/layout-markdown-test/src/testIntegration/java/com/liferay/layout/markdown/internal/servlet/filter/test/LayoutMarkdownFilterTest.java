@@ -181,7 +181,7 @@ public class LayoutMarkdownFilterTest {
 	}
 
 	private MockHttpServletRequest _getI18nMockHttpServletRequest(
-		Locale locale, String requestURI) {
+		String requestURI, Locale locale) {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest("GET", requestURI);
@@ -309,14 +309,14 @@ public class LayoutMarkdownFilterTest {
 
 		markdown = _getFilteredContent(
 			_getI18nMockHttpServletRequest(
-				LocaleUtil.SPAIN, spanishRequestURI));
+				spanishRequestURI, LocaleUtil.SPAIN));
 
 		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 		Assert.assertFalse(markdown.contains(englishHeading));
 
 		markdown = _getFilteredContent(
 			_getI18nMockHttpServletRequest(
-				LocaleUtil.SPAIN, _getRequestURI(layout)));
+				_getRequestURI(layout), LocaleUtil.SPAIN));
 
 		Assert.assertTrue(markdown.contains("# " + spanishHeading));
 		Assert.assertFalse(markdown.contains(englishHeading));
