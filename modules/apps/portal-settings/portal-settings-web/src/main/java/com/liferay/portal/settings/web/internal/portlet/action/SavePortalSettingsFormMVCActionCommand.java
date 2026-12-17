@@ -57,12 +57,12 @@ public class SavePortalSettingsFormMVCActionCommand
 				throw new PortalException();
 			}
 
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-
-			if (!hasPermissions(actionRequest, actionResponse, themeDisplay)) {
+			if (!hasPermissions(actionRequest, actionResponse)) {
 				return;
 			}
+
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
 
 			_storeSettings(actionRequest, themeDisplay);
 		}

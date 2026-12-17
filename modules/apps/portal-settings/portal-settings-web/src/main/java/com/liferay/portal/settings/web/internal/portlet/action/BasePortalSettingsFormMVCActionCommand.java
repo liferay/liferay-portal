@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.settings.portlet.action.PortalSettingsFormContributor;
 
 import jakarta.portlet.ActionRequest;
@@ -33,8 +32,7 @@ public abstract class BasePortalSettingsFormMVCActionCommand
 	}
 
 	protected boolean hasPermissions(
-		ActionRequest actionRequest, ActionResponse actionResponse,
-		ThemeDisplay themeDisplay) {
+		ActionRequest actionRequest, ActionResponse actionResponse) {
 
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
