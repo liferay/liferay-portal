@@ -46,9 +46,6 @@ public class FeedSearch extends SearchContainer<JournalFeed> {
 		iteratorURL.setParameter(
 			FeedDisplayTerms.FEED_ID, displayTerms.getFeedId());
 		iteratorURL.setParameter(FeedDisplayTerms.NAME, displayTerms.getName());
-		iteratorURL.setParameter(
-			FeedDisplayTerms.GROUP_ID,
-			String.valueOf(displayTerms.getGroupId()));
 
 		String orderByCol = SearchOrderByUtil.getOrderByCol(
 			portletRequest, JournalPortletKeys.JOURNAL,

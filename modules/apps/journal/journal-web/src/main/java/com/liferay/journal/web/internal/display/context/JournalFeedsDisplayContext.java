@@ -63,11 +63,11 @@ public class JournalFeedsDisplayContext {
 
 		_feedSearch.setResultsAndTotal(
 			() -> JournalFeedLocalServiceUtil.search(
-				themeDisplay.getCompanyId(), searchTerms.getGroupId(),
+				themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId(),
 				searchTerms.getKeywords(), _feedSearch.getStart(),
 				_feedSearch.getEnd(), _feedSearch.getOrderByComparator()),
 			JournalFeedLocalServiceUtil.searchCount(
-				themeDisplay.getCompanyId(), searchTerms.getGroupId(),
+				themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId(),
 				searchTerms.getKeywords()));
 
 		_feedSearch.setRowChecker(new EmptyOnClickRowChecker(_renderResponse));
