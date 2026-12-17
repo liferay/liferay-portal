@@ -30,14 +30,17 @@ public class SafePNGInputStream extends InputStream {
 
 	@Override
 	public int read() throws IOException {
-		if (_firstRun) {
-			_detectPNGSignature();
+		if (_bytes == null) {
+			_bytes = _readBytes(_PNG_SIGNATURE.length);
 
-			_firstRun = false;
-			_readForwardByteCount = _PNG_SIGNATURE.length;
+			_png = Arrays.equals(_bytes, _PNG_SIGNATURE);
 		}
 
 		while (true) {
+			if (_index < _bytes.length) {
+				return _bytes[_index++] & 0xFF;
+			}
+
 			if (!_png) {
 				return _bufferedInputStream.read();
 			}
@@ -68,20 +71,6 @@ public class SafePNGInputStream extends InputStream {
 		}
 	}
 
-	private void _detectPNGSignature() throws IOException {
-		_bufferedInputStream.mark(_PNG_SIGNATURE.length);
-
-		byte[] bytes = new byte[_PNG_SIGNATURE.length];
-
-		int n = _bufferedInputStream.read(bytes);
-
-		if ((n == bytes.length) && Arrays.equals(_PNG_SIGNATURE, bytes)) {
-			_png = true;
-		}
-
-		_bufferedInputStream.reset();
-	}
-
 	private PNGChunkType _getPNGChunkType() throws IOException {
 		byte[] bytes = new byte[_CHUNK_ID_SIZE];
 
@@ -104,6 +93,23 @@ public class SafePNGInputStream extends InputStream {
 		}
 
 		return PNGChunkType.OTHER;
+	}
+
+	private byte[] _readBytes(int length) throws IOException {
+		byte[] bytes = new byte[length];
+		int count = 0;
+
+		while (count < length) {
+			int read = _bufferedInputStream.read(bytes, count, length - count);
+
+			if (read == -1) {
+				return Arrays.copyOf(bytes, count);
+			}
+
+			count += read;
+		}
+
+		return bytes;
 	}
 
 	private long _readChunkLength() throws IOException {
@@ -169,7 +175,8 @@ public class SafePNGInputStream extends InputStream {
 	private static final byte[] _ZTXT_CHUNK_ID = {122, 84, 88, 116};
 
 	private final BufferedInputStream _bufferedInputStream;
-	private boolean _firstRun = true;
+	private byte[] _bytes;
+	private int _index;
 	private boolean _png;
 	private long _readForwardByteCount;
 
