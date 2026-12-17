@@ -11,15 +11,11 @@ package com.liferay.wiki.engine.creole.internal.parser.ast;
 public abstract class TextNode extends BaseParentableNode {
 
 	public TextNode(ASTNode astNode) {
-		this(astNode, 0, null);
-	}
-
-	public TextNode(int tokenType) {
-		this(null, tokenType, null);
+		this(astNode, null);
 	}
 
 	public TextNode(String content) {
-		this(null, 0, content);
+		this(null, content);
 	}
 
 	public String getContent() {
@@ -34,8 +30,8 @@ public abstract class TextNode extends BaseParentableNode {
 		return false;
 	}
 
-	protected TextNode(ASTNode astNode, int tokenType, String content) {
-		super((CollectionNode)astNode, tokenType);
+	protected TextNode(ASTNode astNode, String content) {
+		super((CollectionNode)astNode);
 
 		_content = content;
 	}

@@ -20,10 +20,6 @@ public class ParagraphNode extends BaseParentableNode {
 		super(collectionNode);
 	}
 
-	public ParagraphNode(int tokenType) {
-		super(tokenType);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

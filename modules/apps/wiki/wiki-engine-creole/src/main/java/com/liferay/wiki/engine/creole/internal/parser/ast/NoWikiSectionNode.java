@@ -12,16 +12,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class NoWikiSectionNode extends ASTNode {
 
-	public NoWikiSectionNode(int tokenType) {
-		this(tokenType, null);
-	}
-
-	public NoWikiSectionNode(int tokenType, String content) {
-		super(tokenType);
-
-		_content = content;
-	}
-
 	public NoWikiSectionNode(String content) {
 		_content = content;
 	}

@@ -10,15 +10,14 @@ package com.liferay.wiki.engine.creole.internal.parser.ast;
  */
 public abstract class ItemNode extends BaseParentableNode {
 
-	public ItemNode(int tokenType) {
-		this(tokenType, 0, null, null);
-	}
-
 	public ItemNode(
 		int level, BaseParentableNode baseParentableNode,
 		CollectionNode collectionNode) {
 
-		this(0, level, baseParentableNode, collectionNode);
+		super(collectionNode);
+
+		_level = level;
+		_baseParentableNode = baseParentableNode;
 	}
 
 	public BaseParentableNode getBaseParentableNode() {
@@ -30,16 +29,6 @@ public abstract class ItemNode extends BaseParentableNode {
 	}
 
 	public void setBaseParentableNode(BaseParentableNode baseParentableNode) {
-		_baseParentableNode = baseParentableNode;
-	}
-
-	protected ItemNode(
-		int tokenType, int level, BaseParentableNode baseParentableNode,
-		CollectionNode collectionNode) {
-
-		super(collectionNode, tokenType);
-
-		_level = level;
 		_baseParentableNode = baseParentableNode;
 	}
 

@@ -13,19 +13,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class TableOfContentsNode extends ASTNode {
 
-	public TableOfContentsNode() {
-	}
-
-	public TableOfContentsNode(int token) {
-		super(token);
-	}
-
-	public TableOfContentsNode(int token, String title) {
-		super(token);
-
-		_title = title;
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

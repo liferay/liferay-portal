@@ -15,10 +15,6 @@ public class ScapedNode extends ASTNode {
 	public ScapedNode() {
 	}
 
-	public ScapedNode(int tokenType) {
-		super(tokenType);
-	}
-
 	public ScapedNode(String content) {
 		_content = content;
 	}

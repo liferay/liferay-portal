@@ -12,13 +12,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class ForcedEndOfLineNode extends ASTNode {
 
-	public ForcedEndOfLineNode() {
-	}
-
-	public ForcedEndOfLineNode(int tokenType) {
-		super(tokenType);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

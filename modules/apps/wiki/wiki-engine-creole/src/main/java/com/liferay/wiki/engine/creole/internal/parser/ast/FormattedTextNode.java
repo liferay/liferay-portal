@@ -16,10 +16,6 @@ public class FormattedTextNode extends TextNode {
 		super(astNode);
 	}
 
-	public FormattedTextNode(int tokenType) {
-		super(tokenType);
-	}
-
 	public FormattedTextNode(String content) {
 		super(content);
 	}

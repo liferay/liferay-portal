@@ -20,10 +20,6 @@ public class TableHeaderNode extends TableCellNode {
 		super(cellsNode);
 	}
 
-	public TableHeaderNode(int token) {
-		super(token);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

@@ -17,14 +17,6 @@ public class LinkNode extends URLNode {
 	public LinkNode() {
 	}
 
-	public LinkNode(int token) {
-		super(token);
-	}
-
-	public LinkNode(int token, String link) {
-		super(token, link);
-	}
-
 	public LinkNode(String link) {
 		super(link);
 	}

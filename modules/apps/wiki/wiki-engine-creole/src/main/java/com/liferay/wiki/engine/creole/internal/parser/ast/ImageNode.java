@@ -21,18 +21,6 @@ public class ImageNode extends URLNode {
 		_altCollectionNode = altCollectionNode;
 	}
 
-	public ImageNode(int token) {
-		super(token);
-	}
-
-	public ImageNode(
-		int tokenType, CollectionNode altCollectionNode, String uri) {
-
-		super(tokenType, uri);
-
-		_altCollectionNode = altCollectionNode;
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

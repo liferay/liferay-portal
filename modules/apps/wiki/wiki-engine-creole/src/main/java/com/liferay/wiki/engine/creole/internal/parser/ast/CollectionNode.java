@@ -16,15 +16,16 @@ import java.util.List;
 public class CollectionNode extends ASTNode {
 
 	public CollectionNode() {
-		this(0, null);
-	}
-
-	public CollectionNode(int token) {
-		this(token, null);
+		this(null);
 	}
 
 	public CollectionNode(List<ASTNode> astNodes) {
-		this(0, astNodes);
+		if (astNodes != null) {
+			_astNodes = astNodes;
+		}
+		else {
+			_astNodes = new ArrayList<>();
+		}
 	}
 
 	@Override
@@ -46,17 +47,6 @@ public class CollectionNode extends ASTNode {
 
 	public int size() {
 		return _astNodes.size();
-	}
-
-	protected CollectionNode(int token, List<ASTNode> astNodes) {
-		super(token);
-
-		if (astNodes != null) {
-			_astNodes = astNodes;
-		}
-		else {
-			_astNodes = new ArrayList<>();
-		}
 	}
 
 	private final List<ASTNode> _astNodes;

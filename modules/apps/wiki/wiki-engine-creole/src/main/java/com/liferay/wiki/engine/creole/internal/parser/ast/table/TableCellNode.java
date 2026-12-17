@@ -20,8 +20,4 @@ public abstract class TableCellNode extends BaseParentableNode {
 		super(collectionNode);
 	}
 
-	public TableCellNode(int tokenType) {
-		super(tokenType);
-	}
-
 }

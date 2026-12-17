@@ -16,16 +16,6 @@ public abstract class InterwikiLinkNode extends LinkNode {
 	public InterwikiLinkNode() {
 	}
 
-	public InterwikiLinkNode(int token) {
-		super(token);
-	}
-
-	public InterwikiLinkNode(int token, String title) {
-		this(token);
-
-		_title = title;
-	}
-
 	public InterwikiLinkNode(String title) {
 		_title = title;
 	}

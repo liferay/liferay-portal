@@ -25,10 +25,6 @@ public class OrderedListNode extends BaseListNode {
 		super(baseParentableNode, collectionNode);
 	}
 
-	public OrderedListNode(int tokenType) {
-		super(tokenType);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

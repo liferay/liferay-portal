@@ -16,10 +16,6 @@ public class UnformattedTextNode extends TextNode {
 		super(astNode);
 	}
 
-	public UnformattedTextNode(int tokenType) {
-		super(tokenType);
-	}
-
 	public UnformattedTextNode(String content) {
 		super(content);
 	}

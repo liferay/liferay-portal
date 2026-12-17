@@ -13,16 +13,6 @@ public abstract class URLNode extends ASTNode {
 	public URLNode() {
 	}
 
-	public URLNode(int token) {
-		super(token);
-	}
-
-	public URLNode(int token, String link) {
-		super(token);
-
-		_link = link;
-	}
-
 	public URLNode(String link) {
 		_link = link;
 	}

@@ -13,15 +13,16 @@ import java.util.List;
 public abstract class BaseParentableNode extends ASTNode {
 
 	public BaseParentableNode() {
-		this(null, 0);
+		this(null);
 	}
 
 	public BaseParentableNode(CollectionNode collectionNode) {
-		this(collectionNode, 0);
-	}
-
-	public BaseParentableNode(int tokenType) {
-		this(null, tokenType);
+		if (collectionNode != null) {
+			_collectionNode = collectionNode;
+		}
+		else {
+			_collectionNode = new CollectionNode();
+		}
 	}
 
 	public void addChildASTNode(ASTNode astNode) {
@@ -38,17 +39,6 @@ public abstract class BaseParentableNode extends ASTNode {
 
 	public int getChildASTNodesCount() {
 		return _collectionNode.size();
-	}
-
-	protected BaseParentableNode(CollectionNode collectionNode, int tokenType) {
-		super(tokenType);
-
-		if (collectionNode != null) {
-			_collectionNode = collectionNode;
-		}
-		else {
-			_collectionNode = new CollectionNode();
-		}
 	}
 
 	private final CollectionNode _collectionNode;

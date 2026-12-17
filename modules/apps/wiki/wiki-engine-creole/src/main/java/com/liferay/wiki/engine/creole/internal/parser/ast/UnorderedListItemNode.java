@@ -12,10 +12,6 @@ import com.liferay.wiki.engine.creole.internal.parser.visitor.ASTVisitor;
  */
 public class UnorderedListItemNode extends ItemNode {
 
-	public UnorderedListItemNode(int tokenType) {
-		super(tokenType);
-	}
-
 	public UnorderedListItemNode(
 		int level, BaseParentableNode baseParentableNode,
 		CollectionNode collectionNode) {

@@ -19,10 +19,6 @@ public class LineNode extends BaseParentableNode {
 		super(collectionNode);
 	}
 
-	public LineNode(int token) {
-		super(token);
-	}
-
 	@Override
 	public void accept(ASTVisitor astVisitor) {
 		astVisitor.visit(this);

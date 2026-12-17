@@ -21,10 +21,6 @@ public abstract class BaseListNode extends BaseParentableNode {
 		_baseParentableNode = baseParentableNode;
 	}
 
-	public BaseListNode(int token) {
-		super(token);
-	}
-
 	public BaseParentableNode getBaseParentableNode() {
 		return _baseParentableNode;
 	}
