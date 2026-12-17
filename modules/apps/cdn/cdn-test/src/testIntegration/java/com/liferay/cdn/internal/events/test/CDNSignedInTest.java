@@ -101,69 +101,23 @@ public class CDNSignedInTest {
 	@Test
 	@TestInfo("LPD-115501")
 	public void testServicePreAction() throws Exception {
-		_testGetSetCookieHeader(false, Assert::assertNull, null);
-		_testGetSetCookieHeader(
-			false,
-			setCookieHeader -> {
-				Assert.assertTrue(
-					setCookieHeader,
-					setCookieHeader.contains(
-						CookiesConstants.NAME_SIGNED_IN + "=;"));
-				Assert.assertTrue(
-					setCookieHeader, setCookieHeader.contains("Max-Age=0"));
-				Assert.assertTrue(
-					setCookieHeader, setCookieHeader.contains("Path=/"));
-			},
-			"true");
-
-		_testRun(_servicePreAction, true, this::_assertCookie, null);
-		_testRun(_servicePreAction, true, Assert::assertNull, "true");
-
-		try (CompanyConfigurationTemporarySwapper
-				basicAuthCompanyConfigurationTemporarySwapper =
-					new CompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId(),
-						"com.liferay.portal.security.auto.login.basic.auth." +
-							"header",
-						HashMapDictionaryBuilder.<String, Object>put(
-							"enabled", true
-						).build())) {
-
-			_testGetSetCookieHeader(
-				true,
-				setCookieHeader -> {
-					Assert.assertTrue(
-						setCookieHeader,
-						setCookieHeader.contains(
-							CookiesConstants.NAME_SIGNED_IN + "=true"));
-					Assert.assertTrue(
-						setCookieHeader, setCookieHeader.contains("HttpOnly"));
-					Assert.assertTrue(
-						setCookieHeader,
-						setCookieHeader.contains("SameSite=Lax"));
-				},
-				null);
-			_testGetSetCookieHeader(true, Assert::assertNull, "true");
-		}
+		_testServicePreActionWithHttpGuest();
+		_testServicePreActionWithHttpSignedIn();
+		_testServicePreActionWithSignedInUser();
 	}
 
 	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-115501")
 	public void testWhenCDNIsDisabled() throws Exception {
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_createCompanyConfigurationTemporarySwapper(false)) {
-
-			_assertNoCookies();
-		}
+		_testWhenCDNIsDisabled();
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-107638")
 	@Test
 	@TestInfo("LPD-115501")
 	public void testWhenFeatureFlagIsDisabled() throws Exception {
-		_assertNoCookies();
+		_testWhenFeatureFlagIsDisabled();
 	}
 
 	private void _assertCookie(Cookie cookie) {
@@ -264,6 +218,70 @@ public class CDNSignedInTest {
 
 		unsafeConsumer.accept(
 			mockHttpServletResponse.getCookie(CookiesConstants.NAME_SIGNED_IN));
+	}
+
+	private void _testServicePreActionWithHttpGuest() throws Exception {
+		_testGetSetCookieHeader(false, Assert::assertNull, null);
+		_testGetSetCookieHeader(
+			false,
+			setCookieHeader -> {
+				Assert.assertTrue(
+					setCookieHeader,
+					setCookieHeader.contains(
+						CookiesConstants.NAME_SIGNED_IN + "=;"));
+				Assert.assertTrue(
+					setCookieHeader, setCookieHeader.contains("Max-Age=0"));
+				Assert.assertTrue(
+					setCookieHeader, setCookieHeader.contains("Path=/"));
+			},
+			"true");
+	}
+
+	private void _testServicePreActionWithHttpSignedIn() throws Exception {
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						"com.liferay.portal.security.auto.login.basic.auth." +
+							"header",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).build())) {
+
+			_testGetSetCookieHeader(
+				true,
+				setCookieHeader -> {
+					Assert.assertTrue(
+						setCookieHeader,
+						setCookieHeader.contains(
+							CookiesConstants.NAME_SIGNED_IN + "=true"));
+					Assert.assertTrue(
+						setCookieHeader, setCookieHeader.contains("HttpOnly"));
+					Assert.assertTrue(
+						setCookieHeader,
+						setCookieHeader.contains("SameSite=Lax"));
+				},
+				null);
+			_testGetSetCookieHeader(true, Assert::assertNull, "true");
+		}
+	}
+
+	private void _testServicePreActionWithSignedInUser() throws Exception {
+		_testRun(_servicePreAction, true, this::_assertCookie, null);
+		_testRun(_servicePreAction, true, Assert::assertNull, "true");
+	}
+
+	private void _testWhenCDNIsDisabled() throws Exception {
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					_createCompanyConfigurationTemporarySwapper(false)) {
+
+			_assertNoCookies();
+		}
+	}
+
+	private void _testWhenFeatureFlagIsDisabled() throws Exception {
+		_assertNoCookies();
 	}
 
 	private CompanyConfigurationTemporarySwapper
