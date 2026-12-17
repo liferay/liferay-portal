@@ -5,6 +5,7 @@
 
 package com.liferay.digital.sales.room.web.internal.util;
 
+import com.liferay.portal.kernel.license.AppEntitlement;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
@@ -74,17 +75,22 @@ public class DSRUtilTest {
 			appEnabled
 		);
 
-		Date expirationDate = null;
+		AppEntitlement appEntitlement = null;
 
 		if (timeToExpiration != null) {
-			expirationDate = new Date(
-				_calendar.getTimeInMillis() + timeToExpiration);
+			appEntitlement = Mockito.mock(AppEntitlement.class);
+
+			Mockito.when(
+				appEntitlement.getExpirationDate()
+			).thenReturn(
+				new Date(_calendar.getTimeInMillis() + timeToExpiration)
+			);
 		}
 
 		_licenseManagerUtilMockedStatic.when(
-			() -> LicenseManagerUtil.getAppExpirationDate(App.DSR)
+			() -> LicenseManagerUtil.getAppEntitlement(App.DSR)
 		).thenReturn(
-			expirationDate
+			appEntitlement
 		);
 	}
 

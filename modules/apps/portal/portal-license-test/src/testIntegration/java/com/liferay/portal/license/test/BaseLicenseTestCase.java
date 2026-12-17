@@ -10,6 +10,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.license.PortalEntitlement;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -370,19 +371,11 @@ public abstract class BaseLicenseTestCase implements Serializable {
 	}
 
 	public void assertLicensePropertiesExisted(String productId) {
-		Map<String, String> licenseProperties =
-			LicenseManagerUtil.getLicenseProperties(productId);
-
-		Assert.assertFalse(
-			licenseProperties.toString(), licenseProperties.isEmpty());
+		Assert.assertTrue(_hasEntitlement(productId));
 	}
 
 	public void assertLicensePropertiesNotExisted(String productId) {
-		Map<String, String> licenseProperties =
-			LicenseManagerUtil.getLicenseProperties(productId);
-
-		Assert.assertTrue(
-			licenseProperties.toString(), licenseProperties.isEmpty());
+		Assert.assertFalse(_hasEntitlement(productId));
 	}
 
 	public void assertPortalLicenseExpired() throws Exception {
@@ -780,6 +773,27 @@ public abstract class BaseLicenseTestCase implements Serializable {
 		}
 
 		return bundleSymbolicNames;
+	}
+
+	private boolean _hasEntitlement(String productId) {
+		if (Objects.equals(productId, getPortalProductId())) {
+			PortalEntitlement portalEntitlement =
+				LicenseManagerUtil.getPortalEntitlement();
+
+			if ((portalEntitlement != null) &&
+				Objects.equals(portalEntitlement.getProductId(), productId)) {
+
+				return true;
+			}
+
+			return false;
+		}
+
+		if (LicenseManagerUtil.getAppEntitlement(productId) != null) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final String _APP_LICENSE_TYPE = "production";

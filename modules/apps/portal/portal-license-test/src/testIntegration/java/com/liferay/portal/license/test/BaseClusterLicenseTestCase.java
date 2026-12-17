@@ -9,12 +9,15 @@ import com.liferay.petra.concurrent.DefaultNoticeableFuture;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.license.PortalEntitlement;
 import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.TomcatClusterTestRule;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.cluster.tomcat.TomcatCluster;
 import com.liferay.portal.test.cluster.tomcat.TomcatNode;
 import com.liferay.portal.util.LicenseUtil;
@@ -30,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -558,6 +562,92 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 		return (String)encryptMethod.invoke(null, properties);
 	}
 
+	private Map<String, String> _getLicenseProperties(
+		PortalEntitlement portalEntitlement) {
+
+		return HashMapBuilder.put(
+			"accountEntryName", portalEntitlement.getAccountName()
+		).put(
+			"description", portalEntitlement.getDescription()
+		).put(
+			"expirationDate",
+			() -> {
+				Date expirationDate = portalEntitlement.getExpirationDate();
+
+				return String.valueOf(expirationDate.getTime());
+			}
+		).put(
+			"installationId",
+			() -> {
+				if (Validator.isNull(portalEntitlement.getInstallationId())) {
+					return null;
+				}
+
+				return portalEntitlement.getInstallationId();
+			}
+		).put(
+			"instanceSize",
+			() -> {
+				if (Validator.isNull(portalEntitlement.getInstanceSize())) {
+					return null;
+				}
+
+				return portalEntitlement.getInstanceSize();
+			}
+		).put(
+			"maxClusterNodes",
+			() -> {
+				if (portalEntitlement.getMaxClusterNodes() <= 0) {
+					return null;
+				}
+
+				return String.valueOf(portalEntitlement.getMaxClusterNodes());
+			}
+		).put(
+			"maxHttpSessions",
+			() -> {
+				if (portalEntitlement.getMaxHttpSessions() <= 0) {
+					return null;
+				}
+
+				return String.valueOf(portalEntitlement.getMaxHttpSessions());
+			}
+		).put(
+			"productCategory",
+			() -> {
+				if (Validator.isNull(portalEntitlement.getProductCategory())) {
+					return null;
+				}
+
+				return portalEntitlement.getProductCategory();
+			}
+		).put(
+			"productEntryName", portalEntitlement.getProductName()
+		).put(
+			"productId", portalEntitlement.getProductId()
+		).put(
+			"productVersion", portalEntitlement.getProductVersion()
+		).put(
+			"startDate",
+			() -> {
+				Date startDate = portalEntitlement.getStartDate();
+
+				return String.valueOf(startDate.getTime());
+			}
+		).put(
+			"status",
+			() -> {
+				if (Validator.isNull(portalEntitlement.getStatus())) {
+					return null;
+				}
+
+				return portalEntitlement.getStatus();
+			}
+		).put(
+			"version", portalEntitlement.getLicenseVersion()
+		).build();
+	}
+
 	private Serializable _writeBinaryLicense() throws Exception {
 		Method getLicenseMethod = findMethod("get.license.method");
 
@@ -568,7 +658,8 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 		setKeyMethod.invoke(
 			license,
 			_encryptLicenseProperties(
-				LicenseManagerUtil.getLicenseProperties(getPortalProductId())));
+				_getLicenseProperties(
+					LicenseManagerUtil.getPortalEntitlement())));
 
 		Method writeBinaryLicenseMethod = findMethod(
 			"write.binary.license.method");
