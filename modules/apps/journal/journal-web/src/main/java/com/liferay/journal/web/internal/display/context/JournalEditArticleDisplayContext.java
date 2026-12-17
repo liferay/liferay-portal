@@ -78,6 +78,8 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.portlet.url.builder.ResourceURLBuilder;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
@@ -993,6 +995,8 @@ public class JournalEditArticleDisplayContext {
 	}
 
 	public Map<String, Object> getProps() {
+		FileEntry smallImageFileEntry = _getSmallImageFileEntry();
+
 		return HashMapBuilder.<String, Object>put(
 			"itemSelectorURL",
 			() -> {
@@ -1012,7 +1016,10 @@ public class JournalEditArticleDisplayContext {
 		).put(
 			"previewURL",
 			() -> {
-				if (_article == null) {
+				if ((_article == null) ||
+					((smallImageFileEntry != null) &&
+					 !_hasViewPermission(smallImageFileEntry))) {
+
 					return null;
 				}
 
@@ -1034,25 +1041,15 @@ public class JournalEditArticleDisplayContext {
 		).put(
 			"smallImageName",
 			() -> {
-				if ((_article != null) && _article.isSmallImage() &&
-					(_article.getSmallImageId() > 0) &&
-					(_article.getSmallImageSource() ==
-						JournalArticleConstants.
-							SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA)) {
-
-					try {
-						FileEntry fileEntry =
-							DLAppLocalServiceUtil.getFileEntry(
-								_article.getSmallImageId());
-
-						return fileEntry.getTitle();
-					}
-					catch (PortalException portalException) {
-						_log.error(portalException);
-					}
+				if (smallImageFileEntry == null) {
+					return StringPool.BLANK;
 				}
 
-				return StringPool.BLANK;
+				if (!_hasViewPermission(smallImageFileEntry)) {
+					return LanguageUtil.get(_httpServletRequest, "restricted");
+				}
+
+				return smallImageFileEntry.getTitle();
 			}
 		).put(
 			"smallImageSource",
@@ -1707,6 +1704,27 @@ public class JournalEditArticleDisplayContext {
 				itemSelectorCriteria.toArray(new ItemSelectorCriterion[0])));
 	}
 
+	private FileEntry _getSmallImageFileEntry() {
+		if ((_article == null) || !_article.isSmallImage() ||
+			(_article.getSmallImageId() <= 0) ||
+			(_article.getSmallImageSource() !=
+				JournalArticleConstants.
+					SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA)) {
+
+			return null;
+		}
+
+		try {
+			return DLAppLocalServiceUtil.getFileEntry(
+				_article.getSmallImageId());
+		}
+		catch (PortalException portalException) {
+			_log.error(portalException);
+		}
+
+		return null;
+	}
+
 	private String _getSpecificAssetDisplayPageName() throws Exception {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			LayoutPageTemplateEntryLocalServiceUtil.
@@ -1774,6 +1792,17 @@ public class JournalEditArticleDisplayContext {
 		}
 
 		return false;
+	}
+
+	private boolean _hasViewPermission(FileEntry fileEntry)
+		throws PortalException {
+
+		ModelResourcePermission<FileEntry> fileEntryModelResourcePermission =
+			ModelResourcePermissionRegistryUtil.getModelResourcePermission(
+				FileEntry.class.getName());
+
+		return fileEntryModelResourcePermission.contains(
+			_themeDisplay.getPermissionChecker(), fileEntry, ActionKeys.VIEW);
 	}
 
 	private boolean _isDDMFormValuesEdited() {
