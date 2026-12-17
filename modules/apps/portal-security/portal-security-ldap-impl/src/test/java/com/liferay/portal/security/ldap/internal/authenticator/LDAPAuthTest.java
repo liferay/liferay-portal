@@ -6,19 +6,37 @@
 package com.liferay.portal.security.ldap.internal.authenticator;
 
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.portal.kernel.security.auth.Authenticator;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.security.ldap.authenticator.configuration.LDAPAuthConfiguration;
 import com.liferay.portal.security.ldap.configuration.ConfigurationProvider;
+import com.liferay.portal.security.ldap.configuration.SystemLDAPConfiguration;
+import com.liferay.portal.security.ldap.constants.LDAPConstants;
+import com.liferay.portal.security.ldap.constants.LDAPReferralModes;
 import com.liferay.portal.security.ldap.exportimport.configuration.LDAPImportConfiguration;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.net.URL;
+import java.net.URLClassLoader;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Hashtable;
+import java.util.List;
+
+import javax.naming.directory.Attributes;
+import javax.naming.ldap.InitialLdapContext;
+import javax.naming.ldap.LdapContext;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
 /**
@@ -30,6 +48,90 @@ public class LDAPAuthTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testAuthenticate() throws Exception {
+		ConfigurationProvider<LDAPAuthConfiguration>
+			ldapAuthConfigurationProvider = Mockito.mock(
+				ConfigurationProvider.class);
+
+		LDAPAuthConfiguration ldapAuthConfiguration = Mockito.mock(
+			LDAPAuthConfiguration.class);
+
+		Mockito.when(
+			ldapAuthConfiguration.method()
+		).thenReturn(
+			LDAPConstants.AUTH_METHOD_BIND
+		);
+
+		Mockito.when(
+			ldapAuthConfigurationProvider.getConfiguration(Mockito.anyLong())
+		).thenReturn(
+			ldapAuthConfiguration
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_ldapAuth, "_ldapAuthConfigurationProvider",
+			ldapAuthConfigurationProvider);
+
+		ConfigurationProvider<SystemLDAPConfiguration>
+			systemLDAPConfigurationProvider = Mockito.mock(
+				ConfigurationProvider.class);
+
+		SystemLDAPConfiguration systemLDAPConfiguration = Mockito.mock(
+			SystemLDAPConfiguration.class);
+
+		Mockito.when(
+			systemLDAPConfiguration.referral()
+		).thenReturn(
+			LDAPReferralModes.IGNORE
+		);
+
+		Mockito.when(
+			systemLDAPConfigurationProvider.getConfiguration(Mockito.anyLong())
+		).thenReturn(
+			systemLDAPConfiguration
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_ldapAuth, "_systemLDAPConfigurationProvider",
+			systemLDAPConfigurationProvider);
+
+		LdapContext ldapContext = Mockito.mock(LdapContext.class);
+
+		Mockito.doReturn(
+			new Hashtable<>()
+		).when(
+			ldapContext
+		).getEnvironment();
+
+		List<ClassLoader> classLoaders = new ArrayList<>();
+
+		try (MockedConstruction<InitialLdapContext> mockedConstruction =
+				Mockito.mockConstruction(
+					InitialLdapContext.class,
+					(initialLdapContext, context) -> {
+						Thread thread = Thread.currentThread();
+
+						classLoaders.add(thread.getContextClassLoader());
+					});
+			SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
+				new URLClassLoader(new URL[0], null))) {
+
+			ReflectionTestUtil.invoke(
+				_ldapAuth, "_authenticate",
+				new Class<?>[] {
+					LdapContext.class, long.class, Attributes.class,
+					String.class, String.class
+				},
+				ldapContext, RandomTestUtil.randomLong(), null,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
+		}
+
+		Assert.assertEquals(
+			Collections.singletonList(LDAPAuth.class.getClassLoader()),
+			classLoaders);
+	}
 
 	@Test
 	public void testGetAuthenticatedResult() {
