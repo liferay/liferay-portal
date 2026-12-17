@@ -63,19 +63,6 @@ public class FIPSOSGiCommandsTest {
 
 	@Test
 	public void testCheck() throws Exception {
-		_user = UserTestUtil.addUser();
-
-		try (AutoCloseable autoCloseable =
-				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					PasswordEncryptorUtil.class,
-					"_PASSWORDS_ENCRYPTION_ALGORITHM", "MD5")) {
-
-			String password = RandomTestUtil.randomString(14);
-
-			_userLocalService.updatePassword(
-				_user.getUserId(), password, password, false, true);
-		}
-
 		try (SafeCloseable safeCloseable1 =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"COMPANY_ENCRYPTION_ALGORITHM", "AES", false);
@@ -94,7 +81,25 @@ public class FIPSOSGiCommandsTest {
 					"TUNNEL_UTIL_VERIFY_SSL_HOSTNAME", "true", false);
 			SafeCloseable safeCloseable6 =
 				PropsValuesTestUtil.swapWithSafeCloseable(
-					"TUNNELING_SERVLET_ENCRYPTION_ALGORITHM", "AES")) {
+					"TUNNELING_SERVLET_ENCRYPTION_ALGORITHM", "AES");
+			SafeCloseable safeCloseable7 = CompanyThreadLocal.lock(
+				TestPropsValues.getCompanyId());
+			SafeCloseable safeCloseable8 =
+				FIPSTestUtil.swapPasswordsWithSafeCloseable(
+					TestPropsValues.getCompanyId())) {
+
+			_user = UserTestUtil.addUser();
+
+			try (AutoCloseable autoCloseable =
+					ReflectionTestUtil.setFieldValueWithAutoCloseable(
+						PasswordEncryptorUtil.class,
+						"_PASSWORDS_ENCRYPTION_ALGORITHM", "MD5")) {
+
+				String password = RandomTestUtil.randomString(14);
+
+				_userLocalService.updatePassword(
+					_user.getUserId(), password, password, false, true);
+			}
 
 			String message = _check();
 

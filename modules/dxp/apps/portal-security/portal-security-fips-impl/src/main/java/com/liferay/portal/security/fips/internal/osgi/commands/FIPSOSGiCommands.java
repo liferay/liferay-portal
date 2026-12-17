@@ -57,14 +57,35 @@ public class FIPSOSGiCommands implements OSGiCommands {
 
 		try {
 			FIPSModeValidator.validatePortalConfiguration();
-
-			sb.append("No FIPS boot blockers were found");
 		}
 		catch (FIPSModeValidationException fipsModeValidationException) {
 			sb.append(fipsModeValidationException.getMessage());
+			sb.append(StringPool.NEW_LINE);
 		}
 
-		sb.append(StringPool.NEW_LINE);
+		PlaintextPasswordHasher plaintextPasswordHasher =
+			new PlaintextPasswordHasher(
+				_passwordTrackerLocalService, _userLocalService);
+
+		_companyLocalService.forEachCompanyId(
+			companyId -> {
+				long plaintextPasswordsCount =
+					plaintextPasswordHasher.getPlaintextPasswordsCount(
+						companyId);
+
+				if (plaintextPasswordsCount > 0) {
+					sb.append("Company ");
+					sb.append(companyId);
+					sb.append(": ");
+					sb.append(plaintextPasswordsCount);
+					sb.append(" plaintext passwords remain. Run ");
+					sb.append("\"fips:hashPlaintextPasswords\".\n");
+				}
+			});
+
+		if (sb.index() == 0) {
+			sb.append("No FIPS boot blockers were found\n");
+		}
 
 		Map<String, Integer> passwordHashCounts = new LinkedHashMap<>();
 

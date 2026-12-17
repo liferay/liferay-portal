@@ -41,10 +41,13 @@ public class PlaintextPasswordHasher {
 	public long getPlaintextPasswordsCount(long companyId)
 		throws PortalException {
 
-		ActionableDynamicQuery actionableDynamicQuery =
+		ActionableDynamicQuery passwordTrackerActionableDynamicQuery =
+			_getPasswordTrackerActionableDynamicQuery(companyId);
+		ActionableDynamicQuery userActionableDynamicQuery =
 			_getUserActionableDynamicQuery(companyId);
 
-		return actionableDynamicQuery.performCount();
+		return passwordTrackerActionableDynamicQuery.performCount() +
+			userActionableDynamicQuery.performCount();
 	}
 
 	public void hashPlaintextPasswords(long companyId) throws PortalException {

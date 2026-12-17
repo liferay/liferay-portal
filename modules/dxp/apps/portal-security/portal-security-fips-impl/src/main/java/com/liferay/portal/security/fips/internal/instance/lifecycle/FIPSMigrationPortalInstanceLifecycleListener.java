@@ -7,6 +7,7 @@ package com.liferay.portal.security.fips.internal.instance.lifecycle;
 
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.EveryNodeEveryStartup;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
@@ -21,8 +22,11 @@ import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.security.fips.FIPSApplicationStateMachineUtil;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
+import com.liferay.portal.kernel.service.PasswordTrackerLocalService;
 import com.liferay.portal.kernel.service.RememberMeTokenLocalService;
 import com.liferay.portal.kernel.service.TicketLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordHasher;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -38,10 +42,31 @@ public class FIPSMigrationPortalInstanceLifecycleListener
 	@Override
 	public void portalInstanceRegistered(Company company) throws Exception {
 		try {
+			_checkPlaintextPasswords(company.getCompanyId());
 			_deleteSignInTokens(company);
 		}
 		catch (Throwable throwable) {
 			FIPSApplicationStateMachineUtil.error("Migration", throwable);
+		}
+	}
+
+	private void _checkPlaintextPasswords(long companyId)
+		throws PortalException {
+
+		PlaintextPasswordHasher plaintextPasswordHasher =
+			new PlaintextPasswordHasher(
+				_passwordTrackerLocalService, _userLocalService);
+
+		long plaintextPasswordsCount =
+			plaintextPasswordHasher.getPlaintextPasswordsCount(companyId);
+
+		if (plaintextPasswordsCount > 0) {
+			throw new PortalException(
+				StringBundler.concat(
+					"Company ", companyId, ": ", plaintextPasswordsCount,
+					" plaintext passwords remain. Run ",
+					"\"fips:hashPlaintextPasswords\" with FIPS mode ",
+					"disabled."));
 		}
 	}
 
@@ -119,9 +144,15 @@ public class FIPSMigrationPortalInstanceLifecycleListener
 		"fipsSignInTokensDeleted";
 
 	@Reference
+	private PasswordTrackerLocalService _passwordTrackerLocalService;
+
+	@Reference
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;
 
 	@Reference
 	private TicketLocalService _ticketLocalService;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
