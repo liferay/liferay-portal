@@ -34,7 +34,7 @@ public class ObjectFieldBusinessTypeRegistryImpl
 
 	@Override
 	public List<ObjectFieldBusinessType> getObjectFieldBusinessTypes() {
-		return new ArrayList(_serviceTrackerMap.values());
+		return new ArrayList<>(_serviceTrackerMap.values());
 	}
 
 	@Override
