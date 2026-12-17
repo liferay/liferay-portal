@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import ClayIcon from '@clayui/icon';
 import {FrontendDataSet} from '@liferay/frontend-data-set-web';
 import classNames from 'classnames';
 import React from 'react';
 
+import {AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY} from '../../utils/constants';
 import {defaultFDSDataSetProps, formatActionURL} from '../../utils/fds';
 import LabelRenderer from '../LabelRenderer';
 
@@ -22,6 +24,7 @@ interface ItemData {
 	defaultObjectAction: boolean;
 	id: number;
 	label: LocalizedValue<string>;
+	objectActionExecutorKey: string;
 	status: Status;
 	system: boolean;
 }
@@ -86,7 +89,7 @@ export default function Actions({
 		openSidePanel,
 		value,
 	}: FDSItem<ItemData>) {
-		return (
+		const labelRenderer = (
 			<LabelRenderer
 				onClick={() => {
 					openSidePanel({
@@ -95,6 +98,27 @@ export default function Actions({
 				}}
 				value={value}
 			/>
+		);
+
+		if (
+			itemData.objectActionExecutorKey !==
+			AI_HUB_AGENT_OBJECT_ACTION_EXECUTOR_KEY
+		) {
+			return labelRenderer;
+		}
+
+		return (
+			<div className="align-items-center c-gap-2 d-flex">
+				{labelRenderer}
+
+				<span title={Liferay.Language.get('ai-hub-agent')}>
+					<ClayIcon className="text-primary" symbol="stars" />
+
+					<span className="sr-only">
+						{Liferay.Language.get('ai-hub-agent')}
+					</span>
+				</span>
+			</div>
 		);
 	}
 
