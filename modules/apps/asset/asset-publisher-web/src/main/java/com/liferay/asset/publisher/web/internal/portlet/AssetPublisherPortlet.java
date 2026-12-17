@@ -703,7 +703,9 @@ public class AssetPublisherPortlet extends MVCPortlet {
 			return;
 		}
 
-		String currentURL = portal.getCurrentURL(resourceRequest);
+		String currentURL = HttpComponentsUtil.removeDomain(
+			portal.getCurrentCompleteURL(
+				portal.getHttpServletRequest(resourceRequest)));
 
 		String cacheability = HttpComponentsUtil.getParameter(
 			currentURL, "p_p_cacheability", false);
