@@ -77,7 +77,7 @@ public class ObjectDefinitionInfoItemObjectProvider
 
 		if (objectDefinition == null) {
 			throw new NoSuchInfoItemException(
-				"Unable to get object entry " +
+				"Unable to get object definition " +
 					ercInfoItemIdentifier.getExternalReferenceCode());
 		}
 
