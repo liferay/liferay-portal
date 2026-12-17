@@ -6,15 +6,18 @@
 package com.liferay.document.library.document.conversion.internal;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
-import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
-import com.liferay.portal.util.FastDateFormatFactoryImpl;
-import com.liferay.portal.util.FileImpl;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+
+import java.nio.charset.StandardCharsets;
+
+import net.htmlparser.jericho.HTMLElementName;
+import net.htmlparser.jericho.Source;
+import net.htmlparser.jericho.StartTag;
 
 import org.apache.commons.io.IOUtils;
 
@@ -40,21 +43,28 @@ public class DocumentHTMLProcessorTest {
 
 	@Before
 	public void setUp() {
-		FastDateFormatFactoryUtil fastDateFormatFactoryUtil =
-			new FastDateFormatFactoryUtil();
-
-		fastDateFormatFactoryUtil.setFastDateFormatFactory(
-			new FastDateFormatFactoryImpl());
-
-		FileUtil fileUtil = new FileUtil();
-
-		fileUtil.setFile(new FileImpl());
-
 		Mockito.when(
 			ImageRequestTokenUtil.createToken(Mockito.anyLong())
 		).thenReturn(
 			"authtoken"
 		);
+
+		PortalUtil portalUtil = new PortalUtil();
+
+		Mockito.when(
+			_portal.isValidPortalDomain(
+				Mockito.anyLong(), Mockito.eq("localhost"))
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_portal.getPathContext()
+		).thenReturn(
+			""
+		);
+
+		portalUtil.setPortal(_portal);
 	}
 
 	@After
@@ -63,318 +73,107 @@ public class DocumentHTMLProcessorTest {
 	}
 
 	@Test
-	public void testProcessDocumentURLWithThumbnailParameter()
-		throws Exception {
+	public void testProcess() throws Exception {
+		_testProcess(
+			"//example.com/documents/1/2/a",
+			_BASE_HTML + "<img src=\"//example.com/documents/1/2/a\">");
+		_testProcess(
+			"/c/wiki/get_page_attachment?p_l_id=1&auth_token=authtoken",
+			_BASE_HTML + "<img src=\"/c/wiki/get_page_attachment?p_l_id=1\">");
+		_testProcess(
+			"/documents/1/2/a",
+			"<base href=\"http://example.com\">" + _BASE_HTML +
+				"<img src=\"/documents/1/2/a\">");
+		_testProcess(
+			"/documents/1/2/a",
+			"<base href=\"http://example.com\"><img src=\"/documents/1/2/a\">");
+		_testProcess("/documents/1/2/a", "<img src=\"/documents/1/2/a\">");
+		_testProcess(
+			"/documents/1/2/a?auth_token=authtoken",
+			_BASE_HTML + "<img src=\"/documents/1/2/a\">");
+		_testProcess(
+			"/documents/1/2/a?auth_token=authtoken",
+			_BASE_HTML +
+				"<img src=\"http://example.com/a\" src=\"/documents/1/2/a\">");
+		_testProcess(
+			"/image/image_gallery?uuid=1&t=2&auth_token=authtoken",
+			_BASE_HTML + "<img src=\"/image/image_gallery?uuid=1&t=2\">");
+		_testProcess("/o/a.png", _BASE_HTML + "<img src=\"/o/a.png\">");
+		_testProcess(
+			"http://example.com/?src=\"/documents/1/2/a\"",
+			_BASE_HTML +
+				"<img src='http://example.com/?src=\"/documents/1/2/a\"'>");
+		_testProcess(
+			"http://example.com/?src=\"/documents/1/2/a\"",
+			_BASE_HTML +
+				"<img src=http://example.com/?src=\"/documents/1/2/a\">");
+		_testProcess(
+			"http://example.com/a",
+			_BASE_HTML +
+				"<img src=\"/documents/1/2/a\" src=\"http://example.com/a\">");
+		_testProcess(
+			"http://example.com/c/wiki/get_page_attachment",
+			_BASE_HTML +
+				"<img src=\"http://example.com/c/wiki/get_page_attachment\">");
+
+		// Path context
+
+		Mockito.when(
+			_portal.getPathContext()
+		).thenReturn(
+			"/context"
+		);
+
+		_testProcess(
+			"/context/documents/1/2/a?auth_token=authtoken",
+			_BASE_HTML + "<img src=\"/context/documents/1/2/a\">");
+		_testProcess(
+			"/documents/1/2/a", _BASE_HTML + "<img src=\"/documents/1/2/a\">");
+
+		// Document
+
+		String html = StringBundler.concat(
+			"<html><head>", _BASE_HTML,
+			"<title>a</title></head><body><p>\u00e1</p><img alt=\"c\" src=\"",
+			"/context/documents/1/2/a\"/></body></html>");
 
 		DocumentHTMLProcessor documentHTMLProcessor =
 			new DocumentHTMLProcessor();
 
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/documents/29543/100903188/how-long/4e69-b2cc-e6ef21c10?t=1513212",
-			"&imageThumbnail=1\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/documents/29543/100903188/how-long/4e69-b2cc-e6ef21c10?t=1513212",
-			"&imageThumbnail=1&auth_token=authtoken\"/></body></html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessImageURLWithThumbnailParameter() throws Exception {
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/image/image_gallery?uuid=f17b2a6b-70ee-4121-ae6e-61c22ff47",
-			"&groupId=807138&t=12798459506&imageThumbnail=1\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/image/image_gallery?uuid=f17b2a6b-70ee-4121-ae6e-61c22ff47",
-			"&groupId=807138&t=12798459506&imageThumbnail=1",
-			"&auth_token=authtoken\"/></body></html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessImgTagWithAttributesAndSimpleDocumentURL()
-		throws Exception {
-
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body>",
-			"<img class=\"test\" src=\"/documents/29543/100903188/how-long",
-			"/4e69-b2cc-e6ef21c10?t=1513212\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body>",
-			"<img class=\"test\" src=\"/documents/29543/100903188/how-long",
-			"/4e69-b2cc-e6ef21c10?t=1513212&auth_token=authtoken\"/></body>",
-			"</html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessImgTagWithAttributesAndSimpleImageURL()
-		throws Exception {
-
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body>",
-			"<img class=\"test\" src=\"/image",
-			"/image_gallery?uuid=f17b2a6b-70ee-4121-ae6e-61c22ff47",
-			"&groupId=807138&t=12798459506\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body>",
-			"<img class=\"test\" src=\"/image",
-			"/image_gallery?uuid=f17b2a6b-70ee-4121-ae6e-61c22ff47",
-			"&groupId=807138&t=12798459506&auth_token=authtoken\"/>",
-			"</body></html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessImgTagWithAttributesAndSimplePortletFileEntryURL()
-		throws Exception {
-
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body>",
-			"<img class=\"test\" src=\"/documents/portlet_file_entry/10766",
-			"/test-title/f17b2a6b-ae6e-61cf\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body>",
-			"<img class=\"test\" src=\"/documents/portlet_file_entry/10766",
-			"/test-title/f17b2a6b-ae6e-61cf?auth_token=authtoken\"/></body>",
-			"</html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessImgTagWithSecondSrcAttribute() throws Exception {
-		_assertProcessImgTagWithSecondSrcAttribute(
-			"/c/wiki/get_page_attachment?p_l_id=1");
-		_assertProcessImgTagWithSecondSrcAttribute(
-			"/documents/29543/100903188/how-long/4e69-b2cc-e6ef21c10");
-		_assertProcessImgTagWithSecondSrcAttribute(
-			"/documents/portlet_file_entry/10766/test-title/f17b2a6b");
-		_assertProcessImgTagWithSecondSrcAttribute(
-			"/image/image_gallery?uuid=f17b2a6b-70ee-4121");
-	}
-
-	@Test
-	public void testProcessSimpleDocumentURL() throws Exception {
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/documents/29543/100903188/how-long/4e69-b2cc-e6ef21c10?t=1513212",
-			"\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/documents/29543/100903188/how-long/4e69-b2cc-e6ef21c10?t=1513212",
-			"&auth_token=authtoken\"/></body></html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessSimpleImageURL() throws Exception {
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/image/image_gallery?uuid=f17b2a6b-70ee-4121-ae6e-61c22ff47",
-			"&groupId=807138&t=12798459506\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/image/image_gallery?uuid=f17b2a6b-70ee-4121-ae6e-61c22ff47",
-			"&groupId=807138&t=12798459506&auth_token=authtoken\"/>",
-			"</body></html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessSimplePortletFileEntryURL() throws Exception {
-		DocumentHTMLProcessor documentHTMLProcessor =
-			new DocumentHTMLProcessor();
-
-		String originalHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/documents/portlet_file_entry/10766/test-title/f17b2a6b-ae6e-61cf",
-			"\"/></body></html>");
-
-		InputStream originalInputStream = new ByteArrayInputStream(
-			originalHTML.getBytes());
-
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			originalInputStream);
-
-		String processedHTML = IOUtils.toString(processedInputStream, "UTF-8");
-
-		String expectedHTML = StringBundler.concat(
-			"<html><head><title>test-title</title></head><body><img src=\"",
-			"/documents/portlet_file_entry/10766/test-title/f17b2a6b-ae6e-61cf",
-			"?auth_token=authtoken\"/></body></html>");
-
-		Assert.assertEquals(expectedHTML, processedHTML);
-	}
-
-	@Test
-	public void testProcessWikiPageAttachmentURL() throws Exception {
-		_assertProcessWikiPageAttachmentURL("");
-		_assertProcessWikiPageAttachmentURL(
-			"/" + RandomTestUtil.randomString());
-	}
-
-	@Test
-	public void testProcessWikiPageAttachmentURLOnAnotherHost()
-		throws Exception {
-
-		_assertProcessWikiPageAttachmentURLOnAnotherHost(
-			"/&#47;" + RandomTestUtil.randomString());
-		_assertProcessWikiPageAttachmentURLOnAnotherHost(
-			"//" + RandomTestUtil.randomString());
-		_assertProcessWikiPageAttachmentURLOnAnotherHost(
-			"/\\" + RandomTestUtil.randomString());
-		_assertProcessWikiPageAttachmentURLOnAnotherHost(
-			"http://" + RandomTestUtil.randomString() + "/report");
-	}
-
-	private void _assertProcessImgTagWithSecondSrcAttribute(String path)
-		throws Exception {
-
-		String host = RandomTestUtil.randomString();
-
-		String processedHTML = _process(
-			StringBundler.concat(
-				"<html><body><img src=\"", path, "\"src=\"http://", host,
-				"/chart.png?a=1&b=2\"/></body></html>"));
-
-		Assert.assertTrue(
-			processedHTML.contains(
-				StringBundler.concat(
-					"auth_token=authtoken\"src=\"http://", host,
-					"/chart.png?a=1&b=2\"/>")));
-	}
-
-	private void _assertProcessWikiPageAttachmentURL(String contextPath)
-		throws Exception {
+		InputStream inputStream = documentHTMLProcessor.process(
+			new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				"<html><body><img alt=\"chart\" src=\"", contextPath,
-				"/c/wiki/get_page_attachment?p_l_id=1&auth_token=authtoken",
-				"&nodeId=2&title=test&fileName=chart.png\" width=\"10\"/>",
-				"</body></html>"),
-			_process(
-				StringBundler.concat(
-					"<html><body><img alt=\"chart\" src=\"", contextPath,
-					"/c/wiki/get_page_attachment?p_l_id=1&nodeId=2",
-					"&title=test&fileName=chart.png\" width=\"10\"/>",
-					"</body></html>")));
+				"<html><head>", _BASE_HTML, "<title>a</title></head><body><p>",
+				"\u00e1</p><img alt=\"c\" src=\"/context/documents/1/2/a?",
+				"auth_token=authtoken\"/></body></html>"),
+			IOUtils.toString(inputStream, StandardCharsets.UTF_8));
 	}
 
-	private void _assertProcessWikiPageAttachmentURLOnAnotherHost(String prefix)
+	private void _testProcess(String expectedSrc, String html)
 		throws Exception {
 
-		String html = StringBundler.concat(
-			"<html><body><img src=\"", prefix,
-			"/c/wiki/get_page_attachment?p_l_id=1&fileName=chart.png\" ",
-			"width=\"10\"/></body></html>");
-
-		Assert.assertEquals(html, _process(html));
-	}
-
-	private String _process(String html) throws Exception {
 		DocumentHTMLProcessor documentHTMLProcessor =
 			new DocumentHTMLProcessor();
 
-		InputStream processedInputStream = documentHTMLProcessor.process(
-			new ByteArrayInputStream(html.getBytes()));
+		Source source = new Source(
+			IOUtils.toString(
+				documentHTMLProcessor.process(
+					new ByteArrayInputStream(
+						html.getBytes(StandardCharsets.UTF_8))),
+				StandardCharsets.UTF_8));
 
-		return IOUtils.toString(processedInputStream, "UTF-8");
+		StartTag startTag = source.getFirstStartTag(HTMLElementName.IMG);
+
+		Assert.assertEquals(expectedSrc, startTag.getAttributeValue("src"));
 	}
+
+	private static final String _BASE_HTML = "<base href=\"http://localhost\">";
 
 	private final MockedStatic<ImageRequestTokenUtil>
 		_imageRequestTokenUtilMockedStatic = Mockito.mockStatic(
 			ImageRequestTokenUtil.class);
+	private final Portal _portal = Mockito.mock(Portal.class);
 
 }
