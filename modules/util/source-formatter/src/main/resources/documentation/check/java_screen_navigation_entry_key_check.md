@@ -20,26 +20,26 @@ Incorrect:
 ```java
 @Component(service = ScreenNavigationEntry.class)
 public class FooScreenNavigationEntry
-	extends FooScreenNavigationCategory
-	implements ScreenNavigationEntry<User> {
+    extends FooScreenNavigationCategory
+    implements ScreenNavigationEntry<User> {
 
-	@Override
-	public String getEntryKey() {
-		return getCategoryKey();
-	}
+    @Override
+    public String getEntryKey() {
+        return getCategoryKey();
+    }
 
-	@Override
-	public void render(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException {
+    @Override
+    public void render(
+            HttpServletRequest httpServletRequest,
+            HttpServletResponse httpServletResponse)
+        throws IOException {
 
-		_jspRenderer.renderJSP(
-			httpServletRequest, httpServletResponse, "/foo.jsp");
-	}
+        _jspRenderer.renderJSP(
+            httpServletRequest, httpServletResponse, "/foo.jsp");
+    }
 
-	@Reference
-	private JSPRenderer _jspRenderer;
+    @Reference
+    private JSPRenderer _jspRenderer;
 
 }
 ```
@@ -49,21 +49,21 @@ Correct:
 ```java
 @Component(service = ScreenNavigationEntry.class)
 public class FooScreenNavigationEntry
-	extends FooScreenNavigationCategory
-	implements ScreenNavigationEntry<User> {
+    extends FooScreenNavigationCategory
+    implements ScreenNavigationEntry<User> {
 
-	@Override
-	public void render(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException {
+    @Override
+    public void render(
+            HttpServletRequest httpServletRequest,
+            HttpServletResponse httpServletResponse)
+        throws IOException {
 
-		_jspRenderer.renderJSP(
-			httpServletRequest, httpServletResponse, "/foo.jsp");
-	}
+        _jspRenderer.renderJSP(
+            httpServletRequest, httpServletResponse, "/foo.jsp");
+    }
 
-	@Reference
-	private JSPRenderer _jspRenderer;
+    @Reference
+    private JSPRenderer _jspRenderer;
 
 }
 ```
