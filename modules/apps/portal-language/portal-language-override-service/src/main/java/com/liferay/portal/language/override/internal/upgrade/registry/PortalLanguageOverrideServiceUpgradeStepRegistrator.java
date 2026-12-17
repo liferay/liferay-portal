@@ -7,7 +7,6 @@ package com.liferay.portal.language.override.internal.upgrade.registry;
 
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
-import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.language.override.internal.upgrade.v1_1_0.PLOEntryExternalReferenceCodeUpgradeProcess;
 import com.liferay.portal.language.override.internal.upgrade.v1_2_0.PLOEntryLanguageIdUpgradeProcess;
 import com.liferay.portal.language.override.internal.upgrade.v1_3_0.PLOEntryUserNameUpgradeProcess;
@@ -29,7 +28,7 @@ public class PortalLanguageOverrideServiceUpgradeStepRegistrator
 
 		registry.register(
 			"1.0.1", "1.1.0",
-			(UpgradeProcess)new PLOEntryExternalReferenceCodeUpgradeProcess());
+			new PLOEntryExternalReferenceCodeUpgradeProcess());
 
 		registry.register(
 			"1.1.0", "1.2.0", new PLOEntryLanguageIdUpgradeProcess());
