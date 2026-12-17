@@ -6,6 +6,7 @@
 package com.liferay.layout.admin.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -261,8 +262,10 @@ public class AddContentLayoutMVCActionCommandTest {
 			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
 			designLibraryGroup.getExternalReferenceCode());
 
-		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
-			designLibraryGroup, group.getGroupId());
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), group.getGroupId()));
 
 		_mvcActionCommand.processAction(
 			_getMockLiferayPortletActionRequest(group, layoutPageTemplateEntry),
@@ -308,6 +311,9 @@ public class AddContentLayoutMVCActionCommandTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;

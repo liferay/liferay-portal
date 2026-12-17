@@ -6,6 +6,7 @@
 package com.liferay.layout.admin.web.internal.display.context.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
@@ -107,8 +108,10 @@ public class LayoutLookAndFeelDisplayContextTest {
 			masterLayoutConfigurationProps.get(
 				"masterLayoutPageTemplateEntryScopeName"));
 
-		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
-			designLibraryGroup, layout.getGroupId());
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), layout.getGroupId()));
 
 		layout = _layoutLocalService.getLayout(layout.getPlid());
 
@@ -203,6 +206,9 @@ public class LayoutLookAndFeelDisplayContextTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	@Inject
 	private GroupLocalService _groupLocalService;

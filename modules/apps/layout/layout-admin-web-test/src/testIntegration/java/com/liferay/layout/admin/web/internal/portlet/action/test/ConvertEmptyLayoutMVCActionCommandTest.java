@@ -6,6 +6,7 @@
 package com.liferay.layout.admin.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalServiceUtil;
 import com.liferay.layout.admin.web.internal.portlet.constants.LayoutAdminWebPortletKeys;
@@ -114,6 +115,9 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	public void testConvertEmptyLayoutToContentLayoutWithMasterLayoutPlid()
 		throws Exception {
 
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
 		_testConvertEmptyLayoutToContentLayoutWithDesignLibraryMasterLayoutPlid();
 		_testConvertEmptyLayoutToContentLayoutWithMasterLayoutPlid(
 			_group.getGroupId(), StringPool.BLANK);
@@ -125,6 +129,9 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	public void testConvertEmptyLayoutToContentLayoutWithPageTemplateEntryId()
 		throws Exception {
 
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
 		_testConvertEmptyLayoutToContentLayoutWithPageTemplateEntryId();
 		_testConvertEmptyLayoutToContentLayoutWithPageTemplateEntryIdAndDeletedDesignLibraryMasterLayout();
 		_testConvertEmptyLayoutToContentLayoutWithPageTemplateEntryIdAndDesignLibraryMasterLayout();
@@ -135,6 +142,9 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	@TestInfo({"LPD-72013", "LPD-108823"})
 	public void testConvertEmptyLayoutToPortletLayoutWithPageTemplateEntryId()
 		throws Exception {
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
 
 		_testConvertEmptyLayoutToPortletLayoutWithPageTemplateEntryId();
 		_testConvertEmptyLayoutToPortletLayoutWithPageTemplateEntryIdAndDesignLibraryMasterLayout();
@@ -161,14 +171,6 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 			Assert.assertTrue(
 				exception.getCause() instanceof PrincipalException);
 		}
-	}
-
-	private Group _addDesignLibraryGroup() throws Exception {
-		FeatureFlagTestUtil.invokeFeatureFlagListeners(
-			_group.getCompanyId(), true, "LPD-57283");
-
-		return DesignLibraryTestUtil.addDesignLibraryGroup(
-			_group.getGroupId(), true);
 	}
 
 	private LayoutPageTemplateEntry _addLayoutPageTemplateEntry(
@@ -304,7 +306,8 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	private void _testConvertEmptyLayoutToContentLayoutWithDesignLibraryMasterLayoutPlid()
 		throws Exception {
 
-		Group designLibraryGroup = _addDesignLibraryGroup();
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
 
 		_testConvertEmptyLayoutToContentLayoutWithMasterLayoutPlid(
 			designLibraryGroup.getGroupId(),
@@ -390,7 +393,8 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	private void _testConvertEmptyLayoutToContentLayoutWithPageTemplateEntryIdAndDeletedDesignLibraryMasterLayout()
 		throws Exception {
 
-		Group designLibraryGroup = _addDesignLibraryGroup();
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
 
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
@@ -421,7 +425,8 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	private void _testConvertEmptyLayoutToContentLayoutWithPageTemplateEntryIdAndDesignLibraryMasterLayout()
 		throws Exception {
 
-		Group designLibraryGroup = _addDesignLibraryGroup();
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
 
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
@@ -481,7 +486,8 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 	private void _testConvertEmptyLayoutToPortletLayoutWithPageTemplateEntryIdAndDesignLibraryMasterLayout()
 		throws Exception {
 
-		Group designLibraryGroup = _addDesignLibraryGroup();
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
 
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
@@ -504,8 +510,10 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
 
-		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
-			designLibraryGroup, _group.getGroupId());
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), _group.getGroupId()));
 
 		layout = _convertEmptyLayout(
 			LayoutTestUtil.addTypeEmptyLayout(_group),
@@ -521,6 +529,9 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	private Group _group;
 

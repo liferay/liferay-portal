@@ -56,14 +56,4 @@ public class DesignLibraryTestUtil {
 		Assert.assertTrue(replaceHref.contains("/design-libraries/"));
 	}
 
-	public static void disconnectDesignLibraryGroup(
-			Group designLibraryGroup, long groupId)
-		throws Exception {
-
-		DepotEntryGroupRelLocalServiceUtil.deleteDepotEntryGroupRel(
-			DepotEntryGroupRelLocalServiceUtil.
-				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
-					designLibraryGroup.getClassPK(), groupId));
-	}
-
 }

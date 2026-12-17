@@ -15,6 +15,7 @@ import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.change.tracking.configuration.CTSettingsConfiguration;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.model.ExpandoTable;
@@ -1136,8 +1137,10 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
 			null, null);
 
-		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
-			designLibraryGroup, _group.getGroupId());
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), _group.getGroupId()));
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
@@ -2500,6 +2503,9 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 
 	@Inject
 	private CTCollectionLocalService _ctCollectionLocalService;
+
+	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	@Inject
 	private EntityCache _entityCache;

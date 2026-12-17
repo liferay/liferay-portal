@@ -6,6 +6,7 @@
 package com.liferay.layout.admin.web.internal.portlet.action.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
 import com.liferay.fragment.model.FragmentCollection;
@@ -225,9 +226,8 @@ public class CopyLayoutMVCActionCommandTest {
 	@Test
 	@TestInfo({"LPD-108823", "LPS-131982"})
 	public void testCopyLayoutWithMasterLayout() throws Exception {
-		_testCopyLayoutWithMasterLayout();
-
 		_testCopyLayoutWithDesignLibraryMasterLayout();
+		_testCopyLayoutWithMasterLayout();
 	}
 
 	@Test
@@ -681,8 +681,10 @@ public class CopyLayoutMVCActionCommandTest {
 
 		_layoutLocalService.deleteLayout(layout);
 
-		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
-			designLibraryGroup, _group.getGroupId());
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), _group.getGroupId()));
 
 		layout = _copyLayout(
 			false, _group.getGroupId(), Collections.emptyMap());
@@ -730,6 +732,9 @@ public class CopyLayoutMVCActionCommandTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	private Layout _draftLayout;
 
