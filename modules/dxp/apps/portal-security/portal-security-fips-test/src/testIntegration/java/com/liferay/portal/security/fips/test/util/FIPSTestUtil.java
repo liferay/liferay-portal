@@ -90,9 +90,9 @@ public class FIPSTestUtil {
 				JSONObject fieldsJSONObject = jsonObject.getJSONObject(
 					"fields");
 
-				if (!Objects.equals(
-						jsonObject.getString("event-type"), eventType) ||
-					(fieldsJSONObject.getLong("company-id") != companyId)) {
+				if ((fieldsJSONObject.getLong("company-id") != companyId) ||
+					!Objects.equals(
+						jsonObject.getString("event-type"), eventType)) {
 
 					return null;
 				}

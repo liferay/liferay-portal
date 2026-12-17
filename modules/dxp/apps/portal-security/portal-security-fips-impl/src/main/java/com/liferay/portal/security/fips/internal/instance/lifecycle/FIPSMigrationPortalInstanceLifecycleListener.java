@@ -43,6 +43,7 @@ public class FIPSMigrationPortalInstanceLifecycleListener
 	public void portalInstanceRegistered(Company company) throws Exception {
 		try {
 			_checkPlaintextPasswords(company.getCompanyId());
+
 			_deleteSignInTokens(company);
 		}
 		catch (Throwable throwable) {

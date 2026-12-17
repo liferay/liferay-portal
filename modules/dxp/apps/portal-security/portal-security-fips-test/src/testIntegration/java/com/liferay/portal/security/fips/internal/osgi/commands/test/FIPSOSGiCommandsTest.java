@@ -215,9 +215,8 @@ public class FIPSOSGiCommandsTest {
 	private void _assertPassword(String password, User user) throws Exception {
 		user = _userLocalService.getUser(user.getUserId());
 
-		Assert.assertTrue(user.isPasswordEncrypted());
 		Assert.assertFalse(StringUtil.startsWith(user.getPassword(), "{NONE}"));
-
+		Assert.assertTrue(user.isPasswordEncrypted());
 		Assert.assertEquals(
 			Authenticator.SUCCESS,
 			_userLocalService.authenticateByUserId(
