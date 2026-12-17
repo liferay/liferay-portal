@@ -120,6 +120,7 @@ import com.liferay.portal.kernel.util.StringComparator;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portlet.asset.service.permission.AssetCategoryPermission;
 import com.liferay.rss.util.RSSUtil;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.constants.SegmentsEntryConstants;
@@ -2125,13 +2126,17 @@ public class AssetPublisherDisplayContext {
 			_httpServletRequest, assetEntry.getEntryId());
 	}
 
-	public void setPageKeywords() {
+	public void setPageKeywords() throws PortalException {
 		if (getAssetCategoryId() > 0) {
 			AssetCategory assetCategory =
 				AssetCategoryLocalServiceUtil.fetchAssetCategory(
 					getAssetCategoryId());
 
-			if (assetCategory != null) {
+			if ((assetCategory != null) &&
+				AssetCategoryPermission.contains(
+					_themeDisplay.getPermissionChecker(), assetCategory,
+					ActionKeys.VIEW)) {
+
 				_portal.setPageKeywords(
 					HtmlUtil.escape(
 						assetCategory.getTitle(_themeDisplay.getLocale())),
