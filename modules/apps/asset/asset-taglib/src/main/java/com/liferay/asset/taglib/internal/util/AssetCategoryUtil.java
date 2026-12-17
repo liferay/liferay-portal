@@ -7,10 +7,18 @@ package com.liferay.asset.taglib.internal.util;
 
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
+import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.service.DepotEntryLocalServiceUtil;
+import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -35,8 +43,8 @@ public class AssetCategoryUtil {
 	public static final String CATEGORY_SEPARATOR = "_CATEGORY_";
 
 	public static void addPortletBreadcrumbEntries(
-			long assetCategoryId, HttpServletRequest httpServletRequest,
-			PortletURL portletURL)
+			long assetCategoryId, long[] groupIds,
+			HttpServletRequest httpServletRequest, PortletURL portletURL)
 		throws Exception {
 
 		ThemeDisplay themeDisplay =
@@ -54,13 +62,14 @@ public class AssetCategoryUtil {
 		}
 
 		addPortletBreadcrumbEntries(
-			assetCategoryId, httpServletRequest, portletURL,
+			assetCategoryId, groupIds, httpServletRequest, portletURL,
 			portletBreadcrumbEntry);
 	}
 
 	public static void addPortletBreadcrumbEntries(
-			long assetCategoryId, HttpServletRequest httpServletRequest,
-			PortletURL portletURL, boolean portletBreadcrumbEntry)
+			long assetCategoryId, long[] groupIds,
+			HttpServletRequest httpServletRequest, PortletURL portletURL,
+			boolean portletBreadcrumbEntry)
 		throws Exception {
 
 		AssetCategory assetCategory =
@@ -74,10 +83,7 @@ public class AssetCategoryUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		if (!AssetCategoryPermission.contains(
-				themeDisplay.getPermissionChecker(), assetCategory,
-				ActionKeys.VIEW)) {
-
+		if (!isViewable(assetCategory, groupIds, themeDisplay)) {
 			return;
 		}
 
@@ -175,6 +181,58 @@ public class AssetCategoryUtil {
 		}
 
 		return new String[] {categoryIds, categoryNames};
+	}
+
+	public static boolean isViewable(
+			AssetCategory assetCategory, long[] groupIds,
+			ThemeDisplay themeDisplay)
+		throws PortalException {
+
+		if (ArrayUtil.contains(
+				_getAssetCategoryGroupIds(groupIds, themeDisplay),
+				assetCategory.getGroupId()) &&
+			AssetCategoryPermission.contains(
+				themeDisplay.getPermissionChecker(), assetCategory,
+				ActionKeys.VIEW)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private static long[] _getAssetCategoryGroupIds(
+			long[] groupIds, ThemeDisplay themeDisplay)
+		throws PortalException {
+
+		long[] assetCategoryGroupIds =
+			SiteConnectedGroupGroupProviderUtil.
+				getCurrentAndAncestorSiteAndDepotGroupIds(
+					ArrayUtil.append(groupIds, themeDisplay.getSiteGroupId()));
+
+		for (long assetCategoryGroupId : assetCategoryGroupIds) {
+			DepotEntry depotEntry =
+				DepotEntryLocalServiceUtil.fetchGroupDepotEntry(
+					assetCategoryGroupId);
+
+			if ((depotEntry == null) ||
+				(depotEntry.getType() != DepotConstants.TYPE_SPACE)) {
+
+				continue;
+			}
+
+			Group cmsGroup = GroupLocalServiceUtil.fetchGroup(
+				depotEntry.getCompanyId(), GroupConstants.CMS);
+
+			if (cmsGroup == null) {
+				break;
+			}
+
+			return ArrayUtil.append(
+				assetCategoryGroupIds, cmsGroup.getGroupId());
+		}
+
+		return assetCategoryGroupIds;
 	}
 
 }

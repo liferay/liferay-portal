@@ -38,6 +38,6 @@ AssetCategoriesNavigationDisplayContext assetCategoriesNavigationDisplayContext 
 
 <%
 if (assetCategoriesNavigationDisplayContext.getCategoryId() > 0) {
-	AssetCategoryUtil.addPortletBreadcrumbEntries(assetCategoriesNavigationDisplayContext.getCategoryId(), request, renderResponse.createRenderURL(), false);
+	AssetCategoryUtil.addPortletBreadcrumbEntries(assetCategoriesNavigationDisplayContext.getCategoryId(), new long[] {themeDisplay.getScopeGroupId()}, request, renderResponse.createRenderURL(), false);
 }
 %>

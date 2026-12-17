@@ -30,7 +30,7 @@ String assetVocabularyTitle = null;
 if (assetCategoryId != 0) {
 	assetCategory = AssetCategoryLocalServiceUtil.fetchAssetCategory(assetCategoryId);
 
-	if ((assetCategory != null) && !AssetCategoryPermission.contains(permissionChecker, assetCategory, ActionKeys.VIEW)) {
+	if ((assetCategory != null) && !AssetCategoryUtil.isViewable(assetCategory, groupIds, themeDisplay)) {
 		assetCategory = null;
 	}
 
@@ -106,7 +106,7 @@ if (portletURL == null) {
 	<c:when test="<%= (assetCategory != null) && Validator.isNotNull(assetTagName) %>">
 
 		<%
-		AssetCategoryUtil.addPortletBreadcrumbEntries(assetCategoryId, request, portletURL);
+		AssetCategoryUtil.addPortletBreadcrumbEntries(assetCategoryId, groupIds, request, portletURL);
 
 		PortalUtil.addPortletBreadcrumbEntry(request, assetTagName, currentURL);
 
@@ -121,7 +121,7 @@ if (portletURL == null) {
 	<c:when test="<%= assetCategory != null %>">
 
 		<%
-		AssetCategoryUtil.addPortletBreadcrumbEntries(assetCategoryId, request, portletURL);
+		AssetCategoryUtil.addPortletBreadcrumbEntries(assetCategoryId, groupIds, request, portletURL);
 
 		PortalUtil.addPageKeywords(assetCategoryTitle, request);
 		%>
