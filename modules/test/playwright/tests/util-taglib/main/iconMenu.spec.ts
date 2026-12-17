@@ -6,6 +6,7 @@
 import {expect, mergeTests} from '@playwright/test';
 
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
+import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {samplePageTest} from '../../frontend-taglib/main/fixtures/samplePageTest';
 import {TabName} from '../../frontend-taglib/main/pages/SamplePage';
 
@@ -57,24 +58,21 @@ test(
 		});
 
 		await test.step('Set viewport for mobile resolution', async () => {
-			page.setViewportSize({height: 720, width: 360});
+			await page.setViewportSize({height: 720, width: 360});
 		});
 
 		await test.step('Open and close menu', async () => {
-			await page.getByRole('button', {name: 'Sample Add'}).click();
+			await clickAndExpectToBeVisible({
+				target: overlay,
+				timeout: 2000,
+				trigger: page.getByRole('button', {name: 'Sample Add'}),
+			});
 
-			// Setup the handler to manage overlay
+			// Click a corner of the mask because the menu can cover its center
 
-			await page.addLocatorHandler(
-				page.getByText('First Menu Option'),
-				async () => {
-					await expect(overlay).toHaveCount(1);
-
-					// Close menu by clicking anywhere in the overlay
-
-					await page.locator('.yui3-widget-mask').click();
-				}
-			);
+			await page
+				.locator('.yui3-widget-mask')
+				.click({position: {x: 5, y: 5}});
 		});
 
 		await test.step('Check overlay has been removed from DOM', async () => {
