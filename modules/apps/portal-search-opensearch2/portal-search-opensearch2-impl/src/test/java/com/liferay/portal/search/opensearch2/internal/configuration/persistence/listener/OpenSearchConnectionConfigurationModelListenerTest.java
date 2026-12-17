@@ -10,6 +10,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnection;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManagerImpl;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionsHolderImpl;
@@ -126,14 +127,11 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 	public void testOnBeforeSaveWithDuplicateConnectionId() throws Exception {
 		String connectionId = RandomTestUtil.randomString();
 
-		Configuration configuration = _mockConfiguration(
-			connectionId, RandomTestUtil.randomString());
-
 		Mockito.when(
 			_configurationAdmin.listConfigurations(
 				_getFilterString(connectionId))
 		).thenReturn(
-			new Configuration[] {configuration}
+			new Configuration[] {Mockito.mock(Configuration.class)}
 		);
 
 		_assertOnBeforeSaveThrows(
@@ -232,9 +230,9 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 
 	private String _getFilterString(String connectionId) {
 		return StringBundler.concat(
-			"(&(service.factoryPid=com.liferay.portal.search.opensearch2.",
-			"configuration.OpenSearchConnectionConfiguration)(connectionId=",
-			connectionId, "))");
+			"(&(service.factoryPid=",
+			OpenSearchConnectionConfiguration.class.getName(),
+			")(connectionId=", connectionId, "))");
 	}
 
 	private Configuration _mockConfiguration(String connectionId, String pid)
