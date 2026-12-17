@@ -176,10 +176,67 @@ public class BaseWorkspaceTest extends com.liferay.jenkins.results.parser.Test {
 		testSame(
 			workspaceRepositoryDirNames,
 			baseWorkspace.getWorkspaceRepositoryDirNames());
+
+		_testGetWorkspaceRepositoryDirNamesPortalPrivateEnabledCases();
 	}
 
-	@Test
-	public void testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled() {
+	private WorkspaceGitRepository _newWorkspaceGitRepository(
+		String directoryName, String name, String upstreamBranchName) {
+
+		WorkspaceGitRepository workspaceGitRepository = Mockito.mock(
+			WorkspaceGitRepository.class);
+
+		Mockito.doReturn(
+			directoryName
+		).when(
+			workspaceGitRepository
+		).getDirectoryName();
+
+		Mockito.doReturn(
+			name
+		).when(
+			workspaceGitRepository
+		).getName();
+
+		Mockito.doReturn(
+			upstreamBranchName
+		).when(
+			workspaceGitRepository
+		).getUpstreamBranchName();
+
+		return workspaceGitRepository;
+	}
+
+	private void _testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
+		List<String> expectedWorkspaceRepositoryDirNames,
+		String portalPrivateEnabled, String primaryRepositoryName,
+		String upstreamBranchName, List<String> workspaceRepositoryDirNames) {
+
+		Properties buildProperties = new Properties();
+
+		if (portalPrivateEnabled != null) {
+			buildProperties.setProperty(
+				"portal.private.enabled[" + upstreamBranchName + "]",
+				portalPrivateEnabled);
+		}
+
+		buildProperties.setProperty(
+			JenkinsResultsParserUtil.combine(
+				"workspace.repository.dir.names[", primaryRepositoryName, "][",
+				upstreamBranchName, "]"),
+			JenkinsResultsParserUtil.join(",", workspaceRepositoryDirNames));
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+
+		BaseWorkspace baseWorkspace = new DefaultWorkspace(
+			primaryRepositoryName, upstreamBranchName);
+
+		testEquals(
+			expectedWorkspaceRepositoryDirNames,
+			baseWorkspace.getWorkspaceRepositoryDirNames());
+	}
+
+	private void _testGetWorkspaceRepositoryDirNamesPortalPrivateEnabledCases() {
 		BuildDatabaseUtil.setBuildDatabase(Mockito.mock(BuildDatabase.class));
 
 		ReflectionTestUtil.setFieldValue(
@@ -241,62 +298,6 @@ public class BaseWorkspaceTest extends com.liferay.jenkins.results.parser.Test {
 		_testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
 			workspaceRepositoryDirNames, null, "liferay-portal", "master",
 			workspaceRepositoryDirNames);
-	}
-
-	private WorkspaceGitRepository _newWorkspaceGitRepository(
-		String directoryName, String name, String upstreamBranchName) {
-
-		WorkspaceGitRepository workspaceGitRepository = Mockito.mock(
-			WorkspaceGitRepository.class);
-
-		Mockito.doReturn(
-			directoryName
-		).when(
-			workspaceGitRepository
-		).getDirectoryName();
-
-		Mockito.doReturn(
-			name
-		).when(
-			workspaceGitRepository
-		).getName();
-
-		Mockito.doReturn(
-			upstreamBranchName
-		).when(
-			workspaceGitRepository
-		).getUpstreamBranchName();
-
-		return workspaceGitRepository;
-	}
-
-	private void _testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
-		List<String> expectedWorkspaceRepositoryDirNames,
-		String portalPrivateEnabled, String primaryRepositoryName,
-		String upstreamBranchName, List<String> workspaceRepositoryDirNames) {
-
-		Properties buildProperties = new Properties();
-
-		if (portalPrivateEnabled != null) {
-			buildProperties.setProperty(
-				"portal.private.enabled[" + upstreamBranchName + "]",
-				portalPrivateEnabled);
-		}
-
-		buildProperties.setProperty(
-			JenkinsResultsParserUtil.combine(
-				"workspace.repository.dir.names[", primaryRepositoryName, "][",
-				upstreamBranchName, "]"),
-			JenkinsResultsParserUtil.join(",", workspaceRepositoryDirNames));
-
-		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
-
-		BaseWorkspace baseWorkspace = new DefaultWorkspace(
-			primaryRepositoryName, upstreamBranchName);
-
-		testEquals(
-			expectedWorkspaceRepositoryDirNames,
-			baseWorkspace.getWorkspaceRepositoryDirNames());
 	}
 
 	private final ExecutorService _executorService =
