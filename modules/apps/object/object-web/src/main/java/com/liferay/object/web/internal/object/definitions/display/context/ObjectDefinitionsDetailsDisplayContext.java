@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.security.permission.resource.PortletResourcePer
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocalizationUtil;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -104,14 +103,6 @@ public class ObjectDefinitionsDetailsDisplayContext
 
 	public String getPermissionsURL(String modelResource) throws Exception {
 		return objectRequestHelper.getPermissionsURL(modelResource);
-	}
-
-	public String getScope() {
-		ObjectDefinition objectDefinition = getObjectDefinition();
-
-		return ParamUtil.getString(
-			objectRequestHelper.getRequest(), "scope",
-			objectDefinition.getScope());
 	}
 
 	public JSONArray getScopeJSONArray(String scope) {
