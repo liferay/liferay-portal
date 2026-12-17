@@ -1,4 +1,4 @@
-import {createDataSource} from '../mutations';
+import {createDataSource} from '../mutations/createDataSource';
 
 export const useDataSource = ({groupId}: {groupId: string}) => {
 	const createConnectorDataSource = (values: {

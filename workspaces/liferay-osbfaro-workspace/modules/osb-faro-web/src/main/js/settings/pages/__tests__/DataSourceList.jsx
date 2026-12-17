@@ -1,5 +1,5 @@
-jest.mock('settings/data-sources/connectors/queries', () => ({
-	fetchConnectors: jest.fn(() => Promise.resolve([]))
+jest.mock('settings/data-sources/connectors/queries/fetchConnectors', () => ({
+	fetchConnectors: jest.fn(() => Promise.resolve([])),
 }));
 
 import * as API from 'shared/api';
@@ -14,7 +14,7 @@ import DataSourceList, {
 import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import {DataSourceStates, DataSourceTypes} from 'shared/util/constants';
-import {fetchConnectors} from 'settings/data-sources/connectors/queries';
+import {fetchConnectors} from 'settings/data-sources/connectors/queries/fetchConnectors';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {TimeZone} from 'shared/util/records';
@@ -290,7 +290,7 @@ describe('DataSourceList', () => {
 	it('lists backend connectors by name, except those with their own form', async () => {
 		API.dataSource.search.mockResolvedValue({
 			items: [data.mockCSVDataSource(1)],
-			total: 1
+			total: 1,
 		});
 
 		fetchConnectors.mockResolvedValue([
@@ -298,19 +298,19 @@ describe('DataSourceList', () => {
 				authSchemes: [],
 				fieldSelectionEnabled: true,
 				name: 'Salesforce',
-				providerType: DataSourceTypes.Salesforce
+				providerType: DataSourceTypes.Salesforce,
 			},
 			{
 				authSchemes: [],
 				fieldSelectionEnabled: true,
 				name: 'Zoho CRM',
-				providerType: 'ZOHO_CRM'
-			}
+				providerType: 'ZOHO_CRM',
+			},
 		]);
 
 		render(
 			<Provider store={mockStore(mockStoreData)}>
-				<WorkspacePage friendlyURL='/data-sources' ldpEnabled>
+				<WorkspacePage friendlyURL="/data-sources" ldpEnabled>
 					<DataSourceList />
 				</WorkspacePage>
 			</Provider>

@@ -18,7 +18,8 @@ import {
 	IConnectorFormValues,
 } from './utils/connectorForm';
 import {sub} from 'shared/util/lang';
-import {useConnector, useDataSource} from './hooks';
+import {useConnector} from './hooks/useConnector';
+import {useDataSource} from './hooks/useDataSource';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IConnectorCreatePageProps {

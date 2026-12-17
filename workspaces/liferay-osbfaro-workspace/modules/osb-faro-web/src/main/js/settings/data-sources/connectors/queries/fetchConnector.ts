@@ -1,7 +1,7 @@
 import sendRequest from 'shared/util/request';
 import {ConnectorAuthScheme} from '../utils/types';
 
-export interface GetConnectorDetailResponse {
+export interface GetConnectorResponse {
 	authSchemes: ConnectorAuthScheme[];
 	entities: unknown[];
 	fieldSelectionEnabled: boolean;
@@ -15,7 +15,7 @@ export const fetchConnector = ({
 }: {
 	groupId: string;
 	providerType: string;
-}): Promise<GetConnectorDetailResponse> =>
+}): Promise<GetConnectorResponse> =>
 	sendRequest({
 		method: 'GET',
 		path: `contacts/${groupId}/connector/${providerType}`,

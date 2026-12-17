@@ -17,7 +17,7 @@ export const AuthSchemePicker: React.FC<IAuthSchemePickerProps> = ({
 }) => (
 	<div className="form-group pb-2">
 		<label id="authSchemeLabel">
-			{Liferay.Language.get('authentication-method')}
+			{Liferay.Language.get('auth-method')}
 		</label>
 
 		<div className="mb-1 text-secondary" id="authSchemeHelpText">

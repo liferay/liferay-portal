@@ -1,4 +1,4 @@
-import {fetchConnector} from '../queries';
+import {fetchConnector} from '../queries/fetchConnector';
 import {useRequest} from 'shared/hooks/useRequest';
 
 export const useConnector = ({

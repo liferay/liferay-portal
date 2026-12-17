@@ -1,17 +1,17 @@
-jest.mock('../mutations', () => ({
+jest.mock('../mutations/createDataSource', () => ({
 	createDataSource: jest.fn(() => Promise.resolve({id: '42'})),
 }));
 
-jest.mock('../queries', () => ({
+jest.mock('../queries/fetchConnector', () => ({
 	fetchConnector: jest.fn(),
 }));
 
 import ConnectorCreatePage from '../ConnectorCreatePage';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {createDataSource} from '../mutations';
+import {createDataSource} from '../mutations/createDataSource';
 import {DYNAMICS, ORACLE} from '../__fixtures__/connectors';
-import {fetchConnector} from '../queries';
+import {fetchConnector} from '../queries/fetchConnector';
 import {fireEvent, render, screen, waitFor} from 'test/render';
 import {mockPageConfig, WorkspacePage} from 'test/mock-page-context';
 

@@ -3,7 +3,7 @@ import {
 	AuthSchemeType,
 	ConnectorInput,
 } from '../utils/types';
-import {GetConnectorDetailResponse} from '../queries';
+import {GetConnectorResponse} from '../queries/fetchConnector';
 
 export const makeConnectorInput = (
 	input: Pick<ConnectorInput, 'key' | 'label'> & Partial<ConnectorInput>
@@ -22,7 +22,7 @@ export const makeAuthScheme = (
 	...authScheme,
 });
 
-export const ORACLE: GetConnectorDetailResponse = {
+export const ORACLE: GetConnectorResponse = {
 	authSchemes: [
 		{
 			...makeAuthScheme({key: 'BASIC', label: 'Basic'}),
@@ -42,7 +42,7 @@ export const ORACLE: GetConnectorDetailResponse = {
 	providerType: 'ORACLE_SALES_CLOUD',
 };
 
-export const DYNAMICS: GetConnectorDetailResponse = {
+export const DYNAMICS: GetConnectorResponse = {
 	authSchemes: [
 		{
 			...makeAuthScheme({
