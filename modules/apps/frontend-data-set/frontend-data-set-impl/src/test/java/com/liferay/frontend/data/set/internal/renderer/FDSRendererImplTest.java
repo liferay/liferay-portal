@@ -161,15 +161,14 @@ public class FDSRendererImplTest {
 
 		_mockCustomFDSSerializer();
 
-		JSONObject selectionFilterTokenResolutionsJSONObject = JSONUtil.put(
+		JSONObject tokenResolutionsJSONObject = JSONUtil.put(
 			RandomTestUtil.randomString(),
 			JSONUtil.put(
 				RandomTestUtil.randomString(), RandomTestUtil.randomString()));
 
 		_fdsRendererImpl.render(
 			HashMapBuilder.<String, Object>put(
-				"selectionFilterTokenResolutions",
-				selectionFilterTokenResolutionsJSONObject
+				"selectionFilterTokenResolutions", tokenResolutionsJSONObject
 			).build(),
 			RandomTestUtil.randomString(), _FDS_NAME, _httpServletRequest, null,
 			RandomTestUtil.randomBoolean(), null, new StringWriter());
@@ -177,8 +176,7 @@ public class FDSRendererImplTest {
 		Mockito.verify(
 			_customFDSSerializer
 		).serializeFilters(
-			_FDS_NAME, _httpServletRequest,
-			selectionFilterTokenResolutionsJSONObject
+			_FDS_NAME, _httpServletRequest, tokenResolutionsJSONObject
 		);
 	}
 
