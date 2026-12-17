@@ -230,12 +230,12 @@ public class EditFolderComponentSectionFragmentRenderer
 			return JSONUtil.putAll();
 		}
 
-		String rootObjectEntryFolderExternalReferenceCode =
-			rootObjectEntryFolder.getExternalReferenceCode();
-
 		Set<String> defaultValueExcludedObjectFieldNames =
 			Collections.emptySet();
 		String objectFolderExternalReferenceCode = null;
+
+		String rootObjectEntryFolderExternalReferenceCode =
+			rootObjectEntryFolder.getExternalReferenceCode();
 
 		if (Objects.equals(
 				rootObjectEntryFolderExternalReferenceCode,

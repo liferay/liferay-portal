@@ -195,7 +195,8 @@ public class EditFolderComponentSectionFragmentRendererTest {
 				).build(),
 				new PicklistObjectFieldBuilder(
 				).labelMap(
-					LocalizedMapUtil.getLocalizedMap("Kind")
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
 				).listTypeDefinitionId(
 					_listTypeDefinition.getListTypeDefinitionId()
 				).name(
@@ -212,7 +213,8 @@ public class EditFolderComponentSectionFragmentRendererTest {
 				).build(),
 				new TextObjectFieldBuilder(
 				).labelMap(
-					LocalizedMapUtil.getLocalizedMap("Title")
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
 				).localized(
 					true
 				).name(
@@ -236,7 +238,8 @@ public class EditFolderComponentSectionFragmentRendererTest {
 				).build(),
 				new PicklistObjectFieldBuilder(
 				).labelMap(
-					LocalizedMapUtil.getLocalizedMap("Kind")
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
 				).listTypeDefinitionId(
 					_listTypeDefinition.getListTypeDefinitionId()
 				).name(
@@ -251,7 +254,8 @@ public class EditFolderComponentSectionFragmentRendererTest {
 				).build(),
 				new TextObjectFieldBuilder(
 				).labelMap(
-					LocalizedMapUtil.getLocalizedMap("Title")
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
 				).localized(
 					true
 				).name(
