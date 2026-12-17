@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
@@ -172,6 +173,48 @@ public class DLAppServiceWhenCopyingAFolderTest extends BaseDLAppTestCase {
 			group.getGroupId(), parentFolder.getFolderId(), group.getGroupId(),
 			parentFolder.getParentFolderId(), new HashMap<>(), null,
 			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+	}
+
+	@Test
+	@TestInfo("LPD-120552")
+	public void testShouldFailToMoveBetweenDifferentSitesWithNoDownloadPermission()
+		throws Exception {
+
+		Folder folder = _addFolder();
+
+		FileEntry fileEntry = DLAppServiceTestUtil.addFileEntry(
+			group.getGroupId(), folder.getFolderId());
+
+		_removeResourcePermission(
+			ActionKeys.DOWNLOAD, fileEntry.getFileEntryId(),
+			RoleConstants.GUEST, RoleConstants.SITE_MEMBER);
+
+		Folder destinationFolder = dlAppService.addFolder(
+			null, targetGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(targetGroup.getGroupId()));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addUser(
+					group.getGroupId(), targetGroup.getGroupId()))) {
+
+			dlAppService.moveFolder(
+				folder.getFolderId(), destinationFolder.getFolderId(),
+				ServiceContextTestUtil.getServiceContext(
+					targetGroup.getGroupId()));
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.DOWNLOAD},
+				principalException.actionId);
+		}
+
+		fileEntry = dlAppService.getFileEntry(fileEntry.getFileEntryId());
+
+		Assert.assertEquals(folder.getFolderId(), fileEntry.getFolderId());
 	}
 
 	@Test
