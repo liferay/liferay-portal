@@ -7,8 +7,6 @@
 
 <%@ include file="/init.jsp" %>
 
-<liferay-ui:error exception="<%= RequiredCompanyException.class %>" message="the-default-company-is-required" />
-
 <liferay-ui:search-container
 	iteratorURL="<%= portletURL %>"
 	total="<%= CompanyLocalServiceUtil.getCompaniesCount() %>"

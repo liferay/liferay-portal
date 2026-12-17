@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.exception.CompanyMxException;
 import com.liferay.portal.kernel.exception.CompanyVirtualHostException;
 import com.liferay.portal.kernel.exception.CompanyWebIdException;
 import com.liferay.portal.kernel.exception.NoSuchCompanyException;
-import com.liferay.portal.kernel.exception.RequiredCompanyException;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -89,9 +88,6 @@ public class EditInstanceMVCActionCommand extends BaseMVCActionCommand {
 						SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_ERROR_MESSAGE);
 
 				mvcPath = "/edit_instance.jsp";
-			}
-			else if (exception instanceof RequiredCompanyException) {
-				SessionErrors.add(actionRequest, exception.getClass());
 			}
 			else {
 				_log.error(exception);

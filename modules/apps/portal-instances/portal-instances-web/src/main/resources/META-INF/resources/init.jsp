@@ -24,7 +24,6 @@ page import="com.liferay.portal.kernel.exception.CompanyMaxUsersException" %><%@
 page import="com.liferay.portal.kernel.exception.CompanyMxException" %><%@
 page import="com.liferay.portal.kernel.exception.CompanyVirtualHostException" %><%@
 page import="com.liferay.portal.kernel.exception.CompanyWebIdException" %><%@
-page import="com.liferay.portal.kernel.exception.RequiredCompanyException" %><%@
 page import="com.liferay.portal.kernel.instance.PortalInstancePool" %><%@
 page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
 page import="com.liferay.portal.kernel.model.Company" %><%@
