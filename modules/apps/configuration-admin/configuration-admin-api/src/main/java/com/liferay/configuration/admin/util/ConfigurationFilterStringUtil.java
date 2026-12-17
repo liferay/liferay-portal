@@ -186,11 +186,18 @@ public class ConfigurationFilterStringUtil {
 		sb.append(ExtendedObjectClassDefinition.Scope.GROUP.getPropertyKey());
 		sb.append(StringPool.EQUAL);
 		sb.append(_toString(groupId));
-		sb.append(")(siteExternalReferenceCode=");
-		sb.append(
-			GetterUtil.get(
-				SystemBundleUtil.escapeFilterValue(siteExternalReferenceCode),
-				"*"));
+
+		if ((groupId == null) ||
+			Validator.isNotNull(siteExternalReferenceCode)) {
+
+			sb.append(")(siteExternalReferenceCode=");
+			sb.append(
+				GetterUtil.get(
+					SystemBundleUtil.escapeFilterValue(
+						siteExternalReferenceCode),
+					"*"));
+		}
+
 		sb.append("))(");
 		sb.append(ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey());
 		sb.append(StringPool.EQUAL);
