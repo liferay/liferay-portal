@@ -23,7 +23,12 @@ import {
 
 export function composeCreateTaskURL(
 	apiURL: string | undefined,
-	{filters = [], searchQuery = '', selectAll = false}: IBulkActionFDSData,
+	{
+		excludedKeyValues = [],
+		filters = [],
+		searchQuery = '',
+		selectAll = false,
+	}: IBulkActionFDSData,
 	type: keyof IBulkActionType
 ): string {
 	let url: string = URL_BULK_ACTION_TASK;
@@ -81,6 +86,10 @@ export function composeCreateTaskURL(
 	if (scopeFilter) {
 		fullFilters.unshift(scopeFilter);
 	}
+
+	excludedKeyValues.forEach((excludedKeyValue) =>
+		fullFilters.push(`entryClassPK ne ${excludedKeyValue}`)
+	);
 
 	postURL.searchParams.append('filter', fullFilters.join(' and '));
 
