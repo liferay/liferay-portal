@@ -5,6 +5,9 @@
 
 package com.liferay.site.internal.manager;
 
+import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -94,7 +97,8 @@ public class RecentGroupManagerImpl implements RecentGroupManager {
 
 		if (liveGroup.isCMS() || liveGroup.isControlPanel() ||
 			liveGroup.isLayoutPrototype() || liveGroup.isLayoutSetPrototype() ||
-			Objects.equals(GroupConstants.DSR, liveGroup.getGroupKey())) {
+			Objects.equals(GroupConstants.DSR, liveGroup.getGroupKey()) ||
+			_isDesignLibrary(liveGroup)) {
 
 			return;
 		}
@@ -277,6 +281,23 @@ public class RecentGroupManagerImpl implements RecentGroupManager {
 		return recentGroupsValue;
 	}
 
+	private boolean _isDesignLibrary(Group group) {
+		if (!group.isDepot()) {
+			return false;
+		}
+
+		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
+			group.getGroupId());
+
+		if ((depotEntry != null) &&
+			(depotEntry.getType() == DepotConstants.TYPE_DESIGN_LIBRARY)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private void _setRecentGroupsValue(HttpSession httpSession, String value) {
 		SessionClicks.put(httpSession, _KEY_RECENT_GROUPS, value);
 	}
@@ -291,6 +312,9 @@ public class RecentGroupManagerImpl implements RecentGroupManager {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RecentGroupManagerImpl.class);
+
+	@Reference
+	private DepotEntryLocalService _depotEntryLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
