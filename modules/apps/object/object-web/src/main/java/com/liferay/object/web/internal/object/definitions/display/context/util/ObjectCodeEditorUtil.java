@@ -10,7 +10,6 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
-import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectFieldLocalServiceUtil;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -18,7 +17,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -64,12 +62,9 @@ public class ObjectCodeEditorUtil {
 
 		List<Map<String, Object>> codeEditorElements = new ArrayList<>();
 
-		ObjectFieldLocalService objectFieldLocalService =
-			_objectFieldLocalServiceSnapshot.get();
-
 		List<Map<String, String>> objectFieldsItems = TransformUtil.transform(
 			ListUtil.filter(
-				objectFieldLocalService.getObjectFields(objectDefinitionId),
+				ObjectFieldLocalServiceUtil.getObjectFields(objectDefinitionId),
 				objectFieldPredicate),
 			objectField -> HashMapBuilder.put(
 				"content", objectField.getName()
@@ -458,9 +453,5 @@ public class ObjectCodeEditorUtil {
 				).build());
 		}
 	}
-
-	private static final Snapshot<ObjectFieldLocalService>
-		_objectFieldLocalServiceSnapshot = new Snapshot<>(
-			ObjectCodeEditorUtil.class, ObjectFieldLocalService.class);
 
 }
