@@ -566,12 +566,19 @@ export function getBulkActionTaskMessage(
 		targetName?: string;
 	}
 ): string {
-	const {items = [], selectAll = false} = selectedData;
-	const messageKey = selectAll
-		? 'all'
-		: items.length === 1
-			? 'singular'
-			: 'plural';
+	const {
+		excludedKeyValues = [],
+		items = [],
+		selectAll = false,
+		selectedItemsCount,
+	} = selectedData;
+
+	let messageKey: 'all' | 'plural' | 'singular' =
+		items.length === 1 ? 'singular' : 'plural';
+
+	if (selectAll) {
+		messageKey = excludedKeyValues.length ? 'plural' : 'all';
+	}
 
 	const message =
 		BULK_ACTION_MESSAGES?.[actionType]?.[messageType]?.[messageKey];
@@ -598,7 +605,9 @@ export function getBulkActionTaskMessage(
 		}
 	}
 	else if (messageKey === 'plural') {
-		args.push(`<strong>${items.length}</strong>`);
+		args.push(
+			`<strong>${selectAll ? selectedItemsCount : items.length}</strong>`
+		);
 	}
 
 	if (additionalData?.targetName) {

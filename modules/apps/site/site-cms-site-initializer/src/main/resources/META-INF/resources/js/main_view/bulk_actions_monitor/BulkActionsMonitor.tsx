@@ -105,10 +105,12 @@ function BulkActionsMonitor() {
 							newTask.type,
 							'success',
 							{
+								excludedKeyValues: context.excludedKeyValues,
 								items: new Array(numberOfSuccessfulItems),
 								selectAll:
 									context.selectAll &&
 									numberOfFailedItems === 0,
+								selectedItemsCount: numberOfSuccessfulItems,
 							},
 							context
 						);
@@ -255,6 +257,8 @@ function BulkActionsMonitor() {
 							...prevContext,
 							[newTask.id]: {
 								assetName,
+								excludedKeyValues:
+									selectedData.excludedKeyValues,
 								itemCount: selectedData.items?.length || 0,
 								replacement: additionalData?.replacement,
 								search: additionalData?.search,
