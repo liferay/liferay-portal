@@ -5,12 +5,11 @@
 
 package com.liferay.document.library.internal.security.io;
 
+import com.liferay.petra.io.BigEndianCodec;
+
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 
 import java.util.Arrays;
 
@@ -45,54 +44,47 @@ public class SafePNGInputStream extends InputStream {
 				return _bufferedInputStream.read();
 			}
 
-			if (_readForwardByteCount > 0) {
-				_readForwardByteCount--;
+			if (_remainingChunkLength > 0) {
+				_remainingChunkLength--;
 
 				return _bufferedInputStream.read();
 			}
 
-			_bufferedInputStream.mark(_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE);
+			_bytes = _readBytes(_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE);
+			_index = 0;
 
-			long chunkLength = _readChunkLength();
+			if (_bytes.length < (_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE)) {
+				_png = false;
 
-			if (chunkLength == -1) {
-				_bufferedInputStream.reset();
-
-				return _bufferedInputStream.read();
+				continue;
 			}
 
-			PNGChunkType pngChunkType = _getPNGChunkType();
+			long chunkLength =
+				Integer.toUnsignedLong(BigEndianCodec.getInt(_bytes, 0)) +
+					_CRC_SIZE;
 
-			if (pngChunkType == PNGChunkType.OTHER) {
-				return _readPreservedChunk(chunkLength);
+			if (_isFilteredChunk(
+					BigEndianCodec.getInt(_bytes, _CHUNK_LENGTH_SIZE))) {
+
+				_index = _bytes.length;
+
+				_skip(chunkLength);
 			}
-
-			_skip(chunkLength + _CRC_SIZE);
+			else {
+				_remainingChunkLength = chunkLength;
+			}
 		}
 	}
 
-	private PNGChunkType _getPNGChunkType() throws IOException {
-		byte[] bytes = new byte[_CHUNK_ID_SIZE];
+	private boolean _isFilteredChunk(int chunkType) {
+		if ((chunkType == _CHUNK_TYPE_ICCP) ||
+			(chunkType == _CHUNK_TYPE_ITXT) ||
+			(chunkType == _CHUNK_TYPE_ZTXT)) {
 
-		int n = _bufferedInputStream.read(bytes);
-
-		if ((n != _CHUNK_ID_SIZE) || ((bytes[0] != 'i') && (bytes[0] != 'z'))) {
-			return PNGChunkType.OTHER;
+			return true;
 		}
 
-		if (Arrays.equals(bytes, _ICCP_CHUNK_ID)) {
-			return PNGChunkType.ICCP;
-		}
-
-		if (Arrays.equals(bytes, _ITXT_CHUNK_ID)) {
-			return PNGChunkType.ITXT;
-		}
-
-		if (Arrays.equals(bytes, _ZTXT_CHUNK_ID)) {
-			return PNGChunkType.ZTXT;
-		}
-
-		return PNGChunkType.OTHER;
+		return false;
 	}
 
 	private byte[] _readBytes(int length) throws IOException {
@@ -110,34 +102,6 @@ public class SafePNGInputStream extends InputStream {
 		}
 
 		return bytes;
-	}
-
-	private long _readChunkLength() throws IOException {
-		byte[] bytes = new byte[_CHUNK_LENGTH_SIZE * 2];
-
-		Arrays.fill(bytes, (byte)0);
-
-		int n = _bufferedInputStream.read(
-			bytes, bytes.length / 2, _CHUNK_LENGTH_SIZE);
-
-		if (n != _CHUNK_LENGTH_SIZE) {
-			return -1;
-		}
-
-		ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
-
-		byteBuffer.order(ByteOrder.BIG_ENDIAN);
-
-		return byteBuffer.getLong();
-	}
-
-	private int _readPreservedChunk(long chunkLength) throws IOException {
-		_bufferedInputStream.reset();
-
-		_readForwardByteCount =
-			_CHUNK_LENGTH_SIZE + _CHUNK_ID_SIZE + chunkLength + _CRC_SIZE - 1;
-
-		return _bufferedInputStream.read();
 	}
 
 	private void _skip(long length) throws IOException {
@@ -162,28 +126,22 @@ public class SafePNGInputStream extends InputStream {
 
 	private static final int _CHUNK_LENGTH_SIZE = 4;
 
+	private static final int _CHUNK_TYPE_ICCP = 0x69434350;
+
+	private static final int _CHUNK_TYPE_ITXT = 0x69545874;
+
+	private static final int _CHUNK_TYPE_ZTXT = 0x7A545874;
+
 	private static final int _CRC_SIZE = 4;
-
-	private static final byte[] _ICCP_CHUNK_ID = {105, 67, 67, 80};
-
-	private static final byte[] _ITXT_CHUNK_ID = {105, 84, 88, 116};
 
 	private static final byte[] _PNG_SIGNATURE = {
 		-119, 80, 78, 71, 13, 10, 26, 10
 	};
 
-	private static final byte[] _ZTXT_CHUNK_ID = {122, 84, 88, 116};
-
 	private final BufferedInputStream _bufferedInputStream;
 	private byte[] _bytes;
 	private int _index;
 	private boolean _png;
-	private long _readForwardByteCount;
-
-	private enum PNGChunkType {
-
-		ICCP, ITXT, OTHER, ZTXT
-
-	}
+	private long _remainingChunkLength;
 
 }
