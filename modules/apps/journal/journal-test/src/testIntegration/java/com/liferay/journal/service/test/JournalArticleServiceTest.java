@@ -178,8 +178,10 @@ public class JournalArticleServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121353")
 	public void testAddArticleDefaultValues() throws Exception {
 		_testAddArticleDefaultValuesWithInvalidClassNameId();
+		_testAddArticleDefaultValuesWithSmallImageFileEntryWithoutViewPermission();
 		_testAddArticleDefaultValuesWithoutUpdatePermission();
 	}
 
@@ -2136,9 +2138,11 @@ public class JournalArticleServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121353")
 	public void testUpdateArticleDefaultValues() throws Exception {
 		_testUpdateArticleDefaultValues();
 		_testUpdateArticleDefaultValuesWithInvalidArticle();
+		_testUpdateArticleDefaultValuesWithSmallImageFileEntryWithoutViewPermission();
 		_testUpdateArticleDefaultValuesWithoutUpdatePermission();
 	}
 
@@ -2512,7 +2516,8 @@ public class JournalArticleServiceTest {
 	}
 
 	private JournalArticle _addArticleDefaultValues(
-			long classNameId, long classPK, DDMStructure ddmStructure)
+			long classNameId, long classPK, DDMStructure ddmStructure,
+			long smallImageId)
 		throws Exception {
 
 		return _journalArticleService.addArticleDefaultValues(
@@ -2522,7 +2527,10 @@ public class JournalArticleServiceTest {
 			).build(),
 			null, DDMStructureTestUtil.getSampleStructuredContent(),
 			ddmStructure.getStructureId(), null, null, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, true, 0, 0, 0, 0, 0, true, true, false, 0, 0, null, null,
+			0, 0, true, 0, 0, 0, 0, 0, true, true, smallImageId > 0,
+			smallImageId,
+			JournalArticleConstants.SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA,
+			null, null,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -2807,12 +2815,55 @@ public class JournalArticleServiceTest {
 			PrincipalException.class,
 			() -> _addArticleDefaultValues(
 				JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
-				ddmStructure.getStructureId(), ddmStructure));
+				ddmStructure.getStructureId(), ddmStructure, 0));
 
 		Assert.assertEquals(
 			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
 	}
 
+	private void _testAddArticleDefaultValuesWithSmallImageFileEntryWithoutViewPermission()
+		throws Exception {
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), JournalArticle.class.getName());
+		User user = UserTestUtil.addUser();
+
+		_addRoleUser(
+			ddmStructure.getStructureId(),
+			ResourceActionsUtil.getCompositeModelName(
+				JournalArticle.class.getName(), DDMStructure.class.getName()),
+			user, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+		FileEntry fileEntry = _addFileEntry();
+
+		_assertThrowsPrincipalExceptionWithoutViewPermission(
+			() -> _addArticleDefaultValues(
+				PortalUtil.getClassNameId(DDMStructure.class),
+				ddmStructure.getStructureId(), ddmStructure,
+				fileEntry.getFileEntryId()),
+			user);
+
+		Assert.assertEquals(
+			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
+
+		_addRoleUser(
+			fileEntry.getFileEntryId(), DLFileEntry.class.getName(), user,
+			ActionKeys.VIEW);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, _permissionCheckerFactory.create(user))) {
+
+			JournalArticle journalArticle = _addArticleDefaultValues(
+				PortalUtil.getClassNameId(DDMStructure.class),
+				ddmStructure.getStructureId(), ddmStructure,
+				fileEntry.getFileEntryId());
+
+			Assert.assertEquals(
+				fileEntry.getFileEntryId(), journalArticle.getSmallImageId());
+
+			_journalArticleLocalService.deleteArticle(journalArticle);
+		}
+	}
 
 	private void _testAddArticleDefaultValuesWithoutUpdatePermission()
 		throws Exception {
@@ -2824,7 +2875,7 @@ public class JournalArticleServiceTest {
 			ddmStructure,
 			() -> _addArticleDefaultValues(
 				PortalUtil.getClassNameId(DDMStructure.class),
-				ddmStructure.getStructureId(), ddmStructure));
+				ddmStructure.getStructureId(), ddmStructure, 0));
 
 		Assert.assertEquals(
 			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
@@ -2940,7 +2991,7 @@ public class JournalArticleServiceTest {
 			TestPropsValues.getUserId(), _group.getGroupId(), "Title");
 
 		JournalArticle updatedJournalArticle = _updateArticleDefaultValues(
-			journalArticle);
+			journalArticle, 0);
 
 		Assert.assertNotEquals(
 			"Title", updatedJournalArticle.getTitle(LocaleUtil.getDefault()));
@@ -2951,7 +3002,7 @@ public class JournalArticleServiceTest {
 
 		Assert.assertThrows(
 			PrincipalException.class,
-			() -> _updateArticleDefaultValues(_article));
+			() -> _updateArticleDefaultValues(_article, 0));
 
 		_article = _journalArticleLocalService.getArticle(
 			_group.getGroupId(), _article.getArticleId());
@@ -2960,6 +3011,48 @@ public class JournalArticleServiceTest {
 			"Version 1", _article.getTitle(LocaleUtil.getDefault()));
 	}
 
+	private void _testUpdateArticleDefaultValuesWithSmallImageFileEntryWithoutViewPermission()
+		throws Exception {
+
+		JournalArticle journalArticle = JournalTestUtil.addArticleDefaultValues(
+			TestPropsValues.getUserId(), _group.getGroupId(), "Title");
+		User user = UserTestUtil.addUser();
+
+		_addRoleUser(
+			journalArticle.getDDMStructureId(),
+			ResourceActionsUtil.getCompositeModelName(
+				JournalArticle.class.getName(), DDMStructure.class.getName()),
+			user, ActionKeys.UPDATE, ActionKeys.VIEW);
+
+		FileEntry fileEntry = _addFileEntry();
+
+		_assertThrowsPrincipalExceptionWithoutViewPermission(
+			() -> _updateArticleDefaultValues(
+				journalArticle, fileEntry.getFileEntryId()),
+			user);
+
+		JournalArticle latestJournalArticle =
+			_journalArticleLocalService.getArticle(
+				_group.getGroupId(), journalArticle.getArticleId());
+
+		Assert.assertEquals(
+			"Title", latestJournalArticle.getTitle(LocaleUtil.getDefault()));
+
+		_addRoleUser(
+			fileEntry.getFileEntryId(), DLFileEntry.class.getName(), user,
+			ActionKeys.VIEW);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, _permissionCheckerFactory.create(user))) {
+
+			JournalArticle updatedJournalArticle = _updateArticleDefaultValues(
+				journalArticle, fileEntry.getFileEntryId());
+
+			Assert.assertEquals(
+				fileEntry.getFileEntryId(),
+				updatedJournalArticle.getSmallImageId());
+		}
+	}
 
 	private void _testUpdateArticleDefaultValuesWithoutUpdatePermission()
 		throws Exception {
@@ -2969,7 +3062,7 @@ public class JournalArticleServiceTest {
 
 		_assertThrowsPrincipalExceptionWithoutUpdatePermission(
 			journalArticle.getDDMStructure(),
-			() -> _updateArticleDefaultValues(journalArticle));
+			() -> _updateArticleDefaultValues(journalArticle, 0));
 
 		JournalArticle latestJournalArticle =
 			_journalArticleLocalService.getArticle(
@@ -3039,7 +3132,7 @@ public class JournalArticleServiceTest {
 	}
 
 	private JournalArticle _updateArticleDefaultValues(
-			JournalArticle journalArticle)
+			JournalArticle journalArticle, long smallImageId)
 		throws Exception {
 
 		return _journalArticleService.updateArticleDefaultValues(
@@ -3048,7 +3141,10 @@ public class JournalArticleServiceTest {
 				LocaleUtil.US, RandomTestUtil.randomString()
 			).build(),
 			null, journalArticle.getContent(), null, null, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, true, 0, 0, 0, 0, 0, true, true, false, 0, 0, null, null,
+			0, 0, 0, true, 0, 0, 0, 0, 0, true, true, smallImageId > 0,
+			smallImageId,
+			JournalArticleConstants.SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA,
+			null, null,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
