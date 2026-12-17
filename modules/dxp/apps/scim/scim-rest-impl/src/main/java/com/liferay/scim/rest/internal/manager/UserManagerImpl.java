@@ -69,6 +69,7 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -1385,27 +1386,33 @@ public class UserManagerImpl implements UserManager {
 		String userGroupScimClientId = _getScimClientId(
 			UserGroup.class.getName(), userGroupId, companyId);
 
-		_userLocalService.setUserGroupUsers(
-			userGroupId,
-			TransformUtil.transformToLongArray(
-				group.getMembers(),
-				userId -> {
-					if (portalUserIds.contains(GetterUtil.getLong(userId))) {
-						return GetterUtil.getLong(userId);
-					}
-
-					String userScimClientId = _getScimClientId(
-						com.liferay.portal.kernel.model.User.class.getName(),
-						GetterUtil.getLong(userId), companyId);
-
-					if (!Objects.equals(
-							userGroupScimClientId, userScimClientId)) {
-
-						return null;
-					}
-
+		long[] userIds = TransformUtil.transformToLongArray(
+			group.getMembers(),
+			userId -> {
+				if (portalUserIds.contains(GetterUtil.getLong(userId))) {
 					return GetterUtil.getLong(userId);
-				}));
+				}
+
+				String userScimClientId = _getScimClientId(
+					com.liferay.portal.kernel.model.User.class.getName(),
+					GetterUtil.getLong(userId), companyId);
+
+				if (!Objects.equals(userGroupScimClientId, userScimClientId)) {
+					return null;
+				}
+
+				return GetterUtil.getLong(userId);
+			});
+
+		if (Objects.equals(
+				SetUtil.fromArray(userIds),
+				SetUtil.fromArray(
+					_userGroupLocalService.getUserPrimaryKeys(userGroupId)))) {
+
+			return;
+		}
+
+		_userService.setUserGroupUsers(userGroupId, userIds);
 	}
 
 	private void _validate(Node node, String... fieldNames)
