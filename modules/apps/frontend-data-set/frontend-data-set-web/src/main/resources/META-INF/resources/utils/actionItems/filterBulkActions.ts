@@ -9,16 +9,22 @@ const filterBulkActions = ({
 	allItemsSelectedActive,
 	bulkActions,
 	globalFDSState,
+	selectAllExclusionItemsValue = [],
 	selectedItems,
 }: {
 	allItemsSelectedActive: boolean;
 	bulkActions: Array<IBulkActionItem>;
 	globalFDSState: IFDSState;
+	selectAllExclusionItemsValue?: Array<any>;
 	selectedItems: Array<any>;
 }): Array<IBulkActionItem> => {
 	if (!bulkActions) {
 		return [];
 	}
+
+	const excludedKeyValues = allItemsSelectedActive
+		? selectAllExclusionItemsValue
+		: [];
 
 	const bulkActionCallbackContext = {
 		activeFilters: globalFDSState?.filters.filter(
@@ -26,6 +32,7 @@ const filterBulkActions = ({
 		),
 		activeSearch: globalFDSState.search,
 		allItemsSelectedActive,
+		excludedKeyValues,
 		selectedItems,
 	};
 
@@ -34,6 +41,10 @@ const filterBulkActions = ({
 			(bulkAction) =>
 				!bulkAction.isVisible ||
 				bulkAction.isVisible(bulkActionCallbackContext)
+		)
+		.filter(
+			(bulkAction) =>
+				!excludedKeyValues.length || bulkAction.target !== 'sidePanel'
 		)
 		.map((bulkAction) => {
 			if (!bulkAction.isDisabled) {

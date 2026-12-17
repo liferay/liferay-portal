@@ -161,6 +161,9 @@ const getSnapshotByERC = (
 		.flatMap((group: ISnapshots) => group.items)
 		.find((snapshot: ISnapshot) => snapshot.erc === erc);
 
+const hasItemValue = (values: Array<any>, value: any) =>
+	values.some((element) => String(element) === String(value));
+
 const FrontendDataSetContent = ({
 	actionParameterName,
 	additionalAPIURLParameters: initialAdditionalAPIURLParameters,
@@ -204,6 +207,7 @@ const FrontendDataSetContent = ({
 	saveDataSetUserConfigurationURL,
 	searchAsYouType = false,
 	searchSuggestionsEnabled = false,
+	selectAllExclusionsEnabled = false,
 	selectedItems: externalSelectedItems,
 	selectedItemsKey = 'id',
 	selectionType,
@@ -489,6 +493,9 @@ const FrontendDataSetContent = ({
 
 	const [allItemsSelectedActive, setAllItemsSelectedActive] = useState(false);
 
+	const [selectAllExclusionItemsValue, setSelectAllExclusionItemsValue] =
+		useState<any[]>([]);
+
 	const [selectedItems = [], setSelectedItems] = useControlledState({
 		defaultName: 'selectedItems',
 		defaultValue: defaultSelectedItems ?? undefined,
@@ -513,8 +520,15 @@ const FrontendDataSetContent = ({
 	const [totalSelectableItems, setTotalSelectableItems] = useState<number>();
 
 	const selectedItemsCount = allItemsSelectedActive
-		? totalSelectableItems ?? total
+		? (totalSelectableItems ?? total) - selectAllExclusionItemsValue.length
 		: selectedItemsValue.length;
+
+	useEffect(() => {
+		if (allItemsSelectedActive && !!total && !selectedItemsCount) {
+			setAllItemsSelectedActive(false);
+			setSelectedItems([]);
+		}
+	}, [allItemsSelectedActive, selectedItemsCount, setSelectedItems, total]);
 
 	const isMounted = useIsMounted();
 
@@ -1324,13 +1338,11 @@ const FrontendDataSetContent = ({
 	}
 
 	function isItemSelected(value: any) {
-		return (
-			allItemsSelectedActive ||
-			selectedItemsValue.some(
-				(selectedItemValue) =>
-					String(selectedItemValue) === String(value)
-			)
-		);
+		if (allItemsSelectedActive) {
+			return !hasItemValue(selectAllExclusionItemsValue, value);
+		}
+
+		return hasItemValue(selectedItemsValue, value);
 	}
 
 	function selectItems(
@@ -1391,6 +1403,26 @@ const FrontendDataSetContent = ({
 			.filter(Boolean);
 
 		setSelectedItems(nextSelectedItems);
+	}
+
+	function toggleSelectAllExclusionItem(value: any) {
+		if (hasItemValue(selectAllExclusionItemsValue, value)) {
+			setSelectAllExclusionItemsValue(
+				selectAllExclusionItemsValue.filter(
+					(selectAllExclusionItemValue) =>
+						String(selectAllExclusionItemValue) !== String(value)
+				)
+			);
+
+			return;
+		}
+
+		deselectItems(value);
+
+		setSelectAllExclusionItemsValue([
+			...selectAllExclusionItemsValue,
+			value,
+		]);
 	}
 
 	function highlightItems(value = []) {
@@ -1909,7 +1941,9 @@ const FrontendDataSetContent = ({
 				}}
 				onSelectAll={(value: boolean) => {
 					setAllItemsSelectedActive(value);
+					setSelectAllExclusionItemsValue([]);
 				}}
+				selectAllExclusionItemsValue={selectAllExclusionItemsValue}
 				selectAllInOneStep={paginationHidden && showSelectAll}
 				selectItems={(items: Array<any>) => {
 					selectItems(items);
@@ -1958,7 +1992,7 @@ const FrontendDataSetContent = ({
 					}`}
 					readOnly
 					type="hidden"
-					value={selectedItemsValue.join(',')}
+					value={selectedItemsValue.filter(isItemSelected).join(',')}
 				/>
 
 				{items?.length ||
@@ -1974,7 +2008,18 @@ const FrontendDataSetContent = ({
 								selectedItem: ISelectionFilterStateItem,
 								forceSingleSelection: boolean
 							) => {
-								if (allItemsSelectedActive) {
+								if (
+									allItemsSelectedActive &&
+									selectAllExclusionsEnabled
+								) {
+									toggleSelectAllExclusionItem(
+										getObjectValueFromPath({
+											object: selectedItem,
+											path: selectedItemsKey,
+										})
+									);
+								}
+								else if (allItemsSelectedActive) {
 									setSelectedItems(
 										items.filter(
 											(item) =>

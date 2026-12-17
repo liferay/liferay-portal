@@ -29,6 +29,7 @@ function ManagementBar({
 	items,
 	onBulkActionsClear,
 	onSelectAll,
+	selectAllExclusionItemsValue,
 	selectAllInOneStep = false,
 	selectItems,
 	selectedItems = [],
@@ -114,6 +115,9 @@ function ManagementBar({
 						items={items}
 						onClear={onBulkActionsClear}
 						pageSelectedItemsValue={pageSelectedItemsValue}
+						selectAllExclusionItemsValue={
+							selectAllExclusionItemsValue
+						}
 						selectedItems={selectedItems}
 						selectedItemsCount={selectedItemsCount}
 						selectedItemsKey={selectedItemsKey}

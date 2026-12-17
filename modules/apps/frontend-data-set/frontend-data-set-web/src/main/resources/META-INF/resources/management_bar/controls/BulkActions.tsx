@@ -54,6 +54,7 @@ function BulkActions({
 	items,
 	onClear,
 	pageSelectedItemsValue,
+	selectAllExclusionItemsValue,
 	selectedItems,
 	selectedItemsCount,
 	selectedItemsKey,
@@ -66,6 +67,7 @@ function BulkActions({
 	items: Array<any>;
 	onClear: () => void;
 	pageSelectedItemsValue: Array<any>;
+	selectAllExclusionItemsValue: Array<any>;
 	selectedItems: Array<any>;
 	selectedItemsCount: number;
 	selectedItemsKey: string;
@@ -153,8 +155,13 @@ function BulkActions({
 					keyValues: allItemsSelectedActive ? [] : selectedItemsValue,
 					selectAll: allItemsSelectedActive,
 					selectedItemsCount,
-					...(allItemsSelectedActive &&
-						getAdditionalData(globalFDSState.filters, searchParam)),
+					...(allItemsSelectedActive && {
+						...getAdditionalData(
+							globalFDSState.filters,
+							searchParam
+						),
+						excludedKeyValues: selectAllExclusionItemsValue,
+					}),
 				},
 			});
 		}
@@ -174,11 +181,14 @@ function BulkActions({
 								? []
 								: selectedItemsValue.join(','),
 						selectAll: allItemsSelectedActive,
-						...(allItemsSelectedActive &&
-							getAdditionalData(
+						...(allItemsSelectedActive && {
+							...getAdditionalData(
 								globalFDSState.filters,
 								searchParam
-							)),
+							),
+							excludedKeyValues:
+								selectAllExclusionItemsValue.join(','),
+						}),
 					},
 					url: href || form.action,
 				});
@@ -216,9 +226,16 @@ function BulkActions({
 				allItemsSelectedActive,
 				bulkActions,
 				globalFDSState,
+				selectAllExclusionItemsValue,
 				selectedItems,
 			}),
-		[allItemsSelectedActive, bulkActions, globalFDSState, selectedItems]
+		[
+			allItemsSelectedActive,
+			bulkActions,
+			globalFDSState,
+			selectAllExclusionItemsValue,
+			selectedItems,
+		]
 	);
 
 	return showBulkActionsManagementBar && selectedItemsValue.length ? (

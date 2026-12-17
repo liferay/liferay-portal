@@ -119,6 +119,7 @@ export interface IBulkActionCallbackContext {
 	activeFilters?: Array<IBaseFilterState>;
 	activeSearch?: ISearch;
 	allItemsSelectedActive?: boolean;
+	excludedKeyValues?: Array<any>;
 	selectedItems?: Array<any>;
 }
 
@@ -408,6 +409,7 @@ export interface IFrontendDataSetProps {
 	saveDataSetUserConfigurationURL?: string;
 	searchAsYouType?: boolean;
 	searchSuggestionsEnabled?: boolean;
+	selectAllExclusionsEnabled?: boolean;
 	selectedItems?: any[];
 	selectedItemsKey?: string | undefined;
 	selectionType?: 'single' | 'multiple';
@@ -446,6 +448,7 @@ export interface IManagementBarProps {
 	onBulkActionsClear: () => void;
 	onSelectAll: (value: boolean) => void;
 	pageSelectedItemsValue?: Array<any>;
+	selectAllExclusionItemsValue: Array<any>;
 	selectAllInOneStep?: boolean;
 	selectItems: (value: any) => void;
 	selectedItems?: Array<any>;
