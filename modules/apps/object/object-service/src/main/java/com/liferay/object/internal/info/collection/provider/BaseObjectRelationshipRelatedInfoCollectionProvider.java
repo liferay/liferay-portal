@@ -147,12 +147,9 @@ public abstract class BaseObjectRelationshipRelatedInfoCollectionProvider
 		return true;
 	}
 
-	protected InfoPage<ObjectEntry> getCollectionInfoPage(
+	protected abstract InfoPage<ObjectEntry> getCollectionInfoPage(
 			long groupId, Pagination pagination, long primaryKey)
-		throws PortalException {
-
-		return null;
-	}
+		throws PortalException;
 
 	protected final ObjectEntryLocalService objectEntryLocalService;
 	protected final ObjectRelationship objectRelationship;
