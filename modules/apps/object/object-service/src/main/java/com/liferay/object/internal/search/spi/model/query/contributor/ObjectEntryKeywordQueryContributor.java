@@ -457,47 +457,32 @@ public class ObjectEntryKeywordQueryContributor
 					 objectField.getDBType(),
 					 ObjectFieldConstants.DB_TYPE_STRING)) {
 
+			String[] localizedFieldNames = null;
+
 			if (objectField.isLocalized()) {
-				BooleanQuery localizedNestedBooleanQuery = new BooleanQuery();
-
-				String[] localizedFieldNames = _getLocalizedNestedFieldNames(
+				localizedFieldNames = _getLocalizedNestedFieldNames(
 					defaultLocale, searchContext);
-
-				for (String localizedFieldName : localizedFieldNames) {
-					localizedNestedBooleanQuery.add(
-						_createMatchQuery(
-							localizedFieldName, searchContext, token),
-						BooleanClauseOccur.SHOULD);
-
-					queryConfig.addHighlightFieldNames(localizedFieldName);
-				}
-
-				nestedBooleanQuery.add(
-					localizedNestedBooleanQuery, BooleanClauseOccur.MUST);
-
-				highlightFieldNames = localizedFieldNames;
 			}
 			else {
-				BooleanQuery localizedNestedBooleanQuery = new BooleanQuery();
-
-				String[] localizedFieldNames =
+				localizedFieldNames =
 					_searchLocalizationHelper.getLocalizedFieldNames(
 						new String[] {"nestedFieldArray.value"}, searchContext);
-
-				for (String localizedFieldName : localizedFieldNames) {
-					localizedNestedBooleanQuery.add(
-						_createMatchQuery(
-							localizedFieldName, searchContext, token),
-						BooleanClauseOccur.SHOULD);
-
-					queryConfig.addHighlightFieldNames(localizedFieldName);
-				}
-
-				nestedBooleanQuery.add(
-					localizedNestedBooleanQuery, BooleanClauseOccur.MUST);
-
-				highlightFieldNames = localizedFieldNames;
 			}
+
+			BooleanQuery localizedNestedBooleanQuery = new BooleanQuery();
+
+			for (String localizedFieldName : localizedFieldNames) {
+				localizedNestedBooleanQuery.add(
+					_createMatchQuery(localizedFieldName, searchContext, token),
+					BooleanClauseOccur.SHOULD);
+
+				queryConfig.addHighlightFieldNames(localizedFieldName);
+			}
+
+			nestedBooleanQuery.add(
+				localizedNestedBooleanQuery, BooleanClauseOccur.MUST);
+
+			highlightFieldNames = localizedFieldNames;
 		}
 		else if (Objects.equals(
 					objectField.getDBType(),
