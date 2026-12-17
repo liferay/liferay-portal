@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -184,6 +185,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 				getPermissionChecker(), classPK, ActionKeys.UPDATE);
 		}
 
+		_checkSmallImageFileEntry(
+			null, smallImage, smallImageId, smallImageSource);
+
 		return journalArticleLocalService.addArticle(
 			externalReferenceCode, getUserId(), groupId, folderId, classNameId,
 			classPK, articleId, autoArticleId,
@@ -267,6 +271,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			getPermissionChecker(), ddmStructure, ActionKeys.UPDATE);
 
 		_checkClassNameIdAndClassPK(classNameId, classPK, ddmStructureId);
+
+		_checkSmallImageFileEntry(
+			null, smallImage, smallImageId, smallImageSource);
 
 		return journalArticleLocalService.addArticleDefaultValues(
 			getUserId(), groupId, classNameId, classPK, titleMap,
@@ -2194,6 +2201,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 				groupId, folderId, ActionKeys.ADD_ARTICLE);
 		}
 
+		_checkSmallImageFileEntry(
+			article, smallImage, smallImageId, smallImageSource);
+
 		return journalArticleLocalService.updateArticle(
 			getUserId(), groupId, folderId, articleId, version, titleMap,
 			descriptionMap, friendlyURLMap, content, ddmTemplateKey, layoutUuid,
@@ -2296,6 +2306,9 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 		_checkClassNameIdAndClassPK(
 			journalArticle.getClassNameId(), journalArticle.getClassPK(),
 			journalArticle.getDDMStructureId());
+
+		_checkSmallImageFileEntry(
+			journalArticle, smallImage, smallImageId, smallImageSource);
 
 		return journalArticleLocalService.updateArticleDefaultValues(
 			getUserId(), groupId, articleId, titleMap, descriptionMap, content,
@@ -2410,6 +2423,30 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 		}
 	}
 
+	private void _checkSmallImageFileEntry(
+			JournalArticle journalArticle, boolean smallImage,
+			long smallImageId, int smallImageSource)
+		throws PortalException {
+
+		if (!smallImage || (smallImageId <= 0) ||
+			(smallImageSource !=
+				JournalArticleConstants.
+					SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA)) {
+
+			return;
+		}
+
+		if ((journalArticle != null) && journalArticle.isSmallImage() &&
+			(journalArticle.getSmallImageId() == smallImageId) &&
+			(journalArticle.getSmallImageSource() == smallImageSource)) {
+
+			return;
+		}
+
+		_fileEntryModelResourcePermission.check(
+			getPermissionChecker(), smallImageId, ActionKeys.VIEW);
+	}
+
 	private void _checkUserId(long userId) throws PortalException {
 		if (userId != getUserId()) {
 			throw new PrincipalException();
@@ -2463,6 +2500,12 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 
 	@Reference
 	private DDMStructureService _ddmStructureService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.journal.model.JournalArticle)"
