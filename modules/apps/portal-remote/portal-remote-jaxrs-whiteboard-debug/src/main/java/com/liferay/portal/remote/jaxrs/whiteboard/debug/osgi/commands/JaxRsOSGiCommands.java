@@ -294,7 +294,7 @@ public class JaxRsOSGiCommands implements OSGiCommands {
 
 			if (baseDTO != null) {
 				sb.append(" (");
-				sb.append(failedExtensionDTO.serviceId);
+				sb.append(baseDTO.serviceId);
 				sb.append(")");
 			}
 		}
@@ -374,7 +374,7 @@ public class JaxRsOSGiCommands implements OSGiCommands {
 
 			if (baseDTO != null) {
 				sb.append(" (");
-				sb.append(failedResourceDTO.serviceId);
+				sb.append(baseDTO.serviceId);
 				sb.append(")");
 			}
 		}
