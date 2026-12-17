@@ -28,14 +28,17 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.Theme;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.ThemeLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.template.TemplateConstants;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockPortletResponse;
 import com.liferay.portal.kernel.test.portlet.MockRenderRequest;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -44,6 +47,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -57,6 +61,7 @@ import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import jakarta.portlet.RenderRequest;
 
@@ -87,7 +92,9 @@ public class JournalContentTest {
 	@ClassRule
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
-		new LiferayIntegrationTestRule();
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(),
+			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Before
 	public void setUp() throws Exception {
@@ -117,13 +124,14 @@ public class JournalContentTest {
 	}
 
 	@Test
-	@TestInfo("LPD-115959")
+	@TestInfo({"LPD-115959", "LPD-120074"})
 	public void testGetDisplay() throws Exception {
 		_testGetDisplay();
 		_testGetDisplayWithCSPNonceTemplate();
 		_testGetDisplayWithCSPNonceTemplateWithBlankNonce();
 		_testGetDisplayWithLocalizedContent();
 		_testGetDisplayWithoutCSPNonceTemplate();
+		_testGetDisplayWithoutViewPermission();
 	}
 
 	protected static String getXML() {
@@ -318,6 +326,14 @@ public class JournalContentTest {
 
 		return _getJournalArticleDisplay(
 			journalArticle, mockHttpServletRequest);
+	}
+
+	private JournalArticleDisplay _getJournalArticleDisplayWithoutThemeDisplay(
+		JournalArticle journalArticle) {
+
+		return _journalContent.getDisplay(
+			journalArticle.getGroupId(), journalArticle.getArticleId(),
+			Constants.VIEW, journalArticle.getDefaultLanguageId(), 1, null);
 	}
 
 	private Map<Locale, String> _getLocalizedMap(Locale[] locales) {
@@ -672,6 +688,48 @@ public class JournalContentTest {
 		}
 	}
 
+	private void _testGetDisplayWithoutViewPermission() throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId());
+
+		serviceContext.setAddGuestPermissions(false);
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID, serviceContext);
+
+		JournalArticleDisplay journalArticleDisplay =
+			_getJournalArticleDisplayWithoutThemeDisplay(journalArticle);
+
+		Assert.assertEquals(
+			journalArticle.getTitle(journalArticle.getDefaultLanguageId()),
+			journalArticleDisplay.getTitle());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser(), null)) {
+
+			Assert.assertNull(
+				_getJournalArticleDisplayWithoutThemeDisplay(journalArticle));
+		}
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			Assert.assertNull(
+				_getJournalArticleDisplayWithoutThemeDisplay(journalArticle));
+			Assert.assertNull(
+				_journalContent.getDisplay(
+					journalArticle.getGroupId(), journalArticle.getArticleId(),
+					Constants.VIEW, journalArticle.getDefaultLanguageId(),
+					_portletRequestModel));
+		}
+
+		_userLocalService.deleteUser(user);
+	}
+
 	private static final String _SCRIPT =
 		"<script ${nonceAttribute}>console.log(\"test\");</script>";
 
@@ -706,5 +764,8 @@ public class JournalContentTest {
 
 	@Inject
 	private ThemeLocalService _themeLocalService;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
