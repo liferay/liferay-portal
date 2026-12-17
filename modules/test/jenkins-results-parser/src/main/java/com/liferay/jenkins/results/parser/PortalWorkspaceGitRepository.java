@@ -396,8 +396,6 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 
 	@Override
 	protected void setUpAdditionalCaches() throws IOException {
-		_configureBasePortalWorkspaceGitRepository();
-
 		if (isBinariesCacheEnabled()) {
 			setUpBinariesCache();
 			setUpWorkspaceYarnMirrors();
@@ -589,35 +587,6 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 				JenkinsResultsParserUtil.delete(yarnCacheFile);
 			}
 		}
-	}
-
-	private void _configureBasePortalWorkspaceGitRepository() {
-		if ((_basePortalWorkspaceGitRepository == null) ||
-			!_primaryPortalBranchPrivate) {
-
-			return;
-		}
-
-		String gitCommit = getFileContent("git-commit/liferay-portal");
-
-		if (JenkinsResultsParserUtil.isNullOrEmpty(gitCommit)) {
-			return;
-		}
-
-		if (JenkinsResultsParserUtil.isSHA(gitCommit)) {
-			_basePortalWorkspaceGitRepository.setCommitFileIsSHA(true);
-			_basePortalWorkspaceGitRepository.setSenderBranchSHA(gitCommit);
-
-			return;
-		}
-
-		if (!GitUtil.isValidGitHubRefURL(gitCommit) &&
-			!PullRequest.isValidGitHubPullRequestURL(gitCommit)) {
-
-			return;
-		}
-
-		_basePortalWorkspaceGitRepository.setGitHubURL(gitCommit);
 	}
 
 	private String _getLiferayFacesURL(

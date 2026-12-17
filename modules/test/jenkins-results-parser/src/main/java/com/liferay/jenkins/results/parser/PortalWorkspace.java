@@ -204,6 +204,7 @@ public class PortalWorkspace extends BaseWorkspace {
 		_configureLiferayOSBFaroWorkspaceGitRepository();
 		_configureLiferayReleaseToolWorkspaceGitRepository();
 		_configurePluginsWorkspaceGitRepository();
+		_configurePortalBaseWorkspaceGitRepository();
 		_configurePortalPrivateWorkspaceGitRepository();
 		_configurePortalsPlutoWorkspaceGitRepository();
 		_configurePortletAPIGitRepository();
@@ -519,6 +520,29 @@ public class PortalWorkspace extends BaseWorkspace {
 
 		pluginsWorkspaceGitRepository.setPortalUpstreamBranchName(
 			portalWorkspaceGitRepository.getUpstreamBranchName());
+	}
+
+	private void _configurePortalBaseWorkspaceGitRepository() {
+		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
+			getPortalWorkspaceGitRepository();
+
+		String portalUpstreamBranchName =
+			portalWorkspaceGitRepository.getUpstreamBranchName();
+
+		if (!portalUpstreamBranchName.equals("master-private")) {
+			return;
+		}
+
+		PortalWorkspaceGitRepository basePortalWorkspaceGitRepository =
+			getBasePortalWorkspaceGitRepository();
+
+		if (basePortalWorkspaceGitRepository == null) {
+			return;
+		}
+
+		_updateWorkspaceGitRepository(
+			"git-commit/liferay-portal",
+			basePortalWorkspaceGitRepository.getDirectoryName());
 	}
 
 	private void _configurePortalPrivateWorkspaceGitRepository() {
