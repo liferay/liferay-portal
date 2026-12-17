@@ -127,12 +127,11 @@ public class AIHubCellAuthorizationTokenProviderImpl
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					StringBundler.concat(
-						"Unable to add portal URL \"", portalURL,
-						"\" to the audiences because it is not an address of ",
-						"the portal. Check the property \"",
+						"Set the property \"",
 						secure ? PropsKeys.WEB_SERVER_HTTPS_PORT :
 							PropsKeys.WEB_SERVER_HTTP_PORT,
-						"\"."));
+						"\" in \"portal.properties\" to allow portal URL \"",
+						portalURL, "\" as an audience"));
 			}
 
 			return ListUtil.unique(audiencesList);
