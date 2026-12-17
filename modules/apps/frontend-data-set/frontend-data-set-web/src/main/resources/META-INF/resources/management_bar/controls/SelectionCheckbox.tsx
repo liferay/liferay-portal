@@ -28,8 +28,10 @@ const SelectionCheckbox = ({
 }: SelectionCheckboxProps) => {
 	const {allItemsSelectedActive} = useContext(FrontendDataSetContext);
 
-	const selectableCount = selectAllInOneStep ? total : items.length;
-	const selectedCount = selectAllInOneStep
+	const allPages = allItemsSelectedActive || selectAllInOneStep;
+
+	const selectableCount = allPages ? total : items.length;
+	const selectedCount = allPages
 		? selectedItemsCount
 		: selectedItemsValue.length;
 
