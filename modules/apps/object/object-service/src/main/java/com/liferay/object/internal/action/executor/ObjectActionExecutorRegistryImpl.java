@@ -73,8 +73,10 @@ public class ObjectActionExecutorRegistryImpl
 		List<ObjectActionExecutor> filteredObjectActionExecutors =
 			ListUtil.filter(
 				ListUtil.fromCollection(objectActionExecutors),
-				objectActionExecutor -> ScopeUtil.isAllowed(
-					companyId, objectActionExecutor, objectDefinitionName));
+				objectActionExecutor ->
+					objectActionExecutor.isEnabled(companyId) &&
+					ScopeUtil.isAllowed(
+						companyId, objectActionExecutor, objectDefinitionName));
 
 		ListUtil.sort(
 			filteredObjectActionExecutors,

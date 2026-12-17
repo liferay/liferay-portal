@@ -22,4 +22,8 @@ public interface ObjectActionExecutor {
 
 	public String getKey();
 
+	public default boolean isEnabled(long companyId) {
+		return true;
+	}
+
 }
