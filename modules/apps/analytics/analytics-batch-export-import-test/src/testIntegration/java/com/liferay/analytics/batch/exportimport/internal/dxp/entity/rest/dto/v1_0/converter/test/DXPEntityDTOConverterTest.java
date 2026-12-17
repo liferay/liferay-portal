@@ -60,8 +60,6 @@ public class DXPEntityDTOConverterTest {
 			}
 		}
 
-		Assert.assertNotNull(groupIdsField);
-
 		FutureTask<String> futureTask = new FutureTask<>(
 			groupIdsField::getValue);
 
