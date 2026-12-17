@@ -1,4 +1,5 @@
 import ClayLabel from '@clayui/label';
+import ClayLink from '@clayui/link';
 import DataValue from 'shared/components/DataValue';
 import moment from 'moment';
 import momentTimezone from 'moment-timezone';
@@ -25,11 +26,11 @@ const ExperimentListTitle = ({id, title, touchpoint}) => {
 
 	return (
 		<td className="table-cell-expand">
-			<a className="table-title" href={url}>
+			<ClayLink className="table-title" href={url}>
 				<TextTruncate title={title || touchpoint}>
 					<DataValue value={title} />
 				</TextTruncate>
-			</a>
+			</ClayLink>
 		</td>
 	);
 };

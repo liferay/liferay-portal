@@ -1,3 +1,4 @@
+import ClayLink from '@clayui/link';
 import React from 'react';
 import TextTruncate from 'shared/components/TextTruncate';
 
@@ -9,9 +10,9 @@ interface ILinkCellProps {
 const LinkCell = ({data, hrefFormatter}: ILinkCellProps) => (
 	<td className="table-cell-expand" key={data.id}>
 		<div className="table-title text-truncate">
-			<a href={hrefFormatter(data)}>
+			<ClayLink href={hrefFormatter(data)}>
 				<TextTruncate title={data.name} />
-			</a>
+			</ClayLink>
 		</div>
 	</td>
 );

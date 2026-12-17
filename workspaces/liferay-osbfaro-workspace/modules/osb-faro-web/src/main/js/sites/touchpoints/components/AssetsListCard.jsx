@@ -1,4 +1,5 @@
 import BasePage from 'shared/components/base-page';
+import ClayLink from '@clayui/link';
 import React from 'react';
 import Table from 'shared/components/table';
 import TextTruncate from 'shared/components/TextTruncate';
@@ -79,12 +80,12 @@ class AssetsListCard extends React.Component {
 
 		return (
 			<td className='table-cell-expand'>
-				<a
+				<ClayLink
 					className='font-weight-semibold text-truncate-inline text-dark'
 					href={url}
 				>
 					<TextTruncate title={title} />
-				</a>
+				</ClayLink>
 			</td>
 		);
 	}

@@ -32,13 +32,13 @@ const TableWithData = withTableData(withData, {
 				)}
 			</span>
 
-			<a
+			<ClayLink
 				href={URLConstants.SitesDashboardSearchTermsAndInterests}
 				key="DOCUMENTATION"
 				target="_blank"
 			>
 				{Liferay.Language.get('learn-more-about-search-terms')}
-			</a>
+			</ClayLink>
 		</>
 	),
 	emptyTitle: Liferay.Language.get(

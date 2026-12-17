@@ -61,9 +61,9 @@ export const DataSourceName: React.FC<IDataSourceNameProps> = ({
 			) ? (
 				<span className="text-truncate">{data.name}</span>
 			) : (
-				<a className="text-truncate" href={hrefFormatter(data)}>
+				<ClayLink className="text-truncate" href={hrefFormatter(data)}>
 					{data.name}
-				</a>
+				</ClayLink>
 			)}
 		</div>
 	</td>
@@ -116,12 +116,12 @@ const getAlertMessage = (
 			),
 			[
 				<b key="NAME">{name}</b>,
-				<a
+				<ClayLink
 					href={setUriQueryValues({id}, dataSourceURL)}
 					key="REAUTHORIZE"
 				>
 					{Liferay.Language.get('reauthorize').toLowerCase()}
-				</a>,
+				</ClayLink>,
 			],
 			false
 		);

@@ -1,3 +1,4 @@
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import React from 'react';
@@ -18,7 +19,7 @@ class Brand extends React.Component {
 
 		if (href) {
 			return (
-				<a
+				<ClayLink
 					{...omitDefinedProps(otherProps, Brand.propTypes)}
 					className={`navbar-brand${
 						className ? ` ${className}` : ''
@@ -26,7 +27,7 @@ class Brand extends React.Component {
 					href={href}
 				>
 					{children}
-				</a>
+				</ClayLink>
 			);
 		} else {
 			return (

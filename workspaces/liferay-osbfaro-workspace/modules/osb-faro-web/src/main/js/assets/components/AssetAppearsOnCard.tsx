@@ -276,9 +276,6 @@ const getTableColumns = ({accessors, rangeSelectors}: any, config: Config) => {
 				<td className="table-cell-expand">
 					<ClayLink
 						className="text-secondary text-truncate-inline"
-
-						// @ts-ignore
-						externalLink
 						href={data.touchpoint}
 						target="_blank"
 					>

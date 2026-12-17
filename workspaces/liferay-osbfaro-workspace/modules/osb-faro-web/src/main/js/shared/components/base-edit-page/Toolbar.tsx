@@ -85,7 +85,7 @@ const Toolbar: React.FC<IToolbarProps> & {
 } = ({backURL, children, className, title}) => (
 	<BaseToolbar className={getCN('base-edit-page-toolbar', className)}>
 		<BaseToolbar.Item>
-			<a
+			<ClayLink
 				aria-label={Liferay.Language.get('back')}
 				className="btn btn-monospaced btn-outline-borderless btn-outline-secondary btn-sm rounded-lg"
 				data-tooltip-align="bottom"
@@ -93,7 +93,7 @@ const Toolbar: React.FC<IToolbarProps> & {
 				title={Liferay.Language.get('back')}
 			>
 				<ClayIcon symbol="angle-left" />
-			</a>
+			</ClayLink>
 		</BaseToolbar.Item>
 
 		<BaseToolbar.Item className="pl-0">

@@ -91,6 +91,26 @@ export function removeUriQueryParam(href: string, ...names: string[]) {
 	return `${uri.pathname}${uri.search}`;
 }
 
+/**
+ * Returns true only for an absolute http or https URL. Unlike the check in
+ * ClayLinkProvider, a relative URL is rejected, for places that cannot resolve
+ * it against the page, such as a link inside a PDF.
+ */
+export function isHttpURL(value: unknown): value is string {
+	if (typeof value !== 'string') {
+		return false;
+	}
+
+	try {
+		const {protocol} = new URL(value);
+
+		return protocol === 'http:' || protocol === 'https:';
+	}
+	catch {
+		return false;
+	}
+}
+
 export function reloadPage() {
 	window.location.reload();
 }

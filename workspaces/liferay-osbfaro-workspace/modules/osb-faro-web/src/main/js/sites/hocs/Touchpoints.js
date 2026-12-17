@@ -1,4 +1,5 @@
 import Card from 'shared/components/Card';
+import ClayLink from '@clayui/link';
 import getMetricsMapper from 'shared/hoc/mappers/metrics';
 import React from 'react';
 import TouchpointsQuery, {
@@ -45,13 +46,13 @@ const getTableWithData = (useDB) => {
 					)}
 				</span>
 
-				<a
+				<ClayLink
 					href={URLConstants.SitesDashboardPages}
 					key="DOCUMENTATION"
 					target="_blank"
 				>
 					{Liferay.Language.get('learn-more-about-pages')}
-				</a>
+				</ClayLink>
 			</>
 		),
 		emptyIcon: {

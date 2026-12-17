@@ -1,3 +1,4 @@
+import ClayLink from '@clayui/link';
 import DataValue from 'shared/components/DataValue';
 import getCN from 'classnames';
 import React from 'react';
@@ -23,12 +24,12 @@ class SourceCell extends React.Component {
 		return (
 			<td className={getCN('table-cell-expand', className)}>
 				{!isNil(dataSourceId) ? (
-					<a
+					<ClayLink
 						className='text-truncate'
 						href={setUriQueryValues({id: dataSourceId}, this.props.pageConfig.dataSourceURL)}
 					>
 						<DataValue value={dataSourceName} />
-					</a>
+					</ClayLink>
 				) : (
 					<DataValue value={dataSourceName} />
 				)}

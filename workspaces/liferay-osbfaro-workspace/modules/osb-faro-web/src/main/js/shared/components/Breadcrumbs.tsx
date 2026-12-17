@@ -1,6 +1,7 @@
 import ClayButton from '@clayui/button';
 import ClayDropDown, {Align} from '@clayui/drop-down';
 import ClayIcon from 'shared/components/Icon';
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import React from 'react';
 import {IBreadcrumbArgs} from 'shared/util/breadcrumbs';
@@ -35,9 +36,9 @@ const BreadcrumbItem: React.FC<IBreadcrumbItemProps> = ({
 		}
 		else if (href) {
 			return (
-				<a className={contentClasses} href={href}>
+				<ClayLink className={contentClasses} href={href}>
 					{children}
-				</a>
+				</ClayLink>
 			);
 		}
 		else {

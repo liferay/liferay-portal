@@ -1,5 +1,6 @@
 import * as NavBar from './NavBar';
 import autobind from 'autobind-decorator';
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import React from 'react';
@@ -50,7 +51,7 @@ class Item extends React.Component {
 
 		if (href) {
 			content = (
-				<a
+				<ClayLink
 					className={getCN('nav-link', className, {
 						active,
 						disabled
@@ -60,7 +61,7 @@ class Item extends React.Component {
 					href={href}
 				>
 					{children}
-				</a>
+				</ClayLink>
 			);
 		}
 

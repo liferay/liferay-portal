@@ -1,4 +1,5 @@
 import ChannelProvider from 'shared/context/channel';
+import ClayLinkProvider from 'shared/components/ClayLinkProvider';
 import client from 'shared/apollo/client';
 import React, {useState} from 'react';
 import store from 'shared/store';
@@ -58,9 +59,11 @@ const AppProviders: React.FC<IAppProvidersProps> = ({children}) => {
 								}}
 							>
 								<ChannelProvider>
-									<ClayTooltipProvider>
-										<div>{children}</div>
-									</ClayTooltipProvider>
+									<ClayLinkProvider>
+										<ClayTooltipProvider>
+											<div>{children}</div>
+										</ClayTooltipProvider>
+									</ClayLinkProvider>
 								</ChannelProvider>
 							</OnboardingContext.Provider>
 						</UnassignedSegmentsProvider>

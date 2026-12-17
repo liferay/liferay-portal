@@ -67,6 +67,18 @@ module.exports = {
 		'prefer-template': 2,
 		'quote-props': [2, 'as-needed'],
 		quotes: [2, 'single', 'avoid-escape'],
+		'react/forbid-elements': [
+			2,
+			{
+				forbid: [
+					{
+						element: 'a',
+						message:
+							'Use ClayLink so the href goes through ClayLinkProvider.',
+					},
+				],
+			},
+		],
 		'react/jsx-boolean-value': 2,
 		'react/jsx-curly-brace-presence': [
 			2,

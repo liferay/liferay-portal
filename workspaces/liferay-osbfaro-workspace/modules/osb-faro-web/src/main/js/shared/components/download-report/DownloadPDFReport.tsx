@@ -6,6 +6,7 @@ import {Alert} from 'shared/types';
 import {DownloadReportButton} from './DownloadReportButton';
 import {DownloadReportModal} from './DownloadReportModal';
 import {getSafeDecodedURIComponent} from 'shared/util/util';
+import {isHttpURL} from 'shared/util/url';
 import {
 	JSPDFExtension,
 	JSPDFExtensionContainer,
@@ -485,7 +486,7 @@ const DownloadPDFReport: React.FC<IDownloadReport> = ({
 									color: SECONDARY_COLOR,
 									size: Size.Small,
 									truncateText: true,
-									url,
+									url: isHttpURL(url) ? url : undefined,
 									value: getSafeDecodedURIComponent(url),
 									weight: Weight.Bold,
 								});

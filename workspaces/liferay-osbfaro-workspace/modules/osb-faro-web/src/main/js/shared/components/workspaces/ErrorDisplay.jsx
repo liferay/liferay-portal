@@ -1,3 +1,4 @@
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import React from 'react';
 import StepList from './StepList';
@@ -78,9 +79,9 @@ const STEP_LIST_MAP = {
 				'check-customer-portal-to-see-your-active-liferay-subscriptions'
 			),
 			// TODO: this would ideally not be a static link
-			<a key='LEARN_MORE' href='https://www.liferay.com/products/dxp'>
+			<ClayLink key='LEARN_MORE' href='https://www.liferay.com/products/dxp'>
 				{Liferay.Language.get('learn-more-about-liferay-dxp')}
-			</a>
+			</ClayLink>
 		]
 	}
 };

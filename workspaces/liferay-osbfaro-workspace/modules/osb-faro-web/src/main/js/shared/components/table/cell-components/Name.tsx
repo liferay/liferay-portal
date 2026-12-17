@@ -1,3 +1,4 @@
+import ClayLink from '@clayui/link';
 import DataValue from 'shared/components/DataValue';
 import getCN from 'classnames';
 import React from 'react';
@@ -82,9 +83,9 @@ const Name: React.FC<INameProps> = ({
 						{disabled || !url ? (
 							titleContent
 						) : (
-							<a className="text-truncate" href={url}>
+							<ClayLink className="text-truncate" href={url}>
 								{titleContent}
-							</a>
+							</ClayLink>
 						)}
 					</div>
 

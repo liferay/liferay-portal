@@ -52,9 +52,9 @@ type FormValues = {
 const ChannelName: ChannelNameFn = ({data, hrefFormatter}) => (
 	<td className="table-cell-expand" key={data.id}>
 		<div className="table-title text-truncate">
-			<a href={hrefFormatter(data)}>
+			<ClayLink href={hrefFormatter(data)}>
 				<TextTruncate title={data.name} />
-			</a>
+			</ClayLink>
 		</div>
 	</td>
 );

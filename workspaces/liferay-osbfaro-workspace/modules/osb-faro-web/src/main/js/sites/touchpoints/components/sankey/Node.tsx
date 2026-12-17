@@ -15,7 +15,7 @@ import {sub} from 'shared/util/lang';
 import {TitleKey, Type} from './types';
 import {toThousands} from 'shared/util/numbers';
 import {usePageConfig} from 'shared/context/pageConfig';
-import {setUriQueryValues} from 'shared/util/url';
+import {isHttpURL, setUriQueryValues} from 'shared/util/url';
 
 function truncateText(text: string, limit: number) {
 	if (text.length > limit) {
@@ -144,7 +144,7 @@ export const Node = ({
 				payload.external ? (
 					<Title title={payload.name} x={x} y={y - 32} />
 				) : (
-					<a
+					<ClayLink
 						data-tooltip-align="right"
 						href={setUriQueryValues(
 							{
@@ -157,7 +157,7 @@ export const Node = ({
 						title={Liferay.Language.get('go-to-dashboard-page')}
 					>
 						<Title title={payload.name} x={x} y={y - 32} />
-					</a>
+					</ClayLink>
 				)
 			) : (
 				<Title title={payload.name} x={x} y={y - 12} />
@@ -165,14 +165,16 @@ export const Node = ({
 
 			{showURL(payload.url) && (
 				<>
-					<ClayIcon
-						className="icon-root text-secondary"
-						height={16}
-						symbol="shortcut"
-						width={16}
-						x={x}
-						y={y - 22}
-					/>
+					{isHttpURL(payload.url) && (
+						<ClayIcon
+							className="icon-root text-secondary"
+							height={16}
+							symbol="shortcut"
+							width={16}
+							x={x}
+							y={y - 22}
+						/>
+					)}
 
 					<ClayLink
 						data-tooltip-align="right"

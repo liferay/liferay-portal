@@ -1,4 +1,5 @@
 import autobind from 'autobind-decorator';
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import Popover from 'shared/components/Popover';
 import React from 'react';
@@ -77,7 +78,7 @@ class TableData extends React.Component {
 
 	renderUrl({title, url}) {
 		return (
-			<a
+			<ClayLink
 				onBlur={this.handleMouseOut}
 				onFocus={this.handleMouseOver}
 				onMouseOut={this.handleMouseOut}
@@ -85,7 +86,7 @@ class TableData extends React.Component {
 				href={url}
 			>
 				{this.renderTitle(title)}
-			</a>
+			</ClayLink>
 		);
 	}
 

@@ -208,9 +208,9 @@ const AssignedPropertiesTable = ({
 									key={data.channelId}
 								>
 									<div className="table-title text-truncate">
-										<a href={hrefFormatter(data)}>
+										<ClayLink href={hrefFormatter(data)}>
 											<TextTruncate title={data.name} />
-										</a>
+										</ClayLink>
 									</div>
 								</td>
 							),

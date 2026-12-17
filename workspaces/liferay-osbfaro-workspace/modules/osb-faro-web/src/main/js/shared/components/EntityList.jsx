@@ -1,5 +1,6 @@
 import autobind from 'autobind-decorator';
 import Avatar from './Avatar';
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import ListGroup from './list-group';
 import ListView from './ListView';
@@ -96,13 +97,13 @@ class EntityListItem extends React.Component {
 				<ListGroup.ItemField className='justify-content-center' expand>
 					<TextTruncate title={name}>
 						<strong>
-							<a
+							<ClayLink
 								className='list-group-link'
 								onClick={this.handleLinkClick}
 								href={this.getEntityUrl()}
 							>
 								{name ? name : Liferay.Language.get('unknown')}
-							</a>
+							</ClayLink>
 						</strong>
 					</TextTruncate>
 

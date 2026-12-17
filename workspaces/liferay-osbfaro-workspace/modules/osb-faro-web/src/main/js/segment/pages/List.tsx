@@ -284,7 +284,7 @@ export const List: React.FC<IListProps> = ({channelId, groupId}) => {
 					'some-of-your-segments-are-disabled-because-a-data-source-has-been-removed-x'
 				),
 				[
-					<a
+					<ClayLink
 						href={setUriQueryValue(
 							window.location.href,
 							SEGMENT_STATE,
@@ -293,7 +293,7 @@ export const List: React.FC<IListProps> = ({channelId, groupId}) => {
 						key="DISABLED_SEGMENTS"
 					>
 						{Liferay.Language.get('view-disabled-segments')}
-					</a>,
+					</ClayLink>,
 				],
 				false
 			),

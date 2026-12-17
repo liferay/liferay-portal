@@ -1,4 +1,5 @@
 import ClayIcon from 'shared/components/Icon';
+import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import React from 'react';
 import {PropTypes} from 'prop-types';
@@ -12,9 +13,9 @@ class ProgressTimeline extends React.Component {
 
 	wrapWithLink(content, href, i) {
 		return (
-			<a key={i} href={href}>
+			<ClayLink key={i} href={href}>
 				{content}
-			</a>
+			</ClayLink>
 		);
 	}
 
