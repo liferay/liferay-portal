@@ -1,0 +1,22 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+/**
+ * @author Igor Andrade
+ */
+public class LPD_122620 {
+
+	public void method(long companyId, long repositoryId, String fileName) {
+		DLStoreUtil.hasFile(123, repositoryId, fileName);
+		DLStoreUtil.hasFile(companyId, repositoryId, fileName);
+		_dlStore.hasFile(companyId, repositoryId, fileName);
+	}
+
+	@Reference
+	private DLStore _dlStore;
+
+}
