@@ -6,6 +6,7 @@
 package com.liferay.dynamic.data.mapping.internal.webdav.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.dynamic.data.lists.model.DDLRecordSet;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
@@ -45,10 +46,13 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.webdav.Resource;
 import com.liferay.portal.kernel.webdav.WebDAVException;
 import com.liferay.portal.kernel.webdav.WebDAVRequest;
+import com.liferay.portal.kernel.webdav.WebDAVStorage;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.webdav.WebDAVRequestImpl;
+
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -172,12 +176,29 @@ public class DDMWebDAVImplTest {
 		}
 	}
 
+	@Test
+	public void testGetResources() throws Exception {
+		_testGetResources(
+			PortalUtil.getClassNameId(DDLRecordSet.class), "dynamic_data_lists",
+			_ddlWebDAVStorage);
+		_testGetResources(
+			PortalUtil.getClassNameId(JournalArticle.class), "journal",
+			_journalWebDAVStorage);
+	}
+
 	private DDMStructure _addStructure(Group group) throws Exception {
+		return _addStructure(
+			PortalUtil.getClassNameId(JournalArticle.class), group);
+	}
+
+	private DDMStructure _addStructure(long classNameId, Group group)
+		throws Exception {
+
 		DDMForm ddmForm = DDMStructureTestUtil.getSampleDDMForm();
 
 		return _ddmStructureLocalService.addStructure(
 			null, TestPropsValues.getUserId(), group.getGroupId(), 0,
-			PortalUtil.getClassNameId(JournalArticle.class), null,
+			classNameId, null,
 			HashMapBuilder.put(
 				LocaleUtil.getSiteDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -189,11 +210,19 @@ public class DDMWebDAVImplTest {
 	private DDMTemplate _addTemplate(DDMStructure ddmStructure, Group group)
 		throws Exception {
 
+		return _addTemplate(
+			PortalUtil.getClassNameId(JournalArticle.class), ddmStructure,
+			group);
+	}
+
+	private DDMTemplate _addTemplate(
+			long classNameId, DDMStructure ddmStructure, Group group)
+		throws Exception {
+
 		return _ddmTemplateLocalService.addTemplate(
 			null, TestPropsValues.getUserId(), group.getGroupId(),
 			PortalUtil.getClassNameId(DDMStructure.class),
-			ddmStructure.getStructureId(),
-			PortalUtil.getClassNameId(JournalArticle.class), null,
+			ddmStructure.getStructureId(), classNameId, null,
 			HashMapBuilder.put(
 				LocaleUtil.getSiteDefault(), RandomTestUtil.randomString()
 			).build(),
@@ -233,6 +262,73 @@ public class DDMWebDAVImplTest {
 			PortalUtil.getClassNameId(JournalArticle.class));
 	}
 
+	private List<Resource> _getResources(
+			Group group, String token, String type, WebDAVStorage webDAVStorage)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setPathInfo(
+			StringBundler.concat(
+				group.getFriendlyURL(), "/", token, "/", type));
+
+		return webDAVStorage.getResources(
+			new WebDAVRequestImpl(
+				webDAVStorage, mockHttpServletRequest,
+				new MockHttpServletResponse(), RandomTestUtil.randomString(),
+				PermissionThreadLocal.getPermissionChecker()));
+	}
+
+	private void _testGetResources(
+			long classNameId, String token, WebDAVStorage webDAVStorage)
+		throws Exception {
+
+		DDMStructure ddmStructure1 = _addStructure(classNameId, _group1);
+		DDMStructure ddmStructure2 = _addStructure(classNameId, _group2);
+		DDMTemplate ddmTemplate1 = _addTemplate(
+			classNameId, ddmStructure1, _group1);
+
+		_addTemplate(classNameId, ddmStructure2, _group2);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			List<Resource> structureResources = _getResources(
+				_group1, token, DDMWebDAV.TYPE_STRUCTURES, webDAVStorage);
+
+			Resource structureResource = structureResources.get(0);
+
+			Assert.assertEquals(ddmStructure1, structureResource.getModel());
+
+			Assert.assertEquals(
+				structureResources.toString(), 1, structureResources.size());
+
+			structureResources = _getResources(
+				_group2, token, DDMWebDAV.TYPE_STRUCTURES, webDAVStorage);
+
+			Assert.assertTrue(structureResources.isEmpty());
+
+			List<Resource> templateResources = _getResources(
+				_group1, token, DDMWebDAV.TYPE_TEMPLATES, webDAVStorage);
+
+			Resource templateResource = templateResources.get(0);
+
+			Assert.assertEquals(ddmTemplate1, templateResource.getModel());
+
+			Assert.assertEquals(
+				templateResources.toString(), 1, templateResources.size());
+
+			templateResources = _getResources(
+				_group2, token, DDMWebDAV.TYPE_TEMPLATES, webDAVStorage);
+
+			Assert.assertTrue(templateResources.isEmpty());
+		}
+	}
+
+	@Inject(filter = "webdav.storage.token=dynamic_data_lists")
+	private WebDAVStorage _ddlWebDAVStorage;
+
 	@Inject
 	private DDMStructureLocalService _ddmStructureLocalService;
 
@@ -247,6 +343,9 @@ public class DDMWebDAVImplTest {
 
 	@DeleteAfterTestRun
 	private Group _group2;
+
+	@Inject(filter = "webdav.storage.token=journal")
+	private WebDAVStorage _journalWebDAVStorage;
 
 	@DeleteAfterTestRun
 	private User _user;
