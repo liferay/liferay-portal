@@ -5,7 +5,8 @@
 
 package com.liferay.cookies.banner.web.internal.servlet.taglib;
 
-import com.liferay.cookies.global.privacy.control.GlobalPrivacyControlProvider;
+import com.liferay.cookies.banner.web.internal.util.GlobalPrivacyControlUtil;
+import com.liferay.cookies.configuration.CookiesConfigurationProvider;
 import com.liferay.frontend.js.loader.modules.extender.esm.ESImportUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
@@ -39,7 +40,9 @@ public class GlobalPrivacyControlBottomJSDynamicInclude
 			HttpServletResponse httpServletResponse, String key)
 		throws IOException {
 
-		if (!_globalPrivacyControlProvider.isEnabled(httpServletRequest)) {
+		if (!GlobalPrivacyControlUtil.isEnabled(
+				_cookiesConfigurationProvider, httpServletRequest)) {
+
 			return;
 		}
 
@@ -50,8 +53,8 @@ public class GlobalPrivacyControlBottomJSDynamicInclude
 			new JSFragment(
 				StringBundler.concat(
 					"initGlobalPrivacyControl(",
-					_globalPrivacyControlProvider.isSignalActive(
-						httpServletRequest),
+					GlobalPrivacyControlUtil.isSignalActive(
+						_cookiesConfigurationProvider, httpServletRequest),
 					");"),
 				Arrays.asList(
 					ESImportUtil.getESImport(
@@ -67,6 +70,6 @@ public class GlobalPrivacyControlBottomJSDynamicInclude
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
 	@Reference
-	private GlobalPrivacyControlProvider _globalPrivacyControlProvider;
+	private CookiesConfigurationProvider _cookiesConfigurationProvider;
 
 }

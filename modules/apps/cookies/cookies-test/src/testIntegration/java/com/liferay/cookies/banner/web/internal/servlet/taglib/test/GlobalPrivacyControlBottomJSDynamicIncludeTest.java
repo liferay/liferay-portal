@@ -3,16 +3,17 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.cookies.internal.global.privacy.control.test;
+package com.liferay.cookies.banner.web.internal.servlet.taglib.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.cookies.configuration.CookiesPreferenceHandlingConfiguration;
-import com.liferay.cookies.global.privacy.control.GlobalPrivacyControlProvider;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.configuration.test.util.GroupConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -28,12 +29,13 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
  * @author Christian Moura
  */
 @RunWith(Arquillian.class)
-public class GlobalPrivacyControlProviderImplTest {
+public class GlobalPrivacyControlBottomJSDynamicIncludeTest {
 
 	@ClassRule
 	@Rule
@@ -41,10 +43,8 @@ public class GlobalPrivacyControlProviderImplTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	public void testIsEnabled() throws Exception {
-		Assert.assertFalse(
-			_globalPrivacyControlProvider.isEnabled(
-				_createMockHttpServletRequest(false, null)));
+	public void testInclude() throws Exception {
+		_assertDisabled(_createMockHttpServletRequest(false, "1"));
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
@@ -57,9 +57,7 @@ public class GlobalPrivacyControlProviderImplTest {
 							"globalPrivacyControlEnabled", false
 						).build())) {
 
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isEnabled(
-					_createMockHttpServletRequest(false, null)));
+			_assertDisabled(_createMockHttpServletRequest(false, "1"));
 		}
 
 		try (CompanyConfigurationTemporarySwapper
@@ -73,73 +71,25 @@ public class GlobalPrivacyControlProviderImplTest {
 							"globalPrivacyControlEnabled", true
 						).build())) {
 
-			Assert.assertTrue(
-				_globalPrivacyControlProvider.isEnabled(
-					_createMockHttpServletRequest(false, null)));
-		}
-	}
-
-	@Test
-	public void testIsSignalActive() throws Exception {
-		Assert.assertFalse(
-			_globalPrivacyControlProvider.isSignalActive(
-				_createMockHttpServletRequest(false, "1")));
-
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					new CompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId(),
-						CookiesPreferenceHandlingConfiguration.class.getName(),
-						HashMapDictionaryBuilder.<String, Object>put(
-							"enabled", true
-						).put(
-							"globalPrivacyControlEnabled", false
-						).build())) {
-
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(false, "1")));
-		}
-
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					new CompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId(),
-						CookiesPreferenceHandlingConfiguration.class.getName(),
-						HashMapDictionaryBuilder.<String, Object>put(
-							"enabled", true
-						).put(
-							"globalPrivacyControlEnabled", true
-						).build())) {
-
-			Assert.assertTrue(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(false, " 1 ")));
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(false, "0")));
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(false, "0, 1")));
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(false, "true")));
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(false, null)));
+			_assertSignalActive(
+				false, _createMockHttpServletRequest(false, "0"));
+			_assertSignalActive(
+				false, _createMockHttpServletRequest(false, "0, 1"));
+			_assertSignalActive(
+				false, _createMockHttpServletRequest(false, "true"));
+			_assertSignalActive(
+				false, _createMockHttpServletRequest(false, null));
+			_assertSignalActive(
+				true, _createMockHttpServletRequest(false, " 1 "));
 
 			MockHttpServletRequest mockHttpServletRequest =
 				_createMockHttpServletRequest(false, "0");
 
 			mockHttpServletRequest.addHeader("Sec-GPC", "1");
 
-			Assert.assertTrue(
-				_globalPrivacyControlProvider.isSignalActive(
-					mockHttpServletRequest));
+			_assertSignalActive(true, mockHttpServletRequest);
 
-			Assert.assertTrue(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(true, "1")));
+			_assertSignalActive(true, _createMockHttpServletRequest(true, "1"));
 		}
 
 		try (CompanyConfigurationTemporarySwapper
@@ -163,9 +113,7 @@ public class GlobalPrivacyControlProviderImplTest {
 							"globalPrivacyControlEnabled", true
 						).build())) {
 
-			Assert.assertTrue(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(true, "1")));
+			_assertSignalActive(true, _createMockHttpServletRequest(true, "1"));
 		}
 
 		try (CompanyConfigurationTemporarySwapper
@@ -189,10 +137,26 @@ public class GlobalPrivacyControlProviderImplTest {
 							"globalPrivacyControlEnabled", false
 						).build())) {
 
-			Assert.assertFalse(
-				_globalPrivacyControlProvider.isSignalActive(
-					_createMockHttpServletRequest(true, "1")));
+			_assertDisabled(_createMockHttpServletRequest(true, "1"));
 		}
+	}
+
+	private void _assertDisabled(MockHttpServletRequest mockHttpServletRequest)
+		throws Exception {
+
+		Assert.assertEquals(StringPool.BLANK, _include(mockHttpServletRequest));
+	}
+
+	private void _assertSignalActive(
+			boolean expectedSignalActive,
+			MockHttpServletRequest mockHttpServletRequest)
+		throws Exception {
+
+		String content = _include(mockHttpServletRequest);
+
+		Assert.assertTrue(
+			content.contains(
+				"initGlobalPrivacyControl(" + expectedSignalActive + ");"));
 	}
 
 	private MockHttpServletRequest _createMockHttpServletRequest(
@@ -222,8 +186,22 @@ public class GlobalPrivacyControlProviderImplTest {
 		return mockHttpServletRequest;
 	}
 
-	@Inject
-	private GlobalPrivacyControlProvider _globalPrivacyControlProvider;
+	private String _include(MockHttpServletRequest mockHttpServletRequest)
+		throws Exception {
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_dynamicInclude.include(
+			mockHttpServletRequest, mockHttpServletResponse, StringPool.BLANK);
+
+		return mockHttpServletResponse.getContentAsString();
+	}
+
+	@Inject(
+		filter = "component.name=com.liferay.cookies.banner.web.internal.servlet.taglib.GlobalPrivacyControlBottomJSDynamicInclude"
+	)
+	private DynamicInclude _dynamicInclude;
 
 	@DeleteAfterTestRun
 	private Group _group;

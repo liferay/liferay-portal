@@ -5,9 +5,9 @@
 
 package com.liferay.cookies.banner.web.internal.servlet.taglib;
 
+import com.liferay.cookies.banner.web.internal.util.GlobalPrivacyControlUtil;
 import com.liferay.cookies.configuration.CookiesConfigurationProvider;
 import com.liferay.cookies.configuration.CookiesPreferenceHandlingConfiguration;
-import com.liferay.cookies.global.privacy.control.GlobalPrivacyControlProvider;
 import com.liferay.frontend.js.loader.modules.extender.esm.ESImportUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
@@ -80,7 +80,9 @@ public class EnableThirdPartyCookiesBottomJSDynamicInclude
 
 		ScriptData scriptData = new ScriptData();
 
-		if (_globalPrivacyControlProvider.isSignalActive(httpServletRequest)) {
+		if (GlobalPrivacyControlUtil.isSignalActive(
+				_cookiesConfigurationProvider, httpServletRequest)) {
+
 			JSONObject argumentsJSONObject = JSONUtil.put(
 				"consentRenewalPeriod",
 				cookiesPreferenceHandlingConfiguration.consentRenewalPeriod()
@@ -144,9 +146,6 @@ public class EnableThirdPartyCookiesBottomJSDynamicInclude
 
 	@Reference
 	private CookiesConfigurationProvider _cookiesConfigurationProvider;
-
-	@Reference
-	private GlobalPrivacyControlProvider _globalPrivacyControlProvider;
 
 	@Reference
 	private Portal _portal;
