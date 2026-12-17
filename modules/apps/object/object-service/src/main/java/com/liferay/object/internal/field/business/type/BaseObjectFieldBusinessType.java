@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -192,18 +191,8 @@ public abstract class BaseObjectFieldBusinessType
 			Map<String, String> objectFieldSettingsValues)
 		throws PortalException {
 
-		for (String notAllowedObjectFieldSettingName :
-				new HashSet<>(notAllowedObjectFieldSettingNames)) {
-
-			if (objectFieldSettingsValues.containsKey(
-					notAllowedObjectFieldSettingName)) {
-
-				continue;
-			}
-
-			notAllowedObjectFieldSettingNames.remove(
-				notAllowedObjectFieldSettingName);
-		}
+		notAllowedObjectFieldSettingNames.retainAll(
+			objectFieldSettingsValues.keySet());
 
 		if (!notAllowedObjectFieldSettingNames.isEmpty()) {
 			throw new ObjectFieldSettingNameException.NotAllowedNames(
