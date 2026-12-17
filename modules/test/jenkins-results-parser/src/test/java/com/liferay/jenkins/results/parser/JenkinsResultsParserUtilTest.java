@@ -1658,6 +1658,30 @@ public class JenkinsResultsParserUtilTest
 	}
 
 	@Test
+	public void testIsPortalPrivateEnabled() {
+		Assert.assertTrue(
+			JenkinsResultsParserUtil.isPortalPrivateEnabled("master"));
+
+		Properties buildProperties = new Properties();
+
+		buildProperties.setProperty("portal.private.enabled[7.4.x]", "false");
+		buildProperties.setProperty("portal.private.enabled[master]", "true");
+		buildProperties.setProperty(
+			"portal.private.enabled[master-private]", "false");
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+
+		Assert.assertFalse(
+			JenkinsResultsParserUtil.isPortalPrivateEnabled("7.4.x"));
+		Assert.assertTrue(
+			JenkinsResultsParserUtil.isPortalPrivateEnabled("master"));
+		Assert.assertFalse(
+			JenkinsResultsParserUtil.isPortalPrivateEnabled("master-private"));
+		Assert.assertTrue(
+			JenkinsResultsParserUtil.isPortalPrivateEnabled("release-2026.q4"));
+	}
+
+	@Test
 	public void testNewURIBuilder() {
 		URIBuilder uriBuilder = JenkinsResultsParserUtil.newURIBuilder(
 			"http://test-1-1/job/x/buildWithParameters",

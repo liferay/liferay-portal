@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -174,6 +175,127 @@ public class BaseWorkspaceTest extends com.liferay.jenkins.results.parser.Test {
 
 		testSame(
 			workspaceRepositoryDirNames,
+			baseWorkspace.getWorkspaceRepositoryDirNames());
+	}
+
+	@Test
+	public void testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled() {
+		BuildDatabaseUtil.setBuildDatabase(Mockito.mock(BuildDatabase.class));
+
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitDirectoriesJSONArray",
+			new JSONArray(
+			).put(
+				new JSONObject(
+				).put(
+					"branch", "master"
+				).put(
+					"name", "liferay-portal"
+				).put(
+					"repository", "liferay-portal"
+				)
+			).put(
+				new JSONObject(
+				).put(
+					"branch", "master-private"
+				).put(
+					"name", "liferay-portal-master-private"
+				).put(
+					"repository", "liferay-portal-ee"
+				)
+			));
+
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitWorkingDirectoriesJSONArray",
+			new JSONArray());
+
+		Map<String, WorkspaceGitRepository> workspaceGitRepositories =
+			ReflectionTestUtil.getFieldValue(
+				GitRepositoryFactory.class, "_workspaceGitRepositories");
+
+		workspaceGitRepositories.put(
+			"liferay-portal",
+			_newWorkspaceGitRepository(
+				"liferay-portal", "liferay-portal", "master"));
+		workspaceGitRepositories.put(
+			"liferay-portal-master-private",
+			_newWorkspaceGitRepository(
+				"liferay-portal-master-private", "liferay-portal-ee",
+				"master-private"));
+
+		String workspaceRepositoryDirName = RandomTestUtil.randomString();
+
+		List<String> workspaceRepositoryDirNames = Arrays.asList(
+			workspaceRepositoryDirName, "liferay-portal",
+			"liferay-portal-master-private");
+
+		_testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
+			Arrays.asList(workspaceRepositoryDirName, "liferay-portal"),
+			"false", "liferay-portal", "master", workspaceRepositoryDirNames);
+		_testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
+			workspaceRepositoryDirNames, "false", "liferay-portal-ee",
+			"master-private", workspaceRepositoryDirNames);
+		_testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
+			workspaceRepositoryDirNames, "true", "liferay-portal", "master",
+			workspaceRepositoryDirNames);
+		_testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
+			workspaceRepositoryDirNames, null, "liferay-portal", "master",
+			workspaceRepositoryDirNames);
+	}
+
+	private WorkspaceGitRepository _newWorkspaceGitRepository(
+		String directoryName, String name, String upstreamBranchName) {
+
+		WorkspaceGitRepository workspaceGitRepository = Mockito.mock(
+			WorkspaceGitRepository.class);
+
+		Mockito.doReturn(
+			directoryName
+		).when(
+			workspaceGitRepository
+		).getDirectoryName();
+
+		Mockito.doReturn(
+			name
+		).when(
+			workspaceGitRepository
+		).getName();
+
+		Mockito.doReturn(
+			upstreamBranchName
+		).when(
+			workspaceGitRepository
+		).getUpstreamBranchName();
+
+		return workspaceGitRepository;
+	}
+
+	private void _testGetWorkspaceRepositoryDirNamesPortalPrivateEnabled(
+		List<String> expectedWorkspaceRepositoryDirNames,
+		String portalPrivateEnabled, String primaryRepositoryName,
+		String upstreamBranchName, List<String> workspaceRepositoryDirNames) {
+
+		Properties buildProperties = new Properties();
+
+		if (portalPrivateEnabled != null) {
+			buildProperties.setProperty(
+				"portal.private.enabled[" + upstreamBranchName + "]",
+				portalPrivateEnabled);
+		}
+
+		buildProperties.setProperty(
+			JenkinsResultsParserUtil.combine(
+				"workspace.repository.dir.names[", primaryRepositoryName, "][",
+				upstreamBranchName, "]"),
+			JenkinsResultsParserUtil.join(",", workspaceRepositoryDirNames));
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+
+		BaseWorkspace baseWorkspace = new DefaultWorkspace(
+			primaryRepositoryName, upstreamBranchName);
+
+		testEquals(
+			expectedWorkspaceRepositoryDirNames,
 			baseWorkspace.getWorkspaceRepositoryDirNames());
 	}
 
