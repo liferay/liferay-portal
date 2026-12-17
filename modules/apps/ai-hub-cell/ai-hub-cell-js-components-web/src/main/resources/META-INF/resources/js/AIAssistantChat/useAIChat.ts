@@ -506,7 +506,7 @@ export default function useAIChat({
 			);
 
 			eventSourceRef.current.addEventListener(
-				'Agent Node Started',
+				'Progress Updated',
 				(event) => {
 					try {
 						setProgressMessage(JSON.parse(event.data)['data']);

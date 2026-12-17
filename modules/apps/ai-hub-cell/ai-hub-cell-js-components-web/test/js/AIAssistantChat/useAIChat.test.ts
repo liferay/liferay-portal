@@ -308,7 +308,7 @@ describe('useAIChat', () => {
 		});
 
 		await act(async () => {
-			fakeEventSource.emit('Agent Node Started', 'invalid');
+			fakeEventSource.emit('Progress Updated', 'invalid');
 		});
 
 		expect(result.current.isGenerating).toBe(true);
@@ -324,7 +324,7 @@ describe('useAIChat', () => {
 
 		await act(async () => {
 			fakeEventSource.emit(
-				'Agent Node Started',
+				'Progress Updated',
 				JSON.stringify({data: 'Get Taxonomy Categories'})
 			);
 		});
