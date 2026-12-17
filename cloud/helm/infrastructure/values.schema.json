@@ -292,8 +292,16 @@
 						"additionalProperties": false,
 						"description": "TLS settings for an HTTPS endpoint.",
 						"properties": {
+							"certificateRefs": {
+								"description": "Names of existing TLS Secrets the gateway listener references directly.",
+								"items": {
+									"pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+									"type": "string"
+								},
+								"type": "array"
+							},
 							"externalSecretKeys": {
-								"description": "Keys in the ClusterSecretStore holding the certificates. Required for HTTPS, and not allowed otherwise.",
+								"description": "Keys in the ClusterSecretStore holding the certificates. One of certificateRefs or externalSecretKeys is required for HTTPS, and neither is allowed otherwise.",
 								"items": {
 									"allOf": [
 										{
@@ -318,13 +326,27 @@
 				"then": {
 					"properties": {
 						"tls": {
-							"properties": {
-								"externalSecretKeys": {
-									"minItems": 1
+							"anyOf": [
+								{
+									"properties": {
+										"certificateRefs": {
+											"minItems": 1
+										}
+									},
+									"required": [
+										"certificateRefs"
+									]
+								},
+								{
+									"properties": {
+										"externalSecretKeys": {
+											"minItems": 1
+										}
+									},
+									"required": [
+										"externalSecretKeys"
+									]
 								}
-							},
-							"required": [
-								"externalSecretKeys"
 							]
 						}
 					},
@@ -343,8 +365,17 @@
 						"not": {
 							"properties": {
 								"tls": {
-									"required": [
-										"externalSecretKeys"
+									"anyOf": [
+										{
+											"required": [
+												"certificateRefs"
+											]
+										},
+										{
+											"required": [
+												"externalSecretKeys"
+											]
+										}
 									]
 								}
 							},
@@ -383,8 +414,16 @@
 							"additionalProperties": false,
 							"description": "TLS settings for an HTTPS endpoint.",
 							"properties": {
+								"certificateRefs": {
+									"description": "Names of existing TLS Secrets the gateway listener references directly.",
+									"items": {
+										"pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+										"type": "string"
+									},
+									"type": "array"
+								},
 								"externalSecretKeys": {
-									"description": "Keys in the ClusterSecretStore holding the certificates. Required for HTTPS, and not allowed otherwise.",
+									"description": "Keys in the ClusterSecretStore holding the certificates. One of certificateRefs or externalSecretKeys is required for HTTPS, and neither is allowed otherwise.",
 									"items": {
 										"allOf": [
 											{
@@ -409,13 +448,27 @@
 					"then": {
 						"properties": {
 							"tls": {
-								"properties": {
-									"externalSecretKeys": {
-										"minItems": 1
+								"anyOf": [
+									{
+										"properties": {
+											"certificateRefs": {
+												"minItems": 1
+											}
+										},
+										"required": [
+											"certificateRefs"
+										]
+									},
+									{
+										"properties": {
+											"externalSecretKeys": {
+												"minItems": 1
+											}
+										},
+										"required": [
+											"externalSecretKeys"
+										]
 									}
-								},
-								"required": [
-									"externalSecretKeys"
 								]
 							}
 						},
