@@ -274,12 +274,13 @@ describe('VisualizationModes', () => {
 		).not.toBeInTheDocument();
 	});
 
-	it('opens a visualization mode from its edit button and goes back from the breadcrumb', async () => {
+	it('opens a visualization mode from its row menu and goes back from the breadcrumb', async () => {
 		renderVisualizationModes();
 
 		await userEvent.click(
-			within(getRow('cards')).getByRole('button', {name: /edit/})
+			within(getRow('cards')).getByRole('button', {name: 'actions'})
 		);
+		await userEvent.click(screen.getByRole('menuitem', {name: 'edit'}));
 
 		expect(
 			screen.getByRole('heading', {name: 'cards'})

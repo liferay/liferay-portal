@@ -4,7 +4,6 @@
  */
 
 import ClayBreadcrumb from '@clayui/breadcrumb';
-import {ClayButtonWithIcon} from '@clayui/button';
 import ClayIcon from '@clayui/icon';
 import ClayLabel from '@clayui/label';
 import ClayLayout from '@clayui/layout';
@@ -54,22 +53,6 @@ const VISUALIZATION_MODE_COMPONENT_MAP: {
 	list: List,
 	table: Table,
 };
-
-function EditCell({item}: {item: IVisualizationModeItem}) {
-	const label = Liferay.Util.sub(Liferay.Language.get('edit-x'), item.label);
-
-	return (
-		<ClayButtonWithIcon
-			aria-label={label}
-			borderless
-			displayType="secondary"
-			onClick={item.onEdit}
-			size="sm"
-			symbol="pencil"
-			title={label}
-		/>
-	);
-}
 
 function NameCell({
 	item,
@@ -161,15 +144,6 @@ const FIELDS = [
 		},
 		label: Liferay.Language.get('status'),
 		name: 'active',
-	},
-	{
-		className: 'actions-cell',
-		contentRenderer: {
-			component: EditCell,
-			textMatch: () => '',
-		},
-		label: '',
-		name: 'edit',
 	},
 ];
 
@@ -393,6 +367,13 @@ export default function VisualizationModes(props: IDataSetSectionProps) {
 				</ClayLayout.Sheet>
 			) : (
 				<OrderableTable
+					actions={[
+						{
+							icon: 'pencil',
+							label: Liferay.Language.get('edit'),
+							onClick: ({item}) => item.onEdit(),
+						},
+					]}
 					className="mt-0"
 					fields={FIELDS}
 					getItemId={(item) => item.externalReferenceCode}

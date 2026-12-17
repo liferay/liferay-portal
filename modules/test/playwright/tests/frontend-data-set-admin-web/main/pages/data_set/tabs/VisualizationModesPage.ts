@@ -235,7 +235,18 @@ export class VisualizationModesPage {
 
 	async editVisualizationMode(label: string) {
 		await this.container
-			.getByRole('button', {exact: true, name: `Edit ${label}`})
+			.getByRole('row')
+			.filter({
+				has: this.page.getByRole('button', {
+					exact: true,
+					name: `Drag ${label}`,
+				}),
+			})
+			.getByRole('button', {exact: true, name: 'Actions'})
+			.click();
+
+		await this.page
+			.getByRole('menuitem', {exact: true, name: 'Edit'})
 			.click();
 
 		await expect(
