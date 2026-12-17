@@ -49,8 +49,6 @@ public class FieldMappingUtilTest {
 			FieldMappingUtil.getCalculatedFieldMappings(
 				_contactsEngineClient, _faroProject);
 
-		Assert.assertEquals(fieldMappings.toString(), 2, fieldMappings.size());
-
 		FieldMapping fieldMapping = fieldMappings.get(0);
 
 		Assert.assertEquals("example", fieldMapping.getContext());
@@ -71,6 +69,8 @@ public class FieldMappingUtilTest {
 			"example/lastSeenDate", fieldMapping.getFieldName());
 		Assert.assertEquals("Date", fieldMapping.getFieldType());
 		Assert.assertEquals("account", fieldMapping.getOwnerType());
+
+		Assert.assertEquals(fieldMappings.toString(), 2, fieldMappings.size());
 	}
 
 	private CatalogField _createCatalogField(
