@@ -7,17 +7,30 @@ package com.liferay.depot.internal.search.spi.model.permission.contributor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.constants.DepotRolesConstants;
 import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.search.Document;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
@@ -53,6 +66,7 @@ public class DepotEntrySearchPermissionFilterContributorTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
+	@TestInfo("LPD-122809")
 	public void testContribute() throws Exception {
 		User user = UserTestUtil.addUser();
 
@@ -79,6 +93,8 @@ public class DepotEntrySearchPermissionFilterContributorTest {
 		_userGroupLocalService.addUserUserGroup(user.getUserId(), userGroup);
 
 		Assert.assertEquals(count + 1, _getCount(user));
+
+		_testContributeWithConnectedSiteMember();
 	}
 
 	private long _getCount(User user) throws Exception {
@@ -108,13 +124,74 @@ public class DepotEntrySearchPermissionFilterContributorTest {
 		}
 	}
 
+	private void _testContributeWithConnectedSiteMember() throws Exception {
+		Role role = _roleLocalService.getRole(
+			_depotEntry.getCompanyId(),
+			DepotRolesConstants.ASSET_LIBRARY_CONNECTED_SITE_MEMBER);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_depotEntry.getCompanyId(), DepotEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_depotEntry.getDepotEntryId()), role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		Indexer<DepotEntry> indexer = _indexerRegistry.nullSafeGetIndexer(
+			DepotEntry.class);
+
+		indexer.reindex(_depotEntry);
+
+		_group = GroupTestUtil.addGroup();
+
+		User siteUser = UserTestUtil.addUser();
+
+		_userLocalService.addGroupUser(_group.getGroupId(), siteUser);
+
+		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
+
+		_userGroupLocalService.addGroupUserGroup(
+			_group.getGroupId(), userGroup);
+
+		User userGroupUser = UserTestUtil.addUser();
+
+		_userGroupLocalService.addUserUserGroup(
+			userGroupUser.getUserId(), userGroup);
+
+		long siteUserDepotEntriesCount = _getCount(siteUser);
+		long userGroupUserDepotEntriesCount = _getCount(userGroupUser);
+
+		_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+			_depotEntry.getDepotEntryId(), _group.getGroupId());
+
+		Assert.assertEquals(siteUserDepotEntriesCount + 1, _getCount(siteUser));
+		Assert.assertEquals(
+			userGroupUserDepotEntriesCount + 1, _getCount(userGroupUser));
+	}
+
 	@DeleteAfterTestRun
 	private DepotEntry _depotEntry;
 
 	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
+
+	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@DeleteAfterTestRun
+	private Group _group;
+
+	@Inject
+	private IndexerRegistry _indexerRegistry;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private UserGroupLocalService _userGroupLocalService;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
