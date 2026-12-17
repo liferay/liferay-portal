@@ -214,16 +214,14 @@ describe('ConnectorCreatePage', () => {
 
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
-			await waitFor(() =>
-				expect(Liferay.Util.openToast).toHaveBeenCalledWith(
-					expect.objectContaining({
-						message: expect.stringMatching(
-							/^connection established successfully\.$/i
-						),
-						type: 'success',
-					})
+			expect(
+				await screen.findByText(
+					/connection established successfully\. you can now select the data to sync\./i
 				)
-			);
+			).toBeInTheDocument();
+			expect(
+				screen.queryByRole('button', {name: /^connect$/i})
+			).not.toBeInTheDocument();
 		});
 
 		it('the user is told when connecting fails and keeps what they entered', async () => {
@@ -253,7 +251,9 @@ describe('ConnectorCreatePage', () => {
 			expect(screen.getByLabelText(/Host URL/)).toHaveValue(
 				'https://example-pod.fa.us2.oraclecloud.com'
 			);
-			expect(Liferay.Util.openToast).not.toHaveBeenCalled();
+			expect(
+				screen.queryByText(/connection established successfully\./i)
+			).not.toBeInTheDocument();
 		});
 
 		it('the user still sees the error while they try again', async () => {

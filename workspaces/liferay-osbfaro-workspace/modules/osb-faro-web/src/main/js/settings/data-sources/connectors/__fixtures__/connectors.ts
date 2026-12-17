@@ -137,6 +137,16 @@ export const DYNAMICS_DATA_SOURCE = new DataSource({
 });
 
 export const DYNAMICS_DATA_SOURCE_ENTITIES: GetDataSourceEntitiesResponse = [
-	{enabled: true, entityType: 'ACCOUNT'},
-	{enabled: false, entityType: 'OPPORTUNITY'},
+	{
+		enabled: true,
+		entityType: 'ACCOUNT',
+		label: 'Accounts',
+		requiredEntityTypes: [],
+	},
+	{
+		enabled: false,
+		entityType: 'OPPORTUNITY',
+		label: 'Opportunities',
+		requiredEntityTypes: [],
+	},
 ];

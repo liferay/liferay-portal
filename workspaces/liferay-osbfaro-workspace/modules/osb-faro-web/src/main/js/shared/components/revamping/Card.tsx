@@ -5,15 +5,22 @@ import {Text} from '@clayui/core';
 
 interface ICardProps extends React.HTMLAttributes<HTMLElement> {
 	innerPadding?: boolean;
+	label?: React.ReactNode;
 	title: string;
 }
 
 const Card: React.FC<ICardProps> & {
 	SubHeader: typeof SubHeader;
-} = ({children, innerPadding = true, title}) => (
+} = ({children, innerPadding = true, label, title}) => (
 	<ClayPanel className="mb-4" displayType="secondary">
-		<ClayPanel.Header>
+		<ClayPanel.Header
+			className={getCN({
+				'align-items-center d-flex justify-content-between': label,
+			})}
+		>
 			<h2 className="mb-0 p-2 text-6 text-dark">{title}</h2>
+
+			{label}
 		</ClayPanel.Header>
 
 		<ClayPanel.Body

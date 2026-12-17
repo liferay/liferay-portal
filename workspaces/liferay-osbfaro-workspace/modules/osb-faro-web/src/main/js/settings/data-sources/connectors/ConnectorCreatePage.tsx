@@ -2,6 +2,7 @@ import BaseEditPage from 'shared/components/base-edit-page';
 import ClayLayout from '@clayui/layout';
 import ConnectorDataSourceForm from './components/ConnectorDataSourceForm';
 import DocumentTitle from 'shared/components/DocumentTitle';
+import ErrorAlert from './components/ErrorAlert';
 import Form from 'shared/components/form';
 import Loading from 'shared/components/Loading';
 import MaintenanceAlert from 'shared/components/MaintenanceAlert';
@@ -10,16 +11,18 @@ import NotificationAlertList, {
 } from 'shared/components/NotificationAlertList';
 import React, {useState} from 'react';
 import RouteNotFound from 'shared/components/RouteNotFound';
-import {addAlert} from 'shared/util/alerts';
-import {Alert} from 'shared/types';
+import SyncedDataCard from './components/SyncedDataCard';
 import {
 	findAuthScheme,
 	getInitialValues,
 	IConnectorFormValues,
 } from './utils/connectorForm';
 import {sub} from 'shared/util/lang';
+import {SyncedDataSelection} from './utils/types';
 import {useConnector} from './hooks/useConnector';
 import {useDataSource} from './hooks/useDataSource';
+import {useDisconnectDataSource} from 'settings/components/data-source/utils';
+import {useSaveSyncedData} from './hooks/useSaveSyncedData';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IConnectorCreatePageProps {
@@ -32,12 +35,21 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 	providerType,
 }) => {
 	const {dataSourcesURL} = usePageConfig();
+	const [createdDataSourceId, setCreatedDataSourceId] = useState<string>();
 	const [errorMessage, setErrorMessage] = useState<string>();
 	const {connector, isLoadingConnector} = useConnector({
 		groupId,
 		providerType,
 	});
+	const [selection, setSelection] = useState<SyncedDataSelection>({});
 	const {createConnectorDataSource} = useDataSource({groupId});
+	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
+		groupId,
+		id: createdDataSourceId ?? '',
+		onSubmit: () => Liferay.Util.navigate(dataSourcesURL),
+	});
+	const {hasSaveSyncedDataError, isSavingSyncedData, saveSyncedData} =
+		useSaveSyncedData({groupId});
 	const {
 		data: notifications,
 		loading: isLoadingNotifications,
@@ -60,6 +72,15 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 		Liferay.Util.navigate(dataSourcesURL);
 	};
 
+	const handleSave = async () => {
+		if (
+			createdDataSourceId &&
+			(await saveSyncedData({id: createdDataSourceId, selection}))
+		) {
+			goToList();
+		}
+	};
+
 	const handleSubmit = async (values: IConnectorFormValues) => {
 		const authScheme = findAuthScheme({
 			authSchemeKey: values.authScheme,
@@ -67,12 +88,15 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 		});
 
 		try {
-			await createConnectorDataSource({
+			const {id} = await createConnectorDataSource({
 				authScheme: authScheme.key,
 				inputs: values.inputs[authScheme.key],
 				name: values.name,
 				providerType,
 			});
+
+			setCreatedDataSourceId(id);
+			setErrorMessage(undefined);
 		}
 		catch {
 			setErrorMessage(
@@ -80,18 +104,7 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 					'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 				)
 			);
-
-			return;
 		}
-
-		addAlert({
-			alertType: Alert.Types.Success,
-			message: Liferay.Language.get(
-				'connection-established-successfully'
-			),
-		});
-
-		goToList();
 	};
 
 	return (
@@ -103,8 +116,9 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				<BaseEditPage.Toolbar.Cancel href={dataSourcesURL} />
 
 				<BaseEditPage.Toolbar.Save
-					disabled
+					disabled={!createdDataSourceId || isSavingSyncedData}
 					label={Liferay.Language.get('save')}
+					onClick={handleSave}
 				/>
 			</BaseEditPage.Toolbar>
 
@@ -131,11 +145,35 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				>
 					<ConnectorDataSourceForm
 						authSchemes={connector.authSchemes}
+						connectorName={connector.name}
+						createdDataSourceId={createdDataSourceId}
 						errorMessage={errorMessage}
-						isConnected={false}
+						isConnected={!!createdDataSourceId}
+						onDisconnect={
+							createdDataSourceId ? handleDisconnect : undefined
+						}
 						title={title}
 					/>
 				</Form>
+
+				{hasSaveSyncedDataError && (
+					<ErrorAlert
+						message={Liferay.Language.get(
+							'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
+						)}
+					/>
+				)}
+
+				{createdDataSourceId && (
+					<SyncedDataCard
+						dataSourceId={createdDataSourceId}
+						groupId={groupId}
+						onSelectionChange={setSelection}
+						selection={selection}
+					/>
+				)}
+
+				{disconnectModal}
 			</ClayLayout.ContainerFluid>
 		</>
 	);

@@ -43,4 +43,33 @@ export interface ConnectorEntity {
 export interface DataSourceEntity {
 	enabled: boolean;
 	entityType: string;
+	label: string;
+	parentEntityType?: string;
+	requiredEntityTypes: string[];
+}
+
+export interface SyncedDataField {
+	name: string;
+	required: boolean;
+	selectable: boolean;
+	selected: boolean;
+	type: string;
+}
+
+export interface SyncedDataEntity {
+	entityType: string;
+	fields: SyncedDataField[];
+	label: string;
+	requiredEntityTypes: string[];
+}
+
+export type SyncedDataSelection = Record<string, string[]>;
+
+export interface ITreeItem {
+	children?: ITreeItem[];
+	disabled: boolean;
+	hint?: string;
+	id: string;
+	isPartiallySelected?: boolean;
+	label: string;
 }

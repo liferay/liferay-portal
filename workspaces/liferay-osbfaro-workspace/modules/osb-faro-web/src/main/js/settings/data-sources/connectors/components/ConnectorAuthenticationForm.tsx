@@ -136,6 +136,7 @@ export const ConnectorAuthenticationForm: React.FC<
 			>
 				<ConnectorDataSourceForm
 					authSchemes={connector.authSchemes}
+					connectorName={connector.name}
 					dataSourceInputs={dataSourceInputs}
 					errorMessage={errorMessage}
 					isConnected={isConnected}
