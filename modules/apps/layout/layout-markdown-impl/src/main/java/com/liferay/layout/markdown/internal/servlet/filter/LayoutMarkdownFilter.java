@@ -137,10 +137,10 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 		String pathFriendlyURLPublic = _portal.getPathFriendlyURLPublic();
 		String pathProxy = _portal.getPathProxy();
 
-		String pathFriendlyURL = pathFriendlyURLPublic.substring(
+		String friendlyURLPathPrefix = pathFriendlyURLPublic.substring(
 			pathProxy.length());
 
-		if (!requestURI.startsWith(pathFriendlyURL + StringPool.SLASH)) {
+		if (!requestURI.startsWith(friendlyURLPathPrefix + StringPool.SLASH)) {
 			return null;
 		}
 
@@ -148,7 +148,8 @@ public class LayoutMarkdownFilter extends BasePortalFilter {
 				CTCollectionThreadLocal.setProductionModeWithSafeCloseable()) {
 
 			Layout layout = _fetchLayout(
-				companyId, requestURI.substring(pathFriendlyURL.length()));
+				companyId,
+				requestURI.substring(friendlyURLPathPrefix.length()));
 
 			if ((layout == null) || layout.isDraftLayout() ||
 				layout.isSystem() || !layout.isPublished() ||
