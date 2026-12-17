@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
-import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.ldap.SafeLdapContext;
@@ -190,15 +189,10 @@ public class LDAPAuth implements Authenticator {
 			InitialLdapContext initialLdapContext = null;
 
 			try {
-				if (PropsValues.FIPS_ENABLED) {
-					try (SafeCloseable safeCloseable =
-							ThreadContextClassLoaderUtil.swap(
-								LDAPSSLSocketFactory.class.getClassLoader())) {
+				try (SafeCloseable safeCloseable =
+						ThreadContextClassLoaderUtil.swap(
+							LDAPSSLSocketFactory.class.getClassLoader())) {
 
-						initialLdapContext = new InitialLdapContext(env, null);
-					}
-				}
-				else {
 					initialLdapContext = new InitialLdapContext(env, null);
 				}
 
