@@ -44,6 +44,12 @@ public class LayoutMarkdownDisplayContextTest {
 	@Before
 	public void setUp() throws Exception {
 		Mockito.when(
+			_layout.getGroupId()
+		).thenReturn(
+			_GROUP_ID
+		);
+
+		Mockito.when(
 			_layout.getFriendlyURL(LocaleUtil.HUNGARY)
 		).thenReturn(
 			"/kezdolap"
@@ -53,12 +59,6 @@ public class LayoutMarkdownDisplayContextTest {
 			_layout.getFriendlyURL(LocaleUtil.US)
 		).thenReturn(
 			"/home"
-		);
-
-		Mockito.when(
-			_layout.getGroupId()
-		).thenReturn(
-			_GROUP_ID
 		);
 
 		Mockito.when(
@@ -132,6 +132,7 @@ public class LayoutMarkdownDisplayContextTest {
 
 		Assert.assertEquals(
 			_PORTAL_URL + "/home.md", markdownURLs.get("en_US"));
+
 		Assert.assertEquals(
 			_PORTAL_URL + "/hu/kezdolap.md", markdownURLs.get("hu_HU"));
 	}
@@ -144,17 +145,17 @@ public class LayoutMarkdownDisplayContextTest {
 
 	private void _testGetMarkdownURLsWithPathContext() throws Exception {
 		Mockito.when(
+			_portal.getPathContext()
+		).thenReturn(
+			_PATH_CONTEXT
+		);
+
+		Mockito.when(
 			_portal.getCanonicalURL(
 				Mockito.nullable(String.class), Mockito.eq(_themeDisplay),
 				Mockito.eq(_layout), Mockito.eq(true), Mockito.eq(false))
 		).thenReturn(
 			_PORTAL_URL + _PATH_CONTEXT + "/home"
-		);
-
-		Mockito.when(
-			_portal.getPathContext()
-		).thenReturn(
-			_PATH_CONTEXT
 		);
 
 		Map<String, String> markdownURLs = _getMarkdownURLs(_layout);
@@ -164,27 +165,21 @@ public class LayoutMarkdownDisplayContextTest {
 			markdownURLs.get("hu_HU"));
 
 		Mockito.when(
+			_portal.getPathContext()
+		).thenReturn(
+			StringPool.BLANK
+		);
+
+		Mockito.when(
 			_portal.getCanonicalURL(
 				Mockito.nullable(String.class), Mockito.eq(_themeDisplay),
 				Mockito.eq(_layout), Mockito.eq(true), Mockito.eq(false))
 		).thenReturn(
 			_PORTAL_URL + "/home"
 		);
-
-		Mockito.when(
-			_portal.getPathContext()
-		).thenReturn(
-			StringPool.BLANK
-		);
 	}
 
 	private void _testGetMarkdownURLsWithStyleAlwaysPrepend() throws Exception {
-		Mockito.when(
-			_portal.getI18nPathLanguageId(LocaleUtil.US, "en_US")
-		).thenReturn(
-			"en"
-		);
-
 		Mockito.when(
 			_prefsProps.getInteger(
 				Mockito.anyLong(),
@@ -193,10 +188,17 @@ public class LayoutMarkdownDisplayContextTest {
 			2
 		);
 
+		Mockito.when(
+			_portal.getI18nPathLanguageId(LocaleUtil.US, "en_US")
+		).thenReturn(
+			"en"
+		);
+
 		Map<String, String> markdownURLs = _getMarkdownURLs(_layout);
 
 		Assert.assertEquals(
 			_PORTAL_URL + "/en/home.md", markdownURLs.get("en_US"));
+
 		Assert.assertEquals(
 			_PORTAL_URL + "/hu/kezdolap.md", markdownURLs.get("hu_HU"));
 
@@ -222,6 +224,7 @@ public class LayoutMarkdownDisplayContextTest {
 
 		Assert.assertEquals(
 			_PORTAL_URL + "/home.md", markdownURLs.get("en_US"));
+
 		Assert.assertEquals(
 			_PORTAL_URL + "/kezdolap.md", markdownURLs.get("hu_HU"));
 
