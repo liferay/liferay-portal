@@ -48,8 +48,7 @@ public class CommerceChannelConfigurationUtil {
 			PermissionChecker permissionChecker =
 				PermissionThreadLocal.getPermissionChecker();
 
-			if (permissionChecker.isCompanyAdmin(
-					permissionChecker.getCompanyId()) ||
+			if (permissionChecker.isCompanyAdmin() ||
 				permissionChecker.isGroupAdmin(groupId)) {
 
 				return StringPool.BLANK;
@@ -86,8 +85,7 @@ public class CommerceChannelConfigurationUtil {
 			PermissionChecker permissionChecker =
 				PermissionThreadLocal.getPermissionChecker();
 
-			if (permissionChecker.isCompanyAdmin(
-					permissionChecker.getCompanyId()) ||
+			if (permissionChecker.isCompanyAdmin() ||
 				permissionChecker.isGroupAdmin(groupId)) {
 
 				return StringPool.BLANK;

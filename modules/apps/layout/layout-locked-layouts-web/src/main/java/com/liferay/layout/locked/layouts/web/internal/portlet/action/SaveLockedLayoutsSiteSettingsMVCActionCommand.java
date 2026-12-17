@@ -44,19 +44,19 @@ public class SaveLockedLayoutsSiteSettingsMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			PrincipalException principalException =
 				new PrincipalException.MustBeCompanyAdmin(
 					permissionChecker.getUserId());
 
 			throw new PortletException(principalException);
 		}
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
 
 		_configurationProvider.saveGroupConfiguration(
 			LockedLayoutsGroupConfiguration.class, themeDisplay.getCompanyId(),

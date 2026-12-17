@@ -47,7 +47,7 @@ public class ViewOAuthClientCompanyConfigurationMVCRenderCommand
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			SessionErrors.add(renderRequest, PrincipalException.class);
 
 			return "/admin/error.jsp";

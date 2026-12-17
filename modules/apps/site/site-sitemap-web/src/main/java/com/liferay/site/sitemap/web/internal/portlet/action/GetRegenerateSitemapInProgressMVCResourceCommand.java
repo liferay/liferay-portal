@@ -47,9 +47,7 @@ public class GetRegenerateSitemapInProgressMVCResourceCommand
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		long companyId = themeDisplay.getCompanyId();
-
-		if (!permissionChecker.isCompanyAdmin(companyId)) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			PrincipalException principalException =
 				new PrincipalException.MustBeCompanyAdmin(
 					permissionChecker.getUserId());
@@ -61,7 +59,8 @@ public class GetRegenerateSitemapInProgressMVCResourceCommand
 			resourceRequest, resourceResponse,
 			JSONUtil.put(
 				"isRegenerateSitemapInProgress",
-				_sitemapManager.isRegenerateSitemapInProgress(companyId)));
+				_sitemapManager.isRegenerateSitemapInProgress(
+					themeDisplay.getCompanyId())));
 	}
 
 	@Reference

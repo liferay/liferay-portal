@@ -36,7 +36,7 @@ public class PortalDefaultPermissionsConfigurationPermissionUtil {
 			return;
 		}
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			throw new PrincipalException.MustBeCompanyAdmin(
 				permissionChecker.getUserId());
 		}

@@ -51,7 +51,7 @@ public class EditVIESAccountEntryValidatorConfigurationMVCActionCommand
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			throw new PortletException(
 				new PrincipalException.MustBeCompanyAdmin(
 					permissionChecker.getUserId()));

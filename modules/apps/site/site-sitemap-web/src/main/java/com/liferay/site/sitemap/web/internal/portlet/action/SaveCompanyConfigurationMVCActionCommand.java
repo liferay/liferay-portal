@@ -65,9 +65,7 @@ public class SaveCompanyConfigurationMVCActionCommand
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		long companyId = themeDisplay.getCompanyId();
-
-		if (!permissionChecker.isCompanyAdmin(companyId)) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			PrincipalException principalException =
 				new PrincipalException.MustBeCompanyAdmin(
 					permissionChecker.getUserId());
@@ -75,10 +73,13 @@ public class SaveCompanyConfigurationMVCActionCommand
 			throw new PortletException(principalException);
 		}
 
+		long companyId = themeDisplay.getCompanyId();
+
 		boolean cachedGenerationEnabled = ParamUtil.getBoolean(
 			actionRequest, "cachedGenerationEnabled",
 			_sitemapConfigurationManager.isCachedGenerationCompanyEnabled(
 				companyId));
+
 		boolean xmlSitemapIndexEnabled = ParamUtil.getBoolean(
 			actionRequest, "xmlSitemapIndexEnabled");
 

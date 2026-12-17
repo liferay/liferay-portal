@@ -122,7 +122,7 @@ public abstract class BaseAnalyticsMVCActionCommand
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
 
-			_checkPermissions(themeDisplay);
+			_checkPermissions();
 
 			_saveCompanyConfiguration(actionRequest, themeDisplay);
 
@@ -206,13 +206,11 @@ public abstract class BaseAnalyticsMVCActionCommand
 	@Reference
 	protected SettingsLocatorHelper settingsLocatorHelper;
 
-	private void _checkPermissions(ThemeDisplay themeDisplay)
-		throws PrincipalException {
-
+	private void _checkPermissions() throws PrincipalException {
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
-		if (!permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (!permissionChecker.isCompanyAdmin()) {
 			throw new PrincipalException();
 		}
 	}
