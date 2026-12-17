@@ -16,12 +16,15 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
+import com.liferay.portal.kernel.model.Ticket;
+import com.liferay.portal.kernel.model.TicketConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.ChecksumUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.TicketLocalService;
 import com.liferay.portal.kernel.service.VirtualHostLocalService;
 import com.liferay.portal.kernel.servlet.PortletServlet;
 import com.liferay.portal.kernel.test.portlet.MockPortletRequest;
@@ -30,6 +33,7 @@ import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -40,6 +44,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
@@ -52,6 +57,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.InputStream;
+
+import java.util.Date;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -325,6 +332,19 @@ public class PortalImplTest {
 			_getDoAsUserId(TestPropsValues.getCompanyId(), _user.getUserId()));
 
 		Assert.assertEquals(0, _portal.getUserId(mockHttpServletRequest));
+
+		_ticket = _addTicket(_user);
+
+		Assert.assertEquals(
+			_user.getUserId(),
+			_portal.getUserId(
+				_getMockHttpServletRequest(_user.getUserId(), _ticket)));
+
+		Assert.assertEquals(
+			0,
+			_portal.getUserId(
+				_getMockHttpServletRequest(
+					_companyUser.getUserId(), _addTicket(_companyUser))));
 	}
 
 	@Test
@@ -380,6 +400,14 @@ public class PortalImplTest {
 			_portal.initUser(_getMockHttpServletRequest(_companyUser)));
 	}
 
+	private Ticket _addTicket(User user) throws Exception {
+		return _ticketLocalService.addTicket(
+			user.getCompanyId(), User.class.getName(), user.getUserId(),
+			TicketConstants.TYPE_IMPERSONATE, null, null,
+			new Date(System.currentTimeMillis() + Time.HOUR),
+			ServiceContextTestUtil.getServiceContext());
+	}
+
 	private void _assertLayoutFriendlyURL(
 			Company company, Group group, Layout layout, String virtualHostname,
 			String expectedURL)
@@ -423,6 +451,22 @@ public class PortalImplTest {
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
+
+		return mockHttpServletRequest;
+	}
+
+	private MockHttpServletRequest _getMockHttpServletRequest(
+			long doAsUserId, Ticket ticket)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			"doAsUserId",
+			_getDoAsUserId(TestPropsValues.getCompanyId(), doAsUserId));
+		mockHttpServletRequest.setParameter("ticketKey", ticket.getKey());
+		mockHttpServletRequest.setPathInfo("/portal/session_click");
 
 		return mockHttpServletRequest;
 	}
@@ -526,6 +570,12 @@ public class PortalImplTest {
 
 	@Inject
 	private Portal _portal;
+
+	@DeleteAfterTestRun
+	private Ticket _ticket;
+
+	@Inject
+	private TicketLocalService _ticketLocalService;
 
 	@DeleteAfterTestRun
 	private User _user;
