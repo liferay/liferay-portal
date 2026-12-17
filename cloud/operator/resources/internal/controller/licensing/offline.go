@@ -115,6 +115,12 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) handleOfflineA
 		return nil, stepOutcome{}, error
 	}
 
+	if error := addon.MakeGroupWritable(
+		liferayEnvironmentReconciler.getEnvironmentDir(liferayEnvironment.Namespace),
+	); error != nil {
+		return nil, stepOutcome{}, error
+	}
+
 	if liferayEnvironment.Spec.OfflineActivationBundle == "" {
 		stepOutcome, error := liferayEnvironmentReconciler.awaitOfflineActivationBundle(
 			context, environmentID, liferayEnvironment,

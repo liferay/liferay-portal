@@ -34,6 +34,16 @@ func (filesystemCache *FilesystemCache) Has(
 	return actualChecksum == checksum, nil
 }
 
+func MakeGroupWritable(directory string) error {
+	error := os.Chmod(directory, os.ModeSetgid|0o775)
+
+	if os.IsNotExist(error) || os.IsPermission(error) {
+		return nil
+	}
+
+	return error
+}
+
 func NewFilesystemCache(directory string) *FilesystemCache {
 	return &FilesystemCache{directory: directory}
 }
@@ -41,7 +51,11 @@ func NewFilesystemCache(directory string) *FilesystemCache {
 func (filesystemCache *FilesystemCache) Save(
 	expectedChecksum string, reader io.Reader, virtualEntryID int64,
 ) error {
-	if error := os.MkdirAll(filesystemCache.directory, 0o755); error != nil {
+	if error := os.MkdirAll(filesystemCache.directory, 0o775); error != nil {
+		return error
+	}
+
+	if error := MakeGroupWritable(filesystemCache.directory); error != nil {
 		return error
 	}
 
