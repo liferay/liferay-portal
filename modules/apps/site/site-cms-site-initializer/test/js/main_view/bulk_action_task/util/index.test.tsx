@@ -91,6 +91,29 @@ describe('Bulk Actions Monitor Utils', () => {
 			);
 		});
 
+		it('skips the items unchecked after Select All', () => {
+			const taskUrl = composeCreateTaskURL(
+				URL_BULK_ACTION_TASK,
+				{
+					excludedKeyValues: [10, 20],
+					filters: [
+						{
+							id: 1,
+							multiple: false,
+							odataFilterString: 'asset',
+							selectedItemsLabel: '',
+						},
+					],
+					selectAll: true,
+				},
+				'DeleteObjectBulkSelectionAction'
+			);
+
+			expect(new URL(taskUrl).searchParams.get('filter')).toBe(
+				'asset and entryClassPK ne 10 and entryClassPK ne 20'
+			);
+		});
+
 		it('omits the search and filter parameters for DefaultPermissionObjectBulkSelectionAction when there is no apiURL', () => {
 			const taskUrl = composeCreateTaskURL(
 				undefined,
