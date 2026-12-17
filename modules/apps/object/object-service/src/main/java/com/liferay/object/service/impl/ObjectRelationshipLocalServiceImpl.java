@@ -1021,20 +1021,18 @@ public class ObjectRelationshipLocalServiceImpl
 			return objectRelationshipPersistence.update(objectRelationship);
 		}
 
-		_validateParameterObjectFieldId(
-			_objectDefinitionPersistence.findByPrimaryKey(
-				objectRelationship.getObjectDefinitionId1()),
-			_objectDefinitionPersistence.findByPrimaryKey(
-				objectRelationship.getObjectDefinitionId2()),
-			parameterObjectFieldId, objectRelationship.getType());
-		_validateDeletionType(deletionType, edge, objectRelationship);
-
 		ObjectDefinition objectDefinition1 =
 			_objectDefinitionPersistence.findByPrimaryKey(
 				objectRelationship.getObjectDefinitionId1());
 		ObjectDefinition objectDefinition2 =
 			_objectDefinitionPersistence.findByPrimaryKey(
 				objectRelationship.getObjectDefinitionId2());
+
+		_validateParameterObjectFieldId(
+			objectDefinition1, objectDefinition2, parameterObjectFieldId,
+			objectRelationship.getType());
+
+		_validateDeletionType(deletionType, edge, objectRelationship);
 
 		_validateEdge(
 			edge, objectDefinition1, objectDefinition2, objectRelationship,
