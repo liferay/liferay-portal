@@ -60,17 +60,17 @@
 				<div class="card d-flex flex-column product-card">
 					<div class="card-item-first position-relative">
 						<a href="${friendlyURL}">
-							<img src="${defaultImageURL}" class="card-img-top" alt="${productName}" />
+							<img src="${defaultImageURL}" class="card-img-top" alt="${htmlUtil.escapeAttribute(productName)}" />
 						</a>
 					</div>
 
 					<div class="card-body d-flex flex-column justify-content-between py-2 ${suggestedClass}">
 						<div class="cp-information">
-							<p class="card-title ${suggestedClass}" title="${productName}">
+							<p class="card-title ${suggestedClass}" title="${htmlUtil.escapeAttribute(productName)}">
 								<a class="${suggestedClass}" href="${friendlyURL}">
 									<span class="text-truncate-inline">
 										<span class="text-truncate">
-											${productName}
+											${htmlUtil.escape(productName)}
 										</span>
 									</span>
 								</a>
@@ -84,7 +84,7 @@
 										|
 									</#if>
 
-									<span class="product-category mb-1">${category.name}</span>
+									<span class="product-category mb-1">${htmlUtil.escape(category.name)}</span>
 
 									<#assign categoryCount++ />
 								</#list>
@@ -93,7 +93,7 @@
 							<#if productSpecifications?has_content>
 								<#list productSpecifications as specification>
 									<#if featuredSpecificationKeys?seq_contains(specification.specificationKey)>
-										<span class="badge badge-secondary">${specification.value}"</span>
+										<span class="badge badge-secondary">${htmlUtil.escape(specification.value)}"</span>
 									</#if>
 								</#list>
 							</#if>

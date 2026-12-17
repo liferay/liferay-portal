@@ -125,12 +125,12 @@
 						</header>
 
 						<div class="d-block justify-content-between align-items-center">
-							<h4>${productName}</h4>
+							<h4>${htmlUtil.escape(productName)}</h4>
 
 							<div class="skus">
 								<#if productSkus?has_content>
 									<#list productSkus as productSku>
-										<h6 style="text-transform: uppercase;">${productSku.getSku()}</h6>
+										<h6 style="text-transform: uppercase;">${htmlUtil.escape(productSku.getSku())}</h6>
 									</#list>
 								</#if>
 							</div>
@@ -171,9 +171,9 @@
 												<tr>
 													<td class="specification-term table-cell-minw-150 table-title prdct"></td>
 
-													<td class="specification-term">${cpSpecificationOption.getTitle(locale)}</td>
+													<td class="specification-term">${htmlUtil.escape(cpSpecificationOption.getTitle(locale))}</td>
 
-													<td class="specification-desc table-cell-expand prdct">${cpDefinitionSpecificationOptionValue.getValue(locale)}</td>
+													<td class="specification-desc table-cell-expand prdct">${htmlUtil.escape(cpDefinitionSpecificationOptionValue.getValue(locale))}</td>
 												</tr>
 											</#list>
 										</#if>
@@ -196,9 +196,9 @@
 													<tr>
 														<td class="specification-term table-cell-minw-150 table-title prdct"></td>
 
-														<td class="specification-term">${cpSpecificationOption.getTitle(locale)}</td>
+														<td class="specification-term">${htmlUtil.escape(cpSpecificationOption.getTitle(locale))}</td>
 
-														<td class="specification-desc table-cell-expand prdct">${cpDefinitionSpecificationOptionValue.getValue(locale)}</td>
+														<td class="specification-desc table-cell-expand prdct">${htmlUtil.escape(cpDefinitionSpecificationOptionValue.getValue(locale))}</td>
 													</tr>
 												</#list>
 											</#if>
@@ -236,7 +236,7 @@
 											<tr>
 												<td class="specification-term table-cell-minw-150 table-title prdct"></td>
 
-												<td class="specification-term">${cpAttachmentFileEntry.getTitle()}</td>
+												<td class="specification-term">${htmlUtil.escape(cpAttachmentFileEntry.getTitle())}</td>
 
 												<td class="specification-desc table-cell-expand prdct">
 													<a href="${cpAttachmentFileEntry.getDownloadURL()}" target="_blank">

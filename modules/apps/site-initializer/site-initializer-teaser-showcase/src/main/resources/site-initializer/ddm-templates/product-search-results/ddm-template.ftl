@@ -46,10 +46,10 @@
 
 				<a class="col-4" href="${friendlyURL}">
 					<div class="card product-card shadow-sm">
-						<img class="card-img-top" src="${defaultImageURL}" alt="${productName}" />
+						<img class="card-img-top" src="${defaultImageURL}" alt="${htmlUtil.escapeAttribute(productName)}" />
 
 						<div class="px-3 py-2">
-							<h5 class="card-title text-truncate">${productName}</h5>
+							<h5 class="card-title text-truncate">${htmlUtil.escape(productName)}</h5>
 
 							<#if productCategories?has_content>
 								<#assign categoryCount = 0 />
@@ -59,7 +59,7 @@
 										|
 									</#if>
 
-									<span class="product-category mb-1">${category.name}</span>
+									<span class="product-category mb-1">${htmlUtil.escape(category.name)}</span>
 
 									<#assign categoryCount++ />
 								</#list>
