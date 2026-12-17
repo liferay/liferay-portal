@@ -59,6 +59,7 @@ import com.liferay.portal.kernel.util.GroupThreadLocal;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -69,7 +70,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
-import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -102,53 +102,26 @@ public class ContentManagerTest {
 	}
 
 	@Test
-	@TestInfo("LPD-117785")
+	@TestInfo({"LPD-117785", "LPD-118322"})
 	public void testGetFragmentEntryLinkMappedLayoutDisplayPageObjectProviders()
 		throws Exception {
 
-		FileEntry fileEntry = _addFileEntry(RandomTestUtil.randomString());
+		FileEntry fileEntry = _addFileEntry(
+			RandomTestUtil.randomString(), _group);
 
-		FragmentEntryLink fragmentEntryLink =
-			_fragmentEntryLinkLocalService.createFragmentEntryLink(0);
+		Assert.assertEquals(
+			List.of(fileEntry.getFileEntryId()),
+			_getFragmentEntryLinkMappedClassPKs(fileEntry, null));
 
-		fragmentEntryLink.setGroupId(_group.getGroupId());
-		fragmentEntryLink.setEditableValues(
-			JSONUtil.put(
-				FragmentEntryProcessorConstants.
-					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
-				JSONUtil.put(
-					RandomTestUtil.randomString(),
-					JSONUtil.put(
-						LocaleUtil.toLanguageId(LocaleUtil.US),
-						JSONUtil.put(
-							"classNameId",
-							_portal.getClassNameId(FileEntry.class.getName())
-						).put(
-							"externalReferenceCode",
-							fileEntry.getExternalReferenceCode()
-						)))
-			).toString());
+		Group group = GroupTestUtil.addGroup();
 
-		ServiceContextThreadLocal.pushServiceContext(new ServiceContext());
+		FileEntry siteScopeFileEntry = _addFileEntry(
+			RandomTestUtil.randomString(), group);
 
-		try (SafeCloseable safeCloseable =
-				GroupThreadLocal.setGroupIdWithSafeCloseable(0)) {
-
-			Set<LayoutDisplayPageObjectProvider<?>>
-				layoutDisplayPageObjectProviders =
-					_contentManager.
-						getFragmentEntryLinkMappedLayoutDisplayPageObjectProviders(
-							fragmentEntryLink);
-
-			Assert.assertEquals(
-				List.of(fileEntry.getFileEntryId()),
-				TransformUtil.transform(
-					layoutDisplayPageObjectProviders,
-					LayoutDisplayPageObjectProvider::getClassPK));
-		}
-		finally {
-			ServiceContextThreadLocal.popServiceContext();
-		}
+		Assert.assertEquals(
+			List.of(siteScopeFileEntry.getFileEntryId()),
+			_getFragmentEntryLinkMappedClassPKs(
+				siteScopeFileEntry, group.getExternalReferenceCode()));
 	}
 
 	@Test
@@ -156,7 +129,7 @@ public class ContentManagerTest {
 	public void testGetPageContentsJSONArrayWithMultipleUsages()
 		throws Exception {
 
-		FileEntry fileEntry = _addFileEntry(null);
+		FileEntry fileEntry = _addFileEntry(null, _group);
 
 		_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
 			_group.getGroupId(), StringPool.BLANK,
@@ -269,9 +242,159 @@ public class ContentManagerTest {
 	}
 
 	@Test
-	@TestInfo("LPD-117785")
+	@TestInfo({"LPD-117785", "LPD-118322"})
 	public void testUpdateLayoutClassedModelUsage() throws Exception {
-		FileEntry fileEntry = _addFileEntry(RandomTestUtil.randomString());
+		FileEntry fileEntry = _addFileEntry(
+			RandomTestUtil.randomString(), _group);
+
+		_updateLayoutClassedModelUsage(
+			fileEntry.getExternalReferenceCode(), StringPool.BLANK);
+
+		List<LayoutClassedModelUsage> layoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
+				_portal.getClassNameId(FileEntry.class.getName()),
+				fileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			layoutClassedModelUsages.toString(), 1,
+			layoutClassedModelUsages.size());
+
+		String externalReferenceCode = RandomTestUtil.randomString();
+		Group group = GroupTestUtil.addGroup();
+
+		FileEntry siteFileEntry = _addFileEntry(externalReferenceCode, _group);
+		FileEntry siteScopeFileEntry = _addFileEntry(
+			externalReferenceCode, group);
+
+		_updateLayoutClassedModelUsage(
+			externalReferenceCode, StringPool.BLANK,
+			group.getExternalReferenceCode());
+
+		layoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
+				_portal.getClassNameId(FileEntry.class.getName()),
+				siteFileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			layoutClassedModelUsages.toString(), 1,
+			layoutClassedModelUsages.size());
+
+		List<LayoutClassedModelUsage> scopeLayoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
+				_portal.getClassNameId(FileEntry.class.getName()),
+				siteScopeFileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			scopeLayoutClassedModelUsages.toString(), 1,
+			scopeLayoutClassedModelUsages.size());
+
+		_updateLayoutClassedModelUsage(
+			externalReferenceCode, group.getExternalReferenceCode());
+
+		layoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
+				_portal.getClassNameId(FileEntry.class.getName()),
+				siteFileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			layoutClassedModelUsages.toString(), 0,
+			layoutClassedModelUsages.size());
+
+		scopeLayoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
+				_portal.getClassNameId(FileEntry.class.getName()),
+				siteScopeFileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			scopeLayoutClassedModelUsages.toString(), 1,
+			scopeLayoutClassedModelUsages.size());
+
+		_updateLayoutClassedModelUsage(
+			externalReferenceCode, RandomTestUtil.randomString());
+
+		scopeLayoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
+				_portal.getClassNameId(FileEntry.class.getName()),
+				siteScopeFileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			scopeLayoutClassedModelUsages.toString(), 0,
+			scopeLayoutClassedModelUsages.size());
+	}
+
+	private FileEntry _addFileEntry(String externalReferenceCode, Group group)
+		throws Exception {
+
+		return _dlAppLocalService.addFileEntry(
+			externalReferenceCode, TestPropsValues.getUserId(),
+			group.getGroupId(), DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
+			StringPool.BLANK, "liferay".getBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+	}
+
+	private JSONObject _getFileEntryJSONObject(
+		String externalReferenceCode, String scopeExternalReferenceCode) {
+
+		JSONObject jsonObject = JSONUtil.put(
+			"classNameId", _portal.getClassNameId(FileEntry.class.getName())
+		).put(
+			"externalReferenceCode", externalReferenceCode
+		);
+
+		if (Validator.isNotNull(scopeExternalReferenceCode)) {
+			jsonObject.put(
+				"scopeExternalReferenceCode", scopeExternalReferenceCode);
+		}
+
+		return jsonObject;
+	}
+
+	private List<Long> _getFragmentEntryLinkMappedClassPKs(
+			FileEntry fileEntry, String scopeExternalReferenceCode)
+		throws Exception {
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.createFragmentEntryLink(0);
+
+		fragmentEntryLink.setGroupId(_group.getGroupId());
+		fragmentEntryLink.setEditableValues(
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					RandomTestUtil.randomString(),
+					JSONUtil.put(
+						LocaleUtil.toLanguageId(LocaleUtil.US),
+						_getFileEntryJSONObject(
+							fileEntry.getExternalReferenceCode(),
+							scopeExternalReferenceCode)))
+			).toString());
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(_group.getCompanyId());
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try (SafeCloseable safeCloseable =
+				GroupThreadLocal.setGroupIdWithSafeCloseable(0)) {
+
+			return TransformUtil.transform(
+				_contentManager.
+					getFragmentEntryLinkMappedLayoutDisplayPageObjectProviders(
+						fragmentEntryLink),
+				LayoutDisplayPageObjectProvider::getClassPK);
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+	}
+
+	private void _updateLayoutClassedModelUsage(
+			String externalReferenceCode, String... scopeExternalReferenceCodes)
+		throws Exception {
 
 		LayoutPageTemplateStructure layoutPageTemplateStructure =
 			_layoutPageTemplateStructureLocalService.
@@ -289,26 +412,28 @@ public class ContentManagerTest {
 		LayoutStructure layoutStructure = LayoutStructure.of(
 			layoutPageTemplateStructureRel.getData());
 
-		LayoutStructureItem layoutStructureItem =
-			layoutStructure.addContainerStyledLayoutStructureItem(
-				layoutStructure.getMainItemId(), 0);
+		for (String scopeExternalReferenceCode : scopeExternalReferenceCodes) {
+			LayoutStructureItem layoutStructureItem =
+				layoutStructure.addContainerStyledLayoutStructureItem(
+					layoutStructure.getMainItemId(), 0);
 
-		layoutStructureItem.updateItemConfig(
-			JSONUtil.put(
-				"styles",
+			layoutStructureItem.updateItemConfig(
 				JSONUtil.put(
-					"backgroundImage",
+					"styles",
 					JSONUtil.put(
-						"classNameId",
-						_portal.getClassNameId(FileEntry.class.getName())
-					).put(
-						"externalReferenceCode",
-						fileEntry.getExternalReferenceCode()
-					))));
+						"backgroundImage",
+						_getFileEntryJSONObject(
+							externalReferenceCode,
+							scopeExternalReferenceCode))));
+		}
 
 		layoutPageTemplateStructureRel.setData(layoutStructure.toString());
 
-		ServiceContextThreadLocal.pushServiceContext(new ServiceContext());
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(_group.getCompanyId());
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
 		try (SafeCloseable safeCloseable =
 				GroupThreadLocal.setGroupIdWithSafeCloseable(0)) {
@@ -319,27 +444,6 @@ public class ContentManagerTest {
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
 		}
-
-		List<LayoutClassedModelUsage> layoutClassedModelUsages =
-			_layoutClassedModelUsageLocalService.getLayoutClassedModelUsages(
-				_portal.getClassNameId(FileEntry.class.getName()),
-				fileEntry.getFileEntryId());
-
-		Assert.assertEquals(
-			layoutClassedModelUsages.toString(), 1,
-			layoutClassedModelUsages.size());
-	}
-
-	private FileEntry _addFileEntry(String externalReferenceCode)
-		throws Exception {
-
-		return _dlAppLocalService.addFileEntry(
-			externalReferenceCode, TestPropsValues.getUserId(),
-			_group.getGroupId(), DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
-			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
-			StringPool.BLANK, "liferay".getBytes(), null, null, null,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
 	@Inject
