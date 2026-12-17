@@ -16,13 +16,18 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.UserGroup;
+import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -34,6 +39,8 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.scim.rest.client.dto.v1_0.Group;
 import com.liferay.scim.rest.client.dto.v1_0.Meta;
@@ -43,6 +50,7 @@ import com.liferay.scim.rest.client.dto.v1_0.Operation;
 import com.liferay.scim.rest.client.dto.v1_0.PatchOp;
 import com.liferay.scim.rest.client.dto.v1_0.User;
 import com.liferay.scim.rest.client.http.HttpInvoker;
+import com.liferay.scim.rest.client.resource.v1_0.GroupResource;
 import com.liferay.scim.rest.client.resource.v1_0.UserResource;
 import com.liferay.scim.rest.resource.v1_0.test.util.ScimTestUtil;
 
@@ -88,14 +96,13 @@ public class GroupResourceTest extends BaseGroupResourceTestCase {
 				"userId", TestPropsValues.getUserId()
 			).build());
 
-		UserResource.Builder builder = UserResource.builder();
-
 		Company company = _companyLocalService.getCompany(
 			TestPropsValues.getCompanyId());
 		com.liferay.portal.kernel.model.User portalUser =
 			_userLocalService.getUser(TestPropsValues.getUserId());
 
-		_userResource = builder.authentication(
+		_userResource = UserResource.builder(
+		).authentication(
 			portalUser.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD
 		).endpoint(
 			company.getVirtualHostname(), PortalUtil.getPortalServerPort(false),
@@ -514,7 +521,56 @@ public class GroupResourceTest extends BaseGroupResourceTestCase {
 
 		assertEquals(group, Group.toDTO(httpResponse.getContent()));
 
-		group.setMembers(new MultiValuedAttribute[0]);
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, UserGroup.class.getName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()), ActionKeys.UPDATE);
+		RoleTestUtil.addResourcePermission(
+			role, UserGroup.class.getName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(testCompany.getCompanyId()), ActionKeys.VIEW);
+
+		String password = RandomTestUtil.randomString();
+
+		com.liferay.portal.kernel.model.User portalUser = UserTestUtil.addUser(
+			testCompany, password);
+
+		_userLocalService.addRoleUsers(
+			role.getRoleId(), new long[] {portalUser.getUserId()});
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"org.wso2.charon3.core.protocol.endpoints." +
+					"AbstractResourceManager",
+				LoggerTestUtil.OFF)) {
+
+			GroupResource groupResource = GroupResource.builder(
+			).authentication(
+				portalUser.getEmailAddress(), password
+			).endpoint(
+				testCompany.getVirtualHostname(),
+				PortalUtil.getPortalServerPort(false), "http"
+			).locale(
+				LocaleUtil.getDefault()
+			).build();
+
+			group.setDisplayName(RandomTestUtil.randomString());
+
+			httpResponse = groupResource.putV2GroupHttpResponse(
+				group.getId(), group);
+
+			assertEquals(group, Group.toDTO(httpResponse.getContent()));
+
+			group.setMembers(new MultiValuedAttribute[0]);
+
+			assertHttpResponseStatusCode(
+				500,
+				groupResource.putV2GroupHttpResponse(group.getId(), group));
+		}
+
+		Assert.assertEquals(
+			2,
+			_userLocalService.getUserGroupUsersCount(
+				GetterUtil.getLong(group.getId())));
 
 		httpResponse = groupResource.putV2GroupHttpResponse(
 			group.getId(), group);
