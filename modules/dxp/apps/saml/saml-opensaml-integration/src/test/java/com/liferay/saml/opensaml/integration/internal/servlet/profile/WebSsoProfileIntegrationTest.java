@@ -57,6 +57,7 @@ import com.liferay.saml.runtime.exception.InResponseToException;
 import com.liferay.saml.runtime.exception.IssuerException;
 import com.liferay.saml.runtime.exception.SignatureException;
 import com.liferay.saml.runtime.exception.SubjectException;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -857,6 +858,25 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 				Assert.assertTrue(authnRequest.isForceAuthn());
 			},
 			samlSsoRequestContext);
+	}
+
+	@Test
+	public void testGetSuccessAuthnStatement() throws Exception {
+		SamlSsoRequestContext samlSsoRequestContext = new SamlSsoRequestContext(
+			SP_ENTITY_ID, null, null);
+
+		String samlSsoSessionId = RandomTestUtil.randomString();
+
+		samlSsoRequestContext.setSamlSsoSessionId(samlSsoSessionId);
+
+		AuthnStatement authnStatement = ReflectionTestUtil.invoke(
+			_webSsoProfileImpl, "_getSuccessAuthnStatement",
+			new Class<?>[] {SamlSsoRequestContext.class, Assertion.class},
+			samlSsoRequestContext, OpenSamlUtil.buildAssertion());
+
+		Assert.assertEquals(
+			SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(samlSsoSessionId),
+			authnStatement.getSessionIndex());
 	}
 
 	@Test

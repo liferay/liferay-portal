@@ -11,13 +11,16 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.struts.Definition;
 import com.liferay.portal.struts.TilesUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.saml.constants.SamlWebKeys;
 import com.liferay.saml.opensaml.integration.internal.BaseSamlTestCase;
 import com.liferay.saml.opensaml.integration.internal.provider.CachingChainingMetadataResolver;
+import com.liferay.saml.opensaml.integration.internal.util.OpenSamlUtil;
 import com.liferay.saml.persistence.model.SamlIdpSpSession;
+import com.liferay.saml.persistence.model.SamlIdpSsoSession;
 import com.liferay.saml.persistence.model.SamlSpSession;
 import com.liferay.saml.persistence.model.impl.SamlIdpSpConnectionImpl;
 import com.liferay.saml.persistence.model.impl.SamlIdpSpSessionImpl;
@@ -27,9 +30,14 @@ import com.liferay.saml.persistence.service.SamlIdpSpConnectionLocalService;
 import com.liferay.saml.persistence.service.SamlIdpSpConnectionLocalServiceUtil;
 import com.liferay.saml.persistence.service.SamlIdpSpSessionLocalService;
 import com.liferay.saml.persistence.service.SamlIdpSpSessionLocalServiceUtil;
+import com.liferay.saml.persistence.service.SamlIdpSsoSessionLocalService;
+import com.liferay.saml.persistence.service.SamlIdpSsoSessionLocalServiceUtil;
 import com.liferay.saml.persistence.service.SamlSpSessionLocalService;
 import com.liferay.saml.persistence.service.SamlSpSessionLocalServiceUtil;
 import com.liferay.saml.util.JspUtil;
+import com.liferay.saml.util.SamlIdpSsoSessionKeyUtil;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +58,7 @@ import org.opensaml.messaging.context.MessageContext;
 import org.opensaml.saml.common.xml.SAMLConstants;
 import org.opensaml.saml.saml2.core.LogoutRequest;
 import org.opensaml.saml.saml2.core.NameID;
+import org.opensaml.saml.saml2.core.SessionIndex;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
@@ -71,7 +80,7 @@ public class SingleLogoutProfileIntegrationTest extends BaseSamlTestCase {
 	@BeforeClass
 	public static void setUpClass() {
 		_cookiesManagerServiceRegistration = _bundleContext.registerService(
-			CookiesManager.class, Mockito.mock(CookiesManager.class), null);
+			CookiesManager.class, _cookiesManager, null);
 	}
 
 	@AfterClass
@@ -94,6 +103,9 @@ public class SingleLogoutProfileIntegrationTest extends BaseSamlTestCase {
 		_samlIdpSpSessionLocalService = getMockPortletService(
 			SamlIdpSpSessionLocalServiceUtil.class,
 			SamlIdpSpSessionLocalService.class);
+		_samlIdpSsoSessionLocalService = getMockPortletService(
+			SamlIdpSsoSessionLocalServiceUtil.class,
+			SamlIdpSsoSessionLocalService.class);
 		_samlSpSessionLocalService = getMockPortletService(
 			SamlSpSessionLocalServiceUtil.class,
 			SamlSpSessionLocalService.class);
@@ -109,6 +121,12 @@ public class SingleLogoutProfileIntegrationTest extends BaseSamlTestCase {
 			keyStoreLocalEntityManager);
 		ReflectionTestUtil.setFieldValue(
 			_singleLogoutProfileImpl, "portal", portal);
+		ReflectionTestUtil.setFieldValue(
+			_singleLogoutProfileImpl, "_samlIdpSpSessionLocalService",
+			_samlIdpSpSessionLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_singleLogoutProfileImpl, "_samlIdpSsoSessionLocalService",
+			_samlIdpSsoSessionLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_singleLogoutProfileImpl, "_samlPeerBindingLocalService",
 			samlPeerBindingLocalService);
@@ -133,6 +151,64 @@ public class SingleLogoutProfileIntegrationTest extends BaseSamlTestCase {
 			new MockMetadataResolver());
 
 		prepareServiceProvider(SP_ENTITY_ID);
+	}
+
+	@Test
+	public void testGetSamlSloContext() throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			getMockHttpServletRequest(SLO_LOGOUT_URL);
+
+		String samlSsoSessionId = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_cookiesManager.getCookieValue(
+				SamlWebKeys.SAML_SSO_SESSION_ID, mockHttpServletRequest)
+		).thenReturn(
+			samlSsoSessionId
+		);
+
+		String samlIdpSsoSessionKey =
+			SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(samlSsoSessionId);
+
+		Mockito.when(
+			_samlIdpSsoSessionLocalService.fetchSamlIdpSso(samlIdpSsoSessionKey)
+		).thenReturn(
+			new SamlIdpSsoSessionImpl()
+		);
+
+		SamlSloContext samlSloContext = ReflectionTestUtil.invoke(
+			_singleLogoutProfileImpl, "_getSamlSloContext",
+			new Class<?>[] {HttpServletRequest.class, MessageContext.class},
+			mockHttpServletRequest, null);
+
+		Assert.assertEquals(
+			samlIdpSsoSessionKey, samlSloContext.getSamlIdpSsoSessionKey());
+
+		MessageContext<?> messageContext = new MessageContext<>();
+
+		MessageContext<LogoutRequest> inboundMessageContext =
+			new MessageContext<>();
+
+		LogoutRequest logoutRequest = OpenSamlUtil.buildLogoutRequest();
+
+		List<SessionIndex> sessionIndexes = logoutRequest.getSessionIndexes();
+
+		sessionIndexes.add(
+			OpenSamlUtil.buildSessionIndex(samlIdpSsoSessionKey));
+
+		inboundMessageContext.setMessage(logoutRequest);
+
+		messageContext.addSubcontext(
+			new InOutOperationContext<>(inboundMessageContext, null));
+		messageContext.setAutoCreateSubcontexts(true);
+
+		samlSloContext = ReflectionTestUtil.invoke(
+			_singleLogoutProfileImpl, "_getSamlSloContext",
+			new Class<?>[] {HttpServletRequest.class, MessageContext.class},
+			getMockHttpServletRequest(SLO_LOGOUT_URL), messageContext);
+
+		Assert.assertEquals(
+			samlIdpSsoSessionKey, samlSloContext.getSamlIdpSsoSessionKey());
 	}
 
 	@Test
@@ -356,13 +432,50 @@ public class SingleLogoutProfileIntegrationTest extends BaseSamlTestCase {
 		Assert.assertEquals("test@liferay.com", nameID.getValue());
 	}
 
+	@Test
+	public void testTerminateSsoSession() {
+		MockHttpServletRequest mockHttpServletRequest =
+			getMockHttpServletRequest(LOGOUT_URL);
+
+		String samlSsoSessionId = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_cookiesManager.getCookieValue(
+				SamlWebKeys.SAML_SSO_SESSION_ID, mockHttpServletRequest)
+		).thenReturn(
+			samlSsoSessionId
+		);
+
+		SamlIdpSsoSession samlIdpSsoSession = new SamlIdpSsoSessionImpl();
+
+		Mockito.when(
+			_samlIdpSsoSessionLocalService.fetchSamlIdpSso(
+				SamlIdpSsoSessionKeyUtil.getSamlIdpSsoSessionKey(
+					samlSsoSessionId))
+		).thenReturn(
+			samlIdpSsoSession
+		);
+
+		_singleLogoutProfileImpl.terminateSsoSession(
+			mockHttpServletRequest, new MockHttpServletResponse());
+
+		Mockito.verify(
+			_samlIdpSsoSessionLocalService
+		).deleteSamlIdpSsoSession(
+			samlIdpSsoSession
+		);
+	}
+
 	private static final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
+	private static final CookiesManager _cookiesManager = Mockito.mock(
+		CookiesManager.class);
 	private static ServiceRegistration<CookiesManager>
 		_cookiesManagerServiceRegistration;
 
 	private SamlIdpSpConnectionLocalService _samlIdpSpConnectionLocalService;
 	private SamlIdpSpSessionLocalService _samlIdpSpSessionLocalService;
+	private SamlIdpSsoSessionLocalService _samlIdpSsoSessionLocalService;
 	private SamlSpSessionLocalService _samlSpSessionLocalService;
 	private SingleLogoutProfileImpl _singleLogoutProfileImpl;
 
