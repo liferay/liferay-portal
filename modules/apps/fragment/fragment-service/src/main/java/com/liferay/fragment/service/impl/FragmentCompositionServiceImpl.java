@@ -110,6 +110,17 @@ public class FragmentCompositionServiceImpl
 	}
 
 	@Override
+	public FragmentComposition getFragmentComposition(
+			long groupId, String fragmentCompositionKey)
+		throws PortalException {
+
+		return fragmentCompositionPersistence.findByG_FCK(
+			groupId,
+			FragmentCompositionKeyUtil.getFragmentCompositionKey(
+				fragmentCompositionKey));
+	}
+
+	@Override
 	public FragmentComposition getFragmentCompositionByExternalReferenceCode(
 			String externalReferenceCode, long groupId)
 		throws PortalException {
