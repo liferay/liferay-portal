@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-String redirect = ParamUtil.getString(request, "redirect");
+String redirect = PortalUtil.escapeRedirect(ParamUtil.getString(request, "redirect"));
 
 List<LayoutSetBranch> layoutSetBranches = LayoutSetBranchLocalServiceUtil.getLayoutSetBranches(groupId, privateLayout);
 
@@ -25,12 +25,14 @@ if (layoutSetBranches.contains(layoutSetBranch)) {
 
 <clay:container-fluid>
 	<div class="site-pages-variation taglib-header">
-		<a class="icon-monospaced list-unstyled portlet-icon-back text-default" href="<%= HtmlUtil.escapeAttribute(redirect) %>" title="<%= HtmlUtil.escapeAttribute(LanguageUtil.get(resourceBundle, "back")) %>">
-			<liferay-ui:icon
+		<c:if test="<%= Validator.isNotNull(redirect) %>">
+			<clay:link
+				cssClass="icon-monospaced list-unstyled portlet-icon-back text-default"
+				href="<%= redirect %>"
 				icon="angle-left"
-				markupView="lexicon"
+				title='<%= LanguageUtil.get(resourceBundle, "back") %>'
 			/>
-		</a>
+		</c:if>
 
 		<h3 class="header-title header-title-with-overflow">
 			<span>
