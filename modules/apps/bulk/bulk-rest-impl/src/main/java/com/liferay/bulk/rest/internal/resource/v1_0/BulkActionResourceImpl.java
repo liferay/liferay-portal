@@ -560,6 +560,16 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 
 			return _statusObjectBulkSelectionAction;
 		}
+		else if (BulkAction.Type.SUBSCRIBE_OBJECT_BULK_SELECTION_ACTION.equals(
+					type)) {
+
+			return _subscribeObjectBulkSelectionAction;
+		}
+		else if (BulkAction.Type.UNSUBSCRIBE_OBJECT_BULK_SELECTION_ACTION.
+					equals(type)) {
+
+			return _unsubscribeObjectBulkSelectionAction;
+		}
 		else if (BulkAction.Type.
 					UPDATE_EXPIRATION_DATE_OBJECT_BULK_SELECTION_ACTION.equals(
 						type)) {
@@ -825,6 +835,16 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 			return hashMapWrapper.put(
 				"status", statusBulkAction.getStatus()
 			).build();
+		}
+		else if (BulkAction.Type.SUBSCRIBE_OBJECT_BULK_SELECTION_ACTION.equals(
+					type)) {
+
+			return hashMapWrapper.build();
+		}
+		else if (BulkAction.Type.UNSUBSCRIBE_OBJECT_BULK_SELECTION_ACTION.
+					equals(type)) {
+
+			return hashMapWrapper.build();
 		}
 		else if (BulkAction.Type.UPDATE_OBJECT_VALUES_BULK_SELECTION_ACTION.
 					equals(type)) {
@@ -1451,8 +1471,14 @@ public class BulkActionResourceImpl extends BaseBulkActionResourceImpl {
 	@Reference(target = "(bulk.selection.action.key=status.object)")
 	private BulkSelectionAction<Object> _statusObjectBulkSelectionAction;
 
+	@Reference(target = "(bulk.selection.action.key=subscribe.object)")
+	private BulkSelectionAction<Object> _subscribeObjectBulkSelectionAction;
+
 	@Reference
 	private TrashHelper _trashHelper;
+
+	@Reference(target = "(bulk.selection.action.key=unsubscribe.object)")
+	private BulkSelectionAction<Object> _unsubscribeObjectBulkSelectionAction;
 
 	@Reference(
 		target = "(bulk.selection.action.key=update.expiration.date.object)"
