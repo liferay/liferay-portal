@@ -48,7 +48,7 @@ public class KBObjectsTitleComparator<T> extends OrderByComparator<T> {
 
 		if (_orderByModel) {
 			if ((t1 instanceof KBFolder) && (t2 instanceof KBFolder)) {
-				title1.compareToIgnoreCase(title2);
+				value = title1.compareToIgnoreCase(title2);
 			}
 			else if (t1 instanceof KBFolder) {
 				value = -1;
@@ -57,7 +57,7 @@ public class KBObjectsTitleComparator<T> extends OrderByComparator<T> {
 				value = 1;
 			}
 			else {
-				title1.compareToIgnoreCase(title2);
+				value = title1.compareToIgnoreCase(title2);
 			}
 		}
 		else {
