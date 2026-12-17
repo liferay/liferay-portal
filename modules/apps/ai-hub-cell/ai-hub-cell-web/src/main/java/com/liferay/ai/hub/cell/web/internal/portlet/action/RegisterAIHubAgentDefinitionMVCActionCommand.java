@@ -125,8 +125,8 @@ public class RegisterAIHubAgentDefinitionMVCActionCommand
 
 		if (user != null) {
 			throw new DuplicateUserExternalReferenceCodeException(
-				"A user with external reference code " + externalReferenceCode +
-					" already exists");
+				"A user with the external reference code " +
+					externalReferenceCode + " already exists");
 		}
 
 		JSONObject aiHubAgentDefinitionJSONObject =
