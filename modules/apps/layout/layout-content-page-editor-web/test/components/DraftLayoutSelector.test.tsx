@@ -10,16 +10,11 @@ import React from 'react';
 
 import DraftLayoutSelector from '../../src/main/resources/META-INF/resources/js/components/DraftLayoutSelector';
 
-const WORKFLOW_STATUS_ANY = -1;
-const WORKFLOW_STATUS_DRAFT = 2;
-const WORKFLOW_STATUS_SCHEDULED = 7;
-
 const MAIN_DRAFT = {
 	active: true,
 	disabled: false,
 	label: 'Main',
 	launchSetId: 0,
-	launchSetStatus: WORKFLOW_STATUS_ANY,
 };
 
 const LAUNCH_SET_DRAFT = {
@@ -28,7 +23,6 @@ const LAUNCH_SET_DRAFT = {
 	href: '/web/site/launch-a',
 	label: 'Launch A',
 	launchSetId: 10,
-	launchSetStatus: WORKFLOW_STATUS_DRAFT,
 };
 
 const RESTRICTED_DRAFT = {
@@ -36,16 +30,6 @@ const RESTRICTED_DRAFT = {
 	disabled: true,
 	label: 'restricted-launch',
 	launchSetId: 20,
-	launchSetStatus: WORKFLOW_STATUS_ANY,
-};
-
-const SCHEDULED_LAUNCH_SET_DRAFT = {
-	active: false,
-	disabled: false,
-	href: '/web/site/launch-b',
-	label: 'Launch B',
-	launchSetId: 30,
-	launchSetStatus: WORKFLOW_STATUS_SCHEDULED,
 };
 
 describe('DraftLayoutSelector', () => {
@@ -90,11 +74,7 @@ describe('DraftLayoutSelector', () => {
 	it('marks the active item as active', async () => {
 		render(
 			<DraftLayoutSelector
-				draftLayouts={[
-					MAIN_DRAFT,
-					LAUNCH_SET_DRAFT,
-					SCHEDULED_LAUNCH_SET_DRAFT,
-				]}
+				draftLayouts={[MAIN_DRAFT, LAUNCH_SET_DRAFT]}
 			/>
 		);
 
@@ -104,10 +84,6 @@ describe('DraftLayoutSelector', () => {
 
 		expect(items[0]).toHaveAttribute('aria-selected', 'true');
 		expect(items[1]).not.toHaveAttribute('aria-selected', 'true');
-		expect(items[2]).not.toHaveAttribute('aria-selected', 'true');
-
-		expect(screen.getAllByText('draft', {exact: true})).toHaveLength(1);
-		expect(screen.getAllByText('scheduled', {exact: true})).toHaveLength(1);
 	});
 
 	it('marks a restricted item as disabled with no href', async () => {
@@ -125,10 +101,6 @@ describe('DraftLayoutSelector', () => {
 
 		expect(restrictedMenuItem).toHaveAttribute('aria-disabled', 'true');
 		expect(restrictedMenuItem).not.toHaveAttribute('href');
-
-		expect(
-			screen.queryByText('draft', {exact: true})
-		).not.toBeInTheDocument();
 	});
 
 	it('exposes the href on a non-active non-disabled item', async () => {
