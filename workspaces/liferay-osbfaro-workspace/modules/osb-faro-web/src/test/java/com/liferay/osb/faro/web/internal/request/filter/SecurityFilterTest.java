@@ -8,7 +8,11 @@ package com.liferay.osb.faro.web.internal.request.filter;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.rest.spi.bearer.token.provider.BearerTokenProvider;
 import com.liferay.oauth2.provider.scope.liferay.constants.OAuth2ProviderScopeLiferayConstants;
+import com.liferay.osb.faro.constants.FaroUserConstants;
+import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroUserLocalServiceUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
@@ -17,6 +21,7 @@ import com.liferay.portal.kernel.security.auth.verifier.AuthVerifierResult;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -126,12 +131,63 @@ public class SecurityFilterTest {
 				permissionThreadLocalMockedStatic = Mockito.mockStatic(
 					PermissionThreadLocal.class);
 			MockedStatic<PortalUtil> portalUtilMockedStatic =
-				Mockito.mockStatic(PortalUtil.class)) {
+				Mockito.mockStatic(PortalUtil.class);
+			MockedStatic<RoleLocalServiceUtil>
+				roleLocalServiceUtilMockedStatic = Mockito.mockStatic(
+					RoleLocalServiceUtil.class)) {
+
+			long groupId = RandomTestUtil.randomLong();
+
+			faroUserLocalServiceUtilMockedStatic.when(
+				() -> FaroUserLocalServiceUtil.fetchFaroUser(
+					Mockito.eq(groupId), Mockito.anyLong())
+			).thenReturn(
+				_faroUser
+			);
+
+			long roleId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				_faroUser.getRoleId()
+			).thenReturn(
+				roleId
+			);
+
+			Mockito.when(
+				_faroUser.getStatus()
+			).thenReturn(
+				FaroUserConstants.STATUS_APPROVED
+			);
+
+			groupLocalServiceUtilMockedStatic.when(
+				() -> GroupLocalServiceUtil.fetchFriendlyURLGroup(
+					Mockito.anyLong(), Mockito.eq("/null"))
+			).thenReturn(
+				_group
+			);
+
+			Mockito.when(
+				_group.getGroupId()
+			).thenReturn(
+				groupId
+			);
 
 			permissionThreadLocalMockedStatic.when(
 				PermissionThreadLocal::getPermissionChecker
 			).thenReturn(
 				_permissionChecker
+			);
+
+			roleLocalServiceUtilMockedStatic.when(
+				() -> RoleLocalServiceUtil.fetchRole(roleId)
+			).thenReturn(
+				_role
+			);
+
+			Mockito.when(
+				_role.getName()
+			).thenReturn(
+				RoleConstants.SITE_MEMBER
 			);
 
 			_assertNotAborted(_filterWithoutOmniadmin("permitAll"));
@@ -141,6 +197,11 @@ public class SecurityFilterTest {
 			_assertAborted(
 				_filterWithoutOmniadmin("unannotated"),
 				Response.Status.FORBIDDEN);
+
+			groupLocalServiceUtilMockedStatic.verify(
+				() -> GroupLocalServiceUtil.fetchFriendlyURLGroup(
+					Mockito.anyLong(), Mockito.anyString()),
+				Mockito.never());
 		}
 	}
 
@@ -271,6 +332,12 @@ public class SecurityFilterTest {
 		new AccessControlContext();
 
 	@Mock
+	private FaroUser _faroUser;
+
+	@Mock
+	private Group _group;
+
+	@Mock
 	private HttpServletRequest _httpServletRequest;
 
 	@Mock
@@ -278,6 +345,9 @@ public class SecurityFilterTest {
 
 	@Mock
 	private ResourceInfo _resourceInfo;
+
+	@Mock
+	private Role _role;
 
 	private final SecurityFilter _securityFilter = new SecurityFilter();
 
