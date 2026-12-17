@@ -140,8 +140,7 @@ public class ObjectRelationshipServiceImpl
 			getPermissionChecker(), objectRelationship.getObjectDefinitionId1(),
 			ActionKeys.VIEW);
 
-		return objectRelationshipPersistence.findByPrimaryKey(
-			objectRelationshipId);
+		return objectRelationship;
 	}
 
 	@Override
