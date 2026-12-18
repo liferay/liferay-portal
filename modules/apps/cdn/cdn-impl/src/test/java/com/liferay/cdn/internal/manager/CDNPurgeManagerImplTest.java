@@ -19,6 +19,7 @@ import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.petra.concurrent.DCLSingleton;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
@@ -101,11 +102,17 @@ public class CDNPurgeManagerImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_groupLocalService", _groupLocalService);
 		ReflectionTestUtil.setFieldValue(
-			_cdnPurgeManagerImpl, "_scheduledExecutorService",
-			_scheduledExecutorService);
-		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_serviceTrackerMap",
 			_cdnCacheTagsContributorServiceTrackerMap);
+
+		DCLSingleton<ScheduledExecutorService>
+			scheduledExecutorServiceDCLSingleton =
+				ReflectionTestUtil.getFieldValue(
+					_cdnPurgeManagerImpl,
+					"_scheduledExecutorServiceDCLSingleton");
+
+		scheduledExecutorServiceDCLSingleton.getSingleton(
+			() -> _scheduledExecutorService);
 	}
 
 	@Test
