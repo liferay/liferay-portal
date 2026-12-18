@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuCategory;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
 import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuCategoryKeys;
+import com.liferay.product.navigation.control.menu.internal.util.CMSLayoutUtil;
 import com.liferay.product.navigation.control.menu.manager.ProductNavigationControlMenuManager;
 import com.liferay.product.navigation.control.menu.util.ProductNavigationControlMenuCategoryRegistry;
 import com.liferay.product.navigation.control.menu.util.ProductNavigationControlMenuEntryRegistry;
@@ -67,7 +68,8 @@ public class ProductNavigationControlMenuManagerImpl
 
 		if ((!group.isCMS() && !group.isSite() &&
 			 !Objects.equals(GroupConstants.DSR, group.getGroupKey())) ||
-			layout.isDraftLayout() || layout.isTypeControlPanel()) {
+			layout.isDraftLayout() || layout.isTypeControlPanel() ||
+			CMSLayoutUtil.isUnifiedSidebarLayout(group, layout)) {
 
 			return hasRelevantProductNavigationControlMenuEntries;
 		}

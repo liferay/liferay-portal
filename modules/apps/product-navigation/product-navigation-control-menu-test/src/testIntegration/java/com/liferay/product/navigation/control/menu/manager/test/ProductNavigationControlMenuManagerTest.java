@@ -7,8 +7,12 @@ package com.liferay.product.navigation.control.menu.manager.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -16,11 +20,13 @@ import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -82,6 +88,8 @@ public class ProductNavigationControlMenuManagerTest {
 			_productNavigationControlMenuManager.isShowControlMenu(
 				_getHttpServletRequest(
 					Collections.emptyMap(), TestPropsValues.getUser())));
+
+		_testIsShowControlMenuWithAdministratorInCMSContentLayout();
 	}
 
 	@Test
@@ -220,7 +228,7 @@ public class ProductNavigationControlMenuManagerTest {
 			PermissionCheckerFactoryUtil.create(user));
 		themeDisplay.setRealUser(TestPropsValues.getUser());
 		themeDisplay.setRequest(mockHttpServletRequest);
-		themeDisplay.setScopeGroupId(_group.getGroupId());
+		themeDisplay.setScopeGroupId(_layout.getGroupId());
 		themeDisplay.setSignedIn(true);
 		themeDisplay.setUser(user);
 
@@ -232,13 +240,64 @@ public class ProductNavigationControlMenuManagerTest {
 		return mockHttpServletRequest;
 	}
 
+	private void _testIsShowControlMenuWithAdministratorInCMSContentLayout()
+		throws Exception {
+
+		try (SafeCloseable safeCloseable1 =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-88120")) {
+
+			_layout = LayoutTestUtil.addTypeContentLayout(
+				_groupLocalService.getGroup(
+					TestPropsValues.getCompanyId(), GroupConstants.CMS));
+
+			Assert.assertFalse(
+				_productNavigationControlMenuManager.isShowControlMenu(
+					_getHttpServletRequest(
+						Collections.emptyMap(), TestPropsValues.getUser())));
+
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				_layoutPageTemplateEntryLocalService.
+					fetchLayoutPageTemplateEntry(
+						_layout.getGroupId(), "cms-master");
+
+			_layout = LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+				_layout, layoutPageTemplateEntry.getExternalReferenceCode(),
+				null);
+
+			Assert.assertTrue(
+				_productNavigationControlMenuManager.isShowControlMenu(
+					_getHttpServletRequest(
+						Collections.emptyMap(), TestPropsValues.getUser())));
+
+			try (SafeCloseable safeCloseable2 =
+					FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+						false, "LPD-88120")) {
+
+				Assert.assertFalse(
+					_productNavigationControlMenuManager.isShowControlMenu(
+						_getHttpServletRequest(
+							Collections.emptyMap(),
+							TestPropsValues.getUser())));
+			}
+		}
+	}
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;
 
+	@Inject
+	private GroupLocalService _groupLocalService;
+
+	@DeleteAfterTestRun
 	private Layout _layout;
+
+	@Inject
+	private LayoutPageTemplateEntryLocalService
+		_layoutPageTemplateEntryLocalService;
 
 	@Inject
 	private MenuAccessConfigurationManager _menuAccessConfigurationManager;
