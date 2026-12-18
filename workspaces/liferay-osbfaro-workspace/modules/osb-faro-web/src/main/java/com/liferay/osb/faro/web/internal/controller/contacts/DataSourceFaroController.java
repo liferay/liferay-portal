@@ -36,6 +36,7 @@ import com.liferay.osb.faro.engine.client.model.provider.LiferayProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoCampaignProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
+import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
 import com.liferay.osb.faro.model.FaroProject;
@@ -421,6 +422,28 @@ public class DataSourceFaroController extends BaseFaroController {
 			groupId, authScheme, credentials, salesforceProvider, name, url,
 			entitiesFaroParam.getValue(), null, inputsFaroParam.getValue(),
 			status);
+	}
+
+	@Path("/starred_accounts")
+	@POST
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public DataSourceDisplay createTypeStarredAccounts(
+			@PathParam("groupId") long groupId,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
+			@FormParam("name") String name,
+			@DefaultValue("ACTIVE") @FormParam("status") String status)
+		throws Exception {
+
+		StarredAccountsProvider starredAccountsProvider =
+			new StarredAccountsProvider();
+
+		starredAccountsProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
+
+		return create(
+			groupId, null, null, starredAccountsProvider, name, null, null,
+			null, null, status);
 	}
 
 	@DELETE
@@ -1502,6 +1525,33 @@ public class DataSourceFaroController extends BaseFaroController {
 			salesforceProvider, SalesforceProvider.TYPE, status, url);
 	}
 
+	@PATCH
+	@Path("/{id}/starred_accounts")
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public DataSourceDisplay patchTypeStarredAccounts(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
+			@FormParam("name") String name, @FormParam("status") String status)
+		throws Exception {
+
+		StarredAccountsProvider starredAccountsProvider =
+			new StarredAccountsProvider();
+
+		ChannelsConfiguration channelsConfiguration =
+			channelsConfigurationFaroParam.getValue();
+
+		if (channelsConfiguration != null) {
+			starredAccountsProvider.setChannelsConfiguration(
+				channelsConfiguration);
+		}
+
+		return update(
+			groupId, id, null, null, null, null, null, 0, null, name, true,
+			starredAccountsProvider, StarredAccountsProvider.TYPE, status,
+			null);
+	}
+
 	@Path("/{id}/authorization-code")
 	@POST
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
@@ -1856,6 +1906,28 @@ public class DataSourceFaroController extends BaseFaroController {
 			groupId, id, authScheme, credentials, entitiesFaroParam.getValue(),
 			null, null, 0, inputsFaroParam.getValue(), name, false,
 			salesforceProvider, SalesforceProvider.TYPE, status, url);
+	}
+
+	@Path("/{id}/starred_accounts")
+	@PUT
+	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)
+	public DataSourceDisplay updateTypeStarredAccounts(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
+			@FormParam("name") String name, @FormParam("status") String status)
+		throws Exception {
+
+		StarredAccountsProvider starredAccountsProvider =
+			new StarredAccountsProvider();
+
+		starredAccountsProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
+
+		return update(
+			groupId, id, null, null, null, null, null, 0, null, name, false,
+			starredAccountsProvider, StarredAccountsProvider.TYPE, status,
+			null);
 	}
 
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -2226,7 +2298,7 @@ public class DataSourceFaroController extends BaseFaroController {
 			new String[] {
 				DemandbaseProvider.TYPE, HubSpotProvider.TYPE,
 				MarketoProvider.TYPE, MarketoCampaignProvider.TYPE,
-				SalesforceProvider.TYPE
+				SalesforceProvider.TYPE, StarredAccountsProvider.TYPE
 			});
 
 	@Reference

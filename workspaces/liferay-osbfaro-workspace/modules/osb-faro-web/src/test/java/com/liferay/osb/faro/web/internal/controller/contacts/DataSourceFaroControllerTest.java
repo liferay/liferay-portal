@@ -19,6 +19,7 @@ import com.liferay.osb.faro.engine.client.model.Provider;
 import com.liferay.osb.faro.engine.client.model.Results;
 import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
+import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.service.FaroUserLocalServiceUtil;
@@ -446,6 +447,101 @@ public class DataSourceFaroControllerTest {
 
 		Assert.assertTrue(
 			opportunitiesConfiguration.isEnableAllOpportunities());
+	}
+
+	@Test
+	public void testCreateTypeStarredAccounts() throws Exception {
+		Mockito.when(
+			_faroProject.getSubscriptionName()
+		).thenReturn(
+			"Liferay Data Platform"
+		);
+
+		DataSource dataSource = Mockito.mock(DataSource.class);
+
+		Mockito.when(
+			dataSource.getProvider()
+		).thenReturn(
+			new StarredAccountsProvider()
+		);
+
+		String name = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.addDataSource(
+				Mockito.eq(_faroProject), Mockito.isNull(), Mockito.isNull(),
+				Mockito.anyLong(), Mockito.eq(name), Mockito.isNull(),
+				Mockito.any(Provider.class), Mockito.isNull(), Mockito.isNull(),
+				Mockito.isNull(), Mockito.eq("ACTIVE"))
+		).thenReturn(
+			dataSource
+		);
+
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		DataSourceDisplay dataSourceDisplay = null;
+
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			dataSourceDisplay =
+				_dataSourceFaroController.createTypeStarredAccounts(
+					RandomTestUtil.randomLong(),
+					new FaroParam<>(channelsConfiguration), name, "ACTIVE");
+		}
+
+		Assert.assertEquals(
+			StarredAccountsProvider.TYPE,
+			ReflectionTestUtil.getFieldValue(
+				dataSourceDisplay, "_providerType"));
+
+		ArgumentCaptor<Provider> providerArgumentCaptor =
+			ArgumentCaptor.forClass(Provider.class);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).addDataSource(
+			Mockito.eq(_faroProject), Mockito.isNull(), Mockito.isNull(),
+			Mockito.anyLong(), Mockito.eq(name), Mockito.isNull(),
+			providerArgumentCaptor.capture(), Mockito.isNull(),
+			Mockito.isNull(), Mockito.isNull(), Mockito.eq("ACTIVE")
+		);
+
+		StarredAccountsProvider starredAccountsProvider =
+			(StarredAccountsProvider)providerArgumentCaptor.getValue();
+
+		Assert.assertSame(
+			channelsConfiguration,
+			starredAccountsProvider.getChannelsConfiguration());
+
+		Mockito.when(
+			_faroProject.getSubscriptionName()
+		).thenReturn(
+			RandomTestUtil.randomString()
+		);
+
+		try {
+			_dataSourceFaroController.createTypeStarredAccounts(
+				RandomTestUtil.randomLong(),
+				new FaroParam<>(channelsConfiguration),
+				RandomTestUtil.randomString(), "ACTIVE");
+
+			Assert.fail();
+		}
+		catch (FaroException faroException) {
+			Assert.assertEquals(
+				"Data source type \"STARRED_ACCOUNTS\" requires the " +
+					"\"Liferay Data Platform\" plan",
+				_getMessage(faroException));
+		}
 	}
 
 	@Test
@@ -977,6 +1073,67 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testPatchTypeStarredAccounts() throws Exception {
+		DataSource dataSource = Mockito.mock(DataSource.class);
+
+		Mockito.when(
+			dataSource.getProvider()
+		).thenReturn(
+			new StarredAccountsProvider()
+		);
+
+		String id = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.patchDataSource(
+				Mockito.eq(_faroProject), Mockito.eq(id), Mockito.isNull(),
+				Mockito.isNull(), Mockito.isNull(), Mockito.isNull(),
+				Mockito.isNull(), Mockito.isNull(), Mockito.any(Provider.class),
+				Mockito.isNull(), Mockito.isNull(), Mockito.anyLong())
+		).thenReturn(
+			dataSource
+		);
+
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			_dataSourceFaroController.patchTypeStarredAccounts(
+				RandomTestUtil.randomLong(), id,
+				new FaroParam<>(channelsConfiguration), null, null);
+		}
+
+		ArgumentCaptor<Provider> providerArgumentCaptor =
+			ArgumentCaptor.forClass(Provider.class);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).patchDataSource(
+			Mockito.eq(_faroProject), Mockito.eq(id), Mockito.isNull(),
+			Mockito.isNull(), Mockito.isNull(), Mockito.isNull(),
+			Mockito.isNull(), Mockito.isNull(),
+			providerArgumentCaptor.capture(), Mockito.isNull(),
+			Mockito.isNull(), Mockito.anyLong()
+		);
+
+		StarredAccountsProvider starredAccountsProvider =
+			(StarredAccountsProvider)providerArgumentCaptor.getValue();
+
+		Assert.assertSame(
+			channelsConfiguration,
+			starredAccountsProvider.getChannelsConfiguration());
+	}
+
+	@Test
 	public void testPostDataSourceAuthorizationCode() throws Exception {
 		String code = RandomTestUtil.randomString();
 		Map<String, Object> dataSourceAuthorizationCode =
@@ -1123,6 +1280,68 @@ public class DataSourceFaroControllerTest {
 		).getFaroProjectByGroupId(
 			groupId
 		);
+	}
+
+	@Test
+	public void testUpdateTypeStarredAccounts() throws Exception {
+		DataSource dataSource = Mockito.mock(DataSource.class);
+
+		Mockito.when(
+			dataSource.getProvider()
+		).thenReturn(
+			new StarredAccountsProvider()
+		);
+
+		String id = RandomTestUtil.randomString();
+		String name = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.updateDataSource(
+				Mockito.eq(_faroProject), Mockito.eq(id), Mockito.isNull(),
+				Mockito.isNull(), Mockito.isNull(), Mockito.isNull(),
+				Mockito.isNull(), Mockito.eq(name), Mockito.any(Provider.class),
+				Mockito.eq("ACTIVE"), Mockito.isNull(), Mockito.anyLong())
+		).thenReturn(
+			dataSource
+		);
+
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		try (MockedStatic<PermissionThreadLocal>
+				permissionThreadLocalMockedStatic = Mockito.mockStatic(
+					PermissionThreadLocal.class)) {
+
+			permissionThreadLocalMockedStatic.when(
+				PermissionThreadLocal::getPermissionChecker
+			).thenReturn(
+				Mockito.mock(PermissionChecker.class)
+			);
+
+			_dataSourceFaroController.updateTypeStarredAccounts(
+				RandomTestUtil.randomLong(), id,
+				new FaroParam<>(channelsConfiguration), name, "ACTIVE");
+		}
+
+		ArgumentCaptor<Provider> providerArgumentCaptor =
+			ArgumentCaptor.forClass(Provider.class);
+
+		Mockito.verify(
+			_contactsEngineClient
+		).updateDataSource(
+			Mockito.eq(_faroProject), Mockito.eq(id), Mockito.isNull(),
+			Mockito.isNull(), Mockito.isNull(), Mockito.isNull(),
+			Mockito.isNull(), Mockito.eq(name),
+			providerArgumentCaptor.capture(), Mockito.eq("ACTIVE"),
+			Mockito.isNull(), Mockito.anyLong()
+		);
+
+		StarredAccountsProvider starredAccountsProvider =
+			(StarredAccountsProvider)providerArgumentCaptor.getValue();
+
+		Assert.assertSame(
+			channelsConfiguration,
+			starredAccountsProvider.getChannelsConfiguration());
 	}
 
 	private Field _createField(String name, String sourceName, String value) {
