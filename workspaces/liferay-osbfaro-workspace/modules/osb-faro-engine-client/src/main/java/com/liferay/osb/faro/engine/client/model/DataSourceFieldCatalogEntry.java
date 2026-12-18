@@ -34,6 +34,10 @@ public class DataSourceFieldCatalogEntry {
 		return _required;
 	}
 
+	public boolean isSelectable() {
+		return _selectable;
+	}
+
 	public boolean isSelected() {
 		return _selected;
 	}
@@ -46,6 +50,10 @@ public class DataSourceFieldCatalogEntry {
 		_required = required;
 	}
 
+	public void setSelectable(boolean selectable) {
+		_selectable = selectable;
+	}
+
 	public void setSelected(boolean selected) {
 		_selected = selected;
 	}
@@ -56,6 +64,7 @@ public class DataSourceFieldCatalogEntry {
 
 	private String _name;
 	private boolean _required;
+	private boolean _selectable;
 	private boolean _selected;
 	private String _type;
 
