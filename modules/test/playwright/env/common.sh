@@ -56,7 +56,7 @@ function cluster_set_up {
 
 	local current_dir_name=$(dirname "${BASH_SOURCE[1]}")
 
-	cp "${current_dir_name}/com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config" "${slave_home}/osgi/configs"
+	cp "${current_dir_name}/com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config" "${slave_home}/osgi/configs"
 
 	rm -fr "${slave_home}/data"
 
