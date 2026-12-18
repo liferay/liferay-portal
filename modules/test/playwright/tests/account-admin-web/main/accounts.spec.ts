@@ -1344,8 +1344,8 @@ test(
 		page,
 	}) => {
 		const categoryNames = [
-			{name: getRandomString()},
-			{name: getRandomString()},
+			{name: getRandomString().slice(0, 8)},
+			{name: getRandomString().slice(0, 8)},
 		];
 		const vocabularyName = getRandomString();
 
