@@ -13,7 +13,9 @@ export type DefaultSection = 'contents' | 'files' | 'subfolders';
 export const OWN_PERMISSIONS = 'own-permissions';
 
 export interface PermissionsSource {
+	errorMessage: string;
 	load: () => Promise<Record<string, RoleSelectedActions>>;
+	save: (changes: Record<string, RoleSelectedActions>) => Promise<void>;
 }
 
 export interface PermissionsSection {

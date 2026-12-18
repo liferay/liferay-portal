@@ -33,6 +33,9 @@ export default class FolderOwnPermissionSection implements PermissionsSection {
 	}) {
 		this.actions = actions[DefaultAssetTypes.OBJECT_ENTRY_FOLDERS] || [];
 		this.source = getOwnPermissionsSource({
+			errorMessage: Liferay.Language.get(
+				'the-folder-permissions-could-not-be-saved'
+			),
 			permissionsURL: `/o/headless-object/v1.0/object-entry-folders/${objectEntryFolderId}/permissions`,
 		});
 	}

@@ -44,8 +44,42 @@ export default function getDefaultPermissionsSource({
 	}
 
 	return {
+		errorMessage: Liferay.Language.get(
+			'the-default-permissions-could-not-be-saved'
+		),
+
 		load: async () => {
 			return parseDefaultPermissions(await fetchObjectEntry());
+		},
+
+		save: async (changes) => {
+			const objectEntry = await fetchObjectEntry();
+
+			const defaultPermissions = JSON.stringify({
+				...parseDefaultPermissions(objectEntry),
+				...changes,
+			});
+
+			const {data, error} = objectEntry
+				? await CMSDefaultPermissionService.updateObjectEntry({
+						defaultPermissions,
+						externalReferenceCode:
+							objectEntry.externalReferenceCode,
+					})
+				: await CMSDefaultPermissionService.addObjectEntry({
+						classExternalReferenceCode,
+						className,
+						defaultPermissions,
+					});
+
+			if (error) {
+				throw new Error(error);
+			}
+
+			objectEntryPromise = Promise.resolve({
+				...(data as CMSDefaultPermissionObjectEntryDTO),
+				defaultPermissions,
+			});
 		},
 	};
 }

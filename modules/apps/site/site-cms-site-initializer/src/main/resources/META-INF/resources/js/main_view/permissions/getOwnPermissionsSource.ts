@@ -8,14 +8,18 @@ import {RoleSelectedActions} from '../default_permission/DefaultPermissionTypes'
 import {OWN_PERMISSIONS, PermissionsSource} from './PermissionsPageConfig';
 
 export default function getOwnPermissionsSource({
+	errorMessage,
 	permissionsURL,
 }: {
+	errorMessage: string;
 	permissionsURL: string;
 }): PermissionsSource {
 	let valuesPromise: Promise<Record<string, RoleSelectedActions>> | null =
 		null;
 
 	return {
+		errorMessage,
+
 		load: () => {
 			if (valuesPromise) {
 				return valuesPromise;
@@ -40,6 +44,26 @@ export default function getOwnPermissionsSource({
 				});
 
 			return valuesPromise;
+		},
+
+		save: async (changes) => {
+			const roleSelectedActions = changes[OWN_PERMISSIONS];
+
+			const {error} =
+				await CategorizationPermissionService.putPermissions(
+					permissionsURL,
+					Object.entries(roleSelectedActions).map(
+						([roleName, actionIds]) => ({actionIds, roleName})
+					)
+				);
+
+			if (error) {
+				throw new Error(error);
+			}
+
+			valuesPromise = Promise.resolve({
+				[OWN_PERMISSIONS]: roleSelectedActions,
+			});
 		},
 	};
 }
