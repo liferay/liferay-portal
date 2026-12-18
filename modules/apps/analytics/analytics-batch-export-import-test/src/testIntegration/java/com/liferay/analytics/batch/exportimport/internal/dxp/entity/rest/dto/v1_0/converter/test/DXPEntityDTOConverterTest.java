@@ -54,20 +54,11 @@ public class DXPEntityDTOConverterTest {
 		DXPEntity dxpEntity = _dxpEntityDTOConverter.toDTO(
 			null, _userLocalService.getUser(_user.getUserId()));
 
-		Field groupIdsField = null;
-
-		for (Field field : dxpEntity.getFields()) {
-			if (StringUtil.equals(field.getName(), "groupIds")) {
-				groupIdsField = field;
-
-				break;
-			}
-		}
+		Field field = _getField(dxpEntity, "groupIds");
 
 		_entityCache.clearCache(_group.getClass());
 
-		FutureTask<String> futureTask = new FutureTask<>(
-			groupIdsField::getValue);
+		FutureTask<String> futureTask = new FutureTask<>(field::getValue);
 
 		Thread thread = new Thread(futureTask);
 
@@ -78,6 +69,16 @@ public class DXPEntityDTOConverterTest {
 				JSONUtil.toLongArray(
 					_jsonFactory.createJSONArray(futureTask.get())),
 				_group.getGroupId()));
+	}
+
+	private Field _getField(DXPEntity dxpEntity, String name) {
+		for (Field field : dxpEntity.getFields()) {
+			if (StringUtil.equals(field.getName(), name)) {
+				return field;
+			}
+		}
+
+		throw new AssertionError("No field " + name);
 	}
 
 	@Inject(
