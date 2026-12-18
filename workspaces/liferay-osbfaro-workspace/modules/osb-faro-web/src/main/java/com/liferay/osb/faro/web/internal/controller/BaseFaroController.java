@@ -8,6 +8,7 @@ package com.liferay.osb.faro.web.internal.controller;
 import com.liferay.osb.faro.engine.client.CerebroEngineClient;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.WorkspaceEngineClient;
+import com.liferay.osb.faro.engine.client.util.TokenUtil;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.web.internal.helper.ProjectHelper;
 import com.liferay.osb.faro.web.internal.model.display.FaroResultsDisplay;
@@ -18,7 +19,11 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 
+import java.net.URI;
+
 import java.util.ResourceBundle;
+
+import org.apache.commons.codec.digest.DigestUtils;
 
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferencePolicy;
@@ -56,6 +61,14 @@ public abstract class BaseFaroController implements FaroController {
 			"content.Language", user.getLocale(), getClass());
 
 		return language.get(resourceBundle, key);
+	}
+
+	protected String getSecuritySignature(URI uri) {
+		String url = uri.toString();
+
+		return DigestUtils.sha256Hex(
+			TokenUtil.getOSBAsahSecurityToken() +
+				url.substring(0, url.lastIndexOf(uri.getPath())));
 	}
 
 	protected User getUser() {

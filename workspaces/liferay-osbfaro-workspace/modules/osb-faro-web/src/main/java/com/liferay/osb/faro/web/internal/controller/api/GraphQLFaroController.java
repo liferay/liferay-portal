@@ -8,7 +8,6 @@ package com.liferay.osb.faro.web.internal.controller.api;
 import com.liferay.oauth2.provider.scope.RequiresScope;
 import com.liferay.osb.faro.engine.client.constants.OSBAsahHeaderConstants;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
-import com.liferay.osb.faro.engine.client.util.TokenUtil;
 import com.liferay.osb.faro.model.FaroChannel;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroChannelLocalService;
@@ -42,7 +41,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.cxf.helpers.IOUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -126,14 +124,6 @@ public class GraphQLFaroController extends BaseFaroController {
 					Response.Status.BAD_REQUEST
 				).build());
 		}
-	}
-
-	protected String getSecuritySignature(URI uri) {
-		String url = uri.toString();
-
-		return DigestUtils.sha256Hex(
-			TokenUtil.getOSBAsahSecurityToken() +
-				url.substring(0, url.lastIndexOf(uri.getPath())));
 	}
 
 	private boolean _hasFaroChannelAccessPermission(
