@@ -12,6 +12,7 @@ import com.liferay.bulk.selection.BulkSelectionFactory;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
@@ -78,9 +79,15 @@ public class ObjectBulkSelection implements BulkSelection<Object> {
 						GetterUtil.getLong(split[1])));
 			}
 			else {
-				unsafeConsumer.accept(
-					_objectEntryLocalService.getObjectEntry(
-						GetterUtil.getLong(split[1])));
+				ObjectEntry objectEntry =
+					_objectEntryLocalService.fetchObjectEntry(
+						GetterUtil.getLong(split[1]));
+
+				if (objectEntry == null) {
+					continue;
+				}
+
+				unsafeConsumer.accept(objectEntry);
 			}
 		}
 	}
