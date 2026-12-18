@@ -2205,36 +2205,84 @@ governanceDashboardTest(
 );
 
 test(
-	'Opens the pending workflow tasks assigned to the user from the My Tasks View All of Home',
-	{tag: ['@LPD-116311']},
+	'Lists the workflow and CMP tasks assigned to the user in My Tasks of Home and opens them from View All',
+	{tag: ['@LPD-116311', '@LPD-122790']},
 	async ({apiHelpers, homePage, page, tasksPage}) => {
-		const myTaskTitle = getRandomString();
-		const roleTaskTitle = getRandomString();
+		const myCMPTaskTitle = getRandomString();
+		const myWorkflowTaskTitle = getRandomString();
+		const roleWorkflowTaskTitle = getRandomString();
+
+		const userAccount =
+			await apiHelpers.headlessAdminUser.getMyUserAccount();
+
+		await apiHelpers.objectEntry.postObjectEntry(
+			{
+				assignTo: {
+					externalReferenceCode: userAccount.externalReferenceCode,
+					type: 'User',
+				},
+				r_cmpProjectToCMPTasks_c_cmpProjectId: project.id,
+				title: myCMPTaskTitle,
+			},
+			cmpTask,
+			project.scopeKey
+		);
 
 		const {space} = await addSpaceWithWorkflowTaskAssignedToMe(
 			apiHelpers,
-			myTaskTitle
+			myWorkflowTaskTitle
 		);
 
-		await addBasicWebContent(apiHelpers, space.name, roleTaskTitle);
+		await addBasicWebContent(apiHelpers, space.name, roleWorkflowTaskTitle);
 
 		await homePage.goto();
 
-		await page.getByRole('link', {name: 'View All My Tasks'}).click();
+		await test.step('List the workflow and CMP tasks assigned to the user', async () => {
+			const myTasksSection = page
+				.locator('div.container-fluid-max')
+				.filter({
+					has: page.getByRole('heading', {
+						exact: true,
+						name: 'My Tasks',
+					}),
+				});
 
-		await expect(tasksPage.workflowTasksTab).toHaveAttribute(
-			'aria-selected',
-			'true'
-		);
-
-		for (const name of [/^Assignee: /, 'Status: Pending']) {
 			await expect(
-				page.getByRole('tabpanel').getByRole('button', {name})
+				myTasksSection
+					.getByRole('row')
+					.filter({hasText: myCMPTaskTitle})
+			).toContainText(`${myCMPTaskTitle} in ${project.title}`);
+			await expect(
+				myTasksSection.getByRole('link', {name: myWorkflowTaskTitle})
 			).toBeVisible();
-		}
 
-		await expect(tasksPage.getItem(myTaskTitle)).toBeVisible();
-		await expect(tasksPage.getItem(roleTaskTitle)).toBeHidden();
+			for (const title of [roleWorkflowTaskTitle, taskNames[0]]) {
+				await expect(myTasksSection.getByText(title)).toBeHidden();
+			}
+		});
+
+		await test.step('Open all the tasks assigned to the user from View All', async () => {
+			await page.getByRole('link', {name: 'View All My Tasks'}).click();
+
+			await expect(tasksPage.allTasksTab).toHaveAttribute(
+				'aria-selected',
+				'true'
+			);
+
+			await expect(
+				page
+					.getByRole('tabpanel')
+					.getByRole('button', {name: /^Assignee: /})
+			).toBeVisible();
+
+			for (const title of [myCMPTaskTitle, myWorkflowTaskTitle]) {
+				await expect(tasksPage.getItem(title)).toBeVisible();
+			}
+
+			for (const title of [roleWorkflowTaskTitle, taskNames[0]]) {
+				await expect(tasksPage.getItem(title)).toBeHidden();
+			}
+		});
 	}
 );
 
