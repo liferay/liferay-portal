@@ -132,7 +132,7 @@ describe('CMSSidebar', () => {
 			removeEventListener: () => {},
 		});
 
-		document.body.classList.add('cms-sidebar-open');
+		document.body.classList.add('c-slideout-push', 'c-slideout-shown');
 
 		document.body.insertAdjacentHTML(
 			'afterbegin',
@@ -155,10 +155,11 @@ describe('CMSSidebar', () => {
 		delete (window as any).matchMedia;
 
 		document.body.classList.remove(
+			'c-slideout-push',
+			'c-slideout-shown',
 			'c-slideout-transition',
 			'c-slideout-transition-in',
 			'c-slideout-transition-out',
-			'cms-sidebar-open',
 			'cms-unified-sidebar'
 		);
 
@@ -267,7 +268,10 @@ describe('CMSSidebar', () => {
 		expect(
 			screen.getByRole('navigation', {name: 'Content Hub'})
 		).toBeVisible();
-		expect(document.body).toHaveClass('cms-sidebar-open');
+		expect(document.body).toHaveClass(
+			'c-slideout-push',
+			'c-slideout-shown'
+		);
 		expect(document.body).not.toHaveClass('c-slideout-transition');
 		expect(Liferay.Util.Session.set).not.toHaveBeenCalled();
 	});

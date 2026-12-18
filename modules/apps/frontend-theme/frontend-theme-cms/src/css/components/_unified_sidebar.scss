@@ -4,22 +4,11 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 		overflow: visible;
 	}
 
-	&.c-slideout-transition:not(.c-prefers-reduced-motion) #wrapper {
-		@media (prefers-reduced-motion: no-preference) {
-			transition: padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-		}
-	}
-
-	.cms-control-menu .tbar-item:has(.sidebar-toggle[hidden]),
-	.cms-control-menu .tbar-item:has(> [data-lfr-editable-id='sidebarImage']) {
-		display: none;
-	}
-
 	.lfr-layout-structure-item-sidebar .sidebar-layout {
 		--sidebar-layout-height: 100vh;
 
 		display: block;
-		min-height: calc(100vh - var(--top-bar-height, 0rem));
+		min-height: calc(100vh - var(--control-menu-container-height, 0px));
 
 		.sidebar-container {
 			position: absolute;
@@ -32,9 +21,42 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 		}
 	}
 
+	.lfr-layout-structure-item-sidebar .top-bar:has(+ .sidebar-layout) {
+		display: none;
+	}
+}
+
+html:not(#__):not(#___) body.cms-unified-sidebar:has(.cms-sidebar-container) {
+	&.c-slideout-transition:not(.c-prefers-reduced-motion) {
+		#wrapper,
+		.cadmin.control-menu-container {
+			@media (prefers-reduced-motion: no-preference) {
+				transition: padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+			}
+		}
+	}
+
+	.cms-sidebar-container .unified-sidebar-toggler-placeholder {
+		@include media-breakpoint-down(md) {
+			display: none;
+		}
+	}
+
+	.control-menu-nav-item-separator:not(
+			.control-menu-nav-item:has(a, button) ~ *
+		)::before {
+		content: none;
+	}
+
 	@include media-breakpoint-up(lg) {
-		&.cms-sidebar-open #wrapper {
-			padding-left: var(--unified-sidebar-width, 280px);
+		&.c-slideout-shown {
+			#wrapper,
+			.cadmin.control-menu-container {
+				padding-left: var(
+					--unified-sidebar-width,
+					var(--product-menu-width, 280px)
+				);
+			}
 		}
 	}
 }
@@ -87,7 +109,10 @@ html:not(#__):not(#___)
 }
 
 html:not(#__):not(#___) .cms-sidebar-container {
-	--cadmin-c-slideout-sidebar-width: var(--unified-sidebar-width, 280px);
+	--cadmin-c-slideout-sidebar-width: var(
+		--unified-sidebar-width,
+		var(--product-menu-width, 280px)
+	);
 
 	.cms-sidebar-skeleton {
 		display: none;
@@ -125,7 +150,7 @@ html:not(#__):not(#___) .cms-sidebar-container {
 
 @include media-breakpoint-up(lg) {
 	html:not(#__):not(#___)
-		body.cms-sidebar-open
+		body.c-slideout-shown
 		.cms-sidebar-container
 		.cms-sidebar-skeleton {
 		display: flex;

@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -74,7 +73,12 @@ public class CMSSidebarTemplateContextContributorTest {
 		Assert.assertEquals(
 			_bodyCssClass, _prepare(_getMockHttpServletRequest()));
 
-		_setMasterLayout("cms-master");
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
+				_group.getGroupId(), "cms-master");
+
+		_layout = LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+			_layout, layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		MockHttpServletRequest mockHttpServletRequest =
 			_getMockHttpServletRequest();
@@ -88,7 +92,8 @@ public class CMSSidebarTemplateContextContributorTest {
 			"open");
 
 		Assert.assertEquals(
-			_bodyCssClass + " cms-unified-sidebar cms-sidebar-open",
+			_bodyCssClass +
+				" cms-unified-sidebar c-slideout-push c-slideout-shown",
 			_prepare(mockHttpServletRequest));
 
 		mockHttpServletRequest.setParameter("p_l_mode", Constants.EDIT);
@@ -100,7 +105,12 @@ public class CMSSidebarTemplateContextContributorTest {
 
 	@Test
 	public void testPrepareWithoutFeatureFlag() throws Exception {
-		_setMasterLayout("cms-master");
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
+				_group.getGroupId(), "cms-master");
+
+		_layout = LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+			_layout, layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		Assert.assertEquals(
 			_bodyCssClass, _prepare(_getMockHttpServletRequest()));
@@ -138,19 +148,6 @@ public class CMSSidebarTemplateContextContributorTest {
 		return (String)contextObjects.get("bodyCssClass");
 	}
 
-	private void _setMasterLayout(String layoutPageTemplateEntryKey)
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
-				_group.getGroupId(), layoutPageTemplateEntryKey);
-
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
-			_layout.getGroupId(), _layout.isPrivateLayout(),
-			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode(), null);
-	}
-
 	private String _bodyCssClass;
 
 	@Inject
@@ -162,9 +159,6 @@ public class CMSSidebarTemplateContextContributorTest {
 	private GroupLocalService _groupLocalService;
 
 	private Layout _layout;
-
-	@Inject
-	private LayoutLocalService _layoutLocalService;
 
 	@Inject
 	private LayoutPageTemplateEntryLocalService

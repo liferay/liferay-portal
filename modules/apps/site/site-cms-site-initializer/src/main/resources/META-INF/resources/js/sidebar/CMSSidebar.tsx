@@ -398,7 +398,7 @@ function InteractiveCMSSidebar({
 	...panelProps
 }: InteractiveProps) {
 	const {overlay, updateVisible, visible} = useUnifiedSidebarPageVisibility({
-		bodyClassName: 'cms-sidebar-open',
+		bodyClassName: 'c-slideout-push c-slideout-shown',
 		initialVisible,
 		readyEventName: 'cmsSidebarReady',
 		sessionKey: sidebarStateSessionKey,

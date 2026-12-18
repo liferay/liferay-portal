@@ -47,7 +47,7 @@ public class CMSSidebarTemplateContextContributor
 		cssClass += " cms-unified-sidebar";
 
 		if (CMSSidebarUtil.isSidebarOpen(httpServletRequest)) {
-			cssClass += " cms-sidebar-open";
+			cssClass += " c-slideout-push c-slideout-shown";
 		}
 
 		contextObjects.put("bodyCssClass", cssClass);
