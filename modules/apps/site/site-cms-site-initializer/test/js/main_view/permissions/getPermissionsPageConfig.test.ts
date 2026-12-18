@@ -27,16 +27,16 @@ describe('getPermissionsPageConfig', () => {
 				L_FILES: FILE_ACTIONS,
 				OBJECT_ENTRY_FOLDERS: FOLDER_ACTIONS,
 			},
+			classExternalReferenceCode: 'FOLDER_ERC',
 			className: 'com.liferay.object.model.ObjectEntryFolder',
 			classPK: 1,
 			defaultSections: ['subfolders', 'contents'],
-			loadDefaultPermissions: async () => ({}),
 		});
 
 		expect(getSectionActions(sections)).toEqual({
-			'contents': CONTENT_ACTIONS,
+			'L_CONTENTS': CONTENT_ACTIONS,
+			'OBJECT_ENTRY_FOLDERS': FOLDER_ACTIONS,
 			'own-permissions': FOLDER_ACTIONS,
-			'subfolders': FOLDER_ACTIONS,
 		});
 	});
 });

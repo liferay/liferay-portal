@@ -12,12 +12,16 @@ export type DefaultSection = 'contents' | 'files' | 'subfolders';
 
 export const OWN_PERMISSIONS = 'own-permissions';
 
+export interface PermissionsSource {
+	load: () => Promise<Record<string, RoleSelectedActions>>;
+}
+
 export interface PermissionsSection {
 	actions: Action[];
 	description?: string;
 	key: string;
 	label: string;
-	loadValues?: () => Promise<RoleSelectedActions>;
+	source?: PermissionsSource;
 }
 
 export interface PermissionsPageConfig {

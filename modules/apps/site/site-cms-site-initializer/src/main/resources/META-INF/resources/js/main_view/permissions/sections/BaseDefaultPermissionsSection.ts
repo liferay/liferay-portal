@@ -7,14 +7,17 @@ import {
 	Action,
 	ActionsMap,
 	DefaultAssetTypes,
-	RoleSelectedActions,
 } from '../../default_permission/DefaultPermissionTypes';
-import {PermissionsSection} from '../PermissionsPageConfig';
-import {DefaultPermissionsLoader} from '../createDefaultPermissionsLoader';
+import {PermissionsSection, PermissionsSource} from '../PermissionsPageConfig';
 
 export interface DefaultPermissionsSectionParams {
 	actions: ActionsMap;
-	loadDefaultPermissions: DefaultPermissionsLoader;
+	source: PermissionsSource;
+}
+
+interface BaseDefaultPermissionsSectionParams
+	extends DefaultPermissionsSectionParams {
+	assetType: DefaultAssetTypes;
 }
 
 export default abstract class BaseDefaultPermissionsSection
@@ -22,25 +25,17 @@ export default abstract class BaseDefaultPermissionsSection
 {
 	readonly actions: Action[];
 	abstract readonly description: string;
-	abstract readonly key: string;
+	readonly key: DefaultAssetTypes;
 	abstract readonly label: string;
-
-	private readonly assetType: DefaultAssetTypes;
-	private readonly loadDefaultPermissions: DefaultPermissionsLoader;
+	readonly source: PermissionsSource;
 
 	constructor({
 		actions,
 		assetType,
-		loadDefaultPermissions,
-	}: DefaultPermissionsSectionParams & {assetType: DefaultAssetTypes}) {
+		source,
+	}: BaseDefaultPermissionsSectionParams) {
 		this.actions = actions[assetType] || [];
-		this.assetType = assetType;
-		this.loadDefaultPermissions = loadDefaultPermissions;
-	}
-
-	async loadValues(): Promise<RoleSelectedActions> {
-		const defaultPermissions = await this.loadDefaultPermissions();
-
-		return defaultPermissions[this.assetType] || {};
+		this.key = assetType;
+		this.source = source;
 	}
 }

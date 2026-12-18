@@ -19,7 +19,6 @@ import {
 import PermissionsMatrix from './PermissionsMatrix';
 import {DefaultSection, OWN_PERMISSIONS} from './PermissionsPageConfig';
 import PermissionsSectionHeader from './PermissionsSectionHeader';
-import createDefaultPermissionsLoader from './createDefaultPermissionsLoader';
 import getPermissionsPageConfig from './getPermissionsPageConfig';
 
 import './Permissions.scss';
@@ -56,13 +55,10 @@ export default function Permissions({
 		() =>
 			getPermissionsPageConfig({
 				actions,
+				classExternalReferenceCode,
 				className,
 				classPK,
 				defaultSections,
-				loadDefaultPermissions: createDefaultPermissionsLoader({
-					classExternalReferenceCode,
-					className,
-				}),
 			}),
 		[
 			actions,
@@ -78,29 +74,26 @@ export default function Permissions({
 		sections[0];
 
 	useEffect(() => {
-		const {key} = activeSection;
+		const {key, source} = activeSection;
 
-		if (
-			!activeSection.loadValues ||
-			requestedSectionKeysRef.current.has(key)
-		) {
+		if (!source || requestedSectionKeysRef.current.has(key)) {
 			return;
 		}
 
 		requestedSectionKeysRef.current.add(key);
 
-		setFailedSectionKeys((previousFailedSectionKeys) =>
-			previousFailedSectionKeys.filter(
+		setFailedSectionKeys((previousFailedSectionKeys) => {
+			return previousFailedSectionKeys.filter(
 				(failedSectionKey) => failedSectionKey !== key
-			)
-		);
+			);
+		});
 
-		activeSection
-			.loadValues()
-			.then((loadedValues) =>
+		source
+			.load()
+			.then((sourceValues) =>
 				setValues((previousValues) => ({
 					...previousValues,
-					[key]: loadedValues,
+					[key]: sourceValues[key] || {},
 				}))
 			)
 			.catch((error: Error) => {

@@ -28,7 +28,7 @@ export default function PermissionsMatrix({
 	values,
 }: PermissionsMatrixProps) {
 	if (!values) {
-		return section.loadValues ? <ClayLoadingIndicator /> : null;
+		return section.source ? <ClayLoadingIndicator /> : null;
 	}
 
 	return (
