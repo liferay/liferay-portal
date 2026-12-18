@@ -41,8 +41,6 @@ public interface PortalEntitlement {
 
 	public Date getStartDate();
 
-	public int getState();
-
 	public String getStatus();
 
 }

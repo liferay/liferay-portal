@@ -10,18 +10,12 @@ package com.liferay.portal.kernel.license;
  */
 public class EntitlementConstants {
 
-	public static final int STATE_ABSENT = 1;
+	public static final int STATE_ACTIVE = 1;
 
-	public static final int STATE_EXPIRED = 2;
+	public static final int STATE_DEACTIVATED = 2;
 
-	public static final int STATE_GOOD = 3;
+	public static final int STATE_EXPIRED = 3;
 
-	public static final int STATE_INACTIVE = 4;
-
-	public static final int STATE_INVALID = 5;
-
-	public static final int STATE_OVERLOAD = 6;
-
-	public static final int STATE_PENDING = 7;
+	public static final int STATE_PENDING = 4;
 
 }
