@@ -629,7 +629,7 @@ func TestReconcileOfflineMakesEnvironmentDirectoryGroupWritable(t *testing.T) {
 
 	if mode := fileInfo.Mode(); mode != expectedMode {
 		t.Errorf(
-			"liferay-dev mode = %v, want %v so the workload can write to it",
+			"\"liferay-dev\" mode = %v, want %v so the workload can write to it",
 			mode, expectedMode,
 		)
 	}
