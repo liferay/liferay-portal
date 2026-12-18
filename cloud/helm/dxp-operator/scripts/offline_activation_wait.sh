@@ -10,13 +10,14 @@ function main {
 
 	while true
 	do
-		activated=$(kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
-
-		last_activation_request="${activated%%|*}"
-
-		if [ "${last_activation_request}" = "${WORKFLOW_NAME}" ]
+		if activated=$(kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
 		then
-			break
+			last_activation_request="${activated%%|*}"
+
+			if [ "${last_activation_request}" = "${WORKFLOW_NAME}" ]
+			then
+				break
+			fi
 		fi
 
 		sleep 5
