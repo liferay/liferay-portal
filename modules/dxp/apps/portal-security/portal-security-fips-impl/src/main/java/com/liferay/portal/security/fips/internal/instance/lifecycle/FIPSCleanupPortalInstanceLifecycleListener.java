@@ -24,7 +24,7 @@ import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.service.RememberMeTokenLocalService;
 import com.liferay.portal.kernel.service.TicketLocalService;
-import com.liferay.portal.security.fips.internal.security.pwd.PlaintextPasswordUtil;
+import com.liferay.portal.security.fips.internal.security.pwd.FIPSPasswordUtil;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -53,7 +53,7 @@ public class FIPSCleanupPortalInstanceLifecycleListener
 		throws PortalException {
 
 		long plaintextPasswordsCount =
-			PlaintextPasswordUtil.getPlaintextPasswordsCount(companyId);
+			FIPSPasswordUtil.getPlaintextPasswordsCount(companyId);
 
 		if (plaintextPasswordsCount > 0) {
 			throw new PortalException(
