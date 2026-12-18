@@ -12,17 +12,25 @@ import {
 import {sub} from 'frontend-js-web';
 import React, {useCallback, useEffect, useState} from 'react';
 
+import {
+	CMPTask,
+	getPendingCMPTasks,
+} from '../../common/services/CMPTaskService';
 import {getWorkflowTasksAssignedToMe} from '../../common/services/WorkflowService';
 import {WorkflowTask} from '../../common/types/WorkflowTask';
 import {FDS_EVENT_ACTION_PERFORMED} from '../../common/utils/constants';
+import getCMSSectionURL from '../dashboard/governance/getCMSSectionURL';
 import getSectionHref, {
 	toFDSConfigFilters,
 } from '../dashboard/governance/getSectionHref';
+import CMPTaskRenderer from '../props_transformer/cell_renderers/CMPTaskRenderer';
 import WorkflowTaskRenderer from '../props_transformer/cell_renderers/WorkflowTaskRenderer';
 import {onWorkflowTaskActionClick} from '../tasks/onWorkflowTaskActionClick';
 import {TASK_QUICK_FILTER_UPDATES} from '../tasks/taskQuickFilterUpdates';
 
-const MAX_WORKFLOW_TASKS = 8;
+const MAX_TASKS = 8;
+
+const NO_ACTIONS = {};
 
 const VIEWS = [
 	{
@@ -46,12 +54,57 @@ const VIEWS = [
 
 type AssigneeFilter = {id: string; value: number | string};
 
+type CMPTaskItem = CMPTask & {actions: typeof NO_ACTIONS; cmpTaskURL: string};
+
 type WorkflowTaskItem = WorkflowTask & {embedded: WorkflowTask};
+
+type TaskItem = CMPTaskItem | WorkflowTaskItem;
+
+function isCMPTaskItem(taskItem: TaskItem): taskItem is CMPTaskItem {
+	return 'cmpTaskURL' in taskItem;
+}
+
+async function getCMPTaskItems(
+	cmpAssignTo: string,
+	cmpTaskClassNameId?: string
+): Promise<CMPTaskItem[]> {
+	if (!cmpTaskClassNameId) {
+		return [];
+	}
+
+	const cmpTasks = await getPendingCMPTasks({
+		assignTo: cmpAssignTo,
+		pageSize: MAX_TASKS,
+	});
+
+	const searchParams = new URLSearchParams({
+		redirect: window.location.pathname + window.location.search,
+	});
+
+	return cmpTasks.map((cmpTask) => ({
+		...cmpTask,
+		actions: NO_ACTIONS,
+		cmpTaskURL: `${getCMSSectionURL(
+			`e/task/${cmpTaskClassNameId}/${cmpTask.id}`
+		)}?${searchParams}`,
+	}));
+}
+
+function getTaskTime(taskItem: TaskItem) {
+	return new Date(
+		isCMPTaskItem(taskItem) ? taskItem.dateModified : taskItem.assignedDate
+	).getTime();
+}
 
 function getTasksHref(
 	assigneeFilter: AssigneeFilter,
+	cmpTaskClassNameId: string | undefined,
 	tasksSectionFDSName: string
 ) {
+	const pendingFilters = cmpTaskClassNameId
+		? []
+		: toFDSConfigFilters(TASK_QUICK_FILTER_UPDATES.pending());
+
 	return getSectionHref('tasks', tasksSectionFDSName, {
 		filters: [
 			{
@@ -66,13 +119,22 @@ function getTasksHref(
 					],
 				},
 			},
-			...toFDSConfigFilters(TASK_QUICK_FILTER_UPDATES.pending()),
+			...pendingFilters,
 		],
 	});
 }
 
+function TaskRenderer({itemData}: {itemData: TaskItem}) {
+	return isCMPTaskItem(itemData) ? (
+		<CMPTaskRenderer itemData={itemData} />
+	) : (
+		<WorkflowTaskRenderer itemData={itemData} />
+	);
+}
+
 export default function ViewWorkflowTasks({
 	assigneeFilter,
+	cmpTaskClassNameId,
 	fdsActionDropdownItems,
 	id,
 	objectDefinitions,
@@ -80,43 +142,57 @@ export default function ViewWorkflowTasks({
 	workflowTaskURL,
 }: {
 	assigneeFilter: AssigneeFilter;
+	cmpTaskClassNameId?: string;
 	fdsActionDropdownItems: IItemsActions[];
 	id: string;
 	objectDefinitions: any[];
 	tasksSectionFDSName: string;
 	workflowTaskURL: string;
 }) {
-	const [workflowTasks, setWorkflowTasks] = useState<WorkflowTaskItem[]>([]);
+	const [tasks, setTasks] = useState<TaskItem[]>([]);
 
-	const getWorkflowTasks = useCallback(async () => {
+	const cmpAssignTo = String(assigneeFilter.value);
+
+	const getTasks = useCallback(async () => {
 		try {
-			const {items} = await getWorkflowTasksAssignedToMe({
-				objectDefinitions,
-				page: 1,
-				pageSize: MAX_WORKFLOW_TASKS,
-			});
+			const [cmpTaskItems, {items: workflowTasks}] = await Promise.all([
+				getCMPTaskItems(cmpAssignTo, cmpTaskClassNameId),
+				getWorkflowTasksAssignedToMe({
+					objectDefinitions,
+					page: 1,
+					pageSize: MAX_TASKS,
+				}),
+			]);
 
-			setWorkflowTasks(
-				items.map((item) => {
+			const taskItems: TaskItem[] = [
+				...cmpTaskItems,
+				...workflowTasks.map((item) => {
 					const workflowTask = {...item, workflowTaskURL};
 
 					return {...workflowTask, embedded: workflowTask};
-				})
+				}),
+			];
+
+			taskItems.sort(
+				(taskItem1, taskItem2) =>
+					getTaskTime(taskItem2) - getTaskTime(taskItem1)
 			);
+
+			setTasks(taskItems.slice(0, MAX_TASKS));
 		}
 		catch (error) {
-			setWorkflowTasks([]);
+			setTasks([]);
 		}
-	}, [objectDefinitions, workflowTaskURL]);
+	}, [cmpAssignTo, cmpTaskClassNameId, objectDefinitions, workflowTaskURL]);
 
 	useEffect(() => {
-		getWorkflowTasks();
-	}, [getWorkflowTasks]);
+		getTasks();
+	}, [getTasks]);
 
 	useEffect(() => {
 		const handleActionPerformed = (event?: {id?: string}) => {
 			if (event?.id === id) {
-				getWorkflowTasks();
+				getTasks();
 			}
 		};
 
@@ -125,7 +201,7 @@ export default function ViewWorkflowTasks({
 		return () => {
 			Liferay.detach(FDS_EVENT_ACTION_PERFORMED, handleActionPerformed);
 		};
-	}, [getWorkflowTasks, id]);
+	}, [getTasks, id]);
 
 	return (
 		<div className="container-fluid-max p-2 p-sm-3">
@@ -145,7 +221,11 @@ export default function ViewWorkflowTasks({
 					)}
 					borderless
 					className="font-weight-semi-bold text-3"
-					href={getTasksHref(assigneeFilter, tasksSectionFDSName)}
+					href={getTasksHref(
+						assigneeFilter,
+						cmpTaskClassNameId,
+						tasksSectionFDSName
+					)}
 					small
 				>
 					{Liferay.Language.get('view-all')}
@@ -157,7 +237,7 @@ export default function ViewWorkflowTasks({
 					customRenderers={{
 						tableCell: [
 							{
-								component: WorkflowTaskRenderer,
+								component: TaskRenderer,
 								name: 'workflowTaskTableCellRenderer',
 								type: 'internal',
 							} as IInternalRenderer,
@@ -172,14 +252,14 @@ export default function ViewWorkflowTasks({
 					}}
 					hideManagementBarInEmptyState
 					id={id}
-					items={workflowTasks}
+					items={tasks}
 					itemsActions={fdsActionDropdownItems}
 					onActionDropdownItemClick={(
 						props: Parameters<typeof onWorkflowTaskActionClick>[0]
 					) =>
 						onWorkflowTaskActionClick({
 							...props,
-							loadData: getWorkflowTasks,
+							loadData: getTasks,
 						})
 					}
 					showManagementBar={false}

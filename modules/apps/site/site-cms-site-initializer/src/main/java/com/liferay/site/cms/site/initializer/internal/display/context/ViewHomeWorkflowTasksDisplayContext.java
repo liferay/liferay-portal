@@ -35,7 +35,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author Christian Dorado
@@ -56,11 +55,20 @@ public class ViewHomeWorkflowTasksDisplayContext {
 	}
 
 	public Map<String, Object> getReactData() throws Exception {
-		String tasksSectionFDSName = TasksSectionUtil.getFDSName(
+		long cmpTaskClassNameId = TasksSectionUtil.getCMPTaskClassNameId(
 			_themeDisplay.getCompanyId());
 
 		return HashMapBuilder.<String, Object>put(
-			"assigneeFilter", _getAssigneeFilter(tasksSectionFDSName)
+			"assigneeFilter", _getAssigneeFilter(cmpTaskClassNameId)
+		).put(
+			"cmpTaskClassNameId",
+			() -> {
+				if (cmpTaskClassNameId == 0) {
+					return null;
+				}
+
+				return cmpTaskClassNameId;
+			}
 		).put(
 			"fdsActionDropdownItems",
 			() -> {
@@ -74,7 +82,14 @@ public class ViewHomeWorkflowTasksDisplayContext {
 		).put(
 			"objectDefinitions", _getObjectDefinitionsJSONArray()
 		).put(
-			"tasksSectionFDSName", tasksSectionFDSName
+			"tasksSectionFDSName",
+			() -> {
+				if (cmpTaskClassNameId == 0) {
+					return CMSSiteInitializerFDSNames.TASKS_SECTION;
+				}
+
+				return "com.liferay.content.marketing.platform.web-all-tasks";
+			}
 		).put(
 			"workflowTaskURL",
 			PortletURLBuilder.create(
@@ -87,11 +102,8 @@ public class ViewHomeWorkflowTasksDisplayContext {
 		).build();
 	}
 
-	private Map<String, Object> _getAssigneeFilter(String tasksSectionFDSName) {
-		if (Objects.equals(
-				tasksSectionFDSName,
-				CMSSiteInitializerFDSNames.TASKS_SECTION)) {
-
+	private Map<String, Object> _getAssigneeFilter(long cmpTaskClassNameId) {
+		if (cmpTaskClassNameId == 0) {
 			return HashMapBuilder.<String, Object>put(
 				"id", "assigneeClassPKs"
 			).put(
