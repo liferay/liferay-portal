@@ -29,6 +29,11 @@ public class FDSVisualizationModeCETSystemFDSEntry implements SystemFDSEntry {
 	}
 
 	@Override
+	public int getDefaultItemsPerPage() {
+		return 10;
+	}
+
+	@Override
 	public String getDescription() {
 		return "This is the \"Visualization Mode Client Extension\" sample " +
 			"of a frontend data set.";

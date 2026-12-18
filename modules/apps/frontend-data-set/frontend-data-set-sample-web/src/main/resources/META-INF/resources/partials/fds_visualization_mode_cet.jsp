@@ -16,7 +16,7 @@ FDSSampleDisplayContext fdsSampleDisplayContext = (FDSSampleDisplayContext)reque
 	apiURL="<%= fdsSampleDisplayContext.getAPIURL() %>"
 	emptyState="<%= fdsSampleDisplayContext.getEmptyState() %>"
 	id="<%= FDSSampleFDSNames.FDS_VISUALIZATION_MODE_CET %>"
-	itemsPerPage="<%= 5 %>"
+	itemsPerPage="<%= 10 %>"
 	propsTransformer="{FDSVisualizationModeCETPropsTransformer} from frontend-data-set-sample-web"
 	selectedItemsKey="id"
 	selectionType="multiple"
