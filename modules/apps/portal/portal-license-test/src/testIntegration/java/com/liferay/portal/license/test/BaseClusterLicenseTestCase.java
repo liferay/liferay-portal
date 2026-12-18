@@ -147,13 +147,13 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 				deployLicenseClusterExecutable)
 		throws Throwable {
 
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		assertPortalLicenseNotRegistered();
 
 		deployLicenseClusterExecutable.execute();
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseRegistered();
 
@@ -237,7 +237,7 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 
 		beyondTomcatNode.syncExecute(
 			() -> {
-				assertLicensePropertiesNotExisted(getPortalProductId());
+				assertEntitlementNotExisted(getPortalProductId());
 
 				assertPortalLicenseNotRegistered();
 

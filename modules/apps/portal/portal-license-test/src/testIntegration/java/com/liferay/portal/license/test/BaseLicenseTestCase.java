@@ -370,11 +370,11 @@ public abstract class BaseLicenseTestCase implements Serializable {
 			bundleSymbolicNames.containsAll(SetUtil.fromArray(bundleNames)));
 	}
 
-	public void assertLicensePropertiesExisted(String productId) {
+	public void assertEntitlementExisted(String productId) {
 		Assert.assertTrue(_hasEntitlement(productId));
 	}
 
-	public void assertLicensePropertiesNotExisted(String productId) {
+	public void assertEntitlementNotExisted(String productId) {
 		Assert.assertFalse(_hasEntitlement(productId));
 	}
 

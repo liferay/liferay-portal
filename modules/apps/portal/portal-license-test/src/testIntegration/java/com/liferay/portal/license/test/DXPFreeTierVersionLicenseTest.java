@@ -119,7 +119,7 @@ public class DXPFreeTierVersionLicenseTest extends BaseLicenseTestCase {
 			}
 		}
 
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		assertPortalLicenseNotRegistered();
 
@@ -130,7 +130,7 @@ public class DXPFreeTierVersionLicenseTest extends BaseLicenseTestCase {
 			deployFreeTierPortalLicense(Time.HOUR);
 
 			if (!patch || ignored) {
-				assertLicensePropertiesExisted(getPortalProductId());
+				assertEntitlementExisted(getPortalProductId());
 
 				assertPortalLicenseRegistered();
 			}

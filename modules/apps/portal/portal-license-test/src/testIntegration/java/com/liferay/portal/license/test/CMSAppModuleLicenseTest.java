@@ -31,7 +31,7 @@ public class CMSAppModuleLicenseTest extends BaseAppModuleLicenseTestCase {
 	@Test
 	public void testUnsupportedAppLicense() throws Exception {
 		try (SafeCloseable safeCloseable = resetLicenseDataWithSafeCloseble()) {
-			assertLicensePropertiesNotExisted(getProductId(App.DSR));
+			assertEntitlementNotExisted(getProductId(App.DSR));
 
 			deployAppLicense(App.DSR, Time.HOUR);
 

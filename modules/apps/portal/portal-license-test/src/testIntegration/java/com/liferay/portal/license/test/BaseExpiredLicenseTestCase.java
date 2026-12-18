@@ -53,19 +53,19 @@ public abstract class BaseExpiredLicenseTestCase extends BaseLicenseTestCase {
 
 	@Test
 	public void testEnterpriseLicenseExpired() throws Exception {
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		assertPortalLicenseNotRegistered();
 
 		deployEnterprisePortalLicense(GRACE_PERIOD + VALIDITY_PERIOD);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseRegistered();
 
 		Thread.sleep(VALIDITY_PERIOD);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseExpired();
 	}
@@ -77,17 +77,17 @@ public abstract class BaseExpiredLicenseTestCase extends BaseLicenseTestCase {
 	protected static final long VALIDITY_PERIOD = 15 * Time.SECOND;
 
 	private void _testAppLicenseExpired(App app) throws Exception {
-		assertLicensePropertiesNotExisted(getProductId(app));
+		assertEntitlementNotExisted(getProductId(app));
 
 		deployAppLicense(app, GRACE_PERIOD + VALIDITY_PERIOD);
 
-		assertLicensePropertiesExisted(getProductId(app));
+		assertEntitlementExisted(getProductId(app));
 
 		Assert.assertTrue(EntitlementManagerUtil.isAppEnabled(app));
 
 		Thread.sleep(VALIDITY_PERIOD);
 
-		assertLicensePropertiesExisted(getProductId(app));
+		assertEntitlementExisted(getProductId(app));
 
 		Assert.assertFalse(EntitlementManagerUtil.isAppEnabled(app));
 	}

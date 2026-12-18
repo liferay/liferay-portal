@@ -47,7 +47,7 @@ public abstract class BaseCombinedLicenseTestCase extends BaseLicenseTestCase {
 	@Test
 	public void testDuplicateLicenses() throws Exception {
 		try (SafeCloseable safeCloseable = resetLicenseDataWithSafeCloseble()) {
-			assertLicensePropertiesNotExisted(getPortalProductId());
+			assertEntitlementNotExisted(getPortalProductId());
 
 			assertPortalLicenseNotRegistered();
 
@@ -57,7 +57,7 @@ public abstract class BaseCombinedLicenseTestCase extends BaseLicenseTestCase {
 					{ENTERPRISE_LICENSE_TYPE, String.valueOf(Time.HOUR)}
 				});
 
-			assertLicensePropertiesExisted(getPortalProductId());
+			assertEntitlementExisted(getPortalProductId());
 
 			assertPortalLicenseRegistered();
 		}
@@ -77,7 +77,7 @@ public abstract class BaseCombinedLicenseTestCase extends BaseLicenseTestCase {
 	@Test
 	public void testSingleLicense() throws Exception {
 		try (SafeCloseable safeCloseable = resetLicenseDataWithSafeCloseble()) {
-			assertLicensePropertiesNotExisted(getPortalProductId());
+			assertEntitlementNotExisted(getPortalProductId());
 
 			assertPortalLicenseNotRegistered();
 
@@ -86,7 +86,7 @@ public abstract class BaseCombinedLicenseTestCase extends BaseLicenseTestCase {
 					{ENTERPRISE_LICENSE_TYPE, String.valueOf(Time.HOUR)}
 				});
 
-			assertLicensePropertiesExisted(getPortalProductId());
+			assertEntitlementExisted(getPortalProductId());
 
 			assertPortalLicenseRegistered();
 		}
@@ -132,10 +132,10 @@ public abstract class BaseCombinedLicenseTestCase extends BaseLicenseTestCase {
 	protected void testAppLicensesWithPortalLicense(String portalLicenseType)
 		throws Exception {
 
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		for (App app : getApps()) {
-			assertLicensePropertiesNotExisted(getProductId(app));
+			assertEntitlementNotExisted(getProductId(app));
 		}
 
 		assertPortalLicenseNotRegistered();
@@ -153,10 +153,10 @@ public abstract class BaseCombinedLicenseTestCase extends BaseLicenseTestCase {
 
 		assertPortalLicenseRegistered();
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		for (App app : getApps()) {
-			assertLicensePropertiesExisted(getProductId(app));
+			assertEntitlementExisted(getProductId(app));
 		}
 	}
 

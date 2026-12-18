@@ -41,7 +41,7 @@ public abstract class BaseAppModuleLicenseTestCase extends BaseLicenseTestCase {
 			try (SafeCloseable safeCloseable =
 					resetLicenseDataWithSafeCloseble()) {
 
-				assertLicensePropertiesNotExisted(getProductId(app));
+				assertEntitlementNotExisted(getProductId(app));
 
 				Assert.assertFalse(EntitlementManagerUtil.isAppEnabled(app));
 				Assert.assertNull(
@@ -51,7 +51,7 @@ public abstract class BaseAppModuleLicenseTestCase extends BaseLicenseTestCase {
 
 				deployAppLicense(app, startTime, Time.HOUR);
 
-				assertLicensePropertiesExisted(getProductId(app));
+				assertEntitlementExisted(getProductId(app));
 
 				Assert.assertTrue(EntitlementManagerUtil.isAppEnabled(app));
 

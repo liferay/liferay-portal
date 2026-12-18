@@ -46,7 +46,7 @@ public class DXPCombinedLicenseTest extends BaseCombinedLicenseTestCase {
 					{FREE_TIER_LICENSE_TYPE, String.valueOf(Time.HOUR)}
 				});
 
-			assertLicensePropertiesExisted(getPortalProductId());
+			assertEntitlementExisted(getPortalProductId());
 
 			assertPortalLicenseRegistered();
 

@@ -24,19 +24,19 @@ public class DXPExpiredLicenseTest extends BaseExpiredLicenseTestCase {
 
 	@Test
 	public void testFreeTierLicenseExpired() throws Exception {
-		assertLicensePropertiesNotExisted(getPortalProductId());
+		assertEntitlementNotExisted(getPortalProductId());
 
 		assertPortalLicenseNotRegistered();
 
 		deployFreeTierPortalLicense(GRACE_PERIOD + VALIDITY_PERIOD);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseRegistered();
 
 		Thread.sleep(VALIDITY_PERIOD);
 
-		assertLicensePropertiesExisted(getPortalProductId());
+		assertEntitlementExisted(getPortalProductId());
 
 		assertPortalLicenseExpired();
 	}
