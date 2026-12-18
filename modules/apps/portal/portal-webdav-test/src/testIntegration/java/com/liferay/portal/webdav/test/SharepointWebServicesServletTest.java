@@ -39,14 +39,6 @@ public class SharepointWebServicesServletTest {
 	@Test
 	@TestInfo("LPD-121658")
 	public void testVtiBinWebsAsmx() throws Exception {
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest("POST", "/_vti_bin/webs.asmx");
-
-		mockHttpServletRequest.setLocalAddr("10.0.0.1");
-		mockHttpServletRequest.setServerName("portal.example.com");
-		mockHttpServletRequest.setServerPort(
-			PortalUtil.getPortalServerPort(false));
-
 		ClassLoader classLoader = PortalClassLoaderUtil.getClassLoader();
 
 		Class<?> clazz = classLoader.loadClass(
@@ -55,6 +47,14 @@ public class SharepointWebServicesServletTest {
 		Constructor<?> constructor = clazz.getDeclaredConstructor();
 
 		HttpServlet httpServlet = (HttpServlet)constructor.newInstance();
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest("POST", "/_vti_bin/webs.asmx");
+
+		mockHttpServletRequest.setLocalAddr("10.0.0.1");
+		mockHttpServletRequest.setServerName("portal.example.com");
+		mockHttpServletRequest.setServerPort(
+			PortalUtil.getPortalServerPort(false));
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();

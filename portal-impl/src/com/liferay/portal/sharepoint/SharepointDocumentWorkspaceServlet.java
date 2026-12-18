@@ -150,10 +150,10 @@ public class SharepointDocumentWorkspaceServlet extends HttpServlet {
 
 		Element root = doc.addElement("Results");
 
+		Element subscribeUrlEl = root.addElement("SubscribeUrl");
+
 		String url =
 			PortalUtil.getPortalURL(httpServletRequest) + "/sharepoint";
-
-		Element subscribeUrlEl = root.addElement("SubscribeUrl");
 
 		subscribeUrlEl.setText(url);
 

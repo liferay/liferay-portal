@@ -54,9 +54,6 @@ public class SharepointWebServicesServlet extends HttpServlet {
 
 		StringBundler sb = new StringBundler(12);
 
-		String url =
-			PortalUtil.getPortalURL(httpServletRequest) + "/sharepoint";
-
 		sb.append("<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"");
 		sb.append("http://schemas.xmlsoap.org/soap/envelope/\">");
 		sb.append("<SOAP-ENV:Header/>");
@@ -64,7 +61,12 @@ public class SharepointWebServicesServlet extends HttpServlet {
 		sb.append("<WebUrlFromPageUrlResponse xmlns=\"");
 		sb.append("http://schemas.microsoft.com/sharepoint/soap/\">");
 		sb.append("<WebUrlFromPageUrlResult>");
+
+		String url =
+			PortalUtil.getPortalURL(httpServletRequest) + "/sharepoint";
+
 		sb.append(url);
+
 		sb.append("</WebUrlFromPageUrlResult>");
 		sb.append("</WebUrlFromPageUrlResponse>");
 		sb.append("</SOAP-ENV:Body>");
