@@ -1033,7 +1033,6 @@ public class ObjectRelationshipLocalServiceImpl
 			objectRelationship.getType());
 
 		_validateDeletionType(deletionType, edge, objectRelationship);
-
 		_validateEdge(
 			edge, objectDefinition1, objectDefinition2, objectRelationship,
 			objectRelationship.getType());
