@@ -31,6 +31,8 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileEntryWrapper;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.FileVersionWrapper;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
@@ -44,6 +46,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Activate;
@@ -110,6 +113,10 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 	public InputStream getPreviewAsStream(FileVersion fileVersion)
 		throws Exception {
 
+		if (_isSVG(fileVersion) && !_hasDownloadPermission(fileVersion)) {
+			return new ByteArrayInputStream(new byte[0]);
+		}
+
 		List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias =
 			_getAdaptiveMedias(
 				fileVersion,
@@ -121,6 +128,10 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 
 		if (_isProcessingRequired(adaptiveMedias, fileVersion)) {
 			_processAMImage(fileVersion);
+
+			if (!_hasDownloadPermission(fileVersion)) {
+				return new ByteArrayInputStream(new byte[0]);
+			}
 
 			return fileVersion.getContentStream(false);
 		}
@@ -133,6 +144,10 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 
 	@Override
 	public long getPreviewFileSize(FileVersion fileVersion) throws Exception {
+		if (_isSVG(fileVersion) && !_hasDownloadPermission(fileVersion)) {
+			return 0;
+		}
+
 		List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias =
 			_getAdaptiveMedias(
 				fileVersion,
@@ -144,6 +159,10 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 
 		if (_isProcessingRequired(adaptiveMedias, fileVersion)) {
 			_processAMImage(fileVersion);
+
+			if (!_hasDownloadPermission(fileVersion)) {
+				return 0;
+			}
 
 			return fileVersion.getSize();
 		}
@@ -159,6 +178,10 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 	@Override
 	public InputStream getThumbnailAsStream(FileVersion fileVersion, int index)
 		throws Exception {
+
+		if (_isSVG(fileVersion) && !_hasDownloadPermission(fileVersion)) {
+			return new ByteArrayInputStream(new byte[0]);
+		}
 
 		List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias =
 			_getThumbnailAdaptiveMedia(fileVersion, index);
@@ -180,6 +203,10 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 	@Override
 	public long getThumbnailFileSize(FileVersion fileVersion, int index)
 		throws Exception {
+
+		if (_isSVG(fileVersion) && !_hasDownloadPermission(fileVersion)) {
+			return 0;
+		}
 
 		List<AdaptiveMedia<AMProcessor<FileVersion>>> adaptiveMedias =
 			_getThumbnailAdaptiveMedia(fileVersion, index);
@@ -378,6 +405,15 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 		return value;
 	}
 
+	private boolean _hasDownloadPermission(FileVersion fileVersion)
+		throws Exception {
+
+		FileEntry fileEntry = fileVersion.getFileEntry();
+
+		return fileEntry.containsPermission(
+			PermissionThreadLocal.getPermissionChecker(), ActionKeys.DOWNLOAD);
+	}
+
 	private boolean _isMimeTypeSupported(String mimeType) {
 		return _amImageMimeTypeProvider.isMimeTypeSupported(mimeType);
 	}
@@ -395,6 +431,11 @@ public class AMImageEntryProcessor implements DLProcessor, ImageProcessor {
 
 		return _amImageValidator.isProcessingRequired(
 			adaptiveMedia, fileVersion);
+	}
+
+	private boolean _isSVG(FileVersion fileVersion) {
+		return Objects.equals(
+			fileVersion.getMimeType(), ContentTypes.IMAGE_SVG_XML);
 	}
 
 	private boolean _previewGenerationRequired(FileVersion fileVersion) {
