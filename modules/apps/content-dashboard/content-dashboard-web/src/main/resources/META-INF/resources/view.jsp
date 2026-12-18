@@ -226,7 +226,7 @@ ContentDashboardAdminDisplayContext contentDashboardAdminDisplayContext = (Conte
 										displayType="secondary"
 										large="<%= true %>"
 									>
-										<clay:label-item-expand cssClass="text-truncate"><%= assetCategories.get(0) %></clay:label-item-expand>
+										<clay:label-item-expand cssClass="text-truncate"><%= HtmlUtil.escape(assetCategories.get(0)) %></clay:label-item-expand>
 									</clay:label>
 								</c:if>
 
