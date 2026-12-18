@@ -8,17 +8,23 @@ package com.liferay.document.library.webserver.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.test.util.BaseWebServerTestCase;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.HttpMethods;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
@@ -48,22 +54,21 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 		new LiferayIntegrationTestRule();
 
 	@Test
+	@TestInfo("LPD-121289")
 	public void testDownload() throws Exception {
 		String urlTitle = RandomTestUtil.randomString();
 
-		_addFileEntry(RandomTestUtil.randomString(), urlTitle);
+		FileEntry fileEntry = _addFileEntry(
+			RandomTestUtil.randomString(), urlTitle);
 
-		MockHttpServletResponse mockHttpServletResponse = service(
-			HttpMethods.GET, _getFileEntryFriendlyURL(urlTitle),
-			Collections.emptyMap(),
-			HashMapBuilder.put(
-				"download", Boolean.TRUE.toString()
-			).build(),
-			TestPropsValues.getUser(), null);
+		_assertCacheControl("must-revalidate, max-age=600", urlTitle);
 
-		Assert.assertEquals(
-			"must-revalidate, max-age=600",
-			mockHttpServletResponse.getHeader(HttpHeaders.CACHE_CONTROL));
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, DLFileEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fileEntry.getFileEntryId()), ActionKeys.DOWNLOAD);
+
+		_assertCacheControl(HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE, urlTitle);
 	}
 
 	@Test
@@ -80,17 +85,8 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
 					ctCollection.getCtCollectionId())) {
 
-			MockHttpServletResponse mockHttpServletResponse = service(
-				HttpMethods.GET, _getFileEntryFriendlyURL(urlTitle),
-				Collections.emptyMap(),
-				HashMapBuilder.put(
-					"download", Boolean.TRUE.toString()
-				).build(),
-				TestPropsValues.getUser(), null);
-
-			Assert.assertEquals(
-				HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE,
-				mockHttpServletResponse.getHeader(HttpHeaders.CACHE_CONTROL));
+			_assertCacheControl(
+				HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE, urlTitle);
 		}
 	}
 
@@ -105,6 +101,23 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			(byte[])null, null, null, null,
 			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+	}
+
+	private void _assertCacheControl(
+			String expectedCacheControl, String urlTitle)
+		throws Exception {
+
+		MockHttpServletResponse mockHttpServletResponse = service(
+			HttpMethods.GET, _getFileEntryFriendlyURL(urlTitle),
+			Collections.emptyMap(),
+			HashMapBuilder.put(
+				"download", Boolean.TRUE.toString()
+			).build(),
+			TestPropsValues.getUser(), null);
+
+		Assert.assertEquals(
+			expectedCacheControl,
+			mockHttpServletResponse.getHeader(HttpHeaders.CACHE_CONTROL));
 	}
 
 	private String _getFileEntryFriendlyURL(String urlTitle) {
