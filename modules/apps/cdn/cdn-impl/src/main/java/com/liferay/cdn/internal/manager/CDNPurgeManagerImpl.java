@@ -23,6 +23,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.concurrent.DCLSingleton;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.string.StringBundler;
@@ -108,19 +109,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext)
-		throws ConfigurationException {
-
-		CDNPurgeManagerConfiguration cdnPurgeManagerConfiguration =
-			_configurationProvider.getSystemConfiguration(
-				CDNPurgeManagerConfiguration.class);
-
-		_scheduledExecutorService = new ScheduledThreadPoolExecutor(
-			Math.max(1, cdnPurgeManagerConfiguration.purgeThreadPoolSize()),
-			new NamedThreadFactory(
-				CDNPurgeManagerImpl.class.getName(), Thread.NORM_PRIORITY,
-				CDNPurgeManagerImpl.class.getClassLoader()));
-
+	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap =
 			(ServiceTrackerMap<String, List<CDNCacheTagsContributor>>)
 				(ServiceTrackerMap)ServiceTrackerMapFactory.openMultiValueMap(
@@ -141,7 +130,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	@Deactivate
 	protected void deactivate() {
-		_scheduledExecutorService.shutdownNow();
+		_scheduledExecutorServiceDCLSingleton.destroy(
+			ScheduledExecutorService::shutdownNow);
 
 		_serviceTrackerMap.close();
 	}
@@ -207,6 +197,28 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			cdnCacheTagBuilderImpl.add(
 				Group.class.getName(), depotEntryGroupRel.getToGroupId());
 		}
+	}
+
+	private ScheduledExecutorService _createScheduledExecutorService() {
+		int purgeThreadPoolSize = 1;
+
+		try {
+			CDNPurgeManagerConfiguration cdnPurgeManagerConfiguration =
+				_configurationProvider.getSystemConfiguration(
+					CDNPurgeManagerConfiguration.class);
+
+			purgeThreadPoolSize = Math.max(
+				1, cdnPurgeManagerConfiguration.purgeThreadPoolSize());
+		}
+		catch (ConfigurationException configurationException) {
+			_log.error(configurationException);
+		}
+
+		return new ScheduledThreadPoolExecutor(
+			purgeThreadPoolSize,
+			new NamedThreadFactory(
+				CDNPurgeManagerImpl.class.getName(), Thread.NORM_PRIORITY,
+				CDNPurgeManagerImpl.class.getClassLoader()));
 	}
 
 	private void _flush(
@@ -509,11 +521,11 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	private void _schedule(
 		long delay, UnsafeRunnable<Exception> unsafeRunnable) {
 
-		if (_scheduledExecutorService.isShutdown()) {
-			return;
-		}
+		ScheduledExecutorService scheduledExecutorService =
+			_scheduledExecutorServiceDCLSingleton.getSingleton(
+				this::_createScheduledExecutorService);
 
-		_scheduledExecutorService.schedule(
+		scheduledExecutorService.schedule(
 			() -> {
 				try {
 					unsafeRunnable.run();
@@ -696,7 +708,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private final Map<Long, Map<Long, Set<String>>> _hardPurgeCacheTagsMaps =
 		new HashMap<>();
-	private ScheduledExecutorService _scheduledExecutorService;
+	private final DCLSingleton<ScheduledExecutorService>
+		_scheduledExecutorServiceDCLSingleton = new DCLSingleton<>();
 	private ServiceTrackerMap<String, List<CDNCacheTagsContributor>>
 		_serviceTrackerMap;
 
