@@ -22,6 +22,8 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.search.Sort;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -62,9 +64,12 @@ public class ObjectEntryHelper {
 				getObjectDefinitionByExternalReferenceCode(
 					objectDefinitionExternalReferenceCode, companyId);
 
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
 		return _objectEntryManager.addObjectEntry(
-			_getDefaultDTOConverterContext(objectDefinition), objectDefinition,
-			objectEntry, scopeKey);
+			_getDefaultDTOConverterContext(permissionChecker.getUserId()),
+			objectDefinition, objectEntry, scopeKey);
 	}
 
 	public List<ObjectEntry> getObjectEntries(
@@ -114,7 +119,8 @@ public class ObjectEntryHelper {
 
 				return defaultObjectEntryManager.getObjectEntries(
 					companyId, objectDefinition, scopeKey, null,
-					_getDefaultDTOConverterContext(objectDefinition),
+					_getDefaultDTOConverterContext(
+						objectDefinition.getUserId()),
 					filterExpression, pagination, null, sorts);
 			});
 	}
@@ -162,7 +168,8 @@ public class ObjectEntryHelper {
 					(DefaultObjectEntryManager)_objectEntryManager;
 
 				return defaultObjectEntryManager.getObjectEntry(
-					_getDefaultDTOConverterContext(objectDefinition),
+					_getDefaultDTOConverterContext(
+						objectDefinition.getUserId()),
 					objectDefinition, objectEntryId);
 			});
 	}
@@ -185,7 +192,8 @@ public class ObjectEntryHelper {
 		return _withNestedFields(
 			nestedFields,
 			() -> _objectEntryManager.getObjectEntry(
-				companyId, _getDefaultDTOConverterContext(objectDefinition),
+				companyId,
+				_getDefaultDTOConverterContext(objectDefinition.getUserId()),
 				objetEntryExternalReferenceCode, objectDefinition, scopeKey));
 	}
 
@@ -238,13 +246,12 @@ public class ObjectEntryHelper {
 			this::_getUniqueFieldName);
 	}
 
-	private DTOConverterContext _getDefaultDTOConverterContext(
-			ObjectDefinition objectDefinition)
+	private DTOConverterContext _getDefaultDTOConverterContext(long userId)
 		throws Exception {
 
 		return new DefaultDTOConverterContext(
 			false, null, null, null, null, LocaleUtil.getSiteDefault(), null,
-			_userLocalService.getUser(objectDefinition.getUserId()));
+			_userLocalService.getUser(userId));
 	}
 
 	private ObjectDefinition _getRelatedObjectDefinition(
