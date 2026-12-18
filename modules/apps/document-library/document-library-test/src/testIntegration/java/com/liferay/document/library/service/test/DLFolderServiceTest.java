@@ -6,9 +6,11 @@
 package com.liferay.document.library.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.exception.InvalidFileEntryTypeException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
+import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
@@ -23,6 +25,7 @@ import com.liferay.document.library.kernel.util.comparator.RepositoryModelTitleC
 import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -42,6 +45,7 @@ import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -57,6 +61,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.view.count.ViewCountManager;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -584,7 +589,7 @@ public class DLFolderServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-110146")
+	@TestInfo({"LPD-110146", "LPD-120739"})
 	public void testUpdateFolder() throws Exception {
 		DLFolder dlFolder = _addDLFolder(ActionKeys.UPDATE, ActionKeys.VIEW);
 
@@ -645,6 +650,8 @@ public class DLFolderServiceTest {
 
 		_assertDLFolder(
 			0, dlFolder, name, DLFolderConstants.RESTRICTION_TYPE_INHERIT);
+
+		_testUpdateFolderWithFileEntryTypeFromAnotherGroup();
 	}
 
 	@Test
@@ -874,6 +881,77 @@ public class DLFolderServiceTest {
 					new long[] {_group.getGroupId()}, dlFolder.getFolderId(),
 					false),
 				DLFileEntryType.FILE_ENTRY_TYPE_ID_ACCESSOR));
+	}
+
+	private void _testUpdateFolderWithFileEntryTypeFromAnotherGroup()
+		throws Exception {
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_alternativeGroup.getGroupId(),
+			DLFileEntryMetadata.class.getName());
+
+		DLFileEntryType dlFileEntryType =
+			_dlFileEntryTypeService.addFileEntryType(
+				null, _alternativeGroup.getGroupId(),
+				ddmStructure.getStructureId(), null,
+				RandomTestUtil.randomLocaleStringMap(),
+				RandomTestUtil.randomLocaleStringMap(),
+				ServiceContextTestUtil.getServiceContext(
+					_alternativeGroup.getGroupId()));
+
+		DLFolder dlFolder = _addDLFolder();
+
+		String message = StringBundler.concat(
+			"Invalid file entry type ", dlFileEntryType.getFileEntryTypeId(),
+			" for folder ", dlFolder.getFolderId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		AssertUtils.assertFailure(
+			InvalidFileEntryTypeException.class, message,
+			() -> _dlFolderService.updateFolder(
+				dlFolder.getFolderId(), dlFolder.getName(),
+				dlFolder.getDescription(), dlFolder.getDefaultFileEntryTypeId(),
+				Collections.singletonList(dlFileEntryType.getFileEntryTypeId()),
+				DLFolderConstants.
+					RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW,
+				serviceContext));
+
+		_dlFileEntryTypeLocalService.updateFolderFileEntryTypes(
+			dlFolder,
+			Collections.singletonList(dlFileEntryType.getFileEntryTypeId()),
+			dlFolder.getDefaultFileEntryTypeId(), serviceContext);
+
+		AssertUtils.assertFailure(
+			InvalidFileEntryTypeException.class, message,
+			() -> _dlFolderService.updateFolder(
+				dlFolder.getFolderId(), dlFolder.getName(),
+				dlFolder.getDescription(), dlFileEntryType.getFileEntryTypeId(),
+				Collections.singletonList(dlFileEntryType.getFileEntryTypeId()),
+				DLFolderConstants.
+					RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW,
+				serviceContext));
+
+		List<Long> fileEntryTypeIds = Arrays.asList(
+			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT,
+			_dlFileEntryType.getFileEntryTypeId(),
+			dlFileEntryType.getFileEntryTypeId());
+
+		_dlFolderService.updateFolder(
+			dlFolder.getFolderId(), dlFolder.getName(),
+			dlFolder.getDescription(), dlFolder.getDefaultFileEntryTypeId(),
+			fileEntryTypeIds,
+			DLFolderConstants.RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW,
+			serviceContext);
+
+		Assert.assertEquals(
+			SetUtil.fromList(fileEntryTypeIds),
+			SetUtil.fromList(
+				ListUtil.toList(
+					_dlFileEntryTypeLocalService.getDLFolderDLFileEntryTypes(
+						dlFolder.getFolderId()),
+					DLFileEntryType.FILE_ENTRY_TYPE_ID_ACCESSOR)));
 	}
 
 	@DeleteAfterTestRun
