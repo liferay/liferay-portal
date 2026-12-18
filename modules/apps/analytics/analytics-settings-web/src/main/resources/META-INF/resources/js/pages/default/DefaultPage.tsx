@@ -13,6 +13,7 @@ import ConnectPage from './ConnectPage';
 import PeoplePage from './PeoplePage';
 import PropertiesPage from './PropertiesPage';
 import RecommendationsPage from './RecommendationsPage';
+import SDKVersionPage from './SDKVersionPage';
 
 export interface IGenericPageProps {
 	title: string;
@@ -23,6 +24,7 @@ enum EPages {
 	People = 'PEOPLE',
 	Properties = 'PROPERTIES',
 	Recommendations = 'RECOMMENDATIONS',
+	SDKVersion = 'SDK_VERSION',
 	WorkspaceConnection = 'WORKSPACE_CONNECTION',
 }
 
@@ -46,6 +48,11 @@ const PAGES: IPages<IGenericPageProps, EPages>[] = [
 		Component: AttributesPage,
 		key: EPages.Attributes,
 		title: Liferay.Language.get('attributes'),
+	},
+	{
+		Component: SDKVersionPage,
+		key: EPages.SDKVersion,
+		title: Liferay.Language.get('analytics-sdk-version'),
 	},
 ];
 

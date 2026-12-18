@@ -135,6 +135,12 @@ export function updateAttributesConfiguration({
 	});
 }
 
+export function fetchSDKConfiguration() {
+	return request('/sdk-configuration', {
+		method: 'GET',
+	});
+}
+
 export function fetchSelectedFields() {
 	return request('/fields', {method: 'GET'});
 }
@@ -177,6 +183,13 @@ export function updatePeopleFields(fields: TField[]) {
 	return request('/fields/people', {
 		body: JSON.stringify(fields),
 		method: 'PATCH',
+	});
+}
+
+export function updateSDKConfiguration(sdkVersion: string) {
+	return request('/sdk-configuration', {
+		body: JSON.stringify({SDKVersion: sdkVersion}),
+		method: 'PUT',
 	});
 }
 
