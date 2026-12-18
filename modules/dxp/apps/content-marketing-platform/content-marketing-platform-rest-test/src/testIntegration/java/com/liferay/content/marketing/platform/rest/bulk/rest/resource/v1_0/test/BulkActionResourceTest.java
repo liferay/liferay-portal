@@ -10,6 +10,8 @@ import com.liferay.bulk.rest.client.dto.v1_0.AddObjectToProjectBulkSelectionActi
 import com.liferay.bulk.rest.client.dto.v1_0.BulkAction;
 import com.liferay.bulk.rest.client.dto.v1_0.BulkActionItem;
 import com.liferay.bulk.rest.client.dto.v1_0.BulkActionTask;
+import com.liferay.bulk.rest.client.dto.v1_0.DeleteObjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.SelectionScope;
 import com.liferay.bulk.rest.client.resource.v1_0.BulkActionResource;
 import com.liferay.bulk.selection.constants.BulkSelectionActionStatusConstants;
 import com.liferay.content.marketing.platform.test.util.CMPTestUtil;
@@ -42,7 +44,9 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -112,6 +116,7 @@ public class BulkActionResourceTest {
 	@Test
 	public void testPostBulkAction() throws Exception {
 		_testPostBulkActionWithTypeAddObjectToProject();
+		_testPostBulkActionWithTypeDelete();
 	}
 
 	private DepotEntry _addDepotEntry() throws Exception {
@@ -313,6 +318,63 @@ public class BulkActionResourceTest {
 			cmsBasicWebContentObjectEntries);
 	}
 
+	private void _testPostBulkActionWithTypeDelete() throws Exception {
+		ObjectEntry cmpProjectObjectEntry =
+			CMPTestUtil.addCMPProjectObjectEntry();
+
+		_projectDepotEntry3 = _depotEntryLocalService.fetchGroupDepotEntry(
+			cmpProjectObjectEntry.getGroupId());
+
+		Group group = _projectDepotEntry3.getGroup();
+
+		UnicodeProperties typeSettingsUnicodeProperties =
+			group.getTypeSettingsProperties();
+
+		typeSettingsUnicodeProperties.setProperty(
+			"trashEnabled", Boolean.FALSE.toString());
+
+		GroupLocalServiceUtil.updateGroup(
+			group.getGroupId(), typeSettingsUnicodeProperties.toString());
+
+		ObjectEntry cmpTaskObjectEntry1 = CMPTestUtil.addCMPTaskObjectEntry(
+			cmpProjectObjectEntry);
+
+		ObjectEntry cmpTaskObjectEntry2 = CMPTestUtil.addCMPTaskObjectEntry(
+			cmpProjectObjectEntry,
+			HashMapBuilder.<String, Serializable>put(
+				"r_cmpTaskToCMPTasks_c_cmpTaskId",
+				cmpTaskObjectEntry1.getObjectEntryId()
+			).build(),
+			WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		DeleteObjectBulkSelectionAction bulkAction =
+			new DeleteObjectBulkSelectionAction();
+
+		bulkAction.setBulkActionItems(
+			_toBulkActionItems(
+				_objectDefinitionLocalService.
+					getObjectDefinitionByExternalReferenceCode(
+						"L_CMP_TASK", _testCompany.getCompanyId()),
+				cmpTaskObjectEntry1, cmpTaskObjectEntry2));
+
+		SelectionScope selectionScope = new SelectionScope();
+
+		selectionScope.setSelectAll(false);
+
+		bulkAction.setSelectionScope(selectionScope);
+
+		bulkAction.setType(BulkAction.Type.DELETE_OBJECT_BULK_SELECTION_ACTION);
+
+		_postBulkAction(bulkAction);
+
+		Assert.assertNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				cmpTaskObjectEntry1.getObjectEntryId()));
+		Assert.assertNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				cmpTaskObjectEntry2.getObjectEntryId()));
+	}
+
 	private BulkActionItem[] _toBulkActionItems(
 			ObjectDefinition objectDefinition, ObjectEntry... objectEntries)
 		throws Exception {
@@ -375,6 +437,9 @@ public class BulkActionResourceTest {
 
 	@DeleteAfterTestRun
 	private DepotEntry _projectDepotEntry2;
+
+	@DeleteAfterTestRun
+	private DepotEntry _projectDepotEntry3;
 
 	private Company _testCompany;
 
