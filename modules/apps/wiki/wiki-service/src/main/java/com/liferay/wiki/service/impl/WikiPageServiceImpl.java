@@ -482,6 +482,8 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Override
 	public List<WikiPage> getOrphans(WikiNode node) throws PortalException {
+		node = _wikiNodePersistence.findByPrimaryKey(node.getNodeId());
+
 		_wikiNodeModelResourcePermission.check(
 			getPermissionChecker(), node, ActionKeys.VIEW);
 
