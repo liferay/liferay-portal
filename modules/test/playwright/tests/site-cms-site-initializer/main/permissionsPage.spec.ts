@@ -80,25 +80,29 @@ test(
 		const saveButton = page.getByRole('button', {name: 'Save'});
 		const sidebar = page.locator('.cms-sidebar-nav');
 
-		let folder;
-
-		await test.step('Add a contents folder to a space', async () => {
+		const folder = await test.step<{
+			externalReferenceCode: string;
+			id: number;
+		}>('Add a contents folder to a space', async () => {
 			const space = await apiHelpers.headlessAssetLibrary.createSpace();
 
-			folder = await apiHelpers.objectFolder.createObjectEntryFolder({
-				parentObjectEntryFolderExternalReferenceCode: 'L_CONTENTS',
-				scopeKey: space.name,
-				title: getRandomString(),
-			});
+			const objectEntryFolder =
+				await apiHelpers.objectFolder.createObjectEntryFolder({
+					parentObjectEntryFolderExternalReferenceCode: 'L_CONTENTS',
+					scopeKey: space.name,
+					title: getRandomString(),
+				});
 
 			await page.goto(
-				`/web/cms/permissions?className=com.liferay.object.model.ObjectEntryFolder&classPK=${folder.id}`
+				`/web/cms/permissions?className=com.liferay.object.model.ObjectEntryFolder&classPK=${objectEntryFolder.id}`
 			);
 
 			await expect(
 				page.getByRole('heading', {name: 'This Folder'})
 			).toBeVisible();
 			await expect(saveButton).toBeDisabled();
+
+			return objectEntryFolder;
 		});
 
 		await test.step('Change a role in the folder and in the Contents section', async () => {
