@@ -48,6 +48,16 @@ public class DLFileEntryFinderUtil {
 			groupId, folderIds, queryDefinition);
 	}
 
+	public static int filterCountByG_F_F(
+		long groupId, java.util.List<Long> folderIds, long fileEntryTypeId,
+		com.liferay.portal.kernel.dao.orm.QueryDefinition
+			<com.liferay.document.library.kernel.model.DLFileEntry>
+				queryDefinition) {
+
+		return getFinder().filterCountByG_F_F(
+			groupId, folderIds, fileEntryTypeId, queryDefinition);
+	}
+
 	public static int filterCountByG_U_F_M(
 		long groupId, long userId, java.util.List<Long> folderIds,
 		String[] mimeTypes,
@@ -79,6 +89,19 @@ public class DLFileEntryFinderUtil {
 					queryDefinition) {
 
 		return getFinder().filterFindByG_F(groupId, folderIds, queryDefinition);
+	}
+
+	public static java.util.List
+		<com.liferay.document.library.kernel.model.DLFileEntry>
+			filterFindByG_F_F(
+				long groupId, java.util.List<Long> folderIds,
+				long fileEntryTypeId,
+				com.liferay.portal.kernel.dao.orm.QueryDefinition
+					<com.liferay.document.library.kernel.model.DLFileEntry>
+						queryDefinition) {
+
+		return getFinder().filterFindByG_F_F(
+			groupId, folderIds, fileEntryTypeId, queryDefinition);
 	}
 
 	public static java.util.List
@@ -231,4 +254,4 @@ public class DLFileEntryFinderUtil {
 	private static DLFileEntryFinder _finder;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1009675071
+// LIFERAY-SERVICE-BUILDER-HASH:587055449

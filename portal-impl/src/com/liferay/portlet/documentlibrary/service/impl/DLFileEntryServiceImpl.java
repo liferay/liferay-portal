@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portlet.documentlibrary.model.impl.DLFileEntryImpl;
 import com.liferay.portlet.documentlibrary.service.base.DLFileEntryServiceBaseImpl;
@@ -440,8 +441,16 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 				<Folder>getModelResourcePermission(Folder.class.getName()),
 			getPermissionChecker(), groupId, folderId, ActionKeys.VIEW);
 
-		return dlFileEntryPersistence.filterFindByG_F_F(
-			groupId, folderId, fileEntryTypeId, start, end, orderByComparator);
+		if (orderByComparator == null) {
+			orderByComparator = OrderByComparatorFactoryUtil.create(
+				"DLFileEntry", "name", true);
+		}
+
+		return dlFileEntryFinder.filterFindByG_F_F(
+			groupId, ListUtil.fromArray(folderId), fileEntryTypeId,
+			new QueryDefinition<>(
+				WorkflowConstants.STATUS_APPROVED, start, end,
+				orderByComparator));
 	}
 
 	@Override
@@ -473,21 +482,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 			OrderByComparator<DLFileEntry> orderByComparator)
 		throws PortalException {
 
-		ModelResourcePermissionUtil.check(
-			ModelResourcePermissionRegistryUtil.
-				<Folder>getModelResourcePermission(Folder.class.getName()),
-			getPermissionChecker(), groupId, folderId, ActionKeys.VIEW);
-
-		List<Long> folderIds = new ArrayList<>();
-
-		folderIds.add(folderId);
-
-		QueryDefinition<DLFileEntry> queryDefinition = new QueryDefinition<>(
-			WorkflowConstants.STATUS_IN_TRASH, true, start, end,
-			orderByComparator);
-
-		return dlFileEntryFinder.filterFindByG_U_F_M(
-			groupId, 0, folderIds, mimeTypes, queryDefinition);
+		return getFileEntries(
+			groupId, folderId, mimeTypes, WorkflowConstants.STATUS_APPROVED,
+			start, end, orderByComparator);
 	}
 
 	@Override
@@ -540,8 +537,9 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 	public int getFileEntriesCount(
 		long groupId, long folderId, long fileEntryTypeId) {
 
-		return dlFileEntryPersistence.filterCountByG_F_F(
-			groupId, folderId, fileEntryTypeId);
+		return dlFileEntryFinder.filterCountByG_F_F(
+			groupId, ListUtil.fromArray(folderId), fileEntryTypeId,
+			new QueryDefinition<>(WorkflowConstants.STATUS_APPROVED));
 	}
 
 	@Override
@@ -549,7 +547,7 @@ public class DLFileEntryServiceImpl extends DLFileEntryServiceBaseImpl {
 		long groupId, long folderId, String[] mimeTypes) {
 
 		return getFileEntriesCount(
-			groupId, folderId, mimeTypes, WorkflowConstants.STATUS_ANY);
+			groupId, folderId, mimeTypes, WorkflowConstants.STATUS_APPROVED);
 	}
 
 	@Override

@@ -8,6 +8,7 @@ package com.liferay.portlet.documentlibrary.service.persistence.impl;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryTable;
+import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFileVersionTable;
 import com.liferay.document.library.kernel.service.persistence.DLFileEntryFinder;
 import com.liferay.petra.sql.dsl.Column;
@@ -135,6 +136,18 @@ public class DLFileEntryFinderImpl
 	}
 
 	@Override
+	public int filterCountByG_F_F(
+		long groupId, List<Long> folderIds, long fileEntryTypeId,
+		QueryDefinition<DLFileEntry> queryDefinition) {
+
+		List<Long> repositoryIds = Collections.emptyList();
+
+		return doCountByG_U_R_F_M(
+			groupId, 0, repositoryIds, folderIds, fileEntryTypeId, null,
+			queryDefinition, true);
+	}
+
+	@Override
 	public int filterCountByG_U_F_M(
 		long groupId, long userId, List<Long> folderIds, String[] mimeTypes,
 		QueryDefinition<DLFileEntry> queryDefinition) {
@@ -166,6 +179,18 @@ public class DLFileEntryFinderImpl
 
 		return doFindByG_U_R_F_M(
 			groupId, 0, repositoryIds, folderIds, null, queryDefinition, true);
+	}
+
+	@Override
+	public List<DLFileEntry> filterFindByG_F_F(
+		long groupId, List<Long> folderIds, long fileEntryTypeId,
+		QueryDefinition<DLFileEntry> queryDefinition) {
+
+		List<Long> repositoryIds = Collections.emptyList();
+
+		return doFindByG_U_R_F_M(
+			groupId, 0, repositoryIds, folderIds, fileEntryTypeId, null,
+			queryDefinition, true);
 	}
 
 	@Override
@@ -451,7 +476,7 @@ public class DLFileEntryFinderImpl
 
 	protected int doCountByG_U_R_F_M(
 		long groupId, long userId, List<Long> repositoryIds,
-		List<Long> folderIds, String[] mimeTypes,
+		List<Long> folderIds, long fileEntryTypeId, String[] mimeTypes,
 		QueryDefinition<DLFileEntry> queryDefinition, boolean inlineSQLHelper) {
 
 		FromStep fromStep = DSLQueryFactoryUtil.select(
@@ -462,8 +487,8 @@ public class DLFileEntryFinderImpl
 			));
 
 		JoinStep joinStep = _getJoinStep(
-			fromStep, folderIds, groupId, inlineSQLHelper, mimeTypes,
-			queryDefinition, repositoryIds, userId);
+			fromStep, fileEntryTypeId, folderIds, groupId, inlineSQLHelper,
+			mimeTypes, queryDefinition, repositoryIds, userId);
 
 		Session session = null;
 
@@ -494,9 +519,20 @@ public class DLFileEntryFinderImpl
 		}
 	}
 
-	protected List<DLFileEntry> doFindByG_U_R_F_M(
+	protected int doCountByG_U_R_F_M(
 		long groupId, long userId, List<Long> repositoryIds,
 		List<Long> folderIds, String[] mimeTypes,
+		QueryDefinition<DLFileEntry> queryDefinition, boolean inlineSQLHelper) {
+
+		return doCountByG_U_R_F_M(
+			groupId, userId, repositoryIds, folderIds,
+			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_ALL, mimeTypes,
+			queryDefinition, inlineSQLHelper);
+	}
+
+	protected List<DLFileEntry> doFindByG_U_R_F_M(
+		long groupId, long userId, List<Long> repositoryIds,
+		List<Long> folderIds, long fileEntryTypeId, String[] mimeTypes,
 		QueryDefinition<DLFileEntry> queryDefinition, boolean inlineSQLHelper) {
 
 		FromStep fromStep = DSLQueryFactoryUtil.select(
@@ -526,8 +562,8 @@ public class DLFileEntryFinderImpl
 		}
 
 		JoinStep joinStep = _getJoinStep(
-			fromStep, folderIds, groupId, inlineSQLHelper, mimeTypes,
-			queryDefinition, repositoryIds, userId);
+			fromStep, fileEntryTypeId, folderIds, groupId, inlineSQLHelper,
+			mimeTypes, queryDefinition, repositoryIds, userId);
 
 		DSLQuery dslQuery = null;
 
@@ -590,6 +626,17 @@ public class DLFileEntryFinderImpl
 		finally {
 			closeSession(session);
 		}
+	}
+
+	protected List<DLFileEntry> doFindByG_U_R_F_M(
+		long groupId, long userId, List<Long> repositoryIds,
+		List<Long> folderIds, String[] mimeTypes,
+		QueryDefinition<DLFileEntry> queryDefinition, boolean inlineSQLHelper) {
+
+		return doFindByG_U_R_F_M(
+			groupId, userId, repositoryIds, folderIds,
+			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_ALL, mimeTypes,
+			queryDefinition, inlineSQLHelper);
 	}
 
 	protected String getDDMStructureIds(long[] ddmStructureIds) {
@@ -754,8 +801,8 @@ public class DLFileEntryFinderImpl
 	}
 
 	private JoinStep _getJoinStep(
-		FromStep fromStep, List<Long> folderIds, long groupId,
-		boolean inlineSQLHelper, String[] mimeTypes,
+		FromStep fromStep, long fileEntryTypeId, List<Long> folderIds,
+		long groupId, boolean inlineSQLHelper, String[] mimeTypes,
 		QueryDefinition<DLFileEntry> queryDefinition, List<Long> repositoryIds,
 		long userId) {
 
@@ -825,6 +872,13 @@ public class DLFileEntryFinderImpl
 
 			wherePredicate = wherePredicate.and(
 				Predicate.withParentheses(foldersPredicate));
+		}
+
+		if (fileEntryTypeId !=
+				DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_ALL) {
+
+			wherePredicate = wherePredicate.and(
+				DLFileEntryTable.INSTANCE.fileEntryTypeId.eq(fileEntryTypeId));
 		}
 
 		if (ArrayUtil.isNotEmpty(mimeTypes)) {
