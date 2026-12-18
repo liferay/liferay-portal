@@ -22,6 +22,7 @@ export interface AgentComponent {
 	displayStyle?: 'checkbox';
 	options: AgentComponentOption[];
 	placeholder?: string;
+	secondaryButton?: AgentComponentOption;
 	submitLabel?: string;
 	title: string;
 	type: 'multiselect' | 'quick-replies' | 'select';
