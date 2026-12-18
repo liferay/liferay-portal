@@ -127,6 +127,10 @@ public class IndividualSegmentUtil {
 		while (curMin < maxValue) {
 			double curMax = Math.min(curMin + binSize, maxValue);
 
+			if (curMax <= curMin) {
+				throw new FaroException("Invalid bin size: " + binSize);
+			}
+
 			binRanges.add(new Double[] {curMin, curMax});
 
 			curMin = curMax;
