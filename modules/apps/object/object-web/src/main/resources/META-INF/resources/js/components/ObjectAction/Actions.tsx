@@ -111,11 +111,11 @@ export default function Actions({
 			<div className="align-items-center c-gap-2 d-flex">
 				{labelRenderer}
 
-				<span title={Liferay.Language.get('ai-hub-agent')}>
+				<span title={Liferay.Language.get('runs-an-ai-hub-agent')}>
 					<ClayIcon className="text-primary" symbol="stars" />
 
 					<span className="sr-only">
-						{Liferay.Language.get('ai-hub-agent')}
+						{Liferay.Language.get('runs-an-ai-hub-agent')}
 					</span>
 				</span>
 			</div>

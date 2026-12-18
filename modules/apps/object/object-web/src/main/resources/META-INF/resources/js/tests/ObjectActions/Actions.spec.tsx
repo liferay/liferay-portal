@@ -70,7 +70,7 @@ describe('The Actions component should', () => {
 		});
 
 		expect(
-			within(aiHubAgentRow).getByText('ai-hub-agent')
+			within(aiHubAgentRow).getByText('runs-an-ai-hub-agent')
 		).toBeInTheDocument();
 
 		const notificationRow = screen.getByRole('row', {
@@ -78,7 +78,7 @@ describe('The Actions component should', () => {
 		});
 
 		expect(
-			within(notificationRow).queryByText('ai-hub-agent')
+			within(notificationRow).queryByText('runs-an-ai-hub-agent')
 		).not.toBeInTheDocument();
 	});
 });
