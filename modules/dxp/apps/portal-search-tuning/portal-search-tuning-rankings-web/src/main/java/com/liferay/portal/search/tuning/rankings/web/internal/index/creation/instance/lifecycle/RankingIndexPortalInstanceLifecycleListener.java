@@ -29,7 +29,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Petteri Karttunen
  */
 @Component(
-	configurationPid = "com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration",
+	configurationPid = "com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration",
 	service = PortalInstanceLifecycleListener.class
 )
 public class RankingIndexPortalInstanceLifecycleListener
