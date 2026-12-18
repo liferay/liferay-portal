@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -53,6 +54,7 @@ import java.io.ByteArrayInputStream;
 import java.io.Serializable;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 
 import org.junit.Assert;
@@ -356,6 +358,48 @@ public class DLFileEntryServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120852")
+	public void testGetFileEntriesByFileEntryTypeId() throws Exception {
+		DLFileEntry dlFileEntry = _addDraftAndApprovedDLFileEntries();
+
+		UserTestUtil.setUser(
+			UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+
+		Assert.assertEquals(
+			Collections.singletonList(dlFileEntry),
+			DLFileEntryServiceUtil.getFileEntries(
+				_group.getGroupId(), dlFileEntry.getFolderId(),
+				dlFileEntry.getFileEntryTypeId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null));
+		Assert.assertEquals(
+			1,
+			DLFileEntryServiceUtil.getFileEntriesCount(
+				_group.getGroupId(), dlFileEntry.getFolderId(),
+				dlFileEntry.getFileEntryTypeId()));
+	}
+
+	@Test
+	@TestInfo("LPD-120852")
+	public void testGetFileEntriesByMimeTypes() throws Exception {
+		DLFileEntry dlFileEntry = _addDraftAndApprovedDLFileEntries();
+
+		UserTestUtil.setUser(
+			UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+
+		String[] mimeTypes = {dlFileEntry.getMimeType()};
+
+		Assert.assertEquals(
+			Collections.singletonList(dlFileEntry),
+			DLFileEntryServiceUtil.getFileEntries(
+				_group.getGroupId(), dlFileEntry.getFolderId(), mimeTypes,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+		Assert.assertEquals(
+			1,
+			DLFileEntryServiceUtil.getFileEntriesCount(
+				_group.getGroupId(), dlFileEntry.getFolderId(), mimeTypes));
+	}
+
+	@Test
 	public void testGetFileEntriesByRating() throws Exception {
 		DLFileEntry dlFileEntry1 = addDLFileEntry(
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, false);
@@ -656,7 +700,8 @@ public class DLFileEntryServiceTest {
 
 		return DLFileEntryLocalServiceUtil.addFileEntry(
 			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			_group.getGroupId(), folderId, sourceFileName, null, fileEntryTitle,
+			_group.getGroupId(), folderId, sourceFileName,
+			ContentTypes.TEXT_PLAIN, fileEntryTitle,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			StringPool.BLANK,
 			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT, null,
@@ -687,6 +732,17 @@ public class DLFileEntryServiceTest {
 			dlFileVersion.getUserId(), dlFileVersion.getFileVersionId(),
 			WorkflowConstants.STATUS_APPROVED, serviceContext,
 			new HashMap<String, Serializable>());
+	}
+
+	private DLFileEntry _addDraftAndApprovedDLFileEntries() throws Exception {
+		addDLFileEntry(DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, false);
+
+		DLFileEntry dlFileEntry = addDLFileEntry(
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, false);
+
+		return updateStatus(
+			dlFileEntry.getFileVersion(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
 	private void _addResourcePermission(
