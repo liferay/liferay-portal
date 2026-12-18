@@ -982,7 +982,7 @@
 		},
 		{
 			"genericTypeCount": 1,
-			"name": "com.liferay.portal.search.elasticsearch8.internal.facet.FacetProcessor"
+			"name": "com.liferay.portal.search.elasticsearch9.internal.facet.FacetProcessor"
 		},
 		{
 			"genericTypeCount": 1,
