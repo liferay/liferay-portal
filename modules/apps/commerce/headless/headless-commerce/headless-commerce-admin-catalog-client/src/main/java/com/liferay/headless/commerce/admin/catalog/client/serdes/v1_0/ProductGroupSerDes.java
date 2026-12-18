@@ -11,6 +11,9 @@ import com.liferay.headless.commerce.admin.catalog.client.json.BaseJSONParser;
 
 import jakarta.annotation.Generated;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
@@ -48,6 +51,19 @@ public class ProductGroupSerDes {
 
 		sb.append("{");
 
+		DateFormat liferayToJSONDateFormat = new SimpleDateFormat(
+			"yyyy-MM-dd'T'HH:mm:ssXX");
+
+		if (productGroup.getCreator() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"creator\": ");
+
+			sb.append(productGroup.getCreator());
+		}
+
 		if (productGroup.getCustomFields() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -56,6 +72,36 @@ public class ProductGroupSerDes {
 			sb.append("\"customFields\": ");
 
 			sb.append(_toJSON(productGroup.getCustomFields()));
+		}
+
+		if (productGroup.getDateCreated() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateCreated\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(productGroup.getDateCreated()));
+
+			sb.append("\"");
+		}
+
+		if (productGroup.getDateModified() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateModified\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(productGroup.getDateModified()));
+
+			sb.append("\"");
 		}
 
 		if (productGroup.getDescription() != null) {
@@ -90,6 +136,26 @@ public class ProductGroupSerDes {
 			sb.append("\"id\": ");
 
 			sb.append(productGroup.getId());
+		}
+
+		if (productGroup.getPermissions() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"permissions\": ");
+
+			sb.append("[");
+
+			for (int i = 0; i < productGroup.getPermissions().length; i++) {
+				sb.append(productGroup.getPermissions()[i]);
+
+				if ((i + 1) < productGroup.getPermissions().length) {
+					sb.append(", ");
+				}
+			}
+
+			sb.append("]");
 		}
 
 		if (productGroup.getProducts() != null) {
@@ -151,12 +217,40 @@ public class ProductGroupSerDes {
 
 		Map<String, String> map = new TreeMap<>();
 
+		DateFormat liferayToJSONDateFormat = new SimpleDateFormat(
+			"yyyy-MM-dd'T'HH:mm:ssXX");
+
+		if (productGroup.getCreator() == null) {
+			map.put("creator", null);
+		}
+		else {
+			map.put("creator", String.valueOf(productGroup.getCreator()));
+		}
+
 		if (productGroup.getCustomFields() == null) {
 			map.put("customFields", null);
 		}
 		else {
 			map.put(
 				"customFields", String.valueOf(productGroup.getCustomFields()));
+		}
+
+		if (productGroup.getDateCreated() == null) {
+			map.put("dateCreated", null);
+		}
+		else {
+			map.put(
+				"dateCreated",
+				liferayToJSONDateFormat.format(productGroup.getDateCreated()));
+		}
+
+		if (productGroup.getDateModified() == null) {
+			map.put("dateModified", null);
+		}
+		else {
+			map.put(
+				"dateModified",
+				liferayToJSONDateFormat.format(productGroup.getDateModified()));
 		}
 
 		if (productGroup.getDescription() == null) {
@@ -181,6 +275,14 @@ public class ProductGroupSerDes {
 		}
 		else {
 			map.put("id", String.valueOf(productGroup.getId()));
+		}
+
+		if (productGroup.getPermissions() == null) {
+			map.put("permissions", null);
+		}
+		else {
+			map.put(
+				"permissions", String.valueOf(productGroup.getPermissions()));
 		}
 
 		if (productGroup.getProducts() == null) {
@@ -224,8 +326,17 @@ public class ProductGroupSerDes {
 
 		@Override
 		protected boolean parseMaps(String jsonParserFieldName) {
-			if (Objects.equals(jsonParserFieldName, "customFields")) {
+			if (Objects.equals(jsonParserFieldName, "creator")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "customFields")) {
 				return true;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "description")) {
 				return true;
@@ -236,6 +347,9 @@ public class ProductGroupSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "id")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "products")) {
@@ -256,10 +370,28 @@ public class ProductGroupSerDes {
 			ProductGroup productGroup, String jsonParserFieldName,
 			Object jsonParserFieldValue) {
 
-			if (Objects.equals(jsonParserFieldName, "customFields")) {
+			if (Objects.equals(jsonParserFieldName, "creator")) {
+				if (jsonParserFieldValue != null) {
+					productGroup.setCreator(
+						CreatorSerDes.toDTO((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "customFields")) {
 				if (jsonParserFieldValue != null) {
 					productGroup.setCustomFields(
 						(Map<String, ?>)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				if (jsonParserFieldValue != null) {
+					productGroup.setDateCreated(
+						toDate((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				if (jsonParserFieldValue != null) {
+					productGroup.setDateModified(
+						toDate((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "description")) {
@@ -280,6 +412,26 @@ public class ProductGroupSerDes {
 				if (jsonParserFieldValue != null) {
 					productGroup.setId(
 						Long.valueOf((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
+				if (jsonParserFieldValue != null) {
+					Object[] jsonParserFieldValues =
+						(Object[])jsonParserFieldValue;
+
+					com.liferay.headless.commerce.admin.catalog.client.
+						permission.Permission[] permissionsArray = new
+						com.liferay.headless.commerce.admin.catalog.client.
+							permission.Permission[jsonParserFieldValues.length];
+
+					for (int i = 0; i < permissionsArray.length; i++) {
+						permissionsArray[i] =
+							com.liferay.headless.commerce.admin.catalog.client.
+								permission.Permission.toDTO(
+									(String)jsonParserFieldValues[i]);
+					}
+
+					productGroup.setPermissions(permissionsArray);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "products")) {
@@ -397,4 +549,4 @@ public class ProductGroupSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1406266468
+// LIFERAY-REST-BUILDER-HASH:1453491319

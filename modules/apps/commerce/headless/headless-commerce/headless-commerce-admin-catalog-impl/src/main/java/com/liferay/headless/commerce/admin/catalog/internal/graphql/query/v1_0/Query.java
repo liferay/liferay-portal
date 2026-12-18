@@ -2039,7 +2039,7 @@ public class Query {
 	/**
 	 * Invoke this method with the command line:
 	 *
-	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {productGroup(id: ___){customFields, description, externalReferenceCode, id, products, productsCount, title}}"}' -u 'test@liferay.com:test'
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {productGroup(id: ___){creator, customFields, dateCreated, dateModified, description, externalReferenceCode, id, permissions, products, productsCount, title}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
 		description = "Fetches the product group identified by ID. Returns 404 when the ID is not found."
@@ -2056,7 +2056,7 @@ public class Query {
 	/**
 	 * Invoke this method with the command line:
 	 *
-	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {productGroupByExternalReferenceCode(externalReferenceCode: ___){customFields, description, externalReferenceCode, id, products, productsCount, title}}"}' -u 'test@liferay.com:test'
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {productGroupByExternalReferenceCode(externalReferenceCode: ___){creator, customFields, dateCreated, dateModified, description, externalReferenceCode, id, permissions, products, productsCount, title}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
 		description = "Fetches the product group identified by external reference code. Returns 404 when the external reference code is not found."
@@ -2076,10 +2076,31 @@ public class Query {
 	/**
 	 * Invoke this method with the command line:
 	 *
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {productGroupPermissions(productGroupId: ___, roleNames: ___){items {__}, page, pageSize, totalCount}}"}' -u 'test@liferay.com:test'
+	 */
+	@GraphQLField(
+		description = "Lists the role permissions granted on the product group identified by ID. Requires the PERMISSIONS action on the product group."
+	)
+	public ProductGroupPage productGroupPermissions(
+			@GraphQLName("productGroupId") Long productGroupId,
+			@GraphQLName("roleNames") String roleNames)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_productGroupResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			productGroupResource -> new ProductGroupPage(
+				productGroupResource.getProductGroupPermissionsPage(
+					productGroupId, roleNames)));
+	}
+
+	/**
+	 * Invoke this method with the command line:
+	 *
 	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {productGroups(filter: ___, page: ___, pageSize: ___, search: ___, sorts: ___){items {__}, page, pageSize, totalCount}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
-		description = "Returns a page of product groups scoped to the current company. List query support — filterable fields -- title; sortable fields -- title."
+		description = "Returns a page of product groups scoped to the current company. List query support — filterable fields -- dateCreated, dateModified, externalReferenceCode, title; sortable fields -- dateCreated, dateModified, externalReferenceCode, title."
 	)
 	public ProductGroupPage productGroups(
 			@GraphQLName("search") String search,
@@ -6795,4 +6816,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1326021357
+// LIFERAY-REST-BUILDER-HASH:-1089285647

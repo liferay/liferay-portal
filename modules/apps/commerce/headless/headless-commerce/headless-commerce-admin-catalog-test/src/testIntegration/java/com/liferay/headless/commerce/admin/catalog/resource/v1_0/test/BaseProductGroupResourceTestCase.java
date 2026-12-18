@@ -19,6 +19,7 @@ import com.liferay.headless.commerce.admin.catalog.client.dto.v1_0.ProductGroup;
 import com.liferay.headless.commerce.admin.catalog.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Page;
 import com.liferay.headless.commerce.admin.catalog.client.pagination.Pagination;
+import com.liferay.headless.commerce.admin.catalog.client.permission.Permission;
 import com.liferay.headless.commerce.admin.catalog.client.resource.v1_0.ProductGroupResource;
 import com.liferay.headless.commerce.admin.catalog.client.serdes.v1_0.ProductGroupSerDes;
 import com.liferay.oauth2.provider.scope.ScopeChecker;
@@ -32,6 +33,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -41,6 +43,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.JAXRSWhiteboardTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateUtil;
@@ -157,6 +160,19 @@ public abstract class BaseProductGroupResourceTestCase {
 			PortalUtil.getPortalServerPort(false), "http"
 		).locale(
 			LocaleUtil.getDefault()
+		).build();
+
+		permissionsProductGroupResource = ProductGroupResource.builder(
+		).authentication(
+			_testCompanyAdminUser.getEmailAddress(),
+			PropsValues.DEFAULT_ADMIN_PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).parameter(
+			"nestedFields", "permissions"
 		).build();
 	}
 
@@ -551,6 +567,13 @@ public abstract class BaseProductGroupResourceTestCase {
 
 		assertEquals(postProductGroup, getProductGroup);
 		assertValid(getProductGroup);
+
+		Assert.assertNull(getProductGroup.getPermissions());
+
+		getProductGroup = permissionsProductGroupResource.getProductGroup(
+			postProductGroup.getId());
+
+		Assert.assertNotNull(getProductGroup.getPermissions());
 	}
 
 	@Test
@@ -864,6 +887,15 @@ public abstract class BaseProductGroupResourceTestCase {
 
 		assertEquals(postProductGroup, getProductGroup);
 		assertValid(getProductGroup);
+
+		Assert.assertNull(getProductGroup.getPermissions());
+
+		getProductGroup =
+			permissionsProductGroupResource.
+				getProductGroupByExternalReferenceCode(
+					postProductGroup.getExternalReferenceCode());
+
+		Assert.assertNotNull(getProductGroup.getPermissions());
 	}
 
 	protected ProductGroup
@@ -989,6 +1021,56 @@ public abstract class BaseProductGroupResourceTestCase {
 	}
 
 	@Test
+	public void testGetProductGroupPermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		ProductGroup postProductGroup =
+			testGetProductGroupPermissionsPage_addProductGroup();
+
+		Page<Permission> page =
+			productGroupResource.getProductGroupPermissionsPage(
+				postProductGroup.getId(), RoleConstants.GUEST);
+
+		Assert.assertNotNull(page);
+	}
+
+	protected ProductGroup testGetProductGroupPermissionsPage_addProductGroup()
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	@Test
+	public void testGraphQLGetProductGroupPermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		ProductGroup postProductGroup =
+			testGraphQLGetProductGroupPermissionsPage_addProductGroup();
+
+		GraphQLField graphQLField = new GraphQLField(
+			"productGroupPermissions",
+			new HashMap<String, Object>() {
+				{
+					put("productGroupId", postProductGroup.getId());
+				}
+			},
+			new GraphQLField("page"), new GraphQLField("totalCount"));
+
+		JSONObject productGroupPermissionsJSONObject =
+			JSONUtil.getValueAsJSONObject(
+				invokeGraphQLQuery(graphQLField), "JSONObject/data",
+				"JSONObject/productGroupPermissions");
+
+		Assert.assertNotNull(productGroupPermissionsJSONObject);
+	}
+
+	protected ProductGroup
+			testGraphQLGetProductGroupPermissionsPage_addProductGroup()
+		throws Exception {
+
+		return testGraphQLProductGroup_addProductGroup();
+	}
+
+	@Test
 	public void testGetProductGroupsPage() throws Exception {
 		Page<ProductGroup> page = productGroupResource.getProductGroupsPage(
 			null, null, Pagination.of(1, 10), null);
@@ -1009,6 +1091,17 @@ public abstract class BaseProductGroupResourceTestCase {
 		assertContains(productGroup1, (List<ProductGroup>)page.getItems());
 		assertContains(productGroup2, (List<ProductGroup>)page.getItems());
 		assertValid(page, testGetProductGroupsPage_getExpectedActions());
+
+		for (ProductGroup productGroup : page.getItems()) {
+			Assert.assertNull(productGroup.getPermissions());
+		}
+
+		page = permissionsProductGroupResource.getProductGroupsPage(
+			null, null, Pagination.of(1, 10), null);
+
+		for (ProductGroup productGroup : page.getItems()) {
+			Assert.assertNotNull(productGroup.getPermissions());
+		}
 
 		productGroupResource.deleteProductGroup(productGroup1.getId());
 
@@ -1438,9 +1531,35 @@ public abstract class BaseProductGroupResourceTestCase {
 
 		assertEquals(randomProductGroup, postProductGroup);
 		assertValid(postProductGroup);
+
+		ProductGroup randomPermissionsProductGroup1 =
+			randomPermissionsProductGroup();
+
+		ProductGroup postPermissionsProductGroup1 =
+			testPostProductGroup_addProductGroup(
+				randomPermissionsProductGroup1);
+
+		Assert.assertNull(postPermissionsProductGroup1.getPermissions());
+
+		ProductGroup randomPermissionsProductGroup2 =
+			randomPermissionsProductGroup();
+
+		ProductGroup postPermissionsProductGroup2 =
+			testPostProductGroup_addPermissionsProductGroup(
+				randomPermissionsProductGroup2);
+
+		Assert.assertNotNull(postPermissionsProductGroup2.getPermissions());
 	}
 
 	protected ProductGroup testPostProductGroup_addProductGroup(
+			ProductGroup productGroup)
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	protected ProductGroup testPostProductGroup_addPermissionsProductGroup(
 			ProductGroup productGroup)
 		throws Exception {
 
@@ -1473,12 +1592,35 @@ public abstract class BaseProductGroupResourceTestCase {
 		assertEquals(randomProductGroup, putProductGroup);
 		assertValid(putProductGroup);
 
+		Assert.assertNull(putProductGroup.getPermissions());
+
 		ProductGroup getProductGroup =
 			productGroupResource.getProductGroupByExternalReferenceCode(
 				putProductGroup.getExternalReferenceCode());
 
 		assertEquals(randomProductGroup, getProductGroup);
 		assertValid(getProductGroup);
+
+		ProductGroup randomPermissionsProductGroup =
+			randomPermissionsProductGroup();
+
+		putProductGroup =
+			productGroupResource.putProductGroupByExternalReferenceCode(
+				postProductGroup.getExternalReferenceCode(),
+				randomPermissionsProductGroup);
+
+		assertEquals(randomPermissionsProductGroup, putProductGroup);
+		assertValid(putProductGroup);
+
+		Assert.assertNull(putProductGroup.getPermissions());
+
+		putProductGroup =
+			permissionsProductGroupResource.
+				putProductGroupByExternalReferenceCode(
+					postProductGroup.getExternalReferenceCode(),
+					randomPermissionsProductGroup);
+
+		Assert.assertNotNull(putProductGroup.getPermissions());
 
 		ProductGroup newProductGroup =
 			testPutProductGroupByExternalReferenceCode_createProductGroup();
@@ -1514,6 +1656,50 @@ public abstract class BaseProductGroupResourceTestCase {
 		throws Exception {
 
 		return randomProductGroup();
+	}
+
+	@Test
+	public void testPutProductGroupPermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		ProductGroup productGroup =
+			testPutProductGroupPermissionsPage_addProductGroup();
+
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		com.liferay.portal.kernel.model.Role role = RoleTestUtil.addRole(
+			RoleConstants.TYPE_REGULAR);
+
+		assertHttpResponseStatusCode(
+			200,
+			productGroupResource.putProductGroupPermissionsPageHttpResponse(
+				productGroup.getId(),
+				new Permission[] {
+					new Permission() {
+						{
+							setActionIds(new String[] {"VIEW"});
+							setRoleName(role.getName());
+						}
+					}
+				}));
+
+		assertHttpResponseStatusCode(
+			404,
+			productGroupResource.putProductGroupPermissionsPageHttpResponse(
+				0L,
+				new Permission[] {
+					new Permission() {
+						{
+							setActionIds(new String[] {"-"});
+							setRoleName("-");
+						}
+					}
+				}));
+	}
+
+	protected ProductGroup testPutProductGroupPermissionsPage_addProductGroup()
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
 	}
 
 	@Test
@@ -1810,12 +1996,28 @@ public abstract class BaseProductGroupResourceTestCase {
 	protected void assertValid(ProductGroup productGroup) throws Exception {
 		boolean valid = true;
 
+		if (productGroup.getDateCreated() == null) {
+			valid = false;
+		}
+
+		if (productGroup.getDateModified() == null) {
+			valid = false;
+		}
+
 		if (productGroup.getId() == null) {
 			valid = false;
 		}
 
 		for (String additionalAssertFieldName :
 				getAdditionalAssertFieldNames()) {
+
+			if (Objects.equals("creator", additionalAssertFieldName)) {
+				if (productGroup.getCreator() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
 
 			if (Objects.equals("customFields", additionalAssertFieldName)) {
 				if (productGroup.getCustomFields() == null) {
@@ -1837,6 +2039,14 @@ public abstract class BaseProductGroupResourceTestCase {
 					"externalReferenceCode", additionalAssertFieldName)) {
 
 				if (productGroup.getExternalReferenceCode() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("permissions", additionalAssertFieldName)) {
+				if (productGroup.getPermissions() == null) {
 					valid = false;
 				}
 
@@ -1990,10 +2200,43 @@ public abstract class BaseProductGroupResourceTestCase {
 		for (String additionalAssertFieldName :
 				getAdditionalAssertFieldNames()) {
 
+			if (Objects.equals("creator", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						productGroup1.getCreator(),
+						productGroup2.getCreator())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("customFields", additionalAssertFieldName)) {
 				if (!equals(
 						(Map)productGroup1.getCustomFields(),
 						(Map)productGroup2.getCustomFields())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("dateCreated", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						productGroup1.getDateCreated(),
+						productGroup2.getDateCreated())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("dateModified", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						productGroup1.getDateModified(),
+						productGroup2.getDateModified())) {
 
 					return false;
 				}
@@ -2028,6 +2271,17 @@ public abstract class BaseProductGroupResourceTestCase {
 			if (Objects.equals("id", additionalAssertFieldName)) {
 				if (!Objects.deepEquals(
 						productGroup1.getId(), productGroup2.getId())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("permissions", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						productGroup1.getPermissions(),
+						productGroup2.getPermissions())) {
 
 					return false;
 				}
@@ -2175,9 +2429,72 @@ public abstract class BaseProductGroupResourceTestCase {
 		sb.append(operator);
 		sb.append(" ");
 
+		if (entityFieldName.equals("creator")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
 		if (entityFieldName.equals("customFields")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("dateCreated")) {
+			if (operator.equals("between")) {
+				Date date = productGroup.getDateCreated();
+
+				sb = new StringBundler();
+
+				sb.append("(");
+				sb.append(entityFieldName);
+				sb.append(" gt ");
+				sb.append(_format.format(date.getTime() - (2 * Time.SECOND)));
+				sb.append(" and ");
+				sb.append(entityFieldName);
+				sb.append(" lt ");
+				sb.append(_format.format(date.getTime() + (2 * Time.SECOND)));
+				sb.append(")");
+			}
+			else {
+				sb.append(entityFieldName);
+
+				sb.append(" ");
+				sb.append(operator);
+				sb.append(" ");
+
+				sb.append(_format.format(productGroup.getDateCreated()));
+			}
+
+			return sb.toString();
+		}
+
+		if (entityFieldName.equals("dateModified")) {
+			if (operator.equals("between")) {
+				Date date = productGroup.getDateModified();
+
+				sb = new StringBundler();
+
+				sb.append("(");
+				sb.append(entityFieldName);
+				sb.append(" gt ");
+				sb.append(_format.format(date.getTime() - (2 * Time.SECOND)));
+				sb.append(" and ");
+				sb.append(entityFieldName);
+				sb.append(" lt ");
+				sb.append(_format.format(date.getTime() + (2 * Time.SECOND)));
+				sb.append(")");
+			}
+			else {
+				sb.append(entityFieldName);
+
+				sb.append(" ");
+				sb.append(operator);
+				sb.append(" ");
+
+				sb.append(_format.format(productGroup.getDateModified()));
+			}
+
+			return sb.toString();
 		}
 
 		if (entityFieldName.equals("description")) {
@@ -2232,6 +2549,11 @@ public abstract class BaseProductGroupResourceTestCase {
 		}
 
 		if (entityFieldName.equals("id")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("permissions")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
 		}
@@ -2299,6 +2621,8 @@ public abstract class BaseProductGroupResourceTestCase {
 	protected ProductGroup randomProductGroup() throws Exception {
 		return new ProductGroup() {
 			{
+				dateCreated = RandomTestUtil.nextDate();
+				dateModified = RandomTestUtil.nextDate();
 				externalReferenceCode = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
 				id = RandomTestUtil.randomLong();
@@ -2315,6 +2639,25 @@ public abstract class BaseProductGroupResourceTestCase {
 
 	protected ProductGroup randomPatchProductGroup() throws Exception {
 		return randomProductGroup();
+	}
+
+	protected ProductGroup randomPermissionsProductGroup() throws Exception {
+		ProductGroup productGroup = randomProductGroup();
+
+		com.liferay.portal.kernel.model.Role role = RoleTestUtil.addRole(
+			RoleConstants.TYPE_REGULAR);
+
+		productGroup.setPermissions(
+			new Permission[] {
+				new Permission() {
+					{
+						setActionIds(new String[] {"VIEW"});
+						setRoleName(role.getName());
+					}
+				}
+			});
+
+		return productGroup;
 	}
 
 	protected final JSONObject waitForFinish(
@@ -2342,6 +2685,7 @@ public abstract class BaseProductGroupResourceTestCase {
 	protected ProductGroupResource productGroupResource;
 	protected ImportTaskResource importTaskResource;
 	protected com.liferay.portal.kernel.model.Group irrelevantGroup;
+	protected ProductGroupResource permissionsProductGroupResource;
 	protected com.liferay.portal.kernel.model.Company testCompany;
 	protected com.liferay.portal.kernel.model.Group testGroup;
 
@@ -2569,4 +2913,4 @@ public abstract class BaseProductGroupResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1306558219
+// LIFERAY-REST-BUILDER-HASH:454147668

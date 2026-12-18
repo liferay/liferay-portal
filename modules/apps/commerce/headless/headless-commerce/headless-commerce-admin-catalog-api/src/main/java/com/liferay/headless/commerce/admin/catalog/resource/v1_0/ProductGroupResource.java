@@ -61,6 +61,11 @@ public interface ProductGroupResource {
 			String externalReferenceCode)
 		throws Exception;
 
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			getProductGroupPermissionsPage(
+				Long productGroupId, String roleNames)
+		throws Exception;
+
 	public Page<ProductGroup> getProductGroupsPage(
 			String search,
 			com.liferay.portal.kernel.search.filter.Filter filter,
@@ -90,6 +95,12 @@ public interface ProductGroupResource {
 
 	public ProductGroup putProductGroupByExternalReferenceCode(
 			String externalReferenceCode, ProductGroup productGroup)
+		throws Exception;
+
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			putProductGroupPermissionsPage(
+				Long productGroupId,
+				com.liferay.portal.vulcan.permission.Permission[] permissions)
 		throws Exception;
 
 	public default void setContextAcceptLanguage(
@@ -188,4 +199,4 @@ public interface ProductGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-352128479
+// LIFERAY-REST-BUILDER-HASH:347824271

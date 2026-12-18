@@ -1075,6 +1075,11 @@ public class ServletDataImpl implements ServletData {
 							ProductGroupResourceImpl.class,
 							"putProductGroupByExternalReferenceCode"));
 					put(
+						"mutation#updateProductGroupPermissionsPage",
+						new ObjectValuePair<>(
+							ProductGroupResourceImpl.class,
+							"putProductGroupPermissionsPage"));
+					put(
 						"mutation#deleteProductGroupProduct",
 						new ObjectValuePair<>(
 							ProductGroupProductResourceImpl.class,
@@ -1753,6 +1758,11 @@ public class ServletDataImpl implements ServletData {
 							ProductGroupResourceImpl.class,
 							"getProductGroupByExternalReferenceCode"));
 					put(
+						"query#productGroupPermissions",
+						new ObjectValuePair<>(
+							ProductGroupResourceImpl.class,
+							"getProductGroupPermissionsPage"));
+					put(
 						"query#productGroups",
 						new ObjectValuePair<>(
 							ProductGroupResourceImpl.class,
@@ -2373,4 +2383,4 @@ public class ServletDataImpl implements ServletData {
 		_skuVirtualSettingsResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1746370363
+// LIFERAY-REST-BUILDER-HASH:-668076233

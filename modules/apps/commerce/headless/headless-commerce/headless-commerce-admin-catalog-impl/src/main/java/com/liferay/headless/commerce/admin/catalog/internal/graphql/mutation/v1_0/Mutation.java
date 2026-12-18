@@ -2883,6 +2883,29 @@ public class Mutation {
 	}
 
 	@GraphQLField(
+		description = "Replaces the role permissions granted on the product group identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the product group."
+	)
+	public java.util.Collection<com.liferay.portal.vulcan.permission.Permission>
+			updateProductGroupPermissionsPage(
+				@GraphQLName("productGroupId") Long productGroupId,
+				@GraphQLName("permissions")
+					com.liferay.portal.vulcan.permission.Permission[]
+						permissions)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_productGroupResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			productGroupResource -> {
+				Page paginationPage =
+					productGroupResource.putProductGroupPermissionsPage(
+						productGroupId, permissions);
+
+				return paginationPage.getItems();
+			});
+	}
+
+	@GraphQLField(
 		description = "Removes the product binding identified by ID from its product group. Returns 404 when the record is not found. Side effects -- Removes the product <-> product group association."
 	)
 	public boolean deleteProductGroupProduct(@GraphQLName("id") Long id)
@@ -4909,4 +4932,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:918071939
+// LIFERAY-REST-BUILDER-HASH:-246569542
