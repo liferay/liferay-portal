@@ -7,7 +7,7 @@ definition {
 	property minimum.slave.ram = "24";
 	property portal.acceptance = "true";
 	property portal.release = "true";
-	property portal.suite.search.engine = "elasticsearch8,opensearch2";
+	property portal.suite.search.engine = "elasticsearch9,opensearch2";
 	property portal.upstream = "true";
 	property remote.elasticsearch.enabled = "true";
 	property search.environment.suite.exclude = "true";

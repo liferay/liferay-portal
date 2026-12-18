@@ -21,7 +21,7 @@ definition {
 
 	@priority = 5
 	test ViewSearchPortletsConfiguration {
-		property portal.suite.search.engine = "elasticsearch8";
+		property portal.suite.search.engine = "elasticsearch9";
 
 		User.firstLoginUI(
 			password = PropsUtil.get("default.admin.password"),

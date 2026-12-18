@@ -7,7 +7,7 @@ definition {
 	property osgi.modules.includes = "wiki";
 	property portal.acceptance = "true";
 	property portal.release = "false";
-	property portal.suite.search.engine = "elasticsearch8,opensearch2";
+	property portal.suite.search.engine = "elasticsearch9,opensearch2";
 	property portal.upstream = "true";
 	property test.run.environment = "EE";
 	property testray.main.component.name = "Search Blueprints";

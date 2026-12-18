@@ -5,7 +5,7 @@ definition {
 	property custom.properties = "feature.flag.LPD-35013=false";
 	property osgi.modules.includes = "wiki";
 	property portal.release = "false";
-	property portal.suite.search.engine = "elasticsearch8,opensearch2";
+	property portal.suite.search.engine = "elasticsearch9,opensearch2";
 	property portal.upstream = "true";
 	property testray.main.component.name = "Web Search";
 
