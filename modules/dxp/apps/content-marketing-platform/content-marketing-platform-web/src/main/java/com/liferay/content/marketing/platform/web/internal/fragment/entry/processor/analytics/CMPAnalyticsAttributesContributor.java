@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -48,7 +48,7 @@ public class CMPAnalyticsAttributesContributor
 
 		if (!(infoItemFieldMapped.getObject() instanceof
 				ObjectEntry objectEntry) ||
-			!LicenseManagerUtil.isAppEnabled(App.CMP)) {
+			!EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 
 			return Collections.emptyMap();
 		}

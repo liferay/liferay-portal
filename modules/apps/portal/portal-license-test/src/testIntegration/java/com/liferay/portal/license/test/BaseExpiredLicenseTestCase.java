@@ -7,7 +7,7 @@ package com.liferay.portal.license.test;
 
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.util.Time;
 
 import org.junit.After;
@@ -83,13 +83,13 @@ public abstract class BaseExpiredLicenseTestCase extends BaseLicenseTestCase {
 
 		assertLicensePropertiesExisted(getProductId(app));
 
-		Assert.assertTrue(LicenseManagerUtil.isAppEnabled(app));
+		Assert.assertTrue(EntitlementManagerUtil.isAppEnabled(app));
 
 		Thread.sleep(VALIDITY_PERIOD);
 
 		assertLicensePropertiesExisted(getProductId(app));
 
-		Assert.assertFalse(LicenseManagerUtil.isAppEnabled(app));
+		Assert.assertFalse(EntitlementManagerUtil.isAppEnabled(app));
 	}
 
 	private static SafeCloseable _disableKeyValidatorSafeCloseable;

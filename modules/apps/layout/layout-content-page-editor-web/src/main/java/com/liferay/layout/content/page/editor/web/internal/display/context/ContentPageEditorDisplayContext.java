@@ -81,7 +81,7 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -430,7 +430,7 @@ public class ContentPageEditorDisplayContext {
 					"/fragment/import"
 				).buildString()
 			).put(
-				"freeTier", LicenseManagerUtil.isFreeTier()
+				"freeTier", EntitlementManagerUtil.isFreeTier()
 			).put(
 				"frontendTokens",
 				() -> {

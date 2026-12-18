@@ -7,7 +7,7 @@ package com.liferay.digital.sales.room.web.internal.util;
 
 import com.liferay.portal.kernel.license.AppEntitlement;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -61,8 +61,8 @@ public class DSRUtil {
 	}
 
 	private static Date _getExpirationDate() {
-		AppEntitlement appEntitlement = LicenseManagerUtil.getAppEntitlement(
-			App.DSR);
+		AppEntitlement appEntitlement =
+			EntitlementManagerUtil.getAppEntitlement(App.DSR);
 
 		if (appEntitlement == null) {
 			return null;
@@ -72,7 +72,7 @@ public class DSRUtil {
 	}
 
 	private static boolean _isExpired(Date expirationDate) {
-		if (!LicenseManagerUtil.isAppEnabled(App.DSR)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.DSR)) {
 			return true;
 		}
 

@@ -16,7 +16,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
@@ -58,7 +58,7 @@ public class CMPKaleoTaskInstanceTokenModelDocumentContributor
 			Document document, KaleoTaskInstanceToken kaleoTaskInstanceToken)
 		throws PortalException {
 
-		if (!LicenseManagerUtil.isAppEnabled(App.CMP)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 			return;
 		}
 

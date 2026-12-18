@@ -44,7 +44,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -183,7 +183,7 @@ public abstract class BaseSectionDisplayContextTestCase
 		).put(
 			"candidateAssetLibraries", _getDepotEntriesJSONArray()
 		).put(
-			"cmpEnabled", LicenseManagerUtil.isAppEnabled(App.CMP)
+			"cmpEnabled", EntitlementManagerUtil.isAppEnabled(App.CMP)
 		).put(
 			"cmpProjectLinkObjectDefinitionId",
 			() -> {

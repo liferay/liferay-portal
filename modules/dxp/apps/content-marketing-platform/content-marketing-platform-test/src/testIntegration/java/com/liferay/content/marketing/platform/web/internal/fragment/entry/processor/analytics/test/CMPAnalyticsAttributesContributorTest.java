@@ -16,7 +16,7 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -53,7 +53,7 @@ public class CMPAnalyticsAttributesContributorTest {
 
 	@Before
 	public void setUp() throws Exception {
-		Assume.assumeTrue(LicenseManagerUtil.isAppEnabled(App.CMP));
+		Assume.assumeTrue(EntitlementManagerUtil.isAppEnabled(App.CMP));
 
 		CMPTestUtil.getOrAddGroup(CMPAnalyticsAttributesContributorTest.class);
 

@@ -15,7 +15,7 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.settings.rest.util.AnalyticsSettingsManagerUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Http;
@@ -49,7 +49,7 @@ public class PerformanceAssetConsumptionResourceImpl
 			Long vocabularyId, Pagination pagination)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		_validateGroupBy(groupBy);
 

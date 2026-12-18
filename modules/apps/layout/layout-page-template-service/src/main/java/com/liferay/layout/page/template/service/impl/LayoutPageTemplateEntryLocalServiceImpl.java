@@ -39,7 +39,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.LockedLayoutException;
 import com.liferay.portal.kernel.exception.NoSuchClassNameException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ColorScheme;
@@ -1366,7 +1366,7 @@ public class LayoutPageTemplateEntryLocalServiceImpl
 		Group group = _groupLocalService.getGroup(groupId);
 
 		if (group.isCMS() && (status == WorkflowConstants.STATUS_APPROVED)) {
-			LicenseManagerUtil.checkFreeTier();
+			EntitlementManagerUtil.checkFreeTier();
 		}
 	}
 

@@ -17,7 +17,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -87,7 +87,7 @@ public class ViewContentsSectionDisplayContextTest
 		List<FDSActionDropdownItem> bulkActionDropdownItems =
 			getBulkActionDropdownItems();
 
-		if (LicenseManagerUtil.isAppEnabled(App.CMP)) {
+		if (EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 			FrontendDataSetTestUtil.assertFDSActionDropdownItem(
 				"archive", "add-assets-to-project", "Add Assets to Project",
 				"post", bulkActionDropdownItems.remove(8));

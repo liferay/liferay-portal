@@ -10,7 +10,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.license.PortalEntitlement;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.TomcatClusterTestRule;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -659,7 +659,7 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 			license,
 			_encryptLicenseProperties(
 				_getLicenseProperties(
-					LicenseManagerUtil.getPortalEntitlement())));
+					EntitlementManagerUtil.getPortalEntitlement())));
 
 		Method writeBinaryLicenseMethod = findMethod(
 			"write.binary.license.method");

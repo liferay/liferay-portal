@@ -14,7 +14,7 @@ import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.servlet.PipingServletResponse;
 import com.liferay.site.cms.site.initializer.internal.display.context.ViewTasksDisplayContext;
 
@@ -59,7 +59,7 @@ public class ViewTasksJSPSectionFragmentRenderer
 			ViewTasksDisplayContext viewTasksDisplayContext = getDisplayContext(
 				httpServletRequest);
 
-			if (LicenseManagerUtil.isAppEnabled(App.CMP)) {
+			if (EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 				_setCMPTasksHTML(
 					httpServletRequest, httpServletResponse,
 					viewTasksDisplayContext);

@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -70,8 +70,8 @@ public class ViewRoomsSectionDisplayContextTest {
 
 	@Before
 	public void setUp() throws PortalException {
-		_licenseManagerUtilMockedStatic.when(
-			() -> LicenseManagerUtil.isAppEnabled(App.DSR)
+		_entitlementManagerUtilMockedStatic.when(
+			() -> EntitlementManagerUtil.isAppEnabled(App.DSR)
 		).thenReturn(
 			true
 		);
@@ -241,9 +241,9 @@ public class ViewRoomsSectionDisplayContextTest {
 
 	@After
 	public void tearDown() {
+		_entitlementManagerUtilMockedStatic.close();
 		_languageUtilMockedStatic.close();
 		_layoutSetPrototypeLocalServiceUtilMockedStatic.close();
-		_licenseManagerUtilMockedStatic.close();
 		_portalUtilMockedStatic.close();
 		_roleLocalServiceUtilMockedStatic.close();
 		_userGroupRoleLocalServiceUtilMockedStatic.close();
@@ -522,8 +522,8 @@ public class ViewRoomsSectionDisplayContextTest {
 			true
 		);
 
-		_licenseManagerUtilMockedStatic.when(
-			() -> LicenseManagerUtil.isAppEnabled(App.DSR)
+		_entitlementManagerUtilMockedStatic.when(
+			() -> EntitlementManagerUtil.isAppEnabled(App.DSR)
 		).thenReturn(
 			false
 		);
@@ -567,6 +567,9 @@ public class ViewRoomsSectionDisplayContextTest {
 
 	private static final String _URL_CURRENT = "currentURL";
 
+	private final MockedStatic<EntitlementManagerUtil>
+		_entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+			EntitlementManagerUtil.class);
 	private final Group _group = Mockito.mock(Group.class);
 	private final MockedStatic<LanguageUtil> _languageUtilMockedStatic =
 		Mockito.mockStatic(LanguageUtil.class);
@@ -575,9 +578,6 @@ public class ViewRoomsSectionDisplayContextTest {
 	private final MockedStatic<LayoutSetPrototypeLocalServiceUtil>
 		_layoutSetPrototypeLocalServiceUtilMockedStatic = Mockito.mockStatic(
 			LayoutSetPrototypeLocalServiceUtil.class);
-	private final MockedStatic<LicenseManagerUtil>
-		_licenseManagerUtilMockedStatic = Mockito.mockStatic(
-			LicenseManagerUtil.class);
 	private final ObjectDefinition _objectDefinition = Mockito.mock(
 		ObjectDefinition.class);
 	private final PermissionChecker _permissionChecker = Mockito.mock(

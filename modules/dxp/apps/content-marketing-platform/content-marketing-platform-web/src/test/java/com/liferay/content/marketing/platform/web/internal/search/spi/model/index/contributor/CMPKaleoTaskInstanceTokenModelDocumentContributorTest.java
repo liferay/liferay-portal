@@ -12,7 +12,7 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Document;
@@ -68,21 +68,21 @@ public class CMPKaleoTaskInstanceTokenModelDocumentContributorTest {
 			_cmpKaleoTaskInstanceTokenModelDocumentContributor,
 			"_objectEntryLocalService", _objectEntryLocalService);
 
+		_setUpEntitlementManagerUtil(true);
 		_setUpGroupLocalService();
 		_setUpKaleoTaskInstanceToken();
-		_setUpLicenseManagerUtil(true);
 		_setUpObjectDefinitionLocalService();
 		_setUpObjectEntryLocalService();
 	}
 
 	@After
 	public void tearDown() {
-		_licenseManagerUtilMockedStatic.close();
+		_entitlementManagerUtilMockedStatic.close();
 	}
 
 	@Test
 	public void testContributeWhenCMPIsDisabled() {
-		_setUpLicenseManagerUtil(false);
+		_setUpEntitlementManagerUtil(false);
 
 		Document document = Mockito.mock(Document.class);
 
@@ -235,6 +235,14 @@ public class CMPKaleoTaskInstanceTokenModelDocumentContributorTest {
 		Mockito.verifyNoMoreInteractions(document);
 	}
 
+	private void _setUpEntitlementManagerUtil(boolean appEnabled) {
+		_entitlementManagerUtilMockedStatic.when(
+			() -> EntitlementManagerUtil.isAppEnabled(App.CMP)
+		).thenReturn(
+			appEnabled
+		);
+	}
+
 	private void _setUpGroupLocalService() {
 		Mockito.when(
 			_groupLocalService.fetchGroup(Mockito.anyLong())
@@ -254,14 +262,6 @@ public class CMPKaleoTaskInstanceTokenModelDocumentContributorTest {
 			_kaleoTaskInstanceToken.getKaleoTaskAssignmentInstances()
 		).thenReturn(
 			Collections.emptyList()
-		);
-	}
-
-	private void _setUpLicenseManagerUtil(boolean appEnabled) {
-		_licenseManagerUtilMockedStatic.when(
-			() -> LicenseManagerUtil.isAppEnabled(App.CMP)
-		).thenReturn(
-			appEnabled
 		);
 	}
 
@@ -288,15 +288,15 @@ public class CMPKaleoTaskInstanceTokenModelDocumentContributorTest {
 	private final CMPKaleoTaskInstanceTokenModelDocumentContributor
 		_cmpKaleoTaskInstanceTokenModelDocumentContributor =
 			new CMPKaleoTaskInstanceTokenModelDocumentContributor();
+	private final MockedStatic<EntitlementManagerUtil>
+		_entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+			EntitlementManagerUtil.class);
 	private final FilterFactory<Predicate> _filterFactory = Mockito.mock(
 		FilterFactory.class);
 	private final GroupLocalService _groupLocalService = Mockito.mock(
 		GroupLocalService.class);
 	private final KaleoTaskInstanceToken _kaleoTaskInstanceToken = Mockito.mock(
 		KaleoTaskInstanceToken.class);
-	private final MockedStatic<LicenseManagerUtil>
-		_licenseManagerUtilMockedStatic = Mockito.mockStatic(
-			LicenseManagerUtil.class);
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService =
 		Mockito.mock(ObjectDefinitionLocalService.class);
 	private final ObjectEntryLocalService _objectEntryLocalService =

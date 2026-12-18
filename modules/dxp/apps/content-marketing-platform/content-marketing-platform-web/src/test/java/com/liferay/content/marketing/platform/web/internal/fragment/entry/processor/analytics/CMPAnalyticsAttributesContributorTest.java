@@ -17,7 +17,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -66,11 +66,12 @@ public class CMPAnalyticsAttributesContributorTest {
 
 	@Test
 	public void testGetAnalyticsAttributesWhenCMPIsDisabled() throws Exception {
-		try (MockedStatic<LicenseManagerUtil> licenseManagerUtilMockedStatic =
-				Mockito.mockStatic(LicenseManagerUtil.class)) {
+		try (MockedStatic<EntitlementManagerUtil>
+				entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+					EntitlementManagerUtil.class)) {
 
-			licenseManagerUtilMockedStatic.when(
-				() -> LicenseManagerUtil.isAppEnabled(App.CMP)
+			entitlementManagerUtilMockedStatic.when(
+				() -> EntitlementManagerUtil.isAppEnabled(App.CMP)
 			).thenReturn(
 				false
 			);
@@ -88,11 +89,12 @@ public class CMPAnalyticsAttributesContributorTest {
 	public void testGetAnalyticsAttributesWhenObjectEntryIsNotCMSAsset()
 		throws Exception {
 
-		try (MockedStatic<LicenseManagerUtil> licenseManagerUtilMockedStatic =
-				Mockito.mockStatic(LicenseManagerUtil.class)) {
+		try (MockedStatic<EntitlementManagerUtil>
+				entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+					EntitlementManagerUtil.class)) {
 
-			licenseManagerUtilMockedStatic.when(
-				() -> LicenseManagerUtil.isAppEnabled(App.CMP)
+			entitlementManagerUtilMockedStatic.when(
+				() -> EntitlementManagerUtil.isAppEnabled(App.CMP)
 			).thenReturn(
 				true
 			);
@@ -121,11 +123,12 @@ public class CMPAnalyticsAttributesContributorTest {
 	public void testGetAnalyticsAttributesWithoutCMPProjectObjectDefinition()
 		throws Exception {
 
-		try (MockedStatic<LicenseManagerUtil> licenseManagerUtilMockedStatic =
-				Mockito.mockStatic(LicenseManagerUtil.class)) {
+		try (MockedStatic<EntitlementManagerUtil>
+				entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+					EntitlementManagerUtil.class)) {
 
-			licenseManagerUtilMockedStatic.when(
-				() -> LicenseManagerUtil.isAppEnabled(App.CMP)
+			entitlementManagerUtilMockedStatic.when(
+				() -> EntitlementManagerUtil.isAppEnabled(App.CMP)
 			).thenReturn(
 				true
 			);

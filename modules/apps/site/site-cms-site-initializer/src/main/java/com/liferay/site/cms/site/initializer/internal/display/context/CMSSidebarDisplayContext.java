@@ -12,7 +12,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.theme.NavItem;
@@ -70,7 +70,7 @@ public class CMSSidebarDisplayContext {
 		).put(
 			"sections", _getSections()
 		).put(
-			"showBanner", _showBanner && LicenseManagerUtil.isFreeTier()
+			"showBanner", _showBanner && EntitlementManagerUtil.isFreeTier()
 		).put(
 			"sidebarStateSessionKey", CMSSidebarUtil.SESSION_KEY_SIDEBAR_STATE
 		).put(

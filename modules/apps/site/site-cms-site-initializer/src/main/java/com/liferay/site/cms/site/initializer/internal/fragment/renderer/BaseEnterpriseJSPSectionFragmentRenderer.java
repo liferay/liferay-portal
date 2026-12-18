@@ -7,7 +7,7 @@ package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.learn.LearnMessageUtil;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,7 +28,7 @@ public abstract class BaseEnterpriseJSPSectionFragmentRenderer<T>
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		if (LicenseManagerUtil.isFreeTier()) {
+		if (EntitlementManagerUtil.isFreeTier()) {
 			ComponentTagUtil.renderComponent(
 				"EnterpriseOnlyPlaceholder", httpServletRequest,
 				httpServletResponse, "site-cms-site-initializer",

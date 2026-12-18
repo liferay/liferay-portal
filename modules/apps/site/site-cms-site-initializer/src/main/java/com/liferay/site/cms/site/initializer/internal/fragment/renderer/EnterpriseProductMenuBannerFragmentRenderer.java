@@ -7,7 +7,7 @@ package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,7 +43,7 @@ public class EnterpriseProductMenuBannerFragmentRenderer
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
-		if (!LicenseManagerUtil.isFreeTier()) {
+		if (!EntitlementManagerUtil.isFreeTier()) {
 			return;
 		}
 

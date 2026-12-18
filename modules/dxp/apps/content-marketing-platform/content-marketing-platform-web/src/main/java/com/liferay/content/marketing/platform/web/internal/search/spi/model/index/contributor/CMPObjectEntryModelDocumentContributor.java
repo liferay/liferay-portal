@@ -14,7 +14,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.search.Document;
@@ -64,7 +64,7 @@ public class CMPObjectEntryModelDocumentContributor
 	private void _contribute(Document document, ObjectEntry objectEntry)
 		throws PortalException {
 
-		if (!LicenseManagerUtil.isAppEnabled(App.CMP) ||
+		if (!EntitlementManagerUtil.isAppEnabled(App.CMP) ||
 			!CMPObjectEntryUtil.isCMSAsset(
 				objectEntry, _objectEntryFolderLocalService)) {
 

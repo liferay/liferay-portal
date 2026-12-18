@@ -11,7 +11,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
@@ -43,7 +43,7 @@ public class SiteInitializerUtil {
 			long companyId, SiteInitializer siteInitializer)
 		throws PortalException {
 
-		if (!LicenseManagerUtil.isAppEnabled(App.CMP)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 			return;
 		}
 
@@ -108,7 +108,7 @@ public class SiteInitializerUtil {
 			SiteInitializer cmsSiteInitializer, long companyId)
 		throws PortalException {
 
-		if (!LicenseManagerUtil.isAppEnabled(App.CMP)) {
+		if (!EntitlementManagerUtil.isAppEnabled(App.CMP)) {
 			return;
 		}
 

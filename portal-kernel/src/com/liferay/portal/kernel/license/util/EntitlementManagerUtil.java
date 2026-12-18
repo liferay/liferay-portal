@@ -1,5 +1,5 @@
 /**
- * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.license.PortalEntitlement;
 /**
  * @author Amos Fong
  */
-public class LicenseManagerUtil {
+public class EntitlementManagerUtil {
 
 	public static void checkFreeTier() {
 		if (isFreeTier()) {
@@ -20,33 +20,33 @@ public class LicenseManagerUtil {
 	}
 
 	public static AppEntitlement getAppEntitlement(App app) {
-		return _licenseManager.getAppEntitlement(app);
+		return _entitlementManager.getAppEntitlement(app);
 	}
 
 	public static AppEntitlement getAppEntitlement(String productId) {
-		return _licenseManager.getAppEntitlement(productId);
+		return _entitlementManager.getAppEntitlement(productId);
 	}
 
-	public static LicenseManager getLicenseManager() {
-		return _licenseManager;
+	public static EntitlementManager getEntitlementManager() {
+		return _entitlementManager;
 	}
 
 	public static PortalEntitlement getPortalEntitlement() {
-		return _licenseManager.getPortalEntitlement();
+		return _entitlementManager.getPortalEntitlement();
 	}
 
 	public static boolean isAppEnabled(App app) {
-		return _licenseManager.isAppEnabled(app);
+		return _entitlementManager.isAppEnabled(app);
 	}
 
 	public static boolean isFreeTier() {
-		return _licenseManager.isFreeTier();
+		return _entitlementManager.isFreeTier();
 	}
 
-	public void setLicenseManager(LicenseManager licenseManager) {
-		_licenseManager = licenseManager;
+	public void setEntitlementManager(EntitlementManager entitlementManager) {
+		_entitlementManager = entitlementManager;
 	}
 
-	private static LicenseManager _licenseManager;
+	private static EntitlementManager _entitlementManager;
 
 }

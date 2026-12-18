@@ -5,8 +5,8 @@
 
 package com.liferay.headless.cms.resource.v1_0.test.util;
 
-import com.liferay.portal.kernel.license.util.LicenseManager;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManager;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 
@@ -18,19 +18,20 @@ import java.util.Objects;
 public class CMSFreeTierTestUtil {
 
 	public static AutoCloseable withFreeTier() {
-		LicenseManager licenseManager = LicenseManagerUtil.getLicenseManager();
+		EntitlementManager entitlementManager =
+			EntitlementManagerUtil.getEntitlementManager();
 
 		return ReflectionTestUtil.setFieldValueWithAutoCloseable(
-			LicenseManagerUtil.class, "_licenseManager",
+			EntitlementManagerUtil.class, "_entitlementManager",
 			ProxyUtil.newProxyInstance(
-				LicenseManager.class.getClassLoader(),
-				new Class<?>[] {LicenseManager.class},
+				EntitlementManager.class.getClassLoader(),
+				new Class<?>[] {EntitlementManager.class},
 				(proxy, method, arguments) -> {
 					if (Objects.equals(method.getName(), "isFreeTier")) {
 						return true;
 					}
 
-					return method.invoke(licenseManager, arguments);
+					return method.invoke(entitlementManager, arguments);
 				}));
 	}
 

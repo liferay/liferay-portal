@@ -15,7 +15,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
@@ -81,7 +81,7 @@ public class EditVocabularyDisplayContext {
 		).put(
 			"backURL", getBackURL()
 		).put(
-			"cmpEnabled", LicenseManagerUtil.isAppEnabled(App.CMP)
+			"cmpEnabled", EntitlementManagerUtil.isAppEnabled(App.CMP)
 		).put(
 			"cmsGroupId", _themeDisplay.getScopeGroupId()
 		).put(

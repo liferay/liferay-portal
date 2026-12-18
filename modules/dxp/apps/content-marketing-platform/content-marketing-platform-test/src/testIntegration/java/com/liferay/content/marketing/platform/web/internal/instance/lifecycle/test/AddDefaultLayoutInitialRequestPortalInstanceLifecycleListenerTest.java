@@ -14,7 +14,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -52,7 +52,7 @@ public class AddDefaultLayoutInitialRequestPortalInstanceLifecycleListenerTest {
 
 	@Test
 	public void testPortalInstanceRegistered() throws Exception {
-		Assume.assumeTrue(LicenseManagerUtil.isAppEnabled(App.CMP));
+		Assume.assumeTrue(EntitlementManagerUtil.isAppEnabled(App.CMP));
 
 		Company company = CompanyTestUtil.addCompany(false);
 

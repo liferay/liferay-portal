@@ -12,7 +12,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.PortalEntitlement;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
@@ -713,8 +713,8 @@ public abstract class BaseLicenseTestCase implements Serializable {
 				_licensePackageName, LoggerTestUtil.ALL)) {
 
 			ReflectionTestUtil.invoke(
-				LicenseManagerUtil.getLicenseManager(), "registerLicense",
-				new Class<?>[] {JSONObject.class},
+				EntitlementManagerUtil.getEntitlementManager(),
+				"registerLicense", new Class<?>[] {JSONObject.class},
 				JSONUtil.put(
 					"licenseXML", "<?xml version=\"1.0\"?>" + licenseXML));
 
@@ -778,7 +778,7 @@ public abstract class BaseLicenseTestCase implements Serializable {
 	private boolean _hasEntitlement(String productId) {
 		if (Objects.equals(productId, getPortalProductId())) {
 			PortalEntitlement portalEntitlement =
-				LicenseManagerUtil.getPortalEntitlement();
+				EntitlementManagerUtil.getPortalEntitlement();
 
 			if ((portalEntitlement != null) &&
 				Objects.equals(portalEntitlement.getProductId(), productId)) {
@@ -789,7 +789,7 @@ public abstract class BaseLicenseTestCase implements Serializable {
 			return false;
 		}
 
-		if (LicenseManagerUtil.getAppEntitlement(productId) != null) {
+		if (EntitlementManagerUtil.getAppEntitlement(productId) != null) {
 			return true;
 		}
 

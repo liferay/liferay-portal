@@ -12,7 +12,7 @@ import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeCon
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -122,7 +122,7 @@ public class PublishLayoutPageTemplateEntryMVCActionCommand
 		Group group = _groupLocalService.getGroup(layout.getGroupId());
 
 		if (group.isCMS()) {
-			LicenseManagerUtil.checkFreeTier();
+			EntitlementManagerUtil.checkFreeTier();
 		}
 
 		UnicodeProperties previousLayouTypeSettingsUnicodeProperties =

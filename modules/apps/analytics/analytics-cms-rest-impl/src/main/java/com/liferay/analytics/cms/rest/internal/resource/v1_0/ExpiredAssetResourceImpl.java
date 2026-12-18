@@ -27,7 +27,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -61,7 +61,7 @@ public class ExpiredAssetResourceImpl extends BaseExpiredAssetResourceImpl {
 			Long depotEntryId, String languageId, Pagination pagination)
 		throws Exception {
 
-		LicenseManagerUtil.checkFreeTier();
+		EntitlementManagerUtil.checkFreeTier();
 
 		List<DepotEntry> depotEntries = DepotEntryUtil.getDepotEntries(
 			ActionKeys.VIEW, contextCompany.getCompanyId(), depotEntryId);

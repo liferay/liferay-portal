@@ -30,7 +30,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Indexer;
@@ -94,7 +94,7 @@ public class CMPObjectEntryModelDocumentContributorTest {
 
 	@Test
 	public void testContribute() throws Exception {
-		Assume.assumeTrue(LicenseManagerUtil.isAppEnabled(App.CMP));
+		Assume.assumeTrue(EntitlementManagerUtil.isAppEnabled(App.CMP));
 
 		ObjectEntryFolder objectEntryFolder =
 			_objectEntryFolderLocalService.
@@ -190,7 +190,7 @@ public class CMPObjectEntryModelDocumentContributorTest {
 	@FeatureFlag("LPD-107678")
 	@Test
 	public void testContributeWithCMPTaskObjectEntry() throws Exception {
-		Assume.assumeTrue(LicenseManagerUtil.isAppEnabled(App.CMP));
+		Assume.assumeTrue(EntitlementManagerUtil.isAppEnabled(App.CMP));
 
 		ObjectEntry cmpProjectObjectEntry =
 			CMPTestUtil.addCMPProjectObjectEntry(

@@ -15,7 +15,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -50,11 +50,12 @@ public class CMPObjectEntryModelDocumentContributorTest {
 
 	@Test
 	public void testContributeWhenCMPIsDisabled() {
-		try (MockedStatic<LicenseManagerUtil> licenseManagerUtilMockedStatic =
-				Mockito.mockStatic(LicenseManagerUtil.class)) {
+		try (MockedStatic<EntitlementManagerUtil>
+				entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+					EntitlementManagerUtil.class)) {
 
-			licenseManagerUtilMockedStatic.when(
-				() -> LicenseManagerUtil.isAppEnabled(App.CMP)
+			entitlementManagerUtilMockedStatic.when(
+				() -> EntitlementManagerUtil.isAppEnabled(App.CMP)
 			).thenReturn(
 				false
 			);
@@ -68,11 +69,12 @@ public class CMPObjectEntryModelDocumentContributorTest {
 
 	@Test
 	public void testContributeWithObjectEntryFolder() {
-		try (MockedStatic<LicenseManagerUtil> licenseManagerUtilMockedStatic =
-				Mockito.mockStatic(LicenseManagerUtil.class)) {
+		try (MockedStatic<EntitlementManagerUtil>
+				entitlementManagerUtilMockedStatic = Mockito.mockStatic(
+					EntitlementManagerUtil.class)) {
 
-			licenseManagerUtilMockedStatic.when(
-				() -> LicenseManagerUtil.isAppEnabled(App.CMP)
+			entitlementManagerUtilMockedStatic.when(
+				() -> EntitlementManagerUtil.isAppEnabled(App.CMP)
 			).thenReturn(
 				true
 			);

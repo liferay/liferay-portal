@@ -7,8 +7,8 @@ package com.liferay.content.marketing.platform.rest.resource.v1_0.test.util;
 
 import com.liferay.portal.kernel.license.AppEntitlement;
 import com.liferay.portal.kernel.license.util.App;
-import com.liferay.portal.kernel.license.util.LicenseManager;
-import com.liferay.portal.kernel.license.util.LicenseManagerUtil;
+import com.liferay.portal.kernel.license.util.EntitlementManager;
+import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -45,13 +45,14 @@ public class CMPLicenseTestUtil {
 	private static AutoCloseable _withApp(
 		boolean appEnabled, Date expirationDate) {
 
-		LicenseManager licenseManager = LicenseManagerUtil.getLicenseManager();
+		EntitlementManager entitlementManager =
+			EntitlementManagerUtil.getEntitlementManager();
 
 		return ReflectionTestUtil.setFieldValueWithAutoCloseable(
-			LicenseManagerUtil.class, "_licenseManager",
+			EntitlementManagerUtil.class, "_entitlementManager",
 			ProxyUtil.newProxyInstance(
-				LicenseManager.class.getClassLoader(),
-				new Class<?>[] {LicenseManager.class},
+				EntitlementManager.class.getClassLoader(),
+				new Class<?>[] {EntitlementManager.class},
 				(proxy, method, arguments) -> {
 					String methodName = method.getName();
 
@@ -71,7 +72,7 @@ public class CMPLicenseTestUtil {
 						return appEnabled;
 					}
 
-					return method.invoke(licenseManager, arguments);
+					return method.invoke(entitlementManager, arguments);
 				}));
 	}
 

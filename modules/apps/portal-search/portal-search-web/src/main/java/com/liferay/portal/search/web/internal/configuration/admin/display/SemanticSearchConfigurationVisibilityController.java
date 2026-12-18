@@ -7,7 +7,7 @@ package com.liferay.portal.search.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationVisibilityController;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
-import com.liferay.portal.kernel.license.util.LicenseManager;
+import com.liferay.portal.kernel.license.util.EntitlementManager;
 
 import java.io.Serializable;
 
@@ -30,10 +30,10 @@ public class SemanticSearchConfigurationVisibilityController
 	public boolean isVisible(
 		ExtendedObjectClassDefinition.Scope scope, Serializable scopePK) {
 
-		return !_licenseManager.isFreeTier();
+		return !_entitlementManager.isFreeTier();
 	}
 
 	@Reference
-	private LicenseManager _licenseManager;
+	private EntitlementManager _entitlementManager;
 
 }
