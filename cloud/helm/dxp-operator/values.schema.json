@@ -265,6 +265,9 @@
 					"type": "integer"
 				}
 			},
+			"required": [
+				"waitTimeoutSeconds"
+			],
 			"type": "object"
 		},
 		"onlineActivationWorkflow": {
@@ -316,6 +319,9 @@
 					"type": "integer"
 				}
 			},
+			"required": [
+				"waitTimeoutSeconds"
+			],
 			"type": "object"
 		},
 		"podAnnotations": {
