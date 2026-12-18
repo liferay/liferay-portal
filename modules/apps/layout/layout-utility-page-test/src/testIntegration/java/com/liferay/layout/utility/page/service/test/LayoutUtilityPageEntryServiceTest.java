@@ -20,6 +20,7 @@ import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.exception.MasterLayoutException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -105,8 +106,14 @@ public class LayoutUtilityPageEntryServiceTest {
 		ServiceContextThreadLocal.popServiceContext();
 	}
 
+	@FeatureFlag("LPD-57283")
 	@Test
+	@TestInfo("LPD-109973")
 	public void testAddLayoutUtilityPageEntry() throws Exception {
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
+		_testAddLayoutUtilityPageEntryWithDesignLibraryMasterLayout();
 		_testAddLayoutUtilityPageEntryWithLayoutFromDifferentGroup();
 		_testAddLayoutUtilityPageEntryWithPreviewFileEntryFromDifferentGroup();
 		_testAddLayoutUtilityPageEntryWithoutAddPermission();
@@ -316,6 +323,71 @@ public class LayoutUtilityPageEntryServiceTest {
 			LayoutAdminPortletKeys.GROUP_PAGES, repository.getDlFolderId(),
 			new byte[0], RandomTestUtil.randomString() + ".png",
 			ContentTypes.IMAGE_PNG, false);
+	}
+
+	private void _testAddLayoutUtilityPageEntryWithDesignLibraryMasterLayout()
+		throws Exception {
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry designLibraryMasterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				designLibraryMasterLayoutPageTemplateEntry.
+					getExternalReferenceCode(),
+				designLibraryGroup.getExternalReferenceCode(), _serviceContext);
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(layoutUtilityPageEntry.getPlid()),
+			designLibraryMasterLayoutPageTemplateEntry.
+				getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			designLibraryMasterLayoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry designLibraryBasicLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				designLibraryBasicLayoutPageTemplateEntry.
+					getExternalReferenceCode(),
+				designLibraryGroup.getExternalReferenceCode(),
+				_serviceContext));
+
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), false);
+
+		LayoutPageTemplateEntry
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry =
+				LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+					disconnectedDesignLibraryGroup.getGroupId(),
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
+				RandomTestUtil.randomString(), _group.getGroupId(), 0, 0, false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				disconnectedDesignLibraryMasterLayoutPageTemplateEntry.
+					getExternalReferenceCode(),
+				disconnectedDesignLibraryGroup.getExternalReferenceCode(),
+				_serviceContext));
 	}
 
 	private void _testAddLayoutUtilityPageEntryWithLayoutFromDifferentGroup()

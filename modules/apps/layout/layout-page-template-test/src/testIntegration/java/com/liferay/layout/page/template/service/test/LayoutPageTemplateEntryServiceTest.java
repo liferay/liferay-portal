@@ -22,10 +22,12 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.layout.page.template.service.persistence.LayoutPageTemplateEntryPersistence;
 import com.liferay.layout.page.template.service.persistence.impl.constants.LayoutPersistenceConstants;
 import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.MasterLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -56,6 +58,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -65,9 +68,11 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -114,11 +119,16 @@ public class LayoutPageTemplateEntryServiceTest {
 			_group1, TestPropsValues.getUserId());
 	}
 
+	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo("LPD-116161")
+	@TestInfo({"LPD-109973", "LPD-116161"})
 	public void testAddLayoutPageTemplateEntry() throws Exception {
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group1.getCompanyId(), true, "LPD-57283");
+
 		_testAddLayoutPageTemplateEntry();
 		_testAddLayoutPageTemplateEntryByTypeAndStatus();
+		_testAddLayoutPageTemplateEntryWithDesignLibraryMasterLayout();
 		_testAddLayoutPageTemplateEntryWithDuplicateDisplayPageName();
 		_testAddLayoutPageTemplateEntryWithLayoutPrototype();
 		_testAddLayoutPageTemplateEntryWithPlid();
@@ -389,6 +399,85 @@ public class LayoutPageTemplateEntryServiceTest {
 		Assert.assertEquals(
 			WorkflowConstants.STATUS_DRAFT,
 			layoutPageTemplateEntry.getStatus());
+	}
+
+	private void _testAddLayoutPageTemplateEntryWithDesignLibraryMasterLayout()
+		throws Exception {
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group1.getGroupId(), true);
+
+		LayoutPageTemplateEntry designLibraryMasterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, _group1.getGroupId(),
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				null, RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				designLibraryMasterLayoutPageTemplateEntry.getPlid(),
+				WorkflowConstants.STATUS_DRAFT, _serviceContext);
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(layoutPageTemplateEntry.getPlid()),
+			designLibraryMasterLayoutPageTemplateEntry.
+				getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			designLibraryMasterLayoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry designLibraryBasicLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, _group1.getGroupId(),
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				null, RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				designLibraryBasicLayoutPageTemplateEntry.getPlid(),
+				WorkflowConstants.STATUS_DRAFT, _serviceContext));
+
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group1.getGroupId(), false);
+
+		LayoutPageTemplateEntry
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry =
+				LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+					disconnectedDesignLibraryGroup.getGroupId(),
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, _group1.getGroupId(), 0, null,
+				_portal.getClassNameId(Group.class.getName()), null,
+				RandomTestUtil.randomString(),
+				disconnectedDesignLibraryMasterLayoutPageTemplateEntry.
+					getPlid(),
+				WorkflowConstants.STATUS_DRAFT, _serviceContext));
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, _group1.getGroupId(),
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				null, RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				disconnectedDesignLibraryMasterLayoutPageTemplateEntry.
+					getPlid(),
+				WorkflowConstants.STATUS_DRAFT, _serviceContext));
 	}
 
 	private void _testAddLayoutPageTemplateEntryWithDuplicateDisplayPageName()
@@ -1594,6 +1683,9 @@ public class LayoutPageTemplateEntryServiceTest {
 
 	@Inject
 	private LayoutSetPrototypeLocalService _layoutSetPrototypeLocalService;
+
+	@Inject
+	private Portal _portal;
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;
