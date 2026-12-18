@@ -6,6 +6,21 @@
 import parseContentDraftsMessage from '../../../../src/main/resources/META-INF/resources/js/AIAssistantChat/utils/parseContentDraftsMessage';
 
 describe('parseContentDraftsMessage', () => {
+	it('extracts absolute content edit links', () => {
+		const {drafts} = parseContentDraftsMessage(
+			'- [Travelling around Japan](https://dxp.example.com/c/cms/edit_content_item?externalReferenceCode=12345)'
+		);
+
+		expect(drafts).toEqual([
+			{
+				editURL:
+					'https://dxp.example.com/c/cms/edit_content_item?externalReferenceCode=12345',
+				symbol: 'blogs',
+				title: 'Travelling around Japan',
+			},
+		]);
+	});
+
 	it('extracts content edit links and keeps the intro prose as text', () => {
 		const {drafts, text} = parseContentDraftsMessage(
 			'I created these contents for you:\n\n' +
@@ -88,6 +103,19 @@ describe('parseContentDraftsMessage', () => {
 				title: 'Email Field',
 			},
 		]);
+	});
+
+	it('ignores edit links that are not HTTP or HTTPS URLs', () => {
+		const markdown =
+			'[Call support](tel:+15550100;ext=/cms/edit_content_item)\n\n' +
+			'[Contact the author](mailto:test@liferay.com?subject=/cms/edit_content_item)\n\n' +
+			"[Hero Banner](JavaScript:window.name='draft'//edit_fragment_entry)\n\n" +
+			"[Open draft](javascript:window.name='draft'//cms/edit_content_item)";
+
+		const {drafts, text} = parseContentDraftsMessage(markdown);
+
+		expect(drafts).toEqual([]);
+		expect(text).toBe(markdown);
 	});
 
 	it('ignores links that do not point to a content edit page', () => {
