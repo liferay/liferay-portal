@@ -17,6 +17,7 @@ import {
 	openToast,
 	stringUtils,
 } from '@liferay/object-js-components-web';
+import classNames from 'classnames';
 import React, {useEffect, useMemo, useState} from 'react';
 
 import './PredefinedValuesTable.scss';
@@ -415,7 +416,12 @@ export default function PredefinedValuesTable({
 				title={title ?? Liferay.Language.get('predefined-values')}
 				viewMode="no-margin"
 			>
-				<div className="lfr-object-web__predefined-values-table">
+				<div
+					className={classNames(
+						'lfr-object-web__predefined-values-table',
+						{'pt-4': hideFieldManagement}
+					)}
+				>
 					{reloadFDS ? (
 						<ClayLoadingIndicator
 							displayType="secondary"

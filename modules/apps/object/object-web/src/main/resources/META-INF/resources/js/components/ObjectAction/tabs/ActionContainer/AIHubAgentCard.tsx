@@ -15,7 +15,7 @@ export function AIHubAgentCard({
 	aiHubAgentDefinition: {description, model, title},
 }: AIHubAgentCardProps) {
 	return (
-		<div className="align-items-center border c-gap-3 d-flex mt-4 p-3 rounded">
+		<div className="align-items-center c-gap-3 d-flex lfr-objects__card lfr-objects__card--no-margin p-3">
 			<ClayIcon
 				className="flex-shrink-0 lexicon-icon-lg text-primary"
 				symbol="stars"
