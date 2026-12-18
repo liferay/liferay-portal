@@ -1019,7 +1019,17 @@ public class JournalTransformer {
 				includeBackwardsCompatibilityTemplateNodes(templateNodes, -1));
 
 			for (TemplateNode templateNode : templateNodes) {
-				template.put(templateNode.getName(), templateNode);
+				String name = templateNode.getName();
+
+				template.put(name, templateNode);
+
+				if (!name.startsWith("reserved-article-")) {
+					continue;
+				}
+
+				template.put(
+					StringUtil.replace(name, CharPool.DASH, CharPool.UNDERLINE),
+					templateNode);
 			}
 
 			if (portletRequestModel != null) {

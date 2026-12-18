@@ -14,13 +14,16 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.templateparser.BaseTransformerListener;
 import com.liferay.portal.kernel.templateparser.TransformerListener;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -53,7 +56,20 @@ public class TokensTransformerListener extends BaseTransformerListener {
 			_log.debug("onScript");
 		}
 
-		return replace(script, tokens);
+		Map<String, String> scriptTokens = new HashMap<>(tokens);
+
+		scriptTokens.replaceAll(
+			(key, value) -> {
+				if (!key.startsWith("reserved_article_") ||
+					_reservedNames.contains(key)) {
+
+					return value;
+				}
+
+				return StringBundler.concat("${", key, ".getData()}");
+			});
+
+		return replace(script, scriptTokens);
 	}
 
 	/**
@@ -136,5 +152,11 @@ public class TokensTransformerListener extends BaseTransformerListener {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		TokensTransformerListener.class);
+
+	private static final Set<String> _reservedNames = SetUtil.fromArray(
+		"reserved_article_author_id", "reserved_article_create_date",
+		"reserved_article_display_date", "reserved_article_id_",
+		"reserved_article_modified_date", "reserved_article_resource_prim_key",
+		"reserved_article_version");
 
 }
