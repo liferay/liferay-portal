@@ -14,6 +14,7 @@ import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.test.util.DLTestUtil;
@@ -416,7 +417,10 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 	}
 
 	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-38869"), @FeatureFlag("LPD-81022")}
+		featureFlags = {
+			@FeatureFlag("LPD-38869"), @FeatureFlag("LPD-57283"),
+			@FeatureFlag("LPD-81022")
+		}
 	)
 	@Override
 	@Test
@@ -427,6 +431,9 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		}
 	)
 	public void testPostSiteSitePage() throws Exception {
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			testGroup.getCompanyId(), true, "LPD-57283");
+
 		super.testPostSiteSitePage();
 
 		ServiceContext serviceContext =
@@ -4363,12 +4370,58 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		SitePageResource sitePageResource = _getSitePageResource(
 			"pageSpecifications");
 
+		ProblemExceptionTestUtil.assertProblemException(
+			"NOT_FOUND", null,
+			() -> sitePageResource.postSiteSitePage(
+				testGroup.getExternalReferenceCode(), false, sitePage));
+
+		Group connectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				testGroup.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				connectedDesignLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		for (PageSpecification pageSpecification : pageSpecifications) {
+			ContentPageSpecification contentPageSpecification =
+				(ContentPageSpecification)pageSpecification;
+
+			Settings settings = contentPageSpecification.getSettings();
+
+			ItemExternalReference itemExternalReference =
+				settings.getMasterPageItemExternalReference();
+
+			itemExternalReference.setExternalReferenceCode(
+				masterLayoutPageTemplateEntry::getExternalReferenceCode);
+
+			Scope scope = itemExternalReference.getScope();
+
+			scope.setExternalReferenceCode(
+				connectedDesignLibraryGroup::getExternalReferenceCode);
+		}
+
 		SitePage postSitePage = sitePageResource.postSiteSitePage(
 			testGroup.getExternalReferenceCode(), false, sitePage);
 
 		_assertPageSpecifications(
 			(ContentPageSpecification)pageSpecifications[1],
 			(ContentPageSpecification)pageSpecifications[0], postSitePage);
+
+		Layout layout = _layoutLocalService.getLayoutByExternalReferenceCode(
+			postSitePage.getExternalReferenceCode(), testGroup.getGroupId());
+
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			connectedDesignLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+		LayoutTestUtil.assertMasterLayout(
+			layout.fetchDraftLayout(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			connectedDesignLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
 	}
 
 	private void _testPostSiteSitePageWithPageElements() throws Exception {
@@ -5128,6 +5181,20 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
 			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
+
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), testGroup.getGroupId()));
+
+		sitePageResource.putSiteSitePage(
+			testGroup.getExternalReferenceCode(),
+			layout.getExternalReferenceCode(), false, sitePage);
+
+		LayoutTestUtil.assertMasterLayout(
+			_layoutLocalService.getLayout(layout.getPlid()),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
 	}
 
 	private void _testPutSiteSitePageWithDuplicatePageExperienceUUID()
@@ -6915,6 +6982,9 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 	@Inject
 	private DefaultInputFragmentEntryConfigurationProvider
 		_defaultInputFragmentEntryConfigurationProvider;
+
+	@Inject
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
 	@Inject
 	private ExportImportReportEntryLocalService

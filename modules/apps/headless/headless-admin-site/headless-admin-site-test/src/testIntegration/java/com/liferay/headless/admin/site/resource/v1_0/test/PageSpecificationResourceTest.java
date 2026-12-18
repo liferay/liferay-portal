@@ -1838,7 +1838,7 @@ public class PageSpecificationResourceTest
 		throws Exception {
 
 		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
-			testGroup.getGroupId(), false);
+			testGroup.getGroupId(), true);
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
@@ -1882,7 +1882,32 @@ public class PageSpecificationResourceTest
 				testGroup.getExternalReferenceCode(),
 				draftLayout.getExternalReferenceCode(), pageSpecification));
 
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				testGroup.getGroupId(), false);
+
+		LayoutPageTemplateEntry disconnectedLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				disconnectedDesignLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		itemExternalReference.setExternalReferenceCode(
+			disconnectedLayoutPageTemplateEntry.getExternalReferenceCode());
+
 		Scope scope = itemExternalReference.getScope();
+
+		scope.setExternalReferenceCode(
+			disconnectedDesignLibraryGroup.getExternalReferenceCode());
+
+		ProblemExceptionTestUtil.assertProblemException(
+			"NOT_FOUND", null,
+			() -> pageSpecificationResource.putSitePageSpecification(
+				testGroup.getExternalReferenceCode(),
+				draftLayout.getExternalReferenceCode(), pageSpecification));
+
+		itemExternalReference.setExternalReferenceCode(
+			layoutPageTemplateEntry.getExternalReferenceCode());
 
 		scope.setExternalReferenceCode(RandomTestUtil.randomString());
 		scope.setType(Scope.Type.SITE);
