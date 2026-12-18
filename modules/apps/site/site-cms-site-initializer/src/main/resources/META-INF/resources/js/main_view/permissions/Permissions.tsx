@@ -26,6 +26,7 @@ import {
 import PermissionsSectionHeader from './PermissionsSectionHeader';
 import getPermissionChanges from './getPermissionChanges';
 import getPermissionsPageConfig from './getPermissionsPageConfig';
+import savePermissionsSource from './savePermissionsSource';
 
 import './Permissions.scss';
 
@@ -135,74 +136,63 @@ export default function Permissions({
 	const save = async () => {
 		setSaving(true);
 
-		const sourceSections = new Map<
-			PermissionsSource,
-			PermissionsSection[]
-		>();
+		try {
+			const sourceSections = new Map<
+				PermissionsSource,
+				PermissionsSection[]
+			>();
 
-		for (const section of changedSections) {
-			const {source} = section;
+			for (const section of changedSections) {
+				const {source} = section;
 
-			if (source) {
-				sourceSections.set(source, [
-					...(sourceSections.get(source) || []),
-					section,
-				]);
+				if (source) {
+					sourceSections.set(source, [
+						...(sourceSections.get(source) || []),
+						section,
+					]);
+				}
 			}
-		}
 
-		const failedSources: PermissionsSource[] = [];
+			const failedSources: PermissionsSource[] = [];
 
-		await Promise.all(
-			Array.from(
-				sourceSections,
-				async ([source, sourceChangedSections]) => {
-					try {
-						await source.save(
-							Object.fromEntries(
-								sourceChangedSections.map(({key}) => [
-									key,
-									draftPermissions[key],
-								])
-							)
-						);
-					}
-					catch {
+			await Promise.all(
+				Array.from(sourceSections, async ([source, sections]) => {
+					const savedPermissions = await savePermissionsSource({
+						draftPermissions,
+						sections,
+						source,
+					});
+
+					if (!savedPermissions) {
 						failedSources.push(source);
 
 						return;
 					}
 
-					const sourcePermissions = await source.load();
-
 					setPersistedPermissions((previousPersistedPermissions) => ({
 						...previousPersistedPermissions,
-						...Object.fromEntries(
-							sourceChangedSections.map(({key}) => [
-								key,
-								sourcePermissions[key],
-							])
-						),
+						...savedPermissions,
 					}));
-				}
-			)
-		);
+				})
+			);
 
-		if (failedSources.length) {
-			for (const {errorMessage} of failedSources) {
-				openToast({message: errorMessage, type: 'danger'});
+			if (failedSources.length) {
+				for (const {errorMessage} of failedSources) {
+					openToast({message: errorMessage, type: 'danger'});
+				}
+			}
+			else {
+				openToast({
+					message: Liferay.Language.get(
+						'permissions-were-saved.-new-items-created-inside-will-use-the-updated-defaults'
+					),
+					type: 'success',
+				});
 			}
 		}
-		else {
-			openToast({
-				message: Liferay.Language.get(
-					'permissions-were-saved.-new-items-created-inside-will-use-the-updated-defaults'
-				),
-				type: 'success',
-			});
+		finally {
+			setSaving(false);
 		}
-
-		setSaving(false);
 	};
 
 	return (

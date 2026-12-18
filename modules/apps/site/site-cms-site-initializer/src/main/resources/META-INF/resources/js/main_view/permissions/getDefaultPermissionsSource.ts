@@ -76,10 +76,14 @@ export default function getDefaultPermissionsSource({
 				throw new Error(error);
 			}
 
-			objectEntryPromise = Promise.resolve({
+			const savedObjectEntry = {
 				...(data as CMSDefaultPermissionObjectEntryDTO),
 				defaultPermissions,
-			});
+			};
+
+			objectEntryPromise = Promise.resolve(savedObjectEntry);
+
+			return parseDefaultPermissions(savedObjectEntry);
 		},
 	};
 }

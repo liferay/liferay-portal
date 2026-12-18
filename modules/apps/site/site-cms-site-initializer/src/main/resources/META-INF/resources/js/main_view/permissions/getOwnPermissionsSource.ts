@@ -58,9 +58,11 @@ export default function getOwnPermissionsSource({
 				throw new Error(error);
 			}
 
-			valuesPromise = Promise.resolve({
-				[OWN_PERMISSIONS]: roleSelectedActions,
-			});
+			const values = {[OWN_PERMISSIONS]: roleSelectedActions};
+
+			valuesPromise = Promise.resolve(values);
+
+			return values;
 		},
 	};
 }

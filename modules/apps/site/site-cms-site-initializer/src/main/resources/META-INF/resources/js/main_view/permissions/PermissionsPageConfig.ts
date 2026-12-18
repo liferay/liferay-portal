@@ -15,7 +15,9 @@ export const OWN_PERMISSIONS = 'own-permissions';
 export interface PermissionsSource {
 	errorMessage: string;
 	load: () => Promise<Record<string, RoleSelectedActions>>;
-	save: (changes: Record<string, RoleSelectedActions>) => Promise<void>;
+	save: (
+		changes: Record<string, RoleSelectedActions>
+	) => Promise<Record<string, RoleSelectedActions>>;
 }
 
 export interface PermissionsSection {
