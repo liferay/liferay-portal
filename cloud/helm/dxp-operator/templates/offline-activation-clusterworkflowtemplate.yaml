@@ -28,7 +28,15 @@ spec:
                         template: validate
                 -   -   name: request-reconcile
                         template: request-reconcile
-                -   -   name: wait
+                -   -   arguments:
+                            parameters:
+                                -   name: previous-activation-requested-at
+                                    value: "{{ "{{" }}steps.validate.outputs.parameters.previous-activation-requested-at}}"
+                                -   name: previous-activation-requested-by
+                                    value: "{{ "{{" }}steps.validate.outputs.parameters.previous-activation-requested-by}}"
+                                -   name: previous-offline-activation-bundle
+                                    value: "{{ "{{" }}steps.validate.outputs.parameters.previous-offline-activation-bundle}}"
+                        name: wait
                         template: wait
         -   name: request-reconcile
             resource:
@@ -45,6 +53,20 @@ spec:
                         offlineActivationBundle: "{{ "{{" }}workflow.parameters.offline-activation-bundle}}"
                 mergeStrategy: merge
         -   name: validate
+            outputs:
+                parameters:
+                    -   name: previous-activation-requested-at
+                        valueFrom:
+                            default: ""
+                            path: /tmp/previous-activation-requested-at
+                    -   name: previous-activation-requested-by
+                        valueFrom:
+                            default: ""
+                            path: /tmp/previous-activation-requested-by
+                    -   name: previous-offline-activation-bundle
+                        valueFrom:
+                            default: ""
+                            path: /tmp/previous-offline-activation-bundle
             script:
                 command:
                     -   sh
@@ -58,7 +80,11 @@ spec:
                     {{- $offlineActivationWorkflow.resources | toYaml | nindent 20 }}
                 source: |-
                     {{- .Files.Get "scripts/offline_activation_validate.sh" | nindent 20 }}
-        -   activeDeadlineSeconds: {{ $offlineActivationWorkflow.waitTimeoutSeconds }}
+        -   inputs:
+                parameters:
+                    -   name: previous-activation-requested-at
+                    -   name: previous-activation-requested-by
+                    -   name: previous-offline-activation-bundle
             name: wait
             script:
                 command:
@@ -68,6 +94,14 @@ spec:
                         value: "{{ "{{" }}workflow.parameters.liferay-environment-name}}"
                     -   name: OFFLINE_ACTIVATION_BUNDLE
                         value: "{{ "{{" }}workflow.parameters.offline-activation-bundle}}"
+                    -   name: PREVIOUS_ACTIVATION_REQUESTED_AT
+                        value: "{{ "{{" }}inputs.parameters.previous-activation-requested-at}}"
+                    -   name: PREVIOUS_ACTIVATION_REQUESTED_BY
+                        value: "{{ "{{" }}inputs.parameters.previous-activation-requested-by}}"
+                    -   name: PREVIOUS_OFFLINE_ACTIVATION_BUNDLE
+                        value: "{{ "{{" }}inputs.parameters.previous-offline-activation-bundle}}"
+                    -   name: WAIT_TIMEOUT_SECONDS
+                        value: {{ $offlineActivationWorkflow.waitTimeoutSeconds | quote }}
                     -   name: WORKFLOW_NAME
                         value: "{{ "{{" }}workflow.name}}"
                 image: {{ $image | quote }}
