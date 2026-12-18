@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -79,7 +80,7 @@ public class WorkflowPortletResourcePermission
 					actionId);
 			}
 
-			return _contains(permissionChecker, groupId);
+			return _contains(permissionChecker, groupId, actionId);
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -104,7 +105,8 @@ public class WorkflowPortletResourcePermission
 			workflowDefinitionConfiguration.companyAdministratorCanPublish();
 	}
 
-	private boolean _contains(PermissionChecker permissionChecker, long groupId)
+	private boolean _contains(
+			PermissionChecker permissionChecker, long groupId, String actionId)
 		throws PortalException {
 
 		if (permissionChecker.isOmniadmin() ||
@@ -126,6 +128,10 @@ public class WorkflowPortletResourcePermission
 
 		if (accountEntry == null) {
 			return false;
+		}
+
+		if (Objects.equals(actionId, ActionKeys.ADD_INSTANCE)) {
+			return true;
 		}
 
 		return !Objects.equals(

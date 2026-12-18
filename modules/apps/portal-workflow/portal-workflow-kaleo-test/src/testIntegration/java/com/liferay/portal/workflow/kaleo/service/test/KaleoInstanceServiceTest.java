@@ -8,6 +8,7 @@ package com.liferay.portal.workflow.kaleo.service.test;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
+import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.test.util.BlogsTestUtil;
@@ -474,6 +475,54 @@ public class KaleoInstanceServiceTest {
 				HashMapBuilder.<String, Serializable>put(
 					WorkflowConstants.CONTEXT_SERVICE_CONTEXT, serviceContext
 				).build()));
+
+		// Group ID as account entry group ID and definition in the L_AI_HUB
+		// account entry group
+
+		AccountEntry aiHubAccountEntry =
+			_accountEntryLocalService.fetchAccountEntryByExternalReferenceCode(
+				"L_AI_HUB", TestPropsValues.getCompanyId());
+
+		if (aiHubAccountEntry == null) {
+			aiHubAccountEntry = _accountEntryLocalService.addAccountEntry(
+				"L_AI_HUB", TestPropsValues.getUserId(),
+				AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, RandomTestUtil.randomString() + "@liferay.com", null,
+				RandomTestUtil.randomString(),
+				AccountConstants.ACCOUNT_ENTRY_TYPE_BUSINESS,
+				WorkflowConstants.STATUS_APPROVED, serviceContext);
+		}
+
+		_accountEntryUserRelLocalService.addAccountEntryUserRel(
+			aiHubAccountEntry.getAccountEntryId(), user1.getUserId());
+
+		WorkflowDefinition aiHubWorkflowDefinition;
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			aiHubWorkflowDefinition =
+				_workflowDefinitionManager.deployWorkflowDefinition(
+					_getContentBytes("valid-workflow-definition.xml"),
+					TestPropsValues.getCompanyId(), null,
+					aiHubAccountEntry.getAccountEntryGroupId(),
+					RandomTestUtil.randomString(),
+					WorkflowDefinitionConstants.SCOPE_AI, false,
+					RandomTestUtil.randomString(), TestPropsValues.getUserId());
+		}
+
+		serviceContext.setScopeGroupId(accountEntry1.getAccountEntryGroupId());
+
+		Assert.assertNotNull(
+			_workflowInstanceManager.startWorkflowInstance(
+				TestPropsValues.getCompanyId(),
+				accountEntry1.getAccountEntryGroupId(), user1.getUserId(),
+				aiHubWorkflowDefinition.getName(),
+				aiHubWorkflowDefinition.getVersion(), null,
+				HashMapBuilder.<String, Serializable>put(
+					WorkflowConstants.CONTEXT_SERVICE_CONTEXT, serviceContext
+				).build()));
 	}
 
 	private void _testAddKaleoInstanceWithEntry() throws Exception {
@@ -592,6 +641,9 @@ public class KaleoInstanceServiceTest {
 
 	@Inject
 	private AccountEntryLocalService _accountEntryLocalService;
+
+	@Inject
+	private AccountEntryUserRelLocalService _accountEntryUserRelLocalService;
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
