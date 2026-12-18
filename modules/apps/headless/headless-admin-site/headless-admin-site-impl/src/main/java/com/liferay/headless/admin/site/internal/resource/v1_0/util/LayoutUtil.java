@@ -11,6 +11,8 @@ import com.liferay.client.extension.type.CET;
 import com.liferay.client.extension.type.manager.CETManager;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.model.DepotEntryGroupRel;
+import com.liferay.depot.service.DepotEntryGroupRelLocalServiceUtil;
 import com.liferay.depot.service.DepotEntryLocalServiceUtil;
 import com.liferay.expando.kernel.util.ExpandoUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
@@ -57,6 +59,7 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CustomizedPages;
@@ -93,6 +96,8 @@ import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalServiceUtil;
+
+import jakarta.ws.rs.NotFoundException;
 
 import java.io.Serializable;
 
@@ -191,7 +196,7 @@ public class LayoutUtil {
 				LayoutPageTemplateEntry layoutPageTemplateEntry =
 					_fetchMasterLayoutPageTemplateEntry(
 						serviceContext.getCompanyId(), itemExternalReference,
-						groupId);
+						null, groupId);
 
 				if ((layoutPageTemplateEntry != null) &&
 					!Objects.equals(
@@ -745,13 +750,14 @@ public class LayoutUtil {
 
 	private static LayoutPageTemplateEntry _fetchMasterLayoutPageTemplateEntry(
 			long companyId, ItemExternalReference itemExternalReference,
-			long scopeGroupId)
+			Layout layout, long scopeGroupId)
 		throws Exception {
 
-		if (Validator.isNotNull(
-				ItemScopeUtil.getItemScopeExternalReferenceCode(
-					itemExternalReference.getScope(), scopeGroupId))) {
+		String scopeExternalReferenceCode =
+			ItemScopeUtil.getItemScopeExternalReferenceCode(
+				itemExternalReference.getScope(), scopeGroupId);
 
+		if (Validator.isNotNull(scopeExternalReferenceCode)) {
 			FeatureFlagManagerUtil.checkEnabled(companyId, "LPD-81022");
 		}
 
@@ -772,6 +778,28 @@ public class LayoutUtil {
 				throw new IllegalArgumentException(
 					"The master page reference does not belong to the same " +
 						"scope as the target page");
+			}
+
+			if (!LazyReferencingThreadLocal.isEnabled() &&
+				!ExportImportThreadLocal.isImportInProcess() &&
+				!ExportImportThreadLocal.isStagingInProcess() &&
+				((layout == null) ||
+				 !Objects.equals(
+					 itemExternalReference.getExternalReferenceCode(),
+					 layout.getMasterLayoutPageTemplateEntryERC()) ||
+				 !Objects.equals(
+					 GetterUtil.getString(scopeExternalReferenceCode),
+					 GetterUtil.getString(
+						 layout.getMasterLayoutPageTemplateEntryScopeERC())))) {
+
+				DepotEntryGroupRel depotEntryGroupRel =
+					DepotEntryGroupRelLocalServiceUtil.
+						fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+							depotEntry.getDepotEntryId(), scopeGroupId);
+
+				if (depotEntryGroupRel == null) {
+					throw new NotFoundException();
+				}
 			}
 		}
 
@@ -861,7 +889,7 @@ public class LayoutUtil {
 		}
 
 		layoutPageTemplateEntry = _fetchMasterLayoutPageTemplateEntry(
-			layout.getCompanyId(), itemExternalReference, scopeGroupId);
+			layout.getCompanyId(), itemExternalReference, layout, scopeGroupId);
 
 		if ((layoutPageTemplateEntry != null) &&
 			!Objects.equals(
