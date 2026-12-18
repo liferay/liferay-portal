@@ -44,10 +44,6 @@ public class BeanLocatorImpl implements BeanLocator {
 		_applicationContext = null;
 	}
 
-	public ApplicationContext getApplicationContext() {
-		return _applicationContext;
-	}
-
 	@Override
 	public ClassLoader getClassLoader() {
 		return _classLoader;
