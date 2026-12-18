@@ -13,6 +13,7 @@ import com.liferay.osb.faro.engine.client.model.AccountLifecycleMetricDefinition
 import com.liferay.osb.faro.engine.client.model.Author;
 import com.liferay.osb.faro.engine.client.model.EntityModelPagedModel;
 import com.liferay.osb.faro.engine.client.model.Rels;
+import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -176,6 +177,21 @@ public class ContactsEngineClientImplTest {
 	}
 
 	@Test
+	public void testGetConnector() {
+		String providerType = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.getConnector(_faroProject, providerType);
+
+		Assert.assertEquals(providerType, _uriVariables.get("providerType"));
+
+		_contactsEngineClientImpl.getConnector(
+			_faroProject, StarredAccountsProvider.TYPE);
+
+		Assert.assertEquals(
+			"IMPORTED_ACCOUNTS", _uriVariables.get("providerType"));
+	}
+
+	@Test
 	public void testGetConnectorInputOptions() {
 
 		// With a data source
@@ -220,6 +236,26 @@ public class ContactsEngineClientImplTest {
 
 		Assert.assertNull(map.get("dataSourceId"));
 		Assert.assertEquals(inputs, map.get("inputValues"));
+	}
+
+	@Test
+	public void testGetDataSources() {
+		String providerType = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.getDataSources(
+			_faroProject, null, null, null, providerType, null, 0, 0, null);
+
+		String filter = (String)_uriVariables.get("filter");
+
+		Assert.assertTrue(filter, filter.contains(providerType));
+
+		_contactsEngineClientImpl.getDataSources(
+			_faroProject, null, null, null, StarredAccountsProvider.TYPE, null,
+			0, 0, null);
+
+		filter = (String)_uriVariables.get("filter");
+
+		Assert.assertTrue(filter, filter.contains("'IMPORTED_ACCOUNTS'"));
 	}
 
 	@Test

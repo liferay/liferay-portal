@@ -16,6 +16,7 @@ import com.liferay.osb.faro.engine.client.model.provider.LiferayProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoCampaignProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
+import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 
 /**
  * @author Matthew Kong
@@ -41,6 +42,10 @@ import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
 		),
 		@JsonSubTypes.Type(
 			name = SalesforceProvider.TYPE, value = SalesforceProvider.class
+		),
+		@JsonSubTypes.Type(
+			name = StarredAccountsProvider.ENGINE_TYPE,
+			value = StarredAccountsProvider.class
 		)
 	}
 )

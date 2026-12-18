@@ -83,6 +83,7 @@ import com.liferay.osb.faro.engine.client.model.credentials.TokenCredentials;
 import com.liferay.osb.faro.engine.client.util.FilterBuilder;
 import com.liferay.osb.faro.engine.client.util.FilterUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
+import com.liferay.osb.faro.engine.client.util.ProviderTypeUtil;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.util.EmailUtil;
@@ -2225,7 +2226,9 @@ public class ContactsEngineClientImpl
 
 		Map<String, Object> uriVariables = getUriVariables(faroProject);
 
-		uriVariables.put("providerType", providerType);
+		uriVariables.put(
+			"providerType",
+			ProviderTypeUtil.toEngineProviderType(providerType));
 
 		return get(
 			faroProject, Rels.CONNECTOR,
@@ -2575,7 +2578,7 @@ public class ContactsEngineClientImpl
 			"name", FilterConstants.COMPARISON_OPERATOR_EQUALS, name);
 		filterBuilder.addFilter(
 			"provider/type", FilterConstants.COMPARISON_OPERATOR_EQUALS,
-			providerType);
+			ProviderTypeUtil.toEngineProviderType(providerType));
 
 		if (ListUtil.isNotNull(states)) {
 			FilterBuilder statesFilterBuilder = new FilterBuilder();
