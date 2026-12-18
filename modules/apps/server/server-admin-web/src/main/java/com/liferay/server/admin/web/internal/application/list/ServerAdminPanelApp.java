@@ -74,7 +74,7 @@ public class ServerAdminPanelApp extends BasePanelApp {
 	private static final String[] _TABS1_NAMES = {
 		"resources", "log-levels", "properties", "database-migration",
 		"document-migration", "external-services", "friendly-urls", "script",
-		"shutdown", "production-readiness"
+		"shutdown", "production-readiness", "licenses"
 	};
 
 	@Reference

@@ -49,7 +49,7 @@ public class ServerAdminPanelAppNavigationItemsTest
 		String[] expectedTabs1Names = {
 			"resources", "log-levels", "properties", "database-migration",
 			"document-migration", "external-services", "friendly-urls",
-			"script", "shutdown", "production-readiness"
+			"script", "shutdown", "production-readiness", "licenses"
 		};
 
 		assertCanonicalNames(panelAppNavigationItems, expectedTabs1Names);
