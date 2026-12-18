@@ -11,8 +11,12 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.site.cms.site.initializer.internal.util.CMSSidebarUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
 
 import java.util.Map;
 
@@ -30,6 +34,23 @@ public class BulkActionsMonitorComponentSectionFragmentRender
 	@Override
 	public String getCollectionKey() {
 		return "bulk-actions";
+	}
+
+	@Override
+	public void render(
+			FragmentRendererContext fragmentRendererContext,
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse)
+		throws IOException {
+
+		if (CMSSidebarUtil.isViewMode(httpServletRequest) &&
+			CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest)) {
+
+			return;
+		}
+
+		super.render(
+			fragmentRendererContext, httpServletRequest, httpServletResponse);
 	}
 
 	@Override

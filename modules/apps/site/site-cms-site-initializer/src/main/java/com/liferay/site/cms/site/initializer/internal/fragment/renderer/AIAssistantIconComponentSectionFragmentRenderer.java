@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.site.cms.site.initializer.internal.util.CMSSidebarUtil;
 import com.liferay.site.cms.site.initializer.internal.util.InfoItemUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,7 +48,9 @@ public class AIAssistantIconComponentSectionFragmentRenderer
 				WebKeys.THEME_DISPLAY);
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-62272")) {
+				themeDisplay.getCompanyId(), "LPD-62272") ||
+			(CMSSidebarUtil.isViewMode(httpServletRequest) &&
+			 CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest))) {
 
 			return;
 		}
