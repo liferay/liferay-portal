@@ -11,12 +11,16 @@ import com.liferay.portal.kernel.model.User;
 /**
  * @author Shuyang Zhou
  */
-public class ScreenNavigationEntryKey6
-	extends FooScreenNavigationCategory implements ScreenNavigationEntry<User> {
+public class ScreenNavigationEntryKey6 implements ScreenNavigationEntry<User> {
+
+	@Override
+	public String getCategoryKey() {
+		return FooScreenNavigationEntryConstants.CATEGORY_KEY_FOO;
+	}
 
 	@Override
 	public String getEntryKey() {
-		return getCategoryKey();
+		return FooScreenNavigationEntryConstants.CATEGORY_KEY_FOO;
 	}
 
 }

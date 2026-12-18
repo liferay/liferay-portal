@@ -69,35 +69,6 @@ public class JavaScreenNavigationEntryKeyCheck extends BaseJavaTermCheck {
 		return new String[] {JAVA_METHOD};
 	}
 
-	private File _getJavaFile(
-		String absolutePath, String className, String packageName) {
-
-		int index = className.lastIndexOf(CharPool.PERIOD);
-
-		if (index == -1) {
-			return null;
-		}
-
-		if (packageName.equals(className.substring(0, index))) {
-			File file = new File(absolutePath);
-
-			file = new File(
-				file.getParentFile(), className.substring(index + 1) + ".java");
-
-			if (file.isFile()) {
-				return file;
-			}
-		}
-
-		if (!className.startsWith("com.liferay.")) {
-			return null;
-		}
-
-		return JavaSourceUtil.getJavaFile(
-			className, SourceUtil.getRootDirName(absolutePath),
-			getBundleSymbolicNamesMap(absolutePath));
-	}
-
 	private boolean _inheritsDefaultEntryKey(
 			String absolutePath, JavaClass javaClass)
 		throws Exception {
@@ -127,9 +98,10 @@ public class JavaScreenNavigationEntryKeyCheck extends BaseJavaTermCheck {
 				return screenNavigationEntry;
 			}
 
-			File file = _getJavaFile(
-				absolutePath, _removeTypeArguments(extendedClassNames.get(0)),
-				javaClass.getPackageName());
+			File file = JavaSourceUtil.getJavaFile(
+				_removeTypeArguments(extendedClassNames.get(0)),
+				SourceUtil.getRootDirName(absolutePath),
+				getBundleSymbolicNamesMap(absolutePath));
 
 			if (file == null) {
 				return false;

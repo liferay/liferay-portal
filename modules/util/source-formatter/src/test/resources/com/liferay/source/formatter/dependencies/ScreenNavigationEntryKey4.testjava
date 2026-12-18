@@ -12,18 +12,11 @@ import com.liferay.portal.kernel.model.User;
  * @author Shuyang Zhou
  */
 public class ScreenNavigationEntryKey4
-	extends ScreenNavigationEntryKeyCategory
-	implements ScreenNavigationEntry<User> {
+	extends FooScreenNavigationCategory implements ScreenNavigationEntry<User> {
 
 	@Override
 	public String getEntryKey() {
-		if (_bar) {
-			return "bar";
-		}
-
 		return getCategoryKey();
 	}
-
-	private boolean _bar;
 
 }

@@ -8,12 +8,7 @@ package com.liferay.source.formatter.dependencies;
 /**
  * @author Shuyang Zhou
  */
-public class ScreenNavigationEntryKey5 extends ScreenNavigationEntryKeyBase1 {
-
-	@Override
-	public String getCategoryKey() {
-		return "foo";
-	}
+public class ScreenNavigationEntryKey5 implements FooEntry {
 
 	@Override
 	public String getEntryKey() {

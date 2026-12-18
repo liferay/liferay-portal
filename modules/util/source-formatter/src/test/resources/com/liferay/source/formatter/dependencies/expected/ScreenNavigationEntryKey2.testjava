@@ -5,16 +5,22 @@
 
 package com.liferay.source.formatter.dependencies;
 
+import com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry;
 import com.liferay.portal.kernel.model.User;
 
 /**
  * @author Shuyang Zhou
  */
-public class ScreenNavigationEntryKey2 extends ScreenNavigationEntryKeyBase2 {
+public class ScreenNavigationEntryKey2 implements ScreenNavigationEntry<User> {
 
 	@Override
-	public String getStatusStyle(User user) {
-		return "info";
+	public String getCategoryKey() {
+		return "foo";
+	}
+
+	@Override
+	public String getEntryKey() {
+		return "bar";
 	}
 
 }
