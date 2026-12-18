@@ -171,16 +171,28 @@ function main {
 				echo "Unable to check whether \"ci:forward\" can merge the branch"
 			fi
 		fi
+	fi
 
-		if [[ ${base_branch} == master-private ]] &&
-		   [[ ${skill_dir} == $(pwd -P)/* ]]
+	local skill_hash
+
+	if ! skill_hash=$(bash "${skill_dir}/hash_skill.sh" "${skill_dir}")
+	then
+		_exit_with_error "Unable to hash the \"pr-check\" skill in ${skill_dir}"
+	fi
+
+	if [[ ${skill_dir} != $(pwd -P)/* ]] ||
+	   [[ ${skill_hash} != $(bash "${skill_dir}/hash_skill.sh" "${skill_dir}" HEAD) ]]
+	then
+		local master_skill_hash
+
+		if ! master_skill_hash=$(bash "${skill_dir}/hash_skill.sh" "${repository}" master)
 		then
-			git fetch --quiet "${remote}" master
+			_exit_with_error "Unable to read the \"pr-check\" skill on ${repository} master. Sign in with \"gh auth login\" and run \"pr-check\" again."
+		fi
 
-			if [[ $(git rev-parse master) != $(git rev-parse FETCH_HEAD) ]]
-			then
-				_exit_with_error "The skills were copied from a stale \"master\". Copy them again from the latest \"master\"."
-			fi
+		if [[ ${skill_hash} != ${master_skill_hash} ]]
+		then
+			_exit_with_error "The \"pr-check\" skill in ${skill_dir} differs from the one on ${repository} master. Copy .claude/skills/pr-check again from the latest master."
 		fi
 	fi
 

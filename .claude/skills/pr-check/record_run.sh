@@ -34,7 +34,7 @@ function main {
 
 	jq \
 		--arg sha "$(git rev-parse HEAD)" \
-		--arg skill "$(find "${skill_dir}" -type f -print0 | LC_ALL=C sort --zero-terminated | xargs --null cat | git hash-object --stdin)" \
+		--arg skill "$(bash "${skill_dir}/hash_skill.sh" "${skill_dir}")" \
 		--argjson main "${main_tokens}" \
 		--argjson minutes "${minutes}" \
 		--argjson model "${model}" \
