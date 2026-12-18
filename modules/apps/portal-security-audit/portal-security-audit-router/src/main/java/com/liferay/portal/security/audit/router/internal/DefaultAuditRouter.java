@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -175,6 +176,30 @@ public class DefaultAuditRouter implements AuditRouter {
 		return String.valueOf(JSONUtil.putAll(roleNames.toArray()));
 	}
 
+	private String _normalize(String name, String value) {
+		if (Validator.isNull(value)) {
+			return "unknown";
+		}
+
+		Matcher matcher = _invalidCharsPattern.matcher(value);
+
+		if (!matcher.find()) {
+			return StringUtil.toLowerCase(value);
+		}
+
+		String normalizedValue = StringUtil.toLowerCase(
+			matcher.replaceAll(StringPool.UNDERLINE));
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					name, StringPool.SPACE, value, " was normalized to ",
+					normalizedValue));
+		}
+
+		return normalizedValue;
+	}
+
 	private void _populateAuditMessage(AuditMessage auditMessage)
 		throws AuditException {
 
@@ -204,47 +229,42 @@ public class DefaultAuditRouter implements AuditRouter {
 			}
 		}
 
+		String action = auditMessage.getAction();
 		String resourceAction = auditMessage.getResourceAction();
-
-		if (Validator.isNotNull(resourceAction)) {
-			_validateResourceAction(resourceAction);
-
-			return;
-		}
-
 		String resourceType = auditMessage.getResourceType();
 
-		if (Validator.isNull(resourceType)) {
-			String className = auditMessage.getClassName();
-
-			if (Validator.isNull(className)) {
-				resourceType = "unknown";
+		if (Validator.isNull(resourceAction)) {
+			if (Validator.isNull(action)) {
+				action = _normalize("Action", auditMessage.getEventType());
 			}
-			else {
-				resourceType = StringUtil.toLowerCase(
+
+			if (Validator.isNull(resourceType)) {
+				String className = GetterUtil.getString(
+					auditMessage.getClassName());
+
+				resourceType = _normalize(
+					"Resource type",
 					className.substring(
 						className.lastIndexOf(CharPool.PERIOD) + 1));
 			}
 
-			auditMessage.setResourceType(resourceType);
+			resourceAction = StringBundler.concat(
+				_normalize("Context name", auditMessage.getContextName()),
+				StringPool.PERIOD, resourceType, StringPool.PERIOD, action);
 		}
 
-		String action = auditMessage.getAction();
+		_validateResourceAction(action, resourceAction, resourceType);
 
-		if (Validator.isNull(action)) {
-			String eventType = auditMessage.getEventType();
+		auditMessage.setResourceAction(resourceAction);
 
-			action = Validator.isNull(eventType) ? "unknown" :
-				StringUtil.toLowerCase(eventType);
-		}
+		String[] parts = StringUtil.split(resourceAction, CharPool.PERIOD);
 
-		auditMessage.setResourceAction(
-			StringBundler.concat(
-				StringUtil.toLowerCase(auditMessage.getContextName()),
-				StringPool.PERIOD, resourceType, StringPool.PERIOD, action));
+		auditMessage.setAction(parts[2]);
+		auditMessage.setResourceType(parts[1]);
 	}
 
-	private void _validateResourceAction(String resourceAction)
+	private void _validateResourceAction(
+			String action, String resourceAction, String resourceType)
 		throws AuditException {
 
 		Matcher matcher = _resourceActionPattern.matcher(resourceAction);
@@ -256,11 +276,30 @@ public class DefaultAuditRouter implements AuditRouter {
 					" does not match format ",
 					"\"<contextName>.<resourceType>.<action>\""));
 		}
+
+		String[] parts = StringUtil.split(resourceAction, CharPool.PERIOD);
+
+		if (Validator.isNotNull(action) && !action.equals(parts[2])) {
+			throw new AuditException(
+				StringBundler.concat(
+					"Action ", action, " does not match resource action ",
+					resourceAction));
+		}
+
+		if (Validator.isNotNull(resourceType) &&
+			!resourceType.equals(parts[1])) {
+
+			throw new AuditException(
+				StringBundler.concat(
+					"Resource type ", resourceType,
+					" does not match resource action ", resourceAction));
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultAuditRouter.class);
 
+	private static final Pattern _invalidCharsPattern = Pattern.compile("\\W");
 	private static final Pattern _resourceActionPattern = Pattern.compile(
 		"[a-z0-9_]+\\.[a-z0-9_]+\\.[a-z0-9_]+");
 
