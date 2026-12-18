@@ -13,6 +13,9 @@ import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileEntryWrapper;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -46,6 +49,10 @@ public class DefaultAttachmentContentUpdaterTest {
 		ReflectionTestUtil.setFieldValue(
 			_defaultAttachmentContentUpdater, "_dlAppService", _dlAppService);
 		ReflectionTestUtil.setFieldValue(
+			_defaultAttachmentContentUpdater,
+			"_fileEntryModelResourcePermission",
+			_fileEntryModelResourcePermission);
+		ReflectionTestUtil.setFieldValue(
 			_defaultAttachmentContentUpdater, "_portletFileRepository",
 			_portletFileRepository);
 
@@ -64,6 +71,7 @@ public class DefaultAttachmentContentUpdaterTest {
 	}
 
 	@Test
+	@TestInfo("LPD-121329")
 	public void testUpdateContent() throws Exception {
 		Mockito.when(
 			_dlAppService.getFileEntry(Mockito.anyLong())
@@ -72,6 +80,7 @@ public class DefaultAttachmentContentUpdaterTest {
 				invocationOnMock.getArgument(0, Long.class))
 		);
 
+		_testUpdateContentWhenFileEntryNotDownloadable();
 		_testUpdateContentWithHyphenatedAttribute();
 		_testUpdateContentWithMultipleImages();
 		_testUpdateContentWithRepeatedImage();
@@ -177,6 +186,36 @@ public class DefaultAttachmentContentUpdaterTest {
 			fileEntryId, "\" />");
 	}
 
+	private void _testUpdateContentWhenFileEntryNotDownloadable()
+		throws Exception {
+
+		FileEntry fileEntry = Mockito.mock(FileEntry.class);
+		long fileEntryId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_dlAppService.getFileEntry(fileEntryId)
+		).thenReturn(
+			fileEntry
+		);
+
+		Mockito.doThrow(
+			new PrincipalException()
+		).when(
+			_fileEntryModelResourcePermission
+		).check(
+			Mockito.nullable(PermissionChecker.class), Mockito.eq(fileEntry),
+			Mockito.eq(ActionKeys.DOWNLOAD)
+		);
+
+		Assert.assertThrows(
+			PrincipalException.class,
+			() -> _defaultAttachmentContentUpdater.updateContent(
+				_getContent(fileEntryId), ContentTypes.TEXT_HTML,
+				tempFileEntry -> {
+					throw new AssertionError();
+				}));
+	}
+
 	private void _testUpdateContentWithHyphenatedAttribute() throws Exception {
 		Assert.assertEquals(
 			"<img aria-label=\"a\" src=\"/final/1004\" data-fileentryid=" +
@@ -230,6 +269,9 @@ public class DefaultAttachmentContentUpdaterTest {
 		_defaultAttachmentContentUpdater =
 			new DefaultAttachmentContentUpdater();
 	private final DLAppService _dlAppService = Mockito.mock(DLAppService.class);
+	private final ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission = Mockito.mock(
+			ModelResourcePermission.class);
 	private final PortletFileRepository _portletFileRepository = Mockito.mock(
 		PortletFileRepository.class);
 
