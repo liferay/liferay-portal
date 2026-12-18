@@ -29,6 +29,9 @@ public class IndividualSegmentDisplayTest {
 
 		individualSegment.setAuthor(new Author());
 
+		IndividualSegmentDisplay individualSegmentDisplay =
+			new IndividualSegmentDisplay(individualSegment);
+
 		FieldMapping fieldMapping = new FieldMapping();
 
 		fieldMapping.setContext("example");
@@ -37,9 +40,6 @@ public class IndividualSegmentDisplayTest {
 		fieldMapping.setFieldName("example/intentScore");
 		fieldMapping.setFieldType("Number");
 		fieldMapping.setOwnerType("account");
-
-		IndividualSegmentDisplay individualSegmentDisplay =
-			new IndividualSegmentDisplay(individualSegment);
 
 		individualSegmentDisplay.addCalculatedFieldMappings(
 			List.of(fieldMapping));
