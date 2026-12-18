@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.notifications.UserNotificationFeedEntry;
 import com.liferay.portal.kernel.notifications.UserNotificationHandler;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
-import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -32,7 +31,6 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
-import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.io.Serializable;
 
@@ -55,10 +53,8 @@ public class ExportImportUserNotificationHandlerTest {
 
 	@ClassRule
 	@Rule
-	public static final AggregateTestRule aggregateTestRule =
-		new AggregateTestRule(
-			new LiferayIntegrationTestRule(),
-			PermissionCheckerMethodTestRule.INSTANCE);
+	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
+		new LiferayIntegrationTestRule();
 
 	@Before
 	public void setUp() throws Exception {
@@ -84,8 +80,6 @@ public class ExportImportUserNotificationHandlerTest {
 				"exportImportConfigurationId",
 				_exportImportConfiguration.getExportImportConfigurationId()
 			).build());
-		backgroundTask.setCompleted(true);
-		backgroundTask.setStatus(BackgroundTaskConstants.STATUS_SUCCESSFUL);
 
 		_backgroundTask = _backgroundTaskLocalService.updateBackgroundTask(
 			backgroundTask);
@@ -102,6 +96,10 @@ public class ExportImportUserNotificationHandlerTest {
 			"<div>" + name + "</div>");
 		_assertInterpret(
 			name + " Local Publication Process Finished Successfully", name);
+
+		_assertInterpret(
+			"publish Local Publication Process Finished Successfully",
+			"publish");
 	}
 
 	private void _assertInterpret(String expectedMessage, String name)
