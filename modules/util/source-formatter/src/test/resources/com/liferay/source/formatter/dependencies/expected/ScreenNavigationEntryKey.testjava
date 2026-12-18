@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.model.User;
 /**
  * @author Shuyang Zhou
  */
-public class ScreenNavigationEntryKey2 implements ScreenNavigationEntry<User> {
+public class ScreenNavigationEntryKey implements ScreenNavigationEntry<User> {
 
 	@Override
 	public String getCategoryKey() {
@@ -19,8 +19,8 @@ public class ScreenNavigationEntryKey2 implements ScreenNavigationEntry<User> {
 	}
 
 	@Override
-	public String getEntryKey() {
-		return "bar";
+	public String getStatusStyle(User user) {
+		return "info";
 	}
 
 }

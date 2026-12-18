@@ -1538,12 +1538,7 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
 	public void testScreenNavigationEntryKey() throws Exception {
-		test("ScreenNavigationEntryKey1.testjava");
-		test("ScreenNavigationEntryKey2.testjava");
-		test("ScreenNavigationEntryKey3.testjava");
-		test("ScreenNavigationEntryKey4.testjava");
-		test("ScreenNavigationEntryKey5.testjava");
-		test("ScreenNavigationEntryKey6.testjava");
+		test("ScreenNavigationEntryKey.testjava");
 	}
 
 	@Test
