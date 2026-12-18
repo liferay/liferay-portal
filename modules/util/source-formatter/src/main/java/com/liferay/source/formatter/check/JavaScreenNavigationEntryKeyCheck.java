@@ -56,7 +56,7 @@ public class JavaScreenNavigationEntryKeyCheck extends BaseJavaTermCheck {
 		Matcher matcher = _getEntryKeyMethodPattern.matcher(javaTermContent);
 
 		if (matcher.matches() &&
-			_inheritsDefaultEntryKey(absolutePath, javaClass)) {
+			_hasInheritedDefaultEntryKey(absolutePath, javaClass)) {
 
 			return StringPool.BLANK;
 		}
@@ -69,7 +69,7 @@ public class JavaScreenNavigationEntryKeyCheck extends BaseJavaTermCheck {
 		return new String[] {JAVA_METHOD};
 	}
 
-	private boolean _inheritsDefaultEntryKey(
+	private boolean _hasInheritedDefaultEntryKey(
 			String absolutePath, JavaClass javaClass)
 		throws Exception {
 
@@ -81,11 +81,15 @@ public class JavaScreenNavigationEntryKeyCheck extends BaseJavaTermCheck {
 
 				String className = _removeTypeArguments(implementedClassName);
 
-				if (className.equals(_CLASS_NAME_SCREEN_NAVIGATION_ENTRY)) {
+				if (className.equals(
+						"com.liferay.frontend.taglib.servlet.taglib." +
+							"ScreenNavigationEntry")) {
+
 					screenNavigationEntry = true;
 				}
 				else if (!className.equals(
-							_CLASS_NAME_SCREEN_NAVIGATION_CATEGORY)) {
+							"com.liferay.frontend.taglib.servlet.taglib." +
+								"ScreenNavigationCategory")) {
 
 					return false;
 				}
@@ -138,12 +142,6 @@ public class JavaScreenNavigationEntryKeyCheck extends BaseJavaTermCheck {
 
 		return className.substring(0, index);
 	}
-
-	private static final String _CLASS_NAME_SCREEN_NAVIGATION_CATEGORY =
-		"com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationCategory";
-
-	private static final String _CLASS_NAME_SCREEN_NAVIGATION_ENTRY =
-		"com.liferay.frontend.taglib.servlet.taglib.ScreenNavigationEntry";
 
 	private static final Pattern _getEntryKeyMethodPattern = Pattern.compile(
 		"\\s*@Override\\s+public String getEntryKey\\(\\) \\{\\s*return " +
