@@ -8,6 +8,7 @@ package com.liferay.portal.kernel.servlet;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.filters.invoker.InvokerFilterHelper;
 
 import jakarta.servlet.FilterChain;
@@ -98,7 +99,9 @@ public abstract class BaseFilter implements LiferayFilter {
 		_filterEnabled = filterEnabled;
 	}
 
-	protected abstract Log getLog();
+	protected Log getLog() {
+		return _log;
+	}
 
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
@@ -180,5 +183,6 @@ public abstract class BaseFilter implements LiferayFilter {
 
 	private FilterConfig _filterConfig;
 	private boolean _filterEnabled = true;
+	private final Log _log = LogFactoryUtil.getLog(getClass());
 
 }
