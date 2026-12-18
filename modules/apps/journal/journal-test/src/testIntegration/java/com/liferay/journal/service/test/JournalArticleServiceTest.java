@@ -21,6 +21,7 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
 import com.liferay.journal.constants.JournalArticleConstants;
+import com.liferay.journal.constants.JournalConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.exception.InvalidFolderException;
 import com.liferay.journal.exception.NoSuchArticleException;
@@ -241,6 +242,7 @@ public class JournalArticleServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120555")
 	public void testCopyArticle() throws Exception {
 		JournalArticle journalArticle = _journalArticleService.copyArticle(
 			_article.getGroupId(), _article.getArticleId(),
@@ -282,6 +284,47 @@ public class JournalArticleServiceTest {
 			_article.isIndexable(), journalArticle.isIndexable());
 		Assert.assertEquals(
 			_article.isSmallImage(), journalArticle.isSmallImage());
+
+		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_SITE);
+
+		RoleTestUtil.addResourcePermission(
+			role, JournalConstants.RESOURCE_NAME, ResourceConstants.SCOPE_GROUP,
+			String.valueOf(_group.getGroupId()), ActionKeys.ADD_ARTICLE);
+
+		User user = UserTestUtil.addGroupUser(_group, role.getName());
+
+		JournalArticle draftJournalArticle = updateArticleStatus(
+			_article, WorkflowConstants.STATUS_DRAFT);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, _permissionCheckerFactory.create(user))) {
+
+			journalArticle = _journalArticleService.copyArticle(
+				_article.getGroupId(), _article.getArticleId(),
+				RandomTestUtil.randomString(), true, _article.getVersion());
+
+			Assert.assertEquals(user.getUserId(), journalArticle.getUserId());
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _journalArticleService.copyArticle(
+						draftJournalArticle.getGroupId(),
+						draftJournalArticle.getArticleId(),
+						RandomTestUtil.randomString(), true,
+						draftJournalArticle.getVersion()));
+
+			Assert.assertEquals(
+				draftJournalArticle.getResourcePrimKey(),
+				mustHavePermission.resourceId);
+			Assert.assertEquals(
+				JournalArticle.class.getName(),
+				mustHavePermission.resourceName);
+		}
+		finally {
+			_roleLocalService.deleteRole(role);
+			_userLocalService.deleteUser(user);
+		}
 	}
 
 	@Test
