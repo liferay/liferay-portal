@@ -105,6 +105,8 @@ public class OpenAPIResourceImpl {
 
 			add(RecommendationConfigurationResourceImpl.class);
 
+			add(SDKConfigurationResourceImpl.class);
+
 			add(SiteResourceImpl.class);
 
 			add(OpenAPIResourceImpl.class);
@@ -112,4 +114,4 @@ public class OpenAPIResourceImpl {
 	};
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1058658225
+// LIFERAY-REST-BUILDER-HASH:-1883959957

@@ -11,11 +11,13 @@ import com.liferay.analytics.settings.rest.dto.v1_0.DataSourceLiferayAnalyticsUR
 import com.liferay.analytics.settings.rest.dto.v1_0.DataSourceToken;
 import com.liferay.analytics.settings.rest.dto.v1_0.Field;
 import com.liferay.analytics.settings.rest.dto.v1_0.RecommendationConfiguration;
+import com.liferay.analytics.settings.rest.dto.v1_0.SDKConfiguration;
 import com.liferay.analytics.settings.rest.resource.v1_0.ChannelResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.ContactConfigurationResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.DataSourceResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.FieldResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.RecommendationConfigurationResource;
+import com.liferay.analytics.settings.rest.resource.v1_0.SDKConfigurationResource;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -81,6 +83,14 @@ public class Mutation {
 
 		_recommendationConfigurationResourceComponentServiceObjects =
 			recommendationConfigurationResourceComponentServiceObjects;
+	}
+
+	public static void setSDKConfigurationResourceComponentServiceObjects(
+		ComponentServiceObjects<SDKConfigurationResource>
+			sdkConfigurationResourceComponentServiceObjects) {
+
+		_sdkConfigurationResourceComponentServiceObjects =
+			sdkConfigurationResourceComponentServiceObjects;
 	}
 
 	@GraphQLField
@@ -178,6 +188,20 @@ public class Mutation {
 				recommendationConfigurationResource.
 					putRecommendationConfiguration(
 						recommendationConfiguration));
+
+		return true;
+	}
+
+	@GraphQLField
+	public boolean updateSDKConfiguration(
+			@GraphQLName("sdkConfiguration") SDKConfiguration sdkConfiguration)
+		throws Exception {
+
+		_applyVoidComponentServiceObjects(
+			_sdkConfigurationResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			sdkConfigurationResource ->
+				sdkConfigurationResource.putSDKConfiguration(sdkConfiguration));
 
 		return true;
 	}
@@ -295,6 +319,22 @@ public class Mutation {
 			_roleLocalService);
 	}
 
+	private void _populateResourceContext(
+			SDKConfigurationResource sdkConfigurationResource)
+		throws Exception {
+
+		sdkConfigurationResource.setContextAcceptLanguage(_acceptLanguage);
+		sdkConfigurationResource.setContextCompany(_company);
+		sdkConfigurationResource.setContextHttpServletRequest(
+			_httpServletRequest);
+		sdkConfigurationResource.setContextHttpServletResponse(
+			_httpServletResponse);
+		sdkConfigurationResource.setContextUriInfo(_uriInfo);
+		sdkConfigurationResource.setContextUser(_user);
+		sdkConfigurationResource.setGroupLocalService(_groupLocalService);
+		sdkConfigurationResource.setRoleLocalService(_roleLocalService);
+	}
+
 	private static ComponentServiceObjects<ChannelResource>
 		_channelResourceComponentServiceObjects;
 	private static ComponentServiceObjects<ContactConfigurationResource>
@@ -305,6 +345,8 @@ public class Mutation {
 		_fieldResourceComponentServiceObjects;
 	private static ComponentServiceObjects<RecommendationConfigurationResource>
 		_recommendationConfigurationResourceComponentServiceObjects;
+	private static ComponentServiceObjects<SDKConfigurationResource>
+		_sdkConfigurationResourceComponentServiceObjects;
 
 	private AcceptLanguage _acceptLanguage;
 	private com.liferay.portal.kernel.model.Company _company;
@@ -318,4 +360,4 @@ public class Mutation {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-280752545
+// LIFERAY-REST-BUILDER-HASH:2089718535

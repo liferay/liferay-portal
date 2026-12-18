@@ -13,6 +13,7 @@ import com.liferay.analytics.settings.rest.dto.v1_0.ContactUserGroup;
 import com.liferay.analytics.settings.rest.dto.v1_0.Field;
 import com.liferay.analytics.settings.rest.dto.v1_0.FieldSummary;
 import com.liferay.analytics.settings.rest.dto.v1_0.RecommendationConfiguration;
+import com.liferay.analytics.settings.rest.dto.v1_0.SDKConfiguration;
 import com.liferay.analytics.settings.rest.dto.v1_0.Site;
 import com.liferay.analytics.settings.rest.resource.v1_0.ChannelResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.ContactAccountGroupResource;
@@ -22,6 +23,7 @@ import com.liferay.analytics.settings.rest.resource.v1_0.ContactUserGroupResourc
 import com.liferay.analytics.settings.rest.resource.v1_0.FieldResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.FieldSummaryResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.RecommendationConfigurationResource;
+import com.liferay.analytics.settings.rest.resource.v1_0.SDKConfigurationResource;
 import com.liferay.analytics.settings.rest.resource.v1_0.SiteResource;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeFunction;
@@ -117,6 +119,14 @@ public class Query {
 
 		_recommendationConfigurationResourceComponentServiceObjects =
 			recommendationConfigurationResourceComponentServiceObjects;
+	}
+
+	public static void setSDKConfigurationResourceComponentServiceObjects(
+		ComponentServiceObjects<SDKConfigurationResource>
+			sdkConfigurationResourceComponentServiceObjects) {
+
+		_sdkConfigurationResourceComponentServiceObjects =
+			sdkConfigurationResourceComponentServiceObjects;
 	}
 
 	public static void setSiteResourceComponentServiceObjects(
@@ -304,6 +314,20 @@ public class Query {
 			recommendationConfigurationResource ->
 				recommendationConfigurationResource.
 					getRecommendationConfiguration());
+	}
+
+	/**
+	 * Invoke this method with the command line:
+	 *
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {sDKConfiguration{SDKVersion, SDKVersions}}"}' -u 'test@liferay.com:test'
+	 */
+	@GraphQLField
+	public SDKConfiguration sDKConfiguration() throws Exception {
+		return _applyComponentServiceObjects(
+			_sdkConfigurationResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			sdkConfigurationResource ->
+				sdkConfigurationResource.getSDKConfiguration());
 	}
 
 	/**
@@ -594,6 +618,39 @@ public class Query {
 
 	}
 
+	@GraphQLName("SDKConfigurationPage")
+	public class SDKConfigurationPage {
+
+		public SDKConfigurationPage(Page sdkConfigurationPage) {
+			actions = sdkConfigurationPage.getActions();
+
+			items = sdkConfigurationPage.getItems();
+			lastPage = sdkConfigurationPage.getLastPage();
+			page = sdkConfigurationPage.getPage();
+			pageSize = sdkConfigurationPage.getPageSize();
+			totalCount = sdkConfigurationPage.getTotalCount();
+		}
+
+		@GraphQLField
+		protected Map<String, Map<String, String>> actions;
+
+		@GraphQLField
+		protected java.util.Collection<SDKConfiguration> items;
+
+		@GraphQLField
+		protected long lastPage;
+
+		@GraphQLField
+		protected long page;
+
+		@GraphQLField
+		protected long pageSize;
+
+		@GraphQLField
+		protected long totalCount;
+
+	}
+
 	@GraphQLName("SitePage")
 	public class SitePage {
 
@@ -803,6 +860,26 @@ public class Query {
 			_roleLocalService);
 	}
 
+	private void _populateResourceContext(
+			SDKConfigurationResource sdkConfigurationResource)
+		throws Exception {
+
+		sdkConfigurationResource.setContextAcceptLanguage(_acceptLanguage);
+		sdkConfigurationResource.setContextCompany(_company);
+		sdkConfigurationResource.setContextHttpServletRequest(
+			_httpServletRequest);
+		sdkConfigurationResource.setContextHttpServletResponse(
+			_httpServletResponse);
+		sdkConfigurationResource.setContextUriInfo(_uriInfo);
+		sdkConfigurationResource.setContextUser(_user);
+		sdkConfigurationResource.setGroupLocalService(_groupLocalService);
+		sdkConfigurationResource.setResourceActionLocalService(
+			_resourceActionLocalService);
+		sdkConfigurationResource.setResourcePermissionLocalService(
+			_resourcePermissionLocalService);
+		sdkConfigurationResource.setRoleLocalService(_roleLocalService);
+	}
+
 	private void _populateResourceContext(SiteResource siteResource)
 		throws Exception {
 
@@ -835,6 +912,8 @@ public class Query {
 		_fieldSummaryResourceComponentServiceObjects;
 	private static ComponentServiceObjects<RecommendationConfigurationResource>
 		_recommendationConfigurationResourceComponentServiceObjects;
+	private static ComponentServiceObjects<SDKConfigurationResource>
+		_sdkConfigurationResourceComponentServiceObjects;
 	private static ComponentServiceObjects<SiteResource>
 		_siteResourceComponentServiceObjects;
 
@@ -855,4 +934,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1416026813
+// LIFERAY-REST-BUILDER-HASH:-1208528552
