@@ -210,6 +210,17 @@ public class DataSourceFaroControllerTest {
 			authScheme
 		);
 
+		Map<String, Object> connectionTestResult =
+			HashMapBuilder.<String, Object>put(
+				"message", RandomTestUtil.randomString()
+			).build();
+
+		Mockito.when(
+			dataSource.getConnectionTestResult()
+		).thenReturn(
+			connectionTestResult
+		);
+
 		String providerType = RandomTestUtil.randomString();
 
 		Mockito.when(
@@ -264,6 +275,10 @@ public class DataSourceFaroControllerTest {
 		Assert.assertEquals(
 			authScheme,
 			ReflectionTestUtil.getFieldValue(dataSourceDisplay, "_authScheme"));
+		Assert.assertEquals(
+			connectionTestResult,
+			ReflectionTestUtil.getFieldValue(
+				dataSourceDisplay, "_connectionTestResult"));
 
 		ArgumentCaptor<Provider> providerArgumentCaptor =
 			ArgumentCaptor.forClass(Provider.class);
@@ -1014,6 +1029,17 @@ public class DataSourceFaroControllerTest {
 	public void testReconnect() throws Exception {
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
+		Map<String, Object> connectionTestResult =
+			HashMapBuilder.<String, Object>put(
+				"message", RandomTestUtil.randomString()
+			).build();
+
+		Mockito.when(
+			dataSource.getConnectionTestResult()
+		).thenReturn(
+			connectionTestResult
+		);
+
 		Mockito.when(
 			dataSource.getProvider()
 		).thenReturn(
@@ -1036,6 +1062,8 @@ public class DataSourceFaroControllerTest {
 			dataSource
 		);
 
+		DataSourceDisplay dataSourceDisplay = null;
+
 		try (MockedStatic<PermissionThreadLocal>
 				permissionThreadLocalMockedStatic = Mockito.mockStatic(
 					PermissionThreadLocal.class)) {
@@ -1046,10 +1074,15 @@ public class DataSourceFaroControllerTest {
 				Mockito.mock(PermissionChecker.class)
 			);
 
-			_dataSourceFaroController.reconnect(
+			dataSourceDisplay = _dataSourceFaroController.reconnect(
 				RandomTestUtil.randomLong(), id, authScheme,
 				new FaroParam<>(inputs));
 		}
+
+		Assert.assertEquals(
+			connectionTestResult,
+			ReflectionTestUtil.getFieldValue(
+				dataSourceDisplay, "_connectionTestResult"));
 
 		Mockito.verify(
 			_contactsEngineClient
