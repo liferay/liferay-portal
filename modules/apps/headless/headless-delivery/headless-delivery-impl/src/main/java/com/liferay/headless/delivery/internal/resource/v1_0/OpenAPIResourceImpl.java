@@ -95,7 +95,11 @@ public class OpenAPIResourceImpl {
 
 			add(ContentElementResourceImpl.class);
 
+			add(ContentSetResourceImpl.class);
+
 			add(ContentSetElementResourceImpl.class);
+
+			add(ContentSetProviderResourceImpl.class);
 
 			add(ContentStructureResourceImpl.class);
 
@@ -146,4 +150,4 @@ public class OpenAPIResourceImpl {
 	};
 
 }
-// LIFERAY-REST-BUILDER-HASH:48429118
+// LIFERAY-REST-BUILDER-HASH:-1125706661
