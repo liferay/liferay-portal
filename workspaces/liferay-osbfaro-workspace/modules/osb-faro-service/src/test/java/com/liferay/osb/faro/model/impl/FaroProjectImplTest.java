@@ -46,6 +46,7 @@ public class FaroProjectImplTest {
 
 		Assert.assertTrue(faroProject.isAllowedIPAddress("192.168.1.104"));
 		Assert.assertFalse(faroProject.isAllowedIPAddress("192.168.0.104"));
+		Assert.assertFalse(faroProject.isAllowedIPAddress("c0a8:164::1"));
 
 		faroProject.setIpAddresses(
 			_getIpAddresses("192.168.1.159", "192.168.1.161"));
