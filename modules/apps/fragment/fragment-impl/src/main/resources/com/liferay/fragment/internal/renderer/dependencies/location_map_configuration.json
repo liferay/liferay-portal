@@ -22,12 +22,9 @@
 			"fields": [
 				{
 					"defaultValue": true,
-					"label": "display-address",
+					"label": "display-selected-address-under-the-map",
 					"name": "displayAddress",
-					"type": "checkbox",
-					"typeOptions": {
-						"displayType": "toggle"
-					}
+					"type": "checkbox"
 				},
 				{
 					"defaultValue": false,
