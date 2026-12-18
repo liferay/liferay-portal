@@ -4,7 +4,8 @@
 		"jsx": "react",
 		"lib": [
 			"DOM",
-			"ES2020"
+			"ES2020",
+			"ES2021.Intl"
 		],
 		"module": "ES2020",
 		"moduleResolution": "node",

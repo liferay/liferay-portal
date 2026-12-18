@@ -18,5 +18,8 @@ FDSSampleDisplayContext fdsSampleDisplayContext = (FDSSampleDisplayContext)reque
 	id="<%= FDSSampleFDSNames.FDS_VISUALIZATION_MODE_CET %>"
 	itemsPerPage="<%= 5 %>"
 	propsTransformer="{FDSVisualizationModeCETPropsTransformer} from frontend-data-set-sample-web"
+	selectedItemsKey="id"
+	selectionType="multiple"
+	showSelectAll="<%= true %>"
 	style="fluid"
 />
