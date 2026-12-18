@@ -12,9 +12,11 @@ import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -55,6 +57,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"product.navigation.control.menu.category.key=" + ProductNavigationControlMenuCategoryKeys.TOOLS,
+		"product.navigation.control.menu.entry.cms=true",
 		"product.navigation.control.menu.entry.order:Integer=100"
 	},
 	service = ProductNavigationControlMenuEntry.class
@@ -344,6 +347,15 @@ public class LayoutHeaderProductNavigationControlMenuEntry
 
 	private boolean _isRestrictedPage(Layout layout) {
 		try {
+			Group group = layout.getGroup();
+
+			if (group.isCMS() &&
+				FeatureFlagManagerUtil.isEnabled(
+					group.getCompanyId(), "LPD-88120")) {
+
+				return false;
+			}
+
 			if (!_hasGuestViewPermission(layout) && !layout.isPrivateLayout()) {
 				return true;
 			}
