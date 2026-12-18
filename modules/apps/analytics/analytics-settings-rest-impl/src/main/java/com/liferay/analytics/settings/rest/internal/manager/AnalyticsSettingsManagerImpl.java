@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionary;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -112,6 +113,16 @@ public class AnalyticsSettingsManagerImpl implements AnalyticsSettingsManager {
 
 				return null;
 			});
+	}
+
+	@Override
+	public String getSDKHash(String sdkVersion) {
+		return _sdkHashes.get(sdkVersion);
+	}
+
+	@Override
+	public String[] getSDKVersions() {
+		return ArrayUtil.toStringArray(_sdkHashes.keySet());
 	}
 
 	@Override
@@ -419,6 +430,11 @@ public class AnalyticsSettingsManagerImpl implements AnalyticsSettingsManager {
 	).put(
 		"syncedUserFieldNames", FieldPeopleConstants.FIELD_USER_DEFAULTS
 	).build();
+	private static final Map<String, String> _sdkHashes =
+		LinkedHashMapBuilder.put(
+			"1.5.0",
+			"FBofodPUsUo8ZjutDB4l4IK7TSblFzGN59xDxaB+hGrLJr3OnVBFxe/nAPl9uChi"
+		).build();
 
 	@Reference
 	private ConfigurationAdmin _configurationAdmin;

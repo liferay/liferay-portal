@@ -10,6 +10,7 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.web.internal.constants.AnalyticsWebKeys;
 import com.liferay.cookies.configuration.CookiesConfigurationProvider;
 import com.liferay.cookies.configuration.CookiesPreferenceHandlingConfiguration;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.cookies.CookiesManager;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -112,7 +113,8 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 
 		httpServletRequest.setAttribute(
 			AnalyticsWebKeys.ANALYTICS_CLIENT_SCRIPT_ATTRIBUTES,
-			_serialize(_getAnalyticsClientScriptAttributes()));
+			_serialize(
+				_getAnalyticsClientScriptAttributes(analyticsConfiguration)));
 		httpServletRequest.setAttribute(
 			AnalyticsWebKeys.ANALYTICS_EXTERNAL_REFERENCE_CODE,
 			layout.getExternalReferenceCode());
@@ -125,9 +127,36 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/top_head.jsp";
 	}
 
-	private Map<String, String> _getAnalyticsClientScriptAttributes() {
+	private Map<String, String> _getAnalyticsClientScriptAttributes(
+		AnalyticsConfiguration analyticsConfiguration) {
+
+		String analyticsClientScriptURL = _getAnalyticsClientScriptURL();
+
+		if (analyticsConfiguration == null) {
+			return HashMapBuilder.put(
+				"src", analyticsClientScriptURL
+			).build();
+		}
+
+		String sdkVersion = analyticsConfiguration.sdkVersion();
+
+		String sdkHash = _analyticsSettingsManager.getSDKHash(sdkVersion);
+
+		if (sdkHash == null) {
+			return HashMapBuilder.put(
+				"src", analyticsClientScriptURL
+			).build();
+		}
+
 		return HashMapBuilder.put(
-			"src", _getAnalyticsClientScriptURL()
+			"crossOrigin", "anonymous"
+		).put(
+			"integrity", "sha384-" + sdkHash
+		).put(
+			"src",
+			StringBundler.concat(
+				analyticsClientScriptURL, "/", sdkVersion,
+				"/analytics-all-min.js")
 		).build();
 	}
 

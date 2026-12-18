@@ -770,6 +770,16 @@ public class ObjectEntryModelListenerTest {
 		}
 
 		@Override
+		public String getSDKHash(String sdkVersion) {
+			return null;
+		}
+
+		@Override
+		public String[] getSDKVersions() {
+			return new String[0];
+		}
+
+		@Override
 		public Long[] getSiteIds(String analyticsChannelId, long companyId) {
 			return new Long[0];
 		}

@@ -26,6 +26,10 @@ public interface AnalyticsSettingsManager {
 
 	public long[] getCommerceChannelIds(long companyId, long[] groupIds);
 
+	public String getSDKHash(String sdkVersion);
+
+	public String[] getSDKVersions();
+
 	public Long[] getSiteIds(String analyticsChannelId, long companyId)
 		throws Exception;
 
