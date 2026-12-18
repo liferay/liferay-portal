@@ -33,7 +33,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Manuele Castro
  */
 @Component(enabled = false, service = PortalInstanceLifecycleListener.class)
-public class SignInTokenPortalInstanceLifecycleListener
+public class FIPSCleanupPortalInstanceLifecycleListener
 	extends BasePortalInstanceLifecycleListener
 	implements EveryNodeEveryStartup {
 
@@ -42,10 +42,10 @@ public class SignInTokenPortalInstanceLifecycleListener
 		try {
 			_checkPlaintextPasswords(company.getCompanyId());
 
-			_deleteSignInTokens(company);
+			_cleanUp(company);
 		}
 		catch (Throwable throwable) {
-			FIPSApplicationStateMachineUtil.error("Migration", throwable);
+			FIPSApplicationStateMachineUtil.error("Cleanup", throwable);
 		}
 	}
 
@@ -65,6 +65,30 @@ public class SignInTokenPortalInstanceLifecycleListener
 		}
 	}
 
+	private void _cleanUp(Company company) throws PortalException {
+		ExpandoBridge expandoBridge = company.getExpandoBridge();
+
+		if (expandoBridge.hasAttribute(_EXPANDO_COLUMN_NAME)) {
+			return;
+		}
+
+		FIPSAuditEvent fipsAuditEvent = new FIPSAuditEvent(
+			"remember-me-tokens-and-tickets-deleted",
+			FIPSAuditEvent.Severity.INFO);
+
+		fipsAuditEvent.put("company-id", company.getCompanyId());
+		fipsAuditEvent.put(
+			"deleted-remember-me-tokens-count",
+			_deleteRememberMeTokens(company.getCompanyId()));
+		fipsAuditEvent.put(
+			"deleted-tickets-count", _deleteTickets(company.getCompanyId()));
+
+		expandoBridge.addAttribute(
+			_EXPANDO_COLUMN_NAME, ExpandoColumnConstants.BOOLEAN, false, false);
+
+		FIPSAuditUtil.write(fipsAuditEvent);
+	}
+
 	private long _deleteRememberMeTokens(long companyId)
 		throws PortalException {
 
@@ -82,29 +106,6 @@ public class SignInTokenPortalInstanceLifecycleListener
 		actionableDynamicQuery.performActions();
 
 		return rememberMeTokensCount;
-	}
-
-	private void _deleteSignInTokens(Company company) throws PortalException {
-		ExpandoBridge expandoBridge = company.getExpandoBridge();
-
-		if (expandoBridge.hasAttribute(_EXPANDO_COLUMN_NAME)) {
-			return;
-		}
-
-		FIPSAuditEvent fipsAuditEvent = new FIPSAuditEvent(
-			"sign-in-tokens-deleted", FIPSAuditEvent.Severity.INFO);
-
-		fipsAuditEvent.put("company-id", company.getCompanyId());
-		fipsAuditEvent.put(
-			"deleted-remember-me-tokens-count",
-			_deleteRememberMeTokens(company.getCompanyId()));
-		fipsAuditEvent.put(
-			"deleted-tickets-count", _deleteTickets(company.getCompanyId()));
-
-		expandoBridge.addAttribute(
-			_EXPANDO_COLUMN_NAME, ExpandoColumnConstants.BOOLEAN, false, false);
-
-		FIPSAuditUtil.write(fipsAuditEvent);
 	}
 
 	private long _deleteTickets(long companyId) throws PortalException {
@@ -136,7 +137,7 @@ public class SignInTokenPortalInstanceLifecycleListener
 	}
 
 	private static final String _EXPANDO_COLUMN_NAME =
-		"fipsSignInTokensDeleted";
+		"fipsRememberMeTokensAndTicketsDeleted";
 
 	@Reference
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;

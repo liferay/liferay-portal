@@ -148,7 +148,7 @@ public class FIPSTestUtil {
 						componentDescriptionDTO.name,
 						"com.liferay.portal.security.fips.internal.instance." +
 							"lifecycle." +
-								"SignInTokenPortalInstanceLifecycleListener")) {
+								"FIPSCleanupPortalInstanceLifecycleListener")) {
 
 					continue;
 				}

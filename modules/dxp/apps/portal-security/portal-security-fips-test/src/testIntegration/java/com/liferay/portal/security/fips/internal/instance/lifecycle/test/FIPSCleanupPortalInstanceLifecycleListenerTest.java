@@ -49,7 +49,7 @@ import org.osgi.framework.Bundle;
  * @author Manuele Castro
  */
 @RunWith(Arquillian.class)
-public class SignInTokenPortalInstanceLifecycleListenerTest {
+public class FIPSCleanupPortalInstanceLifecycleListenerTest {
 
 	@ClassRule
 	@Rule
@@ -81,7 +81,7 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 		ExpandoColumn expandoColumn =
 			_expandoColumnLocalService.getDefaultTableColumn(
 				TestPropsValues.getCompanyId(), Company.class.getName(),
-				"fipsSignInTokensDeleted");
+				"fipsRememberMeTokensAndTicketsDeleted");
 
 		if (expandoColumn != null) {
 			_expandoColumnLocalService.deleteColumn(expandoColumn);
@@ -103,7 +103,8 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 
 		List<JSONObject> jsonObjects =
 			FIPSTestUtil.getAuditLogFieldsJSONObjects(
-				TestPropsValues.getCompanyId(), "sign-in-tokens-deleted");
+				TestPropsValues.getCompanyId(),
+				"remember-me-tokens-and-tickets-deleted");
 
 		int size = jsonObjects.size();
 
@@ -126,7 +127,8 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 				rememberMeToken.getRememberMeTokenId()));
 
 		jsonObjects = FIPSTestUtil.getAuditLogFieldsJSONObjects(
-			TestPropsValues.getCompanyId(), "sign-in-tokens-deleted");
+			TestPropsValues.getCompanyId(),
+			"remember-me-tokens-and-tickets-deleted");
 
 		JSONObject jsonObject = jsonObjects.get(size);
 
@@ -165,7 +167,7 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 	private void _portalInstanceRegistered() throws Exception {
 		Bundle bundle = BundleUtil.getBundle(
 			BundleContextTestUtil.getBundleContext(
-				SignInTokenPortalInstanceLifecycleListenerTest.class),
+				FIPSCleanupPortalInstanceLifecycleListenerTest.class),
 			"com.liferay.portal.security.fips.impl");
 
 		Class<?> clazz = bundle.loadClass(_CLASS_NAME);
@@ -188,7 +190,7 @@ public class SignInTokenPortalInstanceLifecycleListenerTest {
 
 	private static final String _CLASS_NAME =
 		"com.liferay.portal.security.fips.internal.instance.lifecycle." +
-			"SignInTokenPortalInstanceLifecycleListener";
+			"FIPSCleanupPortalInstanceLifecycleListener";
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
