@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -94,7 +93,12 @@ public class CMSSidebarFragmentRendererTest {
 	@FeatureFlag("LPD-88120")
 	@Test
 	public void testRender() throws Exception {
-		_setMasterLayout("cms-master");
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
+				_group.getGroupId(), "cms-master");
+
+		_layout = LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+			_layout, layoutPageTemplateEntry.getExternalReferenceCode(), null);
 
 		MockHttpServletRequest mockHttpServletRequest =
 			_getMockHttpServletRequest();
@@ -176,19 +180,6 @@ public class CMSSidebarFragmentRendererTest {
 		return mockHttpServletResponse.getContentAsString();
 	}
 
-	private void _setMasterLayout(String layoutPageTemplateEntryKey)
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
-				_group.getGroupId(), layoutPageTemplateEntryKey);
-
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
-			_layout.getGroupId(), _layout.isPrivateLayout(),
-			_layout.getLayoutId(),
-			layoutPageTemplateEntry.getExternalReferenceCode(), null);
-	}
-
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -206,9 +197,6 @@ public class CMSSidebarFragmentRendererTest {
 	private GroupLocalService _groupLocalService;
 
 	private Layout _layout;
-
-	@Inject
-	private LayoutLocalService _layoutLocalService;
 
 	@Inject
 	private LayoutPageTemplateEntryLocalService

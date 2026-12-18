@@ -144,21 +144,40 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		printWriter.write(
 			"<div class=\"cadmin cms-sidebar-container d-print-none\">");
 
-		if (!preview && cmsSidebarDisplayContext.isVisible()) {
+		if (!preview) {
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)httpServletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
+			String state = "closed";
+			String symbol = "product-menu-closed";
+
+			if (cmsSidebarDisplayContext.isVisible()) {
+				printWriter.write(
+					StringBundler.concat(
+						"<div class=\"c-slideout c-slideout-fixed ",
+						"c-slideout-height-full c-slideout-push ",
+						"c-slideout-shown c-slideout-start ",
+						"cms-sidebar-skeleton\"><section class=\"",
+						"c-slideout-show sidebar sidebar-light skeleton\">",
+						"<svg class=\"cms-sidebar-skeleton-image\"><use ",
+						"href=\"", themeDisplay.getPathThemeImages(),
+						"/skeletons/homes_side_navigation.svg",
+						"#homes-side-navigation\" /></svg></section></div>"));
+
+				state = "pinned";
+				symbol = "product-menu-open";
+			}
+
 			printWriter.write(
 				StringBundler.concat(
-					"<div class=\"c-slideout c-slideout-fixed ",
-					"c-slideout-height-full c-slideout-push c-slideout-shown ",
-					"c-slideout-start cms-sidebar-skeleton\"><section ",
-					"class=\"c-slideout-show sidebar sidebar-light ",
-					"skeleton\"><svg class=\"cms-sidebar-skeleton-image\">",
-					"<use href=\"", themeDisplay.getPathThemeImages(),
-					"/skeletons/homes_side_navigation.svg",
-					"#homes-side-navigation\" /></svg></section></div>"));
+					"<div aria-hidden=\"true\" class=\"",
+					"unified-sidebar-toggler ",
+					"unified-sidebar-toggler-placeholder\" data-state=\"",
+					state, "\"><svg class=\"lexicon-icon lexicon-icon-", symbol,
+					"\" role=\"presentation\"><use href=\"",
+					themeDisplay.getPathThemeSpritemap(), "#", symbol,
+					"\" /></svg></div>"));
 		}
 
 		try {
