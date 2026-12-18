@@ -5,6 +5,11 @@
 	flex-direction: column;
 	overflow: hidden;
 
+	&:active {
+		border-color: $mainLighten65;
+		outline-color: transparent;
+	}
+
 	&:hover {
 		box-shadow: none;
 	}
