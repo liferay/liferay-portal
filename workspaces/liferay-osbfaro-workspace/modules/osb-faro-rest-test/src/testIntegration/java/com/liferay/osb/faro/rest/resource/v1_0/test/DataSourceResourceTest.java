@@ -16,6 +16,7 @@ import com.liferay.osb.faro.engine.client.model.provider.LiferayProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoCampaignProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
+import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
 import com.liferay.osb.faro.rest.dto.v1_0.DataSource;
 import com.liferay.osb.faro.rest.resource.v1_0.DataSourceResource;
@@ -56,6 +57,7 @@ public class DataSourceResourceTest extends BaseDataSourceResourceTestCase {
 		_assertCounts(1L, null, null, 4L, new MarketoCampaignProvider());
 		_assertCounts(null, null, 3L, 4L, new MarketoProvider());
 		_assertCounts(1L, 2L, null, 4L, new SalesforceProvider());
+		_assertCounts(null, null, null, null, new StarredAccountsProvider());
 	}
 
 	@Override
