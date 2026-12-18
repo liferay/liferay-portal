@@ -54,7 +54,6 @@ test(
 			await expect(timeline.getByRole('listitem').first()).toContainText(
 				'This is a description for sample 1.'
 			);
-			await expect(timeline.getByRole('checkbox')).toHaveCount(0);
 		});
 
 		await test.step('Draw the items newest first', async () => {
@@ -78,6 +77,17 @@ test(
 				timeline.getByText('Sample97', {exact: true})
 			).toBeVisible();
 			await expect(timeline.getByRole('listitem')).toHaveCount(1);
+		});
+
+		await test.step('Select an item with its checkbox', async () => {
+			const checkbox = timeline
+				.getByRole('listitem')
+				.first()
+				.getByRole('checkbox');
+
+			await checkbox.check();
+
+			await expect(checkbox).toBeChecked();
 		});
 	}
 );
