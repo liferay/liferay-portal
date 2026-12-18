@@ -7,14 +7,22 @@ package com.liferay.journal.web.internal.portlet.action;
 
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.journal.constants.JournalPortletKeys;
+import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.web.internal.display.context.JournalEditArticleDisplayContext;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
@@ -46,14 +54,33 @@ public class EditArticleMVCRenderCommand implements MVCRenderCommand {
 			HttpServletRequest httpServletRequest =
 				_portal.getHttpServletRequest(renderRequest);
 
+			JournalArticle journalArticle = ActionUtil.getArticle(
+				httpServletRequest);
+			DDMStructure ddmStructure =
+				_ddmStructureLocalService.fetchStructure(
+					ParamUtil.getLong(httpServletRequest, "ddmStructureId"));
+
+			if ((ddmStructure != null) &&
+				((journalArticle == null) || journalArticle.isNew() ||
+				 (journalArticle.getDDMStructureId() !=
+					 ddmStructure.getStructureId()))) {
+
+				ThemeDisplay themeDisplay =
+					(ThemeDisplay)renderRequest.getAttribute(
+						WebKeys.THEME_DISPLAY);
+
+				_ddmStructureModelResourcePermission.check(
+					themeDisplay.getPermissionChecker(), ddmStructure,
+					ActionKeys.VIEW);
+			}
+
 			renderRequest.setAttribute(
 				JournalEditArticleDisplayContext.class.getName(),
 				new JournalEditArticleDisplayContext(
 					httpServletRequest,
 					_portal.getLiferayPortletResponse(renderResponse),
-					ActionUtil.getArticle(httpServletRequest),
-					_depotEntryGroupRelLocalService, _depotEntryLocalService,
-					_groupLocalService));
+					journalArticle, _depotEntryGroupRelLocalService,
+					_depotEntryLocalService, _groupLocalService));
 
 			return "/edit_article.jsp";
 		}
@@ -73,6 +100,15 @@ public class EditArticleMVCRenderCommand implements MVCRenderCommand {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditArticleMVCRenderCommand.class);
+
+	@Reference
+	private DDMStructureLocalService _ddmStructureLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.dynamic.data.mapping.model.DDMStructure)"
+	)
+	private ModelResourcePermission<DDMStructure>
+		_ddmStructureModelResourcePermission;
 
 	@Reference
 	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
