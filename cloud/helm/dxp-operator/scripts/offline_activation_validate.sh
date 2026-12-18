@@ -5,11 +5,12 @@ set -o nounset
 set -o pipefail
 
 function main {
-	case "${OFFLINE_ACTIVATION_BUNDLE}" in
-		"" | *..* | *[!A-Za-z0-9._-]*)
-			_fail "The offline activation bundle \"${OFFLINE_ACTIVATION_BUNDLE}\" is not a file name. Use only letters, digits, dots, hyphens and underscores, and no \"..\"."
-			;;
-	esac
+	local file_name_regex='^\.?[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.?$'
+
+	if [[ ! "${OFFLINE_ACTIVATION_BUNDLE}" =~ ${file_name_regex} ]]
+	then
+		_fail "The offline activation bundle \"${OFFLINE_ACTIVATION_BUNDLE}\" is an invalid file name. Use only letters, digits, dots, hyphens and underscores, with no \"..\" anywhere and not \".\" alone."
+	fi
 
 	local offline
 
