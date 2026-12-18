@@ -23,18 +23,32 @@ import com.liferay.portal.kernel.util.StringUtil;
  */
 public class FIPSPasswordUtil {
 
-	public static ActionableDynamicQuery
-		getPasswordTrackerActionableDynamicQuery(long companyId) {
-
-		ActionableDynamicQuery actionableDynamicQuery =
-			PasswordTrackerLocalServiceUtil.getActionableDynamicQuery();
+	public static void addPasswordTrackerActionableDynamicQueryCriteria(
+		ActionableDynamicQuery actionableDynamicQuery) {
 
 		actionableDynamicQuery.setAddCriteriaMethod(
 			dynamicQuery -> dynamicQuery.add(
 				_getPlaintextPasswordDisjunction()));
-		actionableDynamicQuery.setCompanyId(companyId);
+	}
 
-		return actionableDynamicQuery;
+	public static void addUserActionableDynamicQueryCriteria(
+		ActionableDynamicQuery actionableDynamicQuery) {
+
+		actionableDynamicQuery.setAddCriteriaMethod(
+			dynamicQuery -> {
+				Disjunction disjunction = _getPlaintextPasswordDisjunction();
+
+				disjunction.add(
+					RestrictionsFactoryUtil.eq("passwordEncrypted", false));
+
+				dynamicQuery.add(disjunction);
+
+				dynamicQuery.add(
+					RestrictionsFactoryUtil.like("password", "_%"));
+				dynamicQuery.add(
+					RestrictionsFactoryUtil.ne(
+						"type", UserConstants.TYPE_GUEST));
+			});
 	}
 
 	public static String getPlaintextPassword(User user) {
@@ -66,38 +80,22 @@ public class FIPSPasswordUtil {
 		throws PortalException {
 
 		ActionableDynamicQuery passwordTrackerActionableDynamicQuery =
-			getPasswordTrackerActionableDynamicQuery(companyId);
+			PasswordTrackerLocalServiceUtil.getActionableDynamicQuery();
+
+		addPasswordTrackerActionableDynamicQueryCriteria(
+			passwordTrackerActionableDynamicQuery);
+
+		passwordTrackerActionableDynamicQuery.setCompanyId(companyId);
+
 		ActionableDynamicQuery userActionableDynamicQuery =
-			getUserActionableDynamicQuery(companyId);
+			UserLocalServiceUtil.getActionableDynamicQuery();
+
+		addUserActionableDynamicQueryCriteria(userActionableDynamicQuery);
+
+		userActionableDynamicQuery.setCompanyId(companyId);
 
 		return passwordTrackerActionableDynamicQuery.performCount() +
 			userActionableDynamicQuery.performCount();
-	}
-
-	public static ActionableDynamicQuery getUserActionableDynamicQuery(
-		long companyId) {
-
-		ActionableDynamicQuery actionableDynamicQuery =
-			UserLocalServiceUtil.getActionableDynamicQuery();
-
-		actionableDynamicQuery.setAddCriteriaMethod(
-			dynamicQuery -> {
-				Disjunction disjunction = _getPlaintextPasswordDisjunction();
-
-				disjunction.add(
-					RestrictionsFactoryUtil.eq("passwordEncrypted", false));
-
-				dynamicQuery.add(disjunction);
-
-				dynamicQuery.add(
-					RestrictionsFactoryUtil.like("password", "_%"));
-				dynamicQuery.add(
-					RestrictionsFactoryUtil.ne(
-						"type", UserConstants.TYPE_GUEST));
-			});
-		actionableDynamicQuery.setCompanyId(companyId);
-
-		return actionableDynamicQuery;
 	}
 
 	private static Disjunction _getPlaintextPasswordDisjunction() {

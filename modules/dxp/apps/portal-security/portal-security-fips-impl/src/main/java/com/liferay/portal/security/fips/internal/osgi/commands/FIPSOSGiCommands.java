@@ -251,8 +251,12 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		throws PortalException {
 
 		ActionableDynamicQuery passwordTrackerActionableDynamicQuery =
-			FIPSPasswordUtil.getPasswordTrackerActionableDynamicQuery(
-				companyId);
+			_passwordTrackerLocalService.getActionableDynamicQuery();
+
+		FIPSPasswordUtil.addPasswordTrackerActionableDynamicQueryCriteria(
+			passwordTrackerActionableDynamicQuery);
+
+		passwordTrackerActionableDynamicQuery.setCompanyId(companyId);
 
 		AtomicLong deletedPasswordTrackersCount = new AtomicLong();
 
@@ -265,7 +269,12 @@ public class FIPSOSGiCommands implements OSGiCommands {
 			});
 
 		ActionableDynamicQuery userActionableDynamicQuery =
-			FIPSPasswordUtil.getUserActionableDynamicQuery(companyId);
+			_userLocalService.getActionableDynamicQuery();
+
+		FIPSPasswordUtil.addUserActionableDynamicQueryCriteria(
+			userActionableDynamicQuery);
+
+		userActionableDynamicQuery.setCompanyId(companyId);
 
 		AtomicLong hashedPasswordsCount = new AtomicLong();
 
