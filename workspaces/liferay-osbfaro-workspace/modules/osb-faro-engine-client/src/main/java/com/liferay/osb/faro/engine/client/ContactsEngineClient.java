@@ -693,6 +693,9 @@ public interface ContactsEngineClient {
 				FaroProject faroProject, String id, int rangeKey)
 		throws Exception;
 
+	public Map<String, Object> getStarredAccountsRequest(
+		FaroProject faroProject, String dataSourceId, String requestId);
+
 	public long getSyncedIndividualsCount(FaroProject faroProject);
 
 	public void getToOutputStream(

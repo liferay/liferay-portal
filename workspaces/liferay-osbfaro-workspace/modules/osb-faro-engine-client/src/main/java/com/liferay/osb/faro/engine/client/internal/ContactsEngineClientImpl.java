@@ -3866,6 +3866,22 @@ public class ContactsEngineClientImpl
 	}
 
 	@Override
+	public Map<String, Object> getStarredAccountsRequest(
+		FaroProject faroProject, String dataSourceId, String requestId) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject);
+
+		uriVariables.put("dataSourceId", dataSourceId);
+		uriVariables.put("requestId", requestId);
+
+		return get(
+			faroProject, Rels.STARRED_ACCOUNTS_REQUEST,
+			new ParameterizedTypeReference<Map<String, Object>>() {
+			},
+			uriVariables);
+	}
+
+	@Override
 	public long getSyncedIndividualsCount(FaroProject faroProject) {
 		RestTemplate restTemplate = getRestTemplate(faroProject);
 
