@@ -29,6 +29,8 @@ const ACTIONS = {
 
 const BACK_URL = '/cms/contents';
 
+const DEFAULT_PERMISSIONS_EXTERNAL_REFERENCE_CODE = 'DEFAULT_PERMISSIONS_ERC';
+
 const DEFAULT_PERMISSIONS_URL = '/o/cms/default-permissions';
 
 const FOLDER_EXTERNAL_REFERENCE_CODE = 'FOLDER_ERC';
@@ -42,6 +44,12 @@ const FOLDER_PERMISSIONS_RESPONSE = {
 			{actionIds: ['VIEW'], roleName: 'User'},
 		],
 	}),
+	ok: true,
+	status: 200,
+};
+
+const OK_RESPONSE = {
+	json: async () => ({}),
 	ok: true,
 	status: 200,
 };
@@ -69,7 +77,14 @@ function _getDefaultPermissionsResponse(defaultPermissions?: object) {
 	return {
 		json: async () => ({
 			items: defaultPermissions
-				? [{defaultPermissions: JSON.stringify(defaultPermissions)}]
+				? [
+						{
+							defaultPermissions:
+								JSON.stringify(defaultPermissions),
+							externalReferenceCode:
+								DEFAULT_PERMISSIONS_EXTERNAL_REFERENCE_CODE,
+						},
+					]
 				: [],
 		}),
 		ok: true,
@@ -82,8 +97,48 @@ function _getFolderPermissionsFetchCount() {
 		.length;
 }
 
+function _getRequests(method: string) {
+	return mockFetch.mock.calls
+		.filter(([, init]) => init?.method === method)
+		.map(([url, init]) => ({body: JSON.parse(init.body), url}));
+}
+
 function _mockFolderPermissions() {
 	mockFetch.mockResolvedValueOnce(FOLDER_PERMISSIONS_RESPONSE);
+}
+
+function _mockRequests({
+	defaultPermissions,
+	saveDefaultPermissions = async () => OK_RESPONSE,
+	saveFolderPermissions = async () => OK_RESPONSE,
+}: {
+	defaultPermissions?: object;
+	saveDefaultPermissions?: () => Promise<unknown>;
+	saveFolderPermissions?: () => Promise<unknown>;
+}) {
+	mockFetch.mockImplementation(async (url: string, {method}: RequestInit) => {
+		if (method === 'PUT') {
+			return saveFolderPermissions();
+		}
+
+		if (method === 'PATCH' || method === 'POST') {
+			return saveDefaultPermissions();
+		}
+
+		if (url.endsWith('/permissions')) {
+			return FOLDER_PERMISSIONS_RESPONSE;
+		}
+
+		return _getDefaultPermissionsResponse(defaultPermissions);
+	});
+}
+
+async function _toggleOwnAndContentsPermissions() {
+	await userEvent.click(await _findCheckbox('Space Member', 'UPDATE'));
+
+	await userEvent.click(screen.getByText('contents'));
+
+	await userEvent.click(await _findCheckbox('Space Member', 'VIEW'));
 }
 
 function _renderFolder(defaultSections = ['subfolders', 'contents']) {
@@ -383,6 +438,187 @@ describe('Permissions', () => {
 		expect(await _findCheckbox('Space Member', 'UPDATE')).not.toBeChecked();
 		expect(_getCheckbox('Space Member', 'VIEW')).not.toBeChecked();
 		expect(openToast).not.toHaveBeenCalled();
+	});
+
+	it('enables save only after a change', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		expect(screen.getByRole('button', {name: 'save'})).toBeDisabled();
+		expect(screen.queryByText('unsaved-changes')).not.toBeInTheDocument();
+
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
+
+		expect(screen.getByRole('button', {name: 'save'})).toBeEnabled();
+		expect(screen.getByText('unsaved-changes')).toBeInTheDocument();
+	});
+
+	it('disables save when a change is undone', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
+
+		expect(screen.getByRole('button', {name: 'save'})).toBeDisabled();
+		expect(screen.queryByText('unsaved-changes')).not.toBeInTheDocument();
+	});
+
+	it('saves the folder permissions and the changed defaults', async () => {
+		_mockRequests({
+			defaultPermissions: {
+				L_CONTENTS: {},
+				L_FILES: {User: ['VIEW']},
+				OBJECT_ENTRY_FOLDERS: {},
+			},
+		});
+
+		_renderFolder();
+
+		await _toggleOwnAndContentsPermissions();
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith({
+				message:
+					'permissions-were-saved.-new-items-created-inside-will-use-the-updated-defaults',
+				type: 'success',
+			})
+		);
+
+		expect(_getRequests('PUT')).toEqual([
+			{
+				body: [
+					{actionIds: ['VIEW', 'UPDATE'], roleName: 'Space Member'},
+					{actionIds: ['VIEW'], roleName: 'User'},
+				],
+				url: '/o/headless-object/v1.0/object-entry-folders/1/permissions',
+			},
+		]);
+
+		const patchRequests = _getRequests('PATCH');
+
+		expect(patchRequests).toHaveLength(1);
+		expect(patchRequests[0].url).toBe(
+			`${DEFAULT_PERMISSIONS_URL}/by-external-reference-code/${DEFAULT_PERMISSIONS_EXTERNAL_REFERENCE_CODE}`
+		);
+		expect(JSON.parse(patchRequests[0].body.defaultPermissions)).toEqual({
+			L_CONTENTS: {'Space Member': ['VIEW']},
+			L_FILES: {User: ['VIEW']},
+			OBJECT_ENTRY_FOLDERS: {},
+		});
+
+		expect(screen.getByRole('button', {name: 'save'})).toBeDisabled();
+		expect(screen.queryByText('unsaved-changes')).not.toBeInTheDocument();
+	});
+
+	it('sends both saves without waiting for each other', async () => {
+		let resolveSaveFolderPermissions: (
+			response: unknown
+		) => void = () => {};
+
+		_mockRequests({
+			saveFolderPermissions: () =>
+				new Promise((resolve) => {
+					resolveSaveFolderPermissions = resolve;
+				}),
+		});
+
+		_renderFolder();
+
+		await _toggleOwnAndContentsPermissions();
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() => expect(_getRequests('POST')).toHaveLength(1));
+
+		expect(_getRequests('PUT')).toHaveLength(1);
+
+		resolveSaveFolderPermissions(OK_RESPONSE);
+
+		await waitFor(() =>
+			expect(screen.getByRole('button', {name: 'save'})).toBeDisabled()
+		);
+	});
+
+	it('adds the default permissions when the folder has none', async () => {
+		_mockRequests({});
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(screen.getByText('contents'));
+
+		await userEvent.click(await _findCheckbox('Space Member', 'VIEW'));
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() => expect(_getRequests('POST')).toHaveLength(1));
+
+		const [{body, url}] = _getRequests('POST');
+
+		expect(url).toBe(DEFAULT_PERMISSIONS_URL);
+		expect(body).toEqual({
+			classExternalReferenceCode: FOLDER_EXTERNAL_REFERENCE_CODE,
+			className: FOLDER_CLASS_NAME,
+			defaultPermissions: JSON.stringify({
+				L_CONTENTS: {'Space Member': ['VIEW']},
+			}),
+		});
+		expect(_getRequests('PUT')).toHaveLength(0);
+	});
+
+	it('keeps the changes and names the save that failed', async () => {
+		let saveFolderPermissionsResponse: object = {
+			json: async () => ({title: 'Server error'}),
+			ok: false,
+			status: 500,
+		};
+
+		_mockRequests({
+			defaultPermissions: {L_CONTENTS: {}},
+			saveFolderPermissions: async () => saveFolderPermissionsResponse,
+		});
+
+		_renderFolder();
+
+		await _toggleOwnAndContentsPermissions();
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith({
+				message: 'the-folder-permissions-could-not-be-saved',
+				type: 'danger',
+			})
+		);
+
+		expect(openToast).toHaveBeenCalledTimes(1);
+		expect(screen.getByRole('button', {name: 'save'})).toBeEnabled();
+		expect(screen.getByText('unsaved-changes')).toBeInTheDocument();
+
+		await userEvent.click(screen.getByText('this-folder'));
+
+		expect(await _findCheckbox('Space Member', 'UPDATE')).toBeChecked();
+
+		saveFolderPermissionsResponse = OK_RESPONSE;
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() =>
+			expect(screen.getByRole('button', {name: 'save'})).toBeDisabled()
+		);
+
+		expect(_getRequests('PUT')).toHaveLength(2);
+		expect(_getRequests('PATCH')).toHaveLength(1);
 	});
 
 	it('returns to the previous view on cancel', async () => {
