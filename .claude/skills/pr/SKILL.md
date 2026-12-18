@@ -13,7 +13,7 @@ Create a GitHub PR for the current branch, transition the linked Jira tickets to
 
 ## Repository Settings
 
-The base branch is `master` in `liferay/liferay-portal` and `master-private` in `liferay/liferay-portal-ee`. Use the base branch of the repository that a remote of this checkout points at (check `git remote --verbose`).
+The base branch is `master` in `liferay/liferay-portal`, and `master` or `master-private` in `liferay/liferay-portal-ee`. Take both from the `pr-check` run: its `set_up_branch.sh` prints them as `BASE_BRANCH` and `REPOSITORY`, after picking them from the remotes and the history of the branch as its **Repository Settings** describe. When `pr-check` was skipped, pick them by the same rules, since `master` alone does not say which repository the branch belongs to.
 
 Below, `${BASE_BRANCH}` stands for that base branch, and `<repository>` stands for that repository without its organization, such as `liferay-portal`.
 
