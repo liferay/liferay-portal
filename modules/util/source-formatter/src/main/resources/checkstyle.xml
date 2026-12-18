@@ -223,6 +223,11 @@
 			<message key="start.character.invalid" value="When appending multiple literal strings, only the first literal string can start with &quot;{0}&quot;" />
 			<message key="string.combine" value="Combine the literal string &quot;{0}&quot; with &quot;{1}&quot;" />
 		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.AppendReplacementCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace." />
+			<message key="replace.all.use" value="Use Matcher.replaceAll(Function) instead of the appendReplacement loop" />
+		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.ArquillianCheck">
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Checks for correct use of `com.liferay.arquillian.extension.junit.bridge.junit.Arquillian`." />

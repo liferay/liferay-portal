@@ -32,32 +32,8 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			).addExpectedMessage(
 				"Use Matcher.replaceAll(Function) instead of the " +
 					"appendReplacement loop",
-				26
-			).addExpectedMessage(
-				"Use Matcher.replaceAll(Function) instead of the " +
-					"appendReplacement loop",
-				40
-			).addExpectedMessage(
-				"Use Matcher.replaceAll(Function) instead of the " +
-					"appendReplacement loop",
-				55
+				30
 			));
-	}
-
-	@Test
-	public void testAppendReplacementBelowJava9() throws Exception {
-		test(
-			SourceProcessorTestParameters.create(
-				"appendreplacementbelowjava9" +
-					"/AppendReplacementBelowJava9.testjava"
-			).addDependentFileName(
-				"appendreplacementbelowjava9/build.testgradle"
-			));
-	}
-
-	@Test
-	public void testAppendReplacementNoChange() throws Exception {
-		test("AppendReplacementNoChange.testjava");
 	}
 
 	@Test

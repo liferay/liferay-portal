@@ -4,6 +4,7 @@ Check | File Extensions | Description
 ----- | --------------- | -----------
 [AnnotationUseStyleCheck](https://checkstyle.sourceforge.io/checks/annotation/annotationusestyle.html) | .java | Checks the style of elements in annotations. |
 AppendCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks instances where literal Strings are appended. |
+[AppendReplacementCheck](check/append_replacement_check.md#appendreplacementcheck) | .java | Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace. |
 [ArrayTypeStyleCheck](https://checkstyle.sourceforge.io/checks/misc/arraytypestyle.html) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks the style of array type definitions. |
 ArrayUtilCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks for utilization of class `ArrayUtil`. |
 [AssertEqualsCheck](check/assert_equals_check.md#assertequalscheck) | .java | Checks that additional information is provided when calling `Assert.assertEquals`. |
@@ -91,7 +92,6 @@ JSStylingCheck | .js or .jsx | Applies rules to enforce consistency in code styl
 JSWhitespaceCheck | .js or .jsx | Finds missing and unnecessary whitespace in `.js` files. |
 JavaAggregateTestRuleParameterOrderCheck | .java | Checks the order of parameters in `new AggregateTestRule` calls. |
 JavaAnnotationDefaultAttributeCheck | .java | Finds cases where the default value is passed to annotations in package `*.bnd.annotations` or `*.bind.annotations`. |
-[JavaAppendReplacementCheck](check/java_append_replacement_check.md#javaappendreplacementcheck) | .java | Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace. |
 JavaAssertEqualsCheck | .java | Validates `Assert.assertEquals` calls. |
 [JavaConstructorParametersCheck](check/java_constructor_parameters_check.md#javaconstructorparameterscheck) | .java | Checks that the order of variable assignments matches the order of the parameters in the constructor signature. |
 JavaConstructorSuperCallCheck | .java | Finds unnecessary call to no-argument constructor of the superclass. |

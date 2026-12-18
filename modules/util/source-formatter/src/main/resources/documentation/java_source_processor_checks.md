@@ -5,6 +5,7 @@ Check | Category | Description
 [AnnotationUseStyleCheck](https://checkstyle.sourceforge.io/checks/annotation/annotationusestyle.html) | [Styling](styling_checks.md#styling-checks) | Checks the style of elements in annotations. |
 [AnonymousClassCheck](check/anonymous_class_check.md#anonymousclasscheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks for serialization issue when using anonymous class. |
 AppendCheck | [Styling](styling_checks.md#styling-checks) | Checks instances where literal Strings are appended. |
+[AppendReplacementCheck](check/append_replacement_check.md#appendreplacementcheck) | [Styling](styling_checks.md#styling-checks) | Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace. |
 ArquillianCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks for correct use of `com.liferay.arquillian.extension.junit.bridge.junit.Arquillian`. |
 [ArrayCheck](check/array_check.md#arraycheck) | [Performance](performance_checks.md#performance-checks) | Checks if performance can be improved by using different methods that can be used by collections. |
 [ArrayTypeStyleCheck](https://checkstyle.sourceforge.io/checks/misc/arraytypestyle.html) | [Styling](styling_checks.md#styling-checks) | Checks the style of array type definitions. |
@@ -83,7 +84,6 @@ JavaAggregateTestRuleParameterOrderCheck | [Styling](styling_checks.md#styling-c
 JavaAnnotationDefaultAttributeCheck | [Styling](styling_checks.md#styling-checks) | Finds cases where the default value is passed to annotations in package `*.bnd.annotations` or `*.bind.annotations`. |
 JavaAnnotationsCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on annotations. |
 [JavaAnonymousInnerClassCheck](check/java_anonymous_inner_class_check.md#javaanonymousinnerclasscheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on anonymous classes. |
-[JavaAppendReplacementCheck](check/java_append_replacement_check.md#javaappendreplacementcheck) | [Styling](styling_checks.md#styling-checks) | Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace. |
 JavaAssertEqualsCheck | [Styling](styling_checks.md#styling-checks) | Validates `Assert.assertEquals` calls. |
 JavaBooleanStatementCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Performs several checks on variable declaration of type `Boolean`. |
 JavaBooleanUsageCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds incorrect use of passing boolean values in `setAttribute` calls. |

@@ -5,6 +5,10 @@
 
 package com.liferay.source.formatter.dependencies;
 
+import java.io.IOException;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -13,10 +17,10 @@ import java.util.regex.Pattern;
  */
 public class AppendReplacement {
 
-	public String replaceWithLocalComputations(String content) {
+	public String method1(String content) {
 		Matcher matcher = _pattern.matcher(content);
 
-		StringBuffer sb = new StringBuffer();
+		StringBuilder sb = new StringBuilder(content.length());
 
 		while (matcher.find()) {
 			String name = matcher.group(1);
@@ -31,23 +35,120 @@ public class AppendReplacement {
 		return sb.toString();
 	}
 
-	public String replaceWithStringBuilder(String content) {
+	public String method2(String content) {
 		Matcher matcher = _pattern.matcher(content);
 
-		StringBuilder sb = new StringBuilder(content.length());
+		StringBuffer sb = new StringBuffer();
 
 		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb, Matcher.quoteReplacement(matcher.group(1)));
+			if (matcher.start() > 100) {
+				break;
+			}
+
+			matcher.appendReplacement(sb, "[$1]");
 		}
 
-		return matcher.appendTail(
-			sb
-		).toString();
+		matcher.appendTail(sb);
+
+		return sb.toString();
 	}
 
-	public String simpleReplace(String content) {
+	public String method3(String content) {
 		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		sb.append("<prefix>");
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String method4(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			String name = matcher.group(1);
+
+			if (name.isEmpty()) {
+				matcher.find(matcher.end() + 1);
+			}
+
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String method5(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+
+			_names.add(matcher.group(1));
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String method6(String content) throws IOException {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, _read(matcher.group(1)));
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public StringBuilder method7(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuilder sb = new StringBuilder();
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		return matcher.appendTail(sb);
+	}
+
+	public StringBuffer method8(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb;
+	}
+
+	public String method9(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		matcher.region(1, content.length());
 
 		StringBuffer sb = new StringBuffer();
 
@@ -60,6 +161,16 @@ public class AppendReplacement {
 		return sb.toString();
 	}
 
+	private String _read(String name) throws IOException {
+		if (name.isEmpty()) {
+			throw new IOException();
+		}
+
+		return name;
+	}
+
 	private static final Pattern _pattern = Pattern.compile("\\$\\{(\\w+)\\}");
+
+	private final List<String> _names = new ArrayList<>();
 
 }
