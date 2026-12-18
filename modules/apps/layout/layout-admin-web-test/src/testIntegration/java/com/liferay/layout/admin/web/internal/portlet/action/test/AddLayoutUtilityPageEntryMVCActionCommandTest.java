@@ -14,6 +14,7 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
 import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
+import com.liferay.portal.kernel.exception.MasterLayoutException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
@@ -78,6 +79,23 @@ public class AddLayoutUtilityPageEntryMVCActionCommandTest {
 			_addLayoutUtilityPageEntryMVCActionCommand,
 			"_addLayoutUtilityPageEntry", new Class<?>[] {ActionRequest.class},
 			mockLiferayPortletActionRequest);
+	}
+
+	private void _assertAddLayoutUtilityPageEntryMasterLayoutException(
+			long masterLayoutPlid)
+		throws Exception {
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest(
+				RandomTestUtil.randomString(), TestPropsValues.getUser(),
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND);
+
+		mockLiferayPortletActionRequest.addParameter(
+			"masterLayoutPlid", String.valueOf(masterLayoutPlid));
+
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _addLayoutUtilityPageEntry(mockLiferayPortletActionRequest));
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
@@ -178,6 +196,29 @@ public class AddLayoutUtilityPageEntryMVCActionCommandTest {
 			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
 			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
+
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				TestPropsValues.getGroupId(), false);
+
+		LayoutPageTemplateEntry
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry =
+				LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+					disconnectedDesignLibraryGroup.getGroupId(),
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED);
+
+		_assertAddLayoutUtilityPageEntryMasterLayoutException(
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry designLibraryLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_assertAddLayoutUtilityPageEntryMasterLayoutException(
+			designLibraryLayoutPageTemplateEntry.getPlid());
 	}
 
 	@Inject(

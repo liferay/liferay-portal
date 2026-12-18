@@ -13,6 +13,7 @@ import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.MasterLayoutException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
@@ -38,6 +39,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import jakarta.portlet.PortletException;
+
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -61,7 +64,7 @@ public class AddSimpleLayoutMVCActionCommandTest {
 		featureFlags = {@FeatureFlag("LPD-57283"), @FeatureFlag("LPD-81022")}
 	)
 	@Test
-	@TestInfo("LPD-108824")
+	@TestInfo({"LPD-108824", "LPD-109973"})
 	public void testAddSimpleLayoutWithDesignLibraryMasterLayout()
 		throws Exception {
 
@@ -85,6 +88,29 @@ public class AddSimpleLayoutMVCActionCommandTest {
 				getExternalReferenceCode(),
 			designLibraryGroup.getExternalReferenceCode(),
 			designLibraryMasterLayoutPageTemplateEntry.getPlid());
+
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				TestPropsValues.getGroupId(), false);
+
+		LayoutPageTemplateEntry
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry =
+				LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+					disconnectedDesignLibraryGroup.getGroupId(),
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED);
+
+		_assertAddSimpleLayoutMasterLayoutException(
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry designLibraryLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_assertAddSimpleLayoutMasterLayoutException(
+			designLibraryLayoutPageTemplateEntry.getPlid());
 
 		_layoutPageTemplateEntryLocalService.updateLayoutPageTemplateEntry(
 			designLibraryMasterLayoutPageTemplateEntry.
@@ -145,6 +171,18 @@ public class AddSimpleLayoutMVCActionCommandTest {
 			mockLiferayPortletActionRequest, "layoutAdded");
 
 		return _layoutLocalService.getLayout(layout.getPlid());
+	}
+
+	private void _assertAddSimpleLayoutMasterLayoutException(
+		long masterLayoutPlid) {
+
+		Exception exception = Assert.assertThrows(
+			PortletException.class,
+			() -> _addSimpleLayout(
+				masterLayoutPlid, LayoutConstants.TYPE_CONTENT));
+
+		Assert.assertTrue(
+			exception.getCause() instanceof MasterLayoutException);
 	}
 
 	private ThemeDisplay _getThemeDisplay(

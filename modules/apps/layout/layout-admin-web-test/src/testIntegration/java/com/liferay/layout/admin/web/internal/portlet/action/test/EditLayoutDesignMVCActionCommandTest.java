@@ -21,6 +21,7 @@ import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.LayoutNameException;
+import com.liferay.portal.kernel.exception.MasterLayoutException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
@@ -345,22 +346,33 @@ public class EditLayoutDesignMVCActionCommandTest {
 					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 					WorkflowConstants.STATUS_APPROVED);
 
-		MockActionRequest mockActionRequest = _getMockActionRequest(
-			draftLayout);
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _updateLayout(
+				disconnectedDesignLibraryMasterLayoutPageTemplateEntry.
+					getExternalReferenceCode(),
+				disconnectedDesignLibraryGroup.getExternalReferenceCode(),
+				_getMockActionRequest(draftLayout)));
 
-		_updateLayout(
-			disconnectedDesignLibraryMasterLayoutPageTemplateEntry.
-				getExternalReferenceCode(),
-			disconnectedDesignLibraryGroup.getExternalReferenceCode(),
-			mockActionRequest);
+		LayoutPageTemplateEntry designLibraryLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
 
-		Assert.assertTrue(SessionErrors.isEmpty(mockActionRequest));
+		Assert.assertThrows(
+			MasterLayoutException.class,
+			() -> _updateLayout(
+				designLibraryLayoutPageTemplateEntry.getExternalReferenceCode(),
+				designLibraryGroup.getExternalReferenceCode(),
+				_getMockActionRequest(draftLayout)));
 
 		LayoutTestUtil.assertMasterLayout(
 			_layoutLocalService.getLayout(draftLayout.getPlid()),
-			disconnectedDesignLibraryMasterLayoutPageTemplateEntry.
+			designLibraryMasterLayoutPageTemplateEntry.
 				getExternalReferenceCode(),
-			disconnectedDesignLibraryGroup.getExternalReferenceCode(), 0);
+			designLibraryGroup.getExternalReferenceCode(),
+			designLibraryMasterLayoutPageTemplateEntry.getPlid());
 
 		LayoutPageTemplateEntry siteMasterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
@@ -368,9 +380,14 @@ public class EditLayoutDesignMVCActionCommandTest {
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 				WorkflowConstants.STATUS_APPROVED);
 
-		_updateLayout(
-			siteMasterLayoutPageTemplateEntry.getExternalReferenceCode(),
-			StringPool.BLANK, _getMockActionRequest(draftLayout));
+		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
+			new MockMultipartHttpServletRequest();
+
+		mockMultipartHttpServletRequest.addParameter(
+			"masterLayoutPageTemplateEntryERC",
+			siteMasterLayoutPageTemplateEntry.getExternalReferenceCode());
+
+		_updateLayout(draftLayout, mockMultipartHttpServletRequest);
 
 		LayoutTestUtil.assertMasterLayout(
 			_layoutLocalService.getLayout(draftLayout.getPlid()),

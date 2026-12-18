@@ -19,6 +19,7 @@ import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.LayoutTypeException;
+import com.liferay.portal.kernel.exception.MasterLayoutException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
@@ -111,7 +112,7 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 
 	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo({"LPD-72013", "LPD-108823"})
+	@TestInfo({"LPD-72013", "LPD-108823", "LPD-109973"})
 	public void testConvertEmptyLayoutToContentLayoutWithMasterLayoutPlid()
 		throws Exception {
 
@@ -312,6 +313,50 @@ public class ConvertEmptyLayoutMVCActionCommandTest {
 		_testConvertEmptyLayoutToContentLayoutWithMasterLayoutPlid(
 			designLibraryGroup.getGroupId(),
 			designLibraryGroup.getExternalReferenceCode());
+
+		Group disconnectedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), false);
+
+		LayoutPageTemplateEntry
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry =
+				LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+					disconnectedDesignLibraryGroup.getGroupId(),
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED);
+
+		_testConvertEmptyLayoutToContentLayoutWithInvalidMasterLayoutPlid(
+			disconnectedDesignLibraryMasterLayoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry designLibraryLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_testConvertEmptyLayoutToContentLayoutWithInvalidMasterLayoutPlid(
+			designLibraryLayoutPageTemplateEntry.getPlid());
+	}
+
+	private void
+			_testConvertEmptyLayoutToContentLayoutWithInvalidMasterLayoutPlid(
+				long masterLayoutPlid)
+		throws Exception {
+
+		Layout emptyLayout = LayoutTestUtil.addTypeEmptyLayout(_group);
+
+		Exception exception = Assert.assertThrows(
+			PortletException.class,
+			() -> _convertEmptyLayout(
+				emptyLayout, 0, masterLayoutPlid,
+				LayoutConstants.TYPE_CONTENT));
+
+		Assert.assertTrue(
+			exception.getCause() instanceof MasterLayoutException);
+
+		Layout layout = _layoutLocalService.getLayout(emptyLayout.getPlid());
+
+		Assert.assertTrue(layout.isTypeEmpty());
 	}
 
 	private void _testConvertEmptyLayoutToContentLayoutWithMasterLayoutPlid(
