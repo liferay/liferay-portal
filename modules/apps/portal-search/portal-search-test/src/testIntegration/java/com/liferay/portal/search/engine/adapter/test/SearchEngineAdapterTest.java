@@ -164,7 +164,7 @@ public class SearchEngineAdapterTest {
 
 			String message = runtimeException.getMessage();
 
-			if (isSearchEngine("Elasticsearch", 8)) {
+			if (isSearchEngine("Elasticsearch", 9)) {
 				Assert.assertTrue(
 					message,
 					message.contains(
