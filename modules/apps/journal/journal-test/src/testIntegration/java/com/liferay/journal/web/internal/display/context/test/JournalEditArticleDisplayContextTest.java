@@ -23,10 +23,15 @@ import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
 import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -38,8 +43,10 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -49,6 +56,9 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -57,6 +67,7 @@ import com.liferay.portlet.test.MockLiferayPortletContext;
 
 import jakarta.portlet.Portlet;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -86,6 +97,50 @@ public class JournalEditArticleDisplayContextTest {
 	public void setUp() throws Exception {
 		_group1 = GroupTestUtil.addGroup();
 		_user = TestPropsValues.getUser();
+	}
+
+	@Test
+	@TestInfo("LPD-120560")
+	public void testGetDDMStructure() throws Exception {
+		DDMStructure ddmStructure1 = DDMStructureTestUtil.addStructure(
+			_group1.getGroupId(), JournalArticle.class.getName());
+
+		JournalArticle journalArticle1 =
+			JournalTestUtil.addArticleWithXMLContent(
+				_group1.getGroupId(),
+				DDMStructureTestUtil.getSampleStructuredContent(),
+				ddmStructure1.getStructureKey(), null);
+
+		DDMStructure ddmStructure2 = DDMStructureTestUtil.addStructure(
+			_group1.getGroupId(), JournalArticle.class.getName());
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST,
+			ResourceActionsUtil.getCompositeModelName(
+				DDMStructure.class.getName(), JournalArticle.class.getName()),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(ddmStructure2.getStructureId()), ActionKeys.VIEW);
+
+		JournalArticle journalArticle2 =
+			JournalTestUtil.addArticleWithXMLContent(
+				_group1.getGroupId(),
+				DDMStructureTestUtil.getSampleStructuredContent(),
+				ddmStructure2.getStructureKey(), null);
+
+		_nonmemberUser = UserTestUtil.addUser();
+
+		_user = _nonmemberUser;
+
+		Assert.assertEquals(
+			ddmStructure1, _getDDMStructure(StringPool.BLANK, ddmStructure1));
+		Assert.assertEquals(
+			ddmStructure2,
+			_getDDMStructure(journalArticle2.getArticleId(), ddmStructure2));
+
+		_assertGetDDMStructureMustHavePermission(
+			StringPool.BLANK, ddmStructure2);
+		_assertGetDDMStructureMustHavePermission(
+			journalArticle1.getArticleId(), ddmStructure2);
 	}
 
 	@Test
@@ -454,6 +509,33 @@ public class JournalEditArticleDisplayContextTest {
 			ServiceContextTestUtil.getServiceContext(groupId));
 	}
 
+	private void _assertGetDDMStructureMustHavePermission(
+			String articleId, DDMStructure ddmStructure)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.journal.web.internal.portlet.action." +
+					"EditArticleMVCRenderCommand",
+				LoggerTestUtil.ERROR)) {
+
+			Assert.assertNull(
+				_getJournalEditArticleDisplayContext(
+					_getParameters(articleId, ddmStructure)));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				(PrincipalException.MustHavePermission)logEntry.getThrowable();
+
+			Assert.assertEquals(
+				ddmStructure.getStructureId(), mustHavePermission.resourceId);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+	}
+
 	private void _assertGetFriendlyURLDuplicatedWarningMessage(
 			String expectedFriendlyURLDuplicatedWarningMessage,
 			Map<Locale, String> friendlyURLMap)
@@ -475,6 +557,15 @@ public class JournalEditArticleDisplayContextTest {
 				"getFriendlyURLDuplicatedWarningMessage", new Class<?>[0]));
 
 		_journalArticleLocalService.deleteArticles(_group1.getGroupId());
+	}
+
+	private Object _getDDMStructure(String articleId, DDMStructure ddmStructure)
+		throws Exception {
+
+		return ReflectionTestUtil.invoke(
+			_getJournalEditArticleDisplayContext(
+				_getParameters(articleId, ddmStructure)),
+			"getDDMStructure", new Class<?>[0]);
 	}
 
 	private Object _getDDMTemplate(Map<String, String> parameters)
@@ -504,6 +595,11 @@ public class JournalEditArticleDisplayContextTest {
 
 		String path = "/edit_article.jsp";
 
+		mockLiferayPortletRenderRequest.setAttribute(
+			MVCRenderConstants.
+				PORTLET_CONTEXT_OVERRIDE_REQUEST_ATTIBUTE_NAME_PREFIX +
+					"/error.jsp",
+			new MockLiferayPortletContext("/error.jsp"));
 		mockLiferayPortletRenderRequest.setAttribute(
 			MVCRenderConstants.
 				PORTLET_CONTEXT_OVERRIDE_REQUEST_ATTIBUTE_NAME_PREFIX + path,
@@ -536,6 +632,16 @@ public class JournalEditArticleDisplayContextTest {
 				"JournalEditArticleDisplayContext");
 	}
 
+	private Map<String, String> _getParameters(
+		String articleId, DDMStructure ddmStructure) {
+
+		return HashMapBuilder.put(
+			"articleId", articleId
+		).put(
+			"ddmStructureId", String.valueOf(ddmStructure.getStructureId())
+		).build();
+	}
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -559,6 +665,9 @@ public class JournalEditArticleDisplayContextTest {
 
 	@Inject
 	private JournalArticleLocalService _journalArticleLocalService;
+
+	@DeleteAfterTestRun
+	private User _nonmemberUser;
 
 	@Inject(
 		filter = "component.name=com.liferay.journal.web.internal.portlet.JournalPortlet"
