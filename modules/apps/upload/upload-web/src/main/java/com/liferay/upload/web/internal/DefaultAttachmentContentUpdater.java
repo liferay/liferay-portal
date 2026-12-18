@@ -13,6 +13,9 @@ import com.liferay.portal.kernel.editor.constants.EditorConstants;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.upload.AttachmentContentUpdater;
@@ -105,8 +108,14 @@ public class DefaultAttachmentContentUpdater
 			FileEntry fileEntry = fileEntries.get(fileEntryId);
 
 			if (fileEntry == null) {
-				fileEntry = saveTempFileUnsafeFunction.apply(
-					_dlAppService.getFileEntry(fileEntryId));
+				FileEntry tempFileEntry = _dlAppService.getFileEntry(
+					fileEntryId);
+
+				_fileEntryModelResourcePermission.check(
+					PermissionThreadLocal.getPermissionChecker(), tempFileEntry,
+					ActionKeys.DOWNLOAD);
+
+				fileEntry = saveTempFileUnsafeFunction.apply(tempFileEntry);
 
 				fileEntries.put(fileEntryId, fileEntry);
 			}
@@ -131,6 +140,12 @@ public class DefaultAttachmentContentUpdater
 
 	@Reference
 	private DLAppService _dlAppService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
+	)
+	private ModelResourcePermission<FileEntry>
+		_fileEntryModelResourcePermission;
 
 	@Reference
 	private PortletFileRepository _portletFileRepository;
