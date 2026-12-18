@@ -117,6 +117,11 @@ public class AddSimpleLayoutMVCActionCommand
 							groupId, masterLayoutPageTemplateEntry));
 			}
 
+			LayoutPageTemplateEntryUtil.validateMasterLayoutPageTemplateEntry(
+				themeDisplay.getCompanyId(), groupId,
+				masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, 0);
+
 			Layout layout = _layoutService.addLayout(
 				null, groupId, privateLayout, parentLayoutId, nameMap,
 				new HashMap<>(), new HashMap<>(), new HashMap<>(),

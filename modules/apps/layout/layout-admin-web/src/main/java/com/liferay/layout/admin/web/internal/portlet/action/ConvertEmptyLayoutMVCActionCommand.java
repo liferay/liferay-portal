@@ -145,13 +145,19 @@ public class ConvertEmptyLayoutMVCActionCommand
 					masterLayoutPageTemplateEntryERC =
 						masterLayoutPageTemplateEntry.
 							getExternalReferenceCode();
-
 					masterLayoutPageTemplateEntryScopeERC =
 						LayoutPageTemplateEntryUtil.getScopeERC(
 							LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
 								layout.getGroupId(),
 								masterLayoutPageTemplateEntry));
 				}
+
+				LayoutPageTemplateEntryUtil.
+					validateMasterLayoutPageTemplateEntry(
+						layout.getCompanyId(), layout.getGroupId(),
+						masterLayoutPageTemplateEntryERC,
+						masterLayoutPageTemplateEntryScopeERC,
+						layout.getPlid());
 			}
 
 			layout = _layoutService.convertEmptyLayout(
