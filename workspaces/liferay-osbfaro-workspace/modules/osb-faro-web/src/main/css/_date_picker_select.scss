@@ -4,4 +4,12 @@
 	color: $secondary;
 	font-size: $fontSizeSmall;
 	font-weight: $fontWeightSemiBold;
+
+	&.form-control {
+		background-position: right $baseline center;
+		flex: 0 0 auto;
+		padding-left: $baseline;
+		padding-right: $baseline * 4;
+		width: auto;
+	}
 }
