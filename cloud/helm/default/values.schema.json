@@ -60,7 +60,7 @@
 							"type": "integer"
 						},
 						"workflowTemplateName": {
-							"description": "WorkflowTemplate that DXP and users submit.",
+							"description": "WorkflowTemplate that DXP submits.",
 							"type": "string"
 						}
 					},
