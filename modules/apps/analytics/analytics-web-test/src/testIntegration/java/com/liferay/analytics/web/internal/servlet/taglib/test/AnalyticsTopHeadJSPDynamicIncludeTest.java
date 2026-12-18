@@ -23,6 +23,8 @@ import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
+import java.util.Dictionary;
+
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -41,28 +43,30 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	@TestInfo("LPD-121757")
+	@TestInfo({"LPD-119045", "LPD-121757"})
 	public void testInclude() throws Exception {
 		_assertInclude(false);
+
+		Dictionary<String, Object> properties =
+			HashMapDictionaryBuilder.<String, Object>put(
+				"liferayAnalyticsDataSourceId", RandomTestUtil.randomString()
+			).put(
+				"liferayAnalyticsEnableAllGroupIds", true
+			).put(
+				"liferayAnalyticsEndpointURL",
+				"http://" + RandomTestUtil.randomString()
+			).build();
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
 					new CompanyConfigurationTemporarySwapper(
 						TestPropsValues.getCompanyId(),
-						AnalyticsConfiguration.class.getName(),
-						HashMapDictionaryBuilder.<String, Object>put(
-							"liferayAnalyticsDataSourceId",
-							RandomTestUtil.randomString()
-						).put(
-							"liferayAnalyticsEnableAllGroupIds", true
-						).put(
-							"liferayAnalyticsEndpointURL",
-							"http://" + RandomTestUtil.randomString()
-						).build())) {
+						AnalyticsConfiguration.class.getName(), properties)) {
 
 			_assertInclude(true);
 
 			_testIncludeWithAnalyticsChannelId();
+			_testIncludeWithSDKVersion(properties);
 		}
 	}
 
@@ -117,6 +121,38 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 		}
 		finally {
 			_groupLocalService.updateGroup(group.getGroupId(), typeSettings);
+		}
+	}
+
+	private void _testIncludeWithSDKVersion(
+			Dictionary<String, Object> properties)
+		throws Exception {
+
+		String content = _getContent();
+
+		Assert.assertFalse(content.contains("\"crossOrigin\":\"anonymous\""));
+		Assert.assertFalse(content.contains("/1.5.0/analytics-all-min.js"));
+
+		try (CompanyConfigurationTemporarySwapper
+				companyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						AnalyticsConfiguration.class.getName(),
+						HashMapDictionaryBuilder.<String, Object>putAll(
+							properties
+						).put(
+							"sdkVersion", "1.5.0"
+						).build())) {
+
+			content = _getContent();
+
+			Assert.assertTrue(
+				content.contains("\"crossOrigin\":\"anonymous\""));
+			Assert.assertTrue(
+				content.contains(
+					"\"integrity\":\"sha384-FBofodPUsUo8ZjutDB4l4IK7TSblFz" +
+						"GN59xDxaB+hGrLJr3OnVBFxe/nAPl9uChi\""));
+			Assert.assertTrue(content.contains("/1.5.0/analytics-all-min.js"));
 		}
 	}
 
