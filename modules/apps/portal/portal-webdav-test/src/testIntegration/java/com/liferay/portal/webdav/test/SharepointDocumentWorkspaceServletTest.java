@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.PortalClassLoaderUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -51,7 +52,7 @@ public class SharepointDocumentWorkspaceServletTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	@TestInfo("LPD-110154")
+	@TestInfo({"LPD-110154", "LPD-121658"})
 	public void testGetDwsMetaDataResponse() throws Exception {
 
 		// Group administrator
@@ -65,6 +66,15 @@ public class SharepointDocumentWorkspaceServletTest {
 		String content = _getDwsMetaDataResponse(
 			group, UserTestUtil.addGroupAdminUser(group));
 
+		Assert.assertTrue(
+			content,
+			content.contains(
+				StringBundler.concat(
+					"&lt;SubscribeUrl&gt;",
+					PortalUtil.getPortalURL(
+						"portal.example.com",
+						PortalUtil.getPortalServerPort(false), false),
+					"/sharepoint&lt;/SubscribeUrl&gt;")));
 		Assert.assertTrue(content, content.contains(user.getEmailAddress()));
 
 		// Site member
@@ -106,6 +116,11 @@ public class SharepointDocumentWorkspaceServletTest {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest("POST", "/sharepoint/_vti_bin/dws.asmx");
+
+		mockHttpServletRequest.setLocalAddr("10.0.0.1");
+		mockHttpServletRequest.setServerName("portal.example.com");
+		mockHttpServletRequest.setServerPort(
+			PortalUtil.getPortalServerPort(false));
 
 		String xml = StringBundler.concat(
 			"<GetDwsMetaData><document>/sharepoint", group.getFriendlyURL(),
