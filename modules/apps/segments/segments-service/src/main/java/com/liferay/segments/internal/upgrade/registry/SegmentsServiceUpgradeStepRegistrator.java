@@ -138,8 +138,10 @@ public class SegmentsServiceUpgradeStepRegistrator
 
 		registry.register("4.0.0", "4.0.1", new DummyUpgradeStep());
 
+		registry.register("4.0.1", "4.0.2", new DummyUpgradeStep());
+
 		registry.register(
-			"4.0.1", "4.1.0", SegmentsExperienceAudienceEntryRelTable.create());
+			"4.0.2", "4.1.0", SegmentsExperienceAudienceEntryRelTable.create());
 
 		registry.register(
 			"4.1.0", "4.1.1",
