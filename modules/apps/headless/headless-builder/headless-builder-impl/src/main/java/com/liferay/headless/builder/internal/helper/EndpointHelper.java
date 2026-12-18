@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.odata.entity.EntityModel;
@@ -98,7 +99,8 @@ public class EndpointHelper {
 		}
 		else {
 			String filterString = StringBundler.concat(
-				pathParameter, " eq '", pathParameterValue, "'");
+				pathParameter, " eq '",
+				StringUtil.replace(pathParameterValue, '\'', "''"), "'");
 
 			List<ObjectEntry> objectEntries =
 				_objectEntryHelper.getObjectEntries(
