@@ -6,10 +6,12 @@
 package com.liferay.asset.internal.model.listener;
 
 import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.util.Portal;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -30,11 +32,20 @@ public class AssetEntryModelListener extends BaseModelListener<AssetEntry> {
 		throws ModelListenerException {
 
 		_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsages(
-			assetEntry.getClassNameId(), assetEntry.getClassPK());
+			_portal.getClassNameId(
+				_infoSearchClassMapperRegistry.getClassName(
+					assetEntry.getClassName())),
+			assetEntry.getClassPK());
 	}
+
+	@Reference
+	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
 	@Reference
 	private LayoutClassedModelUsageLocalService
 		_layoutClassedModelUsageLocalService;
+
+	@Reference
+	private Portal _portal;
 
 }
