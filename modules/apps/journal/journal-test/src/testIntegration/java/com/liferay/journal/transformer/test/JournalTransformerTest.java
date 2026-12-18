@@ -584,6 +584,32 @@ public class JournalTransformerTest {
 					_serviceTrackerList.toList(),
 					TransformerListener::isEnabled),
 				null, false, "@@company_id@@", null, Constants.VIEW));
+
+		String title = "${\"title\"?upper_case}";
+
+		JournalArticle journalArticle = JournalTestUtil.updateArticle(
+			_journalArticle, title);
+
+		Assert.assertEquals(
+			String.valueOf(journalArticle.getUserId()),
+			_transform(
+				journalArticle, null, "${@reserved_article_author_id@?c}"));
+		Assert.assertEquals(
+			String.valueOf(journalArticle.getId()),
+			_transform(journalArticle, null, "${@reserved_article_id_@?c}"));
+		Assert.assertEquals(
+			title,
+			_transform(
+				journalArticle, null,
+				"<#assign a = '@reserved_article_title@'>${a}"));
+		Assert.assertEquals(
+			title,
+			_transform(
+				journalArticle, null,
+				"<#assign a = \"@reserved_article_title@\">${a}"));
+		Assert.assertEquals(
+			title,
+			_transform(journalArticle, null, "@reserved_article_title@"));
 	}
 
 	@Test
