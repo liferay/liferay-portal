@@ -72,11 +72,6 @@ public class DefaultCommerceCurrenciesJSPDynamicInclude
 		return "/dynamic_include/default_commerce_currencies.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultCommerceCurrenciesJSPDynamicInclude.class);
 

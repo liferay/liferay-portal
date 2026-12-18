@@ -95,11 +95,6 @@ public class CustomizationSettingsControlMenuJSPDynamicInclude
 		return "/dynamic_include/customization_settings.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private boolean _isCustomizableLayout(ThemeDisplay themeDisplay)
 		throws PortalException {
 

@@ -5,8 +5,6 @@
 
 package com.liferay.portal.user.locale.options.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
@@ -82,13 +80,5 @@ public class UserLocaleOptionsBottomJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/user_locale_options.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		UserLocaleOptionsBottomJSPDynamicInclude.class);
 
 }

@@ -102,11 +102,6 @@ public class OpenSSOBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/com.liferay.portal/opensso_error.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final String[] _ERRORS = {
 		ContactNameException.class.getSimpleName(),
 		PrincipalException.MustBeAuthenticated.class.getSimpleName(),

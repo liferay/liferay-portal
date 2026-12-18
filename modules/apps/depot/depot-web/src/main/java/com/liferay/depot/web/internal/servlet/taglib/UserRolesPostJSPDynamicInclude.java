@@ -67,11 +67,6 @@ public class UserRolesPostJSPDynamicInclude extends BaseJSPDynamicInclude {
 			"/depot_roles.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		UserRolesPostJSPDynamicInclude.class);
 

@@ -5,8 +5,6 @@
 
 package com.liferay.comment.analytics.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -26,13 +24,5 @@ public class CommentAnalyticsTopHeadJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/top_head.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CommentAnalyticsTopHeadJSPDynamicInclude.class);
 
 }

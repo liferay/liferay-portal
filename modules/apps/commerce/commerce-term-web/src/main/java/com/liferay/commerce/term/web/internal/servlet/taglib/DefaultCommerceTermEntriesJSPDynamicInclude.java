@@ -73,11 +73,6 @@ public class DefaultCommerceTermEntriesJSPDynamicInclude
 		return "/dynamic_include/default_commerce_term_entries.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultCommerceTermEntriesJSPDynamicInclude.class);
 

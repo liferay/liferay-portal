@@ -7,8 +7,6 @@ package com.liferay.document.library.opener.onedrive.web.internal.servlet.taglib
 
 import com.liferay.document.library.opener.onedrive.web.internal.constants.DLOpenerOneDriveWebKeys;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.Portal;
@@ -50,11 +48,6 @@ public class OneDriveViewPostJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/view_post.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private void _setRedirectingOAuth2RequestAttributes(
 		HttpServletRequest httpServletRequest) {
 
@@ -78,9 +71,6 @@ public class OneDriveViewPostJSPDynamicInclude extends BaseJSPDynamicInclude {
 			}
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		OneDriveViewPostJSPDynamicInclude.class);
 
 	@Reference
 	private Portal _portal;

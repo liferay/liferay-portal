@@ -5,8 +5,6 @@
 
 package com.liferay.digital.sales.room.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -25,13 +23,5 @@ public class CMSFileViewJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/cms_file_view.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CMSFileViewJSPDynamicInclude.class);
 
 }

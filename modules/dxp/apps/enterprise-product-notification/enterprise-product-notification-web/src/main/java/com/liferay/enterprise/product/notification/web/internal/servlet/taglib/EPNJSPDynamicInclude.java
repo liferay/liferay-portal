@@ -8,8 +8,6 @@ package com.liferay.enterprise.product.notification.web.internal.servlet.taglib;
 import com.liferay.enterprise.product.notification.web.internal.constants.EPNWebKeys;
 import com.liferay.enterprise.product.notification.web.internal.util.EPNUtil;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
@@ -57,14 +55,6 @@ public class EPNJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/view.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EPNJSPDynamicInclude.class);
 
 	@Reference
 	private Language _language;

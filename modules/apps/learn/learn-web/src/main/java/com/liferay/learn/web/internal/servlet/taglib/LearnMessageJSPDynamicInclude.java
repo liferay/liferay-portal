@@ -5,8 +5,6 @@
 
 package com.liferay.learn.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -25,13 +23,5 @@ public class LearnMessageJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/view.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		LearnMessageJSPDynamicInclude.class);
 
 }

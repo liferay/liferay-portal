@@ -125,11 +125,6 @@ public class AnalyticsTopHeadJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/top_head.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private Map<String, String> _getAnalyticsClientScriptAttributes() {
 		return HashMapBuilder.put(
 			"src", _getAnalyticsClientScriptURL()

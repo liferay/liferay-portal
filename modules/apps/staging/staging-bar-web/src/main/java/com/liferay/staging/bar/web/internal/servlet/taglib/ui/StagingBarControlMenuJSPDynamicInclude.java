@@ -54,11 +54,6 @@ public class StagingBarControlMenuJSPDynamicInclude
 		return "/dynamic_include/entry.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		StagingBarControlMenuJSPDynamicInclude.class);
 

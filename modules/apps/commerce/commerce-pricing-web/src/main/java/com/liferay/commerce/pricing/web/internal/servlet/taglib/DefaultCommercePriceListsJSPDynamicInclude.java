@@ -74,11 +74,6 @@ public class DefaultCommercePriceListsJSPDynamicInclude
 		return "/dynamic_include/default_commerce_price_lists.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultCommercePriceListsJSPDynamicInclude.class);
 

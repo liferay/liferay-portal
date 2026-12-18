@@ -7,8 +7,6 @@ package com.liferay.commerce.product.type.grouped.web.internal.servlet.taglib;
 
 import com.liferay.commerce.product.type.grouped.constants.GroupedCPTypeWebKeys;
 import com.liferay.commerce.product.type.grouped.util.GroupedCPTypeHelper;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -45,14 +43,6 @@ public class GroupedCPTypeJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/grouped_product_type.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		GroupedCPTypeJSPDynamicInclude.class);
 
 	@Reference
 	private GroupedCPTypeHelper _groupedCPTypeHelper;

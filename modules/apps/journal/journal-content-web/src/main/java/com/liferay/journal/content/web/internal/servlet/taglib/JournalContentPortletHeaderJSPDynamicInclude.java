@@ -73,11 +73,6 @@ public class JournalContentPortletHeaderJSPDynamicInclude
 		return "/dynamic_include/portlet_header.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		JournalContentPortletHeaderJSPDynamicInclude.class);
 

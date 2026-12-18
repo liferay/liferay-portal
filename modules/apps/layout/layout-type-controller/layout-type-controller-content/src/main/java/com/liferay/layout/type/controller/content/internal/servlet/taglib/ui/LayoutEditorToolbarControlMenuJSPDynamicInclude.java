@@ -101,11 +101,6 @@ public class LayoutEditorToolbarControlMenuJSPDynamicInclude
 		return "/dynamic_include/entry.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private boolean _isConversionLayout(Layout layout) throws PortalException {
 		Layout publishedLayout = _layoutLocalService.getLayout(
 			layout.getClassPK());

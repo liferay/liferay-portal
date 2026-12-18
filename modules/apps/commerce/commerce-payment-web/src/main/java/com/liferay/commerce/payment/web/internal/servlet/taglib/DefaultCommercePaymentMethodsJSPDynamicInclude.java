@@ -68,11 +68,6 @@ public class DefaultCommercePaymentMethodsJSPDynamicInclude
 		return "/dynamic_include/default_commerce_payment_methods.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultCommercePaymentMethodsJSPDynamicInclude.class);
 

@@ -5,8 +5,6 @@
 
 package com.liferay.account.admin.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -27,13 +25,5 @@ public class AccountMembershipPostJSPDynamicInclude
 		return "/dynamic_include/com.liferay.users.admin.web/user/membership" +
 			"/accounts.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AccountMembershipPostJSPDynamicInclude.class);
 
 }

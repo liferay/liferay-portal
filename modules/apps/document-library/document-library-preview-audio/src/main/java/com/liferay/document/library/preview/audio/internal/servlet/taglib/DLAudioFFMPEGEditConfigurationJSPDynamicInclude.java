@@ -6,8 +6,6 @@
 package com.liferay.document.library.preview.audio.internal.servlet.taglib;
 
 import com.liferay.document.library.preview.audio.internal.DLAudioFFMPEGAudioConverter;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,14 +43,6 @@ public class DLAudioFFMPEGEditConfigurationJSPDynamicInclude
 		return "/dynamic_include/com.liferay.configuration.admin.web" +
 			"/edit_configuration.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DLAudioFFMPEGEditConfigurationJSPDynamicInclude.class);
 
 	private final DLAudioFFMPEGAudioConverter _dlAudioFFMPEGAudioConverter;
 

@@ -6,8 +6,6 @@
 package com.liferay.blogs.web.internal.servlet.taglib;
 
 import com.liferay.blogs.constants.BlogsPortletKeys;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -59,13 +57,5 @@ public class BlogsPortletHeaderJSPDynamicInclude extends BaseJSPDynamicInclude {
 	protected String getJspPath() {
 		return "/dynamic_include/portlet_header.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BlogsPortletHeaderJSPDynamicInclude.class);
 
 }

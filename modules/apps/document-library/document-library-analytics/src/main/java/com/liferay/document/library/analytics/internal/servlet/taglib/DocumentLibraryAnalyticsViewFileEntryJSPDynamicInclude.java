@@ -5,8 +5,6 @@
 
 package com.liferay.document.library.analytics.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -29,13 +27,5 @@ public class DocumentLibraryAnalyticsViewFileEntryJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/view_file_entry.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DocumentLibraryAnalyticsViewFileEntryJSPDynamicInclude.class);
 
 }

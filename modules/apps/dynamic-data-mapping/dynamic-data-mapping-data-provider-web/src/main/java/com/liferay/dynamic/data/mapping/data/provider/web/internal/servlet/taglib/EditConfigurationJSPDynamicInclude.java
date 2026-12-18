@@ -5,8 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.data.provider.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -26,13 +24,5 @@ public class EditConfigurationJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/com.liferay.configuration.admin.web" +
 			"/edit_configuration.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		EditConfigurationJSPDynamicInclude.class);
 
 }

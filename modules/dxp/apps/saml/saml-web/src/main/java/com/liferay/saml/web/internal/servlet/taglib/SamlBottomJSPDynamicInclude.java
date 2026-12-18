@@ -9,8 +9,6 @@ import com.liferay.portal.kernel.exception.ContactNameException;
 import com.liferay.portal.kernel.exception.UserEmailAddressException;
 import com.liferay.portal.kernel.exception.UserEmailAddressException.MustNotUseCompanyMx;
 import com.liferay.portal.kernel.exception.UserScreenNameException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
@@ -100,11 +98,6 @@ public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/com.liferay.portal/saml_error.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final String[] _ERRORS = {
 		AuthnAgeException.class.getSimpleName(),
 		ContactNameException.class.getSimpleName(),
@@ -114,9 +107,6 @@ public class SamlBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		UserEmailAddressException.class.getSimpleName(),
 		UserScreenNameException.class.getSimpleName()
 	};
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		SamlBottomJSPDynamicInclude.class);
 
 	@Reference
 	private Portal _portal;

@@ -111,11 +111,6 @@ public class CookiesBannerBodyTopJSPDynamicInclude
 		return "/dynamic_include/view.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		CookiesBannerBodyTopJSPDynamicInclude.class);
 

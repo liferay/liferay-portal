@@ -162,11 +162,6 @@ public class ClickToChatBottomJSPDynamicInclude extends BaseJSPDynamicInclude {
 		return "/dynamic_include/view.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		ClickToChatBottomJSPDynamicInclude.class);
 

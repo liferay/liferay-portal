@@ -5,8 +5,6 @@
 
 package com.liferay.cookies.banner.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 
@@ -30,13 +28,5 @@ public class CookiesConfigurationActivationWarnJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/cookies_banner_configuration_warn.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CookiesConfigurationActivationWarnJSPDynamicInclude.class);
 
 }

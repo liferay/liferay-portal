@@ -98,11 +98,6 @@ public class ProductAnalyticsBottomJSPDynamicInclude
 		return "/dynamic_include/product_analytics_banner/view.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private ProductAnalyticsConfiguration _getProductAnalyticsConfiguration(
 			ThemeDisplay themeDisplay)
 		throws Exception {

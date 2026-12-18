@@ -5,8 +5,6 @@
 
 package com.liferay.blogs.web.internal.servlet.taglib;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.JavaConstants;
@@ -60,13 +58,5 @@ public class BlogsEditEntryStatusBarControlMenuJSPDynamicInclude
 	protected String getJspPath() {
 		return "/dynamic_include/edit_entry_status_bar.jsp";
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BlogsEditEntryStatusBarControlMenuJSPDynamicInclude.class);
 
 }

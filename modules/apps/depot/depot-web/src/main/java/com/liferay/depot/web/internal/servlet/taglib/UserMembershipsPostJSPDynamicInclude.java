@@ -70,11 +70,6 @@ public class UserMembershipsPostJSPDynamicInclude
 			"/depot_groups.jsp";
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		UserMembershipsPostJSPDynamicInclude.class);
 
