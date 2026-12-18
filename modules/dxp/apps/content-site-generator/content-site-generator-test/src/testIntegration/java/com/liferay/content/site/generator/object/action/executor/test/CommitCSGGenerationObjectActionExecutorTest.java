@@ -12,16 +12,22 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
 import com.liferay.object.action.engine.ObjectActionEngine;
+import com.liferay.object.action.executor.ObjectActionExecutor;
 import com.liferay.object.constants.ObjectActionTriggerConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.petra.concurrent.BaseNoticeableExecutorService;
+import com.liferay.petra.concurrent.NoticeableExecutorService;
+import com.liferay.petra.concurrent.NoticeableFuture;
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -31,7 +37,6 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.test.util.IdempotentRetryAssert;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -41,6 +46,7 @@ import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -131,37 +137,59 @@ public class CommitCSGGenerationObjectActionExecutorTest {
 		_addGenerationItemObjectEntry(generationObjectEntry, 1);
 		_addGenerationItemObjectEntry(generationObjectEntry, 2);
 
-		_objectActionEngine.executeObjectAction(
-			"commit", ObjectActionTriggerConstants.KEY_STANDALONE,
-			_generationObjectDefinition.getObjectDefinitionId(),
-			JSONUtil.put(
-				"classPK", generationObjectEntry.getObjectEntryId()
-			).put(
-				"objectEntry",
-				HashMapBuilder.putAll(
-					generationObjectEntry.getModelAttributes()
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					_objectActionExecutor, "_portalExecutorManager",
+					new PortalExecutorManager() {
+
+						@Override
+						public NoticeableExecutorService getPortalExecutor(
+							String name) {
+
+							return _synchronousNoticeableExecutorService;
+						}
+
+						@Override
+						public NoticeableExecutorService getPortalExecutor(
+							String name, boolean createIfAbsent) {
+
+							return _synchronousNoticeableExecutorService;
+						}
+
+						@Override
+						public NoticeableExecutorService registerPortalExecutor(
+							String name,
+							NoticeableExecutorService
+								noticeableExecutorService) {
+
+							return null;
+						}
+
+					})) {
+
+			_objectActionEngine.executeObjectAction(
+				"commit", ObjectActionTriggerConstants.KEY_STANDALONE,
+				_generationObjectDefinition.getObjectDefinitionId(),
+				JSONUtil.put(
+					"classPK", generationObjectEntry.getObjectEntryId()
 				).put(
-					"values", generationObjectEntry.getValues()
-				).build()
-			),
-			TestPropsValues.getUserId());
+					"objectEntry",
+					HashMapBuilder.putAll(
+						generationObjectEntry.getModelAttributes()
+					).put(
+						"values", generationObjectEntry.getValues()
+					).build()
+				),
+				TestPropsValues.getUserId());
+		}
 
-		IdempotentRetryAssert.retryAssert(
-			60, TimeUnit.SECONDS, 1, TimeUnit.SECONDS,
-			() -> {
-				Map<String, Serializable> values =
-					_objectEntryLocalService.getValues(
-						generationObjectEntry.getObjectEntryId());
+		Map<String, Serializable> values = _objectEntryLocalService.getValues(
+			generationObjectEntry.getObjectEntryId());
 
-				Assert.assertNotNull(values.get("commitDate"));
-				Assert.assertTrue(
-					Validator.isBlank(
-						MapUtil.getString(values, "failureReason")));
-				Assert.assertEquals(
-					"committed", values.get("generationStatus"));
-
-				return null;
-			});
+		Assert.assertNotNull(values.get("commitDate"));
+		Assert.assertTrue(
+			Validator.isBlank(MapUtil.getString(values, "failureReason")));
+		Assert.assertEquals("committed", values.get("generationStatus"));
 
 		Assert.assertNotNull(
 			_listTypeDefinitionLocalService.
@@ -261,11 +289,54 @@ public class CommitCSGGenerationObjectActionExecutorTest {
 
 	private static ServiceContext _serviceContext;
 
+	private static final NoticeableExecutorService
+		_synchronousNoticeableExecutorService =
+			new BaseNoticeableExecutorService() {
+
+				@Override
+				public boolean awaitTermination(long timeout, TimeUnit unit) {
+					return true;
+				}
+
+				@Override
+				public void execute(Runnable runnable) {
+					runnable.run();
+				}
+
+				@Override
+				public boolean isShutdown() {
+					return false;
+				}
+
+				@Override
+				public boolean isTerminated() {
+					return false;
+				}
+
+				@Override
+				public void shutdown() {
+				}
+
+				@Override
+				public List<Runnable> shutdownNow() {
+					return Collections.emptyList();
+				}
+
+				@Override
+				public NoticeableFuture<Void> terminationNoticeableFuture() {
+					return null;
+				}
+
+			};
+
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
 
 	@Inject
 	private ObjectActionEngine _objectActionEngine;
+
+	@Inject(filter = "object.action.executor.key=commit-csg-generation")
+	private ObjectActionExecutor _objectActionExecutor;
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
