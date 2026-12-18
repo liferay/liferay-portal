@@ -11,6 +11,7 @@ import com.liferay.blogs.constants.BlogsPortletKeys;
 import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.blogs.web.internal.upload.ImageBlogsUploadResponseHandler;
 import com.liferay.blogs.web.internal.upload.TempImageBlogsUploadFileEntryHandler;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.item.selector.ItemSelectorUploadResponseHandler;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -59,8 +60,8 @@ public class UploadTempImageMVCActionCommand extends BaseMVCActionCommand {
 		_tempImageBlogsUploadFileEntryHandler =
 			new TempImageBlogsUploadFileEntryHandler(
 				_blogsLocalService, blogsFileUploadsConfiguration,
-				_portletFileRepository, _portletResourcePermission,
-				_uniqueFileNameProvider);
+				_dlAppService, _portletFileRepository,
+				_portletResourcePermission, _uniqueFileNameProvider);
 	}
 
 	@Override
@@ -75,6 +76,9 @@ public class UploadTempImageMVCActionCommand extends BaseMVCActionCommand {
 
 	@Reference
 	private BlogsEntryLocalService _blogsLocalService;
+
+	@Reference
+	private DLAppService _dlAppService;
 
 	private volatile ImageBlogsUploadResponseHandler
 		_imageBlogsUploadResponseHandler;

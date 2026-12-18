@@ -7,6 +7,7 @@ package com.liferay.blogs.web.internal.upload;
 
 import com.liferay.blogs.configuration.BlogsFileUploadsConfiguration;
 import com.liferay.blogs.service.BlogsEntryLocalService;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -28,12 +29,12 @@ public class TempImageBlogsUploadFileEntryHandler
 	public TempImageBlogsUploadFileEntryHandler(
 		BlogsEntryLocalService blogsLocalService,
 		BlogsFileUploadsConfiguration blogsFileUploadsConfiguration,
-		PortletFileRepository portletFileRepository,
+		DLAppService dlAppService, PortletFileRepository portletFileRepository,
 		PortletResourcePermission portletResourcePermission,
 		UniqueFileNameProvider uniqueFileNameProvider) {
 
 		super(
-			blogsLocalService, blogsFileUploadsConfiguration,
+			blogsLocalService, blogsFileUploadsConfiguration, dlAppService,
 			portletFileRepository, portletResourcePermission);
 
 		_uniqueFileNameProvider = uniqueFileNameProvider;

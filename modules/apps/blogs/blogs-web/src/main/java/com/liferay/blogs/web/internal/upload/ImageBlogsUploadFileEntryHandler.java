@@ -11,6 +11,7 @@ import com.liferay.blogs.exception.EntryImageNameException;
 import com.liferay.blogs.exception.EntryImageSizeException;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalService;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
@@ -41,11 +42,12 @@ public class ImageBlogsUploadFileEntryHandler
 	public ImageBlogsUploadFileEntryHandler(
 		BlogsEntryLocalService blogsLocalService,
 		BlogsFileUploadsConfiguration blogsFileUploadsConfiguration,
-		PortletFileRepository portletFileRepository,
+		DLAppService dlAppService, PortletFileRepository portletFileRepository,
 		PortletResourcePermission portletResourcePermission) {
 
 		_blogsLocalService = blogsLocalService;
 		_blogsFileUploadsConfiguration = blogsFileUploadsConfiguration;
+		_dlAppService = dlAppService;
 		_portletFileRepository = portletFileRepository;
 		_portletResourcePermission = portletResourcePermission;
 	}
@@ -118,8 +120,7 @@ public class ImageBlogsUploadFileEntryHandler
 		long fileEntryId = ParamUtil.getLong(
 			uploadPortletRequest, "fileEntryId");
 
-		FileEntry fileEntry = _portletFileRepository.getPortletFileEntry(
-			fileEntryId);
+		FileEntry fileEntry = _dlAppService.getFileEntry(fileEntryId);
 
 		try (InputStream inputStream = uploadPortletRequest.getFileAsStream(
 				"imageBlob")) {
@@ -157,6 +158,7 @@ public class ImageBlogsUploadFileEntryHandler
 
 	private final BlogsFileUploadsConfiguration _blogsFileUploadsConfiguration;
 	private final BlogsEntryLocalService _blogsLocalService;
+	private final DLAppService _dlAppService;
 	private final PortletFileRepository _portletFileRepository;
 	private final PortletResourcePermission _portletResourcePermission;
 
