@@ -15,6 +15,12 @@ tests:
             -   matchRegex:
                     path: data["com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config"]
                     pattern: remoteClusterConnectionId="REMOTE"
+            -   matchRegex:
+                    path: data["com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config"]
+                    pattern: productionModeEnabled=B"true"
+            -   matchRegex:
+                    path: data["com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config"]
+                    pattern: remoteClusterConnectionId="REMOTE"
         it: Keeps the Elasticsearch sidecar down when the engine is opensearch
         set:
             liferay-default.search.engine: opensearch
@@ -24,6 +30,9 @@ tests:
                     pattern: operationMode="REMOTE"
             -   matchRegex:
                     path: data["com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config"]
+                    pattern: productionModeEnabled=B"true"
+            -   matchRegex:
+                    path: data["com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config"]
                     pattern: productionModeEnabled=B"true"
         it: Renders the Elasticsearch configuration when the engine is elasticsearch
         set:

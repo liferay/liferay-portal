@@ -26,6 +26,18 @@ data:
         productionModeEnabled=B"true"
         remoteClusterConnectionId="REMOTE"
         {{- end }}
+    com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config: |
+        {{- if eq $engine "elasticsearch" }}
+        authenticationEnabled=B"true"
+        httpSSLEnabled=B"false"
+        networkHostAddresses=["$[env:SEARCH_URL]"]
+        password="$[env:SEARCH_PASSWORD]"
+        productionModeEnabled=B"true"
+        username="$[env:SEARCH_USERNAME]"
+        {{- else }}
+        productionModeEnabled=B"true"
+        remoteClusterConnectionId="REMOTE"
+        {{- end }}
     com.liferay.portal.search.opensearch2.configuration.OpenSearchConfiguration.config: |
         {{- if eq $engine "opensearch" }}
         remoteClusterConnectionId="REMOTE"

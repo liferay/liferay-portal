@@ -47,7 +47,7 @@ data:
         {{- end }}
         {{- $bundles := list "com.liferay.marketplace.app.manager.web" "com.liferay.marketplace.store.web" "com.liferay.plugins.admin.web" "com.liferay.portal.scripting.groovy" }}
         {{- if eq .Values.search.engine "opensearch" }}
-        {{- $bundles = concat $bundles (list "com.liferay.portal.search.elasticsearch.cross.cluster.replication.impl" "com.liferay.portal.search.elasticsearch.monitoring.web" "com.liferay.portal.search.elasticsearch7.api" "com.liferay.portal.search.elasticsearch7.impl" "com.liferay.portal.search.elasticsearch8.api" "com.liferay.portal.search.elasticsearch8.impl" "com.liferay.portal.search.learning.to.rank.api" "com.liferay.portal.search.learning.to.rank.impl") }}
+        {{- $bundles = concat $bundles (list "com.liferay.portal.search.elasticsearch.cross.cluster.replication.impl" "com.liferay.portal.search.elasticsearch.monitoring.web" "com.liferay.portal.search.elasticsearch7.api" "com.liferay.portal.search.elasticsearch7.impl" "com.liferay.portal.search.elasticsearch8.api" "com.liferay.portal.search.elasticsearch8.impl" "com.liferay.portal.search.elasticsearch9.api" "com.liferay.portal.search.elasticsearch9.impl" "com.liferay.portal.search.learning.to.rank.api" "com.liferay.portal.search.learning.to.rank.impl") }}
         {{- end }}
         {{- with .Values.portalBundleDenyList }}
         {{- $bundles = concat $bundles . }}

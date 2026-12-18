@@ -38,6 +38,9 @@ tests:
             -   matchRegex:
                     path: data["portal-cloud.properties"]
                     pattern: "\"com.liferay.portal.search.elasticsearch8.impl\""
+            -   matchRegex:
+                    path: data["portal-cloud.properties"]
+                    pattern: "\"com.liferay.portal.search.elasticsearch9.impl\""
         it: Adds the Elasticsearch bundles to the deny list when the engine is opensearch
         set:
             search.engine: opensearch
@@ -144,6 +147,9 @@ tests:
             -   notMatchRegex:
                     path: data["portal-cloud.properties"]
                     pattern: elasticsearch8
+            -   notMatchRegex:
+                    path: data["portal-cloud.properties"]
+                    pattern: elasticsearch9
         it: Omits the Elasticsearch bundles from the deny list when the engine is elasticsearch
         set:
             search.engine: elasticsearch

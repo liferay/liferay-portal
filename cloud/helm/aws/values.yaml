@@ -183,6 +183,9 @@ liferay-default:
             -   mountPath: /opt/liferay/osgi/configs/com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config
                 name: liferay-search-config-aws
                 subPath: com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration.config
+            -   mountPath: /opt/liferay/osgi/configs/com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config
+                name: liferay-search-config-aws
+                subPath: com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration.config
             -   mountPath: /opt/liferay/osgi/configs/com.liferay.portal.search.opensearch2.configuration.OpenSearchConfiguration.config
                 name: liferay-search-config-aws
                 subPath: com.liferay.portal.search.opensearch2.configuration.OpenSearchConfiguration.config
