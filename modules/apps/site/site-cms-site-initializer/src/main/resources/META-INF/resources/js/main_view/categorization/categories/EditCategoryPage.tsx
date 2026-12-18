@@ -10,8 +10,8 @@ import React, {useEffect, useState} from 'react';
 import Toolbar from '../../../common/components/Toolbar';
 import VerticalNavLayout from '../../../common/components/VerticalNavLayout';
 import {IPermissionItem} from '../../../common/components/forms/PermissionsTable';
-import CategorizationPermissionService from '../../../common/services/CategorizationPermissionService';
 import CategoryService from '../../../common/services/CategoryService';
+import PermissionService from '../../../common/services/PermissionService';
 import {openCMSModal} from '../../../common/utils/openCMSModal';
 import {
 	displayCreateSuccessToast,
@@ -171,7 +171,7 @@ const EditCategoryPage = ({
 			}
 			else {
 				const {error: putPermissionsError} =
-					await CategorizationPermissionService.putPermissions(
+					await PermissionService.putPermissions(
 						categoryPermissionsAPIURL.replace(
 							'{taxonomyCategoryId}',
 							String(data?.id)
@@ -282,7 +282,7 @@ const EditCategoryPage = ({
 		}
 		else {
 			const {error: putPermissionsError} =
-				await CategorizationPermissionService.putPermissions(
+				await PermissionService.putPermissions(
 					categoryPermissionsAPIURL.replace(
 						'{taxonomyCategoryId}',
 						String(data?.id)

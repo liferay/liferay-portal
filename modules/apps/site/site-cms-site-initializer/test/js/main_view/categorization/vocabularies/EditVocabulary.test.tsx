@@ -8,7 +8,7 @@ import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
-import CategorizationPermissionService from '../../../../../src/main/resources/META-INF/resources/js/common/services/CategorizationPermissionService';
+import PermissionService from '../../../../../src/main/resources/META-INF/resources/js/common/services/PermissionService';
 import VocabularyService from '../../../../../src/main/resources/META-INF/resources/js/common/services/VocabularyService';
 import EditVocabulary from '../../../../../src/main/resources/META-INF/resources/js/main_view/categorization/vocabularies/EditVocabulary';
 
@@ -16,7 +16,7 @@ jest.mock(
 	'../../../../../src/main/resources/META-INF/resources/js/common/services/VocabularyService'
 );
 jest.mock(
-	'../../../../../src/main/resources/META-INF/resources/js/common/services/CategorizationPermissionService'
+	'../../../../../src/main/resources/META-INF/resources/js/common/services/PermissionService'
 );
 
 jest.mock(
@@ -92,9 +92,9 @@ describe('EditVocabulary', () => {
 			error: null,
 			status: null,
 		});
-		(
-			CategorizationPermissionService.putPermissions as jest.Mock
-		).mockResolvedValue({error: null});
+		(PermissionService.putPermissions as jest.Mock).mockResolvedValue({
+			error: null,
+		});
 	});
 
 	afterEach(() => {

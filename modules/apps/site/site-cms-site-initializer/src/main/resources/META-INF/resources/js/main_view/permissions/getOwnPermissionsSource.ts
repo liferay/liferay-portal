@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import CategorizationPermissionService from '../../common/services/CategorizationPermissionService';
+import PermissionService from '../../common/services/PermissionService';
 import {RoleSelectedActions} from '../default_permission/DefaultPermissionTypes';
 import {OWN_PERMISSIONS, PermissionsSource} from './PermissionsPageConfig';
 
@@ -25,9 +25,7 @@ export default function getOwnPermissionsSource({
 				return valuesPromise;
 			}
 
-			valuesPromise = CategorizationPermissionService.getPermissions(
-				permissionsURL
-			)
+			valuesPromise = PermissionService.getPermissions(permissionsURL)
 				.then((permissions) => {
 					const roleSelectedActions: RoleSelectedActions = {};
 
@@ -49,13 +47,12 @@ export default function getOwnPermissionsSource({
 		save: async (changes) => {
 			const roleSelectedActions = changes[OWN_PERMISSIONS];
 
-			const {error} =
-				await CategorizationPermissionService.putPermissions(
-					permissionsURL,
-					Object.entries(roleSelectedActions).map(
-						([roleName, actionIds]) => ({actionIds, roleName})
-					)
-				);
+			const {error} = await PermissionService.putPermissions(
+				permissionsURL,
+				Object.entries(roleSelectedActions).map(
+					([roleName, actionIds]) => ({actionIds, roleName})
+				)
+			);
 
 			if (error) {
 				throw new Error(error);

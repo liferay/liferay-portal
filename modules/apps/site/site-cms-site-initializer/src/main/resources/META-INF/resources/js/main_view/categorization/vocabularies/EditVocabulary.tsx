@@ -12,7 +12,7 @@ import React, {useEffect, useState} from 'react';
 
 import Toolbar from '../../../common/components/Toolbar';
 import {IPermissionItem} from '../../../common/components/forms/PermissionsTable';
-import CategorizationPermissionService from '../../../common/services/CategorizationPermissionService';
+import PermissionService from '../../../common/services/PermissionService';
 import VocabularyService from '../../../common/services/VocabularyService';
 import {IVocabulary} from '../../../common/types/IVocabulary';
 import {
@@ -210,7 +210,7 @@ export default function EditVocabulary({
 				const vocabularyId: number = data?.id || 0;
 
 				const {error: putPermissionsError} =
-					await CategorizationPermissionService.putPermissions(
+					await PermissionService.putPermissions(
 						vocabularyPermissionsAPIURL.replace(
 							'{taxonomyVocabularyId}',
 							String(vocabularyId)
