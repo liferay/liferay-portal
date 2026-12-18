@@ -31,9 +31,13 @@ import com.liferay.rss.util.RSSUtil;
 import com.liferay.wiki.constants.WikiPageConstants;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
+import com.liferay.wiki.service.WikiNodeLocalService;
 import com.liferay.wiki.service.WikiPageLocalService;
 import com.liferay.wiki.service.WikiPageService;
 import com.liferay.wiki.test.util.WikiTestUtil;
+
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -166,6 +170,41 @@ public class WikiPageServiceTest {
 				_node.getNodeId(), parentPage.getTitle()));
 
 		_testDeletePageAttachments();
+	}
+
+	@Test
+	@TestInfo("LPD-120753")
+	public void testGetOrphans() throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		serviceContext.setAddGuestPermissions(false);
+
+		WikiNode node = _wikiNodeLocalService.addNode(
+			null, TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), serviceContext);
+
+		WikiPage page = WikiTestUtil.addPage(
+			_group.getGroupId(), node.getNodeId(), true);
+
+		_user = UserTestUtil.addUser();
+
+		node.setUserId(_user.getUserId());
+
+		PrincipalException.MustHavePermission mustHavePermission =
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _getOrphans(node));
+
+		Assert.assertArrayEquals(
+			new String[] {ActionKeys.VIEW}, mustHavePermission.actionId);
+		Assert.assertEquals(node.getNodeId(), mustHavePermission.resourceId);
+		Assert.assertEquals(
+			WikiNode.class.getName(), mustHavePermission.resourceName);
+
+		_userLocalService.addGroupUser(_group.getGroupId(), _user);
+
+		Assert.assertEquals(Collections.singletonList(page), _getOrphans(node));
 	}
 
 	@Test
@@ -363,6 +402,14 @@ public class WikiPageServiceTest {
 		}
 	}
 
+	private List<WikiPage> _getOrphans(WikiNode node) throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			return _wikiPageService.getOrphans(node);
+		}
+	}
+
 	private String _getPagesRSS(String title) throws Exception {
 		return _wikiPageService.getPagesRSS(
 			_node.getNodeId(), title, 20, RSSUtil.RSS, RSSUtil.VERSION_DEFAULT,
@@ -462,6 +509,9 @@ public class WikiPageServiceTest {
 
 	@Inject
 	private UserLocalService _userLocalService;
+
+	@Inject
+	private WikiNodeLocalService _wikiNodeLocalService;
 
 	@Inject
 	private WikiPageLocalService _wikiPageLocalService;
