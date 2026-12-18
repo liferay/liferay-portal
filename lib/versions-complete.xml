@@ -2883,7 +2883,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!commons-lang.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!commons-lang.jar</file-name>
 				<version>2.6</version>
 				<project-name>Commons Lang</project-name>
 				<project-url>http://commons.apache.org/lang/</project-url>
@@ -2895,9 +2895,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-cli.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#cli;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-cli.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#cli;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -2907,9 +2907,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-core.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#core;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-core.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#core;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -2919,8 +2919,8 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-java.jar</file-name>
-				<version>8.19.26</version>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-java.jar</file-name>
+				<version>9.5.7</version>
 				<project-name>Elasticsearch Java API Client</project-name>
 				<project-url>https://github.com/elastic/elasticsearch-java/</project-url>
 				<licenses>
@@ -2931,9 +2931,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-rest-client.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch.client#rest;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-rest-client.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch.client#rest;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -2943,9 +2943,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch-x-content.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#x-content;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch-x-content.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#x-content;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -2955,9 +2955,9 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!elasticsearch.jar</file-name>
-				<version>8.19.26</version>
-				<project-name>org.elasticsearch#server;8.19.26</project-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!elasticsearch.jar</file-name>
+				<version>9.5.7</version>
+				<project-name>org.elasticsearch#server;9.5.7</project-name>
 				<project-url>https://github.com/elastic/elasticsearch</project-url>
 				<licenses>
 					<license>
@@ -2967,7 +2967,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!httpclient5.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!httpclient5.jar</file-name>
 				<version>5.6.4</version>
 				<project-name>Apache HttpClient</project-name>
 				<licenses>
@@ -2978,7 +2978,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!httpcore5-h2.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!httpcore5-h2.jar</file-name>
 				<version>5.4.3</version>
 				<project-name>Apache HttpComponents Core HTTP/2</project-name>
 				<licenses>
@@ -2989,7 +2989,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!httpcore5.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!httpcore5.jar</file-name>
 				<version>5.4.3</version>
 				<project-name>Apache HttpComponents Core HTTP/1.1</project-name>
 				<licenses>
@@ -3000,7 +3000,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jackson-databind.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jackson-databind.jar</file-name>
 				<version>2.18.12</version>
 				<project-name>jackson-databind</project-name>
 				<project-url>https://github.com/FasterXML/jackson</project-url>
@@ -3012,7 +3012,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jackson-dataformat-smile.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jackson-dataformat-smile.jar</file-name>
 				<version>2.18.12</version>
 				<project-name>Jackson dataformat: Smile</project-name>
 				<project-url>https://github.com/FasterXML/jackson-dataformats-binary</project-url>
@@ -3024,7 +3024,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jackson-dataformat-yaml.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jackson-dataformat-yaml.jar</file-name>
 				<version>2.18.2</version>
 				<project-name>Jackson-dataformat-YAML</project-name>
 				<project-url>https://github.com/FasterXML/jackson-dataformats-text</project-url>
@@ -3036,7 +3036,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jakarta.json-api.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jakarta.json-api.jar</file-name>
 				<version>2.1.3</version>
 				<project-name>Jakarta JSON Processing API</project-name>
 				<project-url>https://www.eclipse.org</project-url>
@@ -3048,7 +3048,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jakarta.json.bind-api.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jakarta.json.bind-api.jar</file-name>
 				<version>2.0.0</version>
 				<project-name>JSON-B API</project-name>
 				<project-url>https://www.eclipse.org</project-url>
@@ -3060,7 +3060,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!jts-core.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!jts-core.jar</file-name>
 				<version>1.20.0</version>
 				<project-name>jts-core</project-name>
 				<licenses>
@@ -3071,7 +3071,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!opentelemetry-api.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-api.jar</file-name>
 				<version>1.57.0</version>
 				<project-name>OpenTelemetry Java</project-name>
 				<project-url>https://github.com/open-telemetry/opentelemetry-java</project-url>
@@ -3083,7 +3083,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!opentelemetry-common.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-common.jar</file-name>
 				<version>1.57.0</version>
 				<project-name>OpenTelemetry Java</project-name>
 				<project-url>https://github.com/open-telemetry/opentelemetry-java</project-url>
@@ -3095,7 +3095,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!opentelemetry-context.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-context.jar</file-name>
 				<version>1.57.0</version>
 				<project-name>OpenTelemetry Java</project-name>
 				<project-url>https://github.com/open-telemetry/opentelemetry-java</project-url>
@@ -3107,7 +3107,19 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!org.apache.commons.logging.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!opentelemetry-semconv.jar</file-name>
+				<version>1.41.1</version>
+				<project-name>OpenTelemetry Semantic Conventions Java</project-name>
+				<project-url>https://github.com/open-telemetry/semantic-conventions-java</project-url>
+				<licenses>
+					<license>
+						<license-name>The Apache License, Version 2.0</license-name>
+						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!org.apache.commons.logging.jar</file-name>
 				<version>1.2.LIFERAY-PATCHED-4</version>
 				<project-name>Apache Commons Logging</project-name>
 				<project-url>http://commons.apache.org/proper/commons-logging/</project-url>
@@ -3119,7 +3131,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!parsson.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!parsson.jar</file-name>
 				<version>1.1.7</version>
 				<project-name>Eclipse Parsson</project-name>
 				<project-url>https://www.eclipse.org</project-url>
@@ -3131,7 +3143,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!snakeyaml.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!snakeyaml.jar</file-name>
 				<version>2.3</version>
 				<project-name>SnakeYAML</project-name>
 				<project-url>https://bitbucket.org/snakeyaml/snakeyaml</project-url>
@@ -3143,7 +3155,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!spatial4j.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!spatial4j.jar</file-name>
 				<version>0.8</version>
 				<project-name>Spatial4J</project-name>
 				<project-url>https://projects.eclipse.org/projects/locationtech.spatial4j</project-url>
@@ -3155,7 +3167,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.impl.jar!yasson.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.impl.jar!yasson.jar</file-name>
 				<version>2.0.4</version>
 				<project-name>org.eclipse.yasson</project-name>
 				<project-url>https://projects.eclipse.org/projects/ee4j.yasson</project-url>
@@ -3167,7 +3179,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.portal.search.elasticsearch8.sidecar.agent.jar!asm.jar</file-name>
+				<file-name>com.liferay.portal.search.elasticsearch9.sidecar.agent.jar!asm.jar</file-name>
 				<version>9.11.1</version>
 				<project-name>org.objectweb.asm</project-name>
 				<project-url>http://asm.ow2.org</project-url>
