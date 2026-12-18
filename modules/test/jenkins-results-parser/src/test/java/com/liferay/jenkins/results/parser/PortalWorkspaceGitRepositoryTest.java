@@ -22,6 +22,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import org.mockito.Mockito;
+import org.mockito.verification.VerificationMode;
 
 /**
  * @author Kenji Heigel
@@ -101,6 +102,19 @@ public class PortalWorkspaceGitRepositoryTest
 	}
 
 	@Test
+	public void testSetUpAdditionalCachesPrivate() throws Exception {
+		Properties buildProperties = new Properties();
+
+		buildProperties.setProperty("binaries.cache.enabled", "true");
+		buildProperties.setProperty("yarn.cache.enabled", "true");
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+
+		_testSetUpAdditionalCachesPrivate(false, "master");
+		_testSetUpAdditionalCachesPrivate(true, "master-private");
+	}
+
+	@Test
 	public void testSetUpWorkspaceYarnMirrors() throws Exception {
 		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
 			_newPortalWorkspaceGitRepository();
@@ -170,6 +184,13 @@ public class PortalWorkspaceGitRepositoryTest
 	private PortalWorkspaceGitRepository _newPortalWorkspaceGitRepository()
 		throws Exception {
 
+		return _newPortalWorkspaceGitRepository("master");
+	}
+
+	private PortalWorkspaceGitRepository _newPortalWorkspaceGitRepository(
+			String upstreamBranchName)
+		throws Exception {
+
 		File workingDirectory = File.createTempFile("portal-workspace-", null);
 
 		workingDirectory.delete();
@@ -200,7 +221,7 @@ public class PortalWorkspaceGitRepositoryTest
 		).put(
 			"sender_branch_username", RandomTestUtil.randomString()
 		).put(
-			"upstream_branch_name", "master"
+			"upstream_branch_name", upstreamBranchName
 		);
 
 		return Mockito.spy(new PortalWorkspaceGitRepository(jsonObject));
@@ -351,6 +372,55 @@ public class PortalWorkspaceGitRepositoryTest
 		Mockito.verify(
 			portalWorkspaceGitRepository, Mockito.never()
 		).setUpWorkspaceYarnMirrors();
+	}
+
+	private void _testSetUpAdditionalCachesPrivate(
+			boolean expectedSkipped, String upstreamBranchName)
+		throws Exception {
+
+		Map<String, String> environmentMap = new HashMap<>();
+
+		environmentMap.put("MASTER_NETWORK_NAME", "aws-network");
+
+		mockEnvironment(environmentMap);
+
+		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
+			_newPortalWorkspaceGitRepository(upstreamBranchName);
+
+		Mockito.doNothing(
+		).when(
+			portalWorkspaceGitRepository
+		).setUpBinariesCache();
+
+		Mockito.doNothing(
+		).when(
+			portalWorkspaceGitRepository
+		).setUpWorkspaceYarnMirrors();
+
+		Mockito.doNothing(
+		).when(
+			portalWorkspaceGitRepository
+		).setUpYarnCache();
+
+		portalWorkspaceGitRepository.setUpAdditionalCaches();
+
+		VerificationMode verificationMode = Mockito.times(1);
+
+		if (expectedSkipped) {
+			verificationMode = Mockito.never();
+		}
+
+		Mockito.verify(
+			portalWorkspaceGitRepository, verificationMode
+		).setUpBinariesCache();
+
+		Mockito.verify(
+			portalWorkspaceGitRepository, verificationMode
+		).setUpWorkspaceYarnMirrors();
+
+		Mockito.verify(
+			portalWorkspaceGitRepository, verificationMode
+		).setUpYarnCache();
 	}
 
 	private void _testSetUpYarn(boolean yarnInstalled) throws Exception {
