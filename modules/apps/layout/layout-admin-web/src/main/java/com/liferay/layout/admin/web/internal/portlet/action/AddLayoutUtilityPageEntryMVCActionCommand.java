@@ -111,11 +111,6 @@ public class AddLayoutUtilityPageEntryMVCActionCommand
 						masterLayoutPageTemplateEntry));
 		}
 
-		LayoutPageTemplateEntryUtil.validateMasterLayoutPageTemplateEntry(
-			serviceContext.getCompanyId(), serviceContext.getScopeGroupId(),
-			masterLayoutPageTemplateEntryERC,
-			masterLayoutPageTemplateEntryScopeERC, 0);
-
 		return _layoutUtilityPageEntryService.addLayoutUtilityPageEntry(
 			null, serviceContext.getScopeGroupId(), 0, 0, false, name, type,
 			masterLayoutPageTemplateEntryERC,

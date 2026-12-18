@@ -90,6 +90,8 @@ public class LayoutPageTemplateEntryServiceImpl
 
 		_checkLayoutPermission(plid);
 
+		_validateMasterLayoutPlid(groupId, masterLayoutPlid);
+
 		return layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
 			externalReferenceCode, getUserId(), groupId,
 			layoutPageTemplateCollectionId, layoutPageTemplateEntryKey,
@@ -110,6 +112,8 @@ public class LayoutPageTemplateEntryServiceImpl
 			getPermissionChecker(), groupId,
 			LayoutPageTemplateActionKeys.ADD_LAYOUT_PAGE_TEMPLATE_ENTRY);
 
+		_validateMasterLayoutPlid(groupId, masterLayoutPlid);
+
 		return layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
 			externalReferenceCode, getUserId(), groupId,
 			layoutPageTemplateCollectionId, layoutPageTemplateEntryKey,
@@ -129,6 +133,8 @@ public class LayoutPageTemplateEntryServiceImpl
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId,
 			LayoutPageTemplateActionKeys.ADD_LAYOUT_PAGE_TEMPLATE_ENTRY);
+
+		_validateMasterLayoutPlid(groupId, masterLayoutPlid);
 
 		return layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
 			externalReferenceCode, getUserId(), groupId,
@@ -1356,6 +1362,31 @@ public class LayoutPageTemplateEntryServiceImpl
 			"layoutPageTemplateCollectionAndLayoutPageTemplateEntryTableTable",
 			LayoutPageTemplateCollectionAndLayoutPageTemplateEntryTable.INSTANCE
 		);
+	}
+
+	private void _validateMasterLayoutPlid(long groupId, long masterLayoutPlid)
+		throws PortalException {
+
+		if (masterLayoutPlid <= 0) {
+			return;
+		}
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			layoutPageTemplateEntryPersistence.fetchByPlid(masterLayoutPlid);
+
+		if (masterLayoutPageTemplateEntry == null) {
+			return;
+		}
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		LayoutPageTemplateEntryUtil.validateMasterLayoutPageTemplateEntry(
+			permissionChecker.getCompanyId(), groupId,
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			LayoutPageTemplateEntryUtil.getScopeERC(
+				LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+					groupId, masterLayoutPageTemplateEntry)),
+			0);
 	}
 
 	@Reference
