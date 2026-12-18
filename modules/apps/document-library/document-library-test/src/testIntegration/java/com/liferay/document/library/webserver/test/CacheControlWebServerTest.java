@@ -57,7 +57,7 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 
 	@Test
 	@TestInfo("LPD-121289")
-	public void testDownload() throws Exception {
+	public void testServiceWithDownload() throws Exception {
 		String urlTitle = RandomTestUtil.randomString();
 
 		FileEntry fileEntry = _addFileEntry(
@@ -74,7 +74,7 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 	}
 
 	@Test
-	public void testDownloadWhenCTCollectionIsCheckedOut() throws Exception {
+	public void testServiceWithDownloadAndCTCollection() throws Exception {
 		String urlTitle = RandomTestUtil.randomString();
 
 		_addFileEntry(RandomTestUtil.randomString(), urlTitle);
@@ -94,7 +94,7 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 
 	@Test
 	@TestInfo("LPD-121707")
-	public void testImage() throws Exception {
+	public void testServiceWithImage() throws Exception {
 		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), group.getGroupId(),
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
@@ -102,14 +102,15 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 			DLTestUtil.getImageBytes("png"), null, null, null,
 			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
 
-		_testImage(null, fileEntry);
+		_testServiceWithImage(null, fileEntry);
 
 		RoleTestUtil.removeResourcePermission(
 			RoleConstants.GUEST, DLFileEntry.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(fileEntry.getFileEntryId()), ActionKeys.VIEW);
 
-		_testImage(HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE, fileEntry);
+		_testServiceWithImage(
+			HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE, fileEntry);
 	}
 
 	private FileEntry _addFileEntry(String fileName, String urlTitle)
@@ -148,10 +149,11 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 			group.getFriendlyURL(), urlTitle);
 	}
 
-	private void _testImage(String expectedCacheControl, FileEntry fileEntry)
+	private void _testServiceWithImage(
+			String expectedCacheControl, FileEntry fileEntry)
 		throws Exception {
 
-		_testImage(
+		_testServiceWithImage(
 			expectedCacheControl,
 			HashMapBuilder.put(
 				"groupId", String.valueOf(fileEntry.getGroupId())
@@ -159,7 +161,7 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 				"uuid", fileEntry.getUuid()
 			).build(),
 			"/" + RandomTestUtil.randomString());
-		_testImage(
+		_testServiceWithImage(
 			expectedCacheControl,
 			HashMapBuilder.put(
 				"width", "1"
@@ -168,7 +170,7 @@ public class CacheControlWebServerTest extends BaseWebServerTestCase {
 				"/%s/%s", fileEntry.getGroupId(), fileEntry.getUuid()));
 	}
 
-	private void _testImage(
+	private void _testServiceWithImage(
 			String expectedCacheControl, Map<String, String> params,
 			String path)
 		throws Exception {
