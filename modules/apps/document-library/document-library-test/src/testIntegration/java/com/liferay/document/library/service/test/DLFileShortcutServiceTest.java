@@ -6,10 +6,14 @@
 package com.liferay.document.library.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.kernel.model.AssetTag;
+import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileShortcut;
+import com.liferay.document.library.kernel.model.DLFileShortcutConstants;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileShortcutLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileShortcutServiceUtil;
 import com.liferay.document.library.test.util.DLAppTestUtil;
@@ -28,13 +32,18 @@ import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -66,11 +75,15 @@ public class DLFileShortcutServiceTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-113625", "LPS-90864"})
+	@TestInfo({"LPD-113625", "LPD-121237", "LPS-90864"})
 	public void testAddFileShortcut() throws Exception {
-		FileEntry fileEntry = DLAppTestUtil.addFileEntry(_group.getGroupId());
 		DLFolder dlFolder = DLTestUtil.addDLFolder(_group.getGroupId());
 		DLFolder restrictedDLFolder = _addRestrictedDLFolder();
+
+		String assetTagName = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		FileEntry fileEntry = _addFileEntry(assetTagName);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
@@ -80,10 +93,12 @@ public class DLFileShortcutServiceTest {
 					null, _group.getGroupId(), _group.getGroupId(),
 					dlFolder.getFolderId(), fileEntry.getFileEntryId(),
 					ServiceContextTestUtil.getServiceContext(
-						_group.getGroupId(), _user.getUserId()));
+						TestPropsValues.getGroupId()));
 
 			Assert.assertEquals(
 				dlFolder.getFolderId(), dlFileShortcut.getFolderId());
+
+			_assertAssetTags(assetTagName, dlFileShortcut);
 
 			Assert.assertThrows(
 				PrincipalException.MustHavePermission.class,
@@ -161,7 +176,7 @@ public class DLFileShortcutServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-110142")
+	@TestInfo({"LPD-110142", "LPD-121237"})
 	public void testUpdateFileShortcut() throws Exception {
 		_testUpdateFileShortcut();
 		_testUpdateFileShortcutWithoutAddShortcutPermission();
@@ -213,6 +228,23 @@ public class DLFileShortcutServiceTest {
 				_group.getGroupId(), userId));
 	}
 
+	private FileEntry _addFileEntry(String assetTagName) throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		_groups.add(group);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		serviceContext.setAssetTagNames(new String[] {assetTagName});
+
+		return _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomBytes(), null, null, null, serviceContext);
+	}
+
 	private DLFolder _addRestrictedDLFolder() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
@@ -227,6 +259,26 @@ public class DLFileShortcutServiceTest {
 		return DLTestUtil.addDLFolder(_group.getGroupId(), serviceContext);
 	}
 
+	private void _assertAssetTags(
+			String assetTagName, DLFileShortcut dlFileShortcut)
+		throws Exception {
+
+		Assert.assertNull(
+			_assetTagLocalService.fetchTag(
+				TestPropsValues.getGroupId(), assetTagName));
+
+		AssetTag assetTag = _assetTagLocalService.getTag(
+			_group.getGroupId(), assetTagName);
+
+		Assert.assertEquals(_user.getUserId(), assetTag.getUserId());
+
+		Assert.assertArrayEquals(
+			new String[] {assetTagName},
+			_assetTagLocalService.getTagNames(
+				DLFileShortcutConstants.getClassName(),
+				dlFileShortcut.getFileShortcutId()));
+	}
+
 	private void _testUpdateFileShortcut() throws Exception {
 		FileEntry fileEntry = DLAppTestUtil.addFileEntry(_group.getGroupId());
 
@@ -236,14 +288,19 @@ public class DLFileShortcutServiceTest {
 
 		DLFolder dlFolder = DLTestUtil.addDLFolder(_group.getGroupId());
 
+		String assetTagName = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		FileEntry assetTagFileEntry = _addFileEntry(assetTagName);
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
 
 			DLFileShortcutServiceUtil.updateFileShortcut(
 				dlFileShortcut.getFileShortcutId(), _group.getGroupId(),
-				dlFolder.getFolderId(), fileEntry.getFileEntryId(),
+				dlFolder.getFolderId(), assetTagFileEntry.getFileEntryId(),
 				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), _user.getUserId()));
+					TestPropsValues.getGroupId()));
 		}
 
 		dlFileShortcut = DLFileShortcutLocalServiceUtil.getDLFileShortcut(
@@ -251,6 +308,8 @@ public class DLFileShortcutServiceTest {
 
 		Assert.assertEquals(
 			dlFolder.getFolderId(), dlFileShortcut.getFolderId());
+
+		_assertAssetTags(assetTagName, dlFileShortcut);
 	}
 
 	private void _testUpdateFileShortcutWithoutAddShortcutPermission()
@@ -373,8 +432,17 @@ public class DLFileShortcutServiceTest {
 					fileEntry1.getFileEntryId())));
 	}
 
+	@Inject
+	private AssetTagLocalService _assetTagLocalService;
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
+
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@DeleteAfterTestRun
+	private final List<Group> _groups = new ArrayList<>();
 
 	@DeleteAfterTestRun
 	private User _user;
