@@ -65,6 +65,20 @@ function getComponent(
 }
 
 describe('MultiselectComponentMessageBalloon', () => {
+	const {ResizeObserver: ResizeObserverOriginal} = window;
+
+	beforeAll(() => {
+		window.ResizeObserver = jest.fn().mockImplementation(() => ({
+			disconnect: jest.fn(),
+			observe: jest.fn(),
+			unobserve: jest.fn(),
+		}));
+	});
+
+	afterAll(() => {
+		window.ResizeObserver = ResizeObserverOriginal;
+	});
+
 	beforeEach(() => {
 		mockRequestActionOutcome.mockReset();
 
@@ -96,6 +110,38 @@ describe('MultiselectComponentMessageBalloon', () => {
 
 		expect(screen.getByLabelText('English')).toBeDisabled();
 		expect(screen.getByRole('button', {name: 'Translate'})).toBeDisabled();
+	});
+
+	it('does not add a label for typed text that is not an option', async () => {
+		render(
+			<MultiselectComponentMessageBalloon
+				component={getComponent({displayStyle: undefined})}
+				setIsGenerating={jest.fn()}
+			/>
+		);
+
+		await userEvent.type(screen.getByRole('combobox'), 'xyz{Enter}');
+
+		expect(
+			screen.queryByRole('button', {name: 'Translate'})
+		).not.toBeInTheDocument();
+	});
+
+	it('does not add labels from pasted text', async () => {
+		render(
+			<MultiselectComponentMessageBalloon
+				component={getComponent({displayStyle: undefined})}
+				setIsGenerating={jest.fn()}
+			/>
+		);
+
+		await userEvent.click(screen.getByRole('combobox'));
+
+		await userEvent.paste('xyz,abc');
+
+		expect(
+			screen.queryByRole('button', {name: 'Translate'})
+		).not.toBeInTheDocument();
 	});
 
 	it('re-enables the form and stops generating when the request fails', async () => {
@@ -224,6 +270,28 @@ describe('MultiselectComponentMessageBalloon', () => {
 		expect(
 			screen.queryByRole('button', {name: 'Translate'})
 		).not.toBeInTheDocument();
+	});
+
+	it('selects the option whose label matches the typed text', async () => {
+		render(
+			<MultiselectComponentMessageBalloon
+				component={getComponent({displayStyle: undefined})}
+				onAction={jest.fn()}
+				setIsGenerating={jest.fn()}
+			/>
+		);
+
+		await userEvent.type(screen.getByRole('combobox'), 'English{Enter}');
+
+		await userEvent.click(screen.getByRole('button', {name: 'Translate'}));
+
+		await waitFor(() =>
+			expect(mockRequestActionOutcome).toHaveBeenCalledTimes(1)
+		);
+
+		expect(mockRequestActionOutcome.mock.calls[0][0].body?.context).toEqual(
+			{selectedLanguageIds: '["en_US"]'}
+		);
 	});
 
 	it('sends only the secondary button context merged with the extra context', async () => {
