@@ -260,9 +260,11 @@ public class ContentManagerTest {
 			layoutClassedModelUsages.size());
 
 		String externalReferenceCode = RandomTestUtil.randomString();
-		Group group = GroupTestUtil.addGroup();
 
 		FileEntry siteFileEntry = _addFileEntry(externalReferenceCode, _group);
+
+		Group group = GroupTestUtil.addGroup();
+
 		FileEntry siteScopeFileEntry = _addFileEntry(
 			externalReferenceCode, group);
 
