@@ -97,7 +97,7 @@ function ColorSchemeButton({className}: {className?: string}) {
 			displayType="secondary"
 			monospaced
 			onClick={toggle}
-			size="sm"
+			size="xs"
 			symbol={colorScheme === 'dark' ? 'sun' : 'moon'}
 		/>
 	);
