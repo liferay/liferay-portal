@@ -26,10 +26,16 @@ export const test = mergeTests(
 test(
 	'Content Dashboard table shows the metadata columns, the type and the categories of each asset',
 	{
-		tag: ['@LPS-117341', '@LPS-131187', '@LPS-132509', '@LPS-133716'],
+		tag: [
+			'@LPD-119980',
+			'@LPS-117341',
+			'@LPS-131187',
+			'@LPS-132509',
+			'@LPS-133716',
+		],
 	},
 	async ({apiHelpers, contentDashboardPage, page, site}) => {
-		const categoryNamePrefix = getRandomString();
+		const categoryNamePrefix = `<i>${getRandomString()}</i>`;
 
 		const audienceCategories = await addGlobalCategories({
 			apiHelpers,
