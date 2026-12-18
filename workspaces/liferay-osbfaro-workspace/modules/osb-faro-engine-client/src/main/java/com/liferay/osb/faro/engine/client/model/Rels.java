@@ -285,6 +285,9 @@ public interface Rels {
 
 	public static final String SESSION_VALUES = "session-values";
 
+	public static final String STARRED_ACCOUNTS_REQUEST =
+		"starred-accounts-request";
+
 	public interface Interests {
 
 		public static final String PAGES_VISITED = "pages-visited";
