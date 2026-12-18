@@ -8,7 +8,7 @@ Reviews the branch diff against the rules in `pr-reviewer/rules`, which hold the
 
 ## Command
 
-Resolve the directory that holds the reviewer. A `liferay-portal-ee` checkout ships no `pr-reviewer` directory, so it uses the one in `LIFERAY_PR_REVIEWER_HOME` or in a sibling `liferay-portal` checkout, the same places `review.sh` reads the rules from:
+Resolve the directory that holds the reviewer. A `master-private` checkout of `liferay-portal-ee` ships no `pr-reviewer` directory, so it uses the one in `LIFERAY_PR_REVIEWER_HOME` or in a sibling `liferay-portal` checkout, the same places `review.sh` reads the rules from:
 
 ```bash
 REVIEWER_HOME="${REPO_ROOT}/pr-reviewer"
@@ -46,7 +46,7 @@ When a fix changed a file under `workspaces/liferay-sample-workspace`, regenerat
 "${REPO_ROOT}/workspaces/refresh_other_workspaces.sh"
 ```
 
-The reviewer leaves out the copies the refresh writes, so it never flags them, and without the refresh each copy keeps the text the fix replaced and fails [Generated Workspace File](../workspaces/generated-file.md). Skip the refresh when the script does not exist, as in `liferay-portal-ee`.
+The reviewer leaves out the copies the refresh writes, so it never flags them, and without the refresh each copy keeps the text the fix replaced and fails [Generated Workspace File](../workspaces/generated-file.md). Skip the refresh when the script does not exist, as on `master-private`.
 
 When at least one fix was applied, commit as the **Autocommit** section says, then review once more. Review only the rule groups that reported a violation in the first review, over only the files the fix commit changed, since a full second review costs as much as the first and the rest of the diff has not changed since:
 

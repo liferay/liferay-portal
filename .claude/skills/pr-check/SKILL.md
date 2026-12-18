@@ -27,19 +27,25 @@ The four scripts this document runs to set up and run validations, `run_static_v
 
 ## Repository Settings
 
-Use the column for the repository that a remote of this checkout points at (check `git remote --verbose`). A branch that shares no history with a local `master-private`, including in a checkout that has none, uses the `liferay/liferay-portal` column, even when a remote points at `liferay/liferay-portal-ee`.
+Pick the column from the remotes of this checkout (check `git remote --verbose`) and the history of the branch. `liferay/liferay-portal` and `liferay/liferay-portal-ee` share the history of `master`, so only the remotes tell them apart.
 
-| Setting | `liferay/liferay-portal` | `liferay/liferay-portal-ee` |
-| --- | --- | --- |
-| **Base Branch** | `master` | `master-private` |
-| **Forward Target** | `brianchandotcom/liferay-portal` | |
-| **Scopes** | branch, portal, workspaces | branch, workspaces |
-| **Skipped Validations** | Workspace Source Format | Workspace Source Format |
-| **Rules Commit** | `HEAD` | `master` |
+1. When a remote points at `liferay/liferay-portal-ee` and the branch shares history with a local `master-private`, use the `liferay/liferay-portal-ee` `master-private` column.
 
-Both skip Workspace Source Format because Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does. `liferay-portal-ee` has no `portal-impl` of its own, so Source Format runs from the one that the **SDK** precondition lays over the checkout.
+1. Otherwise, use the `liferay/liferay-portal-ee` `master` column when `upstream` points at `liferay/liferay-portal-ee`, or when a remote points at it and none points at `liferay/liferay-portal`.
 
-In `liferay-portal-ee`, this skill and its validations are copied from local `master`, so local `master` is the rules commit there.
+1. Otherwise, use the `liferay/liferay-portal` column, even when a remote points at `liferay/liferay-portal-ee`.
+
+| Setting | `liferay/liferay-portal` | `liferay/liferay-portal-ee` `master` | `liferay/liferay-portal-ee` `master-private` |
+| --- | --- | --- | --- |
+| **Base Branch** | `master` | `master` | `master-private` |
+| **Forward Target** | `brianchandotcom/liferay-portal` | `brianchandotcom/liferay-portal-ee` | |
+| **Scopes** | branch, portal, workspaces | branch, portal, workspaces | branch, workspaces |
+| **Skipped Validations** | Workspace Source Format | Workspace Source Format | Workspace Source Format |
+| **Rules Commit** | `HEAD` | `HEAD` | `master` |
+
+All three skip Workspace Source Format because Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does. `master-private` has no `portal-impl` of its own, so Source Format runs from the one that the **SDK** precondition lays over the checkout.
+
+On `master-private`, this skill and its validations are copied from local `master`, so local `master` is the rules commit there.
 
 `${BASE_BRANCH}` below stands for the **Base Branch** setting, and `${SOURCE_SHA}` stands for the **Rules Commit** setting, which is the commit this document and its validations were read from.
 
@@ -51,9 +57,9 @@ The **Forward Target** is the repository `ci:forward` merges a pull request into
 
 ## Preconditions
 
-Run [set_up_branch.sh](set_up_branch.sh) beside this document once, from anywhere in the checkout. It takes the column of the settings from the remotes and the history of the branch, and checks, in order, that `HEAD` is a feature branch with a clean working tree, that the branch started from `${BASE_BRANCH}` and adds no more than 500 commits over it, that the branch is rebased on the latest `${BASE_BRANCH}`, that `ci:forward` can merge it into the forward target, that `liferay-portal-ee` copied its skills from the latest `master`, that the diff is nonempty, and that no changed module holds a source file a personal ignore rule hides from Git, which passes every validation here and fails CI's clean checkout. To rebase, it fast forwards local `${BASE_BRANCH}` from `upstream`, or from the remote that points at the repository, and rebases onto it, or onto the forward target for a branch that already holds commits of the target that `${BASE_BRANCH}` lacks. It also links the checkout's Gradle build cache to the one every checkout on the machine shares, so a new worktree does not compile every module from scratch. Once every check has passed, it writes a run ID to `build/pr-check/run-id.txt` and prints it as the line `pr-check run <id>`, which marks where the run starts for `record_run.sh`. In the same response that runs it, read [commit-message-wording.md](commit-message-wording.md) as a parallel call, so the check below costs no request of its own.
+Run [set_up_branch.sh](set_up_branch.sh) beside this document once, from anywhere in the checkout. It takes the column of the settings from the remotes and the history of the branch, and checks, in order, that `HEAD` is a feature branch with a clean working tree, that the branch started from `${BASE_BRANCH}` and adds no more than 500 commits over it, that the branch is rebased on the latest `${BASE_BRANCH}`, that `ci:forward` can merge it into the forward target, that a `master-private` checkout copied its skills from the latest `master`, that the diff is nonempty, and that no changed module holds a source file a personal ignore rule hides from Git, which passes every validation here and fails CI's clean checkout. To rebase, it fast forwards local `${BASE_BRANCH}` from `upstream`, or from the remote that points at the repository, and rebases onto it, or onto the forward target for a branch that already holds commits of the target that `${BASE_BRANCH}` lacks. It fetches the forward target from a remote that points at it, which a private forward target such as `brianchandotcom/liferay-portal-ee` needs, and from its public URL otherwise. It also links the checkout's Gradle build cache to the one every checkout on the machine shares, so a new worktree does not compile every module from scratch. Once every check has passed, it writes a run ID to `build/pr-check/run-id.txt` and prints it as the line `pr-check run <id>`, which marks where the run starts for `record_run.sh`. In the same response that runs it, read [commit-message-wording.md](commit-message-wording.md) as a parallel call, so the check below costs no request of its own.
 
-When it exits 0, the branch is ready. The last lines set `${BASE_BRANCH}`, `${BASE_REF}`, `${FORWARD_TIP}`, `${MERGE_BASE}`, and `${REPO_ROOT}`. `${BASE_REF}` is the diff baseline, which is `${FORWARD_TIP}` for a branch that sits on the forward target and local `${BASE_BRANCH}` otherwise. Above them, it prints the message of every commit the branch adds. Read them as [commit-message-wording.md](commit-message-wording.md) describes. When it flags or notes any text, show its block and ask the developer whether to stop and reword or to continue, before running `set_up_validations.sh`, so a reword costs no build. Never hold the block for the Results Summary. Relay each other line it prints above the settings, apart from the `pr-check run` line, to the developer in one line.
+When it exits 0, the branch is ready. The last lines set `${BASE_BRANCH}`, `${BASE_REF}`, `${FORWARD_TIP}`, `${MERGE_BASE}`, `${REPOSITORY}`, and `${REPO_ROOT}`. `${REPOSITORY}` is the repository of the column it picked, which `pr` sends the pull request to. `${BASE_REF}` is the diff baseline, which is `${FORWARD_TIP}` for a branch that sits on the forward target and local `${BASE_BRANCH}` otherwise. Above them, it prints the message of every commit the branch adds. Read them as [commit-message-wording.md](commit-message-wording.md) describes. When it flags or notes any text, show its block and ask the developer whether to stop and reword or to continue, before running `set_up_validations.sh`, so a reword costs no build. Never hold the block for the Results Summary. Relay each other line it prints above the settings, apart from the `pr-check run` line, to the developer in one line.
 
 ## Pass 1: Estimate
 
@@ -77,7 +83,7 @@ A validation names the setup it needs under `## Preconditions`, and its **Comman
 
 - **Portal Classpath** deploys the jars a module's test classpath reads from the app server. It leaves out CI's `unzip-tomcat` step, which deletes the bundle every checkout shares.
 
-- **SDK** sets up the SDK the source formatter runs from. In a checkout with a `build-working-dir.xml`, as in `liferay-portal-ee`, it first runs that file to lay `liferay-portal` over the checkout, as CI does.
+- **SDK** sets up the SDK the source formatter runs from. In a checkout with a `build-working-dir.xml`, as on `master-private`, it first runs that file to lay `liferay-portal` over the checkout, as CI does.
 
 After each build it restores any tracked file the build rewrote as a side effect, such as a `bnd.bnd` or `packageinfo` version bump, and prints a line naming them. Relay each one in one line.
 
