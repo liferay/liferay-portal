@@ -54,11 +54,6 @@ public class OpenIdConnectAutoLoginFilter extends AutoLoginFilter {
 	}
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)

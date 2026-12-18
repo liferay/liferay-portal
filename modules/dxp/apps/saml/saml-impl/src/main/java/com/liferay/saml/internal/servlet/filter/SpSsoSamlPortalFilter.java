@@ -171,11 +171,6 @@ public class SpSsoSamlPortalFilter extends BaseSamlPortalFilter {
 		}
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private void _login(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

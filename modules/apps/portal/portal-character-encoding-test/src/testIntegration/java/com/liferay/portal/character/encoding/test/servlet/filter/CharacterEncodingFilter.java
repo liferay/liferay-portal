@@ -5,8 +5,6 @@
 
 package com.liferay.portal.character.encoding.test.servlet.filter;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 
 import jakarta.servlet.Filter;
@@ -36,11 +34,6 @@ public class CharacterEncodingFilter extends BaseFilter {
 		"request.parameter.name";
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)
@@ -56,8 +49,5 @@ public class CharacterEncodingFilter extends BaseFilter {
 				parameter.getBytes(httpServletRequest.getCharacterEncoding()));
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CharacterEncodingFilter.class);
 
 }

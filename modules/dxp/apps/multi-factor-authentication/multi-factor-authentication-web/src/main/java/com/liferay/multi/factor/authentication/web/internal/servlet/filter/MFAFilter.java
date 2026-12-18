@@ -6,8 +6,6 @@
 package com.liferay.multi.factor.authentication.web.internal.servlet.filter;
 
 import com.liferay.multi.factor.authentication.web.internal.policy.MFAPolicy;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.servlet.TryFilter;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -55,13 +53,6 @@ public class MFAFilter extends BaseFilter implements TryFilter {
 	public boolean isFilterEnabled() {
 		return true;
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(MFAFilter.class);
 
 	@Reference
 	private MFAPolicy _mfaPolicy;

@@ -76,11 +76,6 @@ public class MonitoringFilter extends BaseFilter {
 	}
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)

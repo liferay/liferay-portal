@@ -68,11 +68,6 @@ public class PortalInstancesFilter
 		return companyId;
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private boolean _isVirtualHostsStrictAccess(
 		HttpServletRequest httpServletRequest) {
 

@@ -5,8 +5,6 @@
 
 package com.liferay.saml.internal.servlet.filter;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.saml.constants.SamlWebKeys;
 import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
@@ -56,14 +54,6 @@ public class AssertionConsumerServiceSamlPortalFilter
 
 		filterChain.doFilter(httpServletRequest, httpServletResponse);
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AssertionConsumerServiceSamlPortalFilter.class);
 
 	@Reference
 	private SamlProviderConfigurationHelper _samlProviderConfigurationHelper;

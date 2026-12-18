@@ -9,8 +9,6 @@ import com.liferay.oauth2.provider.scope.liferay.OAuth2ProviderScopeLiferayAcces
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.url.pattern.mapper.URLPatternMapper;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -95,11 +93,6 @@ public class PortalCORSServletFilter extends BaseFilter {
 		if (_serviceRegistration != null) {
 			_serviceRegistration.unregister();
 		}
-	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
 	}
 
 	@Override
@@ -197,9 +190,6 @@ public class PortalCORSServletFilter extends BaseFilter {
 
 		return user.isGuestUser();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		PortalCORSServletFilter.class);
 
 	private String _contextPath;
 	private ServiceRegistration<ConfigurationModelListener>

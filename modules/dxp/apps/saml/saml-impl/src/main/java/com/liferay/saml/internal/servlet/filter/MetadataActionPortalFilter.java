@@ -5,8 +5,6 @@
 
 package com.liferay.saml.internal.servlet.filter;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.saml.helper.SamlHttpRequestHelper;
 import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
@@ -57,14 +55,6 @@ public class MetadataActionPortalFilter extends BaseSamlPortalFilter {
 			_samlHttpRequestHelper.getEntityDescriptorString(
 				httpServletRequest));
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		MetadataActionPortalFilter.class);
 
 	@Reference
 	private SamlHttpRequestHelper _samlHttpRequestHelper;

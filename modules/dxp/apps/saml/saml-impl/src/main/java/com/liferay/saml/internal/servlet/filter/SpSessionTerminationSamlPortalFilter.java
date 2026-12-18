@@ -5,8 +5,6 @@
 
 package com.liferay.saml.internal.servlet.filter;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.saml.helper.SamlHttpRequestHelper;
 import com.liferay.saml.persistence.model.SamlSpSession;
 import com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper;
@@ -87,14 +85,6 @@ public class SpSessionTerminationSamlPortalFilter extends BaseSamlPortalFilter {
 
 		filterChain.doFilter(httpServletRequest, httpServletResponse);
 	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		SpSessionTerminationSamlPortalFilter.class);
 
 	@Reference
 	private SamlHttpRequestHelper _samlHttpRequestHelper;

@@ -6,8 +6,6 @@
 package com.liferay.dynamic.data.mapping.form.renderer.internal.servlet.filter;
 
 import com.liferay.dynamic.data.mapping.util.HttpServletRequestThreadLocal;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 
 import jakarta.servlet.Filter;
@@ -30,11 +28,6 @@ import org.osgi.service.component.annotations.Component;
 public class DDMFormContextProviderFilter extends BaseFilter {
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)
@@ -49,8 +42,5 @@ public class DDMFormContextProviderFilter extends BaseFilter {
 			HttpServletRequestThreadLocal.setHttpServletRequest(null);
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		DDMFormContextProviderFilter.class);
 
 }

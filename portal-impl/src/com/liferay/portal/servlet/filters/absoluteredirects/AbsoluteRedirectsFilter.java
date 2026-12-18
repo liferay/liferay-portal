@@ -84,11 +84,6 @@ public class AbsoluteRedirectsFilter
 			httpServletRequest, httpServletResponse);
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		AbsoluteRedirectsFilter.class);
 

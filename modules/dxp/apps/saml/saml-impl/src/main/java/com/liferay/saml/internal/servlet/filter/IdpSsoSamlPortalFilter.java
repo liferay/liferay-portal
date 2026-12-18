@@ -94,11 +94,6 @@ public class IdpSsoSamlPortalFilter extends BaseSamlPortalFilter {
 		}
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		IdpSsoSamlPortalFilter.class);
 

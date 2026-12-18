@@ -49,11 +49,6 @@ import org.osgi.service.component.annotations.Reference;
 public class CommerceContextFilter extends BaseFilter {
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)

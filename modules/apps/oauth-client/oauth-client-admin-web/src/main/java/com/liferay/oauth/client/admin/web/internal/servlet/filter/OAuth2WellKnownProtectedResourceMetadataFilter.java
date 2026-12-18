@@ -9,8 +9,6 @@ import com.liferay.oauth.client.persistence.model.OAuthClientPRLocalMetadata;
 import com.liferay.oauth.client.persistence.service.OAuthClientPRLocalMetadataLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -51,11 +49,6 @@ public class OAuth2WellKnownProtectedResourceMetadataFilter extends BaseFilter {
 
 		return FeatureFlagManagerUtil.isEnabled(
 			CompanyThreadLocal.getCompanyId(), "LPD-63415");
-	}
-
-	@Override
-	protected Log getLog() {
-		return _log;
 	}
 
 	@Override
@@ -166,9 +159,6 @@ public class OAuth2WellKnownProtectedResourceMetadataFilter extends BaseFilter {
 
 	private static final String _WELL_KNOWN_PATH =
 		"/.well-known/oauth-protected-resource";
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		OAuth2WellKnownProtectedResourceMetadataFilter.class);
 
 	@Reference
 	private OAuthClientPRLocalMetadataLocalService

@@ -5,8 +5,6 @@
 
 package com.liferay.portal.security.sso.openid.connect.internal.servlet.filter;
 
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.util.Portal;
@@ -44,11 +42,6 @@ public class OpenIdConnectSessionValidationFilter extends BaseFilter {
 	}
 
 	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
-	@Override
 	protected void processFilter(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, FilterChain filterChain)
@@ -73,9 +66,6 @@ public class OpenIdConnectSessionValidationFilter extends BaseFilter {
 			OpenIdConnectSessionValidationFilter.class.getName(),
 			httpServletRequest, httpServletResponse, filterChain);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		OpenIdConnectSessionValidationFilter.class);
 
 	@Reference
 	private OfflineOpenIdConnectSessionManager

@@ -10,8 +10,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -47,11 +45,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = Filter.class
 )
 public class GlobalPrivacyControlWellKnownFilter extends BaseFilter {
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
 
 	@Override
 	protected void processFilter(
@@ -115,9 +108,6 @@ public class GlobalPrivacyControlWellKnownFilter extends BaseFilter {
 
 		httpServletResponse.flushBuffer();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		GlobalPrivacyControlWellKnownFilter.class);
 
 	@Reference
 	private CookiesConfigurationProvider _cookiesConfigurationProvider;

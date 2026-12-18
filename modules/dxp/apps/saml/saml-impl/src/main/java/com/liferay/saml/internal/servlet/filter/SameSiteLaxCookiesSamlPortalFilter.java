@@ -6,8 +6,6 @@
 package com.liferay.saml.internal.servlet.filter;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -113,11 +111,6 @@ public class SameSiteLaxCookiesSamlPortalFilter extends BaseSamlPortalFilter {
 		printWriter.close();
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private void _processParameter(
 		HttpServletRequest httpServletRequest, StringBundler sb,
 		String paramName) {
@@ -136,9 +129,6 @@ public class SameSiteLaxCookiesSamlPortalFilter extends BaseSamlPortalFilter {
 	private static final String[] _PARAMS = {
 		"RelayState", "SAMLRequest", "SAMLResponse", "entityId"
 	};
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		SameSiteLaxCookiesSamlPortalFilter.class);
 
 	private boolean _enabled = true;
 

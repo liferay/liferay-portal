@@ -6,8 +6,6 @@
 package com.liferay.digital.sales.room.web.internal.servlet.filter;
 
 import com.liferay.digital.sales.room.util.DSRRoomUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
@@ -40,11 +38,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = Filter.class
 )
 public class ArchivedRoomFilter extends BaseFilter {
-
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
 
 	@Override
 	protected void processFilter(
@@ -110,9 +103,6 @@ public class ArchivedRoomFilter extends BaseFilter {
 			requestURI.substring(
 				groupFriendlyURLIndex[0], groupFriendlyURLIndex[1]));
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		ArchivedRoomFilter.class);
 
 	@Reference
 	private GroupLocalService _groupLocalService;

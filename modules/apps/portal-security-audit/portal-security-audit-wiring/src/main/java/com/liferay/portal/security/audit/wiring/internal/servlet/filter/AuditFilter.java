@@ -174,11 +174,6 @@ public class AuditFilter extends BaseFilter implements TryFilter {
 		}
 	}
 
-	@Override
-	protected Log getLog() {
-		return _log;
-	}
-
 	private String _getUserLogin(User user) {
 		String authType = PrefsPropsUtil.getString(
 			user.getCompanyId(), PropsKeys.COMPANY_SECURITY_AUTH_TYPE,
