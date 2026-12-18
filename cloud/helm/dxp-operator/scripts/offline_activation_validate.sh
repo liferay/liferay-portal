@@ -14,7 +14,10 @@ function main {
 
 	local offline
 
-	offline=$(kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath="{.spec.offline}")
+	if ! offline=$(kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath="{.spec.offline}")
+	then
+		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} could not be read from this namespace."
+	fi
 
 	if [ "${offline}" != "true" ]
 	then
