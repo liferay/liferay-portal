@@ -31,6 +31,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 
 	public DataSourceDisplay(long groupId, DataSource dataSource) {
 		_authScheme = dataSource.getAuthScheme();
+		_connectionTestResult = dataSource.getConnectionTestResult();
 
 		_credentials = dataSource.getCredentials();
 
@@ -121,6 +122,7 @@ public class DataSourceDisplay implements FaroEntityDisplay {
 	}
 
 	private final String _authScheme;
+	private final Map<String, Object> _connectionTestResult;
 	private final Boolean _contactsSelected;
 	private final Date _createDate;
 	private final Credentials _credentials;
