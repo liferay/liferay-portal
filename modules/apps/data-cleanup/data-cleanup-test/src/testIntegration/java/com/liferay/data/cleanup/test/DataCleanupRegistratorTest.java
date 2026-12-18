@@ -143,6 +143,14 @@ public class DataCleanupRegistratorTest {
 	}
 
 	@Test
+	public void testDataCleanupUpgradeLicenseManager() throws Exception {
+		_testModuleDataCleanup(
+			"com.liferay.license.manager.web", null,
+			"com_liferay_license_manager_web_portlet_LicenseManagerPortlet",
+			null);
+	}
+
+	@Test
 	public void testDataCleanupUpgradeLoanCalculator() throws Exception {
 		_testModuleDataCleanup(
 			"com.liferay.loan.calculator.web", null,
