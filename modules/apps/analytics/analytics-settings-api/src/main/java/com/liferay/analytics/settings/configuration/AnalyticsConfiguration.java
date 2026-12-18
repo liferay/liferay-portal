@@ -102,6 +102,9 @@ public interface AnalyticsConfiguration {
 	@Meta.AD(required = false)
 	public String publicKey();
 
+	@Meta.AD(deflt = "latest", required = false)
+	public String sdkVersion();
+
 	@Meta.AD(required = false)
 	public String siteReportingGrouping();
 
