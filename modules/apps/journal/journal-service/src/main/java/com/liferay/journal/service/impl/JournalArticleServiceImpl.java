@@ -299,7 +299,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			boolean autoArticleId, double version)
 		throws PortalException {
 
-		JournalArticle sourceArticle = getArticle(groupId, sourceArticleId);
+		JournalArticle sourceArticle = getArticle(
+			groupId, sourceArticleId, version);
 
 		ModelResourcePermissionUtil.check(
 			_journalFolderModelResourcePermission, getPermissionChecker(),
