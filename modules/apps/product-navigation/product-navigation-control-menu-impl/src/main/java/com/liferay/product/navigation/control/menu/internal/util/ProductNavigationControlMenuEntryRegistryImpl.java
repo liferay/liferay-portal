@@ -5,13 +5,17 @@
 
 package com.liferay.product.navigation.control.menu.internal.util;
 
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuCategory;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
 import com.liferay.product.navigation.control.menu.util.ProductNavigationControlMenuEntryRegistry;
@@ -66,6 +70,22 @@ public class ProductNavigationControlMenuEntryRegistryImpl
 			return productNavigationControlMenuEntries;
 		}
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		if (CMSLayoutUtil.isUnifiedSidebarLayout(
+				themeDisplay.getScopeGroup(), themeDisplay.getLayout())) {
+
+			List<ProductNavigationControlMenuEntry>
+				cmsProductNavigationControlMenuEntries =
+					_cmsProductNavigationControlMenuEntries.toList();
+
+			productNavigationControlMenuEntries = ListUtil.filter(
+				productNavigationControlMenuEntries,
+				cmsProductNavigationControlMenuEntries::contains);
+		}
+
 		return ListUtil.filter(
 			productNavigationControlMenuEntries,
 			productNavigationControlMenuEntry -> {
@@ -85,6 +105,10 @@ public class ProductNavigationControlMenuEntryRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
+		_cmsProductNavigationControlMenuEntries =
+			ServiceTrackerListFactory.open(
+				bundleContext, ProductNavigationControlMenuEntry.class,
+				"(product.navigation.control.menu.entry.cms=true)");
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, ProductNavigationControlMenuEntry.class, null,
 			new PropertyServiceReferenceMapper<>(
@@ -96,12 +120,15 @@ public class ProductNavigationControlMenuEntryRegistryImpl
 
 	@Deactivate
 	protected void deactivate() {
+		_cmsProductNavigationControlMenuEntries.close();
 		_serviceTrackerMap.close();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ProductNavigationControlMenuEntryRegistryImpl.class);
 
+	private ServiceTrackerList<ProductNavigationControlMenuEntry>
+		_cmsProductNavigationControlMenuEntries;
 	private ServiceTrackerMap<String, List<ProductNavigationControlMenuEntry>>
 		_serviceTrackerMap;
 

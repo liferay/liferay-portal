@@ -26,6 +26,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"product.navigation.control.menu.category.key=" + ProductNavigationControlMenuCategoryKeys.USER,
+		"product.navigation.control.menu.entry.cms=true",
 		"product.navigation.control.menu.entry.order:Integer=590"
 	},
 	service = ProductNavigationControlMenuEntry.class
