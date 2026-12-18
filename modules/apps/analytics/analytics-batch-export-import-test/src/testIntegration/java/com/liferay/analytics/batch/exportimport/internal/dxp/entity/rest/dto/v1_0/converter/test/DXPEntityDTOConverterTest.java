@@ -8,6 +8,9 @@ package com.liferay.analytics.batch.exportimport.internal.dxp.entity.rest.dto.v1
 import com.liferay.analytics.dxp.entity.rest.dto.v1_0.DXPEntity;
 import com.liferay.analytics.dxp.entity.rest.dto.v1_0.Field;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.portal.kernel.dao.orm.EntityCache;
+import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -16,6 +19,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -60,6 +64,8 @@ public class DXPEntityDTOConverterTest {
 			}
 		}
 
+		_entityCache.clearCache(_group.getClass());
+
 		FutureTask<String> futureTask = new FutureTask<>(
 			groupIdsField::getValue);
 
@@ -68,8 +74,10 @@ public class DXPEntityDTOConverterTest {
 		thread.start();
 
 		Assert.assertTrue(
-			StringUtil.contains(
-				futureTask.get(), String.valueOf(_group.getGroupId()), ","));
+			ArrayUtil.contains(
+				JSONUtil.toLongArray(
+					_jsonFactory.createJSONArray(futureTask.get())),
+				_group.getGroupId()));
 	}
 
 	@Inject(
@@ -77,8 +85,14 @@ public class DXPEntityDTOConverterTest {
 	)
 	private DTOConverter<BaseModel<?>, DXPEntity> _dxpEntityDTOConverter;
 
+	@Inject
+	private EntityCache _entityCache;
+
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private JSONFactory _jsonFactory;
 
 	@DeleteAfterTestRun
 	private User _user;
