@@ -89,8 +89,6 @@ public class FIPSCleanupPortalInstanceLifecycleListenerTest {
 
 		User user = TestPropsValues.getUser();
 
-		RememberMeToken rememberMeToken = _addRememberMeToken(user);
-
 		Ticket emailAddressTicket = _addTicket(
 			TicketConstants.TYPE_EMAIL_ADDRESS, user);
 		Ticket impersonateTicket = _addTicket(
@@ -100,6 +98,8 @@ public class FIPSCleanupPortalInstanceLifecycleListenerTest {
 		Ticket onDemandUserLoginTicket = _addTicket(
 			TicketConstants.TYPE_ON_DEMAND_USER_LOGIN, user);
 		Ticket passwordTicket = _addTicket(TicketConstants.TYPE_PASSWORD, user);
+
+		RememberMeToken rememberMeToken = _addRememberMeToken(user);
 
 		List<JSONObject> jsonObjects =
 			FIPSTestUtil.getAuditLogFieldsJSONObjects(

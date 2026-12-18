@@ -262,9 +262,6 @@ public class FIPSOSGiCommandsTest {
 	}
 
 	private void _testHashPlaintextPasswords() throws Exception {
-		User guestUser = _userLocalService.getGuestUser(
-			TestPropsValues.getCompanyId());
-
 		String password1 = RandomTestUtil.randomString();
 
 		User user1 = _addUser(password1, false);
@@ -288,6 +285,9 @@ public class FIPSOSGiCommandsTest {
 				"Algorithm \"NONE\" is not allowed in FIPS mode",
 				_hashPlaintextPasswords());
 		}
+
+		User guestUser = _userLocalService.getGuestUser(
+			TestPropsValues.getCompanyId());
 
 		List<JSONObject> jsonObjects =
 			FIPSTestUtil.getAuditLogFieldsJSONObjects(
