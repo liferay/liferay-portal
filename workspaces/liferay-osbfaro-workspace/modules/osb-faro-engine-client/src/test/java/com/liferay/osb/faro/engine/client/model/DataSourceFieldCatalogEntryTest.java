@@ -31,13 +31,15 @@ public class DataSourceFieldCatalogEntryTest {
 	@Test
 	public void testIsSelectable() throws Exception {
 		DataSourceFieldCatalogEntry dataSourceFieldCatalogEntry =
-			new ObjectMapper().readValue(
+			new ObjectMapper(
+			).readValue(
 				JSONUtil.put(
 					"name", RandomTestUtil.randomString()
 				).put(
 					"selectable", true
 				).toString(),
-				DataSourceFieldCatalogEntry.class);
+				DataSourceFieldCatalogEntry.class
+			);
 
 		Assert.assertTrue(dataSourceFieldCatalogEntry.isSelectable());
 	}
