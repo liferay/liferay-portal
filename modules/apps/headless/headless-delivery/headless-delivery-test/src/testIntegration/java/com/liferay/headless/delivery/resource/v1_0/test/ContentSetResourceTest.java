@@ -111,6 +111,20 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 		).build();
 	}
 
+	private void _removeViewPermission(
+			AssetListEntry assetListEntry, String roleName)
+		throws Exception {
+
+		Role role = _roleLocalService.getRole(
+			testCompany.getCompanyId(), roleName);
+
+		_resourcePermissionLocalService.removeResourcePermission(
+			testCompany.getCompanyId(), AssetListEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(assetListEntry.getAssetListEntryId()),
+			role.getRoleId(), ActionKeys.VIEW);
+	}
+
 	private void _testGetSiteContentSetsPageWhenAssetListEntryAssetEntryTypeIsDLFileEntry()
 		throws Exception {
 
@@ -196,25 +210,8 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 	private void _testGetSiteContentSetsPageWithoutAssetListEntryViewPermission()
 		throws Exception {
 
-		ContentSet contentSet = _toContentSet(
-			_addAssetListEntry(
-				testGroup.getGroupId(), RandomTestUtil.randomString()));
-
 		AssetListEntry assetListEntry = _addAssetListEntry(
 			testGroup.getGroupId(), RandomTestUtil.randomString());
-
-		for (String roleName :
-				new String[] {RoleConstants.GUEST, RoleConstants.SITE_MEMBER}) {
-
-			Role role = _roleLocalService.getRole(
-				testCompany.getCompanyId(), roleName);
-
-			_resourcePermissionLocalService.removeResourcePermission(
-				testCompany.getCompanyId(), AssetListEntry.class.getName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(assetListEntry.getAssetListEntryId()),
-				role.getRoleId(), ActionKeys.VIEW);
-		}
 
 		String password = RandomTestUtil.randomString();
 
@@ -227,6 +224,19 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 			password, user);
 
 		Page<ContentSet> page = userContentSetResource.getSiteContentSetsPage(
+			testGroup.getGroupId(), null, Pagination.of(1, 500));
+
+		assertContains(
+			_toContentSet(assetListEntry), (List<ContentSet>)page.getItems());
+
+		_removeViewPermission(assetListEntry, RoleConstants.GUEST);
+		_removeViewPermission(assetListEntry, RoleConstants.SITE_MEMBER);
+
+		ContentSet contentSet = _toContentSet(
+			_addAssetListEntry(
+				testGroup.getGroupId(), RandomTestUtil.randomString()));
+
+		page = userContentSetResource.getSiteContentSetsPage(
 			testGroup.getGroupId(), null, Pagination.of(1, 500));
 
 		List<ContentSet> contentSets = (List<ContentSet>)page.getItems();
@@ -246,8 +256,20 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 
 		String password = RandomTestUtil.randomString();
 
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		_userLocalService.addGroupUsers(
+			group.getGroupId(), new long[] {user.getUserId()});
+
 		ContentSetResource userContentSetResource = _getContentSetResource(
-			password, UserTestUtil.addUser(testCompany, password));
+			password, user);
+
+		assertHttpResponseStatusCode(
+			200,
+			userContentSetResource.getSiteContentSetsPageHttpResponse(
+				group.getGroupId(), null, Pagination.of(1, 10)));
+
+		_userLocalService.deleteGroupUser(group.getGroupId(), user);
 
 		assertHttpResponseStatusCode(
 			404,

@@ -67,7 +67,16 @@ public class ContentSetProviderResourceImpl
 			String sourceItemType, String type, Pagination pagination)
 		throws Exception {
 
-		ContentSetProvider.Type contentSetProviderType = _getType(type);
+		ContentSetProvider.Type contentSetProviderType = null;
+
+		try {
+			contentSetProviderType = ContentSetProvider.Type.create(type);
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			throw new BadRequestException(
+				illegalArgumentException.getMessage(),
+				illegalArgumentException);
+		}
 
 		GroupPermissionUtil.check(
 			PermissionThreadLocal.getPermissionChecker(), siteId,
@@ -274,17 +283,6 @@ public class ContentSetProviderResourceImpl
 		return sourceItemClassNames;
 	}
 
-	private ContentSetProvider.Type _getType(String type) {
-		try {
-			return ContentSetProvider.Type.create(type);
-		}
-		catch (IllegalArgumentException illegalArgumentException) {
-			throw new BadRequestException(
-				illegalArgumentException.getMessage(),
-				illegalArgumentException);
-		}
-	}
-
 	private boolean _hasInfoItemFormVariation(
 		long groupId, String itemSubtype, String itemType) {
 
@@ -326,14 +324,14 @@ public class ContentSetProviderResourceImpl
 
 		String collectionItemClassName =
 			infoCollectionProvider.getCollectionItemClassName();
-		String formVariationKey = _getItemSubtype(infoCollectionProvider);
 		String infoCollectionProviderKey = infoCollectionProvider.getKey();
+		String itemSubtype = _getItemSubtype(infoCollectionProvider);
 		String label = infoCollectionProvider.getLabel(
 			contextAcceptLanguage.getPreferredLocale());
 
 		return new DefaultContentSetProvider() {
 			{
-				setItemSubtype(() -> formVariationKey);
+				setItemSubtype(() -> itemSubtype);
 				setItemType(() -> collectionItemClassName);
 				setKey(() -> infoCollectionProviderKey);
 				setTitle(() -> label);
@@ -349,8 +347,7 @@ public class ContentSetProviderResourceImpl
 
 		String collectionItemClassName =
 			relatedInfoItemCollectionProvider.getCollectionItemClassName();
-		String formVariationKey = _getItemSubtype(
-			relatedInfoItemCollectionProvider);
+		String itemSubtype = _getItemSubtype(relatedInfoItemCollectionProvider);
 		String label = relatedInfoItemCollectionProvider.getLabel(
 			contextAcceptLanguage.getPreferredLocale());
 		String relatedInfoItemCollectionProviderKey =
@@ -360,7 +357,7 @@ public class ContentSetProviderResourceImpl
 
 		return new RelatedContentSetProvider() {
 			{
-				setItemSubtype(() -> formVariationKey);
+				setItemSubtype(() -> itemSubtype);
 				setItemType(() -> collectionItemClassName);
 				setKey(() -> relatedInfoItemCollectionProviderKey);
 				setSourceItemType(() -> sourceItemClassName);
@@ -372,16 +369,16 @@ public class ContentSetProviderResourceImpl
 	}
 
 	private ContentSetProvider _toRepeatableFieldContentSetProvider(
-		InfoFieldSetEntry infoFieldSetEntry, String sourceFormVariationKey,
-		String sourceItemClassName) {
+		InfoFieldSetEntry infoFieldSetEntry, String sourceItemSubtype,
+		String sourceItemType) {
 
 		return new RepeatableFieldContentSetProvider() {
 			{
 				setFieldName(infoFieldSetEntry::getUniqueId);
 				setKey(
 					RepeatableFieldInfoItemCollectionProvider.class::getName);
-				setSourceItemSubtype(() -> sourceFormVariationKey);
-				setSourceItemType(() -> sourceItemClassName);
+				setSourceItemSubtype(() -> sourceItemSubtype);
+				setSourceItemType(() -> sourceItemType);
 				setTitle(
 					() -> infoFieldSetEntry.getLabel(
 						contextAcceptLanguage.getPreferredLocale()));

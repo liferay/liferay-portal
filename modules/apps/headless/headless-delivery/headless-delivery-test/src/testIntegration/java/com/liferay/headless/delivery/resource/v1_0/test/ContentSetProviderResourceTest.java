@@ -38,6 +38,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -92,6 +93,8 @@ public class ContentSetProviderResourceTest
 	@Override
 	@Test
 	public void testGetSiteContentSetProvidersPage() throws Exception {
+		super.testGetSiteContentSetProvidersPage();
+
 		_testGetSiteContentSetProvidersPageWhenContentSetProviderIsNotAvailable();
 		_testGetSiteContentSetProvidersPageWhenInfoCollectionProviderIsNotSingleFormVariation();
 		_testGetSiteContentSetProvidersPageWithInvalidType();
@@ -101,7 +104,7 @@ public class ContentSetProviderResourceTest
 		_testGetSiteContentSetProvidersPageWithRepeatableFieldType();
 		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemSubtypeIsFromAnotherSite();
 		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemSubtypeIsInvalid();
-		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeHasNoFormVariations();
+		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeFormVariationsIsEmpty();
 		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeIsNotSupported();
 		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenTitleIsNull();
 		_testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWithoutRequiredSourceItemSubtype();
@@ -151,6 +154,30 @@ public class ContentSetProviderResourceTest
 					contentSetProvider, curContentSetProvider)));
 	}
 
+	private InfoField<?> _createInfoField(String label, boolean repeatable) {
+		return InfoField.builder(
+		).infoFieldType(
+			TextInfoFieldType.INSTANCE
+		).namespace(
+			RandomTestUtil.randomString()
+		).name(
+			RandomTestUtil.randomString()
+		).labelInfoLocalizedValue(
+			InfoLocalizedValue.singleValue(label)
+		).repeatable(
+			repeatable
+		).build();
+	}
+
+	private InfoFieldSet _createInfoFieldSet(String label) {
+		return InfoFieldSet.builder(
+		).labelInfoLocalizedValue(
+			InfoLocalizedValue.singleValue(label)
+		).name(
+			RandomTestUtil.randomString()
+		).build();
+	}
+
 	private ContentSetProviderResource _getContentSetProviderResource(
 		String password, User user) {
 
@@ -176,30 +203,6 @@ public class ContentSetProviderResourceTest
 				(type == null) ? null : type.getValue(), Pagination.of(1, 500));
 
 		return (List<ContentSetProvider>)page.getItems();
-	}
-
-	private InfoField<?> _getInfoField(String label, boolean repeatable) {
-		return InfoField.builder(
-		).infoFieldType(
-			TextInfoFieldType.INSTANCE
-		).namespace(
-			RandomTestUtil.randomString()
-		).name(
-			RandomTestUtil.randomString()
-		).labelInfoLocalizedValue(
-			InfoLocalizedValue.singleValue(label)
-		).repeatable(
-			repeatable
-		).build();
-	}
-
-	private InfoFieldSet _getInfoFieldSet(String label) {
-		return InfoFieldSet.builder(
-		).labelInfoLocalizedValue(
-			InfoLocalizedValue.singleValue(label)
-		).name(
-			RandomTestUtil.randomString()
-		).build();
 	}
 
 	private List<ContentSetProvider> _getRepeatableFieldContentSetProviders(
@@ -305,20 +308,21 @@ public class ContentSetProviderResourceTest
 		throws Exception {
 
 		AtomicBoolean available = new AtomicBoolean(true);
-		DefaultContentSetProvider contentSetProvider =
+		DefaultContentSetProvider defaultContentSetProvider =
 			_randomDefaultContentSetProvider();
 
-		_registerInfoCollectionProvider(available::get, contentSetProvider);
+		_registerInfoCollectionProvider(
+			available::get, defaultContentSetProvider);
 
 		assertContains(
-			contentSetProvider,
+			defaultContentSetProvider,
 			_getContentSetProviders(
 				null, testGroup.getGroupId(), null, null, null));
 
 		available.set(false);
 
 		_assertNotContains(
-			contentSetProvider,
+			defaultContentSetProvider,
 			_getContentSetProviders(
 				null, testGroup.getGroupId(), null, null, null));
 	}
@@ -326,10 +330,10 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWhenInfoCollectionProviderIsNotSingleFormVariation()
 		throws Exception {
 
-		DefaultContentSetProvider contentSetProvider =
+		DefaultContentSetProvider defaultContentSetProvider =
 			_randomDefaultContentSetProvider();
 
-		contentSetProvider.setItemSubtype((String)null);
+		defaultContentSetProvider.setItemSubtype((String)null);
 
 		_registerService(
 			InfoCollectionProvider.class, null,
@@ -344,23 +348,23 @@ public class ContentSetProviderResourceTest
 
 				@Override
 				public String getCollectionItemClassName() {
-					return contentSetProvider.getItemType();
+					return defaultContentSetProvider.getItemType();
 				}
 
 				@Override
 				public String getKey() {
-					return contentSetProvider.getKey();
+					return defaultContentSetProvider.getKey();
 				}
 
 				@Override
 				public String getLabel(Locale locale) {
-					return contentSetProvider.getTitle();
+					return defaultContentSetProvider.getTitle();
 				}
 
 			});
 
 		assertContains(
-			contentSetProvider,
+			defaultContentSetProvider,
 			_getContentSetProviders(
 				null, testGroup.getGroupId(), null, null, null));
 	}
@@ -387,10 +391,11 @@ public class ContentSetProviderResourceTest
 
 		String sourceItemType = RandomTestUtil.randomString();
 
-		RelatedContentSetProvider contentSetProvider =
+		RelatedContentSetProvider relatedContentSetProvider =
 			_randomRelatedContentSetProvider(sourceItemType);
 
-		_registerRelatedInfoItemCollectionProvider(true, contentSetProvider);
+		_registerRelatedInfoItemCollectionProvider(
+			true, relatedContentSetProvider);
 
 		_registerRelatedInfoItemCollectionProvider(
 			false, _randomRelatedContentSetProvider(sourceItemType));
@@ -399,7 +404,7 @@ public class ContentSetProviderResourceTest
 			_randomRelatedContentSetProvider(RandomTestUtil.randomString()));
 
 		assertEquals(
-			Collections.singletonList(contentSetProvider),
+			Collections.singletonList(relatedContentSetProvider),
 			_getContentSetProviders(
 				null, testGroup.getGroupId(), null, sourceItemType,
 				ContentSetProvider.Type.RELATED_CONTENT_SET_PROVIDER));
@@ -408,22 +413,24 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRelatedTypeAndAssetSourceItemType()
 		throws Exception {
 
-		RelatedContentSetProvider contentSetProvider1 =
+		RelatedContentSetProvider relatedContentSetProvider1 =
 			_randomRelatedContentSetProvider(AssetEntry.class.getName());
 
-		_registerRelatedInfoItemCollectionProvider(true, contentSetProvider1);
+		_registerRelatedInfoItemCollectionProvider(
+			true, relatedContentSetProvider1);
 
-		RelatedContentSetProvider contentSetProvider2 =
+		RelatedContentSetProvider relatedContentSetProvider2 =
 			_randomRelatedContentSetProvider(JournalArticle.class.getName());
 
-		_registerRelatedInfoItemCollectionProvider(true, contentSetProvider2);
+		_registerRelatedInfoItemCollectionProvider(
+			true, relatedContentSetProvider2);
 
 		List<ContentSetProvider> contentSetProviders = _getContentSetProviders(
 			null, testGroup.getGroupId(), null, JournalArticle.class.getName(),
 			ContentSetProvider.Type.RELATED_CONTENT_SET_PROVIDER);
 
-		assertContains(contentSetProvider1, contentSetProviders);
-		assertContains(contentSetProvider2, contentSetProviders);
+		assertContains(relatedContentSetProvider1, contentSetProviders);
+		assertContains(relatedContentSetProvider2, contentSetProviders);
 	}
 
 	private void _testGetSiteContentSetProvidersPageWithRelatedTypeWithoutSourceItemType()
@@ -443,17 +450,18 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldType()
 		throws Exception {
 
+		InfoField<?> infoField = _createInfoField(
+			RandomTestUtil.randomString(), true);
+		InfoFieldSet infoFieldSet = _createInfoFieldSet(
+			RandomTestUtil.randomString());
+
 		String sourceItemSubtype = RandomTestUtil.randomString();
 		String sourceItemType = RandomTestUtil.randomString();
 
-		InfoField<?> infoField = _getInfoField(
-			RandomTestUtil.randomString(), true);
-		InfoFieldSet infoFieldSet = _getInfoFieldSet(
-			RandomTestUtil.randomString());
-
 		_registerRepeatableFieldsInfoItemFormProvider(
 			Arrays.asList(
-				infoField, _getInfoField(RandomTestUtil.randomString(), false),
+				infoField,
+				_createInfoField(RandomTestUtil.randomString(), false),
 				infoFieldSet),
 			sourceItemSubtype, sourceItemType);
 
@@ -471,12 +479,22 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemSubtypeIsFromAnotherSite()
 		throws Exception {
 
+		InfoField<?> infoField = _createInfoField(
+			RandomTestUtil.randomString(), true);
+
 		String sourceItemSubtype = RandomTestUtil.randomString();
 		String sourceItemType = RandomTestUtil.randomString();
 
 		_registerRepeatableFieldsInfoItemFormProvider(
-			Arrays.asList(_getInfoField(RandomTestUtil.randomString(), true)),
-			sourceItemSubtype, sourceItemType);
+			Arrays.asList(infoField), sourceItemSubtype, sourceItemType);
+
+		assertEquals(
+			Collections.singletonList(
+				_toRepeatableFieldContentSetProvider(
+					infoField, sourceItemSubtype, sourceItemType)),
+			_getRepeatableFieldContentSetProviders(
+				null, testGroup.getGroupId(), sourceItemSubtype,
+				sourceItemType));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -488,11 +506,22 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemSubtypeIsInvalid()
 		throws Exception {
 
+		InfoField<?> infoField = _createInfoField(
+			RandomTestUtil.randomString(), true);
+
+		String sourceItemSubtype = RandomTestUtil.randomString();
 		String sourceItemType = RandomTestUtil.randomString();
 
 		_registerRepeatableFieldsInfoItemFormProvider(
-			Arrays.asList(_getInfoField(RandomTestUtil.randomString(), true)),
-			RandomTestUtil.randomString(), sourceItemType);
+			Arrays.asList(infoField), sourceItemSubtype, sourceItemType);
+
+		assertEquals(
+			Collections.singletonList(
+				_toRepeatableFieldContentSetProvider(
+					infoField, sourceItemSubtype, sourceItemType)),
+			_getRepeatableFieldContentSetProviders(
+				null, testGroup.getGroupId(), sourceItemSubtype,
+				sourceItemType));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -501,7 +530,7 @@ public class ContentSetProviderResourceTest
 				sourceItemType));
 	}
 
-	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeHasNoFormVariations()
+	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeFormVariationsIsEmpty()
 		throws Exception {
 
 		String sourceItemSubtype = RandomTestUtil.randomString();
@@ -512,17 +541,45 @@ public class ContentSetProviderResourceTest
 			new TestRepeatableFieldsInfoItemFormProvider(
 				sourceItemSubtype,
 				Arrays.asList(
-					_getInfoField(RandomTestUtil.randomString(), true))));
+					_createInfoField(RandomTestUtil.randomString(), true))));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
 			_getRepeatableFieldContentSetProviders(
 				null, testGroup.getGroupId(), sourceItemSubtype,
 				sourceItemType));
+
+		_registerService(
+			InfoItemFormVariationsProvider.class, sourceItemType,
+			new TestInfoItemFormVariationsProvider(
+				sourceItemSubtype, testGroup.getGroupId()));
+
+		Assert.assertEquals(
+			1,
+			_getRepeatableFieldContentSetProviders(
+				null, testGroup.getGroupId(), sourceItemSubtype, sourceItemType
+			).size());
 	}
 
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeIsNotSupported()
 		throws Exception {
+
+		InfoField<?> infoField = _createInfoField(
+			RandomTestUtil.randomString(), true);
+
+		String sourceItemSubtype = RandomTestUtil.randomString();
+		String sourceItemType = RandomTestUtil.randomString();
+
+		_registerRepeatableFieldsInfoItemFormProvider(
+			Arrays.asList(infoField), sourceItemSubtype, sourceItemType);
+
+		assertEquals(
+			Collections.singletonList(
+				_toRepeatableFieldContentSetProvider(
+					infoField, sourceItemSubtype, sourceItemType)),
+			_getRepeatableFieldContentSetProviders(
+				null, testGroup.getGroupId(), sourceItemSubtype,
+				sourceItemType));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -534,10 +591,7 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenTitleIsNull()
 		throws Exception {
 
-		String sourceItemSubtype = RandomTestUtil.randomString();
-		String sourceItemType = RandomTestUtil.randomString();
-
-		InfoField<?> infoField1 = _getInfoField(
+		InfoField<?> infoField1 = _createInfoField(
 			RandomTestUtil.randomString(), true);
 		InfoField<?> infoField2 = InfoField.builder(
 		).infoFieldType(
@@ -552,6 +606,9 @@ public class ContentSetProviderResourceTest
 		).repeatable(
 			true
 		).build();
+
+		String sourceItemSubtype = RandomTestUtil.randomString();
+		String sourceItemType = RandomTestUtil.randomString();
 
 		_registerRepeatableFieldsInfoItemFormProvider(
 			Arrays.asList(infoField2, infoField1), sourceItemSubtype,
@@ -579,11 +636,22 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWithoutRequiredSourceItemSubtype()
 		throws Exception {
 
+		InfoField<?> infoField = _createInfoField(
+			RandomTestUtil.randomString(), true);
+
+		String sourceItemSubtype = RandomTestUtil.randomString();
 		String sourceItemType = RandomTestUtil.randomString();
 
 		_registerRepeatableFieldsInfoItemFormProvider(
-			Arrays.asList(_getInfoField(RandomTestUtil.randomString(), true)),
-			RandomTestUtil.randomString(), sourceItemType);
+			Arrays.asList(infoField), sourceItemSubtype, sourceItemType);
+
+		assertEquals(
+			Collections.singletonList(
+				_toRepeatableFieldContentSetProvider(
+					infoField, sourceItemSubtype, sourceItemType)),
+			_getRepeatableFieldContentSetProviders(
+				null, testGroup.getGroupId(), sourceItemSubtype,
+				sourceItemType));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -594,10 +662,10 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWithoutSourceItemSubtype()
 		throws Exception {
 
-		String sourceItemType = RandomTestUtil.randomString();
-
-		InfoField<?> infoField = _getInfoField(
+		InfoField<?> infoField = _createInfoField(
 			RandomTestUtil.randomString(), true);
+
+		String sourceItemType = RandomTestUtil.randomString();
 
 		_registerRepeatableFieldsInfoItemFormProvider(
 			Arrays.asList(infoField), null, sourceItemType);
@@ -615,31 +683,32 @@ public class ContentSetProviderResourceTest
 
 		String search = StringUtil.toLowerCase(RandomTestUtil.randomString());
 
-		DefaultContentSetProvider contentSetProvider1 =
+		DefaultContentSetProvider defaultContentSetProvider1 =
 			_randomDefaultContentSetProvider();
 
-		contentSetProvider1.setTitle(
+		defaultContentSetProvider1.setTitle(
 			StringBundler.concat(
 				"B", RandomTestUtil.randomString(),
 				StringUtil.toUpperCase(search), RandomTestUtil.randomString()));
 
-		_registerInfoCollectionProvider(() -> true, contentSetProvider1);
+		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider1);
 
-		DefaultContentSetProvider contentSetProvider2 =
+		DefaultContentSetProvider defaultContentSetProvider2 =
 			_randomDefaultContentSetProvider();
 
-		contentSetProvider2.setTitle(
+		defaultContentSetProvider2.setTitle(
 			StringBundler.concat(
 				"a", RandomTestUtil.randomString(), search,
 				RandomTestUtil.randomString()));
 
-		_registerInfoCollectionProvider(() -> true, contentSetProvider2);
+		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider2);
 
 		_registerInfoCollectionProvider(
 			() -> true, _randomDefaultContentSetProvider());
 
 		assertEquals(
-			Arrays.asList(contentSetProvider2, contentSetProvider1),
+			Arrays.asList(
+				defaultContentSetProvider2, defaultContentSetProvider1),
 			_getContentSetProviders(
 				search, testGroup.getGroupId(), null, null, null));
 	}
@@ -647,10 +716,11 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithServiceContextScopeGroup()
 		throws Exception {
 
-		DefaultContentSetProvider contentSetProvider =
+		DefaultContentSetProvider defaultContentSetProvider =
 			_randomDefaultContentSetProvider();
 
-		contentSetProvider.setTitle(String.valueOf(testGroup.getGroupId()));
+		defaultContentSetProvider.setTitle(
+			String.valueOf(testGroup.getGroupId()));
 
 		_registerService(
 			InfoCollectionProvider.class, null,
@@ -662,7 +732,7 @@ public class ContentSetProviderResourceTest
 					return serviceContext.getScopeGroupId() ==
 						testGroup.getGroupId();
 				},
-				contentSetProvider) {
+				defaultContentSetProvider) {
 
 				@Override
 				public String getLabel(Locale locale) {
@@ -675,11 +745,11 @@ public class ContentSetProviderResourceTest
 			});
 
 		assertContains(
-			contentSetProvider,
+			defaultContentSetProvider,
 			_getContentSetProviders(
 				null, testGroup.getGroupId(), null, null, null));
 		_assertNotContains(
-			contentSetProvider,
+			defaultContentSetProvider,
 			_getContentSetProviders(
 				null, irrelevantGroup.getGroupId(), null, null, null));
 	}
@@ -691,7 +761,7 @@ public class ContentSetProviderResourceTest
 
 		User user = UserTestUtil.addUser(testCompany, password);
 
-		DefaultContentSetProvider contentSetProvider =
+		DefaultContentSetProvider defaultContentSetProvider =
 			_randomDefaultContentSetProvider();
 
 		_registerInfoCollectionProvider(
@@ -701,7 +771,7 @@ public class ContentSetProviderResourceTest
 
 				return serviceContext.getUserId() == user.getUserId();
 			},
-			contentSetProvider);
+			defaultContentSetProvider);
 
 		ContentSetProviderResource userContentSetProviderResource =
 			_getContentSetProviderResource(password, user);
@@ -712,10 +782,11 @@ public class ContentSetProviderResourceTest
 				Pagination.of(1, 500));
 
 		assertContains(
-			contentSetProvider, (List<ContentSetProvider>)page.getItems());
+			defaultContentSetProvider,
+			(List<ContentSetProvider>)page.getItems());
 
 		_assertNotContains(
-			contentSetProvider,
+			defaultContentSetProvider,
 			_getContentSetProviders(
 				null, testGroup.getGroupId(), null, null, null));
 	}
@@ -723,19 +794,20 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithSourceItemType()
 		throws Exception {
 
-		String sourceItemType = RandomTestUtil.randomString();
-
-		DefaultContentSetProvider contentSetProvider1 =
+		DefaultContentSetProvider defaultContentSetProvider =
 			_randomDefaultContentSetProvider();
 
-		_registerInfoCollectionProvider(() -> true, contentSetProvider1);
+		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider);
 
-		RelatedContentSetProvider contentSetProvider2 =
+		String sourceItemType = RandomTestUtil.randomString();
+
+		RelatedContentSetProvider relatedContentSetProvider =
 			_randomRelatedContentSetProvider(sourceItemType);
 
-		_registerRelatedInfoItemCollectionProvider(true, contentSetProvider2);
+		_registerRelatedInfoItemCollectionProvider(
+			true, relatedContentSetProvider);
 
-		InfoField<?> infoField = _getInfoField(
+		InfoField<?> infoField = _createInfoField(
 			RandomTestUtil.randomString(), true);
 
 		_registerRepeatableFieldsInfoItemFormProvider(
@@ -744,18 +816,18 @@ public class ContentSetProviderResourceTest
 		List<ContentSetProvider> contentSetProviders = _getContentSetProviders(
 			null, testGroup.getGroupId(), null, sourceItemType, null);
 
-		assertContains(contentSetProvider1, contentSetProviders);
-		assertContains(contentSetProvider2, contentSetProviders);
 		assertContains(
 			_toRepeatableFieldContentSetProvider(
 				infoField, null, sourceItemType),
 			contentSetProviders);
+		assertContains(defaultContentSetProvider, contentSetProviders);
+		assertContains(relatedContentSetProvider, contentSetProviders);
 
 		contentSetProviders = _getContentSetProviders(
 			null, testGroup.getGroupId(), null, null, null);
 
-		assertContains(contentSetProvider1, contentSetProviders);
-		_assertNotContains(contentSetProvider2, contentSetProviders);
+		assertContains(defaultContentSetProvider, contentSetProviders);
+		_assertNotContains(relatedContentSetProvider, contentSetProviders);
 	}
 
 	private void _testGetSiteContentSetProvidersPageWithoutViewPermission()
@@ -769,9 +841,22 @@ public class ContentSetProviderResourceTest
 
 		String password = RandomTestUtil.randomString();
 
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		_userLocalService.addGroupUsers(
+			group.getGroupId(), new long[] {user.getUserId()});
+
 		ContentSetProviderResource userContentSetProviderResource =
-			_getContentSetProviderResource(
-				password, UserTestUtil.addUser(testCompany, password));
+			_getContentSetProviderResource(password, user);
+
+		assertHttpResponseStatusCode(
+			200,
+			userContentSetProviderResource.
+				getSiteContentSetProvidersPageHttpResponse(
+					group.getGroupId(), null, null, null, null,
+					Pagination.of(1, 10)));
+
+		_userLocalService.deleteGroupUser(group.getGroupId(), user);
 
 		assertHttpResponseStatusCode(
 			404,
@@ -785,20 +870,22 @@ public class ContentSetProviderResourceTest
 		InfoFieldSetEntry infoFieldSetEntry, String sourceItemSubtype,
 		String sourceItemType) {
 
-		RepeatableFieldContentSetProvider contentSetProvider =
+		RepeatableFieldContentSetProvider repeatableFieldContentSetProvider =
 			new RepeatableFieldContentSetProvider();
 
-		contentSetProvider.setFieldName(infoFieldSetEntry.getUniqueId());
-		contentSetProvider.setKey(
+		repeatableFieldContentSetProvider.setFieldName(
+			infoFieldSetEntry.getUniqueId());
+		repeatableFieldContentSetProvider.setKey(
 			RepeatableFieldInfoItemCollectionProvider.class.getName());
-		contentSetProvider.setSourceItemSubtype(sourceItemSubtype);
-		contentSetProvider.setSourceItemType(sourceItemType);
-		contentSetProvider.setTitle(
+		repeatableFieldContentSetProvider.setSourceItemSubtype(
+			sourceItemSubtype);
+		repeatableFieldContentSetProvider.setSourceItemType(sourceItemType);
+		repeatableFieldContentSetProvider.setTitle(
 			infoFieldSetEntry.getLabel(LocaleUtil.getDefault()));
-		contentSetProvider.setType(
+		repeatableFieldContentSetProvider.setType(
 			ContentSetProvider.Type.REPEATABLE_FIELD_CONTENT_SET_PROVIDER);
 
-		return contentSetProvider;
+		return repeatableFieldContentSetProvider;
 	}
 
 	@Inject
@@ -806,6 +893,9 @@ public class ContentSetProviderResourceTest
 
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 	private static class TestInfoCollectionProvider
 		implements SingleFormVariationInfoCollectionProvider<Object> {
