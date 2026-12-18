@@ -68,3 +68,78 @@ test(
 		});
 	}
 );
+
+test(
+	'Saves the folder permissions and its defaults',
+	{tag: '@LPD-116794'},
+	async ({apiHelpers, page}) => {
+		const checkbox = page.getByLabel(
+			'Give Update permission to users with the Power User role.',
+			{exact: true}
+		);
+		const saveButton = page.getByRole('button', {name: 'Save'});
+		const sidebar = page.locator('.cms-sidebar-nav');
+
+		let folder;
+
+		await test.step('Add a contents folder to a space', async () => {
+			const space = await apiHelpers.headlessAssetLibrary.createSpace();
+
+			folder = await apiHelpers.objectFolder.createObjectEntryFolder({
+				parentObjectEntryFolderExternalReferenceCode: 'L_CONTENTS',
+				scopeKey: space.name,
+				title: getRandomString(),
+			});
+
+			await page.goto(
+				`/web/cms/permissions?className=com.liferay.object.model.ObjectEntryFolder&classPK=${folder.id}`
+			);
+
+			await expect(
+				page.getByRole('heading', {name: 'This Folder'})
+			).toBeVisible();
+			await expect(saveButton).toBeDisabled();
+		});
+
+		await test.step('Change a role in the folder and in the Contents section', async () => {
+			await checkbox.check();
+
+			await sidebar.getByText('Contents', {exact: true}).click();
+
+			await checkbox.check();
+		});
+
+		await test.step('Save', async () => {
+			await saveButton.click();
+
+			await expect(
+				page.getByText(
+					'Permissions were saved. New items created inside will use the updated defaults.'
+				)
+			).toBeVisible();
+			await expect(saveButton).toBeDisabled();
+		});
+
+		await test.step('Check both changes through the API', async () => {
+			const folderPermissions =
+				await apiHelpers.objectFolder.getObjectEntryFolderPermissions(
+					folder.id
+				);
+
+			expect(
+				folderPermissions.find(
+					({roleName}) => roleName === 'Power User'
+				).actionIds
+			).toContain('UPDATE');
+
+			const defaultPermissions =
+				await apiHelpers.objectFolder.getObjectEntryFolderDefaultPermissions(
+					folder.externalReferenceCode
+				);
+
+			expect(defaultPermissions.L_CONTENTS['Power User']).toContain(
+				'UPDATE'
+			);
+		});
+	}
+);

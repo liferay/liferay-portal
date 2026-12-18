@@ -24,6 +24,26 @@ export class ObjectEntryFolderApiHelper {
 		);
 	}
 
+	async getObjectEntryFolderDefaultPermissions(
+		externalReferenceCode: string
+	) {
+		const {items} = await this.apiHelpers.get(
+			`/o/cms/default-permissions?filter=${encodeURIComponent(
+				`(classExternalReferenceCode eq '${externalReferenceCode}') and (className eq 'com.liferay.object.model.ObjectEntryFolder')`
+			)}`
+		);
+
+		return JSON.parse(items[0]?.defaultPermissions || '{}');
+	}
+
+	async getObjectEntryFolderPermissions(objectEntryFolderId: number) {
+		const {items} = await this.apiHelpers.get(
+			`/o/headless-object/v1.0/object-entry-folders/${objectEntryFolderId}/permissions`
+		);
+
+		return items;
+	}
+
 	async postObjectEntryFolderCollaborators(
 		data: DataObject[],
 		objectEntryFolderId: number
