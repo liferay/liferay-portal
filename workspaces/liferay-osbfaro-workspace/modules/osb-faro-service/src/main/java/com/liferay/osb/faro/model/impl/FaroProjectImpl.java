@@ -220,13 +220,18 @@ public class FaroProjectImpl extends FaroProjectBaseImpl {
 
 		ipAddress1 = parts[0];
 
-		int netmask = GetterUtil.getInteger(parts[1]);
-
 		InetAddress inetAddress1 = InetAddress.getByName(ipAddress1);
+
 		InetAddress inetAddress2 = InetAddress.getByName(ipAddress2);
 
 		byte[] addressBytes1 = inetAddress1.getAddress();
 		byte[] addressBytes2 = inetAddress2.getAddress();
+
+		if (addressBytes1.length != addressBytes2.length) {
+			return false;
+		}
+
+		int netmask = GetterUtil.getInteger(parts[1]);
 
 		int netmaskBytes = netmask / 8;
 
