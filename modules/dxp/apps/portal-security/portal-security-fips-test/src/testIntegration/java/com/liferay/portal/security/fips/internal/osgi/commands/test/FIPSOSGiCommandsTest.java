@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FIPSModeTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -29,7 +30,6 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.fips.test.util.FIPSTestUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -290,7 +290,7 @@ public class FIPSOSGiCommandsTest {
 			TestPropsValues.getCompanyId());
 
 		List<JSONObject> jsonObjects =
-			FIPSTestUtil.getAuditLogFieldsJSONObjects(
+			FIPSModeTestUtil.getAuditLogFieldsJSONObjects(
 				TestPropsValues.getCompanyId(), "plaintext-passwords-hashed");
 
 		int size = jsonObjects.size();
@@ -338,7 +338,7 @@ public class FIPSOSGiCommandsTest {
 		_assertUnchangedPassword(user1);
 		_assertUnchangedPassword(user2);
 
-		jsonObjects = FIPSTestUtil.getAuditLogFieldsJSONObjects(
+		jsonObjects = FIPSModeTestUtil.getAuditLogFieldsJSONObjects(
 			TestPropsValues.getCompanyId(), "plaintext-passwords-hashed");
 
 		JSONObject jsonObject = jsonObjects.get(size);

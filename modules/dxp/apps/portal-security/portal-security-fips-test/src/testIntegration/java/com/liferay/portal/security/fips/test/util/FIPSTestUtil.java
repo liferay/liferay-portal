@@ -6,20 +6,16 @@
 package com.liferay.portal.security.fips.test.util;
 
 import com.liferay.osgi.util.ServiceTrackerFactory;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
-import com.liferay.portal.kernel.test.util.FIPSModeTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
 
@@ -55,27 +51,6 @@ public class FIPSTestUtil {
 				safeCloseable.close();
 			}
 		};
-	}
-
-	public static List<JSONObject> getAuditLogFieldsJSONObjects(
-			long companyId, String eventType)
-		throws Exception {
-
-		return TransformUtil.transform(
-			FIPSModeTestUtil.getAuditLogJSONObjects(),
-			jsonObject -> {
-				JSONObject fieldsJSONObject = jsonObject.getJSONObject(
-					"fields");
-
-				if ((fieldsJSONObject.getLong("company-id") != companyId) ||
-					!Objects.equals(
-						jsonObject.getString("event-type"), eventType)) {
-
-					return null;
-				}
-
-				return fieldsJSONObject;
-			});
 	}
 
 	public static void portalInstanceRegistered(Company company)

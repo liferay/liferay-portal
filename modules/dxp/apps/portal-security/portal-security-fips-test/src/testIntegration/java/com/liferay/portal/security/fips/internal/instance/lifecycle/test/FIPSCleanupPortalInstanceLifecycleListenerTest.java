@@ -24,9 +24,9 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
+import com.liferay.portal.kernel.test.util.FIPSModeTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Time;
-import com.liferay.portal.security.fips.test.util.FIPSTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -102,7 +102,7 @@ public class FIPSCleanupPortalInstanceLifecycleListenerTest {
 		RememberMeToken rememberMeToken = _addRememberMeToken(user);
 
 		List<JSONObject> jsonObjects =
-			FIPSTestUtil.getAuditLogFieldsJSONObjects(
+			FIPSModeTestUtil.getAuditLogFieldsJSONObjects(
 				TestPropsValues.getCompanyId(),
 				"remember-me-tokens-and-tickets-deleted");
 
@@ -126,7 +126,7 @@ public class FIPSCleanupPortalInstanceLifecycleListenerTest {
 			_rememberMeTokenLocalService.fetchRememberMeToken(
 				rememberMeToken.getRememberMeTokenId()));
 
-		jsonObjects = FIPSTestUtil.getAuditLogFieldsJSONObjects(
+		jsonObjects = FIPSModeTestUtil.getAuditLogFieldsJSONObjects(
 			TestPropsValues.getCompanyId(),
 			"remember-me-tokens-and-tickets-deleted");
 

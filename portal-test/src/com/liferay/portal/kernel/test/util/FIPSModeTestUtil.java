@@ -23,6 +23,7 @@ import java.time.ZoneOffset;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.junit.Assert;
 import org.junit.function.ThrowingRunnable;
@@ -78,6 +79,27 @@ public class FIPSModeTestUtil {
 		String message = securityException.getMessage();
 
 		Assert.assertTrue(message, message.contains(expectedMessage));
+	}
+
+	public static List<JSONObject> getAuditLogFieldsJSONObjects(
+			long companyId, String eventType)
+		throws Exception {
+
+		return TransformUtil.transform(
+			getAuditLogJSONObjects(),
+			jsonObject -> {
+				JSONObject fieldsJSONObject = jsonObject.getJSONObject(
+					"fields");
+
+				if ((fieldsJSONObject.getLong("company-id") != companyId) ||
+					!Objects.equals(
+						jsonObject.getString("event-type"), eventType)) {
+
+					return null;
+				}
+
+				return fieldsJSONObject;
+			});
 	}
 
 	public static List<JSONObject> getAuditLogJSONObjects() throws Exception {
