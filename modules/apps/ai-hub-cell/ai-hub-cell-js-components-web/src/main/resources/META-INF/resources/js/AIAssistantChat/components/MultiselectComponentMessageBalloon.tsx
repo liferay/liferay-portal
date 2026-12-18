@@ -164,6 +164,7 @@ const MultiselectComponentMessageBalloon: React.FC<
 							))
 						) : (
 							<ClayMultiSelect
+								allowsCustomLabel={false}
 								aria-labelledby={titleId}
 								disabled={submitted}
 								items={selectedIndexes.map(
