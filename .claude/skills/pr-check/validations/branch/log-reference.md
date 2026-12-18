@@ -4,6 +4,7 @@ Flags a `getLog()` override and its `Log` field that the branch adds to a subcla
 
 The base classes are listed in `BASE_CLASS_NAMES` in the command below:
 
+- `com.liferay.portal.kernel.servlet.BaseFilter`
 - `com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude`
 
 ## Source Formatter Candidate
@@ -31,6 +32,7 @@ The check uses `command grep` so each file is searched by the system grep rather
 
 ```bash
 BASE_CLASS_NAMES='
+com.liferay.portal.kernel.servlet.BaseFilter
 com.liferay.portal.kernel.servlet.taglib.BaseJSPDynamicInclude
 '
 
