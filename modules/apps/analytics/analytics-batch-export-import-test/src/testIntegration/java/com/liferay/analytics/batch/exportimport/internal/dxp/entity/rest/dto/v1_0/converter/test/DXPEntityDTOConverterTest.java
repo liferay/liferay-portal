@@ -78,7 +78,7 @@ public class DXPEntityDTOConverterTest {
 			}
 		}
 
-		throw new AssertionError("No field " + name);
+		throw new AssertionError("No field was found with name " + name);
 	}
 
 	@Inject(
