@@ -7,7 +7,7 @@ package com.liferay.content.marketing.platform.web.internal.upgrade.registry;
 
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_0_0.CMPDescriptionObjectFieldUpgradeProcess;
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_1_0.CMPDescriptionDisplayPageTemplateUpgradeProcess;
-import com.liferay.content.marketing.platform.web.internal.upgrade.v2_1_1.CMPFragmentEntryLinkRendererKeyUpgradeProcess;
+import com.liferay.content.marketing.platform.web.internal.upgrade.v2_1_2.CMPFragmentEntryLinkRendererKeyUpgradeProcess;
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_2_0.CMPTaskDisplayPageTemplateUpgradeProcess;
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_3_0.CMPPlanningAndTasksPagesUpgradeProcess;
 import com.liferay.content.marketing.platform.web.internal.upgrade.v2_3_1.CMPNotificationTemplatePathFriendlyURLPublicUpgradeProcess;
@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ReleaseLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.portal.upgrade.release.ReleaseRenamingUpgradeStep;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
@@ -63,12 +64,14 @@ public class CMPSiteInitializerUpgradeStepRegistrator
 				_objectDefinitionLocalService,
 				_segmentsExperienceLocalService));
 
+		registry.register("2.1.0", "2.1.1", new DummyUpgradeStep());
+
 		registry.register(
-			"2.1.0", "2.1.1",
+			"2.1.1", "2.1.2",
 			new CMPFragmentEntryLinkRendererKeyUpgradeProcess());
 
 		registry.register(
-			"2.1.1", "2.2.0",
+			"2.1.2", "2.2.0",
 			new CMPTaskDisplayPageTemplateUpgradeProcess(
 				_classNameLocalService, _companyLocalService,
 				_fragmentEntryLinkLocalService, _groupLocalService,
