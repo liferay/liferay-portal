@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.repository.http.header.customizer.FileEntryHttpHeaderCustomizer;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -104,10 +105,16 @@ public class CacheControlFileEntryHttpHeaderCustomizer
 		Company company = _companyLocalService.getCompany(
 			fileEntry.getCompanyId());
 
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker(
+				company.getGuestUser(), false);
+
 		if (!_dlFileEntryModelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(
-					company.getGuestUser(), false),
-				fileEntry.getPrimaryKey(), ActionKeys.VIEW)) {
+				permissionChecker, fileEntry.getPrimaryKey(),
+				ActionKeys.VIEW) ||
+			!_dlFileEntryModelResourcePermission.contains(
+				permissionChecker, fileEntry.getPrimaryKey(),
+				ActionKeys.DOWNLOAD)) {
 
 			return currentValue;
 		}
