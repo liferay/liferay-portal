@@ -11,7 +11,7 @@ module.exports = {
 		'@testing-library/user-event': '@testing-library/user-event-13-2-1',
 	},
 	resolver: `${__dirname}/clay/jest-clay-lerna-resolver.js`,
-	setupFiles: [`${__dirname}/clay/setupTests.ts`, 'raf/polyfill'],
+	setupFiles: [`${__dirname}/clay/setupTests.ts`],
 	setupFilesAfterEnv: [`${__dirname}/clay/jest-setup.ts`],
 	testEnvironment: 'jsdom',
 	testMatch: [

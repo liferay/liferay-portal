@@ -45,7 +45,6 @@
 	},
 	"devDependencies": {
 		"@testing-library/user-event-13-2-1": "npm:@testing-library/user-event@13.2.1",
-		"raf": "3.4.1",
 		"svg4everybody": "2.1.9"
 	},
 	"main": "js/index.ts",
