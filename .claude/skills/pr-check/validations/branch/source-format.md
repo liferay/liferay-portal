@@ -13,23 +13,9 @@
 Run the source formatter in `current-branch` mode, with `LOG_DIR` and `LOG_CHECK` set as your **Logs** section describes, and capture its exit status on the very next line, before any grep, tail, or commit:
 
 ```bash
-BASE=${MERGE_BASE}
-
-if [ -f "${REPO_ROOT}/build-working-dir.xml" ]
-then
-	BASE=pr-check-base-private
-
-	git branch --force "${BASE}" "${MERGE_BASE}"
-fi
-
-(cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${BASE} -Dworking.dir.private.branch.name=${BASE}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_CHECK}" 2>&1
+(cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${MERGE_BASE}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_CHECK}" 2>&1
 SOURCE_FORMAT_EXIT_CODE=${?}
 echo "SOURCE_FORMAT_EXIT_CODE=${SOURCE_FORMAT_EXIT_CODE}"
-
-if [ -f "${REPO_ROOT}/build-working-dir.xml" ]
-then
-	git branch --delete --force "${BASE}"
-fi
 ```
 
 **The verdict is `SOURCE_FORMAT_EXIT_CODE`, and nothing else in the log changes it:**
@@ -59,7 +45,7 @@ A violation on a line that the `<TICKET> Apply pr-reviewer rules` commit changed
 
 Pass `git.working.branch.name` in `ANT_OPTS` rather than on the command line, since the yarn side lists its files through a separate `ant git-util` call that inherits nothing else. Pass `${MERGE_BASE}` rather than a branch tip, since the formatter compares the working tree with that commit, and a tip newer than the branch shows its later changes as reversed.
 
-In `liferay-portal-ee`, the **SDK** precondition first lays `liferay-portal` over the checkout with `build-working-dir.xml`, which is how CI gets the `portal-impl` it runs this same command from. There, `portal-impl` reads the base from `working.dir.private.branch.name` rather than `git.working.branch.name`, and the formatter rejects every changed file unless the base is a branch whose name ends in `-private`, so the command passes a temporary branch at `${MERGE_BASE}` in both properties.
+`master-private` never runs this validation. It has no `portal-impl`, and CI's `ci:test:sf` formats each changed workspace there instead, as [Workspace Source Format](../workspaces/source-format.md) does.
 
 ## Autocommit
 

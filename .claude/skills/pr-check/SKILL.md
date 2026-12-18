@@ -40,10 +40,10 @@ Pick the column from the remotes of this checkout (check `git remote --verbose`)
 | **Base Branch** | `master` | `master` | `master-private` |
 | **Forward Target** | `brianchandotcom/liferay-portal` | `brianchandotcom/liferay-portal-ee` | |
 | **Scopes** | branch, portal, workspaces | branch, portal, workspaces | branch, workspaces |
-| **Skipped Validations** | Workspace Source Format | Workspace Source Format | Workspace Source Format |
+| **Skipped Validations** | Workspace Source Format | Workspace Source Format | Source Format |
 | **Rules Commit** | `HEAD` | `HEAD` | `master` |
 
-All three skip Workspace Source Format because Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does. `master-private` has no `portal-impl` of its own, so Source Format runs from the one that the **SDK** precondition lays over the checkout.
+On `master`, Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does, so Workspace Source Format is skipped. `master-private` has no `portal-impl`, and CI's `ci:test:sf` formats each changed workspace there with its own formatter and Prettier, so it runs Workspace Source Format instead of Source Format.
 
 On `master-private`, this skill and its validations are copied from local `master`, so local `master` is the rules commit there.
 
@@ -83,7 +83,7 @@ A validation names the setup it needs under `## Preconditions`, and its **Comman
 
 - **Portal Classpath** deploys the jars a module's test classpath reads from the app server. It leaves out CI's `unzip-tomcat` step, which deletes the bundle every checkout shares.
 
-- **SDK** sets up the SDK the source formatter runs from. In a checkout with a `build-working-dir.xml`, as on `master-private`, it first runs that file to lay `liferay-portal` over the checkout, as CI does.
+- **SDK** sets up the SDK the source formatter runs from.
 
 After each build it restores any tracked file the build rewrote as a side effect, such as a `bnd.bnd` or `packageinfo` version bump, and prints a line naming them. Relay each one in one line.
 
