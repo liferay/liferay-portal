@@ -11,6 +11,7 @@ import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
+import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.exportimport.kernel.staging.permission.StagingPermission;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
@@ -188,6 +189,9 @@ public class DLFileEntryModelResourcePermissionWrapper
 	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
+	private DLFileVersionLocalService _dlFileVersionLocalService;
+
+	@Reference
 	private DLFolderLocalService _dlFolderLocalService;
 
 	@Reference(
@@ -224,6 +228,11 @@ public class DLFileEntryModelResourcePermissionWrapper
 
 			DLFileVersion fileVersion = dlFileEntry.getFileVersion();
 
+			if (actionId.equals(ActionKeys.UPDATE)) {
+				fileVersion = _dlFileVersionLocalService.getLatestFileVersion(
+					dlFileEntry.getFileEntryId(), true);
+			}
+
 			if (fileVersion.isDraft() || fileVersion.isScheduled()) {
 				if (actionId.equals(ActionKeys.VIEW) &&
 					!_modelResourcePermission.contains(
@@ -231,33 +240,12 @@ public class DLFileEntryModelResourcePermissionWrapper
 
 					return false;
 				}
-
-				return null;
 			}
-
-			if (fileVersion.isPending()) {
+			else if (fileVersion.isPending()) {
 				Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
 					permissionChecker, fileVersion.getCompanyId(),
 					fileVersion.getGroupId(), name,
 					fileVersion.getFileVersionId(), actionId);
-
-				if (hasPermission != null) {
-					return hasPermission;
-				}
-
-				return false;
-			}
-
-			DLFileVersion latestFileVersion = dlFileEntry.getLatestFileVersion(
-				true);
-
-			if (latestFileVersion.isPending() &&
-				!actionId.equals(ActionKeys.VIEW)) {
-
-				Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
-					permissionChecker, latestFileVersion.getCompanyId(),
-					latestFileVersion.getGroupId(), name,
-					latestFileVersion.getFileVersionId(), actionId);
 
 				if (hasPermission != null) {
 					return hasPermission;
