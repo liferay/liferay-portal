@@ -223,6 +223,18 @@ public class ContactsEngineClientImplTest {
 	}
 
 	@Test
+	public void testGetDataSourceMetricsStarredAccountsCounts() {
+		String dataSourceId = RandomTestUtil.randomString();
+
+		_contactsEngineClientImpl.getDataSourceMetricsStarredAccountsCounts(
+			_faroProject, dataSourceId);
+
+		Assert.assertEquals(
+			Rels.DATA_SOURCE_METRICS_IMPORTED_ACCOUNTS_COUNTS, _type);
+		Assert.assertEquals(dataSourceId, _uriVariables.get("dataSourceId"));
+	}
+
+	@Test
 	public void testGetFieldNamesList() {
 		Map<String, String> liferayFieldNames =
 			FieldMappingConstants.getLiferayFieldNames();

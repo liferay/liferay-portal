@@ -17,6 +17,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import java.util.Map;
+
 import org.osgi.service.component.annotations.Component;
 
 /**
@@ -70,6 +72,19 @@ public class DataSourceMetricsFaroController extends BaseFaroController {
 
 		return contactsEngineClient.getDataSourceMetricsEventsCount(
 			faroProject, dataSourceId);
+	}
+
+	@GET
+	@Path("/{dataSourceId}/starred_accounts_counts")
+	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	public Map<String, Object> getStarredAccountsCounts(
+			@PathParam("groupId") long groupId,
+			@PathParam("dataSourceId") String dataSourceId)
+		throws Exception {
+
+		return contactsEngineClient.getDataSourceMetricsStarredAccountsCounts(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId),
+			dataSourceId);
 	}
 
 	@GET
