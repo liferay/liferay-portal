@@ -85,7 +85,7 @@ describe('MultiselectComponentMessageBalloon', () => {
 		mockRequestActionOutcome.mockResolvedValue({success: true});
 	});
 
-	it('disables both buttons after clicking the secondary button', async () => {
+	it('disables the form after clicking the secondary button', async () => {
 		render(
 			<MultiselectComponentMessageBalloon
 				component={getComponent(
@@ -222,7 +222,7 @@ describe('MultiselectComponentMessageBalloon', () => {
 		expect(screen.getByLabelText('Spanish')).not.toBeChecked();
 	});
 
-	it('renders the secondary button icon when given', () => {
+	it('renders the secondary button with an icon', () => {
 		render(
 			<MultiselectComponentMessageBalloon
 				component={getComponent({

@@ -56,16 +56,6 @@ const MultiselectComponentMessageBalloon: React.FC<
 	const showSubmitButton =
 		component.displayStyle === 'checkbox' || !!selectedIndexes.length;
 
-	function toggle(index: number) {
-		setSelectedIndexes((previousIndexes) =>
-			previousIndexes.includes(index)
-				? previousIndexes.filter(
-						(previousIndex) => previousIndex !== index
-					)
-				: [...previousIndexes, index]
-		);
-	}
-
 	async function handleSecondaryButtonClick(option: AgentComponentOption) {
 		const {body, ...httpRequest} = option.action['http-request'];
 
@@ -130,6 +120,16 @@ const MultiselectComponentMessageBalloon: React.FC<
 		}
 
 		onAction?.(outcome);
+	}
+
+	function toggle(index: number) {
+		setSelectedIndexes((previousIndexes) =>
+			previousIndexes.includes(index)
+				? previousIndexes.filter(
+						(previousIndex) => previousIndex !== index
+					)
+				: [...previousIndexes, index]
+		);
 	}
 
 	return (
