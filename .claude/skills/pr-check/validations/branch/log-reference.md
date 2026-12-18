@@ -1,6 +1,6 @@
 # Log Reference
 
-Flags a `getLog()` override and its `Log` field that the branch adds to a subclass. The subclass's base class already finds the log of the subclass by its class. Such a base class returns `LogFactoryUtil.getLog(getClass())`, so a subclass that overrides `getLog()` only to return a `private static final Log` field initialized with `LogFactoryUtil.getLog(<its own class>.class)` repeats what the base class already does. Drop the override, and drop the field when nothing else uses it.
+Flags a `getLog()` override and its `Log` field that the branch adds to a subclass. The subclass's base class already finds the log of the subclass's own class. Such a base class returns `LogFactoryUtil.getLog(getClass())`, so a subclass that overrides `getLog()` only to return a `private static final Log` field initialized with `LogFactoryUtil.getLog(<its own class>.class)` repeats what the base class already does. Drop the override, and drop the field when nothing else uses it.
 
 The base classes are listed in `BASE_CLASS_NAMES` in the command below:
 
