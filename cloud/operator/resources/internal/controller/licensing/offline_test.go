@@ -596,6 +596,45 @@ func TestReconcileOfflineLicensesFromBundle(t *testing.T) {
 	}
 }
 
+func TestReconcileOfflineMakesEnvironmentDirectoryGroupWritable(t *testing.T) {
+	marketplaceMountPath := t.TempDir()
+
+	environmentDirectory := filepath.Join(marketplaceMountPath, "liferay-dev")
+
+	if error := os.Mkdir(environmentDirectory, 0o755); error != nil {
+		t.Fatalf("Unable to create the environment directory: %v", error)
+	}
+
+	environment := pendingEnvironment()
+	environment.Spec.Offline = true
+
+	reconcileOfflineActivationBundle(
+		marketplaceMountPath, t,
+		&corev1.Namespace{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: "liferay-dev",
+				UID:  "dev-namespace-uid",
+			},
+		},
+		environment,
+	)
+
+	fileInfo, error := os.Stat(environmentDirectory)
+
+	if error != nil {
+		t.Fatalf("Unexpected error: %v", error)
+	}
+
+	expectedMode := os.ModeDir | os.ModeSetgid | 0o775
+
+	if mode := fileInfo.Mode(); mode != expectedMode {
+		t.Errorf(
+			"liferay-dev mode = %v, want %v so the workload can write to it",
+			mode, expectedMode,
+		)
+	}
+}
+
 func TestReconcileOfflinePublishesRequestOnStatus(t *testing.T) {
 	liferayEnvironment := pendingEnvironment()
 

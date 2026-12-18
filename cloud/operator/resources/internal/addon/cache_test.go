@@ -105,6 +105,8 @@ func TestFilesystemCache(t *testing.T) {
 						mode,
 					)
 				}
+
+				assertGroupWritable(directory, t)
 			}
 
 			has, error := cache.Has(testCase.hasChecksum, 1)
@@ -117,6 +119,47 @@ func TestFilesystemCache(t *testing.T) {
 				t.Errorf("Has = %v, want %v", has, testCase.wantHas)
 			}
 		})
+	}
+}
+
+func TestMakeGroupWritableFixesAnExistingDirectory(t *testing.T) {
+	directory := filepath.Join(t.TempDir(), "liferay-dev")
+
+	if error := os.Mkdir(directory, 0o755); error != nil {
+		t.Fatalf("Unable to create the directory: %v", error)
+	}
+
+	if error := MakeGroupWritable(directory); error != nil {
+		t.Fatalf("MakeGroupWritable error = %v, want nil", error)
+	}
+
+	assertGroupWritable(directory, t)
+}
+
+func TestMakeGroupWritableIgnoresAMissingDirectory(t *testing.T) {
+	if error := MakeGroupWritable(
+		filepath.Join(t.TempDir(), "liferay-dev"),
+	); error != nil {
+		t.Errorf("MakeGroupWritable error = %v, want nil", error)
+	}
+}
+
+func assertGroupWritable(directory string, t *testing.T) {
+	t.Helper()
+
+	fileInfo, error := os.Stat(directory)
+
+	if error != nil {
+		t.Fatalf("Unexpected error: %v", error)
+	}
+
+	wantMode := os.ModeDir | os.ModeSetgid | 0o775
+
+	if mode := fileInfo.Mode(); mode != wantMode {
+		t.Errorf(
+			"Directory mode = %v, want %v so the workload can write to it",
+			mode, wantMode,
+		)
 	}
 }
 
