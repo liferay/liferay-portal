@@ -375,7 +375,7 @@ public class ObjectEntryResourceRelationshipTest
 						companyObjectRelationship.getObjectFieldId2());
 
 				Assert.assertEquals(
-					400,
+					404,
 					HTTPTestUtil.invokeToHttpCode(
 						JSONUtil.put(
 							objectField.getName(),
