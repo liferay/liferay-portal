@@ -14,6 +14,7 @@ import com.liferay.list.type.entry.util.ListTypeEntryUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
+import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.constants.ObjectFieldValidationConstants;
@@ -56,8 +57,10 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -71,6 +74,8 @@ import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -2699,6 +2704,100 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 	}
 
 	@Test
+	public void testPostWithAttachmentScope() throws Exception {
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			_objectDefinition1.getObjectDefinitionId(), "attachmentField");
+
+		ObjectFieldSetting objectFieldSetting =
+			_objectFieldSettingLocalService.fetchObjectFieldSetting(
+				objectField.getObjectFieldId(),
+				ObjectFieldSettingConstants.NAME_FILE_SOURCE);
+
+		_objectFieldSettingLocalService.updateObjectFieldSetting(
+			objectFieldSetting.getObjectFieldSettingId(),
+			ObjectFieldSettingConstants.VALUE_USER_COMPUTER_TO_DOCS_AND_MEDIA);
+
+		_addAPIApplicationWithPostEndpoint(
+			true, _objectDefinition1.getExternalReferenceCode(),
+			APIApplication.Endpoint.Scope.COMPANY);
+
+		_publishAPIApplication(_API_APPLICATION_ERC_1);
+
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), RoleConstants.USER);
+
+		_resourcePermissionLocalService.addResourcePermission(
+			TestPropsValues.getCompanyId(),
+			_objectDefinition1.getResourceName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
+			ObjectActionKeys.ADD_OBJECT_ENTRY);
+
+		String password = RandomTestUtil.randomString();
+
+		_user = UserTestUtil.addUser(
+			_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
+			password);
+
+		String fileContent = RandomTestUtil.randomString();
+
+		String fileBase64 = Base64.encode(fileContent.getBytes());
+
+		HTTPTestUtil.customize(
+		).withCredentials(
+			_user.getEmailAddress(), password
+		).apply(
+			() -> {
+				Assert.assertEquals(
+					200,
+					HTTPTestUtil.invokeToHttpCode(
+						JSONUtil.put(
+							"attachmentProperty",
+							JSONUtil.put(
+								"fileBase64", fileBase64
+							).put(
+								"name", RandomTestUtil.randomString() + ".txt"
+							)
+						).toString(),
+						StringBundler.concat("c/", _BASE_URL_1, "/test"),
+						Http.Method.POST));
+
+				Assert.assertEquals(
+					1,
+					_objectEntryLocalService.getObjectEntriesCount(
+						0, _objectDefinition1.getObjectDefinitionId()));
+
+				Assert.assertEquals(
+					403,
+					HTTPTestUtil.invokeToHttpCode(
+						JSONUtil.put(
+							"attachmentProperty",
+							JSONUtil.put(
+								"fileBase64", fileBase64
+							).put(
+								"name", RandomTestUtil.randomString() + ".txt"
+							).put(
+								"scope",
+								JSONUtil.put(
+									"externalReferenceCode",
+									_group.getExternalReferenceCode()
+								).put(
+									"type", "Site"
+								)
+							)
+						).toString(),
+						StringBundler.concat("c/", _BASE_URL_1, "/test"),
+						Http.Method.POST));
+
+				Assert.assertEquals(
+					1,
+					_objectEntryLocalService.getObjectEntriesCount(
+						0, _objectDefinition1.getObjectDefinitionId()));
+			}
+		);
+	}
+
+	@Test
 	public void testPostWithDuplicateUniqueField() throws Exception {
 		String title = RandomTestUtil.randomString();
 
@@ -4334,6 +4433,9 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 	private static DateFormat _dateFormat;
 	private static DateFormat _dateTimeFormat;
 
+	@Inject
+	private CompanyLocalService _companyLocalService;
+
 	private DocumentResource _documentResource;
 	private Group _group;
 	private ListTypeDefinition _listTypeDefinition;
@@ -4377,6 +4479,9 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 	private ObjectDefinition _siteScopedObjectDefinition3;
 	private ObjectRelationship _siteScopedObjectRelationship1;
 	private ObjectRelationship _siteScopedObjectRelationship2;
+
+	@DeleteAfterTestRun
+	private User _user;
 
 	private enum ListTypeValue {
 
