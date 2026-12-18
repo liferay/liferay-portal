@@ -13,12 +13,19 @@ function main {
 	local forward_target=brianchandotcom/liferay-portal
 	local repository=liferay/liferay-portal
 
-	if git remote --verbose | grep --extended-regexp "[:/]liferay/liferay-portal-ee(\.git)? " > /dev/null &&
-	   git merge-base HEAD master-private > /dev/null 2>&1
+	if [[ ! -z $(_get_remote liferay/liferay-portal-ee) ]]
 	then
-		base_branch=master-private
-		forward_target=""
-		repository=liferay/liferay-portal-ee
+		if git merge-base HEAD master-private > /dev/null 2>&1
+		then
+			base_branch=master-private
+			forward_target=""
+			repository=liferay/liferay-portal-ee
+		elif [[ $(_get_remote liferay/liferay-portal-ee upstream) == upstream ]] ||
+			 [[ -z $(_get_remote liferay/liferay-portal) ]]
+		then
+			forward_target=brianchandotcom/liferay-portal-ee
+			repository=liferay/liferay-portal-ee
+		fi
 	fi
 
 	local branch
@@ -44,11 +51,7 @@ function main {
 
 	if [[ -z ${remote} ]]
 	then
-		remote=$( \
-			git remote --verbose | \
-				grep --extended-regexp "[:/]${repository}(\.git)? \(fetch\)" | \
-				head --lines=1 | \
-				cut -f 1)
+		remote=$(_get_remote "${repository}")
 	fi
 
 	local base_ref=${base_branch}
@@ -87,7 +90,11 @@ function main {
 
 		if [[ ! -z ${forward_target} ]]
 		then
-			if git fetch --no-tags --quiet "https://github.com/${forward_target}.git" "${base_branch}" 2> /dev/null
+			local forward_remote
+
+			forward_remote=$(_get_remote "${forward_target}")
+
+			if git fetch --no-tags --quiet "${forward_remote:-https://github.com/${forward_target}.git}" "${base_branch}" 2> /dev/null
 			then
 				forward_tip=$(git rev-parse FETCH_HEAD)
 			else
@@ -165,7 +172,7 @@ function main {
 			fi
 		fi
 
-		if [[ ${repository} == liferay/liferay-portal-ee ]] &&
+		if [[ ${base_branch} == master-private ]] &&
 		   [[ ${skill_dir} == $(pwd -P)/* ]]
 		then
 			git fetch --quiet "${remote}" master
@@ -250,6 +257,7 @@ function main {
 	echo "BASE_REF=${base_ref}"
 	echo "FORWARD_TIP=${forward_tip}"
 	echo "MERGE_BASE=${merge_base}"
+	echo "REPOSITORY=${repository}"
 	echo "REPO_ROOT=${PWD}"
 }
 
@@ -257,6 +265,13 @@ function _exit_with_error {
 	echo "${*}" >&2
 
 	exit 1
+}
+
+function _get_remote {
+	git remote --verbose | \
+		grep --extended-regexp "^${2:-[^[:space:]]+}[[:space:]].*[:/]${1}(\.git)? \(fetch\)$" | \
+		head --lines=1 | \
+		cut -f 1
 }
 
 main "${@}"
