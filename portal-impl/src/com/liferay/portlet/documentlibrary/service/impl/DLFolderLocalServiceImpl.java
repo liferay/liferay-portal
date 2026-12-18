@@ -9,6 +9,7 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.document.library.kernel.exception.DuplicateFileEntryException;
 import com.liferay.document.library.kernel.exception.DuplicateFolderNameException;
 import com.liferay.document.library.kernel.exception.FolderNameException;
+import com.liferay.document.library.kernel.exception.InvalidFileEntryTypeException;
 import com.liferay.document.library.kernel.exception.InvalidFolderException;
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.exception.RequiredFileEntryTypeException;
@@ -77,10 +78,12 @@ import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.trash.helper.TrashHelper;
 import com.liferay.portal.kernel.tree.TreeModelTasksAdapter;
 import com.liferay.portal.kernel.tree.TreePathUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -857,6 +860,25 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 			validateFolder(
 				folderId, dlFolder.getGroupId(), parentFolderId, name);
 
+			if (defaultFileEntryTypeId !=
+					dlFolder.getDefaultFileEntryTypeId()) {
+
+				_validateDLFileEntryTypeId(dlFolder, defaultFileEntryTypeId);
+			}
+
+			if (fileEntryTypeIds != null) {
+				Set<Long> originalFileEntryTypeIds = getFileEntryTypeIds(
+					dlFolderPersistence.getDLFileEntryTypes(folderId));
+
+				for (long fileEntryTypeId : fileEntryTypeIds) {
+					if (originalFileEntryTypeIds.contains(fileEntryTypeId)) {
+						continue;
+					}
+
+					_validateDLFileEntryTypeId(dlFolder, fileEntryTypeId);
+				}
+			}
+
 			long oldParentFolderId = dlFolder.getParentFolderId();
 
 			if (oldParentFolderId != parentFolderId) {
@@ -1383,6 +1405,35 @@ public class DLFolderLocalServiceImpl extends DLFolderLocalServiceBaseImpl {
 			serviceContext.getUserId(), serviceContext.getCompanyId(),
 			serviceContext.getScopeGroupId(), DLFolder.class.getName(),
 			folderId, workflowDefinitionOVPs);
+	}
+
+	private void _validateDLFileEntryTypeId(
+			DLFolder dlFolder, long fileEntryTypeId)
+		throws PortalException {
+
+		if (fileEntryTypeId ==
+				DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT) {
+
+			return;
+		}
+
+		DLFileEntryType dlFileEntryType =
+			_dlFileEntryTypeLocalService.fetchDLFileEntryType(fileEntryTypeId);
+
+		if ((dlFileEntryType == null) ||
+			(dlFileEntryType.getGroupId() == dlFolder.getGroupId()) ||
+			ArrayUtil.contains(
+				PortalUtil.getCurrentAndAncestorSiteGroupIds(
+					dlFolder.getGroupId()),
+				dlFileEntryType.getGroupId())) {
+
+			return;
+		}
+
+		throw new InvalidFileEntryTypeException(
+			StringBundler.concat(
+				"Invalid file entry type ", fileEntryTypeId, " for folder ",
+				dlFolder.getFolderId()));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
