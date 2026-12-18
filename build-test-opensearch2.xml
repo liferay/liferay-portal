@@ -275,8 +275,8 @@ plugins.security.disabled: true</echo>
 		<echo file="${liferay.home}/osgi/configs/com.liferay.portal.bundle.blacklist.internal.configuration.BundleBlacklistConfiguration.config">blacklistBundleSymbolicNames=[\
 "com.liferay.portal.search.elasticsearch.cross.cluster.replication.impl",\
 "com.liferay.portal.search.elasticsearch.monitoring.web",\
-"com.liferay.portal.search.elasticsearch8.api",\
-"com.liferay.portal.search.elasticsearch8.impl",\
+"com.liferay.portal.search.elasticsearch9.api",\
+"com.liferay.portal.search.elasticsearch9.impl",\
 "com.liferay.portal.search.learning.to.rank.api",\
 "com.liferay.portal.search.learning.to.rank.impl"\
 ]</echo>
