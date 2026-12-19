@@ -1794,7 +1794,8 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 			article.getGroupId(), newFolderId, ActionKeys.ADD_ARTICLE);
 
 		return journalArticleLocalService.moveArticleFromTrash(
-			getUserId(), groupId, article, newFolderId, serviceContext);
+			getUserId(), article.getGroupId(), article, newFolderId,
+			serviceContext);
 	}
 
 	/**
