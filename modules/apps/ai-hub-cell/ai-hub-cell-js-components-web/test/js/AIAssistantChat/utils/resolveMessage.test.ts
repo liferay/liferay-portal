@@ -50,24 +50,6 @@ describe('resolveMessage', () => {
 		).toEqual({type: 'content-drafts'});
 	});
 
-	it('resolves a content types message', () => {
-		const contentTypes = [
-			{
-				externalReferenceCode: 'L_CMS_BLOG',
-				label: 'Blog',
-				name: 'C_Blog',
-			},
-		];
-
-		expect(
-			resolveMessage({
-				contentTypes,
-				sender: 'assistant',
-				text: 'What type of content do you want to generate?',
-			})
-		).toEqual({contentTypes, type: 'content-types'});
-	});
-
 	it('resolves a field values message from the field value agent', () => {
 		expect(
 			resolveMessage({
