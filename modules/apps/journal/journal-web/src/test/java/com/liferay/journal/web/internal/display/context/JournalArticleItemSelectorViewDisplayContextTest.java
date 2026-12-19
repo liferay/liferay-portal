@@ -25,9 +25,11 @@ import com.liferay.portal.kernel.portlet.SearchDisplayStyleUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.GroupServiceUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.servlet.taglib.ui.BreadcrumbEntry;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
@@ -104,6 +106,46 @@ public class JournalArticleItemSelectorViewDisplayContextTest {
 		_portletURLUtilMockedStatic.close();
 		_searchDisplayStyleUtilMockedStatic.close();
 		_searchOrderByUtilMockedStatic.close();
+	}
+
+	@Test
+	@TestInfo("LPD-119558")
+	public void testGetGroupLabel() throws Exception {
+		try (MockedStatic<GroupServiceUtil> groupServiceUtilMockedStatic =
+				Mockito.mockStatic(GroupServiceUtil.class)) {
+
+			Mockito.when(
+				GroupServiceUtil.getGroup(Mockito.anyLong())
+			).thenReturn(
+				_group
+			);
+
+			String name = RandomTestUtil.randomString();
+
+			Mockito.when(
+				_group.getDescriptiveName(LocaleUtil.US)
+			).thenReturn(
+				"<b>" + name + "</b>"
+			);
+
+			JournalArticleItemSelectorViewDisplayContext
+				journalArticleItemSelectorViewDisplayContext =
+					new JournalArticleItemSelectorViewDisplayContext(
+						_httpServletRequest,
+						Mockito.mock(InfoItemItemSelectorCriterion.class),
+						RandomTestUtil.randomString(),
+						Mockito.mock(JournalArticleItemSelectorView.class),
+						Mockito.mock(JournalWebConfiguration.class), _portal,
+						new MockLiferayPortletURL(),
+						Mockito.mock(ResourcePermissionLocalService.class),
+						Mockito.mock(RoleLocalService.class), false,
+						Mockito.mock(StagingGroupHelper.class));
+
+			Assert.assertEquals(
+				"&lt;b&gt;" + name + "&lt;/b&gt;",
+				journalArticleItemSelectorViewDisplayContext.getGroupLabel(
+					RandomTestUtil.randomLong(), LocaleUtil.US));
+		}
 	}
 
 	@Test
