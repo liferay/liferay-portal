@@ -52,6 +52,9 @@ public class DeleteKaleoDefinitionVersionsMVCActionCommandTest {
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 				new MockLiferayPortletActionRequest();
 
+			mockLiferayPortletActionRequest.addParameter(
+				"name", RandomTestUtil.randomString());
+
 			ThemeDisplay themeDisplay = new ThemeDisplay();
 
 			themeDisplay.setCompany(
@@ -60,9 +63,6 @@ public class DeleteKaleoDefinitionVersionsMVCActionCommandTest {
 
 			mockLiferayPortletActionRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
-
-			mockLiferayPortletActionRequest.addParameter(
-				"name", RandomTestUtil.randomString());
 
 			PortletException portletException = Assert.assertThrows(
 				PortletException.class,
