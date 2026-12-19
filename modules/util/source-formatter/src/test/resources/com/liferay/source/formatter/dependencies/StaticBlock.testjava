@@ -5,6 +5,9 @@
 
 package com.liferay.source.formatter.dependencies;
 
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -105,6 +108,18 @@ public class StaticBlock {
 
 	}
 
+	public static class CallMethodOnFieldPassedAsValue {
+
+		private static final List<String> _list = new ArrayList<>();
+
+		static {
+			Collections.addAll(_list, "a", "b");
+
+			_list.add("c");
+		}
+
+	}
+
 	public static class CallMethodOnFieldWithFieldReference {
 
 		private static final Map<String, String> _map = new HashMap<>();
@@ -112,6 +127,31 @@ public class StaticBlock {
 
 		static {
 			_map.put("a", _valuesMap.get("a"));
+		}
+
+	}
+
+	public static class CallMethodOnFieldWithLaterUsedVariable {
+
+		private static final Map<String, String> _map = new HashMap<>();
+
+		static {
+			String value = String.valueOf(System.currentTimeMillis());
+
+			_map.put("a", value);
+
+			System.setProperty("a", value);
+		}
+
+	}
+
+	public static class CallMethodOnLog {
+
+		private static final Log _log = LogFactoryUtil.getLog(
+			CallMethodOnLog.class);
+
+		static {
+			_log.error("message");
 		}
 
 	}
