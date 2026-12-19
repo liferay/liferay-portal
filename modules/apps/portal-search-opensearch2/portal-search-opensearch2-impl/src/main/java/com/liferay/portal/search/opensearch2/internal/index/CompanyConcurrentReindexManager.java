@@ -133,9 +133,9 @@ public class CompanyConcurrentReindexManager
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(
 			"yyyyMMddHHmmss");
 
-		String timeStampSuffix = simpleDateFormat.format(new Date());
+		String timestampSuffix = simpleDateFormat.format(new Date());
 
-		return baseIndexName + "-" + timeStampSuffix;
+		return baseIndexName + "-" + timestampSuffix;
 	}
 
 	private void _updateAliases(String baseIndexName, Company company)

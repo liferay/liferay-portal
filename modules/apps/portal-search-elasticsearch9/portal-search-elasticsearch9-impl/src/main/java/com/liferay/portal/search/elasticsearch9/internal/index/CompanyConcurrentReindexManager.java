@@ -63,9 +63,9 @@ public class CompanyConcurrentReindexManager
 
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
-		String timeStampSuffix = dateFormat.format(new Date());
+		String timestampSuffix = dateFormat.format(new Date());
 
-		String newIndexName = baseIndexName + "-" + timeStampSuffix;
+		String newIndexName = baseIndexName + "-" + timestampSuffix;
 
 		ElasticsearchClient elasticsearchClient =
 			_elasticsearchConnectionManager.getElasticsearchClient();

@@ -600,7 +600,7 @@ public class CloudBucketUtil {
 			_getFileTransferCommand(
 				JenkinsResultsParserUtil.combine(
 					"aws s3 cp --metadata timestamp=",
-					JenkinsResultsParserUtil.getDistinctTimeStamp(),
+					JenkinsResultsParserUtil.getDistinctTimestamp(),
 					" --no-progress"),
 				s3Path, s3Path));
 
@@ -802,7 +802,7 @@ public class CloudBucketUtil {
 
 						sb.append("/aws-");
 						sb.append(
-							JenkinsResultsParserUtil.getDistinctTimeStamp());
+							JenkinsResultsParserUtil.getDistinctTimestamp());
 						sb.append(".log");
 					}
 

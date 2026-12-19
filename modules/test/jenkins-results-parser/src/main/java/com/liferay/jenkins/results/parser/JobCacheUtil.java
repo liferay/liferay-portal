@@ -55,15 +55,15 @@ public class JobCacheUtil {
 		File jobGzFile = null;
 
 		try {
-			String timeStamp = JenkinsResultsParserUtil.getDistinctTimeStamp();
+			String timestamp = JenkinsResultsParserUtil.getDistinctTimestamp();
 
 			jobFile = new File(
 				System.getProperty("java.io.tmpdir"),
-				JenkinsResultsParserUtil.combine("job-", timeStamp, ".json"));
+				JenkinsResultsParserUtil.combine("job-", timestamp, ".json"));
 			jobGzFile = new File(
 				System.getProperty("java.io.tmpdir"),
 				JenkinsResultsParserUtil.combine(
-					"job-", timeStamp, ".json.gz"));
+					"job-", timestamp, ".json.gz"));
 
 			JenkinsResultsParserUtil.write(
 				jobFile, String.valueOf(job.getJSONObject()));
@@ -120,7 +120,7 @@ public class JobCacheUtil {
 
 			File file = new File(
 				System.getProperty("java.io.tmpdir"),
-				JenkinsResultsParserUtil.getDistinctTimeStamp() + ".json.gz");
+				JenkinsResultsParserUtil.getDistinctTimestamp() + ".json.gz");
 
 			try {
 				CloudBucketUtil.downloadS3File(file, cachedJobS3ObjectPath);

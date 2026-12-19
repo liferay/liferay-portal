@@ -1728,17 +1728,17 @@ public class JenkinsResultsParserUtil {
 		return directoriesContainingFiles;
 	}
 
-	public static String getDistinctTimeStamp() {
+	public static String getDistinctTimestamp() {
 		while (true) {
-			String timeStamp = String.valueOf(getCurrentTimeMillis());
+			String timestamp = String.valueOf(getCurrentTimeMillis());
 
-			synchronized (_timeStamps) {
-				if (!_timeStamps.add(timeStamp)) {
+			synchronized (_timestamps) {
+				if (!_timestamps.add(timestamp)) {
 					continue;
 				}
 			}
 
-			return timeStamp;
+			return timestamp;
 		}
 	}
 
@@ -4911,11 +4911,11 @@ public class JenkinsResultsParserUtil {
 			return new String(Files.readAllBytes(Paths.get(file.toURI())));
 		}
 
-		String timeStamp = getDistinctTimeStamp();
+		String timestamp = getDistinctTimestamp();
 
-		File tempFile = new File(Environment.get("WORKSPACE"), timeStamp);
+		File tempFile = new File(Environment.get("WORKSPACE"), timestamp);
 		File tempGzipFile = new File(
-			Environment.get("WORKSPACE"), timeStamp + ".gz");
+			Environment.get("WORKSPACE"), timestamp + ".gz");
 
 		try {
 			copy(file, tempGzipFile);
@@ -7427,7 +7427,7 @@ public class JenkinsResultsParserUtil {
 
 	private static final Pattern _test1MasterNamePattern = Pattern.compile(
 		"test-1-(\\d+)");
-	private static final Set<String> _timeStamps = new HashSet<>();
+	private static final Set<String> _timestamps = new HashSet<>();
 	private static Set<String> _topLevelJobNames;
 	private static final File _userHomeDir = new File(
 		System.getProperty("user.home"));

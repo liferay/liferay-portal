@@ -66,10 +66,10 @@ public abstract class BaseTestrayAttachment implements TestrayAttachment {
 		String urlString = String.valueOf(getURL());
 
 		if (urlString.contains(".gz")) {
-			String timeStamp = JenkinsResultsParserUtil.getDistinctTimeStamp();
+			String timestamp = JenkinsResultsParserUtil.getDistinctTimestamp();
 
-			File file = new File(timeStamp);
-			File gzipFile = new File(timeStamp + ".gz");
+			File file = new File(timestamp);
+			File gzipFile = new File(timestamp + ".gz");
 
 			try {
 				JenkinsResultsParserUtil.toFile(getURL(), gzipFile);

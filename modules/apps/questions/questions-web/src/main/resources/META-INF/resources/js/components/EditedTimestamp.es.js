@@ -23,7 +23,7 @@ const EditedTimestamp = ({
 	dateModified,
 	operationText,
 	showSignature = false,
-	styledTimeStamp = false,
+	styledTimestamp = false,
 }) => {
 	if (!dateCreated || !dateModified) {
 		return null;
@@ -38,7 +38,7 @@ const EditedTimestamp = ({
 
 	return (
 		<div className="mr-1 pl-2 row text-weight-bolder">
-			{styledTimeStamp && (
+			{styledTimestamp && (
 				<div className="d-flex flex-row mb-0 ml-1">
 					<span className="text-3 text-weight-bolder">{creator}</span>
 
@@ -48,7 +48,7 @@ const EditedTimestamp = ({
 				</div>
 			)}
 
-			{!styledTimeStamp && !showSignature && (
+			{!styledTimestamp && !showSignature && (
 				<div>
 					<ClayTooltipProvider>
 						<span className="c-ml-2 small">{selectedText}</span>

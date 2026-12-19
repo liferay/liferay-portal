@@ -179,7 +179,7 @@ public class PortalHotfixRelease {
 			}
 
 			File tempDir = new File(
-				JenkinsResultsParserUtil.getDistinctTimeStamp());
+				JenkinsResultsParserUtil.getDistinctTimestamp());
 
 			try {
 				tempDir.mkdirs();
@@ -221,7 +221,7 @@ public class PortalHotfixRelease {
 			}
 
 			File tempDir = new File(
-				JenkinsResultsParserUtil.getDistinctTimeStamp());
+				JenkinsResultsParserUtil.getDistinctTimestamp());
 
 			try {
 				tempDir.mkdirs();
@@ -303,7 +303,7 @@ public class PortalHotfixRelease {
 			}
 
 			File tempDir = new File(
-				JenkinsResultsParserUtil.getDistinctTimeStamp());
+				JenkinsResultsParserUtil.getDistinctTimestamp());
 
 			try {
 				tempDir.mkdirs();

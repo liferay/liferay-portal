@@ -104,7 +104,7 @@ public class CachedJobHistory extends BaseJobHistory {
 
 		File tempGzipFile = new File(
 			Environment.get("WORKSPACE"),
-			JenkinsResultsParserUtil.getDistinctTimeStamp() + ".gz");
+			JenkinsResultsParserUtil.getDistinctTimestamp() + ".gz");
 
 		try {
 			if (ciHistoryURL.startsWith(

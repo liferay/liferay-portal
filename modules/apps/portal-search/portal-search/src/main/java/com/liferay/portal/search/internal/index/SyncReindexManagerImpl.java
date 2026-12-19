@@ -59,7 +59,7 @@ public class SyncReindexManagerImpl implements SyncReindexManager {
 		}
 
 		booleanQuery.addFilterQueryClauses(
-			_getTimeStampFilterBooleanQuery(date));
+			_getTimestampFilterBooleanQuery(date));
 
 		DeleteByQueryDocumentRequest deleteByQueryDocumentRequest =
 			new DeleteByQueryDocumentRequest(booleanQuery, indexName);
@@ -79,7 +79,7 @@ public class SyncReindexManagerImpl implements SyncReindexManager {
 		return termsQuery;
 	}
 
-	private BooleanQuery _getTimeStampFilterBooleanQuery(Date date) {
+	private BooleanQuery _getTimestampFilterBooleanQuery(Date date) {
 		BooleanQuery booleanQuery = QueriesUtil.booleanQuery();
 
 		Format format = _fastDateFormatFactory.getSimpleDateFormat(

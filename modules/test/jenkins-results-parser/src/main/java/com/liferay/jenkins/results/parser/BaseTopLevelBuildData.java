@@ -136,7 +136,7 @@ public abstract class BaseTopLevelBuildData
 			return runId;
 		}
 
-		return "top_level_" + JenkinsResultsParserUtil.getDistinctTimeStamp();
+		return "top_level_" + JenkinsResultsParserUtil.getDistinctTimestamp();
 	}
 
 	private String _getDistNodes() {

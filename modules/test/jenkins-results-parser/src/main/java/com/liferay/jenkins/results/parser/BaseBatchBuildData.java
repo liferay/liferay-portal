@@ -105,7 +105,7 @@ public abstract class BaseBatchBuildData
 			return runId;
 		}
 
-		return "batch_" + JenkinsResultsParserUtil.getDistinctTimeStamp();
+		return "batch_" + JenkinsResultsParserUtil.getDistinctTimestamp();
 	}
 
 	private void _setTopLevelRunId() {

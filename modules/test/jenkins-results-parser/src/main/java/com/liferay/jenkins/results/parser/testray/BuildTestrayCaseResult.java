@@ -73,7 +73,7 @@ public abstract class BuildTestrayCaseResult extends TestrayCaseResult {
 
 		_testrayUploadBaseDir = new File(
 			workspace,
-			"testray/" + JenkinsResultsParserUtil.getDistinctTimeStamp());
+			"testray/" + JenkinsResultsParserUtil.getDistinctTimestamp());
 	}
 
 	protected BuildReport getBuildReport() {

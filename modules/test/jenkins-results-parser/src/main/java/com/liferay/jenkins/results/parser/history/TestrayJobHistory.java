@@ -275,7 +275,7 @@ public class TestrayJobHistory extends BaseJobHistory {
 
 		File tempFile = new File(
 			file.getParentFile(),
-			JenkinsResultsParserUtil.getDistinctTimeStamp());
+			JenkinsResultsParserUtil.getDistinctTimestamp());
 
 		try {
 			JenkinsResultsParserUtil.write(

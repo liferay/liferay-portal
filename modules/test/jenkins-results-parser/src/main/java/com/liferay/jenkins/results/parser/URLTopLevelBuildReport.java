@@ -92,7 +92,7 @@ public class URLTopLevelBuildReport extends BaseTopLevelBuildReport {
 
 		File file = new File(
 			Environment.get("WORKSPACE"),
-			JenkinsResultsParserUtil.getDistinctTimeStamp() + ".gz");
+			JenkinsResultsParserUtil.getDistinctTimestamp() + ".gz");
 
 		try {
 			JenkinsResultsParserUtil.toFile(url, file);

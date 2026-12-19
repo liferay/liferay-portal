@@ -143,7 +143,7 @@ export default withRouter(
 										operationText={Liferay.Language.get(
 											'answered'
 										)}
-										styledTimeStamp={styledItems}
+										styledTimestamp={styledItems}
 									/>
 								</span>
 

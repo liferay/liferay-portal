@@ -87,7 +87,7 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 			ecbExchangeRateProviderConfiguration.
 				europeanCentralBankURLCacheExpirationTime());
 
-		_timeStamp = 0;
+		_timestamp = 0;
 	}
 
 	private Map<String, BigDecimal> _getCurrencyRates() throws Exception {
@@ -95,12 +95,12 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 
 		long timestamp = currentTime - _expirationTime;
 
-		if (timestamp < _timeStamp) {
+		if (timestamp < _timestamp) {
 			return _currencyRates;
 		}
 
 		synchronized (this) {
-			if (timestamp < _timeStamp) {
+			if (timestamp < _timestamp) {
 				return _currencyRates;
 			}
 
@@ -145,7 +145,7 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 
 			_currencyRates = currencyRates;
 
-			_timeStamp = currentTime;
+			_timestamp = currentTime;
 
 			return _currencyRates;
 		}
@@ -184,7 +184,7 @@ public class ECBExchangeRateProvider implements ExchangeRateProvider {
 	@Reference
 	private SAXReader _saxReader;
 
-	private volatile long _timeStamp;
+	private volatile long _timestamp;
 	private volatile String _url;
 
 }
