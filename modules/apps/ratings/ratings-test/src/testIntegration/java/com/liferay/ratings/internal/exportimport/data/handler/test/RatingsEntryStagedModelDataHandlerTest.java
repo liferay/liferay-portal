@@ -30,12 +30,16 @@ import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.kernel.zip.ZipReader;
 import com.liferay.portal.kernel.zip.ZipWriter;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.ratings.kernel.model.RatingsEntry;
 import com.liferay.ratings.kernel.service.RatingsEntryLocalService;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.Assert;
@@ -80,7 +84,18 @@ public class RatingsEntryStagedModelDataHandlerTest {
 			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
 	}
 
-	private void _importRatingsEntry(
+	private void _assertOutsideImportScope(List<LogEntry> logEntries) {
+		LogEntry logEntry = logEntries.get(0);
+
+		String message = logEntry.getMessage();
+
+		Assert.assertTrue(
+			message, message.endsWith(" is outside the import scope"));
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+	}
+
+	private List<LogEntry> _importRatingsEntry(
 			String className, long classPK, long scopeGroupId)
 		throws Exception {
 
@@ -115,7 +130,12 @@ public class RatingsEntryStagedModelDataHandlerTest {
 
 		zipWriter.addEntry("/manifest.xml", document.asXML());
 
-		try (ZipReader zipReader = new ZipReader(zipWriter.getFile())) {
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.ratings.internal.exportimport.data.handler." +
+					"RatingsEntryStagedModelDataHandler",
+				LoggerTestUtil.WARN);
+			ZipReader zipReader = new ZipReader(zipWriter.getFile())) {
+
 			PortletDataContext importPortletDataContext =
 				PortletDataContextFactoryUtil.createImportPortletDataContext(
 					_group.getCompanyId(), _group.getGroupId(), parameterMap,
@@ -126,6 +146,8 @@ public class RatingsEntryStagedModelDataHandlerTest {
 
 			StagedModelDataHandlerUtil.importStagedModel(
 				importPortletDataContext, ratingsEntry);
+
+			return logCapture.getLogEntries();
 		}
 	}
 
@@ -184,9 +206,10 @@ public class RatingsEntryStagedModelDataHandlerTest {
 			_otherGroup.getGroupId(),
 			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
 
-		_importRatingsEntry(
-			JournalArticle.class.getName(), journalArticle.getResourcePrimKey(),
-			_group.getGroupId());
+		_assertOutsideImportScope(
+			_importRatingsEntry(
+				JournalArticle.class.getName(),
+				journalArticle.getResourcePrimKey(), _group.getGroupId()));
 
 		Assert.assertNull(
 			_ratingsEntryLocalService.fetchEntry(
@@ -214,9 +237,10 @@ public class RatingsEntryStagedModelDataHandlerTest {
 	private void _testImportStagedModelWithOtherGroup() throws Exception {
 		BlogsEntry blogsEntry = _addBlogsEntry(_otherGroup);
 
-		_importRatingsEntry(
-			BlogsEntry.class.getName(), blogsEntry.getEntryId(),
-			_group.getGroupId());
+		_assertOutsideImportScope(
+			_importRatingsEntry(
+				BlogsEntry.class.getName(), blogsEntry.getEntryId(),
+				_group.getGroupId()));
 
 		Assert.assertNull(
 			_ratingsEntryLocalService.fetchEntry(
