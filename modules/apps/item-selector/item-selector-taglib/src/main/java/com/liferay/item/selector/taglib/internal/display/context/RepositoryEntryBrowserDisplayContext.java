@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -54,7 +55,7 @@ public class RepositoryEntryBrowserDisplayContext {
 
 		Group group = _getGroup(groupId);
 
-		return group.getDescriptiveName(locale);
+		return HtmlUtil.escape(group.getDescriptiveName(locale));
 	}
 
 	public String getType(FileVersion fileVersion) {

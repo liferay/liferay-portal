@@ -63,6 +63,7 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.servlet.taglib.ui.BreadcrumbEntry;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -150,7 +151,7 @@ public class JournalArticleItemSelectorViewDisplayContext {
 
 		Group group = GroupServiceUtil.getGroup(groupId);
 
-		return group.getDescriptiveName(locale);
+		return HtmlUtil.escape(group.getDescriptiveName(locale));
 	}
 
 	public String getItemSelectedEventName() {
