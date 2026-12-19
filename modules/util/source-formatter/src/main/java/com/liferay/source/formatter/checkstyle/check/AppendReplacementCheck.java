@@ -44,19 +44,19 @@ public class AppendReplacementCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST builderIdentDetailAST = _getIdentDetailAST(
+		DetailAST identDetailAST = _getIdentDetailAST(
 			getFirstParameterExprDetailAST(appendReplacementDetailAST));
 
-		if (builderIdentDetailAST == null) {
+		if (identDetailAST == null) {
 			return;
 		}
 
 		DetailAST appendTailIdentDetailAST = _getAppendTailIdentDetailAST(
-			detailAST, builderIdentDetailAST.getText(), matcherName);
+			detailAST, identDetailAST.getText(), matcherName);
 
 		if ((appendTailIdentDetailAST == null) ||
 			!_isBuilderUsedOnlyByLoop(
-				appendTailIdentDetailAST, builderIdentDetailAST, detailAST) ||
+				appendTailIdentDetailAST, identDetailAST, detailAST) ||
 			_hasThrows(detailAST) || !_isFreshMatcher(detailAST, matcherName) ||
 			_isBelowJava9()) {
 
@@ -69,12 +69,12 @@ public class AppendReplacementCheck extends BaseCheck {
 	private DetailAST _getAppendReplacementDetailAST(
 		DetailAST slistDetailAST, String matcherName) {
 
-		List<DetailAST> loopControlDetailASTs = getAllChildTokens(
+		List<DetailAST> childDetailASTs = getAllChildTokens(
 			slistDetailAST, true, TokenTypes.LITERAL_BREAK,
 			TokenTypes.LITERAL_CONTINUE, TokenTypes.LITERAL_RETURN,
 			TokenTypes.LITERAL_THROW);
 
-		if (!loopControlDetailASTs.isEmpty()) {
+		if (!childDetailASTs.isEmpty()) {
 			return null;
 		}
 
@@ -109,20 +109,24 @@ public class AppendReplacementCheck extends BaseCheck {
 			return null;
 		}
 
-		DetailAST rcurlyDetailAST = slistDetailAST.getLastChild();
+		DetailAST lastChildDetailAST = slistDetailAST.getLastChild();
 
-		DetailAST semiDetailAST = rcurlyDetailAST.getPreviousSibling();
+		DetailAST previousSiblingDetailAST =
+			lastChildDetailAST.getPreviousSibling();
 
-		if ((semiDetailAST == null) ||
-			(semiDetailAST.getType() != TokenTypes.SEMI)) {
+		if ((previousSiblingDetailAST == null) ||
+			(previousSiblingDetailAST.getType() != TokenTypes.SEMI)) {
 
 			return null;
 		}
 
-		DetailAST exprDetailAST = semiDetailAST.getPreviousSibling();
+		previousSiblingDetailAST =
+			previousSiblingDetailAST.getPreviousSibling();
 
-		if ((exprDetailAST.getType() != TokenTypes.EXPR) ||
-			!equals(exprDetailAST.getFirstChild(), methodCallDetailAST)) {
+		if ((previousSiblingDetailAST.getType() != TokenTypes.EXPR) ||
+			!equals(
+				previousSiblingDetailAST.getFirstChild(),
+				methodCallDetailAST)) {
 
 			return null;
 		}
@@ -141,18 +145,18 @@ public class AppendReplacementCheck extends BaseCheck {
 			return null;
 		}
 
-		DetailAST methodCallDetailAST = nextSiblingDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = nextSiblingDetailAST.getFirstChild();
 
-		if ((methodCallDetailAST.getType() != TokenTypes.METHOD_CALL) ||
-			!Objects.equals(getMethodName(methodCallDetailAST), "appendTail") ||
+		if ((firstChildDetailAST.getType() != TokenTypes.METHOD_CALL) ||
+			!Objects.equals(getMethodName(firstChildDetailAST), "appendTail") ||
 			!Objects.equals(
-				getVariableName(methodCallDetailAST), matcherName)) {
+				getVariableName(firstChildDetailAST), matcherName)) {
 
 			return null;
 		}
 
 		DetailAST identDetailAST = _getIdentDetailAST(
-			getFirstParameterExprDetailAST(methodCallDetailAST));
+			getFirstParameterExprDetailAST(firstChildDetailAST));
 
 		if ((identDetailAST == null) ||
 			!builderName.equals(identDetailAST.getText())) {
@@ -166,29 +170,29 @@ public class AppendReplacementCheck extends BaseCheck {
 	private String _getFindMatcherName(DetailAST detailAST) {
 		DetailAST exprDetailAST = detailAST.findFirstToken(TokenTypes.EXPR);
 
-		DetailAST methodCallDetailAST = exprDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = exprDetailAST.getFirstChild();
 
-		if ((methodCallDetailAST.getType() != TokenTypes.METHOD_CALL) ||
-			!Objects.equals(getMethodName(methodCallDetailAST), "find")) {
+		if ((firstChildDetailAST.getType() != TokenTypes.METHOD_CALL) ||
+			!Objects.equals(getMethodName(firstChildDetailAST), "find")) {
 
 			return null;
 		}
 
 		List<DetailAST> parameterExprDetailASTs = getParameterExprDetailASTs(
-			methodCallDetailAST);
+			firstChildDetailAST);
 
 		if (!parameterExprDetailASTs.isEmpty()) {
 			return null;
 		}
 
-		DetailAST dotDetailAST = methodCallDetailAST.findFirstToken(
+		DetailAST dotDetailAST = firstChildDetailAST.findFirstToken(
 			TokenTypes.DOT);
 
 		if (dotDetailAST == null) {
 			return null;
 		}
 
-		DetailAST firstChildDetailAST = dotDetailAST.getFirstChild();
+		firstChildDetailAST = dotDetailAST.getFirstChild();
 
 		if (firstChildDetailAST.getType() != TokenTypes.IDENT) {
 			return null;
@@ -260,22 +264,22 @@ public class AppendReplacementCheck extends BaseCheck {
 
 		DetailAST slistDetailAST = detailAST.findFirstToken(TokenTypes.SLIST);
 
-		DetailAST rcurlyDetailAST = slistDetailAST.getLastChild();
+		DetailAST lastChildDetailAST = slistDetailAST.getLastChild();
 
-		int endLineNumber = rcurlyDetailAST.getLineNo();
+		int endLineNumber = lastChildDetailAST.getLineNo();
 
-		for (DetailAST identDetailAST :
+		for (DetailAST variableCallerDetailAST :
 				getVariableCallerDetailASTs(
 					variableDefinitionDetailAST, builderName)) {
 
-			if (equals(identDetailAST, appendTailIdentDetailAST) ||
-				equals(identDetailAST, builderIdentDetailAST)) {
+			if (equals(variableCallerDetailAST, appendTailIdentDetailAST) ||
+				equals(variableCallerDetailAST, builderIdentDetailAST)) {
 
 				continue;
 			}
 
-			if ((identDetailAST.getLineNo() <= endLineNumber) ||
-				!_isToStringCall(identDetailAST)) {
+			if ((variableCallerDetailAST.getLineNo() <= endLineNumber) ||
+				!_isToStringCall(variableCallerDetailAST)) {
 
 				return false;
 			}
@@ -301,11 +305,11 @@ public class AppendReplacementCheck extends BaseCheck {
 			return false;
 		}
 
-		for (DetailAST identDetailAST :
+		for (DetailAST variableCallerDetailAST :
 				getVariableCallerDetailASTs(
 					variableDefinitionDetailAST, matcherName)) {
 
-			if (identDetailAST.getLineNo() < detailAST.getLineNo()) {
+			if (variableCallerDetailAST.getLineNo() < detailAST.getLineNo()) {
 				return false;
 			}
 		}
@@ -321,27 +325,27 @@ public class AppendReplacementCheck extends BaseCheck {
 			return false;
 		}
 
-		DetailAST exprDetailAST = assignDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = assignDetailAST.getFirstChild();
 
-		DetailAST literalNewDetailAST = exprDetailAST.getFirstChild();
+		firstChildDetailAST = firstChildDetailAST.getFirstChild();
 
-		if ((literalNewDetailAST == null) ||
-			(literalNewDetailAST.getType() != TokenTypes.LITERAL_NEW)) {
+		if ((firstChildDetailAST == null) ||
+			(firstChildDetailAST.getType() != TokenTypes.LITERAL_NEW)) {
 
 			return false;
 		}
 
-		String typeName = getName(literalNewDetailAST);
+		String typeName = getName(firstChildDetailAST);
 
 		if ((!Objects.equals(typeName, "StringBuffer") &&
 			 !Objects.equals(typeName, "StringBuilder")) ||
-			(literalNewDetailAST.findFirstToken(TokenTypes.ELIST) == null)) {
+			(firstChildDetailAST.findFirstToken(TokenTypes.ELIST) == null)) {
 
 			return false;
 		}
 
 		List<DetailAST> parameterExprDetailASTs = getParameterExprDetailASTs(
-			literalNewDetailAST);
+			firstChildDetailAST);
 
 		if (parameterExprDetailASTs.isEmpty()) {
 			return true;
@@ -353,7 +357,7 @@ public class AppendReplacementCheck extends BaseCheck {
 
 		DetailAST parameterExprDetailAST = parameterExprDetailASTs.get(0);
 
-		DetailAST firstChildDetailAST = parameterExprDetailAST.getFirstChild();
+		firstChildDetailAST = parameterExprDetailAST.getFirstChild();
 
 		if ((firstChildDetailAST.getType() == TokenTypes.NUM_INT) ||
 			((firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) &&
