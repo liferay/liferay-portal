@@ -470,6 +470,7 @@ public class JournalFolderServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120075")
 	public void testMoveArticleFromTrashToFolder() throws Exception {
 		JournalFolder folder1 = _journalFolderFixture.addFolder(
 			_group.getGroupId(),
@@ -542,6 +543,8 @@ public class JournalFolderServiceTest {
 				_log.debug(restoreEntryException);
 			}
 		}
+
+		_testMoveArticleFromTrashWithAnotherGroupId();
 	}
 
 	@Test
@@ -1299,6 +1302,45 @@ public class JournalFolderServiceTest {
 		}
 	}
 
+	private void _testMoveArticleFromTrashWithAnotherGroupId()
+		throws Exception {
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_otherGroup = GroupTestUtil.addGroup();
+
+		JournalArticle otherJournalArticle = JournalTestUtil.addArticle(
+			_otherGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			journalArticle.getArticleId(), false);
+
+		journalArticle = _journalArticleLocalService.moveArticleToTrash(
+			TestPropsValues.getUserId(), journalArticle);
+
+		JournalFolder journalFolder = _journalFolderFixture.addFolder(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString());
+
+		journalArticle = _journalArticleService.moveArticleFromTrash(
+			_otherGroup.getGroupId(), journalArticle.getResourcePrimKey(),
+			journalFolder.getFolderId(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		Assert.assertEquals(
+			journalFolder.getFolderId(), journalArticle.getFolderId());
+		Assert.assertEquals(_group.getGroupId(), journalArticle.getGroupId());
+
+		otherJournalArticle = _journalArticleLocalService.getArticle(
+			otherJournalArticle.getId());
+
+		Assert.assertEquals(
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			otherJournalArticle.getFolderId());
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		JournalFolderServiceTest.class);
 
@@ -1318,6 +1360,9 @@ public class JournalFolderServiceTest {
 
 	@Inject
 	private JournalFolderService _journalFolderService;
+
+	@DeleteAfterTestRun
+	private Group _otherGroup;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
