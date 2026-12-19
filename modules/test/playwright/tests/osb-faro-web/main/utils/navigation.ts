@@ -110,6 +110,22 @@ export async function navigateToACIndividualProfileViaURL({
 	);
 }
 
+export async function navigateToACSegmentViaURL({
+	channelID,
+	page,
+	projectID,
+	segmentId,
+}: {
+	channelID: string;
+	page: Page;
+	projectID: string;
+	segmentId: string;
+}) {
+	await page.goto(
+		`${faroConfig.environment.baseUrl}/workspace/${projectID}/${channelID}/${ACPage.segmentPage}/${segmentId}`
+	);
+}
+
 export async function openIndividualProfileViaURL({
 	channelID,
 	individualId,

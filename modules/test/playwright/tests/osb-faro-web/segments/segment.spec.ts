@@ -15,6 +15,7 @@ import {liferayConfig} from '../../../liferay.config';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {getRandomInt} from '../../../utils/getRandomInt';
 import getRandomString from '../../../utils/getRandomString';
+import {hoverAndExpectToBeVisible} from '../../../utils/hoverAndExpectToBeVisible';
 import performLogin, {
 	performLogout,
 	userData,
@@ -33,15 +34,20 @@ import {
 	ACPage,
 	navigateTo,
 	navigateToACPageViaURL,
+	navigateToACSegmentViaURL,
 } from '../main/utils/navigation';
 import {
 	addNestedSegmentField,
 	addSegmentField,
 	createBatchSegment,
+	createSegment,
+	dragAndDropCriteriaItem,
 	editCriteriaAttributeValue,
 	editCriteriaConjunction,
 	editSegment,
 	includeAnonymousToggle,
+	openSegmentHeaderMenuItem,
+	openSegmentRowMenuItem,
 	saveSegment,
 	selectAsset,
 	selectBehaviorAsset,
@@ -2098,5 +2104,603 @@ test(
 			itemNames: individualNames.map((name) => `${name} Smith`),
 			page,
 		});
+	}
+);
+
+test(
+	'Create a real-time segment and see it in the segments list',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const pageTitle = getRandomString();
+		const pageURL = `https://www.liferay.com/${pageTitle}`;
+		const segmentName = 'Real Time ' + getRandomString();
+
+		const individual = generateIndividual({name: 'ac' + getRandomString()});
+
+		await Promise.all([
+			createIndividuals({
+				apiHelpers,
+				channelId: channel.id,
+				individuals: [individual],
+			}),
+			apiHelpers.jsonWebServicesOSBAsah.createEvents([
+				{
+					applicationId: 'Page',
+					assetId: pageURL,
+					assetTitle: pageTitle,
+					canonicalUrl: pageURL,
+					channelId: channel.id,
+					dataSourceId: 0,
+					eventDate: new Date().toISOString(),
+					eventId: 'pageViewed',
+					title: pageTitle,
+					userId: individual.id,
+				},
+			]),
+		]);
+
+		await navigateToACPageViaURL({
+			acPage: ACPage.segmentPage,
+			channelID: channel.id,
+			page,
+			projectID: project.groupId,
+		});
+
+		await createSegment({page, type: 'real-time'});
+
+		await expect(page.getByText('Real-Time', {exact: true})).toBeVisible();
+
+		await expect(
+			page.getByRole('combobox', {name: 'Condition Type'})
+		).toBeHidden();
+
+		await setSegmentName({page, segmentName});
+
+		await dragAndDropCriteriaItem({page, segmentField: 'View'});
+
+		await selectBehaviorPage({page, pageName: pageTitle});
+
+		await saveSegment(page);
+
+		await expect(
+			page.getByText('Individual Real Time Segment')
+		).toBeVisible();
+
+		await navigateToACPageViaURL({
+			acPage: ACPage.segmentPage,
+			channelID: channel.id,
+			page,
+			projectID: project.groupId,
+		});
+
+		await expect(
+			page
+				.getByRole('row', {name: segmentName})
+				.getByRole('cell', {exact: true, name: 'Real-Time'})
+		).toBeVisible();
+	}
+);
+
+test(
+	'Create an account batch segment with an account property criterion',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, page, project}) => {
+		const segmentName = 'Account Batch ' + getRandomString();
+
+		await navigateToACPageViaURL({
+			acPage: ACPage.segmentPage,
+			channelID: channel.id,
+			page,
+			projectID: project.groupId,
+		});
+
+		await createSegment({page, type: 'account-batch'});
+
+		await expect(page.getByText('Total Accounts: 0')).toBeVisible();
+
+		await setSegmentName({page, segmentName});
+
+		await addSegmentField({
+			criterionName: 'Number of Employees',
+			criterionType: 'Account',
+			page,
+		});
+
+		const criterion = page.getByRole('group', {
+			name: 'Account Number of Employees',
+		});
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: page.getByRole('option', {
+				exact: true,
+				name: 'greater than',
+			}),
+			timeout: 2000,
+			trigger: criterion.getByRole('combobox'),
+		});
+
+		await criterion.getByRole('spinbutton').fill('100');
+
+		await saveSegment(page);
+
+		await expect(
+			page.getByRole('heading', {level: 1, name: segmentName})
+		).toBeVisible();
+
+		await expect(page.getByText('Number of Employees')).toBeVisible();
+
+		await navigateToACPageViaURL({
+			acPage: ACPage.segmentPage,
+			channelID: channel.id,
+			page,
+			projectID: project.groupId,
+		});
+
+		const row = page.getByRole('row', {name: segmentName});
+
+		await expect(
+			row.getByRole('cell', {exact: true, name: 'Account'})
+		).toBeVisible();
+
+		await expect(
+			row.getByRole('cell', {exact: true, name: 'Batch'})
+		).toBeVisible();
+	}
+);
+
+test(
+	'Delete several segments in bulk from the segments list',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const segmentNames = [1, 2, 3].map(
+			(index) => `Bulk Delete ${index} ${getRandomString()}`
+		);
+		const selectedNames = segmentNames.slice(0, 2);
+		const remainingName = segmentNames[2];
+
+		const segments = await Promise.all(
+			segmentNames.map((name) =>
+				apiHelpers.jsonWebServicesOSBFaro.createIndividualSegment({
+					channelId: channel.id,
+					groupId: project.groupId,
+					name,
+				})
+			)
+		);
+
+		try {
+			await navigateToACPageViaURL({
+				acPage: ACPage.segmentPage,
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+			});
+
+			await viewNameOnTableList({itemNames: segmentNames, page});
+
+			for (const name of selectedNames) {
+				await page
+					.getByRole('row', {name})
+					.getByRole('checkbox')
+					.check();
+			}
+
+			const dialog = page.getByRole('dialog');
+
+			await clickAndExpectToBeVisible({
+				target: dialog,
+				trigger: page
+					.getByRole('navigation')
+					.getByRole('button', {exact: true, name: 'Delete'}),
+			});
+
+			await expect(dialog.getByText('Delete Segments?')).toBeVisible();
+
+			await expect(
+				dialog.getByText(
+					'Are you sure you want to delete the selected segments?'
+				)
+			).toBeVisible();
+
+			await dialog.getByRole('button', {name: 'Delete'}).click();
+
+			await waitForAlert(page, 'Success:The segment has been deleted.');
+
+			await viewNameNotPresentOnTableList({
+				itemNames: selectedNames,
+				page,
+			});
+
+			await viewNameOnTableList({itemNames: remainingName, page});
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteIndividualSegments(
+				`[${segments.map(({id}) => id).join(',')}]`,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Delete a segment from the segment overview header',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const segmentName = 'Header Delete ' + getRandomString();
+
+		const segment =
+			await apiHelpers.jsonWebServicesOSBFaro.createIndividualSegment({
+				channelId: channel.id,
+				groupId: project.groupId,
+				name: segmentName,
+			});
+
+		try {
+			await navigateToACSegmentViaURL({
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+				segmentId: segment.id,
+			});
+
+			await expect(
+				page.getByRole('heading', {level: 1, name: segmentName})
+			).toBeVisible();
+
+			await openSegmentHeaderMenuItem({name: 'Delete', page});
+
+			const dialog = page.getByRole('dialog');
+
+			await expect(
+				dialog.getByText(`Deleting ${segmentName}?`)
+			).toBeVisible();
+
+			await dialog.getByRole('button', {name: 'Delete'}).click();
+
+			await waitForAlert(page, 'Success:The segment has been deleted.');
+
+			await expect(
+				page.getByRole('heading', {level: 1, name: 'Segments'})
+			).toBeVisible();
+
+			await viewNameNotPresentOnTableList({
+				itemNames: segmentName,
+				page,
+			});
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteIndividualSegments(
+				`[${segment.id}]`,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Turn segment notifications on and off from the list and the overview',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const segmentName = 'Notifications ' + getRandomString();
+
+		const segment =
+			await apiHelpers.jsonWebServicesOSBFaro.createIndividualSegment({
+				channelId: channel.id,
+				groupId: project.groupId,
+				name: segmentName,
+			});
+
+		const dialog = page.getByRole('dialog');
+		const newMemberCheckbox = dialog.getByLabel(
+			'New Member Added to the Segment'
+		);
+		const emailFrequency = dialog.getByLabel('Email Frequency');
+
+		try {
+			await navigateToACPageViaURL({
+				acPage: ACPage.segmentPage,
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+			});
+
+			await openSegmentRowMenuItem({
+				name: 'Manage Notifications',
+				page,
+				segmentName,
+			});
+
+			await expect(
+				dialog.getByText('Manage Segment Notifications')
+			).toBeVisible();
+
+			await expect(newMemberCheckbox).not.toBeChecked();
+			await expect(emailFrequency).toBeDisabled();
+
+			await newMemberCheckbox.check();
+
+			await emailFrequency.selectOption('Weekly');
+
+			await dialog.getByRole('button', {name: 'Save'}).click();
+
+			await waitForAlert(
+				page,
+				'Success:Notification settings were saved.'
+			);
+
+			await navigateToACSegmentViaURL({
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+				segmentId: segment.id,
+			});
+
+			await openSegmentHeaderMenuItem({
+				name: 'Manage Notifications',
+				page,
+			});
+
+			await expect(newMemberCheckbox).toBeChecked();
+			await expect(emailFrequency).toHaveValue(/weekly/i);
+
+			await newMemberCheckbox.uncheck();
+
+			await dialog.getByRole('button', {name: 'Save'}).click();
+
+			await waitForAlert(
+				page,
+				'Success:Notification settings were saved.'
+			);
+
+			await navigateToACPageViaURL({
+				acPage: ACPage.segmentPage,
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+			});
+
+			await openSegmentRowMenuItem({
+				name: 'Manage Notifications',
+				page,
+				segmentName,
+			});
+
+			await expect(newMemberCheckbox).not.toBeChecked();
+			await expect(emailFrequency).toBeDisabled();
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteIndividualSegments(
+				`[${segment.id}]`,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Configure a segment activation and see the saved configuration',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const segment =
+			await apiHelpers.jsonWebServicesOSBFaro.createIndividualSegment({
+				channelId: channel.id,
+				groupId: project.groupId,
+				name: 'Activation ' + getRandomString(),
+			});
+
+		const activationModal = page.getByTestId('segment-activation-modal');
+		const dateRangeButton = activationModal.getByLabel('Choose Date Range');
+		const frequencySelect = activationModal.getByRole('combobox', {
+			name: 'Frequency',
+		});
+
+		const openActivationModal = async () => {
+			await hoverAndExpectToBeVisible({
+				autoClick: true,
+				target: page.getByTestId('edit-activation-button'),
+				trigger: page.getByText('Liferay DXP', {exact: true}),
+			});
+
+			await expect(activationModal).toBeVisible();
+		};
+
+		try {
+			await navigateToACSegmentViaURL({
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+				segmentId: segment.id,
+			});
+
+			await expect(
+				page.getByText('Batch Sync Will Run Indefinitely')
+			).toBeVisible();
+
+			await openActivationModal();
+
+			await expect(frequencySelect).toHaveText('indefinitely');
+
+			await clickAndExpectToBeVisible({
+				autoClick: true,
+				target: page.getByRole('option', {name: 'between'}),
+				timeout: 2000,
+				trigger: frequencySelect,
+			});
+
+			const saveButton = activationModal.getByRole('button', {
+				name: 'Save Configuration',
+			});
+
+			await expect(saveButton).toBeDisabled();
+
+			await dateRangeButton.click();
+
+			await activationModal.getByTestId('next-month').click();
+
+			for (const day of ['10', '20']) {
+				await activationModal
+					.locator('.day-root:not(.outside-month)')
+					.getByText(day, {exact: true})
+					.click();
+			}
+
+			await expect(
+				activationModal.getByTestId('date-range-input')
+			).toHaveValue(/^\w+ 10, \d{4} to \w+ 20, \d{4}$/);
+
+			await dateRangeButton.click();
+
+			await expect(
+				activationModal.getByTestId('next-month')
+			).toBeHidden();
+
+			await saveButton.click();
+
+			await waitForAlert(page, 'Success:Changes to segment saved.');
+
+			const scheduledLabel = page.getByText(
+				/^Batch Sync Will Run from .+ to .+$/
+			);
+
+			await expect(scheduledLabel).toBeVisible();
+
+			await page.reload();
+
+			await expect(scheduledLabel).toBeVisible();
+
+			await openActivationModal();
+
+			await expect(frequencySelect).toHaveText('between');
+
+			await clickAndExpectToBeVisible({
+				autoClick: true,
+				target: page.getByRole('option', {name: 'indefinitely'}),
+				timeout: 2000,
+				trigger: frequencySelect,
+			});
+
+			await saveButton.click();
+
+			await waitForAlert(page, 'Success:Changes to segment saved.');
+
+			await page.reload();
+
+			await expect(
+				page.getByText('Batch Sync Will Run Indefinitely')
+			).toBeVisible();
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteIndividualSegments(
+				`[${segment.id}]`,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Add and remove breakdown tabs in the Distribution card and see them persist after a reload',
+	{
+		tag: '@LPD-123047',
+	},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const segment =
+			await apiHelpers.jsonWebServicesOSBFaro.createIndividualSegment({
+				channelId: channel.id,
+				groupId: project.groupId,
+				name: 'Distribution ' + getRandomString(),
+			});
+
+		const distributionCard = page.locator('.distribution-card-root');
+
+		const activeTab = (name: string) =>
+			distributionCard.locator('.tab-title.active', {hasText: name});
+
+		const addBreakdown = async ({
+			attribute,
+			name,
+		}: {
+			attribute: string;
+			name: string;
+		}) => {
+			await clickAndExpectToBeVisible({
+				autoClick: true,
+				target: page.getByRole('menuitem', {name: attribute}),
+				trigger: distributionCard.getByRole('textbox', {
+					name: 'Attribute',
+				}),
+			});
+
+			await distributionCard
+				.getByRole('textbox', {name: 'Breakdown Name'})
+				.fill(name);
+
+			await distributionCard
+				.getByRole('button', {exact: true, name: 'Save'})
+				.click();
+
+			await expect(activeTab(name)).toBeVisible();
+		};
+
+		const tab = (name: string) =>
+			distributionCard.locator('.tab-item', {hasText: name});
+
+		try {
+			await navigateToACSegmentViaURL({
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+				segmentId: segment.id,
+			});
+
+			await expect(
+				distributionCard.getByText(
+					'Add a Breakdown by Individual Attribute'
+				)
+			).toBeVisible();
+
+			await addBreakdown({attribute: 'jobTitle', name: 'Job Title'});
+
+			await distributionCard.getByRole('button', {name: 'Add'}).click();
+
+			await addBreakdown({attribute: 'givenName', name: 'Given Name'});
+
+			await page.reload();
+
+			await expect(tab('Job Title')).toBeVisible();
+			await expect(tab('Given Name')).toBeVisible();
+
+			await tab('Given Name').click();
+
+			await activeTab('Given Name')
+				.getByRole('button', {name: 'Close'})
+				.click();
+
+			await expect(tab('Given Name')).toBeHidden();
+
+			await page.reload();
+
+			await expect(tab('Job Title')).toBeVisible();
+			await expect(tab('Given Name')).toBeHidden();
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteIndividualSegments(
+				`[${segment.id}]`,
+				project.groupId
+			);
+		}
 	}
 );

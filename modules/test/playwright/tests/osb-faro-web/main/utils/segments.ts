@@ -62,9 +62,20 @@ export async function addSegmentField({
 }
 
 export async function createBatchSegment(page: Page) {
+	await createSegment({page, type: 'batch'});
+}
+
+export async function createSegment({
+	page,
+	type,
+}: {
+	page: Page;
+	type: 'account-batch' | 'batch' | 'real-time';
+}) {
 	await clickAndExpectToBeVisible({
 		autoClick: true,
-		target: page.getByTestId('batch-segment-dropdown-item'),
+		target: page.getByTestId(`${type}-segment-dropdown-item`),
+		timeout: 2000,
 		trigger: page.getByRole('button', {name: 'New Segment'}),
 	});
 }
@@ -148,13 +159,7 @@ export async function editCriteriaConjunction({
 }
 
 export async function editSegment(page: Page) {
-	await clickAndExpectToBeVisible({
-		autoClick: true,
-		target: page.getByRole('menuitem', {name: 'Edit Segment'}),
-		trigger: page
-			.locator('.page-actions-toolbar')
-			.getByRole('button', {name: 'Menu'}),
-	});
+	await openSegmentHeaderMenuItem({name: 'Edit Segment', page});
 
 	await expect(
 		page.getByRole('heading', {level: 1, name: 'Edit Segment'})
@@ -176,6 +181,42 @@ export async function includeAnonymousToggle({
 	else {
 		await toggle.uncheck();
 	}
+}
+
+export async function openSegmentHeaderMenuItem({
+	name,
+	page,
+}: {
+	name: string;
+	page: Page;
+}) {
+	await clickAndExpectToBeVisible({
+		autoClick: true,
+		target: page.getByRole('menuitem', {name}),
+		timeout: 2000,
+		trigger: page
+			.locator('.page-actions-toolbar')
+			.getByRole('button', {name: 'Menu'}),
+	});
+}
+
+export async function openSegmentRowMenuItem({
+	name,
+	page,
+	segmentName,
+}: {
+	name: string;
+	page: Page;
+	segmentName: string;
+}) {
+	await clickAndExpectToBeVisible({
+		autoClick: true,
+		target: page.getByRole('menuitem', {name}),
+		timeout: 2000,
+		trigger: page
+			.getByRole('row', {name: segmentName})
+			.getByRole('button', {name: 'Menu'}),
+	});
 }
 
 export async function saveSegment(page: Page) {
