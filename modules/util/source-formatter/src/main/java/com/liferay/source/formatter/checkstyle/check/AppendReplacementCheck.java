@@ -322,9 +322,8 @@ public class AppendReplacementCheck extends BaseCheck {
 		return equals(variableCallerDetailASTs.get(0), matcherIdentDetailAST);
 	}
 
-	private boolean _isNewEmptyBuilder(DetailAST variableDefinitionDetailAST) {
-		DetailAST assignDetailAST = variableDefinitionDetailAST.findFirstToken(
-			TokenTypes.ASSIGN);
+	private boolean _isNewEmptyBuilder(DetailAST detailAST) {
+		DetailAST assignDetailAST = detailAST.findFirstToken(TokenTypes.ASSIGN);
 
 		if (assignDetailAST == null) {
 			return false;
@@ -374,14 +373,14 @@ public class AppendReplacementCheck extends BaseCheck {
 		return false;
 	}
 
-	private boolean _isToStringCall(DetailAST identDetailAST) {
-		DetailAST parentDetailAST = identDetailAST.getParent();
+	private boolean _isToStringCall(DetailAST detailAST) {
+		DetailAST parentDetailAST = detailAST.getParent();
 
 		if (parentDetailAST.getType() != TokenTypes.DOT) {
 			return false;
 		}
 
-		DetailAST nextSiblingDetailAST = identDetailAST.getNextSibling();
+		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
 
 		if (!Objects.equals(nextSiblingDetailAST.getText(), "toString")) {
 			return false;
