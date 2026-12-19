@@ -281,16 +281,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro setServiceRankingValue(orderValue = null) {
-		Type(
-			key_fieldName = "serviceRanking",
-			locator1 = "MultiFactorAuthentication#EMAIL_OTP_CONFIG_FIELD",
-			value1 = ${orderValue});
-
-		MultiFactorAuthentication.saveConfiguration();
-	}
-
-	@summary = "Default summary"
 	macro tryWrongTOTP(wrongValue = null) {
 		Type(
 			locator1 = "MultiFactorAuthentication#TOTP_VERIFY_FIELD",
@@ -393,20 +383,10 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro viewEmailOTPVerifyField() {
-		AssertElementPresent(locator1 = "MultiFactorAuthentication#EMAIL_OTP_VERIFY_FIELD");
-	}
-
-	@summary = "Default summary"
 	macro viewMFAOrderValue(orderValue = null) {
 		AssertTextEquals(
 			locator1 = "MultiFactorAuthentication#ORDER_FIELD",
 			value1 = ${orderValue});
-	}
-
-	@summary = "Default summary"
-	macro viewNoTOTPField() {
-		AssertElementNotPresent(locator1 = "MultiFactorAuthentication#TOTP_FIELD");
 	}
 
 	@summary = "Default summary"
