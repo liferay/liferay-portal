@@ -1,0 +1,55 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.portal.builderchaining;
+
+/**
+ * @author Alan Huang
+ */
+public class Config {
+
+	public String getName() {
+		return _name;
+	}
+
+	public static class Builder {
+
+		public Config build() {
+			return new Config(_name, _readOnly, _timeout);
+		}
+
+		public Builder setName(String name) {
+			_name = name;
+
+			return this;
+		}
+
+		public Builder setReadOnly(boolean readOnly) {
+			_readOnly = readOnly;
+
+			return this;
+		}
+
+		public void setTimeout(int timeout) {
+			_timeout = timeout;
+		}
+
+		private String _name;
+		private boolean _readOnly;
+		private int _timeout;
+
+	}
+
+	private Config(String name, boolean readOnly, int timeout) {
+		_name = name;
+		_readOnly = readOnly;
+		_timeout = timeout;
+	}
+
+	private final String _name;
+	private final boolean _readOnly;
+	private final int _timeout;
+
+}

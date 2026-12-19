@@ -1,0 +1,136 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.builderchaining;
+
+import com.liferay.portal.builderchaining.Config;
+
+import java.util.Locale;
+import java.util.function.Supplier;
+
+/**
+ * @author Alan Huang
+ */
+public class BuilderChaining {
+
+	public Config chainMethodCalls() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setName("name");
+		builder.setReadOnly(true);
+
+		return builder.build();
+	}
+
+	public Config chainMethodCallsOnChainedBuilder() {
+		Config.Builder builder = new Config.Builder(
+		).setName(
+			"name"
+		);
+
+		builder.setReadOnly(true);
+
+		return builder.build();
+	}
+
+	public Supplier<String> doNotChainBuildInLambda() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(true);
+
+		return () -> String.valueOf(builder.build());
+	}
+
+	public Config doNotChainBuildTwice() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(true);
+
+		Config config = builder.build();
+
+		builder.setName(config.getName());
+
+		return builder.build();
+	}
+
+	public Config doNotChainMethodCallInIfStatement(boolean readOnly) {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setName("name");
+
+		if (readOnly) {
+			builder.setReadOnly(true);
+		}
+
+		return builder.build();
+	}
+
+	public Config doNotChainMethodCallWithoutBuilderReturnType() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(true);
+		builder.setTimeout(100);
+
+		return builder.build();
+	}
+
+	public Locale doNotChainUnknownBuilder() {
+		Locale.Builder builder = new Locale.Builder();
+
+		builder.setLanguage("en");
+		builder.setRegion("US");
+
+		return builder.build();
+	}
+
+	public Config doNotChainWithBuilderParameter() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(true);
+
+		_setName(builder);
+
+		return builder.build();
+	}
+
+	public Config doNotChainWithoutMethodCalls() {
+		Config.Builder builder = new Config.Builder(
+		).setReadOnly(
+			true
+		);
+
+		return builder.build();
+	}
+
+	public Config doNotChainWithStatementInBetween() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(true);
+
+		_count++;
+
+		builder.setName(String.valueOf(_count));
+
+		return builder.build();
+	}
+
+	private void _setName(Config.Builder builder) {
+		builder.setName("name");
+	}
+
+	private static final Config _config;
+
+	static {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setName("name");
+		builder.setReadOnly(true);
+
+		_config = builder.build();
+	}
+
+	private int _count;
+
+}

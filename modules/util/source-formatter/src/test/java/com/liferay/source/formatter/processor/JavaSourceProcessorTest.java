@@ -157,6 +157,27 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testBuilderChaining() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"builderchaining/BuilderChaining.testjava"
+			).addDependentFileName(
+				"builderchaining/portal-impl/src/com/liferay/portal" +
+					"/builderchaining/Config.testjava"
+			).addExpectedMessage(
+				"Chain the method calls on \"builder\" and inline it (19, 24)",
+				19
+			).addExpectedMessage(
+				"Chain the method calls on \"builder\" and inline it (28, 35)",
+				28
+			).addExpectedMessage(
+				"Chain the method calls on \"builder\" and inline it (126, " +
+					"131)",
+				126
+			));
+	}
+
+	@Test
 	public void testChainPutForOrgJSONObject() throws Exception {
 		test(
 			"ChainPutForOrgJSONObject.testjava",

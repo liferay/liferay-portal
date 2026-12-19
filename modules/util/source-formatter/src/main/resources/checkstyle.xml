@@ -277,6 +277,11 @@
 			<property name="enabled" value="false" />
 			<message key="rename" value="Rename {0} &quot;{1}&quot; to &quot;{2}&quot;" />
 		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.BuilderChainingCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Checks that method calls on a local `*.Builder` variable are chained when possible." />
+			<message key="method.calls.chain" value="Chain the method calls on &quot;{0}&quot; and inline it ({1}, {2})" />
+		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CamelCaseNameCheck">
 			<property name="category" value="Naming Conventions" />
 			<property name="description" value="Checks variable names for correct use of `CamelCase`." />
