@@ -5216,8 +5216,8 @@ public class PortalImpl implements Portal {
 	}
 
 	@Override
-	public Date getUptime() {
-		return _upTime;
+	public Date getUptimeDate() {
+		return _uptimeDate;
 	}
 
 	@Override
@@ -8809,7 +8809,7 @@ public class PortalImpl implements Portal {
 	private static final MethodHandler _resetCDNHostsMethodHandler =
 		new MethodHandler(new MethodKey(PortalUtil.class, "resetCDNHosts"));
 	private static final AtomicLong _uniqueElementIdCounter = new AtomicLong();
-	private static final Date _upTime = new Date();
+	private static final Date _uptimeDate = new Date();
 	private static final Log _webServerServletLog = LogFactoryUtil.getLog(
 		WebServerServlet.class);
 

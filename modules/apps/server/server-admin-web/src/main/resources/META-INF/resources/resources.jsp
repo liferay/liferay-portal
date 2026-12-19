@@ -84,9 +84,9 @@
 <%
 String[] installedPatches = PatcherValues.INSTALLED_PATCH_NAMES;
 
-Date modifiedDate = PortalUtil.getUptime();
+Date uptimeDate = PortalUtil.getUptimeDate();
 
-long uptimeDiff = System.currentTimeMillis() - modifiedDate.getTime();
+long uptimeDiff = System.currentTimeMillis() - uptimeDate.getTime();
 
 long days = uptimeDiff / Time.DAY;
 long hours = (uptimeDiff / Time.HOUR) % 24;

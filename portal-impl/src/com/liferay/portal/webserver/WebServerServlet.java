@@ -790,7 +790,7 @@ public class WebServerServlet extends HttpServlet {
 			}
 
 			if (modifiedDate == null) {
-				modifiedDate = PortalUtil.getUptime();
+				modifiedDate = PortalUtil.getUptimeDate();
 			}
 
 			// Round down and remove milliseconds

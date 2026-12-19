@@ -1542,8 +1542,8 @@ public class PortalUtil {
 			httpServletRequest, fileSizeThreshold, location);
 	}
 
-	public static Date getUptime() {
-		return _portal.getUptime();
+	public static Date getUptimeDate() {
+		return _portal.getUptimeDate();
 	}
 
 	public static User getUser(HttpServletRequest httpServletRequest)

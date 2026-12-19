@@ -969,7 +969,7 @@ public interface Portal {
 		HttpServletRequest httpServletRequest, int fileSizeThreshold,
 		String location);
 
-	public Date getUptime();
+	public Date getUptimeDate();
 
 	public User getUser(HttpServletRequest httpServletRequest)
 		throws PortalException;
