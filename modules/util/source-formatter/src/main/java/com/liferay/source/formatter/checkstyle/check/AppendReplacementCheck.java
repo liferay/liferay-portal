@@ -265,25 +265,19 @@ public class AppendReplacementCheck extends BaseCheck {
 			return false;
 		}
 
-		DetailAST slistDetailAST = detailAST.findFirstToken(TokenTypes.SLIST);
+		List<DetailAST> variableCallerDetailASTs = getVariableCallerDetailASTs(
+			variableDefinitionDetailAST, builderName);
 
-		DetailAST lastChildDetailAST = slistDetailAST.getLastChild();
+		if ((variableCallerDetailASTs.size() < 2) ||
+			!equals(variableCallerDetailASTs.get(0), builderIdentDetailAST) ||
+			!equals(
+				variableCallerDetailASTs.get(1), appendTailIdentDetailAST)) {
 
-		int endLineNumber = lastChildDetailAST.getLineNo();
+			return false;
+		}
 
-		for (DetailAST variableCallerDetailAST :
-				getVariableCallerDetailASTs(
-					variableDefinitionDetailAST, builderName)) {
-
-			if (equals(variableCallerDetailAST, appendTailIdentDetailAST) ||
-				equals(variableCallerDetailAST, builderIdentDetailAST)) {
-
-				continue;
-			}
-
-			if ((variableCallerDetailAST.getLineNo() <= endLineNumber) ||
-				!_isToStringCall(variableCallerDetailAST)) {
-
+		for (int i = 2; i < variableCallerDetailASTs.size(); i++) {
+			if (!_isToStringCall(variableCallerDetailASTs.get(i))) {
 				return false;
 			}
 		}
