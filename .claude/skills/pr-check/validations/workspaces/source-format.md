@@ -18,12 +18,13 @@ cd "${BUILD_ROOT}"
 	formatSource
 ```
 
-Then check the frontend files the branch changed in the workspace with Prettier, as CI's `ci:test:sf` does on `master-private`. Skip it when no such file changed or the workspace has no `package.json`:
+Then check the frontend files the branch changed in the workspace with Prettier, as CI's `ci:test:sf` does on `master-private`. Skip the check when no such file changed or the workspace has no `package.json`:
 
 ```bash
 FRONTEND_FILES=$(git diff --diff-filter=AMR --name-only --relative "${MERGE_BASE}...HEAD" | command grep --extended-regexp "\.(css|js|jsx|scss|ts|tsx)$")
 
-if [[ ! -z ${FRONTEND_FILES} ]] && [ -f package.json ]
+if [[ ! -z ${FRONTEND_FILES} ]] &&
+   [[ -f package.json ]]
 then
 	./gradlew yarnInstall
 
@@ -39,7 +40,7 @@ Pass `source.base.dir` as an absolute path. From a relative one, the formatter m
 
 Current branch mode also reads every file the branch changed across the whole repository and strips from each path as many leading directories as the workspace is deep, without checking that the path belongs to the workspace. A changed file outside the workspace that sits two or more directories deep, such as `.claude/skills/pr-check/SKILL.md`, becomes a path inside the workspace. That path usually does not exist, and the formatter fails with a `NullPointerException` in `BaseSourceProcessor.hasGeneratedTag`. When the branch changes such a file, report **NOT VERIFIED** and name the file, since the formatter checked nothing.
 
-An exit of 0 is a **PASS**, also when the formatter or Prettier repaired files. A nonzero exit is a finding. Read the violations from the middle of the log, because the terminal Gradle error names the failing task and not the reason for it.
+An exit of 0 is a **PASS**, even when the formatter or Prettier repaired files. A nonzero exit is a finding. Read the violations from the middle of the log, because the terminal Gradle error names the failing task and not the reason for it.
 
 ## Autocommit
 

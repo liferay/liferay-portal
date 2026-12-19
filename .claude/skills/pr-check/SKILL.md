@@ -43,7 +43,7 @@ Pick the column from the remotes of this checkout (check `git remote --verbose`)
 | **Skipped Validations** | Workspace Source Format | Workspace Source Format | Source Format |
 | **Rules Commit** | `HEAD` | `HEAD` | `master` |
 
-On `master`, Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does, so Workspace Source Format is skipped. `master-private` has no `portal-impl`, and CI's `ci:test:sf` formats each changed workspace there with its own formatter and Prettier, so it runs Workspace Source Format instead of Source Format.
+On `master`, Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does, so Workspace Source Format is skipped. `master-private` has no `portal-impl`, and CI's `ci:test:sf` formats each changed workspace there with its own formatter and Prettier, so the skill runs Workspace Source Format instead of Source Format.
 
 On `master-private`, this skill and its validations are copied from local `master`, so local `master` is the rules commit there.
 
