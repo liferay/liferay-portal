@@ -992,7 +992,8 @@
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Performs several checks on static blocks." />
 			<property name="immutableFieldTypes" value="boolean,byte,char,double,float,int,long,short,Boolean,Byte,Character,Class,Double,Float,Int,Long,Number,Short,String" />
-			<message key="static.block.unneeded" value="No need to use static block for method call &quot;{0}&quot;" />
+			<message key="static.block.unneeded.assignment" value="No need to use static block for assigning &quot;{0}&quot;" />
+			<message key="static.block.unneeded.method.call" value="No need to use static block for method call &quot;{0}&quot;" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.StringBundlerNamingCheck">
 			<property name="category" value="Naming Conventions" />

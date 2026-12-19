@@ -1720,6 +1720,22 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testStaticBlock() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"StaticBlock.testjava"
+			).addExpectedMessage(
+				"No need to use static block for assigning \"_list\"", 25
+			).addExpectedMessage(
+				"No need to use static block for assigning \"_list1\"", 78
+			).addExpectedMessage(
+				"No need to use static block for assigning \"_list2\"", 79
+			).addExpectedMessage(
+				"No need to use static block for method call \"_map.put\"", 103
+			));
+	}
+
+	@Test
 	public void testStaticFinalLog() throws Exception {
 		test("StaticFinalLog.testjava");
 	}

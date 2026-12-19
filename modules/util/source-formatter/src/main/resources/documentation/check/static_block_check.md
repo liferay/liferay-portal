@@ -88,3 +88,26 @@ static {
     }
 }
 ```
+
+---
+
+```java
+private static final TransactionConfig _transactionConfig =
+    new TransactionConfig.Builder(
+    ).setPropagation(
+        Propagation.SUPPORTS
+    ).build();
+```
+
+Instead of
+
+```java
+private static final TransactionConfig _transactionConfig;
+
+static {
+    _transactionConfig = new TransactionConfig.Builder(
+    ).setPropagation(
+        Propagation.SUPPORTS
+    ).build();
+}
+```

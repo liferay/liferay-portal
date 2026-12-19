@@ -1,0 +1,119 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author Alan Huang
+ */
+public class StaticBlock {
+
+	public static class AssignField {
+
+		private static final List<String> _list;
+
+		static {
+			_list = Arrays.asList("a", "b");
+		}
+
+	}
+
+	public static class AssignFieldWithForwardReference {
+
+		private static final List<String> _list1;
+		private static final List<String> _list2 = Arrays.asList("a", "b");
+
+		static {
+			_list1 = new ArrayList<>(_list2);
+		}
+
+	}
+
+	public static class AssignFieldWithMethodCall {
+
+		private static List<String> _createList() {
+			return new ArrayList<>(_values);
+		}
+
+		private static final List<String> _list;
+		private static final List<String> _values = Arrays.asList("a", "b");
+
+		static {
+			_list = _createList();
+		}
+
+	}
+
+	public static class AssignFieldWithOtherStatement {
+
+		private static final String _VALUE;
+
+		private static final List<String> _list;
+
+		static {
+			_list = Arrays.asList("a", "b");
+
+			System.setProperty("a", "b");
+
+			_VALUE = System.getProperty("a");
+		}
+
+	}
+
+	public static class AssignFields {
+
+		private static final List<String> _list1;
+		private static final List<String> _list2;
+
+		static {
+			_list1 = Arrays.asList("a", "b");
+			_list2 = Arrays.asList("c", "d");
+		}
+
+	}
+
+	public static class AssignNonfinalField {
+
+		public static void clear() {
+			_list = null;
+		}
+
+		private static List<String> _list;
+
+		static {
+			_list = Arrays.asList("a", "b");
+		}
+
+	}
+
+	public static class CallMethodOnField {
+
+		private static final Map<String, String> _map = new HashMap<>();
+
+		static {
+			_map.put("a", "b");
+		}
+
+	}
+
+	public static class CallMethodOnFieldWithFieldReference {
+
+		private static final Map<String, String> _map = new HashMap<>();
+		private static final Map<String, String> _valuesMap = new HashMap<>();
+
+		static {
+			_map.put("a", _valuesMap.get("a"));
+		}
+
+	}
+
+}
