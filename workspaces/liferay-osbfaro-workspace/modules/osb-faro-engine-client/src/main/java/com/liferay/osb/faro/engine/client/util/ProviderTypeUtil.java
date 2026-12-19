@@ -22,4 +22,12 @@ public class ProviderTypeUtil {
 		return providerType;
 	}
 
+	public static String toFaroProviderType(String providerType) {
+		if (Objects.equals(providerType, StarredAccountsProvider.TYPE_ENGINE)) {
+			return StarredAccountsProvider.TYPE;
+		}
+
+		return providerType;
+	}
+
 }

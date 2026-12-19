@@ -349,6 +349,18 @@ public class ContactsEngineClientImplTest {
 	}
 
 	@Test
+	public void testGetProviderTypes() {
+		String providerType = RandomTestUtil.randomString();
+
+		_providerTypes = Arrays.asList(
+			StarredAccountsProvider.TYPE_ENGINE, providerType);
+
+		Assert.assertEquals(
+			Arrays.asList(StarredAccountsProvider.TYPE, providerType),
+			_contactsEngineClientImpl.getProviderTypes(_faroProject));
+	}
+
+	@Test
 	public void testPatchAccountLifecycle() {
 		List<AccountLifecycleMetricDefinition>
 			accountLifecycleMetricDefinitions = Collections.singletonList(
@@ -447,6 +459,10 @@ public class ContactsEngineClientImplTest {
 
 				_uriVariables = uriVariables;
 
+				if (type.equals(Rels.DATA_SOURCES_PROVIDER_TYPES)) {
+					return (T)_providerTypes;
+				}
+
 				Type responseType = parameterizedTypeReference.getType();
 
 				String typeName = responseType.getTypeName();
@@ -522,6 +538,7 @@ public class ContactsEngineClientImplTest {
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private List<List<String>> _fieldNamesList;
 	private Object _object;
+	private List<String> _providerTypes;
 	private Object _response;
 	private String _type;
 	private Map<String, Object> _uriVariables;

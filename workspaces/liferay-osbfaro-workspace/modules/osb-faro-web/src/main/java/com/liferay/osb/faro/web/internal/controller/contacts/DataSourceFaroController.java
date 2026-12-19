@@ -1133,6 +1133,16 @@ public class DataSourceFaroController extends BaseFaroController {
 	}
 
 	@GET
+	@Path("/provider_types")
+	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	public List<String> getProviderTypes(@PathParam("groupId") long groupId)
+		throws Exception {
+
+		return contactsEngineClient.getProviderTypes(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId));
+	}
+
+	@GET
 	@Path("/token")
 	@Produces(MediaType.TEXT_PLAIN)
 	@RolesAllowed(RoleConstants.SITE_ADMINISTRATOR)

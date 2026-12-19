@@ -673,6 +673,8 @@ public interface ContactsEngineClient {
 	public Results<ProjectUsageMetric> getProjectUsageMetrics(
 		FaroProject faroProject, Date sinceDate);
 
+	public List<String> getProviderTypes(FaroProject faroProject);
+
 	public long getReportsExportCSVCount(
 			FaroProject faroProject, String path,
 			Map<String, List<String>> queryParameters)

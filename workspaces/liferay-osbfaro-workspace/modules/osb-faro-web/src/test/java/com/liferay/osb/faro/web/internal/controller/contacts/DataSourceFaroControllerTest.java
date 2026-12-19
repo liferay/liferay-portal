@@ -871,6 +871,29 @@ public class DataSourceFaroControllerTest {
 	}
 
 	@Test
+	public void testGetProviderTypes() throws Exception {
+		List<String> providerTypes = Collections.singletonList(
+			RandomTestUtil.randomString());
+
+		Mockito.when(
+			_contactsEngineClient.getProviderTypes(_faroProject)
+		).thenReturn(
+			providerTypes
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			providerTypes, _dataSourceFaroController.getProviderTypes(groupId));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testPatchDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
 		DataSource dataSource = Mockito.mock(DataSource.class);

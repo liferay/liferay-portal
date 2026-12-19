@@ -188,6 +188,9 @@ public interface Rels {
 
 	public static final String DATA_SOURCES_FIELDS = "data-sources-fields";
 
+	public static final String DATA_SOURCES_PROVIDER_TYPES =
+		"data-sources-provider-types";
+
 	public static final String DEFINITIONS_INDIVIDUAL_ATTRIBUTES =
 		"definitions-individual-attributes";
 
