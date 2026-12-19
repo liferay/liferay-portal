@@ -5,11 +5,9 @@
 
 import generateContentWithAIAction from '../../../../../src/main/resources/META-INF/resources/js/main_view/props_transformer/actions/generateContentWithAIAction';
 
-const contentTypes = [{externalReferenceCode: 'a', label: 'A', name: 'a'}];
-
 const data = {
 	action: 'generateContentWithAI' as const,
-	contentTypes: JSON.stringify(contentTypes),
+	message: 'Generate Content',
 };
 
 describe('generateContentWithAIAction', () => {
@@ -24,12 +22,12 @@ describe('generateContentWithAIAction', () => {
 		jest.restoreAllMocks();
 	});
 
-	it('opens the chat with the parsed content types', () => {
+	it('opens the chat with the message', () => {
 		generateContentWithAIAction(data);
 
 		expect(fireSpy).toHaveBeenCalledTimes(1);
 		expect(fireSpy).toHaveBeenCalledWith('openAIAssistantChat', {
-			contentTypes,
+			message: 'Generate Content',
 		});
 	});
 });
