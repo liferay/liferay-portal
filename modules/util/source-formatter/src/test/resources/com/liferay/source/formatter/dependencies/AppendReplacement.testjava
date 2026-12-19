@@ -161,6 +161,20 @@ public class AppendReplacement {
 		return sb.toString();
 	}
 
+	public String method10(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuilder sb = new StringBuilder(content);
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
 	private String _read(String name) throws IOException {
 		if (name.isEmpty()) {
 			throw new IOException();
