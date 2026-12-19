@@ -196,7 +196,7 @@ public abstract class BaseLicenseTestCase implements Serializable {
 
 	public static boolean isReleaseBundle() {
 		try {
-			if (ReflectionsHolder._licenseManagerHelperClass != null) {
+			if (ReflectionsHolder._portalEntitlementConnectorClass != null) {
 				return true;
 			}
 		}
@@ -840,8 +840,8 @@ public abstract class BaseLicenseTestCase implements Serializable {
 	private static class ReflectionsHolder {
 
 		private static Instrumentation _instrumentation;
-		private static Class<?> _licenseManagerHelperClass;
 		private static Method _nameMethod;
+		private static Class<?> _portalEntitlementConnectorClass;
 		private static Class<?> _validateClass;
 		private static Method _validateMethod;
 		private static Method _versionMethod;
@@ -850,8 +850,9 @@ public abstract class BaseLicenseTestCase implements Serializable {
 			ClassLoader classLoader = PortalClassLoaderUtil.getClassLoader();
 
 			try {
-				_licenseManagerHelperClass = classLoader.loadClass(
-					"com.liferay.portal.ee.license.util.LicenseManagerHelper");
+				_portalEntitlementConnectorClass = classLoader.loadClass(
+					"com.liferay.portal.ee.license.util." +
+						"PortalEntitlementConnector");
 			}
 			catch (ClassNotFoundException classNotFoundException) {
 				if (_log.isDebugEnabled()) {
@@ -859,7 +860,7 @@ public abstract class BaseLicenseTestCase implements Serializable {
 				}
 			}
 
-			if (_licenseManagerHelperClass != null) {
+			if (_portalEntitlementConnectorClass != null) {
 				_licenseTestProperties = PropsUtil.getProperties(
 					_PROPERTY_PREFIX, true);
 

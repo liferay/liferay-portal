@@ -106,7 +106,8 @@ public class BaseEnterpriseDSModulePortalProfile implements PortalProfile {
 
 		try {
 			classLoader.loadClass(
-				"com.liferay.portal.ee.license.util.LicenseManagerHelper");
+				"com.liferay.portal.ee.license.util." +
+					"PortalEntitlementConnector");
 
 			dxp = true;
 		}
