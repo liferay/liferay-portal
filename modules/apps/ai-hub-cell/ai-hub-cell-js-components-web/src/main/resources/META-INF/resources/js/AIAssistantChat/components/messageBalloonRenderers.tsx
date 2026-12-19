@@ -9,18 +9,15 @@ import {APPLY_OBJECT_FIELD_VALUES_EVENT} from '../events';
 import {ObjectField} from '../services/getObjectFields';
 import {Message} from '../types';
 import {AIChat} from '../useAIChat';
-import buildContentTypeMessage from '../utils/buildContentTypeMessage';
 import {ResolvedMessage} from '../utils/resolveMessage';
 import AIAssistantMessageBalloon from './AIAssistantMessageBalloon';
 import CategorizationMessageBalloon from './CategorizationMessageBalloon';
-import ContentTypeSelectorMessageBalloon from './ContentTypeSelectorMessageBalloon';
 import ContentsMessageBalloon from './ContentsMessageBalloon';
 import FieldValueMessageBalloon from './FieldValueMessageBalloon';
 import ImageMessageBalloon from './ImageMessageBalloon';
 import MultiselectComponentMessageBalloon from './MultiselectComponentMessageBalloon';
 import QuickRepliesMessageBalloon from './QuickRepliesMessageBalloon';
 import SelectComponentMessageBalloon from './SelectComponentMessageBalloon';
-import SpaceSelectorMessageBalloon from './SpaceSelectorMessageBalloon';
 import UserMessageBalloon from './UserMessageBalloon';
 
 export interface MessageBalloonRenderContext {
@@ -95,15 +92,6 @@ const MESSAGE_BALLOON_RENDERERS: MessageBalloonRenderers = {
 			{...getFeedbackProps(context)}
 		/>
 	),
-	'content-types': ({chat, item}, {contentTypes}) => (
-		<ContentTypeSelectorMessageBalloon
-			contentTypes={contentTypes}
-			contextRef={chat.runtimeContextRef}
-			message={item.text}
-			sendMessage={chat.sendMessage}
-			setIsGenerating={chat.setIsGenerating}
-		/>
-	),
 	'field-values': (context, {fieldValues}) => {
 		const {chat, index} = context;
 
@@ -175,20 +163,6 @@ const MESSAGE_BALLOON_RENDERERS: MessageBalloonRenderers = {
 			component={component}
 			onAction={chat.onAction}
 			setIsGenerating={chat.setIsGenerating}
-		/>
-	),
-	'space-selector': ({chat, item}, {contentTypes, spaces}) => (
-		<SpaceSelectorMessageBalloon
-			contextRef={chat.runtimeContextRef}
-			message={item.text}
-			onSelectSpace={(space) =>
-				chat.setMessages((previousMessages) => [
-					...previousMessages,
-					{sender: 'user', text: space.name},
-					buildContentTypeMessage(contentTypes),
-				])
-			}
-			spaces={spaces}
 		/>
 	),
 	'user': ({item}) => <UserMessageBalloon message={item.text} />,

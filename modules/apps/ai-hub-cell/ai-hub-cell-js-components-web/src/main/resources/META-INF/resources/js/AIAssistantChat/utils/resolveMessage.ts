@@ -4,13 +4,11 @@
  */
 
 import {CategorizeEventPayload} from '../../Categorization/events';
-import {ContentType} from '../components/ContentTypeSelectorMessageBalloon';
 import {
 	ApplyFragmentCodePayload,
 	EDIT_FRAGMENT_AGENT_EXTERNAL_REFERENCE_CODE,
 	GENERATE_FIELD_VALUE_AGENT_EXTERNAL_REFERENCE_CODE,
 } from '../events';
-import {Space} from '../services/getSpaces';
 import {AgentComponent, Message} from '../types';
 import getGeneratedFieldValues from './getGeneratedFieldValues';
 import parseContentDraftsMessage from './parseContentDraftsMessage';
@@ -20,8 +18,6 @@ export type ResolvedMessage =
 	| {component: AgentComponent; type: 'quick-replies'}
 	| {component: AgentComponent; type: 'select-component'}
 	| {component: AgentComponent; type: 'multiselect-component'}
-	| {contentTypes: ContentType[]; type: 'content-types'}
-	| {contentTypes: ContentType[]; spaces: Space[]; type: 'space-selector'}
 	| {fieldValues: Record<string, string>; type: 'field-values'}
 	| {fragmentCode: ApplyFragmentCodePayload; type: 'fragment-code'}
 	| {images: string[]; type: 'images'}
@@ -100,18 +96,6 @@ export default function resolveMessage(item: Message): ResolvedMessage {
 
 	if (item.images?.length) {
 		return {images: item.images, type: 'images'};
-	}
-
-	if (item.spaces?.length && item.contentTypes?.length) {
-		return {
-			contentTypes: item.contentTypes,
-			spaces: item.spaces,
-			type: 'space-selector',
-		};
-	}
-
-	if (item.contentTypes) {
-		return {contentTypes: item.contentTypes, type: 'content-types'};
 	}
 
 	if (parseContentDraftsMessage(item.text).drafts.length) {
