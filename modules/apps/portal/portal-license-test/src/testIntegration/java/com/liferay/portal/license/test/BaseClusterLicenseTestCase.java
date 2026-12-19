@@ -183,9 +183,9 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 	}
 
 	protected long getTimeStamp() {
-		Date uptime = PortalUtil.getUptime();
+		Date uptimeDate = PortalUtil.getUptime();
 
-		return uptime.getTime();
+		return uptimeDate.getTime();
 	}
 
 	protected void testClusterLicense(
