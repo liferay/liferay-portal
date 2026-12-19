@@ -85,8 +85,7 @@ public class SaveStepMVCActionCommand extends BaseMVCActionCommand {
 				_portal.getHttpServletResponse(actionResponse))) {
 
 			throw new PrincipalException(
-				"Commerce checkout step " + checkoutStepName +
-					" is inactive");
+				"Commerce checkout step " + checkoutStepName + " is inactive");
 		}
 
 		commerceCheckoutStep.processAction(actionRequest, actionResponse);
