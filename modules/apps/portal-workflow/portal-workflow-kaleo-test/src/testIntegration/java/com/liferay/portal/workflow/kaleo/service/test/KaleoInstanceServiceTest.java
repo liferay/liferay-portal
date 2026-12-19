@@ -476,8 +476,8 @@ public class KaleoInstanceServiceTest {
 					WorkflowConstants.CONTEXT_SERVICE_CONTEXT, serviceContext
 				).build()));
 
-		// Group ID as account entry group ID and definition in the L_AI_HUB
-		// account entry group
+		// Workflow definition in the L_AI_HUB account entry group and group ID
+		// as account entry group ID
 
 		AccountEntry aiHubAccountEntry =
 			_accountEntryLocalService.fetchAccountEntryByExternalReferenceCode(
