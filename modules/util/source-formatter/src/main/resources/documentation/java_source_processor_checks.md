@@ -20,6 +20,7 @@ AssignAsUsedCheck | [Performance](performance_checks.md#performance-checks) | Fi
 [BlankPropertyToStringCheck](check/blank_property_to_string_check.md#blankpropertytostringcheck) | [Styling](styling_checks.md#styling-checks) | Finds cases where `StringUtil.merge` should be used (instead of `ArrayUtil.toString` or `ListUtil.toString` with a blank or null property name). |
 BouncyCastleFIPSCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Finds non-FIPS BouncyCastle artifacts in `build.gradle` files. |
 BrandNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks the correct brand name. |
+[BuilderChainingCheck](check/builder_chaining_check.md#builderchainingcheck) | [Styling](styling_checks.md#styling-checks) | Checks that method calls on a local `*.Builder` variable are chained when possible. |
 [CamelCaseNameCheck](check/camel_case_name_check.md#camelcasenamecheck) | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks variable names for correct use of `CamelCase`. |
 CapsNameCheck | [Naming Conventions](naming_conventions_checks.md#naming-conventions-checks) | Checks the correct caps name. |
 ChainingCheck | [Styling](styling_checks.md#styling-checks) | Checks that method chaining can be used when possible. |
