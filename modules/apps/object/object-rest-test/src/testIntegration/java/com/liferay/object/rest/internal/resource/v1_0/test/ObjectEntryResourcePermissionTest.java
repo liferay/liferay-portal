@@ -219,6 +219,7 @@ public class ObjectEntryResourcePermissionTest
 				allItemsJSON,
 				HTTPTestUtil.invokeToString(null, endpoint, Http.Method.GET),
 				JSONCompareMode.STRICT_ORDER);
+
 			JSONAssert.assertEquals(
 				allItemsJSON,
 				HTTPTestUtil.invokeToString(
