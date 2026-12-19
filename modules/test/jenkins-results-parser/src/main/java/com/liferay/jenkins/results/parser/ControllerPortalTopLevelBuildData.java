@@ -104,19 +104,13 @@ public class ControllerPortalTopLevelBuildData extends PortalTopLevelBuildData {
 			return portalGitHubURL;
 		}
 
+		String portalUpstreamBranchName = _getPortalUpstreamBranchName();
+
 		return JenkinsResultsParserUtil.combine(
-			"https://github.com/liferay/", _getPortalRepositoryName(), "/tree/",
-			_getPortalUpstreamBranchName());
-	}
-
-	private String _getPortalRepositoryName() {
-		String upstreamBranchName = _getPortalUpstreamBranchName();
-
-		if (upstreamBranchName.equals("master")) {
-			return "liferay-portal";
-		}
-
-		return "liferay-portal-ee";
+			"https://github.com/liferay/",
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				portalUpstreamBranchName),
+			"/tree/", portalUpstreamBranchName);
 	}
 
 	private String _getPortalUpstreamBranchName() {

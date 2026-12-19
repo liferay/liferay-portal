@@ -5,6 +5,8 @@
 
 package com.liferay.jenkins.results.parser;
 
+import java.util.Objects;
+
 /**
  * @author Michael Hashimoto
  */
@@ -21,13 +23,8 @@ public class LegacyTopLevelBuild
 
 	@Override
 	public String getBaseGitRepositoryName() {
-		String branchName = getBranchName();
-
-		if (!branchName.equals("master")) {
-			return "liferay-portal-ee";
-		}
-
-		return "liferay-portal";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	@Override
@@ -118,6 +115,13 @@ public class LegacyTopLevelBuild
 				portalGitHubBranchUsername)) {
 
 			return null;
+		}
+
+		if (Objects.equals(getBranchName(), "master")) {
+			return JenkinsResultsParserUtil.combine(
+				"https://github.com/", portalGitHubBranchUsername, "/",
+				JenkinsResultsParserUtil.getPortalRepositoryName("master"),
+				"/tree/", portalGitHubBranchName);
 		}
 
 		return JenkinsResultsParserUtil.combine(

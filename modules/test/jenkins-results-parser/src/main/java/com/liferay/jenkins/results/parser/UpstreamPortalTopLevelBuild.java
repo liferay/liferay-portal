@@ -24,30 +24,6 @@ public class UpstreamPortalTopLevelBuild
 	}
 
 	@Override
-	public String getBaseGitRepositoryName() {
-		String branchName = getBranchName();
-
-		if (branchName.equals("master")) {
-			try {
-				String portalRepositoryName =
-					JenkinsResultsParserUtil.getBuildProperty(
-						"portal.repository", branchName);
-
-				if (!JenkinsResultsParserUtil.isNullOrEmpty(
-						portalRepositoryName)) {
-
-					return portalRepositoryName;
-				}
-			}
-			catch (IOException ioException) {
-				System.out.println(ioException.getMessage());
-			}
-		}
-
-		return super.getBaseGitRepositoryName();
-	}
-
-	@Override
 	public String getBranchName() {
 		String portalUpstreamBranchName = getParameterValue(
 			"PORTAL_UPSTREAM_BRANCH_NAME");
@@ -171,7 +147,10 @@ public class UpstreamPortalTopLevelBuild
 			}
 		}
 
-		return "https://github.com/liferay/liferay-portal/tree/master";
+		return JenkinsResultsParserUtil.combine(
+			"https://github.com/liferay/",
+			JenkinsResultsParserUtil.getPortalRepositoryName("master"),
+			"/tree/master");
 	}
 
 	private String _getPortalBaseGitCommit() {
@@ -295,14 +274,9 @@ public class UpstreamPortalTopLevelBuild
 
 		sb.append("https://github.com/");
 		sb.append(gitHubBranchUsername);
-		sb.append("/liferay-portal");
-
-		String branchName = getBranchName();
-
-		if (!branchName.equals("master")) {
-			sb.append("-ee");
-		}
-
+		sb.append("/");
+		sb.append(
+			JenkinsResultsParserUtil.getPortalRepositoryName(getBranchName()));
 		sb.append("/tree/");
 		sb.append(gitHubBranchName);
 

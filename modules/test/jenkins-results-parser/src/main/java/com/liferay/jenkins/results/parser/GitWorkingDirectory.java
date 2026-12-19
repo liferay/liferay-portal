@@ -3598,6 +3598,15 @@ public class GitWorkingDirectory {
 
 		String upstreamBranchName = getUpstreamBranchName();
 
+		if (upstreamBranchName.equals("master") &&
+			gitRepositoryName.equals("liferay-portal-ee") &&
+			gitRepositoryName.equals(
+				JenkinsResultsParserUtil.getPortalRepositoryName(
+					upstreamBranchName))) {
+
+			return gitRepositoryName;
+		}
+
 		if (upstreamBranchName.startsWith("faro-v") ||
 			upstreamBranchName.equals("master")) {
 

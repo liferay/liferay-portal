@@ -34,14 +34,10 @@ public class PluginsWorkspace extends PortalWorkspace {
 		String upstreamBranchName =
 			workspaceGitRepository.getUpstreamBranchName();
 
-		String repositoryName = "liferay-portal";
-
-		if (!upstreamBranchName.equals("master")) {
-			repositoryName += "-ee";
-		}
-
 		String directoryName = JenkinsResultsParserUtil.getGitDirectoryName(
-			repositoryName, upstreamBranchName);
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				upstreamBranchName),
+			upstreamBranchName);
 
 		WorkspaceGitRepository portalWorkspaceGitRepository =
 			getWorkspaceGitRepository(directoryName);

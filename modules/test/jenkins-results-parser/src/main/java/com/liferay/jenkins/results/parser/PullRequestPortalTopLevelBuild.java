@@ -299,7 +299,10 @@ public class PullRequestPortalTopLevelBuild
 			}
 		}
 
-		return "https://github.com/liferay/liferay-portal/tree/master";
+		return JenkinsResultsParserUtil.combine(
+			"https://github.com/liferay/",
+			JenkinsResultsParserUtil.getPortalRepositoryName("master"),
+			"/tree/master");
 	}
 
 	private String _getSenderBranchSHA() {

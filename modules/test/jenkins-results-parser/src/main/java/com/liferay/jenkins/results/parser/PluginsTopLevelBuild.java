@@ -203,15 +203,10 @@ public class PluginsTopLevelBuild
 			return null;
 		}
 
-		String portalRepositoryName = "liferay-portal";
-
-		if (!Objects.equals(getBranchName(), "master")) {
-			portalRepositoryName += "-ee";
-		}
-
 		return JenkinsResultsParserUtil.combine(
 			"https://github.com/", portalBranchUsername, "/",
-			portalRepositoryName, "/tree/", portalBranchName);
+			JenkinsResultsParserUtil.getPortalRepositoryName(getBranchName()),
+			"/tree/", portalBranchName);
 	}
 
 }

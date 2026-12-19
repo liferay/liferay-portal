@@ -24,13 +24,8 @@ public class RootCauseAnalysisToolBuild extends DefaultTopLevelBuild {
 
 	@Override
 	public String getBaseGitRepositoryName() {
-		String branchName = getBranchName();
-
-		if (branchName.equals("master")) {
-			return "liferay-portal";
-		}
-
-		return "liferay-portal-ee";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	@Override

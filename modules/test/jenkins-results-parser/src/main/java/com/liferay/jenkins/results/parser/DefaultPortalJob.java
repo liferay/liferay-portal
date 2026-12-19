@@ -47,11 +47,9 @@ public class DefaultPortalJob
 		String portalUpstreamBranchName = portalTestProperties.getProperty(
 			"liferay.portal.branch", "master");
 
-		String portalRepositoryName = "liferay-portal";
-
-		if (!portalUpstreamBranchName.equals("master")) {
-			portalRepositoryName += "-ee";
-		}
+		String portalRepositoryName =
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				portalUpstreamBranchName);
 
 		GitWorkingDirectory gitWorkingDirectory =
 			GitWorkingDirectoryFactory.newGitWorkingDirectory(

@@ -821,7 +821,9 @@ public class GitHubDevSyncUtil {
 			if (gitRepositoryName.equals("liferay-portal-ee") &&
 				upstreamBranchName.equals("master")) {
 
-				gitRepositoryName = "liferay-portal";
+				gitRepositoryName =
+					JenkinsResultsParserUtil.getPortalRepositoryName(
+						upstreamBranchName);
 			}
 
 			gitHubDevRemoteURLs.add(

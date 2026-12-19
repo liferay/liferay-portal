@@ -1711,6 +1711,12 @@ jdbc.default.connectionProperties=oracle.jdbc.ReadTimeout=0;oracle.net.CONNECT_T
 						String upstreamBranchName = getUpstreamBranchName();
 
 						if (upstreamBranchName.equals("master")) {
+							String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {upstreamBranchName});
+
+							if ((portalRepositoryName != null) && !portalRepositoryName.isEmpty()) {
+								return portalRepositoryName;
+							}
+
 							return "liferay-portal";
 						}
 
@@ -6550,6 +6556,12 @@ ${custom.upgrade.properties}</echo>
 						String upstreamBranchName = getUpstreamBranchName();
 
 						if (upstreamBranchName.equals("master")) {
+							String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {upstreamBranchName});
+
+							if ((portalRepositoryName != null) && !portalRepositoryName.isEmpty()) {
+								return portalRepositoryName;
+							}
+
 							return "liferay-portal";
 						}
 

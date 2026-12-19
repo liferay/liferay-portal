@@ -22,13 +22,8 @@ public class PortalTopLevelBuild
 
 	@Override
 	public String getBaseGitRepositoryName() {
-		String branchName = getBranchName();
-
-		if (branchName.startsWith("faro-v") || branchName.equals("master")) {
-			return "liferay-portal";
-		}
-
-		return "liferay-portal-ee";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	@Override

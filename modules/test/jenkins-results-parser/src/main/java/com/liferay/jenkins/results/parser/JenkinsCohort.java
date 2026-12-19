@@ -631,16 +631,16 @@ public class JenkinsCohort {
 		String gitHubReceiverUsername = buildParameters.get(
 			"GITHUB_RECEIVER_USERNAME");
 
-		String repositoryName = "liferay-portal";
-
 		String gitHubUpstreamBranchName = buildParameters.get(
 			"GITHUB_UPSTREAM_BRANCH_NAME");
 
-		if ((gitHubUpstreamBranchName != null) &&
-			!gitHubUpstreamBranchName.equals("master")) {
-
-			repositoryName = repositoryName + "-ee";
+		if (gitHubUpstreamBranchName == null) {
+			gitHubUpstreamBranchName = "master";
 		}
+
+		String repositoryName =
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				gitHubUpstreamBranchName);
 
 		String gitHubPullRequestNumber = buildParameters.get(
 			"GITHUB_PULL_REQUEST_NUMBER");

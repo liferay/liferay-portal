@@ -51,6 +51,9 @@ public class LiferayReleaseToolWorkspaceGitRepository
 	protected Set<String> getPropertyOptions() {
 		Set<String> propertyOptions = new HashSet<>(super.getPropertyOptions());
 
+		propertyOptions.add(
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				getPortalUpstreamBranchName()));
 		propertyOptions.add(getPortalUpstreamBranchName());
 
 		return propertyOptions;

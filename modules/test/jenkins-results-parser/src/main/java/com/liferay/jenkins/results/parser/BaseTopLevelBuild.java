@@ -1972,11 +1972,8 @@ public abstract class BaseTopLevelBuild
 	}
 
 	protected String getReleaseRepositoryName() {
-		if (!Objects.equals(getBranchName(), "master")) {
-			return "liferay-portal-ee";
-		}
-
-		return "liferay-portal";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	protected Element getResourceFileContentAsElement(

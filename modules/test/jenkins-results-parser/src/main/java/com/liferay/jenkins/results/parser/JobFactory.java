@@ -224,19 +224,19 @@ public class JobFactory {
 		String baseGitRepositoryName = topLevelBuild.getBaseGitRepositoryName();
 
 		if (JenkinsResultsParserUtil.isCINode()) {
-			String portalGitRepositoryName = "liferay-portal";
-
 			if ((topLevelBuild instanceof PullRequestPortalTopLevelBuild ||
 				 topLevelBuild instanceof SourceFormatBuild) &&
-				Objects.equals(baseGitRepositoryName, "liferay-portal-ee") &&
 				Objects.equals(portalUpstreamBranchName, "master")) {
 
-				portalGitRepositoryName = "liferay-portal-ee";
+				portalGitWorkingDirectory =
+					GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+						portalUpstreamBranchName, baseGitRepositoryName);
 			}
-
-			portalGitWorkingDirectory =
-				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-					portalUpstreamBranchName, portalGitRepositoryName);
+			else {
+				portalGitWorkingDirectory =
+					GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+						portalUpstreamBranchName);
+			}
 		}
 
 		return _newJob(
@@ -383,11 +383,9 @@ public class JobFactory {
 						JenkinsResultsParserUtil.getProperty(
 							buildProperties, "git.working.branch.name");
 
-					String gitRepositoryName = "liferay-portal";
-
-					if (!gitWorkingBranchName.equals("master")) {
-						gitRepositoryName += "-ee";
-					}
+					String gitRepositoryName =
+						JenkinsResultsParserUtil.getPortalRepositoryName(
+							gitWorkingBranchName);
 
 					GitWorkingDirectory gitWorkingDirectory =
 						GitWorkingDirectoryFactory.newGitWorkingDirectory(

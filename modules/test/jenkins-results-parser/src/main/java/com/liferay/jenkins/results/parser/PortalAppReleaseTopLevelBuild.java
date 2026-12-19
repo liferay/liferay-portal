@@ -137,11 +137,8 @@ public class PortalAppReleaseTopLevelBuild
 
 		sb.append("https://github.com/");
 		sb.append(portalBranchUsername);
-		sb.append("/liferay-portal");
-
-		if (!branchName.equals("master")) {
-			sb.append("-ee");
-		}
+		sb.append("/");
+		sb.append(JenkinsResultsParserUtil.getPortalRepositoryName(branchName));
 
 		sb.append("/tree/");
 		sb.append(portalBranchName);

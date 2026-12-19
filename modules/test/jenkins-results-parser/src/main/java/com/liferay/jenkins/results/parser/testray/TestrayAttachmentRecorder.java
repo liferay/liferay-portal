@@ -252,6 +252,15 @@ public class TestrayAttachmentRecorder {
 
 			File portalDir = new File(portalDirPath);
 
+			if (portalBaseBranchName.equals("master")) {
+				portalDir = new File(
+					JenkinsResultsParserUtil.getBaseGitRepositoryDir(),
+					JenkinsResultsParserUtil.getGitDirectoryName(
+						JenkinsResultsParserUtil.getPortalRepositoryName(
+							portalBaseBranchName),
+						portalBaseBranchName));
+			}
+
 			if (!portalDir.exists()) {
 				System.out.println(
 					"Unable to record portal attachments from missing " +

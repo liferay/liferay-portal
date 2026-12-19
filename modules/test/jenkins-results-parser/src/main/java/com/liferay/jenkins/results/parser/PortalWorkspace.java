@@ -23,7 +23,9 @@ import org.json.JSONObject;
 public class PortalWorkspace extends BaseWorkspace {
 
 	public PortalWorkspaceGitRepository getBasePortalWorkspaceGitRepository() {
-		return _getPortalWorkspaceGitRepository("liferay-portal", "master");
+		return _getPortalWorkspaceGitRepository(
+			JenkinsResultsParserUtil.getPortalRepositoryName("master"),
+			"master");
 	}
 
 	public Job.BuildProfile getBuildProfile() {
@@ -94,14 +96,10 @@ public class PortalWorkspace extends BaseWorkspace {
 				workspaceGitRepository.getUpstreamBranchName();
 		}
 
-		String repositoryName = "liferay-portal";
-
-		if (!portalUpstreamBranchName.equals("master")) {
-			repositoryName += "-ee";
-		}
-
 		String directoryName = JenkinsResultsParserUtil.getGitDirectoryName(
-			repositoryName, portalUpstreamBranchName);
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				portalUpstreamBranchName),
+			portalUpstreamBranchName);
 
 		WorkspaceGitRepository workspaceGitRepository =
 			getWorkspaceGitRepository(directoryName);
@@ -471,7 +469,10 @@ public class PortalWorkspace extends BaseWorkspace {
 		WorkspaceGitRepository liferayOSBFaroWorkspaceGitRepository =
 			getLiferayOSBFaroWorkspaceGitRepository();
 
-		if (liferayOSBFaroWorkspaceGitRepository == null) {
+		if ((liferayOSBFaroWorkspaceGitRepository == null) ||
+			(liferayOSBFaroWorkspaceGitRepository ==
+				getPortalWorkspaceGitRepository())) {
+
 			return;
 		}
 

@@ -364,9 +364,22 @@ public class UpstreamFailureUtil {
 					getPortalUpstreamBranchName();
 		}
 
-		GitWorkingDirectory gitWorkingDirectory =
-			GitWorkingDirectoryFactory.newGitWorkingDirectory(
-				upstreamBranchName, (File)null, "liferay-portal");
+		GitWorkingDirectory gitWorkingDirectory = null;
+
+		if ((topLevelBuild instanceof PullRequestPortalTopLevelBuild ||
+			 topLevelBuild instanceof SourceFormatBuild) &&
+			upstreamBranchName.equals("master")) {
+
+			gitWorkingDirectory =
+				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+					upstreamBranchName,
+					topLevelBuild.getBaseGitRepositoryName());
+		}
+		else {
+			gitWorkingDirectory =
+				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+					upstreamBranchName);
+		}
 
 		TestrayRoutine testrayRoutine = _upstreamTestrayRoutine;
 

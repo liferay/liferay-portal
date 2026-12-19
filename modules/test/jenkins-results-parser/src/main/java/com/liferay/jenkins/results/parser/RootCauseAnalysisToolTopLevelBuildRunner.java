@@ -200,15 +200,11 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 	private void _failInvalidPortalRepositoryName(
 		String buildParameter, String portalUpstreamBranchName) {
 
-		String portalRepositoryName = "liferay-portal";
-
-		if (!portalUpstreamBranchName.equals("master")) {
-			portalRepositoryName += "-ee";
-		}
-
 		failBuildRunner(
 			JenkinsResultsParserUtil.combine(
-				buildParameter, " should point to a ", portalRepositoryName,
+				buildParameter, " should point to a ",
+				JenkinsResultsParserUtil.getPortalRepositoryName(
+					portalUpstreamBranchName),
 				" GitHub URL"));
 	}
 
@@ -635,10 +631,11 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 				_NAME_BUILD_PARAMETER_PORTAL_UPSTREAM_BRANCH_NAME);
 			String repositoryName = matcher.group("repositoryName");
 
-			if ((repositoryName.equals("liferay-portal") &&
-				 !portalUpstreamBranchName.equals("master")) ||
-				(repositoryName.equals("liferay-portal-ee") &&
-				 portalUpstreamBranchName.equals("master"))) {
+			if ((repositoryName.equals("liferay-portal") ||
+				 repositoryName.equals("liferay-portal-ee")) &&
+				!repositoryName.equals(
+					JenkinsResultsParserUtil.getPortalRepositoryName(
+						portalUpstreamBranchName))) {
 
 				_failInvalidPortalRepositoryName(
 					_NAME_BUILD_PARAMETER_PORTAL_BRANCH_SHAS,
@@ -677,10 +674,11 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 		String portalUpstreamBranchName = getBuildParameter(
 			_NAME_BUILD_PARAMETER_PORTAL_UPSTREAM_BRANCH_NAME);
 
-		if ((repositoryName.equals("liferay-portal") &&
-			 !portalUpstreamBranchName.equals("master")) ||
-			(repositoryName.equals("liferay-portal-ee") &&
-			 portalUpstreamBranchName.equals("master"))) {
+		if ((repositoryName.equals("liferay-portal") ||
+			 repositoryName.equals("liferay-portal-ee")) &&
+			!repositoryName.equals(
+				JenkinsResultsParserUtil.getPortalRepositoryName(
+					portalUpstreamBranchName))) {
 
 			_failInvalidPortalRepositoryName(
 				_NAME_BUILD_PARAMETER_PORTAL_GITHUB_URL,

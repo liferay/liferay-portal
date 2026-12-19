@@ -372,11 +372,10 @@ public class PoshiReleasePortalTopLevelBuildRunner
 
 		StringBuilder sb = new StringBuilder();
 
-		sb.append("https://github.com/liferay/liferay-portal");
-
-		if (!upstreamBranchName.equals("master")) {
-			sb.append("-ee");
-		}
+		sb.append("https://github.com/liferay/");
+		sb.append(
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				upstreamBranchName));
 
 		sb.append("/tree/");
 		sb.append(upstreamBranchName);
@@ -649,7 +648,9 @@ public class PoshiReleasePortalTopLevelBuildRunner
 
 		String repositoryName = matcher.group("repository");
 
-		if (!repositoryName.equals("liferay-portal")) {
+		if (!repositoryName.equals(
+				JenkinsResultsParserUtil.getPortalRepositoryName("master"))) {
+
 			failBuildRunner(failureMessage);
 		}
 	}

@@ -300,8 +300,10 @@ public class SourceFormatBuild
 			Dom4JUtil.getNewAnchorElement(
 				JenkinsResultsParserUtil.combine(
 					"https://github.com/", _GITHUB_USER_NAME, "/",
-					_GITHUB_REPOSITORY_NAME, "/commits/", _GITHUB_BRANCH_NAME,
-					"/", _SOURCE_FORMATTER_PATH),
+					JenkinsResultsParserUtil.getPortalRepositoryName(
+						_GITHUB_BRANCH_NAME),
+					"/commits/", _GITHUB_BRANCH_NAME, "/",
+					_SOURCE_FORMATTER_PATH),
 				"latest version"),
 			" has not been released.");
 
@@ -537,8 +539,6 @@ public class SourceFormatBuild
 		"source.format.base.branch.properties";
 
 	private static final String _GITHUB_BRANCH_NAME = "master";
-
-	private static final String _GITHUB_REPOSITORY_NAME = "liferay-portal";
 
 	private static final String _GITHUB_USER_NAME = "liferay";
 

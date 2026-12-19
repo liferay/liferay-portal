@@ -132,21 +132,13 @@ public class PortalTopLevelBuildData
 		StringBuilder sb = new StringBuilder();
 
 		sb.append("https://github.com/liferay/");
-		sb.append(_getPortalRepositoryName());
+		sb.append(
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				_getPortalUpstreamBranchName()));
 		sb.append("/tree/");
 		sb.append(_getPortalUpstreamBranchName());
 
 		return sb.toString();
-	}
-
-	private String _getPortalRepositoryName() {
-		String portalUpstreamBranchName = _getPortalUpstreamBranchName();
-
-		if (!portalUpstreamBranchName.equals("master")) {
-			return "liferay-portal-ee";
-		}
-
-		return "liferay-portal";
 	}
 
 	private String _getPortalUpstreamBranchName() {

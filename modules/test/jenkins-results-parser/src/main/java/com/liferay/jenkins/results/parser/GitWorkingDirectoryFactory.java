@@ -28,11 +28,14 @@ public class GitWorkingDirectoryFactory {
 		String gitRepositoryDirName = gitRepositoryName;
 
 		if (gitRepositoryDir == null) {
-			if (gitRepositoryName.equals("liferay-portal") &&
+			if ((gitRepositoryName.equals("liferay-portal") ||
+				 gitRepositoryName.equals("liferay-portal-ee")) &&
 				!upstreamBranchName.startsWith("faro-v") &&
 				!upstreamBranchName.equals("master")) {
 
-				gitRepositoryName += "-ee";
+				gitRepositoryName =
+					JenkinsResultsParserUtil.getPortalRepositoryName(
+						upstreamBranchName);
 
 				gitRepositoryDirName = "liferay-portal-" + upstreamBranchName;
 
@@ -163,7 +166,9 @@ public class GitWorkingDirectoryFactory {
 		String upstreamBranchName) {
 
 		return newPortalGitWorkingDirectory(
-			upstreamBranchName, "liferay-portal");
+			upstreamBranchName,
+			JenkinsResultsParserUtil.getPortalRepositoryName(
+				upstreamBranchName));
 	}
 
 	public static PortalGitWorkingDirectory newPortalGitWorkingDirectory(

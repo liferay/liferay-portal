@@ -59,7 +59,8 @@ public class QAWebsitesGitRepositoryJob
 	@Override
 	public PortalGitWorkingDirectory getPortalGitWorkingDirectory() {
 		return GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-			"master");
+			"master",
+			JenkinsResultsParserUtil.getPortalRepositoryName("master"));
 	}
 
 	public List<String> getProjectNames() {

@@ -1494,13 +1494,8 @@ public class JenkinsResultsParserUtil {
 		if (repositoryName.startsWith("com-liferay-")) {
 			StringBuilder sb = new StringBuilder();
 
-			sb.append("https://raw.githubusercontent.com/liferay");
-			sb.append("/liferay-portal");
-
-			if (!branchName.equals("master")) {
-				sb.append("-ee");
-			}
-
+			sb.append("https://raw.githubusercontent.com/liferay/");
+			sb.append(getPortalRepositoryName(branchName));
 			sb.append("/");
 			sb.append(branchName);
 			sb.append("/ci.properties");
@@ -3033,6 +3028,26 @@ public class JenkinsResultsParserUtil {
 		}
 
 		return portalBundleS3ObjectPath;
+	}
+
+	public static String getPortalRepositoryName(String upstreamBranchName) {
+		try {
+			String portalRepositoryName = getBuildProperty(
+				"portal.repository", upstreamBranchName);
+
+			if (!isNullOrEmpty(portalRepositoryName)) {
+				return portalRepositoryName;
+			}
+		}
+		catch (IOException ioException) {
+			System.out.println(ioException.getMessage());
+		}
+
+		if (Objects.equals(upstreamBranchName, "master")) {
+			return "liferay-portal";
+		}
+
+		return "liferay-portal-ee";
 	}
 
 	public static Properties getProperties(File... propertiesFiles) {

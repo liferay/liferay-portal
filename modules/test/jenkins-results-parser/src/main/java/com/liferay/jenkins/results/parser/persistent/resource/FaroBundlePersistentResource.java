@@ -6,9 +6,12 @@
 package com.liferay.jenkins.results.parser.persistent.resource;
 
 import com.liferay.jenkins.results.parser.BuildDatabase;
+import com.liferay.jenkins.results.parser.PortalWorkspace;
 import com.liferay.jenkins.results.parser.TopLevelBuild;
 import com.liferay.jenkins.results.parser.Workspace;
 import com.liferay.jenkins.results.parser.WorkspaceGitRepository;
+
+import java.util.Objects;
 
 /**
  * @author Michael Hashimoto
@@ -29,6 +32,19 @@ public class FaroBundlePersistentResource extends BaseBundlePersistentResource {
 	@Override
 	protected WorkspaceGitRepository getBundleWorkspaceGitRepository() {
 		Workspace workspace = getWorkspace();
+
+		if (workspace instanceof PortalWorkspace) {
+			PortalWorkspace portalWorkspace = (PortalWorkspace)workspace;
+
+			WorkspaceGitRepository workspaceGitRepository =
+				portalWorkspace.getPortalWorkspaceGitRepository();
+
+			if (Objects.equals(
+					workspaceGitRepository.getUpstreamBranchName(), "master")) {
+
+				return workspaceGitRepository;
+			}
+		}
 
 		return workspace.getWorkspaceGitRepository("liferay-portal");
 	}

@@ -45,9 +45,19 @@ public abstract class PortalGitRepositoryJob
 	protected PortalGitRepositoryJob(JSONObject jsonObject) {
 		super(jsonObject);
 
-		_initialize(
-			GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-				_getPortalUpstreamBranchName(jsonObject)));
+		String portalUpstreamBranchName = _getPortalUpstreamBranchName(
+			jsonObject);
+
+		if (portalUpstreamBranchName.equals("master")) {
+			_initialize(
+				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+					portalUpstreamBranchName, gitRepositoryDir.getName()));
+		}
+		else {
+			_initialize(
+				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+					portalUpstreamBranchName));
+		}
 	}
 
 	private String _getPortalUpstreamBranchName(JSONObject jsonObject) {

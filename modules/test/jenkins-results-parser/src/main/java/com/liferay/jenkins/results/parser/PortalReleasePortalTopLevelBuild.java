@@ -12,7 +12,6 @@ import java.net.URL;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,13 +29,8 @@ public class PortalReleasePortalTopLevelBuild
 
 	@Override
 	public String getBaseGitRepositoryName() {
-		String branchName = getBranchName();
-
-		if (branchName.equals("master")) {
-			return "liferay-portal";
-		}
-
-		return "liferay-portal-ee";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	@Override
@@ -212,13 +206,12 @@ public class PortalReleasePortalTopLevelBuild
 		String portalReleaseVersion = getParameterValue(
 			"TEST_PORTAL_RELEASE_VERSION");
 
-		if (PortalRelease.isQuarterlyRelease(portalReleaseVersion) ||
-			!Objects.equals(getBranchName(), "master")) {
-
+		if (PortalRelease.isQuarterlyRelease(portalReleaseVersion)) {
 			return "liferay-portal-ee";
 		}
 
-		return "liferay-portal";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	@Override
