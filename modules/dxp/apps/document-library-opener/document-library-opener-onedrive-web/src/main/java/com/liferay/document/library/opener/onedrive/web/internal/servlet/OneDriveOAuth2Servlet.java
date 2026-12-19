@@ -56,15 +56,21 @@ public class OneDriveOAuth2Servlet extends HttpServlet {
 				"Authorization state is not initialized");
 		}
 
-		if (!OAuth2StateUtil.isValid(oAuth2State, httpServletRequest)) {
-			OAuth2StateUtil.cleanUp(httpServletRequest);
+		String redirect = oAuth2State.getFailureURL();
 
-			httpServletResponse.sendRedirect(oAuth2State.getFailureURL());
+		if (OAuth2StateUtil.isValid(oAuth2State, httpServletRequest)) {
+			redirect = _requestAccessToken(httpServletRequest, oAuth2State);
 		}
-		else {
-			_requestAccessToken(
-				httpServletRequest, httpServletResponse, oAuth2State);
+
+		OAuth2StateUtil.cleanUp(httpServletRequest);
+
+		redirect = _portal.escapeRedirect(redirect);
+
+		if (Validator.isNull(redirect)) {
+			redirect = _portal.getPortalURL(httpServletRequest);
 		}
+
+		httpServletResponse.sendRedirect(redirect);
 	}
 
 	@Override
@@ -76,48 +82,35 @@ public class OneDriveOAuth2Servlet extends HttpServlet {
 		doGet(httpServletRequest, httpServletResponse);
 	}
 
-	private void _requestAccessToken(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse, OAuth2State oAuth2State)
-		throws IOException {
+	private String _requestAccessToken(
+		HttpServletRequest httpServletRequest, OAuth2State oAuth2State) {
 
 		String code = ParamUtil.getString(httpServletRequest, "code");
 
 		if (Validator.isNull(code)) {
-			OAuth2StateUtil.cleanUp(httpServletRequest);
-
-			httpServletResponse.sendRedirect(oAuth2State.getFailureURL());
+			return oAuth2State.getFailureURL();
 		}
-		else {
-			try {
-				_oAuth2Manager.createAccessToken(
-					_portal.getCompanyId(httpServletRequest),
-					oAuth2State.getUserId(), code,
-					_portal.getPortalURL(httpServletRequest));
 
-				OAuth2StateUtil.cleanUp(httpServletRequest);
+		try {
+			_oAuth2Manager.createAccessToken(
+				_portal.getCompanyId(httpServletRequest),
+				oAuth2State.getUserId(), code,
+				_portal.getPortalURL(httpServletRequest));
 
-				httpServletResponse.sendRedirect(oAuth2State.getSuccessURL());
-			}
-			catch (OAuth2AccessTokenErrorResponse | SocketException exception) {
-				_log.error(exception);
-
-				OAuth2StateUtil.cleanUp(httpServletRequest);
-
-				SessionErrors.add(httpServletRequest, "externalServiceFailed");
-
-				httpServletResponse.sendRedirect(oAuth2State.getFailureURL());
-			}
-			catch (Exception exception) {
-				_log.error(exception);
-
-				OAuth2StateUtil.cleanUp(httpServletRequest);
-
-				SessionErrors.add(httpServletRequest, exception.getClass());
-
-				httpServletResponse.sendRedirect(oAuth2State.getFailureURL());
-			}
+			return oAuth2State.getSuccessURL();
 		}
+		catch (OAuth2AccessTokenErrorResponse | SocketException exception) {
+			_log.error(exception);
+
+			SessionErrors.add(httpServletRequest, "externalServiceFailed");
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+
+			SessionErrors.add(httpServletRequest, exception.getClass());
+		}
+
+		return oAuth2State.getFailureURL();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
