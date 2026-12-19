@@ -145,8 +145,8 @@ public class FIPSOSGiCommands implements OSGiCommands {
 					sb.append(companyId);
 					sb.append(" has ");
 					sb.append(plaintextPasswordsCount);
-					sb.append(" plaintext passwords remaining. Run ");
-					sb.append("\"fips:hashPlaintextPasswords\".\n");
+					sb.append(" plaintext passwords remaining to hash with ");
+					sb.append("\"fips:hashPlaintextPasswords\"\n");
 				}
 			});
 

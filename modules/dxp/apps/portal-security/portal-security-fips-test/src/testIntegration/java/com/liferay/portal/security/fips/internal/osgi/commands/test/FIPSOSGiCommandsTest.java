@@ -143,8 +143,8 @@ public class FIPSOSGiCommandsTest {
 				message.startsWith(
 					StringBundler.concat(
 						"Company ", TestPropsValues.getCompanyId(),
-						" has 1 plaintext passwords remaining. Run ",
-						"\"fips:hashPlaintextPasswords\".\nThe following ",
+						" has 1 plaintext passwords remaining to hash with ",
+						"\"fips:hashPlaintextPasswords\"\nThe following ",
 						"stored hash formats were found:\n")));
 		}
 
