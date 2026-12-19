@@ -471,61 +471,57 @@ public class JournalArticleSitemapURLProviderTest {
 		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
 			_group.getGroupId(), true);
 
-		try {
-			JournalArticle article = JournalTestUtil.addArticleWithWorkflow(
-				_group.getGroupId(), true);
+		JournalArticle article = JournalTestUtil.addArticleWithWorkflow(
+			_group.getGroupId(), true);
 
-			LayoutPageTemplateEntry layoutPageTemplateEntry =
-				DisplayPageTemplateTestUtil.addDisplayPageTemplate(
-					designLibraryGroup.getGroupId(),
-					_portal.getClassNameId(JournalArticle.class.getName()),
-					article.getDDMStructureKey(), false,
-					WorkflowConstants.STATUS_APPROVED);
-
-			_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
-				TestPropsValues.getUserId(), _group.getGroupId(),
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+				designLibraryGroup.getGroupId(),
 				_portal.getClassNameId(JournalArticle.class.getName()),
-				article.getResourcePrimKey(),
-				layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
-				AssetDisplayPageConstants.TYPE_SPECIFIC,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+				article.getDDMStructureKey(), false,
+				WorkflowConstants.STATUS_APPROVED);
 
-			PermissionChecker permissionChecker =
-				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser());
-			Element rootElement = _getRootElement();
+		_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			_portal.getClassNameId(JournalArticle.class.getName()),
+			article.getResourcePrimKey(),
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+			AssetDisplayPageConstants.TYPE_SPECIFIC,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-			_visitLayoutSet(permissionChecker, rootElement);
+		PermissionChecker permissionChecker =
+			PermissionCheckerFactoryUtil.create(TestPropsValues.getUser());
+		Element rootElement = _getRootElement();
 
-			Assert.assertTrue(rootElement.hasContent());
+		_visitLayoutSet(permissionChecker, rootElement);
 
-			_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
-				_depotEntryGroupRelLocalService.
-					fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
-						designLibraryGroup.getClassPK(), _group.getGroupId()));
+		Assert.assertTrue(rootElement.hasContent());
 
-			rootElement = _getRootElement();
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			_depotEntryGroupRelLocalService.
+				fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+					designLibraryGroup.getClassPK(), _group.getGroupId()));
 
-			_visitLayoutSet(permissionChecker, rootElement);
+		rootElement = _getRootElement();
 
-			Assert.assertTrue(rootElement.hasContent());
+		_visitLayoutSet(permissionChecker, rootElement);
 
-			String friendlyURL = StringUtil.toLowerCase(
-				StringBundler.concat(
-					StringPool.SLASH, _group.getGroupKey(),
-					FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE,
-					article.getTitle()));
+		Assert.assertTrue(rootElement.hasContent());
 
-			for (Element element : rootElement.elements()) {
-				String journalArticleLocalizedURL = element.elementText("loc");
+		String friendlyURL = StringUtil.toLowerCase(
+			StringBundler.concat(
+				StringPool.SLASH, _group.getGroupKey(),
+				FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE,
+				article.getTitle()));
 
-				Assert.assertTrue(
-					journalArticleLocalizedURL.endsWith(friendlyURL));
-			}
+		for (Element element : rootElement.elements()) {
+			String journalArticleLocalizedURL = element.elementText("loc");
+
+			Assert.assertTrue(journalArticleLocalizedURL.endsWith(friendlyURL));
 		}
-		finally {
-			_depotEntryLocalService.deleteDepotEntry(
-				designLibraryGroup.getClassPK());
-		}
+
+		_depotEntryLocalService.deleteDepotEntry(
+			designLibraryGroup.getClassPK());
 	}
 
 	@Test
