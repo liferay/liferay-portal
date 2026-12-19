@@ -7,6 +7,7 @@ import {Page} from '@playwright/test';
 
 import {ApiHelpers} from '../../../../helpers/ApiHelpers';
 import {clickAndExpectToBeVisible} from '../../../../utils/clickAndExpectToBeVisible';
+import {faroConfig} from '../faro.config';
 import {getDefaultProject} from './project';
 
 export async function createChannel({
@@ -30,6 +31,30 @@ export async function createChannel({
 		channel,
 		project,
 	};
+}
+
+export async function getChannelByName({
+	apiHelpers,
+	channelName,
+	groupId,
+}: {
+	apiHelpers: ApiHelpers;
+	channelName: string;
+	groupId: string;
+}): Promise<{id: string; name: string}> {
+	const urlSearchParams = new URLSearchParams({
+		cur: '1',
+		delta: '100',
+		query: channelName,
+	});
+
+	const {items} = await apiHelpers.get(
+		`${faroConfig.environment.baseUrl}/o/faro/main/${groupId}/channel?${urlSearchParams.toString()}`,
+		true,
+		await apiHelpers.getJSONWebServicesHeaders()
+	);
+
+	return items.find(({name}) => name === channelName);
 }
 
 export async function switchChannel({
