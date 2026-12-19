@@ -34,6 +34,9 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.ratings.kernel.model.RatingsEntry;
@@ -119,7 +122,12 @@ public class WikiPageStagedModelDataHandlerTest
 
 		WikiNode wikiNode = WikiTestUtil.addNode(_group.getGroupId());
 
-		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.wiki.internal.exportimport.data.handler." +
+					"WikiPageStagedModelDataHandler",
+				LoggerTestUtil.WARN);
+			SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
+
 			WikiPage exportedWikiPage = (WikiPage)readExportedStagedModel(
 				wikiPage);
 
@@ -127,6 +135,16 @@ public class WikiPageStagedModelDataHandlerTest
 
 			StagedModelDataHandlerUtil.importStagedModel(
 				portletDataContext, exportedWikiPage);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			String message = logEntry.getMessage();
+
+			Assert.assertTrue(message.endsWith(" is outside the import scope"));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
 		Assert.assertEquals(
