@@ -5,7 +5,9 @@
 
 import {Page, expect} from '@playwright/test';
 
+import {ApiHelpers} from '../../../../helpers/ApiHelpers';
 import {clickAndExpectToBeVisible} from '../../../../utils/clickAndExpectToBeVisible';
+import getRandomString from '../../../../utils/getRandomString';
 import {waitForAlert} from '../../../../utils/waitForAlert';
 import {faroConfig} from '../faro.config';
 import {ACPage, navigateToACSettingsViaURL} from './navigation';
@@ -129,6 +131,48 @@ export async function gotoLatestLiferayDXPDataSource(page, project) {
 			.filter({hasText: /^Liferay(?: \(\d+\))?$/})
 			.first(),
 	});
+}
+
+export async function createConnectorDataSource({
+	apiHelpers,
+	groupId,
+	name,
+	type,
+}: {
+	apiHelpers: ApiHelpers;
+	groupId: string;
+	name: string;
+	type: 'demandbase' | 'hubspot';
+}) {
+	const {token} = await apiHelpers.jsonWebServicesOSBFaro.fetchApiToken(
+		groupId,
+		undefined,
+		type
+	);
+
+	const dataSource =
+		await apiHelpers.jsonWebServicesOSBFaro.createConnectorDataSource({
+			groupId,
+			name: `${name} ${getRandomString()}`,
+			token,
+			type,
+		});
+
+	return {dataSource, token};
+}
+
+export async function navigateToACDataSourceViaURL({
+	page,
+	path,
+	projectID,
+}: {
+	page: Page;
+	path: string;
+	projectID: string;
+}) {
+	await page.goto(
+		`${faroConfig.environment.baseUrl}/workspace/${projectID}/settings/data-source/${path}`
+	);
 }
 
 export async function renameDataSource({

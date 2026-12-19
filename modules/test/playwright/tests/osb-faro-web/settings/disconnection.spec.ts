@@ -19,6 +19,7 @@ import {
 import {
 	checkDataSourceStatus,
 	createDataSource,
+	disconnectDataSourceFromAC,
 	findDataSource,
 	gotoLatestLiferayDXPDataSource,
 	renameDataSource,
@@ -104,5 +105,40 @@ test(
 				page,
 			});
 		});
+	}
+);
+
+test(
+	'Disconnect a data source and see its status change to Disconnected',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page, project}) => {
+		const token =
+			await apiHelpers.jsonWebServicesOSBFaro.fetchDataSourceConnectionToken(
+				project.groupId
+			);
+
+		await apiHelpers.analyticsSettingsRest.postDataSource(token);
+
+		try {
+			await gotoLatestLiferayDXPDataSource(page, project);
+
+			await checkDataSourceStatus({dataSourceStatus: 'Connected', page});
+
+			await disconnectDataSourceFromAC(page);
+
+			await checkDataSourceStatus({
+				dataSourceStatus: 'Disconnected',
+				page,
+			});
+
+			await expect(
+				page.getByText(
+					'The data source is disconnected. Data is no longer being synced from Liferay DXP, but you can reconnect to resume syncing.'
+				)
+			).toBeVisible();
+		}
+		finally {
+			await apiHelpers.analyticsSettingsRest.deleteDataSource();
+		}
 	}
 );

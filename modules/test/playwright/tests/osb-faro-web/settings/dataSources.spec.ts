@@ -11,6 +11,14 @@ import {loginTest} from '../../../fixtures/loginTest';
 import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
+import {waitForAlert} from '../../../utils/waitForAlert';
+import {faroConfig} from '../main/faro.config';
+import {
+	createConnectorDataSource,
+	disconnectDataSourceFromAC,
+	findDataSource,
+	navigateToACDataSourceViaURL,
+} from '../main/utils/data-source';
 import {ACPage, navigateToACSettingsViaURL} from '../main/utils/navigation';
 import {getDefaultProject} from '../main/utils/project';
 import {searchByTerm} from '../main/utils/utils';
@@ -255,6 +263,304 @@ test(
 			await apiHelpers.jsonWebServicesOSBFaro.deleteProject(
 				Number(project.groupId)
 			);
+		}
+	}
+);
+
+for (const {name, path, type} of [
+	{name: 'HubSpot', path: 'hubspot_webhooks', type: 'hubspot'},
+	{name: 'Demandbase', path: 'demandbase_accounts', type: 'demandbase'},
+] as const) {
+	test(
+		`Create a ${name} connector and see its token and endpoint`,
+		{tag: '@LPD-123049'},
+		async ({apiHelpers, page}) => {
+			const project = await getDefaultProject(apiHelpers);
+
+			await navigateToACDataSourceViaURL({
+				page,
+				path: `${type.toUpperCase()}/onboarding`,
+				projectID: project.groupId,
+			});
+
+			await expect(
+				page.getByRole('heading', {name: `Connect ${name}`})
+			).toBeVisible();
+
+			await expect(page.getByText('Step 1 of 2')).toBeVisible();
+
+			await expect(page.getByRole('textbox').first()).toHaveValue(
+				new RegExp(`/api/${path}$`)
+			);
+
+			await expect(page.getByRole('textbox').nth(1)).not.toHaveValue(
+				/^(Loading)?$/
+			);
+
+			await expect(
+				page.getByRole('button', {name: 'Continue'})
+			).toBeEnabled();
+
+			await page.getByRole('button', {name: 'Cancel'}).click();
+
+			await expect(
+				page.getByRole('heading', {name: 'Data Sources'})
+			).toBeVisible();
+		}
+	);
+}
+
+test(
+	'Generate a new connector token and see the previous one stop working',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page}) => {
+		const project = await getDefaultProject(apiHelpers);
+
+		const {dataSource, token: previousToken} =
+			await createConnectorDataSource({
+				apiHelpers,
+				groupId: project.groupId,
+				name: 'HubSpot',
+				type: 'hubspot',
+			});
+
+		try {
+			await navigateToACDataSourceViaURL({
+				page,
+				path: dataSource.id,
+				projectID: project.groupId,
+			});
+
+			const tokenInput = page.getByRole('textbox').nth(1);
+
+			await expect(tokenInput).toHaveValue(previousToken);
+
+			await disconnectDataSourceFromAC(page);
+
+			await page.getByRole('button', {name: 'Generate Token'}).click();
+
+			await expect(tokenInput).not.toHaveValue(previousToken);
+
+			const newToken = await tokenInput.inputValue();
+
+			const postWebhook = (token: string) =>
+				page.request.post(
+					`${faroConfig.environment.baseUrl}/api/hubspot_webhooks`,
+					{
+						data: [],
+						headers: {Authorization: `Bearer ${token}`},
+					}
+				);
+
+			const [previousTokenResponse, newTokenResponse] = await Promise.all(
+				[postWebhook(previousToken), postWebhook(newToken)]
+			);
+
+			expect(previousTokenResponse.status()).toBe(401);
+			expect(newTokenResponse.status()).toBe(200);
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteDataSource(
+				dataSource.id,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Assign and unassign properties on a data source',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page}) => {
+		const project = await getDefaultProject(apiHelpers);
+
+		const [channel, {dataSource}] = await Promise.all([
+			apiHelpers.jsonWebServicesOSBFaro.createChannel(
+				'Property ' + getRandomString(),
+				project.groupId
+			),
+			createConnectorDataSource({
+				apiHelpers,
+				groupId: project.groupId,
+				name: 'HubSpot',
+				type: 'hubspot',
+			}),
+		]);
+
+		try {
+			await navigateToACDataSourceViaURL({
+				page,
+				path: dataSource.id,
+				projectID: project.groupId,
+			});
+
+			await page.getByLabel('Select Properties').check();
+
+			await page.getByRole('button', {name: 'Select Property'}).click();
+
+			const dialog = page.getByRole('dialog');
+
+			await dialog
+				.getByRole('row')
+				.filter({hasText: channel.name})
+				.getByRole('checkbox')
+				.check();
+
+			await dialog
+				.getByRole('button', {exact: true, name: 'Select'})
+				.click();
+
+			const propertySwitch = page
+				.getByRole('row')
+				.filter({hasText: channel.name})
+				.getByRole('switch');
+
+			await expect(propertySwitch).toBeChecked();
+
+			await propertySwitch.click();
+
+			await page
+				.getByRole('dialog')
+				.getByRole('button', {name: 'Stop Syncing'})
+				.click();
+
+			await waitForAlert(
+				page,
+				'Success:Properties settings have been saved.'
+			);
+
+			await expect(propertySwitch).not.toBeChecked();
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteChannel(
+				`[${channel.id}]`,
+				project.groupId
+			);
+
+			await apiHelpers.jsonWebServicesOSBFaro.deleteDataSource(
+				dataSource.id,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Change the synced data options and see them saved',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page}) => {
+		const project = await getDefaultProject(apiHelpers);
+
+		const dataSource =
+			await apiHelpers.jsonWebServicesOSBFaro.createSalesforceDataSource({
+				enableAllAccounts: false,
+				groupId: project.groupId,
+				name: 'Salesforce ' + getRandomString(),
+			});
+
+		try {
+			await navigateToACDataSourceViaURL({
+				page,
+				path: dataSource.id,
+				projectID: project.groupId,
+			});
+
+			const accountsCheckbox = page.getByLabel('Accounts', {exact: true});
+
+			await expect(accountsCheckbox).not.toBeChecked();
+
+			await accountsCheckbox.check();
+
+			await expect(
+				page.getByText('This configuration is not saved yet.')
+			).toBeVisible();
+
+			await page.getByRole('button', {exact: true, name: 'Save'}).click();
+
+			await waitForAlert(
+				page,
+				'Success:Synced data settings have been saved.'
+			);
+
+			await page.reload();
+
+			await expect(accountsCheckbox).toBeChecked();
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteDataSource(
+				dataSource.id,
+				project.groupId
+			);
+		}
+	}
+);
+
+test(
+	'Delete a data source by confirming its name and see it leave the list',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page}) => {
+		const project = await getDefaultProject(apiHelpers);
+
+		const dataSource =
+			await apiHelpers.jsonWebServicesOSBFaro.createSalesforceDataSource({
+				enableAllAccounts: false,
+				groupId: project.groupId,
+				name: 'Salesforce ' + getRandomString(),
+			});
+
+		let deleted = false;
+
+		try {
+			await navigateToACDataSourceViaURL({
+				page,
+				path: `${dataSource.id}/delete`,
+				projectID: project.groupId,
+			});
+
+			await expect(
+				page.getByText(`Confirm Removal of "${dataSource.name}"`)
+			).toBeVisible();
+
+			await page
+				.getByLabel(`Copy the following: Remove ${dataSource.name}`)
+				.fill(`Remove ${dataSource.name}`);
+
+			await page
+				.getByRole('button', {name: 'Delete Data Source'})
+				.click();
+
+			await page
+				.getByRole('dialog')
+				.getByRole('button', {name: 'Delete Data Source'})
+				.click();
+
+			deleted = true;
+
+			await expect(
+				page.getByRole('heading', {name: 'Data Sources'})
+			).toBeVisible();
+
+			const dataSourceLink = await findDataSource({
+				dataSourceName: dataSource.name,
+				page,
+			});
+
+			await expect(
+				page
+					.getByRole('row')
+					.filter({hasText: dataSource.name})
+					.getByText('Deletion in Progress')
+			).toBeVisible();
+
+			await expect(dataSourceLink).toBeHidden();
+		}
+		finally {
+			if (!deleted) {
+				await apiHelpers.jsonWebServicesOSBFaro.deleteDataSource(
+					dataSource.id,
+					project.groupId
+				);
+			}
 		}
 	}
 );

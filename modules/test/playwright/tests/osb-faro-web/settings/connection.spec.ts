@@ -3,14 +3,20 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {mergeTests} from '@playwright/test';
+import {expect, mergeTests} from '@playwright/test';
 
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import {
+	connectToAnalyticsCloud,
+	disconnectFromAnalyticsCloud,
+	goToAnalyticsCloudInstanceSettings,
+} from '../../analytics-settings-web/main/utils/analytics-settings';
 import {createChannel} from '../main/utils/channel';
+import {createDataSource} from '../main/utils/data-source';
 import {ACPage, navigateToACSettingsViaURL} from '../main/utils/navigation';
 import {getDefaultProject} from '../main/utils/project';
 import {
@@ -137,5 +143,48 @@ test(
 				paginationResults: 'Showing 1 to 8 of',
 			});
 		});
+	}
+);
+
+test(
+	'Connect a DXP data source from the UI with a generated token',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page}) => {
+		const {token} = await createDataSource(page);
+
+		await expect(
+			page.getByRole('heading', {name: 'Connect Your Liferay DXP'})
+		).toBeVisible();
+
+		const dxpPage = await page.context().newPage();
+
+		try {
+			await test.step('Paste the token in DXP', async () => {
+				await goToAnalyticsCloudInstanceSettings(dxpPage);
+
+				await disconnectFromAnalyticsCloud(dxpPage);
+
+				await connectToAnalyticsCloud(dxpPage, {token});
+
+				await expect(
+					dxpPage.getByRole('heading', {name: 'Property Assignment'})
+				).toBeVisible();
+			});
+
+			await test.step('Check the connection in Analytics Cloud', async () => {
+				await page.getByRole('button', {name: 'Continue'}).click();
+
+				await expect(page.getByText('Step 2 of 3')).toBeVisible();
+
+				await expect(
+					page.getByRole('heading', {name: 'Review Synced Data'})
+				).toBeVisible();
+			});
+		}
+		finally {
+			await apiHelpers.analyticsSettingsRest.deleteDataSource();
+
+			await dxpPage.close();
+		}
 	}
 );

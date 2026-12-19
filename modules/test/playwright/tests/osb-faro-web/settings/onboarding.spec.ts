@@ -12,6 +12,8 @@ import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest
 import {loginTest} from '../../../fixtures/loginTest';
 import getRandomString from '../../../utils/getRandomString';
 import {faroConfig} from '../main/faro.config';
+import {navigateToACDataSourceViaURL} from '../main/utils/data-source';
+import {getDefaultProject} from '../main/utils/project';
 
 export const test = mergeTests(
 	apiHelpersTest,
@@ -140,5 +142,72 @@ test(
 				page.getByText('Copy this token to your Liferay DXP instance.')
 			).toBeVisible();
 		});
+	}
+);
+
+test(
+	'Complete the Sync data and Assign to properties onboarding steps',
+	{tag: '@LPD-123049'},
+	async ({apiHelpers, page}) => {
+		const project = await getDefaultProject(apiHelpers);
+
+		const dataSource =
+			await apiHelpers.jsonWebServicesOSBFaro.createSalesforceDataSource({
+				enableAllAccounts: false,
+				groupId: project.groupId,
+				name: 'Salesforce ' + getRandomString(),
+			});
+
+		try {
+			await navigateToACDataSourceViaURL({
+				page,
+				path: `SALESFORCE/onboarding?dataSourceId=${dataSource.id}&stepIndex=1`,
+				projectID: project.groupId,
+			});
+
+			await test.step('Sync data', async () => {
+				await expect(page.getByText('Step 2 of 3')).toBeVisible();
+
+				await expect(
+					page.getByText('Sync Salesforce Data', {exact: true})
+				).toBeVisible();
+
+				await page.getByLabel('Accounts', {exact: true}).check();
+				await page.getByLabel('Individuals', {exact: true}).check();
+
+				await page.getByRole('button', {name: 'Continue'}).click();
+			});
+
+			await test.step('Assign to properties', async () => {
+				await expect(page.getByText('Step 3 of 3')).toBeVisible();
+
+				await page
+					.getByLabel(
+						'Make individual data from this data source available in all properties, including those not yet created.'
+					)
+					.check();
+
+				await page.getByRole('button', {name: 'Finish Setup'}).click();
+			});
+
+			await test.step('Check the saved data source', async () => {
+				await page.waitForURL(/data-source\?id=/);
+
+				await expect(
+					page.getByLabel('Accounts', {exact: true})
+				).toBeChecked();
+				await expect(
+					page.getByLabel('Individuals', {exact: true})
+				).toBeChecked();
+
+				await expect(page.getByText('All Aboard!')).toBeVisible();
+			});
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBFaro.deleteDataSource(
+				dataSource.id,
+				project.groupId
+			);
+		}
 	}
 );
