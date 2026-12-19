@@ -1119,3 +1119,60 @@ test(
 		).toHaveCount(0);
 	}
 );
+
+test(
+	'Page known individuals tab lists the individuals that viewed the page',
+	{tag: '@LPD-123056'},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const knownPageTitle = 'Known Page ' + getRandomString().slice(0, 8);
+
+		const individual = generateIndividual({
+			name: 'viewer' + getRandomString().slice(0, 8),
+		});
+
+		await createIndividuals({apiHelpers, individuals: [individual]});
+
+		await apiHelpers.jsonWebServicesOSBAsah.createEvents([
+			{
+				applicationId: 'Page',
+				canonicalUrl: `https://www.liferay.com/${individual.id}`,
+				channelId: channel.id,
+				eventDate: new Date().toISOString(),
+				eventId: 'pageViewed',
+				title: knownPageTitle,
+				userId: individual.id,
+			},
+		]);
+
+		await navigateToACPageViaURL({
+			acPage: ACPage.sitePage,
+			channelID: channel.id,
+			page,
+			projectID: project.groupId,
+		});
+
+		await navigateTo({page, pageName: 'Pages'});
+
+		await changeTimeFilter({page, timeFilterPeriod: 'Last 24 hours'});
+
+		await navigateTo({page, pageName: knownPageTitle});
+
+		await navigateTo({page, pageName: 'Visitors'});
+
+		let attempt = 0;
+
+		await expect(async () => {
+			if (attempt++) {
+				await page.reload();
+			}
+
+			await page
+				.getByRole('button', {name: 'Known Individuals'})
+				.click({timeout: 5000});
+
+			await expect(
+				page.getByRole('row').filter({hasText: individual.name})
+			).toBeVisible({timeout: 5000});
+		}).toPass({timeout: 60000});
+	}
+);
