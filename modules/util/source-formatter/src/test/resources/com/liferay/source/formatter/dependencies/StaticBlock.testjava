@@ -22,6 +22,10 @@ public class StaticBlock {
 
 	public static class AssignField {
 
+		public static List<String> getList() {
+			return _list;
+		}
+
 		private static final List<String> _list;
 
 		static {
@@ -31,6 +35,10 @@ public class StaticBlock {
 	}
 
 	public static class AssignFieldWithForwardReference {
+
+		public static List<String> getList1() {
+			return _list1;
+		}
 
 		private static final List<String> _list1;
 		private static final List<String> _list2 = Arrays.asList("a", "b");
@@ -42,6 +50,10 @@ public class StaticBlock {
 	}
 
 	public static class AssignFieldWithMethodCall {
+
+		public static List<String> getList() {
+			return _list;
+		}
 
 		private static List<String> _createList() {
 			return new ArrayList<>(_values);
@@ -74,6 +86,14 @@ public class StaticBlock {
 
 	public static class AssignFields {
 
+		public static List<String> getList1() {
+			return _list1;
+		}
+
+		public static List<String> getList2() {
+			return _list2;
+		}
+
 		private static final List<String> _list1;
 		private static final List<String> _list2;
 
@@ -91,6 +111,16 @@ public class StaticBlock {
 		}
 
 		private static List<String> _list;
+
+		static {
+			_list = Arrays.asList("a", "b");
+		}
+
+	}
+
+	public static class AssignUnusedField {
+
+		private static final List<String> _list;
 
 		static {
 			_list = Arrays.asList("a", "b");
