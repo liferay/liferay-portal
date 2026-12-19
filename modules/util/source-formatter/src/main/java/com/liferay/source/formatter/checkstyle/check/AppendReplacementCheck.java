@@ -25,15 +25,30 @@ public class AppendReplacementCheck extends BaseCheck {
 
 	@Override
 	protected void doVisitToken(DetailAST detailAST) {
+		if (_hasThrows(detailAST) || _isBelowJava9()) {
+			return;
+		}
+
 		DetailAST slistDetailAST = detailAST.findFirstToken(TokenTypes.SLIST);
 
 		if (slistDetailAST == null) {
 			return;
 		}
 
+		List<DetailAST> childDetailASTs = getAllChildTokens(
+			slistDetailAST, true, TokenTypes.LITERAL_BREAK,
+			TokenTypes.LITERAL_CONTINUE, TokenTypes.LITERAL_RETURN,
+			TokenTypes.LITERAL_THROW);
+
+		if (!childDetailASTs.isEmpty()) {
+			return;
+		}
+
 		DetailAST matcherIdentDetailAST = _getMatcherIdentDetailAST(detailAST);
 
-		if (matcherIdentDetailAST == null) {
+		if ((matcherIdentDetailAST == null) ||
+			!_isMatcherFirstUsedByLoop(detailAST, matcherIdentDetailAST)) {
+
 			return;
 		}
 
@@ -58,10 +73,7 @@ public class AppendReplacementCheck extends BaseCheck {
 
 		if ((appendTailIdentDetailAST == null) ||
 			!_isBuilderUsedOnlyByLoop(
-				appendTailIdentDetailAST, identDetailAST, detailAST) ||
-			_hasThrows(detailAST) ||
-			!_isMatcherFirstUsedByLoop(detailAST, matcherIdentDetailAST) ||
-			_isBelowJava9()) {
+				appendTailIdentDetailAST, identDetailAST, detailAST)) {
 
 			return;
 		}
@@ -71,15 +83,6 @@ public class AppendReplacementCheck extends BaseCheck {
 
 	private DetailAST _getAppendReplacementDetailAST(
 		DetailAST slistDetailAST, String matcherName) {
-
-		List<DetailAST> childDetailASTs = getAllChildTokens(
-			slistDetailAST, true, TokenTypes.LITERAL_BREAK,
-			TokenTypes.LITERAL_CONTINUE, TokenTypes.LITERAL_RETURN,
-			TokenTypes.LITERAL_THROW);
-
-		if (!childDetailASTs.isEmpty()) {
-			return null;
-		}
 
 		for (DetailAST assignDetailAST :
 				getAllChildTokens(slistDetailAST, true, TokenTypes.ASSIGN)) {
@@ -170,14 +173,12 @@ public class AppendReplacementCheck extends BaseCheck {
 		return identDetailAST;
 	}
 
-	private DetailAST _getIdentDetailAST(DetailAST exprDetailAST) {
-		if ((exprDetailAST == null) ||
-			(exprDetailAST.getType() != TokenTypes.EXPR)) {
-
+	private DetailAST _getIdentDetailAST(DetailAST detailAST) {
+		if ((detailAST == null) || (detailAST.getType() != TokenTypes.EXPR)) {
 			return null;
 		}
 
-		DetailAST firstChildDetailAST = exprDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = detailAST.getFirstChild();
 
 		if (firstChildDetailAST.getType() != TokenTypes.IDENT) {
 			return null;
