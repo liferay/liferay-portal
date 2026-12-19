@@ -6,6 +6,17 @@
 import {faroConfig} from '../../tests/osb-faro-web/main/faro.config';
 import {ApiHelpers} from '../ApiHelpers';
 
+export type AccountLifecycle = {
+	externalReferenceCode: string;
+	id: string;
+};
+
+type AccountLifecycleStage = {
+	conditionValue: string;
+	field: string;
+	name: string;
+};
+
 type Channel = {
 	id: string;
 	name: string;
@@ -57,6 +68,73 @@ export class JSONWebServicesOSBFaroApiHelper {
 			true,
 			await this.apiHelpers.getJSONWebServicesHeaders()
 		);
+	}
+
+	async createAccountLifecycle({
+		channelId,
+		groupId,
+		name,
+		stages,
+	}: {
+		channelId: string;
+		groupId: string;
+		name: string;
+		stages: AccountLifecycleStage[];
+	}): Promise<AccountLifecycle> {
+		const formdata = new FormData();
+
+		formdata.append(
+			'accountLifecycle',
+			JSON.stringify({
+				accountLifecycleStages: stages.map(
+					({conditionValue, field, name: stageName}, index) => ({
+						accountLifecycleStageRule: {
+							filterMetadata: JSON.stringify({
+								conditions: [
+									{
+										conditionValue,
+										field,
+										fieldDataCategory: 'Text',
+										fieldDataType: 'STRING',
+										operator: 'is',
+									},
+								],
+								matchLogic: 'all',
+							}),
+							filterString: `(${field} eq '${conditionValue}')`,
+							name: `${name} Stage ${stageName} Criteria`,
+						},
+						description: `${stageName} description`,
+						maxDuration: 90,
+						name: stageName,
+						position: index + 1,
+					})
+				),
+				description: 'Lifecycle description',
+				name,
+			})
+		);
+
+		const header = new Headers();
+
+		header.append('Authorization', _authorization);
+
+		const response = await fetch(
+			`${faroConfig.environment.baseUrl}${this.basePath}/contacts/${groupId}/account-lifecycle?channelId=${channelId}`,
+			{
+				body: formdata,
+				headers: header,
+				method: 'POST',
+			}
+		);
+
+		if (!response.ok) {
+			throw new Error(
+				`createAccountLifecycle failed: ${response.status} ${await response.text()}`
+			);
+		}
+
+		return response.json();
 	}
 
 	async createChannel(name: string, groupId: string): Promise<Channel> {
@@ -248,6 +326,31 @@ export class JSONWebServicesOSBFaroApiHelper {
 		);
 
 		return items[0];
+	}
+
+	async deleteAccountLifecycles(
+		channelId: string,
+		groupId: string
+	): Promise<void> {
+		const header = new Headers();
+
+		header.append('Authorization', _authorization);
+
+		const response = await fetch(
+			`${faroConfig.environment.baseUrl}${this.basePath}/contacts/${groupId}/account-lifecycle?channelId=${channelId}&page=1&pageSize=100`,
+			{headers: header}
+		);
+
+		const {items} = await response.json();
+
+		await Promise.all(
+			(items as AccountLifecycle[]).map(({id}) =>
+				fetch(
+					`${faroConfig.environment.baseUrl}${this.basePath}/contacts/${groupId}/account-lifecycle/${id}`,
+					{headers: header, method: 'DELETE'}
+				)
+			)
+		);
 	}
 
 	async deleteChannel(ids: string, groupId: string): Promise<Response> {

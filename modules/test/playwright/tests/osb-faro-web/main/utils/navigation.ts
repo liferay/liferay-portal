@@ -23,6 +23,7 @@ export enum ACPage {
 	eventAnalysisPage = 'event-analysis',
 	eventAttributesPage = 'definitions/event-attributes/global',
 	individualPage = 'contacts/individuals',
+	lifecyclePage = 'lifecycle',
 	segmentPage = 'contacts/segments',
 	sitePage = 'sites',
 	propertiesPage = 'properties',
@@ -79,15 +80,17 @@ export async function navigateToACPageViaURL({
 	acPage,
 	channelID,
 	page,
+	path = '',
 	projectID,
 }: {
 	acPage: ACPage;
 	channelID: string;
 	page: Page;
+	path?: string;
 	projectID: string;
 }) {
 	await page.goto(
-		`${faroConfig.environment.baseUrl}/workspace/${projectID}/${channelID}/${acPage}`
+		`${faroConfig.environment.baseUrl}/workspace/${projectID}/${channelID}/${acPage}${path}`
 	);
 }
 

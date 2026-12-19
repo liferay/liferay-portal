@@ -189,6 +189,7 @@ import {config as objectWorkflowWebConfig} from './tests/object-web/workflow/con
 import {config as openIdLinkConfig} from './tests/openid-link/main/config';
 import {config as osbFaroWebAssetsConfig} from './tests/osb-faro-web/assets/config';
 import {config as osbFaroWebEventsConfig} from './tests/osb-faro-web/events/config';
+import {config as osbFaroWebLifecyclesConfig} from './tests/osb-faro-web/lifecycles/config';
 import {config as osbFaroWebConfig} from './tests/osb-faro-web/main/config';
 import {config as osbFaroWebSegmentsConfig} from './tests/osb-faro-web/segments/config';
 import {config as osbFaroWebSettingsConfig} from './tests/osb-faro-web/settings/config';
@@ -490,6 +491,7 @@ export default defineConfig({
 		osbFaroWebAssetsConfig,
 		osbFaroWebConfig,
 		osbFaroWebEventsConfig,
+		osbFaroWebLifecyclesConfig,
 		osbFaroWebSegmentsConfig,
 		osbFaroWebSettingsConfig,
 		passwordPoliciesAdminWebConfig,

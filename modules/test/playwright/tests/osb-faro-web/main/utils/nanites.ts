@@ -8,6 +8,7 @@ import {Page} from '@playwright/test';
 import {ApiHelpers} from '../../../../helpers/ApiHelpers';
 
 export enum Nanites {
+	AccountLifecycleNanite = 'AccountLifecycleNanite',
 	UpdateMembershipsNanite = 'UpdateMembershipsNanite',
 	ClearChannelsNanite = 'ClearChannelsNanite',
 	DataControlNanite = 'DataControlNanite',
