@@ -89,7 +89,7 @@ public class AMImageEntryProcessorTest {
 			_fileEntry
 		);
 
-		_mockDownloadPermission(true);
+		_mockFileEntry(true);
 	}
 
 	@Test
@@ -119,7 +119,9 @@ public class AMImageEntryProcessorTest {
 
 		// SVG without download permission
 
-		_mockSVGWithoutDownloadPermission();
+		_mockAdaptiveMedia();
+		_mockFileEntry(false);
+		_mockFileVersion(ContentTypes.IMAGE_SVG_XML);
 
 		InputStream inputStream = _amImageEntryProcessor.getPreviewAsStream(
 			_fileVersion);
@@ -220,7 +222,7 @@ public class AMImageEntryProcessorTest {
 
 		// Without download permission
 
-		_mockDownloadPermission(false);
+		_mockFileEntry(false);
 
 		InputStream inputStream = _amImageEntryProcessor.getPreviewAsStream(
 			_fileVersion);
@@ -292,7 +294,9 @@ public class AMImageEntryProcessorTest {
 
 		// SVG without download permission
 
-		_mockSVGWithoutDownloadPermission();
+		_mockAdaptiveMedia();
+		_mockFileEntry(false);
+		_mockFileVersion(ContentTypes.IMAGE_SVG_XML);
 
 		Assert.assertEquals(
 			0, _amImageEntryProcessor.getPreviewFileSize(_fileVersion));
@@ -393,7 +397,7 @@ public class AMImageEntryProcessorTest {
 
 		// Without download permission
 
-		_mockDownloadPermission(false);
+		_mockFileEntry(false);
 
 		Assert.assertEquals(
 			0, _amImageEntryProcessor.getPreviewFileSize(_fileVersion));
@@ -451,7 +455,9 @@ public class AMImageEntryProcessorTest {
 
 		// SVG without download permission
 
-		_mockSVGWithoutDownloadPermission();
+		_mockAdaptiveMedia();
+		_mockFileEntry(false);
+		_mockFileVersion(ContentTypes.IMAGE_SVG_XML);
 
 		InputStream inputStream = _amImageEntryProcessor.getThumbnailAsStream(
 			_fileVersion, 0);
@@ -573,7 +579,9 @@ public class AMImageEntryProcessorTest {
 
 		// SVG without download permission
 
-		_mockSVGWithoutDownloadPermission();
+		_mockAdaptiveMedia();
+		_mockFileEntry(false);
+		_mockFileVersion(ContentTypes.IMAGE_SVG_XML);
 
 		Assert.assertEquals(
 			0, _amImageEntryProcessor.getThumbnailFileSize(_fileVersion, 0));
@@ -772,19 +780,7 @@ public class AMImageEntryProcessorTest {
 		);
 	}
 
-	private void _mockDownloadPermission(boolean downloadPermission)
-		throws Exception {
-
-		Mockito.when(
-			_fileEntry.containsPermission(
-				Mockito.nullable(PermissionChecker.class),
-				Mockito.eq(ActionKeys.DOWNLOAD))
-		).thenReturn(
-			downloadPermission
-		);
-	}
-
-	private void _mockSVGWithoutDownloadPermission() throws Exception {
+	private void _mockAdaptiveMedia() {
 		Mockito.when(
 			_adaptiveMedia.getInputStream()
 		).thenReturn(
@@ -796,13 +792,23 @@ public class AMImageEntryProcessorTest {
 		).thenReturn(
 			RandomTestUtil.randomLong()
 		);
+	}
 
-		_mockDownloadPermission(false);
+	private void _mockFileEntry(boolean downloadPermission) throws Exception {
+		Mockito.when(
+			_fileEntry.containsPermission(
+				Mockito.nullable(PermissionChecker.class),
+				Mockito.eq(ActionKeys.DOWNLOAD))
+		).thenReturn(
+			downloadPermission
+		);
+	}
 
+	private void _mockFileVersion(String mimeType) {
 		Mockito.when(
 			_fileVersion.getMimeType()
 		).thenReturn(
-			ContentTypes.IMAGE_SVG_XML
+			mimeType
 		);
 	}
 
