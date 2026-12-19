@@ -917,6 +917,29 @@ async function searchCustomEventList(page: Page, query: string) {
 	await searchByTerm({page, searchTerm: query});
 }
 
+async function blockCustomEvent(page: Page, eventName: string) {
+	const eventRow = page.getByRole('row', {name: eventName});
+
+	await eventRow.hover();
+
+	await eventRow.getByRole('button', {name: 'Block Event'}).click();
+
+	await page.getByRole('dialog').getByRole('button', {name: 'Block'}).click();
+}
+
+async function hideCustomEvent(page: Page, eventName: string) {
+	const eventRow = page.getByRole('row', {name: eventName});
+
+	await eventRow.hover();
+
+	await eventRow.getByRole('button', {name: 'Set to Hide'}).click();
+
+	await page
+		.getByRole('dialog')
+		.getByRole('button', {exact: true, name: 'Hide'})
+		.click();
+}
+
 test(
 	'Custom events can be blocked and unblocked individually and in bulk',
 	{tag: '@LRAC-10147'},
@@ -955,17 +978,7 @@ test(
 
 		await searchCustomEventList(page, eventNames[0]);
 
-		await page.getByRole('row', {name: eventNames[0]}).hover();
-
-		await page
-			.getByRole('row', {name: eventNames[0]})
-			.getByRole('button', {name: 'Block Event'})
-			.click();
-
-		await page
-			.getByRole('dialog')
-			.getByRole('button', {name: 'Block'})
-			.click();
+		await blockCustomEvent(page, eventNames[0]);
 
 		// It leaves the custom events list
 
@@ -1114,17 +1127,7 @@ test(
 
 			await searchByTerm({page, searchTerm: eventName});
 
-			await page.getByRole('row', {name: eventName}).hover();
-
-			await page
-				.getByRole('row', {name: eventName})
-				.getByRole('button', {name: 'Block Event'})
-				.click();
-
-			await page
-				.getByRole('dialog')
-				.getByRole('button', {name: 'Block'})
-				.click();
+			await blockCustomEvent(page, eventName);
 		}
 
 		await navigateToACSettingsViaURL({
@@ -1163,17 +1166,7 @@ test(
 
 		await searchCustomEventList(page, eventName);
 
-		await page.getByRole('row', {name: eventName}).hover();
-
-		await page
-			.getByRole('row', {name: eventName})
-			.getByRole('button', {name: 'Set to Hide'})
-			.click();
-
-		await page
-			.getByRole('dialog')
-			.getByRole('button', {exact: true, name: 'Hide'})
-			.click();
+		await hideCustomEvent(page, eventName);
 
 		// Searching for the hidden event still finds it, now exposing the
 		// Set to Show action that marks it as hidden
@@ -1187,5 +1180,64 @@ test(
 				.getByRole('row', {name: eventName})
 				.getByRole('button', {name: 'Set to Show'})
 		).toBeVisible();
+	}
+);
+
+test(
+	'Hide and show an event from the block list',
+	{tag: '@LPD-123052'},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const eventName = 'blockHide' + getRandomString();
+
+		await createCustomEvent({apiHelpers, channelId: channel.id, eventName});
+
+		try {
+			await navigateToACSettingsViaURL({
+				acPage: ACPage.definitionsEventsCustomPage,
+				page,
+				projectID: project.groupId,
+			});
+
+			await searchCustomEventList(page, eventName);
+
+			await blockCustomEvent(page, eventName);
+
+			await navigateToACSettingsViaURL({
+				acPage: ACPage.definitionsEventsBlockListPage,
+				page,
+				projectID: project.groupId,
+			});
+
+			await searchCustomEventList(page, eventName);
+
+			await hideCustomEvent(page, eventName);
+
+			await waitForAlert(
+				page,
+				`Success:${eventName} has been set to hide.`
+			);
+
+			const eventRow = page.getByRole('row', {name: eventName});
+
+			await eventRow.hover();
+
+			await eventRow.getByRole('button', {name: 'Set to Show'}).click();
+
+			await waitForAlert(
+				page,
+				`Success:${eventName} has been set to show.`
+			);
+
+			await eventRow.hover();
+
+			await expect(
+				eventRow.getByRole('button', {name: 'Set to Hide'})
+			).toBeVisible();
+		}
+		finally {
+			await apiHelpers.jsonWebServicesOSBAsah.deleteEventDefinitions([
+				eventName,
+			]);
+		}
 	}
 );
