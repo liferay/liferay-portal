@@ -55,7 +55,7 @@ public class AppendReplacementCheck extends BaseCheck {
 		String matcherName = matcherIdentDetailAST.getText();
 
 		DetailAST appendReplacementDetailAST = _getAppendReplacementDetailAST(
-			slistDetailAST, matcherName);
+			matcherName, slistDetailAST);
 
 		if (appendReplacementDetailAST == null) {
 			return;
@@ -69,7 +69,7 @@ public class AppendReplacementCheck extends BaseCheck {
 		}
 
 		DetailAST appendTailIdentDetailAST = _getAppendTailIdentDetailAST(
-			detailAST, identDetailAST.getText(), matcherName);
+			identDetailAST.getText(), detailAST, matcherName);
 
 		if ((appendTailIdentDetailAST == null) ||
 			!_isBuilderUsedOnlyByLoop(
@@ -82,7 +82,7 @@ public class AppendReplacementCheck extends BaseCheck {
 	}
 
 	private DetailAST _getAppendReplacementDetailAST(
-		DetailAST slistDetailAST, String matcherName) {
+		String matcherName, DetailAST slistDetailAST) {
 
 		for (DetailAST assignDetailAST :
 				getAllChildTokens(slistDetailAST, true, TokenTypes.ASSIGN)) {
@@ -141,7 +141,7 @@ public class AppendReplacementCheck extends BaseCheck {
 	}
 
 	private DetailAST _getAppendTailIdentDetailAST(
-		DetailAST detailAST, String builderName, String matcherName) {
+		String builderName, DetailAST detailAST, String matcherName) {
 
 		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
 
@@ -334,10 +334,10 @@ public class AppendReplacementCheck extends BaseCheck {
 			return false;
 		}
 
-		String typeName = getName(firstChildDetailAST);
+		String name = getName(firstChildDetailAST);
 
-		if ((!Objects.equals(typeName, "StringBuffer") &&
-			 !Objects.equals(typeName, "StringBuilder")) ||
+		if ((!Objects.equals(name, "StringBuffer") &&
+			 !Objects.equals(name, "StringBuilder")) ||
 			(firstChildDetailAST.findFirstToken(TokenTypes.ELIST) == null)) {
 
 			return false;
