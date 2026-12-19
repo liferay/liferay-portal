@@ -146,3 +146,17 @@ export async function navigateToACSettingsViaURL({
 		`${faroConfig.environment.baseUrl}/workspace/${projectID}/settings/${acPage}`
 	);
 }
+
+export async function navigateToACPropertyViaURL({
+	channelID,
+	page,
+	projectID,
+}: {
+	channelID: string;
+	page: Page;
+	projectID: string;
+}) {
+	await page.goto(
+		`${faroConfig.environment.baseUrl}/workspace/${projectID}/settings/properties/${channelID}`
+	);
+}

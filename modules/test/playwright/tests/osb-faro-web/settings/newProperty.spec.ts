@@ -10,11 +10,20 @@ import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest
 import {loginTest} from '../../../fixtures/loginTest';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
+import {waitForAlert} from '../../../utils/waitForAlert';
 import {faroConfig} from '../main/faro.config';
-import {ACPage, navigateToACSettingsViaURL} from '../main/utils/navigation';
+import {
+	ACPage,
+	navigateToACPropertyViaURL,
+	navigateToACSettingsViaURL,
+} from '../main/utils/navigation';
 import {getDefaultProject} from '../main/utils/project';
 import {signInToAnalyticsCloud} from '../main/utils/signInToAnalyticsCloud';
-import {searchByTerm, viewNameOnTableList} from '../main/utils/utils';
+import {
+	searchByTerm,
+	viewNameNotPresentOnTableList,
+	viewNameOnTableList,
+} from '../main/utils/utils';
 
 const test = mergeTests(apiHelpersTest, loginAnalyticsCloudTest(), loginTest());
 
@@ -209,9 +218,11 @@ test(
 		);
 
 		try {
-			await page.goto(
-				`${faroConfig.environment.baseUrl}/workspace/${project.groupId}/settings/properties/${channel.id}`
-			);
+			await navigateToACPropertyViaURL({
+				channelID: channel.id,
+				page,
+				projectID: project.groupId,
+			});
 
 			await expect(
 				page.getByText('Email Reports: Disabled')
@@ -572,6 +583,74 @@ test(
 				await apiHelpers.jsonWebServicesOSBFaro
 					.deleteChannel(`[${channelId}]`, project.groupId)
 					.catch(() => {});
+			}
+		}
+	}
+);
+
+test(
+	'Delete several properties in bulk',
+	{tag: '@LPD-123050'},
+	async ({apiHelpers, page}) => {
+		const project = await getDefaultProject(apiHelpers);
+
+		const prefix = 'Bulk Property ' + getRandomString().slice(0, 8);
+
+		const channels = await Promise.all(
+			[1, 2, 3].map((index) =>
+				apiHelpers.jsonWebServicesOSBFaro.createChannel(
+					`${prefix} ${index}`,
+					project.groupId
+				)
+			)
+		);
+
+		let deleted = false;
+
+		try {
+			await navigateToACSettingsViaURL({
+				acPage: ACPage.propertiesPage,
+				page,
+				projectID: project.groupId,
+			});
+
+			await searchByTerm({page, searchTerm: prefix});
+
+			await page.getByTestId('select-all-checkbox').check();
+
+			await page
+				.getByRole('button', {exact: true, name: 'Delete'})
+				.click();
+
+			const dialog = page.getByRole('dialog');
+
+			await expect(
+				dialog.getByText('Delete 3 Properties?')
+			).toBeVisible();
+
+			await dialog
+				.getByLabel('Copy the following: Delete 3 Properties')
+				.fill('Delete 3 Properties');
+
+			await dialog
+				.getByRole('button', {exact: true, name: 'Delete'})
+				.click();
+
+			await waitForAlert(page, 'Success:3 properties have been deleted');
+
+			deleted = true;
+
+			await viewNameNotPresentOnTableList({
+				itemNames: channels.map(({name}) => name),
+				page,
+			});
+		}
+		finally {
+			if (!deleted) {
+				await apiHelpers.jsonWebServicesOSBFaro.deleteChannel(
+					JSON.stringify(channels.map(({id}) => id)),
+					project.groupId
+				);
 			}
 		}
 	}
