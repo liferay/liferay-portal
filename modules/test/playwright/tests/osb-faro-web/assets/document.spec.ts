@@ -16,6 +16,7 @@ import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisibl
 import getRandomString from '../../../utils/getRandomString';
 import {createIndividuals, generateIndividual} from '../main/utils/individuals';
 import {ACPage, navigateToACPageViaURL} from '../main/utils/navigation';
+import {changeTimeFilter} from '../main/utils/time-filter';
 
 export const test = mergeTests(
 	apiHelpersTest,
@@ -386,5 +387,66 @@ test(
 				.filter({hasText: 'Rating'})
 				.locator('.metric-value')
 		).toContainText('8/10');
+	}
+);
+
+test(
+	'Asset known individuals tab lists the individuals that interacted with the asset',
+	{tag: '@LPD-123057'},
+	async ({analyticsChannel: channel, apiHelpers, page, project}) => {
+		const individual = generateIndividual({
+			name: 'viewer' + getRandomString().slice(0, 8),
+		});
+
+		const assetId = getRandomString().replace(/-/g, '');
+		const assetTitle = 'DM ' + assetId.slice(0, 8);
+
+		await createIndividuals({apiHelpers, individuals: [individual]});
+
+		await apiHelpers.jsonWebServicesOSBAsah.createEvents([
+			{
+				applicationId: 'Document',
+				assetId,
+				assetTitle,
+				browserName: 'Chrome',
+				canonicalUrl: `/web/site-name/ac-page/-/document_library/view_file/${assetId}`,
+				channelId: channel.id,
+				dataSourceId: 0,
+				deviceType: 'Desktop',
+				eventDate: new Date().toISOString(),
+				eventId: 'documentDownloaded',
+				title: assetTitle,
+				userId: individual.id,
+			},
+		]);
+
+		await navigateToACPageViaURL({
+			acPage: ACPage.assetPage,
+			channelID: channel.id,
+			page,
+			projectID: project.groupId,
+		});
+
+		await changeTimeFilter({page, timeFilterPeriod: 'Last 24 hours'});
+
+		await page.getByRole('link', {exact: true, name: assetTitle}).click();
+
+		await page.getByRole('link', {exact: true, name: 'Visitors'}).click();
+
+		let attempt = 0;
+
+		await expect(async () => {
+			if (attempt++) {
+				await page.reload();
+			}
+
+			await page
+				.getByRole('button', {name: 'Known Individuals'})
+				.click({timeout: 5000});
+
+			await expect(
+				page.getByRole('row').filter({hasText: individual.name})
+			).toBeVisible({timeout: 5000});
+		}).toPass({timeout: 60000});
 	}
 );
