@@ -13,6 +13,7 @@ export class TimeBasedOneTimePasswordConfigurationPage {
 	readonly clockSkew: Locator;
 	readonly enabledCheckBox: Locator;
 	readonly instanceSettingsPage: InstanceSettingsPage;
+	readonly order: Locator;
 	readonly page: Page;
 	readonly resetDefaultValues: Locator;
 	readonly saveButton: Locator;
@@ -23,13 +24,14 @@ export class TimeBasedOneTimePasswordConfigurationPage {
 		this.clockSkew = page.getByLabel('Clock Skew');
 		this.enabledCheckBox = page.getByLabel('Enabled');
 		this.instanceSettingsPage = new InstanceSettingsPage(page);
+		this.order = page.getByLabel('Order');
 		this.page = page;
 		this.resetDefaultValues = page.getByText('Reset Default Values');
 		this.saveButton = page.getByRole('button', {name: 'Save'});
 		this.updateButton = page.getByRole('button', {name: 'Update'});
 	}
 
-	async enable() {
+	async enable({order}: {order?: number} = {}) {
 		await expect(this.enabledCheckBox).toBeVisible();
 
 		await expect(async () => {
@@ -37,6 +39,10 @@ export class TimeBasedOneTimePasswordConfigurationPage {
 
 			await expect(this.enabledCheckBox).toBeChecked();
 		}).toPass();
+
+		if (order !== undefined) {
+			await this.order.fill(String(order));
+		}
 
 		await this.saveConfiguration();
 	}

@@ -14,6 +14,7 @@ export class EmailOneTimePasswordConfigurationPage {
 	readonly failedAttemptsAllowed: Locator;
 	readonly instanceSettingsPage: InstanceSettingsPage;
 	readonly oneTimePasswordLength: Locator;
+	readonly order: Locator;
 	readonly page: Page;
 	readonly resendEmailTimeout: Locator;
 	readonly resetDefaultValues: Locator;
@@ -29,6 +30,7 @@ export class EmailOneTimePasswordConfigurationPage {
 		this.oneTimePasswordLength = page.getByLabel(
 			'One-Time Password Length'
 		);
+		this.order = page.getByLabel('Order');
 		this.page = page;
 		this.resendEmailTimeout = page.getByLabel('Resend Email Timeout');
 		this.resetDefaultValues = page.getByText('Reset Default Values');
@@ -37,10 +39,12 @@ export class EmailOneTimePasswordConfigurationPage {
 
 	async enable({
 		failedAttemptsAllowed,
+		order,
 		resendEmailTimeout,
 		retryTimeout,
 	}: {
 		failedAttemptsAllowed?: number;
+		order?: number;
 		resendEmailTimeout?: number;
 		retryTimeout?: number;
 	} = {}) {
@@ -56,6 +60,10 @@ export class EmailOneTimePasswordConfigurationPage {
 			await this.failedAttemptsAllowed.fill(
 				String(failedAttemptsAllowed)
 			);
+		}
+
+		if (order !== undefined) {
+			await this.order.fill(String(order));
 		}
 
 		if (resendEmailTimeout !== undefined) {
