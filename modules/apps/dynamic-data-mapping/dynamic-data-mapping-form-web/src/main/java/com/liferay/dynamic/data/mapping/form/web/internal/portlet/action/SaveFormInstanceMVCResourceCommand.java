@@ -83,16 +83,13 @@ public class SaveFormInstanceMVCResourceCommand
 	private static final Log _log = LogFactoryUtil.getLog(
 		SaveFormInstanceMVCResourceCommand.class);
 
-	private static final TransactionConfig _transactionConfig;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.REQUIRES_NEW);
-		builder.setRollbackForClasses(Exception.class);
-
-		_transactionConfig = builder.build();
-	}
+	private static final TransactionConfig _transactionConfig =
+		new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.REQUIRES_NEW
+		).setRollbackForClasses(
+			Exception.class
+		).build();
 
 	@Reference
 	private AuthToken _authToken;

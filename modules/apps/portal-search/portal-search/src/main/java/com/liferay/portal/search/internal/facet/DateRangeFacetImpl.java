@@ -73,15 +73,19 @@ public class DateRangeFacetImpl extends DateRangeFacet implements Facet {
 				continue;
 			}
 
-			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
-				getFieldName());
-
-			builder.from(from);
-			builder.includeLower(true);
-			builder.includeUpper(true);
-			builder.to(to);
-
-			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(
+				new DateRangeFilter.Builder(
+					getFieldName()
+				).from(
+					from
+				).includeLower(
+					true
+				).includeUpper(
+					true
+				).to(
+					to
+				).build(),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		return new BooleanClause<>(booleanFilter, BooleanClauseOccur.MUST);

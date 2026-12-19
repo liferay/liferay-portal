@@ -204,23 +204,20 @@ public class TransactionalPortalCacheTest {
 		TransactionLifecycleListener transactionLifecycleListener =
 			TransactionalPortalCacheUtil.TRANSACTION_LIFECYCLE_LISTENER;
 
-		TransactionAttribute.Builder builder =
-			new TransactionAttribute.Builder();
-
-		builder.setReadOnly(true);
-
-		TransactionAttribute transactionAttribute = builder.build();
+		TransactionAttribute transactionAttribute =
+			new TransactionAttribute.Builder(
+			).setReadOnly(
+				true
+			).build();
 
 		TransactionStatus transactionStatus = new TestTrasactionStatus(
 			true, false, false);
 
-		TransactionAttribute.Builder savepointBuilder =
-			new TransactionAttribute.Builder();
-
-		savepointBuilder.setPropagation(Propagation.NESTED);
-
 		TransactionAttribute savepointTransactionAttribute =
-			savepointBuilder.build();
+			new TransactionAttribute.Builder(
+			).setPropagation(
+				Propagation.NESTED
+			).build();
 
 		TransactionStatus savepointTransactionStatus = new TestTrasactionStatus(
 			false, false, false);
@@ -864,23 +861,20 @@ public class TransactionalPortalCacheTest {
 		TransactionLifecycleListener transactionLifecycleListener =
 			TransactionalPortalCacheUtil.TRANSACTION_LIFECYCLE_LISTENER;
 
-		TransactionAttribute.Builder builder =
-			new TransactionAttribute.Builder();
-
-		builder.setReadOnly(true);
-
-		TransactionAttribute transactionAttribute = builder.build();
+		TransactionAttribute transactionAttribute =
+			new TransactionAttribute.Builder(
+			).setReadOnly(
+				true
+			).build();
 
 		TransactionStatus transactionStatus = new TestTrasactionStatus(
 			true, false, false);
 
-		TransactionAttribute.Builder savepointBuilder =
-			new TransactionAttribute.Builder();
-
-		savepointBuilder.setPropagation(Propagation.NESTED);
-
 		TransactionAttribute savepointTransactionAttribute =
-			savepointBuilder.build();
+			new TransactionAttribute.Builder(
+			).setPropagation(
+				Propagation.NESTED
+			).build();
 
 		TransactionStatus savepointTransactionStatus = new TestTrasactionStatus(
 			false, false, false);
@@ -1266,13 +1260,11 @@ public class TransactionalPortalCacheTest {
 		TransactionStatus outerTransactionStatus = new TestTrasactionStatus(
 			true, false, false);
 
-		TransactionAttribute.Builder savepointBuilder =
-			new TransactionAttribute.Builder();
-
-		savepointBuilder.setPropagation(Propagation.NESTED);
-
 		TransactionAttribute savepointTransactionAttribute =
-			savepointBuilder.build();
+			new TransactionAttribute.Builder(
+			).setPropagation(
+				Propagation.NESTED
+			).build();
 
 		TransactionStatus savepointTransactionStatus = new TestTrasactionStatus(
 			false, false, false);
@@ -1443,13 +1435,11 @@ public class TransactionalPortalCacheTest {
 		// A requires-new transaction sees only its own entries, not those
 		// buffered by the suspended outer transaction
 
-		TransactionAttribute.Builder requiresNewBuilder =
-			new TransactionAttribute.Builder();
-
-		requiresNewBuilder.setPropagation(Propagation.REQUIRES_NEW);
-
 		TransactionAttribute requiresNewTransactionAttribute =
-			requiresNewBuilder.build();
+			new TransactionAttribute.Builder(
+			).setPropagation(
+				Propagation.REQUIRES_NEW
+			).build();
 
 		TransactionStatus requiresNewTransactionStatus =
 			new TestTrasactionStatus(true, false, false);
@@ -2195,12 +2185,11 @@ public class TransactionalPortalCacheTest {
 
 		// Start child transaction with barrier
 
-		TransactionAttribute.Builder childBuilder =
-			new TransactionAttribute.Builder();
-
-		childBuilder.setPropagation(propagation);
-
-		TransactionAttribute childTransactionAttribute = childBuilder.build();
+		TransactionAttribute childTransactionAttribute =
+			new TransactionAttribute.Builder(
+			).setPropagation(
+				propagation
+			).build();
 
 		TransactionStatus childTransactionStatus = new TestTrasactionStatus(
 			true, false, false);

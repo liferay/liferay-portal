@@ -39,12 +39,12 @@ public class TransactionInvokerUtilTest {
 
 	@BeforeClass
 	public static void setUpClass() {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.REQUIRED);
-		builder.setRollbackForClasses(Exception.class);
-
-		_transactionConfig = builder.build();
+		_transactionConfig = new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.REQUIRED
+		).setRollbackForClasses(
+			Exception.class
+		).build();
 	}
 
 	@Test

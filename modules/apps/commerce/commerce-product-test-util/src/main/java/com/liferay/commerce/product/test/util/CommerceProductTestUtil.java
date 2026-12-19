@@ -18,16 +18,20 @@ public class CommerceProductTestUtil {
 		long cpInstanceId, String optionKey, String optionValueKey,
 		BigDecimal price, String priceType, BigDecimal quantity) {
 
-		CommerceOptionValue.Builder builder = new CommerceOptionValue.Builder();
-
-		builder.cpInstanceId(cpInstanceId);
-		builder.optionKey(optionKey);
-		builder.optionValueKey(optionValueKey);
-		builder.price(price);
-		builder.priceType(priceType);
-		builder.quantity(quantity);
-
-		return builder.build();
+		return new CommerceOptionValue.Builder(
+		).cpInstanceId(
+			cpInstanceId
+		).optionKey(
+			optionKey
+		).optionValueKey(
+			optionValueKey
+		).price(
+			price
+		).priceType(
+			priceType
+		).quantity(
+			quantity
+		).build();
 	}
 
 }

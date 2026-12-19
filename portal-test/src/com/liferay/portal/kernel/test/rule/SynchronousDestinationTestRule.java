@@ -378,17 +378,13 @@ public class SynchronousDestinationTestRule
 
 	private static final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
-	private static final TransactionConfig _transactionConfig;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.NOT_SUPPORTED);
-		builder.setRollbackForClasses(
-			PortalException.class, SystemException.class);
-
-		_transactionConfig = builder.build();
-	}
+	private static final TransactionConfig _transactionConfig =
+		new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.NOT_SUPPORTED
+		).setRollbackForClasses(
+			PortalException.class, SystemException.class
+		).build();
 
 	private static class CleanTransactionSynchronousDestination
 		extends TestSynchronousDestination {

@@ -477,16 +477,11 @@ public class MethodCallsOrderCheck extends BaseFileCheck {
 		return content;
 	}
 
-	private static final String _GENERIC_TYPE_NAMES_PATTERN;
+	private static final String _GENERIC_TYPE_NAMES_PATTERN =
+		"<[\\w\\[\\]\\?<>, ]*>";
 
-	private static final Pattern _typeNamePattern;
-
-	static {
-		_GENERIC_TYPE_NAMES_PATTERN = "<[\\w\\[\\]\\?<>, ]*>";
-
-		_typeNamePattern = Pattern.compile(
-			"(\\A|\\W)(\\w+)\\.(" + _GENERIC_TYPE_NAMES_PATTERN + ")?\\w+\\(");
-	}
+	private static final Pattern _typeNamePattern = Pattern.compile(
+		"(\\A|\\W)(\\w+)\\.(" + _GENERIC_TYPE_NAMES_PATTERN + ")?\\w+\\(");
 
 	private class MethodCallComparator extends ParameterNameComparator {
 

@@ -74,11 +74,9 @@ public class ElasticsearchConnectionFixture
 			Mockito.mock(SidecarManager.class),
 			new File(_workPath.toFile(), "sidecar.process"), _workPath);
 
-		ElasticsearchConnection.Builder builder =
-			new ElasticsearchConnection.Builder(
-				() -> new String[] {sidecar.getNetworkHostAddress()});
-
-		builder.active(
+		_elasticsearchConnection = new ElasticsearchConnection.Builder(
+			() -> new String[] {sidecar.getNetworkHostAddress()}
+		).active(
 			true
 		).connectionId(
 			ConnectionConstants.SIDECAR_CONNECTION_ID
@@ -90,9 +88,7 @@ public class ElasticsearchConnectionFixture
 
 				sidecar.start();
 			}
-		);
-
-		_elasticsearchConnection = builder.build();
+		).build();
 
 		return _elasticsearchConnection;
 	}

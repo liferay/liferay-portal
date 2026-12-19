@@ -311,14 +311,9 @@ public abstract class BaseUpgradeResourceBlock extends UpgradeProcess {
 		}
 	}
 
-	private static final String _INSERT_SQL;
-
-	static {
-		_INSERT_SQL = StringBundler.concat(
-			"insert into ResourcePermission(mvccVersion, ",
-			"resourcePermissionId, companyId, name, scope, primKey, ",
-			"primKeyId, roleId, ownerId, actionIds, viewActionId) values(?, ",
-			"?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-	}
+	private static final String _INSERT_SQL = StringBundler.concat(
+		"insert into ResourcePermission(mvccVersion, resourcePermissionId, ",
+		"companyId, name, scope, primKey, primKeyId, roleId, ownerId, ",
+		"actionIds, viewActionId) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
 }

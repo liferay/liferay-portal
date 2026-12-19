@@ -339,18 +339,15 @@ public class RestrictedLiferayObjectWrapper extends LiferayObjectWrapper {
 	private static final Log _log = LogFactoryUtil.getLog(
 		RestrictedLiferayObjectWrapper.class);
 
-	private static final TransactionConfig _transactionConfig;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.REQUIRES_NEW);
-		builder.setStrictReadOnly(
-			PropsValues.TEMPLATE_ENGINE_FREEMARKER_TRANSACTION_READ_ONLY);
-		builder.setRollbackForClasses(Exception.class);
-
-		_transactionConfig = builder.build();
-	}
+	private static final TransactionConfig _transactionConfig =
+		new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.REQUIRES_NEW
+		).setStrictReadOnly(
+			PropsValues.TEMPLATE_ENGINE_FREEMARKER_TRANSACTION_READ_ONLY
+		).setRollbackForClasses(
+			Exception.class
+		).build();
 
 	private final boolean _allowAllClasses;
 	private final List<Class<?>> _allowedClasses;

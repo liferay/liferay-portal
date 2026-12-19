@@ -420,12 +420,10 @@ public class TransactionCallbackUtilTest {
 	private TransactionAttribute _createTransactionAttribute(
 		Propagation propagation) {
 
-		TransactionAttribute.Builder builder =
-			new TransactionAttribute.Builder();
-
-		builder.setPropagation(propagation);
-
-		return builder.build();
+		return new TransactionAttribute.Builder(
+		).setPropagation(
+			propagation
+		).build();
 	}
 
 	private TransactionStatus _createTransactionStatus(boolean newTransaction) {

@@ -982,12 +982,12 @@ public class SearchResultSummaryDisplayContextBuilder {
 	}
 
 	private String _getHighlightedFieldValue(String fieldName) {
-		Summary.Builder builder = new Summary.Builder();
-
-		builder.content(_getHighlightedValuesToString(fieldName));
-		builder.highlight(_highlightEnabled);
-
-		Summary summary = builder.build();
+		Summary summary = new Summary.Builder(
+		).content(
+			_getHighlightedValuesToString(fieldName)
+		).highlight(
+			_highlightEnabled
+		).build();
 
 		return summary.getContent();
 	}

@@ -308,7 +308,10 @@ public class CompanyThreadLocal {
 	private static final Log _log = LogFactoryUtil.getLog(
 		CompanyThreadLocal.class);
 
-	private static final CentralizedThreadLocal<Long> _companyId;
+	private static final CentralizedThreadLocal<Long> _companyId =
+		new CentralizedThreadLocal<>(
+			CompanyThreadLocal.class + "._companyId",
+			() -> CompanyConstants.SYSTEM);
 	private static final CentralizedThreadLocal<Boolean>
 		_initializingPortalInstance = new CentralizedThreadLocal<>(
 			CompanyThreadLocal.class + "._initializingPortalInstance",
@@ -320,11 +323,5 @@ public class CompanyThreadLocal {
 		_upgradingPortalInstance = new CentralizedThreadLocal<>(
 			CompanyThreadLocal.class + "._upgradingPortalInstance",
 			() -> Boolean.FALSE);
-
-	static {
-		_companyId = new CentralizedThreadLocal<>(
-			CompanyThreadLocal.class + "._companyId",
-			() -> CompanyConstants.SYSTEM);
-	}
 
 }

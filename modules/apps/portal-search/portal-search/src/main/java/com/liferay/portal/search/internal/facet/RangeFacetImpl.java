@@ -73,15 +73,19 @@ public class RangeFacetImpl extends RangeFacet implements Facet {
 				continue;
 			}
 
-			RangeFilter.Builder builder = new RangeFilter.Builder(
-				getFieldName());
-
-			builder.from(from);
-			builder.includeLower(true);
-			builder.includeUpper(true);
-			builder.to(to);
-
-			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(
+				new RangeFilter.Builder(
+					getFieldName()
+				).from(
+					from
+				).includeLower(
+					true
+				).includeUpper(
+					true
+				).to(
+					to
+				).build(),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		return new BooleanClause<>(booleanFilter, BooleanClauseOccur.MUST);

@@ -485,15 +485,19 @@ public class CustomFacetPortletSharedSearchContributor
 				continue;
 			}
 
-			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
-				aggregationField);
-
-			builder.from(from);
-			builder.includeLower(true);
-			builder.includeUpper(true);
-			builder.to(to);
-
-			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(
+				new DateRangeFilter.Builder(
+					aggregationField
+				).from(
+					from
+				).includeLower(
+					true
+				).includeUpper(
+					true
+				).to(
+					to
+				).build(),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanFilter;
@@ -527,14 +531,19 @@ public class CustomFacetPortletSharedSearchContributor
 				continue;
 			}
 
-			RangeFilter.Builder builder = new RangeFilter.Builder(fieldName);
-
-			builder.from(from);
-			builder.includeLower(true);
-			builder.includeUpper(true);
-			builder.to(to);
-
-			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(
+				new RangeFilter.Builder(
+					fieldName
+				).from(
+					from
+				).includeLower(
+					true
+				).includeUpper(
+					true
+				).to(
+					to
+				).build(),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanFilter;

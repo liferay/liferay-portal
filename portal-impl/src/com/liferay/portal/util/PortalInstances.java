@@ -729,8 +729,10 @@ public class PortalInstances {
 		new MethodKey(
 			PortalInstances.class, "_addCompanyIdInDeletionProcess", long.class,
 			String.class, long.class);
-	private static final Set<String> _autoLoginIgnoreHosts;
-	private static final Set<String> _autoLoginIgnorePaths;
+	private static final Set<String> _autoLoginIgnoreHosts = SetUtil.fromArray(
+		PropsUtil.getArray(PropsKeys.AUTO_LOGIN_IGNORE_HOSTS));
+	private static final Set<String> _autoLoginIgnorePaths = SetUtil.fromArray(
+		PropsUtil.getArray(PropsKeys.AUTO_LOGIN_IGNORE_PATHS));
 	private static final Map<Long, CompanyProcess> _companyIdsInCopyProcess =
 		new ConcurrentHashMap<>();
 	private static final Map<Long, CompanyProcess>
@@ -746,19 +748,12 @@ public class PortalInstances {
 		new MethodKey(
 			PortalInstances.class, "_removeCompanyIdInDeletionProcess",
 			long.class, String.class, long.class);
-	private static final Set<String> _virtualHostsIgnoreHosts;
-	private static final Set<String> _virtualHostsIgnorePaths;
-
-	static {
-		_autoLoginIgnoreHosts = SetUtil.fromArray(
-			PropsUtil.getArray(PropsKeys.AUTO_LOGIN_IGNORE_HOSTS));
-		_autoLoginIgnorePaths = SetUtil.fromArray(
-			PropsUtil.getArray(PropsKeys.AUTO_LOGIN_IGNORE_PATHS));
-		_virtualHostsIgnoreHosts = SetUtil.fromArray(
+	private static final Set<String> _virtualHostsIgnoreHosts =
+		SetUtil.fromArray(
 			PropsUtil.getArray(PropsKeys.VIRTUAL_HOSTS_IGNORE_HOSTS));
-		_virtualHostsIgnorePaths = SetUtil.fromArray(
+	private static final Set<String> _virtualHostsIgnorePaths =
+		SetUtil.fromArray(
 			PropsUtil.getArray(PropsKeys.VIRTUAL_HOSTS_IGNORE_PATHS));
-	}
 
 	private static class CompanyProcess {
 

@@ -233,10 +233,8 @@ public class DepotRoleUtil {
 		return ResourceBundleUtil.getString(resourceBundle, title);
 	}
 
-	private static final Map<String, String> _titleKeys;
-
-	static {
-		_titleKeys = Collections.unmodifiableMap(
+	private static final Map<String, String> _titleKeys =
+		Collections.unmodifiableMap(
 			HashMapBuilder.put(
 				DepotRolesConstants.ASSET_LIBRARY_ADMINISTRATOR,
 				"space-administrator"
@@ -262,6 +260,5 @@ public class DepotRoleUtil {
 			).put(
 				DepotRolesConstants.DESIGN_LIBRARY_OWNER, "design-library-owner"
 			).build());
-	}
 
 }

@@ -96,19 +96,23 @@ public class TestOpenSearchConnectionManager
 	}
 
 	private void _addTestConnection() {
-		OpenSearchConnection.Builder builder =
-			new OpenSearchConnection.Builder();
-
-		builder.active(true);
-		builder.authenticationEnabled(false);
-		builder.connectionId(REMOTE_TEST_CONNECTION);
-		builder.httpSSLEnabled(false);
-		builder.networkHostAddresses(new String[] {"http://localhost:9200"});
-		builder.postCloseRunnable(Mockito.mock(Runnable.class));
-		builder.preConnectOpenSearchConnectionConsumer(
-			Mockito.mock(Consumer.class));
-
-		addOpenSearchConnection(builder.build());
+		addOpenSearchConnection(
+			new OpenSearchConnection.Builder(
+			).active(
+				true
+			).authenticationEnabled(
+				false
+			).connectionId(
+				REMOTE_TEST_CONNECTION
+			).httpSSLEnabled(
+				false
+			).networkHostAddresses(
+				new String[] {"http://localhost:9200"}
+			).postCloseRunnable(
+				Mockito.mock(Runnable.class)
+			).preConnectOpenSearchConnectionConsumer(
+				Mockito.mock(Consumer.class)
+			).build());
 	}
 
 	private OpenSearchConfigurationWrapper

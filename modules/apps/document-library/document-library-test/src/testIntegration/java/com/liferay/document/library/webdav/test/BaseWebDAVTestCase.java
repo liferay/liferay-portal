@@ -314,29 +314,22 @@ public class BaseWebDAVTestCase {
 
 	private static final String _FOLDER_NAME = "WebDAVTest";
 
-	private static final String _LOCK_XML;
+	private static final String _LOCK_XML = StringBundler.concat(
+		"<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n",
+		"<D:lockinfo xmlns:D='DAV:'>\n",
+		"<D:lockscope><D:exclusive/></D:lockscope>\n",
+		"<D:locktype><D:write/></D:locktype>\n", "<D:owner>\n",
+		"<D:href>http://www.liferay.com</D:href>\n", "</D:owner>\n",
+		"</D:lockinfo>\n");
 
 	private static final String _PATH_INFO_PREFACE = StringBundler.concat(
 		GroupConstants.GUEST_FRIENDLY_URL, "/document_library/", _FOLDER_NAME,
 		"/");
 
-	private static final String _PROPFIND_XML;
+	private static final String _PROPFIND_XML = StringBundler.concat(
+		"<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n",
+		"<D:propfind xmlns:D=\"DAV:\">\n", "<D:allprop/>\n", "</D:propfind>");
 
 	private static final String _SERVLET_PATH = "";
-
-	static {
-		_LOCK_XML = StringBundler.concat(
-			"<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n",
-			"<D:lockinfo xmlns:D='DAV:'>\n",
-			"<D:lockscope><D:exclusive/></D:lockscope>\n",
-			"<D:locktype><D:write/></D:locktype>\n", "<D:owner>\n",
-			"<D:href>http://www.liferay.com</D:href>\n", "</D:owner>\n",
-			"</D:lockinfo>\n");
-
-		_PROPFIND_XML = StringBundler.concat(
-			"<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n",
-			"<D:propfind xmlns:D=\"DAV:\">\n", "<D:allprop/>\n",
-			"</D:propfind>");
-	}
 
 }

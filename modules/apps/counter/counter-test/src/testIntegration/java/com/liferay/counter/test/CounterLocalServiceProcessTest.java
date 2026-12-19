@@ -119,19 +119,19 @@ public class CounterLocalServiceProcessTest {
 		ProcessConfig portalProcessConfig =
 			PortalClassPathUtil.getPortalProcessConfig();
 
-		ProcessConfig.Builder builder = new ProcessConfig.Builder();
-
-		builder.setArguments(arguments);
-		builder.setBootstrapClassPath(
-			portalProcessConfig.getBootstrapClassPath());
-		builder.setReactClassLoader(PortalClassLoaderUtil.getClassLoader());
-		builder.setRuntimeClassPath(
+		ProcessConfig processConfig = new ProcessConfig.Builder(
+		).setArguments(
+			arguments
+		).setBootstrapClassPath(
+			portalProcessConfig.getBootstrapClassPath()
+		).setReactClassLoader(
+			PortalClassLoaderUtil.getClassLoader()
+		).setRuntimeClassPath(
 			_prependClassPath(
 				portalProcessConfig.getRuntimeClassPath(),
 				CounterLocalServiceProcessTest.class,
-				LiferayIntegrationTestRule.class));
-
-		ProcessConfig processConfig = builder.build();
+				LiferayIntegrationTestRule.class)
+		).build();
 
 		List<Future<Long[]>> futures = new ArrayList<>();
 

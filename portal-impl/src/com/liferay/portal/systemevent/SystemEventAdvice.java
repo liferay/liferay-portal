@@ -421,13 +421,10 @@ public class SystemEventAdvice extends ChainableMethodAdvice {
 		SystemEventAdvice.class);
 
 	private static final ServiceTrackerMap
-		<String, List<SystemEventExtraDataContributor>> _serviceTrackerMap;
-
-	static {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			SystemBundleUtil.getBundleContext(),
-			SystemEventExtraDataContributor.class, "companyId");
-	}
+		<String, List<SystemEventExtraDataContributor>> _serviceTrackerMap =
+			ServiceTrackerMapFactory.openMultiValueMap(
+				SystemBundleUtil.getBundleContext(),
+				SystemEventExtraDataContributor.class, "companyId");
 
 	private final Set<String> _noUUIDClassNames = Collections.newSetFromMap(
 		new ConcurrentHashMap<>());

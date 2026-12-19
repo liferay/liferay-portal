@@ -460,13 +460,13 @@ public class FinderCacheTest {
 
 		Object[] countFinderArgs = _getFinderArgs(RandomTestUtil.randomLong());
 
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setReadOnly(true);
-		builder.setRollbackForClasses(Exception.class);
-
 		TransactionInvokerUtil.invoke(
-			builder.build(),
+			new TransactionConfig.Builder(
+			).setReadOnly(
+				true
+			).setRollbackForClasses(
+				Exception.class
+			).build(),
 			(Callable<Void>)() -> {
 				Assert.assertNull(
 					_finderCache.getResult(_finderPath, finderArgs, null));

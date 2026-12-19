@@ -52,18 +52,16 @@ import org.osgi.framework.wiring.BundleWiring;
 public class PortalClassPathUtil {
 
 	public static ProcessConfig createBundleProcessConfig(Class<?> seedClass) {
-		ProcessConfig.Builder builder = new ProcessConfig.Builder(
-			_portalProcessConfig);
-
-		builder.setReactClassLoader(
+		return new ProcessConfig.Builder(
+			_portalProcessConfig
+		).setReactClassLoader(
 			AggregateClassLoader.getAggregateClassLoader(
 				PortalClassLoaderUtil.getClassLoader(),
-				seedClass.getClassLoader()));
-		builder.setRuntimeClassPath(
+				seedClass.getClassLoader())
+		).setRuntimeClassPath(
 			_buildRuntimeClasspath(
-				seedClass, _portalProcessConfig.getRuntimeClassPath()));
-
-		return builder.build();
+				seedClass, _portalProcessConfig.getRuntimeClassPath())
+		).build();
 	}
 
 	public static ProcessConfig createProcessConfig(Class<?>... classes) {
@@ -185,14 +183,16 @@ public class PortalClassPathUtil {
 			bootstrapClassPathSB.setIndex(bootstrapClassPathSB.index() - 1);
 		}
 
-		ProcessConfig.Builder builder = new ProcessConfig.Builder();
-
-		builder.setArguments(_processArgs);
-		builder.setBootstrapClassPath(bootstrapClassPathSB.toString());
-		builder.setReactClassLoader(classLoader);
-		builder.setRuntimeClassPath(runtimeClassPathSB.toString());
-
-		_portalProcessConfig = builder.build();
+		_portalProcessConfig = new ProcessConfig.Builder(
+		).setArguments(
+			_processArgs
+		).setBootstrapClassPath(
+			bootstrapClassPathSB.toString()
+		).setReactClassLoader(
+			classLoader
+		).setRuntimeClassPath(
+			runtimeClassPathSB.toString()
+		).build();
 	}
 
 	private static String _buildRuntimeClasspath(

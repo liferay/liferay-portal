@@ -46,18 +46,15 @@ import org.hibernate.exception.ConstraintViolationException;
 public class PortalPreferencesImpl
 	implements Cloneable, PortalPreferences, Serializable {
 
-	public static final TransactionConfig SUPPORTS_TRANSACTION_CONFIG;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.SUPPORTS);
-		builder.setReadOnly(true);
-		builder.setRollbackForClasses(
-			PortalException.class, SystemException.class);
-
-		SUPPORTS_TRANSACTION_CONFIG = builder.build();
-	}
+	public static final TransactionConfig SUPPORTS_TRANSACTION_CONFIG =
+		new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.SUPPORTS
+		).setReadOnly(
+			true
+		).setRollbackForClasses(
+			PortalException.class, SystemException.class
+		).build();
 
 	public PortalPreferencesImpl() {
 		this(0, 0, Collections.emptyMap(), false);

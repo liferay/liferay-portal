@@ -476,18 +476,22 @@ public class FacetRequestContributor {
 				continue;
 			}
 
-			DateRangeFilter.Builder builder = new DateRangeFilter.Builder(
-				fieldName);
-
-			builder.format(
-				GetterUtil.getString(
-					_getAttribute(facetConfiguration, "format"), null));
-			builder.from(from);
-			builder.includeLower(true);
-			builder.includeUpper(true);
-			builder.to(to);
-
-			booleanFilter.add(builder.build(), BooleanClauseOccur.SHOULD);
+			booleanFilter.add(
+				new DateRangeFilter.Builder(
+					fieldName
+				).format(
+					GetterUtil.getString(
+						_getAttribute(facetConfiguration, "format"), null)
+				).from(
+					from
+				).includeLower(
+					true
+				).includeUpper(
+					true
+				).to(
+					to
+				).build(),
+				BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanFilter;

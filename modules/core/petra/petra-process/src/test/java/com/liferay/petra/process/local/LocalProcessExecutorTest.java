@@ -228,11 +228,12 @@ public class LocalProcessExecutorTest {
 	@Test
 	public void testProcessConfigBuilderJavaExecutable() throws Exception {
 		try {
-			ProcessConfig.Builder builder = new ProcessConfig.Builder();
-
-			builder.setJavaExecutable("javax");
-
-			_localProcessExecutor.execute(builder.build(), Operations.SLEEP);
+			_localProcessExecutor.execute(
+				new ProcessConfig.Builder(
+				).setJavaExecutable(
+					"javax"
+				).build(),
+				Operations.SLEEP);
 
 			Assert.fail();
 		}
@@ -549,21 +550,24 @@ public class LocalProcessExecutorTest {
 	public void testSubprocessReactorAbort() throws Exception {
 		List<ProcessLog> processLogs = new ArrayList<>();
 
-		ProcessConfig.Builder builder = new ProcessConfig.Builder();
-
-		builder.setArguments(_createArguments(_JPDA_OPTIONS1));
-		builder.setBootstrapClassPath(System.getProperty("java.class.path"));
-		builder.setEnvironment(_environment);
-		builder.setProcessLogConsumer(
-			processLog -> {
-				if (processLog.getLevel() == ProcessLog.Level.ERROR) {
-					processLogs.add(processLog);
-				}
-			});
-		builder.setReactClassLoader(new URLClassLoader(new URL[0], null));
-
 		ProcessChannel<Boolean> processChannel = _localProcessExecutor.execute(
-			builder.build(), Operations.IS_ATTACHED);
+			new ProcessConfig.Builder(
+			).setArguments(
+				_createArguments(_JPDA_OPTIONS1)
+			).setBootstrapClassPath(
+				System.getProperty("java.class.path")
+			).setEnvironment(
+				_environment
+			).setProcessLogConsumer(
+				processLog -> {
+					if (processLog.getLevel() == ProcessLog.Level.ERROR) {
+						processLogs.add(processLog);
+					}
+				}
+			).setReactClassLoader(
+				new URLClassLoader(new URL[0], null)
+			).build(),
+			Operations.IS_ATTACHED);
 
 		Future<Boolean> future = processChannel.getProcessNoticeableFuture();
 

@@ -1918,7 +1918,15 @@ public class CompanyLocalServiceTest {
 	private static SafeCloseable _safeCloseable;
 	private static final List<ServiceRegistration<?>> _serviceRegistrations =
 		new CopyOnWriteArrayList<>();
-	private static final TransactionConfig _transactionConfig;
+	private static final TransactionConfig _transactionConfig =
+		new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.SUPPORTS
+		).setReadOnly(
+			true
+		).setRollbackForClasses(
+			Exception.class
+		).build();
 
 	@Inject
 	private static UserGroupLocalService _userGroupLocalService;
@@ -1928,16 +1936,6 @@ public class CompanyLocalServiceTest {
 
 	@Inject
 	private static UserLocalService _userLocalService;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.SUPPORTS);
-		builder.setReadOnly(true);
-		builder.setRollbackForClasses(Exception.class);
-
-		_transactionConfig = builder.build();
-	}
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;

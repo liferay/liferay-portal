@@ -37,47 +37,45 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 
 		_connectionId = elasticsearchConnectionConfiguration.connectionId();
 
-		ElasticsearchConnection.Builder builder =
-			new ElasticsearchConnection.Builder(
-				elasticsearchConnectionConfiguration::networkHostAddresses);
-
-		builder.active(
-			elasticsearchConnectionConfiguration.active()
-		).authenticationEnabled(
-			elasticsearchConnectionConfiguration.authenticationEnabled()
-		).compressionEnabled(
-			elasticsearchConnectionConfiguration.compressionEnabled()
-		).connectionId(
-			_connectionId
-		).httpSSLEnabled(
-			elasticsearchConnectionConfiguration.httpSSLEnabled()
-		).maxConnections(
-			elasticsearchConnectionConfiguration.maxConnections()
-		).maxConnectionsPerRoute(
-			elasticsearchConnectionConfiguration.maxConnectionsPerRoute()
-		).password(
-			_secretResolver.resolve(
-				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromConfiguration("password", properties),
-				elasticsearchConnectionConfiguration.password())
-		).proxyConfig(
-			createProxyConfig(elasticsearchConnectionConfiguration, properties)
-		).truststorePassword(
-			_secretResolver.resolve(
-				CompanyConstants.SYSTEM,
-				SecretContextFactory.fromConfiguration(
-					"truststorePassword", properties),
-				elasticsearchConnectionConfiguration.truststorePassword())
-		).truststorePath(
-			elasticsearchConnectionConfiguration.truststorePath()
-		).truststoreType(
-			elasticsearchConnectionConfiguration.truststoreType()
-		).userName(
-			elasticsearchConnectionConfiguration.username()
-		);
-
 		elasticsearchConnectionManager.addElasticsearchConnection(
-			builder.build());
+			new ElasticsearchConnection.Builder(
+				elasticsearchConnectionConfiguration::networkHostAddresses
+			).active(
+				elasticsearchConnectionConfiguration.active()
+			).authenticationEnabled(
+				elasticsearchConnectionConfiguration.authenticationEnabled()
+			).compressionEnabled(
+				elasticsearchConnectionConfiguration.compressionEnabled()
+			).connectionId(
+				_connectionId
+			).httpSSLEnabled(
+				elasticsearchConnectionConfiguration.httpSSLEnabled()
+			).maxConnections(
+				elasticsearchConnectionConfiguration.maxConnections()
+			).maxConnectionsPerRoute(
+				elasticsearchConnectionConfiguration.maxConnectionsPerRoute()
+			).password(
+				_secretResolver.resolve(
+					CompanyConstants.SYSTEM,
+					SecretContextFactory.fromConfiguration(
+						"password", properties),
+					elasticsearchConnectionConfiguration.password())
+			).proxyConfig(
+				createProxyConfig(
+					elasticsearchConnectionConfiguration, properties)
+			).truststorePassword(
+				_secretResolver.resolve(
+					CompanyConstants.SYSTEM,
+					SecretContextFactory.fromConfiguration(
+						"truststorePassword", properties),
+					elasticsearchConnectionConfiguration.truststorePassword())
+			).truststorePath(
+				elasticsearchConnectionConfiguration.truststorePath()
+			).truststoreType(
+				elasticsearchConnectionConfiguration.truststoreType()
+			).userName(
+				elasticsearchConnectionConfiguration.username()
+			).build());
 	}
 
 	protected ProxyConfig createProxyConfig(

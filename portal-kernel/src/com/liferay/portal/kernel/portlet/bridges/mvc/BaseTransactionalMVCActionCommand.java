@@ -64,14 +64,10 @@ public abstract class BaseTransactionalMVCActionCommand
 		return _transactionConfig;
 	}
 
-	private static final TransactionConfig _transactionConfig;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setRollbackForClasses(Exception.class);
-
-		_transactionConfig = builder.build();
-	}
+	private static final TransactionConfig _transactionConfig =
+		new TransactionConfig.Builder(
+		).setRollbackForClasses(
+			Exception.class
+		).build();
 
 }

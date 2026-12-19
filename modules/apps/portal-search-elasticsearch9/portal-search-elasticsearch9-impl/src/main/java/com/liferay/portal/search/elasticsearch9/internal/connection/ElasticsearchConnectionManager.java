@@ -428,11 +428,9 @@ public class ElasticsearchConnectionManager
 	protected Http http;
 
 	private ElasticsearchConnection _createRemoteElasticsearchConnection() {
-		ElasticsearchConnection.Builder builder =
-			new ElasticsearchConnection.Builder(
-				elasticsearchConfigurationWrapper::networkHostAddresses);
-
-		builder.active(
+		return new ElasticsearchConnection.Builder(
+			elasticsearchConfigurationWrapper::networkHostAddresses
+		).active(
 			true
 		).authenticationEnabled(
 			elasticsearchConfigurationWrapper.authenticationEnabled()
@@ -458,9 +456,7 @@ public class ElasticsearchConnectionManager
 			elasticsearchConfigurationWrapper.truststoreType()
 		).userName(
 			elasticsearchConfigurationWrapper.userName()
-		);
-
-		return builder.build();
+		).build();
 	}
 
 	private String _getExceptionMessage(

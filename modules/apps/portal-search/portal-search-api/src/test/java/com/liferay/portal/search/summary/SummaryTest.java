@@ -198,13 +198,14 @@ public class SummaryTest {
 		String content, int maxContentLength, boolean highlight,
 		String expected) {
 
-		Summary.Builder builder = new Summary.Builder();
-
-		builder.content(content);
-		builder.highlight(highlight);
-		builder.maxContentLength(maxContentLength);
-
-		Summary summary = builder.build();
+		Summary summary = new Summary.Builder(
+		).content(
+			content
+		).highlight(
+			highlight
+		).maxContentLength(
+			maxContentLength
+		).build();
 
 		Assert.assertEquals(expected, summary.getContent());
 	}
