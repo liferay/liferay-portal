@@ -66,7 +66,7 @@ public class DXPFreeTierClusterLicenseTest extends BaseClusterLicenseTestCase {
 
 		TomcatNode tomcatNode2 = startTomcatNode(
 			true,
-			getClusterExecutable(tomcatNode1.syncExecute(this::getTimeStamp)));
+			getClusterExecutable(tomcatNode1.syncExecute(this::getTimestamp)));
 
 		Future<String> messageFuture2 = testConsoleMessageListener.register(
 			tomcatNode2.getNodeId(), CONSOLE_KEY_TEMPORARY_NODE,

@@ -182,7 +182,7 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 			" nodes licensed for this cluster has been exceeded");
 	}
 
-	protected long getTimeStamp() {
+	protected long getTimestamp() {
 		Date uptimeDate = PortalUtil.getUptimeDate();
 
 		return uptimeDate.getTime();
@@ -207,7 +207,7 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 		List<TomcatNode> temporaryTomcatNodes = new ArrayList<>();
 
 		TomcatNode.ClusterExecutable<Serializable> clusterExecutable =
-			getClusterExecutable(tomcatNode1.syncExecute(this::getTimeStamp));
+			getClusterExecutable(tomcatNode1.syncExecute(this::getTimestamp));
 
 		for (int i = 0; i < maxClusterNodes; i++) {
 			temporaryTomcatNodes.add(startTomcatNode(true, clusterExecutable));
@@ -298,7 +298,7 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 
 		_restartTomcatNode(
 			tomcatNode1,
-			getClusterExecutable(tomcatNode2.syncExecute(this::getTimeStamp)));
+			getClusterExecutable(tomcatNode2.syncExecute(this::getTimestamp)));
 
 		testConsoleMessageListener.assertMessageListened(messageFuture1);
 		testConsoleMessageListener.assertMessageListened(messageFuture2);
@@ -346,7 +346,7 @@ public abstract class BaseClusterLicenseTestCase extends BaseLicenseTestCase {
 
 		TomcatNode tomcatNode2 = startTomcatNode(
 			false,
-			getClusterExecutable(tomcatNode1.syncExecute(this::getTimeStamp)));
+			getClusterExecutable(tomcatNode1.syncExecute(this::getTimestamp)));
 
 		Future<String> messageFuture2 = testConsoleMessageListener.register(
 			tomcatNode2.getNodeId(), _CONSOLE_KEY_TEMPORARY_NODE_MANUAL,
