@@ -9,9 +9,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -30,30 +30,23 @@ public class DataSourceTest {
 	}
 
 	@Test
-	public void testReadValue() throws Exception {
-		String message = RandomTestUtil.randomString();
+	public void testGetConnectionTestResult() throws Exception {
+		JSONObject connectionTestResultJSONObject = JSONUtil.put(
+			"connectionErrorCategory", "TOOL_UNREACHABLE"
+		).put(
+			"message", RandomTestUtil.randomString()
+		).put(
+			"success", false
+		);
 
 		DataSource dataSource = _objectMapper.readValue(
 			JSONUtil.put(
-				"connectionTestResult",
-				JSONUtil.put(
-					"connectionErrorCategory", "TOOL_UNREACHABLE"
-				).put(
-					"message", message
-				).put(
-					"success", false
-				)
+				"connectionTestResult", connectionTestResultJSONObject
 			).toString(),
 			DataSource.class);
 
 		Assert.assertEquals(
-			HashMapBuilder.<String, Object>put(
-				"connectionErrorCategory", "TOOL_UNREACHABLE"
-			).put(
-				"message", message
-			).put(
-				"success", false
-			).build(),
+			connectionTestResultJSONObject.toMap(),
 			dataSource.getConnectionTestResult());
 	}
 
