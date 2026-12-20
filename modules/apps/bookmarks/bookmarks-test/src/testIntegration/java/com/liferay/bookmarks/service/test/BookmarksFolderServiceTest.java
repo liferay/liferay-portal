@@ -127,6 +127,8 @@ public class BookmarksFolderServiceTest {
 				() -> BookmarksFolderServiceUtil.mergeFolders(
 					folder.getFolderId(), parentFolder.getFolderId()));
 		}
+
+		_testMergeFoldersWithParentFolderInDifferentGroup();
 	}
 
 	@Test
@@ -148,6 +150,8 @@ public class BookmarksFolderServiceTest {
 				() -> BookmarksFolderServiceUtil.moveFolder(
 					folder.getFolderId(), parentFolder.getFolderId()));
 		}
+
+		_testMoveFolderWithParentFolderInDifferentGroup();
 	}
 
 	@Test
@@ -326,6 +330,8 @@ public class BookmarksFolderServiceTest {
 					ServiceContextTestUtil.getServiceContext(
 						_group1.getGroupId(), user.getUserId())));
 		}
+
+		_testUpdateFolderWithParentFolderInDifferentGroup();
 	}
 
 	@Rule
@@ -376,6 +382,60 @@ public class BookmarksFolderServiceTest {
 			() -> BookmarksFolderServiceUtil.addFolder(
 				parentFolder.getFolderId(), RandomTestUtil.randomString(),
 				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext(
+					_group2.getGroupId())));
+	}
+
+	private void _testMergeFoldersWithParentFolderInDifferentGroup()
+		throws Exception {
+
+		_group2 = GroupTestUtil.addGroup();
+
+		BookmarksFolder folder = BookmarksTestUtil.addFolder(
+			_group2.getGroupId(), RandomTestUtil.randomString());
+
+		BookmarksFolder parentFolder = BookmarksTestUtil.addFolder(
+			_group1.getGroupId(), RandomTestUtil.randomString());
+
+		Assert.assertThrows(
+			NoSuchFolderException.class,
+			() -> BookmarksFolderServiceUtil.mergeFolders(
+				folder.getFolderId(), parentFolder.getFolderId()));
+	}
+
+	private void _testMoveFolderWithParentFolderInDifferentGroup()
+		throws Exception {
+
+		_group2 = GroupTestUtil.addGroup();
+
+		BookmarksFolder folder = BookmarksTestUtil.addFolder(
+			_group2.getGroupId(), RandomTestUtil.randomString());
+
+		BookmarksFolder parentFolder = BookmarksTestUtil.addFolder(
+			_group1.getGroupId(), RandomTestUtil.randomString());
+
+		Assert.assertThrows(
+			NoSuchFolderException.class,
+			() -> BookmarksFolderServiceUtil.moveFolder(
+				folder.getFolderId(), parentFolder.getFolderId()));
+	}
+
+	private void _testUpdateFolderWithParentFolderInDifferentGroup()
+		throws Exception {
+
+		_group2 = GroupTestUtil.addGroup();
+
+		BookmarksFolder folder = BookmarksTestUtil.addFolder(
+			_group2.getGroupId(), RandomTestUtil.randomString());
+
+		BookmarksFolder parentFolder = BookmarksTestUtil.addFolder(
+			_group1.getGroupId(), RandomTestUtil.randomString());
+
+		Assert.assertThrows(
+			NoSuchFolderException.class,
+			() -> BookmarksFolderServiceUtil.updateFolder(
+				folder.getFolderId(), parentFolder.getFolderId(),
+				folder.getName(), folder.getDescription(),
 				ServiceContextTestUtil.getServiceContext(
 					_group2.getGroupId())));
 	}
