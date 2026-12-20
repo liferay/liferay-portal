@@ -20,7 +20,7 @@ import java.util.Map;
  */
 public class StaticBlock {
 
-	public static class AssignFieldWithForwardReference {
+	public static class Class1 {
 
 		public static List<String> getList1() {
 			return _list1;
@@ -35,7 +35,7 @@ public class StaticBlock {
 
 	}
 
-	public static class AssignFieldWithMethodCall {
+	public static class Class2 {
 
 		public static List<String> getList() {
 			return _list;
@@ -54,7 +54,7 @@ public class StaticBlock {
 
 	}
 
-	public static class AssignFieldWithOtherStatement {
+	public static class Class3 {
 
 		private static final String _VALUE;
 
@@ -70,7 +70,7 @@ public class StaticBlock {
 
 	}
 
-	public static class AssignFields {
+	public static class Class4 {
 
 		public static List<String> getList1() {
 			return _list1;
@@ -90,7 +90,7 @@ public class StaticBlock {
 
 	}
 
-	public static class AssignNonfinalField {
+	public static class Class5 {
 
 		public static void clear() {
 			_list = null;
@@ -104,7 +104,7 @@ public class StaticBlock {
 
 	}
 
-	public static class AssignUnusedField {
+	public static class Class6 {
 
 		private static final List<String> _list;
 
@@ -114,7 +114,7 @@ public class StaticBlock {
 
 	}
 
-	public static class CallMethodOnField {
+	public static class Class7 {
 
 		private static final Map<String, String> _map = new HashMap<>();
 
@@ -124,7 +124,7 @@ public class StaticBlock {
 
 	}
 
-	public static class CallMethodOnFieldPassedAsValue {
+	public static class Class8 {
 
 		private static final List<String> _list = new ArrayList<>();
 
@@ -136,7 +136,7 @@ public class StaticBlock {
 
 	}
 
-	public static class CallMethodOnFieldWithFieldReference {
+	public static class Class9 {
 
 		private static final Map<String, String> _map = new HashMap<>();
 		private static final Map<String, String> _valuesMap = new HashMap<>();
@@ -147,7 +147,7 @@ public class StaticBlock {
 
 	}
 
-	public static class CallMethodOnFieldWithLaterUsedVariable {
+	public static class Class10 {
 
 		private static final Map<String, String> _map = new HashMap<>();
 
@@ -161,10 +161,9 @@ public class StaticBlock {
 
 	}
 
-	public static class CallMethodOnLog {
+	public static class Class11 {
 
-		private static final Log _log = LogFactoryUtil.getLog(
-			CallMethodOnLog.class);
+		private static final Log _log = LogFactoryUtil.getLog(Class11.class);
 
 		static {
 			_log.error("message");
