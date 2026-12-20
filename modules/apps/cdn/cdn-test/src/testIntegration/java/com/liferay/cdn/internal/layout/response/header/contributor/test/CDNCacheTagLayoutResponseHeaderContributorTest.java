@@ -135,7 +135,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118071")
+	@TestInfo({"LPD-118071", "LPD-118085"})
 	public void testContributeCDNCacheControlHeader() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
 			_group, RandomTestUtil.randomString(),
@@ -161,22 +161,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 		}
 
-		SegmentsTestUtil.addSegmentsExperience(
-			_group.getGroupId(), layout.getPlid());
-
-		response = _getResponse(location, false);
-
-		Assert.assertNull(response.getHeader("Cache-Tag"));
-		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
-	}
-
-	@Test
-	@TestInfo("LPD-118085")
-	public void testContributeCDNCacheControlHeaderWithForms()
-		throws Exception {
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
-
 		Layout draftLayout = layout.fetchDraftLayout();
 
 		ContentLayoutTestUtil.addPortletToLayout(
@@ -184,13 +168,17 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
 
-		Http.Response response = _getResponse(
-			StringBundler.concat(
-				"http://localhost:", PortalUtil.getPortalServerPort(false),
-				"/web", _group.getFriendlyURL(), layout.getFriendlyURL()),
-			false);
+		response = _getResponse(location, false);
 
 		Assert.assertNotNull(response.getHeader("Cache-Tag"));
+		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
+
+		SegmentsTestUtil.addSegmentsExperience(
+			_group.getGroupId(), layout.getPlid());
+
+		response = _getResponse(location, false);
+
+		Assert.assertNull(response.getHeader("Cache-Tag"));
 		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 	}
 
