@@ -237,18 +237,24 @@ public class TransactionConfig {
 			String[] rollbackForClassNames, Class<?>[] noRollbackForClasses,
 			String[] noRollbackForClassNames) {
 
-			Builder builder = new Builder();
-
-			builder.setIsolation(isolation);
-			builder.setPropagation(propagation);
-			builder.setReadOnly(readOnly);
-			builder.setTimeout(timeout);
-			builder.setRollbackForClasses(rollbackForClasses);
-			builder.setRollbackForClassNames(rollbackForClassNames);
-			builder.setNoRollbackForClasses(noRollbackForClasses);
-			builder.setNoRollbackForClassNames(noRollbackForClassNames);
-
-			return builder.build();
+			return new Builder(
+			).setIsolation(
+				isolation
+			).setPropagation(
+				propagation
+			).setReadOnly(
+				readOnly
+			).setTimeout(
+				timeout
+			).setRollbackForClasses(
+				rollbackForClasses
+			).setRollbackForClassNames(
+				rollbackForClassNames
+			).setNoRollbackForClasses(
+				noRollbackForClasses
+			).setNoRollbackForClassNames(
+				noRollbackForClassNames
+			).build();
 		}
 
 		public static TransactionConfig create(
