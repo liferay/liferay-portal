@@ -6,6 +6,7 @@
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
@@ -229,7 +230,79 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		return sb.toString();
 	}
 
-	private boolean _hasSegmentsVariations(
+	private boolean _hasUnshareableCookies(
+		HttpServletResponse httpServletResponse) {
+
+		if (httpServletResponse instanceof HttpServletResponseWrapper) {
+			HttpServletResponseWrapper httpServletResponseWrapper =
+				(HttpServletResponseWrapper)httpServletResponse;
+
+			return _hasUnshareableCookies(
+				(HttpServletResponse)httpServletResponseWrapper.getResponse());
+		}
+
+		for (String setCookieHeaderValue :
+				httpServletResponse.getHeaders(HttpHeaders.SET_COOKIE)) {
+
+			String cookieName = StringUtil.extractFirst(
+				setCookieHeaderValue, CharPool.EQUAL);
+
+			if (!_ignoredCookieNames.contains(StringUtil.trim(cookieName))) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+
+	private boolean _hasUnshareableLayoutStructureItems(Layout layout) {
+		LayoutStructure layoutStructure =
+			_layoutStructureProvider.getLayoutStructure(
+				layout.getPlid(),
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(layout.getPlid()));
+
+		if (layoutStructure == null) {
+			return true;
+		}
+
+		for (LayoutStructureItem layoutStructureItem :
+				layoutStructure.getLayoutStructureItems()) {
+
+			if ((layoutStructureItem instanceof
+					FormStyledLayoutStructureItem) ||
+				_hasVariations(layoutStructureItem)) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _hasUnshareablePortlets(Layout layout, long plid) {
+		for (PortletPreferences portletPreferences :
+				_portletPreferencesLocalService.getPortletPreferences(
+					PortletKeys.PREFS_OWNER_ID_DEFAULT,
+					PortletKeys.PREFS_OWNER_TYPE_LAYOUT, plid)) {
+
+			String portletName = PortletIdCodec.decodePortletName(
+				portletPreferences.getPortletId());
+
+			if (portletName.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM) ||
+				(portletName.equals(
+					AssetPublisherPortletKeys.ASSET_PUBLISHER) &&
+				 _hasVariations(layout, portletPreferences))) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private boolean _hasVariations(
 		Layout layout, PortletPreferences portletPreferences) {
 
 		jakarta.portlet.PortletPreferences jxPortletPreferences =
@@ -271,12 +344,10 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			return false;
 		}
 
-		return _hasSegmentsVariations(assetListEntry.getAssetListEntryId());
+		return _isTargeted(assetListEntry.getAssetListEntryId());
 	}
 
-	private boolean _hasSegmentsVariations(
-		LayoutStructureItem layoutStructureItem) {
-
+	private boolean _hasVariations(LayoutStructureItem layoutStructureItem) {
 		if (!(layoutStructureItem instanceof
 				CollectionStyledLayoutStructureItem)) {
 
@@ -298,87 +369,24 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			return false;
 		}
 
-		return _hasSegmentsVariations(collectionJSONObject.getLong("classPK"));
+		return _isTargeted(collectionJSONObject.getLong("classPK"));
 	}
 
-	private boolean _hasSegmentsVariations(long assetListEntryId) {
+	private boolean _isTargeted(long assetListEntryId) {
+		int assetListEntryAudienceEntryRelsCount =
+			_assetListEntryAudienceEntryRelLocalService.
+				getAssetListEntryAudienceEntryRelsCount(assetListEntryId);
+
+		if (assetListEntryAudienceEntryRelsCount > 0) {
+			return true;
+		}
+
 		int assetListEntrySegmentsEntryRelsCount =
 			_assetListEntrySegmentsEntryRelLocalService.
 				getAssetListEntrySegmentsEntryRelsCount(assetListEntryId);
 
 		if (assetListEntrySegmentsEntryRelsCount > 1) {
 			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _hasUnshareableCookies(
-		HttpServletResponse httpServletResponse) {
-
-		if (httpServletResponse instanceof HttpServletResponseWrapper) {
-			HttpServletResponseWrapper httpServletResponseWrapper =
-				(HttpServletResponseWrapper)httpServletResponse;
-
-			return _hasUnshareableCookies(
-				(HttpServletResponse)httpServletResponseWrapper.getResponse());
-		}
-
-		for (String setCookieHeaderValue :
-				httpServletResponse.getHeaders(HttpHeaders.SET_COOKIE)) {
-
-			String cookieName = StringUtil.extractFirst(
-				setCookieHeaderValue, CharPool.EQUAL);
-
-			if (!_ignoredCookieNames.contains(StringUtil.trim(cookieName))) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private boolean _hasUnshareableLayoutStructureItems(Layout layout) {
-		LayoutStructure layoutStructure =
-			_layoutStructureProvider.getLayoutStructure(
-				layout.getPlid(),
-				_segmentsExperienceLocalService.
-					fetchDefaultSegmentsExperienceId(layout.getPlid()));
-
-		if (layoutStructure == null) {
-			return true;
-		}
-
-		for (LayoutStructureItem layoutStructureItem :
-				layoutStructure.getLayoutStructureItems()) {
-
-			if ((layoutStructureItem instanceof
-					FormStyledLayoutStructureItem) ||
-				_hasSegmentsVariations(layoutStructureItem)) {
-
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private boolean _hasUnshareablePortlets(Layout layout, long plid) {
-		for (PortletPreferences portletPreferences :
-				_portletPreferencesLocalService.getPortletPreferences(
-					PortletKeys.PREFS_OWNER_ID_DEFAULT,
-					PortletKeys.PREFS_OWNER_TYPE_LAYOUT, plid)) {
-
-			String portletName = PortletIdCodec.decodePortletName(
-				portletPreferences.getPortletId());
-
-			if (portletName.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM) ||
-				(portletName.equals(
-					AssetPublisherPortletKeys.ASSET_PUBLISHER) &&
-				 _hasSegmentsVariations(layout, portletPreferences))) {
-
-				return true;
-			}
 		}
 
 		return false;
@@ -460,6 +468,10 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		CookiesConstants.NAME_COOKIE_SUPPORT,
 		CookiesConstants.NAME_GUEST_LANGUAGE_ID,
 		CookiesConstants.NAME_JSESSIONID);
+
+	@Reference
+	private AssetListEntryAudienceEntryRelLocalService
+		_assetListEntryAudienceEntryRelLocalService;
 
 	@Reference
 	private AssetListEntryLocalService _assetListEntryLocalService;

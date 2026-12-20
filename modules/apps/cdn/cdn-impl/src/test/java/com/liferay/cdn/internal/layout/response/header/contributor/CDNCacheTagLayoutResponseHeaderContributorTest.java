@@ -5,6 +5,7 @@
 
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
+import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
 import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
@@ -87,6 +88,10 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_layoutClassedModelUsageLocalService",
 			_layoutClassedModelUsageLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_assetListEntryAudienceEntryRelLocalService",
+			_assetListEntryAudienceEntryRelLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_assetListEntrySegmentsEntryRelLocalService",
@@ -423,54 +428,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118085")
-	public void testContributeCDNCacheControlHeaderWithSegmentsVariations()
-		throws Exception {
-
-		Mockito.when(
-			_cdnConfiguration.cacheControlMaxAge()
-		).thenReturn(
-			RandomTestUtil.randomInt()
-		);
-
-		long assetListEntryId = RandomTestUtil.randomLong();
-
-		CollectionStyledLayoutStructureItem
-			collectionStyledLayoutStructureItem = Mockito.mock(
-				CollectionStyledLayoutStructureItem.class);
-
-		Mockito.when(
-			collectionStyledLayoutStructureItem.getCollectionJSONObject()
-		).thenReturn(
-			JSONUtil.put(
-				"classPK", assetListEntryId
-			).put(
-				"type", InfoListItemSelectorReturnType.class.getName()
-			)
-		);
-
-		LayoutStructure layoutStructure = Mockito.mock(LayoutStructure.class);
-
-		Mockito.when(
-			layoutStructure.getLayoutStructureItems()
-		).thenReturn(
-			Collections.singletonList(collectionStyledLayoutStructureItem)
-		);
-
-		_setLayoutStructure(layoutStructure);
-
-		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 1);
-
-		Assert.assertNotNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-
-		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 2);
-
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-	}
-
-	@Test
 	@TestInfo("LPD-118071")
 	public void testContributeCDNCacheControlHeaderWithStaleDirectives()
 		throws Exception {
@@ -541,6 +498,59 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		).thenReturn(
 			0
 		);
+
+		Assert.assertNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+	}
+
+	@Test
+	@TestInfo("LPD-118085")
+	public void testContributeCDNCacheControlHeaderWithTargeting()
+		throws Exception {
+
+		long assetListEntryId = RandomTestUtil.randomLong();
+
+		CollectionStyledLayoutStructureItem
+			collectionStyledLayoutStructureItem = Mockito.mock(
+				CollectionStyledLayoutStructureItem.class);
+
+		Mockito.when(
+			collectionStyledLayoutStructureItem.getCollectionJSONObject()
+		).thenReturn(
+			JSONUtil.put(
+				"classPK", assetListEntryId
+			).put(
+				"type", InfoListItemSelectorReturnType.class.getName()
+			)
+		);
+
+		LayoutStructure layoutStructure = Mockito.mock(LayoutStructure.class);
+
+		Mockito.when(
+			layoutStructure.getLayoutStructureItems()
+		).thenReturn(
+			Collections.singletonList(collectionStyledLayoutStructureItem)
+		);
+
+		_setLayoutStructure(layoutStructure);
+
+		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 0);
+		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 1);
+
+		Assert.assertNotNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
+		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 2);
+
+		Assert.assertNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
+		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 1);
+
+		Assert.assertNotNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
+		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 1);
 
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
@@ -675,6 +685,17 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		return classedModelCDNCacheTagProviderRegistry;
 	}
 
+	private void _setAssetListEntryAudienceEntryRelsCount(
+		long assetListEntryId, int assetListEntryAudienceEntryRelsCount) {
+
+		Mockito.when(
+			_assetListEntryAudienceEntryRelLocalService.
+				getAssetListEntryAudienceEntryRelsCount(assetListEntryId)
+		).thenReturn(
+			assetListEntryAudienceEntryRelsCount
+		);
+	}
+
 	private void _setAssetListEntrySegmentsEntryRelsCount(
 		long assetListEntryId, int assetListEntrySegmentsEntryRelsCount) {
 
@@ -807,6 +828,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	private static final long _PLID = RandomTestUtil.randomLong();
 
+	private final AssetListEntryAudienceEntryRelLocalService
+		_assetListEntryAudienceEntryRelLocalService = Mockito.mock(
+			AssetListEntryAudienceEntryRelLocalService.class);
 	private final AssetListEntrySegmentsEntryRelLocalService
 		_assetListEntrySegmentsEntryRelLocalService = Mockito.mock(
 			AssetListEntrySegmentsEntryRelLocalService.class);
