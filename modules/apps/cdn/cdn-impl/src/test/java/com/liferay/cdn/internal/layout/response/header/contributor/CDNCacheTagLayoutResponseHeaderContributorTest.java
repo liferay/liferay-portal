@@ -5,28 +5,25 @@
 
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
+import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.model.AssetListEntryUsage;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
+import com.liferay.asset.list.service.AssetListEntryUsageLocalService;
 import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
-import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
-import com.liferay.item.selector.criteria.InfoListItemSelectorReturnType;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
-import com.liferay.layout.provider.LayoutStructureProvider;
+import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
-import com.liferay.layout.util.structure.CollectionStyledLayoutStructureItem;
-import com.liferay.layout.util.structure.LayoutStructure;
-import com.liferay.layout.util.structure.LayoutStructureItem;
+import com.liferay.layout.util.structure.FormStyledLayoutStructureItem;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
-import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.PortletPreferences;
-import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.servlet.MetaInfoCacheServletResponse;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -34,7 +31,6 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PrefsProps;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -46,6 +42,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -98,10 +95,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_assetListEntrySegmentsEntryRelLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_layoutStructureProvider", _layoutStructureProvider);
-		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_portletPreferencesLocalService", _portletPreferencesLocalService);
+			"_assetListEntryUsageLocalService",
+			_assetListEntryUsageLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor, "_prefsProps",
 			_prefsProps);
@@ -122,14 +117,14 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			Collections.emptyList()
 		);
 
-		_setLocalePrependFriendlyURLStyle(3);
-
 		Mockito.when(
-			_layoutStructureProvider.getLayoutStructure(
-				Mockito.eq(_PLID), Mockito.anyLong())
+			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(
+				_PLID)
 		).thenReturn(
-			new LayoutStructure()
+			Collections.emptyList()
 		);
+
+		_setLocalePrependFriendlyURLStyle(3);
 
 		Mockito.when(
 			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
@@ -159,6 +154,13 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Mockito.when(
 			_layoutClassedModelUsageLocalService.
 				getLayoutClassedModelUsagesByPlid(masterLayoutPlid)
+		).thenReturn(
+			Collections.emptyList()
+		);
+
+		Mockito.when(
+			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(
+				masterLayoutPlid)
 		).thenReturn(
 			Collections.emptyList()
 		);
@@ -377,51 +379,19 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Assert.assertNotNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
-		PortletPreferences portletPreferences = Mockito.mock(
-			PortletPreferences.class);
-
-		Mockito.when(
-			portletPreferences.getPortletId()
-		).thenReturn(
-			DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM
-		);
-
-		Mockito.when(
-			_portletPreferencesLocalService.getPortletPreferences(
-				PortletKeys.PREFS_OWNER_ID_DEFAULT,
-				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, _PLID)
-		).thenReturn(
-			Collections.singletonList(portletPreferences)
-		);
+		_setLayoutClassedModelUsages(
+			Collections.singletonList(
+				_mockLayoutClassedModelUsage(DDMFormInstance.class.getName())),
+			_PLID);
 
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
-		Mockito.when(
-			_portletPreferencesLocalService.getPortletPreferences(
-				PortletKeys.PREFS_OWNER_ID_DEFAULT,
-				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, _PLID)
-		).thenReturn(
-			Collections.emptyList()
-		);
-
-		LayoutStructure layoutStructure = new LayoutStructure();
-
-		LayoutStructureItem rootLayoutStructureItem =
-			layoutStructure.addRootLayoutStructureItem();
-
-		_setLayoutStructure(layoutStructure);
-
-		Assert.assertNotNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-
-		layoutStructure.addFormStyledLayoutStructureItem(
-			rootLayoutStructureItem.getItemId(), 0);
-
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-
-		_setLayoutStructure(null);
+		_setLayoutClassedModelUsages(
+			Collections.singletonList(
+				_mockLayoutClassedModelUsage(
+					FormStyledLayoutStructureItem.class.getName())),
+			_PLID);
 
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
@@ -510,47 +480,28 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		long assetListEntryId = RandomTestUtil.randomLong();
 
-		CollectionStyledLayoutStructureItem
-			collectionStyledLayoutStructureItem = Mockito.mock(
-				CollectionStyledLayoutStructureItem.class);
-
-		Mockito.when(
-			collectionStyledLayoutStructureItem.getCollectionJSONObject()
-		).thenReturn(
-			JSONUtil.put(
-				"classPK", assetListEntryId
-			).put(
-				"type", InfoListItemSelectorReturnType.class.getName()
-			)
-		);
-
-		LayoutStructure layoutStructure = Mockito.mock(LayoutStructure.class);
-
-		Mockito.when(
-			layoutStructure.getLayoutStructureItems()
-		).thenReturn(
-			Collections.singletonList(collectionStyledLayoutStructureItem)
-		);
-
-		_setLayoutStructure(layoutStructure);
-
 		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 0);
 		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 1);
 
-		Assert.assertNotNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-
-		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 2);
-
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-
-		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 1);
+		_setAssetListEntryUsages(
+			Collections.singletonList(
+				_mockAssetListEntryUsage(assetListEntryId)),
+			_PLID);
 
 		Assert.assertNotNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
 		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 1);
+
+		Assert.assertNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
+		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 0);
+
+		Assert.assertNotNull(
+			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+
+		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 2);
 
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
@@ -668,6 +619,27 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		return httpServletResponse.getHeader(_CDN_CACHE_CONTROL_HEADER_NAME);
 	}
 
+	private AssetListEntryUsage _mockAssetListEntryUsage(
+		long assetListEntryId) {
+
+		AssetListEntryUsage assetListEntryUsage = Mockito.mock(
+			AssetListEntryUsage.class);
+
+		Mockito.when(
+			assetListEntryUsage.getClassName()
+		).thenReturn(
+			AssetListEntry.class.getName()
+		);
+
+		Mockito.when(
+			assetListEntryUsage.getKey()
+		).thenReturn(
+			String.valueOf(assetListEntryId)
+		);
+
+		return assetListEntryUsage;
+	}
+
 	private ClassedModelCDNCacheTagProviderRegistry
 		_mockClassedModelCDNCacheTagProviderRegistry() {
 
@@ -683,6 +655,21 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 
 		return classedModelCDNCacheTagProviderRegistry;
+	}
+
+	private LayoutClassedModelUsage _mockLayoutClassedModelUsage(
+		String className) {
+
+		LayoutClassedModelUsage layoutClassedModelUsage = Mockito.mock(
+			LayoutClassedModelUsage.class);
+
+		Mockito.when(
+			layoutClassedModelUsage.getClassName()
+		).thenReturn(
+			className
+		);
+
+		return layoutClassedModelUsage;
 	}
 
 	private void _setAssetListEntryAudienceEntryRelsCount(
@@ -704,6 +691,16 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				getAssetListEntrySegmentsEntryRelsCount(assetListEntryId)
 		).thenReturn(
 			assetListEntrySegmentsEntryRelsCount
+		);
+	}
+
+	private void _setAssetListEntryUsages(
+		List<AssetListEntryUsage> assetListEntryUsages, long plid) {
+
+		Mockito.when(
+			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(plid)
+		).thenReturn(
+			assetListEntryUsages
 		);
 	}
 
@@ -752,12 +749,14 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 	}
 
-	private void _setLayoutStructure(LayoutStructure layoutStructure) {
+	private void _setLayoutClassedModelUsages(
+		List<LayoutClassedModelUsage> layoutClassedModelUsages, long plid) {
+
 		Mockito.when(
-			_layoutStructureProvider.getLayoutStructure(
-				Mockito.eq(_PLID), Mockito.anyLong())
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(plid)
 		).thenReturn(
-			layoutStructure
+			layoutClassedModelUsages
 		);
 	}
 
@@ -834,6 +833,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private final AssetListEntrySegmentsEntryRelLocalService
 		_assetListEntrySegmentsEntryRelLocalService = Mockito.mock(
 			AssetListEntrySegmentsEntryRelLocalService.class);
+	private final AssetListEntryUsageLocalService
+		_assetListEntryUsageLocalService = Mockito.mock(
+			AssetListEntryUsageLocalService.class);
 	private final CDNCacheTagLayoutResponseHeaderContributor
 		_cdnCacheTagLayoutResponseHeaderContributor =
 			new CDNCacheTagLayoutResponseHeaderContributor();
@@ -848,14 +850,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private final LayoutClassedModelUsageLocalService
 		_layoutClassedModelUsageLocalService = Mockito.mock(
 			LayoutClassedModelUsageLocalService.class);
-	private final LayoutStructureProvider _layoutStructureProvider =
-		Mockito.mock(LayoutStructureProvider.class);
 	private final MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest(
 			HttpMethods.GET, RandomTestUtil.randomString());
-	private final PortletPreferencesLocalService
-		_portletPreferencesLocalService = Mockito.mock(
-			PortletPreferencesLocalService.class);
 	private final PrefsProps _prefsProps = Mockito.mock(PrefsProps.class);
 	private final SegmentsExperienceLocalService
 		_segmentsExperienceLocalService = Mockito.mock(
