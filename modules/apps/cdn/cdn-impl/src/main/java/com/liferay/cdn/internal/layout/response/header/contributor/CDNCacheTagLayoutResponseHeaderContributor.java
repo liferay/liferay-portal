@@ -229,29 +229,6 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		return sb.toString();
 	}
 
-	private boolean _hasCookies(HttpServletResponse httpServletResponse) {
-		if (httpServletResponse instanceof HttpServletResponseWrapper) {
-			HttpServletResponseWrapper httpServletResponseWrapper =
-				(HttpServletResponseWrapper)httpServletResponse;
-
-			return _hasCookies(
-				(HttpServletResponse)httpServletResponseWrapper.getResponse());
-		}
-
-		for (String setCookieHeaderValue :
-				httpServletResponse.getHeaders(HttpHeaders.SET_COOKIE)) {
-
-			String cookieName = StringUtil.extractFirst(
-				setCookieHeaderValue, CharPool.EQUAL);
-
-			if (!_ignoredCookieNames.contains(StringUtil.trim(cookieName))) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	private boolean _hasSegmentsVariations(
 		Layout layout, PortletPreferences portletPreferences) {
 
@@ -331,6 +308,31 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		if (assetListEntrySegmentsEntryRelsCount > 1) {
 			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _hasUnshareableCookies(
+		HttpServletResponse httpServletResponse) {
+
+		if (httpServletResponse instanceof HttpServletResponseWrapper) {
+			HttpServletResponseWrapper httpServletResponseWrapper =
+				(HttpServletResponseWrapper)httpServletResponse;
+
+			return _hasUnshareableCookies(
+				(HttpServletResponse)httpServletResponseWrapper.getResponse());
+		}
+
+		for (String setCookieHeaderValue :
+				httpServletResponse.getHeaders(HttpHeaders.SET_COOKIE)) {
+
+			String cookieName = StringUtil.extractFirst(
+				setCookieHeaderValue, CharPool.EQUAL);
+
+			if (!_ignoredCookieNames.contains(StringUtil.trim(cookieName))) {
+				return true;
+			}
 		}
 
 		return false;
@@ -416,7 +418,7 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 		if ((httpServletResponse.getStatus() != HttpServletResponse.SC_OK) ||
 			themeDisplay.isAddSessionIdToURL() ||
-			_hasCookies(httpServletResponse)) {
+			_hasUnshareableCookies(httpServletResponse)) {
 
 			return false;
 		}
