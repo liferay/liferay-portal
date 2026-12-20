@@ -5,6 +5,8 @@
 
 package com.liferay.layout.internal.security.permission.resource;
 
+import com.liferay.layout.display.page.LayoutDisplayPageProvider;
+import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
 import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
@@ -36,6 +38,16 @@ public class LayoutContentModelResourcePermissionImpl
 
 		for (LayoutClassedModelUsage layoutClassedModelUsage :
 				layoutClassedModelUsages) {
+
+			LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
+				_layoutDisplayPageProviderRegistry.
+					getLayoutDisplayPageProviderByClassName(
+						layoutClassedModelUsage.getCompanyId(),
+						layoutClassedModelUsage.getClassName());
+
+			if (layoutDisplayPageProvider == null) {
+				continue;
+			}
 
 			if (contains(
 					permissionChecker, layoutClassedModelUsage.getClassName(),
@@ -84,5 +96,9 @@ public class LayoutContentModelResourcePermissionImpl
 	@Reference
 	private LayoutClassedModelUsageLocalService
 		_layoutClassedModelUsageLocalService;
+
+	@Reference
+	private LayoutDisplayPageProviderRegistry
+		_layoutDisplayPageProviderRegistry;
 
 }
