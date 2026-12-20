@@ -6,6 +6,7 @@
 package com.liferay.asset.list.web.internal.model.listener;
 
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntryUsageLocalService;
 import com.liferay.info.collection.provider.InfoCollectionProvider;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
@@ -24,6 +25,8 @@ import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.ScopeUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
@@ -83,12 +86,43 @@ public class LayoutPageTemplateStructureRelModelListener
 		}
 	}
 
+	private AssetListEntry _fetchAssetListEntry(
+		JSONObject collectionJSONObject, long companyId, long scopeGroupId) {
+
+		long classPK = collectionJSONObject.getLong("classPK");
+
+		if (classPK > 0) {
+			return _assetListEntryLocalService.fetchAssetListEntry(classPK);
+		}
+
+		String externalReferenceCode = collectionJSONObject.getString(
+			"externalReferenceCode");
+
+		if (Validator.isNull(externalReferenceCode)) {
+			return null;
+		}
+
+		Long groupId = ScopeUtil.getItemGroupId(
+			companyId,
+			collectionJSONObject.getString("scopeExternalReferenceCode"),
+			scopeGroupId);
+
+		if (groupId == null) {
+			return null;
+		}
+
+		return _assetListEntryLocalService.
+			fetchAssetListEntryByExternalReferenceCode(
+				externalReferenceCode, groupId);
+	}
+
 	private boolean _isMapped(
 		JSONObject collectionJSONObject, String itemId,
 		LayoutStructure layoutStructure) {
 
 		if ((collectionJSONObject == null) ||
 			(!collectionJSONObject.has("classPK") &&
+			 !collectionJSONObject.has("externalReferenceCode") &&
 			 !collectionJSONObject.has("key"))) {
 
 			return false;
@@ -147,12 +181,17 @@ public class LayoutPageTemplateStructureRelModelListener
 				continue;
 			}
 
-			if (collectionJSONObject.has("classPK")) {
+			AssetListEntry assetListEntry = _fetchAssetListEntry(
+				collectionJSONObject,
+				layoutPageTemplateStructure.getCompanyId(),
+				layoutPageTemplateStructure.getGroupId());
+
+			if (assetListEntry != null) {
 				_addAssetListEntryUsage(
 					_portal.getClassNameId(AssetListEntry.class.getName()),
 					layoutPageTemplateStructure.getGroupId(),
 					layoutStructureItem.getItemId(),
-					collectionJSONObject.getString("classPK"),
+					String.valueOf(assetListEntry.getAssetListEntryId()),
 					layoutPageTemplateStructure.getPlid(),
 					layoutPageTemplateStructure.getUserId());
 			}
@@ -173,6 +212,9 @@ public class LayoutPageTemplateStructureRelModelListener
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutPageTemplateStructureRelModelListener.class);
+
+	@Reference
+	private AssetListEntryLocalService _assetListEntryLocalService;
 
 	@Reference
 	private AssetListEntryUsageLocalService _assetListEntryUsageLocalService;
