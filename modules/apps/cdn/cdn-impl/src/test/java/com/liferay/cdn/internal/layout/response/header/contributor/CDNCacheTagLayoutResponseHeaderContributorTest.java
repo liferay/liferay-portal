@@ -471,7 +471,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118085")
+	@TestInfo("LPD-118071")
 	public void testContributeCDNCacheControlHeaderWithStaleDirectives()
 		throws Exception {
 
