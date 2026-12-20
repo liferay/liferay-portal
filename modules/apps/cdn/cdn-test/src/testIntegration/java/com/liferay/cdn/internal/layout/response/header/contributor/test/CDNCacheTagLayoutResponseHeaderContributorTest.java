@@ -135,7 +135,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-118071", "LPD-118085"})
+	@TestInfo("LPD-118071")
 	public void testContributeCDNCacheControlHeader() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
 			_group, RandomTestUtil.randomString(),
