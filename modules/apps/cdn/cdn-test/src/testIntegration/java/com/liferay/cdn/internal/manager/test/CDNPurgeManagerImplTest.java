@@ -6,6 +6,9 @@
 package com.liferay.cdn.internal.manager.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
+import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.blogs.test.util.BlogsTestUtil;
@@ -200,6 +203,27 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList(RandomTestUtil.randomString()), companyId);
 
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+	}
+
+	@Test
+	@TestInfo("LPD-123067")
+	public void testPurgeOnAssetListEntryUpdate() throws Exception {
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.addAssetListEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(),
+				AssetListEntryTypeConstants.TYPE_MANUAL,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_pollBodies();
+
+		_assetListEntryLocalService.updateAssetListEntry(
+			assetListEntry.getAssetListEntryId(),
+			RandomTestUtil.randomString());
+
+		_assertPurge(
+			true, "asset-list-entry" + assetListEntry.getAssetListEntryId());
 	}
 
 	@Test
@@ -724,6 +748,9 @@ public class CDNPurgeManagerImplTest {
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
 			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+
+	@Inject
+	private AssetListEntryLocalService _assetListEntryLocalService;
 
 	@Inject
 	private BlogsEntryLocalService _blogsEntryLocalService;
