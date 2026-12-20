@@ -595,7 +595,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
+		themeDisplay.setLanguageId("en_US");
 		themeDisplay.setSignedIn(signedIn);
+		themeDisplay.setSiteDefaultLocale(LocaleUtil.US);
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
@@ -705,6 +707,12 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	private void _setCDNConfiguration() throws Exception {
+		Mockito.when(
+			_cdnConfiguration.cacheControlMaxAge()
+		).thenReturn(
+			RandomTestUtil.randomInt(1, Integer.MAX_VALUE)
+		);
+
 		Mockito.when(
 			_cdnConfiguration.emitCacheTags()
 		).thenReturn(

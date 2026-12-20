@@ -102,7 +102,10 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			_configurationProvider.getCompanyConfiguration(
 				CDNConfiguration.class, layout.getCompanyId());
 
-		if (!cdnConfiguration.emitCacheTags()) {
+		if (!cdnConfiguration.emitCacheTags() ||
+			(cdnConfiguration.cacheControlMaxAge() <= 0) ||
+			!_isShareable(httpServletResponse, layout, themeDisplay)) {
+
 			return;
 		}
 
