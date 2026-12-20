@@ -17,6 +17,7 @@ import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -240,13 +241,11 @@ public class BuilderChainingCheck extends BaseCheck {
 			return _getChainableMethodNames(builderClassDefinitionDetailAST);
 		}
 
-		Set<String> chainableMethodNames = new HashSet<>();
-
 		String fullyQualifiedTypeName = getFullyQualifiedTypeName(
 			typeName, detailAST, true);
 
 		if (fullyQualifiedTypeName == null) {
-			return chainableMethodNames;
+			return Collections.emptySet();
 		}
 
 		JavaClass javaClass = getJavaClass(
@@ -254,19 +253,25 @@ public class BuilderChainingCheck extends BaseCheck {
 			StringUtil.removeLast(fullyQualifiedTypeName, ".Builder"));
 
 		if (javaClass == null) {
-			return chainableMethodNames;
+			return Collections.emptySet();
 		}
+
+		return _getChainableMethodNames(javaClass);
+	}
+
+	private Set<String> _getChainableMethodNames(JavaClass javaClass) {
+		Set<String> chainableMethodNames = new HashSet<>();
 
 		Set<String> unchainableMethodNames = new HashSet<>();
 
-		for (JavaTerm javaTerm : javaClass.getChildJavaTerms()) {
-			if (!(javaTerm instanceof JavaClass) ||
-				!Objects.equals(javaTerm.getName(), "Builder")) {
+		for (JavaTerm childJavaTerm : javaClass.getChildJavaTerms()) {
+			if (!(childJavaTerm instanceof JavaClass) ||
+				!Objects.equals(childJavaTerm.getName(), "Builder")) {
 
 				continue;
 			}
 
-			JavaClass builderJavaClass = (JavaClass)javaTerm;
+			JavaClass builderJavaClass = (JavaClass)childJavaTerm;
 
 			for (JavaTerm builderJavaTerm :
 					builderJavaClass.getChildJavaTerms()) {
