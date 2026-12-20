@@ -448,6 +448,10 @@ public class ContentManagerImpl implements ContentManager {
 				layoutPageTemplateStructure.getGroupId(),
 				layoutPageTemplateStructure.getPlid());
 		}
+
+		_addFormStyledLayoutStructureItemLayoutClassedModelUsages(
+			layoutPageTemplateStructure,
+			LayoutStructure.of(layoutPageTemplateStructureRel.getData()));
 	}
 
 	@Activate
@@ -460,6 +464,37 @@ public class ContentManagerImpl implements ContentManager {
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerList.close();
+	}
+
+	private void _addFormStyledLayoutStructureItemLayoutClassedModelUsages(
+		LayoutPageTemplateStructure layoutPageTemplateStructure,
+		LayoutStructure layoutStructure) {
+
+		String containerKey = String.valueOf(
+			layoutPageTemplateStructure.getLayoutPageTemplateStructureId());
+		long containerTypeClassNameId = _portal.getClassNameId(
+			LayoutPageTemplateStructure.class.getName());
+		long classNameId = _portal.getClassNameId(
+			FormStyledLayoutStructureItem.class.getName());
+		long groupId = layoutPageTemplateStructure.getGroupId();
+		long plid = layoutPageTemplateStructure.getPlid();
+
+		for (FormStyledLayoutStructureItem formStyledLayoutStructureItem :
+				layoutStructure.getFormStyledLayoutStructureItems()) {
+
+			if (layoutStructure.isItemMarkedForDeletion(
+					formStyledLayoutStructureItem.getItemId()) ||
+				(formStyledLayoutStructureItem.getClassNameId() <= 0)) {
+
+				continue;
+			}
+
+			_addLayoutClassedModelUsage(
+				new ClassedModelReference(
+					null, classNameId,
+					formStyledLayoutStructureItem.getClassNameId()),
+				containerKey, containerTypeClassNameId, groupId, plid);
+		}
 	}
 
 	private void _addLayoutClassedModelUsage(

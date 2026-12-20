@@ -22,6 +22,15 @@ public class LayoutPageTemplateStructureRelModelListener
 	extends BaseModelListener<LayoutPageTemplateStructureRel> {
 
 	@Override
+	public void onAfterCreate(
+			LayoutPageTemplateStructureRel layoutPageTemplateStructureRel)
+		throws ModelListenerException {
+
+		_contentManager.updateLayoutClassedModelUsage(
+			layoutPageTemplateStructureRel);
+	}
+
+	@Override
 	public void onAfterUpdate(
 			LayoutPageTemplateStructureRel
 				originalLayoutPageTemplateStructureRel,
