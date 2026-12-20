@@ -370,12 +370,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	public void testContributeCDNCacheControlHeaderWithForms()
 		throws Exception {
 
-		Mockito.when(
-			_cdnConfiguration.cacheControlMaxAge()
-		).thenReturn(
-			RandomTestUtil.randomInt()
-		);
-
 		Assert.assertNotNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
