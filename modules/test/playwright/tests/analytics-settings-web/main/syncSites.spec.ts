@@ -147,7 +147,10 @@ test(
 				.first()
 				.fill(propertyB.name);
 
-			await page.getByRole('button', {name: 'Search'}).first().click();
+			await page
+				.getByRole('button', {exact: true, name: 'Search'})
+				.first()
+				.click();
 
 			await expect(
 				page.getByRole('cell', {name: propertyB.name})
@@ -208,7 +211,10 @@ test(
 				.first()
 				.fill(propertyB.name);
 
-			await page.getByRole('button', {name: 'Search'}).first().click();
+			await page
+				.getByRole('button', {exact: true, name: 'Search'})
+				.first()
+				.click();
 
 			await expect(
 				page.getByRole('cell', {name: propertyB.name})
