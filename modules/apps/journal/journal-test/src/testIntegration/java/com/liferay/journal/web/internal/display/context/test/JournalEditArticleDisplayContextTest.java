@@ -137,8 +137,7 @@ public class JournalEditArticleDisplayContextTest {
 			ddmStructure2,
 			_getDDMStructure(journalArticle2.getArticleId(), ddmStructure2));
 
-		_testGetDDMStructureMustHavePermission(
-			StringPool.BLANK, ddmStructure2);
+		_testGetDDMStructureMustHavePermission(StringPool.BLANK, ddmStructure2);
 		_testGetDDMStructureMustHavePermission(
 			journalArticle1.getArticleId(), ddmStructure2);
 	}
@@ -509,33 +508,6 @@ public class JournalEditArticleDisplayContextTest {
 			ServiceContextTestUtil.getServiceContext(groupId));
 	}
 
-	private void _testGetDDMStructureMustHavePermission(
-			String articleId, DDMStructure ddmStructure)
-		throws Exception {
-
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				"com.liferay.journal.web.internal.portlet.action." +
-					"EditArticleMVCRenderCommand",
-				LoggerTestUtil.ERROR)) {
-
-			Assert.assertNull(
-				_getJournalEditArticleDisplayContext(
-					_getParameters(articleId, ddmStructure)));
-
-			List<LogEntry> logEntries = logCapture.getLogEntries();
-
-			LogEntry logEntry = logEntries.get(0);
-
-			PrincipalException.MustHavePermission mustHavePermission =
-				(PrincipalException.MustHavePermission)logEntry.getThrowable();
-
-			Assert.assertEquals(
-				ddmStructure.getStructureId(), mustHavePermission.resourceId);
-
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-		}
-	}
-
 	private void _assertGetFriendlyURLDuplicatedWarningMessage(
 			String expectedFriendlyURLDuplicatedWarningMessage,
 			Map<Locale, String> friendlyURLMap)
@@ -640,6 +612,33 @@ public class JournalEditArticleDisplayContextTest {
 		).put(
 			"ddmStructureId", String.valueOf(ddmStructure.getStructureId())
 		).build();
+	}
+
+	private void _testGetDDMStructureMustHavePermission(
+			String articleId, DDMStructure ddmStructure)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.journal.web.internal.portlet.action." +
+					"EditArticleMVCRenderCommand",
+				LoggerTestUtil.ERROR)) {
+
+			Assert.assertNull(
+				_getJournalEditArticleDisplayContext(
+					_getParameters(articleId, ddmStructure)));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				(PrincipalException.MustHavePermission)logEntry.getThrowable();
+
+			Assert.assertEquals(
+				ddmStructure.getStructureId(), mustHavePermission.resourceId);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 	}
 
 	@Inject
