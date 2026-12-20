@@ -137,9 +137,9 @@ public class JournalEditArticleDisplayContextTest {
 			ddmStructure2,
 			_getDDMStructure(journalArticle2.getArticleId(), ddmStructure2));
 
-		_assertGetDDMStructureMustHavePermission(
+		_testGetDDMStructureMustHavePermission(
 			StringPool.BLANK, ddmStructure2);
-		_assertGetDDMStructureMustHavePermission(
+		_testGetDDMStructureMustHavePermission(
 			journalArticle1.getArticleId(), ddmStructure2);
 	}
 
@@ -509,7 +509,7 @@ public class JournalEditArticleDisplayContextTest {
 			ServiceContextTestUtil.getServiceContext(groupId));
 	}
 
-	private void _assertGetDDMStructureMustHavePermission(
+	private void _testGetDDMStructureMustHavePermission(
 			String articleId, DDMStructure ddmStructure)
 		throws Exception {
 
