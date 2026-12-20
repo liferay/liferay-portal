@@ -817,8 +817,10 @@ test(
 
 		const readNames = async () =>
 			(await page.locator('.table-title').allInnerTexts()).map((name) =>
-				name.trim()
+				name.trim().toLowerCase()
 			);
+
+		await expect(page.locator('.table-title').first()).toBeVisible();
 
 		const initialNames = await readNames();
 

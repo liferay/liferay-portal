@@ -9,9 +9,11 @@ import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {loginAnalyticsCloudTest} from '../../../fixtures/loginAnalyticsCloudTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
+import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {ACPage, navigateToACSettingsViaURL} from '../main/utils/navigation';
 import {getDefaultProject} from '../main/utils/project';
+import {searchByTerm} from '../main/utils/utils';
 
 const test = mergeTests(apiHelpersTest, loginAnalyticsCloudTest(), loginTest());
 
@@ -35,29 +37,39 @@ test(
 				projectID: project.groupId,
 			});
 
+			await clickAndExpectToBeVisible({
+				autoClick: true,
+				target: page.getByRole('menuitem', {name: 'Date Added'}),
+				trigger: page.getByRole('button', {name: 'Order'}),
+			});
+
+			await page.waitForURL(/field=createDate/);
+
 			const connectedRow = page
 				.locator('table tbody tr')
 				.filter({hasNotText: 'DISCONNECTED'})
-				.filter({hasText: 'CONNECTED'});
+				.filter({hasText: 'CONNECTED'})
+				.filter({hasText: 'Liferay Portal'});
 
 			const dataSourceName =
-				(await connectedRow.locator('td').first().textContent()) || '';
+				(await connectedRow
+					.first()
+					.locator('td')
+					.first()
+					.textContent()) || '';
 
 			expect(dataSourceName.trim()).not.toBe('');
 
-			const searchBar = page.getByPlaceholder('Search');
-
-			await searchBar.fill(dataSourceName);
-
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: dataSourceName});
 
 			await expect(
 				page.getByRole('cell', {exact: true, name: dataSourceName})
 			).toBeVisible();
 
-			await searchBar.fill('Non Existent Data Source');
-
-			await page.keyboard.press('Enter');
+			await searchByTerm({
+				page,
+				searchTerm: 'nonexistent' + getRandomString(),
+			});
 
 			await expect(page.getByText('No results were found')).toBeVisible();
 		}

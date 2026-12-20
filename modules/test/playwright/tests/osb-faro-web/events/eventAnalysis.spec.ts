@@ -43,6 +43,19 @@ import {
 	selectPaginationPageNumber,
 } from '../main/utils/utils';
 
+const GLOBAL_ATTRIBUTE_NAMES = [
+	'canonicalUrl',
+	'pageDescription',
+	'pageKeywords',
+	'pageTitle',
+	'referrer',
+	'url',
+];
+
+function getAttributeType(name: string) {
+	return GLOBAL_ATTRIBUTE_NAMES.includes(name) ? 'GLOBAL' : 'LOCAL';
+}
+
 export const test = mergeTests(
 	apiHelpersTest,
 	assetPublisherPagesTest,
@@ -1252,7 +1265,7 @@ async function sendCustomEventWithAttributes({
 					dataType: 'STRING',
 					displayName: name,
 					name,
-					type: 'LOCAL',
+					type: getAttributeType(name),
 				})
 			),
 			name: 'customEvent',
@@ -1423,8 +1436,6 @@ test(
 		});
 
 		const customEventLink = page.getByRole('link', {name: customEventName});
-
-		await expect(customEventLink).toBeVisible();
 
 		// The event is found when searching for it
 
@@ -1759,7 +1770,7 @@ test(
 						dataType,
 						displayName: name,
 						name,
-						type: 'LOCAL',
+						type: getAttributeType(name),
 					})
 				),
 				name: 'customEvent',
@@ -1949,7 +1960,7 @@ test(
 					dataType: 'STRING',
 					displayName: name,
 					name,
-					type: 'LOCAL',
+					type: getAttributeType(name),
 				})),
 				name: 'customEvent',
 				type: 'CUSTOM',
@@ -2042,7 +2053,7 @@ test(
 					dataType: 'STRING',
 					displayName: name,
 					name,
-					type: 'LOCAL',
+					type: getAttributeType(name),
 				})),
 				name: 'customEvent',
 				type: 'CUSTOM',
@@ -2190,7 +2201,7 @@ test(
 						dataType: 'STRING',
 						displayName: 'pageTitle',
 						name: 'pageTitle',
-						type: 'LOCAL',
+						type: 'GLOBAL',
 					},
 				],
 				name: 'customEvent',
@@ -2311,7 +2322,7 @@ test(
 						dataType: 'STRING',
 						displayName: 'pageTitle',
 						name: 'pageTitle',
-						type: 'LOCAL',
+						type: 'GLOBAL',
 					},
 				],
 				name: 'customEvent',
@@ -2759,7 +2770,7 @@ test(
 						dataType: 'STRING',
 						displayName: 'url',
 						name: 'url',
-						type: 'LOCAL',
+						type: 'GLOBAL',
 					},
 				],
 				name: 'customEvent',
@@ -3298,7 +3309,7 @@ test(
 						dataType: 'STRING',
 						displayName: 'pageTitle',
 						name: 'pageTitle',
-						type: 'LOCAL',
+						type: 'GLOBAL',
 					},
 				],
 				name: 'customEvent',
@@ -3402,7 +3413,7 @@ async function sendSortCustomEvents({apiHelpers, channelId}) {
 					dataType: 'STRING',
 					displayName: 'pageTitle',
 					name: 'pageTitle',
-					type: 'LOCAL',
+					type: 'GLOBAL',
 				},
 			],
 			name: 'customEvent',
@@ -4008,7 +4019,7 @@ test(
 						dataType: 'STRING',
 						displayName: name,
 						name,
-						type: 'LOCAL',
+						type: getAttributeType(name),
 					})
 				),
 				name: eventId,

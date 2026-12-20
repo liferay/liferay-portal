@@ -102,7 +102,10 @@ export async function findChannel({
 
 	await searchInput.fill(channelName);
 
-	await page.getByRole('button', {name: 'Search'}).first().click();
+	await page
+		.getByRole('button', {exact: true, name: 'Search'})
+		.first()
+		.click();
 
 	await expect(page.locator('table.table tbody tr')).toHaveCount(1);
 

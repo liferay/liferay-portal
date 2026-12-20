@@ -85,6 +85,8 @@ async function openCustomEventEditor({
 		projectID: projectGroupId,
 	});
 
+	await searchByTerm({page, searchTerm: eventName});
+
 	await page.getByRole('link', {name: eventName}).click();
 
 	await page.getByRole('button', {name: 'Edit'}).click();

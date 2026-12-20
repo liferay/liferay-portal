@@ -287,5 +287,11 @@ export async function setEventAnalysisName({
 	eventAnalysisName: string;
 	page: Page;
 }) {
-	await page.getByLabel('Title', {exact: true}).fill(eventAnalysisName);
+	const titleInput = page.getByLabel('Title', {exact: true});
+
+	await titleInput.selectText();
+
+	await titleInput.pressSequentially(eventAnalysisName);
+
+	await expect(titleInput).toHaveValue(eventAnalysisName);
 }

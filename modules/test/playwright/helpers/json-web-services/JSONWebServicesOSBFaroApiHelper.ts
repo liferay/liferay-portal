@@ -434,6 +434,23 @@ export class JSONWebServicesOSBFaroApiHelper {
 		);
 	}
 
+	async getApiTokens(groupId: string): Promise<ApiToken[]> {
+		return this.apiHelpers.get(
+			`${faroConfig.environment.baseUrl}${this.basePath}/main/${groupId}/oauth2/tokens`,
+			true,
+			await this.apiHelpers.getJSONWebServicesHeaders()
+		);
+	}
+
+	async revokeApiToken(groupId: string, token: string) {
+		return this.apiHelpers.post(
+			`${faroConfig.environment.baseUrl}${this.basePath}/main/${groupId}/oauth2/tokens/${token}/revoke`,
+			{
+				headers: await this.apiHelpers.getJSONWebServicesHeaders(),
+			}
+		);
+	}
+
 	async fetchDataSourceConnectionToken(groupId: string): Promise<string> {
 		const header = new Headers();
 
