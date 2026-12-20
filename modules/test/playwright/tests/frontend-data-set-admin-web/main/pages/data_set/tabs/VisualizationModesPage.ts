@@ -276,7 +276,7 @@ export class VisualizationModesPage {
 		return this.container.getByRole('row').filter({
 			has: this.page.getByRole('button', {
 				exact: true,
-				name: `Edit ${label}`,
+				name: `Drag ${label}`,
 			}),
 		});
 	}
