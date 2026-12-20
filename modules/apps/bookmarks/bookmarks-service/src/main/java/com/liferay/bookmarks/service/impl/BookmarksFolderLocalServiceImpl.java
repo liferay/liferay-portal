@@ -675,8 +675,8 @@ public class BookmarksFolderLocalServiceImpl
 		return folder;
 	}
 
-	private long _getParentFolderId(
-		BookmarksFolder folder, long parentFolderId) {
+	private long _getParentFolderId(BookmarksFolder folder, long parentFolderId)
+		throws PortalException {
 
 		if (parentFolderId ==
 				BookmarksFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
@@ -688,14 +688,7 @@ public class BookmarksFolderLocalServiceImpl
 			return folder.getParentFolderId();
 		}
 
-		BookmarksFolder parentFolder =
-			bookmarksFolderPersistence.fetchByPrimaryKey(parentFolderId);
-
-		if ((parentFolder == null) ||
-			(folder.getGroupId() != parentFolder.getGroupId())) {
-
-			return folder.getParentFolderId();
-		}
+		_validateParentFolder(folder.getGroupId(), parentFolderId);
 
 		List<Long> subfolderIds = new ArrayList<>();
 
