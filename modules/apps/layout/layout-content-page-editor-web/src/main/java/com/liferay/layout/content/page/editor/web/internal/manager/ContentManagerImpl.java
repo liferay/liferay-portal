@@ -423,35 +423,39 @@ public class ContentManagerImpl implements ContentManager {
 			return;
 		}
 
+		String containerKey = String.valueOf(
+			layoutPageTemplateStructure.getLayoutPageTemplateStructureId());
+
+		long containerTypeClassNameId = _portal.getClassNameId(
+			LayoutPageTemplateStructure.class.getName());
+
 		_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsages(
-			String.valueOf(
-				layoutPageTemplateStructure.getLayoutPageTemplateStructureId()),
-			_portal.getClassNameId(LayoutPageTemplateStructure.class.getName()),
+			containerKey, containerTypeClassNameId,
 			layoutPageTemplateStructure.getPlid());
+
+		LayoutStructure layoutStructure = LayoutStructure.of(
+			layoutPageTemplateStructureRel.getData());
 
 		for (LayoutDisplayPageObjectProvider<?>
 				layoutDisplayPageObjectProvider :
 					_getLayoutMappedLayoutDisplayPageObjectProviders(
 						layoutPageTemplateStructure.getGroupId(),
-						layoutPageTemplateStructureRel.getData())) {
+						layoutStructure)) {
 
 			_addLayoutClassedModelUsage(
 				new ClassedModelReference(
 					layoutDisplayPageObjectProvider.getExternalReferenceCode(),
 					layoutDisplayPageObjectProvider.getClassNameId(),
 					layoutDisplayPageObjectProvider.getClassPK()),
-				String.valueOf(
-					layoutPageTemplateStructure.
-						getLayoutPageTemplateStructureId()),
-				_portal.getClassNameId(
-					LayoutPageTemplateStructure.class.getName()),
+				containerKey, containerTypeClassNameId,
 				layoutPageTemplateStructure.getGroupId(),
 				layoutPageTemplateStructure.getPlid());
 		}
 
 		_addFormStyledLayoutStructureItemLayoutClassedModelUsages(
-			layoutPageTemplateStructure,
-			LayoutStructure.of(layoutPageTemplateStructureRel.getData()));
+			containerKey, containerTypeClassNameId,
+			layoutPageTemplateStructure.getGroupId(), layoutStructure,
+			layoutPageTemplateStructure.getPlid());
 	}
 
 	@Activate
@@ -467,17 +471,11 @@ public class ContentManagerImpl implements ContentManager {
 	}
 
 	private void _addFormStyledLayoutStructureItemLayoutClassedModelUsages(
-		LayoutPageTemplateStructure layoutPageTemplateStructure,
-		LayoutStructure layoutStructure) {
+		String containerKey, long containerTypeClassNameId, long groupId,
+		LayoutStructure layoutStructure, long plid) {
 
-		String containerKey = String.valueOf(
-			layoutPageTemplateStructure.getLayoutPageTemplateStructureId());
-		long containerTypeClassNameId = _portal.getClassNameId(
-			LayoutPageTemplateStructure.class.getName());
 		long classNameId = _portal.getClassNameId(
 			FormStyledLayoutStructureItem.class.getName());
-		long groupId = layoutPageTemplateStructure.getGroupId();
-		long plid = layoutPageTemplateStructure.getPlid();
 
 		for (FormStyledLayoutStructureItem formStyledLayoutStructureItem :
 				layoutStructure.getFormStyledLayoutStructureItems()) {
@@ -1362,6 +1360,20 @@ public class ContentManagerImpl implements ContentManager {
 		layoutDisplayPageObjectProviders.add(layoutDisplayPageObjectProvider);
 	}
 
+	private Set<LayoutDisplayPageObjectProvider<?>>
+		_getLayoutMappedLayoutDisplayPageObjectProviders(
+			long groupId, LayoutStructure layoutStructure) {
+
+		Set<LayoutDisplayPageObjectProvider<?>>
+			layoutDisplayPageObjectProviders = new HashSet<>();
+
+		_getLayoutMappedLayoutDisplayPageObjectProviders(
+			groupId, layoutStructure, layoutDisplayPageObjectProviders,
+			new HashSet<>());
+
+		return layoutDisplayPageObjectProviders;
+	}
+
 	private void _getLayoutMappedLayoutDisplayPageObjectProviders(
 		long groupId, LayoutStructure layoutStructure,
 		Set<LayoutDisplayPageObjectProvider<?>>
@@ -1414,14 +1426,8 @@ public class ContentManagerImpl implements ContentManager {
 		_getLayoutMappedLayoutDisplayPageObjectProviders(
 			long groupId, String layoutData) {
 
-		Set<LayoutDisplayPageObjectProvider<?>>
-			layoutDisplayPageObjectProviders = new HashSet<>();
-
-		_getLayoutMappedLayoutDisplayPageObjectProviders(
-			groupId, LayoutStructure.of(layoutData),
-			layoutDisplayPageObjectProviders, new HashSet<>());
-
-		return layoutDisplayPageObjectProviders;
+		return _getLayoutMappedLayoutDisplayPageObjectProviders(
+			groupId, LayoutStructure.of(layoutData));
 	}
 
 	private void _getLocalizedLayoutDisplayPageObjectProviders(
