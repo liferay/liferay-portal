@@ -160,34 +160,21 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	public void testBuilderChaining() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
-				"builderchaining/BuilderChaining.testjava"
-			).addDependentFileName(
-				"builderchaining/portal-impl/src/com/liferay/portal" +
-					"/builderchaining/Config.testjava"
+				"BuilderChaining.testjava"
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (19, 24)",
-				19
+				"Chain the method calls on \"builder\" and inline it (17, 22)",
+				17
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (28, 35)",
-				28
+				"Chain the method calls on \"builder\" and inline it (26, 33)",
+				26
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (126, " +
-					"131)",
-				126
-			));
-	}
-
-	@Test
-	public void testBuilderChainingSameFile() throws Exception {
-		test(
-			SourceProcessorTestParameters.create(
-				"BuilderChainingSameFile.testjava"
+				"Chain the method calls on \"builder\" and inline it (120, " +
+					"125)",
+				120
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (14, 19)",
-				14
-			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (25, 30)",
-				25
+				"Chain the method calls on \"builder\" and inline it (187, " +
+					"192)",
+				187
 			));
 	}
 
