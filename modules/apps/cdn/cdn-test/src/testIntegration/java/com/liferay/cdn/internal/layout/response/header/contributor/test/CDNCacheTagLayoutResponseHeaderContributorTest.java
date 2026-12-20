@@ -170,7 +170,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		response = _getResponse(location, false);
 
-		Assert.assertNotNull(response.getHeader("Cache-Tag"));
+		Assert.assertNull(response.getHeader("Cache-Tag"));
 		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 
 		SegmentsTestUtil.addSegmentsExperience(
