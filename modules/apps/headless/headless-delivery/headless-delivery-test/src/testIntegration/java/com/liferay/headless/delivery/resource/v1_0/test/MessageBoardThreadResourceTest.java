@@ -7,13 +7,13 @@ package com.liferay.headless.delivery.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetCategory;
-import com.liferay.headless.delivery.client.dto.v1_0.Creator;
 import com.liferay.headless.delivery.client.dto.v1_0.MessageBoardThread;
 import com.liferay.headless.delivery.client.pagination.Page;
 import com.liferay.headless.delivery.client.pagination.Pagination;
 import com.liferay.headless.delivery.client.resource.v1_0.MessageBoardThreadResource;
 import com.liferay.headless.delivery.client.serdes.v1_0.MessageBoardThreadSerDes;
 import com.liferay.headless.delivery.resource.v1_0.test.util.TaxonomyCategoryTestUtil;
+import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.model.MBThread;
@@ -35,6 +35,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.ratings.kernel.service.RatingsEntryLocalServiceUtil;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.Assert;
@@ -301,13 +302,8 @@ public class MessageBoardThreadResourceTest
 			randomMessageBoardThread());
 	}
 
-	private MessageBoardThreadResource
-			_getUserWithoutPermissionsMessageBoardThreadResource()
-		throws Exception {
-
-		String password = RandomTestUtil.randomString();
-
-		User user = UserTestUtil.addUser(testCompany, password);
+	private MessageBoardThreadResource _getMessageBoardThreadResource(
+		String password, User user) {
 
 		return MessageBoardThreadResource.builder(
 		).authentication(
@@ -318,6 +314,16 @@ public class MessageBoardThreadResourceTest
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
+	}
+
+	private MessageBoardThreadResource
+			_getUserWithoutPermissionsMessageBoardThreadResource()
+		throws Exception {
+
+		String password = RandomTestUtil.randomString();
+
+		return _getMessageBoardThreadResource(
+			password, UserTestUtil.addUser(testCompany, password));
 	}
 
 	private void _testGetMessageBoardThreadTaxonomyCategoryBriefsWithoutViewPermission()
@@ -367,36 +373,58 @@ public class MessageBoardThreadResourceTest
 	private void _testGetMessageBoardThreadWithAnonymousRootMessage()
 		throws Exception {
 
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		MBMessage anonymousMBMessage = MBMessageLocalServiceUtil.addMessage(
+			user.getUserId(), user.getFullName(), testGroup.getGroupId(),
+			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			"html", Collections.emptyList(), true, 0, false,
+			new ServiceContext());
+
 		MessageBoardThread messageBoardThread =
-			testGetMessageBoardThread_addMessageBoardThread();
-
-		Creator creator = messageBoardThread.getCreator();
-
-		Assert.assertNotNull(creator);
-
-		MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(
-			messageBoardThread.getMessageBoardRootMessageId());
-
-		mbMessage.setAnonymous(true);
-
-		MBMessageLocalServiceUtil.updateMBMessage(mbMessage);
-
-		messageBoardThread = messageBoardThreadResource.getMessageBoardThread(
-			messageBoardThread.getId());
+			messageBoardThreadResource.getMessageBoardThread(
+				anonymousMBMessage.getThreadId());
 
 		Assert.assertNull(messageBoardThread.getCreator());
+
+		MBMessage mbMessage = MBMessageLocalServiceUtil.addMessage(
+			user.getUserId(), user.getFullName(), testGroup.getGroupId(),
+			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			"html", Collections.emptyList(), false, 0, false,
+			new ServiceContext());
 
 		Page<MessageBoardThread> messageBoardThreadsPage =
 			messageBoardThreadResource.getSiteMessageBoardThreadsPage(
 				testGroup.getGroupId(), null, null, null,
-				"creatorId eq " + creator.getId(), Pagination.of(1, 10), null);
+				"creatorId eq " + user.getUserId(), Pagination.of(1, 10), null);
 
-		for (MessageBoardThread curMessageBoardThread :
-				messageBoardThreadsPage.getItems()) {
+		Assert.assertEquals(1, messageBoardThreadsPage.getTotalCount());
 
-			Assert.assertNotEquals(
-				messageBoardThread.getId(), curMessageBoardThread.getId());
-		}
+		messageBoardThread = messageBoardThreadsPage.fetchFirstItem();
+
+		Assert.assertEquals(
+			Long.valueOf(mbMessage.getThreadId()), messageBoardThread.getId());
+		Assert.assertNotNull(messageBoardThread.getCreator());
+
+		MessageBoardThreadResource userMessageBoardThreadResource =
+			_getMessageBoardThreadResource(password, user);
+
+		messageBoardThreadsPage =
+			userMessageBoardThreadResource.getSiteMessageBoardThreadsPage(
+				testGroup.getGroupId(), null, anonymousMBMessage.getSubject(),
+				null, null, Pagination.of(1, 10), null);
+
+		Assert.assertEquals(1, messageBoardThreadsPage.getTotalCount());
+
+		messageBoardThread = messageBoardThreadsPage.fetchFirstItem();
+
+		Assert.assertEquals(
+			Long.valueOf(anonymousMBMessage.getThreadId()),
+			messageBoardThread.getId());
 	}
 
 	private MBCategory _mbCategory;
