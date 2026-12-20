@@ -178,6 +178,20 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testBuilderChainingSameFile() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"BuilderChainingSameFile.testjava"
+			).addExpectedMessage(
+				"Chain the method calls on \"builder\" and inline it (14, 19)",
+				14
+			).addExpectedMessage(
+				"Chain the method calls on \"builder\" and inline it (25, 30)",
+				25
+			));
+	}
+
+	@Test
 	public void testChainPutForOrgJSONObject() throws Exception {
 		test(
 			"ChainPutForOrgJSONObject.testjava",

@@ -42,7 +42,7 @@ public class BuilderChainingCheck extends BaseCheck {
 
 		String typeName = getTypeName(detailAST, false);
 
-		if (!typeName.endsWith(".Builder")) {
+		if (!typeName.equals("Builder") && !typeName.endsWith(".Builder")) {
 			return;
 		}
 
@@ -123,15 +123,145 @@ public class BuilderChainingCheck extends BaseCheck {
 		}
 	}
 
-	private Set<String> _getChainableMethodNames(
+	private DetailAST _getBuilderClassDefinitionDetailAST(
+		DetailAST classDefinitionDetailAST) {
+
+		DetailAST objBlockDetailAST = classDefinitionDetailAST.findFirstToken(
+			TokenTypes.OBJBLOCK);
+
+		if (objBlockDetailAST == null) {
+			return null;
+		}
+
+		List<DetailAST> childClassDefinitionDetailASTs = getAllChildTokens(
+			objBlockDetailAST, false, TokenTypes.CLASS_DEF);
+
+		for (DetailAST childClassDefinitionDetailAST :
+				childClassDefinitionDetailASTs) {
+
+			if (Objects.equals(
+					getName(childClassDefinitionDetailAST), "Builder")) {
+
+				return childClassDefinitionDetailAST;
+			}
+		}
+
+		return null;
+	}
+
+	private DetailAST _getBuilderClassDefinitionDetailAST(
 		DetailAST detailAST, String typeName) {
+
+		if (typeName.equals("Builder")) {
+			DetailAST parentDetailAST = detailAST.getParent();
+
+			while (parentDetailAST != null) {
+				if (TokenUtil.isOfType(
+						parentDetailAST, TokenTypes.CLASS_DEF,
+						TokenTypes.ENUM_DEF, TokenTypes.INTERFACE_DEF)) {
+
+					if (Objects.equals(getName(parentDetailAST), "Builder")) {
+						return parentDetailAST;
+					}
+
+					DetailAST builderClassDefinitionDetailAST =
+						_getBuilderClassDefinitionDetailAST(parentDetailAST);
+
+					if (builderClassDefinitionDetailAST != null) {
+						return builderClassDefinitionDetailAST;
+					}
+				}
+
+				parentDetailAST = parentDetailAST.getParent();
+			}
+
+			return null;
+		}
+
+		String outerTypeName = StringUtil.removeLast(typeName, ".Builder");
+
+		int x = outerTypeName.lastIndexOf(".");
+
+		if (x != -1) {
+			outerTypeName = outerTypeName.substring(x + 1);
+		}
+
+		DetailAST rootDetailAST = detailAST;
+
+		while (rootDetailAST.getParent() != null) {
+			rootDetailAST = rootDetailAST.getParent();
+		}
+
+		List<DetailAST> classDefinitionDetailASTs = getAllChildTokens(
+			rootDetailAST, true, TokenTypes.CLASS_DEF, TokenTypes.ENUM_DEF,
+			TokenTypes.INTERFACE_DEF);
+
+		for (DetailAST classDefinitionDetailAST : classDefinitionDetailASTs) {
+			if (Objects.equals(
+					getName(classDefinitionDetailAST), outerTypeName)) {
+
+				return _getBuilderClassDefinitionDetailAST(
+					classDefinitionDetailAST);
+			}
+		}
+
+		return null;
+	}
+
+	private Set<String> _getChainableMethodNames(
+		DetailAST builderClassDefinitionDetailAST) {
 
 		Set<String> chainableMethodNames = new HashSet<>();
 
+		Set<String> unchainableMethodNames = new HashSet<>();
+
+		DetailAST objBlockDetailAST =
+			builderClassDefinitionDetailAST.findFirstToken(TokenTypes.OBJBLOCK);
+
+		List<DetailAST> methodDefinitionDetailASTs = getAllChildTokens(
+			objBlockDetailAST, false, TokenTypes.METHOD_DEF);
+
+		for (DetailAST methodDefinitionDetailAST : methodDefinitionDetailASTs) {
+			String returnTypeName = getTypeName(
+				methodDefinitionDetailAST, false);
+
+			if (returnTypeName.equals("Builder") ||
+				returnTypeName.endsWith(".Builder")) {
+
+				chainableMethodNames.add(getName(methodDefinitionDetailAST));
+			}
+			else {
+				unchainableMethodNames.add(getName(methodDefinitionDetailAST));
+			}
+		}
+
+		chainableMethodNames.removeAll(unchainableMethodNames);
+
+		return chainableMethodNames;
+	}
+
+	private Set<String> _getChainableMethodNames(
+		DetailAST detailAST, String typeName) {
+
+		DetailAST builderClassDefinitionDetailAST =
+			_getBuilderClassDefinitionDetailAST(detailAST, typeName);
+
+		if (builderClassDefinitionDetailAST != null) {
+			return _getChainableMethodNames(builderClassDefinitionDetailAST);
+		}
+
+		Set<String> chainableMethodNames = new HashSet<>();
+
+		String fullyQualifiedTypeName = getFullyQualifiedTypeName(
+			typeName, detailAST, true);
+
+		if (fullyQualifiedTypeName == null) {
+			return chainableMethodNames;
+		}
+
 		JavaClass javaClass = getJavaClass(
 			getAbsolutePath(),
-			getFullyQualifiedTypeName(
-				StringUtil.removeLast(typeName, ".Builder"), detailAST, true));
+			StringUtil.removeLast(fullyQualifiedTypeName, ".Builder"));
 
 		if (javaClass == null) {
 			return chainableMethodNames;
