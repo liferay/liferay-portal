@@ -6,6 +6,7 @@
 package com.liferay.asset.list.web.internal.model.listener;
 
 import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntryUsageLocalService;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.util.configuration.FragmentConfigurationField;
@@ -14,6 +15,7 @@ import com.liferay.info.collection.provider.InfoCollectionProvider;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -23,9 +25,13 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.ScopeUtil;
+import com.liferay.portal.kernel.util.Validator;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
@@ -88,6 +94,30 @@ public class FragmentEntryLinkModelListener
 		}
 	}
 
+	private AssetListEntry _fetchAssetListEntry(
+		JSONObject fieldValueJSONObject, FragmentEntryLink fragmentEntryLink) {
+
+		String externalReferenceCode = fieldValueJSONObject.getString(
+			"externalReferenceCode");
+
+		if (Validator.isNull(externalReferenceCode)) {
+			return null;
+		}
+
+		Long groupId = ScopeUtil.getItemGroupId(
+			fragmentEntryLink.getCompanyId(),
+			fieldValueJSONObject.getString("scopeExternalReferenceCode"),
+			fragmentEntryLink.getGroupId());
+
+		if (groupId == null) {
+			return null;
+		}
+
+		return _assetListEntryLocalService.
+			fetchAssetListEntryByExternalReferenceCode(
+				externalReferenceCode, groupId);
+	}
+
 	private List<FragmentConfigurationField>
 		_getCollectionSelectorFragmentConfigurationFields(
 			FragmentEntryLink fragmentEntryLink) {
@@ -114,32 +144,60 @@ public class FragmentEntryLinkModelListener
 			_getCollectionSelectorFragmentConfigurationFields(
 				fragmentEntryLink);
 
+		Set<Locale> availableLocales = null;
+		Locale mostRelevantLocale = LocaleUtil.getMostRelevantLocale();
+
 		for (FragmentConfigurationField fragmentConfigurationField :
 				fragmentConfigurationFields) {
 
-			Object fieldValue = _fragmentEntryConfigurationParser.getFieldValue(
-				fragmentEntryLink.getConfigurationJSONObject(),
-				fragmentEntryLink.getEditableValuesJSONObject(),
-				LocaleUtil.getMostRelevantLocale(),
-				fragmentConfigurationField.getName());
+			Set<Locale> locales = Collections.singleton(mostRelevantLocale);
 
-			if (!(fieldValue instanceof JSONObject)) {
-				continue;
+			if (fragmentConfigurationField.isLocalizable()) {
+				if (availableLocales == null) {
+					availableLocales = LanguageUtil.getAvailableLocales(
+						fragmentEntryLink.getGroupId());
+				}
+
+				locales = availableLocales;
 			}
 
-			JSONObject fieldValueJSONObject = (JSONObject)fieldValue;
+			for (Locale locale : locales) {
+				Object fieldValue =
+					_fragmentEntryConfigurationParser.getFieldValue(
+						fragmentEntryLink.getEditableValuesJSONObject(),
+						fragmentConfigurationField, locale);
 
-			if (fieldValueJSONObject.has("key")) {
-				infoCollectionProviderKeys.add(
-					fieldValueJSONObject.getString("key"));
+				if (!(fieldValue instanceof JSONObject)) {
+					continue;
+				}
+
+				JSONObject fieldValueJSONObject = (JSONObject)fieldValue;
+
+				String key = fieldValueJSONObject.getString("key", null);
+
+				if (key != null) {
+					infoCollectionProviderKeys.add(key);
+				}
+
+				String classPK = fieldValueJSONObject.getString(
+					"classPK", null);
+
+				if (classPK != null) {
+					assetListEntryClassPKs.add(classPK);
+
+					continue;
+				}
+
+				AssetListEntry assetListEntry = _fetchAssetListEntry(
+					fieldValueJSONObject, fragmentEntryLink);
+
+				if (assetListEntry == null) {
+					continue;
+				}
+
+				assetListEntryClassPKs.add(
+					String.valueOf(assetListEntry.getAssetListEntryId()));
 			}
-
-			if (!fieldValueJSONObject.has("classPK")) {
-				continue;
-			}
-
-			assetListEntryClassPKs.add(
-				fieldValueJSONObject.getString("classPK"));
 		}
 
 		for (String key : infoCollectionProviderKeys) {
@@ -161,6 +219,9 @@ public class FragmentEntryLinkModelListener
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentEntryLinkModelListener.class);
+
+	@Reference
+	private AssetListEntryLocalService _assetListEntryLocalService;
 
 	@Reference
 	private AssetListEntryUsageLocalService _assetListEntryUsageLocalService;
