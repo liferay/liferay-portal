@@ -139,7 +139,7 @@ public class BuilderChaining {
 				return this;
 			}
 
-			public Builder setReadOnly(boolean readOnly) {
+			public Config.Builder setReadOnly(boolean readOnly) {
 				_readOnly = readOnly;
 
 				return this;

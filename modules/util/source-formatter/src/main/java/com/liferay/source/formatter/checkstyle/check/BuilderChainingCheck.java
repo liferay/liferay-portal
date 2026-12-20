@@ -222,11 +222,8 @@ public class BuilderChainingCheck extends BaseCheck {
 			objBlockDetailAST, false, TokenTypes.METHOD_DEF);
 
 		for (DetailAST methodDefinitionDetailAST : methodDefinitionDetailASTs) {
-			String returnTypeName = getTypeName(
-				methodDefinitionDetailAST, false);
-
-			if (returnTypeName.equals("Builder") ||
-				returnTypeName.endsWith(".Builder")) {
+			if (_isBuilderTypeName(
+					getTypeName(methodDefinitionDetailAST, false))) {
 
 				chainableMethodNames.add(getName(methodDefinitionDetailAST));
 			}
@@ -291,9 +288,7 @@ public class BuilderChainingCheck extends BaseCheck {
 
 				JavaSignature javaSignature = javaMethod.getSignature();
 
-				String returnType = javaSignature.getReturnType();
-
-				if (returnType.matches("Builder(<.*>)?")) {
+				if (_isBuilderTypeName(javaSignature.getReturnType())) {
 					chainableMethodNames.add(javaMethod.getName());
 				}
 				else {
@@ -384,6 +379,10 @@ public class BuilderChainingCheck extends BaseCheck {
 		}
 
 		return true;
+	}
+
+	private boolean _isBuilderTypeName(String typeName) {
+		return typeName.matches("(\\w+\\.)*Builder(<.*>)?");
 	}
 
 	private boolean _isDescendant(
