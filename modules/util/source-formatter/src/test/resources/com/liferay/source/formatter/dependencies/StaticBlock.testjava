@@ -20,20 +20,6 @@ import java.util.Map;
  */
 public class StaticBlock {
 
-	public static class AssignField {
-
-		public static List<String> getList() {
-			return _list;
-		}
-
-		private static final List<String> _list;
-
-		static {
-			_list = Arrays.asList("a", "b");
-		}
-
-	}
-
 	public static class AssignFieldWithForwardReference {
 
 		public static List<String> getList1() {

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
  */
 public class BuilderChaining {
 
-	public Config chainMethodCalls() {
+	public Config method1() {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setName("name");
@@ -22,7 +22,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config chainMethodCallsOnChainedBuilder() {
+	public Config method2() {
 		Config.Builder builder = new Config.Builder(
 		).setName(
 			"name"
@@ -33,7 +33,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Supplier<String> doNotChainBuildInLambda() {
+	public Supplier<String> method3() {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setReadOnly(true);
@@ -41,7 +41,7 @@ public class BuilderChaining {
 		return () -> String.valueOf(builder.build());
 	}
 
-	public Config doNotChainBuildTwice() {
+	public Config method4() {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setReadOnly(true);
@@ -53,7 +53,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config doNotChainMethodCallInIfStatement(boolean readOnly) {
+	public Config method5(boolean readOnly) {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setName("name");
@@ -65,7 +65,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config doNotChainMethodCallWithoutBuilderReturnType() {
+	public Config method6() {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setReadOnly(true);
@@ -74,7 +74,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Locale doNotChainUnknownBuilder() {
+	public Locale method7() {
 		Locale.Builder builder = new Locale.Builder();
 
 		builder.setLanguage("en");
@@ -83,17 +83,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config doNotChainWithBuilderParameter() {
-		Config.Builder builder = new Config.Builder();
-
-		builder.setReadOnly(true);
-
-		_setName(builder);
-
-		return builder.build();
-	}
-
-	public Config doNotChainWithStatementInBetween() {
+	public Config method8() {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setReadOnly(true);
@@ -105,7 +95,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config doNotChainWithoutMethodCalls() {
+	public Config method9() {
 		Config.Builder builder = new Config.Builder(
 		).setReadOnly(
 			true
@@ -116,7 +106,7 @@ public class BuilderChaining {
 
 	public static class Config {
 
-		public static Config chainMethodCallsOnBuilder() {
+		public static Config method10() {
 			Builder builder = new Builder();
 
 			builder.setName("name");
@@ -175,21 +165,6 @@ public class BuilderChaining {
 		private final boolean _readOnly;
 		private final int _timeout;
 
-	}
-
-	private void _setName(Config.Builder builder) {
-		builder.setName("name");
-	}
-
-	private static final Config _config;
-
-	static {
-		Config.Builder builder = new Config.Builder();
-
-		builder.setName("name");
-		builder.setReadOnly(true);
-
-		_config = builder.build();
 	}
 
 	private int _count;

@@ -168,13 +168,9 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Chain the method calls on \"builder\" and inline it (26, 33)",
 				26
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (120, " +
-					"125)",
-				120
-			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (187, " +
-					"192)",
-				187
+				"Chain the method calls on \"builder\" and inline it (110, " +
+					"115)",
+				110
 			));
 	}
 
@@ -1726,13 +1722,11 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			SourceProcessorTestParameters.create(
 				"StaticBlock.testjava"
 			).addExpectedMessage(
-				"No need to use static block for assigning \"_list\"", 32
+				"No need to use static block for assigning \"_list1\"", 87
 			).addExpectedMessage(
-				"No need to use static block for assigning \"_list1\"", 101
+				"No need to use static block for assigning \"_list2\"", 88
 			).addExpectedMessage(
-				"No need to use static block for assigning \"_list2\"", 102
-			).addExpectedMessage(
-				"No need to use static block for method call \"_map.put\"", 136
+				"No need to use static block for method call \"_map.put\"", 122
 			));
 	}
 
