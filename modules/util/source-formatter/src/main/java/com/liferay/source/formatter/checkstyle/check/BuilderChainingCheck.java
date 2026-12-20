@@ -123,26 +123,20 @@ public class BuilderChainingCheck extends BaseCheck {
 		}
 	}
 
-	private DetailAST _getBuilderClassDefinitionDetailAST(
-		DetailAST classDefinitionDetailAST) {
-
-		DetailAST objBlockDetailAST = classDefinitionDetailAST.findFirstToken(
+	private DetailAST _getBuilderClassDefinitionDetailAST(DetailAST detailAST) {
+		DetailAST objBlockDetailAST = detailAST.findFirstToken(
 			TokenTypes.OBJBLOCK);
 
 		if (objBlockDetailAST == null) {
 			return null;
 		}
 
-		List<DetailAST> childClassDefinitionDetailASTs = getAllChildTokens(
+		List<DetailAST> classDefinitionDetailASTs = getAllChildTokens(
 			objBlockDetailAST, false, TokenTypes.CLASS_DEF);
 
-		for (DetailAST childClassDefinitionDetailAST :
-				childClassDefinitionDetailASTs) {
-
-			if (Objects.equals(
-					getName(childClassDefinitionDetailAST), "Builder")) {
-
-				return childClassDefinitionDetailAST;
+		for (DetailAST classDefinitionDetailAST : classDefinitionDetailASTs) {
+			if (Objects.equals(getName(classDefinitionDetailAST), "Builder")) {
+				return classDefinitionDetailAST;
 			}
 		}
 
@@ -180,29 +174,28 @@ public class BuilderChainingCheck extends BaseCheck {
 
 		String outerTypeName = StringUtil.removeLast(typeName, ".Builder");
 
-		int x = outerTypeName.lastIndexOf(".");
+		int index = outerTypeName.lastIndexOf(".");
 
-		if (x != -1) {
-			outerTypeName = outerTypeName.substring(x + 1);
+		if (index != -1) {
+			outerTypeName = outerTypeName.substring(index + 1);
 		}
 
-		DetailAST rootDetailAST = detailAST;
+		DetailAST parentDetailAST = detailAST;
 
-		while (rootDetailAST.getParent() != null) {
-			rootDetailAST = rootDetailAST.getParent();
+		while (parentDetailAST.getParent() != null) {
+			parentDetailAST = parentDetailAST.getParent();
 		}
 
-		List<DetailAST> classDefinitionDetailASTs = getAllChildTokens(
-			rootDetailAST, true, TokenTypes.CLASS_DEF, TokenTypes.ENUM_DEF,
+		List<DetailAST> childDetailASTs = getAllChildTokens(
+			parentDetailAST, true, TokenTypes.CLASS_DEF, TokenTypes.ENUM_DEF,
 			TokenTypes.INTERFACE_DEF);
 
-		for (DetailAST classDefinitionDetailAST : classDefinitionDetailASTs) {
-			if (Objects.equals(
-					getName(classDefinitionDetailAST), outerTypeName)) {
-
-				return _getBuilderClassDefinitionDetailAST(
-					classDefinitionDetailAST);
+		for (DetailAST childDetailAST : childDetailASTs) {
+			if (!Objects.equals(getName(childDetailAST), outerTypeName)) {
+				continue;
 			}
+
+			return _getBuilderClassDefinitionDetailAST(childDetailAST);
 		}
 
 		return null;
@@ -365,13 +358,13 @@ public class BuilderChainingCheck extends BaseCheck {
 			return false;
 		}
 
-		DetailAST methodCallDetailAST = parentDetailAST.getParent();
+		DetailAST grandParentDetailAST = parentDetailAST.getParent();
 
-		if (methodCallDetailAST.getType() != TokenTypes.METHOD_CALL) {
+		if (grandParentDetailAST.getType() != TokenTypes.METHOD_CALL) {
 			return false;
 		}
 
-		DetailAST elistDetailAST = methodCallDetailAST.findFirstToken(
+		DetailAST elistDetailAST = grandParentDetailAST.findFirstToken(
 			TokenTypes.ELIST);
 
 		if (elistDetailAST.getChildCount() != 0) {
@@ -407,25 +400,25 @@ public class BuilderChainingCheck extends BaseCheck {
 			return false;
 		}
 
-		DetailAST methodCallDetailAST = statementDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = statementDetailAST.getFirstChild();
 
-		while (methodCallDetailAST.getType() == TokenTypes.METHOD_CALL) {
+		while (firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) {
 			if (!chainableMethodNames.contains(
-					getMethodName(methodCallDetailAST))) {
+					getMethodName(firstChildDetailAST))) {
 
 				return false;
 			}
 
-			DetailAST dotDetailAST = methodCallDetailAST.getFirstChild();
+			firstChildDetailAST = firstChildDetailAST.getFirstChild();
 
-			if (dotDetailAST.getType() != TokenTypes.DOT) {
+			if (firstChildDetailAST.getType() != TokenTypes.DOT) {
 				return false;
 			}
 
-			methodCallDetailAST = dotDetailAST.getFirstChild();
+			firstChildDetailAST = firstChildDetailAST.getFirstChild();
 		}
 
-		return equals(methodCallDetailAST, variableCallerDetailAST);
+		return equals(firstChildDetailAST, variableCallerDetailAST);
 	}
 
 	private static final String _MSG_CHAIN_METHOD_CALLS = "method.calls.chain";
