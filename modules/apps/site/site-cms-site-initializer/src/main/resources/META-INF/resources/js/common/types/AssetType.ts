@@ -74,6 +74,10 @@ export interface IAssetObjectEntry {
 		label: AssetStatus;
 		label_i18n: string;
 	};
+	subscribedObjectEntryFolderBrief?: {
+		id: number;
+		title: string;
+	};
 	systemProperties: IAssetObjectDefinitionBrief & IAssetScope & IAssetVersion;
 	taxonomyCategoryBriefs: ITaxonomyCategoryBrief[];
 	taxonomyCategoryIds: number[];

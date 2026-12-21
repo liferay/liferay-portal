@@ -36,9 +36,11 @@ const BUTTON_PROPS = {
 };
 
 const SubscriptionButton = ({title}: {title: string}) => {
-	const {actions: assetActions, dataSetId} = useContext(
-		AssetTypeInfoPanelContext
-	);
+	const {
+		actions: assetActions,
+		asset,
+		dataSetId,
+	} = useContext(AssetTypeInfoPanelContext);
 
 	const [loading, setLoading] = useState(false);
 
@@ -53,11 +55,19 @@ const SubscriptionButton = ({title}: {title: string}) => {
 			? assetReloadedActions.actions
 			: assetActions;
 
-	const actionId = actions?.unsubscribe ? 'unsubscribe' : 'subscribe';
+	const subscribedAncestorFolder = asset?.subscribedObjectEntryFolderBrief;
+
+	const actionId =
+		actions?.unsubscribe || subscribedAncestorFolder
+			? 'unsubscribe'
+			: 'subscribe';
 
 	const action = actions?.[actionId];
 
-	if (!Liferay.FeatureFlags['LPD-103654'] || !action) {
+	if (
+		!Liferay.FeatureFlags['LPD-103654'] ||
+		(!action && !subscribedAncestorFolder)
+	) {
 		return null;
 	}
 
@@ -68,7 +78,7 @@ const SubscriptionButton = ({title}: {title: string}) => {
 			aria-label={label}
 			borderless
 			className="lfr-portal-tooltip"
-			disabled={loading}
+			disabled={loading || !action}
 			displayType="secondary"
 			monospaced
 			onClick={() => {
