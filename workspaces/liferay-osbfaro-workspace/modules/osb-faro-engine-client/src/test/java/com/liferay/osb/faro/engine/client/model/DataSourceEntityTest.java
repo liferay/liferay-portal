@@ -47,37 +47,8 @@ public class DataSourceEntityTest {
 
 		Assert.assertEquals(entityType, dataSourceEntity.getEntityType());
 		Assert.assertEquals(label, dataSourceEntity.getLabel());
-	}
 
-	@Test
-	public void testReadValueWithMarketoActivitiesImport() throws Exception {
-		boolean enabled = RandomTestUtil.randomBoolean();
-		String errorMessage = RandomTestUtil.randomString();
-		String status = RandomTestUtil.randomString();
-
-		String json = JSONUtil.put(
-			"enabled", enabled
-		).put(
-			"marketoActivitiesImport",
-			JSONUtil.put(
-				"errorMessage", errorMessage
-			).put(
-				"status", status
-			)
-		).toString();
-
-		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
-			json, DataSourceEntity.class);
-
-		MarketoActivitiesImport marketoActivitiesImport =
-			dataSourceEntity.getMarketoActivitiesImport();
-
-		Assert.assertEquals(
-			errorMessage, marketoActivitiesImport.getErrorMessage());
-		Assert.assertEquals(status, marketoActivitiesImport.getStatus());
-
-		JSONAssert.assertEquals(
-			json, _objectMapper.writeValueAsString(dataSourceEntity), true);
+		_testReadValueWithMarketoActivitiesImport();
 	}
 
 	@Test
@@ -103,6 +74,35 @@ public class DataSourceEntityTest {
 				"requiredEntityTypes", JSONFactoryUtil.createJSONArray()
 			).toString(),
 			_objectMapper.writeValueAsString(dataSourceEntity), true);
+	}
+
+	private void _testReadValueWithMarketoActivitiesImport() throws Exception {
+		String errorMessage = RandomTestUtil.randomString();
+		String status = RandomTestUtil.randomString();
+
+		String json = JSONUtil.put(
+			"enabled", RandomTestUtil.randomBoolean()
+		).put(
+			"marketoActivitiesImport",
+			JSONUtil.put(
+				"errorMessage", errorMessage
+			).put(
+				"status", status
+			)
+		).toString();
+
+		DataSourceEntity dataSourceEntity = _objectMapper.readValue(
+			json, DataSourceEntity.class);
+
+		MarketoActivitiesImport marketoActivitiesImport =
+			dataSourceEntity.getMarketoActivitiesImport();
+
+		Assert.assertEquals(
+			errorMessage, marketoActivitiesImport.getErrorMessage());
+		Assert.assertEquals(status, marketoActivitiesImport.getStatus());
+
+		JSONAssert.assertEquals(
+			json, _objectMapper.writeValueAsString(dataSourceEntity), true);
 	}
 
 	private static final ObjectMapper _objectMapper = new ObjectMapper();
