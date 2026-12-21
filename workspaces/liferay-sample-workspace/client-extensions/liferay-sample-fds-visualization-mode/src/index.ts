@@ -39,6 +39,9 @@ function createEntry(
 
 	dates.className = 'liferay-sample-fds-timeline-date small text-secondary';
 
+	// The names are the sections of client-extension.yaml. The labels are only
+	// for the dates drawn here, not the ones the Data Set Manager shows.
+
 	[
 		['Created', 'createdDate'],
 		['Modified', 'modifiedDate'],
@@ -142,7 +145,7 @@ const fdsVisualizationMode: FDSVisualizationMode = (container, {locale}) => {
 
 	let observer: IntersectionObserver | undefined;
 
-	const draw = (nextArgs: FDSVisualizationModeArgs) => {
+	const render = (nextArgs: FDSVisualizationModeArgs) => {
 		args = nextArgs;
 
 		const items = [...nextArgs.items, ...loadedItems];
@@ -197,7 +200,7 @@ const fdsVisualizationMode: FDSVisualizationMode = (container, {locale}) => {
 				loading = false;
 
 				if (observer && args) {
-					draw(args);
+					render(args);
 				}
 			});
 	};
@@ -213,7 +216,7 @@ const fdsVisualizationMode: FDSVisualizationMode = (container, {locale}) => {
 			observer?.disconnect();
 			observer = undefined;
 		},
-		update: draw,
+		update: render,
 	};
 };
 
