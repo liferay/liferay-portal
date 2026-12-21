@@ -128,4 +128,35 @@ describe('ChannelUserList', () => {
 
 		expect(await screen.findByText(/^remove user$/i)).toBeInTheDocument();
 	});
+
+	it('keeps the selected users after a search', async () => {
+		const {container} = render(
+			<WorkspacePage>
+				<Wrapper>
+					<UserList {...defaultProps} />
+				</Wrapper>
+			</WorkspacePage>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		fireEvent.click(
+			container.querySelector('.table tbody tr .custom-checkbox input')
+		);
+
+		expect(screen.getByText(/^remove$/i)).toBeInTheDocument();
+
+		const searchInput = screen.getByPlaceholderText('Search');
+
+		fireEvent.change(searchInput, {target: {value: 'User 2'}});
+		fireEvent.keyDown(searchInput, {key: 'Enter'});
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(API.channels.fetchUsers).toHaveBeenLastCalledWith(
+			expect.objectContaining({query: 'User 2'})
+		);
+		expect(Liferay.Util.navigate).not.toHaveBeenCalled();
+		expect(screen.getByText(/^remove$/i)).toBeInTheDocument();
+	});
 });

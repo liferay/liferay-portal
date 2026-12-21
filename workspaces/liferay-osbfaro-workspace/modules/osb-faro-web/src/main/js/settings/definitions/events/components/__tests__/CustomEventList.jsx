@@ -2,7 +2,7 @@ import * as data from 'test/data';
 import CustomEventList from '../CustomEventList';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {render} from '@testing-library/react';
+import {fireEvent, render} from '@testing-library/react';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
 import {mockEventDefinitionsReq} from 'test/graphql-data';
@@ -106,5 +106,54 @@ describe('CustomEventList', () => {
 		await waitForLoadingToBeRemoved(container);
 
 		expect(container).toMatchSnapshot();
+	});
+
+	it('keeps the selected events after a search', async () => {
+		mockCurrentUser();
+
+		const {container, getByPlaceholderText, getByText} = render(
+			<WrappedComponent
+				mocks={[
+					mockEventDefinitionsReq(
+						[
+							data.mockEventDefinition(0, {
+								__typename: 'EventDefinition',
+								type: 'CUSTOM',
+							}),
+						],
+						{blocked: false, eventType: 'CUSTOM'}
+					),
+					mockEventDefinitionsReq(
+						[
+							data.mockEventDefinition(1, {
+								__typename: 'EventDefinition',
+								type: 'CUSTOM',
+							}),
+						],
+						{blocked: false, eventType: 'CUSTOM', keyword: 'foo'}
+					),
+				]}
+			>
+				<CustomEventList groupId="23" />
+			</WrappedComponent>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		fireEvent.click(
+			container.querySelector('.table tbody tr .custom-checkbox input')
+		);
+
+		expect(getByText('Block Events')).toBeInTheDocument();
+
+		const searchInput = getByPlaceholderText('Search');
+
+		fireEvent.change(searchInput, {target: {value: 'foo'}});
+		fireEvent.keyDown(searchInput, {key: 'Enter'});
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(Liferay.Util.navigate).not.toHaveBeenCalled();
+		expect(getByText('Block Events')).toBeInTheDocument();
 	});
 });
