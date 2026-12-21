@@ -19,7 +19,9 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -129,6 +131,16 @@ public class FragmentEntryLinkModelListener
 				fragmentConfigurationField.getType(), "collectionSelector"));
 	}
 
+	private Locale _getLayoutDefaultLocale(long plid) {
+		Layout layout = _layoutLocalService.fetchLayout(plid);
+
+		if (layout == null) {
+			return LocaleUtil.getSiteDefault();
+		}
+
+		return LocaleUtil.fromLanguageId(layout.getDefaultLanguageId());
+	}
+
 	private void _updateAssetListEntryUsages(
 		FragmentEntryLink fragmentEntryLink) {
 
@@ -145,12 +157,12 @@ public class FragmentEntryLinkModelListener
 				fragmentEntryLink);
 
 		Set<Locale> availableLocales = null;
-		Locale mostRelevantLocale = LocaleUtil.getMostRelevantLocale();
+		Locale layoutDefaultLocale = null;
 
 		for (FragmentConfigurationField fragmentConfigurationField :
 				fragmentConfigurationFields) {
 
-			Set<Locale> locales = Collections.singleton(mostRelevantLocale);
+			Set<Locale> locales = null;
 
 			if (fragmentConfigurationField.isLocalizable()) {
 				if (availableLocales == null) {
@@ -159,6 +171,14 @@ public class FragmentEntryLinkModelListener
 				}
 
 				locales = availableLocales;
+			}
+			else {
+				if (layoutDefaultLocale == null) {
+					layoutDefaultLocale = _getLayoutDefaultLocale(
+						fragmentEntryLink.getPlid());
+				}
+
+				locales = Collections.singleton(layoutDefaultLocale);
 			}
 
 			for (Locale locale : locales) {
@@ -228,6 +248,9 @@ public class FragmentEntryLinkModelListener
 
 	@Reference
 	private FragmentEntryConfigurationParser _fragmentEntryConfigurationParser;
+
+	@Reference
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private Portal _portal;
