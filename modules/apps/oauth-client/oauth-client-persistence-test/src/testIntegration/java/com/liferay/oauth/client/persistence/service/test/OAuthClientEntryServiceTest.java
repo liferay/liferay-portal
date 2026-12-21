@@ -126,8 +126,6 @@ public class OAuthClientEntryServiceTest {
 			ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
-			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
-
 			Assert.assertThrows(
 				PrincipalException.class,
 				() -> _oAuthClientEntryService.getCompanyOAuthClientEntries(
@@ -141,6 +139,8 @@ public class OAuthClientEntryServiceTest {
 				() ->
 					_oAuthClientEntryService.getCompanyOAuthClientEntriesCount(
 						TestPropsValues.getCompanyId()));
+
+			_oAuthClientEntry = _addOAuthClientEntry(_user.getUserId());
 
 			Assert.assertEquals(
 				Collections.singletonList(_oAuthClientEntry),
