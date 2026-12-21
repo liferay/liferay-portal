@@ -18,6 +18,10 @@ export interface AuthSchemeSummary {
 	type: AuthSchemeType;
 }
 
+export interface ChannelsConfiguration {
+	enableAllChannels: boolean;
+}
+
 export interface ConnectorInput {
 	hasValue: boolean;
 	helpText?: string;

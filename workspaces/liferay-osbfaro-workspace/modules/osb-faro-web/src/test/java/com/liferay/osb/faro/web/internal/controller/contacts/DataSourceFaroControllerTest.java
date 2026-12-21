@@ -203,6 +203,11 @@ public class DataSourceFaroControllerTest {
 	@Test
 	public void testCreateDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		channelsConfiguration.setEnableAllChannels(true);
+
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
 		Mockito.when(
@@ -269,6 +274,7 @@ public class DataSourceFaroControllerTest {
 			dataSourceDisplay =
 				_dataSourceFaroController.createDataSourceDisplay(
 					RandomTestUtil.randomLong(), authScheme,
+					new FaroParam<>(channelsConfiguration),
 					new FaroParam<>(entities), new FaroParam<>(inputs), name,
 					providerType, "ACTIVE");
 		}
@@ -297,10 +303,8 @@ public class DataSourceFaroControllerTest {
 
 		Assert.assertEquals(providerType, provider.getType());
 
-		ChannelsConfiguration channelsConfiguration =
-			provider.getChannelsConfiguration();
-
-		Assert.assertTrue(channelsConfiguration.isEnableAllChannels());
+		Assert.assertSame(
+			channelsConfiguration, provider.getChannelsConfiguration());
 	}
 
 	@Test
@@ -318,7 +322,7 @@ public class DataSourceFaroControllerTest {
 		try {
 			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				new FaroParam<>(), new FaroParam<>(),
+				new FaroParam<>(), new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), providerType,
 				RandomTestUtil.randomString());
 
@@ -341,7 +345,7 @@ public class DataSourceFaroControllerTest {
 		try {
 			_dataSourceFaroController.createDataSourceDisplay(
 				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
-				new FaroParam<>(), new FaroParam<>(),
+				new FaroParam<>(), new FaroParam<>(), new FaroParam<>(),
 				RandomTestUtil.randomString(), null,
 				RandomTestUtil.randomString());
 

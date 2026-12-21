@@ -217,6 +217,8 @@ public class DataSourceFaroController extends BaseFaroController {
 	public DataSourceDisplay createDataSourceDisplay(
 			@PathParam("groupId") long groupId,
 			@FormParam("authScheme") String authScheme,
+			@DefaultValue(StringPool.BLANK) @FormParam("channelsConfiguration")
+				FaroParam<ChannelsConfiguration> channelsConfigurationFaroParam,
 			@DefaultValue(StringPool.BLANK) @FormParam("entities") FaroParam
 				<List<DataSourceEntity>> entitiesFaroParam,
 			@DefaultValue(StringPool.BLANK) @FormParam("inputs") FaroParam
@@ -233,12 +235,8 @@ public class DataSourceFaroController extends BaseFaroController {
 		ConnectorProvider connectorProvider = new ConnectorProvider(
 			providerType);
 
-		ChannelsConfiguration channelsConfiguration =
-			new ChannelsConfiguration();
-
-		channelsConfiguration.setEnableAllChannels(true);
-
-		connectorProvider.setChannelsConfiguration(channelsConfiguration);
+		connectorProvider.setChannelsConfiguration(
+			channelsConfigurationFaroParam.getValue());
 
 		return create(
 			groupId, authScheme, null, connectorProvider, name, null,

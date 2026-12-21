@@ -2,10 +2,12 @@ import {createDataSource} from '../mutations/createDataSource';
 import {reconnectDataSource} from '../mutations/reconnectDataSource';
 import {testDataSourceConnection} from '../mutations/testDataSourceConnection';
 import {updateDataSource} from '../mutations/updateDataSource';
+import {ChannelsConfiguration} from '../utils/types';
 
 export const useDataSource = ({groupId}: {groupId: string}) => {
 	const createConnectorDataSource = (values: {
 		authScheme: string;
+		channelsConfiguration: ChannelsConfiguration;
 		inputs: {[key: string]: string};
 		name: string;
 		providerType: string;

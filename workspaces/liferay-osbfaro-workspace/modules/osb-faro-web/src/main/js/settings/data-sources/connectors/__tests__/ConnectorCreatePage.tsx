@@ -337,16 +337,42 @@ describe('ConnectorCreatePage', () => {
 			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
 
 			await waitFor(() =>
-				expect(createDataSource).toHaveBeenCalledWith({
-					authScheme: 'BASIC',
-					groupId: '23',
-					inputs: {
-						HostURL: 'https://example-pod.fa.us2.oraclecloud.com',
-						Password: 'secret',
-					},
-					name: 'Oracle Sales Cloud',
-					providerType: 'ORACLE_SALES_CLOUD',
-				})
+				expect(createDataSource).toHaveBeenCalledWith(
+					expect.objectContaining({
+						authScheme: 'BASIC',
+						groupId: '23',
+						inputs: {
+							HostURL: 'https://example-pod.fa.us2.oraclecloud.com',
+							Password: 'secret',
+						},
+						name: 'Oracle Sales Cloud',
+						providerType: 'ORACLE_SALES_CLOUD',
+					})
+				)
+			);
+		});
+
+		it("the user's new data source is available in all properties", async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
+
+			render(
+				<ConnectorCreatePage
+					groupId="23"
+					providerType={ORACLE.providerType}
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			await fillInOracle();
+
+			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+
+			await waitFor(() =>
+				expect(createDataSource).toHaveBeenCalledWith(
+					expect.objectContaining({
+						channelsConfiguration: {enableAllChannels: true},
+					})
+				)
 			);
 		});
 	});
