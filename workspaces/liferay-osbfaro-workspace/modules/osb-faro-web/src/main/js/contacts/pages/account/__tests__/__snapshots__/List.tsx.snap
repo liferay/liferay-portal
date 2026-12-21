@@ -108,7 +108,7 @@ exports[`List rendering should match the snapshot 1`] = `
           class="row"
         >
           <div
-            class="col-lg-4 col-md-12"
+            class="d-flex col-lg-4 col-md-12"
           >
             <div
               class="card card-root flex-fill p-3 w-100"
@@ -160,7 +160,7 @@ exports[`List rendering should match the snapshot 1`] = `
             </div>
           </div>
           <div
-            class="col-lg-4 col-md-12"
+            class="d-flex col-lg-4 col-md-12"
           >
             <div
               class="card card-root flex-fill p-3 w-100"
@@ -218,7 +218,7 @@ exports[`List rendering should match the snapshot 1`] = `
             </div>
           </div>
           <div
-            class="col-lg-4 col-md-12"
+            class="d-flex col-lg-4 col-md-12"
           >
             <div
               class="card card-root flex-fill p-3 w-100"

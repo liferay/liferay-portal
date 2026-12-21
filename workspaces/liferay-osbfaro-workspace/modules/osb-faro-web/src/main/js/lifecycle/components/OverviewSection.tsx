@@ -45,7 +45,7 @@ const OverviewMetricCard: React.FC<IOverviewMetricCardProps> = ({
 			: null;
 
 	return (
-		<ClayLayout.Col lg={4} md={12}>
+		<ClayLayout.Col className="d-flex" lg={4} md={12}>
 			<MetricCard
 				actions={
 					onEditMetric && [

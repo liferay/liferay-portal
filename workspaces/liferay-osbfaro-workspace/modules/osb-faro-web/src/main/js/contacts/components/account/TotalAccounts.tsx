@@ -51,7 +51,7 @@ const TotalAccounts = ({
 
 	return (
 		<ClayLayout.Row>
-			<ClayLayout.Col lg={4} md={12}>
+			<ClayLayout.Col className="d-flex" lg={4} md={12}>
 				<MetricCard
 					description={Liferay.Language.get(
 						'displays-all-accounts-included-in-this-property'
@@ -65,7 +65,7 @@ const TotalAccounts = ({
 				/>
 			</ClayLayout.Col>
 
-			<ClayLayout.Col lg={4} md={12}>
+			<ClayLayout.Col className="d-flex" lg={4} md={12}>
 				<MetricCard
 					description={Liferay.Language.get(
 						'displays-all-new-accounts-included-in-this-property'
@@ -79,7 +79,7 @@ const TotalAccounts = ({
 				/>
 			</ClayLayout.Col>
 
-			<ClayLayout.Col lg={4} md={12}>
+			<ClayLayout.Col className="d-flex" lg={4} md={12}>
 				<MetricCard
 					description={Liferay.Language.get(
 						'displays-all-active-accounts-included-in-this-property'

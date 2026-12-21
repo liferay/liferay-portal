@@ -6,7 +6,7 @@ exports[`TotalAccounts should load with empty values when there's no data 1`] = 
     class="row"
   >
     <div
-      class="col-lg-4 col-md-12"
+      class="d-flex col-lg-4 col-md-12"
     >
       <div
         class="card card-root flex-fill p-3 w-100"
@@ -58,7 +58,7 @@ exports[`TotalAccounts should load with empty values when there's no data 1`] = 
       </div>
     </div>
     <div
-      class="col-lg-4 col-md-12"
+      class="d-flex col-lg-4 col-md-12"
     >
       <div
         class="card card-root flex-fill p-3 w-100"
@@ -116,7 +116,7 @@ exports[`TotalAccounts should load with empty values when there's no data 1`] = 
       </div>
     </div>
     <div
-      class="col-lg-4 col-md-12"
+      class="d-flex col-lg-4 col-md-12"
     >
       <div
         class="card card-root flex-fill p-3 w-100"
@@ -183,7 +183,7 @@ exports[`TotalAccounts should render 1`] = `
     class="row"
   >
     <div
-      class="col-lg-4 col-md-12"
+      class="d-flex col-lg-4 col-md-12"
     >
       <div
         class="card card-root flex-fill p-3 w-100"
@@ -235,7 +235,7 @@ exports[`TotalAccounts should render 1`] = `
       </div>
     </div>
     <div
-      class="col-lg-4 col-md-12"
+      class="d-flex col-lg-4 col-md-12"
     >
       <div
         class="card card-root flex-fill p-3 w-100"
@@ -302,7 +302,7 @@ exports[`TotalAccounts should render 1`] = `
       </div>
     </div>
     <div
-      class="col-lg-4 col-md-12"
+      class="d-flex col-lg-4 col-md-12"
     >
       <div
         class="card card-root flex-fill p-3 w-100"
