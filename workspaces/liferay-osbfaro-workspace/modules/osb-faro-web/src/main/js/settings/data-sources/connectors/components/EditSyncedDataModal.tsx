@@ -6,7 +6,7 @@ import React, {useState} from 'react';
 import SyncedDataTree from './SyncedDataTree';
 import {ClayInput} from '@clayui/form';
 import {countSelectedItems, filterEntities} from '../utils/syncedDataSelection';
-import {sub} from 'shared/util/lang';
+import {getPluralMessage} from 'shared/util/lang';
 import {SyncedDataEntity, SyncedDataSelection} from '../utils/types';
 
 interface IEditSyncedDataModalProps {
@@ -61,9 +61,11 @@ export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 
 				<div className="align-items-center bg-light border-bottom d-flex mb-3 px-3 py-2">
 					<span className="mr-3 text-secondary">
-						{sub(Liferay.Language.get('x-items-selected'), [
-							countSelectedItems(selection),
-						])}
+						{getPluralMessage(
+							Liferay.Language.get('x-item-selected'),
+							Liferay.Language.get('x-items-selected'),
+							countSelectedItems(selection)
+						)}
 					</span>
 
 					<ClayButton

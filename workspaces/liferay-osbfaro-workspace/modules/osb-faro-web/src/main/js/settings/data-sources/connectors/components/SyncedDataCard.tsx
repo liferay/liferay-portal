@@ -6,7 +6,7 @@ import Loading from 'shared/components/Loading';
 import React from 'react';
 import {Card} from 'shared/components/revamping/Card';
 import {countSelectedItems} from '../utils/syncedDataSelection';
-import {sub} from 'shared/util/lang';
+import {getPluralMessage} from 'shared/util/lang';
 import {SyncedDataSelection} from '../utils/types';
 import {useModal} from '@clayui/modal';
 import {useSyncedData} from '../hooks/useSyncedData';
@@ -63,9 +63,11 @@ export const SyncedDataCard: React.FC<ISyncedDataCardProps> = ({
 					<ClayIcon className="mr-3 text-secondary" symbol="cards2" />
 
 					<span className="flex-grow-1 text-dark text-weight-semi-bold">
-						{sub(Liferay.Language.get('x-items-selected'), [
-							countSelectedItems(selection),
-						])}
+						{getPluralMessage(
+							Liferay.Language.get('x-item-selected'),
+							Liferay.Language.get('x-items-selected'),
+							countSelectedItems(selection)
+						)}
 					</span>
 
 					<ClayButton

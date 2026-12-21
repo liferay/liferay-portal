@@ -45,7 +45,11 @@ import ConnectorCreatePage from '../ConnectorCreatePage';
 import React from 'react';
 import {fireEvent, render, screen, waitFor, within} from 'test/render';
 import {WorkspacePage} from 'test/mock-page-context';
-import {DATA_SOURCE_ENTITIES, FIELD_CATALOG} from '../__fixtures__/syncedData';
+import {
+	DATA_SOURCE_ENTITIES,
+	FIELD_CATALOG,
+	makeSyncedDataField,
+} from '../__fixtures__/syncedData';
 import {disconnect} from 'shared/api/data-source';
 import {fetchDataSourceEntities} from '../queries/fetchDataSourceEntities';
 import {fetchDataSourceFieldCatalog} from '../queries/fetchDataSourceFieldCatalog';
@@ -153,6 +157,29 @@ describe('ConnectorCreatePage synced data', () => {
 		fireEvent.click(modal.getByRole('checkbox', {name: 'Accounts'}));
 
 		expect(modal.getByText('3 Items Selected')).toBeInTheDocument();
+	});
+
+	it('the user sees a single selected attribute counted as one item', async () => {
+		(fetchDataSourceFieldCatalog as jest.Mock).mockResolvedValue({
+			...FIELD_CATALOG,
+			ACCOUNT: [makeSyncedDataField({name: 'Id', required: true})],
+		});
+
+		render(<ConnectorCreatePage groupId="23" providerType="SALESFORCE" />, {
+			wrapper: WorkspacePage,
+		});
+
+		await connect();
+
+		const modal = await openModal();
+
+		fireEvent.click(modal.getByRole('checkbox', {name: 'Accounts'}));
+
+		expect(modal.getByText('1 Item Selected')).toBeInTheDocument();
+
+		fireEvent.click(modal.getByRole('button', {name: /^select$/i}));
+
+		expect(await screen.findByText('1 Item Selected')).toBeInTheDocument();
 	});
 
 	it('the user sees how many attributes they selected', async () => {
