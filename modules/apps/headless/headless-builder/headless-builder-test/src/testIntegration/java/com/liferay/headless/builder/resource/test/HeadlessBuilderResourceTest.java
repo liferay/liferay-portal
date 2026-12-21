@@ -242,7 +242,8 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 			HTTPTestUtil.invokeToJSONObject(
 				null,
 				StringBundler.concat(
-					"c/", _BASE_URL_1, _API_APPLICATION_PATH_1, "/O%27Brien"),
+					"c/", _BASE_URL_1, _API_APPLICATION_PATH_1, "/",
+					URLCodec.encodeURL("O'Brien")),
 				Http.Method.GET
 			).toString(),
 			JSONCompareMode.LENIENT);
@@ -252,8 +253,9 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 			HTTPTestUtil.invokeToHttpCode(
 				null,
 				StringBundler.concat(
-					"c/", _BASE_URL_1, _API_APPLICATION_PATH_1,
-					"/valueUnique%27%20and%20textField%20eq%20%27value1"),
+					"c/", _BASE_URL_1, _API_APPLICATION_PATH_1, "/",
+					URLCodec.encodeURL(
+						"valueUnique' and textField eq 'value1", true)),
 				Http.Method.GET));
 	}
 
