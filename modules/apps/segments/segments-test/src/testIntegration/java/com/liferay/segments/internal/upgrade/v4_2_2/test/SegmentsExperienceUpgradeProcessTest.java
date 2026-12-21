@@ -2411,10 +2411,10 @@ public class SegmentsExperienceUpgradeProcessTest {
 				_publishedSegmentsExperienceId2);
 		}
 
+		String data = RandomTestUtil.randomString();
 		SegmentsExperience segmentsExperience =
 			_addSegmentsExperienceWithoutCTEntry(
 				ctCollection, draftLayout.getPlid(), draftSegmentsExperience);
-		String data = RandomTestUtil.randomString();
 
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
