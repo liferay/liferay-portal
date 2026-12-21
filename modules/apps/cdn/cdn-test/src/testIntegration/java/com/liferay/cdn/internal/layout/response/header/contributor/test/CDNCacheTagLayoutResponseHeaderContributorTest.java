@@ -7,6 +7,8 @@ package com.liferay.cdn.internal.layout.response.header.contributor.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
+import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
+import com.liferay.dynamic.data.mapping.test.util.DDMFormInstanceTestUtil;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
@@ -161,20 +163,35 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 		}
 
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		ContentLayoutTestUtil.addPortletToLayout(
-			draftLayout, DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM);
-
-		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+		SegmentsTestUtil.addSegmentsExperience(
+			_group.getGroupId(), layout.getPlid());
 
 		response = _getResponse(location, false);
 
 		Assert.assertNull(response.getHeader("Cache-Tag"));
 		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 
-		SegmentsTestUtil.addSegmentsExperience(
-			_group.getGroupId(), layout.getPlid());
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		DDMFormInstance ddmFormInstance =
+			DDMFormInstanceTestUtil.addDDMFormInstance(
+				_group, TestPropsValues.getUserId());
+
+		_addPortletToLayout(
+			draftLayout, DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM,
+			HashMapBuilder.put(
+				"formInstanceId",
+				new String[] {
+					String.valueOf(ddmFormInstance.getFormInstanceId())
+				}
+			).build());
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		Assert.assertEquals(
+			1,
+			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
+				layout.getGroupId(), layout.getPlid()));
 
 		response = _getResponse(location, false);
 
