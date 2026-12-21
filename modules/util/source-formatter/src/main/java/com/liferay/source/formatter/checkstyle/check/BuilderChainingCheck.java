@@ -85,24 +85,22 @@ public class BuilderChainingCheck extends BaseCheck {
 				continue;
 			}
 
-			DetailAST statementDetailAST = nextSiblingDetailAST;
-
-			List<DetailAST> statementVariableCallerDetailASTs = ListUtil.filter(
-				getAllChildTokens(statementDetailAST, true, TokenTypes.IDENT),
+			List<DetailAST> filteredVariableCallerDetailASTs = ListUtil.filter(
+				getAllChildTokens(nextSiblingDetailAST, true, TokenTypes.IDENT),
 				identDetailAST -> variableCallerDetailASTs.contains(
 					identDetailAST));
 
-			if (statementVariableCallerDetailASTs.size() != 1) {
+			if (filteredVariableCallerDetailASTs.size() != 1) {
 				return;
 			}
 
 			count++;
 
 			DetailAST variableCallerDetailAST =
-				statementVariableCallerDetailASTs.get(0);
+				filteredVariableCallerDetailASTs.get(0);
 
 			if (_isChainableMethodCall(
-					chainableMethodNames, statementDetailAST,
+					chainableMethodNames, nextSiblingDetailAST,
 					variableCallerDetailAST)) {
 
 				continue;
@@ -111,7 +109,7 @@ public class BuilderChainingCheck extends BaseCheck {
 			if ((count == 1) || (count != variableCallerDetailASTs.size()) ||
 				!_isBuildMethodCall(variableCallerDetailAST) ||
 				_hasConditionalExecution(
-					variableCallerDetailAST, statementDetailAST)) {
+					variableCallerDetailAST, nextSiblingDetailAST)) {
 
 				return;
 			}
