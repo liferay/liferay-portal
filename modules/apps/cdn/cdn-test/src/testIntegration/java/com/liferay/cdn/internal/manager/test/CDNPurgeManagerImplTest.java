@@ -355,7 +355,7 @@ public class CDNPurgeManagerImplTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118900")
+	@TestInfo({"LPD-118900", "LPD-123190"})
 	public void testPurgeOnLayoutUpdate() throws Exception {
 		Layout contentLayout = LayoutTestUtil.addTypeContentLayout(_group);
 
@@ -406,6 +406,40 @@ public class CDNPurgeManagerImplTest {
 				displayPageLayoutPageTemplateEntry.getPlid()),
 			true);
 
+		_layoutPageTemplateEntryLocalService.updateLayoutPageTemplateEntry(
+			displayPageLayoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+			true);
+
+		_assertPurge(
+			true, "layout" + displayPageLayoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry defaultDisplayPageLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_pollBodies();
+
+		_layoutPageTemplateEntryLocalService.updateLayoutPageTemplateEntry(
+			defaultDisplayPageLayoutPageTemplateEntry.
+				getLayoutPageTemplateEntryId(),
+			true);
+
+		_assertPurge(
+			true,
+			"layout" + defaultDisplayPageLayoutPageTemplateEntry.getPlid(),
+			"layout" + displayPageLayoutPageTemplateEntry.getPlid());
+
+		_layoutPageTemplateEntryLocalService.updateLayoutPageTemplateEntry(
+			defaultDisplayPageLayoutPageTemplateEntry.
+				getLayoutPageTemplateEntryId(),
+			false);
+
+		_assertPurge(
+			true,
+			"layout" + defaultDisplayPageLayoutPageTemplateEntry.getPlid());
+
 		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
 				_group.getGroupId(),
@@ -438,6 +472,19 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(
 			_layoutLocalService.getLayout(layoutUtilityPageEntry.getPlid()),
 			true);
+
+		layoutUtilityPageEntry.setDefaultLayoutUtilityPageEntry(false);
+
+		layoutUtilityPageEntry =
+			_layoutUtilityPageEntryLocalService.updateLayoutUtilityPageEntry(
+				layoutUtilityPageEntry);
+
+		_assertPurge(true, "group" + _group.getGroupId());
+
+		_layoutUtilityPageEntryLocalService.setDefaultLayoutUtilityPageEntry(
+			layoutUtilityPageEntry.getLayoutUtilityPageEntryId());
+
+		_assertPurge(true, "group" + _group.getGroupId());
 	}
 
 	@Test
