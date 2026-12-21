@@ -522,7 +522,7 @@ describe('ConnectorEditPage', () => {
 			);
 
 			expect(
-				await screen.findByText(/leave blank to keep the stored value/i)
+				await screen.findByText(/leave it blank to keep the stored value/i)
 			).toBeInTheDocument();
 
 			fireEvent.click(

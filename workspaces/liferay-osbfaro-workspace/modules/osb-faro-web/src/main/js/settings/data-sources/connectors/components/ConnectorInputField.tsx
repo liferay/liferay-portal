@@ -38,7 +38,7 @@ export const ConnectorInputField: React.FC<IConnectorInputFieldProps> = ({
 			secondaryInfo={
 				isSavedSecret && !disabled
 					? Liferay.Language.get(
-							'a-value-was-saved.-leave-blank-to-keep-the-stored-value'
+							'leave-it-blank-to-keep-the-stored-value'
 						)
 					: input.helpText
 			}
