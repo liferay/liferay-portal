@@ -30,7 +30,7 @@ export const ConnectedDataSource: React.FC<IConnectedDataSourceProps> = ({
 				</ClayAlert>
 			)}
 
-			<ClayInput.Group>
+			<ClayInput.Group className="mb-3">
 				<ClayInput.GroupItem>
 					<label htmlFor="connectedSource">
 						{Liferay.Language.get('source')}
