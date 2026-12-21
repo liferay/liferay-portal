@@ -324,14 +324,15 @@ public class ContentSetProviderResourceImpl
 
 		String collectionItemClassName =
 			infoCollectionProvider.getCollectionItemClassName();
+		String infoCollectionProviderItemSubtype = _getItemSubtype(
+			infoCollectionProvider);
 		String infoCollectionProviderKey = infoCollectionProvider.getKey();
-		String itemSubtype = _getItemSubtype(infoCollectionProvider);
 		String label = infoCollectionProvider.getLabel(
 			contextAcceptLanguage.getPreferredLocale());
 
 		return new DefaultContentSetProvider() {
 			{
-				setItemSubtype(() -> itemSubtype);
+				setItemSubtype(() -> infoCollectionProviderItemSubtype);
 				setItemType(() -> collectionItemClassName);
 				setKey(() -> infoCollectionProviderKey);
 				setTitle(() -> label);
@@ -347,9 +348,10 @@ public class ContentSetProviderResourceImpl
 
 		String collectionItemClassName =
 			relatedInfoItemCollectionProvider.getCollectionItemClassName();
-		String itemSubtype = _getItemSubtype(relatedInfoItemCollectionProvider);
 		String label = relatedInfoItemCollectionProvider.getLabel(
 			contextAcceptLanguage.getPreferredLocale());
+		String relatedInfoItemCollectionProviderItemSubtype = _getItemSubtype(
+			relatedInfoItemCollectionProvider);
 		String relatedInfoItemCollectionProviderKey =
 			relatedInfoItemCollectionProvider.getKey();
 		String sourceItemClassName =
@@ -357,7 +359,8 @@ public class ContentSetProviderResourceImpl
 
 		return new RelatedContentSetProvider() {
 			{
-				setItemSubtype(() -> itemSubtype);
+				setItemSubtype(
+					() -> relatedInfoItemCollectionProviderItemSubtype);
 				setItemType(() -> collectionItemClassName);
 				setKey(() -> relatedInfoItemCollectionProviderKey);
 				setSourceItemType(() -> sourceItemClassName);
@@ -369,16 +372,16 @@ public class ContentSetProviderResourceImpl
 	}
 
 	private ContentSetProvider _toRepeatableFieldContentSetProvider(
-		InfoFieldSetEntry infoFieldSetEntry, String sourceItemSubtype,
-		String sourceItemType) {
+		InfoFieldSetEntry infoFieldSetEntry, String sourceFormVariationKey,
+		String sourceItemClassName) {
 
 		return new RepeatableFieldContentSetProvider() {
 			{
 				setFieldName(infoFieldSetEntry::getUniqueId);
 				setKey(
 					RepeatableFieldInfoItemCollectionProvider.class::getName);
-				setSourceItemSubtype(() -> sourceItemSubtype);
-				setSourceItemType(() -> sourceItemType);
+				setSourceItemSubtype(() -> sourceFormVariationKey);
+				setSourceItemType(() -> sourceItemClassName);
 				setTitle(
 					() -> infoFieldSetEntry.getLabel(
 						contextAcceptLanguage.getPreferredLocale()));
