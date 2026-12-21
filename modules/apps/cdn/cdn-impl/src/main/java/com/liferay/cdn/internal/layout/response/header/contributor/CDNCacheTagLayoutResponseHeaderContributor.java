@@ -294,9 +294,9 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			return false;
 		}
 
-		String languageId = themeDisplay.getI18nLanguageId();
+		String i18nLanguageId = themeDisplay.getI18nLanguageId();
 
-		if (Validator.isNull(languageId)) {
+		if (Validator.isNull(i18nLanguageId)) {
 			int localePrependFriendlyURLStyle = _prefsProps.getInteger(
 				layout.getCompanyId(),
 				PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE);
@@ -305,11 +305,14 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 				return false;
 			}
 
-			languageId = LocaleUtil.toLanguageId(
+			String siteDefaultLanguageId = LocaleUtil.toLanguageId(
 				themeDisplay.getSiteDefaultLocale());
+
+			return Objects.equals(
+				themeDisplay.getLanguageId(), siteDefaultLanguageId);
 		}
 
-		return Objects.equals(themeDisplay.getLanguageId(), languageId);
+		return Objects.equals(themeDisplay.getLanguageId(), i18nLanguageId);
 	}
 
 	private static final Set<String> _shareableCookieNames = SetUtil.fromArray(

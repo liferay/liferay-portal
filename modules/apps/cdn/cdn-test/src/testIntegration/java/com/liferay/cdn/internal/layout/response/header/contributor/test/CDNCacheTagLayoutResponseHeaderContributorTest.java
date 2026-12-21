@@ -448,8 +448,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		response = _getResponse(location, false);
 
-		Assert.assertNull(response.getHeader("Cache-Tag"));
 		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
+		Assert.assertNull(response.getHeader("Cache-Tag"));
 	}
 
 	private void _testContributeCDNCacheControlHeaderWithFormContainer()
@@ -520,8 +520,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		response = _getResponse(location, false);
 
-		Assert.assertNull(response.getHeader("Cache-Tag"));
 		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
+		Assert.assertNull(response.getHeader("Cache-Tag"));
 	}
 
 	private void _testContributeContentLayout() throws Exception {

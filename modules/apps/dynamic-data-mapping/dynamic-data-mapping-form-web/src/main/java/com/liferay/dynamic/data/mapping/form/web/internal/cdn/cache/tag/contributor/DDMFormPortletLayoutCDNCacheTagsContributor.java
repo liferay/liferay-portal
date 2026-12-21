@@ -31,12 +31,12 @@ public class DDMFormPortletLayoutCDNCacheTagsContributor
 		long classNameId = _portal.getClassNameId(DDMFormInstance.class);
 
 		for (long plid : plids) {
-			int count =
+			int layoutClassedModelUsagesCount =
 				_layoutClassedModelUsageLocalService.
 					getLayoutClassedModelUsagesCountByPlid(
 						companyId, classNameId, plid);
 
-			if (count > 0) {
+			if (layoutClassedModelUsagesCount > 0) {
 				return false;
 			}
 		}
