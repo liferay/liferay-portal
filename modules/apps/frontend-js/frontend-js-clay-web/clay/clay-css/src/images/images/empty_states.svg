@@ -1003,7 +1003,7 @@
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="37" rx="2" transform="rotate(-90 61 54)" width="4" x="61" y="54" />
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="37" rx="2" transform="rotate(-90 61 61)" width="4" x="61" y="61" />
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="37" rx="2" transform="rotate(-90 61 68)" width="4" x="61" y="68" />
-		<mask height="12" id="page-element-a" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="10" x="38" y="58" >
+		<mask height="12" id="page-element-a" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="10" x="38" y="58">
 			<path d="M40.54 69.242a.655.655 0 0 1-1.188-.32l-.91-10.206a.655.655 0 0 1 1.046-.584l8.048 6.029c.489.366.256 1.144-.353 1.18l-3.75.226a.655.655 0 0 0-.497.276l-2.396 3.398Z" fill="var(--c-empty-state-primary, #0b5fff)" />
 		</mask>
 		<g mask="url(#page-element-a)">
@@ -1030,7 +1030,7 @@
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="32" rx="2" transform="rotate(-90 61 52)" width="4" x="61" y="52" />
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="32" rx="2" transform="rotate(-90 61 59)" width="4" x="61" y="59" />
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="32" rx="2" transform="rotate(-90 61 66)" width="4" x="61" y="66" />
-		<mask height="12" id="page-element-b" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="10" x="39" y="56" >
+		<mask height="12" id="page-element-b" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="10" x="39" y="56">
 			<path d="M41.54 67.242a.655.655 0 0 1-1.188-.32l-.91-10.206a.655.655 0 0 1 1.046-.584l8.048 6.029c.489.366.256 1.143-.353 1.18l-3.75.225a.655.655 0 0 0-.497.277l-2.396 3.398Z" fill="var(--c-empty-state-primary, #0b5fff)" />
 		</mask>
 		<g mask="url(#page-element-b)">
@@ -1057,7 +1057,7 @@
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="32" rx="2" transform="rotate(-90 61 49)" width="4" x="61" y="49" />
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="32" rx="2" transform="rotate(-90 61 56)" width="4" x="61" y="56" />
 		<rect fill="var(--c-empty-state-primary-l2, #b3cdff)" height="32" rx="2" transform="rotate(-90 61 63)" width="4" x="61" y="63" />
-		<mask height="12" id="page-element-c" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="10" x="39" y="54" >
+		<mask height="12" id="page-element-c" maskUnits="userSpaceOnUse" style="mask-type:alpha" width="10" x="39" y="54">
 			<path d="M41.54 65.242a.655.655 0 0 1-1.188-.32l-.91-10.206a.655.655 0 0 1 1.046-.584l8.048 6.029c.489.366.256 1.143-.353 1.18l-3.75.225a.655.655 0 0 0-.497.277l-2.396 3.398Z" fill="var(--c-empty-state-primary, #0b5fff)" />
 		</mask>
 		<g mask="url(#page-element-c)">
