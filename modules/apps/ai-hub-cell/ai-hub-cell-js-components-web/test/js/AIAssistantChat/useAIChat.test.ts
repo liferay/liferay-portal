@@ -84,40 +84,6 @@ describe('useAIChat', () => {
 		return {fakeEventSource, result};
 	}
 
-	it('answers a message with an error when the request fails', async () => {
-		mockPostChat.mockRejectedValue(new Error('Request failed'));
-
-		const {result} = await renderSubscribed();
-
-		let sent;
-
-		await act(async () => {
-			sent = await result.current.sendMessage('Tag this article');
-		});
-
-		expect(sent).toBe(false);
-		expect(result.current.messages).toEqual([
-			{sender: 'user', text: 'Tag this article'},
-			expect.objectContaining({error: true, sender: 'assistant'}),
-		]);
-		expect(result.current.isGenerating).toBe(false);
-	});
-
-	it('reports success when the request is accepted', async () => {
-		const {result} = await renderSubscribed();
-
-		let sent;
-
-		await act(async () => {
-			sent = await result.current.sendMessage('Tag this article');
-		});
-
-		expect(sent).toBe(true);
-		expect(result.current.messages).toEqual([
-			{sender: 'user', text: 'Tag this article'},
-		]);
-	});
-
 	it('answers a message sent with no connection with an error', async () => {
 		const {result} = renderHook(() =>
 			useAIChat({instructionDefinitionScope: ''})
@@ -143,6 +109,25 @@ describe('useAIChat', () => {
 		expect(mockPostChat).not.toHaveBeenCalled();
 	});
 
+	it('answers a message with an error when the request fails', async () => {
+		mockPostChat.mockRejectedValue(new Error('Request failed'));
+
+		const {result} = await renderSubscribed();
+
+		let sent;
+
+		await act(async () => {
+			sent = await result.current.sendMessage('Tag this article');
+		});
+
+		expect(sent).toBe(false);
+		expect(result.current.messages).toEqual([
+			{sender: 'user', text: 'Tag this article'},
+			expect.objectContaining({error: true, sender: 'assistant'}),
+		]);
+		expect(result.current.isGenerating).toBe(false);
+	});
+
 	it('answers an open request with no connection with an error', async () => {
 		const {result} = renderHook(() =>
 			useAIChat({instructionDefinitionScope: ''})
@@ -166,170 +151,6 @@ describe('useAIChat', () => {
 		]);
 		expect(result.current.isGenerating).toBe(false);
 		expect(mockPostAgentInstance).not.toHaveBeenCalled();
-	});
-
-	it('starts the agent of an open request on the chat subscription', async () => {
-		const {result} = await renderSubscribed();
-
-		const handleOpen = getLiferayHandler('openAIAssistantChat');
-
-		await act(async () => {
-			handleOpen({
-				agentContext: {count: 3, entries: '[{"id": 30}]'},
-				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
-				message: 'add-categories',
-			});
-		});
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith({
-			agent: 'L_CATEGORIZE_CONTENT',
-			context: {count: 3, entries: '[{"id": 30}]'},
-			sseEventSinkKey: 'reference-1',
-		});
-		expect(mockPostChat).not.toHaveBeenCalled();
-		expect(result.current.isGenerating).toBe(true);
-		expect(result.current.messages).toEqual([
-			{sender: 'user', text: 'add-categories'},
-		]);
-	});
-
-	it('starts the agent of an open request without a message and adds no user message', async () => {
-		const {result} = await renderSubscribed();
-
-		const handleOpen = getLiferayHandler('openAIAssistantChat');
-
-		await act(async () => {
-			handleOpen({
-				agentContext: {count: 5, entries: '[{"id": 30}]'},
-				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
-			});
-		});
-
-		expect(mockPostAgentInstance).toHaveBeenCalledWith({
-			agent: 'L_CATEGORIZE_CONTENT',
-			context: {count: 5, entries: '[{"id": 30}]'},
-			sseEventSinkKey: 'reference-1',
-		});
-		expect(result.current.isGenerating).toBe(true);
-		expect(result.current.messages).toEqual([]);
-	});
-
-	function createFakeEventSource() {
-		const listeners: Record<string, (event: {data: string}) => void> = {};
-
-		return {
-			addEventListener: jest.fn(
-				(type: string, handler: (event: {data: string}) => void) => {
-					listeners[type] = handler;
-				}
-			),
-			close: jest.fn(),
-			emit(type: string, data: string) {
-				listeners[type]?.({data});
-			},
-		};
-	}
-
-	function renderWithChatbot(chatbotExternalReferenceCode?: string) {
-		return renderHook(
-			(props: {chatbotExternalReferenceCode?: string}) =>
-				useAIChat({
-					chatbotExternalReferenceCode:
-						props.chatbotExternalReferenceCode,
-					instructionDefinitionScope: '',
-				}),
-			{initialProps: {chatbotExternalReferenceCode}}
-		);
-	}
-
-	it('subscribes with the chatbot', async () => {
-		renderWithChatbot('chatbot-1');
-
-		await act(async () => {});
-
-		expect(mockCreateEventSource).toHaveBeenCalledTimes(1);
-		expect(mockCreateEventSource).toHaveBeenCalledWith('chatbot-1');
-	});
-
-	it('subscribes again when the chatbot changes before a message is sent', async () => {
-		const fakeEventSource1 = createFakeEventSource();
-		const fakeEventSource2 = createFakeEventSource();
-
-		mockCreateEventSource
-			.mockResolvedValueOnce(fakeEventSource1 as never)
-			.mockResolvedValueOnce(fakeEventSource2 as never);
-
-		const {rerender, result} = renderWithChatbot();
-
-		await act(async () => {});
-
-		await act(async () => {
-			fakeEventSource1.emit('Subscribe', 'reference-1');
-		});
-
-		rerender({chatbotExternalReferenceCode: 'chatbot-1'});
-
-		await act(async () => {});
-
-		expect(mockCreateEventSource).toHaveBeenLastCalledWith('chatbot-1');
-		expect(fakeEventSource1.close).toHaveBeenCalled();
-
-		await act(async () => {
-			fakeEventSource2.emit('Subscribe', 'reference-2');
-		});
-
-		await act(async () => {
-			await result.current.sendMessage('Hello');
-		});
-
-		expect(mockPostChat).toHaveBeenCalledWith(
-			expect.objectContaining({
-				chatbotExternalReferenceCode: 'chatbot-1',
-				eventSourceReference: 'reference-2',
-			})
-		);
-	});
-
-	it('keeps the subscription when the chatbot changes after a message is sent', async () => {
-		const fakeEventSource = createFakeEventSource();
-
-		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-
-		const {rerender, result} = renderWithChatbot('chatbot-1');
-
-		await act(async () => {});
-
-		await act(async () => {
-			fakeEventSource.emit('Subscribe', 'reference-1');
-		});
-
-		await act(async () => {
-			await result.current.sendMessage('Hello');
-		});
-
-		rerender({chatbotExternalReferenceCode: 'chatbot-2'});
-
-		await act(async () => {});
-
-		expect(mockCreateEventSource).toHaveBeenCalledTimes(1);
-		expect(fakeEventSource.close).not.toHaveBeenCalled();
-	});
-
-	it('keeps the subscription when the chatbot is cleared', async () => {
-		const fakeEventSource = createFakeEventSource();
-
-		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
-
-		const {rerender} = renderWithChatbot('chatbot-1');
-
-		await act(async () => {});
-
-		rerender({chatbotExternalReferenceCode: undefined});
-
-		await act(async () => {});
-
-		expect(mockCreateEventSource).toHaveBeenCalledTimes(1);
-		expect(fakeEventSource.close).not.toHaveBeenCalled();
 	});
 
 	it('closes a subscription that opens after it was replaced', async () => {
@@ -431,41 +252,33 @@ describe('useAIChat', () => {
 		expect(result.current.isGenerating).toBe(false);
 	});
 
-	it('stops the generating indicator at the answer of an agent started after a failed one', async () => {
-		const {fakeEventSource, result} = await renderSubscribed();
+	function createFakeEventSource() {
+		const listeners: Record<string, (event: {data: string}) => void> = {};
 
-		const handleOpen = getLiferayHandler('openAIAssistantChat');
+		return {
+			addEventListener: jest.fn(
+				(type: string, handler: (event: {data: string}) => void) => {
+					listeners[type] = handler;
+				}
+			),
+			close: jest.fn(),
+			emit(type: string, data: string) {
+				listeners[type]?.({data});
+			},
+		};
+	}
 
-		mockPostAgentInstance.mockRejectedValueOnce(
-			new Error('Request failed')
+	function renderWithChatbot(chatbotExternalReferenceCode?: string) {
+		return renderHook(
+			(props: {chatbotExternalReferenceCode?: string}) =>
+				useAIChat({
+					chatbotExternalReferenceCode:
+						props.chatbotExternalReferenceCode,
+					instructionDefinitionScope: '',
+				}),
+			{initialProps: {chatbotExternalReferenceCode}}
 		);
-
-		await act(async () => {
-			handleOpen({
-				agentContext: {count: 3, entries: '[{"id": 30}]'},
-				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
-			});
-		});
-
-		await act(async () => {
-			handleOpen({
-				agentContext: {count: 5, entries: '[{"id": 30}]'},
-				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
-			});
-		});
-
-		await act(async () => {
-			fakeEventSource.emit(
-				'Chat Message Sent',
-				JSON.stringify({
-					agentDefinitionExternalReferenceCodes: ['L_TAG_CONTENT'],
-					data: 'Select the tags to add',
-				})
-			);
-		});
-
-		expect(result.current.isGenerating).toBe(false);
-	});
+	}
 
 	it('keeps the generating indicator while another agent works after a question is answered', async () => {
 		const {fakeEventSource, result} = await renderSubscribed();
@@ -530,30 +343,61 @@ describe('useAIChat', () => {
 		expect(result.current.isGenerating).toBe(false);
 	});
 
-	it('stops the generating indicator at a message that names no agent', async () => {
-		const {fakeEventSource, result} = await renderSubscribed();
+	it('keeps the subscription when the chatbot changes after a message is sent', async () => {
+		const fakeEventSource = createFakeEventSource();
 
-		const handleOpen = getLiferayHandler('openAIAssistantChat');
+		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
+
+		const {rerender, result} = renderWithChatbot('chatbot-1');
+
+		await act(async () => {});
 
 		await act(async () => {
-			handleOpen({
-				agentContext: {count: 3, entries: '[{"id": 30}]'},
-				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
-			});
-			handleOpen({
-				agentContext: {count: 5, entries: '[{"id": 30}]'},
-				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
-			});
+			fakeEventSource.emit('Subscribe', 'reference-1');
 		});
 
 		await act(async () => {
-			fakeEventSource.emit(
-				'Chat Message Sent',
-				JSON.stringify({data: 'An unexpected error occurred'})
-			);
+			await result.current.sendMessage('Hello');
 		});
 
-		expect(result.current.isGenerating).toBe(false);
+		rerender({chatbotExternalReferenceCode: 'chatbot-2'});
+
+		await act(async () => {});
+
+		expect(mockCreateEventSource).toHaveBeenCalledTimes(1);
+		expect(fakeEventSource.close).not.toHaveBeenCalled();
+	});
+
+	it('keeps the subscription when the chatbot is cleared', async () => {
+		const fakeEventSource = createFakeEventSource();
+
+		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
+
+		const {rerender} = renderWithChatbot('chatbot-1');
+
+		await act(async () => {});
+
+		rerender({chatbotExternalReferenceCode: undefined});
+
+		await act(async () => {});
+
+		expect(mockCreateEventSource).toHaveBeenCalledTimes(1);
+		expect(fakeEventSource.close).not.toHaveBeenCalled();
+	});
+
+	it('reports success when the request is accepted', async () => {
+		const {result} = await renderSubscribed();
+
+		let sent;
+
+		await act(async () => {
+			sent = await result.current.sendMessage('Tag this article');
+		});
+
+		expect(sent).toBe(true);
+		expect(result.current.messages).toEqual([
+			{sender: 'user', text: 'Tag this article'},
+		]);
 	});
 
 	it('shows no progress message when the event cannot be read', async () => {
@@ -595,5 +439,161 @@ describe('useAIChat', () => {
 		});
 
 		expect(result.current.progressMessage).toBeNull();
+	});
+
+	it('starts the agent of an open request on the chat subscription', async () => {
+		const {result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+				message: 'add-categories',
+			});
+		});
+
+		expect(mockPostAgentInstance).toHaveBeenCalledWith({
+			agent: 'L_CATEGORIZE_CONTENT',
+			context: {count: 3, entries: '[{"id": 30}]'},
+			sseEventSinkKey: 'reference-1',
+		});
+		expect(mockPostChat).not.toHaveBeenCalled();
+		expect(result.current.isGenerating).toBe(true);
+		expect(result.current.messages).toEqual([
+			{sender: 'user', text: 'add-categories'},
+		]);
+	});
+
+	it('starts the agent of an open request without a message and adds no user message', async () => {
+		const {result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+		});
+
+		expect(mockPostAgentInstance).toHaveBeenCalledWith({
+			agent: 'L_CATEGORIZE_CONTENT',
+			context: {count: 5, entries: '[{"id": 30}]'},
+			sseEventSinkKey: 'reference-1',
+		});
+		expect(result.current.isGenerating).toBe(true);
+		expect(result.current.messages).toEqual([]);
+	});
+
+	it('stops the generating indicator at a message that names no agent', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({data: 'An unexpected error occurred'})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(false);
+	});
+
+	it('stops the generating indicator at the answer of an agent started after a failed one', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		mockPostAgentInstance.mockRejectedValueOnce(
+			new Error('Request failed')
+		);
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: ['L_TAG_CONTENT'],
+					data: 'Select the tags to add',
+				})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(false);
+	});
+
+	it('subscribes again when the chatbot changes before a message is sent', async () => {
+		const fakeEventSource1 = createFakeEventSource();
+		const fakeEventSource2 = createFakeEventSource();
+
+		mockCreateEventSource
+			.mockResolvedValueOnce(fakeEventSource1 as never)
+			.mockResolvedValueOnce(fakeEventSource2 as never);
+
+		const {rerender, result} = renderWithChatbot();
+
+		await act(async () => {});
+
+		await act(async () => {
+			fakeEventSource1.emit('Subscribe', 'reference-1');
+		});
+
+		rerender({chatbotExternalReferenceCode: 'chatbot-1'});
+
+		await act(async () => {});
+
+		expect(mockCreateEventSource).toHaveBeenLastCalledWith('chatbot-1');
+		expect(fakeEventSource1.close).toHaveBeenCalled();
+
+		await act(async () => {
+			fakeEventSource2.emit('Subscribe', 'reference-2');
+		});
+
+		await act(async () => {
+			await result.current.sendMessage('Hello');
+		});
+
+		expect(mockPostChat).toHaveBeenCalledWith(
+			expect.objectContaining({
+				chatbotExternalReferenceCode: 'chatbot-1',
+				eventSourceReference: 'reference-2',
+			})
+		);
+	});
+
+	it('subscribes with the chatbot', async () => {
+		renderWithChatbot('chatbot-1');
+
+		await act(async () => {});
+
+		expect(mockCreateEventSource).toHaveBeenCalledTimes(1);
+		expect(mockCreateEventSource).toHaveBeenCalledWith('chatbot-1');
 	});
 });
