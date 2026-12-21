@@ -38,6 +38,7 @@ interface ITableWithDataProps {
 	delta: number;
 	groupId: string;
 	interestId: string;
+	nowrap?: boolean;
 	orderIOMap: OrderedMap<string, OrderParams>;
 	page: number;
 	query: string;
@@ -141,6 +142,7 @@ const InterestDetails: React.FC<IInterestDetailsProps> = ({
 				delta={delta}
 				groupId={groupId!}
 				interestId={interestId!}
+				nowrap={false}
 				orderIOMap={orderIOMap}
 				page={page}
 				query={query}
