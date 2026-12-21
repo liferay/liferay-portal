@@ -93,8 +93,6 @@ public class ContentSetProviderResourceTest
 	@Override
 	@Test
 	public void testGetSiteContentSetProvidersPage() throws Exception {
-		super.testGetSiteContentSetProvidersPage();
-
 		_testGetSiteContentSetProvidersPageWhenContentSetProviderIsNotAvailable();
 		_testGetSiteContentSetProvidersPageWhenInfoCollectionProviderIsNotSingleFormVariation();
 		_testGetSiteContentSetProvidersPageWithInvalidType();
@@ -533,15 +531,16 @@ public class ContentSetProviderResourceTest
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeFormVariationsIsEmpty()
 		throws Exception {
 
+		InfoField<?> infoField = _createInfoField(
+			RandomTestUtil.randomString(), true);
+
 		String sourceItemSubtype = RandomTestUtil.randomString();
 		String sourceItemType = RandomTestUtil.randomString();
 
 		_registerService(
 			RepeatableFieldsInfoItemFormProvider.class, sourceItemType,
 			new TestRepeatableFieldsInfoItemFormProvider(
-				sourceItemSubtype,
-				Arrays.asList(
-					_createInfoField(RandomTestUtil.randomString(), true))));
+				sourceItemSubtype, Arrays.asList(infoField)));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -554,11 +553,13 @@ public class ContentSetProviderResourceTest
 			new TestInfoItemFormVariationsProvider(
 				sourceItemSubtype, testGroup.getGroupId()));
 
-		Assert.assertEquals(
-			1,
+		assertEquals(
+			Collections.singletonList(
+				_toRepeatableFieldContentSetProvider(
+					infoField, sourceItemSubtype, sourceItemType)),
 			_getRepeatableFieldContentSetProviders(
-				null, testGroup.getGroupId(), sourceItemSubtype, sourceItemType
-			).size());
+				null, testGroup.getGroupId(), sourceItemSubtype,
+				sourceItemType));
 	}
 
 	private void _testGetSiteContentSetProvidersPageWithRepeatableFieldTypeWhenSourceItemTypeIsNotSupported()
