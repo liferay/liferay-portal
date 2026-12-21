@@ -1004,8 +1004,13 @@ public class PageTemplateResourceTest extends BasePageTemplateResourceTestCase {
 
 						return new Creator() {
 							{
+								setAdditionalName(user::getMiddleName);
+								setContentType(() -> "UserAccount");
 								setExternalReferenceCode(
 									user::getExternalReferenceCode);
+								setFamilyName(user::getLastName);
+								setGivenName(user::getFirstName);
+								setId(user::getUserId);
 								setName(user::getFullName);
 							}
 						};
