@@ -51,7 +51,8 @@ const SubscriptionButton = ({title}: {title: string}) => {
 	const assetReloadedActions = reloadedActions[assetActions?.get?.href];
 
 	const actions =
-		assetReloadedActions?.assetActions === assetActions
+		assetReloadedActions &&
+		assetReloadedActions.assetActions === assetActions
 			? assetReloadedActions.actions
 			: assetActions;
 
