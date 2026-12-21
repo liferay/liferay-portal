@@ -186,6 +186,14 @@ public class LayoutClassedModelUsageLocalServiceImpl
 			classNameId, classPK, type);
 	}
 
+	@Override
+	public int getLayoutClassedModelUsagesCountByPlid(
+		long companyId, long classNameId, long plid) {
+
+		return layoutClassedModelUsagePersistence.countByC_CN_P(
+			companyId, classNameId, plid);
+	}
+
 	private int _getType(long plid) {
 		if (plid <= 0) {
 			return LayoutClassedModelUsageConstants.TYPE_DEFAULT;

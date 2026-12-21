@@ -48,6 +48,11 @@
 			<finder-column name="classNameId" />
 			<finder-column name="containerType" />
 		</finder>
+		<finder db-index="false" name="C_CN_P" return-type="Collection" where="containerKey IS NOT NULL">
+			<finder-column name="companyId" />
+			<finder-column name="classNameId" />
+			<finder-column name="plid" />
+		</finder>
 		<finder name="CN_CPK_T" return-type="Collection" where="containerKey IS NOT NULL">
 			<finder-column name="classNameId" />
 			<finder-column name="classPK" />
