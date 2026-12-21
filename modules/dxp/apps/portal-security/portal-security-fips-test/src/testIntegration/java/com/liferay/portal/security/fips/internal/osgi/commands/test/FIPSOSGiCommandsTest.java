@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.log.LogCapture;
@@ -39,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -239,6 +241,38 @@ public class FIPSOSGiCommandsTest {
 				Collections.emptyMap(), Collections.emptyMap(), null));
 	}
 
+	private void _assertPasswordRehash(User user) throws Exception {
+		List<JSONObject> jsonObjects = ListUtil.filter(
+			FIPSModeTestUtil.getAuditLogJSONObjects(),
+			jsonObject -> {
+				if (!Objects.equals(
+						jsonObject.getString("event-type"),
+						"password-rehash")) {
+
+					return false;
+				}
+
+				JSONObject fieldsJSONObject = jsonObject.getJSONObject(
+					"fields");
+
+				return Objects.equals(
+					fieldsJSONObject.getString("user-id"),
+					String.valueOf(user.getUserId()));
+			});
+
+		JSONObject jsonObject = jsonObjects.get(0);
+
+		JSONObject fieldsJSONObject = jsonObject.getJSONObject("fields");
+
+		Assert.assertEquals(
+			"NONE", fieldsJSONObject.getString("from-algorithm"));
+		Assert.assertEquals(
+			"PBKDF2WithHmacSHA256/256/1300000",
+			fieldsJSONObject.getString("to-algorithm"));
+
+		Assert.assertEquals(jsonObjects.toString(), 1, jsonObjects.size());
+	}
+
 	private void _assertUnchangedPassword(User user) throws Exception {
 		User updatedUser = _userLocalService.getUser(user.getUserId());
 
@@ -337,6 +371,10 @@ public class FIPSOSGiCommandsTest {
 		_assertUnchangedPassword(guestUser);
 		_assertUnchangedPassword(user1);
 		_assertUnchangedPassword(user2);
+
+		_assertPasswordRehash(user1);
+		_assertPasswordRehash(user2);
+		_assertPasswordRehash(user3);
 
 		jsonObjects = FIPSModeTestUtil.getAuditLogFieldsJSONObjects(
 			TestPropsValues.getCompanyId(), "plaintext-passwords-hashed");
