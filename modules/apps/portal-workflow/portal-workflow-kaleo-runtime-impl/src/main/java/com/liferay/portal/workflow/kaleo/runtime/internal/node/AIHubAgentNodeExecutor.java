@@ -149,10 +149,13 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 				kaleoNodeSetting.getName(), kaleoNodeSetting.getValue());
 		}
 
-		Map<String, Serializable> workflowContext =
-			executionContext.getWorkflowContext();
+		KaleoInstanceToken kaleoInstanceToken =
+			executionContext.getKaleoInstanceToken();
 
 		JSONObject contextJSONObject = _jsonFactory.createJSONObject();
+
+		Map<String, Serializable> workflowContext =
+			executionContext.getWorkflowContext();
 
 		for (Map.Entry<String, Serializable> entry :
 				workflowContext.entrySet()) {
@@ -167,9 +170,6 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 
 			contextJSONObject.put(entry.getKey(), value);
 		}
-
-		KaleoInstanceToken kaleoInstanceToken =
-			executionContext.getKaleoInstanceToken();
 
 		JSONObject responseBodyJSONObject =
 			_aiHubClient.postAIHubAgentInstanceAsUser(
