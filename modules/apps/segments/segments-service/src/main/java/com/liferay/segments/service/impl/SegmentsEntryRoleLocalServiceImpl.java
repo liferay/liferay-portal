@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.roles.admin.role.type.contributor.RoleTypeContributor;
 import com.liferay.roles.admin.role.type.contributor.provider.RoleTypeContributorProvider;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsEntryRole;
 import com.liferay.segments.service.base.SegmentsEntryRoleLocalServiceBaseImpl;
@@ -55,7 +56,19 @@ public class SegmentsEntryRoleLocalServiceImpl
 		// Segments entry role
 
 		_roleLocalService.getRole(roleId);
-		_segmentsEntryPersistence.findByPrimaryKey(segmentsEntryId);
+
+		SegmentsEntry segmentsEntry =
+			_segmentsEntryPersistence.findByPrimaryKey(segmentsEntryId);
+
+		if (Objects.equals(
+				segmentsEntry.getSource(),
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
+
+			throw new RoleAssignmentException(
+				StringBundler.concat(
+					"Unable to assign role ID ", roleId,
+					" to segments entry ID ", segmentsEntryId));
+		}
 
 		User user = _userLocalService.getUser(serviceContext.getUserId());
 
