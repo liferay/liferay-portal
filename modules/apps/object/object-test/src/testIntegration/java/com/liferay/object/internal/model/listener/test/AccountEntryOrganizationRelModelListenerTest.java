@@ -100,6 +100,16 @@ public class AccountEntryOrganizationRelModelListenerTest {
 
 		_objectDefinitions.add(objectDefinition3);
 
+		ObjectDefinition objectDefinition4 = _enableAccountEntryRestricted(
+			ObjectDefinitionTestUtil.publishObjectDefinition());
+
+		_objectDefinitions.add(objectDefinition4);
+
+		ObjectDefinition objectDefinition5 = _enableAccountEntryRestricted(
+			ObjectDefinitionTestUtil.addCustomObjectDefinition("A"));
+
+		_objectDefinitions.add(objectDefinition5);
+
 		AccountEntry accountEntry1 = _addAccountEntry();
 
 		ObjectEntry objectEntry1 = _addObjectEntry(
@@ -108,6 +118,8 @@ public class AccountEntryOrganizationRelModelListenerTest {
 			accountEntry1, 0, objectDefinition2);
 		ObjectEntry objectEntry3 = _addObjectEntry(
 			accountEntry1, TestPropsValues.getGroupId(), objectDefinition3);
+		ObjectEntry objectEntry4 = _addObjectEntry(
+			accountEntry1, 0, objectDefinition4);
 
 		AccountEntry accountEntry2 = _addAccountEntry();
 
@@ -115,6 +127,34 @@ public class AccountEntryOrganizationRelModelListenerTest {
 		_addObjectEntry(accountEntry2, 0, objectDefinition2);
 		_addObjectEntry(
 			accountEntry2, TestPropsValues.getGroupId(), objectDefinition3);
+
+		_objectDefinitionLocalService.updateCustomObjectDefinition(
+			objectDefinition4.getExternalReferenceCode(),
+			objectDefinition4.getObjectDefinitionId(),
+			objectDefinition4.getAccountEntryRestrictedObjectFieldId(),
+			objectDefinition4.getDescriptionObjectFieldId(), 0,
+			objectDefinition4.getTitleObjectFieldId(),
+			objectDefinition4.isAccountEntryRestricted(), false,
+			objectDefinition4.getClassName(), null,
+			objectDefinition4.isEnableCategorization(),
+			objectDefinition4.isEnableComments(),
+			objectDefinition4.isEnableFormContainer(),
+			objectDefinition4.isEnableFriendlyURLCustomization(),
+			objectDefinition4.isEnableIndexSearch(),
+			objectDefinition4.isEnableObjectEntryDraft(),
+			objectDefinition4.isEnableObjectEntryHistory(),
+			objectDefinition4.isEnableObjectEntrySchedule(),
+			objectDefinition4.isEnableObjectEntrySubscription(),
+			objectDefinition4.isEnableObjectEntryVersioning(),
+			objectDefinition4.getFriendlyURLSeparator(),
+			objectDefinition4.getLabelMap(), objectDefinition4.getName(),
+			objectDefinition4.getPanelAppOrder(),
+			objectDefinition4.getPanelCategoryKey(),
+			objectDefinition4.isPortlet(),
+			objectDefinition4.getPluralLabelMap(), objectDefinition4.getScope(),
+			objectDefinition4.getStatus(), Collections.emptyList(),
+			Collections.emptyList(), Collections.emptyList(),
+			ServiceContextTestUtil.getServiceContext());
 
 		Set<Long> objectEntryIds = new ConcurrentSkipListSet<>();
 		ServiceTrackerMap<String, IndexerDocumentBuilder>
@@ -176,7 +216,8 @@ public class AccountEntryOrganizationRelModelListenerTest {
 				SetUtil.fromArray(
 					objectEntry1.getObjectEntryId(),
 					objectEntry2.getObjectEntryId(),
-					objectEntry3.getObjectEntryId()),
+					objectEntry3.getObjectEntryId(),
+					objectEntry4.getObjectEntryId()),
 				objectEntryIds);
 
 			// Add account entry without object entries to organization
@@ -206,7 +247,8 @@ public class AccountEntryOrganizationRelModelListenerTest {
 				SetUtil.fromArray(
 					objectEntry1.getObjectEntryId(),
 					objectEntry2.getObjectEntryId(),
-					objectEntry3.getObjectEntryId()),
+					objectEntry3.getObjectEntryId(),
+					objectEntry4.getObjectEntryId()),
 				objectEntryIds);
 
 			// Remove account entry without object entries from organization
