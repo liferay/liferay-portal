@@ -168,15 +168,15 @@ public class AnalyticsCloudClientTest {
 
 			String location = analyticsCloudHttpServer.getLocation();
 
-			_assertParameter(dataSourceId, "dataSourceId", location);
+			_assertParameter("1", "page", location);
+			_assertParameter("2", "size", location);
 			_assertParameter(
 				String.join(
 					"", "channelId eq ", String.valueOf(channelId),
 					" and (segmentCategory eq 'INDIVIDUAL') and (type eq ",
 					"'BATCH') and status eq 'ACTIVE'"),
 				"filter", location);
-			_assertParameter("1", "page", location);
-			_assertParameter("2", "size", location);
+			_assertParameter(dataSourceId, "dataSourceId", location);
 		}
 	}
 
