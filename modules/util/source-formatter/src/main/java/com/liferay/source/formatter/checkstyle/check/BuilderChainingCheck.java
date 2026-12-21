@@ -43,7 +43,7 @@ public class BuilderChainingCheck extends BaseCheck {
 
 		String typeName = getTypeName(detailAST, false);
 
-		if (!typeName.equals("Builder") && !typeName.endsWith(".Builder")) {
+		if (!_isBuilderTypeName(typeName)) {
 			return;
 		}
 
@@ -88,9 +88,9 @@ public class BuilderChainingCheck extends BaseCheck {
 			DetailAST statementDetailAST = nextSiblingDetailAST;
 
 			List<DetailAST> statementVariableCallerDetailASTs = ListUtil.filter(
-				variableCallerDetailASTs,
-				variableCallerDetailAST -> _isDescendant(
-					variableCallerDetailAST, statementDetailAST));
+				getAllChildTokens(statementDetailAST, true, TokenTypes.IDENT),
+				identDetailAST -> variableCallerDetailASTs.contains(
+					identDetailAST));
 
 			if (statementVariableCallerDetailASTs.size() != 1) {
 				return;
@@ -241,16 +241,11 @@ public class BuilderChainingCheck extends BaseCheck {
 			return _getChainableMethodNames(builderClassDefinitionDetailAST);
 		}
 
-		String fullyQualifiedTypeName = getFullyQualifiedTypeName(
-			typeName, detailAST, true);
-
-		if (fullyQualifiedTypeName == null) {
-			return Collections.emptySet();
-		}
-
 		JavaClass javaClass = getJavaClass(
 			getAbsolutePath(),
-			StringUtil.removeLast(fullyQualifiedTypeName, ".Builder"));
+			StringUtil.removeLast(
+				getFullyQualifiedTypeName(typeName, detailAST, true),
+				".Builder"));
 
 		if (javaClass == null) {
 			return Collections.emptySet();
@@ -381,20 +376,6 @@ public class BuilderChainingCheck extends BaseCheck {
 
 	private boolean _isBuilderTypeName(String typeName) {
 		return typeName.matches("(\\w+\\.)*Builder(<.*>)?");
-	}
-
-	private boolean _isDescendant(
-		DetailAST detailAST, DetailAST ancestorDetailAST) {
-
-		while (detailAST != null) {
-			if (equals(detailAST, ancestorDetailAST)) {
-				return true;
-			}
-
-			detailAST = detailAST.getParent();
-		}
-
-		return false;
 	}
 
 	private boolean _isMethodCallStatement(
