@@ -60,7 +60,6 @@ public class AssetEntryModelListenerTest {
 	public void testOnBeforeRemove() throws Exception {
 		long classNameId = _portal.getClassNameId(FileEntry.class);
 		FileEntry fileEntry = DLAppTestUtil.addFileEntry(_group.getGroupId());
-
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
 		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
