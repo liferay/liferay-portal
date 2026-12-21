@@ -18,7 +18,7 @@ const starredAccountsConfig: ConnectorConfig = {
 	entities: [
 		{
 			description: Liferay.Language.get(
-				'starred-accounts-written-into-liferay-data-platform-through-the-headless-api'
+				'starred-accounts-are-written-into-liferay-data-platform-through-the-headless-api'
 			),
 			entity: Entity.Accounts,
 			fetchCounts: async (params) => {
