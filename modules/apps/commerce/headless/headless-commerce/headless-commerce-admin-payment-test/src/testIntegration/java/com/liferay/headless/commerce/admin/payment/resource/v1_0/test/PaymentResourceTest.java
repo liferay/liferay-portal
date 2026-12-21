@@ -657,11 +657,11 @@ public class PaymentResourceTest extends BasePaymentResourceTestCase {
 	private void _testPostPaymentBatchWithLazyReferencing() throws Exception {
 		Payment payment = randomPayment();
 
-		Date dateCreated = new Date(
+		Date createDate = new Date(
 			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
 				Time.SECOND);
 
-		payment.setDateCreated(dateCreated);
+		payment.setDateCreated(createDate);
 
 		payment.setPaymentStatus(
 			CommercePaymentEntryConstants.STATUS_COMPLETED);
@@ -689,7 +689,7 @@ public class PaymentResourceTest extends BasePaymentResourceTestCase {
 					payment.getExternalReferenceCode(),
 					testCompany.getCompanyId());
 
-		Assert.assertEquals(dateCreated, commercePaymentEntry.getCreateDate());
+		Assert.assertEquals(createDate, commercePaymentEntry.getCreateDate());
 		Assert.assertEquals(
 			CommercePaymentEntryConstants.STATUS_COMPLETED,
 			commercePaymentEntry.getPaymentStatus());

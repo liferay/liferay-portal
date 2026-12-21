@@ -1349,17 +1349,17 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 	private void _testPostOrderBatchWithLazyReferencing() throws Exception {
 		Order order = _randomOrderWithNestedFields(true);
 
-		Date dateCreated = new Date(
+		Date createDate = new Date(
 			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
 				Time.SECOND);
 
-		order.setDateCreated(dateCreated);
+		order.setDateCreated(createDate);
 
-		Date dateModified = new Date(
+		Date modifiedDate = new Date(
 			(System.currentTimeMillis() - Time.DAY) / Time.SECOND *
 				Time.SECOND);
 
-		order.setDateModified(dateModified);
+		order.setDateModified(modifiedDate);
 
 		order.setOrderStatus(CommerceOrderConstants.ORDER_STATUS_COMPLETED);
 		order.setPaymentStatus(CommerceOrderPaymentConstants.STATUS_COMPLETED);
@@ -1389,8 +1389,8 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 			_commerceOrderLocalService.getCommerceOrderByExternalReferenceCode(
 				order.getExternalReferenceCode(), testCompany.getCompanyId());
 
-		Assert.assertEquals(dateCreated, commerceOrder.getCreateDate());
-		Assert.assertEquals(dateModified, commerceOrder.getModifiedDate());
+		Assert.assertEquals(createDate, commerceOrder.getCreateDate());
+		Assert.assertEquals(modifiedDate, commerceOrder.getModifiedDate());
 		Assert.assertEquals(
 			CommerceOrderConstants.ORDER_STATUS_COMPLETED,
 			commerceOrder.getOrderStatus());

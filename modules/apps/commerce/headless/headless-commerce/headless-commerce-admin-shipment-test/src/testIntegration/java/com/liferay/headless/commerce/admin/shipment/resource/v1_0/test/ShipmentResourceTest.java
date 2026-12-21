@@ -502,17 +502,17 @@ public class ShipmentResourceTest extends BaseShipmentResourceTestCase {
 	private void _testPostShipmentBatchWithLazyReferencing() throws Exception {
 		Shipment shipment = randomShipment();
 
-		Date dateCreated = new Date(
+		Date createDate = new Date(
 			(System.currentTimeMillis() - Time.YEAR) / Time.SECOND *
 				Time.SECOND);
 
-		shipment.setDateCreated(dateCreated);
+		shipment.setDateCreated(createDate);
 
-		Date dateModified = new Date(
+		Date modifiedDate = new Date(
 			(System.currentTimeMillis() - Time.DAY) / Time.SECOND *
 				Time.SECOND);
 
-		shipment.setDateModified(dateModified);
+		shipment.setDateModified(modifiedDate);
 
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
 			shipment.toString());
@@ -546,8 +546,8 @@ public class ShipmentResourceTest extends BaseShipmentResourceTestCase {
 					shipment.getExternalReferenceCode(),
 					testCompany.getCompanyId());
 
-		Assert.assertEquals(dateCreated, commerceShipment.getCreateDate());
-		Assert.assertEquals(dateModified, commerceShipment.getModifiedDate());
+		Assert.assertEquals(createDate, commerceShipment.getCreateDate());
+		Assert.assertEquals(modifiedDate, commerceShipment.getModifiedDate());
 		Assert.assertEquals(
 			CommerceShipmentConstants.SHIPMENT_STATUS_DELIVERED,
 			commerceShipment.getStatus());
