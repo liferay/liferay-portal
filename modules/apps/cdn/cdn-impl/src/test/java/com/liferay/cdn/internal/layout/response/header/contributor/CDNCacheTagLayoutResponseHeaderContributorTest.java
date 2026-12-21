@@ -205,15 +205,10 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	@Test
 	@TestInfo("LPD-118071")
 	public void testContributeCDNCacheControlHeader() throws Exception {
-		int cacheControlMaxAge = RandomTestUtil.randomInt();
-
-		Mockito.when(
-			_cdnConfiguration.cacheControlMaxAge()
-		).thenReturn(
-			cacheControlMaxAge
-		);
-
-		String cdnCacheControlHeaderValue = "max-age=" + cacheControlMaxAge;
+		String cdnCacheControlHeaderValue = StringBundler.concat(
+			"max-age=", _CACHE_CONTROL_MAX_AGE, ", stale-while-revalidate=",
+			_CACHE_CONTROL_STALE_WHILE_REVALIDATE, ", stale-if-error=",
+			_CACHE_CONTROL_STALE_IF_ERROR);
 
 		Assert.assertEquals(
 			cdnCacheControlHeaderValue,
@@ -352,7 +347,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Mockito.when(
 			_cdnConfiguration.cacheControlMaxAge()
 		).thenReturn(
-			cacheControlMaxAge
+			_CACHE_CONTROL_MAX_AGE
 		);
 
 		Mockito.when(
@@ -704,7 +699,19 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Mockito.when(
 			_cdnConfiguration.cacheControlMaxAge()
 		).thenReturn(
-			RandomTestUtil.randomInt(1, Integer.MAX_VALUE)
+			_CACHE_CONTROL_MAX_AGE
+		);
+
+		Mockito.when(
+			_cdnConfiguration.cacheControlStaleIfError()
+		).thenReturn(
+			_CACHE_CONTROL_STALE_IF_ERROR
+		);
+
+		Mockito.when(
+			_cdnConfiguration.cacheControlStaleWhileRevalidate()
+		).thenReturn(
+			_CACHE_CONTROL_STALE_WHILE_REVALIDATE
 		);
 
 		Mockito.when(
@@ -814,6 +821,15 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			draftLayout
 		);
 	}
+
+	private static final int _CACHE_CONTROL_MAX_AGE =
+		RandomTestUtil.randomInt();
+
+	private static final int _CACHE_CONTROL_STALE_IF_ERROR =
+		RandomTestUtil.randomInt();
+
+	private static final int _CACHE_CONTROL_STALE_WHILE_REVALIDATE =
+		RandomTestUtil.randomInt();
 
 	private static final String _CACHE_TAG_HEADER_NAME =
 		RandomTestUtil.randomString();
