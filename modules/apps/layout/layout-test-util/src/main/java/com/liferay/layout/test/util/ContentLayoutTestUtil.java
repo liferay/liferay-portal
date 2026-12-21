@@ -690,6 +690,7 @@ public class ContentLayoutTestUtil {
 
 		ServiceContext serviceContext = new ServiceContext();
 
+		serviceContext.setCompanyId(layout.getCompanyId());
 		serviceContext.setScopeGroupId(layout.getGroupId());
 		serviceContext.setUserId(TestPropsValues.getUserId());
 
