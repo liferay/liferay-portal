@@ -70,6 +70,7 @@ public class BuilderChainingCheck extends BaseCheck {
 
 		int count = 0;
 
+		DetailAST lastMethodCallStatementDetailAST = null;
 		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
 		DetailAST variableCallerDetailAST = null;
 
@@ -79,7 +80,7 @@ public class BuilderChainingCheck extends BaseCheck {
 			if ((nextSiblingDetailAST == null) ||
 				(nextSiblingDetailAST.getType() == TokenTypes.RCURLY)) {
 
-				return;
+				break;
 			}
 
 			if (nextSiblingDetailAST.getType() == TokenTypes.SEMI) {
@@ -92,7 +93,7 @@ public class BuilderChainingCheck extends BaseCheck {
 					identDetailAST));
 
 			if (filteredVariableCallerDetailASTs.size() != 1) {
-				return;
+				break;
 			}
 
 			count++;
@@ -105,19 +106,30 @@ public class BuilderChainingCheck extends BaseCheck {
 
 				break;
 			}
+
+			lastMethodCallStatementDetailAST = nextSiblingDetailAST;
 		}
 
-		if ((count == 1) || (count != variableCallerDetailASTs.size()) ||
-			!_isBuildMethodCall(variableCallerDetailAST) ||
-			_hasConditionalExecution(
+		if (lastMethodCallStatementDetailAST == null) {
+			return;
+		}
+
+		if ((count == variableCallerDetailASTs.size()) &&
+			_isBuildMethodCall(variableCallerDetailAST) &&
+			!_hasConditionalExecution(
 				variableCallerDetailAST, nextSiblingDetailAST)) {
+
+			log(
+				detailAST, _MSG_CHAIN_METHOD_CALLS, variableName,
+				detailAST.getLineNo(), variableCallerDetailAST.getLineNo());
 
 			return;
 		}
 
 		log(
-			detailAST, _MSG_CHAIN_METHOD_CALLS, variableName,
-			detailAST.getLineNo(), variableCallerDetailAST.getLineNo());
+			detailAST, _MSG_INCLUDE_METHOD_CALLS, variableName,
+			detailAST.getLineNo(),
+			getEndLineNumber(lastMethodCallStatementDetailAST));
 	}
 
 	private DetailAST _getBuilderClassDefinitionDetailAST(DetailAST detailAST) {
@@ -404,5 +416,8 @@ public class BuilderChainingCheck extends BaseCheck {
 	}
 
 	private static final String _MSG_CHAIN_METHOD_CALLS = "method.calls.chain";
+
+	private static final String _MSG_INCLUDE_METHOD_CALLS =
+		"method.calls.include";
 
 }

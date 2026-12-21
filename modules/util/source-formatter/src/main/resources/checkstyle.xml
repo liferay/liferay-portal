@@ -281,6 +281,7 @@
 			<property name="category" value="Styling" />
 			<property name="description" value="Checks that method calls on a local `*.Builder` variable are chained when possible." />
 			<message key="method.calls.chain" value="Chain the method calls on &quot;{0}&quot; and inline it ({1}, {2})" />
+			<message key="method.calls.include" value="Chain the method calls on &quot;{0}&quot; in its definition ({1}, {2})" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CamelCaseNameCheck">
 			<property name="category" value="Naming Conventions" />

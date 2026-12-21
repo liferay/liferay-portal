@@ -1,8 +1,10 @@
 ## BuilderChainingCheck
 
-When a local `*.Builder` variable is only used to call methods that return the
-builder itself, followed by a single `build()` call, chain the method calls and
-inline the variable.
+Chain the method calls that return the builder itself on a local `*.Builder`
+variable.
+
+When the variable is only used for those method calls, followed by a single
+`build()` call, chain the method calls and inline the variable.
 
 ### Example
 
@@ -29,5 +31,45 @@ public TransactionConfig getTransactionConfig() {
     ).setReadOnly(
         true
     ).build();
+}
+```
+
+---
+
+When the variable is still needed afterwards, chain the method calls that
+directly follow its definition into the definition.
+
+### Example
+
+Incorrect:
+
+```java
+public TransactionConfig getTransactionConfig(boolean readOnly) {
+    TransactionConfig.Builder builder = new TransactionConfig.Builder();
+
+    builder.setPropagation(Propagation.SUPPORTS);
+
+    if (readOnly) {
+        builder.setReadOnly(true);
+    }
+
+    return builder.build();
+}
+```
+
+Correct:
+
+```java
+public TransactionConfig getTransactionConfig(boolean readOnly) {
+    TransactionConfig.Builder builder = new TransactionConfig.Builder(
+    ).setPropagation(
+        Propagation.SUPPORTS
+    );
+
+    if (readOnly) {
+        builder.setReadOnly(true);
+    }
+
+    return builder.build();
 }
 ```
