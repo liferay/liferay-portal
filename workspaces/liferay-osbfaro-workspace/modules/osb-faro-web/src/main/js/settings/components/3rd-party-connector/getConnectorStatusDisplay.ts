@@ -1,6 +1,9 @@
 import {ConnectorStatus} from './types';
 import {DataSource} from 'shared/util/records';
-import {getConnectorStatus} from './getConnectorStatus';
+import {
+	getConnectorStatus,
+	IConnectorStatusOptions,
+} from './getConnectorStatus';
 
 export interface ConnectorStatusDisplay {
 	display: 'secondary' | 'success' | 'warning';
@@ -23,7 +26,8 @@ const STATUS_DISPLAY: Record<ConnectorStatus, ConnectorStatusDisplay> = {
 };
 
 export function getConnectorStatusDisplay(
-	dataSource?: DataSource
+	dataSource?: DataSource,
+	options?: IConnectorStatusOptions
 ): ConnectorStatusDisplay {
-	return STATUS_DISPLAY[getConnectorStatus(dataSource)];
+	return STATUS_DISPLAY[getConnectorStatus(dataSource, options)];
 }

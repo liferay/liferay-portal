@@ -17,11 +17,18 @@ interface DataSourceStatusDisplay {
 export function getDataSourceStatusDisplay(
 	dataSource: DataSource
 ): DataSourceStatusDisplay {
-	if (getConnectorConfig(dataSource.providerType)) {
-		const {display, label} = getConnectorStatusDisplay(dataSource);
+	const connectorConfig = getConnectorConfig(dataSource.providerType);
+
+	if (connectorConfig) {
+		const options = {
+			activeFromCreation: connectorConfig.activeFromCreation,
+		};
+		const {display, label} = getConnectorStatusDisplay(dataSource, options);
 
 		return {
-			active: getConnectorStatus(dataSource) === ConnectorStatus.Active,
+			active:
+				getConnectorStatus(dataSource, options) ===
+				ConnectorStatus.Active,
 			display,
 			label,
 		};

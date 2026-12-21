@@ -7,8 +7,52 @@ import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesfo
 import {ConnectorAuthStep} from 'settings/components/3rd-party-connector/steps/ConnectorAuthStep';
 import {ConnectorConfig} from 'settings/components/3rd-party-connector/types';
 import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
-import {updateConnector} from 'shared/api/connector';
+import {createConnector, updateConnector} from 'shared/api/connector';
 import {usePageConfig} from 'shared/context/pageConfig';
+
+const buildCreateWithPropertiesSteps = (
+	config: ConnectorConfig,
+	dataSourcesURL: string
+): Step[] => [
+	{
+		content: (props: any) => (
+			<AssignIndividualsDataToPropertiesStep
+				{...props}
+				createDataSourceFn={({
+					channelsConfiguration,
+					groupId,
+				}: {
+					[key: string]: any;
+				}) =>
+					createConnector(config.slug, {
+						channelsConfiguration,
+						groupId,
+						name: config.displayName,
+					})
+				}
+				onCancel={() => Liferay.Util.navigate(dataSourcesURL)}
+				onSubmit={() => {
+					addAlert({
+						alertType: Alert.Types.Success,
+						message: Liferay.Language.get(
+							'the-data-source-setup-has-finished'
+						),
+					});
+				}}
+				updateDataSourceFn={(params: {[key: string]: any}) =>
+					updateConnector(
+						config.slug,
+						params as Parameters<typeof updateConnector>[1]
+					)
+				}
+			/>
+		),
+		description: Liferay.Language.get(
+			'choose-the-properties-that-will-have-access-to-this-data-source'
+		),
+		title: config.languages.connectTitle,
+	},
+];
 
 const buildSteps = (config: ConnectorConfig): Step[] => [
 	{
@@ -47,6 +91,7 @@ const buildSteps = (config: ConnectorConfig): Step[] => [
 
 const ConnectConnector = () => {
 	const {
+		dataSourcesURL,
 		params: {id = ''},
 	} = usePageConfig();
 
@@ -56,7 +101,15 @@ const ConnectConnector = () => {
 		return <RouteNotFound />;
 	}
 
-	return <WizardPage steps={buildSteps(config)} />;
+	return (
+		<WizardPage
+			steps={
+				config.createWithProperties
+					? buildCreateWithPropertiesSteps(config, dataSourcesURL)
+					: buildSteps(config)
+			}
+		/>
+	);
 };
 
 export default ConnectConnector;

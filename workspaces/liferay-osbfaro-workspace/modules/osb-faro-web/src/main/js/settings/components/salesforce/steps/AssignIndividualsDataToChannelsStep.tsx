@@ -20,12 +20,17 @@ import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
 
 interface IAssignIndividualsDataToPropertiesStepProps {
+	createDataSourceFn?: (params: {[key: string]: any}) => Promise<any>;
+
+	onCancel?: () => void;
 	onPrev: () => void;
 	onSubmit: (dataSource: DataSource) => void;
 	updateDataSourceFn: (params: {[key: string]: any}) => Promise<any>;
 }
 
 const AssignIndividualsDataToPropertiesStep = ({
+	createDataSourceFn,
+	onCancel,
 	onPrev,
 	onSubmit,
 	updateDataSourceFn,
@@ -61,32 +66,52 @@ const AssignIndividualsDataToPropertiesStep = ({
 			onSubmit={async (event) => {
 				event.preventDefault();
 
-				if (!dataSource) {
+				if (!dataSource && !createDataSourceFn) {
 					return;
 				}
 
 				try {
 					setLoading(true);
 
-					const updatedDataSource = {
-						channelsConfiguration: {
-							channels: selectedItems.map((channelId) => ({
-								channelId,
-								enabled: true,
-							})),
-							enableAllChannels: allChannelsSelected,
-						},
-						groupId,
-						id: dataSource.id,
-					} as any;
+					const channelsConfiguration = {
+						channels: selectedItems.map((channelId) => ({
+							channelId,
+							enabled: true,
+						})),
+						enableAllChannels: allChannelsSelected,
+					};
 
-					await updateDataSourceFn(updatedDataSource);
+					if (dataSource) {
+						await updateDataSourceFn({
+							channelsConfiguration,
+							groupId,
+							id: dataSource.id,
+						});
 
-					onSubmit(dataSource);
+						onSubmit(dataSource);
 
-					Liferay.Util.navigate(
-						setUriQueryValues({id: dataSource.id}, dataSourceURL)
-					);
+						Liferay.Util.navigate(
+							setUriQueryValues(
+								{id: dataSource.id},
+								dataSourceURL
+							)
+						);
+					}
+					else if (createDataSourceFn) {
+						const createdDataSource = await createDataSourceFn({
+							channelsConfiguration,
+							groupId,
+						});
+
+						onSubmit(createdDataSource);
+
+						Liferay.Util.navigate(
+							setUriQueryValues(
+								{id: createdDataSource.id},
+								dataSourceURL
+							)
+						);
+					}
 				}
 				catch (error) {
 					addAlert({
@@ -178,8 +203,12 @@ const AssignIndividualsDataToPropertiesStep = ({
 			<WizardPageButtonGroup
 				nextButtonLabel={Liferay.Language.get('finish-setup')}
 				nextButtonLoading={loading}
-				onCancel={onPrev}
-				prevButtonLabel={Liferay.Language.get('previous')}
+				onCancel={onCancel ?? onPrev}
+				prevButtonLabel={
+					onCancel
+						? Liferay.Language.get('cancel')
+						: Liferay.Language.get('previous')
+				}
 			/>
 
 			{selectChannelsModal.open && (

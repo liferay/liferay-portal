@@ -3,7 +3,8 @@ import {pickBy} from 'lodash';
 import {RESTParams} from 'shared/types';
 
 interface CreateConnectorParams {
-	credentials: {[key: string]: any};
+	channelsConfiguration?: {[key: string]: any};
+	credentials?: {[key: string]: any};
 	groupId: string;
 	name: string;
 }
@@ -19,10 +20,11 @@ interface UpdateConnectorParams {
 
 export function createConnector(
 	slug: string,
-	{credentials, groupId, name}: CreateConnectorParams
+	{channelsConfiguration, credentials, groupId, name}: CreateConnectorParams
 ) {
 	const data = pickBy(
 		{
+			channelsConfiguration,
 			credentials,
 		},
 		Boolean
@@ -75,6 +77,49 @@ export function fetchConnectorEntityCount(
 	return sendRequest({
 		method: 'GET',
 		path: `contacts/${groupId}/data-source-metrics/${id}/${entity}_count`,
+	});
+}
+
+export function fetchStarredAccountsCounts({
+	groupId,
+	id,
+}: {
+	groupId: string;
+	id: string;
+}) {
+	return sendRequest({
+		method: 'GET',
+		path: `contacts/${groupId}/data-source-metrics/${id}/starred_accounts_counts`,
+	});
+}
+
+export function fetchDataSourceTokens({
+	dataSourceId,
+	groupId,
+	type,
+}: RESTParams & {dataSourceId: string; type: string}) {
+	return sendRequest({
+		method: 'GET',
+		path: `main/${groupId}/oauth2/tokens?type=${type}&dataSourceId=${dataSourceId}`,
+	});
+}
+
+export function generateDataSourceToken({
+	dataSourceId,
+	expiresIn,
+	groupId,
+	type,
+}: RESTParams & {dataSourceId: string; expiresIn: string; type: string}) {
+	return sendRequest({
+		method: 'POST',
+		path: `main/${groupId}/oauth2/tokens/new?type=${type}&dataSourceId=${dataSourceId}&expiresIn=${expiresIn}`,
+	});
+}
+
+export function fetchWorkspaceFeatures({groupId}: {groupId: string}) {
+	return sendRequest({
+		method: 'GET',
+		path: `contacts/${groupId}/features`,
 	});
 }
 

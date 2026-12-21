@@ -4,6 +4,7 @@
 import demandbaseConfig from './configs/demandbase';
 import hubspotConfig from './configs/hubspot';
 import marketoConfig from './configs/marketo';
+import starredAccountsConfig from './configs/starredAccounts';
 import {ConnectorConfig} from './types';
 import {DataSourceTypes} from 'shared/util/constants';
 
@@ -11,6 +12,7 @@ const connectorRegistry: Record<string, ConnectorConfig> = {
 	[DataSourceTypes.Demandbase]: demandbaseConfig,
 	[DataSourceTypes.Hubspot]: hubspotConfig,
 	[DataSourceTypes.MarketoEventStream]: marketoConfig,
+	[DataSourceTypes.StarredAccounts]: starredAccountsConfig,
 };
 
 export function getConnectorConfig(
@@ -29,7 +31,8 @@ export function listConnectors(): ConnectorConfig[] {
 
 export function listAvailableConnectors(
 	existingTypes: ReadonlySet<string>,
-	ldpEnabled = false
+	ldpEnabled = false,
+	features: {[feature: string]: boolean | undefined} = {}
 ): ConnectorConfig[] {
 	return listConnectors().filter((config) => {
 		if (config.singleton && existingTypes.has(config.type)) {
@@ -37,6 +40,10 @@ export function listAvailableConnectors(
 		}
 
 		if (config.requiresLDP && !ldpEnabled) {
+			return false;
+		}
+
+		if (config.requiresFeature && !features[config.requiresFeature]) {
 			return false;
 		}
 

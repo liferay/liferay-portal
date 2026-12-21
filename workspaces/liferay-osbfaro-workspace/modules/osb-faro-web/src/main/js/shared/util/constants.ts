@@ -138,6 +138,7 @@ export enum DataSourceTypes {
 	MarketoCampaign = 'MARKETO_CAMPAIGN',
 	MarketoEventStream = 'MARKETO',
 	Salesforce = 'SALESFORCE',
+	StarredAccounts = 'STARRED_ACCOUNTS',
 }
 
 export enum EntityTypes {

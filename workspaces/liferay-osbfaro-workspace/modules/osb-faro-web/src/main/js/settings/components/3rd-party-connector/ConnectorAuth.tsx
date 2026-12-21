@@ -12,6 +12,7 @@ import {
 } from 'shared/api/connector';
 import {CredentialTypes} from 'shared/util/constants';
 import {DataSource} from 'shared/util/records';
+import {getConnectorEndpointURL} from './getConnectorEndpointURL';
 import {Text} from '@clayui/core';
 
 interface IConnectorAuthProps {
@@ -33,7 +34,7 @@ const ConnectorAuth: React.FC<IConnectorAuthProps> = ({
 	onCancel,
 	onSubmit,
 }) => {
-	const endpointURL = `${window.location.origin}${config.endpointPath}`;
+	const endpointURL = getConnectorEndpointURL(config, dataSource?.id);
 
 	const [token, setToken] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);

@@ -9,11 +9,19 @@ import {Alert} from 'shared/types';
 
 interface ICopyInputValueProps {
 	disabled?: boolean;
+
+	displayValue?: string;
+
 	value: string;
 	title?: string;
 }
 
-const CopyInputValue = ({disabled, title, value}: ICopyInputValueProps) => {
+const CopyInputValue = ({
+	disabled,
+	displayValue,
+	title,
+	value,
+}: ICopyInputValueProps) => {
 	const [isUrlCopied, setIsUrlCopied] = useState(false);
 	const [copyTitle, setCopyTitle] = useState(
 		Liferay.Language.get('click-to-copy')
@@ -65,7 +73,11 @@ const CopyInputValue = ({disabled, title, value}: ICopyInputValueProps) => {
 						name="value"
 						readOnly={!isUrlCopied}
 						type="text"
-						value={value ? value : Liferay.Language.get('loading')}
+						value={
+							value
+								? displayValue ?? value
+								: Liferay.Language.get('loading')
+						}
 					/>
 				</ClayInput.GroupItem>
 

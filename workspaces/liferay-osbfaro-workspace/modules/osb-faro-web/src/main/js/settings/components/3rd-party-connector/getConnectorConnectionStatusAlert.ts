@@ -1,6 +1,9 @@
 import {ConnectorStatus} from './types';
 import {DataSource} from 'shared/util/records';
-import {getConnectorStatus} from './getConnectorStatus';
+import {
+	getConnectorStatus,
+	IConnectorStatusOptions,
+} from './getConnectorStatus';
 
 export interface ConnectorConnectionStatusAlert {
 	displayType: 'success' | 'warning';
@@ -9,9 +12,10 @@ export interface ConnectorConnectionStatusAlert {
 
 export function getConnectorConnectionStatusAlert(
 	dataSource: DataSource | undefined,
-	entityCount: number
+	entityCount: number,
+	options?: IConnectorStatusOptions
 ): ConnectorConnectionStatusAlert {
-	const status = getConnectorStatus(dataSource);
+	const status = getConnectorStatus(dataSource, options);
 
 	if (status === ConnectorStatus.Disconnected) {
 		return {
@@ -28,6 +32,15 @@ export function getConnectorConnectionStatusAlert(
 				displayType: 'success',
 				message: Liferay.Language.get(
 					'all-data-coming-from-this-data-source-is-up-to-date.-there-are-no-errors-to-report'
+				),
+			};
+		}
+
+		if (options?.activeFromCreation) {
+			return {
+				displayType: 'success',
+				message: Liferay.Language.get(
+					'you-have-successfully-connected-to-your-data-source'
 				),
 			};
 		}

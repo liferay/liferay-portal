@@ -19,18 +19,20 @@ import {
 	ConnectorAvailableDataAlertKind,
 	getConnectorAvailableDataAlert,
 } from './getConnectorAvailableDataAlert';
-import {ConnectorConfig, ConnectorStatus} from './types';
+import {ConnectorConfig, ConnectorEntityCount, ConnectorStatus} from './types';
 import {
 	ConnectorStatusItem,
 	getInitialLogEntries,
 } from './getConnectorStatusItems';
 import {CopyInputValue} from '../CopyInputValue';
 import {DataSource} from 'shared/util/records';
+import DataSourceAuthentication from './DataSourceAuthentication';
 import {DataSourceEditableTitle} from '../data-source/DataSourceEditableTitle';
 import {DataSourceStatuses} from 'shared/util/constants';
 import {fetch} from 'shared/api/data-source';
 import {generateConnectorToken, updateConnector} from 'shared/api/connector';
 import {getConnectorConnectionStatusAlert} from './getConnectorConnectionStatusAlert';
+import {getConnectorEndpointURL} from './getConnectorEndpointURL';
 import {getConnectorStatus} from './getConnectorStatus';
 import {getConnectorStatusDisplay} from './getConnectorStatusDisplay';
 import {revoke} from 'shared/api/api-tokens';
@@ -61,7 +63,7 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 		params: {id = ''},
 	} = pageConfig;
 
-	const endpointURL = `${window.location.origin}${config.endpointPath}`;
+	const endpointURL = getConnectorEndpointURL(config, dataSource.id);
 
 	const handleUpdateDataSource = async () => {
 		try {
@@ -87,10 +89,15 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 		}
 	};
 
-	const connectorStatus = getConnectorStatus(dataSource);
+	const connectorStatus = getConnectorStatus(dataSource, {
+		activeFromCreation: config.activeFromCreation,
+	});
 
 	useEffect(() => {
-		if (connectorStatus === ConnectorStatus.Disconnected) {
+		if (
+			config.tokenPerDataSource ||
+			connectorStatus === ConnectorStatus.Disconnected
+		) {
 			return;
 		}
 
@@ -115,7 +122,7 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 		};
 
 		fetchConnectorTokenForGroup();
-	}, [config.slug, connectorStatus, groupId]);
+	}, [config.tokenPerDataSource, config.slug, connectorStatus, groupId]);
 
 	const handleGenerateToken = async () => {
 		try {
@@ -158,7 +165,9 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 		},
 	});
 
-	const {display, label} = getConnectorStatusDisplay(dataSource);
+	const {display, label} = getConnectorStatusDisplay(dataSource, {
+		activeFromCreation: config.activeFromCreation,
+	});
 
 	const updateDataSourceFn = (params: {[key: string]: any}) =>
 		updateConnector(
@@ -182,9 +191,13 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 		>
 			<DataSourceEditableTitle
 				dataSource={dataSource}
-				description={`${Liferay.Language.get('id').toUpperCase()}: ${
-					dataSource.id
-				}`}
+				description={
+					config.tokenPerDataSource
+						? undefined
+						: `${Liferay.Language.get('id').toUpperCase()}: ${
+								dataSource.id
+							}`
+				}
 				displayType={display}
 				editable={currentUser.isAdmin()}
 				groupId={groupId}
@@ -197,107 +210,134 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 			/>
 
 			<Card title={Liferay.Language.get('authentication')}>
-				{connectorStatus !== ConnectorStatus.Disconnected ? (
-					<>
-						<div className="mb-4">
-							<Text color="secondary">
-								<span className="mr-1">
-									{Liferay.Language.get(
-										'to-configure-your-data-source-utilize-the-token-and-endpoint-url-provided-by-liferay-data-platform'
-									)}
-								</span>
-
-								<ClayLink
-									href={URLConstants.DataSourceConnection}
-									target="_blank"
-								>
-									<strong>
-										{Liferay.Language.get(
-											'learn-more-about-data-sources'
-										)}
-									</strong>
-
-									<ClayIcon
-										className="ml-1"
-										symbol="shortcut"
-									/>
-								</ClayLink>
-							</Text>
-						</div>
-
-						<ClayLayout.Row>
-							<ClayLayout.Col size={6}>
-								<CopyInputValue
-									disabled={false}
-									title={Liferay.Language.get('endpoint-url')}
-									value={endpointURL}
-								/>
-							</ClayLayout.Col>
-
-							<ClayLayout.Col size={6}>
-								<CopyInputValue
-									disabled={false}
-									title={Liferay.Language.get('token')}
-									value={token}
-								/>
-							</ClayLayout.Col>
-						</ClayLayout.Row>
-					</>
+				{config.tokenPerDataSource ? (
+					<DataSourceAuthentication
+						canManageTokens={currentUser.isAdmin()}
+						config={config}
+						dataSource={dataSource}
+						groupId={groupId}
+					/>
 				) : (
 					<>
-						<div className="mb-4">
-							<Text color="secondary">
-								<span className="mr-1">
-									{Liferay.Language.get(
-										'generate-a-new-token-to-continue-configuring-this-data-source'
+						{connectorStatus !== ConnectorStatus.Disconnected ? (
+							<>
+								<div className="mb-4">
+									<Text color="secondary">
+										<span className="mr-1">
+											{Liferay.Language.get(
+												'to-configure-your-data-source-utilize-the-token-and-endpoint-url-provided-by-liferay-data-platform'
+											)}
+										</span>
+
+										<ClayLink
+											href={
+												URLConstants.DataSourceConnection
+											}
+											target="_blank"
+										>
+											<strong>
+												{Liferay.Language.get(
+													'learn-more-about-data-sources'
+												)}
+											</strong>
+
+											<ClayIcon
+												className="ml-1"
+												symbol="shortcut"
+											/>
+										</ClayLink>
+									</Text>
+								</div>
+
+								<ClayLayout.Row>
+									<ClayLayout.Col size={6}>
+										<CopyInputValue
+											disabled={false}
+											title={Liferay.Language.get(
+												'endpoint-url'
+											)}
+											value={endpointURL}
+										/>
+									</ClayLayout.Col>
+
+									<ClayLayout.Col size={6}>
+										<CopyInputValue
+											disabled={false}
+											title={Liferay.Language.get(
+												'token'
+											)}
+											value={token}
+										/>
+									</ClayLayout.Col>
+								</ClayLayout.Row>
+							</>
+						) : (
+							<>
+								<div className="mb-4">
+									<Text color="secondary">
+										<span className="mr-1">
+											{Liferay.Language.get(
+												'generate-a-new-token-to-continue-configuring-this-data-source'
+											)}
+										</span>
+
+										<ClayLink
+											href={
+												URLConstants.DataSourceConnection
+											}
+											target="_blank"
+										>
+											<strong>
+												{Liferay.Language.get(
+													'learn-more-about-data-sources'
+												)}
+											</strong>
+
+											<ClayIcon
+												className="ml-1"
+												symbol="shortcut"
+											/>
+										</ClayLink>
+									</Text>
+								</div>
+
+								<ClayButton
+									aria-label={Liferay.Language.get(
+										'generate-token'
 									)}
-								</span>
-
-								<ClayLink
-									href={URLConstants.DataSourceConnection}
-									target="_blank"
+									displayType="primary"
+									onClick={handleGenerateToken}
+									size="sm"
 								>
-									<strong>
-										{Liferay.Language.get(
-											'learn-more-about-data-sources'
-										)}
-									</strong>
+									{Liferay.Language.get('generate-token')}
+								</ClayButton>
+							</>
+						)}
 
+						{currentUser.isAdmin() &&
+							connectorStatus !==
+								ConnectorStatus.Disconnected && (
+								<ClayButton
+									aria-label={Liferay.Language.get(
+										'disconnect-data-source'
+									)}
+									displayType="danger"
+									onClick={handleDisconnect}
+									outline
+									size="sm"
+								>
 									<ClayIcon
-										className="ml-1"
-										symbol="shortcut"
+										className="mr-2"
+										symbol="logout"
 									/>
-								</ClayLink>
-							</Text>
-						</div>
 
-						<ClayButton
-							aria-label={Liferay.Language.get('generate-token')}
-							displayType="primary"
-							onClick={handleGenerateToken}
-							size="sm"
-						>
-							{Liferay.Language.get('generate-token')}
-						</ClayButton>
+									{Liferay.Language.get(
+										'disconnect-data-source'
+									)}
+								</ClayButton>
+							)}
 					</>
 				)}
-
-				{currentUser.isAdmin() &&
-					connectorStatus !== ConnectorStatus.Disconnected && (
-						<ClayButton
-							aria-label={Liferay.Language.get(
-								'disconnect-data-source'
-							)}
-							displayType="danger"
-							onClick={handleDisconnect}
-							outline
-							size="sm"
-						>
-							<ClayIcon className="mr-2" symbol="logout" />
-
-							{Liferay.Language.get('disconnect-data-source')}
-						</ClayButton>
-					)}
 			</Card>
 
 			<Card title={Liferay.Language.get('synced-data')}>
@@ -426,7 +466,23 @@ const ConnectorEntityList: React.FC<IConnectorEntityListProps> = ({
 	const countResponse = useRequest({
 		dataSourceFn: async (params) => {
 			const entries = await Promise.all(
-				config.entities.map(async ({entity, fetchCount}) => {
+				config.entities.map(async (descriptor) => {
+					const {entity, fetchCount, fetchCounts} = descriptor;
+
+					if (fetchCounts) {
+						try {
+							const labelled = await fetchCounts({
+								groupId: params.groupId,
+								id: params.id!,
+							});
+
+							return [entity, labelled] as const;
+						}
+						catch (error) {
+							return [entity, null] as const;
+						}
+					}
+
 					if (!fetchCount) {
 						return [entity, 0] as const;
 					}
@@ -451,22 +507,36 @@ const ConnectorEntityList: React.FC<IConnectorEntityListProps> = ({
 	});
 
 	const counts = (countResponse.data ?? {}) as {
-		[entity: string]: number | undefined;
+		[entity: string]: number | ConnectorEntityCount[] | null | undefined;
 	};
 
 	const syncedCounts: {[entity: string]: number | undefined} = {};
+	const labelledCounts: {[entity: string]: ConnectorEntityCount[] | null} =
+		{};
 
-	config.entities.forEach(({entity}) => {
-		syncedCounts[entity] = counts[entity] ?? 0;
+	config.entities.forEach(({entity, fetchCounts}) => {
+		const count = counts[entity];
+
+		if (fetchCounts) {
+			labelledCounts[entity] = Array.isArray(count) ? count : null;
+		}
+		else {
+			syncedCounts[entity] = typeof count === 'number' ? count : 0;
+		}
 	});
 
-	const totalCount = Object.values(counts).reduce<number>(
-		(sum, c) => sum + (typeof c === 'number' ? c : 0),
-		0
-	);
+	const totalCount = Object.values(counts).reduce<number>((sum, c) => {
+		if (Array.isArray(c)) {
+			return sum + c.reduce((total, {value}) => total + value, 0);
+		}
+
+		return sum + (typeof c === 'number' ? c : 0);
+	}, 0);
 	const hasData = totalCount > 0;
 
-	const connectorStatus = getConnectorStatus(dataSource);
+	const connectorStatus = getConnectorStatus(dataSource, {
+		activeFromCreation: config.activeFromCreation,
+	});
 
 	if (countResponse.loading) {
 		return <Loading spacer />;
@@ -479,12 +549,17 @@ const ConnectorEntityList: React.FC<IConnectorEntityListProps> = ({
 
 	const connectionStatusAlert = getConnectorConnectionStatusAlert(
 		dataSource,
-		totalCount
+		totalCount,
+		{activeFromCreation: config.activeFromCreation}
 	);
 
 	const availableDataAlert = getConnectorAvailableDataAlert(
 		dataSource,
-		hasData
+		hasData,
+		{
+			activeFromCreation: config.activeFromCreation,
+			syncingMessage: config.syncingAlertMessage,
+		}
 	);
 
 	return (
@@ -528,6 +603,8 @@ const ConnectorEntityList: React.FC<IConnectorEntityListProps> = ({
 				<ConnectorEntities
 					connectorStatus={connectorStatus}
 					entities={config.entities}
+					labelledCounts={labelledCounts}
+					showActiveEntityStatus={config.showActiveEntityStatus}
 					syncedCounts={syncedCounts}
 				/>
 			</div>

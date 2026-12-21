@@ -22,9 +22,21 @@ export interface ConnectorEntityFetchParams {
 	id: string;
 }
 
+export interface ConnectorEntityCount {
+	label: string;
+	value: number;
+}
+
 export interface ConnectorEntityDescriptor {
+	description?: string;
 	entity: Entity;
 	fetchCount?: (params: ConnectorEntityFetchParams) => Promise<number>;
+
+	fetchCounts?: (
+		params: ConnectorEntityFetchParams
+	) => Promise<ConnectorEntityCount[]>;
+
+	label?: string;
 }
 
 export interface ConnectorColumnDescriptor {
@@ -42,9 +54,15 @@ export interface Languages {
 }
 
 export interface ConnectorConfig {
+	activeFromCreation?: boolean;
+
 	columns?: ConnectorColumnDescriptor[];
+
+	createWithProperties?: boolean;
+
 	displayName: string;
-	endpointPath: string;
+
+	endpointPath: string | ((dataSourceId: string) => string);
 
 	/**
 	 * Entities tracked by the connector (e.g. accounts for Demandbase,
@@ -54,11 +72,21 @@ export interface ConnectorConfig {
 	entities: ConnectorEntityDescriptor[];
 
 	helpUrl?: string;
+
 	integrationType: IntegrationType;
 	languages: Languages;
+
+	requiresFeature?: string;
+
 	requiresLDP?: boolean;
+	showActiveEntityStatus?: boolean;
 	singleton?: boolean;
 	slug: string;
+
+	syncingAlertMessage?: string;
+
+	tokenPerDataSource?: boolean;
+
 	type: string;
 }
 
