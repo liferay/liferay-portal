@@ -14,6 +14,7 @@ dependencies {
 	compileOnly project(":apps:application-list:application-list-api")
 	compileOnly project(":apps:asset:asset-display-page-api")
 	compileOnly project(":apps:audiences:audiences-api")
+	compileOnly project(":apps:cdn:cdn-api")
 	compileOnly project(":apps:change-tracking:change-tracking-spi")
 	compileOnly project(":apps:depot:depot-api")
 	compileOnly project(":apps:design-library:design-library-api")
