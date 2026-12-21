@@ -4,9 +4,8 @@
  */
 
 import ClayEmptyState from '@clayui/empty-state';
+import ClayIcon from '@clayui/icon';
 import React from 'react';
-
-import {config} from '../../../app/config/index';
 
 export default function NoCommentsMessage() {
 	return (
@@ -15,8 +14,13 @@ export default function NoCommentsMessage() {
 				description={Liferay.Language.get(
 					'select-a-fragment-to-add-a-comment'
 				)}
-				imgSrc={`${config.imagesPath}/no_comments.svg`}
-				imgSrcReducedMotion={null}
+				image={
+					<ClayIcon
+						className="c-empty-state-icon c-empty-state-icon-comments"
+						illustration
+						symbol="comments"
+					/>
+				}
 				small
 				title={Liferay.Language.get('there-are-no-comments-yet')}
 			/>

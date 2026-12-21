@@ -43,6 +43,7 @@ Illustration.argTypes = {
 			'ai-prompt',
 			'ai-workflow',
 			'audience',
+			'comments',
 			'connectors',
 			'contenttypes',
 			'discovery',
