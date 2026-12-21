@@ -29,17 +29,21 @@ async function setUpTimeBasedOTP(page: Page) {
 	const sharedSecret = await page.getByLabel('Shared Secret').inputValue();
 
 	await expect(async () => {
+		const removeButton = page.getByRole('button', {
+			name: 'Remove Configured Time-Based One-Time Password',
+		});
+
+		if (await removeButton.isVisible()) {
+			return;
+		}
+
 		await page
 			.getByLabel('Time-Based One-Time Password')
 			.fill(generateTimeBasedOTP(sharedSecret), {timeout: 5000});
 
 		await page.getByRole('button', {name: 'Submit'}).click({timeout: 5000});
 
-		await expect(
-			page.getByRole('button', {
-				name: 'Remove Configured Time-Based One-Time Password',
-			})
-		).toBeVisible({timeout: 5000});
+		await expect(removeButton).toBeVisible({timeout: 5000});
 	}).toPass({timeout: 30000});
 
 	return sharedSecret;
