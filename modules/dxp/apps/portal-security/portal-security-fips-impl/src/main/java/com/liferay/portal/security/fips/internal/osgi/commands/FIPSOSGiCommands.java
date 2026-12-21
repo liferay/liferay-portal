@@ -290,8 +290,9 @@ public class FIPSOSGiCommands implements OSGiCommands {
 				hashedPasswordsCount, user.getUserId()));
 
 		try {
-			passwordTrackerActionableDynamicQuery.performActions();
 			userActionableDynamicQuery.performActions();
+
+			passwordTrackerActionableDynamicQuery.performActions();
 		}
 		finally {
 			_writeFIPSAuditEvent(
