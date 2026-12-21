@@ -555,18 +555,11 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 			"jenkins.load.balancer.whitelist",
 			"${jenkins.load.balancer.group[test-9]},test-8-1");
 
-		for (String masterName :
-				new String[] {
-					"test-8-1", "test-9-0", "test-9-1", "test-9-3", "test-9-4"
-				}) {
-
-			properties.setProperty(
-				"jenkins.local.url[" + masterName + "]",
-				RandomTestUtil.randomString());
-			properties.setProperty(
-				"jenkins.remote.url[" + masterName + "]",
-				RandomTestUtil.randomString());
-		}
+		_setMasterURLs(properties, "test-8-1");
+		_setMasterURLs(properties, "test-9-0");
+		_setMasterURLs(properties, "test-9-1");
+		_setMasterURLs(properties, "test-9-3");
+		_setMasterURLs(properties, "test-9-4");
 
 		JenkinsResultsParserUtil.setBuildProperties(properties);
 
@@ -936,6 +929,15 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		}
 
 		return queueItemJSONObject;
+	}
+
+	private void _setMasterURLs(Properties properties, String masterName) {
+		properties.setProperty(
+			"jenkins.local.url[" + masterName + "]",
+			RandomTestUtil.randomString());
+		properties.setProperty(
+			"jenkins.remote.url[" + masterName + "]",
+			RandomTestUtil.randomString());
 	}
 
 	private void _setQueueAPIJSONObject(JSONObject... queueItemJSONObjects)
