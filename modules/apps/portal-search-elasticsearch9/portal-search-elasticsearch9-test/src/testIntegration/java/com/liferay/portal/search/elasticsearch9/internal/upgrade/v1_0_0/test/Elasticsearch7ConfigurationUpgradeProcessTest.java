@@ -148,8 +148,8 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 
 			Assert.assertTrue(
 				logEntryMessage.contains(
-					"Elasticsearch 7 configuration detected. Attempting to " +
-						"migrate properties to Elasticsearch 9."));
+					"Elasticsearch 7 configuration was detected. Attempting " +
+						"to migrate properties to Elasticsearch 9."));
 		}
 
 		Configuration configuration = _getConfiguration(

@@ -107,10 +107,11 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION);
 		_updateConnectionConfiguration(
 			_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION,
-			"http://localhost:9202");
+			RandomTestUtil.randomString());
 
 		_upgrade(
-			_CLASS_NAME_ELASTICSEARCH7_UPGRADE_PROCESS,
+			"com.liferay.portal.search.elasticsearch9.internal.upgrade." +
+				"v1_0_0.Elasticsearch7ConfigurationUpgradeProcess",
 			_CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS);
 
 		_assertConfigurations();
@@ -184,7 +185,7 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 	}
 
 	private void _upgrade(String... classNames) throws Exception {
-		List<UpgradeStep> upgradeProcesses = new ArrayList<>();
+		List<UpgradeStep> filteredUpgradeSteps = new ArrayList<>();
 
 		_upgradeStepRegistrator.register(
 			(fromSchemaVersionString, toSchemaVersionString, upgradeSteps) -> {
@@ -195,15 +196,15 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 						continue;
 					}
 
-					upgradeProcesses.add(upgradeStep);
+					filteredUpgradeSteps.add(upgradeStep);
 				}
 			});
 
 		Assert.assertEquals(
-			upgradeProcesses.toString(), classNames.length,
-			upgradeProcesses.size());
+			filteredUpgradeSteps.toString(), classNames.length,
+			filteredUpgradeSteps.size());
 
-		for (UpgradeStep upgradeStep : upgradeProcesses) {
+		for (UpgradeStep upgradeStep : filteredUpgradeSteps) {
 			upgradeStep.upgrade();
 		}
 	}
@@ -216,10 +217,6 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 		_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION =
 			"com.liferay.portal.search.elasticsearch7.configuration." +
 				"ElasticsearchConnectionConfiguration";
-
-	private static final String _CLASS_NAME_ELASTICSEARCH7_UPGRADE_PROCESS =
-		"com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_0_0." +
-			"Elasticsearch7ConfigurationUpgradeProcess";
 
 	private static final String _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION =
 		"com.liferay.portal.search.elasticsearch8.configuration." +
