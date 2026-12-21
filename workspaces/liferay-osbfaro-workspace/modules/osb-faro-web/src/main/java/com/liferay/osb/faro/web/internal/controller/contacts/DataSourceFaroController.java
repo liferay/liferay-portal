@@ -230,13 +230,13 @@ public class DataSourceFaroController extends BaseFaroController {
 			throw new FaroException("Provider type cannot be blank");
 		}
 
+		ConnectorProvider connectorProvider = new ConnectorProvider(
+			providerType);
+
 		ChannelsConfiguration channelsConfiguration =
 			new ChannelsConfiguration();
 
 		channelsConfiguration.setEnableAllChannels(true);
-
-		ConnectorProvider connectorProvider = new ConnectorProvider(
-			providerType);
 
 		connectorProvider.setChannelsConfiguration(channelsConfiguration);
 
