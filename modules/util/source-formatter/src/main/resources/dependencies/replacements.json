@@ -6045,6 +6045,14 @@
 	},
 	{
 		"classNames": [
+			"CPDefinitionVirtualSetting"
+		],
+		"from": "getFileEntryId()",
+		"hasMessage": true,
+		"issueKey": "LPD-99265"
+	},
+	{
+		"classNames": [
 			"AccountEntryLocalService",
 			"AccountEntryLocalServiceUtil"
 		],
