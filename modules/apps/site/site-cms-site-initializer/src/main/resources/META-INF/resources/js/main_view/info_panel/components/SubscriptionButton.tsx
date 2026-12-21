@@ -4,6 +4,7 @@
  */
 
 import {ClayButtonWithIcon} from '@clayui/button';
+import ClayPopover from '@clayui/popover';
 import {sub} from 'frontend-js-web';
 import React, {useContext, useState} from 'react';
 
@@ -33,6 +34,53 @@ const BUTTON_PROPS = {
 		),
 		symbol: 'bell-off',
 	},
+};
+
+const InheritedSubscriptionPopover = ({
+	subscribedAncestorFolder,
+}: {
+	subscribedAncestorFolder: {id: number; title: string};
+}) => {
+	const {baseFolderViewURL} = useContext(AssetTypeInfoPanelContext);
+
+	const [show, setShow] = useState(false);
+
+	const helpLabel = Liferay.Language.get('help');
+
+	return (
+		<ClayPopover
+			alignPosition="bottom-right"
+			closeOnClickOutside
+			header={Liferay.Language.get('subscribed-to-a-parent-folder')}
+			onShowChange={setShow}
+			show={show}
+			trigger={
+				<ClayButtonWithIcon
+					aria-expanded={show}
+					aria-label={helpLabel}
+					borderless
+					className="lfr-portal-tooltip"
+					displayType="secondary"
+					monospaced
+					size="sm"
+					symbol="question-circle"
+					title={helpLabel}
+				/>
+			}
+		>
+			{sub(
+				Liferay.Language.get(
+					'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
+				),
+				<a
+					href={`${baseFolderViewURL}${subscribedAncestorFolder.id}`}
+					key="link"
+				>
+					{subscribedAncestorFolder.title}
+				</a>
+			)}
+		</ClayPopover>
+	);
 };
 
 const SubscriptionButton = ({title}: {title: string}) => {
@@ -75,60 +123,68 @@ const SubscriptionButton = ({title}: {title: string}) => {
 	const {label, successMessage, symbol} = BUTTON_PROPS[actionId];
 
 	return (
-		<ClayButtonWithIcon
-			aria-label={label}
-			borderless
-			className="lfr-portal-tooltip"
-			disabled={loading || !action}
-			displayType="secondary"
-			monospaced
-			onClick={() => {
-				setLoading(true);
+		<>
+			<ClayButtonWithIcon
+				aria-label={label}
+				borderless
+				className="lfr-portal-tooltip"
+				disabled={loading || !action}
+				displayType="secondary"
+				monospaced
+				onClick={() => {
+					setLoading(true);
 
-				executeAsyncItemAction({
-					method: 'POST',
-					refreshData: async () => {
-						try {
-							const {data} =
-								await ObjectEntryService.getObjectEntry(
-									actions.get.href,
-									''
-								);
+					executeAsyncItemAction({
+						method: 'POST',
+						refreshData: async () => {
+							try {
+								const {data} =
+									await ObjectEntryService.getObjectEntry(
+										actions.get.href,
+										''
+									);
 
-							if (data?.actions) {
-								setReloadedActions(
-									(currentReloadedActions) => ({
-										...currentReloadedActions,
-										[assetActions.get.href]: {
-											actions: data.actions,
-											assetActions,
-										},
-									})
-								);
+								if (data?.actions) {
+									setReloadedActions(
+										(currentReloadedActions) => ({
+											...currentReloadedActions,
+											[assetActions.get.href]: {
+												actions: data.actions,
+												assetActions,
+											},
+										})
+									);
+								}
+
+								if (dataSetId) {
+									Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
+										id: dataSetId,
+									});
+								}
 							}
-
-							if (dataSetId) {
-								Liferay.fire(FDS_EVENT_UPDATE_DISPLAY, {
-									id: dataSetId,
-								});
+							finally {
+								setLoading(false);
 							}
-						}
-						finally {
-							setLoading(false);
-						}
-					},
-					setActionItemLoading: setLoading,
-					successMessage: sub(
-						successMessage,
-						getFormattedLabel(title)
-					),
-					url: action.href,
-				});
-			}}
-			size="sm"
-			symbol={symbol}
-			title={label}
-		/>
+						},
+						setActionItemLoading: setLoading,
+						successMessage: sub(
+							successMessage,
+							getFormattedLabel(title)
+						),
+						url: action.href,
+					});
+				}}
+				size="sm"
+				symbol={symbol}
+				title={label}
+			/>
+
+			{subscribedAncestorFolder ? (
+				<InheritedSubscriptionPopover
+					subscribedAncestorFolder={subscribedAncestorFolder}
+				/>
+			) : null}
+		</>
 	);
 };
 

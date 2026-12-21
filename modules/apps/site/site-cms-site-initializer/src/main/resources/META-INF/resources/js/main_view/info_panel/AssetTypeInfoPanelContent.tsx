@@ -97,6 +97,7 @@ const AssetTypeInfoPanelContent = ({
 						({groupId}: {groupId: number}) =>
 							Number(groupId) === Number(asset.scopeId)
 					),
+					baseFolderViewURL: otherProps.baseFolderViewURL,
 					breadcrumbProps,
 					cmpEnabled: otherProps.cmpEnabled,
 					cmpProjectLinkObjectDefinitionId:

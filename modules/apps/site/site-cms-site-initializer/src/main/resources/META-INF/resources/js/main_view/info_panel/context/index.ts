@@ -19,6 +19,7 @@ export interface IAssetTypeInfoPanelContext {
 		groupId: number;
 		name: string;
 	};
+	baseFolderViewURL: string;
 	breadcrumbProps: IBreadcrumbProps;
 	cmpEnabled?: boolean;
 	cmpProjectLinkObjectDefinitionId?: number | null;
