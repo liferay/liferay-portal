@@ -79,6 +79,7 @@ import java.sql.ResultSet;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -807,23 +808,39 @@ public class SegmentsExperienceUpgradeProcessTest {
 				segmentsExperienceId);
 	}
 
-	private ModelListener<CTEntry> _getModelListener(int changeType) {
+	private ModelListener<CTEntry> _getModelListener(
+		int changeType, String segmentsExperienceKey) {
+
 		return new BaseModelListener<CTEntry>() {
 
 			@Override
 			public void onBeforeCreate(CTEntry ctEntry)
 				throws ModelListenerException {
 
-				if ((ctEntry.getModelClassNameId() == PortalUtil.getClassNameId(
-						SegmentsExperience.class)) &&
-					(ctEntry.getChangeType() == changeType) &&
-					(++_count == 2)) {
+				if ((ctEntry.getChangeType() != changeType) ||
+					(ctEntry.getModelClassNameId() != PortalUtil.getClassNameId(
+						SegmentsExperience.class))) {
 
-					throw new ModelListenerException();
+					return;
+				}
+
+				try (SafeCloseable safeCloseable =
+						CTCollectionThreadLocal.
+							setCTCollectionIdWithSafeCloseable(
+								ctEntry.getCtCollectionId())) {
+
+					SegmentsExperience segmentsExperience =
+						_segmentsExperienceLocalService.fetchSegmentsExperience(
+							ctEntry.getModelClassPK());
+
+					if (Objects.equals(
+							segmentsExperience.getSegmentsExperienceKey(),
+							segmentsExperienceKey)) {
+
+						throw new ModelListenerException();
+					}
 				}
 			}
-
-			private int _count;
 
 		};
 	}
@@ -1521,13 +1538,12 @@ public class SegmentsExperienceUpgradeProcessTest {
 
 					if ((ctEntry.getChangeType() ==
 							CTConstants.CT_CHANGE_TYPE_DELETION) &&
-						(++_count == 2)) {
+						(ctEntry.getModelClassPK() ==
+							_fragmentEntryLink2.getFragmentEntryLinkId())) {
 
 						throw new ModelListenerException();
 					}
 				}
-
-				private int _count;
 
 			});
 
@@ -1871,8 +1887,14 @@ public class SegmentsExperienceUpgradeProcessTest {
 			_updateSegmentsExperience(name, _publishedSegmentsExperienceId2);
 		}
 
+		SegmentsExperience segmentsExperience =
+			_segmentsExperienceLocalService.getSegmentsExperience(
+				_publishedSegmentsExperienceId2);
+
 		_assertUpgradeException(
-			_getModelListener(CTConstants.CT_CHANGE_TYPE_MODIFICATION));
+			_getModelListener(
+				CTConstants.CT_CHANGE_TYPE_MODIFICATION,
+				segmentsExperience.getSegmentsExperienceKey()));
 
 		_assertSegmentsExperienceCTEntries(ctCollection);
 
@@ -2547,7 +2569,9 @@ public class SegmentsExperienceUpgradeProcessTest {
 		_publishCTCollection(ctCollection2);
 
 		_assertUpgradeException(
-			_getModelListener(CTConstants.CT_CHANGE_TYPE_DELETION));
+			_getModelListener(
+				CTConstants.CT_CHANGE_TYPE_DELETION,
+				segmentsExperience2.getSegmentsExperienceKey()));
 
 		_runUpgrade();
 
