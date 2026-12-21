@@ -81,6 +81,7 @@ public class GlobalPrivacyControlBottomJSDynamicIncludeTest {
 				false, _createMockHttpServletRequest(false, null));
 			_assertSignalActive(
 				true, _createMockHttpServletRequest(false, " 1 "));
+			_assertSignalActive(true, _createMockHttpServletRequest(true, "1"));
 
 			MockHttpServletRequest mockHttpServletRequest =
 				_createMockHttpServletRequest(false, "0");
@@ -88,8 +89,6 @@ public class GlobalPrivacyControlBottomJSDynamicIncludeTest {
 			mockHttpServletRequest.addHeader("Sec-GPC", "1");
 
 			_assertSignalActive(true, mockHttpServletRequest);
-
-			_assertSignalActive(true, _createMockHttpServletRequest(true, "1"));
 		}
 
 		try (CompanyConfigurationTemporarySwapper
