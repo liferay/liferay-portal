@@ -477,6 +477,7 @@ export default function AssetsFDSPropsTransformer({
 				return {
 					...action,
 					data: {...action.data, permissionKey: undefined},
+					href: undefined,
 					isDisabled: (item: any) => !item?.actions?.unsubscribe,
 					isVisible: (item: any) =>
 						Boolean(
