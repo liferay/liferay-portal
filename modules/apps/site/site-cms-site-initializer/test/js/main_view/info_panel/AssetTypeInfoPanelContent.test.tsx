@@ -521,37 +521,64 @@ describe('CMS Asset Type Info Panel', () => {
 			).not.toBeInTheDocument();
 		});
 
-		it('disables the unsubscribe button for a folder with an inherited subscription', () => {
-			render(
-				<SidePanel containerRef={{current: null}}>
-					<AssetTypeInfoPanelContent
-						additionalProps={testAdditionalProps}
-						dataSetId="testDataSetId"
-						items={
-							[
-								{
-									...FOLDER_OBJECT_ENTRY,
-									embedded: {
-										...FOLDER_OBJECT_ENTRY.embedded,
-										subscribedObjectEntryFolderBrief: {
-											id: 1234,
-											title: 'Parent Folder',
-										},
-									},
-								},
-							] as any
-						}
-					/>
-				</SidePanel>
+		it('disables the unsubscribe button and explains the inherited subscription of a folder', async () => {
+			const originalGet = global.Liferay.Language.get;
+
+			global.Liferay.Language.get = jest.fn((key: string) =>
+				key ===
+				'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
+					? 'This folder is subscribed through {0} folder. Manage subscription from there.'
+					: key
 			);
 
-			expect(
-				screen.getByRole('button', {name: 'unsubscribe'})
-			).toBeDisabled();
+			try {
+				render(
+					<SidePanel containerRef={{current: null}}>
+						<AssetTypeInfoPanelContent
+							additionalProps={{
+								...testAdditionalProps,
+								baseFolderViewURL: '/view-folder/',
+							}}
+							dataSetId="testDataSetId"
+							items={
+								[
+									{
+										...FOLDER_OBJECT_ENTRY,
+										embedded: {
+											...FOLDER_OBJECT_ENTRY.embedded,
+											subscribedObjectEntryFolderBrief: {
+												id: 1234,
+												title: 'Parent Folder',
+											},
+										},
+									},
+								] as any
+							}
+						/>
+					</SidePanel>
+				);
 
-			expect(
-				screen.queryByRole('button', {name: 'subscribe'})
-			).not.toBeInTheDocument();
+				expect(
+					screen.getByRole('button', {name: 'unsubscribe'})
+				).toBeDisabled();
+
+				expect(
+					screen.queryByRole('button', {name: 'subscribe'})
+				).not.toBeInTheDocument();
+
+				await userEvent.click(
+					screen.getByRole('button', {name: 'help'})
+				);
+
+				expect(
+					await screen.findByText(
+						'This folder is subscribed through {0} folder. Manage subscription from there.'
+					)
+				).toBeInTheDocument();
+			}
+			finally {
+				global.Liferay.Language.get = originalGet;
+			}
 		});
 
 		it('keeps the new subscription state of each asset in the view modal', async () => {
