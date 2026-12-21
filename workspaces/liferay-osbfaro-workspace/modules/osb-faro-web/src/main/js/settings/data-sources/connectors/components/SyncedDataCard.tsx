@@ -7,19 +7,24 @@ import React from 'react';
 import {Card} from 'shared/components/revamping/Card';
 import {countSelectedItems} from '../utils/syncedDataSelection';
 import {getPluralMessage} from 'shared/util/lang';
-import {SyncedDataSelection} from '../utils/types';
+import {SyncedDataFilterValues, SyncedDataSelection} from '../utils/types';
 import {useModal} from '@clayui/modal';
 import {useSyncedData} from '../hooks/useSyncedData';
 
 interface ISyncedDataCardProps {
 	dataSourceId: string;
+	filterValues: SyncedDataFilterValues;
 	groupId: string;
-	onSelectionChange: (selection: SyncedDataSelection) => void;
+	onSelectionChange: (
+		selection: SyncedDataSelection,
+		filterValues: SyncedDataFilterValues
+	) => void;
 	selection: SyncedDataSelection;
 }
 
 export const SyncedDataCard: React.FC<ISyncedDataCardProps> = ({
 	dataSourceId,
+	filterValues,
 	groupId,
 	onSelectionChange,
 	selection,
@@ -28,8 +33,11 @@ export const SyncedDataCard: React.FC<ISyncedDataCardProps> = ({
 		useSyncedData({groupId, id: dataSourceId});
 	const {observer, onOpenChange, open} = useModal();
 
-	const handleSelect = (newSelection: SyncedDataSelection) => {
-		onSelectionChange(newSelection);
+	const handleSelect = (
+		newSelection: SyncedDataSelection,
+		newFilterValues: SyncedDataFilterValues
+	) => {
+		onSelectionChange(newSelection, newFilterValues);
 
 		onOpenChange(false);
 	};
@@ -82,7 +90,10 @@ export const SyncedDataCard: React.FC<ISyncedDataCardProps> = ({
 
 			{open && (
 				<EditSyncedDataModal
+					dataSourceId={dataSourceId}
 					entities={syncedDataEntities}
+					groupId={groupId}
+					initialFilterValues={filterValues}
 					initialSelection={selection}
 					observer={observer}
 					onCancel={() => onOpenChange(false)}

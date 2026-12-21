@@ -22,7 +22,7 @@ export interface DataSourceDescriptor {
 	label: string;
 	menuLabel?: string;
 	OnboardingPage?: DataSourcePage;
-	OverviewPage: DataSourcePage;
+	OverviewPage?: DataSourcePage;
 	requiresLDP?: boolean;
 	type: DataSourceTypes;
 }

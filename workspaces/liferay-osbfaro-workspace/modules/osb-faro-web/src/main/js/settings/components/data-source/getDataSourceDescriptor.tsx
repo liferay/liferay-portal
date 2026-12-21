@@ -4,7 +4,6 @@ import {DataSourceDescriptor, IntegrationType} from './types';
 import {DataSourceTypes} from 'shared/util/constants';
 import {
 	getLiferayConfiguredEntities,
-	getMarketoCampaignConfiguredEntities,
 	getSalesforceConfiguredEntities,
 } from './configuredEntities';
 import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
@@ -18,9 +17,6 @@ const ConnectConnector = lazy(
 const ConnectLiferayDXP = lazy(
 	() => import('settings/pages/data-source/ConnectLiferayDXP')
 );
-const ConnectMarketoCampaign = lazy(
-	() => import('settings/pages/data-source/ConnectMarketoCampaign')
-);
 const ConnectorOverview = lazy(
 	() => import('settings/components/3rd-party-connector/ConnectorOverview')
 );
@@ -30,9 +26,6 @@ const ConnectSalesforce = lazy(
 const CSV = lazy(() => import('settings/pages/data-source/CSV'));
 const LiferayOverview = lazy(
 	() => import('settings/components/liferay/LiferayOverview')
-);
-const MarketoCampaignOverview = lazy(
-	() => import('settings/components/marketo/MarketoCampaignOverview')
 );
 const SalesforceOverview = lazy(
 	() => import('settings/components/salesforce/SalesforceOverview')
@@ -49,11 +42,8 @@ const STANDALONE_DESCRIPTORS: DataSourceDescriptor[] = [
 		type: DataSourceTypes.Liferay,
 	},
 	{
-		getConfiguredEntities: getMarketoCampaignConfiguredEntities,
 		integrationType: IntegrationType.AppConnector,
 		label: Liferay.Language.get('marketo-campaign'),
-		OnboardingPage: ConnectMarketoCampaign,
-		OverviewPage: MarketoCampaignOverview,
 		requiresLDP: true,
 		type: DataSourceTypes.MarketoCampaign,
 	},

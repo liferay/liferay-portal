@@ -3,29 +3,48 @@ import ClayIcon from 'shared/components/Icon';
 import ClayModal from '@clayui/modal';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React, {useState} from 'react';
+import SyncedDataFilterValues from './SyncedDataFilterValues';
 import SyncedDataTree from './SyncedDataTree';
 import {ClayInput} from '@clayui/form';
 import {countSelectedItems, filterEntities} from '../utils/syncedDataSelection';
 import {getPluralMessage} from 'shared/util/lang';
-import {SyncedDataEntity, SyncedDataSelection} from '../utils/types';
+import {
+	SyncedDataEntity,
+	SyncedDataFilterValues as SyncedDataFilterValuesType,
+	SyncedDataSelection,
+} from '../utils/types';
 
 interface IEditSyncedDataModalProps {
+	dataSourceId: string;
 	entities: SyncedDataEntity[];
+	groupId: string;
+	initialFilterValues: SyncedDataFilterValuesType;
 	initialSelection: SyncedDataSelection;
 	observer: React.ComponentProps<typeof ClayModal>['observer'];
 	onCancel: () => void;
-	onSelect: (selection: SyncedDataSelection) => void;
+	onSelect: (
+		selection: SyncedDataSelection,
+		filterValues: SyncedDataFilterValuesType
+	) => void;
 }
 
 export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
+	dataSourceId,
 	entities,
+	groupId,
+	initialFilterValues,
 	initialSelection,
 	observer,
 	onCancel,
 	onSelect,
 }) => {
+	const [filterValues, setFilterValues] = useState(initialFilterValues);
 	const [searchTerm, setSearchTerm] = useState('');
 	const [selection, setSelection] = useState(initialSelection);
+
+	const filterableEntities = entities.filter(
+		({entityType, filterable}) => filterable && selection[entityType]
+	);
 
 	const visibleEntities = filterEntities({entities, searchTerm});
 
@@ -70,7 +89,10 @@ export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 
 					<ClayButton
 						displayType="link"
-						onClick={() => setSelection({})}
+						onClick={() => {
+							setFilterValues({});
+							setSelection({});
+						}}
 						size="sm"
 					>
 						{Liferay.Language.get('clear-all')}
@@ -90,6 +112,22 @@ export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 						title={Liferay.Language.get('no-results-were-found')}
 					/>
 				)}
+
+				{filterableEntities.map((entity) => (
+					<SyncedDataFilterValues
+						dataSourceId={dataSourceId}
+						entity={entity}
+						groupId={groupId}
+						key={entity.entityType}
+						onChange={(values) =>
+							setFilterValues({
+								...filterValues,
+								[entity.entityType]: values,
+							})
+						}
+						values={filterValues[entity.entityType] ?? []}
+					/>
+				))}
 			</ClayModal.Body>
 
 			<ClayModal.Footer
@@ -99,7 +137,9 @@ export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 							{Liferay.Language.get('cancel')}
 						</ClayButton>
 
-						<ClayButton onClick={() => onSelect(selection)}>
+						<ClayButton
+							onClick={() => onSelect(selection, filterValues)}
+						>
 							{Liferay.Language.get('select')}
 						</ClayButton>
 					</ClayButton.Group>

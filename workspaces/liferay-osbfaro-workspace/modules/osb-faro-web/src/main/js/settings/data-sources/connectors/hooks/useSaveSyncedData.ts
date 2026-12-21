@@ -1,4 +1,4 @@
-import {SyncedDataSelection} from '../utils/types';
+import {SyncedDataFilterValues, SyncedDataSelection} from '../utils/types';
 import {updateDataSourceEntities} from '../mutations/updateDataSourceEntities';
 import {updateDataSourceFieldSelection} from '../mutations/updateDataSourceFieldSelection';
 import {useState} from 'react';
@@ -8,9 +8,11 @@ export const useSaveSyncedData = ({groupId}: {groupId: string}) => {
 	const [isSavingSyncedData, setIsSavingSyncedData] = useState(false);
 
 	const saveSyncedData = async ({
+		filterValues,
 		id,
 		selection,
 	}: {
+		filterValues: SyncedDataFilterValues;
 		id: string;
 		selection: SyncedDataSelection;
 	}) => {
@@ -21,6 +23,7 @@ export const useSaveSyncedData = ({groupId}: {groupId: string}) => {
 				entities: Object.keys(selection).map((entityType) => ({
 					enabled: true,
 					entityType,
+					filterValues: filterValues[entityType],
 				})),
 				groupId,
 				id,

@@ -18,7 +18,7 @@ import {
 	IConnectorFormValues,
 } from './utils/connectorForm';
 import {sub} from 'shared/util/lang';
-import {SyncedDataSelection} from './utils/types';
+import {SyncedDataFilterValues, SyncedDataSelection} from './utils/types';
 import {useConnector} from './hooks/useConnector';
 import {useDataSource} from './hooks/useDataSource';
 import {useDisconnectDataSource} from 'settings/components/data-source/utils';
@@ -37,6 +37,9 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 	const {dataSourcesURL} = usePageConfig();
 	const [createdDataSourceId, setCreatedDataSourceId] = useState<string>();
 	const [errorMessage, setErrorMessage] = useState<string>();
+	const [filterValues, setFilterValues] = useState<SyncedDataFilterValues>(
+		{}
+	);
 	const {connector, isLoadingConnector} = useConnector({
 		groupId,
 		providerType,
@@ -75,7 +78,11 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 	const handleSave = async () => {
 		if (
 			createdDataSourceId &&
-			(await saveSyncedData({id: createdDataSourceId, selection}))
+			(await saveSyncedData({
+				filterValues,
+				id: createdDataSourceId,
+				selection,
+			}))
 		) {
 			goToList();
 		}
@@ -169,8 +176,15 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				{createdDataSourceId && (
 					<SyncedDataCard
 						dataSourceId={createdDataSourceId}
+						filterValues={filterValues}
 						groupId={groupId}
-						onSelectionChange={setSelection}
+						onSelectionChange={(
+							newSelection: SyncedDataSelection,
+							newFilterValues: SyncedDataFilterValues
+						) => {
+							setFilterValues(newFilterValues);
+							setSelection(newSelection);
+						}}
 						selection={selection}
 					/>
 				)}

@@ -9,9 +9,10 @@ export const toSyncedDataEntities = ({
 }): SyncedDataEntity[] =>
 	dataSourceEntities
 		.filter(({parentEntityType}) => !parentEntityType)
-		.map(({entityType, label, requiredEntityTypes}) => ({
+		.map(({entityType, filterValues, label, requiredEntityTypes}) => ({
 			entityType,
 			fields: fieldCatalog[entityType] ?? [],
+			filterable: Array.isArray(filterValues),
 			label,
 			requiredEntityTypes,
 		}));

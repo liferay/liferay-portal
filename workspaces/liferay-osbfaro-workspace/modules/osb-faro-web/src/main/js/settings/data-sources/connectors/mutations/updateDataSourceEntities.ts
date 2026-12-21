@@ -5,7 +5,11 @@ export const updateDataSourceEntities = ({
 	groupId,
 	id,
 }: {
-	entities: {enabled: boolean; entityType: string}[];
+	entities: {
+		enabled: boolean;
+		entityType: string;
+		filterValues?: string[];
+	}[];
 	groupId: string;
 	id: string;
 }): Promise<void> =>

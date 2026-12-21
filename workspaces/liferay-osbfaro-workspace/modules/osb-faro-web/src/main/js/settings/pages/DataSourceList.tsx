@@ -290,7 +290,15 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 		}));
 
 	const apiConnectorItems = (connectors ?? [])
-		.filter(({providerType}) => !getDataSourceDescriptor(providerType))
+		.filter(({providerType}) => {
+			const descriptor = getDataSourceDescriptor(providerType);
+
+			return (
+				!descriptor ||
+				(!descriptor.OnboardingPage &&
+					(!descriptor.requiresLDP || ldpEnabled))
+			);
+		})
 		.map(({name, providerType}) => ({
 			label: name,
 			onClick: () => {
