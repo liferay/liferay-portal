@@ -384,8 +384,7 @@ public class AIHubClientImplTest {
 			aiHubCellUserTokenWebCacheItemMockedStatic.when(
 				() -> AIHubCellUserTokenWebCacheItem.get(
 					Collections.singletonList(homePageURL), _localOAuthClient,
-					oAuth2Application, _oAuth2AuthorizationLocalService,
-					userId)
+					oAuth2Application, _oAuth2AuthorizationLocalService, userId)
 			).thenReturn(
 				userToken
 			);
