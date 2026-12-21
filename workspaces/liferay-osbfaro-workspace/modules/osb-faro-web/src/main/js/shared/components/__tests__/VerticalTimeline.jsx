@@ -509,6 +509,24 @@ describe('VerticalTimeline', () => {
 			);
 		});
 
+		it('shows the data source label of an event with a source', () => {
+			const {container} = renderTimeline({
+				items: [{...EVENT_ITEM, source: 'Marketo'}]
+			});
+
+			expect(
+				container.querySelector('.event-row .data-source-label')
+			).toHaveTextContent(/^marketo$/i);
+		});
+
+		it('shows no data source label for an event without a source', () => {
+			const {container} = renderTimeline({items: [EVENT_ITEM]});
+
+			expect(
+				container.querySelector('.event-row .data-source-label')
+			).not.toBeInTheDocument();
+		});
+
 		it('shows its icon on a sticker', () => {
 			const {container} = renderTimeline({items: [EVENT_ITEM]});
 

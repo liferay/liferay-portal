@@ -611,6 +611,7 @@ const EventRow: FC<IRowProps<SessionEvent>> = ({
 		campaign,
 		description,
 		descriptionUrl,
+		source,
 		subtitle,
 		time,
 		title,
@@ -683,6 +684,12 @@ const EventRow: FC<IRowProps<SessionEvent>> = ({
 						)}
 					</div>
 				</div>
+
+				{source && (
+					<div className="row-details ml-auto pl-3 d-flex align-items-center">
+						<DataSourceLabel applicationId={source} isWebhook />
+					</div>
+				)}
 			</RowMain>
 
 			{expanded && (
