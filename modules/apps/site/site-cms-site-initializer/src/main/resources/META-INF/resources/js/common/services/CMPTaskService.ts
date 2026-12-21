@@ -18,15 +18,15 @@ export type CMPTask = {
 };
 
 export async function getPendingCMPTasks({
-	assignTo,
+	cmpAssignTo,
 	pageSize,
 }: {
-	assignTo: string;
+	cmpAssignTo: string;
 	pageSize: number;
 }): Promise<CMPTask[]> {
 	const searchParams = new URLSearchParams({
 		emptySearch: 'true',
-		filter: `objectDefinitionExternalReferenceCode eq 'l_cmp_task' and cmpAssignTo eq '${assignTo}' and cmpState ne 'done'`,
+		filter: `objectDefinitionExternalReferenceCode eq 'l_cmp_task' and cmpAssignTo eq '${cmpAssignTo}' and cmpState ne 'done'`,
 		nestedFields: 'embedded,embedded.cmpProjectToCMPTasks',
 		nestedFieldsDepth: '2',
 		page: '1',

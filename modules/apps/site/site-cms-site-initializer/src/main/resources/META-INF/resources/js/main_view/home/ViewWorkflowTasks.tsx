@@ -73,7 +73,7 @@ async function getCMPTaskItems(
 	}
 
 	const cmpTasks = await getPendingCMPTasks({
-		assignTo: cmpAssignTo,
+		cmpAssignTo,
 		pageSize: MAX_TASKS,
 	});
 
