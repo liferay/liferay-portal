@@ -101,7 +101,7 @@ public class BuilderChainingCheck extends BaseCheck {
 			DetailAST variableCallerDetailAST =
 				statementVariableCallerDetailASTs.get(0);
 
-			if (_isMethodCallStatement(
+			if (_isChainableMethodCall(
 					chainableMethodNames, statementDetailAST,
 					variableCallerDetailAST)) {
 
@@ -378,15 +378,15 @@ public class BuilderChainingCheck extends BaseCheck {
 		return typeName.matches("(\\w+\\.)*Builder(<.*>)?");
 	}
 
-	private boolean _isMethodCallStatement(
-		Set<String> chainableMethodNames, DetailAST statementDetailAST,
+	private boolean _isChainableMethodCall(
+		Set<String> chainableMethodNames, DetailAST detailAST,
 		DetailAST variableCallerDetailAST) {
 
-		if (statementDetailAST.getType() != TokenTypes.EXPR) {
+		if (detailAST.getType() != TokenTypes.EXPR) {
 			return false;
 		}
 
-		DetailAST firstChildDetailAST = statementDetailAST.getFirstChild();
+		DetailAST firstChildDetailAST = detailAST.getFirstChild();
 
 		while (firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) {
 			if (!chainableMethodNames.contains(
