@@ -164,7 +164,7 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo("LPD-105550")
+	@TestInfo({"LPD-105550", "LPD-117944"})
 	public void testGetSearchPage() throws Exception {
 		String scope = String.valueOf(testGroup.getGroupId());
 
@@ -212,6 +212,7 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 			LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 			WorkflowConstants.STATUS_APPROVED);
 
+		_testGetSearchPageDueDate();
 		_testGetSearchPageSLABreached();
 		_testGetSearchPageType();
 		_testGetSearchPageTypeFilter();
@@ -781,6 +782,83 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 				"scope", String.valueOf(testGroup.getGroupId())
 			).build(),
 			searchRequestBody);
+	}
+
+	private void _testGetSearchPageDueDate() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(SearchResultResourceTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		JournalArticle journalArticle1 = JournalTestUtil.addArticle(
+			testGroup.getGroupId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+		JournalArticle journalArticle2 = JournalTestUtil.addArticle(
+			testGroup.getGroupId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+		JournalArticle journalArticle3 = JournalTestUtil.addArticle(
+			testGroup.getGroupId(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+
+		long time = System.currentTimeMillis();
+
+		Map<Long, Date> dueDates = HashMapBuilder.<Long, Date>put(
+			journalArticle1.getResourcePrimKey(), new Date(time - Time.DAY)
+		).put(
+			journalArticle2.getResourcePrimKey(), new Date(time - Time.WEEK)
+		).put(
+			journalArticle3.getResourcePrimKey(), new Date(time - Time.HOUR)
+		).build();
+
+		ServiceRegistration<ModelDocumentContributor<?>> serviceRegistration =
+			bundleContext.registerService(
+				(Class<ModelDocumentContributor<?>>)
+					(Class<?>)ModelDocumentContributor.class,
+				(ModelDocumentContributor<JournalArticle>)
+					(document, journalArticle) -> document.addDateSortable(
+						"dueDate",
+						dueDates.get(journalArticle.getResourcePrimKey())),
+				new HashMapDictionary<>(
+					Collections.singletonMap(
+						"indexer.class.name", JournalArticle.class.getName())));
+
+		try {
+			Indexer<JournalArticle> indexer =
+				IndexerRegistryUtil.nullSafeGetIndexer(JournalArticle.class);
+
+			indexer.reindex(journalArticle1);
+			indexer.reindex(journalArticle2);
+			indexer.reindex(journalArticle3);
+
+			Date date = new Date(time);
+
+			Page<com.liferay.portal.search.rest.client.dto.v1_0.SearchResult>
+				page = searchResultResource.getSearchPage(
+					null, true, JournalArticle.class.getName(),
+					String.valueOf(testGroup.getGroupId()), null,
+					"dueDate le " + date.toInstant(), null, "dueDate:asc");
+
+			Assert.assertEquals(
+				Arrays.asList(
+					journalArticle2.getTitle(), journalArticle1.getTitle(),
+					journalArticle3.getTitle()),
+				TransformUtil.transform(
+					page.getItems(), searchResult -> searchResult.getTitle()));
+
+			page = searchResultResource.getSearchPage(
+				null, true, JournalArticle.class.getName(),
+				String.valueOf(testGroup.getGroupId()), null,
+				"dueDate le " + date.toInstant(), null, "dueDate:desc");
+
+			Assert.assertEquals(
+				Arrays.asList(
+					journalArticle3.getTitle(), journalArticle1.getTitle(),
+					journalArticle2.getTitle()),
+				TransformUtil.transform(
+					page.getItems(), searchResult -> searchResult.getTitle()));
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
 	}
 
 	private void _testGetSearchPageSLABreached() throws Exception {
