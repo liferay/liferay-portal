@@ -103,6 +103,9 @@ public class FindLayoutsStrutsActionTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				user)) {
 
+			MockHttpServletRequest mockHttpServletRequest =
+				new MockHttpServletRequest();
+
 			ThemeDisplay themeDisplay = new ThemeDisplay();
 
 			themeDisplay.setLanguageId(
@@ -113,11 +116,9 @@ public class FindLayoutsStrutsActionTest {
 			themeDisplay.setSiteGroupId(group.getGroupId());
 			themeDisplay.setUser(user);
 
-			MockHttpServletRequest mockHttpServletRequest =
-				new MockHttpServletRequest();
-
 			mockHttpServletRequest.setAttribute(
 				WebKeys.THEME_DISPLAY, themeDisplay);
+
 			mockHttpServletRequest.setParameter(
 				"groupId", String.valueOf(group.getGroupId()));
 			mockHttpServletRequest.setParameter("includeDraftLayouts", "true");
