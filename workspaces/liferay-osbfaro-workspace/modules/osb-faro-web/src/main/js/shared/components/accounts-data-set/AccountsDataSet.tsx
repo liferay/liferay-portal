@@ -160,33 +160,14 @@ const AccountsDataSet: React.FC<IAccountsDataSetProps> = ({
 						itemData,
 						value,
 					}: {
-						itemData: {id: string | number; starred?: boolean};
+						itemData: {id: string | number};
 						value: string;
-					}) => (
-						<span className="align-items-center d-inline-flex">
-							{columns.nameAndLinkRenderer({
-								itemData,
-								url: accountURL,
-								value,
-							})}
-
-							{itemData.starred && (
-								<span
-									aria-label={Liferay.Language.get(
-										'starred-account'
-									)}
-									className="ml-2 text-secondary"
-									data-tooltip-align="top"
-									role="img"
-									title={Liferay.Language.get(
-										'starred-account'
-									)}
-								>
-									<ClayIcon symbol="star" />
-								</span>
-							)}
-						</span>
-					),
+					}) =>
+						columns.nameAndLinkRenderer({
+							itemData,
+							url: accountURL,
+							value,
+						}),
 					activitiesCountRenderer: columns.countRenderer,
 					annualRevenueRenderer: ({value}: {value?: number}) => (
 						<div>
@@ -200,6 +181,25 @@ const AccountsDataSet: React.FC<IAccountsDataSetProps> = ({
 							<DataValue type="number" value={value} />
 						</div>
 					),
+					starredRenderer: ({value}: {value?: boolean}) =>
+						value ? (
+							<span
+								aria-label={Liferay.Language.get(
+									'starred-account'
+								)}
+								className="text-secondary"
+								data-tooltip-align="top"
+								role="img"
+								title={Liferay.Language.get('starred-account')}
+							>
+								<ClayIcon symbol="star" />
+							</span>
+						) : (
+							<ClayIcon
+								className="text-secondary"
+								symbol="star-o"
+							/>
+						),
 					textRenderer: columns.textRenderer,
 				}}
 				defaultSort={{key: 'lastActive'}}

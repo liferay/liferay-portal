@@ -10,6 +10,12 @@ export interface IViewField {
 
 const DEFAULT_VIEW_FIELDS: IViewField[] = [
 	{
+		contentRenderer: 'starredRenderer',
+		fieldName: 'starred',
+		label: '',
+		sortable: false,
+	},
+	{
 		contentRenderer: 'accountNameRenderer',
 		fieldName: 'accountName',
 		label: Liferay.Language.get('account'),
@@ -82,6 +88,7 @@ const DATA_CATEGORY_RENDERERS: {[dataCategory: string]: string} = {
 const G2_INTENT_VIEW_FIXED_FIELD_NAMES = new Set([
 	'accountName',
 	'lifecycleStage',
+	'starred',
 ]);
 
 const buildViewField = (field: ICatalogField): IViewField => ({
