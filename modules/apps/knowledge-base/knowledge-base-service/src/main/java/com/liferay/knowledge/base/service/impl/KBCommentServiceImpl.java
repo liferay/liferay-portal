@@ -220,29 +220,31 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status, ServiceContext serviceContext)
-		throws PortalException {
-
-		_kbCommentModelResourcePermission.check(
-			getPermissionChecker(), kbCommentId, KBActionKeys.UPDATE);
-
-		return kbCommentLocalService.updateKBComment(
-			kbCommentId, classNameId, classPK, content, status, serviceContext);
-	}
-
-	@Override
-	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
+			long kbCommentId, String content, int status,
 			ServiceContext serviceContext)
 		throws PortalException {
 
 		KBComment kbComment = kbCommentPersistence.findByPrimaryKey(
 			kbCommentId);
 
+		_kbCommentModelResourcePermission.check(
+			getPermissionChecker(), kbComment, KBActionKeys.UPDATE);
+
+		return kbCommentLocalService.updateKBComment(
+			kbCommentId, kbComment.getClassNameId(), kbComment.getClassPK(),
+			content, status, serviceContext);
+	}
+
+	@Override
+	public KBComment updateKBComment(
+			long kbCommentId, String content, ServiceContext serviceContext)
+		throws PortalException {
+
+		KBComment kbComment = kbCommentPersistence.findByPrimaryKey(
+			kbCommentId);
+
 		return updateKBComment(
-			kbCommentId, classNameId, classPK, content, kbComment.getStatus(),
-			serviceContext);
+			kbCommentId, content, kbComment.getStatus(), serviceContext);
 	}
 
 	@Override

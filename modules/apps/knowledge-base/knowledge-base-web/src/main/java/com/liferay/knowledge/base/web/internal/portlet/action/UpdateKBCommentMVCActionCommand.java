@@ -79,21 +79,16 @@ public class UpdateKBCommentMVCActionCommand extends BaseMVCActionCommand {
 		else if (cmd.equals(Constants.UPDATE)) {
 			long kbCommentId = ParamUtil.getLong(actionRequest, "kbCommentId");
 
-			KBComment kbComment = _kbCommentLocalService.getKBComment(
-				kbCommentId);
-
 			int status = ParamUtil.getInteger(
 				actionRequest, "status", KBCommentConstants.STATUS_ANY);
 
 			if (status == KBCommentConstants.STATUS_ANY) {
 				_kbCommentService.updateKBComment(
-					kbCommentId, kbComment.getClassNameId(),
-					kbComment.getClassPK(), content, serviceContext);
+					kbCommentId, content, serviceContext);
 			}
 			else {
 				_kbCommentService.updateKBComment(
-					kbCommentId, kbComment.getClassNameId(),
-					kbComment.getClassPK(), content, status, serviceContext);
+					kbCommentId, content, status, serviceContext);
 			}
 		}
 
