@@ -260,8 +260,6 @@ public class ProductGroupResourceImpl
 				LanguageUtils.getLocalizedMap(productGroup.getDescription()),
 				_serviceContextHelper.getServiceContext());
 
-		// Expando
-
 		Map<String, ?> customFields = productGroup.getCustomFields();
 
 		if (MapUtil.isNotEmpty(customFields)) {
@@ -269,8 +267,6 @@ public class ProductGroupResourceImpl
 				contextCompany.getCompanyId(), CommercePricingClass.class,
 				commercePricingClass.getPrimaryKey(), customFields);
 		}
-
-		// Update nested resources
 
 		return _updateNestedResources(productGroup, commercePricingClass);
 	}
