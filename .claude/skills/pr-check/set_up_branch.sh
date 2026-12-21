@@ -187,12 +187,12 @@ function main {
 
 		if ! master_skill_hash=$(bash "${skill_dir}/hash_skill.sh" "${repository}" master)
 		then
-			_exit_with_error "Unable to read the \"pr-check\" skill on ${repository} master. Sign in with \"gh auth login\" and run \"pr-check\" again."
+			_exit_with_error "Unable to read the \"pr-check\" skill on ${repository} \"master\". Sign in with \"gh auth login\" and run \"pr-check\" again."
 		fi
 
 		if [[ ${skill_hash} != ${master_skill_hash} ]]
 		then
-			_exit_with_error "The \"pr-check\" skill in ${skill_dir} differs from the one on ${repository} master. Copy .claude/skills/pr-check again from the latest master."
+			_exit_with_error "The \"pr-check\" skill in ${skill_dir} differs from the one on ${repository} \"master\". Copy \".claude/skills/pr-check\" again from the latest \"master\"."
 		fi
 	fi
 

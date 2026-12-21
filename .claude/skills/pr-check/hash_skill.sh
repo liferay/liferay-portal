@@ -6,9 +6,9 @@ function main {
 	if [ ${#} -eq 1 ]
 	then
 		_get_manifest "${1}" | git hash-object --stdin
-	elif [ -d "${1}" ]
+	elif [[ -d ${1} ]]
 	then
-		git -C "${1}" ls-tree -r --format="%(objectname) %(path)" "${2}" . | git hash-object --stdin
+		git -C "${1}" ls-tree --format="%(objectname) %(path)" -r "${2}" . | git hash-object --stdin
 	else
 		gh api \
 			--jq '.tree | map(select(.type == "blob")) | sort_by(.path) | .[] | "\(.sha) \(.path)"' \
