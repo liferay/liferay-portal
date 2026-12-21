@@ -80,6 +80,7 @@ const LANGUAGE_KEYS: Record<string, string> = {
 	'x-day-overdue': '{0} Day Overdue',
 	'x-days-overdue': '{0} Days Overdue',
 	'x-of-x-workflow-tasks': '{0} of {1} Workflow Tasks',
+	'x-plus-x': '{0} +{1}',
 };
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -274,7 +275,7 @@ describe('[CMS Dashboard] OverdueTasks', () => {
 			screen.getByRole('link', {name: 'Spring Campaign'})
 		).toHaveAttribute('href', '/task?id=42');
 		expect(
-			screen.getByText('Review · Iris Chen · 3 Days Overdue')
+			screen.getByText('3 Days Overdue · Review · Iris Chen')
 		).toBeInTheDocument();
 	});
 
@@ -289,22 +290,41 @@ describe('[CMS Dashboard] OverdueTasks', () => {
 		});
 
 		expect(
-			screen.getByText('Review · Iris Chen · 1 Day Overdue')
+			screen.getByText('1 Day Overdue · Review · Iris Chen')
 		).toBeInTheDocument();
 	});
 
-	it('shows the assignee roles of a task not assigned to a user', async () => {
+	it('shows the assignee role of a task not assigned to a user', async () => {
 		renderOperations();
 
 		await expandList();
 
 		renderTask({
-			assigneeRoles: [{name: 'Reviewer'}, {name: 'Editor'}],
+			assigneeRoles: [{name: 'Reviewer'}],
 			dateDue: new Date(NOW - 3 * MILLISECONDS_PER_DAY).toISOString(),
 		});
 
 		expect(
-			screen.getByText('Review · Reviewer, Editor · 3 Days Overdue')
+			screen.getByText('3 Days Overdue · Review · Reviewer')
+		).toBeInTheDocument();
+	});
+
+	it('shows the first assignee role and the number of the other ones', async () => {
+		renderOperations();
+
+		await expandList();
+
+		renderTask({
+			assigneeRoles: [
+				{name: 'Reviewer'},
+				{name: 'Editor'},
+				{name: 'Owner'},
+			],
+			dateDue: new Date(NOW - 3 * MILLISECONDS_PER_DAY).toISOString(),
+		});
+
+		expect(
+			screen.getByText('3 Days Overdue · Review · Reviewer +2')
 		).toBeInTheDocument();
 	});
 

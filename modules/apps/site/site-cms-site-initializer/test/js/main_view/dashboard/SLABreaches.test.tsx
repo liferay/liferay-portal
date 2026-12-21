@@ -295,7 +295,7 @@ describe('[CMS Dashboard] SLABreaches', () => {
 			screen.getByRole('link', {name: 'Terms of Service Update'})
 		).toHaveAttribute('href', '/task?id=42');
 		expect(
-			screen.getByText('Legal Review · Iris Chen · 12 Days Past SLA')
+			screen.getByText('12 Days Past SLA · Legal Review · Iris Chen')
 		).toBeInTheDocument();
 	});
 
@@ -316,7 +316,7 @@ describe('[CMS Dashboard] SLABreaches', () => {
 		});
 
 		expect(
-			screen.getByText('Legal Review · Iris Chen · 1 Day Past SLA')
+			screen.getByText('1 Day Past SLA · Legal Review · Iris Chen')
 		).toBeInTheDocument();
 	});
 
