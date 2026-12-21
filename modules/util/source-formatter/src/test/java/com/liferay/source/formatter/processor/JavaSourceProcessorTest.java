@@ -162,39 +162,25 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			SourceProcessorTestParameters.create(
 				"BuilderChaining.testjava"
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (17, 22)",
+				"Chain the method calls on \"builder\" in its definition " +
+					"(17, 19)",
 				17
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (26, 33)",
+				"Chain the method calls on \"builder\" in its definition " +
+					"(26, 31)",
 				26
 			).addExpectedMessage(
 				"Chain the method calls on \"builder\" in its definition " +
-					"(37, 39)",
+					"(37, 41)",
 				37
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(45, 47)",
-				45
+				"Inline variable \"builder\" (95, 100)", 95
+			).addExpectedMessage(
+				"Inline variable \"builder\" (104, 106)", 104
 			).addExpectedMessage(
 				"Chain the method calls on \"builder\" in its definition " +
-					"(57, 59)",
-				57
-			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(69, 71)",
-				69
-			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(87, 89)",
-				87
-			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (108, " +
-					"116)",
-				108
-			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (134, " +
-					"139)",
-				134
+					"(145, 147)",
+				145
 			));
 	}
 

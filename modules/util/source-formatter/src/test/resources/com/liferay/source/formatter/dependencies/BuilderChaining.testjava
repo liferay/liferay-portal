@@ -33,52 +33,52 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Supplier<String> method3() {
+	public Config method3() {
 		Config.Builder builder = new Config.Builder();
 
-		builder.setReadOnly(true);
+		builder.setName(
+			"name"
+		).setReadOnly(
+			true
+		);
 
-		return () -> String.valueOf(builder.build());
+		return builder.build();
 	}
 
 	public Config method4() {
 		Config.Builder builder = new Config.Builder();
 
-		builder.setReadOnly(true);
-
-		Config config = builder.build();
-
-		builder.setName(config.getName());
-
-		return builder.build();
-	}
-
-	public Config method5(boolean readOnly) {
-		Config.Builder builder = new Config.Builder();
-
-		builder.setName("name");
-
-		if (readOnly) {
-			builder.setReadOnly(true);
-		}
-
-		return builder.build();
-	}
-
-	public Config method6() {
-		Config.Builder builder = new Config.Builder();
-
-		builder.setReadOnly(true);
 		builder.setTimeout(100);
 
 		return builder.build();
 	}
 
-	public Locale method7() {
+	public Config method5() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(
+			true
+		).setTimeout(
+			100
+		);
+
+		return builder.build();
+	}
+
+	public Locale method6() {
 		Locale.Builder builder = new Locale.Builder();
 
 		builder.setLanguage("en");
-		builder.setRegion("US");
+
+		return builder.build();
+	}
+
+	public Config method7() {
+		Config.Builder builder = new Config.Builder();
+
+		_count++;
+
+		builder.setName(String.valueOf(_count));
 
 		return builder.build();
 	}
@@ -86,11 +86,7 @@ public class BuilderChaining {
 	public Config method8() {
 		Config.Builder builder = new Config.Builder();
 
-		builder.setReadOnly(true);
-
-		_count++;
-
-		builder.setName(String.valueOf(_count));
+		builder.setName(builder.toString());
 
 		return builder.build();
 	}
@@ -104,33 +100,48 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method11() {
+	public Config method10() {
 		Config.Builder builder = new Config.Builder();
 
-		builder.setName(
+		return builder.setName(
 			"name"
+		).build();
+	}
+
+	public Supplier<String> method11() {
+		Config.Builder builder = new Config.Builder(
 		).setReadOnly(
 			true
 		);
 
-		return builder.build();
+		return () -> String.valueOf(builder.build());
 	}
 
 	public Config method12() {
-		Config.Builder builder = new Config.Builder();
-
-		builder.setReadOnly(
+		Config.Builder builder = new Config.Builder(
+		).setReadOnly(
 			true
-		).setTimeout(
-			100
 		);
 
+		Config config = builder.build();
+
+		builder.setName(config.getName());
+
 		return builder.build();
+	}
+
+	public Config method13() {
+		Config.Builder builder = new Config.Builder(
+		).setReadOnly(
+			true
+		);
+
+		return _build(builder);
 	}
 
 	public static class Config {
 
-		public static Config method10() {
+		public static Config method14() {
 			Builder builder = new Builder();
 
 			builder.setName("name");
@@ -189,6 +200,10 @@ public class BuilderChaining {
 		private final boolean _readOnly;
 		private final int _timeout;
 
+	}
+
+	private Config _build(Config.Builder builder) {
+		return builder.build();
 	}
 
 	private int _count;
