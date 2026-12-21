@@ -45,10 +45,9 @@ public class PersistedProcessUtil {
 		ProcessConfig persistedProcessConfig =
 			persistedProcess.getProcessConfig();
 
-		ProcessConfig.Builder builder = new ProcessConfig.Builder(
-			persistedProcessConfig);
-
-		ProcessConfig processConfig = builder.setEnvironment(
+		ProcessConfig processConfig = new ProcessConfig.Builder(
+			persistedProcessConfig
+		).setEnvironment(
 			HashMapBuilder.putAll(
 				System.getenv()
 			).putAll(

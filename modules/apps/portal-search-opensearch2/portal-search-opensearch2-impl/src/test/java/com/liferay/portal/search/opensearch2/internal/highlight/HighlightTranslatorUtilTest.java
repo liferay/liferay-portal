@@ -531,10 +531,9 @@ public class HighlightTranslatorUtilTest {
 	private FieldConfig _buildFieldConfig(
 		FieldConfigPrototype fieldConfigPrototype) {
 
-		FieldConfig.Builder builder = new FieldConfig.Builder(
-			fieldConfigPrototype._fieldName);
-
-		return builder.boundaryChars(
+		return new FieldConfig.Builder(
+			fieldConfigPrototype._fieldName
+		).boundaryChars(
 			fieldConfigPrototype._boundaryChars
 		).boundaryMaxScan(
 			fieldConfigPrototype._boundaryMaxScan
@@ -574,9 +573,8 @@ public class HighlightTranslatorUtilTest {
 	}
 
 	private Highlight _buildHighlight(HighlightPrototype highlightPrototype) {
-		Highlight.Builder builder = new Highlight.Builder();
-
-		return builder.boundaryChars(
+		return new Highlight.Builder(
+		).boundaryChars(
 			highlightPrototype._boundaryChars
 		).boundaryMaxScan(
 			highlightPrototype._boundaryMaxScan

@@ -1215,10 +1215,9 @@ public class TransactionalPortalCacheTest {
 		TransactionLifecycleListener transactionLifecycleListener =
 			TransactionalPortalCacheUtil.TRANSACTION_LIFECYCLE_LISTENER;
 
-		TransactionAttribute.Builder builder =
-			new TransactionAttribute.Builder();
-
-		TransactionAttribute transactionAttribute = builder.build();
+		TransactionAttribute transactionAttribute =
+			new TransactionAttribute.Builder(
+			).build();
 
 		TransactionStatus transactionStatus = new TestTrasactionStatus(
 			false, false, false);
@@ -1252,10 +1251,9 @@ public class TransactionalPortalCacheTest {
 		TransactionLifecycleListener transactionLifecycleListener =
 			TransactionalPortalCacheUtil.TRANSACTION_LIFECYCLE_LISTENER;
 
-		TransactionAttribute.Builder builder =
-			new TransactionAttribute.Builder();
-
-		TransactionAttribute outerTransactionAttribute = builder.build();
+		TransactionAttribute outerTransactionAttribute =
+			new TransactionAttribute.Builder(
+			).build();
 
 		TransactionStatus outerTransactionStatus = new TestTrasactionStatus(
 			true, false, false);
@@ -2170,10 +2168,9 @@ public class TransactionalPortalCacheTest {
 
 		// Start parent transaction
 
-		TransactionAttribute.Builder parentBuilder =
-			new TransactionAttribute.Builder();
-
-		TransactionAttribute parentTransactionAttribute = parentBuilder.build();
+		TransactionAttribute parentTransactionAttribute =
+			new TransactionAttribute.Builder(
+			).build();
 
 		TransactionStatus parentTransactionStatus = new TestTrasactionStatus(
 			true, false, false);
@@ -2201,11 +2198,9 @@ public class TransactionalPortalCacheTest {
 
 		// Start grandchild transaction
 
-		TransactionAttribute.Builder grandchildBuilder =
-			new TransactionAttribute.Builder();
-
 		TransactionAttribute grandchildTransactionAttribute =
-			grandchildBuilder.build();
+			new TransactionAttribute.Builder(
+			).build();
 
 		TransactionStatus grandchildTransactionStatus =
 			new TestTrasactionStatus(true, false, false);
@@ -2275,10 +2270,9 @@ public class TransactionalPortalCacheTest {
 
 		// Start parent transaction
 
-		TransactionAttribute.Builder parentBuilder =
-			new TransactionAttribute.Builder();
-
-		TransactionAttribute parentTransactionAttribute = parentBuilder.build();
+		TransactionAttribute parentTransactionAttribute =
+			new TransactionAttribute.Builder(
+			).build();
 
 		TransactionStatus parentTransactionStatus = new TestTrasactionStatus(
 			true, false, false);
@@ -2290,13 +2284,11 @@ public class TransactionalPortalCacheTest {
 
 		// Start child transaction
 
-		TransactionAttribute.Builder childBuilder =
+		TransactionAttribute childTransactionAttribute =
 			new TransactionAttribute.Builder(
 			).setPropagation(
 				propagation
-			);
-
-		TransactionAttribute childTransactionAttribute = childBuilder.build();
+			).build();
 
 		TransactionStatus childTransactionStatus = new TestTrasactionStatus(
 			true, false, false);

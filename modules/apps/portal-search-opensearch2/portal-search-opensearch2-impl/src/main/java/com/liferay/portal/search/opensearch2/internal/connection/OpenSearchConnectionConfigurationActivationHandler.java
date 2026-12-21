@@ -36,11 +36,9 @@ public class OpenSearchConnectionConfigurationActivationHandler {
 
 		_connectionId = openSearchConnectionConfiguration.connectionId();
 
-		OpenSearchConnection.Builder openSearchConnectionBuilder =
-			new OpenSearchConnection.Builder();
-
 		openSearchConnectionManager.addOpenSearchConnection(
-			openSearchConnectionBuilder.active(
+			new OpenSearchConnection.Builder(
+			).active(
 				openSearchConnectionConfiguration.active()
 			).authenticationEnabled(
 				openSearchConnectionConfiguration.authenticationEnabled()

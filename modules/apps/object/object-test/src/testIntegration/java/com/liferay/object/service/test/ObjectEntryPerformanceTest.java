@@ -154,11 +154,9 @@ public class ObjectEntryPerformanceTest {
 
 	@Test
 	public void testHttpPostAndDeleteObjectEntries() throws Throwable {
-		TransactionConfig.Builder transactionConfigBuilder =
-			new TransactionConfig.Builder();
-
 		_company = TransactionInvokerUtil.invoke(
-			transactionConfigBuilder.setPropagation(
+			new TransactionConfig.Builder(
+			).setPropagation(
 				Propagation.REQUIRED
 			).setRollbackForClasses(
 				Exception.class

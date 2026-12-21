@@ -179,11 +179,9 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 	}
 
 	private void _addOpenSearchConnection(String connectionId) {
-		OpenSearchConnection.Builder openSearchConnectionBuilder =
-			new OpenSearchConnection.Builder();
-
 		_openSearchConnectionsHolderImpl.addOpenSearchConnection(
-			openSearchConnectionBuilder.connectionId(
+			new OpenSearchConnection.Builder(
+			).connectionId(
 				connectionId
 			).build());
 	}

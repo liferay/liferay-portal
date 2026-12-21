@@ -48,10 +48,9 @@ public class KaleoNodeModelListener extends BaseKaleoModelListener<KaleoNode> {
 			return;
 		}
 
-		DeleteNodeRequest.Builder builder = new DeleteNodeRequest.Builder();
-
 		_nodeWorkflowMetricsIndexer.deleteNode(
-			builder.companyId(
+			new DeleteNodeRequest.Builder(
+			).companyId(
 				kaleoNode.getCompanyId()
 			).nodeId(
 				kaleoNode.getKaleoNodeId()

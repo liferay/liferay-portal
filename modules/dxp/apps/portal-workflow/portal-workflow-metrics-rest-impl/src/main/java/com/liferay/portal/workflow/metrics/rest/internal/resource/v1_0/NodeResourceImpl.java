@@ -35,10 +35,9 @@ public class NodeResourceImpl extends BaseNodeResourceImpl {
 	public void deleteProcessNode(Long processId, Long nodeId)
 		throws Exception {
 
-		DeleteNodeRequest.Builder builder = new DeleteNodeRequest.Builder();
-
 		_nodeWorkflowMetricsIndexer.deleteNode(
-			builder.companyId(
+			new DeleteNodeRequest.Builder(
+			).companyId(
 				contextCompany.getCompanyId()
 			).nodeId(
 				nodeId
@@ -54,11 +53,10 @@ public class NodeResourceImpl extends BaseNodeResourceImpl {
 
 	@Override
 	public Node postProcessNode(Long processId, Node node) throws Exception {
-		AddNodeRequest.Builder builder = new AddNodeRequest.Builder();
-
 		return NodeUtil.toNode(
 			_nodeWorkflowMetricsIndexer.addNode(
-				builder.companyId(
+				new AddNodeRequest.Builder(
+				).companyId(
 					contextCompany.getCompanyId()
 				).createDate(
 					node.getDateCreated()

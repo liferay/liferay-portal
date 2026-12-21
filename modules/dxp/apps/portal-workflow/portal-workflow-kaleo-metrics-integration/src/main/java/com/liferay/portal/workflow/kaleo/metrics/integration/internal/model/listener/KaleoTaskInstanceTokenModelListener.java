@@ -73,11 +73,9 @@ public class KaleoTaskInstanceTokenModelListener
 								getKaleoTaskInstanceTokenId());
 
 				if (!kaleoTaskAssignmentInstances.isEmpty()) {
-					UpdateTaskRequest.Builder updateTaskRequestBuilder =
-						new UpdateTaskRequest.Builder();
-
 					_taskWorkflowMetricsIndexer.updateTask(
-						updateTaskRequestBuilder.assetTitleMap(
+						new UpdateTaskRequest.Builder(
+						).assetTitleMap(
 							_indexerHelper.createAssetTitleLocalizationMap(
 								kaleoTaskInstanceToken.getClassName(),
 								kaleoTaskInstanceToken.getClassPK(),
@@ -108,11 +106,9 @@ public class KaleoTaskInstanceTokenModelListener
 	public void onBeforeRemove(KaleoTaskInstanceToken kaleoTaskInstanceToken)
 		throws ModelListenerException {
 
-		DeleteTaskRequest.Builder deleteTaskRequestBuilder =
-			new DeleteTaskRequest.Builder();
-
 		_taskWorkflowMetricsIndexer.deleteTask(
-			deleteTaskRequestBuilder.companyId(
+			new DeleteTaskRequest.Builder(
+			).companyId(
 				kaleoTaskInstanceToken.getCompanyId()
 			).taskId(
 				kaleoTaskInstanceToken.getKaleoTaskInstanceTokenId()
@@ -135,11 +131,9 @@ public class KaleoTaskInstanceTokenModelListener
 			return;
 		}
 
-		CompleteTaskRequest.Builder completeTaskRequestBuilder =
-			new CompleteTaskRequest.Builder();
-
 		_taskWorkflowMetricsIndexer.completeTask(
-			completeTaskRequestBuilder.companyId(
+			new CompleteTaskRequest.Builder(
+			).companyId(
 				kaleoTaskInstanceToken.getCompanyId()
 			).completionDate(
 				kaleoTaskInstanceToken.getCompletionDate()

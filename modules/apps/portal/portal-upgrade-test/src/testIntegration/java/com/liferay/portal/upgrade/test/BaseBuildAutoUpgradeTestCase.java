@@ -119,10 +119,9 @@ public abstract class BaseBuildAutoUpgradeTestCase {
 			_releaseLocalService.deleteRelease(release);
 		}
 
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
 		TransactionInvokerUtil.invoke(
-			builder.build(),
+			new TransactionConfig.Builder(
+			).build(),
 			() -> {
 				_serviceComponentPersistence.removeByBuildNamespace(
 					"BuildAutoUpgradeTest");

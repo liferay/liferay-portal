@@ -82,11 +82,9 @@ public class TaskResourceImpl extends BaseTaskResourceImpl {
 	public void deleteProcessTask(Long processId, Long taskId)
 		throws Exception {
 
-		DeleteTaskRequest.Builder deleteTaskRequestBuilder =
-			new DeleteTaskRequest.Builder();
-
 		_taskWorkflowMetricsIndexer.deleteTask(
-			deleteTaskRequestBuilder.companyId(
+			new DeleteTaskRequest.Builder(
+			).companyId(
 				contextCompany.getCompanyId()
 			).taskId(
 				taskId
@@ -153,11 +151,9 @@ public class TaskResourceImpl extends BaseTaskResourceImpl {
 				new UserAssignment(assignee.getId(), user.getFullName()));
 		}
 
-		UpdateTaskRequest.Builder updateTaskRequestBuilder =
-			new UpdateTaskRequest.Builder();
-
 		_taskWorkflowMetricsIndexer.updateTask(
-			updateTaskRequestBuilder.assetTitleMap(
+			new UpdateTaskRequest.Builder(
+			).assetTitleMap(
 				LocalizedMapUtil.getLocalizedMap(task.getAssetTitle_i18n())
 			).assetTypeMap(
 				LocalizedMapUtil.getLocalizedMap(task.getAssetType_i18n())
@@ -180,11 +176,9 @@ public class TaskResourceImpl extends BaseTaskResourceImpl {
 
 		getProcessTask(processId, taskId);
 
-		CompleteTaskRequest.Builder completeTaskRequestBuilder =
-			new CompleteTaskRequest.Builder();
-
 		_taskWorkflowMetricsIndexer.completeTask(
-			completeTaskRequestBuilder.companyId(
+			new CompleteTaskRequest.Builder(
+			).companyId(
 				contextCompany.getCompanyId()
 			).completionDate(
 				task.getDateCompletion()
@@ -674,10 +668,8 @@ public class TaskResourceImpl extends BaseTaskResourceImpl {
 	}
 
 	private AddTaskRequest _toAddTaskRequest(Long processId, Task task) {
-		AddTaskRequest.Builder addTaskRequestBuilder =
-			new AddTaskRequest.Builder();
-
-		return addTaskRequestBuilder.assetTitleMap(
+		return new AddTaskRequest.Builder(
+		).assetTitleMap(
 			LocalizedMapUtil.getLocalizedMap(task.getAssetTitle_i18n())
 		).assetTypeMap(
 			LocalizedMapUtil.getLocalizedMap(task.getAssetType_i18n())

@@ -46,21 +46,18 @@ public class ConnectionIdConfigurationFieldOptionsProviderTest {
 
 		String connectionId = RandomTestUtil.randomString();
 
-		OpenSearchConnection.Builder openSearchConnectionBuilder1 =
-			new OpenSearchConnection.Builder();
-		OpenSearchConnection.Builder openSearchConnectionBuilder2 =
-			new OpenSearchConnection.Builder();
-
 		Mockito.when(
 			openSearchConnectionsHolder.getOpenSearchConnections()
 		).thenReturn(
 			Arrays.asList(
-				openSearchConnectionBuilder1.active(
+				new OpenSearchConnection.Builder(
+				).active(
 					true
 				).connectionId(
 					connectionId
 				).build(),
-				openSearchConnectionBuilder2.active(
+				new OpenSearchConnection.Builder(
+				).active(
 					false
 				).connectionId(
 					RandomTestUtil.randomString()

@@ -39,10 +39,9 @@ public class KaleoTaskModelListener extends BaseKaleoModelListener<KaleoTask> {
 
 	@Override
 	public void onAfterRemove(KaleoTask kaleoTask) {
-		DeleteNodeRequest.Builder builder = new DeleteNodeRequest.Builder();
-
 		_nodeWorkflowMetricsIndexer.deleteNode(
-			builder.companyId(
+			new DeleteNodeRequest.Builder(
+			).companyId(
 				kaleoTask.getCompanyId()
 			).nodeId(
 				kaleoTask.getKaleoTaskId()

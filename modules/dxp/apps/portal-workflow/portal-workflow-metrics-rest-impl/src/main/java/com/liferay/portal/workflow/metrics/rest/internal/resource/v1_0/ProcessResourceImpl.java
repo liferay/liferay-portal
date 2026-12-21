@@ -50,11 +50,9 @@ public class ProcessResourceImpl extends BaseProcessResourceImpl {
 	public void deleteProcess(Long processId) throws Exception {
 		Process process = getProcess(processId);
 
-		DeleteProcessRequest.Builder builder =
-			new DeleteProcessRequest.Builder();
-
 		_processWorkflowMetricsIndexer.deleteProcess(
-			builder.companyId(
+			new DeleteProcessRequest.Builder(
+			).companyId(
 				contextCompany.getCompanyId()
 			).processId(
 				process.getId()
@@ -130,11 +128,10 @@ public class ProcessResourceImpl extends BaseProcessResourceImpl {
 
 	@Override
 	public Process postProcess(Process process) throws Exception {
-		AddProcessRequest.Builder builder = new AddProcessRequest.Builder();
-
 		return ProcessUtil.toProcess(
 			_processWorkflowMetricsIndexer.addProcess(
-				builder.active(
+				new AddProcessRequest.Builder(
+				).active(
 					process.getActive()
 				).companyId(
 					contextCompany.getCompanyId()
@@ -167,11 +164,9 @@ public class ProcessResourceImpl extends BaseProcessResourceImpl {
 		Map<Locale, String> titleMap = LocalizedMapUtil.getLocalizedMap(
 			process.getTitle_i18n());
 
-		UpdateProcessRequest.Builder builder =
-			new UpdateProcessRequest.Builder();
-
 		_processWorkflowMetricsIndexer.updateProcess(
-			builder.active(
+			new UpdateProcessRequest.Builder(
+			).active(
 				process.getActive()
 			).companyId(
 				contextCompany.getCompanyId()

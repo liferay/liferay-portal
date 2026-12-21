@@ -102,10 +102,9 @@ public class PortalPreferencesImplTest {
 	public void tearDown() throws Throwable {
 		SynchronousInvocationHandler.disable();
 
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
 		TransactionInvokerUtil.invoke(
-			builder.build(),
+			new TransactionConfig.Builder(
+			).build(),
 			() -> {
 				com.liferay.portal.kernel.model.PortalPreferences
 					portalPreferences =

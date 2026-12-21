@@ -211,9 +211,8 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 		Summary summary = _getSummary(className, assetRenderer);
 
 		if (summary == null) {
-			Summary.Builder builder = new Summary.Builder();
-
-			summary = builder.build();
+			summary = new Summary.Builder(
+			).build();
 		}
 
 		return build(summary, className, classPK, assetRenderer);

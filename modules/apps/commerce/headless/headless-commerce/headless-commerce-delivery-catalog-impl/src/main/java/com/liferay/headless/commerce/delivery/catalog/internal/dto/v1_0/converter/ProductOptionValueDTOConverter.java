@@ -312,16 +312,13 @@ public class ProductOptionValueDTOConverter
 									getUnitOfMeasureKey();
 						}
 
-						CommerceProductOptionValueRelativePriceRequest.Builder
-							builder =
-								new CommerceProductOptionValueRelativePriceRequest.Builder(
-									commerceContext,
-									cpDefinitionOptionValueRel);
-
 						CommerceMoney commerceMoney =
 							_commerceProductPriceCalculation.
 								getCPDefinitionOptionValueRelativePrice(
-									builder.cpInstanceId(
+									new CommerceProductOptionValueRelativePriceRequest.Builder(
+										commerceContext,
+										cpDefinitionOptionValueRel
+									).cpInstanceId(
 										(cpInstance == null) ? 0 :
 											cpInstance.getCPInstanceId()
 									).cpInstanceMinQuantity(

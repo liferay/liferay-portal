@@ -272,11 +272,10 @@ public class UserSearchFixture {
 			}
 		};
 
-		UserBlueprint.Builder builder = new UserBlueprint.Builder(
+		return new UserBlueprint.Builder(
 			1, Calendar.JANUARY, 1970, companyId, emailAddress, firstName,
-			lastName, screenName);
-
-		return builder.autoPassword(
+			lastName, screenName
+		).autoPassword(
 			true
 		).locale(
 			LocaleUtil.getDefault()

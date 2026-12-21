@@ -19,12 +19,10 @@ import java.util.List;
 public class CSSClasses {
 
 	public static Builder builder(String... cssClasses) {
-		Builder builder = new Builder(
+		return new Builder(
 		).add(
 			cssClasses
 		);
-
-		return builder;
 	}
 
 	public static class Builder {

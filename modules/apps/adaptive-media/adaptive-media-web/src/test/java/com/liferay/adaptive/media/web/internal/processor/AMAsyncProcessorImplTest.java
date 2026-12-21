@@ -40,10 +40,8 @@ public class AMAsyncProcessorImplTest {
 		_amAsyncProcessorImpl = new AMAsyncProcessorImpl<>(
 			Object.class, _messageBus);
 
-		TransactionAttribute.Builder builder =
-			new TransactionAttribute.Builder();
-
-		_transactionAttribute = builder.build();
+		_transactionAttribute = new TransactionAttribute.Builder(
+		).build();
 	}
 
 	@Test

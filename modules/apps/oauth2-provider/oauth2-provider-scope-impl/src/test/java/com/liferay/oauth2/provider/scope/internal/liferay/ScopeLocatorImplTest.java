@@ -98,9 +98,8 @@ public class ScopeLocatorImplTest {
 	public void testGetWaitingScopeAliases() throws Exception {
 		Set<String> scopes = new HashSet<>();
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> registrator.register(
 				_COMPANY_ID, _APPLICATION_NAME, () -> scopes)
 		).build();
@@ -221,9 +220,8 @@ public class ScopeLocatorImplTest {
 	public void testRecheckWaitingScopeAliases() throws Exception {
 		Set<String> scopes = new HashSet<>();
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> registrator.register(
 				_COMPANY_ID, _APPLICATION_NAME, () -> scopes)
 		).build();
@@ -268,9 +266,8 @@ public class ScopeLocatorImplTest {
 		ScopeFinder application1ScopeFinder = () -> scopesSet1;
 		ScopeFinder application2ScopeFinder = () -> scopedSet2;
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> {
 				registrator.register(
 					_COMPANY_ID, _APPLICATION_NAME, application1ScopeFinder);
@@ -396,9 +393,8 @@ public class ScopeLocatorImplTest {
 		ScopeMatcherFactory explicitScopeMatcherFactory = scopeAlias ->
 			scope -> scope.equals(scopeAlias) && matchScopes.contains(scope);
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> {
 				registrator.register(_COMPANY_ID, _APPLICATION_NAME, service);
 				registrator.register(_COMPANY_ID, applicationName2, service);
@@ -435,9 +431,8 @@ public class ScopeLocatorImplTest {
 		ScopeMatcherFactory scopeMatcherFactory = Mockito.spy(
 			new StrictScopeMatcherFactory());
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withPrefixHandlerFactories(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withPrefixHandlerFactories(
 			propertyAccessor -> PrefixHandler.PASS_THROUGH_PREFIX_HANDLER,
 			registrator -> registrator.register(
 				_COMPANY_ID, _APPLICATION_NAME, testPrefixHandlerFactory)
@@ -495,9 +490,8 @@ public class ScopeLocatorImplTest {
 		AtomicBoolean atomicBoolean = new AtomicBoolean();
 		Set<String> scopes = new HashSet<>();
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> registrator.register(
 				_COMPANY_ID, _APPLICATION_NAME,
 				() -> {
@@ -565,9 +559,8 @@ public class ScopeLocatorImplTest {
 	private void _testWaitForScopeAliasesWithNotificationDuringLookup()
 		throws Exception {
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> registrator.register(
 				_COMPANY_ID, _APPLICATION_NAME, () -> scopesSet1)
 		).build();
@@ -615,9 +608,8 @@ public class ScopeLocatorImplTest {
 		AtomicInteger findScopesAtomicInteger = new AtomicInteger();
 		Set<String> scopes = new HashSet<>();
 
-		Builder builder = new Builder();
-
-		ScopeLocatorImpl scopeLocatorImpl = builder.withScopeFinders(
+		ScopeLocatorImpl scopeLocatorImpl = new Builder(
+		).withScopeFinders(
 			registrator -> {
 				registrator.register(
 					_COMPANY_ID, _APPLICATION_NAME,
