@@ -246,6 +246,15 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 				Http.Method.GET
 			).toString(),
 			JSONCompareMode.LENIENT);
+
+		Assert.assertEquals(
+			404,
+			HTTPTestUtil.invokeToHttpCode(
+				null,
+				StringBundler.concat(
+					"c/", _BASE_URL_1, _API_APPLICATION_PATH_1,
+					"/valueUnique%27%20and%20textField%20eq%20%27value1"),
+				Http.Method.GET));
 	}
 
 	@Test
