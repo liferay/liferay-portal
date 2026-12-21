@@ -851,7 +851,6 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 		}
 
 		Assert.assertEquals(0, MapUtil.getLong(values, "quantity"));
-
 		Assert.assertEquals(
 			StringPool.BLANK, MapUtil.getString(values, "readOnlyText"));
 		Assert.assertEquals(text, MapUtil.getString(values, "text"));
