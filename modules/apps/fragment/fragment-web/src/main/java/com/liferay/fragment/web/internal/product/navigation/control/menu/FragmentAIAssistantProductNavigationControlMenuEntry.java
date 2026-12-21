@@ -55,9 +55,7 @@ public class FragmentAIAssistantProductNavigationControlMenuEntry
 				WebKeys.THEME_DISPLAY);
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-62272") ||
-			!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-94003")) {
+				themeDisplay.getCompanyId(), "LPD-62272")) {
 
 			return false;
 		}

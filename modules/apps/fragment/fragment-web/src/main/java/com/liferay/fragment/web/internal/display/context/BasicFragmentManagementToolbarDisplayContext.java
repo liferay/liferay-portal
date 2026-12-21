@@ -249,9 +249,7 @@ public class BasicFragmentManagementToolbarDisplayContext
 
 		boolean generateFragmentWithAIEnabled =
 			FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-62272") &&
-			FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-94003");
+				themeDisplay.getCompanyId(), "LPD-62272");
 
 		return CreationMenuBuilder.addDropdownItem(
 			() -> generateFragmentWithAIEnabled,

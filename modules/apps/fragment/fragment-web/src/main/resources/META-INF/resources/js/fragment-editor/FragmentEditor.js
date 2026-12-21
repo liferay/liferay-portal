@@ -268,41 +268,39 @@ const FragmentEditor = ({
 										</span>
 									</div>
 
-									{Liferay.FeatureFlags['LPD-62272'] &&
-										Liferay.FeatureFlags['LPD-94003'] && (
-											<div className="btn-group-item mr-2">
-												<AIAssistantTriggerButton
-													chatbotExternalReferenceCode="L_EDIT_FRAGMENT_CHATBOT"
-													containerId={
-														EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID
-													}
-													defaultExpanded
-													getContext={() => ({
-														configurationSchema,
-														fragmentCSS:
-															codeRef.current.css,
-														fragmentConfiguration:
-															codeRef.current
-																.configuration,
-														fragmentHTML:
-															codeRef.current
-																.html,
-														fragmentJS:
-															codeRef.current.js,
-													})}
-													greeting={Liferay.Language.get(
-														'hi-i-can-help-you-edit-this-fragment'
-													)}
-													hideLabel
-													instructionDefinitionScope=""
-													presentation="dropdown"
-													size="sm"
-													triggerId={
-														EDIT_FRAGMENT_AI_ASSISTANT_TRIGGER_ID
-													}
-												/>
-											</div>
-										)}
+									{Liferay.FeatureFlags['LPD-62272'] && (
+										<div className="btn-group-item mr-2">
+											<AIAssistantTriggerButton
+												chatbotExternalReferenceCode="L_EDIT_FRAGMENT_CHATBOT"
+												containerId={
+													EDIT_FRAGMENT_AI_ASSISTANT_CONTAINER_ID
+												}
+												defaultExpanded
+												getContext={() => ({
+													configurationSchema,
+													fragmentCSS:
+														codeRef.current.css,
+													fragmentConfiguration:
+														codeRef.current
+															.configuration,
+													fragmentHTML:
+														codeRef.current.html,
+													fragmentJS:
+														codeRef.current.js,
+												})}
+												greeting={Liferay.Language.get(
+													'hi-i-can-help-you-edit-this-fragment'
+												)}
+												hideLabel
+												instructionDefinitionScope=""
+												presentation="dropdown"
+												size="sm"
+												triggerId={
+													EDIT_FRAGMENT_AI_ASSISTANT_TRIGGER_ID
+												}
+											/>
+										</div>
+									)}
 
 									<div className="btn-group-item">
 										<button
