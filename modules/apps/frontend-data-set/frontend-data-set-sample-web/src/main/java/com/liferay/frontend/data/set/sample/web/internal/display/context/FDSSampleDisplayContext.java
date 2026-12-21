@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
@@ -26,7 +27,6 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -100,7 +100,18 @@ public class FDSSampleDisplayContext {
 		return HashMapBuilder.<String, Object>put(
 			"fdsVisualizationModeCETs",
 			TransformUtil.transform(
-				_getFDSVisualizationModeCETs(),
+				ListUtil.filter(
+					(List<FDSVisualizationModeCET>)(List)_cetManager.getCETs(
+						CompanyThreadLocal.getCompanyId(), null,
+						ClientExtensionEntryConstants.
+							TYPE_FDS_VISUALIZATION_MODE,
+						Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS),
+						null),
+					fdsVisualizationModeCET ->
+						!fdsVisualizationModeCET.isReadOnly() ||
+						StringUtil.startsWith(
+							fdsVisualizationModeCET.getExternalReferenceCode(),
+							"LXC:liferay-sample-fds-visualization-mode")),
 				fdsVisualizationModeCET -> HashMapBuilder.<String, Object>put(
 					"externalReferenceCode",
 					fdsVisualizationModeCET.getExternalReferenceCode()
@@ -114,39 +125,6 @@ public class FDSSampleDisplayContext {
 					"url", fdsVisualizationModeCET.getURL()
 				).build())
 		).build();
-	}
-
-	// This method returns the visualization modes the developer deployed, which
-	// are not read only, and the read only ones of the samples, whose external
-	// reference codes share a prefix. A new sample needs no change here.
-
-	private List<FDSVisualizationModeCET> _getFDSVisualizationModeCETs()
-		throws Exception {
-
-		List<FDSVisualizationModeCET> fdsVisualizationModeCETs =
-			(List)_cetManager.getCETs(
-				CompanyThreadLocal.getCompanyId(), null,
-				ClientExtensionEntryConstants.TYPE_FDS_VISUALIZATION_MODE,
-				Pagination.of(QueryUtil.ALL_POS, QueryUtil.ALL_POS), null);
-
-		List<FDSVisualizationModeCET> filteredFDSVisualizationModeCETs =
-			new ArrayList<>();
-
-		for (FDSVisualizationModeCET fdsVisualizationModeCET :
-				fdsVisualizationModeCETs) {
-
-			if (fdsVisualizationModeCET.isReadOnly() &&
-				!StringUtil.startsWith(
-					fdsVisualizationModeCET.getExternalReferenceCode(),
-					"LXC:liferay-sample-fds-visualization-mode")) {
-
-				continue;
-			}
-
-			filteredFDSVisualizationModeCETs.add(fdsVisualizationModeCET);
-		}
-
-		return filteredFDSVisualizationModeCETs;
 	}
 
 	private final CETManager _cetManager;
