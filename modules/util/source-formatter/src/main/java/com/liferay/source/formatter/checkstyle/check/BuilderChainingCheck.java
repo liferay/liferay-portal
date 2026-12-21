@@ -178,15 +178,9 @@ public class BuilderChainingCheck extends BaseCheck {
 			outerTypeName = outerTypeName.substring(index + 1);
 		}
 
-		DetailAST parentDetailAST = detailAST;
-
-		while (parentDetailAST.getParent() != null) {
-			parentDetailAST = parentDetailAST.getParent();
-		}
-
 		List<DetailAST> childDetailASTs = getAllChildTokens(
-			parentDetailAST, true, TokenTypes.CLASS_DEF, TokenTypes.ENUM_DEF,
-			TokenTypes.INTERFACE_DEF);
+			getCompilationUnitDetailAST(detailAST), true, TokenTypes.CLASS_DEF,
+			TokenTypes.ENUM_DEF, TokenTypes.INTERFACE_DEF);
 
 		for (DetailAST childDetailAST : childDetailASTs) {
 			if (!Objects.equals(getName(childDetailAST), outerTypeName)) {
