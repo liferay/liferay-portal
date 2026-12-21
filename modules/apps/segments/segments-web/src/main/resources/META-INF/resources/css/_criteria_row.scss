@@ -1,4 +1,4 @@
-@import 'atlas-variables';
+@import '_atlas-custom-properties-variables';
 
 .criterion-row-root {
 	border: 2px solid transparent;
@@ -8,17 +8,17 @@
 	padding: 8px 0;
 
 	&.criterion-row-root-error {
-		background: #feefef;
-		border: 1px solid #f48989;
-		border-left: 3px solid #f48989;
+		background: $danger-l2;
+		border: 1px solid $danger-l1;
+		border-left: 3px solid $danger-l1;
 		border-radius: 4px;
 		padding: 16px;
 	}
 
 	&.criterion-row-root-warning {
-		background: #fff4ec;
-		border: 1px solid #ff8f38;
-		border-left: 3px solid #ff8f38;
+		background: $warning-l2;
+		border: 1px solid $warning-l1;
+		border-left: 3px solid $warning-l1;
 		border-radius: 4px;
 		padding: 16px;
 	}
@@ -52,7 +52,7 @@
 				border-color: var(--danger);
 				&:focus {
 					box-shadow:
-						0 0 0 0.125rem #fff,
+						0 0 0 0.125rem $white,
 						0 0 0 0.25rem var(--danger);
 				}
 			}
