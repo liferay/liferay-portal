@@ -5238,8 +5238,9 @@ public class ObjectActionLocalServiceTest {
 				"topic", firstName
 			).toString(),
 			String.valueOf(arguments[3]));
-		Assert.assertEquals(10000, arguments[4]);
-		Assert.assertEquals(Arrays.toString(arguments), 5, arguments.length);
+		Assert.assertNull(arguments[4]);
+		Assert.assertEquals(10000, arguments[5]);
+		Assert.assertEquals(Arrays.toString(arguments), 6, arguments.length);
 
 		objectAction = _objectActionLocalService.getObjectAction(
 			objectAction.getObjectActionId());

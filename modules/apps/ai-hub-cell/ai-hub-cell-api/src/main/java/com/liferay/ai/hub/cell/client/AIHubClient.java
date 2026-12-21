@@ -26,7 +26,7 @@ public interface AIHubClient {
 	public JSONObject postAIHubAgentInstanceAsServiceAccount(
 			String aiHubAgentDefinitionExternalReferenceCode,
 			boolean asynchronous, long companyId, JSONObject contextJSONObject,
-			int timeout)
+			String portalURL, int timeout)
 		throws Exception;
 
 	public JSONObject postAIHubAgentInstanceAsUser(

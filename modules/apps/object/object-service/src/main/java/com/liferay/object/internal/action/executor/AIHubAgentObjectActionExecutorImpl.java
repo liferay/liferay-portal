@@ -141,7 +141,7 @@ public class AIHubAgentObjectActionExecutorImpl
 							payloadJSONObject.getLong("objectDefinitionId")),
 						payloadJSONObject,
 						_systemObjectDefinitionManagerRegistry))),
-			10000);
+			null, 10000);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

@@ -9,12 +9,7 @@ import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider
 import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.configuration.AIHubCellConfiguration;
 import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellAccessTokenWebCacheItem;
-import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellUserTokenWebCacheItem;
 import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
-import com.liferay.oauth.client.LocalOAuthClient;
-import com.liferay.oauth2.provider.model.OAuth2Application;
-import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
-import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -34,8 +29,6 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
-
-import java.util.Collections;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -96,38 +89,22 @@ public class AIHubClientImpl implements AIHubClient {
 	public JSONObject postAIHubAgentInstanceAsServiceAccount(
 			String aiHubAgentDefinitionExternalReferenceCode,
 			boolean asynchronous, long companyId, JSONObject contextJSONObject,
-			int timeout)
+			String portalURL, int timeout)
 		throws Exception {
 
 		if (!isAIHubCellConfigured(companyId)) {
 			throw new PortalException("The AI Hub Cell is not configured");
 		}
 
-		AIHubCellConfiguration aiHubCellConfiguration =
-			_configurationProvider.getCompanyConfiguration(
-				AIHubCellConfiguration.class, companyId);
-
-		JSONObject accessTokenJSONObject = AIHubCellAccessTokenWebCacheItem.get(
-			aiHubCellConfiguration, companyId);
-
-		OAuth2Application oAuth2Application =
-			_oAuth2ApplicationLocalService.
-				getOAuth2ApplicationByExternalReferenceCode(
-					"AI-HUB-CELL", companyId);
 		User serviceAccountUser =
 			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
 				aiHubAgentDefinitionExternalReferenceCode, companyId,
 				_userLocalService);
 
-		return _postAIHubAgentInstance(
-			accessTokenJSONObject.getString("access_token"),
-			aiHubAgentDefinitionExternalReferenceCode, asynchronous,
-			contextJSONObject, aiHubCellConfiguration.serviceURL(), timeout,
-			AIHubCellUserTokenWebCacheItem.get(
-				Collections.singletonList(oAuth2Application.getHomePageURL()),
-				_localOAuthClient, oAuth2Application,
-				_oAuth2AuthorizationLocalService,
-				serviceAccountUser.getUserId()));
+		return postAIHubAgentInstanceAsUser(
+			aiHubAgentDefinitionExternalReferenceCode, asynchronous, companyId,
+			contextJSONObject, portalURL, timeout,
+			serviceAccountUser.getUserId());
 	}
 
 	@Override
@@ -248,15 +225,6 @@ public class AIHubClientImpl implements AIHubClient {
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private LocalOAuthClient _localOAuthClient;
-
-	@Reference
-	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
-
-	@Reference
-	private OAuth2AuthorizationLocalService _oAuth2AuthorizationLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;
