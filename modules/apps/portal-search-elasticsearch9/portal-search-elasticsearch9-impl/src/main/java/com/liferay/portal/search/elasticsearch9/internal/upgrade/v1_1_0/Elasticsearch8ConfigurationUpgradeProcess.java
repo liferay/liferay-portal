@@ -26,26 +26,19 @@ public class Elasticsearch8ConfigurationUpgradeProcess extends UpgradeProcess {
 	protected void doUpgrade() throws Exception {
 		UpgradeStep upgradeStep =
 			_configurationUpgradeStepFactory.createUpgradeStep(
-				_CLASS_NAME_ELASTICSEARCH_CONFIGURATION,
+				"com.liferay.portal.search.elasticsearch8.configuration." +
+					"ElasticsearchConfiguration",
 				ElasticsearchConfiguration.class.getName());
 
 		upgradeStep.upgrade();
 
 		upgradeStep = _configurationUpgradeStepFactory.createUpgradeStep(
-			_CLASS_NAME_ELASTICSEARCH_CONNECTION_CONFIGURATION,
+			"com.liferay.portal.search.elasticsearch8.configuration." +
+				"ElasticsearchConnectionConfiguration",
 			ElasticsearchConnectionConfiguration.class.getName());
 
 		upgradeStep.upgrade();
 	}
-
-	private static final String _CLASS_NAME_ELASTICSEARCH_CONFIGURATION =
-		"com.liferay.portal.search.elasticsearch8.configuration." +
-			"ElasticsearchConfiguration";
-
-	private static final String
-		_CLASS_NAME_ELASTICSEARCH_CONNECTION_CONFIGURATION =
-			"com.liferay.portal.search.elasticsearch8.configuration." +
-				"ElasticsearchConnectionConfiguration";
 
 	private final ConfigurationUpgradeStepFactory
 		_configurationUpgradeStepFactory;

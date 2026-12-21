@@ -109,7 +109,7 @@ public class Elasticsearch7ConfigurationUpgradeProcess extends UpgradeProcess {
 
 		if (_log.isWarnEnabled()) {
 			_log.warn(
-				"Elasticsearch 7 configuration detected. Attempting to " +
+				"Elasticsearch 7 configuration was detected. Attempting to " +
 					"migrate properties to Elasticsearch 9. Manual updates " +
 						"to the configuration may be required.");
 		}
