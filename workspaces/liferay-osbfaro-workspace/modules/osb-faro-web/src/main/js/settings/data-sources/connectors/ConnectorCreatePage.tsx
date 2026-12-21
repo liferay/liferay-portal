@@ -53,11 +53,8 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 	});
 	const {hasSaveSyncedDataError, isSavingSyncedData, saveSyncedData} =
 		useSaveSyncedData({groupId});
-	const {
-		data: notifications,
-		loading: isLoadingNotifications,
-		refetch: refetchNotifications,
-	} = useNotificationsAPI(groupId);
+	const {isLoadingNotifications, notifications, refetchNotifications} =
+		useNotificationsAPI(groupId);
 
 	if (isLoadingConnector) {
 		return <Loading />;
@@ -137,9 +134,9 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 				/>
 
 				<NotificationAlertList
-					data={notifications}
 					groupId={groupId}
 					loading={isLoadingNotifications}
+					notifications={notifications}
 					refetch={refetchNotifications}
 				/>
 
