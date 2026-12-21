@@ -272,7 +272,7 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			String cookieName = StringUtil.extractFirst(
 				setCookieHeaderValue, CharPool.EQUAL);
 
-			if (!_ignoredCookieNames.contains(StringUtil.trim(cookieName))) {
+			if (!_shareableCookieNames.contains(StringUtil.trim(cookieName))) {
 				return true;
 			}
 		}
@@ -400,7 +400,7 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		return false;
 	}
 
-	private static final Set<String> _ignoredCookieNames = SetUtil.fromArray(
+	private static final Set<String> _shareableCookieNames = SetUtil.fromArray(
 		CookiesConstants.NAME_COOKIE_SUPPORT,
 		CookiesConstants.NAME_GUEST_LANGUAGE_ID,
 		CookiesConstants.NAME_JSESSIONID);
