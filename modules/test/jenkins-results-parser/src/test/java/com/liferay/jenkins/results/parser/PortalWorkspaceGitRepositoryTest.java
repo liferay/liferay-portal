@@ -22,7 +22,6 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import org.mockito.Mockito;
-import org.mockito.verification.VerificationMode;
 
 /**
  * @author Kenji Heigel
@@ -110,8 +109,8 @@ public class PortalWorkspaceGitRepositoryTest
 
 		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
 
-		_testSetUpAdditionalCachesPrivate(true, "master");
 		_testSetUpAdditionalCachesPrivate(false, "master-private");
+		_testSetUpAdditionalCachesPrivate(true, "master");
 	}
 
 	@Test
@@ -412,14 +411,9 @@ public class PortalWorkspaceGitRepositoryTest
 			portalWorkspaceGitRepository, Mockito.times(1)
 		).setUpWorkspaceYarnMirrors();
 
-		VerificationMode verificationMode = Mockito.times(1);
-
-		if (!expectedYarnCache) {
-			verificationMode = Mockito.never();
-		}
-
 		Mockito.verify(
-			portalWorkspaceGitRepository, verificationMode
+			portalWorkspaceGitRepository,
+			getVerificationMode(expectedYarnCache)
 		).setUpYarnCache();
 	}
 
