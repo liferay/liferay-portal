@@ -79,14 +79,14 @@ public class SegmentsExperienceUpgradeProcess extends UpgradeProcess {
 
 		_addDraftLayoutSegmentsExperiences();
 
+		if (hasLayoutPageTemplateStructureRelCTCollectionId) {
+			_mergeDuplicateLayoutPageTemplateStructureRels();
+		}
+
 		String layoutPageTemplateStructureColumnName = "plid";
 
 		if (!hasColumn("LayoutPageTemplateStructure", "plid")) {
 			layoutPageTemplateStructureColumnName = "classPK";
-		}
-
-		if (hasLayoutPageTemplateStructureRelCTCollectionId) {
-			_mergeDuplicateLayoutPageTemplateStructureRels();
 		}
 
 		_deleteDraftSegmentsExperiencesWithoutCTEntry(
