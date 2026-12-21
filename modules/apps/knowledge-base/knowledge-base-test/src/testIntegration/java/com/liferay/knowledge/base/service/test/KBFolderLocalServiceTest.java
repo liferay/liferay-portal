@@ -763,8 +763,6 @@ public class KBFolderLocalServiceTest {
 			() -> _updateKBFolder(
 				kbFolder, StringPool.BLANK, _kbFolder.getKbFolderId()));
 
-		// Invalid parent KB folder
-
 		KBFolder kbSubfolder = addKBFolder(kbFolder.getKbFolderId());
 
 		Assert.assertThrows(
@@ -805,8 +803,6 @@ public class KBFolderLocalServiceTest {
 
 		Assert.assertEquals(
 			_kbFolder.getKbFolderId(), updatedKBFolder.getParentKBFolderId());
-
-		// Valid parent KB folder
 
 		KBFolder siblingKBFolder = addKBFolder(_kbFolder.getKbFolderId());
 

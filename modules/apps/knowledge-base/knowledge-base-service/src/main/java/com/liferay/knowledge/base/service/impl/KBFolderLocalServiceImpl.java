@@ -439,10 +439,10 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
+		KBFolder kbFolder = kbFolderPersistence.findByPrimaryKey(kbFolderId);
+
 		KBFolder parentKBFolder = _validateParent(
 			parentResourceClassNameId, parentResourcePrimKey);
-
-		KBFolder kbFolder = kbFolderPersistence.findByPrimaryKey(kbFolderId);
 
 		if ((parentKBFolder != null) &&
 			(parentResourcePrimKey != kbFolder.getParentKBFolderId())) {
