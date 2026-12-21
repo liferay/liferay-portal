@@ -105,19 +105,20 @@ public class BuilderChainingCheck extends BaseCheck {
 			return;
 		}
 
-		if ((variableCallerDetailASTs.size() == 1) &&
-			_isMethodCallReceiver(variableCallerDetailAST) &&
-			!_hasConditionalExecution(
-				variableCallerDetailAST, nextSiblingDetailAST)) {
+		if ((variableCallerDetailASTs.size() != 1) ||
+			_hasConditionalExecution(
+				variableCallerDetailAST, nextSiblingDetailAST) ||
+			!_isMethodCall(variableCallerDetailAST)) {
 
-			FullIdent fullIdent = FullIdent.createFullIdent(
-				variableCallerDetailAST.getParent());
-
-			log(
-				detailAST, _MSG_INLINE_BUILDER, variableName,
-				detailAST.getLineNo(), fullIdent.getText(),
-				fullIdent.getLineNo());
+			return;
 		}
+
+		FullIdent fullIdent = FullIdent.createFullIdent(
+			variableCallerDetailAST.getParent());
+
+		log(
+			detailAST, _MSG_INLINE_BUILDER, variableName, detailAST.getLineNo(),
+			fullIdent.getText(), fullIdent.getLineNo());
 	}
 
 	private DetailAST _getBuilderClassDefinitionDetailAST(DetailAST detailAST) {
@@ -372,11 +373,11 @@ public class BuilderChainingCheck extends BaseCheck {
 		return equals(firstChildDetailAST, variableCallerDetailAST);
 	}
 
-	private boolean _isMethodCallReceiver(DetailAST variableCallerDetailAST) {
-		DetailAST parentDetailAST = variableCallerDetailAST.getParent();
+	private boolean _isMethodCall(DetailAST detailAST) {
+		DetailAST parentDetailAST = detailAST.getParent();
 
 		if ((parentDetailAST.getType() != TokenTypes.DOT) ||
-			!equals(parentDetailAST.getFirstChild(), variableCallerDetailAST)) {
+			!equals(parentDetailAST.getFirstChild(), detailAST)) {
 
 			return false;
 		}
