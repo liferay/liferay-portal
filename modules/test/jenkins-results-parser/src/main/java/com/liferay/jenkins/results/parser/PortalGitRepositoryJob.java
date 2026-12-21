@@ -70,13 +70,20 @@ public abstract class PortalGitRepositoryJob
 	private void _initialize(
 		PortalGitWorkingDirectory portalGitWorkingDirectory) {
 
-		if (portalGitWorkingDirectory != null) {
+		String upstreamBranchName = getUpstreamBranchName();
+
+		if (upstreamBranchName.endsWith("-private")) {
+			gitWorkingDirectory =
+				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+					upstreamBranchName.replaceAll("-private$", ""));
+		}
+		else if (portalGitWorkingDirectory != null) {
 			gitWorkingDirectory = portalGitWorkingDirectory;
 		}
 		else {
 			gitWorkingDirectory =
 				GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-					getUpstreamBranchName());
+					upstreamBranchName);
 		}
 
 		setGitRepositoryDir(gitWorkingDirectory.getWorkingDirectory());
@@ -93,8 +100,6 @@ public abstract class PortalGitRepositoryJob
 				gitRepositoryDir,
 				JenkinsResultsParserUtil.combine(
 					"build.", Environment.get("HOSTNAME"), ".properties")));
-
-		String upstreamBranchName = getUpstreamBranchName();
 
 		if (upstreamBranchName.endsWith("-private")) {
 			File privatePortalDir = new File(

@@ -15,6 +15,7 @@ import java.util.Properties;
 
 import org.json.JSONObject;
 
+import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -79,6 +80,16 @@ public class PortalGitRepositoryJobTest
 	}
 
 	@Test
+	public void testGetPortalGitWorkingDirectory() {
+		String upstreamBranchName = RandomTestUtil.randomString();
+
+		_testGetPortalGitWorkingDirectory(
+			upstreamBranchName, upstreamBranchName);
+		_testGetPortalGitWorkingDirectory(
+			upstreamBranchName, upstreamBranchName + "-private");
+	}
+
+	@Test
 	public void testGetPortalUpstreamBranchName() {
 		String upstreamBranchName = RandomTestUtil.randomString();
 
@@ -140,6 +151,64 @@ public class PortalGitRepositoryJobTest
 			testEquals(
 				expectedJobPropertiesFiles,
 				portalGitRepositoryJob.getJobPropertiesFiles());
+		}
+	}
+
+	private void _testGetPortalGitWorkingDirectory(
+		String expectedPortalUpstreamBranchName, String upstreamBranchName) {
+
+		PortalGitWorkingDirectory expectedPortalGitWorkingDirectory =
+			Mockito.mock(PortalGitWorkingDirectory.class);
+
+		Mockito.doReturn(
+			temporaryFolder.getRoot()
+		).when(
+			expectedPortalGitWorkingDirectory
+		).getWorkingDirectory();
+
+		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
+			PortalGitWorkingDirectory.class);
+
+		Mockito.doReturn(
+			temporaryFolder.getRoot()
+		).when(
+			portalGitWorkingDirectory
+		).getWorkingDirectory();
+
+		try (MockedStatic<GitWorkingDirectoryFactory>
+				gitWorkingDirectoryFactoryMockedStatic = Mockito.mockStatic(
+					GitWorkingDirectoryFactory.class,
+					invocation -> {
+						if (expectedPortalUpstreamBranchName.equals(
+								invocation.getArgument(0))) {
+
+							return expectedPortalGitWorkingDirectory;
+						}
+
+						return portalGitWorkingDirectory;
+					})) {
+
+			PortalGitRepositoryJob portalGitRepositoryJob = Mockito.mock(
+				PortalGitRepositoryJob.class,
+				Mockito.withSettings(
+				).defaultAnswer(
+					Mockito.CALLS_REAL_METHODS
+				).useConstructor(
+					new JSONObject(
+					).put(
+						"build_profile", "dxp"
+					).put(
+						"git_repository_dir", RandomTestUtil.randomString()
+					).put(
+						"job_name", RandomTestUtil.randomString()
+					).put(
+						"upstream_branch_name", upstreamBranchName
+					)
+				));
+
+			Assert.assertSame(
+				expectedPortalGitWorkingDirectory,
+				portalGitRepositoryJob.getPortalGitWorkingDirectory());
 		}
 	}
 
