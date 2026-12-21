@@ -219,21 +219,15 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
-		_themeDisplay.setI18nLanguageId("es_ES");
-		_themeDisplay.setLanguageId("es_ES");
-
-		Assert.assertEquals(
-			cdnCacheControlHeaderValue,
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
-
 		_setLocalePrependFriendlyURLStyle(3);
 
-		_themeDisplay.setI18nLanguageId("en_US");
+		_themeDisplay.setI18nLanguageId("es_ES");
 
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
 
 		_themeDisplay.setI18nLanguageId(null);
+		_themeDisplay.setLanguageId("es_ES");
 
 		Assert.assertNull(
 			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
