@@ -84,8 +84,8 @@ public class AssetPublisherPortletTest {
 
 		Http.Response response = options.getResponse();
 
-		Assert.assertEquals(expectedResponseCode, response.getResponseCode());
 		Assert.assertEquals(expectedLocation, response.getHeader("Location"));
+		Assert.assertEquals(expectedResponseCode, response.getResponseCode());
 	}
 
 	@Inject
