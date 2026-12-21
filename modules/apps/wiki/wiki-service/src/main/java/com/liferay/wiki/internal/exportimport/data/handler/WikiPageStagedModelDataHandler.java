@@ -204,13 +204,13 @@ public class WikiPageStagedModelDataHandler
 		long nodeId = MapUtil.getLong(
 			nodeIds, page.getNodeId(), page.getNodeId());
 
-		WikiNode wikiNode = _wikiNodeLocalService.fetchWikiNode(nodeId);
+		WikiNode node = _wikiNodeLocalService.fetchWikiNode(nodeId);
 
-		if ((wikiNode == null) ||
-			((wikiNode.getGroupId() != portletDataContext.getScopeGroupId()) &&
+		if ((node == null) ||
+			((node.getGroupId() != portletDataContext.getScopeGroupId()) &&
 			 !ExportImportGroupedModelUtil.
 				 isReferenceInLayoutGroupWithinExportScope(
-					 portletDataContext, wikiNode))) {
+					 portletDataContext, node))) {
 
 			if (_log.isWarnEnabled()) {
 				_log.warn(
