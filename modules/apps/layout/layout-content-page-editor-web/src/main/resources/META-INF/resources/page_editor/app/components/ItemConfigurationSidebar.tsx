@@ -5,13 +5,13 @@
 
 import {ClayButtonWithIcon} from '@clayui/button';
 import ClayEmptyState from '@clayui/empty-state';
+import ClayIcon from '@clayui/icon';
 import {ReactPortal} from '@liferay/frontend-js-react-web';
 import classNames from 'classnames';
 import React from 'react';
 
 import MultiSelectMessage from '../../common/components/MultiSelectMessage';
 import {AI_ASSISTANT_CONTAINER_ID} from '../config/constants/aiAssistant';
-import {config} from '../config/index';
 import {useActiveItemIds, useActiveItemType} from '../contexts/ControlsContext';
 import {useDispatch, useSelector} from '../contexts/StoreContext';
 import {ItemConfiguration} from '../js-index';
@@ -87,8 +87,13 @@ function ItemConfigurationPanel() {
 					description={Liferay.Language.get(
 						'select-a-page-element-to-activate-this-panel'
 					)}
-					imgSrc={`${config.imagesPath}/no_item.svg`}
-					imgSrcReducedMotion={null}
+					image={
+						<ClayIcon
+							className="c-empty-state-icon c-empty-state-icon-page-element"
+							illustration
+							symbol="page-element"
+						/>
+					}
 					small
 					title={Liferay.Language.get('select-a-page-element')}
 				/>

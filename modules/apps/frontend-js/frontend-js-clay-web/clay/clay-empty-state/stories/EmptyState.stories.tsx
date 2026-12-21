@@ -110,6 +110,7 @@ WithIcon.argTypes = {
 			'discovery',
 			'document',
 			'knowledge-graph',
+			'page-element',
 			'pagebuilder',
 			'picklist-options',
 			'products',
