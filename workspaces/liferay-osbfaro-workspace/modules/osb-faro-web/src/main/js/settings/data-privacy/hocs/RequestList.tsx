@@ -205,7 +205,18 @@ const RequestList: React.FC<IRequestListProps> = ({
 }) => {
 	const {dataPrivacyURL, groupId} = usePageConfig();
 
-	const {delta, filterBy, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		filterBy,
+		onDeltaChange,
+		onFilterByChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		filterFields: [STATUSES, TYPES, PERIOD],
 		initialOrderIOMap: createOrderIOMap(CREATE_DATE),
 	});
@@ -353,6 +364,11 @@ const RequestList: React.FC<IRequestListProps> = ({
 						/>
 					}
 					nowrap={false}
+					onDeltaChange={onDeltaChange}
+					onFilterByChange={onFilterByChange}
+					onOrderIOMapChange={onOrderIOMapChange}
+					onPageChange={onPageChange}
+					onQueryChange={onQueryChange}
 					orderIOMap={orderIOMap}
 					page={page}
 					primary

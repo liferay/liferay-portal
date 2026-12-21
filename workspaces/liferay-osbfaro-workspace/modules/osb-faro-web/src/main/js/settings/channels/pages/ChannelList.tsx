@@ -86,7 +86,16 @@ const ChannelList: React.FC<IChannelListProps> = ({
 
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
-	const {delta, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		onDeltaChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(CREATE_TIME),
 	});
 
@@ -397,6 +406,10 @@ const ChannelList: React.FC<IChannelListProps> = ({
 								)}
 							/>
 						}
+						onDeltaChange={onDeltaChange}
+						onOrderIOMapChange={onOrderIOMapChange}
+						onPageChange={onPageChange}
+						onQueryChange={onQueryChange}
 						orderIOMap={orderIOMap}
 						page={page}
 						query={query}

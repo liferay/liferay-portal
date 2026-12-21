@@ -47,7 +47,16 @@ const InterestTopics: React.FC<IInterestTopicsProps> = ({groupId}) => {
 	const {timeZoneId} = useTimeZone();
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
-	const {delta, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		onDeltaChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(KEYWORD),
 	});
 
@@ -310,6 +319,10 @@ const InterestTopics: React.FC<IInterestTopicsProps> = ({groupId}) => {
 						loading={loading}
 						maxLength={900}
 						noResultsRenderer={renderNoResults()}
+						onDeltaChange={onDeltaChange}
+						onOrderIOMapChange={onOrderIOMapChange}
+						onPageChange={onPageChange}
+						onQueryChange={onQueryChange}
 						orderIOMap={orderIOMap}
 						page={page}
 						query={query}

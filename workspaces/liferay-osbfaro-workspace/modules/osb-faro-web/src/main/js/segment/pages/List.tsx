@@ -205,7 +205,18 @@ export const List: React.FC<IListProps> = ({channelId, groupId}) => {
 	const _tableRef = useRef<HTMLDivElement & SearchableEntityTable>();
 
 	const {selectedItems, selectionDispatch} = useSelectionContext();
-	const {delta, filterBy, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		filterBy,
+		onDeltaChange,
+		onFilterByChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		filterFields: [SEGMENT_CATEGORY, SEGMENT_TYPE],
 		initialDelta: paginationDefaults.delta,
 		initialOrderIOMap: createOrderIOMap(NAME, getDefaultSortOrder(NAME)),
@@ -791,6 +802,11 @@ export const List: React.FC<IListProps> = ({channelId, groupId}) => {
 									)}
 								/>
 							}
+							onDeltaChange={onDeltaChange}
+							onFilterByChange={onFilterByChange}
+							onOrderIOMapChange={onOrderIOMapChange}
+							onPageChange={onPageChange}
+							onQueryChange={onQueryChange}
 							orderByOptions={ORDER_BY_OPTIONS}
 							orderIOMap={orderIOMap}
 							page={page}

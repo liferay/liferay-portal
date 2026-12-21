@@ -52,7 +52,16 @@ const EventAnalysisListCard: React.FC<EventAnalysisListCardProps> = ({
 
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
-	const {delta, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		onDeltaChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(NAME),
 	});
 
@@ -271,6 +280,10 @@ const EventAnalysisListCard: React.FC<EventAnalysisListCardProps> = ({
 							)}
 						/>
 					}
+					onDeltaChange={onDeltaChange}
+					onOrderIOMapChange={onOrderIOMapChange}
+					onPageChange={onPageChange}
+					onQueryChange={onQueryChange}
 					orderByOptions={[
 						{
 							label: Liferay.Language.get('name'),

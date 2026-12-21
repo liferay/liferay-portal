@@ -47,7 +47,18 @@ interface IUserListProps {
 const UserList: React.FC<IUserListProps> = ({currentUser, groupId}) => {
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
-	const {delta, filterBy, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		filterBy,
+		onDeltaChange,
+		onFilterByChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(NAME),
 	});
 
@@ -316,6 +327,11 @@ const UserList: React.FC<IUserListProps> = ({currentUser, groupId}) => {
 				filterBy={filterBy}
 				items={data?.items}
 				loading={loading}
+				onDeltaChange={onDeltaChange}
+				onFilterByChange={onFilterByChange}
+				onOrderIOMapChange={onOrderIOMapChange}
+				onPageChange={onPageChange}
+				onQueryChange={onQueryChange}
 				orderByOptions={[
 					{
 						label: Liferay.Language.get('name'),

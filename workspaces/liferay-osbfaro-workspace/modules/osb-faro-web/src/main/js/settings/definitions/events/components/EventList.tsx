@@ -44,7 +44,16 @@ const EventList: React.FC<IEventListProps> = () => {
 
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
-	const {delta, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		onDeltaChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(NAME),
 	});
 
@@ -210,6 +219,10 @@ const EventList: React.FC<IEventListProps> = () => {
 						}}
 					/>
 				}
+				onDeltaChange={onDeltaChange}
+				onOrderIOMapChange={onOrderIOMapChange}
+				onPageChange={onPageChange}
+				onQueryChange={onQueryChange}
 				orderIOMap={orderIOMap}
 				page={page}
 				query={query}

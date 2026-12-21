@@ -80,7 +80,16 @@ const RecommendationList: React.FC<IRecommendationListProps> = ({
 
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
-	const {delta, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		onDeltaChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(NAME),
 	});
 
@@ -291,6 +300,10 @@ const RecommendationList: React.FC<IRecommendationListProps> = ({
 					error={error}
 					items={get(data, ['jobs', 'jobs'], [])}
 					loading={loading}
+					onDeltaChange={onDeltaChange}
+					onOrderIOMapChange={onOrderIOMapChange}
+					onPageChange={onPageChange}
+					onQueryChange={onQueryChange}
 					orderIOMap={orderIOMap}
 					page={page}
 					primary
