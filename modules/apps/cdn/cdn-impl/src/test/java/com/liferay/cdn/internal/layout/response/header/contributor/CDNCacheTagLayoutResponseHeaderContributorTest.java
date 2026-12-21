@@ -5,21 +5,15 @@
 
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
-import com.liferay.asset.list.model.AssetListEntry;
-import com.liferay.asset.list.model.AssetListEntryUsage;
-import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
-import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
-import com.liferay.asset.list.service.AssetListEntryUsageLocalService;
+import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.cache.tag.contributor.LayoutCDNCacheTagsContributor;
 import com.liferay.cdn.cache.tag.provider.ClassedModelCDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
-import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
-import com.liferay.layout.model.LayoutClassedModelUsage;
-import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
-import com.liferay.layout.util.structure.FormStyledLayoutStructureItem;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
@@ -82,27 +76,14 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_configurationProvider", _configurationProvider);
 		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_layoutClassedModelUsageLocalService",
-			_layoutClassedModelUsageLocalService);
-		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_assetListEntryAudienceEntryRelLocalService",
-			_assetListEntryAudienceEntryRelLocalService);
-		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_assetListEntrySegmentsEntryRelLocalService",
-			_assetListEntrySegmentsEntryRelLocalService);
-		ReflectionTestUtil.setFieldValue(
-			_cdnCacheTagLayoutResponseHeaderContributor,
-			"_assetListEntryUsageLocalService",
-			_assetListEntryUsageLocalService);
-		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor, "_prefsProps",
 			_prefsProps);
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_segmentsExperienceLocalService", _segmentsExperienceLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor, "_serviceTrackerList",
+			_serviceTrackerList);
 
 		_mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _themeDisplay);
@@ -111,17 +92,10 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_themeDisplay.setSiteDefaultLocale(LocaleUtil.US);
 
 		Mockito.when(
-			_layoutClassedModelUsageLocalService.
-				getLayoutClassedModelUsagesByPlid(_PLID)
+			_layoutCDNCacheTagsContributor.isShareable(
+				Mockito.anyLong(), Mockito.any(long[].class))
 		).thenReturn(
-			Collections.emptyList()
-		);
-
-		Mockito.when(
-			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(
-				_PLID)
-		).thenReturn(
-			Collections.emptyList()
+			true
 		);
 
 		_setLocalePrependFriendlyURLStyle(3);
@@ -132,10 +106,22 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		).thenReturn(
 			1
 		);
+
+		Mockito.when(
+			_serviceTrackerList.iterator()
+		).thenAnswer(
+			invocation -> {
+				List<LayoutCDNCacheTagsContributor>
+					layoutCDNCacheTagsContributors = Collections.singletonList(
+						_layoutCDNCacheTagsContributor);
+
+				return layoutCDNCacheTagsContributors.iterator();
+			}
+		);
 	}
 
 	@Test
-	@TestInfo({"LPD-115489", "LPD-120956"})
+	@TestInfo({"LPD-115489", "LPD-118085", "LPD-120956"})
 	public void testContribute() throws Exception {
 		String cacheTags = StringBundler.concat(
 			_NAMESPACE, "company", _COMPANY_ID, " ", _NAMESPACE, "group",
@@ -151,35 +137,39 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			masterLayoutPlid
 		);
 
-		Mockito.when(
-			_layoutClassedModelUsageLocalService.
-				getLayoutClassedModelUsagesByPlid(masterLayoutPlid)
-		).thenReturn(
-			Collections.emptyList()
-		);
-
-		Mockito.when(
-			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(
-				masterLayoutPlid)
-		).thenReturn(
-			Collections.emptyList()
-		);
-
 		_testContribute(
 			StringBundler.concat(
 				cacheTags, " ", _NAMESPACE, "layout", masterLayoutPlid));
 
 		Mockito.verify(
-			_layoutClassedModelUsageLocalService, Mockito.atLeastOnce()
-		).getLayoutClassedModelUsagesByPlid(
-			_PLID
+			_layoutCDNCacheTagsContributor
+		).contribute(
+			Mockito.any(CDNCacheTagBuilder.class), Mockito.eq(_COMPANY_ID),
+			Mockito.eq(new long[] {_PLID, masterLayoutPlid})
 		);
 
-		Mockito.verify(
-			_layoutClassedModelUsageLocalService
-		).getLayoutClassedModelUsagesByPlid(
-			masterLayoutPlid
+		String cacheTag = RandomTestUtil.randomString();
+
+		Mockito.doAnswer(
+			invocation -> {
+				CDNCacheTagBuilder cdnCacheTagBuilder = invocation.getArgument(
+					0);
+
+				cdnCacheTagBuilder.add(cacheTag);
+
+				return null;
+			}
+		).when(
+			_layoutCDNCacheTagsContributor
+		).contribute(
+			Mockito.any(CDNCacheTagBuilder.class), Mockito.anyLong(),
+			Mockito.any(long[].class)
 		);
+
+		_testContribute(
+			StringBundler.concat(
+				cacheTags, " ", _NAMESPACE, "layout", masterLayoutPlid, " ",
+				_NAMESPACE, cacheTag));
 
 		_testContribute(null, HttpMethods.GET, true);
 		_testContribute(null, HttpMethods.POST, false);
@@ -325,29 +315,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-118085")
-	public void testContributeCDNCacheControlHeaderWithForms()
-		throws Exception {
-
-		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
-
-		_setLayoutClassedModelUsages(
-			Collections.singletonList(
-				_mockLayoutClassedModelUsage(DDMFormInstance.class.getName())),
-			_PLID);
-
-		_testContributeCDNCacheControlHeader(null);
-
-		_setLayoutClassedModelUsages(
-			Collections.singletonList(
-				_mockLayoutClassedModelUsage(
-					FormStyledLayoutStructureItem.class.getName())),
-			_PLID);
-
-		_testContributeCDNCacheControlHeader(null);
-	}
-
-	@Test
 	@TestInfo("LPD-118071")
 	public void testContributeCDNCacheControlHeaderWithStaleDirectives()
 		throws Exception {
@@ -393,30 +360,17 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@Test
 	@TestInfo("LPD-118085")
-	public void testContributeCDNCacheControlHeaderWithTargeting()
+	public void testContributeCDNCacheControlHeaderWithUnshareableLayout()
 		throws Exception {
 
-		long assetListEntryId = RandomTestUtil.randomLong();
-
-		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 0);
-		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 1);
-
-		_setAssetListEntryUsages(
-			Collections.singletonList(
-				_mockAssetListEntryUsage(assetListEntryId)),
-			_PLID);
-
 		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
 
-		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 1);
-
-		_testContributeCDNCacheControlHeader(null);
-
-		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 0);
-
-		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
-
-		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 2);
+		Mockito.when(
+			_layoutCDNCacheTagsContributor.isShareable(
+				Mockito.eq(_COMPANY_ID), Mockito.eq(new long[] {_PLID}))
+		).thenReturn(
+			false
+		);
 
 		_testContributeCDNCacheControlHeader(null);
 	}
@@ -501,27 +455,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_testContribute(null);
 	}
 
-	private AssetListEntryUsage _mockAssetListEntryUsage(
-		long assetListEntryId) {
-
-		AssetListEntryUsage assetListEntryUsage = Mockito.mock(
-			AssetListEntryUsage.class);
-
-		Mockito.when(
-			assetListEntryUsage.getClassName()
-		).thenReturn(
-			AssetListEntry.class.getName()
-		);
-
-		Mockito.when(
-			assetListEntryUsage.getKey()
-		).thenReturn(
-			String.valueOf(assetListEntryId)
-		);
-
-		return assetListEntryUsage;
-	}
-
 	private ClassedModelCDNCacheTagProviderRegistry
 		_mockClassedModelCDNCacheTagProviderRegistry() {
 
@@ -537,53 +470,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 
 		return classedModelCDNCacheTagProviderRegistry;
-	}
-
-	private LayoutClassedModelUsage _mockLayoutClassedModelUsage(
-		String className) {
-
-		LayoutClassedModelUsage layoutClassedModelUsage = Mockito.mock(
-			LayoutClassedModelUsage.class);
-
-		Mockito.when(
-			layoutClassedModelUsage.getClassName()
-		).thenReturn(
-			className
-		);
-
-		return layoutClassedModelUsage;
-	}
-
-	private void _setAssetListEntryAudienceEntryRelsCount(
-		long assetListEntryId, int assetListEntryAudienceEntryRelsCount) {
-
-		Mockito.when(
-			_assetListEntryAudienceEntryRelLocalService.
-				getAssetListEntryAudienceEntryRelsCount(assetListEntryId)
-		).thenReturn(
-			assetListEntryAudienceEntryRelsCount
-		);
-	}
-
-	private void _setAssetListEntrySegmentsEntryRelsCount(
-		long assetListEntryId, int assetListEntrySegmentsEntryRelsCount) {
-
-		Mockito.when(
-			_assetListEntrySegmentsEntryRelLocalService.
-				getAssetListEntrySegmentsEntryRelsCount(assetListEntryId)
-		).thenReturn(
-			assetListEntrySegmentsEntryRelsCount
-		);
-	}
-
-	private void _setAssetListEntryUsages(
-		List<AssetListEntryUsage> assetListEntryUsages, long plid) {
-
-		Mockito.when(
-			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(plid)
-		).thenReturn(
-			assetListEntryUsages
-		);
 	}
 
 	private void _setCDNConfiguration() throws Exception {
@@ -646,17 +532,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				CDNConfiguration.class, _COMPANY_ID)
 		).thenReturn(
 			_cdnConfiguration
-		);
-	}
-
-	private void _setLayoutClassedModelUsages(
-		List<LayoutClassedModelUsage> layoutClassedModelUsages, long plid) {
-
-		Mockito.when(
-			_layoutClassedModelUsageLocalService.
-				getLayoutClassedModelUsagesByPlid(plid)
-		).thenReturn(
-			layoutClassedModelUsages
 		);
 	}
 
@@ -807,15 +682,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	private static final long _PLID = RandomTestUtil.randomLong();
 
-	private final AssetListEntryAudienceEntryRelLocalService
-		_assetListEntryAudienceEntryRelLocalService = Mockito.mock(
-			AssetListEntryAudienceEntryRelLocalService.class);
-	private final AssetListEntrySegmentsEntryRelLocalService
-		_assetListEntrySegmentsEntryRelLocalService = Mockito.mock(
-			AssetListEntrySegmentsEntryRelLocalService.class);
-	private final AssetListEntryUsageLocalService
-		_assetListEntryUsageLocalService = Mockito.mock(
-			AssetListEntryUsageLocalService.class);
 	private final CDNCacheTagLayoutResponseHeaderContributor
 		_cdnCacheTagLayoutResponseHeaderContributor =
 			new CDNCacheTagLayoutResponseHeaderContributor();
@@ -827,9 +693,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private final ConfigurationProvider _configurationProvider = Mockito.mock(
 		ConfigurationProvider.class);
 	private final Layout _layout = Mockito.mock(Layout.class);
-	private final LayoutClassedModelUsageLocalService
-		_layoutClassedModelUsageLocalService = Mockito.mock(
-			LayoutClassedModelUsageLocalService.class);
+	private final LayoutCDNCacheTagsContributor _layoutCDNCacheTagsContributor =
+		Mockito.mock(LayoutCDNCacheTagsContributor.class);
 	private final MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest(
 			HttpMethods.GET, RandomTestUtil.randomString());
@@ -837,6 +702,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private final SegmentsExperienceLocalService
 		_segmentsExperienceLocalService = Mockito.mock(
 			SegmentsExperienceLocalService.class);
+	private final ServiceTrackerList<LayoutCDNCacheTagsContributor>
+		_serviceTrackerList = Mockito.mock(ServiceTrackerList.class);
 	private final ThemeDisplay _themeDisplay = new ThemeDisplay();
 
 }
