@@ -129,6 +129,9 @@ public interface Rels {
 
 	public static final String CONNECTOR = "connector";
 
+	public static final String CONNECTOR_INPUT_OPTIONS =
+		"connector-input-options";
+
 	public static final String CONNECTORS = "connectors";
 
 	public static final String CSV_INDIVIDUALS = "csv-individuals";
@@ -200,8 +203,6 @@ public interface Rels {
 	public static final String FIELD_NAMES = "field-names";
 
 	public static final String FIELDS = "fields";
-
-	public static final String G2_PRODUCTS = "g2-products";
 
 	public static final String IDENTITIES_COUNT = "identities-count";
 

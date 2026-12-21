@@ -433,6 +433,10 @@ public interface ContactsEngineClient {
 	public Map<String, Object> getConnector(
 		FaroProject faroProject, String providerType);
 
+	public List<Map<String, Object>> getConnectorInputOptions(
+		FaroProject faroProject, String dataSourceId, String inputKey,
+		Map<String, String> inputs, String providerType);
+
 	public List<Map<String, Object>> getConnectors(FaroProject faroProject);
 
 	public long getDXPUsersCount(FaroProject faroProject, String id);
@@ -539,9 +543,6 @@ public interface ContactsEngineClient {
 	public List<List<Field>> getFieldsList(
 		FaroProject faroProject, String context, List<String> names, int cur,
 		int delta, List<OrderByField> orderByFields);
-
-	public List<Map<String, Object>> getG2Products(
-		FaroProject faroProject, String apiToken, String dataSourceId);
 
 	public long getIdentitiesCount(FaroProject faroProject);
 
