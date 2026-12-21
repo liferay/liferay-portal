@@ -7,8 +7,7 @@ import {
 
 export type ConnectorAvailableDataAlertKind = 'previously-synced' | 'syncing';
 
-export interface IConnectorAvailableDataAlertOptions
-	extends IConnectorStatusOptions {
+interface IConnectorAvailableDataAlertOptions extends IConnectorStatusOptions {
 	syncingMessage?: string;
 }
 

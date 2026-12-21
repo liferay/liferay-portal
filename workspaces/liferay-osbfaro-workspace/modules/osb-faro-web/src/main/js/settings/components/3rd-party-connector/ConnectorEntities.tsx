@@ -21,6 +21,18 @@ interface IConnectorEntitiesProps {
 	syncedCounts: {[entity: string]: number | undefined};
 }
 
+const getStatusLabel = (configured: boolean, showActive: boolean) => {
+	if (showActive) {
+		return configured
+			? Liferay.Language.get('active')
+			: Liferay.Language.get('inactive');
+	}
+
+	return configured
+		? Liferay.Language.get('configured')
+		: Liferay.Language.get('unconfigured');
+};
+
 const ConnectorEntities: React.FC<IConnectorEntitiesProps> = ({
 	connectorStatus,
 	entities,
@@ -97,17 +109,10 @@ const ConnectorEntities: React.FC<IConnectorEntitiesProps> = ({
 								}
 								inverse
 							>
-								{configured
-									? Liferay.Language.get(
-											showActiveEntityStatus
-												? 'active'
-												: 'configured'
-										)
-									: Liferay.Language.get(
-											showActiveEntityStatus
-												? 'inactive'
-												: 'unconfigured'
-										)}
+								{getStatusLabel(
+									configured,
+									showActiveEntityStatus
+								)}
 							</Label>
 						</ClayList.ItemField>
 					</ClayList.Item>

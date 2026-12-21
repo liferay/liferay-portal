@@ -4,13 +4,12 @@ import ClayAlert from '@clayui/alert';
 import ClayButton from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
 import ClayLayout from '@clayui/layout';
-import ClayLink from '@clayui/link';
 import ClayList from '@clayui/list';
 import ClaySticker from '@clayui/sticker';
 import ConnectorEntities from './ConnectorEntities';
+import LearnMore from './LearnMore';
 import Loading from 'shared/components/Loading';
 import React, {useEffect, useState} from 'react';
-import URLConstants from 'shared/util/url-constants';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignedPropertiesTable} from '../AssignedPropertiesTable';
@@ -36,7 +35,6 @@ import {getConnectorEndpointURL} from './getConnectorEndpointURL';
 import {getConnectorStatus} from './getConnectorStatus';
 import {getConnectorStatusDisplay} from './getConnectorStatusDisplay';
 import {revoke} from 'shared/api/api-tokens';
-import {Text} from '@clayui/core';
 import {useDisconnectDataSource} from '../data-source/utils';
 import {useRequest} from 'shared/hooks/useRequest';
 import {withSelectionProvider} from 'shared/context/selection';
@@ -221,33 +219,11 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 					<>
 						{connectorStatus !== ConnectorStatus.Disconnected ? (
 							<>
-								<div className="mb-4">
-									<Text color="secondary">
-										<span className="mr-1">
-											{Liferay.Language.get(
-												'to-configure-your-data-source-utilize-the-token-and-endpoint-url-provided-by-liferay-data-platform'
-											)}
-										</span>
-
-										<ClayLink
-											href={
-												URLConstants.DataSourceConnection
-											}
-											target="_blank"
-										>
-											<strong>
-												{Liferay.Language.get(
-													'learn-more-about-data-sources'
-												)}
-											</strong>
-
-											<ClayIcon
-												className="ml-1"
-												symbol="shortcut"
-											/>
-										</ClayLink>
-									</Text>
-								</div>
+								<LearnMore>
+									{Liferay.Language.get(
+										'to-configure-your-data-source-utilize-the-token-and-endpoint-url-provided-by-liferay-data-platform'
+									)}
+								</LearnMore>
 
 								<ClayLayout.Row>
 									<ClayLayout.Col size={6}>
@@ -273,33 +249,11 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 							</>
 						) : (
 							<>
-								<div className="mb-4">
-									<Text color="secondary">
-										<span className="mr-1">
-											{Liferay.Language.get(
-												'generate-a-new-token-to-continue-configuring-this-data-source'
-											)}
-										</span>
-
-										<ClayLink
-											href={
-												URLConstants.DataSourceConnection
-											}
-											target="_blank"
-										>
-											<strong>
-												{Liferay.Language.get(
-													'learn-more-about-data-sources'
-												)}
-											</strong>
-
-											<ClayIcon
-												className="ml-1"
-												symbol="shortcut"
-											/>
-										</ClayLink>
-									</Text>
-								</div>
+								<LearnMore>
+									{Liferay.Language.get(
+										'generate-a-new-token-to-continue-configuring-this-data-source'
+									)}
+								</LearnMore>
 
 								<ClayButton
 									aria-label={Liferay.Language.get(

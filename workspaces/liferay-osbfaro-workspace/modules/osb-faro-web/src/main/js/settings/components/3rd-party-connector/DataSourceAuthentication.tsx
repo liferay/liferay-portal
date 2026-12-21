@@ -1,16 +1,13 @@
 import {Card} from 'shared/components/revamping/Card';
 import ClayForm, {ClayInput} from '@clayui/form';
-import ClayIcon from 'shared/components/Icon';
 import ClayLayout from '@clayui/layout';
-import ClayLink from '@clayui/link';
 import DataSourceTokenSection from './DataSourceTokenSection';
+import LearnMore from './LearnMore';
 import React from 'react';
-import URLConstants from 'shared/util/url-constants';
 import {ConnectorConfig} from './types';
 import {CopyInputValue} from '../CopyInputValue';
 import {DataSource} from 'shared/util/records';
 import {getConnectorEndpointURL} from './getConnectorEndpointURL';
-import {Text} from '@clayui/core';
 
 interface IReadOnlyFieldProps {
 	id: string;
@@ -43,28 +40,11 @@ const DataSourceAuthentication: React.FC<IDataSourceAuthenticationProps> = ({
 
 	return (
 		<>
-			<div className="mb-4">
-				<Text color="secondary">
-					<span className="mr-1">
-						{Liferay.Language.get(
-							'manage-how-liferay-data-platform-connects-to-this-data-source'
-						)}
-					</span>
-
-					<ClayLink
-						href={URLConstants.DataSourceConnection}
-						target="_blank"
-					>
-						<strong>
-							{Liferay.Language.get(
-								'learn-more-about-data-sources'
-							)}
-						</strong>
-
-						<ClayIcon className="ml-1" symbol="shortcut" />
-					</ClayLink>
-				</Text>
-			</div>
+			<LearnMore>
+				{Liferay.Language.get(
+					'manage-how-liferay-data-platform-connects-to-this-data-source'
+				)}
+			</LearnMore>
 
 			<Card.SubHeader
 				title={Liferay.Language.get('data-source-details')}

@@ -1,5 +1,4 @@
 import Loading from 'shared/components/Loading';
-import moment from 'moment';
 import React, {useEffect, useRef, useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
@@ -9,10 +8,10 @@ import {
 	fetchDataSourceTokens,
 	generateDataSourceToken,
 } from 'shared/api/connector';
-import {getDateNow} from 'shared/util/date';
+import {isExpired} from 'settings/apis/pages/AccessTokenList';
 import {Text} from '@clayui/core';
 
-export interface IDataSourceToken {
+interface IDataSourceToken {
 	createDate: string;
 	expirationDate: string;
 	lastAccessDate: string | null;
@@ -23,9 +22,6 @@ export interface IDataSourceToken {
 const MASK = '••••••••••••';
 
 const maskToken = (token: string) => `${MASK}${token.slice(-4)}`;
-
-const isExpired = (expirationDate: string) =>
-	moment.utc(expirationDate).isSameOrBefore(getDateNow());
 
 interface IDataSourceTokenSectionProps {
 	canManageTokens: boolean;
