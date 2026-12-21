@@ -412,8 +412,7 @@ public class PortalWorkspaceGitRepositoryTest
 		).setUpWorkspaceYarnMirrors();
 
 		Mockito.verify(
-			portalWorkspaceGitRepository,
-			getVerificationMode(expectedYarnCache)
+			portalWorkspaceGitRepository, getVerificationMode(expectedYarnCache)
 		).setUpYarnCache();
 	}
 
