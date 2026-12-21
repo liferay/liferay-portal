@@ -110,8 +110,8 @@ public class PortalWorkspaceGitRepositoryTest
 
 		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
 
-		_testSetUpAdditionalCachesPrivate(false, "master");
-		_testSetUpAdditionalCachesPrivate(true, "master-private");
+		_testSetUpAdditionalCachesPrivate(true, "master");
+		_testSetUpAdditionalCachesPrivate(false, "master-private");
 	}
 
 	@Test
@@ -375,7 +375,7 @@ public class PortalWorkspaceGitRepositoryTest
 	}
 
 	private void _testSetUpAdditionalCachesPrivate(
-			boolean expectedSkipped, String upstreamBranchName)
+			boolean expectedYarnCache, String upstreamBranchName)
 		throws Exception {
 
 		Map<String, String> environmentMap = new HashMap<>();
@@ -404,19 +404,19 @@ public class PortalWorkspaceGitRepositoryTest
 
 		portalWorkspaceGitRepository.setUpAdditionalCaches();
 
-		VerificationMode verificationMode = Mockito.times(1);
-
-		if (expectedSkipped) {
-			verificationMode = Mockito.never();
-		}
-
 		Mockito.verify(
-			portalWorkspaceGitRepository, verificationMode
+			portalWorkspaceGitRepository, Mockito.times(1)
 		).setUpBinariesCache();
 
 		Mockito.verify(
-			portalWorkspaceGitRepository, verificationMode
+			portalWorkspaceGitRepository, Mockito.times(1)
 		).setUpWorkspaceYarnMirrors();
+
+		VerificationMode verificationMode = Mockito.times(1);
+
+		if (!expectedYarnCache) {
+			verificationMode = Mockito.never();
+		}
 
 		Mockito.verify(
 			portalWorkspaceGitRepository, verificationMode

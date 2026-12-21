@@ -380,18 +380,14 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 
 	@Override
 	protected void setUpAdditionalCaches() throws IOException {
-		String upstreamBranchName = getUpstreamBranchName();
-
-		if (upstreamBranchName.endsWith("-private")) {
-			return;
-		}
-
 		if (isBinariesCacheEnabled()) {
 			setUpBinariesCache();
 			setUpWorkspaceYarnMirrors();
 		}
 
-		if (isYarnCacheEnabled()) {
+		String upstreamBranchName = getUpstreamBranchName();
+
+		if (!upstreamBranchName.endsWith("-private") && isYarnCacheEnabled()) {
 			setUpYarnCache();
 		}
 	}
