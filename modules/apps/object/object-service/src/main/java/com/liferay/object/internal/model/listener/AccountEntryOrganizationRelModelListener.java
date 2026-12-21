@@ -7,6 +7,7 @@ package com.liferay.object.internal.model.listener;
 
 import com.liferay.account.model.AccountEntryOrganizationRel;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
@@ -83,9 +84,22 @@ public class AccountEntryOrganizationRelModelListener
 
 			if ((objectDefinition.getCompanyId() !=
 					accountEntryOrganizationRel.getCompanyId()) ||
+				!objectDefinition.isApproved() ||
 				!objectDefinition.isEnableIndexSearch() ||
 				objectDefinition.isUnmodifiableSystemObject()) {
 
+				continue;
+			}
+
+			IndexerDocumentBuilder indexerDocumentBuilder =
+				_serviceTrackerMap.getService(objectDefinition.getClassName());
+
+			if (indexerDocumentBuilder == null) {
+				indexerDocumentBuilder = _serviceTrackerMap.getService(
+					ObjectEntry.class.getName());
+			}
+
+			if (indexerDocumentBuilder == null) {
 				continue;
 			}
 
@@ -120,10 +134,6 @@ public class AccountEntryOrganizationRelModelListener
 				});
 			indexableActionableDynamicQuery.setCompanyId(
 				accountEntryOrganizationRel.getCompanyId());
-
-			IndexerDocumentBuilder indexerDocumentBuilder =
-				_serviceTrackerMap.getService(objectDefinition.getClassName());
-
 			indexableActionableDynamicQuery.setPerformActionMethod(
 				indexerDocumentBuilder::getDocument);
 
