@@ -16,6 +16,7 @@ import {
 	SESSION_PAYLOAD_LAYOUT,
 	toDayKey
 } from '../activities';
+import {formatActivity} from '../marketoActivities';
 import {mockPageConfig} from 'test/mock-page-context';
 
 const config = mockPageConfig();
@@ -71,6 +72,21 @@ const buildSession = (overrides = {}) => ({
 	],
 	languageId: 'pt-BR',
 	userAgent: 'Mozilla/5.0',
+	...overrides
+});
+
+const buildActivity = (overrides = {}) => ({
+	activityDate: '2026-07-16T10:30:00.000Z',
+	activityType: 'marketo#erc-1#10',
+	activityTypeName: 'Open Email',
+	commonActivityType: 'emailOpened',
+	primaryAttributeName: 'Mailing',
+	primaryAttributeValue: 'Spring Newsletter',
+	properties: [
+		{name: 'Campaign Run ID', value: '42'},
+		{name: 'Device', value: 'iPhone'}
+	],
+	recordSource: 'data-sources/1',
 	...overrides
 });
 
@@ -447,6 +463,113 @@ describe('activities', () => {
 	});
 
 	describe('formatSessions', () => {
+		const itemTimesOf = (items) =>
+			items.map(({session, time}) =>
+				session ? time : time.toISOString()
+			);
+
+		it('leaves the output unchanged without activities', () => {
+			const sessions = [
+				buildSession(),
+				buildSession({createDate: '2026-07-15T10:00:00.000Z'})
+			];
+
+			expect(formatSessions(config, sessions, CONTEXT, [])).toEqual(
+				formatSessions(config, sessions, CONTEXT)
+			);
+		});
+
+		it('orders the sessions and activities of a day together, newest first', () => {
+			const [day, ...rest] = formatSessions(
+				config,
+				[
+					buildSession(),
+					buildSession({createDate: '2026-07-16T12:00:00.000Z'})
+				],
+				{},
+				[
+					buildActivity({activityDate: '2026-07-16T11:00:00.000Z'}),
+					buildActivity({activityDate: '2026-07-16T09:00:00.000Z'})
+				]
+			);
+
+			expect(rest).toEqual([]);
+			expect(itemTimesOf(day.items)).toEqual([
+				'2026-07-16T12:00:00.000Z',
+				'2026-07-16T11:00:00.000Z',
+				'2026-07-16T10:00:00.000Z',
+				'2026-07-16T09:00:00.000Z'
+			]);
+			expect(day.items.map(({session}) => !!session)).toEqual([
+				true,
+				false,
+				true,
+				false
+			]);
+		});
+
+		it('adds a day that only activities reached, in day order', () => {
+			const days = formatSessions(config, [buildSession()], {}, [
+				buildActivity({activityDate: '2026-07-17T08:00:00.000Z'}),
+				buildActivity({activityDate: '2026-07-15T08:00:00.000Z'})
+			]);
+
+			expect(days.map(({date}) => date)).toEqual([
+				'2026-07-17',
+				'2026-07-16',
+				'2026-07-15'
+			]);
+			expect(itemTimesOf(days[0].items)).toEqual([
+				'2026-07-17T08:00:00.000Z'
+			]);
+			expect(days[0].header).toEqual({
+				header: true,
+				title: expect.stringMatching(/jul 17, 2026/i),
+				totalEvents: 1
+			});
+			expect(itemTimesOf(days[1].items)).toEqual([
+				'2026-07-16T10:00:00.000Z'
+			]);
+		});
+
+		it('leaves out activities without a date', () => {
+			const days = formatSessions(config, [], {}, [
+				buildActivity({activityDate: null}),
+				buildActivity({activityDate: '2026-07-17T08:00:00.000Z'})
+			]);
+
+			expect(days.map(({date}) => date)).toEqual(['2026-07-17']);
+			expect(days[0].items).toHaveLength(1);
+		});
+
+		it('builds days from activities alone', () => {
+			const days = formatSessions(config, [], {}, [buildActivity()]);
+
+			expect(days).toHaveLength(1);
+			expect(days[0].date).toBe('2026-07-16');
+			expect(days[0].items).toEqual([formatActivity(buildActivity())]);
+		});
+
+		it('groups activities by day in the given time zone', () => {
+			const [day] = formatSessions(
+				config,
+				[],
+				{timeZoneId: 'America/Recife'},
+				[buildActivity({activityDate: '2026-07-16T01:00:00.000Z'})]
+			);
+
+			expect(day.date).toBe('2026-07-15');
+		});
+
+		it('counts each activity of a day in its header', () => {
+			const [day] = formatSessions(config, [buildSession()], {}, [
+				buildActivity(),
+				buildActivity({activityDate: '2026-07-16T11:00:00.000Z'})
+			]);
+
+			expect(day.header.totalEvents).toBe(4);
+		});
+
 		it('turns each session into a timeline row under its day', () => {
 			const [day, ...rest] = formatSessions(config, [
 				buildSession({becameKnown: true})

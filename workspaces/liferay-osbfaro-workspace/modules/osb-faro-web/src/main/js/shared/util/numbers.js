@@ -8,9 +8,9 @@ momentDurationFormatSetup(moment);
 
 /**
  * Is Missing Number
- * @param {number} number
+ * @param {number | string | null | undefined} number
  */
-const isMissingNumber = (number) =>
+export const isMissingNumber = (number) =>
 	isNil(number) || number === '' || !Number.isFinite(Number(number));
 
 /**
