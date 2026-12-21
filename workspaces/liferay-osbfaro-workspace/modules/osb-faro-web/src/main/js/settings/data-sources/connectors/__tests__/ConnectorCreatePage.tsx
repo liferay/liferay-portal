@@ -342,7 +342,8 @@ describe('ConnectorCreatePage', () => {
 						authScheme: 'BASIC',
 						groupId: '23',
 						inputs: {
-							HostURL: 'https://example-pod.fa.us2.oraclecloud.com',
+							HostURL:
+								'https://example-pod.fa.us2.oraclecloud.com',
 							Password: 'secret',
 						},
 						name: 'Oracle Sales Cloud',
