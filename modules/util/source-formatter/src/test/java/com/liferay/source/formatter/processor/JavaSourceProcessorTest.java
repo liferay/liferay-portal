@@ -168,9 +168,13 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Chain the method calls on \"builder\" and inline it (26, 33)",
 				26
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" and inline it (110, " +
-					"115)",
-				110
+				"Chain the method calls on \"builder\" and inline it (108, " +
+					"116)",
+				108
+			).addExpectedMessage(
+				"Chain the method calls on \"builder\" and inline it (134, " +
+					"139)",
+				134
 			));
 	}
 

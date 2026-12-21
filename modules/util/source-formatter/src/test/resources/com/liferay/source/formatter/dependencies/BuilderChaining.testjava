@@ -104,6 +104,30 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
+	public Config method11() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setName(
+			"name"
+		).setReadOnly(
+			true
+		);
+
+		return builder.build();
+	}
+
+	public Config method12() {
+		Config.Builder builder = new Config.Builder();
+
+		builder.setReadOnly(
+			true
+		).setTimeout(
+			100
+		);
+
+		return builder.build();
+	}
+
 	public static class Config {
 
 		public static Config method10() {
