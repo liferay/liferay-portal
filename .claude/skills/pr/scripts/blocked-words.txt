@@ -1,0 +1,30 @@
+arbitrary code
+attacker*
+clickjack*
+crafted
+disclosure
+escap*
+exploit*
+harden*
+hijack*
+idor
+malicious
+mitigat*
+privilege escalation
+rce
+sanitiz*
+security bug
+security fix
+security hole
+security issue
+spoof*
+sql injection
+sqli
+ssti
+traversal
+unauthenticated
+unauthorized
+unescaped
+unsanitized
+vulnerab*
+xxe
