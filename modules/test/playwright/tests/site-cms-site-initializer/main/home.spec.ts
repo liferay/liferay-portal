@@ -210,6 +210,16 @@ test(
 	'My Tasks "View All" opens the pending tasks assigned to the user',
 	{tag: ['@LPD-78912', '@LPD-116311', '@LPD-92859', '@LPD-112143']},
 	async ({apiHelpers, homePage, page}) => {
+		const cmpProjectObjectDefinition =
+			await apiHelpers.objectAdmin.getObjectDefinitionByName(
+				'CMPProject'
+			);
+
+		test.skip(
+			Boolean(cmpProjectObjectDefinition),
+			'CMP opens its All Tasks tab, which has no pending filter (LPD-122790).'
+		);
+
 		const space = await addSpaceWithWorkflow(apiHelpers);
 
 		const myTaskTitle = `My task ${getRandomString()}`;
