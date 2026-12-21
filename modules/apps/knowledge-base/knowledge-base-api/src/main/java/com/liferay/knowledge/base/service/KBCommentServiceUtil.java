@@ -136,22 +136,21 @@ public class KBCommentServiceUtil {
 	}
 
 	public static KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status,
+			long kbCommentId, String content, int status,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().updateKBComment(
-			kbCommentId, classNameId, classPK, content, status, serviceContext);
+			kbCommentId, content, status, serviceContext);
 	}
 
 	public static KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
+			long kbCommentId, String content,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().updateKBComment(
-			kbCommentId, classNameId, classPK, content, serviceContext);
+			kbCommentId, content, serviceContext);
 	}
 
 	public static KBComment updateStatus(
@@ -170,4 +169,4 @@ public class KBCommentServiceUtil {
 		new Snapshot<>(KBCommentServiceUtil.class, KBCommentService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1753201113
+// LIFERAY-SERVICE-BUILDER-HASH:-715213347

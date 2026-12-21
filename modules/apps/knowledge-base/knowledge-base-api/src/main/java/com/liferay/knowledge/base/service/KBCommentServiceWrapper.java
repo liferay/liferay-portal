@@ -153,23 +153,22 @@ public class KBCommentServiceWrapper
 
 	@Override
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status,
+			long kbCommentId, String content, int status,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _kbCommentService.updateKBComment(
-			kbCommentId, classNameId, classPK, content, status, serviceContext);
+			kbCommentId, content, status, serviceContext);
 	}
 
 	@Override
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
+			long kbCommentId, String content,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _kbCommentService.updateKBComment(
-			kbCommentId, classNameId, classPK, content, serviceContext);
+			kbCommentId, content, serviceContext);
 	}
 
 	@Override
@@ -195,4 +194,4 @@ public class KBCommentServiceWrapper
 	private KBCommentService _kbCommentService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:448269014
+// LIFERAY-SERVICE-BUILDER-HASH:1738801932

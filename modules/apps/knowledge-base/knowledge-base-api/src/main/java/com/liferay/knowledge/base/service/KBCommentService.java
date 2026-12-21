@@ -113,13 +113,12 @@ public interface KBCommentService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			int status, ServiceContext serviceContext)
+			long kbCommentId, String content, int status,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public KBComment updateKBComment(
-			long kbCommentId, long classNameId, long classPK, String content,
-			ServiceContext serviceContext)
+			long kbCommentId, String content, ServiceContext serviceContext)
 		throws PortalException;
 
 	public KBComment updateStatus(
@@ -127,4 +126,4 @@ public interface KBCommentService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1804174515
+// LIFERAY-SERVICE-BUILDER-HASH:696159945

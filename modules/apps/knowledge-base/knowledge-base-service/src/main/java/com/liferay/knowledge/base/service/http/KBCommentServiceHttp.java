@@ -595,8 +595,8 @@ public class KBCommentServiceHttp {
 	}
 
 	public static com.liferay.knowledge.base.model.KBComment updateKBComment(
-			HttpPrincipal httpPrincipal, long kbCommentId, long classNameId,
-			long classPK, String content, int status,
+			HttpPrincipal httpPrincipal, long kbCommentId, String content,
+			int status,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -606,8 +606,7 @@ public class KBCommentServiceHttp {
 				_updateKBCommentParameterTypes13);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, kbCommentId, classNameId, classPK, content, status,
-				serviceContext);
+				methodKey, kbCommentId, content, status, serviceContext);
 
 			Object returnObj = null;
 
@@ -638,8 +637,7 @@ public class KBCommentServiceHttp {
 	}
 
 	public static com.liferay.knowledge.base.model.KBComment updateKBComment(
-			HttpPrincipal httpPrincipal, long kbCommentId, long classNameId,
-			long classPK, String content,
+			HttpPrincipal httpPrincipal, long kbCommentId, String content,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -649,8 +647,7 @@ public class KBCommentServiceHttp {
 				_updateKBCommentParameterTypes14);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, kbCommentId, classNameId, classPK, content,
-				serviceContext);
+				methodKey, kbCommentId, content, serviceContext);
 
 			Object returnObj = null;
 
@@ -767,12 +764,12 @@ public class KBCommentServiceHttp {
 		new Class[] {long.class, String.class, long.class, int.class};
 	private static final Class<?>[] _updateKBCommentParameterTypes13 =
 		new Class[] {
-			long.class, long.class, long.class, String.class, int.class,
+			long.class, String.class, int.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _updateKBCommentParameterTypes14 =
 		new Class[] {
-			long.class, long.class, long.class, String.class,
+			long.class, String.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _updateStatusParameterTypes15 =
@@ -782,4 +779,4 @@ public class KBCommentServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1619588130
+// LIFERAY-SERVICE-BUILDER-HASH:195511144
