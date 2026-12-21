@@ -40,9 +40,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 /**
  * @author Rubén Pulido
  */
-@FeatureFlags(
-	featureFlags = {@FeatureFlag("LPD-62272"), @FeatureFlag("LPD-94003")}
-)
+@FeatureFlags(featureFlags = @FeatureFlag("LPD-62272"))
 @RunWith(Arquillian.class)
 public class FragmentAIAssistantProductNavigationControlMenuEntryTest {
 
