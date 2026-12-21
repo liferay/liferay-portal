@@ -60,7 +60,12 @@ describe('connector registry', () => {
 				.map((c) => c.slug)
 				.sort();
 
-			expect(slugs).toEqual(['demandbase', 'hubspot', 'marketo']);
+			expect(slugs).toEqual([
+				'demandbase',
+				'hubspot',
+				'marketo',
+				'starred_accounts',
+			]);
 		});
 	});
 

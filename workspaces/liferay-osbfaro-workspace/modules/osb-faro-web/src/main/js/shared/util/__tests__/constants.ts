@@ -21,6 +21,7 @@ const BACKEND_PROVIDER_TYPES = [
 	'MARKETO',
 	'MARKETO_CAMPAIGN',
 	'SALESFORCE',
+	'STARRED_ACCOUNTS',
 ];
 
 describe('DataSourceTypes', () => {

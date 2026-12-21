@@ -85,6 +85,21 @@ jest.mock('settings/components/data-source/DataSourceEditableTitle', () => ({
 	),
 }));
 
+jest.mock(
+	'settings/components/3rd-party-connector/DataSourceTokenSection',
+	() => ({
+		__esModule: true,
+		default: ({canManageTokens, dataSourceId, type}: any) => (
+			<div
+				data-can-manage={String(canManageTokens)}
+				data-source-id={dataSourceId}
+				data-testid="data-source-token-section"
+				data-type={type}
+			/>
+		),
+	})
+);
+
 jest.mock('settings/components/CopyInputValue', () => ({
 	CopyInputValue: ({title, value}: any) => (
 		<div data-testid="copy-input">
@@ -620,6 +635,60 @@ describe('ConnectorOverview', () => {
 			);
 
 			expect(values).toContain(`${window.location.origin}/api/custom`);
+		});
+	});
+
+	describe('Config with tokens per data source', () => {
+		const tokenConfig = () =>
+			buildConfig({
+				displayName: 'Starred Accounts',
+				endpointPath: (id) => `/api/starred_accounts/${id}`,
+				slug: 'starred_accounts',
+				tokenPerDataSource: true,
+			});
+
+		it('shows the data source details and hands the token section the data source, the type and the admin role', () => {
+			const {getByLabelText, getByTestId, getByText} = renderOverview({
+				config: tokenConfig(),
+			});
+
+			expect(getByText(/^data source details$/i)).toBeInTheDocument();
+			expect(
+				(getByLabelText(/^source$/i) as HTMLInputElement).value
+			).toBe('Starred Accounts');
+			expect(
+				(getByLabelText(/^data source id$/i) as HTMLInputElement).value
+			).toBe('ds-1');
+
+			const section = getByTestId('data-source-token-section');
+
+			expect(section.getAttribute('data-source-id')).toBe('ds-1');
+			expect(section.getAttribute('data-type')).toBe('starred_accounts');
+			expect(section.getAttribute('data-can-manage')).toBe('true');
+			expect(generateConnectorToken).not.toHaveBeenCalled();
+		});
+
+		it('shows the success alert and the ingest notice for a connected data source without data', () => {
+			mockEntityCount(0);
+
+			const {getByText} = renderOverview({
+				config: {
+					...tokenConfig(),
+					activeFromCreation: true,
+					entities: [{entity: Entity.Accounts}],
+					syncingAlertMessage: 'Items are being ingested.',
+				},
+				dataSource: buildDataSource(DataSourceStatuses.Inactive),
+			});
+
+			expect(
+				getByText(
+					/^you have successfully connected to your data source\.$/i
+				)
+			).toBeInTheDocument();
+			expect(
+				getByText(/^items are being ingested\.$/i)
+			).toBeInTheDocument();
 		});
 	});
 

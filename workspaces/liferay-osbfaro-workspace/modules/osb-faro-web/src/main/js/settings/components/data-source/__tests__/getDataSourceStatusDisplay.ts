@@ -24,6 +24,18 @@ describe('getDataSourceStatusDisplay', () => {
 			).toMatchObject({active: true, label: 'Active'});
 		});
 
+		it('is active for Starred Accounts whatever the status', () => {
+			expect(
+				getDataSourceStatusDisplay(
+					new DataSource({
+						providerType: DataSourceTypes.StarredAccounts,
+						state: DataSourceStates.CredentialsValid,
+						status: DataSourceStatuses.Inactive,
+					})
+				)
+			).toMatchObject({active: true, label: 'Active'});
+		});
+
 		it('is not active when the status is INACTIVE', () => {
 			expect(
 				getDataSourceStatusDisplay(

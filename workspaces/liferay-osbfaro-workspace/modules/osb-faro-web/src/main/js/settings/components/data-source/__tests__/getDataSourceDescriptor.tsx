@@ -26,6 +26,11 @@ describe('getDataSourceDescriptor', () => {
 			'Salesforce',
 			IntegrationType.AppConnector,
 		],
+		[
+			DataSourceTypes.StarredAccounts,
+			'Starred Accounts',
+			IntegrationType.Webhook,
+		],
 	])('describes %s', (providerType, label, integrationType) => {
 		const descriptor = getDataSourceDescriptor(providerType);
 

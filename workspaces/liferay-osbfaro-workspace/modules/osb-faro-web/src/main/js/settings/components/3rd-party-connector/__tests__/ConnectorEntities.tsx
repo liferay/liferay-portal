@@ -136,4 +136,52 @@ describe('ConnectorEntities', () => {
 
 		expect(container.querySelectorAll('.list-group-item')).toHaveLength(0);
 	});
+
+	it('renders every labelled count on one line and Configured when any is greater than zero', () => {
+		const {getByText} = render(
+			<ConnectorEntities
+				connectorStatus={ConnectorStatus.Active}
+				entities={[{entity: Entity.Accounts, fetchCounts: jest.fn()}]}
+				labelledCounts={{
+					[Entity.Accounts]: [
+						{label: '1,248 Items Synced', value: 1248},
+						{label: '1,102 Items Matched', value: 1102},
+						{label: '0 Accounts Enriched', value: 0},
+					],
+				}}
+				syncedCounts={{}}
+			/>
+		);
+
+		expect(
+			getByText(
+				/^1,248 items synced \| 1,102 items matched \| 0 accounts enriched$/i
+			)
+		).toBeInTheDocument();
+		expect(getByText(/^configured$/i)).toBeInTheDocument();
+	});
+
+	it('renders Active when connected and Inactive when disconnected with showActiveEntityStatus', () => {
+		const {getByText, rerender} = render(
+			<ConnectorEntities
+				connectorStatus={ConnectorStatus.Active}
+				entities={[{entity: Entity.Accounts}]}
+				showActiveEntityStatus
+				syncedCounts={{[Entity.Accounts]: 0}}
+			/>
+		);
+
+		expect(getByText(/^active$/i)).toBeInTheDocument();
+
+		rerender(
+			<ConnectorEntities
+				connectorStatus={ConnectorStatus.Disconnected}
+				entities={[{entity: Entity.Accounts}]}
+				showActiveEntityStatus
+				syncedCounts={{[Entity.Accounts]: 5}}
+			/>
+		);
+
+		expect(getByText(/^inactive$/i)).toBeInTheDocument();
+	});
 });

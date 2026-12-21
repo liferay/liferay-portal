@@ -1,7 +1,7 @@
 import React from 'react';
 import {AssignIndividualsDataToPropertiesStep} from '../AssignIndividualsDataToChannelsStep';
 import {DataSourceTypes} from 'shared/util/constants';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 const useWizardPageMock = jest.fn();
@@ -49,6 +49,23 @@ const openSelectChannelsModal = () => {
 	return mockSelectChannelsModalProps;
 };
 
+const createDataSourceFn = jest.fn();
+const onCancel = jest.fn();
+const onSubmit = jest.fn();
+const updateDataSourceFn = jest.fn();
+
+const CreateStep = () => (
+	<WorkspacePage>
+		<AssignIndividualsDataToPropertiesStep
+			createDataSourceFn={createDataSourceFn}
+			onCancel={onCancel}
+			onPrev={jest.fn()}
+			onSubmit={onSubmit}
+			updateDataSourceFn={updateDataSourceFn}
+		/>
+	</WorkspacePage>
+);
+
 describe('AssignIndividualsDataToPropertiesStep', () => {
 	it('should preselect the properties syncing a site for a Demandbase data source', () => {
 		useWizardPageMock.mockReturnValue({
@@ -69,5 +86,45 @@ describe('AssignIndividualsDataToPropertiesStep', () => {
 		const modalProps = openSelectChannelsModal();
 
 		expect(modalProps.autoSelectFilter).toBeUndefined();
+	});
+
+	describe('creating the data source with the properties', () => {
+		beforeEach(() => {
+			createDataSourceFn.mockReset();
+			onCancel.mockReset();
+			onSubmit.mockReset();
+			updateDataSourceFn.mockReset();
+
+			useWizardPageMock.mockReturnValue({dataSource: undefined});
+		});
+
+		it('creates the data source when there is none and does not update', async () => {
+			createDataSourceFn.mockResolvedValue({id: '77'});
+
+			render(<CreateStep />);
+
+			fireEvent.click(
+				screen.getByRole('checkbox', {
+					name: /available in all properties/i,
+				})
+			);
+			fireEvent.click(screen.getByText(/finish setup/i));
+
+			await waitFor(() =>
+				expect(createDataSourceFn).toHaveBeenCalledWith({
+					channelsConfiguration: {
+						channels: [],
+						enableAllChannels: true,
+					},
+					groupId: expect.anything(),
+				})
+			);
+
+			expect(updateDataSourceFn).not.toHaveBeenCalled();
+			expect(onSubmit).toHaveBeenCalledWith({id: '77'});
+			expect(
+				screen.getByRole('button', {name: /finish setup/i})
+			).toBeDisabled();
+		});
 	});
 });
