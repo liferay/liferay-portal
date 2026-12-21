@@ -37,7 +37,7 @@ function DetailViewDefinitionCol({
 function openStackTraceModal(stackTraceMessage?: string) {
 	const modalProps = stackTraceMessage
 		? {
-				bodyHTML: `<div class="bg-dark border border-light p-4 rounded"><p class="text-white">${escapeHTML(stackTraceMessage)}</p></div>`,
+				bodyHTML: `<div class="bg-light border p-4 rounded"><p>${escapeHTML(stackTraceMessage)}</p></div>`,
 				size: 'full-screen' as const,
 				title: Liferay.Language.get('stack-trace'),
 			}
