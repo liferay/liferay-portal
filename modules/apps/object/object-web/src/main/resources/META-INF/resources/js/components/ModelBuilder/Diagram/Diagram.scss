@@ -1,3 +1,5 @@
+@import '_atlas-custom-properties-variables';
+
 .lfr__object-model-builder-control-container {
 	height: 270px;
 	position: relative;
@@ -8,6 +10,26 @@
 .lfr__object-model-builder-controls {
 	bottom: 170px !important;
 	inset-inline-start: 20px !important;
+
+	.react-flow__controls-button {
+		background-color: $white;
+		border-bottom-color: $gray-300;
+
+		svg {
+			fill: $gray-900;
+		}
+	}
+}
+
+.lfr__object-model-builder-minimap {
+	background-color: $gray-100;
+	border: 4px solid $secondary-l1;
+	border-radius: 8px;
+
+	.react-flow__minimap-node {
+		fill: $gray-100;
+		stroke: $primary;
+	}
 }
 
 .lfr-objects__model-builder-diagram {
