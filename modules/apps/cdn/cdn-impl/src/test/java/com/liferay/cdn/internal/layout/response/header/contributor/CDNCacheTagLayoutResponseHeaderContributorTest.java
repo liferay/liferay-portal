@@ -205,68 +205,46 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	@Test
 	@TestInfo("LPD-118071")
 	public void testContributeCDNCacheControlHeader() throws Exception {
-		String cdnCacheControlHeaderValue = StringBundler.concat(
-			"max-age=", _CACHE_CONTROL_MAX_AGE, ", stale-while-revalidate=",
-			_CACHE_CONTROL_STALE_WHILE_REVALIDATE, ", stale-if-error=",
-			_CACHE_CONTROL_STALE_IF_ERROR);
-
-		Assert.assertEquals(
-			cdnCacheControlHeaderValue,
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
 
 		_setLocalePrependFriendlyURLStyle(0);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_setLocalePrependFriendlyURLStyle(3);
 
 		_themeDisplay.setI18nLanguageId("es_ES");
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_themeDisplay.setI18nLanguageId(null);
 		_themeDisplay.setLanguageId("es_ES");
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_themeDisplay.setLanguageId("en_US");
 		_themeDisplay.setSignedIn(true);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_themeDisplay.setSignedIn(false);
 
+		_testContributeCDNCacheControlHeader(
+			null, HttpServletResponse.SC_NOT_FOUND);
+
+		_testContributeCDNCacheControlHeader(
+			null, HttpServletResponse.SC_MOVED_TEMPORARILY);
+
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
-
-		mockHttpServletResponse.setStatus(HttpServletResponse.SC_NOT_FOUND);
-
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(mockHttpServletResponse));
-
-		mockHttpServletResponse = new MockHttpServletResponse();
-
-		mockHttpServletResponse.setStatus(
-			HttpServletResponse.SC_MOVED_TEMPORARILY);
-
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(mockHttpServletResponse));
-
-		mockHttpServletResponse = new MockHttpServletResponse();
 
 		mockHttpServletResponse.addCookie(
 			new Cookie(
 				RandomTestUtil.randomString(), RandomTestUtil.randomString()));
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(mockHttpServletResponse));
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(
-				new MetaInfoCacheServletResponse(mockHttpServletResponse)));
+		_testContributeCDNCacheControlHeader(null, mockHttpServletResponse);
+		_testContributeCDNCacheControlHeader(
+			null, new MetaInfoCacheServletResponse(mockHttpServletResponse));
 
 		mockHttpServletResponse = new MockHttpServletResponse();
 
@@ -287,9 +265,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				CookiesConstants.NAME_GUEST_LANGUAGE_ID,
 				RandomTestUtil.randomString()));
 
-		Assert.assertEquals(
-			cdnCacheControlHeaderValue,
-			_getCDNCacheControlHeaderValue(metaInfoCacheServletResponse));
+		_testContributeCDNCacheControlHeader(
+			_CDN_CACHE_CONTROL_HEADER_VALUE, metaInfoCacheServletResponse);
 
 		mockHttpServletResponse = new MockHttpServletResponse();
 
@@ -301,14 +278,12 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			new Cookie(
 				RandomTestUtil.randomString(), RandomTestUtil.randomString()));
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(
-				new MetaInfoCacheServletResponse(mockHttpServletResponse)));
+		_testContributeCDNCacheControlHeader(
+			null, new MetaInfoCacheServletResponse(mockHttpServletResponse));
 
 		_themeDisplay.setAddSessionIdToURL(true);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_themeDisplay.setAddSessionIdToURL(false);
 
@@ -318,10 +293,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			false
 		);
 
-		mockHttpServletResponse = new MockHttpServletResponse();
-
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(mockHttpServletResponse));
+		_testContributeCDNCacheControlHeader(null);
 
 		Mockito.when(
 			_cdnConfiguration.emitCacheTags()
@@ -335,8 +307,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			0
 		);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		Mockito.when(
 			_cdnConfiguration.cacheControlMaxAge()
@@ -350,8 +321,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			null
 		);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 	}
 
 	@Test
@@ -359,16 +329,14 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	public void testContributeCDNCacheControlHeaderWithForms()
 		throws Exception {
 
-		Assert.assertNotNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
 
 		_setLayoutClassedModelUsages(
 			Collections.singletonList(
 				_mockLayoutClassedModelUsage(DDMFormInstance.class.getName())),
 			_PLID);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_setLayoutClassedModelUsages(
 			Collections.singletonList(
@@ -376,8 +344,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 					FormStyledLayoutStructureItem.class.getName())),
 			_PLID);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 	}
 
 	@Test
@@ -385,36 +352,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	public void testContributeCDNCacheControlHeaderWithStaleDirectives()
 		throws Exception {
 
-		int cacheControlMaxAge = RandomTestUtil.randomInt();
-
-		Mockito.when(
-			_cdnConfiguration.cacheControlMaxAge()
-		).thenReturn(
-			cacheControlMaxAge
-		);
-
-		int cacheControlStaleIfError = RandomTestUtil.randomInt();
-
-		Mockito.when(
-			_cdnConfiguration.cacheControlStaleIfError()
-		).thenReturn(
-			cacheControlStaleIfError
-		);
-
-		int cacheControlStaleWhileRevalidate = RandomTestUtil.randomInt();
-
-		Mockito.when(
-			_cdnConfiguration.cacheControlStaleWhileRevalidate()
-		).thenReturn(
-			cacheControlStaleWhileRevalidate
-		);
-
-		Assert.assertEquals(
-			StringBundler.concat(
-				"max-age=", cacheControlMaxAge, ", stale-while-revalidate=",
-				cacheControlStaleWhileRevalidate, ", stale-if-error=",
-				cacheControlStaleIfError),
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
 
 		Mockito.when(
 			_cdnConfiguration.cacheControlStaleWhileRevalidate()
@@ -422,11 +360,10 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			0
 		);
 
-		Assert.assertEquals(
+		_testContributeCDNCacheControlHeader(
 			StringBundler.concat(
-				"max-age=", cacheControlMaxAge, ", stale-if-error=",
-				cacheControlStaleIfError),
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+				"max-age=", _CACHE_CONTROL_MAX_AGE, ", stale-if-error=",
+				_CACHE_CONTROL_STALE_IF_ERROR));
 
 		Mockito.when(
 			_cdnConfiguration.cacheControlStaleIfError()
@@ -437,14 +374,13 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Mockito.when(
 			_cdnConfiguration.cacheControlStaleWhileRevalidate()
 		).thenReturn(
-			cacheControlStaleWhileRevalidate
+			_CACHE_CONTROL_STALE_WHILE_REVALIDATE
 		);
 
-		Assert.assertEquals(
+		_testContributeCDNCacheControlHeader(
 			StringBundler.concat(
-				"max-age=", cacheControlMaxAge, ", stale-while-revalidate=",
-				cacheControlStaleWhileRevalidate),
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+				"max-age=", _CACHE_CONTROL_MAX_AGE, ", stale-while-revalidate=",
+				_CACHE_CONTROL_STALE_WHILE_REVALIDATE));
 
 		Mockito.when(
 			_cdnConfiguration.cacheControlMaxAge()
@@ -452,8 +388,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			0
 		);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 	}
 
 	@Test
@@ -471,23 +406,19 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 				_mockAssetListEntryUsage(assetListEntryId)),
 			_PLID);
 
-		Assert.assertNotNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
 
 		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 1);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 
 		_setAssetListEntryAudienceEntryRelsCount(assetListEntryId, 0);
 
-		Assert.assertNotNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(_CDN_CACHE_CONTROL_HEADER_VALUE);
 
 		_setAssetListEntrySegmentsEntryRelsCount(assetListEntryId, 2);
 
-		Assert.assertNull(
-			_getCDNCacheControlHeaderValue(new MockHttpServletResponse()));
+		_testContributeCDNCacheControlHeader(null);
 	}
 
 	@Test
@@ -592,16 +523,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			mockHttpServletRequest, mockHttpServletResponse, _layout);
 
 		return mockHttpServletResponse.getHeader(_CACHE_TAG_HEADER_NAME);
-	}
-
-	private String _getCDNCacheControlHeaderValue(
-			HttpServletResponse httpServletResponse)
-		throws Exception {
-
-		_cdnCacheTagLayoutResponseHeaderContributor.contribute(
-			_mockHttpServletRequest, httpServletResponse, _layout);
-
-		return httpServletResponse.getHeader(_CDN_CACHE_CONTROL_HEADER_NAME);
 	}
 
 	private AssetListEntryUsage _mockAssetListEntryUsage(
@@ -816,6 +737,40 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 	}
 
+	private void _testContributeCDNCacheControlHeader(
+			String expectedCDNCacheControlHeaderValue)
+		throws Exception {
+
+		_testContributeCDNCacheControlHeader(
+			expectedCDNCacheControlHeaderValue, new MockHttpServletResponse());
+	}
+
+	private void _testContributeCDNCacheControlHeader(
+			String expectedCDNCacheControlHeaderValue,
+			HttpServletResponse httpServletResponse)
+		throws Exception {
+
+		_cdnCacheTagLayoutResponseHeaderContributor.contribute(
+			_mockHttpServletRequest, httpServletResponse, _layout);
+
+		Assert.assertEquals(
+			expectedCDNCacheControlHeaderValue,
+			httpServletResponse.getHeader(_CDN_CACHE_CONTROL_HEADER_NAME));
+	}
+
+	private void _testContributeCDNCacheControlHeader(
+			String expectedCDNCacheControlHeaderValue, int status)
+		throws Exception {
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		mockHttpServletResponse.setStatus(status);
+
+		_testContributeCDNCacheControlHeader(
+			expectedCDNCacheControlHeaderValue, mockHttpServletResponse);
+	}
+
 	private static final int _CACHE_CONTROL_MAX_AGE =
 		RandomTestUtil.randomInt();
 
@@ -830,6 +785,12 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	private static final String _CDN_CACHE_CONTROL_HEADER_NAME =
 		RandomTestUtil.randomString();
+
+	private static final String _CDN_CACHE_CONTROL_HEADER_VALUE =
+		StringBundler.concat(
+			"max-age=", _CACHE_CONTROL_MAX_AGE, ", stale-while-revalidate=",
+			_CACHE_CONTROL_STALE_WHILE_REVALIDATE, ", stale-if-error=",
+			_CACHE_CONTROL_STALE_IF_ERROR);
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
