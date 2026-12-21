@@ -51,49 +51,42 @@ public class MembershipRequestUpgradeProcessTest {
 				connection, "MembershipRequest", "answeredMembershipRequestId");
 
 			long groupId = RandomTestUtil.randomLong();
+			long userId = RandomTestUtil.randomLong();
 
-			try {
-				long userId = RandomTestUtil.randomLong();
+			MembershipRequest membershipRequest1 = _addMembershipRequest(
+				groupId, MembershipRequestConstants.STATUS_APPROVED, userId);
+			MembershipRequest membershipRequest2 = _addMembershipRequest(
+				groupId, MembershipRequestConstants.STATUS_DENIED, userId);
+			MembershipRequest membershipRequest3 = _addMembershipRequest(
+				groupId, MembershipRequestConstants.STATUS_PENDING, userId);
+			MembershipRequest membershipRequest4 = _addMembershipRequest(
+				groupId, MembershipRequestConstants.STATUS_PENDING, userId);
 
-				MembershipRequest membershipRequest1 = _addMembershipRequest(
-					groupId, MembershipRequestConstants.STATUS_APPROVED,
-					userId);
-				MembershipRequest membershipRequest2 = _addMembershipRequest(
-					groupId, MembershipRequestConstants.STATUS_DENIED, userId);
-				MembershipRequest membershipRequest3 = _addMembershipRequest(
-					groupId, MembershipRequestConstants.STATUS_PENDING, userId);
-				MembershipRequest membershipRequest4 = _addMembershipRequest(
-					groupId, MembershipRequestConstants.STATUS_PENDING, userId);
+			db.runSQL(
+				"update MembershipRequest set answeredMembershipRequestId = " +
+					"0 where groupId = " + groupId);
 
-				db.runSQL(
-					"update MembershipRequest set " +
-						"answeredMembershipRequestId = 0 where groupId = " +
-							groupId);
+			UpgradeProcess upgradeProcess =
+				new MembershipRequestUpgradeProcess();
 
-				UpgradeProcess upgradeProcess =
-					new MembershipRequestUpgradeProcess();
+			upgradeProcess.upgrade();
 
-				upgradeProcess.upgrade();
+			CacheRegistryUtil.clear();
 
-				CacheRegistryUtil.clear();
+			_assertAnsweredMembershipRequestId(
+				membershipRequest1.getMembershipRequestId(),
+				membershipRequest1);
+			_assertAnsweredMembershipRequestId(
+				membershipRequest2.getMembershipRequestId(),
+				membershipRequest2);
+			_assertAnsweredMembershipRequestId(0, membershipRequest3);
+			_assertAnsweredMembershipRequestId(
+				membershipRequest4.getMembershipRequestId(),
+				membershipRequest4);
 
-				_assertAnsweredMembershipRequestId(
-					membershipRequest1.getMembershipRequestId(),
-					membershipRequest1);
-				_assertAnsweredMembershipRequestId(
-					membershipRequest2.getMembershipRequestId(),
-					membershipRequest2);
-				_assertAnsweredMembershipRequestId(0, membershipRequest3);
-				_assertAnsweredMembershipRequestId(
-					membershipRequest4.getMembershipRequestId(),
-					membershipRequest4);
-			}
-			finally {
-				_membershipRequestLocalService.deleteMembershipRequests(
-					groupId);
+			_membershipRequestLocalService.deleteMembershipRequests(groupId);
 
-				db.addIndexes(connection, indexMetadatas);
-			}
+			db.addIndexes(connection, indexMetadatas);
 		}
 	}
 
