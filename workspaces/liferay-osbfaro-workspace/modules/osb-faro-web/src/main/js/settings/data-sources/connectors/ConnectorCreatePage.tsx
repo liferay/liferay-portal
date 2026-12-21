@@ -153,6 +153,7 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 						onDisconnect={
 							createdDataSourceId ? handleDisconnect : undefined
 						}
+						providerType={providerType}
 						title={title}
 					/>
 				</Form>

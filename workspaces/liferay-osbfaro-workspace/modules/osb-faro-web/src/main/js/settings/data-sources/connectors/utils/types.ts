@@ -22,14 +22,26 @@ export interface ChannelsConfiguration {
 	enableAllChannels: boolean;
 }
 
+export enum ConnectorInputType {
+	MultiSelect = 'MULTI_SELECT',
+	Text = 'TEXT',
+}
+
 export interface ConnectorInput {
 	hasValue: boolean;
 	helpText?: string;
 	key: string;
 	label: string;
+	optionsDependOn?: string[];
 	required: boolean;
 	secret: boolean;
+	type?: ConnectorInputType;
 	value?: string;
+}
+
+export interface ConnectorInputOption {
+	label: string;
+	value: string;
 }
 
 export interface ConnectorAuthScheme {

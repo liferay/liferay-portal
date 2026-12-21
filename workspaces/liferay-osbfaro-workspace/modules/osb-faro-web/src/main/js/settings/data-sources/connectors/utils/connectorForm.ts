@@ -162,3 +162,14 @@ export const getMissingFieldLabels = ({
 
 	return missingInputLabels;
 };
+
+export const joinInputValues = (values: string[]): string =>
+	Array.from(
+		new Set(values.map((value) => value.trim()).filter(Boolean))
+	).join(',');
+
+export const splitInputValue = (value?: string): string[] =>
+	(value ?? '')
+		.split(',')
+		.map((item) => item.trim())
+		.filter(Boolean);

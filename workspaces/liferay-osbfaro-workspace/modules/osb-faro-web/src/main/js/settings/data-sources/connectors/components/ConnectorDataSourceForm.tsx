@@ -26,10 +26,12 @@ interface IConnectorDataSourceFormProps {
 	children?: React.ReactNode;
 	connectorName: string;
 	createdDataSourceId?: string;
+	dataSourceId?: string;
 	dataSourceInputs?: GetDataSourceInputsResponse;
 	errorMessage?: string;
 	isReadOnly: boolean;
 	onDisconnect?: () => void;
+	providerType?: string;
 	title: string;
 }
 
@@ -40,10 +42,12 @@ export const ConnectorDataSourceForm: React.FC<
 	children,
 	connectorName,
 	createdDataSourceId,
+	dataSourceId,
 	dataSourceInputs,
 	errorMessage,
 	isReadOnly,
 	onDisconnect,
+	providerType,
 	title,
 }) => {
 	const {handleSubmit, isSubmitting, setFieldValue, values} =
@@ -145,9 +149,14 @@ export const ConnectorDataSourceForm: React.FC<
 						inputs.map((input) => (
 							<ConnectorInputField
 								authSchemeKey={authScheme.key}
+								dataSourceId={dataSourceId}
+								dependencies={inputs.filter(({key}) =>
+									input.optionsDependOn?.includes(key)
+								)}
 								disabled={isReadOnly}
 								input={input}
 								key={`${authScheme.key}.${input.key}`}
+								providerType={providerType}
 							/>
 						))
 					)}

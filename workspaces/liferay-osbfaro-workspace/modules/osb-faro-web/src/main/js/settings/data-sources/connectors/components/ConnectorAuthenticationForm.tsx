@@ -135,6 +135,7 @@ export const ConnectorAuthenticationForm: React.FC<
 				<ConnectorDataSourceForm
 					authSchemes={connector.authSchemes}
 					connectorName={connector.name}
+					dataSourceId={dataSourceId}
 					dataSourceInputs={dataSourceInputs}
 					errorMessage={errorMessage}
 					isReadOnly={isConnected || !currentUser.isAdmin()}
@@ -143,6 +144,7 @@ export const ConnectorAuthenticationForm: React.FC<
 							? handleDisconnect
 							: undefined
 					}
+					providerType={dataSource.providerType}
 					title={Liferay.Language.get('authentication')}
 				>
 					<ConnectionDetails
