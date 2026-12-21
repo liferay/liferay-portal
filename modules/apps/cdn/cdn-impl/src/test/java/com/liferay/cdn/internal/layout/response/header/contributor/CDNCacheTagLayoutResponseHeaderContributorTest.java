@@ -107,7 +107,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _themeDisplay);
 
-		_themeDisplay.setLanguageId("en_US");
+		_themeDisplay.setLanguageId(LocaleUtil.toLanguageId(LocaleUtil.US));
 		_themeDisplay.setSiteDefaultLocale(LocaleUtil.US);
 
 		Mockito.when(
@@ -212,16 +212,17 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		_setLocalePrependFriendlyURLStyle(3);
 
-		_themeDisplay.setI18nLanguageId("es_ES");
+		_themeDisplay.setI18nLanguageId(
+			LocaleUtil.toLanguageId(LocaleUtil.SPAIN));
 
 		_testContributeCDNCacheControlHeader(null);
 
 		_themeDisplay.setI18nLanguageId(null);
-		_themeDisplay.setLanguageId("es_ES");
+		_themeDisplay.setLanguageId(LocaleUtil.toLanguageId(LocaleUtil.SPAIN));
 
 		_testContributeCDNCacheControlHeader(null);
 
-		_themeDisplay.setLanguageId("en_US");
+		_themeDisplay.setLanguageId(LocaleUtil.toLanguageId(LocaleUtil.US));
 		_themeDisplay.setSignedIn(true);
 
 		_testContributeCDNCacheControlHeader(null);
@@ -725,7 +726,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
-		themeDisplay.setLanguageId("en_US");
+		themeDisplay.setLanguageId(LocaleUtil.toLanguageId(LocaleUtil.US));
 		themeDisplay.setSignedIn(signedIn);
 		themeDisplay.setSiteDefaultLocale(LocaleUtil.US);
 
