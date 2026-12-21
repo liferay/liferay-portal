@@ -61,7 +61,7 @@ public class ViewHomeWorkflowTasksDisplayContextTest
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	@TestInfo("LPD-114537")
+	@TestInfo({"LPD-114537", "LPD-122790"})
 	public void testGetReactData() throws Exception {
 		ObjectFolder objectFolder =
 			objectFolderLocalService.getObjectFolderByExternalReferenceCode(
@@ -103,11 +103,25 @@ public class ViewHomeWorkflowTasksDisplayContextTest
 		Assert.assertEquals(
 			PortletKeys.MY_WORKFLOW_TASK,
 			HttpComponentsUtil.getParameter(workflowTaskURL, "p_p_id", false));
+
+		_testGetReactDataWithCMPTaskObjectDefinition();
 	}
 
-	@Test
-	@TestInfo("LPD-122790")
-	public void testGetReactDataWithCMPTaskObjectDefinition() throws Exception {
+	private Map<String, Object> _getReactData() throws Exception {
+		_fragmentRenderer.render(
+			fragmentRendererContext, mockHttpServletRequest,
+			new MockHttpServletResponse());
+
+		return ReflectionTestUtil.invoke(
+			mockHttpServletRequest.getAttribute(
+				"com.liferay.site.cms.site.initializer.internal.display." +
+					"context.ViewHomeWorkflowTasksDisplayContext"),
+			"getReactData", new Class<?>[0]);
+	}
+
+	private void _testGetReactDataWithCMPTaskObjectDefinition()
+		throws Exception {
+
 		ObjectDefinition cmpTaskObjectDefinition =
 			objectDefinitionLocalService.
 				fetchObjectDefinitionByExternalReferenceCode(
@@ -152,18 +166,6 @@ public class ViewHomeWorkflowTasksDisplayContextTest
 		Assert.assertEquals(
 			"com.liferay.content.marketing.platform.web-all-tasks",
 			reactData.get("tasksSectionFDSName"));
-	}
-
-	private Map<String, Object> _getReactData() throws Exception {
-		_fragmentRenderer.render(
-			fragmentRendererContext, mockHttpServletRequest,
-			new MockHttpServletResponse());
-
-		return ReflectionTestUtil.invoke(
-			mockHttpServletRequest.getAttribute(
-				"com.liferay.site.cms.site.initializer.internal.display." +
-					"context.ViewHomeWorkflowTasksDisplayContext"),
-			"getReactData", new Class<?>[0]);
 	}
 
 	@Inject(
