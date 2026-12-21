@@ -5,17 +5,12 @@
 
 package com.liferay.cdn.internal.layout.response.header.contributor;
 
-import com.liferay.asset.list.model.AssetListEntry;
-import com.liferay.asset.list.model.AssetListEntryUsage;
-import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
-import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
-import com.liferay.asset.list.service.AssetListEntryUsageLocalService;
+import com.liferay.cdn.cache.tag.contributor.LayoutCDNCacheTagsContributor;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
-import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.info.constants.InfoDisplayWebKeys;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemDetails;
@@ -24,9 +19,8 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
-import com.liferay.layout.model.LayoutClassedModelUsage;
-import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
-import com.liferay.layout.util.structure.FormStyledLayoutStructureItem;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -40,6 +34,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PrefsProps;
@@ -54,12 +49,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -109,30 +105,22 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			return;
 		}
 
+		long[] plids = {layout.getPlid()};
+
 		long masterLayoutPlid = layout.getMasterLayoutPlid();
 
-		List<AssetListEntryUsage> assetListEntryUsages = new ArrayList<>(
-			_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(
-				layout.getPlid()));
-
-		List<LayoutClassedModelUsage> layoutClassedModelUsages =
-			new ArrayList<>(
-				_layoutClassedModelUsageLocalService.
-					getLayoutClassedModelUsagesByPlid(layout.getPlid()));
-
 		if (masterLayoutPlid > 0) {
-			assetListEntryUsages.addAll(
-				_assetListEntryUsageLocalService.getAssetEntryListUsagesByPlid(
-					masterLayoutPlid));
-			layoutClassedModelUsages.addAll(
-				_layoutClassedModelUsageLocalService.
-					getLayoutClassedModelUsagesByPlid(masterLayoutPlid));
+			plids = ArrayUtil.append(plids, masterLayoutPlid);
 		}
 
-		if (_hasUnshareableUsages(
-				assetListEntryUsages, layoutClassedModelUsages)) {
+		for (LayoutCDNCacheTagsContributor layoutCDNCacheTagsContributor :
+				_serviceTrackerList) {
 
-			return;
+			if (!layoutCDNCacheTagsContributor.isShareable(
+					layout.getCompanyId(), plids)) {
+
+				return;
+			}
 		}
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
@@ -151,9 +139,12 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 				Layout.class.getName(), masterLayoutPlid);
 		}
 
-		_contributeUsageCacheTags(
-			assetListEntryUsages, cdnCacheTagBuilderImpl,
-			layoutClassedModelUsages);
+		for (LayoutCDNCacheTagsContributor layoutCDNCacheTagsContributor :
+				_serviceTrackerList) {
+
+			layoutCDNCacheTagsContributor.contribute(
+				cdnCacheTagBuilderImpl, layout.getCompanyId(), plids);
+		}
 
 		if (layout.isTypeAssetDisplay()) {
 			_addInfoItemCacheTag(
@@ -169,6 +160,17 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		httpServletResponse.setHeader(
 			cdnProvider.getCDNCacheControlHeaderName(),
 			_getCDNCacheControlHeaderValue(cdnConfiguration));
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_serviceTrackerList = ServiceTrackerListFactory.open(
+			bundleContext, LayoutCDNCacheTagsContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceTrackerList.close();
 	}
 
 	private void _addInfoItemCacheTag(
@@ -205,33 +207,6 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		cdnCacheTagBuilderImpl.add(
 			classPKInfoItemDetails.getClassName(),
 			classPKInfoItemIdentifier.getClassPK());
-	}
-
-	private void _contributeUsageCacheTags(
-		List<AssetListEntryUsage> assetListEntryUsages,
-		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl,
-		List<LayoutClassedModelUsage> layoutClassedModelUsages) {
-
-		for (AssetListEntryUsage assetListEntryUsage : assetListEntryUsages) {
-			if (!Objects.equals(
-					assetListEntryUsage.getClassName(),
-					AssetListEntry.class.getName())) {
-
-				continue;
-			}
-
-			cdnCacheTagBuilderImpl.add(
-				AssetListEntry.class.getName(),
-				GetterUtil.getLong(assetListEntryUsage.getKey()));
-		}
-
-		for (LayoutClassedModelUsage layoutClassedModelUsage :
-				layoutClassedModelUsages) {
-
-			cdnCacheTagBuilderImpl.add(
-				layoutClassedModelUsage.getClassName(),
-				layoutClassedModelUsage.getClassPK());
-		}
 	}
 
 	private String _getCDNCacheControlHeaderValue(
@@ -273,34 +248,6 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 				setCookieHeaderValue, CharPool.EQUAL);
 
 			if (!_shareableCookieNames.contains(StringUtil.trim(cookieName))) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private boolean _hasUnshareableUsages(
-		List<AssetListEntryUsage> assetListEntryUsages,
-		List<LayoutClassedModelUsage> layoutClassedModelUsages) {
-
-		for (AssetListEntryUsage assetListEntryUsage : assetListEntryUsages) {
-			if (!Objects.equals(
-					assetListEntryUsage.getClassName(),
-					AssetListEntry.class.getName())) {
-
-				continue;
-			}
-
-			if (_isTargeted(GetterUtil.getLong(assetListEntryUsage.getKey()))) {
-				return true;
-			}
-		}
-
-		for (LayoutClassedModelUsage layoutClassedModelUsage :
-				layoutClassedModelUsages) {
-
-			if (!_isShareable(layoutClassedModelUsage)) {
 				return true;
 			}
 		}
@@ -365,56 +312,10 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		return Objects.equals(themeDisplay.getLanguageId(), languageId);
 	}
 
-	private boolean _isShareable(
-		LayoutClassedModelUsage layoutClassedModelUsage) {
-
-		String className = layoutClassedModelUsage.getClassName();
-
-		if (Objects.equals(className, DDMFormInstance.class.getName()) ||
-			Objects.equals(
-				className, FormStyledLayoutStructureItem.class.getName())) {
-
-			return false;
-		}
-
-		return true;
-	}
-
-	private boolean _isTargeted(long assetListEntryId) {
-		int assetListEntryAudienceEntryRelsCount =
-			_assetListEntryAudienceEntryRelLocalService.
-				getAssetListEntryAudienceEntryRelsCount(assetListEntryId);
-
-		if (assetListEntryAudienceEntryRelsCount > 0) {
-			return true;
-		}
-
-		int assetListEntrySegmentsEntryRelsCount =
-			_assetListEntrySegmentsEntryRelLocalService.
-				getAssetListEntrySegmentsEntryRelsCount(assetListEntryId);
-
-		if (assetListEntrySegmentsEntryRelsCount > 1) {
-			return true;
-		}
-
-		return false;
-	}
-
 	private static final Set<String> _shareableCookieNames = SetUtil.fromArray(
 		CookiesConstants.NAME_COOKIE_SUPPORT,
 		CookiesConstants.NAME_GUEST_LANGUAGE_ID,
 		CookiesConstants.NAME_JSESSIONID);
-
-	@Reference
-	private AssetListEntryAudienceEntryRelLocalService
-		_assetListEntryAudienceEntryRelLocalService;
-
-	@Reference
-	private AssetListEntrySegmentsEntryRelLocalService
-		_assetListEntrySegmentsEntryRelLocalService;
-
-	@Reference
-	private AssetListEntryUsageLocalService _assetListEntryUsageLocalService;
 
 	@Reference
 	private CDNProviderRegistry _cdnProviderRegistry;
@@ -430,13 +331,12 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
 	@Reference
-	private LayoutClassedModelUsageLocalService
-		_layoutClassedModelUsageLocalService;
-
-	@Reference
 	private PrefsProps _prefsProps;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
+
+	private ServiceTrackerList<LayoutCDNCacheTagsContributor>
+		_serviceTrackerList;
 
 }
