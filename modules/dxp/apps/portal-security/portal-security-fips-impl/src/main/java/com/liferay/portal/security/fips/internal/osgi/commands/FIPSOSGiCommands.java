@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.model.UserTable;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
+import com.liferay.portal.kernel.security.fips.FIPSAuditEventFactory;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidationException;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
@@ -245,6 +246,12 @@ public class FIPSOSGiCommands implements OSGiCommands {
 		_userLocalService.updateUser(user);
 
 		hashedPasswordsCount.incrementAndGet();
+
+		FIPSAuditUtil.write(
+			FIPSAuditEventFactory.createPasswordRehash(
+				PasswordEncryptor.TYPE_NONE,
+				PropsUtil.get(PropsKeys.PASSWORDS_ENCRYPTION_ALGORITHM),
+				String.valueOf(userId)));
 	}
 
 	private void _hashPlaintextPasswords(long companyId)
