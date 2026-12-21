@@ -145,10 +145,10 @@ public class TalendDispatchTaskExecutor extends BaseDispatchTaskExecutor {
 	private TalendProcess _getTalendProcess(
 		DispatchTrigger dispatchTrigger, TalendArchive talendArchive) {
 
-		TalendProcess.Builder talendProcessBuilder =
-			new TalendProcess.Builder();
-
-		talendProcessBuilder.companyId(dispatchTrigger.getCompanyId());
+		TalendProcess.Builder talendProcessBuilder = new TalendProcess.Builder(
+		).companyId(
+			dispatchTrigger.getCompanyId()
+		);
 
 		Date lastRunStateDate =
 			_dispatchTriggerLocalService.fetchPreviousFireDate(

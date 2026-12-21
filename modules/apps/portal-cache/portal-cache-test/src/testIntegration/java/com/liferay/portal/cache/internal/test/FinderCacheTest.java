@@ -367,10 +367,12 @@ public class FinderCacheTest {
 
 		thread.start();
 
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setReadOnly(true);
-		builder.setRollbackForClasses(Exception.class);
+		TransactionConfig.Builder builder = new TransactionConfig.Builder(
+		).setReadOnly(
+			true
+		).setRollbackForClasses(
+			Exception.class
+		);
 
 		try {
 			TransactionInvokerUtil.invoke(

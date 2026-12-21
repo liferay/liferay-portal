@@ -133,9 +133,10 @@ public class OpenSearchConnectionContentCompressionTest {
 		throws Exception {
 
 		OpenSearchConnection.Builder openSearchConnectionBuilder =
-			new OpenSearchConnection.Builder();
-
-		openSearchConnectionBuilder.compressionEnabled(compressionEnabled);
+			new OpenSearchConnection.Builder(
+			).compressionEnabled(
+				compressionEnabled
+			);
 
 		InetSocketAddress inetSocketAddress = _httpServer.getAddress();
 

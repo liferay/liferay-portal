@@ -34,10 +34,10 @@ public class OpenSearchConnectionTest {
 	@Before
 	public void setUp() {
 		OpenSearchConnection.Builder openSearchConnectionBuilder =
-			new OpenSearchConnection.Builder();
-
-		openSearchConnectionBuilder.networkHostAddresses(
-			new String[] {"http://localhost:9200"});
+			new OpenSearchConnection.Builder(
+			).networkHostAddresses(
+				new String[] {"http://localhost:9200"}
+			);
 
 		_postCloseRunnable = Mockito.mock(Runnable.class);
 

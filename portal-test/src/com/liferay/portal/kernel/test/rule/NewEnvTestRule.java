@@ -79,13 +79,16 @@ public class NewEnvTestRule implements TestRule {
 			return new RunInNewClassLoaderStatement(statement, description);
 		}
 
-		ProcessConfig.Builder builder = new ProcessConfig.Builder();
-
-		builder.setArguments(createArguments(description));
-		builder.setBootstrapClassPath(CLASS_PATH);
-		builder.setJavaExecutable(
-			System.getProperty("java.home") + "/bin/java");
-		builder.setRuntimeClassPath(CLASS_PATH);
+		ProcessConfig.Builder builder = new ProcessConfig.Builder(
+		).setArguments(
+			createArguments(description)
+		).setBootstrapClassPath(
+			CLASS_PATH
+		).setJavaExecutable(
+			System.getProperty("java.home") + "/bin/java"
+		).setRuntimeClassPath(
+			CLASS_PATH
+		);
 
 		setEnvironment(builder, description);
 

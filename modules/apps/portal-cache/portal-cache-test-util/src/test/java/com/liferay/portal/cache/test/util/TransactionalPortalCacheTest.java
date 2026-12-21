@@ -2291,9 +2291,10 @@ public class TransactionalPortalCacheTest {
 		// Start child transaction
 
 		TransactionAttribute.Builder childBuilder =
-			new TransactionAttribute.Builder();
-
-		childBuilder.setPropagation(propagation);
+			new TransactionAttribute.Builder(
+			).setPropagation(
+				propagation
+			);
 
 		TransactionAttribute childTransactionAttribute = parentBuilder.build();
 

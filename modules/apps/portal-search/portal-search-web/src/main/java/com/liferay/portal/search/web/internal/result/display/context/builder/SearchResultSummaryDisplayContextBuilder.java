@@ -452,9 +452,10 @@ public class SearchResultSummaryDisplayContextBuilder {
 			String className, AssetRenderer<?> assetRenderer)
 		throws SearchException {
 
-		Summary.Builder builder = new Summary.Builder();
-
-		builder.highlight(_highlightEnabled);
+		Summary.Builder builder = new Summary.Builder(
+		).highlight(
+			_highlightEnabled
+		);
 
 		Indexer<?> indexer = getIndexer(className);
 

@@ -93,12 +93,12 @@ public class CommerceOptionValueHelperImpl
 				}
 
 				CommerceOptionValue.Builder commerceOptionValueBuilder =
-					new CommerceOptionValue.Builder();
-
-				commerceOptionValueBuilder.optionKey(
-					cpDefinitionOptionRel.getKey());
-				commerceOptionValueBuilder.optionValueKey(
-					cpDefinitionOptionValueRel.getKey());
+					new CommerceOptionValue.Builder(
+					).optionKey(
+						cpDefinitionOptionRel.getKey()
+					).optionValueKey(
+						cpDefinitionOptionValueRel.getKey()
+					);
 
 				if (!cpDefinitionOptionRel.isPriceContributor()) {
 					commerceOptionValues.add(
@@ -298,9 +298,10 @@ public class CommerceOptionValueHelperImpl
 
 	private CommerceOptionValue _toCommerceOptionValue(JSONObject jsonObject) {
 		CommerceOptionValue.Builder commerceOptionValueBuilder =
-			new CommerceOptionValue.Builder();
-
-		commerceOptionValueBuilder.optionKey(jsonObject.getString("key"));
+			new CommerceOptionValue.Builder(
+			).optionKey(
+				jsonObject.getString("key")
+			);
 
 		JSONArray valueJSONArray = CPJSONUtil.getJSONArray(jsonObject, "value");
 

@@ -144,10 +144,10 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 				TransformUtil.transformToList(
 					commerceAccountGroupIds,
 					commerceAccountGroupId -> String.valueOf(
-						commerceAccountGroupId)));
-
-			builder.minimumShouldMatchField(
-				"commerceAccountGroupIds_required_matches");
+						commerceAccountGroupId))
+			).minimumShouldMatchField(
+				"commerceAccountGroupIds_required_matches"
+			);
 
 			BooleanFilter fieldBooleanFilter = new BooleanFilter();
 

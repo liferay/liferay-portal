@@ -184,17 +184,16 @@ public class BatchPlannerPlanDisplayContext extends BaseDisplayContext {
 			new BatchPlannerPlanDisplay.Builder(
 				batchPlannerPlan.getBatchPlannerPlanId(),
 				batchPlannerPlan.getCreateDate(), batchPlannerPlan.isExport(),
-				status, batchPlannerPlan.getName());
-
-		builder.action(
-			_getAction(batchPlannerPlan.isExport())
-		).internalClassNameKey(
-			TaskItemUtil.getInternalClassNameKey(
-				batchPlannerPlan.getInternalClassName(),
-				batchPlannerPlan.getTaskItemDelegateName())
-		).userId(
-			batchPlannerPlan.getUserId()
-		);
+				status, batchPlannerPlan.getName()
+			).action(
+				_getAction(batchPlannerPlan.isExport())
+			).internalClassNameKey(
+				TaskItemUtil.getInternalClassNameKey(
+					batchPlannerPlan.getInternalClassName(),
+					batchPlannerPlan.getTaskItemDelegateName())
+			).userId(
+				batchPlannerPlan.getUserId()
+			);
 
 		if (!batchPlannerPlan.isActive()) {
 			return builder.build();

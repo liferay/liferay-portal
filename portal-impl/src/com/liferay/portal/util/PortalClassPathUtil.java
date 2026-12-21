@@ -65,9 +65,10 @@ public class PortalClassPathUtil {
 	}
 
 	public static ProcessConfig createProcessConfig(Class<?>... classes) {
-		ProcessConfig.Builder builder = new ProcessConfig.Builder();
-
-		builder.setArguments(_processArgs);
+		ProcessConfig.Builder builder = new ProcessConfig.Builder(
+		).setArguments(
+			_processArgs
+		);
 
 		File[] files = _listClassPathFiles(classes);
 

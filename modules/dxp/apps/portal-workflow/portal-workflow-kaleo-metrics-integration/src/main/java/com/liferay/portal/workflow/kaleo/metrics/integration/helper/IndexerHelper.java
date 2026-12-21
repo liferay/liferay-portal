@@ -124,9 +124,8 @@ public class IndexerHelper {
 	public AddProcessRequest createAddProcessRequest(
 		long companyId, KaleoDefinition kaleoDefinition) {
 
-		AddProcessRequest.Builder builder = new AddProcessRequest.Builder();
-
-		builder.active(
+		AddProcessRequest.Builder builder = new AddProcessRequest.Builder(
+		).active(
 			kaleoDefinition.isActive()
 		).companyId(
 			kaleoDefinition.getCompanyId()
@@ -180,9 +179,8 @@ public class IndexerHelper {
 		KaleoInstance kaleoInstance,
 		KaleoTaskInstanceToken kaleoTaskInstanceToken, String processVersion) {
 
-		AddTaskRequest.Builder builder = new AddTaskRequest.Builder();
-
-		builder.assetTitleMap(
+		AddTaskRequest.Builder builder = new AddTaskRequest.Builder(
+		).assetTitleMap(
 			createAssetTitleLocalizationMap(
 				kaleoTaskInstanceToken.getClassName(),
 				kaleoTaskInstanceToken.getClassPK(),

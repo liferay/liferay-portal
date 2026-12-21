@@ -573,23 +573,22 @@ public class WorkflowMetricsRESTTestHelper {
 		}
 
 		AddTaskRequest.Builder addTaskRequestBuilder =
-			new AddTaskRequest.Builder();
-
-		addTaskRequestBuilder.assetTitleMap(
-			_createLocalizationMap(
-				StringUtil.toLowerCase(RandomTestUtil.randomString()))
-		).assetTypeMap(
-			_createLocalizationMap(
-				StringUtil.toLowerCase(RandomTestUtil.randomString()))
-		).assignments(
-			assignments
-		).className(
-			StringPool.BLANK
-		).classPK(
-			GetterUtil.getLong(instance.getClassPK())
-		).companyId(
-			companyId
-		);
+			new AddTaskRequest.Builder(
+			).assetTitleMap(
+				_createLocalizationMap(
+					StringUtil.toLowerCase(RandomTestUtil.randomString()))
+			).assetTypeMap(
+				_createLocalizationMap(
+					StringUtil.toLowerCase(RandomTestUtil.randomString()))
+			).assignments(
+				assignments
+			).className(
+				StringPool.BLANK
+			).classPK(
+				GetterUtil.getLong(instance.getClassPK())
+			).companyId(
+				companyId
+			);
 
 		if (assignments.get(0) instanceof UserAssignment) {
 			addTaskRequestBuilder.completed(
@@ -1053,9 +1052,8 @@ public class WorkflowMetricsRESTTestHelper {
 	}
 
 	public void restoreProcess(Document document) throws Exception {
-		AddProcessRequest.Builder builder = new AddProcessRequest.Builder();
-
-		builder.active(
+		AddProcessRequest.Builder builder = new AddProcessRequest.Builder(
+		).active(
 			document.getBoolean("active")
 		).companyId(
 			document.getLong("companyId")

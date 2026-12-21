@@ -528,9 +528,10 @@ public class SimilarResultsDocumentDisplayContextBuilder {
 			String className, AssetRenderer<?> assetRenderer)
 		throws Exception {
 
-		Summary.Builder builder = new Summary.Builder();
-
-		builder.highlight(_highlightEnabled);
+		Summary.Builder builder = new Summary.Builder(
+		).highlight(
+			_highlightEnabled
+		);
 
 		Indexer<?> indexer = _getIndexer(className);
 

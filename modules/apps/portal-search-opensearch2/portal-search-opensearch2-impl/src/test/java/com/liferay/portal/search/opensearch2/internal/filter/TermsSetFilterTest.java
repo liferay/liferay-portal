@@ -41,9 +41,10 @@ public class TermsSetFilterTest extends BaseIndexingTestCase {
 		addDocument(function.apply(new String[] {"ghi", "jkl"}));
 
 		TermsSetFilter.Builder builder = new TermsSetFilter.Builder(
-			_KEYWORD_FIELD, Arrays.asList("abc", "def", "ghi"));
-
-		builder.minimumShouldMatchField(_LONG_FIELD);
+			_KEYWORD_FIELD, Arrays.asList("abc", "def", "ghi")
+		).minimumShouldMatchField(
+			_LONG_FIELD
+		);
 
 		assertSearch(
 			indexingTestHelper -> {

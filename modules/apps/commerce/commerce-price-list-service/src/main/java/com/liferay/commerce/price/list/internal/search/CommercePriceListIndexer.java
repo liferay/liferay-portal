@@ -127,10 +127,10 @@ public class CommercePriceListIndexer extends BaseIndexer<CommercePriceList> {
 			}
 
 			TermsSetFilter.Builder builder = new TermsSetFilter.Builder(
-				"commerceAccountGroupIds", values);
-
-			builder.minimumShouldMatchField(
-				"commerceAccountGroupIds_required_matches");
+				"commerceAccountGroupIds", values
+			).minimumShouldMatchField(
+				"commerceAccountGroupIds_required_matches"
+			);
 
 			BooleanFilter fieldBooleanFilter = new BooleanFilter();
 
