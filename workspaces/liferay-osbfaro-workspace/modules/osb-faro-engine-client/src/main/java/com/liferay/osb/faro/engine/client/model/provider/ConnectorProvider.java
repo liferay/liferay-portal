@@ -5,6 +5,7 @@
 
 package com.liferay.osb.faro.engine.client.model.provider;
 
+import com.liferay.osb.faro.engine.client.model.ChannelsConfiguration;
 import com.liferay.osb.faro.engine.client.model.Provider;
 
 /**
@@ -20,14 +21,26 @@ public class ConnectorProvider implements Provider {
 	}
 
 	@Override
+	public ChannelsConfiguration getChannelsConfiguration() {
+		return _channelsConfiguration;
+	}
+
+	@Override
 	public String getType() {
 		return _type;
+	}
+
+	public void setChannelsConfiguration(
+		ChannelsConfiguration channelsConfiguration) {
+
+		_channelsConfiguration = channelsConfiguration;
 	}
 
 	public void setType(String type) {
 		_type = type;
 	}
 
+	private ChannelsConfiguration _channelsConfiguration;
 	private String _type;
 
 }

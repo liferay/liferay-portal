@@ -7,6 +7,7 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.constants.FieldMappingConstants;
+import com.liferay.osb.faro.engine.client.model.ChannelsConfiguration;
 import com.liferay.osb.faro.engine.client.model.DataSource;
 import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
 import com.liferay.osb.faro.engine.client.model.DataSourceField;
@@ -295,6 +296,11 @@ public class DataSourceFaroControllerTest {
 		Provider provider = providerArgumentCaptor.getValue();
 
 		Assert.assertEquals(providerType, provider.getType());
+
+		ChannelsConfiguration channelsConfiguration =
+			provider.getChannelsConfiguration();
+
+		Assert.assertTrue(channelsConfiguration.isEnableAllChannels());
 	}
 
 	@Test

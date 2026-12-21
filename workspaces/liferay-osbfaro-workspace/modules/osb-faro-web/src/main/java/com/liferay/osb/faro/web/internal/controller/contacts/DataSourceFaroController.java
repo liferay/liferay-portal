@@ -230,10 +230,20 @@ public class DataSourceFaroController extends BaseFaroController {
 			throw new FaroException("Provider type cannot be blank");
 		}
 
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		channelsConfiguration.setEnableAllChannels(true);
+
+		ConnectorProvider connectorProvider = new ConnectorProvider(
+			providerType);
+
+		connectorProvider.setChannelsConfiguration(channelsConfiguration);
+
 		return create(
-			groupId, authScheme, null, new ConnectorProvider(providerType),
-			name, null, entitiesFaroParam.getValue(), null,
-			inputsFaroParam.getValue(), status);
+			groupId, authScheme, null, connectorProvider, name, null,
+			entitiesFaroParam.getValue(), null, inputsFaroParam.getValue(),
+			status);
 	}
 
 	@Path("/demandbase")
