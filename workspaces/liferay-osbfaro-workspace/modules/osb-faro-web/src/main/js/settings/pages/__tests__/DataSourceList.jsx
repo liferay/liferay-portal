@@ -439,4 +439,39 @@ describe('DataSourceList', () => {
 			);
 		});
 	});
+
+	it('lists Marketo from the backend connectors, so new connections use the connector flow', async () => {
+		API.dataSource.search.mockResolvedValue({
+			items: [data.mockCSVDataSource(1)],
+			total: 1,
+		});
+
+		fetchConnectors.mockResolvedValue([
+			{
+				authSchemes: [],
+				fieldSelectionEnabled: true,
+				name: 'Marketo',
+				providerType: DataSourceTypes.MarketoCampaign,
+			},
+		]);
+
+		render(
+			<Provider store={mockStore(mockStoreData)}>
+				<WorkspacePage friendlyURL="/data-sources" ldpEnabled>
+					<DataSourceList />
+				</WorkspacePage>
+			</Provider>
+		);
+
+		fireEvent.click(
+			await screen.findByRole('button', {name: /add data source/i})
+		);
+
+		expect(
+			await screen.findByRole('menuitem', {name: 'Marketo'})
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('menuitem', {name: 'Marketo Campaign'})
+		).not.toBeInTheDocument();
+	});
 });

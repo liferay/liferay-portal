@@ -140,45 +140,26 @@ describe('getConfiguredEntitiesCount', () => {
 		});
 	});
 
-	describe('Marketo Campaign', () => {
-		const marketoCampaign = (
-			provider: Record<string, unknown>,
-			state = DataSourceStates.Ready
-		) =>
-			createDataSource({
-				provider,
-				providerType: DataSourceTypes.MarketoCampaign,
-				state,
-			});
-
-		it('returns 1 when leads are enabled', () => {
-			expect(
-				getConfiguredEntitiesCount(
-					marketoCampaign({
-						contactsConfiguration: {enableAllLeads: true},
-					})
-				)
-			).toBe(1);
-		});
-
-		it('returns 0 when disconnected', () => {
-			expect(
-				getConfiguredEntitiesCount(
-					marketoCampaign(
-						{contactsConfiguration: {enableAllLeads: true}},
-						DataSourceStates.Disconnected
-					)
-				)
-			).toBe(0);
-		});
-	});
-
 	describe('data sources without a count', () => {
 		it('returns null for CSV', () => {
 			expect(
 				getConfiguredEntitiesCount(
 					createDataSource({
 						providerType: DataSourceTypes.Csv,
+						state: DataSourceStates.Ready,
+					})
+				)
+			).toBeNull();
+		});
+
+		it('returns null for Marketo Campaign, even with leads enabled', () => {
+			expect(
+				getConfiguredEntitiesCount(
+					createDataSource({
+						provider: {
+							contactsConfiguration: {enableAllLeads: true},
+						},
+						providerType: DataSourceTypes.MarketoCampaign,
 						state: DataSourceStates.Ready,
 					})
 				)

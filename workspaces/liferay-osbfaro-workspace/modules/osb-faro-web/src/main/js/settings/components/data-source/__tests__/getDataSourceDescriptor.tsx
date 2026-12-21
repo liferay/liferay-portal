@@ -12,11 +12,6 @@ describe('getDataSourceDescriptor', () => {
 		[DataSourceTypes.Hubspot, 'HubSpot', IntegrationType.Webhook],
 		[DataSourceTypes.Liferay, 'Liferay Portal', IntegrationType.Native],
 		[
-			DataSourceTypes.MarketoCampaign,
-			'Marketo Campaign',
-			IntegrationType.AppConnector,
-		],
-		[
 			DataSourceTypes.MarketoEventStream,
 			'Marketo Event Stream',
 			IntegrationType.Webhook,
@@ -64,7 +59,6 @@ describe('getDataSourceDescriptor', () => {
 
 	it.each([
 		[DataSourceTypes.Liferay],
-		[DataSourceTypes.MarketoCampaign],
 		[DataSourceTypes.Salesforce],
 		[DataSourceTypes.Demandbase],
 		[DataSourceTypes.Hubspot],
@@ -73,6 +67,18 @@ describe('getDataSourceDescriptor', () => {
 		expect(
 			getDataSourceDescriptor(providerType)?.OnboardingPage
 		).toBeDefined();
+	});
+
+	it('describes Marketo Campaign without its own pages, so it uses the connector pages', () => {
+		const descriptor = getDataSourceDescriptor(
+			DataSourceTypes.MarketoCampaign
+		);
+
+		expect(descriptor?.integrationType).toBe(IntegrationType.AppConnector);
+		expect(descriptor?.label).toBe('Marketo Campaign');
+		expect(descriptor?.OnboardingPage).toBeUndefined();
+		expect(descriptor?.OverviewPage).toBeUndefined();
+		expect(descriptor?.type).toBe(DataSourceTypes.MarketoCampaign);
 	});
 
 	it('gives only CSV an edit page and no onboarding page', () => {
