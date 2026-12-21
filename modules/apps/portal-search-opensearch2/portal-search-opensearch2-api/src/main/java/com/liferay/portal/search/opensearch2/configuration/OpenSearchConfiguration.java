@@ -7,6 +7,7 @@ package com.liferay.portal.search.opensearch2.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
 
+import com.liferay.portal.configuration.metatype.annotations.ExtendedAttributeDefinition;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 import org.osgi.annotation.versioning.ProviderType;
@@ -95,6 +96,7 @@ public interface OpenSearchConfiguration {
 	)
 	public boolean trackTotalHits();
 
+	@ExtendedAttributeDefinition(descriptionArguments = "2147483647")
 	@Meta.AD(
 		deflt = "2147483647", description = "track-total-hits-limit-help",
 		max = "2147483647", name = "track-total-hits-limit", required = false
