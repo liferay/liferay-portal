@@ -90,14 +90,14 @@ public class CheckRemoteImportProcessesSchedulerJobConfiguration
 			return false;
 		}
 
+		JSONObject importProcessJSONObject = null;
+
 		ObjectEntry remoteInstanceObjectEntry =
 			_objectEntryLocalService.getObjectEntry(
 				MapUtil.getLong(
 					values,
 					RemoteInstanceConstants.
 						OBJECT_FIELD_NAME_REMOTE_INSTANCE_ID));
-
-		JSONObject importProcessJSONObject = null;
 
 		try {
 			importProcessJSONObject =
