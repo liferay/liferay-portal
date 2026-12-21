@@ -71,6 +71,7 @@ public class BuilderChainingCheck extends BaseCheck {
 		int count = 0;
 
 		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
+		DetailAST variableCallerDetailAST = null;
 
 		while (true) {
 			nextSiblingDetailAST = nextSiblingDetailAST.getNextSibling();
@@ -96,30 +97,27 @@ public class BuilderChainingCheck extends BaseCheck {
 
 			count++;
 
-			DetailAST variableCallerDetailAST =
-				filteredVariableCallerDetailASTs.get(0);
+			variableCallerDetailAST = filteredVariableCallerDetailASTs.get(0);
 
-			if (_isChainableMethodCall(
+			if (!_isChainableMethodCall(
 					chainableMethodNames, nextSiblingDetailAST,
 					variableCallerDetailAST)) {
 
-				continue;
+				break;
 			}
+		}
 
-			if ((count == 1) || (count != variableCallerDetailASTs.size()) ||
-				!_isBuildMethodCall(variableCallerDetailAST) ||
-				_hasConditionalExecution(
-					variableCallerDetailAST, nextSiblingDetailAST)) {
-
-				return;
-			}
-
-			log(
-				detailAST, _MSG_CHAIN_METHOD_CALLS, variableName,
-				detailAST.getLineNo(), variableCallerDetailAST.getLineNo());
+		if ((count == 1) || (count != variableCallerDetailASTs.size()) ||
+			!_isBuildMethodCall(variableCallerDetailAST) ||
+			_hasConditionalExecution(
+				variableCallerDetailAST, nextSiblingDetailAST)) {
 
 			return;
 		}
+
+		log(
+			detailAST, _MSG_CHAIN_METHOD_CALLS, variableName,
+			detailAST.getLineNo(), variableCallerDetailAST.getLineNo());
 	}
 
 	private DetailAST _getBuilderClassDefinitionDetailAST(DetailAST detailAST) {
