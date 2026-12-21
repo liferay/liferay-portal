@@ -5,21 +5,22 @@
 
 package com.liferay.segments.internal.provider;
 
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.context.Context;
-import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.provider.SegmentsEntryProvider;
-
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -38,6 +39,50 @@ public class AudiencesEntrySegmentsEntryProvider
 	extends BaseSegmentsEntryProvider implements SegmentsEntryProvider {
 
 	@Override
+	public long[] getSegmentsEntryIds(
+		long groupId, String className, long classPK, Context context,
+		long[] filterSegmentsEntryIds, long[] segmentsEntryIds) {
+
+		if (!isEnabled()) {
+			return new long[0];
+		}
+
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if ((group == null) ||
+			!FeatureFlagManagerUtil.isEnabled(
+				group.getCompanyId(), "LPD-86903")) {
+
+			return new long[0];
+		}
+
+		String[] audiencesEntryERCs = _getAudiencesEntryERCs(context);
+
+		if (ArrayUtil.isEmpty(audiencesEntryERCs)) {
+			return new long[0];
+		}
+
+		return TransformUtil.transformToLongArray(
+			segmentsEntryLocalService.getSegmentsEntries(
+				groupId, new String[] {getSource()},
+				new int[] {
+					SegmentsEntryConstants.TYPE_BATCH,
+					SegmentsEntryConstants.TYPE_DEFAULT
+				},
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null),
+			segmentsEntry -> {
+				if (ArrayUtil.contains(
+						audiencesEntryERCs,
+						segmentsEntry.getExternalReferenceCode())) {
+
+					return segmentsEntry.getSegmentsEntryId();
+				}
+
+				return null;
+			});
+	}
+
+	@Override
 	protected String getSource() {
 		return SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY;
 	}
@@ -48,23 +93,15 @@ public class AudiencesEntrySegmentsEntryProvider
 			CompanyConstants.SYSTEM, "LPD-78863");
 	}
 
-	@Override
-	protected boolean isMember(
-		String className, long classPK, Context context,
-		SegmentsEntry segmentsEntry, long[] segmentsEntryIds,
-		Map<String, Object> userAttributes) {
-
-		if ((context == null) ||
-			!FeatureFlagManagerUtil.isEnabled(
-				segmentsEntry.getCompanyId(), "LPD-86903")) {
-
-			return false;
+	private String[] _getAudiencesEntryERCs(Context context) {
+		if (context == null) {
+			return null;
 		}
 
 		String[] cookies = (String[])context.get(Context.COOKIES);
 
 		if (cookies == null) {
-			return false;
+			return null;
 		}
 
 		for (String cookie : cookies) {
@@ -73,23 +110,21 @@ public class AudiencesEntrySegmentsEntryProvider
 			}
 
 			try {
-				return ArrayUtil.contains(
-					JSONUtil.toStringArray(
-						_jsonFactory.createJSONArray(
-							URLCodec.decodeURL(
-								cookie.substring(_COOKIE_PREFIX.length())))),
-					segmentsEntry.getExternalReferenceCode());
+				return JSONUtil.toStringArray(
+					_jsonFactory.createJSONArray(
+						URLCodec.decodeURL(
+							cookie.substring(_COOKIE_PREFIX.length()))));
 			}
 			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {
 					_log.debug(exception);
 				}
 
-				return false;
+				return null;
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 	private static final String _COOKIE_PREFIX =
@@ -97,6 +132,9 @@ public class AudiencesEntrySegmentsEntryProvider
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		AudiencesEntrySegmentsEntryProvider.class);
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private JSONFactory _jsonFactory;
