@@ -32,8 +32,8 @@ import java.net.HttpURLConnection;
 public class JiraUtil {
 
 	public static JSONObject getIssueJSONObject(
-			long companyId, PatcherConfiguration patcherConfiguration,
-			String issueKey)
+			long companyId, String issueKey,
+			PatcherConfiguration patcherConfiguration)
 		throws Exception {
 
 		Http.Options options = new Http.Options();
@@ -55,7 +55,7 @@ public class JiraUtil {
 		options.addHeader(
 			"Authorization", "Basic " + Base64.encode(credentials.getBytes()));
 
-		options.setLocation(_buildIssueURL(patcherConfiguration, issueKey));
+		options.setLocation(_buildIssueURL(issueKey, patcherConfiguration));
 		options.setPost(false);
 
 		String responseString = HttpUtil.URLtoString(options);
@@ -79,7 +79,7 @@ public class JiraUtil {
 	}
 
 	private static String _buildIssueURL(
-		PatcherConfiguration patcherConfiguration, String issueKey) {
+		String issueKey, PatcherConfiguration patcherConfiguration) {
 
 		return StringBundler.concat(
 			patcherConfiguration.jiraAPIURL(), "/issue/", issueKey,

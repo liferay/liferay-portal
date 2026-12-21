@@ -238,8 +238,8 @@ public class JiraTicketResolverUtilTest {
 	public void testResolveTicketsResolvesLPEToSingleLPD() throws Exception {
 		_jiraUtilMockedStatic.when(
 			() -> JiraUtil.getIssueJSONObject(
-				Mockito.anyLong(), Mockito.any(PatcherConfiguration.class),
-				Mockito.eq("LPE-123"))
+				Mockito.anyLong(), Mockito.eq("LPE-123"),
+				Mockito.any(PatcherConfiguration.class))
 		).thenReturn(
 			_createIssueJSONObject(
 				_createIssueLinksJSONArray(
@@ -262,8 +262,8 @@ public class JiraTicketResolverUtilTest {
 
 		_jiraUtilMockedStatic.when(
 			() -> JiraUtil.getIssueJSONObject(
-				Mockito.anyLong(), Mockito.any(PatcherConfiguration.class),
-				Mockito.eq("LPE-1"))
+				Mockito.anyLong(), Mockito.eq("LPE-1"),
+				Mockito.any(PatcherConfiguration.class))
 		).thenReturn(
 			_createIssueJSONObject(
 				_createIssueLinksJSONArray(
@@ -292,8 +292,8 @@ public class JiraTicketResolverUtilTest {
 
 		_jiraUtilMockedStatic.when(
 			() -> JiraUtil.getIssueJSONObject(
-				Mockito.anyLong(), Mockito.any(PatcherConfiguration.class),
-				Mockito.eq("LPE-404"))
+				Mockito.anyLong(), Mockito.eq("LPE-404"),
+				Mockito.any(PatcherConfiguration.class))
 		).thenReturn(
 			_createIssueJSONObject(JSONFactoryUtil.createJSONArray())
 		);

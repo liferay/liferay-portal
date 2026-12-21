@@ -99,8 +99,8 @@ public class JiraUtilTest {
 				);
 
 				JSONObject issueJSONObject = JiraUtil.getIssueJSONObject(
-					companyId, patcherConfiguration,
-					RandomTestUtil.randomString());
+					companyId, RandomTestUtil.randomString(),
+					patcherConfiguration);
 
 				Assert.assertEquals(key, issueJSONObject.getString("key"));
 			}

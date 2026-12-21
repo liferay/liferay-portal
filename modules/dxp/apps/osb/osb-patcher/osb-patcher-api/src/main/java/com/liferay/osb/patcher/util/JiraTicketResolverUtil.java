@@ -89,7 +89,7 @@ public class JiraTicketResolverUtil {
 
 			List<String> lpdKeys = getRelatedLPDKeys(
 				JiraUtil.getIssueJSONObject(
-					companyId, patcherConfiguration, ticket));
+					companyId, ticket, patcherConfiguration));
 
 			if (lpdKeys.isEmpty()) {
 				throw new PortalException(
