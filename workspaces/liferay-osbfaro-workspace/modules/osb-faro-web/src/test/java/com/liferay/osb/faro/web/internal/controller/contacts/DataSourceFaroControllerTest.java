@@ -203,10 +203,6 @@ public class DataSourceFaroControllerTest {
 	@Test
 	public void testCreateDataSourceDisplay() throws Exception {
 		String authScheme = RandomTestUtil.randomString();
-		ChannelsConfiguration channelsConfiguration =
-			new ChannelsConfiguration();
-
-		channelsConfiguration.setEnableAllChannels(true);
 
 		DataSource dataSource = Mockito.mock(DataSource.class);
 
@@ -259,6 +255,11 @@ public class DataSourceFaroControllerTest {
 			"Liferay Data Platform"
 		);
 
+		ChannelsConfiguration channelsConfiguration =
+			new ChannelsConfiguration();
+
+		channelsConfiguration.setEnableAllChannels(true);
+
 		DataSourceDisplay dataSourceDisplay = null;
 
 		try (MockedStatic<PermissionThreadLocal>
@@ -301,10 +302,9 @@ public class DataSourceFaroControllerTest {
 
 		Provider provider = providerArgumentCaptor.getValue();
 
-		Assert.assertEquals(providerType, provider.getType());
-
 		Assert.assertSame(
 			channelsConfiguration, provider.getChannelsConfiguration());
+		Assert.assertEquals(providerType, provider.getType());
 	}
 
 	@Test
