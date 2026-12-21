@@ -785,10 +785,6 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 	}
 
 	private void _testGetSearchPageDueDate() throws Exception {
-		Bundle bundle = FrameworkUtil.getBundle(SearchResultResourceTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		JournalArticle journalArticle1 = JournalTestUtil.addArticle(
 			testGroup.getGroupId(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString());
@@ -808,6 +804,10 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 		).put(
 			journalArticle3.getResourcePrimKey(), new Date(time - Time.HOUR)
 		).build();
+
+		Bundle bundle = FrameworkUtil.getBundle(SearchResultResourceTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
 
 		ServiceRegistration<ModelDocumentContributor<?>> serviceRegistration =
 			bundleContext.registerService(
