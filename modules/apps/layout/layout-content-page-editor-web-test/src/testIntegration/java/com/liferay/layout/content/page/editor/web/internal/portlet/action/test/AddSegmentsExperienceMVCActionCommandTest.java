@@ -70,9 +70,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Iterator;
 import java.util.List;
 
-import org.junit.After;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -93,166 +91,28 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
 
-	@Before
-	public void setUp() throws Exception {
-		_group = _groupLocalService.getGroup(TestPropsValues.getGroupId());
-
-		_layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		_draftLayout = _layout.fetchDraftLayout();
-
+	@Test
+	@TestInfo({"LPD-115800", "LPS-110227"})
+	public void testAddSegmentsExperience() throws Exception {
 		ServiceContextThreadLocal.pushServiceContext(
-			ServiceContextTestUtil.getServiceContext(
-				_group, TestPropsValues.getUserId()));
-	}
+			ServiceContextTestUtil.getServiceContext());
 
-	@After
-	public void tearDown() {
+		_testAddSegmentsExperienceWithNamespaceInEditableId();
+		_testAddSegmentsExperienceWithPortlet();
+		_testAddSegmentsExperienceWithSegmentsEntry();
+
 		ServiceContextThreadLocal.popServiceContext();
 	}
 
-	@Test
-	@TestInfo("LPD-115800")
-	public void testAddSegmentsExperienceWithNamespaceInEditableId()
-		throws Exception {
-
-		FragmentEntryLink sourceFragmentEntryLink =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				"{}", StringPool.BLANK, StringPool.BLANK, null, null,
-				"<h1 data-lfr-editable-id=\"${fragmentEntryLinkNamespace}-" +
-					"element-text\" data-lfr-editable-type=\"text\">" +
-						"Heading Example</h1>",
-				StringPool.BLANK, _draftLayout, null,
-				_segmentsExperienceLocalService.
-					fetchDefaultSegmentsExperienceId(_draftLayout.getPlid()),
-				FragmentConstants.TYPE_COMPONENT);
-
-		String editableValue = RandomTestUtil.randomString();
-		String languageId = LocaleUtil.toLanguageId(
-			_portal.getSiteDefaultLocale(_group));
-
-		_fragmentEntryLinkLocalService.updateFragmentEntryLink(
-			TestPropsValues.getUserId(),
-			sourceFragmentEntryLink.getFragmentEntryLinkId(),
-			JSONUtil.put(
-				FragmentEntryProcessorConstants.
-					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
-				JSONUtil.put(
-					sourceFragmentEntryLink.getNamespace() + "-element-text",
-					JSONUtil.put(languageId, editableValue))
-			).toString(),
-			true);
-
-		List<FragmentEntryLink> targetFragmentEntryLinks =
-			_fragmentEntryLinkLocalService.
-				getFragmentEntryLinksBySegmentsExperienceId(
-					_group.getGroupId(), _addSegmentsExperience(),
-					_draftLayout.getPlid());
-
-		FragmentEntryLink targetFragmentEntryLink =
-			targetFragmentEntryLinks.get(0);
-
-		JSONObject editableValuesJSONObject =
-			targetFragmentEntryLink.getEditableValuesJSONObject();
-
-		JSONObject editableFragmentEntryProcessorJSONObject =
-			editableValuesJSONObject.getJSONObject(
-				FragmentEntryProcessorConstants.
-					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
-
-		Assert.assertFalse(
-			editableFragmentEntryProcessorJSONObject.has(
-				sourceFragmentEntryLink.getNamespace() + "-element-text"));
-
-		JSONObject jsonObject =
-			editableFragmentEntryProcessorJSONObject.getJSONObject(
-				targetFragmentEntryLink.getNamespace() + "-element-text");
-
-		Assert.assertEquals(editableValue, jsonObject.getString(languageId));
-
-		Assert.assertEquals(
-			targetFragmentEntryLinks.toString(), 1,
-			targetFragmentEntryLinks.size());
+	private Layout _addLayout() throws Exception {
+		return LayoutTestUtil.addTypeContentLayout(
+			_groupLocalService.getGroup(TestPropsValues.getGroupId()));
 	}
 
-	@Test
-	@TestInfo("LPS-110227")
-	public void testAddSegmentsExperienceWithPortlet() throws Exception {
-		AssetVocabulary assetVocabulary1 = AssetTestUtil.addVocabulary(
-			_group.getGroupId());
-
-		DDMTemplate ddmTemplate = DDMTemplateTestUtil.addTemplate(
-			_group.getGroupId(),
-			_portal.getClassNameId(AssetCategory.class.getName()), 0,
-			_portal.getClassNameId(PortletDisplayTemplate.class.getName()),
-			TemplateConstants.LANG_TYPE_FTL,
-			"<#if entries?has_content><#list entries as curVocabulary>" +
-				"${curVocabulary.name}</#list></#if>",
-			_portal.getSiteDefaultLocale(_group));
-
-		String displayStyle =
-			PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
-				ddmTemplate.getTemplateKey();
-
-		_setUpPortletPreferences(
-			assetVocabulary1, _addPortletToLayout(), displayStyle);
-
-		AssetVocabulary assetVocabulary2 = AssetTestUtil.addVocabulary(
-			_group.getGroupId());
-
-		long segmentsExperienceId = _addSegmentsExperience();
-
-		_setUpPortletPreferences(
-			assetVocabulary2, _getPortletId(segmentsExperienceId),
-			displayStyle);
-
-		ContentLayoutTestUtil.publishLayout(_draftLayout, _layout);
-
-		String html = ContentLayoutTestUtil.getRenderLayoutHTML(
-			_layout, _layoutServiceContextHelper, _layoutStructureProvider,
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-				_layout.getPlid()));
-
-		Assert.assertTrue(html.contains(assetVocabulary1.getName()));
-		Assert.assertFalse(html.contains(assetVocabulary2.getName()));
-
-		SegmentsExperience draftLayoutSegmentsExperience =
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				segmentsExperienceId);
-
-		SegmentsExperience publishLayoutSegmentsExperience =
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				draftLayoutSegmentsExperience.getGroupId(),
-				draftLayoutSegmentsExperience.getSegmentsExperienceKey(),
-				_layout.getPlid());
-
-		html = ContentLayoutTestUtil.getRenderLayoutHTML(
-			_layout, _layoutServiceContextHelper, _layoutStructureProvider,
-			publishLayoutSegmentsExperience.getSegmentsExperienceId());
-
-		Assert.assertFalse(html.contains(assetVocabulary1.getName()));
-		Assert.assertTrue(html.contains(assetVocabulary2.getName()));
-	}
-
-	@Test
-	public void testAddSegmentsExperiment() throws Exception {
-		FragmentEntryLink sourceFragmentEntryLink =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				"{}", _draftLayout,
-				_segmentsExperienceLocalService.
-					fetchDefaultSegmentsExperienceId(_draftLayout.getPlid()));
-
-		_testAddSegmentsExperiment(
-			sourceFragmentEntryLink,
-			_groupLocalService.getCompanyGroup(TestPropsValues.getCompanyId()));
-
-		_testAddSegmentsExperiment(sourceFragmentEntryLink, _group);
-	}
-
-	private String _addPortletToLayout() throws Exception {
+	private String _addPortletToLayout(Layout draftLayout) throws Exception {
 		JSONObject processAddPortletJSONObject =
 			ContentLayoutTestUtil.addPortletToLayout(
-				_draftLayout,
+				draftLayout,
 				AssetCategoriesNavigationPortletKeys.
 					ASSET_CATEGORIES_NAVIGATION);
 
@@ -267,9 +127,9 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			editableValuesJSONObject.getString("instanceId"));
 	}
 
-	private long _addSegmentsExperience() throws Exception {
+	private long _addSegmentsExperience(Layout draftLayout) throws Exception {
 		JSONObject responseJSONObject = _addSegmentsExperience(
-			RandomTestUtil.randomString(), null, null);
+			draftLayout, RandomTestUtil.randomString(), null, null);
 
 		JSONObject segmentsExperienceJSONObject =
 			responseJSONObject.getJSONObject("segmentsExperience");
@@ -278,14 +138,15 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 	}
 
 	private JSONObject _addSegmentsExperience(
-			String name, String segmentsEntryERC, String segmentsEntryScopeERC)
+			Layout draftLayout, String name, String segmentsEntryERC,
+			String segmentsEntryScopeERC)
 		throws Exception {
 
 		return ReflectionTestUtil.invoke(
 			_mvcActionCommand, "addSegmentsExperience",
 			new Class<?>[] {ActionRequest.class, ActionResponse.class},
 			_getMockLiferayPortletActionRequest(
-				name, segmentsEntryERC, segmentsEntryScopeERC),
+				draftLayout, name, segmentsEntryERC, segmentsEntryScopeERC),
 			new MockLiferayPortletActionResponse());
 	}
 
@@ -329,17 +190,18 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 	}
 
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			String name, String segmentsEntryERC, String segmentsEntryScopeERC)
+			Layout draftLayout, String name, String segmentsEntryERC,
+			String segmentsEntryScopeERC)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
 		mockLiferayPortletActionRequest.addParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
+			"groupId", String.valueOf(draftLayout.getGroupId()));
 		mockLiferayPortletActionRequest.addParameter("name", name);
 		mockLiferayPortletActionRequest.addParameter(
-			"plid", String.valueOf(_draftLayout.getPlid()));
+			"plid", String.valueOf(draftLayout.getPlid()));
 		mockLiferayPortletActionRequest.addParameter(
 			"segmentsEntryERC", String.valueOf(segmentsEntryERC));
 		mockLiferayPortletActionRequest.addParameter(
@@ -348,8 +210,7 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			JavaConstants.JAKARTA_PORTLET_CONFIG, null);
 
 		HttpServletRequest httpServletRequest = new MockHttpServletRequest();
-
-		ThemeDisplay themeDisplay = _getThemeDisplay();
+		ThemeDisplay themeDisplay = _getThemeDisplay(draftLayout);
 
 		httpServletRequest.setAttribute(WebKeys.THEME_DISPLAY, themeDisplay);
 
@@ -360,19 +221,21 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			PortletServlet.PORTLET_SERVLET_REQUEST, httpServletRequest);
 
 		mockLiferayPortletActionRequest.setAttribute(
-			WebKeys.LAYOUT, _draftLayout);
+			WebKeys.LAYOUT, draftLayout);
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		return mockLiferayPortletActionRequest;
 	}
 
-	private String _getPortletId(long segmentsExperienceId) throws Exception {
+	private String _getPortletId(Layout draftLayout, long segmentsExperienceId)
+		throws Exception {
+
 		List<FragmentEntryLink> fragmentEntryLinks =
 			_fragmentEntryLinkLocalService.
 				getFragmentEntryLinksBySegmentsExperienceId(
-					_group.getGroupId(), segmentsExperienceId,
-					_draftLayout.getPlid());
+					draftLayout.getGroupId(), segmentsExperienceId,
+					draftLayout.getPlid());
 
 		Assert.assertEquals(
 			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
@@ -390,56 +253,207 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			editableValuesJSONObject.getString("instanceId"));
 	}
 
-	private ThemeDisplay _getThemeDisplay() throws Exception {
+	private ThemeDisplay _getThemeDisplay(Layout draftLayout) throws Exception {
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
-			_companyLocalService.getCompany(_group.getCompanyId()));
-		themeDisplay.setLayout(_draftLayout);
-		themeDisplay.setLayoutSet(_draftLayout.getLayoutSet());
+			_companyLocalService.getCompany(draftLayout.getCompanyId()));
+		themeDisplay.setLayout(draftLayout);
+		themeDisplay.setLayoutSet(draftLayout.getLayoutSet());
 		themeDisplay.setLayoutTypePortlet(
-			(LayoutTypePortlet)_draftLayout.getLayoutType());
+			(LayoutTypePortlet)draftLayout.getLayoutType());
 		themeDisplay.setLocale(LocaleUtil.getDefault());
 		themeDisplay.setPermissionChecker(
 			PermissionThreadLocal.getPermissionChecker());
-		themeDisplay.setPlid(_draftLayout.getPlid());
+		themeDisplay.setPlid(draftLayout.getPlid());
 		themeDisplay.setRequest(new MockHttpServletRequest());
-		themeDisplay.setScopeGroupId(_group.getGroupId());
+		themeDisplay.setScopeGroupId(draftLayout.getGroupId());
 		themeDisplay.setServerName("localhost");
 		themeDisplay.setServerPort(PortalUtil.getPortalServerPort(false));
-		themeDisplay.setSiteGroupId(_group.getGroupId());
+		themeDisplay.setSiteGroupId(draftLayout.getGroupId());
 		themeDisplay.setUser(TestPropsValues.getUser());
 
 		return themeDisplay;
 	}
 
 	private void _setUpPortletPreferences(
-			AssetVocabulary assetVocabulary, String portletId,
-			String displayStyle)
+			AssetVocabulary assetVocabulary, String displayStyle,
+			Layout draftLayout, String portletId)
 		throws Exception {
 
+		Group group = draftLayout.getGroup();
+
 		PortletPreferences portletPreferences =
-			LayoutTestUtil.getPortletPreferences(_draftLayout, portletId);
+			LayoutTestUtil.getPortletPreferences(draftLayout, portletId);
 
 		portletPreferences.setValue(
 			"allAssetVocabularies", Boolean.FALSE.toString());
 		portletPreferences.setValue(
 			"assetVocabularyExternalReferenceCodes_" +
-				_group.getExternalReferenceCode(),
+				group.getExternalReferenceCode(),
 			assetVocabulary.getExternalReferenceCode());
 		portletPreferences.setValue(
 			"assetVocabularyGroupExternalReferenceCodes",
-			_group.getExternalReferenceCode());
+			group.getExternalReferenceCode());
 		portletPreferences.setValue("displayStyle", displayStyle);
 		portletPreferences.setValue(
 			"displayStyleGroupExternalReferenceCode",
-			_group.getExternalReferenceCode());
+			group.getExternalReferenceCode());
 
 		portletPreferences.store();
 	}
 
-	private void _testAddSegmentsExperiment(
-			FragmentEntryLink fragmentEntryLink, Group group)
+	private void _testAddSegmentsExperienceWithNamespaceInEditableId()
+		throws Exception {
+
+		Layout layout = _addLayout();
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		FragmentEntryLink sourceFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", StringPool.BLANK, StringPool.BLANK, null, null,
+				"<h1 data-lfr-editable-id=\"${fragmentEntryLinkNamespace}-" +
+					"element-text\" data-lfr-editable-type=\"text\">" +
+						"Heading Example</h1>",
+				StringPool.BLANK, draftLayout, null,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()),
+				FragmentConstants.TYPE_COMPONENT);
+
+		String editableValue = RandomTestUtil.randomString();
+		String languageId = LocaleUtil.toLanguageId(
+			_portal.getSiteDefaultLocale(draftLayout.getGroupId()));
+
+		_fragmentEntryLinkLocalService.updateFragmentEntryLink(
+			TestPropsValues.getUserId(),
+			sourceFragmentEntryLink.getFragmentEntryLinkId(),
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					sourceFragmentEntryLink.getNamespace() + "-element-text",
+					JSONUtil.put(languageId, editableValue))
+			).toString(),
+			true);
+
+		List<FragmentEntryLink> targetFragmentEntryLinks =
+			_fragmentEntryLinkLocalService.
+				getFragmentEntryLinksBySegmentsExperienceId(
+					draftLayout.getGroupId(),
+					_addSegmentsExperience(draftLayout), draftLayout.getPlid());
+
+		FragmentEntryLink targetFragmentEntryLink =
+			targetFragmentEntryLinks.get(0);
+
+		JSONObject editableValuesJSONObject =
+			targetFragmentEntryLink.getEditableValuesJSONObject();
+
+		JSONObject editableFragmentEntryProcessorJSONObject =
+			editableValuesJSONObject.getJSONObject(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
+
+		Assert.assertFalse(
+			editableFragmentEntryProcessorJSONObject.has(
+				sourceFragmentEntryLink.getNamespace() + "-element-text"));
+
+		JSONObject jsonObject =
+			editableFragmentEntryProcessorJSONObject.getJSONObject(
+				targetFragmentEntryLink.getNamespace() + "-element-text");
+
+		Assert.assertEquals(editableValue, jsonObject.getString(languageId));
+
+		Assert.assertEquals(
+			targetFragmentEntryLinks.toString(), 1,
+			targetFragmentEntryLinks.size());
+	}
+
+	private void _testAddSegmentsExperienceWithPortlet() throws Exception {
+		Layout layout = _addLayout();
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		AssetVocabulary assetVocabulary1 = AssetTestUtil.addVocabulary(
+			draftLayout.getGroupId());
+
+		DDMTemplate ddmTemplate = DDMTemplateTestUtil.addTemplate(
+			draftLayout.getGroupId(),
+			_portal.getClassNameId(AssetCategory.class.getName()), 0,
+			_portal.getClassNameId(PortletDisplayTemplate.class.getName()),
+			TemplateConstants.LANG_TYPE_FTL,
+			"<#if entries?has_content><#list entries as curVocabulary>" +
+				"${curVocabulary.name}</#list></#if>",
+			_portal.getSiteDefaultLocale(draftLayout.getGroupId()));
+
+		String displayStyle =
+			PortletDisplayTemplate.DISPLAY_STYLE_PREFIX +
+				ddmTemplate.getTemplateKey();
+
+		_setUpPortletPreferences(
+			assetVocabulary1, displayStyle, draftLayout,
+			_addPortletToLayout(draftLayout));
+
+		AssetVocabulary assetVocabulary2 = AssetTestUtil.addVocabulary(
+			draftLayout.getGroupId());
+
+		long segmentsExperienceId = _addSegmentsExperience(draftLayout);
+
+		_setUpPortletPreferences(
+			assetVocabulary2, displayStyle, draftLayout,
+			_getPortletId(draftLayout, segmentsExperienceId));
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		String html = ContentLayoutTestUtil.getRenderLayoutHTML(
+			layout, _layoutServiceContextHelper, _layoutStructureProvider,
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid()));
+
+		Assert.assertTrue(html.contains(assetVocabulary1.getName()));
+		Assert.assertFalse(html.contains(assetVocabulary2.getName()));
+
+		SegmentsExperience draftLayoutSegmentsExperience =
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				segmentsExperienceId);
+
+		SegmentsExperience publishLayoutSegmentsExperience =
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				draftLayoutSegmentsExperience.getGroupId(),
+				draftLayoutSegmentsExperience.getSegmentsExperienceKey(),
+				layout.getPlid());
+
+		html = ContentLayoutTestUtil.getRenderLayoutHTML(
+			layout, _layoutServiceContextHelper, _layoutStructureProvider,
+			publishLayoutSegmentsExperience.getSegmentsExperienceId());
+
+		Assert.assertFalse(html.contains(assetVocabulary1.getName()));
+		Assert.assertTrue(html.contains(assetVocabulary2.getName()));
+	}
+
+	private void _testAddSegmentsExperienceWithSegmentsEntry()
+		throws Exception {
+
+		Layout layout = _addLayout();
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		FragmentEntryLink sourceFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()));
+
+		_testAddSegmentsExperienceWithSegmentsEntry(
+			draftLayout, sourceFragmentEntryLink,
+			_groupLocalService.getCompanyGroup(TestPropsValues.getCompanyId()));
+		_testAddSegmentsExperienceWithSegmentsEntry(
+			draftLayout, sourceFragmentEntryLink, draftLayout.getGroup());
+	}
+
+	private void _testAddSegmentsExperienceWithSegmentsEntry(
+			Layout draftLayout, FragmentEntryLink fragmentEntryLink,
+			Group group)
 		throws Exception {
 
 		String name = RandomTestUtil.randomString(10);
@@ -449,10 +463,10 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 
 		String segmentsEntryScopeERC =
 			ScopeUtil.getItemScopeExternalReferenceCode(
-				segmentsEntry.getGroupId(), _draftLayout.getGroupId());
+				segmentsEntry.getGroupId(), draftLayout.getGroupId());
 
 		JSONObject responseJSONObject = _addSegmentsExperience(
-			name, segmentsEntry.getExternalReferenceCode(),
+			draftLayout, name, segmentsEntry.getExternalReferenceCode(),
 			segmentsEntryScopeERC);
 
 		JSONObject segmentsExperienceJSONObject =
@@ -463,7 +477,7 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			segmentsEntry.getExternalReferenceCode(),
 			segmentsExperienceJSONObject.getString("segmentsEntryERC"));
 
-		if (segmentsEntry.getGroupId() == _draftLayout.getGroupId()) {
+		if (segmentsEntry.getGroupId() == draftLayout.getGroupId()) {
 			Assert.assertTrue(
 				Validator.isNull(
 					segmentsExperienceJSONObject.getString(
@@ -513,17 +527,11 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
-	private Layout _draftLayout;
-
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 
-	private Group _group;
-
 	@Inject
 	private GroupLocalService _groupLocalService;
-
-	private Layout _layout;
 
 	@Inject
 	private LayoutServiceContextHelper _layoutServiceContextHelper;
