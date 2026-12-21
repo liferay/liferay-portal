@@ -496,6 +496,21 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 				await searchPage.addPortlet('Modified Facet', 'Search');
 			});
 
+			await test.step('Enable the limit in the search results widget', async () => {
+				await searchPage.openSearchPortletConfiguration(
+					'Search Results'
+				);
+
+				await searchPage.selectPortletConfigurationsCheckbox([
+					{
+						label: 'Limit Result Count Accuracy',
+						value: true,
+					},
+				]);
+
+				await searchPage.savePortletConfiguration();
+			});
+
 			const modifiedFacet = page.locator('.portlet-modified-facet');
 			const searchURL = `${layoutURL}?modifiedFrom=2000-01-01&modifiedTo=2099-12-31&q=${keyword}`;
 			const tagFacet = page.locator('.portlet-tag-facet');
