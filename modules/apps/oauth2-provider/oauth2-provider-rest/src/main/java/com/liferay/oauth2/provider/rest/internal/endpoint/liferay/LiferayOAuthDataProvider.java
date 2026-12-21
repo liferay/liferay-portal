@@ -1490,12 +1490,10 @@ public class LiferayOAuthDataProvider
 		OAuth2Authorization oAuth2Authorization) {
 
 		Set<String> grantedScopeAliases = new HashSet<>();
-
 		List<OAuth2ScopeGrant> oAuth2ScopeGrants =
 			_oAuth2ScopeGrantLocalService.
 				getOAuth2AuthorizationOAuth2ScopeGrants(
 					oAuth2Authorization.getOAuth2AuthorizationId());
-
 		Set<String> ungrantedScopeAliases = new HashSet<>();
 
 		for (OAuth2ScopeGrant oAuth2ScopeGrant :
