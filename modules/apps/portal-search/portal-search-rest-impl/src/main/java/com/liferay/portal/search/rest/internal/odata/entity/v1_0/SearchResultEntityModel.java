@@ -99,7 +99,8 @@ public class SearchResultEntityModel implements EntityModel {
 				locale -> Field.getSortableFieldName("reviewDate"),
 				locale -> "reviewDate"),
 			new DateTimeEntityField(
-				"dueDate", locale -> Field.getSortableFieldName("dueDate"),
+				"dueDate",
+				locale -> Field.getSortableFieldName("dueDate_Number"),
 				locale -> "dueDate"),
 			new DateTimeEntityField(
 				"slaOverdueDate",
