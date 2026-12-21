@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-integrate-external-data/SKILL.md

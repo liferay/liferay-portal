@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-scaffold-form-fragment/SKILL.md

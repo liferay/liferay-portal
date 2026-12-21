@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-mcp-server/SKILL.md

@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-react-custom-elements/SKILL.md

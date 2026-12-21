@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-manage-data-sets/SKILL.md
