@@ -162,24 +162,28 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			SourceProcessorTestParameters.create(
 				"BuilderChaining.testjava"
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(17, 19)",
+				"Include method call \"builder.setName\" (19) in " +
+					"\"Config.Builder\" (17)",
 				17
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(26, 31)",
+				"Include method call \"builder.setReadOnly\" (31) in " +
+					"\"Config.Builder\" (26)",
 				26
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(37, 41)",
+				"Include method call \"builder.setName\" (39) in " +
+					"\"Config.Builder\" (37)",
 				37
 			).addExpectedMessage(
-				"Inline variable \"builder\" (95, 100)", 95
+				"Inline variable definition \"builder\" (95) inside " +
+					"\"builder.build\" (100)",
+				95
 			).addExpectedMessage(
-				"Inline variable \"builder\" (104, 106)", 104
+				"Inline variable definition \"builder\" (104) inside " +
+					"\"builder.setName\" (106)",
+				104
 			).addExpectedMessage(
-				"Chain the method calls on \"builder\" in its definition " +
-					"(145, 147)",
+				"Include method call \"builder.setName\" (147) in " +
+					"\"Builder\" (145)",
 				145
 			));
 	}

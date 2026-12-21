@@ -14,6 +14,7 @@ import com.liferay.source.formatter.parser.JavaSignature;
 import com.liferay.source.formatter.parser.JavaTerm;
 
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
+import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
@@ -94,9 +95,12 @@ public class BuilderChainingCheck extends BaseCheck {
 				chainableMethodNames, nextSiblingDetailAST,
 				variableCallerDetailAST)) {
 
+			FullIdent fullIdent = FullIdent.createFullIdent(
+				variableCallerDetailAST.getParent());
+
 			log(
-				detailAST, _MSG_CHAIN_METHOD_CALLS, variableName,
-				detailAST.getLineNo(), nextSiblingDetailAST.getLineNo());
+				detailAST, _MSG_INCLUDE_BUILDER, fullIdent.getText(),
+				fullIdent.getLineNo(), typeName, detailAST.getLineNo());
 
 			return;
 		}
@@ -106,9 +110,13 @@ public class BuilderChainingCheck extends BaseCheck {
 			!_hasConditionalExecution(
 				variableCallerDetailAST, nextSiblingDetailAST)) {
 
+			FullIdent fullIdent = FullIdent.createFullIdent(
+				variableCallerDetailAST.getParent());
+
 			log(
-				detailAST, _MSG_INLINE_VARIABLE, variableName,
-				detailAST.getLineNo(), variableCallerDetailAST.getLineNo());
+				detailAST, _MSG_INLINE_BUILDER, variableName,
+				detailAST.getLineNo(), fullIdent.getText(),
+				fullIdent.getLineNo());
 		}
 	}
 
@@ -382,8 +390,8 @@ public class BuilderChainingCheck extends BaseCheck {
 		return true;
 	}
 
-	private static final String _MSG_CHAIN_METHOD_CALLS = "method.calls.chain";
+	private static final String _MSG_INCLUDE_BUILDER = "builder.include";
 
-	private static final String _MSG_INLINE_VARIABLE = "variable.inline";
+	private static final String _MSG_INLINE_BUILDER = "builder.inline";
 
 }
