@@ -16,10 +16,15 @@ import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
+import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
 import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.LayoutServiceContextHelper;
+import com.liferay.layout.util.structure.FragmentDropZoneLayoutStructureItem;
+import com.liferay.layout.util.structure.LayoutStructure;
+import com.liferay.layout.util.structure.LayoutStructureItem;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -67,6 +72,7 @@ import jakarta.portlet.PortletPreferences;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -92,12 +98,13 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Test
-	@TestInfo({"LPD-115800", "LPS-110227"})
+	@TestInfo({"LPD-115800", "LPD-120608", "LPS-110227"})
 	public void testAddSegmentsExperience() throws Exception {
 		ServiceContextThreadLocal.pushServiceContext(
 			ServiceContextTestUtil.getServiceContext());
 
 		_testAddSegmentsExperienceWithNamespaceInEditableId();
+		_testAddSegmentsExperienceWithNamespaceInFragmentDropZoneId();
 		_testAddSegmentsExperienceWithPortlet();
 		_testAddSegmentsExperienceWithSegmentsEntry();
 
@@ -369,6 +376,98 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			targetFragmentEntryLinks.size());
 	}
 
+	private void _testAddSegmentsExperienceWithNamespaceInFragmentDropZoneId()
+		throws Exception {
+
+		Layout layout = _addLayout();
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		long defaultSegmentsExperienceId =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid());
+
+		FragmentEntryLink sourceFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", StringPool.BLANK, StringPool.BLANK, null, null,
+				"<lfr-drop-zone data-lfr-drop-zone-id=\"" +
+					"${fragmentEntryLinkNamespace}-drop-zone\">" +
+						"</lfr-drop-zone>",
+				StringPool.BLANK, draftLayout, null,
+				defaultSegmentsExperienceId, FragmentConstants.TYPE_COMPONENT);
+
+		LayoutStructure sourceLayoutStructure =
+			_layoutStructureProvider.getLayoutStructure(
+				draftLayout.getPlid(), defaultSegmentsExperienceId);
+
+		LayoutStructureItem sourceLayoutStructureItem =
+			sourceLayoutStructure.getLayoutStructureItemByFragmentEntryLinkId(
+				sourceFragmentEntryLink.getFragmentEntryLinkId());
+
+		List<String> fragmentDropZoneItemIds = new ArrayList<>();
+
+		for (String fragmentDropZoneId :
+				new String[] {
+					sourceFragmentEntryLink.getNamespace() + "-deleted",
+					sourceFragmentEntryLink.getNamespace() + "-drop-zone",
+					"dz-1"
+				}) {
+
+			FragmentDropZoneLayoutStructureItem
+				fragmentDropZoneLayoutStructureItem =
+					(FragmentDropZoneLayoutStructureItem)
+						sourceLayoutStructure.
+							addFragmentDropZoneLayoutStructureItem(
+								sourceLayoutStructureItem.getItemId(), 0);
+
+			fragmentDropZoneLayoutStructureItem.setFragmentDropZoneId(
+				fragmentDropZoneId);
+
+			fragmentDropZoneItemIds.add(
+				fragmentDropZoneLayoutStructureItem.getItemId());
+		}
+
+		sourceLayoutStructure.markLayoutStructureItemForDeletion(
+			List.of(fragmentDropZoneItemIds.get(0)), List.of());
+
+		_layoutPageTemplateStructureLocalService.
+			updateLayoutPageTemplateStructureData(
+				TestPropsValues.getUserId(), draftLayout.getGroupId(),
+				draftLayout.getPlid(), defaultSegmentsExperienceId,
+				sourceLayoutStructure.toString());
+
+		List<FragmentEntryLink> targetFragmentEntryLinks =
+			_fragmentEntryLinkLocalService.
+				getFragmentEntryLinksBySegmentsExperienceId(
+					draftLayout.getGroupId(),
+					_addSegmentsExperience(draftLayout), draftLayout.getPlid());
+
+		FragmentEntryLink targetFragmentEntryLink =
+			targetFragmentEntryLinks.get(0);
+
+		LayoutStructure targetLayoutStructure =
+			_layoutStructureProvider.getLayoutStructure(
+				draftLayout.getPlid(),
+				targetFragmentEntryLink.getSegmentsExperienceId());
+
+		Assert.assertEquals(
+			List.of(
+				targetFragmentEntryLink.getNamespace() + "-deleted",
+				targetFragmentEntryLink.getNamespace() + "-drop-zone", "dz-1"),
+			TransformUtil.transform(
+				fragmentDropZoneItemIds,
+				fragmentDropZoneItemId -> {
+					FragmentDropZoneLayoutStructureItem
+						fragmentDropZoneLayoutStructureItem =
+							(FragmentDropZoneLayoutStructureItem)
+								targetLayoutStructure.getLayoutStructureItem(
+									fragmentDropZoneItemId);
+
+					return fragmentDropZoneLayoutStructureItem.
+						getFragmentDropZoneId();
+				}));
+	}
+
 	private void _testAddSegmentsExperienceWithPortlet() throws Exception {
 		Layout layout = _addLayout();
 
@@ -532,6 +631,10 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
+
+	@Inject
+	private LayoutPageTemplateStructureLocalService
+		_layoutPageTemplateStructureLocalService;
 
 	@Inject
 	private LayoutServiceContextHelper _layoutServiceContextHelper;
