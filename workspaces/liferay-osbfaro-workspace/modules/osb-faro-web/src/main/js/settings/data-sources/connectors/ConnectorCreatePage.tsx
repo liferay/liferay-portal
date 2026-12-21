@@ -149,7 +149,7 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 						connectorName={connector.name}
 						createdDataSourceId={createdDataSourceId}
 						errorMessage={errorMessage}
-						isConnected={!!createdDataSourceId}
+						isReadOnly={!!createdDataSourceId}
 						onDisconnect={
 							createdDataSourceId ? handleDisconnect : undefined
 						}

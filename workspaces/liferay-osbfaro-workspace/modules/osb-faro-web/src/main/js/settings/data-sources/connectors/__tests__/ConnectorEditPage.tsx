@@ -51,9 +51,10 @@ import {reconnectDataSource} from '../mutations/reconnectDataSource';
 import {testDataSourceConnection} from '../mutations/testDataSourceConnection';
 import {updateDataSource} from '../mutations/updateDataSource';
 import {DataSource} from 'shared/util/records';
+import {UserRoleNames} from 'shared/util/constants';
 import {disconnect} from 'shared/api/data-source';
 import {fireEvent, render, screen, waitFor, within} from 'test/render';
-import {WorkspacePage} from 'test/mock-page-context';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 
 const disconnectDataSource = async () => {
 	(fetchDataSource as jest.Mock).mockResolvedValueOnce({
@@ -78,7 +79,10 @@ const disconnectDataSource = async () => {
 };
 
 describe('ConnectorEditPage', () => {
-	afterEach(() => jest.clearAllMocks());
+	afterEach(() => {
+		jest.clearAllMocks();
+		mockCurrentUser();
+	});
 
 	it('the user still sees the page when the connection fails to load', async () => {
 		(fetchConnector as jest.Mock).mockRejectedValueOnce(
@@ -194,6 +198,27 @@ describe('ConnectorEditPage', () => {
 	});
 
 	describe('after the sign-in expires', () => {
+		it('a member who is not an admin cannot connect again', async () => {
+			mockCurrentUser({roleName: UserRoleNames.Member});
+			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
+			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(
+				ORACLE_DATA_SOURCE_INPUTS
+			);
+
+			render(
+				<ConnectorEditPage
+					dataSource={EXPIRED_ORACLE_DATA_SOURCE}
+					groupId="23"
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(await screen.findByLabelText(/Password/)).toBeDisabled();
+			expect(
+				screen.queryByRole('button', {name: /^connect$/i})
+			).not.toBeInTheDocument();
+		});
+
 		it('the user is told their credentials are invalid', async () => {
 			(fetchConnector as jest.Mock).mockResolvedValue(ORACLE);
 			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(

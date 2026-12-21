@@ -1,7 +1,7 @@
 import ConnectionDetails from './ConnectionDetails';
 import ConnectorDataSourceForm from './ConnectorDataSourceForm';
 import Form from 'shared/components/form';
-import React from 'react';
+import React, {useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {DataSource} from 'shared/util/records';
@@ -23,9 +23,7 @@ interface IConnectorAuthenticationFormProps {
 	connector: GetConnectorResponse;
 	dataSource: DataSource;
 	dataSourceInputs: GetDataSourceInputsResponse;
-	errorMessage?: string;
 	groupId: string;
-	onErrorMessageChange: (errorMessage?: string) => void;
 	onRefresh: () => void;
 	onRefreshInputs: () => void;
 }
@@ -36,13 +34,12 @@ export const ConnectorAuthenticationForm: React.FC<
 	connector,
 	dataSource,
 	dataSourceInputs,
-	errorMessage,
 	groupId,
-	onErrorMessageChange,
 	onRefresh,
 	onRefreshInputs,
 }) => {
 	const {currentUser} = usePageConfig();
+	const [errorMessage, setErrorMessage] = useState<string>();
 	const {id: dataSourceId = '', name = ''} = dataSource;
 
 	const {reconnectConnectorDataSource, testConnectorDataSourceConnection} =
@@ -84,7 +81,7 @@ export const ConnectorAuthenticationForm: React.FC<
 			authSchemes: connector.authSchemes,
 		});
 
-		onErrorMessageChange(undefined);
+		setErrorMessage(undefined);
 
 		try {
 			await reconnectConnectorDataSource({
@@ -100,7 +97,7 @@ export const ConnectorAuthenticationForm: React.FC<
 			});
 		}
 		catch {
-			onErrorMessageChange(
+			setErrorMessage(
 				Liferay.Language.get(
 					'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 				)
@@ -115,7 +112,7 @@ export const ConnectorAuthenticationForm: React.FC<
 		onRefreshInputs();
 
 		if (connectionErrorMessage) {
-			onErrorMessageChange(connectionErrorMessage);
+			setErrorMessage(connectionErrorMessage);
 
 			return;
 		}
@@ -132,6 +129,7 @@ export const ConnectorAuthenticationForm: React.FC<
 		<>
 			<Form<IConnectorFormValues>
 				initialValues={initialValues}
+				key={JSON.stringify(dataSourceInputs)}
 				onSubmit={handleSubmit}
 			>
 				<ConnectorDataSourceForm
@@ -139,7 +137,7 @@ export const ConnectorAuthenticationForm: React.FC<
 					connectorName={connector.name}
 					dataSourceInputs={dataSourceInputs}
 					errorMessage={errorMessage}
-					isConnected={isConnected}
+					isReadOnly={isConnected || !currentUser.isAdmin()}
 					onDisconnect={
 						isActive && currentUser.isAdmin()
 							? handleDisconnect

@@ -1,4 +1,8 @@
-import {fetchDataSourceInputs} from '../queries/fetchDataSourceInputs';
+import {
+	fetchDataSourceInputs,
+	GetDataSourceInputsResponse,
+} from '../queries/fetchDataSourceInputs';
+import {useRef} from 'react';
 import {useRequest} from 'shared/hooks/useRequest';
 
 export const useDataSourceInputs = ({
@@ -13,9 +17,16 @@ export const useDataSourceInputs = ({
 		variables: {groupId, id},
 	});
 
+	const fetchedDataSourceInputsRef = useRef<GetDataSourceInputsResponse>();
+
+	if (data) {
+		fetchedDataSourceInputsRef.current = data;
+	}
+
 	return {
-		dataSourceInputs: data,
-		isLoadingDataSourceInputs: loading,
+		dataSourceInputs: fetchedDataSourceInputsRef.current,
+		isLoadingDataSourceInputs:
+			loading && !fetchedDataSourceInputsRef.current,
 		refetchDataSourceInputs: refetch,
 	};
 };

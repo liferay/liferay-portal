@@ -6,32 +6,30 @@ import SyncedDataEntityItem from './SyncedDataEntityItem';
 import {Card} from 'shared/components/revamping/Card';
 import {DataSource} from 'shared/util/records';
 import {DataSourceStatuses} from 'shared/util/constants';
-import {useConnector} from '../hooks/useConnector';
+import {GetConnectorResponse} from '../queries/fetchConnector';
 import {useDataSourceEntities} from '../hooks/useDataSourceEntities';
 
 interface IConnectorSyncedDataProps {
+	connector: GetConnectorResponse;
 	dataSource: DataSource;
 	groupId: string;
 }
 
 export const ConnectorSyncedData: React.FC<IConnectorSyncedDataProps> = ({
+	connector,
 	dataSource,
 	groupId,
 }) => {
-	const {id = '', providerType = '', status} = dataSource;
+	const {id = '', status} = dataSource;
 
-	const {connector, isLoadingConnector} = useConnector({
-		groupId,
-		providerType,
-	});
 	const {dataSourceEntities, isLoadingDataSourceEntities} =
 		useDataSourceEntities({groupId, id});
 
-	if (isLoadingConnector || isLoadingDataSourceEntities) {
+	if (isLoadingDataSourceEntities) {
 		return <Loading />;
 	}
 
-	if (!connector || !dataSourceEntities) {
+	if (!dataSourceEntities) {
 		return (
 			<Card title={Liferay.Language.get('synced-data')}>
 				<ErrorAlert

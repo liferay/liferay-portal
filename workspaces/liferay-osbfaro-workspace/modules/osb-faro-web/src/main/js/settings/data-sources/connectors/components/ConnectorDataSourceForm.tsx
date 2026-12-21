@@ -28,7 +28,7 @@ interface IConnectorDataSourceFormProps {
 	createdDataSourceId?: string;
 	dataSourceInputs?: GetDataSourceInputsResponse;
 	errorMessage?: string;
-	isConnected: boolean;
+	isReadOnly: boolean;
 	onDisconnect?: () => void;
 	title: string;
 }
@@ -42,7 +42,7 @@ export const ConnectorDataSourceForm: React.FC<
 	createdDataSourceId,
 	dataSourceInputs,
 	errorMessage,
-	isConnected,
+	isReadOnly,
 	onDisconnect,
 	title,
 }) => {
@@ -126,7 +126,7 @@ export const ConnectorDataSourceForm: React.FC<
 					{authSchemes.length > 1 && (
 						<AuthSchemePicker
 							authSchemes={authSchemes}
-							disabled={isConnected}
+							disabled={isReadOnly}
 							onChange={(authSchemeKey) =>
 								setFieldValue('authScheme', authSchemeKey)
 							}
@@ -145,14 +145,14 @@ export const ConnectorDataSourceForm: React.FC<
 						inputs.map((input) => (
 							<ConnectorInputField
 								authSchemeKey={authScheme.key}
-								disabled={isConnected}
+								disabled={isReadOnly}
 								input={input}
 								key={`${authScheme.key}.${input.key}`}
 							/>
 						))
 					)}
 
-					{!isConnected && (
+					{!isReadOnly && (
 						<ClayButton
 							disabled={isSubmitting}
 							displayType="secondary"
@@ -175,7 +175,7 @@ export const ConnectorDataSourceForm: React.FC<
 
 					{onDisconnect && (
 						<ClayButton
-							className={isConnected ? undefined : 'ml-2'}
+							className={isReadOnly ? undefined : 'ml-2'}
 							displayType="danger"
 							onClick={onDisconnect}
 							outline
