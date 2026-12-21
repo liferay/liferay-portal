@@ -105,14 +105,16 @@ public class GetImageDescriptionFieldsMVCResourceCommandTest {
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
+		mockLiferayResourceRequest.setParameter(
+			"classNameId",
+			String.valueOf(_portal.getClassNameId(FileEntry.class)));
+
 		FileEntry fileEntry = _addFileEntry(
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		mockLiferayResourceRequest.setParameter(
-			"classNameId",
-			String.valueOf(_portal.getClassNameId(FileEntry.class)));
-		mockLiferayResourceRequest.setParameter(
 			"externalReferenceCode", fileEntry.getExternalReferenceCode());
+
 		mockLiferayResourceRequest.setParameter("fieldId", "FileEntry_fileURL");
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =

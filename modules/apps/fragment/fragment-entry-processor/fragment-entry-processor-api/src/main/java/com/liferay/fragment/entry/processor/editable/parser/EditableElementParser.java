@@ -62,16 +62,6 @@ public interface EditableElementParser {
 		replace(element, value);
 	}
 
-	/**
-	 * Replaces the editable element value with a new one and applies the
-	 * configuration values in the context of the fragment render.
-	 *
-	 * @param  element the editable element to replace
-	 * @param  value the new element value
-	 * @param  configJSONObject the configuration values
-	 * @param  fragmentEntryProcessorContext the context of the fragment render
-	 * @throws PortalException if a portal exception occurred
-	 */
 	public default void replace(
 			Element element, String value, JSONObject configJSONObject,
 			FragmentEntryProcessorContext fragmentEntryProcessorContext)

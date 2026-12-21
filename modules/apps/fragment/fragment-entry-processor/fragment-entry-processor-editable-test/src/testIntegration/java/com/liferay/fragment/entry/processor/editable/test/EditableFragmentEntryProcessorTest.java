@@ -2261,8 +2261,6 @@ public class EditableFragmentEntryProcessorTest {
 		_assertImageAlt(editableValues, usTitle, LocaleUtil.GERMANY);
 		_assertImageAlt(editableValues, usTitle, LocaleUtil.US);
 
-		// Date field
-
 		_testFragmentEntryProcessorEditableWithImageAltFieldIdOfDateField();
 	}
 
