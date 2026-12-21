@@ -74,7 +74,7 @@ export default function PicklistOptions() {
 						description: Liferay.Language.get(
 							'fortunately-it-is-very-easy-to-add-new-ones'
 						),
-						image: '/states/cms_empty_state_picklist_options.svg',
+						symbol: 'picklist-options',
 						title: Liferay.Language.get('there-are-no-options-yet'),
 					}}
 					hideManagementBarInEmptyState={true}

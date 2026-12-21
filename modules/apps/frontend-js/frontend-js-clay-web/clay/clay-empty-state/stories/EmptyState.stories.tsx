@@ -111,6 +111,7 @@ WithIcon.argTypes = {
 			'document',
 			'knowledge-graph',
 			'pagebuilder',
+			'picklist-options',
 			'products',
 			'success-state',
 			'empty-state',
