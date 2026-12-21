@@ -2,6 +2,10 @@ jest.mock('../queries/fetchConnector', () => ({
 	fetchConnector: jest.fn(),
 }));
 
+jest.mock('../queries/fetchConnectorInputOptions', () => ({
+	fetchConnectorInputOptions: jest.fn(),
+}));
+
 jest.mock('../queries/fetchDataSource', () => ({
 	fetchDataSource: jest.fn(),
 }));
@@ -39,11 +43,16 @@ import {
 	DYNAMICS_DATA_SOURCE_ENTITIES,
 	DYNAMICS_DATA_SOURCE_INPUTS,
 	EXPIRED_ORACLE_DATA_SOURCE,
+	G2,
+	G2_DATA_SOURCE,
+	G2_DATA_SOURCE_INPUTS,
+	G2_PRODUCT_IDS_OPTIONS,
 	ORACLE,
 	ORACLE_DATA_SOURCE,
 	ORACLE_DATA_SOURCE_INPUTS,
 } from '../__fixtures__/connectors';
 import {fetchConnector} from '../queries/fetchConnector';
+import {fetchConnectorInputOptions} from '../queries/fetchConnectorInputOptions';
 import {fetchDataSource} from '../queries/fetchDataSource';
 import {fetchDataSourceEntities} from '../queries/fetchDataSourceEntities';
 import {fetchDataSourceInputs} from '../queries/fetchDataSourceInputs';
@@ -194,6 +203,45 @@ describe('ConnectorEditPage', () => {
 
 			expect(picker).toHaveTextContent('Service principal');
 			expect(picker).toBeDisabled();
+		});
+
+		it('the user sees the labels of their saved options', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(
+				G2_DATA_SOURCE_INPUTS
+			);
+
+			render(
+				<ConnectorEditPage dataSource={G2_DATA_SOURCE} groupId="23" />,
+				{wrapper: WorkspacePage}
+			);
+
+			expect(
+				await screen.findByText('Analytics Cloud')
+			).toBeInTheDocument();
+			expect(screen.getByText('Liferay DXP')).toBeInTheDocument();
+		});
+
+		it('the user cannot change the picked options', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(
+				G2_DATA_SOURCE_INPUTS
+			);
+
+			render(
+				<ConnectorEditPage dataSource={G2_DATA_SOURCE} groupId="23" />,
+				{wrapper: WorkspacePage}
+			);
+
+			await screen.findByText('Analytics Cloud');
+
+			expect(screen.getByLabelText(/^Product IDs/)).toBeDisabled();
 		});
 	});
 
@@ -594,6 +642,70 @@ describe('ConnectorEditPage', () => {
 					groupId: '23',
 					id: '42',
 					inputs: {Password: 'new-secret'},
+				})
+			);
+		});
+
+		it('the user lists the options with their saved sign-in details', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(
+				G2_DATA_SOURCE_INPUTS
+			);
+
+			render(
+				<ConnectorEditPage dataSource={G2_DATA_SOURCE} groupId="23" />,
+				{wrapper: WorkspacePage}
+			);
+
+			await waitFor(() =>
+				expect(fetchConnectorInputOptions).toHaveBeenLastCalledWith({
+					dataSourceId: '42',
+					groupId: '23',
+					inputKey: 'ProductIds',
+					inputs: {APIToken: ''},
+					providerType: 'G2',
+				})
+			);
+		});
+
+		it('the user changes the picked options and nothing else', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(
+				G2_DATA_SOURCE_INPUTS
+			);
+
+			(fetchDataSource as jest.Mock).mockResolvedValueOnce(
+				G2_DATA_SOURCE.toJS()
+			);
+
+			render(
+				<ConnectorEditPage
+					dataSource={
+						new DataSource({
+							...G2_DATA_SOURCE.toJS(),
+							state: 'CREDENTIALS_INVALID',
+						})
+					}
+					groupId="23"
+				/>,
+				{wrapper: WorkspacePage}
+			);
+
+			fireEvent.click(await screen.findByLabelText('Remove Liferay DXP'));
+
+			fireEvent.click(screen.getByRole('button', {name: /^connect$/i}));
+
+			await waitFor(() =>
+				expect(reconnectDataSource).toHaveBeenCalledWith({
+					groupId: '23',
+					id: '42',
+					inputs: {ProductIds: 'f24491ad'},
 				})
 			);
 		});

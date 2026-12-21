@@ -8,6 +8,7 @@ package com.liferay.osb.faro.web.internal.controller.contacts;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
+import com.liferay.osb.faro.web.internal.param.FaroParam;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
@@ -70,6 +71,43 @@ public class ConnectorFaroControllerTest {
 	}
 
 	@Test
+	public void testGetConnectorInputOptions() throws Exception {
+		List<Map<String, Object>> connectorInputOptions = List.of(
+			HashMapBuilder.<String, Object>put(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()
+			).put(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()
+			).build());
+		String dataSourceId = RandomTestUtil.randomString();
+		String inputKey = RandomTestUtil.randomString();
+		Map<String, String> inputs = HashMapBuilder.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString()
+		).build();
+		String providerType = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.getConnectorInputOptions(
+				_faroProject, dataSourceId, inputKey, inputs, providerType)
+		).thenReturn(
+			connectorInputOptions
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Assert.assertSame(
+			connectorInputOptions,
+			_connectorFaroController.getConnectorInputOptions(
+				groupId, dataSourceId, inputKey, new FaroParam<>(inputs),
+				providerType));
+
+		Mockito.verify(
+			_faroProjectLocalService
+		).getFaroProjectByGroupId(
+			groupId
+		);
+	}
+
+	@Test
 	public void testGetConnectors() throws Exception {
 		List<Map<String, Object>> connectors = List.of(
 			HashMapBuilder.<String, Object>put(
@@ -86,38 +124,6 @@ public class ConnectorFaroControllerTest {
 
 		Assert.assertSame(
 			connectors, _connectorFaroController.getConnectors(groupId));
-
-		Mockito.verify(
-			_faroProjectLocalService
-		).getFaroProjectByGroupId(
-			groupId
-		);
-	}
-
-	@Test
-	public void testGetG2Products() throws Exception {
-		String apiToken = RandomTestUtil.randomString();
-		String dataSourceId = RandomTestUtil.randomString();
-		List<Map<String, Object>> g2Products = List.of(
-			HashMapBuilder.<String, Object>put(
-				"id", RandomTestUtil.randomString()
-			).put(
-				"name", RandomTestUtil.randomString()
-			).build());
-
-		Mockito.when(
-			_contactsEngineClient.getG2Products(
-				_faroProject, apiToken, dataSourceId)
-		).thenReturn(
-			g2Products
-		);
-
-		long groupId = RandomTestUtil.randomLong();
-
-		Assert.assertSame(
-			g2Products,
-			_connectorFaroController.getG2Products(
-				groupId, apiToken, dataSourceId));
 
 		Mockito.verify(
 			_faroProjectLocalService
