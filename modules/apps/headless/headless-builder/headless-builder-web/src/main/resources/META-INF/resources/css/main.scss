@@ -237,10 +237,10 @@
 		}
 
 		.first-property-drop-area {
-			background-color: #f7f8f9;
-			border: 2px dashed #a7a9bc;
+			background-color: $gray-100;
+			border: 2px dashed $secondary-l1;
 			border-radius: 4px;
-			color: #a7a9bc;
+			color: $secondary-l1;
 			height: 85px;
 			line-height: 32px;
 			text-align: center;
@@ -253,7 +253,7 @@
 		}
 
 		.sidebar {
-			background: #fff;
+			background: $white;
 			border-left: 1px solid var(--c-divider-color, #e7e7ed);
 			display: flex;
 			flex-direction: column;
