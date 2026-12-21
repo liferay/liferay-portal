@@ -120,8 +120,7 @@ const AssignIndividualsDataToPropertiesStep = ({
 							'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 						),
 					});
-				}
-				finally {
+
 					setLoading(false);
 				}
 			}}
