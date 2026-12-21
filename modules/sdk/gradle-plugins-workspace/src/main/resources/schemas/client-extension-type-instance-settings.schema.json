@@ -750,7 +750,7 @@
 				},
 				"cacheControlMaxAge": {
 					"default": 300,
-					"description": "Set the number of seconds the CDN can cache a guest page that every guest can share. Purges remove the page earlier. Browsers do not read the header, so their caching does not change. Set it to 0 to not send the header. The header is only sent with the cache tags.",
+					"description": "Set the number of seconds the CDN can cache a guest page that every guest can share. Set it to 0 to not send the header.",
 					"min": 0,
 					"title": "Cache Control Max Age",
 					"type": "number"
