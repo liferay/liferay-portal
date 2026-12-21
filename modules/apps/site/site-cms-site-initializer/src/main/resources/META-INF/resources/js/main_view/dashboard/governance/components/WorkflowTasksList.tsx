@@ -44,14 +44,27 @@ export function formatDaysSince(
 	return sub(days === 1 ? singularTemplate : pluralTemplate, days);
 }
 
+function getAssigneeRolesLabel(assigneeRoles: Array<{name: string}>) {
+	const [assigneeRole, ...otherAssigneeRoles] = assigneeRoles;
+
+	if (!otherAssigneeRoles.length) {
+		return assigneeRole?.name;
+	}
+
+	return sub(
+		Liferay.Language.get('x-plus-x'),
+		assigneeRole.name,
+		otherAssigneeRoles.length
+	);
+}
+
 function getWorkflowTaskSubtitle(task: WorkflowTask, status: string) {
 	const {assigneePerson, assigneeRoles = [], label} = task.embedded ?? {};
 
 	return [
-		label,
-		assigneePerson?.name ??
-			assigneeRoles.map((assigneeRole) => assigneeRole.name).join(', '),
 		status,
+		label,
+		assigneePerson?.name ?? getAssigneeRolesLabel(assigneeRoles),
 	]
 		.filter(Boolean)
 		.join(' · ');
