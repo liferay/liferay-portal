@@ -2296,7 +2296,7 @@ public class TransactionalPortalCacheTest {
 				propagation
 			);
 
-		TransactionAttribute childTransactionAttribute = parentBuilder.build();
+		TransactionAttribute childTransactionAttribute = childBuilder.build();
 
 		TransactionStatus childTransactionStatus = new TestTrasactionStatus(
 			true, false, false);
