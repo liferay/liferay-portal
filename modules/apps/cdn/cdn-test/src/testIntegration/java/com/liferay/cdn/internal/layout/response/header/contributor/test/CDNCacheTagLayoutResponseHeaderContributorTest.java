@@ -184,43 +184,10 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 		}
 
-		SegmentsTestUtil.addSegmentsExperience(
-			_group.getGroupId(), layout.getPlid());
-
-		response = _getResponse(location, false);
-
-		Assert.assertNull(response.getHeader("Cache-Tag"));
-		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		DDMFormInstance ddmFormInstance =
-			DDMFormInstanceTestUtil.addDDMFormInstance(
-				_group, TestPropsValues.getUserId());
-
-		_addPortletToLayout(
-			draftLayout, DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM,
-			HashMapBuilder.put(
-				"formInstanceId",
-				new String[] {
-					String.valueOf(ddmFormInstance.getFormInstanceId())
-				}
-			).build());
-
-		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
-
-		Assert.assertEquals(
-			1,
-			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
-				layout.getGroupId(), layout.getPlid()));
-
-		response = _getResponse(location, false);
-
-		Assert.assertNull(response.getHeader("Cache-Tag"));
-		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
-
 		_testContributeCDNCacheControlHeaderWithCollectionDisplay();
+		_testContributeCDNCacheControlHeaderWithDDMFormPortlet();
 		_testContributeCDNCacheControlHeaderWithFormContainer();
+		_testContributeCDNCacheControlHeaderWithSegmentsExperience();
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-107638")
@@ -445,6 +412,46 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Assert.assertNull(_getCacheTags(layout, false));
 	}
 
+	private void _testContributeCDNCacheControlHeaderWithDDMFormPortlet()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			_group, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		String location = StringBundler.concat(
+			"http://localhost:", PortalUtil.getPortalServerPort(false), "/web",
+			_group.getFriendlyURL(), layout.getFriendlyURL());
+
+		Http.Response response = _getResponse(location, false);
+
+		Assert.assertEquals(
+			"max-age=300, stale-while-revalidate=86400, stale-if-error=86400",
+			response.getHeader("CDN-Cache-Control"));
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		DDMFormInstance ddmFormInstance =
+			DDMFormInstanceTestUtil.addDDMFormInstance(
+				_group, TestPropsValues.getUserId());
+
+		_addPortletToLayout(
+			draftLayout, DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM,
+			HashMapBuilder.put(
+				"formInstanceId",
+				new String[] {
+					String.valueOf(ddmFormInstance.getFormInstanceId())
+				}
+			).build());
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		response = _getResponse(location, false);
+
+		Assert.assertNull(response.getHeader("Cache-Tag"));
+		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
+	}
+
 	private void _testContributeCDNCacheControlHeaderWithFormContainer()
 		throws Exception {
 
@@ -489,6 +496,32 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 			Assert.assertNull(_getCacheTags(layout, false));
 		}
+	}
+
+	private void _testContributeCDNCacheControlHeaderWithSegmentsExperience()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+			_group, RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
+
+		String location = StringBundler.concat(
+			"http://localhost:", PortalUtil.getPortalServerPort(false), "/web",
+			_group.getFriendlyURL(), layout.getFriendlyURL());
+
+		Http.Response response = _getResponse(location, false);
+
+		Assert.assertEquals(
+			"max-age=300, stale-while-revalidate=86400, stale-if-error=86400",
+			response.getHeader("CDN-Cache-Control"));
+
+		SegmentsTestUtil.addSegmentsExperience(
+			_group.getGroupId(), layout.getPlid());
+
+		response = _getResponse(location, false);
+
+		Assert.assertNull(response.getHeader("Cache-Tag"));
+		Assert.assertNull(response.getHeader("CDN-Cache-Control"));
 	}
 
 	private void _testContributeContentLayout() throws Exception {
