@@ -2272,7 +2272,9 @@ export const mockSessions = (variables) => ({
 		data: {
 			eventsByUserSessions: {
 				__typename: 'EventsByUserSession',
+				individualActivities: [],
 				totalEvents: 14314,
+				totalIndividualActivities: 0,
 				totalPageGroupsMetric: {
 					__typename: 'Metric',
 					value: 42,

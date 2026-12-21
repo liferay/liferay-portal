@@ -43,9 +43,22 @@ export interface UserSession extends BaseUserSession {
 	becameKnown: boolean;
 }
 
+export interface IndividualActivity {
+	activityDate: string | null;
+	activityType: string | null;
+	activityTypeName: string | null;
+	commonActivityType: string | null;
+	primaryAttributeName: string | null;
+	primaryAttributeValue: string | null;
+	properties: Array<{name: string; value: string}> | null;
+	recordSource: string | null;
+}
+
 export interface UserSessionData {
 	eventsByUserSessions: {
+		individualActivities?: IndividualActivity[] | null;
 		totalEvents: number;
+		totalIndividualActivities?: number | null;
 		totalPageGroupsMetric: {value: number} | null;
 		userSessions: UserSession[];
 	};
@@ -87,6 +100,19 @@ export default gql`
 			rangeStart: $rangeStart
 			size: $size
 		) {
+			individualActivities {
+				activityDate
+				activityType
+				activityTypeName
+				commonActivityType
+				primaryAttributeName
+				primaryAttributeValue
+				properties {
+					name
+					value
+				}
+				recordSource
+			}
 			userSessions {
 				... on UserSession {
 					becameKnown
@@ -132,6 +158,7 @@ export default gql`
 				}
 			}
 			totalEvents
+			totalIndividualActivities
 			totalPageGroupsMetric {
 				value
 			}

@@ -17,6 +17,43 @@ import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
 
+const mockIndividualActivities = [
+	{
+		__typename: 'IndividualActivity',
+		activityDate: '2021-12-06T17:30:00Z',
+		activityType: 'marketo#erc-1#2',
+		activityTypeName: 'Fill Out Form',
+		commonActivityType: 'formFilledOut',
+		primaryAttributeName: 'Webform ID',
+		primaryAttributeValue: 'Contact Us',
+		properties: [
+			{
+				__typename: 'Property',
+				name: 'Client IP Address',
+				value: '127.0.0.1',
+			},
+		],
+		recordSource: 'data-sources/1',
+	},
+];
+
+const mockSessionsWithActivities = () => {
+	const mock = mockSessions({rangeKey: 30});
+
+	return {
+		...mock,
+		result: {
+			data: {
+				eventsByUserSessions: {
+					...mock.result.data.eventsByUserSessions,
+					individualActivities: mockIndividualActivities,
+					totalIndividualActivities: 3,
+				},
+			},
+		},
+	};
+};
+
 const DefaultComponent = ({children}: {children: React.ReactNode}) => (
 	<Provider store={mockStore()}>
 		<WorkspacePage
@@ -127,6 +164,56 @@ describe('IndividualProfileCard', () => {
 		expect(container.querySelector('.trend-summary')).toBeInTheDocument();
 		expect(getByText('56 Activities')).toBeInTheDocument();
 		expect(getByText('22.5%')).toBeInTheDocument();
+	});
+
+	it('shows Marketo activities in the stream and counts them in the total', async () => {
+		const {container, getByText} = render(
+			<DefaultComponent>
+				<MockedProvider
+					mocks={[
+						mockEventMetrics({
+							rangeKey: 30,
+						}),
+						mockEventsTrend({
+							rangeKey: 30,
+						}),
+						mockTimeRangeReq(),
+						mockPreferenceReq(),
+						mockSessionsWithActivities(),
+					]}
+				>
+					<ProfileCardWithDataCDP
+						channelId="123123"
+						delta={50}
+						entity={new Individual(mockIndividual())}
+						interval="D"
+						onChangeInterval={jest.fn()}
+						onDeltaChange={jest.fn()}
+						onPageChange={jest.fn()}
+						onQueryChange={jest.fn()}
+						onRangeSelectorsChange={jest.fn()}
+						page={1}
+						query=""
+						rangeSelectors={{
+							rangeEnd: '',
+							rangeKey: RangeKeyTimeRanges.Last30Days,
+							rangeStart: '',
+						}}
+						resetPage={jest.fn()}
+						tabId=""
+					/>
+				</MockedProvider>
+			</DefaultComponent>
+		);
+
+		await waitForLoadingToBeRemoved(container);
+
+		expect(getByText('Fill Out Form')).toBeInTheDocument();
+		expect(getByText('Contact Us')).toBeInTheDocument();
+		expect(
+			container.querySelector('.event-row .data-source-label')
+		).toHaveTextContent(/marketo/i);
+		expect(container.textContent).toMatch(/of 45/i);
 	});
 
 	it('should clear search input when X clear button is clicked', async () => {

@@ -86,7 +86,9 @@ describe('IndividualProfileCard', () => {
 			data: {
 				eventsByUserSessions: {
 					__typename: 'EventsByUserSession',
+					individualActivities: [],
 					totalEvents: 0,
+					totalIndividualActivities: 0,
 					totalPageGroupsMetric: {
 						__typename: 'Metric',
 						value: 0,
