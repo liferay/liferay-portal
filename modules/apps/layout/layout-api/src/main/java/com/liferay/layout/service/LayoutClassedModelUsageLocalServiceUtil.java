@@ -427,6 +427,13 @@ public class LayoutClassedModelUsageLocalServiceUtil {
 			classNameId, classPK, type);
 	}
 
+	public static int getLayoutClassedModelUsagesCountByPlid(
+		long companyId, long classNameId, long plid) {
+
+		return getService().getLayoutClassedModelUsagesCountByPlid(
+			companyId, classNameId, plid);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -472,4 +479,4 @@ public class LayoutClassedModelUsageLocalServiceUtil {
 			LayoutClassedModelUsageLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1987555391
+// LIFERAY-SERVICE-BUILDER-HASH:-1055725704

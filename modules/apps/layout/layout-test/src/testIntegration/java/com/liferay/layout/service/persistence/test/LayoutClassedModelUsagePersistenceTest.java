@@ -273,6 +273,15 @@ public class LayoutClassedModelUsagePersistenceTest {
 	}
 
 	@Test
+	public void testCountByC_CN_P() throws Exception {
+		_persistence.countByC_CN_P(
+			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(),
+			RandomTestUtil.nextLong());
+
+		_persistence.countByC_CN_P(0L, 0L, 0L);
+	}
+
+	@Test
 	public void testCountByCN_CPK_T() throws Exception {
 		_persistence.countByCN_CPK_T(
 			RandomTestUtil.nextLong(), RandomTestUtil.nextLong(),
@@ -733,4 +742,4 @@ public class LayoutClassedModelUsagePersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:642635194
+// LIFERAY-SERVICE-BUILDER-HASH:317322856

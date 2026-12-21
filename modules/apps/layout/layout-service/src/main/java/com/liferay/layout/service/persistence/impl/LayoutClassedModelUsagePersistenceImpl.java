@@ -704,6 +704,104 @@ public class LayoutClassedModelUsagePersistenceImpl
 
 	private CollectionPersistenceFinder
 		<LayoutClassedModelUsage, NoSuchLayoutClassedModelUsageException>
+			_collectionPersistenceFinderByC_CN_P;
+
+	/**
+	 * Returns an ordered range of all the layout classed model usages where companyId = &#63; and classNameId = &#63; and plid = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>LayoutClassedModelUsageModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param plid the plid
+	 * @param start the lower bound of the range of layout classed model usages
+	 * @param end the upper bound of the range of layout classed model usages (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching layout classed model usages
+	 */
+	@Override
+	public List<LayoutClassedModelUsage> findByC_CN_P(
+		long companyId, long classNameId, long plid, int start, int end,
+		OrderByComparator<LayoutClassedModelUsage> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByC_CN_P.find(
+			finderCache, new Object[] {companyId, classNameId, plid}, start,
+			end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first layout classed model usage in the ordered set where companyId = &#63; and classNameId = &#63; and plid = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param plid the plid
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching layout classed model usage
+	 * @throws NoSuchLayoutClassedModelUsageException if a matching layout classed model usage could not be found
+	 */
+	@Override
+	public LayoutClassedModelUsage findByC_CN_P_First(
+			long companyId, long classNameId, long plid,
+			OrderByComparator<LayoutClassedModelUsage> orderByComparator)
+		throws NoSuchLayoutClassedModelUsageException {
+
+		return _collectionPersistenceFinderByC_CN_P.findFirst(
+			finderCache, new Object[] {companyId, classNameId, plid},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns the first layout classed model usage in the ordered set where companyId = &#63; and classNameId = &#63; and plid = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param plid the plid
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching layout classed model usage, or <code>null</code> if a matching layout classed model usage could not be found
+	 */
+	@Override
+	public LayoutClassedModelUsage fetchByC_CN_P_First(
+		long companyId, long classNameId, long plid,
+		OrderByComparator<LayoutClassedModelUsage> orderByComparator) {
+
+		return _collectionPersistenceFinderByC_CN_P.fetchFirst(
+			finderCache, new Object[] {companyId, classNameId, plid},
+			orderByComparator);
+	}
+
+	/**
+	 * Removes all the layout classed model usages where companyId = &#63; and classNameId = &#63; and plid = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param plid the plid
+	 */
+	@Override
+	public void removeByC_CN_P(long companyId, long classNameId, long plid) {
+		_collectionPersistenceFinderByC_CN_P.remove(
+			finderCache, new Object[] {companyId, classNameId, plid});
+	}
+
+	/**
+	 * Returns the number of layout classed model usages where companyId = &#63; and classNameId = &#63; and plid = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param classNameId the class name ID
+	 * @param plid the plid
+	 * @return the number of matching layout classed model usages
+	 */
+	@Override
+	public int countByC_CN_P(long companyId, long classNameId, long plid) {
+		return _collectionPersistenceFinderByC_CN_P.count(
+			finderCache, new Object[] {companyId, classNameId, plid});
+	}
+
+	private CollectionPersistenceFinder
+		<LayoutClassedModelUsage, NoSuchLayoutClassedModelUsageException>
 			_collectionPersistenceFinderByCN_CPK_T;
 
 	/**
@@ -1549,6 +1647,50 @@ public class LayoutClassedModelUsagePersistenceImpl
 					FinderColumn.Type.LONG, "=", true, true,
 					LayoutClassedModelUsage::getContainerType));
 
+		_collectionPersistenceFinderByC_CN_P =
+			new CollectionPersistenceFinder<>(
+				this,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_CN_P",
+					new String[] {
+						Long.class.getName(), Long.class.getName(),
+						Long.class.getName(), Integer.class.getName(),
+						Integer.class.getName(),
+						OrderByComparator.class.getName()
+					},
+					new String[] {"companyId", "classNameId", "plid"}, true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_CN_P",
+					new String[] {
+						Long.class.getName(), Long.class.getName(),
+						Long.class.getName()
+					},
+					new String[] {"companyId", "classNameId", "plid"}, true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_CN_P",
+					new String[] {
+						Long.class.getName(), Long.class.getName(),
+						Long.class.getName()
+					},
+					new String[] {"companyId", "classNameId", "plid"}, false),
+				_SQL_SELECT_LAYOUTCLASSEDMODELUSAGE_WHERE,
+				_SQL_COUNT_LAYOUTCLASSEDMODELUSAGE_WHERE,
+				LayoutClassedModelUsageModelImpl.ORDER_BY_JPQL,
+				_ENTITY_ALIAS_PREFIX,
+				"layoutClassedModelUsage.containerKey IS NOT NULL",
+				"layoutClassedModelUsage.containerKey IS NOT NULL", null,
+				new FinderColumn<>(
+					"layoutClassedModelUsage.", "companyId",
+					FinderColumn.Type.LONG, "=", true, true,
+					LayoutClassedModelUsage::getCompanyId),
+				new FinderColumn<>(
+					"layoutClassedModelUsage.", "classNameId",
+					FinderColumn.Type.LONG, "=", true, true,
+					LayoutClassedModelUsage::getClassNameId),
+				new FinderColumn<>(
+					"layoutClassedModelUsage.", "plid", FinderColumn.Type.LONG,
+					"=", true, true, LayoutClassedModelUsage::getPlid));
+
 		_collectionPersistenceFinderByCN_CPK_T =
 			new CollectionPersistenceFinder<>(
 				this,
@@ -1761,4 +1903,4 @@ public class LayoutClassedModelUsagePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-92321481
+// LIFERAY-SERVICE-BUILDER-HASH:367482679

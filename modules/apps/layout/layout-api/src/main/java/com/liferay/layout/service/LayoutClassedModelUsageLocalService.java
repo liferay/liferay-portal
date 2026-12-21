@@ -348,6 +348,10 @@ public interface LayoutClassedModelUsageLocalService
 	public int getLayoutClassedModelUsagesCount(
 		long classNameId, long classPK, int type);
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getLayoutClassedModelUsagesCountByPlid(
+		long companyId, long classNameId, long plid);
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -393,4 +397,4 @@ public interface LayoutClassedModelUsageLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:262073888
+// LIFERAY-SERVICE-BUILDER-HASH:-461049843

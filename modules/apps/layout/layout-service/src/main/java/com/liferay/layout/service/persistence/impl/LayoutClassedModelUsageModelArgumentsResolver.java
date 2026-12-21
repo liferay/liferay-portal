@@ -188,6 +188,9 @@ public class LayoutClassedModelUsageModelArgumentsResolver
 		_whereColumnBitmasks.put("C_CN_CT", whereColumnBitmask);
 
 		_whereBiPredicates.put("C_CN_CT", whereBiPredicate);
+		_whereColumnBitmasks.put("C_CN_P", whereColumnBitmask);
+
+		_whereBiPredicates.put("C_CN_P", whereBiPredicate);
 		_whereColumnBitmasks.put("CN_CPK_T", whereColumnBitmask);
 
 		_whereBiPredicates.put("CN_CPK_T", whereBiPredicate);
@@ -197,4 +200,4 @@ public class LayoutClassedModelUsageModelArgumentsResolver
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-163248955
+// LIFERAY-SERVICE-BUILDER-HASH:1777023084
