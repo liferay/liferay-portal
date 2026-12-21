@@ -11,13 +11,7 @@ function main {
 
 	while true
 	do
-		if activated=$( \
-			kubectl \
-				get \
-				liferayenvironment \
-				"${LIFERAY_ENVIRONMENT_NAME}" \
-				--output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}' \
-				--request-timeout 10s)
+		if activated=$(timeout 10 kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
 		then
 			last_activation_request="${activated%%|*}"
 
@@ -91,12 +85,12 @@ function _revert_and_fail {
 		_fail "${1}"
 	fi
 
-	if ! kubectl \
+	if ! timeout 10 \
+			kubectl \
 			patch \
 			liferayenvironment \
 			"${LIFERAY_ENVIRONMENT_NAME}" \
 			--patch "$(_get_revert_patch)" \
-			--request-timeout 10s \
 			--type json
 	then
 		_fail "${1}" "The previous offline activation bundle ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} was not restored, because a newer activation request superseded this one or the LiferayEnvironment could not be patched."
