@@ -129,7 +129,7 @@ public class ContentSetProviderResourceTest
 		throws Exception {
 
 		DefaultContentSetProvider defaultContentSetProvider =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider);
 
@@ -176,6 +176,37 @@ public class ContentSetProviderResourceTest
 		).build();
 	}
 
+	private DefaultContentSetProvider _createRandomDefaultContentSetProvider() {
+		DefaultContentSetProvider defaultContentSetProvider =
+			new DefaultContentSetProvider();
+
+		defaultContentSetProvider.setItemSubtype(RandomTestUtil.randomString());
+		defaultContentSetProvider.setItemType(RandomTestUtil.randomString());
+		defaultContentSetProvider.setKey(RandomTestUtil.randomString());
+		defaultContentSetProvider.setTitle(RandomTestUtil.randomString());
+		defaultContentSetProvider.setType(
+			ContentSetProvider.Type.DEFAULT_CONTENT_SET_PROVIDER);
+
+		return defaultContentSetProvider;
+	}
+
+	private RelatedContentSetProvider _createRandomRelatedContentSetProvider(
+		String sourceItemType) {
+
+		RelatedContentSetProvider relatedContentSetProvider =
+			new RelatedContentSetProvider();
+
+		relatedContentSetProvider.setItemSubtype(RandomTestUtil.randomString());
+		relatedContentSetProvider.setItemType(RandomTestUtil.randomString());
+		relatedContentSetProvider.setKey(RandomTestUtil.randomString());
+		relatedContentSetProvider.setSourceItemType(sourceItemType);
+		relatedContentSetProvider.setTitle(RandomTestUtil.randomString());
+		relatedContentSetProvider.setType(
+			ContentSetProvider.Type.RELATED_CONTENT_SET_PROVIDER);
+
+		return relatedContentSetProvider;
+	}
+
 	private ContentSetProviderResource _getContentSetProviderResource(
 		String password, User user) {
 
@@ -211,37 +242,6 @@ public class ContentSetProviderResourceTest
 		return _getContentSetProviders(
 			search, siteId, sourceItemSubtype, sourceItemType,
 			ContentSetProvider.Type.REPEATABLE_FIELD_CONTENT_SET_PROVIDER);
-	}
-
-	private DefaultContentSetProvider _randomDefaultContentSetProvider() {
-		DefaultContentSetProvider defaultContentSetProvider =
-			new DefaultContentSetProvider();
-
-		defaultContentSetProvider.setItemSubtype(RandomTestUtil.randomString());
-		defaultContentSetProvider.setItemType(RandomTestUtil.randomString());
-		defaultContentSetProvider.setKey(RandomTestUtil.randomString());
-		defaultContentSetProvider.setTitle(RandomTestUtil.randomString());
-		defaultContentSetProvider.setType(
-			ContentSetProvider.Type.DEFAULT_CONTENT_SET_PROVIDER);
-
-		return defaultContentSetProvider;
-	}
-
-	private RelatedContentSetProvider _randomRelatedContentSetProvider(
-		String sourceItemType) {
-
-		RelatedContentSetProvider relatedContentSetProvider =
-			new RelatedContentSetProvider();
-
-		relatedContentSetProvider.setItemSubtype(RandomTestUtil.randomString());
-		relatedContentSetProvider.setItemType(RandomTestUtil.randomString());
-		relatedContentSetProvider.setKey(RandomTestUtil.randomString());
-		relatedContentSetProvider.setSourceItemType(sourceItemType);
-		relatedContentSetProvider.setTitle(RandomTestUtil.randomString());
-		relatedContentSetProvider.setType(
-			ContentSetProvider.Type.RELATED_CONTENT_SET_PROVIDER);
-
-		return relatedContentSetProvider;
 	}
 
 	private void _registerInfoCollectionProvider(
@@ -307,7 +307,7 @@ public class ContentSetProviderResourceTest
 
 		AtomicBoolean available = new AtomicBoolean(true);
 		DefaultContentSetProvider defaultContentSetProvider =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		_registerInfoCollectionProvider(
 			available::get, defaultContentSetProvider);
@@ -329,7 +329,7 @@ public class ContentSetProviderResourceTest
 		throws Exception {
 
 		DefaultContentSetProvider defaultContentSetProvider =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		defaultContentSetProvider.setItemSubtype((String)null);
 
@@ -390,16 +390,17 @@ public class ContentSetProviderResourceTest
 		String sourceItemType = RandomTestUtil.randomString();
 
 		RelatedContentSetProvider relatedContentSetProvider =
-			_randomRelatedContentSetProvider(sourceItemType);
+			_createRandomRelatedContentSetProvider(sourceItemType);
 
 		_registerRelatedInfoItemCollectionProvider(
 			true, relatedContentSetProvider);
 
 		_registerRelatedInfoItemCollectionProvider(
-			false, _randomRelatedContentSetProvider(sourceItemType));
+			false, _createRandomRelatedContentSetProvider(sourceItemType));
 		_registerRelatedInfoItemCollectionProvider(
 			true,
-			_randomRelatedContentSetProvider(RandomTestUtil.randomString()));
+			_createRandomRelatedContentSetProvider(
+				RandomTestUtil.randomString()));
 
 		assertEquals(
 			Collections.singletonList(relatedContentSetProvider),
@@ -412,13 +413,14 @@ public class ContentSetProviderResourceTest
 		throws Exception {
 
 		RelatedContentSetProvider relatedContentSetProvider1 =
-			_randomRelatedContentSetProvider(AssetEntry.class.getName());
+			_createRandomRelatedContentSetProvider(AssetEntry.class.getName());
 
 		_registerRelatedInfoItemCollectionProvider(
 			true, relatedContentSetProvider1);
 
 		RelatedContentSetProvider relatedContentSetProvider2 =
-			_randomRelatedContentSetProvider(JournalArticle.class.getName());
+			_createRandomRelatedContentSetProvider(
+				JournalArticle.class.getName());
 
 		_registerRelatedInfoItemCollectionProvider(
 			true, relatedContentSetProvider2);
@@ -436,7 +438,8 @@ public class ContentSetProviderResourceTest
 
 		_registerRelatedInfoItemCollectionProvider(
 			true,
-			_randomRelatedContentSetProvider(RandomTestUtil.randomString()));
+			_createRandomRelatedContentSetProvider(
+				RandomTestUtil.randomString()));
 
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -685,7 +688,7 @@ public class ContentSetProviderResourceTest
 		String search = StringUtil.toLowerCase(RandomTestUtil.randomString());
 
 		DefaultContentSetProvider defaultContentSetProvider1 =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		defaultContentSetProvider1.setTitle(
 			StringBundler.concat(
@@ -695,7 +698,7 @@ public class ContentSetProviderResourceTest
 		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider1);
 
 		DefaultContentSetProvider defaultContentSetProvider2 =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		defaultContentSetProvider2.setTitle(
 			StringBundler.concat(
@@ -705,7 +708,7 @@ public class ContentSetProviderResourceTest
 		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider2);
 
 		_registerInfoCollectionProvider(
-			() -> true, _randomDefaultContentSetProvider());
+			() -> true, _createRandomDefaultContentSetProvider());
 
 		assertEquals(
 			Arrays.asList(
@@ -718,7 +721,7 @@ public class ContentSetProviderResourceTest
 		throws Exception {
 
 		DefaultContentSetProvider defaultContentSetProvider =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		defaultContentSetProvider.setTitle(
 			String.valueOf(testGroup.getGroupId()));
@@ -763,7 +766,7 @@ public class ContentSetProviderResourceTest
 		User user = UserTestUtil.addUser(testCompany, password);
 
 		DefaultContentSetProvider defaultContentSetProvider =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		_registerInfoCollectionProvider(
 			() -> {
@@ -796,14 +799,14 @@ public class ContentSetProviderResourceTest
 		throws Exception {
 
 		DefaultContentSetProvider defaultContentSetProvider =
-			_randomDefaultContentSetProvider();
+			_createRandomDefaultContentSetProvider();
 
 		_registerInfoCollectionProvider(() -> true, defaultContentSetProvider);
 
 		String sourceItemType = RandomTestUtil.randomString();
 
 		RelatedContentSetProvider relatedContentSetProvider =
-			_randomRelatedContentSetProvider(sourceItemType);
+			_createRandomRelatedContentSetProvider(sourceItemType);
 
 		_registerRelatedInfoItemCollectionProvider(
 			true, relatedContentSetProvider);
