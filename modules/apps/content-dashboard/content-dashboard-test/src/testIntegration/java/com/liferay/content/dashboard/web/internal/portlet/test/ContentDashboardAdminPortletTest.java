@@ -1727,11 +1727,11 @@ public class ContentDashboardAdminPortletTest {
 	private void _testGetAuditGraphTitleWithHTMLAssetVocabularyTitles()
 		throws Exception {
 
+		String title1 = RandomTestUtil.randomString();
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId());
-
-		String title1 = RandomTestUtil.randomString();
 
 		AssetVocabulary assetVocabulary1 =
 			_assetVocabularyLocalService.addVocabulary(
