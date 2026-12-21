@@ -117,8 +117,6 @@ public class AMImageEntryProcessorTest {
 			Mockito.any(FileVersion.class), Mockito.anyString()
 		);
 
-		// SVG without download permission
-
 		_mockAdaptiveMedia();
 		_mockFileEntry(false);
 		_mockFileVersion(ContentTypes.IMAGE_SVG_XML);
@@ -220,8 +218,6 @@ public class AMImageEntryProcessorTest {
 			originalInputStream,
 			_amImageEntryProcessor.getPreviewAsStream(_fileVersion));
 
-		// Without download permission
-
 		_mockFileEntry(false);
 
 		InputStream inputStream = _amImageEntryProcessor.getPreviewAsStream(
@@ -291,8 +287,6 @@ public class AMImageEntryProcessorTest {
 		).triggerProcess(
 			Mockito.any(FileVersion.class), Mockito.anyString()
 		);
-
-		// SVG without download permission
 
 		_mockAdaptiveMedia();
 		_mockFileEntry(false);
@@ -395,8 +389,6 @@ public class AMImageEntryProcessorTest {
 			originalSize,
 			_amImageEntryProcessor.getPreviewFileSize(_fileVersion));
 
-		// Without download permission
-
 		_mockFileEntry(false);
 
 		Assert.assertEquals(
@@ -452,8 +444,6 @@ public class AMImageEntryProcessorTest {
 		).triggerProcess(
 			Mockito.any(FileVersion.class), Mockito.anyString()
 		);
-
-		// SVG without download permission
 
 		_mockAdaptiveMedia();
 		_mockFileEntry(false);
@@ -576,8 +566,6 @@ public class AMImageEntryProcessorTest {
 		).triggerProcess(
 			Mockito.any(FileVersion.class), Mockito.anyString()
 		);
-
-		// SVG without download permission
 
 		_mockAdaptiveMedia();
 		_mockFileEntry(false);
