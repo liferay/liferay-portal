@@ -69,13 +69,13 @@ public class UpstreamPortalTopLevelBuildTest
 
 		String branchName = RandomTestUtil.randomString() + "-private";
 
-		_testGetWorkspaceWithPortalBase(branchName, null, "build");
+		_testGetWorkspaceWithPortalBase("liferay-portal", branchName, "build");
 		_testGetWorkspaceWithPortalBase(
-			branchName, "liferay-portal-master-private", "build");
-		_testGetWorkspaceWithPortalBase(branchName, "liferay-portal", null);
-		_testGetWorkspaceWithPortalBase(branchName, "liferay-portal", "build");
+			"liferay-portal", branchName, "controller");
+		_testGetWorkspaceWithPortalBase("liferay-portal", branchName, null);
 		_testGetWorkspaceWithPortalBase(
-			branchName, "liferay-portal", "controller");
+			"liferay-portal-master-private", branchName, "build");
+		_testGetWorkspaceWithPortalBase(null, branchName, "build");
 	}
 
 	private UpstreamPortalTopLevelBuild _getUpstreamPortalTopLevelBuild(
@@ -132,7 +132,7 @@ public class UpstreamPortalTopLevelBuildTest
 	}
 
 	private void _testGetWorkspaceWithPortalBase(
-		String branchName, String basePortalDirectoryName,
+		String basePortalDirectoryName, String branchName,
 		String parameterSource) {
 
 		Map<String, Workspace> workspaces = ReflectionTestUtil.getFieldValue(
