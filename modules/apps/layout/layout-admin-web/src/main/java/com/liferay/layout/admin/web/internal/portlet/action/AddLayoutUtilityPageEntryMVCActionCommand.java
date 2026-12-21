@@ -88,6 +88,9 @@ public class AddLayoutUtilityPageEntryMVCActionCommand
 		String name = ParamUtil.getString(actionRequest, "name");
 		String type = ParamUtil.getString(actionRequest, "type");
 
+		String masterLayoutPageTemplateEntryERC = null;
+		String masterLayoutPageTemplateEntryScopeERC = null;
+
 		long masterLayoutPlid = ParamUtil.getLong(
 			actionRequest, "masterLayoutPlid");
 
@@ -97,9 +100,6 @@ public class AddLayoutUtilityPageEntryMVCActionCommand
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			actionRequest);
-
-		String masterLayoutPageTemplateEntryERC = null;
-		String masterLayoutPageTemplateEntryScopeERC = null;
 
 		if (masterLayoutPageTemplateEntry != null) {
 			masterLayoutPageTemplateEntryERC =
