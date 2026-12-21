@@ -467,12 +467,22 @@ export default function AssetsFDSPropsTransformer({
 						}),
 				};
 			}
-			else if (
-				action?.data?.id === 'subscribe' ||
-				action?.data?.id === 'unsubscribe'
-			) {
+			else if (action?.data?.id === 'subscribe') {
 				return {
 					...action,
+					target: 'event',
+				};
+			}
+			else if (action?.data?.id === 'unsubscribe') {
+				return {
+					...action,
+					data: {...action.data, permissionKey: undefined},
+					isDisabled: (item: any) => !item?.actions?.unsubscribe,
+					isVisible: (item: any) =>
+						Boolean(
+							item?.actions?.unsubscribe ||
+								item?.embedded?.subscribedObjectEntryFolderBrief
+						),
 					target: 'event',
 				};
 			}

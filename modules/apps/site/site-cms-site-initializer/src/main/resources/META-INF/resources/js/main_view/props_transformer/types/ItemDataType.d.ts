@@ -40,6 +40,10 @@ interface ItemData {
 		parentObjectEntryFolderExternalReferenceCode?: string;
 		reviewDate?: string;
 		scopeId: number;
+		subscribedObjectEntryFolderBrief?: {
+			id: number;
+			title: string;
+		};
 		systemProperties?: any;
 		title: string;
 		title_i18n: {[locale: string]: string};
