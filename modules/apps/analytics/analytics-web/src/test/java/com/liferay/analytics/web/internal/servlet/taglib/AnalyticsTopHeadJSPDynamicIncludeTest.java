@@ -90,19 +90,6 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 
 		Assert.assertEquals(
 			HashMapBuilder.put(
-				"src", "https://analytics-js-cdn.liferay.com"
-			).build(),
-			ReflectionTestUtil.invoke(
-				new AnalyticsTopHeadJSPDynamicInclude(),
-				"_getAnalyticsClientScriptAttributes",
-				new Class<?>[] {AnalyticsConfiguration.class}, (Object)null));
-		Assert.assertEquals(
-			HashMapBuilder.put(
-				"src", "https://analytics-js-cdn.liferay.com"
-			).build(),
-			_getAnalyticsClientScriptAttributes(RandomTestUtil.randomString()));
-		Assert.assertEquals(
-			HashMapBuilder.put(
 				"crossOrigin", "anonymous"
 			).put(
 				"integrity", "sha384-" + _SDK_HASH
@@ -112,6 +99,19 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 					"/analytics-all-min.js"
 			).build(),
 			_getAnalyticsClientScriptAttributes(_SDK_VERSION));
+		Assert.assertEquals(
+			HashMapBuilder.put(
+				"src", "https://analytics-js-cdn.liferay.com"
+			).build(),
+			_getAnalyticsClientScriptAttributes(RandomTestUtil.randomString()));
+		Assert.assertEquals(
+			HashMapBuilder.put(
+				"src", "https://analytics-js-cdn.liferay.com"
+			).build(),
+			ReflectionTestUtil.invoke(
+				new AnalyticsTopHeadJSPDynamicInclude(),
+				"_getAnalyticsClientScriptAttributes",
+				new Class<?>[] {AnalyticsConfiguration.class}, (Object)null));
 	}
 
 	@Test

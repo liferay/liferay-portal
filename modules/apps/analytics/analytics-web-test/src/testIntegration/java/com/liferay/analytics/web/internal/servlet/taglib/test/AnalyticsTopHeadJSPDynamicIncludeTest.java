@@ -130,8 +130,8 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 
 		String content = _getContent();
 
-		Assert.assertFalse(content.contains("\"crossOrigin\":\"anonymous\""));
 		Assert.assertFalse(content.contains("/1.5.0/analytics-all-min.js"));
+		Assert.assertFalse(content.contains("\"crossOrigin\":\"anonymous\""));
 
 		try (CompanyConfigurationTemporarySwapper
 				companyConfigurationTemporarySwapper =
