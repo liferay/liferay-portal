@@ -4,17 +4,16 @@ import ClayIcon from 'shared/components/Icon';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import CrossPageSelect from 'shared/hoc/CrossPageSelect';
 import ErrorDisplay from 'shared/components/ErrorDisplay';
-import Loading from 'shared/components/Loading';
 import Nav from 'shared/components/Nav';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React, {useState} from 'react';
 import RowActions from 'shared/components/RowActions';
 import SearchableTableModal from 'shared/components/modals/SearchableTableModal';
 import Table from 'shared/components/table';
-import {ActionTypes} from 'shared/context/selection';
+import {ActionTypes, withSelectionProvider} from 'shared/context/selection';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose, withPaginationBar, withToolbar} from 'shared/hoc';
+import {compose, withLoading, withPaginationBar, withToolbar} from 'shared/hoc';
 import {connect, ConnectedProps} from 'react-redux';
 import {createOrderIOMap, NAME} from 'shared/util/pagination';
 import {get} from 'lodash';
@@ -22,7 +21,6 @@ import {getPluralMessage} from 'shared/util/lang';
 import {IPaginationUnsorted} from 'shared/types';
 import {OrderedMap} from 'immutable';
 import {RootState} from 'shared/store';
-import {SelectionProvider} from 'shared/context/selection';
 import {Sizes} from 'shared/util/constants';
 import {useModal} from '@clayui/modal';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
@@ -34,6 +32,7 @@ import {withEmpty} from 'cerebro-shared/hocs/utils';
 const ListComponent = compose<any>(
 	withToolbar(),
 	withPaginationBar(),
+	withLoading({spacer: true}),
 	withEmpty()
 )(Table);
 
@@ -99,7 +98,16 @@ const UserList: React.FC<IUserListProps> = ({
 	timeZoneId,
 	...otherProps
 }) => {
-	const {delta, orderIOMap, page, query} = useQueryPagination({
+	const {
+		delta,
+		onDeltaChange,
+		onOrderIOMapChange,
+		onPageChange,
+		onQueryChange,
+		orderIOMap,
+		page,
+		query,
+	} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(NAME),
 	});
 
@@ -278,65 +286,64 @@ const UserList: React.FC<IUserListProps> = ({
 			total: get(data, 'total'),
 		};
 
-		if (loading) {
-			return <Loading />;
-		}
-		else if (error) {
+		if (error) {
 			return <ErrorDisplay onReload={refetch} spacer />;
 		}
 		else if (authorized) {
 			return (
-				<SelectionProvider>
-					<CrossPageSelect
-						{...sharedProps}
-						renderRowActions={({data}: {data: User}) => {
-							const rowAction = {
-								'data-testid': 'delete-user',
-								label: Liferay.Language.get('delete'),
-								onClick: () =>
-									getRemoveUserModalFn()(
-										OrderedMap({[data.userId]: data})
-									),
-							};
+				<CrossPageSelect
+					{...sharedProps}
+					onDeltaChange={onDeltaChange}
+					onOrderIOMapChange={onOrderIOMapChange}
+					onPageChange={onPageChange}
+					onQueryChange={onQueryChange}
+					renderRowActions={({data}: {data: User}) => {
+						const rowAction = {
+							'data-testid': 'delete-user',
+							label: Liferay.Language.get('delete'),
+							onClick: () =>
+								getRemoveUserModalFn()(
+									OrderedMap({[data.userId]: data})
+								),
+						};
 
-							return authorized ? (
-								<RowActions
-									actions={[rowAction]}
-									quickActions={[
-										{
-											iconSymbol: 'times',
-											...rowAction,
-										},
-									]}
-								/>
-							) : null;
-						}}
-						{...otherProps}
-					>
-						{({
-							selectedItems,
-							selectionDispatch,
-							...otherProps
-						}: {
-							selectedItems: any;
-							selectionDispatch: any;
-							[key: string]: any;
-						}) => (
-							<ListComponent
-								renderNav={() => (
-									<UserListNav
-										onAddUser={handleAddUserModal}
-										onRemoveUser={getRemoveUserModalFn(
-											selectionDispatch
-										)}
-										selectedItems={selectedItems}
-									/>
-								)}
-								{...otherProps}
+						return authorized ? (
+							<RowActions
+								actions={[rowAction]}
+								quickActions={[
+									{
+										iconSymbol: 'times',
+										...rowAction,
+									},
+								]}
 							/>
-						)}
-					</CrossPageSelect>
-				</SelectionProvider>
+						) : null;
+					}}
+					{...otherProps}
+				>
+					{({
+						selectedItems,
+						selectionDispatch,
+						...otherProps
+					}: {
+						selectedItems: any;
+						selectionDispatch: any;
+						[key: string]: any;
+					}) => (
+						<ListComponent
+							renderNav={() => (
+								<UserListNav
+									onAddUser={handleAddUserModal}
+									onRemoveUser={getRemoveUserModalFn(
+										selectionDispatch
+									)}
+									selectedItems={selectedItems}
+								/>
+							)}
+							{...otherProps}
+						/>
+					)}
+				</CrossPageSelect>
 			);
 		}
 		else {
@@ -474,4 +481,4 @@ const UserList: React.FC<IUserListProps> = ({
 	);
 };
 
-export default connector(UserList);
+export default connector(withSelectionProvider(UserList));
