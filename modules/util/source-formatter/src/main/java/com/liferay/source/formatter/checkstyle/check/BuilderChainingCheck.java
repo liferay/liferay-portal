@@ -91,12 +91,12 @@ public class BuilderChainingCheck extends BaseCheck {
 		DetailAST variableCallerDetailAST =
 			filteredVariableCallerDetailASTs.get(0);
 
+		FullIdent fullIdent = FullIdent.createFullIdent(
+			variableCallerDetailAST.getParent());
+
 		if (_isChainableMethodCall(
 				chainableMethodNames, nextSiblingDetailAST,
 				variableCallerDetailAST)) {
-
-			FullIdent fullIdent = FullIdent.createFullIdent(
-				variableCallerDetailAST.getParent());
 
 			log(
 				detailAST, _MSG_INCLUDE_BUILDER, fullIdent.getText(),
@@ -112,9 +112,6 @@ public class BuilderChainingCheck extends BaseCheck {
 
 			return;
 		}
-
-		FullIdent fullIdent = FullIdent.createFullIdent(
-			variableCallerDetailAST.getParent());
 
 		log(
 			detailAST, _MSG_INLINE_BUILDER, variableName, detailAST.getLineNo(),
@@ -145,26 +142,25 @@ public class BuilderChainingCheck extends BaseCheck {
 		DetailAST detailAST, String typeName) {
 
 		if (typeName.equals("Builder")) {
-			DetailAST parentDetailAST = detailAST.getParent();
+			DetailAST parentDetailAST = getParentWithTokenType(
+				detailAST, TokenTypes.CLASS_DEF, TokenTypes.ENUM_DEF,
+				TokenTypes.INTERFACE_DEF);
 
 			while (parentDetailAST != null) {
-				if (TokenUtil.isOfType(
-						parentDetailAST, TokenTypes.CLASS_DEF,
-						TokenTypes.ENUM_DEF, TokenTypes.INTERFACE_DEF)) {
-
-					if (Objects.equals(getName(parentDetailAST), "Builder")) {
-						return parentDetailAST;
-					}
-
-					DetailAST builderClassDefinitionDetailAST =
-						_getBuilderClassDefinitionDetailAST(parentDetailAST);
-
-					if (builderClassDefinitionDetailAST != null) {
-						return builderClassDefinitionDetailAST;
-					}
+				if (Objects.equals(getName(parentDetailAST), "Builder")) {
+					return parentDetailAST;
 				}
 
-				parentDetailAST = parentDetailAST.getParent();
+				DetailAST builderClassDefinitionDetailAST =
+					_getBuilderClassDefinitionDetailAST(parentDetailAST);
+
+				if (builderClassDefinitionDetailAST != null) {
+					return builderClassDefinitionDetailAST;
+				}
+
+				parentDetailAST = getParentWithTokenType(
+					parentDetailAST, TokenTypes.CLASS_DEF, TokenTypes.ENUM_DEF,
+					TokenTypes.INTERFACE_DEF);
 			}
 
 			return null;
@@ -188,6 +184,18 @@ public class BuilderChainingCheck extends BaseCheck {
 			}
 
 			return _getBuilderClassDefinitionDetailAST(childDetailAST);
+		}
+
+		return null;
+	}
+
+	private JavaClass _getBuilderJavaClass(JavaClass javaClass) {
+		for (JavaTerm childJavaTerm : javaClass.getChildJavaTerms()) {
+			if ((childJavaTerm instanceof JavaClass) &&
+				Objects.equals(childJavaTerm.getName(), "Builder")) {
+
+				return (JavaClass)childJavaTerm;
+			}
 		}
 
 		return null;
@@ -242,7 +250,13 @@ public class BuilderChainingCheck extends BaseCheck {
 			return Collections.emptySet();
 		}
 
-		return _getChainableMethodNames(javaClass);
+		JavaClass builderJavaClass = _getBuilderJavaClass(javaClass);
+
+		if (builderJavaClass == null) {
+			return Collections.emptySet();
+		}
+
+		return _getChainableMethodNames(builderJavaClass);
 	}
 
 	private Set<String> _getChainableMethodNames(JavaClass javaClass) {
@@ -251,33 +265,21 @@ public class BuilderChainingCheck extends BaseCheck {
 		Set<String> unchainableMethodNames = new HashSet<>();
 
 		for (JavaTerm childJavaTerm : javaClass.getChildJavaTerms()) {
-			if (!(childJavaTerm instanceof JavaClass) ||
-				!Objects.equals(childJavaTerm.getName(), "Builder")) {
+			if (!(childJavaTerm instanceof JavaMethod) ||
+				!childJavaTerm.isPublic()) {
 
 				continue;
 			}
 
-			JavaClass builderJavaClass = (JavaClass)childJavaTerm;
+			JavaMethod javaMethod = (JavaMethod)childJavaTerm;
 
-			for (JavaTerm builderJavaTerm :
-					builderJavaClass.getChildJavaTerms()) {
+			JavaSignature javaSignature = javaMethod.getSignature();
 
-				if (!(builderJavaTerm instanceof JavaMethod) ||
-					!builderJavaTerm.isPublic()) {
-
-					continue;
-				}
-
-				JavaMethod javaMethod = (JavaMethod)builderJavaTerm;
-
-				JavaSignature javaSignature = javaMethod.getSignature();
-
-				if (_isBuilderTypeName(javaSignature.getReturnType())) {
-					chainableMethodNames.add(javaMethod.getName());
-				}
-				else {
-					unchainableMethodNames.add(javaMethod.getName());
-				}
+			if (_isBuilderTypeName(javaSignature.getReturnType())) {
+				chainableMethodNames.add(javaMethod.getName());
+			}
+			else {
+				unchainableMethodNames.add(javaMethod.getName());
 			}
 		}
 
