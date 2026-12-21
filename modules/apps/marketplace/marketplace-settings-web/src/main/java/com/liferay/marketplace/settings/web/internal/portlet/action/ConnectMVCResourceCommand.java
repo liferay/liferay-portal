@@ -12,10 +12,12 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -23,6 +25,7 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Keven Leone
@@ -51,6 +54,10 @@ public class ConnectMVCResourceCommand extends BaseMVCResourceCommand {
 			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
 		}
 
+		AuthTokenUtil.checkCSRFToken(
+			_portal.getHttpServletRequest(resourceRequest),
+			ConnectMVCResourceCommand.class.getName());
+
 		JSONObject jsonObject = MarketplaceUtil.connect(
 			themeDisplay.getCompanyId(),
 			ParamUtil.getString(resourceRequest, "code"),
@@ -64,5 +71,8 @@ public class ConnectMVCResourceCommand extends BaseMVCResourceCommand {
 				"success",
 				Validator.isNotNull(jsonObject.getString("access_token"))));
 	}
+
+	@Reference
+	private Portal _portal;
 
 }

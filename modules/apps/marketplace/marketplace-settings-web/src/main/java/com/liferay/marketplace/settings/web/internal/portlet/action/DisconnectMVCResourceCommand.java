@@ -9,9 +9,11 @@ import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.marketplace.settings.web.internal.util.MarketplaceUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.AuthTokenUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -20,6 +22,7 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Keven Leone
@@ -48,6 +51,10 @@ public class DisconnectMVCResourceCommand extends BaseMVCResourceCommand {
 			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
 		}
 
+		AuthTokenUtil.checkCSRFToken(
+			_portal.getHttpServletRequest(resourceRequest),
+			DisconnectMVCResourceCommand.class.getName());
+
 		MarketplaceUtil.deleteTokens(themeDisplay.getCompanyId());
 
 		PortletPreferences portletPreferences = PrefsPropsUtil.getPreferences(
@@ -59,5 +66,8 @@ public class DisconnectMVCResourceCommand extends BaseMVCResourceCommand {
 		portletPreferences.reset("marketplaceRefreshToken");
 		portletPreferences.reset("marketplaceServiceURL");
 	}
+
+	@Reference
+	private Portal _portal;
 
 }
