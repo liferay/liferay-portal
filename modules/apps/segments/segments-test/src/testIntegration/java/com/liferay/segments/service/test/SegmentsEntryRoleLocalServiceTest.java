@@ -14,12 +14,14 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.exception.NoSuchEntryException;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsEntryRole;
@@ -55,6 +57,7 @@ public class SegmentsEntryRoleLocalServiceTest {
 	@Test
 	public void testAddSegmentsEntryRole() throws Exception {
 		_testAddSegmentsEntryRole();
+		_testAddSegmentsEntryRoleWithAudiencesEntrySegmentsEntry();
 		_testAddSegmentsEntryRoleWithInvalidRoleId();
 		_testAddSegmentsEntryRoleWithInvalidSegmentsEntryId();
 	}
@@ -117,6 +120,34 @@ public class SegmentsEntryRoleLocalServiceTest {
 		Assert.assertEquals(
 			segmentsEntry.getSegmentsEntryId(),
 			segmentsEntryRole.getSegmentsEntryId());
+	}
+
+	private void _testAddSegmentsEntryRoleWithAudiencesEntrySegmentsEntry()
+		throws Exception {
+
+		Role role = _addRole(RoleConstants.TYPE_REGULAR);
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), null,
+			SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY,
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId()));
+
+		_segmentsEntries.add(segmentsEntry);
+
+		Assert.assertThrows(
+			RoleAssignmentException.class,
+			() -> _segmentsEntryRoleLocalService.addSegmentsEntryRole(
+				segmentsEntry.getSegmentsEntryId(), role.getRoleId(),
+				_serviceContext));
+
+		List<SegmentsEntryRole> segmentsEntryRoles =
+			_segmentsEntryRoleLocalService.getSegmentsEntryRoles(
+				segmentsEntry.getSegmentsEntryId());
+
+		Assert.assertEquals(
+			segmentsEntryRoles.toString(), 0, segmentsEntryRoles.size());
 	}
 
 	private void _testAddSegmentsEntryRoleWithInvalidRoleId() throws Exception {

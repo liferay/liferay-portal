@@ -48,6 +48,7 @@ import com.liferay.segments.criteria.Criteria;
 import com.liferay.segments.criteria.CriteriaSerializer;
 import com.liferay.segments.criteria.contributor.SegmentsCriteriaContributor;
 import com.liferay.segments.model.SegmentsEntry;
+import com.liferay.segments.model.SegmentsEntryRole;
 import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsEntryRoleLocalService;
 import com.liferay.segments.test.util.SegmentsTestUtil;
@@ -395,10 +396,17 @@ public class SegmentsEntryRoleContributorTest {
 						ServiceContextTestUtil.getServiceContext(
 							group.getGroupId()));
 
+				SegmentsEntryRole segmentsEntryRole =
+					_segmentsEntryRoleLocalService.createSegmentsEntryRole(
+						RandomTestUtil.nextLong());
+
+				segmentsEntryRole.setCompanyId(group.getCompanyId());
+				segmentsEntryRole.setSegmentsEntryId(
+					audiencesEntrySegmentsEntry.getSegmentsEntryId());
+				segmentsEntryRole.setRoleId(role.getRoleId());
+
 				_segmentsEntryRoleLocalService.addSegmentsEntryRole(
-					audiencesEntrySegmentsEntry.getSegmentsEntryId(),
-					role.getRoleId(),
-					ServiceContextTestUtil.getServiceContext());
+					segmentsEntryRole);
 
 				SegmentsEntry segmentsEntry = _addSegmentsEntry(group, user);
 
