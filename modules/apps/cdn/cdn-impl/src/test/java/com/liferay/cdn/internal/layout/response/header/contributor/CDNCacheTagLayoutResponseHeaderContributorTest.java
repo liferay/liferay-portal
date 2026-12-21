@@ -141,7 +141,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_NAMESPACE, "company", _COMPANY_ID, " ", _NAMESPACE, "group",
 			_GROUP_ID, " ", _NAMESPACE, "layout", _PLID);
 
-		Assert.assertEquals(cacheTags, _contribute(HttpMethods.GET, false));
+		_testContribute(cacheTags);
 
 		long masterLayoutPlid = RandomTestUtil.randomLong();
 
@@ -165,10 +165,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			Collections.emptyList()
 		);
 
-		Assert.assertEquals(
+		_testContribute(
 			StringBundler.concat(
-				cacheTags, " ", _NAMESPACE, "layout", masterLayoutPlid),
-			_contribute(HttpMethods.GET, false));
+				cacheTags, " ", _NAMESPACE, "layout", masterLayoutPlid));
 
 		Mockito.verify(
 			_layoutClassedModelUsageLocalService, Mockito.atLeastOnce()
@@ -182,8 +181,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			masterLayoutPlid
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, true));
-		Assert.assertNull(_contribute(HttpMethods.POST, false));
+		_testContribute(null, HttpMethods.GET, true);
+		_testContribute(null, HttpMethods.POST, false);
 
 		Mockito.when(
 			_cdnConfiguration.emitCacheTags()
@@ -191,7 +190,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			false
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
+		_testContribute(null);
 
 		Mockito.when(
 			_cdnProviderRegistry.fetchCDNProvider(_COMPANY_ID)
@@ -199,7 +198,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			null
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
+		_testContribute(null);
 	}
 
 	@Test
@@ -430,7 +429,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			true
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
+		_testContribute(null);
 
 		Mockito.when(
 			_layout.isPrivateLayout()
@@ -444,7 +443,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			true
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
+		_testContribute(null);
 
 		Mockito.when(
 			_layout.isDraftLayout()
@@ -458,7 +457,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			false
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
+		_testContribute(null);
 
 		Mockito.when(
 			_layout.isTypeContent()
@@ -474,7 +473,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			unpublishedDraftLayout
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
+		_testContribute(null);
 
 		Layout publishedDraftLayout = Mockito.mock(Layout.class);
 
@@ -498,31 +497,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			2
 		);
 
-		Assert.assertNull(_contribute(HttpMethods.GET, false));
-	}
-
-	private String _contribute(String method, boolean signedIn)
-		throws Exception {
-
-		MockHttpServletRequest mockHttpServletRequest =
-			new MockHttpServletRequest(method, RandomTestUtil.randomString());
-
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setLanguageId("en_US");
-		themeDisplay.setSignedIn(signedIn);
-		themeDisplay.setSiteDefaultLocale(LocaleUtil.US);
-
-		mockHttpServletRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		MockHttpServletResponse mockHttpServletResponse =
-			new MockHttpServletResponse();
-
-		_cdnCacheTagLayoutResponseHeaderContributor.contribute(
-			mockHttpServletRequest, mockHttpServletResponse, _layout);
-
-		return mockHttpServletResponse.getHeader(_CACHE_TAG_HEADER_NAME);
+		_testContribute(null);
 	}
 
 	private AssetListEntryUsage _mockAssetListEntryUsage(
@@ -735,6 +710,37 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		).thenReturn(
 			draftLayout
 		);
+	}
+
+	private void _testContribute(String expected) throws Exception {
+		_testContribute(expected, HttpMethods.GET, false);
+	}
+
+	private void _testContribute(
+			String expected, String method, boolean signedIn)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest(method, RandomTestUtil.randomString());
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setLanguageId("en_US");
+		themeDisplay.setSignedIn(signedIn);
+		themeDisplay.setSiteDefaultLocale(LocaleUtil.US);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_cdnCacheTagLayoutResponseHeaderContributor.contribute(
+			mockHttpServletRequest, mockHttpServletResponse, _layout);
+
+		Assert.assertEquals(
+			expected,
+			mockHttpServletResponse.getHeader(_CACHE_TAG_HEADER_NAME));
 	}
 
 	private void _testContributeCDNCacheControlHeader(
