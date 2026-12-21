@@ -120,14 +120,9 @@ public class EqualClauseIfStatementsCheck extends BaseCheck {
 			if (firstChildDetailAST.getType() == TokenTypes.IDENT) {
 				String methodName = firstChildDetailAST.getText();
 
-				DetailAST parentDetailAST = methodCallDetailAST.getParent();
-
-				while (parentDetailAST.getParent() != null) {
-					parentDetailAST = parentDetailAST.getParent();
-				}
-
 				List<DetailAST> methodDefinitionDetailASTs = getAllChildTokens(
-					parentDetailAST, true, TokenTypes.METHOD_DEF);
+					getCompilationUnitDetailAST(methodCallDetailAST), true,
+					TokenTypes.METHOD_DEF);
 
 				for (DetailAST methodDefinitionDetailAST :
 						methodDefinitionDetailASTs) {

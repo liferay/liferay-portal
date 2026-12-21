@@ -345,6 +345,18 @@ public abstract class BaseCheck extends AbstractCheck {
 		return s.substring(0, x);
 	}
 
+	protected DetailAST getCompilationUnitDetailAST(DetailAST detailAST) {
+		while (true) {
+			DetailAST parentDetailAST = detailAST.getParent();
+
+			if (parentDetailAST == null) {
+				return detailAST;
+			}
+
+			detailAST = parentDetailAST;
+		}
+	}
+
 	protected List<DetailAST> getDependentIdentDetailASTs(
 		DetailAST variableDefinitionDetailAST, int lineNumber) {
 
@@ -498,7 +510,7 @@ public abstract class BaseCheck extends AbstractCheck {
 
 		for (DetailAST importDetailAST :
 				getAllChildTokens(
-					_getCompilationUnitDetailAST(detailAST), false,
+					getCompilationUnitDetailAST(detailAST), false,
 					TokenTypes.IMPORT)) {
 
 			FullIdent importFullIdent = FullIdent.createFullIdentBelow(
@@ -638,7 +650,7 @@ public abstract class BaseCheck extends AbstractCheck {
 	}
 
 	protected String getPackageName(DetailAST detailAST) {
-		DetailAST compilationUnitDetailAST = _getCompilationUnitDetailAST(
+		DetailAST compilationUnitDetailAST = getCompilationUnitDetailAST(
 			detailAST);
 
 		DetailAST packageDefinitionDetailAST =
@@ -1677,16 +1689,6 @@ public abstract class BaseCheck extends AbstractCheck {
 		}
 
 		return getVariableTypeName(detailAST, name, false);
-	}
-
-	private DetailAST _getCompilationUnitDetailAST(DetailAST detailAST) {
-		DetailAST compilationUnitDetailAST = detailAST;
-
-		while (compilationUnitDetailAST.getParent() != null) {
-			compilationUnitDetailAST = compilationUnitDetailAST.getParent();
-		}
-
-		return compilationUnitDetailAST;
 	}
 
 	private List<String> _getJSPImportNames(String directoryName) {
