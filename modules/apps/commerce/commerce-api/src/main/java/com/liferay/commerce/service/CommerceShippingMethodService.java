@@ -131,6 +131,11 @@ public interface CommerceShippingMethodService extends BaseService {
 	public int getCommerceShippingMethodsCount(long groupId)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceShippingMethod getOrAddEmptyCommerceShippingMethod(
+			String externalReferenceCode, String engineKey, long groupId)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -153,4 +158,4 @@ public interface CommerceShippingMethodService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2034054348
+// LIFERAY-SERVICE-BUILDER-HASH:-238687220

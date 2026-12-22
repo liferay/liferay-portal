@@ -730,6 +730,49 @@ public class CommerceShippingMethodServiceHttp {
 		}
 	}
 
+	public static com.liferay.commerce.model.CommerceShippingMethod
+			getOrAddEmptyCommerceShippingMethod(
+				HttpPrincipal httpPrincipal, String externalReferenceCode,
+				String engineKey, long groupId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				CommerceShippingMethodServiceUtil.class,
+				"getOrAddEmptyCommerceShippingMethod",
+				_getOrAddEmptyCommerceShippingMethodParameterTypes16);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, externalReferenceCode, engineKey, groupId);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.commerce.model.CommerceShippingMethod)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static com.liferay.commerce.model.CommerceShippingMethod setActive(
 			HttpPrincipal httpPrincipal, long commerceShippingMethodId,
 			boolean active)
@@ -738,7 +781,7 @@ public class CommerceShippingMethodServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class, "setActive",
-				_setActiveParameterTypes16);
+				_setActiveParameterTypes17);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId, active);
@@ -782,7 +825,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"updateCommerceShippingMethod",
-				_updateCommerceShippingMethodParameterTypes17);
+				_updateCommerceShippingMethodParameterTypes18);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethod);
@@ -828,7 +871,7 @@ public class CommerceShippingMethodServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceShippingMethodServiceUtil.class,
 				"updateCommerceShippingMethod",
-				_updateCommerceShippingMethodParameterTypes18);
+				_updateCommerceShippingMethodParameterTypes19);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceShippingMethodId, nameMap, descriptionMap,
@@ -928,18 +971,22 @@ public class CommerceShippingMethodServiceHttp {
 		_getCommerceShippingMethodsCountParameterTypes15 = new Class[] {
 			long.class
 		};
-	private static final Class<?>[] _setActiveParameterTypes16 = new Class[] {
+	private static final Class<?>[]
+		_getOrAddEmptyCommerceShippingMethodParameterTypes16 = new Class[] {
+			String.class, String.class, long.class
+		};
+	private static final Class<?>[] _setActiveParameterTypes17 = new Class[] {
 		long.class, boolean.class
 	};
 	private static final Class<?>[]
-		_updateCommerceShippingMethodParameterTypes17 = new Class[] {
+		_updateCommerceShippingMethodParameterTypes18 = new Class[] {
 			com.liferay.commerce.model.CommerceShippingMethod.class
 		};
 	private static final Class<?>[]
-		_updateCommerceShippingMethodParameterTypes18 = new Class[] {
+		_updateCommerceShippingMethodParameterTypes19 = new Class[] {
 			long.class, java.util.Map.class, java.util.Map.class, boolean.class,
 			java.io.File.class, double.class, String.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1883610341
+// LIFERAY-SERVICE-BUILDER-HASH:1032758750

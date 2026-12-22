@@ -415,6 +415,18 @@ public class CommerceShippingMethodLocalServiceWrapper
 			getIndexableActionableDynamicQuery();
 	}
 
+	@Override
+	public com.liferay.commerce.model.CommerceShippingMethod
+			getOrAddEmptyCommerceShippingMethod(
+				String externalReferenceCode, long companyId, String engineKey,
+				long groupId, long userId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceShippingMethodLocalService.
+			getOrAddEmptyCommerceShippingMethod(
+				externalReferenceCode, companyId, engineKey, groupId, userId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -503,4 +515,4 @@ public class CommerceShippingMethodLocalServiceWrapper
 		_commerceShippingMethodLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1218199995
+// LIFERAY-SERVICE-BUILDER-HASH:-284945772

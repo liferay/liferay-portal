@@ -296,6 +296,12 @@ public interface CommerceShippingMethodLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceShippingMethod getOrAddEmptyCommerceShippingMethod(
+			String externalReferenceCode, long companyId, String engineKey,
+			long groupId, long userId)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -336,4 +342,4 @@ public interface CommerceShippingMethodLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2130977480
+// LIFERAY-SERVICE-BUILDER-HASH:899799504

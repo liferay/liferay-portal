@@ -197,6 +197,17 @@ public class CommerceShippingMethodServiceWrapper
 			groupId);
 	}
 
+	@Override
+	public com.liferay.commerce.model.CommerceShippingMethod
+			getOrAddEmptyCommerceShippingMethod(
+				String externalReferenceCode, String engineKey, long groupId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceShippingMethodService.
+			getOrAddEmptyCommerceShippingMethod(
+				externalReferenceCode, engineKey, groupId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -257,4 +268,4 @@ public class CommerceShippingMethodServiceWrapper
 	private CommerceShippingMethodService _commerceShippingMethodService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:642303898
+// LIFERAY-SERVICE-BUILDER-HASH:-1462413730

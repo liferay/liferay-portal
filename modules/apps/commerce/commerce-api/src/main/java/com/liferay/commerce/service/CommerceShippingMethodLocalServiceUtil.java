@@ -358,6 +358,15 @@ public class CommerceShippingMethodLocalServiceUtil {
 		return getService().getIndexableActionableDynamicQuery();
 	}
 
+	public static CommerceShippingMethod getOrAddEmptyCommerceShippingMethod(
+			String externalReferenceCode, long companyId, String engineKey,
+			long groupId, long userId)
+		throws PortalException {
+
+		return getService().getOrAddEmptyCommerceShippingMethod(
+			externalReferenceCode, companyId, engineKey, groupId, userId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -422,4 +431,4 @@ public class CommerceShippingMethodLocalServiceUtil {
 			CommerceShippingMethodLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:461333920
+// LIFERAY-SERVICE-BUILDER-HASH:-1302164487
