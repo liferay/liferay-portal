@@ -160,6 +160,17 @@ public class CDNSignedInTest {
 
 		Http.Options options = new Http.Options();
 
+		if (signedIn) {
+			options.addHeader(
+				"Authorization",
+				"Basic " + Base64.encode("test@liferay.com:test".getBytes()));
+		}
+
+		if (value != null) {
+			options.addHeader(
+				"Cookie", CookiesConstants.NAME_SIGNED_IN + "=" + value);
+		}
+
 		options.setCookieSpec(Http.CookieSpec.IGNORE_COOKIES);
 		options.setFollowRedirects(false);
 		options.setLocation(
@@ -182,17 +193,6 @@ public class CDNSignedInTest {
 				}
 
 			});
-
-		if (signedIn) {
-			options.addHeader(
-				"Authorization",
-				"Basic " + Base64.encode("test@liferay.com:test".getBytes()));
-		}
-
-		if (value != null) {
-			options.addHeader(
-				"Cookie", CookiesConstants.NAME_SIGNED_IN + "=" + value);
-		}
 
 		_http.URLtoString(options);
 
