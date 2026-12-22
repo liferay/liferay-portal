@@ -1,0 +1,16 @@
+{
+	"com.liferay.fragment.entry.processor.editable.EditableFragmentEntryProcessor": {
+		"my-image": {
+			"config": {
+				"alt": "My example description",
+				"altFieldId": "FileEntry_title"
+			},
+			"defaultValue": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAYAAAA7KqwyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkSURBVHgB7cxBEQAACAIwtH8Pzw52kxD8OBZgNXsPQUOUwCIgAz0DHTyygaAAAAAASUVORK5CYII=",
+			"en_US": {
+				"fileEntryId": "${FILE_ENTRY_ID}",
+				"url": "http://myexample.com/myexample.png"
+			},
+			"es_ES": "http://miejemplo.es/miejemplo.png"
+		}
+	}
+}

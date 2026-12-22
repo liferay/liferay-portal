@@ -783,6 +783,14 @@ public class PageDefinitionDTOConverterTest {
 				"es_ES", title
 			).build(),
 			valuesMap);
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id_plain_alt.json",
+			HashMapBuilder.put(
+				"en_US", title
+			).put(
+				"es_ES", "My example description"
+			).build(),
+			valuesMap);
 	}
 
 	private void _validateDescriptionI18nMap(
