@@ -168,7 +168,6 @@ public class SearchSearchRequestAssemblerTest {
 						_FIELD_NAME
 					).build())
 			).build());
-
 		searchSearchRequest.setQuery(_createLegacyBooleanQuery());
 
 		_assertHighlightQuery(_assemble(searchSearchRequest));

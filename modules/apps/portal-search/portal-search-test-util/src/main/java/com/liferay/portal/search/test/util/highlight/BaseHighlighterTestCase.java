@@ -43,23 +43,20 @@ public abstract class BaseHighlighterTestCase extends BaseIndexingTestCase {
 			"alpha beta gamma alpha eta theta alpha zeta eta alpha iota",
 			"alpha beta gamma delta epsilon zeta eta theta iota alpha");
 
-		Query query = QueriesUtil.string(fieldName.concat(":alpha"));
-
-		Highlight highlight = new Highlight.Builder(
-		).addFieldConfig(
-			new FieldConfig.Builder(
-				fieldName
-			).build()
-		).fragmentSize(
-			20
-		).postTags(
-			"[/H]"
-		).preTags(
-			"[H]"
-		).build();
-
 		assertSearch(
-			fieldName, query, highlight,
+			fieldName, QueriesUtil.string(fieldName.concat(":alpha")),
+			new Highlight.Builder(
+			).addFieldConfig(
+				new FieldConfig.Builder(
+					fieldName
+				).build()
+			).fragmentSize(
+				20
+			).postTags(
+				"[/H]"
+			).preTags(
+				"[H]"
+			).build(),
 			Arrays.asList(
 				"[H]alpha[/H]", "[H]alpha[/H] beta",
 				"[H]alpha[/H] beta [H]alpha[/H]",
