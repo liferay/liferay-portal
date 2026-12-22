@@ -7,6 +7,7 @@ package com.liferay.site.cms.site.initializer.internal.model.listener.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.constants.DepotRolesConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -14,15 +15,24 @@ import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.object.constants.ObjectDefinitionSettingConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.constants.ObjectFieldSettingConstants;
+import com.liferay.object.field.builder.AttachmentObjectFieldBuilder;
+import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
+import com.liferay.object.model.ObjectField;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectDefinitionSettingLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -43,11 +53,13 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -60,9 +72,12 @@ import com.liferay.site.cms.site.initializer.util.CMSDefaultPermissionUtil;
 import java.io.ByteArrayInputStream;
 import java.io.Serializable;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -104,6 +119,7 @@ public class ObjectEntryModelListenerTest {
 	}
 
 	@Test
+	@TestInfo("LPD-123345")
 	public void testOnAfterCreate() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
 			TestPropsValues.getUserId(),
@@ -330,6 +346,8 @@ public class ObjectEntryModelListenerTest {
 		Assert.assertFalse(resourcePermission.hasActionId(ActionKeys.DELETE));
 		Assert.assertTrue(resourcePermission.hasActionId(ActionKeys.UPDATE));
 		Assert.assertFalse(resourcePermission.hasActionId(ActionKeys.VIEW));
+
+		_testOnAfterCreateWithAttachmentObjectFields();
 	}
 
 	@Test
@@ -672,6 +690,28 @@ public class ObjectEntryModelListenerTest {
 			_getServiceContext(groupId, urlTitle));
 	}
 
+	private ObjectEntry _addObjectEntry(
+			ObjectDefinition objectDefinition,
+			ObjectEntryFolder objectEntryFolder)
+		throws Exception {
+
+		return _objectEntryLocalService.addObjectEntry(
+			objectEntryFolder.getGroupId(), TestPropsValues.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			objectEntryFolder.getObjectEntryFolderId(),
+			LocaleUtil.toLanguageId(LocaleUtil.getDefault()),
+			HashMapBuilder.<String, Serializable>put(
+				"title_i18n",
+				HashMapBuilder.put(
+					LocaleUtil.toLanguageId(LocaleUtil.getDefault()),
+					RandomTestUtil.randomString()
+				).build()
+			).build(),
+			_getServiceContext(
+				objectEntryFolder.getGroupId(),
+				StringUtil.toLowerCase(RandomTestUtil.randomString())));
+	}
+
 	private FileEntry _addTempFileEntry(long groupId) throws Exception {
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
@@ -685,6 +725,62 @@ public class ObjectEntryModelListenerTest {
 				RandomTestUtil.randomString() + ".txt"),
 			FileUtil.createTempFile(RandomTestUtil.randomBytes()),
 			ContentTypes.TEXT_PLAIN);
+	}
+
+	private void _assertRoleNames(
+			String actionId, ObjectEntry objectEntry,
+			String... expectedRoleNames)
+		throws Exception {
+
+		Set<String> roleNames = new TreeSet<>();
+
+		for (ResourcePermission resourcePermission :
+				_resourcePermissionLocalService.getResourcePermissions(
+					objectEntry.getCompanyId(), objectEntry.getModelClassName(),
+					ResourceConstants.SCOPE_INDIVIDUAL,
+					String.valueOf(objectEntry.getObjectEntryId()))) {
+
+			if (!resourcePermission.hasActionId(actionId)) {
+				continue;
+			}
+
+			Role role = _roleLocalService.getRole(
+				resourcePermission.getRoleId());
+
+			roleNames.add(role.getName());
+		}
+
+		Assert.assertEquals(
+			actionId, SetUtil.fromArray(expectedRoleNames), roleNames);
+	}
+
+	private ObjectField _createAttachmentObjectField(String name) {
+		return new AttachmentObjectFieldBuilder(
+		).labelMap(
+			RandomTestUtil.randomLocaleStringMap()
+		).name(
+			name
+		).objectFieldSettings(
+			Arrays.asList(
+				new ObjectFieldSettingBuilder(
+				).name(
+					ObjectFieldSettingConstants.NAME_ACCEPTED_FILE_EXTENSIONS
+				).value(
+					"txt"
+				).build(),
+				new ObjectFieldSettingBuilder(
+				).name(
+					ObjectFieldSettingConstants.NAME_FILE_SOURCE
+				).value(
+					ObjectFieldSettingConstants.VALUE_DOCS_AND_MEDIA
+				).build(),
+				new ObjectFieldSettingBuilder(
+				).name(
+					ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE
+				).value(
+					"100"
+				).build())
+		).build();
 	}
 
 	private long _getFileEntryId(ObjectEntry objectEntry) throws Exception {
@@ -739,6 +835,130 @@ public class ObjectEntryModelListenerTest {
 		return fileEntry.getFileEntryId();
 	}
 
+	private void _testOnAfterCreateWithAttachmentObjectFields()
+		throws Exception {
+
+		_testOnAfterCreateWithAttachmentObjectFields(
+			JSONUtil.put(ActionKeys.SUBSCRIBE),
+			_objectDefinitionLocalService.
+				getObjectDefinitionByExternalReferenceCode(
+					"L_CMS_BLOG", TestPropsValues.getCompanyId()),
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+			"DOWNLOAD_COVER_IMAGE");
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				ObjectDefinitionTestUtil.getRandomName(),
+				Arrays.asList(
+					_createAttachmentObjectField("audio"),
+					_createAttachmentObjectField("image")),
+				ObjectDefinitionConstants.SCOPE_DEPOT,
+				TestPropsValues.getUserId());
+
+		_objectDefinitionSettingLocalService.addObjectDefinitionSetting(
+			objectDefinition.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			ObjectDefinitionSettingConstants.NAME_ACCEPT_ALL_GROUPS,
+			StringPool.TRUE);
+
+		_testOnAfterCreateWithAttachmentObjectFields(
+			JSONUtil.put(ActionKeys.SUBSCRIBE), objectDefinition,
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+			"DOWNLOAD_AUDIO", "DOWNLOAD_IMAGE");
+		_testOnAfterCreateWithAttachmentObjectFields(
+			JSONUtil.put(ActionKeys.VIEW), objectDefinition,
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES,
+			"DOWNLOAD_AUDIO", "DOWNLOAD_IMAGE");
+	}
+
+	private void _testOnAfterCreateWithAttachmentObjectFields(
+			JSONArray assetLibraryMemberJSONArray,
+			ObjectDefinition objectDefinition,
+			String objectEntryFolderExternalReferenceCode,
+			String... downloadActionIds)
+		throws Exception {
+
+		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), StringUtil.randomString()
+			).build(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), StringUtil.randomString()
+			).build(),
+			DepotConstants.TYPE_SPACE,
+			ServiceContextTestUtil.getServiceContext());
+
+		ObjectEntryFolder objectEntryFolder1 =
+			_objectEntryFolderLocalService.
+				getObjectEntryFolderByExternalReferenceCode(
+					objectEntryFolderExternalReferenceCode,
+					depotEntry.getGroupId(), depotEntry.getCompanyId());
+
+		ObjectEntry objectEntry1 = _addObjectEntry(
+			objectDefinition, objectEntryFolder1);
+
+		String[] roleNames = {
+			DepotRolesConstants.ASSET_LIBRARY_ADMINISTRATOR,
+			DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER,
+			DepotRolesConstants.ASSET_LIBRARY_MEMBER,
+			RoleConstants.CMS_ADMINISTRATOR, RoleConstants.OWNER
+		};
+
+		_assertRoleNames(
+			ActionKeys.VIEW, objectEntry1,
+			ArrayUtil.append(roleNames, RoleConstants.USER));
+
+		for (String downloadActionId : downloadActionIds) {
+			_assertRoleNames(downloadActionId, objectEntry1, roleNames);
+		}
+
+		ObjectEntryFolder objectEntryFolder2 =
+			_objectEntryFolderLocalService.addObjectEntryFolder(
+				RandomTestUtil.randomString(), depotEntry.getGroupId(),
+				TestPropsValues.getUserId(),
+				objectEntryFolder1.getObjectEntryFolderId(), "",
+				HashMapBuilder.put(
+					LocaleUtil.ENGLISH, RandomTestUtil.randomString()
+				).build(),
+				RandomTestUtil.randomString(),
+				ServiceContextTestUtil.getServiceContext());
+
+		JSONObject jsonObject = CMSDefaultPermissionUtil.getJSONObject(
+			objectEntryFolder2.getCompanyId(), objectEntryFolder2.getUserId(),
+			objectEntryFolder2.getExternalReferenceCode(),
+			objectEntryFolder2.getModelClassName(), _filterFactory);
+
+		JSONObject objectEntryJSONObject = jsonObject.getJSONObject(
+			objectEntryFolderExternalReferenceCode);
+
+		objectEntryJSONObject.put(
+			DepotRolesConstants.ASSET_LIBRARY_MEMBER,
+			assetLibraryMemberJSONArray);
+
+		ObjectEntry objectEntry2 = CMSDefaultPermissionUtil.fetchObjectEntry(
+			objectEntryFolder2.getCompanyId(), objectEntryFolder2.getUserId(),
+			objectEntryFolder2.getExternalReferenceCode(),
+			objectEntryFolder2.getModelClassName(), _filterFactory);
+
+		CMSDefaultPermissionUtil.addOrUpdateObjectEntry(
+			objectEntry2.getExternalReferenceCode(),
+			objectEntryFolder2.getCompanyId(), objectEntryFolder2.getUserId(),
+			objectEntryFolder2.getExternalReferenceCode(),
+			objectEntryFolder2.getModelClassName(), jsonObject,
+			objectEntryFolder2.getGroupId(), objectEntryFolder2.getTreePath());
+
+		ObjectEntry objectEntry3 = _addObjectEntry(
+			objectDefinition, objectEntryFolder2);
+
+		for (String downloadActionId : downloadActionIds) {
+			_assertRoleNames(
+				downloadActionId, objectEntry3,
+				ArrayUtil.remove(
+					roleNames, DepotRolesConstants.ASSET_LIBRARY_MEMBER));
+		}
+	}
+
 	private Role _cmsAdministratorRole;
 
 	@Inject
@@ -757,6 +977,10 @@ public class ObjectEntryModelListenerTest {
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Inject
+	private ObjectDefinitionSettingLocalService
+		_objectDefinitionSettingLocalService;
 
 	@Inject
 	private ObjectEntryFolderLocalService _objectEntryFolderLocalService;

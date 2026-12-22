@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -85,7 +86,9 @@ public class AssetPermissionActionResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-123345")
 	public void testPostAssetPermission() throws Exception {
+		_testPostAssetPermissionWithAttachmentObjectField();
 		_testPostAssetPermissionWithNullClassName();
 		_testPostAssetPermissionWithTypeResetAssetPermission();
 	}
@@ -116,6 +119,74 @@ public class AssetPermissionActionResourceTest
 		return _roleLocalService.addRole(
 			null, userId, null, 0, RoleConstants.CMS_ADMINISTRATOR, null, null,
 			RoleConstants.TYPE_REGULAR, null, null);
+	}
+
+	private void _testPostAssetPermissionWithAttachmentObjectField()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			TestPropsValues.getUserId(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), StringUtil.randomString()
+			).build(),
+			HashMapBuilder.put(
+				LocaleUtil.getDefault(), StringUtil.randomString()
+			).build(),
+			DepotConstants.TYPE_SPACE, serviceContext);
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.
+				getObjectDefinitionByExternalReferenceCode(
+					"L_CMS_BLOG", depotEntry.getCompanyId());
+		ObjectEntryFolder objectEntryFolder =
+			_objectEntryFolderLocalService.
+				getObjectEntryFolderByExternalReferenceCode(
+					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+					depotEntry.getGroupId(), depotEntry.getCompanyId());
+
+		serviceContext.setAttribute(
+			"friendlyUrlMap", new HashMap<String, String>());
+
+		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
+			depotEntry.getGroupId(), depotEntry.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			objectEntryFolder.getObjectEntryFolderId(), "en_US",
+			HashMapBuilder.<String, Serializable>put(
+				"title_i18n",
+				HashMapBuilder.put(
+					"en_US", RandomTestUtil.randomString()
+				).build()
+			).build(),
+			serviceContext);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			objectEntry.getCompanyId(), objectEntry.getModelClassName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(objectEntry.getObjectEntryId()),
+			_cmsAdministratorRole.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		assetPermissionActionResource.postAssetPermission(
+			new ResetAssetPermissionAction() {
+				{
+					setClassName(objectDefinition.getClassName());
+					setClassPK(objectEntry.getObjectEntryId());
+					setType(Type.RESET_ASSET_PERMISSION_ACTION);
+				}
+			});
+
+		ResourcePermission resourcePermission =
+			_resourcePermissionLocalService.getResourcePermission(
+				objectEntry.getCompanyId(), objectEntry.getModelClassName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(objectEntry.getObjectEntryId()),
+				_cmsAdministratorRole.getRoleId());
+
+		Assert.assertTrue(
+			resourcePermission.hasActionId("DOWNLOAD_COVER_IMAGE"));
+		Assert.assertTrue(resourcePermission.hasActionId(ActionKeys.UPDATE));
 	}
 
 	private void _testPostAssetPermissionWithNullClassName() throws Exception {
