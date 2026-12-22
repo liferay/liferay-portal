@@ -60,6 +60,9 @@ public class OAuth2FaroControllerTest {
 
 	@Test
 	public void testNewToken() throws Exception {
+		_testNewTokenCreatesOAuth2ApplicationWithDefaultScopes();
+		_testNewTokenCreatesOAuth2ApplicationWithTypeScopes();
+
 		Mockito.when(
 			_localOAuthClient.requestTokens(_mockOAuth2Application(), 100L)
 		).thenReturn(
@@ -79,46 +82,6 @@ public class OAuth2FaroControllerTest {
 			1, null, "demandbase", null);
 
 		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
-	}
-
-	@Test
-	public void testNewTokenCreatesOAuth2ApplicationWithDefaultScopes()
-		throws Exception {
-
-		String emailAddress = RandomTestUtil.randomString();
-
-		Mockito.when(
-			_user.getEmailAddress()
-		).thenReturn(
-			emailAddress
-		);
-
-		_mockAddOAuth2Application();
-
-		TokenDisplay tokenDisplay = _newToken(null);
-
-		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
-
-		_verifyAddOAuth2Application(
-			emailAddress,
-			Arrays.asList(
-				ApiApplication.OAuth2ScopeAliases.RECOMMENDATIONS_EVERYTHING,
-				ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING));
-	}
-
-	@Test
-	public void testNewTokenCreatesOAuth2ApplicationWithTypeScopes()
-		throws Exception {
-
-		_mockAddOAuth2Application();
-
-		TokenDisplay tokenDisplay = _newToken("demandbase");
-
-		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
-
-		_verifyAddOAuth2Application(
-			"DEMANDBASE",
-			Arrays.asList(ApiApplication.OAuth2ScopeAliases.ACCOUNTS_WRITE));
 	}
 
 	@Test
@@ -282,9 +245,9 @@ public class OAuth2FaroControllerTest {
 			OAuth2Application.class);
 
 		Mockito.when(
-			_localOAuthClient.requestTokens(oAuth2Application, 100L)
+			oAuth2Application.getClientCredentialUserId()
 		).thenReturn(
-			"{\"access_token\": \"" + _ACCESS_TOKEN + "\"}"
+			100L
 		);
 
 		Mockito.when(
@@ -301,9 +264,9 @@ public class OAuth2FaroControllerTest {
 		);
 
 		Mockito.when(
-			oAuth2Application.getClientCredentialUserId()
+			_localOAuthClient.requestTokens(oAuth2Application, 100)
 		).thenReturn(
-			100L
+			"{\"access_token\": \"" + _ACCESS_TOKEN + "\"}"
 		);
 
 		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
@@ -407,6 +370,44 @@ public class OAuth2FaroControllerTest {
 		);
 
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
+	}
+
+	private void _testNewTokenCreatesOAuth2ApplicationWithDefaultScopes()
+		throws Exception {
+
+		String emailAddress = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_user.getEmailAddress()
+		).thenReturn(
+			emailAddress
+		);
+
+		_mockAddOAuth2Application();
+
+		TokenDisplay tokenDisplay = _newToken(null);
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		_verifyAddOAuth2Application(
+			emailAddress,
+			Arrays.asList(
+				ApiApplication.OAuth2ScopeAliases.RECOMMENDATIONS_EVERYTHING,
+				ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING));
+	}
+
+	private void _testNewTokenCreatesOAuth2ApplicationWithTypeScopes()
+		throws Exception {
+
+		_mockAddOAuth2Application();
+
+		TokenDisplay tokenDisplay = _newToken("demandbase");
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		_verifyAddOAuth2Application(
+			"DEMANDBASE",
+			Arrays.asList(ApiApplication.OAuth2ScopeAliases.ACCOUNTS_WRITE));
 	}
 
 	private void _verifyAddOAuth2Application(

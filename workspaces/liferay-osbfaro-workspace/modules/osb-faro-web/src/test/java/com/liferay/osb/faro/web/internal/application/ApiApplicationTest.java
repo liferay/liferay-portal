@@ -35,9 +35,7 @@ public class ApiApplicationTest {
 				continue;
 			}
 
-			Assert.assertTrue(
-				clazz.getName() + " must declare @RequiresScope",
-				clazz.isAnnotationPresent(RequiresScope.class));
+			Assert.assertTrue(clazz.isAnnotationPresent(RequiresScope.class));
 
 			count++;
 		}
