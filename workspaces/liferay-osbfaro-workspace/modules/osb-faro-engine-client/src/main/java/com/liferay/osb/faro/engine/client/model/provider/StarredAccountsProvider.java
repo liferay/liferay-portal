@@ -13,9 +13,9 @@ import com.liferay.osb.faro.engine.client.model.Provider;
  */
 public class StarredAccountsProvider implements Provider {
 
-	public static final String ENGINE_TYPE = "IMPORTED_ACCOUNTS";
-
 	public static final String TYPE = "STARRED_ACCOUNTS";
+
+	public static final String TYPE_ENGINE = "IMPORTED_ACCOUNTS";
 
 	@Override
 	public ChannelsConfiguration getChannelsConfiguration() {

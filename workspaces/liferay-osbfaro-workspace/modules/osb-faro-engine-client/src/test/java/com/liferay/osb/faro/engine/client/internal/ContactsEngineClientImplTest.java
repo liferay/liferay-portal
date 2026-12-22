@@ -245,17 +245,17 @@ public class ContactsEngineClientImplTest {
 		_contactsEngineClientImpl.getDataSources(
 			_faroProject, null, null, null, providerType, null, 0, 0, null);
 
-		String filter = (String)_uriVariables.get("filter");
+		String filterString = (String)_uriVariables.get("filter");
 
-		Assert.assertTrue(filter, filter.contains(providerType));
+		Assert.assertTrue(filterString.contains(providerType));
 
 		_contactsEngineClientImpl.getDataSources(
 			_faroProject, null, null, null, StarredAccountsProvider.TYPE, null,
 			0, 0, null);
 
-		filter = (String)_uriVariables.get("filter");
+		filterString = (String)_uriVariables.get("filter");
 
-		Assert.assertTrue(filter, filter.contains("'IMPORTED_ACCOUNTS'"));
+		Assert.assertTrue(filterString.contains("'IMPORTED_ACCOUNTS'"));
 	}
 
 	@Test

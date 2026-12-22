@@ -44,7 +44,7 @@ import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider
 			name = SalesforceProvider.TYPE, value = SalesforceProvider.class
 		),
 		@JsonSubTypes.Type(
-			name = StarredAccountsProvider.ENGINE_TYPE,
+			name = StarredAccountsProvider.TYPE_ENGINE,
 			value = StarredAccountsProvider.class
 		)
 	}

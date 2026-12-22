@@ -16,7 +16,7 @@ public class ProviderTypeUtil {
 
 	public static String toEngineProviderType(String providerType) {
 		if (Objects.equals(providerType, StarredAccountsProvider.TYPE)) {
-			return StarredAccountsProvider.ENGINE_TYPE;
+			return StarredAccountsProvider.TYPE_ENGINE;
 		}
 
 		return providerType;
