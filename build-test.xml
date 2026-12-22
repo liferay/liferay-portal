@@ -4388,6 +4388,15 @@ tell application "Safari" to quit
 			</if>
 
 			<if>
+				<isset property="email.address.6" />
+				<then>
+					<echo append="true" file="${test.ext.properties.file}">
+						email.address.6=${email.address.6}
+					</echo>
+				</then>
+			</if>
+
+			<if>
 				<isset property="email.password.1" />
 				<then>
 					<echo append="true" file="${test.ext.properties.file}">
@@ -4428,6 +4437,15 @@ tell application "Safari" to quit
 				<then>
 					<echo append="true" file="${test.ext.properties.file}">
 						email.password.5=${email.password.5}
+					</echo>
+				</then>
+			</if>
+
+			<if>
+				<isset property="email.password.6" />
+				<then>
+					<echo append="true" file="${test.ext.properties.file}">
+						email.password.6=${email.password.6}
 					</echo>
 				</then>
 			</if>
@@ -4478,15 +4496,6 @@ tell application "Safari" to quit
 			</if>
 
 			<if>
-				<isset property="marketplace.email.address.6" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.address.6=${marketplace.email.address.6}
-					</echo>
-				</then>
-			</if>
-
-			<if>
 				<isset property="marketplace.email.password.1" />
 				<then>
 					<echo append="true" file="${test.ext.properties.file}">
@@ -4527,15 +4536,6 @@ tell application "Safari" to quit
 				<then>
 					<echo append="true" file="${test.ext.properties.file}">
 						marketplace.email.password.5=${marketplace.email.password.5}
-					</echo>
-				</then>
-			</if>
-
-			<if>
-				<isset property="marketplace.email.password.6" />
-				<then>
-					<echo append="true" file="${test.ext.properties.file}">
-						marketplace.email.password.6=${marketplace.email.password.6}
 					</echo>
 				</then>
 			</if>

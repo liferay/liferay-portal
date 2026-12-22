@@ -49,14 +49,14 @@ definition {
 			key_text = "Email Address",
 			locator1 = "AppManager#LOGIN_INPUT_FIELD");
 
-		var marketplaceClientId = PropsUtil.get("marketplace.email.address.6");
+		var marketplaceClientId = PropsUtil.get("email.address.6");
 
 		Type(
 			key_text = "Email Address",
 			locator1 = "AppManager#LOGIN_INPUT_FIELD",
 			value1 = ${marketplaceClientId});
 
-		var marketplaceClientSecret = PropsUtil.get("marketplace.email.password.6");
+		var marketplaceClientSecret = PropsUtil.get("email.password.6");
 
 		Type(
 			key_text = "Password",
