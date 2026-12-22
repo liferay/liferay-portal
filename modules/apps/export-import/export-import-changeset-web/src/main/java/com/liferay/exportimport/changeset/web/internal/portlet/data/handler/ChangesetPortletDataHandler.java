@@ -49,7 +49,6 @@ import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 
 import jakarta.portlet.PortletPreferences;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -89,26 +88,22 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				portletDataContext, portletId, portletPreferences);
 		}
 
+		StagedModelType[] stagedModelTypes =
+			new StagedModelType[stagedModelTypesStrings.length];
+
+		for (int i = 0; i < stagedModelTypesStrings.length; i++) {
+			stagedModelTypes[i] = StagedModelType.parse(
+				String.valueOf(stagedModelTypesStrings[i]));
+		}
+
 		Set<StagedModelType> deletionSystemEventStagedModelTypes =
 			_getDeletionSystemEventStagedModelTypes(
 				portletDataContext.getCompanyId());
-		List<StagedModelType> stagedModelTypes = new ArrayList<>();
-
-		for (Object stagedModelTypesString : stagedModelTypesStrings) {
-			StagedModelType stagedModelType = StagedModelType.parse(
-				String.valueOf(stagedModelTypesString));
-
-			if (!deletionSystemEventStagedModelTypes.contains(
-					stagedModelType)) {
-
-				continue;
-			}
-
-			stagedModelTypes.add(stagedModelType);
-		}
 
 		setDeletionSystemEventStagedModelTypes(
-			stagedModelTypes.toArray(new StagedModelType[0]));
+			ArrayUtil.filter(
+				stagedModelTypes,
+				deletionSystemEventStagedModelTypes::contains));
 
 		return super.exportData(
 			portletDataContext, portletId, portletPreferences);
