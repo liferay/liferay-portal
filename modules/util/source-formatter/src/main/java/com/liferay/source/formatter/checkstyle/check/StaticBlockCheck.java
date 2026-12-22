@@ -80,9 +80,7 @@ public class StaticBlockCheck extends BaseCheck {
 			if ((variableDefinitionDetailAST == null) ||
 				!_isMovable(
 					assignDetailAST.getLastChild(),
-					variableDefinitionDetailAST) ||
-				!_isReferenced(
-					firstChildDetailAST, variableDefinitionDetailAST)) {
+					variableDefinitionDetailAST)) {
 
 				return;
 			}
@@ -369,27 +367,6 @@ public class StaticBlockCheck extends BaseCheck {
 		}
 
 		return true;
-	}
-
-	private boolean _isReferenced(
-		DetailAST detailAST, DetailAST variableDefinitionDetailAST) {
-
-		String name = detailAST.getText();
-
-		List<DetailAST> identDetailASTs = getAllChildTokens(
-			variableDefinitionDetailAST.getParent(), true, TokenTypes.IDENT);
-
-		for (DetailAST identDetailAST : identDetailASTs) {
-			if (name.equals(identDetailAST.getText()) &&
-				!equals(identDetailAST, detailAST) &&
-				!equals(
-					identDetailAST.getParent(), variableDefinitionDetailAST)) {
-
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	private boolean _isRequiredMethodCall(
