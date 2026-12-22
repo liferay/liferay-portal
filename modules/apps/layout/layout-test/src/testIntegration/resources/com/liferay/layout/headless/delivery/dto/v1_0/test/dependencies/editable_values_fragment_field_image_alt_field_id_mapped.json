@@ -1,0 +1,12 @@
+{
+	"com.liferay.fragment.entry.processor.editable.EditableFragmentEntryProcessor": {
+		"my-image": {
+			"classNameId": "${CLASS_NAME_ID}",
+			"classPK": "${FILE_ENTRY_ID}",
+			"config": {
+				"altFieldId": "FileEntry_title"
+			},
+			"fieldId": "FileEntry_fileURL"
+		}
+	}
+}

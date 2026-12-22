@@ -63,6 +63,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -758,6 +759,9 @@ public class PageDefinitionDTOConverterTest {
 		String title = fileEntry.getTitle();
 
 		Map<String, String> valuesMap = HashMapBuilder.put(
+			"CLASS_NAME_ID",
+			String.valueOf(_portal.getClassNameId(FileEntry.class))
+		).put(
 			"FILE_ENTRY_ID", String.valueOf(fileEntry.getFileEntryId())
 		).build();
 
@@ -769,6 +773,14 @@ public class PageDefinitionDTOConverterTest {
 				"en_US", title
 			).put(
 				"es_ES", "Mi descripción de ejemplo"
+			).build(),
+			valuesMap);
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id_mapped.json",
+			HashMapBuilder.put(
+				"en_US", title
+			).put(
+				"es_ES", title
 			).build(),
 			valuesMap);
 	}
@@ -968,6 +980,9 @@ public class PageDefinitionDTOConverterTest {
 	@Inject
 	private LayoutPageTemplateStructureLocalService
 		_layoutPageTemplateStructureLocalService;
+
+	@Inject
+	private Portal _portal;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
