@@ -1,4 +1,7 @@
-import {BaseUserSession} from 'shared/queries/UserSessionQuery';
+import {
+	BaseUserSession,
+	IndividualActivity,
+} from 'shared/queries/UserSessionQuery';
 import {gql} from '@apollo/client';
 import {SessionEntityTypes} from 'shared/util/constants';
 
@@ -9,8 +12,15 @@ export interface AccountUserSession extends BaseUserSession {
 	userName: string | null;
 }
 
+export interface AccountIndividualActivity extends IndividualActivity {
+	individualId: string | null;
+	individualName: string | null;
+}
+
 export interface AccountUserSessionData {
 	eventsByUserSessions: {
+		individualActivities?: AccountIndividualActivity[] | null;
+		totalIndividualActivities?: number | null;
 		totalPageGroupsMetric: {value: number} | null;
 		userSessions: AccountUserSession[];
 	};
@@ -55,6 +65,22 @@ export default gql`
 			rangeStart: $rangeStart
 			size: $size
 		) {
+			individualActivities {
+				activityDate
+				activityType
+				activityTypeName
+				commonActivityType
+				individualId
+				individualName
+				primaryAttributeName
+				primaryAttributeValue
+				properties {
+					name
+					value
+				}
+				recordSource
+			}
+			totalIndividualActivities
 			totalPageGroupsMetric {
 				value
 			}
