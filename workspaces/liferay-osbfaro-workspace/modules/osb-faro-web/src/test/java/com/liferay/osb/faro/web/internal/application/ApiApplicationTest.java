@@ -34,17 +34,25 @@ public class ApiApplicationTest {
 
 		Set<Object> singletons = apiApplication.getSingletons();
 
-		_assertRequiresScope(DemandbaseAccountFaroController.class, singletons);
-		_assertRequiresScope(GraphQLFaroController.class, singletons);
-		_assertRequiresScope(HubSpotWebhookFaroController.class, singletons);
-		_assertRequiresScope(MarketoWebhookFaroController.class, singletons);
-		_assertRequiresScope(RecommendationFaroController.class, singletons);
-		_assertRequiresScope(ReportFaroController.class, singletons);
+		_assertIsSingletonWithRequiresScope(
+			DemandbaseAccountFaroController.class, singletons);
+		_assertIsSingletonWithRequiresScope(
+			GraphQLFaroController.class, singletons);
+		_assertIsSingletonWithRequiresScope(
+			HubSpotWebhookFaroController.class, singletons);
+		_assertIsSingletonWithRequiresScope(
+			MarketoWebhookFaroController.class, singletons);
+		_assertIsSingletonWithRequiresScope(
+			RecommendationFaroController.class, singletons);
+		_assertIsSingletonWithRequiresScope(
+			ReportFaroController.class, singletons);
 	}
 
-	private void _assertRequiresScope(Class<?> clazz, Set<Object> singletons) {
+	private void _assertIsSingletonWithRequiresScope(
+		Class<?> clazz, Set<Object> singletons) {
+
 		Assert.assertTrue(clazz.isAnnotationPresent(RequiresScope.class));
-		Assert.assertTrue(clazz.getName(), _isSingleton(clazz, singletons));
+		Assert.assertTrue(_isSingleton(clazz, singletons));
 	}
 
 	private ApiApplication _createApiApplication() throws Exception {
