@@ -18,10 +18,7 @@ import {
 } from '../../../common/types/AssetType';
 import {AI_ASSISTANT_TOOLBAR_TRIGGER_ID} from '../../../common/utils/constants';
 import {CategorizationInputSize} from './AssetCategorization';
-import {
-	AUTO_CATEGORIZE_AGENT,
-	CATEGORIZE_EVENT,
-} from './categorizationAgentEvents';
+import {startCategorizeContent} from './categorizationAgentEvents';
 
 import type {EntryCategorizationDTO} from '../services/ObjectEntryService';
 
@@ -238,20 +235,20 @@ const AssetCategories = ({
 			},
 		} = objectEntry;
 
-		Liferay.fire(CATEGORIZE_EVENT, {
-			agent: AUTO_CATEGORIZE_AGENT,
+		startCategorizeContent({
+			appliedCategoryIds: (objectEntry.taxonomyCategoryBriefs ?? []).map(
+				(brief) => brief.taxonomyCategoryId
+			),
 			classNameId,
-			cmsGroupId,
 			content:
 				(await getContent?.(externalReferenceCode)) ||
 				(objectEntry as IAssetObjectEntry).contentRawText ||
 				'',
-			currentCategoryIds: (objectEntry.taxonomyCategoryBriefs ?? []).map(
-				(brief) => brief.taxonomyCategoryId
-			),
-			scopeId,
+			id: objectEntry.id,
+			message: Liferay.Language.get('add-categories'),
+			spaceId: scopeId,
 		});
-	}, [cmsGroupId, getContent, objectEntry]);
+	}, [getContent, objectEntry]);
 
 	return (
 		<ClayPanel

@@ -7,6 +7,10 @@ import {CategorizationCommitSuggestion} from '../../../common/services/Categoriz
 
 export const AUTO_CATEGORIZE_AGENT = 'L_AUTO_CATEGORIZE';
 
+export const CATEGORIZE_CONTENT_AGENT = 'L_CATEGORIZE_CONTENT';
+
+export const CATEGORIZE_CONTENT_COUNT = 3;
+
 export const CATEGORIZE_EVENT = 'cms:aiAssistant:categorize';
 
 export const COMMIT_EVENT = 'cms:aiAssistant:commit';
@@ -22,7 +26,10 @@ export interface CategorizationAction {
 }
 
 export interface CategorizationCommitPayload {
-	agent: typeof AUTO_CATEGORIZE_AGENT | typeof GENERATE_TAGS_AGENT;
+	agent:
+		| typeof AUTO_CATEGORIZE_AGENT
+		| typeof CATEGORIZE_CONTENT_AGENT
+		| typeof GENERATE_TAGS_AGENT;
 	scopeId?: number | string;
 	suggestions: CategorizationCommitSuggestion[];
 }
@@ -44,4 +51,39 @@ export interface CategorizeEventPayload {
 
 export interface RequestCategorizePayload {
 	actions: CategorizationAction[];
+}
+
+export function startCategorizeContent({
+	appliedCategoryIds,
+	classNameId,
+	content,
+	count = CATEGORIZE_CONTENT_COUNT,
+	id,
+	message,
+	spaceId,
+}: {
+	appliedCategoryIds: number[];
+	classNameId: number;
+	content: string;
+	count?: number;
+	id?: number;
+	message?: string;
+	spaceId?: number | string;
+}) {
+	Liferay.fire('openAIAssistantChat', {
+		agentContext: {
+			count,
+			entries: JSON.stringify([
+				{
+					appliedCategories: appliedCategoryIds,
+					classNameId,
+					content,
+					id,
+					spaceId,
+				},
+			]),
+		},
+		agentDefinitionExternalReferenceCode: CATEGORIZE_CONTENT_AGENT,
+		message,
+	});
 }

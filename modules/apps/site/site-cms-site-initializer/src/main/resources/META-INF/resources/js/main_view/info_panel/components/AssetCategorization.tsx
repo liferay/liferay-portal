@@ -18,6 +18,7 @@ import ObjectEntryService from '../services/ObjectEntryService';
 import AssetCategorizationSections from './AssetCategorizationSections';
 import {
 	AUTO_CATEGORIZE_AGENT,
+	CATEGORIZE_CONTENT_AGENT,
 	COMMIT_EVENT,
 	CategorizationCommitPayload,
 	CategorizationCommitSuggestion,
@@ -240,7 +241,10 @@ export default function AssetCategorization({
 			agent,
 			suggestions,
 		}: CategorizationCommitPayload) => {
-			if (agent === AUTO_CATEGORIZE_AGENT) {
+			if (
+				agent === AUTO_CATEGORIZE_AGENT ||
+				agent === CATEGORIZE_CONTENT_AGENT
+			) {
 				addCategorySuggestions(suggestions);
 			}
 			else if (agent === GENERATE_TAGS_AGENT) {

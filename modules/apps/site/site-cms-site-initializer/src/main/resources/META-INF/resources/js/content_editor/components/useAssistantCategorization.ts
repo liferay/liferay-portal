@@ -10,6 +10,7 @@ import React, {useEffect, useRef} from 'react';
 import CategorizationSuggestionService from '../../common/services/CategorizationSuggestionService';
 import {
 	AUTO_CATEGORIZE_AGENT,
+	CATEGORIZE_CONTENT_AGENT,
 	CATEGORIZE_EVENT,
 	COMMIT_EVENT,
 	CategorizationAction,
@@ -128,7 +129,10 @@ export default function useAssistantCategorization({
 				return;
 			}
 
-			if (agent === AUTO_CATEGORIZE_AGENT) {
+			if (
+				agent === AUTO_CATEGORIZE_AGENT ||
+				agent === CATEGORIZE_CONTENT_AGENT
+			) {
 				const currentBriefs = fields.assetCategoryIds.value;
 
 				const briefs =
