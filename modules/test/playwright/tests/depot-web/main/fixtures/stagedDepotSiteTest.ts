@@ -89,8 +89,23 @@ const stagedDepotSiteTest = mergeTests(
 
 		const enableLocalStaging = async (
 			groupId: number,
-			groupFriendlyURL: string
+			groupFriendlyURL: string,
+			groupName: string
 		) => {
+			const {classNameId} =
+				await apiHelpers.jsonWebServicesClassName.fetchClassName(
+					'com.liferay.portal.kernel.model.Group'
+				);
+
+			await apiHelpers.jsonWebServicesCalendarResource.addCalendarResource(
+				{
+					classNameId,
+					classPK: String(groupId),
+					groupId: String(groupId),
+					nameMap: JSON.stringify({en_US: groupName}),
+				}
+			);
+
 			await apiHelpers.jsonWebServicesStaging.enableLocalStaging({
 				groupId,
 			});
@@ -116,14 +131,22 @@ const stagedDepotSiteTest = mergeTests(
 			livePageURL: `/web${site.friendlyUrlPath}${layout.friendlyURL}`,
 			site,
 			stage: async ({assetLibraries = []} = {}) => {
-				for (const {id, siteId} of [assetLibrary, ...assetLibraries]) {
+				for (const {id, name, siteId} of [
+					assetLibrary,
+					...assetLibraries,
+				]) {
 					await enableLocalStaging(
 						Number(siteId),
-						`/asset-library-${id}`
+						`/asset-library-${id}`,
+						name
 					);
 				}
 
-				await enableLocalStaging(Number(site.id), site.friendlyUrlPath);
+				await enableLocalStaging(
+					Number(site.id),
+					site.friendlyUrlPath,
+					site.name
+				);
 			},
 			stagedPageURL,
 		});

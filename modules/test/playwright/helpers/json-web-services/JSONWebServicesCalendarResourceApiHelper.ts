@@ -19,6 +19,38 @@ export class JSONWebServicesCalendarResourceApiHelper {
 		this.basePath = '/api/jsonws/calendar.calendarresource';
 	}
 
+	async addCalendarResource({
+		classNameId,
+		classPK,
+		groupId,
+		nameMap,
+	}: {
+		classNameId: string;
+		classPK: string;
+		groupId: string;
+		nameMap: string;
+	}): Promise<CalendarResource> {
+		const urlSearchParams = new URLSearchParams();
+
+		urlSearchParams.append('active', 'true');
+		urlSearchParams.append('classNameId', classNameId);
+		urlSearchParams.append('classPK', classPK);
+		urlSearchParams.append('classUuid', '');
+		urlSearchParams.append('code', '');
+		urlSearchParams.append('descriptionMap', '{}');
+		urlSearchParams.append('groupId', groupId);
+		urlSearchParams.append('nameMap', nameMap);
+
+		return await this.apiHelpers.post(
+			`${liferayConfig.environment.baseUrl}${this.basePath}/add-calendar-resource`,
+			{
+				data: urlSearchParams.toString(),
+				failOnStatusCode: true,
+				headers: await this.apiHelpers.getJSONWebServicesHeaders(),
+			}
+		);
+	}
+
 	async fetchCalendarResource({
 		classNameId,
 		classPK,
