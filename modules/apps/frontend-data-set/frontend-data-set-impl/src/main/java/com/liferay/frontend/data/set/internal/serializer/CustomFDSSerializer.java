@@ -1472,10 +1472,10 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		Map<String, Object> properties = objectEntry.getProperties();
 
-		String fieldName = _getFieldName(objectEntry);
-
 		String clientExtensionEntryERC = MapUtil.getString(
 			properties, "clientExtensionEntryERC");
+
+		String fieldName = _getFieldName(objectEntry);
 
 		if (Validator.isNotNull(clientExtensionEntryERC)) {
 			return _serializeFilterClientExtension(
