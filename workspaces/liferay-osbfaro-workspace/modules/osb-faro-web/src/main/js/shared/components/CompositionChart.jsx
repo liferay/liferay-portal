@@ -48,7 +48,7 @@ function getDisplayValue(value, total) {
 
 export class CompositionLegend extends React.Component {
 	render() {
-		const {items, processing, total} = this.props;
+		const {items, total} = this.props;
 
 		return (
 			<ul className='legend-template composition-legend-root'>
@@ -74,7 +74,6 @@ export class CompositionLegend extends React.Component {
 								data-testid='active-count'
 							>
 								<DataValue
-									processing={processing}
 									type='count'
 									value={value}
 								/>
@@ -82,10 +81,7 @@ export class CompositionLegend extends React.Component {
 
 							<div className='legend-template-column justify-content-end'>
 								<b data-testid='active-porcentage'>
-									<DataValue
-										processing={processing}
-										value={displayValue}
-									/>
+									<DataValue value={displayValue} />
 								</b>
 							</div>
 						</li>
@@ -101,7 +97,6 @@ export default class CompositionChart extends React.Component {
 		arcGap: 3,
 		arcWidth: 13,
 		height: DEFAULT_CHART_SIZE,
-		processing: false,
 		total: 0,
 		width: DEFAULT_CHART_SIZE
 	};
@@ -112,7 +107,6 @@ export default class CompositionChart extends React.Component {
 		height: PropTypes.number,
 		innerData: DATA_SHAPE,
 		outerData: DATA_SHAPE,
-		processing: PropTypes.bool,
 		total: PropTypes.number,
 		width: PropTypes.number
 	};
@@ -191,8 +185,7 @@ export default class CompositionChart extends React.Component {
 	}
 
 	render() {
-		const {className, innerData, outerData, processing, total} =
-			this.props;
+		const {className, innerData, outerData, total} = this.props;
 
 		return (
 			<div
@@ -213,7 +206,6 @@ export default class CompositionChart extends React.Component {
 							color: get(innerData, 'color', CHART_COLORS[0])
 						}
 					]}
-					processing={processing}
 					total={total}
 				/>
 			</div>
