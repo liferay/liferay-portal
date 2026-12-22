@@ -366,6 +366,10 @@ public class ChangesetPortletDataHandler extends BasePortletDataHandler {
 				PortletDataHandler portletDataHandler =
 					portlet.getPortletDataHandlerInstance();
 
+				if (portletDataHandler == this) {
+					continue;
+				}
+
 				Collections.addAll(
 					deletionSystemEventStagedModelTypes,
 					portletDataHandler.
