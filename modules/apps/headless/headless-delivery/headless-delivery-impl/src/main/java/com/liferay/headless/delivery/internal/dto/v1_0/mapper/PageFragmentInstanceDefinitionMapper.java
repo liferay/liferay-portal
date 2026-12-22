@@ -55,6 +55,7 @@ import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONDeserializer;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -444,7 +445,8 @@ public class PageFragmentInstanceDefinitionMapper {
 	}
 
 	private Map<String, String> _getImageFieldValues(
-		String altFieldId, JSONObject jsonObject) {
+			String altFieldId, JSONObject jsonObject)
+		throws PortalException {
 
 		Map<String, String> imageFieldValues = new HashMap<>();
 
@@ -779,7 +781,8 @@ public class PageFragmentInstanceDefinitionMapper {
 	}
 
 	private FragmentInlineValue _toDescriptionFragmentInlineValue(
-		JSONObject jsonObject) {
+			JSONObject jsonObject)
+		throws PortalException {
 
 		JSONObject configJSONObject = jsonObject.getJSONObject("config");
 

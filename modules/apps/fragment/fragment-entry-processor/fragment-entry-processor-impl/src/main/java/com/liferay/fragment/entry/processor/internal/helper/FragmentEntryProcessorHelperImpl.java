@@ -66,6 +66,8 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.TimeZoneThreadLocal;
+import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -133,23 +135,8 @@ public class FragmentEntryProcessorHelperImpl
 			return null;
 		}
 
-		TrashHandler trashHandler = TrashHandlerRegistryUtil.getTrashHandler(
-			infoItemFieldMapped.getClassName());
-
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemFieldMapped.getInfoItemIdentifier();
-
-		if ((trashHandler != null) &&
-			(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
-
-			ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-				(ClassPKInfoItemIdentifier)infoItemIdentifier;
-
-			if (trashHandler.isInTrash(
-					classPKInfoItemIdentifier.getClassPK())) {
-
-				return null;
-			}
+		if (_isInTrash(infoItemFieldMapped.getInfoItemReference())) {
+			return null;
 		}
 
 		InfoItemFieldValuesProvider infoItemFieldValuesProvider =
@@ -301,36 +288,57 @@ public class FragmentEntryProcessorHelperImpl
 
 	@Override
 	public String getImageFieldValue(
-		String fieldName, long fileEntryId, Locale locale) {
+			String fieldName, long fileEntryId, Locale locale)
+		throws PortalException {
 
 		InfoItemReference infoItemReference = getImageFieldsInfoItemReference(
 			fileEntryId);
 
+		if (_isInTrash(infoItemReference)) {
+			return null;
+		}
+
 		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class,
-				infoItemReference.getClassName());
+			_getInfoItemFieldValuesProvider(infoItemReference.getClassName());
 
 		if (infoItemFieldValuesProvider == null) {
-			return StringPool.BLANK;
+			return null;
 		}
 
-		Object infoItem = _getInfoItem(
-			ScopeUtil.getScopeGroupId(0), infoItemReference);
+		long groupId = ScopeUtil.getScopeGroupId(0);
+
+		Object infoItem = _getInfoItem(groupId, infoItemReference);
 
 		if (infoItem == null) {
-			return StringPool.BLANK;
+			return null;
 		}
 
+		InfoItemFieldValues infoItemFieldValues =
+			infoItemFieldValuesProvider.getInfoItemFieldValues(infoItem);
+
 		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, fieldName);
+			infoItemFieldValues.getInfoFieldValue(fieldName);
 
 		if (infoFieldValue == null) {
 			return null;
 		}
 
+		TimeZone timeZone = TimeZoneThreadLocal.getThemeDisplayTimeZone();
+
+		if (timeZone == null) {
+			timeZone = TimeZoneUtil.getDefault();
+		}
+
+		Object value = _getMappedInfoItemFieldValue(
+			JSONUtil.put("fieldId", fieldName), fieldName, groupId,
+			infoFieldValue, infoItemFieldValues, locale, timeZone);
+
+		if (value == null) {
+			return null;
+		}
+
 		return StringUtil.trim(
-			GetterUtil.getString(infoFieldValue.getValue(locale)));
+			HtmlUtil.unescape(GetterUtil.getString(value)));
 	}
 
 	@Override
@@ -573,245 +581,18 @@ public class FragmentEntryProcessorHelperImpl
 			return StringPool.BLANK;
 		}
 
-		JSONObject configJSONObject = editableValueJSONObject.getJSONObject(
-			"config");
+		HttpServletRequest httpServletRequest =
+			fragmentEntryProcessorContext.getHttpServletRequest();
 
-		if (infoField.isRepeatable()) {
-			List<InfoFieldValue<Object>> infoFieldValues = new ArrayList<>(
-				infoItemFieldValues.getInfoFieldValues(fieldName));
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
-			infoFieldValue = _getSpecificIteration(
-				infoFieldValues, configJSONObject);
-
-			if (infoFieldValue == null) {
-				return null;
-			}
-		}
-
-		Object value = infoFieldValue.getValue(
-			fragmentEntryProcessorContext.getLocale());
-
-		if (value == null) {
-			return StringPool.BLANK;
-		}
-
-		if (value instanceof Collection) {
-			List<Object> list = new ArrayList<>((Collection<Object>)value);
-
-			if (list.isEmpty()) {
-				return StringPool.BLANK;
-			}
-
-			if (JSONUtil.isEmpty(configJSONObject)) {
-				return _format(list, fragmentEntryProcessorContext.getLocale());
-			}
-
-			String iterationType = configJSONObject.getString("iterationType");
-
-			if (Objects.equals(_ITERATION_TYPE_ALL, iterationType)) {
-				return _format(list, fragmentEntryProcessorContext.getLocale());
-			}
-
-			value = _getSpecificIteration(list, configJSONObject);
-		}
-
-		if (value instanceof Date) {
-			Date date = (Date)value;
-
-			if (GetterUtil.getBoolean(
-					infoField.getAttribute(
-						DateInfoFieldType.TIME_ZONE_INDEPENDENT))) {
-
-				return _getDateValue(
-					editableValueJSONObject, date,
-					_getDefaultPattern(
-						fragmentEntryProcessorContext.getLocale()),
-					fragmentEntryProcessorContext.getLocale(), null);
-			}
-
-			HttpServletRequest httpServletRequest =
-				fragmentEntryProcessorContext.getHttpServletRequest();
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			return _getDateValue(
-				editableValueJSONObject, date,
-				_getShortTimeStylePattern(
-					fragmentEntryProcessorContext.getLocale()),
-				fragmentEntryProcessorContext.getLocale(),
-				themeDisplay.getTimeZone());
-		}
-		else if (value instanceof KeyLocalizedLabelPair) {
-			KeyLocalizedLabelPair keyLocalizedLabelPair =
-				(KeyLocalizedLabelPair)value;
-
-			return HtmlUtil.escape(
-				keyLocalizedLabelPair.getLabel(
-					fragmentEntryProcessorContext.getLocale()));
-		}
-		else if (value instanceof KeyValuePair) {
-			KeyValuePair keyValuePair = (KeyValuePair)value;
-
-			return HtmlUtil.escape(keyValuePair.getValue());
-		}
-		else if (value instanceof Labeled) {
-			Labeled labeledFieldValue = (Labeled)value;
-
-			return labeledFieldValue.getLabel(
-				fragmentEntryProcessorContext.getLocale());
-		}
-		else if (value instanceof LocalDateTime) {
-			HttpServletRequest httpServletRequest =
-				fragmentEntryProcessorContext.getHttpServletRequest();
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			LocalDateTime localDateTime = (LocalDateTime)value;
-
-			TimeZone timeZone = themeDisplay.getTimeZone();
-
-			ZonedDateTime zonedDateTime = localDateTime.atZone(
-				timeZone.toZoneId());
-
-			return _getDateValue(
-				editableValueJSONObject, Date.from(zonedDateTime.toInstant()),
-				_getShortTimeStylePattern(
-					fragmentEntryProcessorContext.getLocale()),
-				fragmentEntryProcessorContext.getLocale(), timeZone);
-		}
-		else if (value instanceof String) {
-			infoField = infoFieldValue.getInfoField();
-
-			if (infoField.getInfoFieldType() instanceof DateInfoFieldType) {
-				Locale dateLocale = LocaleUtil.getSiteDefault();
-
-				if (infoField.isLocalizable()) {
-					InfoLocalizedValue<String> infoLocalizedValue =
-						(InfoLocalizedValue<String>)infoFieldValue.getValue();
-
-					dateLocale = infoLocalizedValue.getDefaultLocale();
-
-					Set<Locale> availableLocales =
-						infoLocalizedValue.getAvailableLocales();
-
-					if (availableLocales.contains(
-							fragmentEntryProcessorContext.getLocale())) {
-
-						dateLocale = fragmentEntryProcessorContext.getLocale();
-					}
-				}
-
-				HttpServletRequest httpServletRequest =
-					fragmentEntryProcessorContext.getHttpServletRequest();
-
-				ThemeDisplay themeDisplay =
-					(ThemeDisplay)httpServletRequest.getAttribute(
-						WebKeys.THEME_DISPLAY);
-
-				try {
-					DateFormat dateFormat =
-						DateFormatFactoryUtil.getSimpleDateFormat(
-							_getShortTimeStylePattern(dateLocale), dateLocale);
-
-					Date date = dateFormat.parse(value.toString());
-
-					return _getDateValue(
-						editableValueJSONObject, date,
-						_getShortTimeStylePattern(
-							fragmentEntryProcessorContext.getLocale()),
-						fragmentEntryProcessorContext.getLocale(),
-						themeDisplay.getTimeZone());
-				}
-				catch (ParseException parseException1) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(parseException1);
-					}
-
-					try {
-						DateFormat dateFormat =
-							DateFormatFactoryUtil.getSimpleDateFormat(
-								_getDefaultPattern(dateLocale), dateLocale);
-
-						return _getDateValue(
-							editableValueJSONObject,
-							dateFormat.parse(value.toString()),
-							_getDefaultPattern(
-								fragmentEntryProcessorContext.getLocale()),
-							fragmentEntryProcessorContext.getLocale(),
-							themeDisplay.getTimeZone());
-					}
-					catch (ParseException parseException2) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(parseException2);
-						}
-
-						return value;
-					}
-				}
-			}
-			else if (infoField.getInfoFieldType() instanceof
-						LongTextInfoFieldType ||
-					 infoField.getInfoFieldType() instanceof
-						 TextInfoFieldType) {
-
-				URI uri = null;
-
-				try {
-					uri = HttpComponentsUtil.getURI((String)value);
-				}
-				catch (URISyntaxException uriSyntaxException) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(uriSyntaxException);
-					}
-				}
-
-				if (uri != null) {
-					return value;
-				}
-
-				return HtmlUtil.escape((String)value);
-			}
-
-			return (String)value;
-		}
-		else if (value instanceof WebImage) {
-			WebImage webImage = (WebImage)value;
-
-			JSONObject valueJSONObject = webImage.toJSONObject();
-
-			long fileEntryId = _getFileEntryId(
-				fragmentEntryProcessorContext.getScopeGroupId(),
-				webImage.getInfoItemReference());
-
-			if (fileEntryId != 0) {
-				valueJSONObject.put("fileEntryId", String.valueOf(fileEntryId));
-			}
-
-			return valueJSONObject;
-		}
-		else if (value instanceof WebURL) {
-			WebURL webURL = (WebURL)value;
-
-			return webURL.toJSONObject();
-		}
-
-		Class<?> fieldValueClass = value.getClass();
-
-		InfoTextFormatter<Object> infoTextFormatter =
-			(InfoTextFormatter<Object>)
-				_infoItemServiceRegistry.getFirstInfoItemService(
-					InfoTextFormatter.class, fieldValueClass.getName());
-
-		if (infoTextFormatter != null) {
-			return infoTextFormatter.format(
-				value, fragmentEntryProcessorContext.getLocale());
-		}
-
-		return value.toString();
+		return _getMappedInfoItemFieldValue(
+			editableValueJSONObject, fieldName,
+			fragmentEntryProcessorContext.getScopeGroupId(), infoFieldValue,
+			infoItemFieldValues, fragmentEntryProcessorContext.getLocale(),
+			themeDisplay.getTimeZone());
 	}
 
 	@Override
@@ -1144,6 +925,211 @@ public class FragmentEntryProcessorHelperImpl
 		return infoItemFieldValuesProvider;
 	}
 
+	private Object _getMappedInfoItemFieldValue(
+		JSONObject editableValueJSONObject, String fieldName, long groupId,
+		InfoFieldValue<Object> infoFieldValue,
+		InfoItemFieldValues infoItemFieldValues, Locale locale,
+		TimeZone timeZone) {
+
+		InfoField infoField = infoFieldValue.getInfoField();
+
+		JSONObject configJSONObject = editableValueJSONObject.getJSONObject(
+			"config");
+
+		if (infoField.isRepeatable()) {
+			List<InfoFieldValue<Object>> infoFieldValues = new ArrayList<>(
+				infoItemFieldValues.getInfoFieldValues(fieldName));
+
+			infoFieldValue = _getSpecificIteration(
+				infoFieldValues, configJSONObject);
+
+			if (infoFieldValue == null) {
+				return null;
+			}
+		}
+
+		Object value = infoFieldValue.getValue(locale);
+
+		if (value == null) {
+			return StringPool.BLANK;
+		}
+
+		if (value instanceof Collection) {
+			List<Object> list = new ArrayList<>((Collection<Object>)value);
+
+			if (list.isEmpty()) {
+				return StringPool.BLANK;
+			}
+
+			if (JSONUtil.isEmpty(configJSONObject)) {
+				return _format(list, locale);
+			}
+
+			String iterationType = configJSONObject.getString("iterationType");
+
+			if (Objects.equals(_ITERATION_TYPE_ALL, iterationType)) {
+				return _format(list, locale);
+			}
+
+			value = _getSpecificIteration(list, configJSONObject);
+		}
+
+		if (value instanceof Date) {
+			Date date = (Date)value;
+
+			if (GetterUtil.getBoolean(
+					infoField.getAttribute(
+						DateInfoFieldType.TIME_ZONE_INDEPENDENT))) {
+
+				return _getDateValue(
+					editableValueJSONObject, date,
+					_getDefaultPattern(locale), locale, null);
+			}
+
+			return _getDateValue(
+				editableValueJSONObject, date,
+				_getShortTimeStylePattern(locale), locale, timeZone);
+		}
+		else if (value instanceof KeyLocalizedLabelPair) {
+			KeyLocalizedLabelPair keyLocalizedLabelPair =
+				(KeyLocalizedLabelPair)value;
+
+			return HtmlUtil.escape(keyLocalizedLabelPair.getLabel(locale));
+		}
+		else if (value instanceof KeyValuePair) {
+			KeyValuePair keyValuePair = (KeyValuePair)value;
+
+			return HtmlUtil.escape(keyValuePair.getValue());
+		}
+		else if (value instanceof Labeled) {
+			Labeled labeledFieldValue = (Labeled)value;
+
+			return labeledFieldValue.getLabel(locale);
+		}
+		else if (value instanceof LocalDateTime) {
+			LocalDateTime localDateTime = (LocalDateTime)value;
+
+			ZonedDateTime zonedDateTime = localDateTime.atZone(
+				timeZone.toZoneId());
+
+			return _getDateValue(
+				editableValueJSONObject, Date.from(zonedDateTime.toInstant()),
+				_getShortTimeStylePattern(locale), locale, timeZone);
+		}
+		else if (value instanceof String) {
+			infoField = infoFieldValue.getInfoField();
+
+			if (infoField.getInfoFieldType() instanceof DateInfoFieldType) {
+				Locale dateLocale = LocaleUtil.getSiteDefault();
+
+				if (infoField.isLocalizable()) {
+					InfoLocalizedValue<String> infoLocalizedValue =
+						(InfoLocalizedValue<String>)infoFieldValue.getValue();
+
+					dateLocale = infoLocalizedValue.getDefaultLocale();
+
+					Set<Locale> availableLocales =
+						infoLocalizedValue.getAvailableLocales();
+
+					if (availableLocales.contains(locale)) {
+						dateLocale = locale;
+					}
+				}
+
+				try {
+					DateFormat dateFormat =
+						DateFormatFactoryUtil.getSimpleDateFormat(
+							_getShortTimeStylePattern(dateLocale), dateLocale);
+
+					Date date = dateFormat.parse(value.toString());
+
+					return _getDateValue(
+						editableValueJSONObject, date,
+						_getShortTimeStylePattern(locale), locale, timeZone);
+				}
+				catch (ParseException parseException1) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(parseException1);
+					}
+
+					try {
+						DateFormat dateFormat =
+							DateFormatFactoryUtil.getSimpleDateFormat(
+								_getDefaultPattern(dateLocale), dateLocale);
+
+						return _getDateValue(
+							editableValueJSONObject,
+							dateFormat.parse(value.toString()),
+							_getDefaultPattern(locale), locale, timeZone);
+					}
+					catch (ParseException parseException2) {
+						if (_log.isDebugEnabled()) {
+							_log.debug(parseException2);
+						}
+
+						return value;
+					}
+				}
+			}
+			else if (infoField.getInfoFieldType() instanceof
+						LongTextInfoFieldType ||
+					 infoField.getInfoFieldType() instanceof
+						 TextInfoFieldType) {
+
+				URI uri = null;
+
+				try {
+					uri = HttpComponentsUtil.getURI((String)value);
+				}
+				catch (URISyntaxException uriSyntaxException) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(uriSyntaxException);
+					}
+				}
+
+				if (uri != null) {
+					return value;
+				}
+
+				return HtmlUtil.escape((String)value);
+			}
+
+			return (String)value;
+		}
+		else if (value instanceof WebImage) {
+			WebImage webImage = (WebImage)value;
+
+			JSONObject valueJSONObject = webImage.toJSONObject();
+
+			long fileEntryId = _getFileEntryId(
+				groupId, webImage.getInfoItemReference());
+
+			if (fileEntryId != 0) {
+				valueJSONObject.put("fileEntryId", String.valueOf(fileEntryId));
+			}
+
+			return valueJSONObject;
+		}
+		else if (value instanceof WebURL) {
+			WebURL webURL = (WebURL)value;
+
+			return webURL.toJSONObject();
+		}
+
+		Class<?> fieldValueClass = value.getClass();
+
+		InfoTextFormatter<Object> infoTextFormatter =
+			(InfoTextFormatter<Object>)
+				_infoItemServiceRegistry.getFirstInfoItemService(
+					InfoTextFormatter.class, fieldValueClass.getName());
+
+		if (infoTextFormatter != null) {
+			return infoTextFormatter.format(value, locale);
+		}
+
+		return value.toString();
+	}
+
 	private String _getShortTimeStylePattern(Locale locale) {
 		String shortTimeStylePattern = _shortTimeStylePatterns.get(locale);
 
@@ -1225,6 +1211,26 @@ public class FragmentEntryProcessorHelperImpl
 
 			return false;
 		}
+	}
+
+	private boolean _isInTrash(InfoItemReference infoItemReference)
+		throws PortalException {
+
+		TrashHandler trashHandler = TrashHandlerRegistryUtil.getTrashHandler(
+			infoItemReference.getClassName());
+
+		if ((trashHandler == null) ||
+			!(infoItemReference.getInfoItemIdentifier() instanceof
+				ClassPKInfoItemIdentifier)) {
+
+			return false;
+		}
+
+		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
+			(ClassPKInfoItemIdentifier)
+				infoItemReference.getInfoItemIdentifier();
+
+		return trashHandler.isInTrash(classPKInfoItemIdentifier.getClassPK());
 	}
 
 	private static final InfoCollectionTextFormatter<Object>
