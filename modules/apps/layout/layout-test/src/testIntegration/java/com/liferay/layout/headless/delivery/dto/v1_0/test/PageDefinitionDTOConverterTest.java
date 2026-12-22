@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.constants.FragmentConstants;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
@@ -63,6 +64,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -792,12 +794,23 @@ public class PageDefinitionDTOConverterTest {
 			).build(),
 			valuesMap);
 
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id_date.json",
+			HashMapBuilder.put(
+				"en_US",
+				_fragmentEntryProcessorHelper.getImageFieldValue(
+					"createDate", fileEntry.getFileEntryId(), LocaleUtil.US)
+			).put(
+				"es_ES", "Mi descripción de ejemplo"
+			).build(),
+			valuesMap);
+
 		_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
 
 		_validateDescriptionI18nMap(
 			"editable_values_fragment_field_image_alt_field_id.json",
 			HashMapBuilder.put(
-				"en_US", StringPool.BLANK
+				"en_US", "My example description"
 			).put(
 				"es_ES", "Mi descripción de ejemplo"
 			).build(),
@@ -979,6 +992,9 @@ public class PageDefinitionDTOConverterTest {
 
 	@Inject
 	private FragmentEntryLocalService _fragmentEntryLocalService;
+
+	@Inject
+	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 
 	@DeleteAfterTestRun
 	private Group _group;

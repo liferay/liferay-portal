@@ -15,6 +15,8 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLTrashLocalService;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
@@ -926,6 +928,33 @@ public class FragmentEntryProcessorHelperTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117361")
+	public void testGetImageFieldValue() throws Exception {
+		FileEntry fileEntry = _addImageFileEntry(RandomTestUtil.randomString());
+
+		Assert.assertNull(
+			_fragmentEntryProcessorHelper.getImageFieldValue(
+				RandomTestUtil.randomString(), fileEntry.getFileEntryId(),
+				LocaleUtil.US));
+
+		_testGetImageFieldValue("createDate", fileEntry, LocaleUtil.SPAIN);
+		_testGetImageFieldValue("createDate", fileEntry, LocaleUtil.US);
+		_testGetImageFieldValue("FileEntry_title", fileEntry, LocaleUtil.US);
+
+		_dlTrashLocalService.moveFileEntryToTrash(
+			TestPropsValues.getUserId(), fileEntry.getRepositoryId(),
+			fileEntry.getFileEntryId());
+
+		_testGetImageFieldValue("FileEntry_title", fileEntry, LocaleUtil.US);
+
+		_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+
+		Assert.assertNull(
+			_fragmentEntryProcessorHelper.getImageFieldValue(
+				"FileEntry_title", fileEntry.getFileEntryId(), LocaleUtil.US));
+	}
+
+	@Test
 	@TestInfo("LPD-62842")
 	public void testGetInfoItemFieldMapped() throws Exception {
 		ObjectDefinition objectDefinition =
@@ -1598,6 +1627,28 @@ public class FragmentEntryProcessorHelperTest {
 		return jsonObject.toString();
 	}
 
+	private void _testGetImageFieldValue(
+			String fieldName, FileEntry fileEntry, Locale locale)
+		throws Exception {
+
+		String imageFieldValue =
+			_fragmentEntryProcessorHelper.getImageFieldValue(
+				fieldName, fileEntry.getFileEntryId(), locale);
+
+		Assert.assertNotEquals(StringPool.BLANK, imageFieldValue);
+		Assert.assertEquals(
+			_getFieldValue(
+				JSONUtil.put(
+					"classNameId", _portal.getClassNameId(FileEntry.class)
+				).put(
+					"classPK", fileEntry.getFileEntryId()
+				).put(
+					"fieldId", fieldName
+				),
+				locale),
+			imageFieldValue);
+	}
+
 	private void _testGetInfoItemFieldMapped(
 			JSONObject editableValuesJSONObject, long groupId,
 			InfoItemFieldMapped infoItemFieldMapped)
@@ -1732,6 +1783,12 @@ public class FragmentEntryProcessorHelperTest {
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
+	private DLTrashLocalService _dlTrashLocalService;
 
 	@Inject
 	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
