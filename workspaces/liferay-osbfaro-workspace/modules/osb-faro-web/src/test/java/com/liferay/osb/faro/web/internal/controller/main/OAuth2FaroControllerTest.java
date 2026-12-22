@@ -251,6 +251,13 @@ public class OAuth2FaroControllerTest {
 		long clientCredentialUserId = RandomTestUtil.randomLong();
 
 		Mockito.when(
+			_localOAuthClient.requestTokens(
+				oAuth2Application, clientCredentialUserId)
+		).thenReturn(
+			"{\"access_token\": \"" + _ACCESS_TOKEN + "\"}"
+		);
+
+		Mockito.when(
 			oAuth2Application.getClientCredentialUserId()
 		).thenReturn(
 			clientCredentialUserId
@@ -267,13 +274,6 @@ public class OAuth2FaroControllerTest {
 				Mockito.anyList(), Mockito.anyBoolean(), Mockito.any())
 		).thenReturn(
 			oAuth2Application
-		);
-
-		Mockito.when(
-			_localOAuthClient.requestTokens(
-				oAuth2Application, clientCredentialUserId)
-		).thenReturn(
-			"{\"access_token\": \"" + _ACCESS_TOKEN + "\"}"
 		);
 
 		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
@@ -458,14 +458,6 @@ public class OAuth2FaroControllerTest {
 		long oAuth2ApplicationId = RandomTestUtil.randomLong();
 
 		Mockito.when(
-			_oAuth2AuthorizationLocalService.getOAuth2Authorizations(
-				Mockito.eq(oAuth2ApplicationId), Mockito.eq(QueryUtil.ALL_POS),
-				Mockito.eq(QueryUtil.ALL_POS), Mockito.isNull())
-		).thenReturn(
-			Collections.singletonList(oAuth2Authorization)
-		);
-
-		Mockito.when(
 			oAuth2Application.getOAuth2ApplicationId()
 		).thenReturn(
 			oAuth2ApplicationId
@@ -476,6 +468,14 @@ public class OAuth2FaroControllerTest {
 				Mockito.anyLong(), Mockito.eq("STARRED_ACCOUNTS"))
 		).thenReturn(
 			oAuth2Application
+		);
+
+		Mockito.when(
+			_oAuth2AuthorizationLocalService.getOAuth2Authorizations(
+				Mockito.eq(oAuth2ApplicationId), Mockito.eq(QueryUtil.ALL_POS),
+				Mockito.eq(QueryUtil.ALL_POS), Mockito.isNull())
+		).thenReturn(
+			Collections.singletonList(oAuth2Authorization)
 		);
 
 		Mockito.clearInvocations(_localOAuthClient);
