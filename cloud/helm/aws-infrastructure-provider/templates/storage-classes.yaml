@@ -19,6 +19,7 @@ parameters:
 provisioner: {{ ternary "ebs.csi.eks.amazonaws.com" "ebs.csi.aws.com" .Values.deploymentContext.autoMode }}
 reclaimPolicy: Delete
 volumeBindingMode: WaitForFirstConsumer
+{{- with .Values.deploymentContext.efsFileSystemId }}
 ---
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -30,8 +31,9 @@ parameters:
     basePath: /dynamic
     directoryPerms: "755"
     ensureUniqueDirectory: "false"
-    fileSystemId: {{ required "The value \"deploymentContext.efsFileSystemId\" is required" .Values.deploymentContext.efsFileSystemId | quote }}
+    fileSystemId: {{ . | quote }}
     provisioningMode: efs-ap
 provisioner: efs.csi.aws.com
 reclaimPolicy: Delete
 volumeBindingMode: Immediate
+{{- end }}

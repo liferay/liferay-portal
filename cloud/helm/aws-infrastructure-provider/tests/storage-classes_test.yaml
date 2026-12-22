@@ -56,9 +56,10 @@ tests:
             value: gp3
         it: Makes gp3 the default storage class
     -   asserts:
-            -   failedTemplate:
-                    errorMessage: The value "deploymentContext.efsFileSystemId" is required
-        it: Requires the marketplace file system
+            -   notEqual:
+                    path: metadata.name
+                    value: efs-sc
+        it: Omits the EFS storage class without a marketplace file system
         set:
             deploymentContext:
                 efsFileSystemId: ""
