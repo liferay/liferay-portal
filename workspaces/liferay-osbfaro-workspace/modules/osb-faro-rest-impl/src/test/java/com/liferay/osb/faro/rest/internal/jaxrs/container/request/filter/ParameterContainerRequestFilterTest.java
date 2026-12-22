@@ -82,11 +82,11 @@ public class ParameterContainerRequestFilterTest {
 		_assertTitle(
 			"\"pageSize\" must be a whole number from 1 to 100",
 			_filter("pageSize", "101"));
-			String.join(
-				"", "\"providerType\" must be one of \"CSV\", \"DEMANDBASE\", ",
+		_assertTitle(
+			StringBundler.concat(
+				"\"providerType\" must be one of \"CSV\", \"DEMANDBASE\", ",
 				"\"HUBSPOT\", \"LIFERAY\", \"MARKETO\", \"MARKETO_CAMPAIGN\", ",
 				"\"SALESFORCE\", \"STARRED_ACCOUNTS\""),
-						"\"STARRED_ACCOUNTS\"",
 			_filter("providerType", "BOGUS"));
 		_assertTitle(
 			"\"rangeEnd\" and \"rangeStart\" must be set together",
