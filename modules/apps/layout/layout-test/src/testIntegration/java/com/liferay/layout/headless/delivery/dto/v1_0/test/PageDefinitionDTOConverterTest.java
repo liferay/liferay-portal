@@ -764,6 +764,8 @@ public class PageDefinitionDTOConverterTest {
 		_validateDescriptionI18nMap(
 			"editable_values_fragment_field_image_alt_field_id.json",
 			HashMapBuilder.put(
+				"de_DE", title
+			).put(
 				"en_US", title
 			).put(
 				"es_ES", "Mi descripción de ejemplo"
