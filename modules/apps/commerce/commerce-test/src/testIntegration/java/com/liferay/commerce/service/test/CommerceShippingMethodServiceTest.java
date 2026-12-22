@@ -14,6 +14,8 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
+import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -31,6 +33,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -114,6 +117,47 @@ public class CommerceShippingMethodServiceTest {
 			0,
 			_commerceShippingMethodService.getCommerceAddressRestrictionsCount(
 				_commerceShippingMethod2.getCommerceShippingMethodId()));
+	}
+
+	@Test
+	@TestInfo("LPD-123211")
+	public void testGetOrAddEmptyCommerceShippingMethod() throws Exception {
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user);
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			String externalReferenceCode = RandomTestUtil.randomString();
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() ->
+						_commerceShippingMethodService.
+							getOrAddEmptyCommerceShippingMethod(
+								externalReferenceCode,
+								RandomTestUtil.randomString(),
+								_commerceChannel2.getGroupId()));
+
+			Assert.assertEquals(
+				_commerceChannel2.getCommerceChannelId(),
+				principalException.resourceId);
+
+			Assert.assertNull(
+				_commerceShippingMethodLocalService.
+					fetchCommerceShippingMethodByExternalReferenceCode(
+						externalReferenceCode, _user.getCompanyId()));
+
+			CommerceShippingMethod commerceShippingMethod =
+				_commerceShippingMethodService.
+					getOrAddEmptyCommerceShippingMethod(
+						externalReferenceCode, RandomTestUtil.randomString(),
+						_commerceChannel1.getGroupId());
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_EMPTY,
+				commerceShippingMethod.getStatus());
+		}
 	}
 
 	@Test
