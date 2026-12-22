@@ -1,9 +1,11 @@
 allowVolumeExpansion: true
+{{- if .Values.deploymentContext.autoMode }}
 allowedTopologies:
     -   matchLabelExpressions:
             -   key: eks.amazonaws.com/compute-type
                 values:
                     -   auto
+{{- end }}
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
@@ -14,7 +16,7 @@ metadata:
 parameters:
     encrypted: "true"
     type: gp3
-provisioner: ebs.csi.eks.amazonaws.com
+provisioner: {{ ternary "ebs.csi.eks.amazonaws.com" "ebs.csi.aws.com" .Values.deploymentContext.autoMode }}
 reclaimPolicy: Delete
 volumeBindingMode: WaitForFirstConsumer
 ---

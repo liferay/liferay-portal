@@ -2,6 +2,7 @@ database:
     engine: ""
 deploymentContext:
     accountId: ""
+    autoMode: true
     clusterSecurityGroupId: ""
     clusterSubnetIds: ""
     crossplaneDataRoleArn: ""

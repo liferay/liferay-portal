@@ -11,6 +11,30 @@ templates:
     -   templates/storage-classes.yaml
 tests:
     -   asserts:
+            -   notExists:
+                    path: allowedTopologies
+            -   equal:
+                    path: provisioner
+                    value: ebs.csi.aws.com
+        documentSelector:
+            path: metadata.name
+            value: gp3
+        it: Backs gp3 with the EBS CSI driver addon on clusters without Auto Mode
+        set:
+            deploymentContext:
+                autoMode: false
+    -   asserts:
+            -   equal:
+                    path: allowedTopologies[0].matchLabelExpressions[0].key
+                    value: eks.amazonaws.com/compute-type
+            -   equal:
+                    path: provisioner
+                    value: ebs.csi.eks.amazonaws.com
+        documentSelector:
+            path: metadata.name
+            value: gp3
+        it: Backs gp3 with the EKS Auto Mode block storage on Auto Mode nodes
+    -   asserts:
             -   equal:
                     path: parameters.fileSystemId
                     value: fs-0123456789abcdef0
