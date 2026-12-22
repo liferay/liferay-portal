@@ -8,6 +8,7 @@ package com.liferay.osb.faro.web.internal.controller.api;
 import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.constants.OSBAsahHeaderConstants;
 import com.liferay.osb.faro.engine.client.exception.FaroEngineClientException;
+import com.liferay.osb.faro.engine.client.exception.NoSuchEntryException;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.TokenUtil;
 import com.liferay.osb.faro.model.FaroProject;
@@ -148,7 +149,7 @@ public class StarredAccountsFaroControllerTest {
 			_contactsEngineClient.getStarredAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenThrow(
-			new FaroEngineClientException(message, HttpStatus.SC_NOT_FOUND)
+			new NoSuchEntryException(message)
 		);
 
 		try {

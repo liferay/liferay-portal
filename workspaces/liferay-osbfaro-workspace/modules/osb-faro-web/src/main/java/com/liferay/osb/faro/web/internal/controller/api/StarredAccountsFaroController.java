@@ -7,7 +7,7 @@ package com.liferay.osb.faro.web.internal.controller.api;
 
 import com.liferay.oauth2.provider.scope.RequiresScope;
 import com.liferay.osb.faro.engine.client.constants.OSBAsahHeaderConstants;
-import com.liferay.osb.faro.engine.client.exception.FaroEngineClientException;
+import com.liferay.osb.faro.engine.client.exception.NoSuchEntryException;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.web.internal.application.ApiApplication;
@@ -67,18 +67,12 @@ public class StarredAccountsFaroController extends BaseFaroController {
 					groupInfo.getGroupId()),
 				dataSourceId, requestId);
 		}
-		catch (FaroEngineClientException faroEngineClientException) {
-			if (faroEngineClientException.getStatus() !=
-					Response.Status.NOT_FOUND.getStatusCode()) {
-
-				throw faroEngineClientException;
-			}
-
+		catch (NoSuchEntryException noSuchEntryException) {
 			throw new WebApplicationException(
 				Response.status(
 					Response.Status.NOT_FOUND
 				).entity(
-					faroEngineClientException.getMessage()
+					noSuchEntryException.getMessage()
 				).type(
 					MediaType.APPLICATION_JSON
 				).build());
