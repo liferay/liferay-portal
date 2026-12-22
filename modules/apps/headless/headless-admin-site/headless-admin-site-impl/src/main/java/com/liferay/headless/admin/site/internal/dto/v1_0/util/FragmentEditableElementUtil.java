@@ -1152,15 +1152,6 @@ public class FragmentEditableElementUtil {
 			return fragmentImage;
 		}
 
-		fragmentImage.setDescription_i18n(
-			() -> {
-				JSONObject altJSONObject = configJSONObject.getJSONObject(
-					"alt");
-
-				return LocalizedValueUtil.toLocalizedValues(
-					altJSONObject, key -> altJSONObject.getString(key));
-			});
-
 		fragmentImage.setDescriptionFieldKey(
 			() -> {
 				String altFieldId = configJSONObject.getString("altFieldId");
@@ -1170,6 +1161,15 @@ public class FragmentEditableElementUtil {
 				}
 
 				return altFieldId;
+			});
+
+		fragmentImage.setDescription_i18n(
+			() -> {
+				JSONObject altJSONObject = configJSONObject.getJSONObject(
+					"alt");
+
+				return LocalizedValueUtil.toLocalizedValues(
+					altJSONObject, key -> altJSONObject.getString(key));
 			});
 
 		JSONObject imageConfigurationJSONObject =
