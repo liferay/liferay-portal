@@ -73,11 +73,11 @@ public class DataSourceMetricsFaroControllerTest {
 		String dataSourceId = RandomTestUtil.randomString();
 		Map<String, Object> starredAccountsCounts =
 			HashMapBuilder.<String, Object>put(
-				"enriched", RandomTestUtil.randomLong()
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong()
 			).put(
-				"matched", RandomTestUtil.randomLong()
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong()
 			).put(
-				"synced", RandomTestUtil.randomLong()
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong()
 			).build();
 
 		Mockito.when(
