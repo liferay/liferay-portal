@@ -41,8 +41,8 @@ public TransactionConfig getTransactionConfig(boolean readOnly) {
 
 ---
 
-When the variable is only used once afterwards, to call methods on it in the
-next statement, inline the variable.
+When the variable is only used once afterward, to call methods on it in the next
+statement, inline the variable.
 
 ### Example
 
