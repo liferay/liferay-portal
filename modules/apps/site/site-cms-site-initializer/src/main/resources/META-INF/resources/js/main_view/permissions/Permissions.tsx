@@ -224,62 +224,54 @@ export default function Permissions({
 				</Toolbar.Item>
 			</Toolbar>
 
-			<ClayLayout.ContainerFluid size={false}>
-				<ClayLayout.Row className="min-vh-100">
-					{sections.length > 1 && (
-						<ClayLayout.Col
-							className="cms-sidebar-nav sidebar-layout"
-							md="auto"
-							sm={12}
-						>
-							<div className="px-md-2 py-3 py-md-4">
-								<ClayVerticalNav
-									items={sections.map((section) => ({
-										active: activeSection === section,
-										label: section.label,
-										onClick: () => {
-											setActiveSectionKey(section.key);
-										},
-									}))}
-								/>
-							</div>
-						</ClayLayout.Col>
-					)}
+			<ClayLayout.ContentRow className="cms-permissions-body">
+				{sections.length > 1 && (
+					<ClayLayout.ContentCol>
+						<ClayVerticalNav
+							items={sections.map((section) => ({
+								active: activeSection === section,
+								label: section.label,
+								onClick: () => {
+									setActiveSectionKey(section.key);
+								},
+							}))}
+						/>
+					</ClayLayout.ContentCol>
+				)}
 
-					<ClayLayout.Col className="col-md px-4 py-4" sm={12}>
-						<ClayLayout.ContainerFluid size="xxl">
-							<PermissionsSectionHeader
-								description={activeSection.description}
-								label={activeSection.label}
+				<ClayLayout.ContentCol expand>
+					<ClayLayout.ContainerFluid size="xxl" view>
+						<PermissionsSectionHeader
+							description={activeSection.description}
+							label={activeSection.label}
+						/>
+
+						{!failedSectionKeys.includes(activeSection.key) && (
+							<PermissionsMatrix
+								key={activeSection.key}
+								onChange={(sectionDraftPermissions) => {
+									setDraftPermissions(
+										(previousDraftPermissions) => ({
+											...previousDraftPermissions,
+											[activeSection.key]:
+												sectionDraftPermissions,
+										})
+									);
+								}}
+								roles={roles}
+								section={activeSection}
+								values={draftPermissions[activeSection.key]}
 							/>
+						)}
+					</ClayLayout.ContainerFluid>
+				</ClayLayout.ContentCol>
 
-							{!failedSectionKeys.includes(activeSection.key) && (
-								<PermissionsMatrix
-									key={activeSection.key}
-									onChange={(sectionDraftPermissions) => {
-										setDraftPermissions(
-											(previousDraftPermissions) => ({
-												...previousDraftPermissions,
-												[activeSection.key]:
-													sectionDraftPermissions,
-											})
-										);
-									}}
-									roles={roles}
-									section={activeSection}
-									values={draftPermissions[activeSection.key]}
-								/>
-							)}
-						</ClayLayout.ContainerFluid>
-					</ClayLayout.Col>
-
-					{!!changedSections.length && (
-						<aside className="cms-permissions-aside">
-							<p>{Liferay.Language.get('unsaved-changes')}</p>
-						</aside>
-					)}
-				</ClayLayout.Row>
-			</ClayLayout.ContainerFluid>
+				{!!changedSections.length && (
+					<aside className="cms-permissions-aside">
+						<p>{Liferay.Language.get('unsaved-changes')}</p>
+					</aside>
+				)}
+			</ClayLayout.ContentRow>
 		</>
 	);
 }

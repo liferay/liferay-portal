@@ -342,4 +342,23 @@ describe('DefaultPermissionForm', () => {
 
 		expect(screen.getByTestId(`info-box-message`)).toBeVisible();
 	});
+
+	it('Pad the table only outside full screen', async () => {
+		const props = {
+			actions: [{key: 'VIEW', label: 'View'}],
+			roles: [{key: 'admin', name: 'Administrator', type: '1'}],
+		};
+
+		const {rerender} = render(<DefaultPermissionForm {...props} />);
+
+		const getWrapper = () =>
+			screen.getByRole('table').closest('.table-responsive')
+				?.parentElement;
+
+		expect(getWrapper()).toHaveClass('border-top pb-3 pl-4 pr-4 pt-4');
+
+		rerender(<DefaultPermissionForm {...props} fullScreen />);
+
+		expect(getWrapper()).not.toHaveClass('border-top');
+	});
 });

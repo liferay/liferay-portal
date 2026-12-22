@@ -34,6 +34,7 @@ export default function PermissionsMatrix({
 	return (
 		<DefaultPermissionForm
 			actions={section.actions}
+			fullScreen
 			onChange={(checkedRoleActions) =>
 				onChange(toRoleSelectedActions(checkedRoleActions))
 			}

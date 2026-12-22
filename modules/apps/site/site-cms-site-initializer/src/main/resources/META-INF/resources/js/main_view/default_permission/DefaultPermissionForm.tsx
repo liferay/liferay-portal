@@ -11,6 +11,7 @@ import ClayManagementToolbar from '@clayui/management-toolbar';
 import {ClayPaginationBarWithBasicItems} from '@clayui/pagination-bar';
 import ClayTable from '@clayui/table';
 import {ClayTooltipProvider} from '@clayui/tooltip';
+import classNames from 'classnames';
 import React, {ChangeEvent, useCallback, useEffect, useState} from 'react';
 
 import {PAGINATION_BAR_LABELS} from '../../common/utils/constants';
@@ -22,6 +23,7 @@ import {
 export default function DefaultPermissionForm({
 	actions,
 	disabled,
+	fullScreen,
 	infoBoxMessage,
 	onChange,
 	roles,
@@ -29,6 +31,7 @@ export default function DefaultPermissionForm({
 	singleRoleMode,
 	values,
 }: DefaultPermissionFormProps & {
+	fullScreen?: boolean;
 	selectedRole?: string;
 	singleRoleMode?: boolean;
 }) {
@@ -101,7 +104,7 @@ export default function DefaultPermissionForm({
 		<>
 			{!singleRoleMode && (
 				<ClayManagementToolbar className="toolbar-search">
-					<ClayManagementToolbar.Search>
+					<ClayManagementToolbar.Search onlySearch>
 						<ClayInput.Group>
 							<ClayInput.GroupItem>
 								<ClayInput
@@ -150,7 +153,11 @@ export default function DefaultPermissionForm({
 			)}
 
 			{!!filteredRoles.length && (
-				<div className="border-top pb-3 pl-4 pr-4 pt-4">
+				<div
+					className={classNames({
+						'border-top pb-3 pl-4 pr-4 pt-4': !fullScreen,
+					})}
+				>
 					<ClayTable responsive={true}>
 						<ClayTable.Head>
 							<>
