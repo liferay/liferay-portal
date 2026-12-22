@@ -11,8 +11,8 @@ import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
+import com.liferay.portal.kernel.events.Action;
 import com.liferay.portal.kernel.events.LifecycleAction;
-import com.liferay.portal.kernel.events.LifecycleEvent;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -77,7 +77,7 @@ public class CDNSignedInTest {
 				companyConfigurationTemporarySwapper =
 					_getCompanyConfigurationTemporarySwapper(true)) {
 
-			Cookie cookie = _getCookie(null, _loginPostLifecycleAction, false);
+			Cookie cookie = _getCookie(null, _loginPostAction, false);
 
 			Assert.assertEquals("Lax", cookie.getAttribute("SameSite"));
 			Assert.assertEquals(-1, cookie.getMaxAge());
@@ -86,13 +86,11 @@ public class CDNSignedInTest {
 			Assert.assertTrue(cookie.isHttpOnly());
 
 			cookie = _getCookie(
-				RandomTestUtil.randomString(), _loginPostLifecycleAction,
-				false);
+				RandomTestUtil.randomString(), _loginPostAction, false);
 
 			Assert.assertEquals("true", cookie.getValue());
 
-			Assert.assertNull(
-				_getCookie("true", _loginPostLifecycleAction, false));
+			Assert.assertNull(_getCookie("true", _loginPostAction, false));
 		}
 	}
 
@@ -104,14 +102,12 @@ public class CDNSignedInTest {
 				companyConfigurationTemporarySwapper =
 					_getCompanyConfigurationTemporarySwapper(true)) {
 
-			Cookie cookie = _getCookie(
-				"true", _logoutPostLifecycleAction, true);
+			Cookie cookie = _getCookie("true", _logoutPostAction, true);
 
 			Assert.assertEquals(0, cookie.getMaxAge());
 			Assert.assertEquals("/", cookie.getPath());
 
-			Assert.assertNull(
-				_getCookie(null, _logoutPostLifecycleAction, true));
+			Assert.assertNull(_getCookie(null, _logoutPostAction, true));
 		}
 	}
 
@@ -129,12 +125,11 @@ public class CDNSignedInTest {
 
 			Assert.assertTrue(setCookie, setCookie.contains("Max-Age=0"));
 
-			Cookie cookie = _getCookie(null, _servicePreLifecycleAction, true);
+			Cookie cookie = _getCookie(null, _servicePreAction, true);
 
 			Assert.assertEquals("true", cookie.getValue());
 
-			Assert.assertNull(
-				_getCookie("true", _servicePreLifecycleAction, true));
+			Assert.assertNull(_getCookie("true", _servicePreAction, true));
 		}
 	}
 
@@ -164,10 +159,9 @@ public class CDNSignedInTest {
 
 	private void _assertNoCookies() throws Exception {
 		Assert.assertNull(_getSetCookie("true"));
-		Assert.assertNull(_getCookie(null, _loginPostLifecycleAction, false));
-		Assert.assertNull(
-			_getCookie("true", _logoutPostLifecycleAction, false));
-		Assert.assertNull(_getCookie(null, _servicePreLifecycleAction, true));
+		Assert.assertNull(_getCookie(null, _loginPostAction, false));
+		Assert.assertNull(_getCookie("true", _logoutPostAction, false));
+		Assert.assertNull(_getCookie(null, _servicePreAction, true));
 	}
 
 	private CompanyConfigurationTemporarySwapper
@@ -185,8 +179,7 @@ public class CDNSignedInTest {
 	}
 
 	private Cookie _getCookie(
-			String cookieValue, LifecycleAction lifecycleAction,
-			boolean signedIn)
+			String cookieValue, Action action, boolean signedIn)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
@@ -208,9 +201,7 @@ public class CDNSignedInTest {
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
 
-		lifecycleAction.processLifecycleEvent(
-			new LifecycleEvent(
-				mockHttpServletRequest, mockHttpServletResponse));
+		action.run(mockHttpServletRequest, mockHttpServletResponse);
 
 		return mockHttpServletResponse.getCookie(
 			CookiesConstants.NAME_SIGNED_IN);
@@ -265,18 +256,21 @@ public class CDNSignedInTest {
 	private Layout _layout;
 
 	@Inject(
-		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInLoginPostAction"
+		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInLoginPostAction",
+		type = LifecycleAction.class
 	)
-	private LifecycleAction _loginPostLifecycleAction;
+	private Action _loginPostAction;
 
 	@Inject(
-		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInLogoutPostAction"
+		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInLogoutPostAction",
+		type = LifecycleAction.class
 	)
-	private LifecycleAction _logoutPostLifecycleAction;
+	private Action _logoutPostAction;
 
 	@Inject(
-		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInServicePreAction"
+		filter = "component.name=com.liferay.cdn.internal.events.CDNSignedInServicePreAction",
+		type = LifecycleAction.class
 	)
-	private LifecycleAction _servicePreLifecycleAction;
+	private Action _servicePreAction;
 
 }
