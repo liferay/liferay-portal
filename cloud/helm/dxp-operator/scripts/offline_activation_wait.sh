@@ -94,10 +94,10 @@ function _revert_and_fail {
 			--patch "$(_get_revert_patch)" \
 			--type json
 	then
-		_fail "${1}" "The previous offline activation bundle ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} was not restored, because a newer activation request superseded this one or the LiferayEnvironment could not be patched."
+		_fail "${1}" "The previous offline activation bundle ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} was not restored, because a newer activation request superseded this one or the LiferayEnvironment could not be patched"
 	fi
 
-	_fail "${1}" "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} was pointed back at the previous offline activation bundle ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE}."
+	_fail "${1}" "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} was pointed back at the previous offline activation bundle ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE}"
 }
 
 main
