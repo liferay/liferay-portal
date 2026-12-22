@@ -203,6 +203,12 @@ test(
 				title: parentFolderTitle,
 			});
 
+		await apiHelpers.objectFolder.createObjectEntryFolder({
+			parentObjectEntryFolderExternalReferenceCode: 'L_FILES',
+			scopeKey: 'Default',
+			title: `${parentFolderTitle} Copy`,
+		});
+
 		const childFolderTitle = getRandomString();
 
 		await apiHelpers.objectFolder.createObjectEntryFolder({
@@ -280,27 +286,41 @@ test(
 				page.getByRole('button', {exact: true, name: 'Unsubscribe'})
 			).toBeDisabled();
 
-			await page.getByRole('button', {exact: true, name: 'Help'}).click();
+			await page
+				.getByRole('button', {
+					exact: true,
+					name: 'Help',
+				})
+				.click();
+
+			const inheritedSubscriptionPopover = page
+				.getByText(inheritedSubscriptionText)
+				.filter({visible: true});
+
+			await expect(inheritedSubscriptionPopover).toBeVisible();
+
+			await inheritedSubscriptionPopover
+				.getByRole('link', {exact: true, name: parentFolderTitle})
+				.click();
+		});
+
+		await test.step('The link searches the parent folder in its listing, selects it and opens its info panel', async () => {
+			await expect(page.getByText('1 Result Found for:')).toBeVisible();
 
 			await expect(
-				page
-					.getByText(inheritedSubscriptionText)
-					.filter({visible: true})
-					.getByRole('link', {exact: true, name: parentFolderTitle})
+				page.getByRole('button', {name: 'Clear Search'})
+			).toBeVisible();
+
+			await expect(
+				page.getByRole('heading', {name: parentFolderTitle})
+			).toBeVisible();
+
+			await expect(
+				page.getByText('All Selected (1 of 1 Items)')
 			).toBeVisible();
 		});
 
 		await test.step('Unsubscribe from the parent folder in the info panel', async () => {
-			await assetsPage.gotoFiles();
-
-			await page
-				.getByRole('button', {name: `${parentFolderTitle} Actions`})
-				.click();
-
-			await page
-				.getByRole('menuitem', {exact: true, name: 'Show Details'})
-				.click();
-
 			await page
 				.getByRole('button', {exact: true, name: 'Unsubscribe'})
 				.click();
