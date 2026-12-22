@@ -19,8 +19,6 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
-import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -35,7 +33,6 @@ import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -223,21 +220,15 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 			null, 0, 0, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
 		for (Role role : roles) {
-			JSONArray jsonArray = objectEntryJSONObject.getJSONArray(
-				role.getName());
-
-			if ((jsonArray == null) || JSONUtil.isEmpty(jsonArray)) {
-				jsonArray = _jsonFactory.createJSONArray();
-			}
-
 			_resourcePermissionLocalService.setResourcePermissions(
 				objectEntry.getCompanyId(), objectEntry.getModelClassName(),
 				ResourceConstants.SCOPE_INDIVIDUAL,
 				String.valueOf(objectEntry.getObjectEntryId()),
 				role.getRoleId(),
-				ArrayUtil.filter(
-					JSONUtil.toStringArray(jsonArray),
-					action -> resourceActions.contains(action)));
+				CMSDefaultPermissionUtil.getActionIds(
+					objectEntryJSONObject.getJSONArray(role.getName()),
+					rootObjectEntryFolder.getExternalReferenceCode(),
+					resourceActions, role.getName()));
 		}
 	}
 
@@ -261,9 +252,6 @@ public class ObjectEntryModelListener extends BaseModelListener<ObjectEntry> {
 
 	@Reference
 	private GroupLocalService _groupLocalService;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	@Reference
 	private KaleoTaskInstanceTokenLocalService

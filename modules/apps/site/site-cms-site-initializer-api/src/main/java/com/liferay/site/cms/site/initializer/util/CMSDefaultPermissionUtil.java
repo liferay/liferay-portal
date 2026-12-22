@@ -19,6 +19,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -42,6 +43,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author Stefano Motta
@@ -174,6 +176,27 @@ public class CMSDefaultPermissionUtil {
 			filterFactory);
 	}
 
+	public static String[] getActionIds(
+		JSONArray jsonArray, String key, List<String> resourceActions,
+		String roleName) {
+
+		Set<String> actionIds = JSONUtil.toStringSet(jsonArray);
+
+		if (_isDownloadable(actionIds, key, roleName)) {
+			for (String resourceAction : resourceActions) {
+				if (!resourceAction.startsWith("DOWNLOAD_")) {
+					continue;
+				}
+
+				actionIds.add(resourceAction);
+			}
+		}
+
+		actionIds.retainAll(resourceActions);
+
+		return actionIds.toArray(new String[0]);
+	}
+
 	public static JSONObject getCMSDefaultPermissionJSONObject(
 			ObjectEntryFolder objectEntryFolder,
 			FilterFactory<Predicate> filterFactory)
@@ -300,5 +323,33 @@ public class CMSDefaultPermissionUtil {
 
 		return ObjectEntryLocalServiceUtil.fetchObjectEntry(primaryKeys.get(0));
 	}
+
+	private static boolean _isDownloadable(
+		Set<String> actionIds, String key, String roleName) {
+
+		if (Objects.equals(
+				key,
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS) &&
+			ArrayUtil.contains(_CONTENTS_DOWNLOAD_ROLE_NAMES, roleName)) {
+
+			return actionIds.contains(ActionKeys.VIEW);
+		}
+
+		if (Objects.equals(
+				key,
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES)) {
+
+			return actionIds.contains("DOWNLOAD_FILE");
+		}
+
+		return false;
+	}
+
+	private static final String[] _CONTENTS_DOWNLOAD_ROLE_NAMES = {
+		DepotRolesConstants.ASSET_LIBRARY_ADMINISTRATOR,
+		DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER,
+		DepotRolesConstants.ASSET_LIBRARY_MEMBER,
+		RoleConstants.CMS_ADMINISTRATOR, RoleConstants.OWNER
+	};
 
 }

@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -94,8 +93,10 @@ public class ResetAssetPermissionUtil {
 
 			_setResourcePermissions(
 				objectEntry.getModelClassName(), objectEntry.getCompanyId(),
-				objectEntryJSONObject, objectEntry.getObjectEntryId(),
-				resourcePermissionLocalService, roleLocalService);
+				objectEntryJSONObject,
+				rootObjectEntryFolder.getExternalReferenceCode(),
+				objectEntry.getObjectEntryId(), resourcePermissionLocalService,
+				roleLocalService);
 		}
 		else if (Objects.equals(className, ObjectEntryFolder.class.getName())) {
 			ObjectEntryFolder objectEntryFolder =
@@ -115,6 +116,7 @@ public class ResetAssetPermissionUtil {
 				objectEntryFolder.getModelClassName(),
 				objectEntryFolder.getCompanyId(),
 				jsonObject.getJSONObject("OBJECT_ENTRY_FOLDERS"),
+				"OBJECT_ENTRY_FOLDERS",
 				objectEntryFolder.getObjectEntryFolderId(),
 				resourcePermissionLocalService, roleLocalService);
 		}
@@ -186,7 +188,7 @@ public class ResetAssetPermissionUtil {
 	}
 
 	private static void _setResourcePermissions(
-			String className, long companyId, JSONObject jsonObject,
+			String className, long companyId, JSONObject jsonObject, String key,
 			long primKey,
 			ResourcePermissionLocalService resourcePermissionLocalService,
 			RoleLocalService roleLocalService)
@@ -199,14 +201,14 @@ public class ResetAssetPermissionUtil {
 		List<String> resourceActions = ResourceActionsUtil.getResourceActions(
 			className);
 
-		for (String key : jsonObject.keySet()) {
-			JSONArray jsonArray = jsonObject.getJSONArray(key);
+		for (String roleName : jsonObject.keySet()) {
+			JSONArray jsonArray = jsonObject.getJSONArray(roleName);
 
 			if ((jsonArray == null) || JSONUtil.isEmpty(jsonArray)) {
 				continue;
 			}
 
-			Role role = roleLocalService.fetchRole(companyId, key);
+			Role role = roleLocalService.fetchRole(companyId, roleName);
 
 			if (role == null) {
 				continue;
@@ -215,9 +217,8 @@ public class ResetAssetPermissionUtil {
 			resourcePermissionLocalService.setResourcePermissions(
 				companyId, className, ResourceConstants.SCOPE_INDIVIDUAL,
 				String.valueOf(primKey), role.getRoleId(),
-				ArrayUtil.filter(
-					JSONUtil.toStringArray(jsonArray),
-					action -> resourceActions.contains(action)));
+				CMSDefaultPermissionUtil.getActionIds(
+					jsonArray, key, resourceActions, roleName));
 		}
 	}
 
