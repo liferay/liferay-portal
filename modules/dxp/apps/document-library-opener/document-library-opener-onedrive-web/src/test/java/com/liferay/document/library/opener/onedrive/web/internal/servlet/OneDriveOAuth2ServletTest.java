@@ -82,9 +82,7 @@ public class OneDriveOAuth2ServletTest {
 			RandomTestUtil.randomString());
 		_testDoGet(RandomTestUtil.randomString(), _URL_SUCCESS, _STATE);
 		_testDoGet(StringPool.BLANK, _URL_FAILURE, _STATE);
-
 		_testDoGetWithNullEscapedRedirect();
-
 		_testDoGetWithOAuth2ManagerException(
 			new PortalException(), PortalException.class.getName());
 		_testDoGetWithOAuth2ManagerException(
