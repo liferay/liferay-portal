@@ -244,10 +244,12 @@ public class OAuth2FaroControllerTest {
 		OAuth2Application oAuth2Application = Mockito.mock(
 			OAuth2Application.class);
 
+		long clientCredentialUserId = RandomTestUtil.randomLong();
+
 		Mockito.when(
 			oAuth2Application.getClientCredentialUserId()
 		).thenReturn(
-			100L
+			clientCredentialUserId
 		);
 
 		Mockito.when(
@@ -264,7 +266,8 @@ public class OAuth2FaroControllerTest {
 		);
 
 		Mockito.when(
-			_localOAuthClient.requestTokens(oAuth2Application, 100)
+			_localOAuthClient.requestTokens(
+				oAuth2Application, clientCredentialUserId)
 		).thenReturn(
 			"{\"access_token\": \"" + _ACCESS_TOKEN + "\"}"
 		);
@@ -355,7 +358,8 @@ public class OAuth2FaroControllerTest {
 				new ServiceContext()
 			);
 
-			return _oAuth2FaroController.newToken(1, null, type, null);
+			return _oAuth2FaroController.newToken(
+				RandomTestUtil.randomLong(), null, type, null);
 		}
 	}
 
