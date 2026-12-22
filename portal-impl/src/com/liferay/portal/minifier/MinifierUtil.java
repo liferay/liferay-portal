@@ -5,25 +5,15 @@
 
 package com.liferay.portal.minifier;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.internal.minifier.MinifierThreadLocal;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 
-import jakarta.servlet.ServletContext;
-
 import org.apache.commons.lang.time.StopWatch;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceReference;
 
 /**
  * @author Brian Wing Shun Chan
@@ -93,44 +83,5 @@ public class MinifierUtil {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(MinifierUtil.class);
-
-	private static final ServiceTrackerMap<String, ServletContext>
-		_liferayServletContextsMap;
-
-	static {
-		_liferayServletContextsMap =
-			ServiceTrackerMapFactory.openSingleValueMap(
-				SystemBundleUtil.getBundleContext(), ServletContext.class, null,
-				new ServiceReferenceMapper<String, ServletContext>() {
-
-					@Override
-					public void map(
-						ServiceReference<ServletContext> serviceReference,
-						Emitter<String> emitter) {
-
-						Bundle bundle = serviceReference.getBundle();
-
-						String symbolicName = bundle.getSymbolicName();
-
-						if (!symbolicName.startsWith("com.liferay.")) {
-							return;
-						}
-
-						BundleContext bundleContext =
-							SystemBundleUtil.getBundleContext();
-
-						ServletContext servletContext =
-							bundleContext.getService(serviceReference);
-
-						try {
-							emitter.emit(servletContext.getContextPath());
-						}
-						finally {
-							bundleContext.ungetService(serviceReference);
-						}
-					}
-
-				});
-	}
 
 }
