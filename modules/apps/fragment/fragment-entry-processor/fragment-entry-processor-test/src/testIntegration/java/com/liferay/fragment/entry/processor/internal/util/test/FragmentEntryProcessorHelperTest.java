@@ -937,9 +937,9 @@ public class FragmentEntryProcessorHelperTest {
 				RandomTestUtil.randomString(), fileEntry.getFileEntryId(),
 				LocaleUtil.US));
 
+		_testGetImageFieldValue("FileEntry_title", fileEntry, LocaleUtil.US);
 		_testGetImageFieldValue("createDate", fileEntry, LocaleUtil.SPAIN);
 		_testGetImageFieldValue("createDate", fileEntry, LocaleUtil.US);
-		_testGetImageFieldValue("FileEntry_title", fileEntry, LocaleUtil.US);
 
 		_dlTrashLocalService.moveFileEntryToTrash(
 			TestPropsValues.getUserId(), fileEntry.getRepositoryId(),

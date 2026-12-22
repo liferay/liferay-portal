@@ -605,7 +605,6 @@ public class PageDefinitionDTOConverterTest {
 
 		String fragmentEntryKey = StringUtil.toLowerCase(
 			RandomTestUtil.randomString());
-
 		String fragmentName = RandomTestUtil.randomString();
 
 		PageFragmentInstanceDefinition pageFragmentInstanceDefinition =

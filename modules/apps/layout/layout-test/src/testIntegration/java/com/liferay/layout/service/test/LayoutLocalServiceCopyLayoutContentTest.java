@@ -574,56 +574,7 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 	}
 
 	@Test
-	@TestInfo("LPD-117361")
-	public void testCopyLayoutContentPreservesImageAltFieldId()
-		throws Exception {
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		Layout draftLayout = layout.fetchDraftLayout();
-
-		FragmentEntryLink draftFragmentEntryLink =
-			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-				JSONUtil.put(
-					FragmentEntryProcessorConstants.
-						KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
-					JSONUtil.put(
-						"image-square",
-						JSONUtil.put(
-							"config", JSONUtil.put("altFieldId", "title")))
-				).toString(),
-				draftLayout,
-				_segmentsExperienceLocalService.
-					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()));
-
-		_layoutLocalService.copyLayoutContent(draftLayout, layout);
-
-		FragmentEntryLink fragmentEntryLink =
-			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
-				_group.getGroupId(),
-				draftFragmentEntryLink.getExternalReferenceCode(),
-				layout.getPlid());
-
-		JSONObject editableValuesJSONObject =
-			fragmentEntryLink.getEditableValuesJSONObject();
-
-		JSONObject editableFragmentEntryProcessorJSONObject =
-			editableValuesJSONObject.getJSONObject(
-				FragmentEntryProcessorConstants.
-					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
-
-		JSONObject imageSquareJSONObject =
-			editableFragmentEntryProcessorJSONObject.getJSONObject(
-				"image-square");
-
-		JSONObject configJSONObject = imageSquareJSONObject.getJSONObject(
-			"config");
-
-		Assert.assertEquals("title", configJSONObject.getString("altFieldId"));
-	}
-
-	@Test
-	@TestInfo({"LPD-110721", "LPD-112200"})
+	@TestInfo({"LPD-110721", "LPD-112200", "LPD-117361"})
 	public void testCopyLayoutContentPreservesLineage() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
@@ -677,6 +628,8 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 			layout,
 			LayoutTestUtil.addLaunchSetDraftLayout(
 				RandomTestUtil.randomLong(), layout));
+
+		_testCopyLayoutContentPreservesImageAltFieldId();
 	}
 
 	@Test
@@ -2489,6 +2442,53 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 			targetLayout);
 		_assertSegmentsExperience(
 			StringPool.BLANK, segmentsExperience2, targetLayout);
+	}
+
+	private void _testCopyLayoutContentPreservesImageAltFieldId()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		FragmentEntryLink draftFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				JSONUtil.put(
+					FragmentEntryProcessorConstants.
+						KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+					JSONUtil.put(
+						"image-square",
+						JSONUtil.put(
+							"config", JSONUtil.put("altFieldId", "title")))
+				).toString(),
+				draftLayout,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()));
+
+		_layoutLocalService.copyLayoutContent(draftLayout, layout);
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				_group.getGroupId(),
+				draftFragmentEntryLink.getExternalReferenceCode(),
+				layout.getPlid());
+
+		JSONObject editableValuesJSONObject =
+			fragmentEntryLink.getEditableValuesJSONObject();
+
+		JSONObject editableFragmentEntryProcessorJSONObject =
+			editableValuesJSONObject.getJSONObject(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
+
+		JSONObject imageSquareJSONObject =
+			editableFragmentEntryProcessorJSONObject.getJSONObject(
+				"image-square");
+
+		JSONObject configJSONObject = imageSquareJSONObject.getJSONObject(
+			"config");
+
+		Assert.assertEquals("title", configJSONObject.getString("altFieldId"));
 	}
 
 	private void _testCopyLayoutContentPreservesLineage(
