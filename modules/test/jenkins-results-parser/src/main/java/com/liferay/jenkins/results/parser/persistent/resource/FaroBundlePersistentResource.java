@@ -36,13 +36,14 @@ public class FaroBundlePersistentResource extends BaseBundlePersistentResource {
 		if (workspace instanceof PortalWorkspace) {
 			PortalWorkspace portalWorkspace = (PortalWorkspace)workspace;
 
-			WorkspaceGitRepository workspaceGitRepository =
+			WorkspaceGitRepository portalWorkspaceGitRepository =
 				portalWorkspace.getPortalWorkspaceGitRepository();
 
 			if (Objects.equals(
-					workspaceGitRepository.getUpstreamBranchName(), "master")) {
+					portalWorkspaceGitRepository.getUpstreamBranchName(),
+					"master")) {
 
-				return workspaceGitRepository;
+				return portalWorkspaceGitRepository;
 			}
 		}
 

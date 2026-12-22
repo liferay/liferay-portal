@@ -1704,7 +1704,7 @@ jdbc.default.connectionProperties=oracle.jdbc.ReadTimeout=0;oracle.net.CONNECT_T
 					public String getRepositoryName() {
 						String repositoryName = project.getProperty("env.REPOSITORY_NAME");
 
-						if ((repositoryName != null) && !repositoryName.isEmpty()) {
+						if (!JenkinsResultsParserUtil.isNullOrEmpty(repositoryName)) {
 							return repositoryName;
 						}
 
@@ -1713,7 +1713,7 @@ jdbc.default.connectionProperties=oracle.jdbc.ReadTimeout=0;oracle.net.CONNECT_T
 						if (upstreamBranchName.equals("master")) {
 							String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {upstreamBranchName});
 
-							if ((portalRepositoryName != null) && !portalRepositoryName.isEmpty()) {
+							if (!JenkinsResultsParserUtil.isNullOrEmpty(portalRepositoryName)) {
 								return portalRepositoryName;
 							}
 
@@ -6558,7 +6558,7 @@ ${custom.upgrade.properties}</echo>
 						if (upstreamBranchName.equals("master")) {
 							String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {upstreamBranchName});
 
-							if ((portalRepositoryName != null) && !portalRepositoryName.isEmpty()) {
+							if (!JenkinsResultsParserUtil.isNullOrEmpty(portalRepositoryName)) {
 								return portalRepositoryName;
 							}
 

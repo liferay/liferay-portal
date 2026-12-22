@@ -10737,17 +10737,17 @@ ${output.content}</echo>
 								File baseDir = project.getBaseDir();
 
 								String gitRepositoryName = "liferay-portal";
-								String portalBranchName = project.getProperty("liferay.portal.branch");
+								String liferayPortalBranchName = project.getProperty("liferay.portal.branch");
 
-								if ("master".equals(portalBranchName)) {
-									String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {portalBranchName});
+								if ("master".equals(liferayPortalBranchName)) {
+									String portalRepositoryName = JenkinsResultsParserUtil.getBuildProperty("portal.repository", new String[] {liferayPortalBranchName});
 
-									if ((portalRepositoryName != null) && !portalRepositoryName.isEmpty()) {
+									if (!JenkinsResultsParserUtil.isNullOrEmpty(portalRepositoryName)) {
 										gitRepositoryName = portalRepositoryName;
 									}
 								}
 
-								GitWorkingDirectory gitWorkingDirectory = GitWorkingDirectoryFactory.newGitWorkingDirectory(portalBranchName, baseDir.getCanonicalPath(), gitRepositoryName);
+								GitWorkingDirectory gitWorkingDirectory = GitWorkingDirectoryFactory.newGitWorkingDirectory(liferayPortalBranchName, baseDir.getCanonicalPath(), gitRepositoryName);
 
 								if (SourceFormatterReleaseUtil.isReleasedSourceMatch(gitWorkingDirectory, "HEAD")) {
 									project.setProperty("source.formatter.released.source.match", "true");
