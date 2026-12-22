@@ -14,7 +14,7 @@
 		/>
 	</a>
 
-	<h1 class="cms-title component-title">
+	<h1 class="font-weight-semi-bold m-0 text-5 text-dark text-nowrap">
 		<liferay-ui:message key="settings" />
 	</h1>
 </div>
