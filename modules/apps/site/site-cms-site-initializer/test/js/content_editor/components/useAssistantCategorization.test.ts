@@ -27,6 +27,8 @@ jest.mock(
 	'../../../../src/main/resources/META-INF/resources/js/main_view/info_panel/services/ObjectEntryService'
 );
 
+const mockCreateTagNames =
+	CategorizationSuggestionService.createTagNames as jest.Mock;
 const mockGetObjectEntry = ObjectEntryService.getObjectEntry as jest.Mock;
 const mockResolveNewCategoryBriefs =
 	CategorizationSuggestionService.resolveNewCategoryBriefs as jest.Mock;
@@ -127,6 +129,33 @@ describe('useAssistantCategorization', () => {
 			[{id: 2, name: 'Two'}],
 			[39001]
 		);
+	});
+
+	it('adds the tags confirmed by Tag Content to the unsaved tags', async () => {
+		mockCreateTagNames.mockResolvedValue(['draft-tag', 'Hiking']);
+
+		const {handlers, onUpdateCategorization} =
+			renderAssistantCategorization(DRAFT_FIELDS);
+
+		handlers[COMMIT_EVENT]({
+			agent: 'L_TAG_CONTENT',
+			scopeId: 555,
+			suggestions: [{name: 'Hiking'}],
+		});
+
+		await waitFor(() =>
+			expect(onUpdateCategorization).toHaveBeenCalledWith([
+				'assetTagNames',
+				{
+					serverValue: 'draft-tag,Hiking',
+					value: ['draft-tag', 'Hiking'],
+				},
+			])
+		);
+		expect(mockCreateTagNames).toHaveBeenCalledWith([{name: 'Hiking'}], {
+			assetLibraryId: 555,
+			cmsGroupId: '456',
+		});
 	});
 
 	it('sends the unsaved tags from the side panel as the current tags', async () => {

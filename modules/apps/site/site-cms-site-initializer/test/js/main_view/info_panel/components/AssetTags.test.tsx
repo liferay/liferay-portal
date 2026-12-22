@@ -84,20 +84,32 @@ jest.mock('@liferay/frontend-js-item-selector-web', () => {
 	};
 });
 
+function getAgentEntries(fire: jest.Mock) {
+	const [, {agentContext}] = fire.mock.calls.find(
+		([eventName]) => eventName === 'openAIAssistantChat'
+	);
+
+	return JSON.parse(agentContext.entries);
+}
+
 function renderComponent({
+	classNameId = 1,
 	cmsGroupId = 456,
 	collapsable,
 	contentRawText,
 	getContent,
+	id = 789,
 	keywords = ['tag1'],
 	scopeId = 123,
 }: {
+	classNameId?: number;
 	cmsGroupId?: number;
 	collapsable?: boolean;
 	contentRawText?: string;
 	getContent?: (
 		objectDefinitionExternalReferenceCode?: string
 	) => Promise<string>;
+	id?: number;
 	keywords?: string[];
 	scopeId?: number;
 } = {}) {
@@ -111,8 +123,14 @@ function renderComponent({
 			objectEntry={
 				{
 					contentRawText,
+					id,
 					keywords,
 					scopeId,
+					systemProperties: {
+						objectDefinitionBrief: {
+							classNameId,
+						},
+					},
 				} as any
 			}
 			updateObjectEntry={jest.fn()}
@@ -232,65 +250,14 @@ describe('AssetTags', () => {
 
 		await waitFor(() =>
 			expect(fire).toHaveBeenCalledWith(
-				'cms:aiAssistant:categorize',
-				expect.objectContaining({content: 'persisted content'})
+				'openAIAssistantChat',
+				expect.anything()
 			)
 		);
-	});
 
-	it('fires the categorize event when the generate tags button is clicked', async () => {
-		const fire = jest.fn();
-
-		(global as any).Liferay.FeatureFlags = {'LPD-62272': true};
-		(global as any).Liferay.fire = fire;
-
-		renderComponent({
-			cmsGroupId: 456,
-			contentRawText: 'persisted content',
-			keywords: ['tag1', 'tag2'],
-			scopeId: 123,
-		});
-
-		fireEvent.click(
-			screen.getByRole('button', {name: 'generate-tags-with-ai'})
-		);
-
-		await waitFor(() =>
-			expect(fire).toHaveBeenCalledWith(
-				'cms:aiAssistant:categorize',
-				expect.objectContaining({
-					agent: 'L_GENERATE_TAGS',
-					cmsGroupId: 456,
-					currentTagNames: ['tag1', 'tag2'],
-					scopeId: 123,
-				})
-			)
-		);
-	});
-
-	it('keeps the fired tag names when a keyword is removed afterwards', async () => {
-		const fire = jest.fn();
-
-		(global as any).Liferay.FeatureFlags = {'LPD-62272': true};
-		(global as any).Liferay.fire = fire;
-
-		renderComponent({
-			contentRawText: 'persisted content',
-			keywords: ['tag1', 'tag2'],
-		});
-
-		fireEvent.click(
-			screen.getByRole('button', {name: 'generate-tags-with-ai'})
-		);
-
-		await waitFor(() => expect(fire).toHaveBeenCalled());
-
-		fireEvent.click(screen.getAllByRole('button', {name: 'close'})[0]);
-
-		expect(fire).toHaveBeenCalledWith(
-			'cms:aiAssistant:categorize',
-			expect.objectContaining({currentTagNames: ['tag1', 'tag2']})
-		);
+		expect(getAgentEntries(fire)).toEqual([
+			expect.objectContaining({content: 'persisted content'}),
+		]);
 	});
 
 	it('opens the AI assistant as a dropdown anchored to the toolbar trigger when generating tags', () => {
@@ -324,10 +291,14 @@ describe('AssetTags', () => {
 
 		await waitFor(() =>
 			expect(fire).toHaveBeenCalledWith(
-				'cms:aiAssistant:categorize',
-				expect.objectContaining({content: 'edited content'})
+				'openAIAssistantChat',
+				expect.anything()
 			)
 		);
+
+		expect(getAgentEntries(fire)).toEqual([
+			expect.objectContaining({content: 'edited content'}),
+		]);
 	});
 
 	it('render primaryAction if hasCreatePermission is true and value is typed', async () => {
@@ -387,5 +358,45 @@ describe('AssetTags', () => {
 		).not.toBeInTheDocument();
 
 		expect(screen.getByText('tags')).toBeInTheDocument();
+	});
+
+	it('starts Tag Content when the generate tags button is clicked', async () => {
+		const fire = jest.fn();
+
+		(global as any).Liferay.FeatureFlags = {'LPD-62272': true};
+		(global as any).Liferay.fire = fire;
+
+		renderComponent({
+			classNameId: 1,
+			contentRawText: 'persisted content',
+			id: 789,
+			keywords: ['tag1', 'tag2'],
+			scopeId: 123,
+		});
+
+		fireEvent.click(
+			screen.getByRole('button', {name: 'generate-tags-with-ai'})
+		);
+
+		await waitFor(() =>
+			expect(fire).toHaveBeenCalledWith(
+				'openAIAssistantChat',
+				expect.objectContaining({
+					agentContext: expect.objectContaining({count: 3}),
+					agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+					message: 'add-tags',
+				})
+			)
+		);
+
+		expect(getAgentEntries(fire)).toEqual([
+			{
+				appliedTags: ['tag1', 'tag2'],
+				classNameId: 1,
+				content: 'persisted content',
+				id: 789,
+				spaceId: 123,
+			},
+		]);
 	});
 });
