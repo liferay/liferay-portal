@@ -22,6 +22,9 @@ tests:
         set:
             offlineActivationWorkflow.enabled: false
     -   asserts:
+            -   lengthEqual:
+                    count: 2
+                    path: rules
             -   equal:
                     path: rules[0].resources
                     value:
@@ -40,9 +43,6 @@ tests:
                     value:
                         -   get
                         -   patch
-            -   lengthEqual:
-                    count: 2
-                    path: rules
         it: Reports workflow task results and patches the environment, with no access to secrets
         set:
             offlineActivationWorkflow.enabled: true

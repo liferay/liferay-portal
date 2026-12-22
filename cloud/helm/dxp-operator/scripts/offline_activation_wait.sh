@@ -5,23 +5,23 @@ set -o nounset
 set -o pipefail
 
 function main {
-	local activated
 	local last_activation_request
+	local liferay_environment_status
 	local timeout=$(($(date +%s) + WAIT_TIMEOUT_SECONDS))
 
 	while true
 	do
-		if activated=$(timeout 10 kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
+		if liferay_environment_status=$(timeout 10 kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
 		then
-			last_activation_request="${activated%%|*}"
+			last_activation_request="${liferay_environment_status%%|*}"
 
-			if [ "${last_activation_request}" = "${WORKFLOW_NAME}" ]
+			if [[ ${last_activation_request} == ${WORKFLOW_NAME} ]]
 			then
 				break
 			fi
 		fi
 
-		if [[ "$(date +%s)" -ge "${timeout}" ]]
+		if [ $(date +%s) -ge ${timeout} ]
 		then
 			_revert_and_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} did not report an outcome for the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} within ${WAIT_TIMEOUT_SECONDS} seconds."
 		fi
@@ -29,19 +29,19 @@ function main {
 		sleep 5
 	done
 
-	activated="${activated#*|}"
+	liferay_environment_status="${liferay_environment_status#*|}"
 
-	local activated_message="${activated#*|}"
-	local activated_reason="${activated%%|*}"
+	local activated_message="${liferay_environment_status#*|}"
+	local activated_reason="${liferay_environment_status%%|*}"
 
-	if [ "${activated_reason}" = "Activated" ]
+	if [[ ${activated_reason} == Activated ]]
 	then
 		echo "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} was activated from the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE}."
 
 		return
 	fi
 
-	if [ "${activated_reason}" = "AwaitingOfflineActivationBundle" ]
+	if [[ ${activated_reason} == AwaitingOfflineActivationBundle ]]
 	then
 		_revert_and_fail "The offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} does not exist in the marketplace directory of this namespace."
 	fi
@@ -79,8 +79,8 @@ function _get_revert_patch {
 }
 
 function _revert_and_fail {
-	if [ -z "${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE}" ] ||
-	   [ "${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE}" = "${OFFLINE_ACTIVATION_BUNDLE}" ]
+	if [[ -z ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} ]] ||
+	   [[ ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} == "${OFFLINE_ACTIVATION_BUNDLE}" ]]
 	then
 		_fail "${1}"
 	fi

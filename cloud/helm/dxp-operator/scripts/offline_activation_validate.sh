@@ -17,7 +17,7 @@ function main {
 		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} could not be read from this namespace."
 	fi
 
-	if [ "$(printf "%s" "${liferay_environment}" | jq ".spec.offline")" != "true" ]
+	if [[ $(printf "%s" "${liferay_environment}" | jq ".spec.offline") != true ]]
 	then
 		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} does not activate offline."
 	fi
