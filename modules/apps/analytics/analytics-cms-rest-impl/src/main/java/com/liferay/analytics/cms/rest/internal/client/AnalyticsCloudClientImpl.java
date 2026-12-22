@@ -839,8 +839,8 @@ public class AnalyticsCloudClientImpl implements AnalyticsCloudClient {
 			segmentTypes = _SEGMENT_TYPES;
 		}
 
-		filterStrings.add(_getORFilterString("type", segmentTypes));
 		filterStrings.add("status eq 'ACTIVE'");
+		filterStrings.add(_getORFilterString("type", segmentTypes));
 
 		return StringUtil.merge(filterStrings, " and ");
 	}

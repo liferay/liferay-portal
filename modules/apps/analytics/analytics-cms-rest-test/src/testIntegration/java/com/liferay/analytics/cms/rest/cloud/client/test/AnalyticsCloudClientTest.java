@@ -174,8 +174,8 @@ public class AnalyticsCloudClientTest {
 			_assertParameter(
 				StringBundler.concat(
 					"channelId eq ", channelId,
-					" and (segmentCategory eq 'INDIVIDUAL') and (type eq ",
-					"'BATCH') and status eq 'ACTIVE'"),
+					" and (segmentCategory eq 'INDIVIDUAL') and status eq ",
+					"'ACTIVE' and (type eq 'BATCH')"),
 				"filter", location);
 			_assertParameter(dataSourceId, "dataSourceId", location);
 		}
@@ -199,8 +199,11 @@ public class AnalyticsCloudClientTest {
 						analyticsCloudHttpServer.getURL())) {
 
 			_analyticsCloudClient.getIndividualSegmentsPage(
-				_getAnalyticsConfiguration(), null, Pagination.of(1, 20), null,
-				null);
+				_getAnalyticsConfiguration(), null,
+				Pagination.of(
+					RandomTestUtil.randomInt(1, 100),
+					RandomTestUtil.randomInt(1, 100)),
+				null, null);
 
 			Assert.fail();
 		}
@@ -235,7 +238,10 @@ public class AnalyticsCloudClientTest {
 
 			try {
 				_analyticsCloudClient.getIndividualSegmentsPage(
-					analyticsConfiguration, null, Pagination.of(1, 20),
+					analyticsConfiguration, null,
+					Pagination.of(
+						RandomTestUtil.randomInt(1, 100),
+						RandomTestUtil.randomInt(1, 100)),
 					new String[] {"INVALID"}, null);
 
 				Assert.fail();
@@ -248,8 +254,11 @@ public class AnalyticsCloudClientTest {
 
 			try {
 				_analyticsCloudClient.getIndividualSegmentsPage(
-					analyticsConfiguration, null, Pagination.of(1, 20), null,
-					new String[] {"INVALID"});
+					analyticsConfiguration, null,
+					Pagination.of(
+						RandomTestUtil.randomInt(1, 100),
+						RandomTestUtil.randomInt(1, 100)),
+					null, new String[] {"INVALID"});
 
 				Assert.fail();
 			}
